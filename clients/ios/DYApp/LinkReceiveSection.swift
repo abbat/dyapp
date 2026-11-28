@@ -53,6 +53,8 @@ struct LinkReceiveSection: View {
             }
         }
         .onChange(of: feed.owner) { _ in
+            opening = UUID()
+            busy = false
             _ = invitation?.receiver.cancel()
             invitation = nil
             failed = false
@@ -60,6 +62,7 @@ struct LinkReceiveSection: View {
         }
         .onDisappear {
             opening = UUID()
+            busy = false
             _ = invitation?.receiver.cancel()
             invitation = nil
         }
@@ -114,17 +117,18 @@ struct LinkReceiveSection: View {
                         context: context)
                 }
             }
-            busy = false
             guard opening == ticket, feed.isCurrent(context) else {
                 if case let .success(value) = result { _ = value.receiver.cancel() }
                 return
             }
+            busy = false
             if case let .success(value) = result { invitation = value } else { failed = true }
         }
     }
 
     private func check(_ value: Invitation) {
         guard !busy, feed.isCurrent(value.context) else { return }
+        let ticket = opening
         busy = true
         failed = false
         Task {
@@ -140,6 +144,7 @@ struct LinkReceiveSection: View {
                 }
                 return (result, phase, detail)
             }
+            guard opening == ticket else { return }
             busy = false
             if phase == .completed {
                 invitation = nil

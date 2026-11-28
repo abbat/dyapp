@@ -2650,6 +2650,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   at a deadline set before checkout. The XCTest subprocess also has its own 70-minute ceiling.
 - iOS identity settings show the registry inventory when the selected key is unreadable, provided
   the inventory itself loads. If the removal review or visibility read fails, removal stays disabled.
+- iOS invitation completion updates only the opening that admitted it. Leaving the screen or
+  changing the owner retires that opening and clears its busy state.
   The job log prints only failures and the first line of a multi-line `app.debugDescription`; the
   element tree is in `tests.log` of the `apple-<platform>` artifact. That artifact holds thousands
   of files, so read the one log in seconds with `python3 -I -B tools/scripts/artifact-member.py
