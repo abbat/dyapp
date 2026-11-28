@@ -68,6 +68,7 @@ internal class OwnerImeCharacters(private val compose: ComposeContentTestRule, p
             val topLeft = coordinates.localToWindow(glyph.topLeft)
             val bottomRight = coordinates.localToWindow(glyph.bottomRight)
             val bounds = coordinates.boundsInWindow()
+            observation += " layoutSize=${coordinates.size} windowGlyph=$topLeft..$bottomRight clippedLayout=$bounds"
             if (!bounds.contains(topLeft) || bottomRight.x > bounds.right || bottomRight.y > bounds.bottom) {
                 return@runOnIdle null
             }
