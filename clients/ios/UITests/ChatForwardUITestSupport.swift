@@ -15,9 +15,9 @@ extension ChatsUITests {
         reveal(app.buttons["chats-open"], in: app, timeout: 30).tap()
 
         replyToTheRequest(app)
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        returnToChatList(app)
         openForwardDestination(app)
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        returnToChatList(app)
 
         openForwardChat("Photo", in: app)
         menuItem("msg-forward", label: "Forward", opener: "msg-received-menu", in: app).tap()
@@ -27,13 +27,19 @@ extension ChatsUITests {
         menuItem("msg-forward", label: "Forward", opener: "msg-photo-menu", in: app).tap()
         selectForwardTarget(app)
 
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        returnToChatList(app)
         openForwardChat("Forwarded photo received", in: app)
         XCTAssertTrue(
             shownText("Forwarded \u{00B7} Hello from the peer", in: app).waitForExistence(
                 timeout: 30))
         XCTAssertTrue(
             app.staticTexts["msg-photo-forwarded"].waitForExistence(timeout: 30))
+    }
+
+    private func returnToChatList(_ app: XCUIApplication) {
+        app.buttons["chat-back"].tap()
+        XCTAssertTrue(
+            app.buttons["chats-requests"].waitForExistence(timeout: 10), app.debugDescription)
     }
 
     private func selectForwardTarget(_ app: XCUIApplication) {
