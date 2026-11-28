@@ -310,11 +310,14 @@ final class LockModel: ObservableObject {
     }
 
     @discardableResult
-    private func refresh(_ result: Result<StoredLock, Error>) -> Bool {
+    private func refresh(_ result: Result<StoredLock, Error>, authorized: Bool = false) -> Bool {
         guard let mode = try? result.get() else { screen = .failed; return false }
         self.mode = mode
         do {
-            try session.setProtection(guarded, at: AppLockSession.uptime())
+            let now = AppLockSession.uptime()
+            try session.setProtection(guarded, at: now)
+            // Apply successful credentials before a newly enabled timer can close settings.
+            if authorized && guarded { try session.authorize(at: now) }
             switch mode {
             case .new:
                 screen = .setup
@@ -323,7 +326,7 @@ final class LockModel: ObservableObject {
                 screen = .open
 
             case .pin, .biometric:
-                if try session.snapshot(at: AppLockSession.uptime()).locked {
+                if try session.snapshot(at: now).locked {
                     showLocked()
                 } else {
                     screen = .open
@@ -354,9 +357,8 @@ private extension LockModel {
             self.performOwned(
                 { try store.mode() },
                 apply: { model, result in
-                    guard model.refresh(result), model.authorize() else { return }
+                    guard model.refresh(result, authorized: true) else { return }
                     then()
-                    model.refresh(result)
                     model.watchExpiry()
                 })
         }
@@ -398,18 +400,6 @@ private extension LockModel {
         }
     }
 
-    func authorize() -> Bool {
-        guard guarded else { return true }
-        do {
-            try session.authorize(at: AppLockSession.uptime())
-            return true
-        } catch {
-            notice = "lock.failed"
-            expireIfDue()
-            return false
-        }
-    }
-
     func run(
         _ action: @escaping @Sendable (AppLockStore) throws -> (unlocked: Bool, notice: String?)
     ) {
@@ -421,16 +411,16 @@ private extension LockModel {
                     outcome: Result { try action(store) }, mode: Result { try store.mode() })
             },
             apply: { model, result in
-                guard let change = try? result.get(), model.refresh(change.mode) else { return }
+                guard let change = try? result.get() else { return }
                 switch change.outcome {
                 case let .success(outcome):
-                    if outcome.unlocked, !model.authorize() { return }
+                    guard model.refresh(change.mode, authorized: outcome.unlocked) else { return }
                     model.notice = outcome.notice
 
                 case .failure:
+                    guard model.refresh(change.mode) else { return }
                     model.notice = "lock.failed"
                 }
-                model.refresh(change.mode)
                 model.watchExpiry()
             })
     }

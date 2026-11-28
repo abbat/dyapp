@@ -1755,6 +1755,8 @@ from foreign code. Rust turns it, and anything else the app throws, into
   setup or private content. Each result belongs to its initiating model/operation, so a disposed
   model cannot publish a late read. Mutations read back the core mode even when they throw;
   cancellation is not evidence that a storage write rolled back.
+  When enabling protection from settings, iOS applies successful credential authorization to the
+  core timer before deriving the visible lock screen, so PIN enrollment keeps settings open.
   The iOS `ChatComposer` presentation owner uses opening, text and edit revisions to consume only
   an exact submitted draft after Accepted/Queued. The chat screen captures the feed identity before
   scheduling native work; switching away and back changes its owner token. Retiring an opening
