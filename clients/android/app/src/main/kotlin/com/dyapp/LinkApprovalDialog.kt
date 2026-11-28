@@ -22,10 +22,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+
+internal val ownerCodeScroll = SemanticsPropertyKey<() -> Int>("OwnerCodeScroll")
 import androidx.compose.ui.window.DialogProperties
 
 @Composable
@@ -82,6 +85,7 @@ private fun LinkApprovalInput(
 ) {
     Text(stringResource(R.string.owner_intro))
     val label = stringResource(R.string.owner_code_label)
+    val scroll = rememberScrollState()
     Text(label)
     OutlinedTextField(
         state = draft,
@@ -90,9 +94,13 @@ private fun LinkApprovalInput(
         // The outer body remains scrollable when its viewport is smaller than the field.
         modifier = Modifier.fillMaxWidth()
             .heightIn(max = maxOf(viewportHeight, OutlinedTextFieldDefaults.MinHeight))
-            .semantics { contentDescription = label }
+            .semantics {
+                contentDescription = label
+                this[ownerCodeScroll] = { scroll.value }
+            }
             .testTag("owner-code-input"),
         enabled = !view.busy && !view.retired,
+        scrollState = scroll,
         lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 4, maxHeightInLines = 4),
         inputTransformation = {
             val current = session.state.value

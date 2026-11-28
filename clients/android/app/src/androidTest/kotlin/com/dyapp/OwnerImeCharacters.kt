@@ -3,6 +3,8 @@ package com.dyapp
 import android.graphics.RectF
 import android.os.Bundle
 import android.view.accessibility.AccessibilityNodeInfo
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -65,15 +67,27 @@ internal class OwnerImeCharacters(private val compose: ComposeContentTestRule, p
         return compose.runOnIdle {
             val coordinates = node.layoutInfo.coordinates
             if (!coordinates.isAttached) return@runOnIdle null
-            val topLeft = coordinates.localToWindow(glyph.topLeft)
-            val bottomRight = coordinates.localToWindow(glyph.bottomRight)
-            val bounds = coordinates.boundsInWindow()
-            observation += " layoutSize=${coordinates.size} windowGlyph=$topLeft..$bottomRight clippedLayout=$bounds"
-            if (!bounds.contains(topLeft) || bottomRight.x > bounds.right || bottomRight.y > bounds.bottom) {
-                return@runOnIdle null
+            val scroll = node.config.getOrNull(ownerCodeScroll)?.invoke() ?: return@runOnIdle null
+            val padding = OutlinedTextFieldDefaults.contentPaddingWithoutLabel()
+            val origin = with(node.layoutInfo.density) {
+                Offset(
+                    padding.calculateLeftPadding(node.layoutInfo.layoutDirection).toPx(),
+                    padding.calculateTopPadding().toPx() - scroll
+                )
             }
-            val screenStart = coordinates.localToScreen(glyph.topLeft)
-            val screenEnd = coordinates.localToScreen(glyph.bottomRight)
+            val topLeft = coordinates.localToWindow(glyph.topLeft + origin)
+            val bottomRight = coordinates.localToWindow(glyph.bottomRight + origin)
+            val bounds = coordinates.boundsInWindow()
+            val contentBottom = with(node.layoutInfo.density) { padding.calculateBottomPadding().toPx() }
+            val viewportTop = coordinates.localToWindow(Offset(0f, origin.y + scroll)).y
+            val viewportBottom = coordinates.localToWindow(Offset(0f, coordinates.size.height - contentBottom)).y
+            observation += " layoutSize=${coordinates.size} windowGlyph=$topLeft..$bottomRight clippedLayout=$bounds"
+            val clip = RectF(bounds.left, bounds.top, bounds.right, bounds.bottom)
+            clip.top = maxOf(clip.top, viewportTop)
+            clip.bottom = minOf(clip.bottom, viewportBottom)
+            if (!clip.contains(RectF(topLeft.x, topLeft.y, bottomRight.x, bottomRight.y))) return@runOnIdle null
+            val screenStart = coordinates.localToScreen(glyph.topLeft + origin)
+            val screenEnd = coordinates.localToScreen(glyph.bottomRight + origin)
             RectF(screenStart.x, screenStart.y, screenEnd.x, screenEnd.y)
         }
     }
