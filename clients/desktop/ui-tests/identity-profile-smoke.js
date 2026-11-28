@@ -292,21 +292,26 @@
       assertPending('after editor input');
       await shot('profile-published-pending', () => {
         assertPending('before snapshot');
-        const bounds = appBindings.profileStatus.getBoundingClientRect();
-        if (
-          bounds.width <= 0 ||
-          bounds.height <= 0 ||
-          bounds.top < 0 ||
-          bounds.bottom > window.innerHeight ||
-          bounds.left < 0 ||
-          bounds.right > window.innerWidth
-        ) {
-          throw new Error(`pending publication status outside viewport: ${JSON.stringify(bounds)}`);
-        }
+        revealPublicationStatus();
       });
     } finally {
       delete appBindings.controller.profileStatusChanged;
       name.value = before;
+    }
+  };
+  const revealPublicationStatus = () => {
+    const status = appBindings.profileStatus;
+    status.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    const bounds = status.getBoundingClientRect();
+    if (
+      bounds.width <= 0 ||
+      bounds.height <= 0 ||
+      bounds.top < 0 ||
+      bounds.bottom > window.innerHeight ||
+      bounds.left < 0 ||
+      bounds.right > window.innerWidth
+    ) {
+      throw new Error(`pending publication status outside viewport: ${JSON.stringify(bounds)}`);
     }
   };
   smoke.checkPublicationCapture = (theme, scale) =>

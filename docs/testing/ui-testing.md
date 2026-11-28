@@ -513,6 +513,7 @@ The Linux capture drives the actual webview with X11 Tab and Return events via `
 It waits for trusted focus and activation events before asserting paging and profile return.
 The desktop publication capture rechecks the accepted version, unsaved editor text and status
 visibility after the accessibility audit and each native resize, immediately before the snapshot.
+The capture scrolls the status into view at each size before asserting full containment.
 An editor input event leaves the accepted-publication notice visible while newer edits are pending.
 The smoke releases an older background search response after publication, then sends a fresh
 response without a published version. Both must preserve the accepted version and unsaved input.
