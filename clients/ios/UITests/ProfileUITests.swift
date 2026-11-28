@@ -48,7 +48,9 @@ final class ProfileUITests: XCTestCase {
             let status = app.staticTexts["search-recovery-status"]
             let saved = NSPredicate(format: "label CONTAINS %@", savedText)
             let queued = XCTNSPredicateExpectation(predicate: saved, object: status)
-            XCTAssertEqual(XCTWaiter.wait(for: [queued], timeout: 30), .completed)
+            let outcome = XCTWaiter.wait(for: [queued], timeout: 30)
+            let observed = status.exists ? status.label : "status element absent"
+            XCTAssertEqual(outcome, .completed, "Search Hide confirmation: \(observed)")
             reveal(status, in: app, fullyVisible: true)
             attachSearchHideState(app, name: "search-hide-queued-\(language)")
             if language == "en" {
