@@ -71,8 +71,9 @@ internal class OwnerImeCharacters(private val compose: ComposeContentTestRule, p
             if (!bounds.contains(topLeft) || bottomRight.x > bounds.right || bottomRight.y > bounds.bottom) {
                 return@runOnIdle null
             }
-            val screen = coordinates.localToScreen(glyph.topLeft)
-            RectF(screen.x, screen.y, screen.x + glyph.width, screen.y + glyph.height)
+            val screenStart = coordinates.localToScreen(glyph.topLeft)
+            val screenEnd = coordinates.localToScreen(glyph.bottomRight)
+            RectF(screenStart.x, screenStart.y, screenEnd.x, screenEnd.y)
         }
     }
 
