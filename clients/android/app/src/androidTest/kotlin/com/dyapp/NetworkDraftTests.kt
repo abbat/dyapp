@@ -87,7 +87,7 @@ internal fun ComposeTestRule.activateLocalNode() {
     // Settings details intentionally hide bottom navigation, including after a cancelled removal.
     settingsRoot()
     awaitNode(hasTestTag("nav-network")).performClick()
-    awaitNode(hasTestTag("network-seeds")).performScrollTo().performTextClearance()
+    awaitNode(hasTestTag("network-seeds") and isEnabled()).performScrollTo().performTextClearance()
     onNodeWithTag("network-seeds").performTextInput(LOCAL_NODE)
     checkNetwork(retryUnreachable = true, button = "check-and-connect")
     waitForText("network-check-status", R.string.network_active)
