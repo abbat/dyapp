@@ -82,7 +82,11 @@ extension ChatsUITests {
         let row = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "chat-", preview)
         ).firstMatch
-        guard ready(reveal(row, in: app, timeout: 150)) else { return }
+        guard row.waitForExistence(timeout: 150) else {
+            XCTFail("Chat preview did not appear: \(preview)")
+            return
+        }
+        guard ready(reveal(row, in: app)) else { return }
         row.tap()
     }
 }
