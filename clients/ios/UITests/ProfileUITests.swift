@@ -491,6 +491,9 @@ extension ProfileUITests {
             openProfile(app)
             // The conditional recovery row is loaded only once its lazy section is mounted.
             reveal(app.staticTexts["profile-publish-eligibility"], in: app)
+            XCTAssertTrue(
+                app.staticTexts["search-recovery-owner"].waitForExistence(timeout: 10),
+                app.debugDescription)
         }
     }
 #endif
