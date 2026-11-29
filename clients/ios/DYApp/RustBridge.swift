@@ -232,6 +232,17 @@ enum RustBridge {
         return PublishedProfileSnapshot(result)
     }
 
+    /// Call on the identity IO worker with the installed slot and peer from its receipt.
+    static func prepareLinkReview(for location: IdentityLocation, peerId: String) throws
+        -> ProfileAdoptionReview
+    {
+        return try MobileLinkRecovery(
+            registry: identityStore().registry, id: location.marker,
+            expectedPeer: peerId,
+            store: keyStore(for: location).requiringExistingKey()
+        ).prepare()
+    }
+
     static func searchRecovery(for candidate: IdentityCandidate, peerId: String) throws
         -> MobileSearchRecovery
     {

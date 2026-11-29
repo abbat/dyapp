@@ -1251,6 +1251,11 @@ and remote values, all original photo chunks, visibility and typed differing fie
 read-only projection of the frozen result, without credentials, storage or network access. Missing,
 duplicate and unoffered choices retain typed selection errors. Preview does not establish current
 admission or profile validity and does not save, publish or complete enrollment.
+On iOS, the receive screen retains the installed slot and peer from the native receipt for
+the explicit comparison action. Preparing a comparison and confirming or resuming it run off the
+UI thread. Closing the view or changing its owner invalidates outstanding presentation callbacks.
+After private save, completing the pending link is a separate action. A stale comparison must be
+loaded again, and authorization or private-state refusals stop the recovery flow.
 `photo_thumbnail(source, index)` instead reopens and admits the original slot/certificate/network,
 resolves only that frozen source's ordered photo, and delegates hash checking and bounded JPEG
 thumbnail decoding to the shared core. Valid stored thumbnails work offline; missing or invalid

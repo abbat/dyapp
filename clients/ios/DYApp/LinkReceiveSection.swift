@@ -2,6 +2,11 @@ import SwiftUI
 
 @MainActor
 struct LinkReceiveSection: View {
+    private struct Comparison {
+        let handle: ProfileAdoptionReview
+        let snapshot: LinkReviewSnapshot
+    }
+
     private struct Invitation: @unchecked Sendable {
         let receiver: MobileLinkReceiver
         let code: String
@@ -19,10 +24,15 @@ struct LinkReceiveSection: View {
     @State private var busy = false
     @State private var failed = false
     @State private var expired = false
+    @State private var destination: IdentityUpdate?
+    @State private var review: Comparison?
+    @State private var reviewOpening = UUID()
 
     var body: some View {
         Section {
-            if let invitation {
+            if let destination {
+                destinationControls(destination)
+            } else if let invitation {
                 Text("link.receive.waiting").font(.caption)
                     .accessibilityIdentifier("link-receive-waiting")
                 qr(invitation.matrix)
@@ -57,6 +67,8 @@ struct LinkReceiveSection: View {
             busy = false
             _ = invitation?.receiver.cancel()
             invitation = nil
+            destination = nil
+            review = nil
             failed = false
             expired = false
         }
@@ -65,6 +77,70 @@ struct LinkReceiveSection: View {
             busy = false
             _ = invitation?.receiver.cancel()
             invitation = nil
+            destination = nil
+            review = nil
+        }
+    }
+
+    private func destinationControls(_ update: IdentityUpdate) -> some View {
+        let ticket = opening
+        return VStack(alignment: .leading) {
+            if case let .ready(_, peerId) = update.resolution {
+                Text(verbatim: peerId).textSelection(.enabled)
+                    .accessibilityIdentifier("link-receive-peer")
+            }
+            if let review {
+                LinkAdoptionControls(
+                    review: review.handle,
+                    snapshot: review.snapshot,
+                    refresh: {
+                        guard opening == ticket, destination == update else { return }
+                        self.review = nil
+                        prepareReview(update)
+                    },
+                    dismiss: { self.review = nil },
+                    completed: { continueAfterInstall(update, in: ticket) }
+                )
+                .id(reviewOpening)
+            } else {
+                Button("link.receive.review") { prepareReview(update) }
+                    .disabled(busy)
+                    .accessibilityIdentifier("link-receive-review")
+            }
+            Button("network.continue") { continueAfterInstall(update, in: ticket) }
+                .disabled(busy || review != nil)
+                .accessibilityIdentifier("link-receive-continue")
+        }
+        .buttonStyle(.borderless)
+    }
+
+    private func continueAfterInstall(_ update: IdentityUpdate, in ticket: UUID) {
+        guard opening == ticket, destination == update else { return }
+        opening = UUID()
+        destination = nil
+        review = nil
+        installed(update.durabilityDetail)
+    }
+
+    private func prepareReview(_ update: IdentityUpdate) {
+        guard !busy, destination == update,
+            case let .ready(candidate, peerId) = update.resolution
+        else { return }
+        let ticket = opening
+        busy = true
+        failed = false
+        Task {
+            let result = await IdentityIO.performBlocking {
+                Result { try RustBridge.prepareLinkReview(for: candidate.location, peerId: peerId) }
+            }
+            guard opening == ticket, destination == update else { return }
+            busy = false
+            switch result {
+            case .success(let prepared):
+                reviewOpening = UUID()
+                review = Comparison(handle: prepared, snapshot: prepared.snapshot())
+            case .failure: failed = true
+            }
         }
     }
 
@@ -138,23 +214,27 @@ struct LinkReceiveSection: View {
         busy = true
         failed = false
         Task {
-            let (result, phase, detail) = await IdentityIO.performBlocking {
+            let (result, phase, update) = await IdentityIO.performBlocking {
                 let result = Result { try value.receiver.poll() }
                 let phase = value.receiver.phase()
                 let receipt = phase == .completed ? try? value.receiver.result() : nil
-                let detail: String?
+                let update: IdentityUpdate?
                 if case let .installed(selection)? = receipt {
-                    detail = selection.durabilityDetail
+                    update = try? IdentityUpdate(native: selection)
                 } else {
-                    detail = nil
+                    update = nil
                 }
-                return (result, phase, detail)
+                return (result, phase, update)
             }
-            guard opening == ticket else { return }
+            guard opening == ticket, feed.isCurrent(value.context) else { return }
             busy = false
             if phase == .completed {
                 invitation = nil
-                installed(detail)
+                if let update {
+                    destination = update
+                } else {
+                    failed = true
+                }
             } else if feed.isCurrent(value.context), invitation != nil {
                 expired = deviceLinkCodeStatus(text: value.code) == .expired
                 switch phase {
