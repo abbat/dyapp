@@ -139,7 +139,9 @@ struct LinkReceiveSection: View {
             case .success(let prepared):
                 reviewOpening = UUID()
                 review = Comparison(handle: prepared, snapshot: prepared.snapshot())
-            case .failure: failed = true
+
+            case .failure:
+                failed = true
             }
         }
     }

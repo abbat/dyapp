@@ -2,85 +2,84 @@ import SwiftUI
 
 private extension LinkReviewField {
     var title: LocalizedStringKey {
-        switch self {
-        case .about: "profile.about"
-        case .careerAmbition: "profile.field.career_ambition"
-        case .drinking: "profile.field.drinking"
-        case .employmentStatus: "profile.field.employment_status"
-        case .maritalStatus: "profile.field.marital_status"
-        case .orientation: "profile.field.orientation"
-        case .pets: "profile.field.pets"
-        case .rolePreference: "profile.field.role_preference"
-        case .smoking: "profile.field.smoking"
-        case .tattoos: "profile.field.tattoos"
-        case .zodiac: "profile.field.zodiac"
-        case .interests: "profile.interests"
-        case .name: "profile.nameRow"
-        case .seeking: "profile.seekingTitle"
-        case .birth: "linkReview.field.birth"
-        case .careerStage: "linkReview.field.careerStage"
-        case .company: "linkReview.field.company"
-        case .education: "linkReview.field.education"
-        case .financialPhilosophy: "linkReview.field.financialPhilosophy"
-        case .fitnessLevel: "linkReview.field.fitnessLevel"
-        case .gender: "linkReview.field.gender"
-        case .hasKids: "linkReview.field.hasKids"
-        case .height: "linkReview.field.height"
-        case .income: "linkReview.field.income"
-        case .industry: "linkReview.field.industry"
-        case .location: "linkReview.field.location"
-        case .photos: "linkReview.field.photos"
-        case .profession: "linkReview.field.profession"
-        case .relationshipGoal: "linkReview.field.relationshipGoal"
-        case .wantsMoreKids: "linkReview.field.wantsMoreKids"
-        case .workLifeBalance: "linkReview.field.workLifeBalance"
-        }
+        let labels: [LinkReviewField: LocalizedStringKey] = [
+            .about: "profile.about",
+            .careerAmbition: "profile.field.career_ambition",
+            .drinking: "profile.field.drinking",
+            .employmentStatus: "profile.field.employment_status",
+            .maritalStatus: "profile.field.marital_status",
+            .orientation: "profile.field.orientation",
+            .pets: "profile.field.pets",
+            .rolePreference: "profile.field.role_preference",
+            .smoking: "profile.field.smoking",
+            .tattoos: "profile.field.tattoos",
+            .zodiac: "profile.field.zodiac",
+            .interests: "profile.interests",
+            .name: "profile.nameRow",
+            .seeking: "profile.seekingTitle",
+            .birth: "linkReview.field.birth",
+            .careerStage: "linkReview.field.careerStage",
+            .company: "linkReview.field.company",
+            .education: "linkReview.field.education",
+            .financialPhilosophy: "linkReview.field.financialPhilosophy",
+            .fitnessLevel: "linkReview.field.fitnessLevel",
+            .gender: "linkReview.field.gender",
+            .hasKids: "linkReview.field.hasKids",
+            .height: "linkReview.field.height",
+            .income: "linkReview.field.income",
+            .industry: "linkReview.field.industry",
+            .location: "linkReview.field.location",
+            .photos: "linkReview.field.photos",
+            .profession: "linkReview.field.profession",
+            .relationshipGoal: "linkReview.field.relationshipGoal",
+            .wantsMoreKids: "linkReview.field.wantsMoreKids",
+            .workLifeBalance: "linkReview.field.workLifeBalance",
+        ]
+        return labels[self] ?? "profile.nameRow"
     }
 
     func displayValue(_ profile: LinkReviewProfile) -> String {
         let fields = profile.fields
-        let value: String
-        switch self {
-        case .name: value = fields.name
-        case .location: value = location(fields)
-        case .income: value = range(profile.incomeFrom, profile.incomeTo)
-        case .hasKids: value = flag(profile.hasKids)
-        case .wantsMoreKids: value = flag(profile.wantsMoreKids)
-        case .interests: value = profile.interests.joined(separator: ", ")
-        case .photos: value = String(profile.photos.count)
-        case .education: value = scale("education_level", profile.educationLevel)
-        case .profession: value = profile.profession
-        case .company: value = profile.company
-        case .industry: value = profile.industry
-        case .careerStage: value = profile.careerStage
-        case .workLifeBalance: value = profile.workLifeBalance
-        case .birth:
-            value = [fields.birthYear, fields.birthMonth, fields.birthDay]
-                .map { $0.map(String.init) ?? "\u{2014}" }.joined(separator: " / ")
-        case .height: value = fields.height.map(String.init) ?? "\u{2014}"
-        case .about: value = fields.about
-        case .seeking:
-            value = [
+        let values: [LinkReviewField: String] = [
+            .name: fields.name,
+            .location: location(fields),
+            .income: range(profile.incomeFrom, profile.incomeTo),
+            .hasKids: flag(profile.hasKids),
+            .wantsMoreKids: flag(profile.wantsMoreKids),
+            .interests: profile.interests.joined(separator: ", "),
+            .photos: String(profile.photos.count),
+            .education: scale("education_level", profile.educationLevel),
+            .profession: profile.profession,
+            .company: profile.company,
+            .industry: profile.industry,
+            .careerStage: profile.careerStage,
+            .workLifeBalance: profile.workLifeBalance,
+            .birth: [fields.birthYear, fields.birthMonth, fields.birthDay]
+                .map { $0.map(String.init) ?? "\u{2014}" }.joined(separator: " / "),
+            .height: fields.height.map(String.init) ?? "\u{2014}",
+            .about: fields.about,
+            .seeking: [
                 flag(fields.notLooking),
                 fields.seekingGenders.map { scale("gender", $0) }.joined(separator: ", "),
                 range(fields.seekingAgeFrom, fields.seekingAgeTo),
-            ].joined(separator: " / ")
-        case .gender: value = scale("gender", fields.gender)
-        case .orientation: value = scale("orientation", fields.orientation)
-        case .relationshipGoal: value = scale("relationship_goal", fields.relationshipGoal)
-        case .rolePreference: value = scale("role_preference", fields.rolePreference)
-        case .careerAmbition: value = scale("career_ambition", fields.careerAmbition)
-        case .financialPhilosophy: value = scale("financial_philosophy", fields.financialPhilosophy)
-        case .employmentStatus: value = scale("employment_status", fields.employmentStatus)
-        case .fitnessLevel: value = scale("fitness_level", fields.fitnessLevel)
-        case .zodiac: value = scale("zodiac", fields.zodiac)
-        case .smoking: value = scale("smoking", fields.smoking)
-        case .drinking: value = scale("drinking", fields.drinking)
-        case .tattoos: value = scale("tattoos", fields.tattoos)
-        case .maritalStatus: value = scale("marital_status", fields.maritalStatus)
-        case .pets: value = scale("pets", fields.pets)
-        }
-        return value.isEmpty ? "\u{2014}" : value
+            ].joined(separator: " / "),
+            .gender: scale("gender", fields.gender),
+            .orientation: scale("orientation", fields.orientation),
+            .relationshipGoal: scale("relationship_goal", fields.relationshipGoal),
+            .rolePreference: scale("role_preference", fields.rolePreference),
+            .careerAmbition: scale("career_ambition", fields.careerAmbition),
+            .financialPhilosophy: scale("financial_philosophy", fields.financialPhilosophy),
+            .employmentStatus: scale("employment_status", fields.employmentStatus),
+            .fitnessLevel: scale("fitness_level", fields.fitnessLevel),
+            .zodiac: scale("zodiac", fields.zodiac),
+            .smoking: scale("smoking", fields.smoking),
+            .drinking: scale("drinking", fields.drinking),
+            .tattoos: scale("tattoos", fields.tattoos),
+            .maritalStatus: scale("marital_status", fields.maritalStatus),
+            .pets: scale("pets", fields.pets),
+        ]
+        guard let value = values[self], !value.isEmpty else { return "\u{2014}" }
+        return value
     }
 
     func scale(_ key: String, _ code: UInt32) -> String {
@@ -239,7 +238,7 @@ struct LinkAdoptionControls: View {
         guard preview != nil else { return }
         let submitted = decisions(fields)
         let handle = review
-        perform({ _ = try handle.confirm(choices: submitted) }) { saved = true }
+        perform({ _ = try handle.confirm(choices: submitted) }, success: { saved = true })
     }
 
     private func resume() {
@@ -259,14 +258,20 @@ struct LinkAdoptionControls: View {
             guard opening == ticket else { return }
             busy = false
             switch result {
-            case .success: success()
+            case .success:
+                success()
+
             case .failure(let error):
                 switch error as? LinkReviewError {
-                case .ReviewRequired: needsRefresh = true
+                case .ReviewRequired:
+                    needsRefresh = true
+
                 case .PrivateStateReviewRequired, .EnrollmentAuthorizationRequired,
                     .Revoked, .DeviceNotListed:
                     refused = true
-                default: failed = true
+
+                default:
+                    failed = true
                 }
             }
         }
