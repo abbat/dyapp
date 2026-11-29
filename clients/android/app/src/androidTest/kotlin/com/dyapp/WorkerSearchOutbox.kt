@@ -4,6 +4,7 @@ import android.app.job.JobScheduler
 import android.content.ComponentName
 import android.content.Context
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
 import android.util.Log
 import androidx.test.platform.app.InstrumentationRegistry
 import org.json.JSONObject
@@ -14,6 +15,8 @@ import uniffi.dyapp.ProfileSearcher
 import uniffi.dyapp.SearchOutboxStatus
 import uniffi.dyapp.setTestProfilePowBits
 import java.io.File
+
+private const val SEARCH_WINDOW_LIMIT_MS = 600_000L
 
 /** Prepares a real signed queue and records the native deadline for the reboot assertions. */
 internal class WorkerSearchOutbox(private val context: Context, private val owner: Opened.Ready) {
@@ -74,7 +77,7 @@ internal class WorkerSearchOutbox(private val context: Context, private val owne
         val readyAt = checkpoint.read().getString("readyAt").toLong()
         val readyAtMillis = readyAt * 1_000L
         val remaining = readyAtMillis - System.currentTimeMillis()
-        check(remaining <= 600_000L) { "Unexpected search publication deadline: $readyAt" }
+        check(remaining <= SEARCH_WINDOW_LIMIT_MS) { "Unexpected search publication deadline: $readyAt" }
         Log.i("WorkerSearchOutbox", "Remaining native search window: ${remaining.coerceAtLeast(0)} ms")
         if (awaitEarlyAcknowledgement(readyAtMillis, outbox, signal)) return
         dispatchSearchJob(outbox)
@@ -85,12 +88,15 @@ internal class WorkerSearchOutbox(private val context: Context, private val owne
         outbox: MobileSearchOutbox,
         signal: MailStorageSignal
     ): Boolean {
+        val watchdog = SystemClock.elapsedRealtime() + SEARCH_WINDOW_LIMIT_MS
         while (outbox.status() != SearchOutboxStatus.Idle) {
             // Rust admits this record using Unix time. Recheck it after each wake,
             // including expiry of the wait, because the guest wall clock can move.
             val remaining = deadline - System.currentTimeMillis()
             if (remaining <= 0) return false
-            signal.awaitChange(remaining)
+            val budget = watchdog - SystemClock.elapsedRealtime()
+            check(budget > 0) { "Guest clock did not reach the native search deadline: $deadline" }
+            signal.awaitChange(minOf(remaining, budget))
         }
         return true
     }
