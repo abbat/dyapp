@@ -146,6 +146,8 @@ case "${1:?suite required}" in
                     > "$report_dir/failure.png" 2>/dev/null || true
                 timeout 30 adb -s emulator-5554 shell dumpsys window \
                     > "$report_dir/window.txt" 2>&1 || true
+                timeout 30 adb -s emulator-5554 shell ip route get 10.0.2.2 \
+                    > "$report_dir/loopback-route.txt" 2>&1 || true
                 grep -E 'mCurrentFocus|mFocusedApp' "$report_dir/window.txt" || true
             fi
             timeout 30 adb -s emulator-5554 logcat -d \
