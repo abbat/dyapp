@@ -450,9 +450,9 @@ struct ProfileProofControls: View {
         _ snapshot: PublishedProfileSnapshot,
         preview: ProfilePublicPreview
     ) -> some View {
-        VStack(alignment: .leading) {
-            Text(snapshot.pending ? LocalizedStringKey("profile.publishedPending") : "profile.published")
-                .accessibilityIdentifier(snapshot.pending ? "profile-published-pending" : "profile-published")
+        let key = snapshot.pending ? "profile.publishedPending" : "profile.published"
+        return VStack(alignment: .leading) {
+            Text(LocalizedStringKey(key)).accessibilityIdentifier(key)
             HStack {
                 if !snapshot.pending { Text("profile.publishedVersion") }
                 Text(verbatim: String(snapshot.version))
