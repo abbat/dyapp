@@ -433,8 +433,13 @@ def verify_results(reports: Path, result_bundle: Path, isolated: bool) -> None:
 
 
 IOS_ISOLATED_TESTS = {
-    "first-run-receive": "DYAppUITests/LaunchTests/testFirstRunReceiveOpensNetworkSetup",
-    "incoming-profile-view": "DYAppUITests/ChatsUITests/testReceivedViewFromDistinctPeerWhileSendingDisabled",
+    "first-run-receive": (
+        "DYAppUITests/LaunchTests/testFirstRunReceiveOpensNetworkSetup"
+    ),
+    "incoming-profile-view": (
+        "DYAppUITests/ChatsUITests/"
+        "testReceivedViewFromDistinctPeerWhileSendingDisabled"
+    ),
 }
 
 
