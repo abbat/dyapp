@@ -2660,6 +2660,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   eight-minute steps. Each isolated test runs once so a failure leaves time for diagnostics.
   Their reports are under `apple-results/first-run-receive` and
   `apple-results/incoming-profile-view`.
+  The incoming-profile-view screen ties refresh and navigation to its outer form lifetime so
+  scrolling its rows does not retire the current opening.
 - iOS identity settings show the registry inventory when the selected key is unreadable, provided
   the inventory itself loads. If the removal review or visibility read fails, removal stays disabled.
 - iOS invitation completion updates only the opening that admitted it. Leaving the screen or
