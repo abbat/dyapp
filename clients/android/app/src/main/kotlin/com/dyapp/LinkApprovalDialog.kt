@@ -27,9 +27,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 
 internal val ownerCodeScroll = SemanticsPropertyKey<() -> Int>("OwnerCodeScroll")
-import androidx.compose.ui.window.DialogProperties
 
 @Composable
 internal fun LinkApprovalDialog(session: LinkApprovalSession, identity: String, dismiss: () -> Unit) {
