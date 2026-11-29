@@ -109,13 +109,11 @@
                     throw CocoaError(.fileReadNoSuchFile)
                 }
             }
-            let opening = try session.profileViewOpening(peerId: peer)
-            let submitted: ChatSubmission?
-            do {
+            var submitted: ChatSubmission?
+            // Only a thrown precommit failure can start a fresh opening.
+            try retrying("view commitment") {
+                let opening = try session.profileViewOpening(peerId: peer)
                 submitted = try session.submitProfileView(opening: opening)
-            } catch {
-                NSLog("ChatTestPeer view submission failed: %@", String(describing: error))
-                throw error
             }
             guard let submission = submitted else {
                 throw CocoaError(.fileWriteUnknown)
