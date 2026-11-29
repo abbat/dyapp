@@ -52,6 +52,8 @@ foreground() (
 case "$mode" in
     legacy)
         if ! phase legacy; then
+            timeout 15 adb -s "$serial" shell ip route get "${node%:*}" \
+                > "$report_dir/local-network-legacy-route.txt" 2>&1 || true
             printf 'ERROR Android guest-to-node readiness failed for %s; see %s/local-network-legacy.txt\n' \
                 "$node" "$report_dir" >&2
             exit 1
