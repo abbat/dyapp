@@ -42,7 +42,7 @@ internal fun activateWorkerPeer(ready: Opened.Ready) = ready.connectionChecker()
     PeerTransition("worker node activation").awaitSignal(
         ready = { active },
         advance = { remaining ->
-            val waitMs = minOf(remaining, CHECK_WAIT_MS.toLong()).toUInt()
+            val waitMs = minOf(remaining, CHECK_WAIT_MS).toUInt()
             val rows = checker.run(NetworkSettings(listOf(LOCAL_NODE), ""), waitMs)
             check(rows.all { it is SeedRow.Connected || it is SeedRow.Unreachable }) {
                 "Worker node configuration was rejected: $rows"
