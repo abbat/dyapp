@@ -164,7 +164,12 @@ def keep_crash_reports(reports: "Path") -> "bool":
 
 
 def keep_log(
-    reports: Path, simulator: str | None, name: str, predicate: str, *, window: str = "3h"
+    reports: Path,
+    simulator: str | None,
+    name: str,
+    predicate: str,
+    *,
+    window: str = "3h",
 ) -> None:
     """Save the unified log lines matching predicate as name."""
     spawn = ["xcrun", "simctl", "spawn", simulator] if simulator else []
