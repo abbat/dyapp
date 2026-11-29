@@ -8,7 +8,7 @@ func assertPublishedReadbackSurvivesDraftEdit(_ app: XCUIApplication) {
     XCTAssertTrue(reveal(acceptedName, in: app).label.contains("Published fixture"))
 
     let draftName = app.textFields["profile-name"]
-    revealEditable(draftName, in: app)
+    revealEditable(draftName, in: app, above: true)
     draftName.tap()
     draftName.typeText(" edited")
     XCTAssertEqual(draftName.value as? String, "Published fixture edited")
