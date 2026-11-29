@@ -2667,6 +2667,7 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
 When the main iOS suite fails, CI attempts to export the legacy Hide screenshots that
 were captured before the failure and preserves the original test failure.
 The iOS received-view test waits for the incoming row and then for its profile details.
+The dedicated screen shows the list directly under its navigation title.
 The loaded row remains actionable during a background refresh while it belongs to the current
 profile and is still present in the displayed results.
 The receive form keeps one view container mounted across invitation transitions so that

@@ -48,21 +48,17 @@ struct ReceivedViewsSection: View {
     @State private var rows: [ReceivedProfileView]?
     @State private var busy = false
     @State private var failed = false
-    @State private var expanded = true
     @State private var opening = UUID()
 
     var body: some View {
         let expected = opening
         let context = feed.context
-        DisclosureGroup(
-            "privacy.views.received.title",
-            isExpanded: Binding<Bool>(get: { expanded }, set: { value in setExpanded(value) })
-        ) {
+        Section {
             Text("privacy.views.received.hint").font(.caption)
             if let rows {
                 ForEach(rows, id: \.peerId) { row in
                     Button {
-                        guard let context, feed.isCurrent(context), opening == expected, expanded,
+                        guard let context, feed.isCurrent(context), opening == expected,
                             self.rows?.contains(where: { $0.peerId == row.peerId }) == true
                         else { return }
                         open(row.peerId)
@@ -92,12 +88,11 @@ struct ReceivedViewsSection: View {
             .disabled(busy || context == nil)
             .accessibilityIdentifier("received-views-refresh")
         }
-        // Tag the rows individually so the disclosure group cannot replace their identifiers.
         .task(id: feed.owner) {
-            if expanded, let context { await refresh(context, opening: opening) }
+            if let context { await refresh(context, opening: opening) }
         }
         .onChange(of: feed.version) { _ in
-            guard expanded, let context else { return }
+            guard let context else { return }
             Task { await refresh(context, opening: expected) }
         }
         .onDisappear {
@@ -106,22 +101,11 @@ struct ReceivedViewsSection: View {
         }
     }
 
-    private func setExpanded(_ value: Bool) {
-        guard expanded != value else { return }
-        opening = UUID()
-        busy = false
-        expanded = value
-        if value, let context = feed.context {
-            let expected = opening
-            Task { await refresh(context, opening: expected) }
-        }
-    }
-
     private func refresh(_ context: ChatFeed.Context, opening expected: UUID) async {
-        guard feed.isCurrent(context), opening == expected, expanded, !busy, !Task.isCancelled
+        guard feed.isCurrent(context), opening == expected, !busy, !Task.isCancelled
         else { return }
         busy = true
-        while !Task.isCancelled && expanded {
+        while !Task.isCancelled {
             let version = feed.version
             let result = await feed.call(context) { try $0.receivedProfileViews() }
             guard opening == expected, feed.isCurrent(context) else { return }
