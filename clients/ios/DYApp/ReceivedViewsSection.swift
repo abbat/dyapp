@@ -62,8 +62,7 @@ struct ReceivedViewsSection: View {
             if let rows {
                 ForEach(rows, id: \.peerId) { row in
                     Button {
-                        guard let context, feed.isCurrent(context), opening == expected,
-                            expanded,
+                        guard let context, feed.isCurrent(context), opening == expected, expanded,
                             self.rows?.contains(where: { $0.peerId == row.peerId }) == true
                         else { return }
                         open(row.peerId)
@@ -94,8 +93,8 @@ struct ReceivedViewsSection: View {
             .accessibilityIdentifier("received-views-refresh")
         }
         // Tag the rows individually so the disclosure group cannot replace their identifiers.
-        .task(id: expected) {
-            if expanded, let context { await refresh(context, opening: expected) }
+        .task(id: feed.owner) {
+            if expanded, let context { await refresh(context, opening: opening) }
         }
         .onChange(of: feed.version) { _ in
             guard expanded, let context else { return }
@@ -112,6 +111,10 @@ struct ReceivedViewsSection: View {
         opening = UUID()
         busy = false
         expanded = value
+        if value, let context = feed.context {
+            let expected = opening
+            Task { await refresh(context, opening: expected) }
+        }
     }
 
     private func refresh(_ context: ChatFeed.Context, opening expected: UUID) async {
