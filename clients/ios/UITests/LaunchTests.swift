@@ -50,8 +50,7 @@ final class LaunchTests: XCTestCase {
         let sourceReady = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "enabled == true"), object: start)
         XCTAssertEqual(XCTWaiter.wait(for: [sourceReady], timeout: 10), .completed)
-        reveal(start, in: app).tap()
-        XCTAssertTrue(app.staticTexts["link-receive-waiting"].waitForExistence(timeout: 10))
+        startReceive(start, in: app)
         let code = reveal(app.staticTexts["link-receive-code"], in: app)
         guard ready(code) else { return }
         let firstCode = code.label
@@ -59,8 +58,7 @@ final class LaunchTests: XCTestCase {
         reveal(app.buttons["link-receive-cancel"], in: app).tap()
         XCTAssertTrue(start.waitForExistence(timeout: 10))
         XCTAssertFalse(code.exists)
-        reveal(start, in: app).tap()
-        XCTAssertTrue(app.staticTexts["link-receive-waiting"].waitForExistence(timeout: 10))
+        startReceive(start, in: app)
         let replacement = reveal(code, in: app)
         guard ready(replacement) else { return }
         XCTAssertFalse(replacement.label.isEmpty)
@@ -69,6 +67,14 @@ final class LaunchTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["app-ready"].waitForExistence(timeout: 10))
         XCTAssertEqual(shownPeerId(app), peerID)
         XCTAssertFalse(code.exists)
+    }
+
+    private func startReceive(_ start: XCUIElement, in app: XCUIApplication) {
+        guard ready(reveal(start, in: app, fullyVisible: true)) else { return }
+        start.tap()
+        XCTAssertTrue(
+            app.staticTexts["link-receive-waiting"].waitForExistence(timeout: 10),
+            app.debugDescription)
     }
 
     /// The stored identity key survives a restart: the second launch unwraps the same peer ID.
