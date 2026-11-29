@@ -17,7 +17,23 @@ private extension LinkReviewField {
         case .interests: "profile.interests"
         case .name: "profile.nameRow"
         case .seeking: "profile.seekingTitle"
-        default: LocalizedStringKey("linkReview.field.\(self)")
+        case .birth: "linkReview.field.birth"
+        case .careerStage: "linkReview.field.careerStage"
+        case .company: "linkReview.field.company"
+        case .education: "linkReview.field.education"
+        case .financialPhilosophy: "linkReview.field.financialPhilosophy"
+        case .fitnessLevel: "linkReview.field.fitnessLevel"
+        case .gender: "linkReview.field.gender"
+        case .hasKids: "linkReview.field.hasKids"
+        case .height: "linkReview.field.height"
+        case .income: "linkReview.field.income"
+        case .industry: "linkReview.field.industry"
+        case .location: "linkReview.field.location"
+        case .photos: "linkReview.field.photos"
+        case .profession: "linkReview.field.profession"
+        case .relationshipGoal: "linkReview.field.relationshipGoal"
+        case .wantsMoreKids: "linkReview.field.wantsMoreKids"
+        case .workLifeBalance: "linkReview.field.workLifeBalance"
         }
     }
 
