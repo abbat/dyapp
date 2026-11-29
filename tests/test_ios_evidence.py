@@ -21,6 +21,24 @@ SPEC.loader.exec_module(APPLE)
 
 
 class IosEvidence(unittest.TestCase):
+    def test_export_failure_preserves_the_original_test_failure(self) -> None:
+        reports = ROOT / "build"
+        bundle = ROOT / "tests"
+        failure = RuntimeError("test inventory failed")
+        with (
+            patch.dict(APPLE.os.environ, {"DYAPP_IOS_UI_FIXTURES": "1"}),
+            patch.object(APPLE, "verify_results", side_effect=failure),
+            patch.object(Path, "mkdir"),
+            patch.object(
+                APPLE, "export_search_hide_evidence", side_effect=OSError
+            ) as export,
+            patch.object(APPLE.sys, "stderr"),
+            self.assertRaises(RuntimeError) as caught,
+        ):
+            APPLE.verify_results_with_evidence(reports, bundle, False, "ios")
+        self.assertIs(caught.exception, failure)
+        export.assert_called_once_with(reports / "attachments", bundle)
+
     def test_xctest_budget_accounts_for_job_preparation(self) -> None:
         self.assertEqual(APPLE.xctest_timeout(None, 100), 4200)
         self.assertEqual(APPLE.xctest_timeout("5000", 100), 4200)
