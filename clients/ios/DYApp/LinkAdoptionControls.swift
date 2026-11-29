@@ -147,11 +147,11 @@ struct LinkAdoptionControls: View {
                 if let preview {
                     Text("linkReview.previewTitle").font(.headline)
                     ForEach(fields, id: \.self) { field in
-                        LabeledContent {
+                        VStack(alignment: .leading) {
+                            Text(field.title).font(.headline)
                             Text(verbatim: field.displayValue(preview))
-                        } label: {
-                            Text(field.title)
                         }
+                        .accessibilityElement(children: .combine)
                     }
                     Button("linkReview.save") { save(fields) }
                         .disabled(busy)
