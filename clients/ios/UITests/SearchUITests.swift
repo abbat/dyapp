@@ -101,7 +101,7 @@ final class SearchUITests: XCTestCase {
     /// Tap Search and wait for its finished status; a failed check is reported by the caller.
     private func run(_ app: XCUIApplication) {
         reveal(app.buttons["run-search"], in: app).tap()
-        let status = reveal(app.staticTexts["search-status"], in: app)
+        let status = reveal(app.descendants(matching: .any)["search-status"], in: app)
         XCTAssertEqual(
             XCTWaiter.wait(
                 for: [
@@ -115,7 +115,7 @@ final class SearchUITests: XCTestCase {
     }
 
     private func statusText(_ app: XCUIApplication) -> String {
-        app.staticTexts["search-status"].label
+        reveal(app.descendants(matching: .any)["search-status"], in: app, above: true).label
     }
 
     /// Replaces a filter's text; filters sit above the search button, so drag down to reach them.
