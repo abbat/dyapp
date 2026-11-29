@@ -2664,6 +2664,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   <run> apple-ios build/ai/DIR tests.log flaky.log`, which sends HTTP range requests through
   `gh api`; `DIR/names.txt` then lists every member.
   The isolated first-run receive test captures the last ten minutes of simulator fixture logs.
+The receive form keeps one view container mounted across invitation transitions so that
+changing its rows does not retire the opening that owns the native invitation.
 - A macOS `Form` does not scroll on its own, and a tall one runs off the top of the window. Use
   `ScrollingForm`. CI crashes the macOS app now and then on "more Layout Window passes than there
   are views in the window": a cursor hit test in the display cycle updates SwiftUI's

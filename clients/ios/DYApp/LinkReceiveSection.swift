@@ -30,6 +30,31 @@ struct LinkReceiveSection: View {
 
     var body: some View {
         Section {
+            VStack(alignment: .leading, spacing: 12) { receiveControls }
+                .buttonStyle(.borderless)
+                .onChange(of: feed.owner) { _ in
+                    opening = UUID()
+                    busy = false
+                    _ = invitation?.receiver.cancel()
+                    invitation = nil
+                    destination = nil
+                    review = nil
+                    failed = false
+                    expired = false
+                }
+                .onDisappear {
+                    opening = UUID()
+                    busy = false
+                    _ = invitation?.receiver.cancel()
+                    invitation = nil
+                    destination = nil
+                    review = nil
+                }
+        }
+    }
+
+    private var receiveControls: some View {
+        Group {
             if let destination {
                 destinationControls(destination)
             } else if let invitation {
@@ -61,24 +86,6 @@ struct LinkReceiveSection: View {
             } else if failed {
                 Text("devices.uncertain").font(.caption)
             }
-        }
-        .onChange(of: feed.owner) { _ in
-            opening = UUID()
-            busy = false
-            _ = invitation?.receiver.cancel()
-            invitation = nil
-            destination = nil
-            review = nil
-            failed = false
-            expired = false
-        }
-        .onDisappear {
-            opening = UUID()
-            busy = false
-            _ = invitation?.receiver.cancel()
-            invitation = nil
-            destination = nil
-            review = nil
         }
     }
 
