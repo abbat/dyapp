@@ -83,6 +83,8 @@ private struct ProfileHideControls: View {
                 .disabled(recovering)
                 .accessibilityIdentifier("search-recovery-close")
         }
+        // Keep confirmation and dismissal as separate hit targets inside the Form row.
+        .buttonStyle(.borderless)
     }
 
     private var recoveryStatus: String {
