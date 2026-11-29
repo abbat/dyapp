@@ -75,6 +75,10 @@ final class ProfileUITests: XCTestCase {
         createIdentity(app)
         connectLocalNode(app)
         openProfile(app)
+        let name = app.textFields["profile-name"]
+        revealEditable(name, in: app)
+        name.tap()
+        name.typeText("Published fixture")
         let month = app.textFields["profile-birth-month"]
         revealEditable(month, in: app)
         month.tap()
@@ -84,13 +88,7 @@ final class ProfileUITests: XCTestCase {
         save.tap()
         // Below the keyboard the switch's row is not created, so a wait in place never sees it.
         let adult = reveal(app.switches["profile-confirm-adult"], in: app)
-        XCTAssertEqual(
-            XCTWaiter.wait(
-                for: [
-                    XCTNSPredicateExpectation(
-                        predicate: NSPredicate(format: "enabled == true"), object: adult
-                    )
-                ], timeout: 10), .completed)
+        XCTAssertTrue(ready(adult), adult.debugDescription)
         app.terminate()
         assertRestoredProfile(app, base: base, month: month)
     }
@@ -134,6 +132,8 @@ final class ProfileUITests: XCTestCase {
             XCTAssertTrue(texts.contains(text), "\(texts)")
         }
         XCTAssertFalse(app.staticTexts["profile.publishedPending"].exists)
+        let name = readback.firstMatch.descendants(matching: .any)["preview-name"]
+        XCTAssertTrue(reveal(name, in: app).label.contains("Published fixture"))
         XCTAssertFalse(texts.contains("Birth year (optional)"), "\(texts)")
         assertOrdinaryHideAvailable(app)
         removePublishedIdentity(app)

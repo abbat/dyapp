@@ -457,43 +457,12 @@ struct ProfileProofControls: View {
                 if !snapshot.pending { Text("profile.publishedVersion") }
                 Text(verbatim: String(snapshot.version))
             }
-            if preview.fields.isEmpty
-                && preview.birth == ProfileBirthParts(year: nil, month: nil, day: nil)
-            {
-                Text("profile.noPublicFields")
-            }
-            ForEach(preview.fields, id: \.scaleKey) { field in
-                HStack {
-                    // An interpolated key would look up "profile.field.%@"; concatenate instead.
-                    Text(LocalizedStringKey("profile.field." + field.scaleKey))
-                    Text(
-                        LocalizedStringKey(
-                            "profile.value." + field.scaleKey + "." + field.choiceKey))
-                }
-            }
-            if let year = preview.birth.year { birthRow("profile.birthYear", value: year) }
-            if let month = preview.birth.month { birthRow("profile.birthMonth", value: month) }
-            if let day = preview.birth.day { birthRow("profile.birthDay", value: day) }
-            HStack {
-                Text("profile.age")
-                if let youngest = preview.youngest, let oldest = preview.oldest {
-                    Text(verbatim: youngest == oldest ? String(youngest) : "\(youngest)-\(oldest)")
-                } else {
-                    Text("profile.ageUnknown")
-                }
-            }
+            ProfilePublicRows(preview: preview, draft: snapshot.draft)
             Text("profile.publicDisclosure")
             if preview.birth.year != nil && preview.birth.month != nil && preview.birth.day != nil {
                 Text("profile.fullDateDisclosure")
             }
         }
         .accessibilityIdentifier("profile-published-readback")
-    }
-
-    private func birthRow(_ key: String, value: UInt32) -> some View {
-        HStack {
-            Text(LocalizedStringKey(key))
-            Text(verbatim: String(value))
-        }
     }
 }
