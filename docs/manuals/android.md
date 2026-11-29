@@ -142,6 +142,10 @@ The Android app requires Android 12 or later. There is no Google developer accou
 
 The tagged release workflow builds an unsigned APK without secrets, then signs it in a separate GitHub Actions job using the `android-release` environment. It verifies the APK signature, includes the signed `dyapp-X.Y.Z-android.apk` in `SHA256SUMS` and the release provenance attestation, and publishes it only if signing succeeds. Manual workflow runs build but do not publish or sign. No signed APK is available until the release key and CI secrets below are provisioned and the first tag succeeds.
 
+Before publication, the release job installs the signed APK on a clean Android emulator,
+checks the installed version, and waits for the main activity to launch. The install job uses
+the signed artifact and has no access to the signing key.
+
 ## Private contact notes
 
 Other people's profile pages include a **Private note** editor, even when public profile loading
