@@ -426,7 +426,9 @@ def verify_results(reports: Path, result_bundle: Path, isolated: bool) -> None:
     )
 
 
-def test_selection(platform: str, isolated: bool) -> tuple[list[str], str | None]:
+def test_selection(
+    platform: str, isolated: bool
+) -> tuple[list[str], str | None]:
     deadline = os.environ.get("DYAPP_IOS_TEST_DEADLINE")
     if platform != "ios":
         return [], deadline
