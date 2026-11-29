@@ -25,9 +25,7 @@ struct ReceivedViewsScreen: View {
                 )
                 .id(chat)
             } else {
-                ScrollingForm {
-                    ReceivedViewsSection(feed: feed) { self.profile = $0 }
-                }
+                ReceivedViewsSection(feed: feed) { self.profile = $0 }
             }
         }
         .navigationTitle("privacy.views.received.title")
@@ -51,6 +49,22 @@ struct ReceivedViewsSection: View {
     @State private var opening = UUID()
 
     var body: some View {
+        ScrollingForm { rowsSection }
+            .task(id: feed.owner) {
+                if let context = feed.context { await refresh(context, opening: opening) }
+            }
+            .onChange(of: feed.version) { _ in
+                guard let context = feed.context else { return }
+                let expected = opening
+                Task { await refresh(context, opening: expected) }
+            }
+            .onDisappear {
+                opening = UUID()
+                busy = false
+            }
+    }
+
+    private var rowsSection: some View {
         let expected = opening
         let context = feed.context
         Section {
@@ -87,17 +101,6 @@ struct ReceivedViewsSection: View {
             }
             .disabled(busy || context == nil)
             .accessibilityIdentifier("received-views-refresh")
-        }
-        .task(id: feed.owner) {
-            if let context { await refresh(context, opening: opening) }
-        }
-        .onChange(of: feed.version) { _ in
-            guard let context else { return }
-            Task { await refresh(context, opening: expected) }
-        }
-        .onDisappear {
-            opening = UUID()
-            busy = false
         }
     }
 
