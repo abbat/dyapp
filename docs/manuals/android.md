@@ -33,8 +33,8 @@ preselected. Photo thumbnails have inspectable original references and a retry f
 pixels. **Preview chosen values** does not save; returning preserves the choices. A rejected preview
 keeps its explanation beside the recovery controls and focuses the safe return action. **Save chosen fields**
 saves a local draft, then **Finish device setup** remains a separate action. An unconfirmed save
-requires another fresh comparison. Private-state recovery and owner-authorization screens remain
-planned; runtime/visual acceptance is still required.
+requires another fresh comparison. Recovery for older private-state imports and renewed owner
+authorization for uncertain enrollments are deferred beyond v0.0.1.
 
 On the phone that already holds the profile, open **Settings → Account → Devices → Link a new
 device…** and paste the receiving device’s complete code. **Continue** only prepares confirmation;
