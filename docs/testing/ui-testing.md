@@ -2652,6 +2652,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
 - A push cancels the running `ci`, so hold it while a run is the evidence you are waiting for.
   The iOS job reserves its last ten minutes for diagnostics and artifact upload by capping XCTest
   at a deadline set before checkout. The XCTest subprocess also has its own 70-minute ceiling.
+  While first-run receive is under repair, its required XCTest runs after the main suite in a
+  separate eight-minute step, with reports under `apple-results/first-run-receive`.
 - iOS identity settings show the registry inventory when the selected key is unreadable, provided
   the inventory itself loads. If the removal review or visibility read fails, removal stays disabled.
 - iOS invitation completion updates only the opening that admitted it. Leaving the screen or

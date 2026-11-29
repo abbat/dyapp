@@ -379,132 +379,7 @@ def xctest_timeout(deadline: str | None, now: float) -> float:
     return remaining
 
 
-def main() -> None:
-    if os.environ.get("GITHUB_ACTIONS") != "true":
-        raise RuntimeError("Native Apple tests require approved macOS CI")
-    platform = os.environ["APP_PLATFORM"]
-    if platform not in ("ios", "macos"):
-        raise ValueError(f"Unsupported Apple platform: {platform}")
-    reports = Path(os.environ["RUNNER_TEMP"]) / "apple-results"
-    reports.mkdir(parents=True, exist_ok=True)
-    os.environ["DYAPP_CHECK_LOG_DIR"] = str(reports / "check-output")
-    derived = reports / "DerivedData"
-    common = [
-        "xcodebuild",
-        "-project",
-        f"clients/{platform}/DYApp.xcodeproj",
-        "-scheme",
-        "DYApp",
-        "-derivedDataPath",
-        str(derived),
-    ]
-    if platform == "ios" and os.environ.get("DYAPP_IOS_UI_FIXTURES") == "1":
-        common.append("OTHER_SWIFT_FLAGS=$(inherited) -DIOS_UI_FIXTURES")
-    unsigned = ["CODE_SIGNING_ALLOWED=NO"]
-    build = common + unsigned
-    # The iOS Simulator refuses an unsigned app the Keychain (OSStatus
-    # -34018); an ad-hoc signature gives it an application identifier.
-    # macOS uses the login keychain unsigned.
-    test = common + (
-        ["CODE_SIGNING_ALLOWED=YES", "CODE_SIGN_IDENTITY=-"]
-        if platform == "ios"
-        else unsigned
-    )
-    simulator = None
-    run(["xcodebuild", "-version"], reports / "xcode-version.txt")
-    if platform == "ios":
-        run(
-            build + ["-destination", "generic/platform=iOS", "build"],
-            reports / "device-build.log",
-        )
-        devices = json.loads(
-            subprocess.check_output(
-                ["xcrun", "simctl", "list", "devices", "available", "--json"],
-                text=True,
-            )
-        )
-        candidates = [
-            device
-            for runtime, values in devices["devices"].items()
-            if ".iOS-" in runtime
-            for device in values
-            if device.get("isAvailable")
-            if device["name"].startswith("iPhone")
-        ]
-        if not candidates:
-            raise RuntimeError(
-                "No available iPhone simulator; required suite cannot skip"
-            )
-        device = sorted(candidates, key=lambda item: item["name"])[0]
-        simulator = device["udid"]
-        destination = (
-            f"platform=iOS Simulator,id={simulator},arch={os.uname().machine}"
-        )
-    else:
-        run(
-            build
-            + [
-                "-destination",
-                "generic/platform=macOS",
-                "ARCHS=arm64 x86_64",
-                "ONLY_ACTIVE_ARCH=NO",
-                "build",
-            ],
-            reports / "universal-build.log",
-        )
-        destination = f"platform=macOS,arch={os.uname().machine}"
-    result_bundle = reports / f"{platform}.xcresult"
-    try:
-        with local_node(reports), silent_endpoint():
-            # Ends before the job's limit, which would skip the upload of
-            # everything that says why the tests ran so long.
-            run(
-                test
-                + [
-                    "-destination",
-                    destination,
-                    "-parallel-testing-enabled",
-                    "NO",
-                    "-retry-tests-on-failure",
-                    "-test-iterations",
-                    "3",
-                    # One wedged test must fail alone, or it takes all
-                    # of the time limit below and no results are left.
-                    "-test-timeouts-enabled",
-                    "YES",
-                    "-default-test-execution-time-allowance",
-                    "600",
-                    "-resultBundlePath",
-                    str(result_bundle),
-                    "test",
-                ],
-                reports / "tests.log",
-                timeout=xctest_timeout(
-                    os.environ.get("DYAPP_IOS_TEST_DEADLINE"), time.time()
-                ),
-            )
-    except RuntimeError as error:
-        failures = failed_test_summary(result_bundle, reports)
-        raise RuntimeError("\n".join([*failures, str(error)])) from error
-    finally:
-        # Native fixture NSLog reaches neither tests.log nor the xcresult.
-        keep_log(
-            reports,
-            simulator,
-            "chat-peer.log",
-            'eventMessage CONTAINS "ChatTestPeer" OR '
-            'eventMessage BEGINSWITH "LinkReceive "',
-        )
-        # A crash report lacks an uncaught exception's reason; the log has it.
-        if keep_crash_reports(reports):
-            keep_log(
-                reports,
-                simulator,
-                "app-errors.log",
-                'process == "DYApp" AND (messageType == error OR '
-                "messageType == fault OR "
-                'eventMessage CONTAINS[c] "exception")',
-            )
+def verify_results(reports: Path, result_bundle: Path, isolated: bool) -> None:
     summary = subprocess.check_output(
         [
             "xcrun",
@@ -523,6 +398,7 @@ def main() -> None:
             "python3",
             "tests/scripts/check-apple-results.py",
             str(reports / "summary.json"),
+            *(["--single"] if isolated else []),
         ],
         reports / "inventory.log",
     )
@@ -548,13 +424,161 @@ def main() -> None:
         ],
         reports / "flaky.log",
     )
+
+
+def test_selection(platform: str, isolated: bool) -> tuple[list[str], str | None]:
+    deadline = os.environ.get("DYAPP_IOS_TEST_DEADLINE")
+    if platform != "ios":
+        return [], deadline
+    receive = "DYAppUITests/LaunchTests/testFirstRunReceiveOpensNetworkSetup"
+    selector = "-only-testing" if isolated else "-skip-testing"
+    if deadline and not isolated:
+        deadline = str(int(deadline) - 8 * 60)
+    return [f"{selector}:{receive}"], deadline
+
+
+def ios_destination() -> tuple[str, str]:
+    devices = json.loads(
+        subprocess.check_output(
+            ["xcrun", "simctl", "list", "devices", "available", "--json"],
+            text=True,
+        )
+    )
+    candidates = [
+        device
+        for runtime, values in devices["devices"].items()
+        if ".iOS-" in runtime
+        for device in values
+        if device.get("isAvailable")
+        if device["name"].startswith("iPhone")
+    ]
+    if not candidates:
+        raise RuntimeError(
+            "No available iPhone simulator; required suite cannot skip"
+        )
+    device = sorted(candidates, key=lambda item: item["name"])[0]
+    simulator = device["udid"]
+    destination = (
+        f"platform=iOS Simulator,id={simulator},arch={os.uname().machine}"
+    )
+    return simulator, destination
+
+
+def main() -> None:
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        raise RuntimeError("Native Apple tests require approved macOS CI")
+    platform = os.environ["APP_PLATFORM"]
+    if platform not in ("ios", "macos"):
+        raise ValueError(f"Unsupported Apple platform: {platform}")
+    isolated = os.environ.get("DYAPP_IOS_RECEIVE_ONLY") == "1"
+    root = Path(os.environ["RUNNER_TEMP"]) / "apple-results"
+    reports = root / "first-run-receive" if isolated else root
+    reports.mkdir(parents=True, exist_ok=True)
+    os.environ["DYAPP_CHECK_LOG_DIR"] = str(reports / "check-output")
+    derived = root / "DerivedData"
+    common = [
+        "xcodebuild",
+        "-project",
+        f"clients/{platform}/DYApp.xcodeproj",
+        "-scheme",
+        "DYApp",
+        "-derivedDataPath",
+        str(derived),
+    ]
+    if platform == "ios" and os.environ.get("DYAPP_IOS_UI_FIXTURES") == "1":
+        common.append("OTHER_SWIFT_FLAGS=$(inherited) -DIOS_UI_FIXTURES")
+    unsigned = ["CODE_SIGNING_ALLOWED=NO"]
+    build = common + unsigned
+    # The iOS Simulator refuses an unsigned app the Keychain (OSStatus
+    # -34018); an ad-hoc signature gives it an application identifier.
+    # macOS uses the login keychain unsigned.
+    test = common + (
+        ["CODE_SIGNING_ALLOWED=YES", "CODE_SIGN_IDENTITY=-"]
+        if platform == "ios"
+        else unsigned
+    )
+    simulator = None
+    run(["xcodebuild", "-version"], reports / "xcode-version.txt")
+    if platform == "ios":
+        if not isolated:
+            run(
+                build + ["-destination", "generic/platform=iOS", "build"],
+                reports / "device-build.log",
+            )
+        simulator, destination = ios_destination()
+    else:
+        run(
+            build
+            + [
+                "-destination",
+                "generic/platform=macOS",
+                "ARCHS=arm64 x86_64",
+                "ONLY_ACTIVE_ARCH=NO",
+                "build",
+            ],
+            reports / "universal-build.log",
+        )
+        destination = f"platform=macOS,arch={os.uname().machine}"
+    result_bundle = reports / f"{platform}.xcresult"
+    selection, deadline = test_selection(platform, isolated)
+    try:
+        with local_node(reports), silent_endpoint():
+            # Ends before the job's limit, which would skip the upload of
+            # everything that says why the tests ran so long.
+            run(
+                test
+                + selection
+                + [
+                    "-destination",
+                    destination,
+                    "-parallel-testing-enabled",
+                    "NO",
+                    "-retry-tests-on-failure",
+                    "-test-iterations",
+                    "3",
+                    # One wedged test must fail alone, or it takes all
+                    # of the time limit below and no results are left.
+                    "-test-timeouts-enabled",
+                    "YES",
+                    "-default-test-execution-time-allowance",
+                    "600",
+                    "-resultBundlePath",
+                    str(result_bundle),
+                    "test",
+                ],
+                reports / "tests.log",
+                timeout=xctest_timeout(deadline, time.time()),
+            )
+    except RuntimeError as error:
+        failures = failed_test_summary(result_bundle, reports)
+        raise RuntimeError("\n".join([*failures, str(error)])) from error
+    finally:
+        # Native fixture NSLog reaches neither tests.log nor the xcresult.
+        keep_log(
+            reports,
+            simulator,
+            "chat-peer.log",
+            'eventMessage CONTAINS "ChatTestPeer" OR '
+            'eventMessage BEGINSWITH "LinkReceive "',
+        )
+        # A crash report lacks an uncaught exception's reason; the log has it.
+        if keep_crash_reports(reports):
+            keep_log(
+                reports,
+                simulator,
+                "app-errors.log",
+                'process == "DYApp" AND (messageType == error OR '
+                "messageType == fault OR "
+                'eventMessage CONTAINS[c] "exception")',
+            )
+    verify_results(reports, result_bundle, isolated)
     apps = list((derived / "Build" / "Products").glob("*/DYApp.app"))
     if not apps:
         raise RuntimeError("Application artifact missing")
     (reports / "artifacts.json").write_text(
         json.dumps([str(path) for path in apps])
     )
-    if platform == "ios":
+    if platform == "ios" and not isolated:
         export_ios_evidence(reports, result_bundle, apps, destination)
     print(f"{platform}: application artifacts and native tests verified")
 

@@ -301,9 +301,18 @@ jobs:
           "$RUNNER_TEMP/xcodegen/xcodegen/bin/xcodegen" generate --spec "clients/${{ matrix.platform }}/project.yml" --project "clients/${{ matrix.platform }}"
       - name: test
         if: matrix.platform == 'ios'
+        id: apple-test
         env:
           APP_PLATFORM: ${{ matrix.platform }}
           DYAPP_IOS_UI_FIXTURES: '1'
+        run: bash tests/scripts/apple-test-in-ci.sh
+      - name: first-run receive test
+        if: ${{ !cancelled() && matrix.platform == 'ios' && steps.apple-test.outcome != 'skipped' }}
+        timeout-minutes: 8
+        env:
+          APP_PLATFORM: ios
+          DYAPP_IOS_UI_FIXTURES: '1'
+          DYAPP_IOS_RECEIVE_ONLY: '1'
         run: bash tests/scripts/apple-test-in-ci.sh
       - name: Tauri macOS tests
         if: matrix.platform == 'macos'
