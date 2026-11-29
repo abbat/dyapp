@@ -23,5 +23,6 @@ grep -E '^[[:space:]]*versionName=' <<< "$installed" |
     tr -d '[:blank:]' | grep -Fxq "versionName=$version"
 
 launch=$(timeout 60 "${adb_device[@]}" shell am start -W -n "$app/$app.MainActivity")
+printf '%s\n' "$launch"
 grep -Fxq 'Status: ok' <<< "$launch"
 grep -Fxq -e "Activity: $app/.MainActivity" -e "Activity: $app/$app.MainActivity" <<< "$launch"
