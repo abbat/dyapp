@@ -164,7 +164,7 @@ def keep_crash_reports(reports: "Path") -> "bool":
 
 
 def keep_log(
-    reports: Path, simulator: str | None, name: str, predicate: str
+    reports: Path, simulator: str | None, name: str, predicate: str, *, window: str = "3h"
 ) -> None:
     """Save the unified log lines matching predicate as name."""
     spawn = ["xcrun", "simctl", "spawn", simulator] if simulator else []
@@ -176,7 +176,7 @@ def keep_log(
                     "log",
                     "show",
                     "--last",
-                    "3h",
+                    window,
                     "--style",
                     "compact",
                     "--predicate",
@@ -562,6 +562,7 @@ def main() -> None:
             "chat-peer.log",
             'eventMessage CONTAINS "ChatTestPeer" OR '
             'eventMessage BEGINSWITH "LinkReceive "',
+            window="10m" if isolated else "3h",
         )
         # A crash report lacks an uncaught exception's reason; the log has it.
         if keep_crash_reports(reports):

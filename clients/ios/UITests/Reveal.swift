@@ -69,7 +69,9 @@ func ready(_ control: XCUIElement, timeout: TimeInterval = 10) -> Bool {
                     format: "exists == true AND enabled == true AND hittable == true"),
                 object: control)
         ], timeout: timeout)
-    XCTAssertEqual(result, .completed, "Control not ready: \(control.identifier)")
+    if result != .completed {
+        XCTFail("Control not ready: \(control)")
+    }
     return result == .completed
 }
 

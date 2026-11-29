@@ -110,7 +110,14 @@
                 }
             }
             let opening = try session.profileViewOpening(peerId: peer)
-            guard let submission = try session.submitProfileView(opening: opening) else {
+            let submitted: ChatSubmission?
+            do {
+                submitted = try session.submitProfileView(opening: opening)
+            } catch {
+                NSLog("ChatTestPeer view submission failed: %@", String(describing: error))
+                throw error
+            }
+            guard let submission = submitted else {
                 throw CocoaError(.fileWriteUnknown)
             }
             if case .queued = submission {
