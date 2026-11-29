@@ -449,7 +449,8 @@ def test_selection(
     if not deadline:
         return [], None
     deadline = str(int(deadline) - 16 * 60)
-    return [f"-skip-testing:{test}" for test in IOS_ISOLATED_TESTS.values()], deadline
+    skipped = [f"-skip-testing:{test}" for test in IOS_ISOLATED_TESTS.values()]
+    return skipped, deadline
 
 
 def ios_destination() -> tuple[str, str]:
