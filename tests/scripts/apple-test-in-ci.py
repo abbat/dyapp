@@ -567,7 +567,9 @@ def main() -> None:
             )
     except RuntimeError as error:
         failures = failed_test_summary(result_bundle, reports)
-        export_partial_ios_evidence(reports, result_bundle, bool(isolated), platform)
+        export_partial_ios_evidence(
+            reports, result_bundle, bool(isolated), platform
+        )
         raise RuntimeError("\n".join([*failures, str(error)])) from error
     finally:
         # Native fixture NSLog reaches neither tests.log nor the xcresult.
@@ -589,7 +591,9 @@ def main() -> None:
                 "messageType == fault OR "
                 'eventMessage CONTAINS[c] "exception")',
             )
-    verify_results_with_evidence(reports, result_bundle, bool(isolated), platform)
+    verify_results_with_evidence(
+        reports, result_bundle, bool(isolated), platform
+    )
     apps = list((derived / "Build" / "Products").glob("*/DYApp.app"))
     if not apps:
         raise RuntimeError("Application artifact missing")
