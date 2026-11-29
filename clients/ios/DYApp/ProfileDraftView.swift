@@ -117,7 +117,7 @@ struct ProfileDraftView: View {
     @State private var loadedIdentity: String?
     @State private var saveTicket: UUID?
     @State private var isSaving = false
-    @State private var hasSavedDraft = false
+    @State private var savedDraft: ProfileDraft?
     @State private var confirmedAdult = false
     @State private var confirmedPublic = false
     @State private var publishBlock: String?
@@ -133,6 +133,7 @@ struct ProfileDraftView: View {
     #endif
 
     private var editorIdentity: String { candidate.location.marker + ":" + peerId }
+    private var hasSavedDraft: Bool { savedDraft != nil }
 
     private var hasUnsavedEdits: Bool {
         values != savedValues || country != savedCountry || birthYear != savedBirthYear
@@ -217,6 +218,7 @@ struct ProfileDraftView: View {
                 ProfileProofControls(
                     candidate: candidate, peerId: peerId, canPrepare: { canPrepareProof },
                     attested: confirmedAdult, resetToken: profileRevision,
+                    savedDraft: savedDraft, hasUnsavedEdits: hasUnsavedEdits,
                     isSolving: $isSolving, clearConfirmations: clearConfirmations
                 ).id(editorIdentity)
             }
@@ -256,7 +258,7 @@ extension ProfileDraftView {
         isLoading = true
         readFailed = false
         status = ""
-        hasSavedDraft = false
+        savedDraft = nil
         values = [:]
         savedValues = [:]
         country = ""
@@ -291,7 +293,7 @@ extension ProfileDraftView {
         switch result {
         case .loaded(let decoded):
             if let decoded {
-                hasSavedDraft = true
+                savedDraft = decoded
                 values = decoded.values.filter { !ProfileBirthParts.keys.contains($0.key) }
                 country = decoded.country
                 savedCountry = country
@@ -351,7 +353,7 @@ extension ProfileDraftView {
             if refusal == nil {
                 extras = ProfileExtraInputs(draft: draft, unchangedInterests: savedExtras.interests)
                 savedExtras = extras
-                hasSavedDraft = true
+                savedDraft = draft
                 savedValues = values
                 savedCountry = country
                 savedBirthYear = birthYear

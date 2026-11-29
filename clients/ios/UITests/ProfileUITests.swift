@@ -131,9 +131,7 @@ final class ProfileUITests: XCTestCase {
         for text in ["Published profile verified", "1", "5"] {
             XCTAssertTrue(texts.contains(text), "\(texts)")
         }
-        XCTAssertFalse(app.staticTexts["profile.publishedPending"].exists)
-        let name = readback.firstMatch.descendants(matching: .any)["preview-name"]
-        XCTAssertTrue(reveal(name, in: app).label.contains("Published fixture"))
+        assertPublishedReadbackSurvivesDraftEdit(app)
         XCTAssertFalse(texts.contains("Birth year (optional)"), "\(texts)")
         assertOrdinaryHideAvailable(app)
         removePublishedIdentity(app)

@@ -238,6 +238,8 @@ struct ProfileProofControls: View {
     let canPrepare: @MainActor () -> Bool
     let attested: Bool
     let resetToken: Int
+    let savedDraft: ProfileDraft?
+    let hasUnsavedEdits: Bool
     @Binding var isSolving: Bool
     let clearConfirmations: @MainActor () -> Void
 
@@ -297,7 +299,7 @@ struct ProfileProofControls: View {
             }
             ProfileHideControls(
                 candidate: candidate, peerId: peerId, publishedVersion: published?.version,
-                disabled: isSolving || isPublishing, onHidden: resetProofState
+                disabled: isSolving || isPublishing, onHidden: clearPublication
             )
             .id(candidate.location.marker + ":" + peerId)
         }
@@ -321,6 +323,11 @@ struct ProfileProofControls: View {
         proofFailed = false
         nextNonce = 0
         publishErrorKey = nil
+    }
+
+    @MainActor
+    private func clearPublication() {
+        resetProofState()
         published = nil
         publishedPreview = nil
     }
@@ -450,11 +457,12 @@ struct ProfileProofControls: View {
         _ snapshot: PublishedProfileSnapshot,
         preview: ProfilePublicPreview
     ) -> some View {
-        let key = snapshot.pending ? "profile.publishedPending" : "profile.published"
+        let pending = snapshot.pending || hasUnsavedEdits || savedDraft != snapshot.draft
+        let key = pending ? "profile.publishedPending" : "profile.published"
         return VStack(alignment: .leading) {
             Text(LocalizedStringKey(key)).accessibilityIdentifier(key)
             HStack {
-                if !snapshot.pending { Text("profile.publishedVersion") }
+                if !pending { Text("profile.publishedVersion") }
                 Text(verbatim: String(snapshot.version))
             }
             ProfilePublicRows(preview: preview, draft: snapshot.draft)

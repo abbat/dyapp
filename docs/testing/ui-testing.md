@@ -524,7 +524,8 @@ The recovery metadata refresh also preserves the accepted notice when its readba
 published version nor a hidden profile.
 
 The iOS publication readback renders the public preview rows from the accepted snapshot.
-The editor can retain a newer local draft while the readback shows the accepted version.
+The accepted version stays visible while later edits are pending, including after a local save.
+The Hide action clears the accepted readback.
 
 The native iOS debug CI enables `DYAPP_IOS_UI_FIXTURES=1` for Swift binding generation, the
 linked Rust core and XCTest. The legacy search Hide fixture creates a fresh isolated identity
