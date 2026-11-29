@@ -5,16 +5,18 @@ mod target_choices;
 
 #[test]
 fn refused_photo_forward_keeps_the_source_and_stages_nothing() {
-    let f = Fixture::new();
-    let request = f.request();
-    let (attachment, _) = crate::attachment::seal(b"original").unwrap();
+    let mut f = Fixture::new();
+    let (mut attachment, _) = crate::attachment::seal(b"original").unwrap();
+    attachment.mime = "image/jpeg".into();
+    attachment.width = 1;
+    attachment.height = 1;
     let id = [8; 16];
     assert!(f
         .store
         .record_chat_attachment(
             crate::store::messages::VerifiedChatSender {
-                group: request.group,
-                author: request.author,
+                group: &f.key.group,
+                author: &f.key.author,
                 device: &[3; 32],
             },
             &crate::chat::Body::Attachment(crate::chat::AttachmentMessage {
@@ -25,7 +27,10 @@ fn refused_photo_forward_keeps_the_source_and_stages_nothing() {
             true,
         )
         .unwrap());
-    let photo = Source { id: &id, ..request };
+    let photo = Source {
+        id: &id,
+        ..f.request()
+    };
     assert!(matches!(
         prepare_photo(&f.store, photo, &f.source),
         Err(Error::InvalidTarget)
