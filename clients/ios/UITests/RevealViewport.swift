@@ -11,7 +11,9 @@ func revealViewport(_ snapshot: (any XCUIElementSnapshot)?) -> CGRect {
     func first(_ type: XCUIElement.ElementType, in node: any XCUIElementSnapshot) -> (
         any XCUIElementSnapshot
     )? {
-        if node.elementType == type { return node }
+        if node.elementType == type, !node.frame.isEmpty, node.frame.intersects(snapshot.frame) {
+            return node
+        }
         for child in node.children {
             if let match = first(type, in: child) { return match }
         }
