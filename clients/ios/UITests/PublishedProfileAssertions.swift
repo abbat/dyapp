@@ -11,7 +11,7 @@ func assertPublishedReadbackSurvivesDraftEdit(_ app: XCUIApplication) {
     revealEditable(draftName, in: app)
     draftName.tap()
     draftName.typeText(" edited")
-    XCTAssertTrue((draftName.value as? String)?.contains(" edited") == true)
+    XCTAssertEqual(draftName.value as? String, "Published fixture edited")
     XCTAssertTrue(reveal(pending, in: app).exists)
 
     reveal(app.buttons["profile-save"], in: app).tap()
