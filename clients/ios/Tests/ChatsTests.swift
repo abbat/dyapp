@@ -55,6 +55,24 @@ final class ChatsTests: XCTestCase {
         XCTAssertTrue(try session.chatRows().isEmpty)
     }
 
+    func testLinkComparisonRefusesAnotherOwnerWithoutOpeningTheirStorage() throws {
+        let root = try identitySlotTestRoot()
+        let store = IdentitySlotStore(root: root)
+        let original = try store.create()
+        let other = try store.create()
+        let id = original.slot.id.uuidString.lowercased()
+        let review = MobileLinkRecovery(
+            registry: store.registry, id: id, expectedPeer: other.peerId,
+            store: PlatformKeyStore.forSlot(original.slot.id).requiringExistingKey())
+
+        XCTAssertThrowsError(try review.prepare())
+        let directory = root.appendingPathComponent("profiles").appendingPathComponent(id)
+        XCTAssertFalse(
+            FileManager.default.fileExists(
+                atPath: directory.appendingPathComponent("client.db").path))
+        XCTAssertEqual(try store.open(original.slot).peerId(), original.peerId)
+    }
+
     func testContactLabelPrefersTheLocalNameAndMarksAPublicOne() {
         let view = { (name: String, verified: Bool?) in
             ContactNameView(peerId: "peer123456", name: name, verified: verified, photo: Data())
