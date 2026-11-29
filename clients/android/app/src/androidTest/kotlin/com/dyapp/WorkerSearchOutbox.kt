@@ -4,7 +4,6 @@ import android.app.job.JobScheduler
 import android.content.ComponentName
 import android.content.Context
 import android.os.ParcelFileDescriptor
-import android.os.SystemClock
 import android.util.Log
 import androidx.test.platform.app.InstrumentationRegistry
 import org.json.JSONObject
@@ -73,11 +72,11 @@ internal class WorkerSearchOutbox(private val context: Context, private val owne
 
     private fun requestDelivery(outbox: MobileSearchOutbox, signal: MailStorageSignal) {
         val readyAt = checkpoint.read().getString("readyAt").toLong()
-        val remaining = readyAt * 1_000L - System.currentTimeMillis()
+        val readyAtMillis = readyAt * 1_000L
+        val remaining = readyAtMillis - System.currentTimeMillis()
         check(remaining <= 600_000L) { "Unexpected search publication deadline: $readyAt" }
         Log.i("WorkerSearchOutbox", "Remaining native search window: ${remaining.coerceAtLeast(0)} ms")
-        val deadline = SystemClock.elapsedRealtime() + remaining.coerceAtLeast(0)
-        if (awaitEarlyAcknowledgement(deadline, outbox, signal)) return
+        if (awaitEarlyAcknowledgement(readyAtMillis, outbox, signal)) return
         dispatchSearchJob(outbox)
     }
 
@@ -87,7 +86,9 @@ internal class WorkerSearchOutbox(private val context: Context, private val owne
         signal: MailStorageSignal
     ): Boolean {
         while (outbox.status() != SearchOutboxStatus.Idle) {
-            val remaining = deadline - SystemClock.elapsedRealtime()
+            // Rust admits this record using Unix time. Recheck it after each wake,
+            // including expiry of the wait, because the guest wall clock can move.
+            val remaining = deadline - System.currentTimeMillis()
             if (remaining <= 0) return false
             signal.awaitChange(remaining)
         }
