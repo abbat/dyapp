@@ -40,8 +40,8 @@ private extension LinkReviewField {
         case .workLifeBalance: value = profile.workLifeBalance
         case .birth:
             value = [fields.birthYear, fields.birthMonth, fields.birthDay]
-                .map { $0.map(String.init) ?? "—" }.joined(separator: " / ")
-        case .height: value = fields.height.map(String.init) ?? "—"
+                .map { $0.map(String.init) ?? "\u{2014}" }.joined(separator: " / ")
+        case .height: value = fields.height.map(String.init) ?? "\u{2014}"
         case .about: value = fields.about
         case .seeking:
             value = [
@@ -64,11 +64,11 @@ private extension LinkReviewField {
         case .maritalStatus: value = scale("marital_status", fields.maritalStatus)
         case .pets: value = scale("pets", fields.pets)
         }
-        return value.isEmpty ? "—" : value
+        return value.isEmpty ? "\u{2014}" : value
     }
 
     func scale(_ key: String, _ code: UInt32) -> String {
-        guard code != 0 else { return "—" }
+        guard code != 0 else { return "\u{2014}" }
         guard
             let choice = profileScales().first(where: { $0.key == key })?.choices.first(
                 where: { $0.code == code })
@@ -77,21 +77,21 @@ private extension LinkReviewField {
     }
 
     func location(_ fields: PublicProfileDraft) -> String {
-        let country = fields.country.isEmpty ? "—" : countryName(fields.country)
+        let country = fields.country.isEmpty ? "\u{2014}" : countryName(fields.country)
         let place =
             UInt32(fields.place).flatMap {
                 placeName(country: fields.country, id: $0, lang: placeLang())
             }.map(placeLabel) ?? fields.place
-        return [country, place.isEmpty ? "—" : place].joined(separator: " / ")
+        return [country, place.isEmpty ? "\u{2014}" : place].joined(separator: " / ")
     }
 
     func flag(_ value: Bool?) -> String {
-        guard let value else { return "—" }
+        guard let value else { return "\u{2014}" }
         return value ? String(localized: "linkReview.yes") : String(localized: "linkReview.no")
     }
 
     func range<T: BinaryInteger>(_ from: T?, _ to: T?) -> String {
-        [from, to].map { $0.map(String.init) ?? "—" }.joined(separator: " / ")
+        [from, to].map { $0.map(String.init) ?? "\u{2014}" }.joined(separator: " / ")
     }
 }
 
