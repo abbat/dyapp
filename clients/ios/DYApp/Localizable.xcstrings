@@ -4945,6 +4945,22 @@
         }
       }
     },
+    "profile.publishedPending": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publication verified; newer local changes remain unpublished. Accepted version:"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Публикация проверена; более новые локальные правки ещё не опубликованы. Принятая версия:"
+          }
+        }
+      }
+    },
     "profile.publishedVersion": {
       "localizations": {
         "en": {

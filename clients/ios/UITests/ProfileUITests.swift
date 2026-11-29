@@ -133,6 +133,7 @@ final class ProfileUITests: XCTestCase {
         for text in ["Published profile verified", "1", "5"] {
             XCTAssertTrue(texts.contains(text), "\(texts)")
         }
+        XCTAssertFalse(app.staticTexts["profile-published-pending"].exists)
         XCTAssertFalse(texts.contains("Birth year (optional)"), "\(texts)")
         assertOrdinaryHideAvailable(app)
         removePublishedIdentity(app)

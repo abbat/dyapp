@@ -10,6 +10,13 @@ struct IdentityInventoryRow: Identifiable, Sendable {
 struct PublishedProfileSnapshot: Sendable {
     let version: UInt64
     let draft: ProfileDraft
+    let pending: Bool
+
+    init(_ result: ProfilePublished) {
+        version = result.version
+        draft = ProfileRustDraftStore.values(from: result.draft)
+        pending = result.pending
+    }
 }
 
 /// Bridge to the Rust core (`rust/ffi`) through its generated UniFFI bindings.
@@ -222,9 +229,7 @@ enum RustBridge {
                 try session.publishProfile(attested: attested)
             }
         }
-        return PublishedProfileSnapshot(
-            version: result.version,
-            draft: ProfileRustDraftStore.values(from: result.draft))
+        return PublishedProfileSnapshot(result)
     }
 
     static func searchRecovery(for candidate: IdentityCandidate, peerId: String) throws

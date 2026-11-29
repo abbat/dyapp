@@ -2,6 +2,19 @@
 import XCTest
 
 final class BoundProofTests: XCTestCase {
+    func testPublishedPreviewUsesTheAcceptedDraftAndSharedPendingState() throws {
+        let accepted = try ProfileRustDraftStore.record(from: ProfileDraft(name: "Accepted"))
+        let current = try ProfileRustDraftStore.record(from: ProfileDraft(name: "New local name"))
+        let result = ProfilePublished(
+            draft: accepted, version: 7, currentDraft: current, currentVersion: 8,
+            hidden: false, pending: true)
+
+        let snapshot = PublishedProfileSnapshot(result)
+        XCTAssertEqual(snapshot.version, 7)
+        XCTAssertEqual(snapshot.draft.name, "Accepted")
+        XCTAssertTrue(snapshot.pending)
+    }
+
     func testAnIdleProofCannotOpenStorageAfterItsSlotBecomesIncomplete() async throws {
         let root = try identitySlotTestRoot()
         let store = IdentitySlotStore(root: root, legacyStore: .forSlot(UUID()))

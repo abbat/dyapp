@@ -451,10 +451,16 @@ struct ProfileProofControls: View {
         preview: ProfilePublicPreview
     ) -> some View {
         VStack(alignment: .leading) {
-            Text("profile.published")
-            HStack {
-                Text("profile.publishedVersion")
+            if snapshot.pending {
+                Text("profile.publishedPending")
+                    .accessibilityIdentifier("profile-published-pending")
                 Text(verbatim: String(snapshot.version))
+            } else {
+                Text("profile.published")
+                HStack {
+                    Text("profile.publishedVersion")
+                    Text(verbatim: String(snapshot.version))
+                }
             }
             if preview.fields.isEmpty
                 && preview.birth == ProfileBirthParts(year: nil, month: nil, day: nil)

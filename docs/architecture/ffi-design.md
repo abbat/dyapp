@@ -1037,6 +1037,10 @@ authority returns `Failure::DirectoryAuthorityRequired`. A genuinely new account
 directory or prior/link evidence can list its original first device. `Failure::LinkPending` requires
 original-session link completion before publishing fields; a field-save click cannot complete or renew
 enrollment. Device listing counters advance only from verified ordinary membership/publication.
+iOS uses the verified publication draft and version for its public readback preview. A pending
+outcome adds a localized notice that newer local edits remain unpublished. Publication completion
+leaves the live editor values in place, and the opening guard discards stale completions.
+
 The field-only `publish::publish_fields_prepared` path applies the same directory-source guard
 without enrolling devices. Both paths preserve the original editor baseline and use ordinary field
 completion, separately from directory-only completion. A changed semantic source at the subsequent

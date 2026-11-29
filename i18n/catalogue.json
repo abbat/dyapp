@@ -680,7 +680,7 @@
     "desktop.profile.problem.underage": {"arguments": {}, "bindings": {"desktop": {"profile.problem.underage": {}}}, "context": "Platform wording/context: desktop:profile.problem.underage"},
     "desktop.profile.publishFailed": {"arguments": {}, "bindings": {"desktop": {"profile.publishFailed": {}}}, "context": "Platform wording/context: desktop:profile.publishFailed"},
     "desktop.profile.published": {"arguments": {}, "bindings": {"desktop": {"profile.published": {}}}, "context": "Platform wording/context: desktop:profile.published"},
-    "desktop.profile.publishedPending": {"arguments": {}, "bindings": {"desktop": {"profile.publishedPending": {}}}, "context": "Platform wording/context: desktop:profile.publishedPending"},
+    "desktop.profile.publishedPending": {"arguments": {}, "bindings": {"apple": {"profile.publishedPending": {}}, "desktop": {"profile.publishedPending": {}}}, "context": "Verified profile publication with newer local changes still pending"},
     "desktop.profile.publishing": {"arguments": {}, "bindings": {"desktop": {"profile.publishing": {}}}, "context": "Platform wording/context: desktop:profile.publishing"},
     "desktop.profile.saved": {"arguments": {}, "bindings": {"desktop": {"profile.saved": {}}}, "context": "Platform wording/context: desktop:profile.saved"},
     "desktop.profile.scaleInvalid": {"arguments": {}, "bindings": {"desktop": {"profile.scaleInvalid": {}}}, "context": "Platform wording/context: desktop:profile.scaleInvalid"},
