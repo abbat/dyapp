@@ -28,9 +28,11 @@ extension ChatsUITests {
             XCTFail("No incoming profile view appeared")
             return
         }
-        guard ready(reveal(row, in: app, fullyVisible: true)) else { return }
-        let peer = String(row.identifier.dropFirst("received-view-".count))
-        row.tap()
+        let identifier = row.identifier
+        let receivedPeer = reveal(app.buttons[identifier], in: app)
+        guard ready(receivedPeer) else { return }
+        let peer = String(identifier.dropFirst("received-view-".count))
+        receivedPeer.tap()
         guard app.buttons["view-back"].waitForExistence(timeout: 30) else {
             XCTFail("The received profile row did not open its details")
             return
