@@ -309,6 +309,12 @@ before reaching application admission. A retired permission row also refuses fai
 (minimum API 31), with no version branch that could skip those assertions. It also checks that
 opening the exact core-provided release URI adds no installer, identity or private payload.
 
+The independent `suite=devices` runs `DeviceDirectoryVisualTests` with `devicesVisual=1`.
+It drives the production Android device directory and revoke dialog through controlled read and
+write completions, then captures 160 EN/RU, light/dark, 100/200% and top/bottom frames per width.
+The `devices` archive validator verifies the complete source-bound matrix at 360 and 412 dp.
+The separate real JNI linking journey verifies network revocation and profile isolation.
+
 The independent `suite=activity` runs `PresenceVisualTests` with `activityVisual=1`.
 It captures production list/header activity marks and the audience picker in the actual Privacy
 Settings frame: active/unknown list and chat, matches/nobody/loading/read failure. Each width requires

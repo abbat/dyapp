@@ -111,6 +111,20 @@ def allowed_size(
     return member.size
 
 
+DEVICE_SCREENS = {
+    "devices-saved",
+    "devices-verified",
+    "devices-unavailable",
+    "devices-no-profile",
+    "devices-empty",
+    "devices-error",
+    "devices-confirm",
+    "devices-pending",
+    "devices-partial",
+    "devices-acknowledged",
+}
+
+
 def unpack(
     archive: Path, output: Path, width: int, kind: str = "visual"
 ) -> None:
@@ -125,6 +139,7 @@ def unpack(
         "activity",
         "recovery",
         "links",
+        "devices",
     ):
         raise ValueError("Unknown native evidence kind")
     folder = {
@@ -136,6 +151,7 @@ def unpack(
         "activity": "activity-visual",
         "recovery": "search-recovery-visual",
         "links": "chat-links-visual",
+        "devices": "devices-visual",
     }[kind]
     prefix = f"files/{folder}/{width}"
     folders = {"files", f"files/{folder}", prefix}
@@ -146,6 +162,7 @@ def unpack(
         "activity": r"activity-[a-z-]+",
         "recovery": r"search-recovery-[a-z-]+",
         "links": r"chat-links-[a-z-]+",
+        "devices": r"devices-[a-z-]+",
     }.get(kind, r"owner-[a-z-]+")
     suffix = r"[0-9]{1,4}" if kind == "ime" else r"(top|bottom)"
     pattern = re.compile(
@@ -342,6 +359,7 @@ def main() -> None:
             "activity",
             "recovery",
             "links",
+            "devices",
         ),
         default="visual",
     )
@@ -359,6 +377,7 @@ def main() -> None:
             "activity": ACTIVITY_SCREENS,
             "recovery": RECOVERY_SCREENS,
             "links": LINK_SCREENS,
+            "devices": DEVICE_SCREENS,
         }.get(args.kind, SCREENS)
         count = validate(args.output, args.width, args.source, screens)
     print(f"OK native visual matrix: {count} frames")

@@ -12,7 +12,7 @@ on:
         required: true
         type: choice
         default: standard
-        options: [standard, comparison, views, updates, activity, recovery, links]
+        options: [standard, comparison, views, updates, activity, recovery, links, devices]
 
 permissions:
   contents: read
@@ -164,6 +164,13 @@ jobs:
           python3 -B tests/scripts/android_visual_archive.py --kind links \
             --archive "build/android-visual-reports/$DYAPP_VISUAL_WIDTH/links.tar" \
             --output "build/android-visual-reports/$DYAPP_VISUAL_WIDTH/links-frames" \
+            --width "$DYAPP_VISUAL_WIDTH" --source "$DYAPP_VISUAL_SOURCE"
+      - name: validate device directory matrix
+        if: ${{ always() && inputs.suite == 'devices' }}
+        run: |
+          python3 -B tests/scripts/android_visual_archive.py --kind devices \
+            --archive "build/android-visual-reports/$DYAPP_VISUAL_WIDTH/devices.tar" \
+            --output "build/android-visual-reports/$DYAPP_VISUAL_WIDTH/devices-frames" \
             --width "$DYAPP_VISUAL_WIDTH" --source "$DYAPP_VISUAL_SOURCE"
       - name: validate complete comparison matrix
         if: ${{ always() && inputs.suite == 'comparison' }}

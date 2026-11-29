@@ -183,6 +183,7 @@ case "${1:?suite required}" in
             phase_only+=,com.dyapp.LinkReviewVisualTests,com.dyapp.ReceivedViewsVisualTests
             phase_only+=,com.dyapp.UpdateNoticeVisualTests,com.dyapp.PresenceVisualTests,com.dyapp.SearchRecoveryVisualTests
             phase_only+=,com.dyapp.ChatLinksVisualTests
+            phase_only+=,com.dyapp.DeviceDirectoryVisualTests
             failed=() only=() minimum=3
             for attempt in 1 2 3; do
                 # Retry only finished JUnit failures, never an uncertain remote invocation.
