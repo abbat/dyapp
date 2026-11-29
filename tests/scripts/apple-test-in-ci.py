@@ -492,7 +492,8 @@ def main() -> None:
             reports,
             simulator,
             "chat-peer.log",
-            'eventMessage CONTAINS "ChatTestPeer" OR eventMessage BEGINSWITH "LinkReceive "',
+            'eventMessage CONTAINS "ChatTestPeer" OR '
+            'eventMessage BEGINSWITH "LinkReceive "',
         )
         # A crash report lacks an uncaught exception's reason; the log has it.
         if keep_crash_reports(reports):
