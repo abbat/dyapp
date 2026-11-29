@@ -39,16 +39,19 @@ internal fun solveWorkerProfile(ready: Opened.Ready) {
 
 internal fun activateWorkerPeer(ready: Opened.Ready) = ready.connectionChecker().use { checker ->
     var active = false
-    PeerTransition("worker node activation").await(
+    PeerTransition("worker node activation").awaitSignal(
         ready = { active },
-        advance = {
-            val rows = checker.run(NetworkSettings(listOf(LOCAL_NODE), ""), CHECK_WAIT_MS.toUInt())
+        advance = { remaining ->
+            val waitMs = minOf(remaining, CHECK_WAIT_MS.toLong()).toUInt()
+            val rows = checker.run(NetworkSettings(listOf(LOCAL_NODE), ""), waitMs)
             check(rows.all { it is SeedRow.Connected || it is SeedRow.Unreachable }) {
                 "Worker node configuration was rejected: $rows"
             }
             if (rows.any { it is SeedRow.Connected }) {
                 checker.activate()
                 active = true
+            } else {
+                android.util.Log.w("WorkerMailPeer", "Loopback seed check: $rows")
             }
         }
     )
