@@ -542,6 +542,11 @@ def main() -> None:
         destination = f"platform=macOS,arch={os.uname().machine}"
     result_bundle = reports / f"{platform}.xcresult"
     selection, deadline = test_selection(platform, isolated)
+    retries = (
+        []
+        if isolated
+        else ["-retry-tests-on-failure", "-test-iterations", "3"]
+    )
     try:
         with local_node(reports), silent_endpoint():
             # Ends before the job's limit, which would skip the upload of
@@ -549,14 +554,12 @@ def main() -> None:
             run(
                 test
                 + selection
+                + retries
                 + [
                     "-destination",
                     destination,
                     "-parallel-testing-enabled",
                     "NO",
-                    "-retry-tests-on-failure",
-                    "-test-iterations",
-                    "3",
                     # One wedged test must fail alone, or it takes all
                     # of the time limit below and no results are left.
                     "-test-timeouts-enabled",

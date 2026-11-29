@@ -2657,7 +2657,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   The iOS job reserves its last ten minutes for diagnostics and artifact upload by capping XCTest
   at a deadline set before checkout. The XCTest subprocess also has its own 70-minute ceiling.
   First-run receive and incoming profile view run after the main suite in separate required
-  eight-minute steps. Their reports are under `apple-results/first-run-receive` and
+  eight-minute steps. Each isolated test runs once so a failure leaves time for diagnostics.
+  Their reports are under `apple-results/first-run-receive` and
   `apple-results/incoming-profile-view`.
 - iOS identity settings show the registry inventory when the selected key is unreadable, provided
   the inventory itself loads. If the removal review or visibility read fails, removal stays disabled.
