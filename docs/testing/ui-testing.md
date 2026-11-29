@@ -2664,6 +2664,9 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   <run> apple-ios build/ai/DIR tests.log flaky.log`, which sends HTTP range requests through
   `gh api`; `DIR/names.txt` then lists every member.
   The isolated first-run receive test captures the last ten minutes of simulator fixture logs.
+The iOS received-view test waits for the incoming row and then for its profile details.
+The loaded row remains actionable during a background refresh while it belongs to the current
+profile and is still present in the displayed results.
 The receive form keeps one view container mounted across invitation transitions so that
 changing its rows does not retire the opening that owns the native invitation.
 - A macOS `Form` does not scroll on its own, and a tall one runs off the top of the window. Use

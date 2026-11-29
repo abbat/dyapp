@@ -63,7 +63,7 @@ struct ReceivedViewsSection: View {
                 ForEach(rows, id: \.peerId) { row in
                     Button {
                         guard let context, feed.isCurrent(context), opening == expected,
-                            expanded, !busy,
+                            expanded,
                             self.rows?.contains(where: { $0.peerId == row.peerId }) == true
                         else { return }
                         open(row.peerId)
@@ -73,7 +73,6 @@ struct ReceivedViewsSection: View {
                             Text(verbatim: row.utcDate).font(.caption)
                         }
                     }
-                    .disabled(busy)
                     .accessibilityIdentifier("received-view-" + row.peerId)
                 }
                 if rows.isEmpty {

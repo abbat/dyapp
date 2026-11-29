@@ -24,11 +24,17 @@ extension ChatsUITests {
             NSPredicate(format: "identifier BEGINSWITH %@", "received-view-")
         ).firstMatch
         // The first incoming row is absent until the remote event is received and loaded.
-        XCTAssertTrue(row.waitForExistence(timeout: 150), app.debugDescription)
+        guard row.waitForExistence(timeout: 150) else {
+            XCTFail("No incoming profile view appeared")
+            return
+        }
         guard ready(reveal(row, in: app, fullyVisible: true)) else { return }
         let peer = String(row.identifier.dropFirst("received-view-".count))
         row.tap()
-        XCTAssertTrue(app.buttons["view-back"].waitForExistence(timeout: 30), app.debugDescription)
+        guard app.buttons["view-back"].waitForExistence(timeout: 30) else {
+            XCTFail("The received profile row did not open its details")
+            return
+        }
         let profile = reveal(app.descendants(matching: .any)["view-peer"], in: app)
         XCTAssertFalse(peer.isEmpty)
         XCTAssertEqual(profile.label, "Peer ID: \(peer)")
