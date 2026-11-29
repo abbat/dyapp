@@ -29,7 +29,7 @@ final class ProfileUITests: XCTestCase {
                 "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
             ]
             app.launch()
-            openProfile(app)
+            openSearchHideProfile(app)
             let owner = app.staticTexts["search-recovery-owner"]
             let firstOwner = reveal(owner, in: app, fullyVisible: true).label
             XCTAssertFalse(firstOwner.isEmpty)
@@ -37,7 +37,7 @@ final class ProfileUITests: XCTestCase {
             reveal(app.staticTexts["profile-hidden-notice"], in: app)
             app.terminate()
             app.launch()
-            openProfile(app)
+            openSearchHideProfile(app)
             XCTAssertEqual(reveal(owner, in: app, fullyVisible: true).label, firstOwner)
             let confirm = reveal(app.buttons["search-recovery-action"], in: app, fullyVisible: true)
             let enabled = XCTNSPredicateExpectation(
@@ -484,3 +484,13 @@ extension ProfileUITests {
         }
     #endif
 }
+
+#if IOS_UI_FIXTURES
+    extension ProfileUITests {
+        fileprivate func openSearchHideProfile(_ app: XCUIApplication) {
+            openProfile(app)
+            // The conditional recovery row is loaded only once its lazy section is mounted.
+            reveal(app.staticTexts["profile-publish-eligibility"], in: app)
+        }
+    }
+#endif
