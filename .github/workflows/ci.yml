@@ -351,6 +351,7 @@ jobs:
             build/platform-check-output/
             ${{ runner.temp }}/apple-results/
             !${{ runner.temp }}/apple-results/attachments/**
+            !${{ runner.temp }}/apple-results/DerivedData/**
             ${{ runner.temp }}/desktop-ui-results.json
             ${{ runner.temp }}/moderation-shots-*/
             ${{ runner.temp }}/received-views-shots-*/

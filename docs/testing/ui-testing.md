@@ -2659,8 +2659,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
 - iOS invitation completion updates only the opening that admitted it. Leaving the screen or
   changing the owner retires that opening and clears its busy state.
   The job log prints only failures and the first line of a multi-line `app.debugDescription`; the
-  element tree is in `tests.log` of the `apple-<platform>` artifact. That artifact holds thousands
-  of files, so read the one log in seconds with `python3 -I -B tools/scripts/artifact-member.py
+  element tree is in `tests.log` of the `apple-<platform>` artifact. CI retains the reports and
+  excludes Xcode DerivedData. Fetch a single log with `python3 -I -B tools/scripts/artifact-member.py
   <run> apple-ios build/ai/DIR tests.log flaky.log`, which sends HTTP range requests through
   `gh api`; `DIR/names.txt` then lists every member.
 - A macOS `Form` does not scroll on its own, and a tall one runs off the top of the window. Use
