@@ -460,6 +460,7 @@ review or all recovery-policy branches.
 The owner approval dialog handles its own IME insets with an inset-aware window and `imePadding`;
 its fixed action row must remain above the real keyboard while the body scrolls. The real-IME test
 retains full glyph/action containment at each selection and the original per-transition deadlines.
+The code-entry heading scrolls with the editor to leave room for complete text lines at large font sizes.
 The code field uses an external visible label and exposes that label as its accessible name.
 The owner code editor uses the Material 3 label above the field and retains the native editable
 text semantics used to set and observe selection. The glyph check prefers Android's character

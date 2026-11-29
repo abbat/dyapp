@@ -11,6 +11,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -35,21 +36,27 @@ internal val ownerCodeScroll = SemanticsPropertyKey<() -> Int>("OwnerCodeScroll"
 internal fun LinkApprovalDialog(session: LinkApprovalSession, identity: String, dismiss: () -> Unit) {
     val view by session.state.collectAsState()
     val draft = remember(session) { TextFieldState() }
-    val title = when {
-        view.delivery?.result?.isSuccess == true -> R.string.owner_sent_title
-        view.opening != null -> R.string.owner_confirm_title
-        else -> R.string.owner_link
-    }
     AlertDialog(
         onDismissRequest = dismiss,
         modifier = Modifier.imePadding().testTag("owner-dialog"),
         properties = DialogProperties(decorFitsSystemWindows = false),
-        title = { Text(stringResource(title)) },
+        title = if (view.opening == null) {
+            null
+        } else {
+            { Text(stringResource(view.titleResource)) }
+        },
         text = { LinkApprovalBody(session, view, identity, draft) },
         confirmButton = { LinkApprovalSubmit(session, view, draft.text.toString()) },
         dismissButton = { LinkApprovalDismiss(view, dismiss) }
     )
 }
+
+private val LinkApprovalViewState.titleResource: Int
+    get() = when {
+        delivery?.result?.isSuccess == true -> R.string.owner_sent_title
+        opening != null -> R.string.owner_confirm_title
+        else -> R.string.owner_link
+    }
 
 @Composable
 private fun LinkApprovalBody(
@@ -64,6 +71,7 @@ private fun LinkApprovalBody(
         Column(Modifier.testTag("owner-body").verticalScroll(scroll), Arrangement.spacedBy(12.dp)) {
             val opening = view.opening
             if (opening == null) {
+                Text(stringResource(view.titleResource), style = MaterialTheme.typography.headlineSmall)
                 LinkApprovalInput(session, view, draft, viewportHeight)
             } else {
                 DeviceIdentifier(identity, "owner-identity", R.string.owner_identity)
