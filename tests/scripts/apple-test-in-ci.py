@@ -432,17 +432,24 @@ def verify_results(reports: Path, result_bundle: Path, isolated: bool) -> None:
     )
 
 
+IOS_ISOLATED_TESTS = {
+    "first-run-receive": "DYAppUITests/LaunchTests/testFirstRunReceiveOpensNetworkSetup",
+    "incoming-profile-view": "DYAppUITests/ChatsUITests/testReceivedViewFromDistinctPeerWhileSendingDisabled",
+}
+
+
 def test_selection(
-    platform: str, isolated: bool
+    platform: str, isolated: str | None
 ) -> tuple[list[str], str | None]:
     deadline = os.environ.get("DYAPP_IOS_TEST_DEADLINE")
     if platform != "ios":
         return [], deadline
-    receive = "DYAppUITests/LaunchTests/testFirstRunReceiveOpensNetworkSetup"
-    selector = "-only-testing" if isolated else "-skip-testing"
-    if deadline and not isolated:
-        deadline = str(int(deadline) - 8 * 60)
-    return [f"{selector}:{receive}"], deadline
+    if isolated:
+        return [f"-only-testing:{IOS_ISOLATED_TESTS[isolated]}"], deadline
+    if not deadline:
+        return [], None
+    deadline = str(int(deadline) - 16 * 60)
+    return [f"-skip-testing:{test}" for test in IOS_ISOLATED_TESTS.values()], deadline
 
 
 def ios_destination() -> tuple[str, str]:
@@ -478,9 +485,9 @@ def main() -> None:
     platform = os.environ["APP_PLATFORM"]
     if platform not in ("ios", "macos"):
         raise ValueError(f"Unsupported Apple platform: {platform}")
-    isolated = os.environ.get("DYAPP_IOS_RECEIVE_ONLY") == "1"
+    isolated = os.environ.get("DYAPP_IOS_ISOLATED_TEST")
     root = Path(os.environ["RUNNER_TEMP"]) / "apple-results"
-    reports = root / "first-run-receive" if isolated else root
+    reports = root / isolated if isolated else root
     reports.mkdir(parents=True, exist_ok=True)
     os.environ["DYAPP_CHECK_LOG_DIR"] = str(reports / "check-output")
     derived = root / "DerivedData"
@@ -559,7 +566,7 @@ def main() -> None:
             )
     except RuntimeError as error:
         failures = failed_test_summary(result_bundle, reports)
-        export_partial_ios_evidence(reports, result_bundle, isolated, platform)
+        export_partial_ios_evidence(reports, result_bundle, bool(isolated), platform)
         raise RuntimeError("\n".join([*failures, str(error)])) from error
     finally:
         # Native fixture NSLog reaches neither tests.log nor the xcresult.
@@ -581,7 +588,7 @@ def main() -> None:
                 "messageType == fault OR "
                 'eventMessage CONTAINS[c] "exception")',
             )
-    verify_results_with_evidence(reports, result_bundle, isolated, platform)
+    verify_results_with_evidence(reports, result_bundle, bool(isolated), platform)
     apps = list((derived / "Build" / "Products").glob("*/DYApp.app"))
     if not apps:
         raise RuntimeError("Application artifact missing")

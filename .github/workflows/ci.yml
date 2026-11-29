@@ -312,7 +312,15 @@ jobs:
         env:
           APP_PLATFORM: ios
           DYAPP_IOS_UI_FIXTURES: '1'
-          DYAPP_IOS_RECEIVE_ONLY: '1'
+          DYAPP_IOS_ISOLATED_TEST: first-run-receive
+        run: bash tests/scripts/apple-test-in-ci.sh
+      - name: incoming profile view test
+        if: ${{ !cancelled() && matrix.platform == 'ios' && steps.apple-test.outcome != 'skipped' }}
+        timeout-minutes: 8
+        env:
+          APP_PLATFORM: ios
+          DYAPP_IOS_UI_FIXTURES: '1'
+          DYAPP_IOS_ISOLATED_TEST: incoming-profile-view
         run: bash tests/scripts/apple-test-in-ci.sh
       - name: Tauri macOS tests
         if: matrix.platform == 'macos'
