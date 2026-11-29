@@ -14,6 +14,18 @@ final class AppTests: XCTestCase {
         XCTAssertEqual(requests.dates, [now.addingTimeInterval(MailRefresh.period), deadline])
     }
 
+    func testStartingBackgroundRefreshReplacesTheConsumedRequest() async {
+        let first = Date(timeIntervalSince1970: 1_000)
+        let started = first.addingTimeInterval(MailRefresh.period)
+        let requests = RefreshRequests()
+        let refresh = MailRefresh(poll: { nil }, submit: requests.append)
+
+        await refresh.schedule(now: first)
+        await refresh.backgroundStarted(now: started)
+
+        XCTAssertEqual(requests.dates, [started, started.addingTimeInterval(MailRefresh.period)])
+    }
+
     func testBackgroundReceiveIsPermitted() {
         let info =
             Bundle.main.object(forInfoDictionaryKey: "BGTaskSchedulerPermittedIdentifiers")

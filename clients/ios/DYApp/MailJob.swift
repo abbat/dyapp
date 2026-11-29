@@ -37,9 +37,9 @@ actor MailRefresh {
         schedule(at: now.addingTimeInterval(Self.period))
     }
 
-    func backgroundStarted() {
+    func backgroundStarted(now: Date = Date()) {
         pending = nil
-        schedule()
+        schedule(now: now)
     }
 
     func wake(afterQueueChange: Bool = false) async {
