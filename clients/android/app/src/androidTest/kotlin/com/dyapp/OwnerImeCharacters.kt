@@ -11,6 +11,8 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTextInputSelection
+import androidx.compose.ui.text.TextRange
 import androidx.core.os.BundleCompat
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlin.math.roundToInt
@@ -20,18 +22,7 @@ internal class OwnerImeCharacters(private val compose: ComposeContentTestRule, p
     private var observation = "not requested"
 
     fun select(index: Int) {
-        val arguments = Bundle().apply {
-            putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, index)
-            putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, index)
-        }
-        try {
-            compose.waitUntil(10_000) {
-                editor()?.takeIf(AccessibilityNodeInfo::isFocused)
-                    ?.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, arguments) == true
-            }
-        } catch (failure: ComposeTimeoutException) {
-            throw AssertionError("Android did not accept selection $index: $observation", failure)
-        }
+        compose.onNodeWithTag("owner-code-input").performTextInputSelection(TextRange(index))
     }
 
     fun requireVisible(index: Int): RectF {
@@ -41,7 +32,8 @@ internal class OwnerImeCharacters(private val compose: ComposeContentTestRule, p
         try {
             compose.waitUntil(10_000) {
                 val expected = expectedGlyph(index)
-                glyph = renderedGlyph(expected)
+                val measured = character(index)
+                glyph = measured ?: renderedGlyph(expected)
                 visible = RectF(window.visibleFrame())
                 result = glyph?.takeIf {
                     !it.isEmpty && visible.contains(it) &&
