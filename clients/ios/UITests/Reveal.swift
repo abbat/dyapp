@@ -11,7 +11,8 @@ func reveal(
     var deadline = ProcessInfo.processInfo.systemUptime + timeout
     var visited = Set<String>()
     while ProcessInfo.processInfo.systemUptime < deadline {
-        let visible = revealViewport(app)
+        let screen = try? app.snapshot()
+        let visible = revealViewport(screen)
         let snapshot = row.exists ? (try? row.snapshot()) : nil
         let frame = snapshot?.frame
         let name = snapshot?.identifier ?? "unmaterialized target"
@@ -26,7 +27,7 @@ func reveal(
             _ = ready(row, timeout: max(0, deadline - ProcessInfo.processInfo.systemUptime))
             return element
         }
-        let anchors = revealAnchors(app, visible: visible)
+        let anchors = revealAnchors(screen, visible: visible)
         let state = "\(visible)|\(String(describing: frame))|\(anchors)"
         guard visited.insert(state).inserted,
             let drag = revealDrag(
@@ -46,11 +47,7 @@ func reveal(
                 CGVector(dx: point.x - originFrame.minX, dy: point.y - originFrame.minY))
         }
         coordinate(drag.start).press(forDuration: 0, thenDragTo: coordinate(drag.end))
-        let nextVisible = revealViewport(app)
-        let nextFrame = row.exists ? (try? row.snapshot())?.frame : nil
-        let next =
-            "\(nextVisible)|\(String(describing: nextFrame))|\(revealAnchors(app, visible: nextVisible))"
-        guard next != state else {
+        guard revealState(app, row: row) != state else {
             XCTFail("Form made no scroll progress revealing \(name), viewport=\(visible)")
             return element
         }
@@ -58,6 +55,14 @@ func reveal(
     }
     XCTFail("Reveal deadline exceeded before the target became ready")
     return element
+}
+
+@MainActor
+private func revealState(_ app: XCUIApplication, row: XCUIElement) -> String {
+    let screen = try? app.snapshot()
+    let visible = revealViewport(screen)
+    let frame = row.exists ? (try? row.snapshot())?.frame : nil
+    return "\(visible)|\(String(describing: frame))|\(revealAnchors(screen, visible: visible))"
 }
 
 @MainActor

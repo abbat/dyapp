@@ -6,8 +6,8 @@ struct RevealAnchor {
 }
 
 @MainActor
-func revealViewport(_ app: XCUIApplication) -> CGRect {
-    guard let snapshot = try? app.snapshot() else { return .zero }
+func revealViewport(_ snapshot: (any XCUIElementSnapshot)?) -> CGRect {
+    guard let snapshot else { return .zero }
     func first(_ type: XCUIElement.ElementType, in node: any XCUIElementSnapshot) -> (
         any XCUIElementSnapshot
     )? {
@@ -40,8 +40,8 @@ func revealViewport(_ app: XCUIApplication) -> CGRect {
 
 /// Read one accessibility snapshot; labels and buttons are safe outside editable subtrees.
 @MainActor
-func revealAnchors(_ app: XCUIApplication, visible: CGRect) -> [RevealAnchor] {
-    guard let snapshot = try? app.snapshot() else { return [] }
+func revealAnchors(_ snapshot: (any XCUIElementSnapshot)?, visible: CGRect) -> [RevealAnchor] {
+    guard let snapshot else { return [] }
     func labels(_ node: any XCUIElementSnapshot) -> [RevealAnchor] {
         switch node.elementType {
         case .textView, .textField, .secureTextField:

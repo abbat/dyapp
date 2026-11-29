@@ -13,8 +13,9 @@ extension LaunchTests {
         XCTAssertTrue(settings.waitForExistence(timeout: 10))
         settings.tap()
         reveal(app.buttons["settings-network"], in: app)
-        let visible = revealViewport(app)
-        let anchors = revealAnchors(app, visible: visible)
+        let snapshot = try? app.snapshot()
+        let visible = revealViewport(snapshot)
+        let anchors = revealAnchors(snapshot, visible: visible)
         XCTAssertTrue(
             anchors.contains { $0.identity.hasPrefix("settings-network|") },
             "The current native button must be available to reveal virtual settings rows")
