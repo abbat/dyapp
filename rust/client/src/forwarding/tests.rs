@@ -3,6 +3,48 @@ use crate::store::messages::{CurrentMessage, MessageKey};
 
 mod target_choices;
 
+#[test]
+fn refused_photo_forward_keeps_the_source_and_stages_nothing() {
+    let f = Fixture::new();
+    let request = f.request();
+    let (attachment, _) = crate::attachment::seal(b"original").unwrap();
+    let id = [8; 16];
+    assert!(f
+        .store
+        .record_chat_attachment(
+            crate::store::messages::VerifiedChatSender {
+                group: request.group,
+                author: request.author,
+                device: &[3; 32],
+            },
+            &crate::chat::Body::Attachment(crate::chat::AttachmentMessage {
+                id,
+                hlc: 1000,
+                attachment: attachment.clone(),
+            }),
+            true,
+        )
+        .unwrap());
+    let photo = Source { id: &id, ..request };
+    assert!(matches!(
+        prepare_photo(&f.store, photo, &f.source),
+        Err(Error::InvalidTarget)
+    ));
+    f.store.set_blocked(&f.target, true).unwrap();
+    assert!(matches!(
+        prepare_photo(&f.store, photo, &f.target),
+        Err(Error::Blocked)
+    ));
+    f.store.set_blocked(&f.target, false).unwrap();
+    assert_eq!(
+        prepare_photo(&f.store, photo, &f.target)
+            .unwrap()
+            .attachment(),
+        &attachment
+    );
+    assert!(f.store.due_outbound(i64::MAX).unwrap().is_empty());
+}
+
 fn message() -> ChatMessage {
     ChatMessage {
         key: MessageKey {
