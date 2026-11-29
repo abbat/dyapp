@@ -364,7 +364,9 @@ extension ChatsUITests {
         let rows = reveal(app.textViews["network-bootstrap"], in: app)
         guard ready(rows) else { return }
         rows.tap()
-        typeSlowly("127.0.0.1:33445", into: rows)
+        let seed = "127.0.0.1:33445"
+        typeSlowly(seed, into: rows)
+        XCTAssertEqual(rows.value as? String, seed, "The native editor must contain the full seed")
         reveal(app.buttons["network-check"], in: app).tap()
         let status = reveal(app.staticTexts["network-check-status"], in: app)
         let answered =
