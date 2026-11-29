@@ -98,6 +98,9 @@ struct LinkReceiveSection: View {
     }
 
     private func start() {
+        #if IOS_UI_FIXTURES
+            NSLog("LinkReceive start action")
+        #endif
         guard !busy, let context = feed.context else { return }
         let ticket = opening
         let wizard = wizard
@@ -118,6 +121,9 @@ struct LinkReceiveSection: View {
                 }
             }
             guard opening == ticket, feed.isCurrent(context) else {
+                #if IOS_UI_FIXTURES
+                    NSLog("LinkReceive discarded retired opening")
+                #endif
                 if case let .success(value) = result { _ = value.receiver.cancel() }
                 return
             }

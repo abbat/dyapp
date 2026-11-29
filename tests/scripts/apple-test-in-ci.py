@@ -487,12 +487,12 @@ def main() -> None:
         failures = failed_test_summary(result_bundle, reports)
         raise RuntimeError("\n".join([*failures, str(error)])) from error
     finally:
-        # The test peer's NSLog reaches neither tests.log nor the xcresult.
+        # Native fixture NSLog reaches neither tests.log nor the xcresult.
         keep_log(
             reports,
             simulator,
             "chat-peer.log",
-            'eventMessage CONTAINS "ChatTestPeer"',
+            'eventMessage CONTAINS "ChatTestPeer" OR eventMessage BEGINSWITH "LinkReceive "',
         )
         # A crash report lacks an uncaught exception's reason; the log has it.
         if keep_crash_reports(reports):
