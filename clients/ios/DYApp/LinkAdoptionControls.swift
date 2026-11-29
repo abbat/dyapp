@@ -146,6 +146,8 @@ struct LinkAdoptionControls: View {
                     .accessibilityIdentifier("link-review-preview")
                 if let preview {
                     Text("linkReview.previewTitle").font(.headline)
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityIdentifier("link-review-preview-ready")
                     ForEach(fields, id: \.self) { field in
                         VStack(alignment: .leading) {
                             Text(field.title).font(.headline)
@@ -160,6 +162,7 @@ struct LinkAdoptionControls: View {
             } else {
                 if fields.isEmpty && !saved { Text("linkReview.equal") }
                 Text("linkReview.noPublish")
+                    .accessibilityIdentifier("link-review-resume-ready")
                 Button("linkReview.resume", action: resume)
                     .disabled(busy)
                     .accessibilityIdentifier("link-review-resume")

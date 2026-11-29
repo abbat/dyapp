@@ -91,6 +91,7 @@ struct LinkReceiveSection: View {
 
     private func destinationControls(_ update: IdentityUpdate) -> some View {
         let ticket = opening
+        let comparisonTicket = reviewOpening
         return VStack(alignment: .leading) {
             if case let .ready(_, peerId) = update.resolution {
                 Text(verbatim: peerId).textSelection(.enabled)
@@ -101,12 +102,20 @@ struct LinkReceiveSection: View {
                     review: review.handle,
                     snapshot: review.snapshot,
                     refresh: {
-                        guard opening == ticket, destination == update else { return }
+                        guard opening == ticket, reviewOpening == comparisonTicket else { return }
+                        reviewOpening = UUID()
                         self.review = nil
                         prepareReview(update)
                     },
-                    dismiss: { self.review = nil },
-                    completed: { continueAfterInstall(update, in: ticket) }
+                    dismiss: {
+                        guard opening == ticket, reviewOpening == comparisonTicket else { return }
+                        reviewOpening = UUID()
+                        self.review = nil
+                    },
+                    completed: {
+                        guard reviewOpening == comparisonTicket else { return }
+                        continueAfterInstall(update, in: ticket)
+                    }
                 )
                 .id(reviewOpening)
             } else {
