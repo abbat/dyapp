@@ -115,7 +115,9 @@ class AndroidLanPhases(unittest.TestCase):
                     continue
                 self.assertEqual(call[2], "shell")
                 if call[3] == "ip":
-                    self.assertEqual(call[3:], ["ip", "route", "get", "10.0.2.2"])
+                    self.assertEqual(
+                        call[3:], ["ip", "route", "get", "10.0.2.2"]
+                    )
                     events.append("route")
                 elif call[3] == "pm":
                     flags = (
@@ -170,7 +172,8 @@ class AndroidLanPhases(unittest.TestCase):
                     "legacy", fail="legacy" if failed else ""
                 )
                 self.assertEqual(code, 1 if failed else 0)
-                self.assertEqual(events, ["legacy", "route"] if failed else ["legacy"])
+                expected = ["legacy", "route"] if failed else ["legacy"]
+                self.assertEqual(events, expected)
 
     def test_modern_uses_separate_instrumentations(
         self,
