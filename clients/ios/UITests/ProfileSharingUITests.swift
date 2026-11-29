@@ -28,8 +28,8 @@ extension ChatsUITests {
         guard ready(reveal(row, in: app, fullyVisible: true)) else { return }
         let peer = String(row.identifier.dropFirst("received-view-".count))
         row.tap()
-        let profile = app.staticTexts["view-peer"]
-        XCTAssertTrue(profile.waitForExistence(timeout: 30))
+        XCTAssertTrue(app.buttons["view-back"].waitForExistence(timeout: 30), app.debugDescription)
+        let profile = reveal(app.descendants(matching: .any)["view-peer"], in: app)
         XCTAssertFalse(peer.isEmpty)
         XCTAssertEqual(profile.label, "Peer ID: \(peer)")
     }
