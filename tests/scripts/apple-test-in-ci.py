@@ -559,6 +559,7 @@ def main() -> None:
             )
     except RuntimeError as error:
         failures = failed_test_summary(result_bundle, reports)
+        export_partial_ios_evidence(reports, result_bundle, isolated, platform)
         raise RuntimeError("\n".join([*failures, str(error)])) from error
     finally:
         # Native fixture NSLog reaches neither tests.log nor the xcresult.
@@ -597,21 +598,28 @@ def verify_results_with_evidence(
 ) -> None:
     try:
         verify_results(reports, result_bundle, isolated)
-    except RuntimeError:
-        if (
-            platform == "ios"
-            and not isolated
-            and os.environ.get("DYAPP_IOS_UI_FIXTURES") == "1"
-            and result_bundle.is_dir()
-        ):
-            attachments = reports / "attachments"
-            attachments.mkdir(exist_ok=True)
-            try:
-                export_search_hide_evidence(attachments, result_bundle)
-            except (OSError, RuntimeError, ValueError) as error:
-                message = f"Partial iOS evidence export failed: {error}"
-                print(message, file=sys.stderr)
+    except (RuntimeError, subprocess.CalledProcessError):
+        export_partial_ios_evidence(reports, result_bundle, isolated, platform)
         raise
+
+
+def export_partial_ios_evidence(
+    reports: Path, result_bundle: Path, isolated: bool, platform: str
+) -> None:
+    if (
+        platform != "ios"
+        or isolated
+        or os.environ.get("DYAPP_IOS_UI_FIXTURES") != "1"
+        or not result_bundle.is_dir()
+    ):
+        return
+    try:
+        attachments = reports / "attachments"
+        attachments.mkdir(exist_ok=True)
+        export_search_hide_evidence(attachments, result_bundle)
+    except (OSError, RuntimeError, ValueError) as error:
+        message = f"Partial iOS evidence export failed: {error}"
+        print(message, file=sys.stderr)
 
 
 if __name__ == "__main__":
