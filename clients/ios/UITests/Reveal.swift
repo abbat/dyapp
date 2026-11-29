@@ -17,8 +17,8 @@ func reveal(
         let name = snapshot?.identifier ?? "unmaterialized target"
         // Hittability may describe only an exposed fragment. Editable controls must also
         // expose their actual tap area above the current keyboard before native entry.
-        if row.exists && row.isHittable
-            && (!fullyVisible || frame.map { revealFits($0, in: visible) } == true)
+        if let frame, !frame.isEmpty, frame.intersects(visible),
+            !fullyVisible || revealFits(frame, in: visible), row.isHittable
         {
             return element
         }
