@@ -25,6 +25,7 @@ extension ChatsUITests {
         ).firstMatch
         // The first incoming row is absent until the remote event is received and loaded.
         guard row.waitForExistence(timeout: 150) else {
+            attachReceivedViewFailure(app)
             XCTFail("No incoming profile view appeared")
             return
         }
@@ -34,12 +35,20 @@ extension ChatsUITests {
         let peer = String(identifier.dropFirst("received-view-".count))
         receivedPeer.tap()
         guard app.buttons["view-back"].waitForExistence(timeout: 30) else {
+            attachReceivedViewFailure(app)
             XCTFail("The received profile row did not open its details")
             return
         }
         let profile = reveal(app.descendants(matching: .any)["view-peer"], in: app)
         XCTAssertFalse(peer.isEmpty)
         XCTAssertEqual(profile.label, "Peer ID: \(peer)")
+    }
+
+    private func attachReceivedViewFailure(_ app: XCUIApplication) {
+        let evidence = XCTAttachment(screenshot: app.screenshot())
+        evidence.name = "Incoming profile view failure"
+        evidence.lifetime = .keepAlways
+        add(evidence)
     }
 
     func assertProfileShare(language: String, locale: String, sentLabel: String) {
