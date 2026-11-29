@@ -609,7 +609,9 @@ def verify_results_with_evidence(
             try:
                 export_search_hide_evidence(attachments, result_bundle)
             except (OSError, RuntimeError, ValueError) as error:
-                print(f"Partial iOS evidence export failed: {error}", file=sys.stderr)
+                print(
+                    f"Partial iOS evidence export failed: {error}", file=sys.stderr
+                )
         raise
 
 
