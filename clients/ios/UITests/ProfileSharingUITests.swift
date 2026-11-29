@@ -16,13 +16,16 @@ extension ChatsUITests {
         let preference = reveal(app.switches["send-profile-views"], in: app)
         guard ready(preference) else { return }
         XCTAssertEqual(preference.value as? String, "0")
-        reveal(app.buttons["settings-received-views"], in: app).tap()
+        let receivedViews = reveal(
+            app.buttons["settings-received-views"], in: app, fullyVisible: true)
+        guard ready(receivedViews) else { return }
+        receivedViews.tap()
         let row = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "received-view-")
         ).firstMatch
         // The first incoming row is absent until the remote event is received and loaded.
         XCTAssertTrue(row.waitForExistence(timeout: 150), app.debugDescription)
-        guard ready(reveal(row, in: app)) else { return }
+        guard ready(reveal(row, in: app, fullyVisible: true)) else { return }
         let peer = String(row.identifier.dropFirst("received-view-".count))
         row.tap()
         let profile = app.staticTexts["view-peer"]
