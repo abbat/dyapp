@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+apk=${1:?usage: android-signed-install.sh APK VERSION}
+expected_version=${2:?expected release version}
+app=com.dyapp
+device=${ANDROID_SERIAL:-emulator-5554}
+adb_device=(adb -s "$device")
+
+summary=$(timeout 60 apkanalyzer apk summary "$apk")
+read -r package code version extra <<< "$summary"
+[[ "$package" == "$app" && "$code" =~ ^[1-9][0-9]*$ && "$version" == "$expected_version" && -z "$extra" ]]
+
+packages=$(timeout 30 "${adb_device[@]}" shell pm list packages "$app")
+if grep -Fxq "package:$app" <<< "$packages"; then
+    echo "Release install check requires a device without $app" >&2
+    exit 1
+fi
+timeout 300 "${adb_device[@]}" install --no-streaming "$apk"
+installed=$(timeout 30 "${adb_device[@]}" shell dumpsys package "$app")
+grep -Eq "^[[:space:]]*versionCode=$code([[:space:]]|$)" <<< "$installed"
+grep -E '^[[:space:]]*versionName=' <<< "$installed" |
+    tr -d '[:blank:]' | grep -Fxq "versionName=$version"
+
+launch=$(timeout 60 "${adb_device[@]}" shell am start -W -n "$app/$app.MainActivity")
+grep -Fxq 'Status: ok' <<< "$launch"
+grep -Fxq -e "Activity: $app/.MainActivity" -e "Activity: $app/$app.MainActivity" <<< "$launch"

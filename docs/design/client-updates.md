@@ -322,10 +322,12 @@ Candidate discovery and feed staging support the exact signed Android APK
 alongside Linux/Windows. Android admission also requires the trusted public
 certificate pin and the preceding verified Android APK for a newer publication;
 missing or incompatible evidence blocks staging without replacing the prior feed.
-The release gate reuses completed-success Android emulator and permission jobs
+Before GitHub release publication, a fresh Docker emulator installs the signed APK,
+checks its installed package version and launches its main activity. This job
+downloads the signed artifact from the signing job and receives no signing secrets.
+The feed gate reuses completed-success Android emulator and permission jobs
 from the same exact-tag/commit CI run as the original Apple acceptance. Missing,
-running, cancelled or failed native results cannot publish; no duplicate
-emulator or macOS jobs are launched by the release gate.
+running, cancelled or failed native results cannot publish.
 Without these compatibility gates, installing the
 candidate can fail or require uninstalling the existing app, which loses data.
 [Android's update rules](https://developer.android.com/google/play/app-updates)

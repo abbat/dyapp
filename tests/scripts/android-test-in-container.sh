@@ -76,6 +76,10 @@ case "${1:?suite required}" in
         system_image="${DYAPP_EMULATOR_IMAGE:-system-images;android-31;default;x86_64}"
         echo no | avdmanager create avd --force -n test_device -k "$system_image" -p /avd/test_device
         adb -a -P 5037 nodaemon server > /tmp/ai/adb.log 2>&1 &
+        if [[ ${DYAPP_ANDROID_RELEASE_INSTALL:-0} == 1 ]]; then
+            exec emulator -avd test_device -port 5554 -accel on -no-window -no-audio \
+                -no-metrics -no-boot-anim -no-snapshot -gpu swiftshader_indirect -feature -Vulkan
+        fi
         # Loopback dyappd for the publish test; the guest reaches this container's 127.0.0.1 at 10.0.2.2.
         # Media serves the profile photos a publish uploads; without it the node replies Unsupported.
         node_listen='["127.0.0.1:33445"]'
