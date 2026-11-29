@@ -28,6 +28,9 @@ ignore = [
     # vulnerable crypto-bigint 0.5.5 enters through unconditional P-curve deps.
     # Reachability is not proven absent. Review by 2026-12-24: GH issue #25.
     { id = "RUSTSEC-2026-0387", reason = "temporary acceptance: crypto-bigint 0.5.5 in unused MLS P-curve paths; review by 2026-12-24 (issue #25)" },
+    # Dalek 4.1.3 only selects the affected AVX-512 backend on nightly Rust.
+    # Supported builds use stable; OpenMLS and Noise still resolve Dalek 4.x.
+    { id = "RUSTSEC-2026-0620", reason = "curve25519-dalek 4.1.3 AVX-512 requires nightly; supported builds use stable; review by 2026-12-08 (issue #22)" },
     # proc-macro-error 1 is unmaintained (no fix): a compile-time macro of Tauri's GTK 3 stack.
     { id = "RUSTSEC-2024-0370", reason = "unmaintained compile-time macro via Tauri GTK 3, no upgrade; review by 2026-12-08 (issue #22)" },
     # zbus 5's split crates are unmaintained and merged into zbus 6. Desktop locks retain them
