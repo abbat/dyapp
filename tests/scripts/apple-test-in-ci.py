@@ -13,6 +13,7 @@ import re
 import shutil
 import socket
 import subprocess
+import sys
 import threading
 import time
 
@@ -579,7 +580,7 @@ def main() -> None:
                 "messageType == fault OR "
                 'eventMessage CONTAINS[c] "exception")',
             )
-    verify_results(reports, result_bundle, isolated)
+    verify_results_with_evidence(reports, result_bundle, isolated, platform)
     apps = list((derived / "Build" / "Products").glob("*/DYApp.app"))
     if not apps:
         raise RuntimeError("Application artifact missing")
@@ -589,6 +590,27 @@ def main() -> None:
     if platform == "ios" and not isolated:
         export_ios_evidence(reports, result_bundle, apps, destination)
     print(f"{platform}: application artifacts and native tests verified")
+
+
+def verify_results_with_evidence(
+    reports: Path, result_bundle: Path, isolated: bool, platform: str
+) -> None:
+    try:
+        verify_results(reports, result_bundle, isolated)
+    except RuntimeError:
+        if (
+            platform == "ios"
+            and not isolated
+            and os.environ.get("DYAPP_IOS_UI_FIXTURES") == "1"
+            and result_bundle.is_dir()
+        ):
+            attachments = reports / "attachments"
+            attachments.mkdir(exist_ok=True)
+            try:
+                export_search_hide_evidence(attachments, result_bundle)
+            except (OSError, RuntimeError, ValueError) as error:
+                print(f"Partial iOS evidence export failed: {error}", file=sys.stderr)
+        raise
 
 
 if __name__ == "__main__":
