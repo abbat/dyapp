@@ -81,6 +81,8 @@ struct ReceivedViewsSection: View {
                             Text(verbatim: row.peerId)
                             Text(verbatim: row.utcDate).font(.caption)
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
                     }
                     .accessibilityIdentifier("received-view-" + row.peerId)
                 }

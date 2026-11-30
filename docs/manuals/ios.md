@@ -5,6 +5,7 @@ Who can see what about you: [Your privacy in dyapp](privacy.md).
 The `DYApp` client for iOS runs on iOS 15 or later. It covers identities, the network connection,
 the public profile, search, the Chats lists and the chat screen with message sending.
 **Settings** shows the installed app version.
+In **Received profile views**, tap anywhere on a row to open that person's profile.
 
 **Chats** on the Ready screen lists Liked you, message requests and conversations of the current
 identity. Counts come from local data, and the app checks the mailbox once a minute while it runs.

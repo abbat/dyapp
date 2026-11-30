@@ -31,7 +31,10 @@ extension ChatsUITests {
         }
         let identifier = row.identifier
         let receivedPeer = reveal(app.buttons[identifier], in: app)
-        guard ready(receivedPeer) else { return }
+        guard ready(receivedPeer) else {
+            attachReceivedViewFailure(app)
+            return
+        }
         let peer = String(identifier.dropFirst("received-view-".count))
         receivedPeer.tap()
         guard app.buttons["view-back"].waitForExistence(timeout: 30) else {
