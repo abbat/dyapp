@@ -18,10 +18,8 @@ extension RustBridge {
         for candidate: IdentityCandidate, peerId: String,
         change: (String, IdentityKey) throws -> ProfilePhotoSnapshot
     ) throws -> ProfilePhotoRows {
-        try withDraftLock {
-            try withIdentity(candidate, peerId: peerId) { dir, key in
-                try profilePhotoRows(dir: dir, key: key, change: change)
-            }
+        try withIdentity(candidate, peerId: peerId) { dir, key in
+            try profilePhotoRows(dir: dir, key: key, change: change)
         }
     }
 }
@@ -258,7 +256,7 @@ struct ProfilePhotosSection: View {
         let selected = candidate
         let peer = peerId
         await perform(edits: true) {
-            // Decode/encode before draft serialization and native admission, never while holding either.
+            // Decode/encode before native admission.
             let photo = try PhotoPrep.prepare(read())
             return try RustBridge.changeProfilePhotos(for: selected, peerId: peer) { dir, key in
                 try addProfilePhotoSnapshot(
@@ -271,9 +269,8 @@ struct ProfilePhotosSection: View {
         let selected = candidate
         let peer = peerId
         await perform(edits: false) {
-            try RustBridge.withIdentity(selected, peerId: peer) { dir, key in
-                try profilePhotoRows(dir: dir, key: key, change: profilePhotoSnapshot)
-            }
+            try RustBridge.changeProfilePhotos(
+                for: selected, peerId: peer, change: profilePhotoSnapshot)
         }
     }
 
