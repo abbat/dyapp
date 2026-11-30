@@ -81,10 +81,12 @@ pub fn start_link(
     let receiver = Receiver::new(invitation, lease.generation())?;
     let code = receiver.code().text();
     let qr = crate::safety::matrix(code.as_bytes())?;
-    if let Some(previous) = &link.receiver {
-        if previous.cancel() == LinkPhase::Installing {
-            return Err("Link installation is in progress".into());
-        }
+    if link
+        .receiver
+        .as_ref()
+        .is_some_and(|previous| previous.cancel() == LinkPhase::Installing)
+    {
+        return Err("Link installation is in progress".into());
     }
     link.receiver = Some(Arc::new(receiver));
     Ok(Shown { code, qr })
@@ -99,10 +101,12 @@ pub fn start_link(
 )]
 pub fn cancel_link(links: tauri::State<'_, Links>) {
     let mut link = links.lock();
-    if let Some(receiver) = &link.receiver {
-        if receiver.cancel() != LinkPhase::Installing {
-            link.receiver = None;
-        }
+    if link
+        .receiver
+        .as_ref()
+        .is_some_and(|receiver| receiver.cancel() != LinkPhase::Installing)
+    {
+        link.receiver = None;
     }
 }
 
