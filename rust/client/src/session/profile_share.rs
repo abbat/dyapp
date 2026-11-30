@@ -11,6 +11,14 @@ pub fn profile_share_target(is_open: bool, target: &str, shared: &str) -> bool {
     is_open && target != shared
 }
 
+#[cfg(test)]
+#[test]
+fn picker_requires_an_open_conversation_with_a_distinct_peer() {
+    assert!(profile_share_target(true, "target", "shared"));
+    assert!(!profile_share_target(false, "target", "shared"));
+    assert!(!profile_share_target(true, "shared", "shared"));
+}
+
 impl Session {
     /// Prepare a canonical profile link for a distinct, unblocked, open target pair.
     ///
