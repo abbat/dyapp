@@ -394,8 +394,12 @@ mod tests {
         assert_eq!(serde_json::to_value(&timed).unwrap()["forwarded"], true);
         assert!(timed.unread);
         assert_eq!(timed.shared_peer, None);
+    }
+
+    #[test]
+    fn only_a_live_exact_profile_link_becomes_a_card() {
         let peer = "ab".repeat(32);
-        let mut shared = message(None, false);
+        let mut shared = web_message();
         shared.current.text = Some(format!("dyapp-profile:1:{peer}").into_bytes());
         assert_eq!(
             MessageView::from(shared.clone()).shared_peer,
