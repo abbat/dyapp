@@ -273,7 +273,7 @@ mod tests {
         );
         store.save_profile_draft(&changed).unwrap();
         store
-            .commit_profile_publication(&identity, &attempt, &published, false)
+            .reconcile_pending_publication(&identity, id, &published)
             .unwrap();
         assert_eq!(store.profile_draft().unwrap().unwrap().name, changed.name);
         assert_eq!(store.pending_profile_publication().unwrap(), None);

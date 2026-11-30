@@ -217,6 +217,36 @@ impl Store {
         )
     }
 
+    /// Reconcile an exact, verified node readback after a restart.
+    ///
+    /// # Errors
+    /// Returns storage, owner or supersession errors.
+    pub fn reconcile_pending_publication(
+        &self,
+        identity: &Identity,
+        job_id: [u8; 16],
+        published: &Profile,
+    ) -> Result<ProfilePublicationOutcome, Error> {
+        let (id, reviewed, hidden) = self
+            .pending_profile_publication()?
+            .ok_or(Error::ProfileCompletionSuperseded)?;
+        if id != job_id {
+            return Err(Error::ProfileCompletionSuperseded);
+        }
+        let mut request = published.clone();
+        request.version = request.version.checked_sub(1).ok_or(Error::InvalidSetting)?;
+        let attempt = ProfilePublication {
+            owner: self.owner_peer_id.clone(),
+            baseline: Some(reviewed),
+            hidden,
+            request,
+            source: Source::Unchecked,
+            directory_only: false,
+            pending_job: Some(job_id),
+        };
+        self.commit_profile_publication(identity, &attempt, published, false)
+    }
+
     // Caller holds a read snapshot or the completion writer; never begin a nested transaction.
     fn profile_publication_snapshot(&self) -> Result<ProfilePublication, Error> {
         let baseline = self.profile_draft()?;
