@@ -238,6 +238,9 @@ impl Store {
             .flat_map(|photo| photo.full.iter().chain([&photo.thumbnail]).cloned())
             .collect();
         let transaction = Transaction::new_unchecked(&self.db, TransactionBehavior::Immediate)?;
+        if let Some(job_id) = attempt.pending_job {
+            pending::verify_dispatched_record(self, job_id, &signed)?;
+        }
         let current = self.profile_draft()?;
         let known = self.search_profile_known(&signed)?;
         self.admit_publication(attempt, current.as_ref(), published.version, known)?;

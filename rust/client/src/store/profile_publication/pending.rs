@@ -120,6 +120,18 @@ impl Store {
     }
 }
 
+pub(super) fn verify_dispatched_record(
+    store: &Store,
+    id: [u8; 16],
+    record: &dyapp_identity::SignedRecord,
+) -> Result<(), Error> {
+    let encoded = record.encode_to_vec();
+    if store.profile_publication_dispatch(id)?.as_deref() == Some(encoded.as_slice()) {
+        return Ok(());
+    }
+    Err(Error::ProfileCompletionSuperseded)
+}
+
 fn encode(id: [u8; 16], profile: &Profile, hidden: bool) -> Vec<u8> {
     let mut bytes = id.to_vec();
     bytes.push(u8::from(hidden));
