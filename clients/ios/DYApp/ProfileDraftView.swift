@@ -118,6 +118,7 @@ struct ProfileDraftView: View {
     @State private var loadedIdentity: String?
     @State private var saveTicket: UUID?
     @State private var isSaving = false
+    @State private var pendingPublicationID: Data?
     @State private var savedDraft: ProfileDraft?
     @State private var confirmedAdult = false
     @State private var confirmedPublic = false
@@ -210,6 +211,12 @@ struct ProfileDraftView: View {
             if isLoading { Text("profile.loading") }
             if isSaving { Text("profile.saving") }
             Section {
+                if let id = pendingPublicationID {
+                    Button("search.cancel", role: .destructive) {
+                        Task { await cancelPublication(id) }
+                    }
+                    .accessibilityIdentifier("profile-cancel-pending")
+                }
                 Toggle("profile.confirmAdult", isOn: $confirmedAdult)
                     .disabled(!canConfirmPublication)
                     .accessibilityIdentifier("profile-confirm-adult")
@@ -230,6 +237,7 @@ struct ProfileDraftView: View {
         .task(id: editorIdentity) {
             guard !Task.isCancelled, loadedIdentity != editorIdentity else { return }
             await load()
+            await readPendingPublication()
         }
         .onChange(of: values) { _ in invalidateConsent() }
         .onChange(of: country) { _ in invalidateConsent() }
@@ -275,6 +283,27 @@ extension ProfileDraftView {
         savedBirthDay = ""
         extras = ProfileExtraInputs()
         savedExtras = extras
+    }
+
+    @MainActor
+    private func readPendingPublication() async {
+        let identity = ChatIdentity(candidate: candidate, peerId: peerId)
+        let id = await ForegroundChatIO.perform {
+            try? RustBridge.pendingPublication(for: identity)
+        }
+        guard !Task.isCancelled, loadedIdentity == editorIdentity else { return }
+        pendingPublicationID = id
+    }
+
+    @MainActor
+    private func cancelPublication(_ id: Data) async {
+        let identity = ChatIdentity(candidate: candidate, peerId: peerId)
+        let cancelled = await ForegroundChatIO.perform {
+            (try? RustBridge.cancelPendingPublication(for: identity, id: id)) ?? false
+        }
+        guard !Task.isCancelled, loadedIdentity == editorIdentity else { return }
+        if cancelled { pendingPublicationID = nil }
+        await readPendingPublication()
     }
 
     @MainActor

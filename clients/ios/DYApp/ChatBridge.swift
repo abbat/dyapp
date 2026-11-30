@@ -25,6 +25,14 @@ extension RustBridge {
         return try withExtendedLifetime(session) { try action(session) }
     }
 
+    static func pendingPublication(for identity: ChatIdentity) throws -> Data? {
+        try withChats(identity) { try $0.pendingPublicationId() }
+    }
+
+    static func cancelPendingPublication(for identity: ChatIdentity, id: Data) throws -> Bool {
+        try withChats(identity) { try $0.cancelPendingPublication(id: id) }
+    }
+
     /// The native probe must first establish authority for the original slot and device.
     static func completeRevokedDevice(_ identity: ChatIdentity) -> (removed: Bool, detail: String?)
     {
