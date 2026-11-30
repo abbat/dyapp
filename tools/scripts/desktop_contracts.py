@@ -91,7 +91,9 @@ class NativeSmoke(Protocol):
         """Extract the signed payload."""
         ...
 
-    def seed_employer(self, storage: Path) -> None: ...
+    def seed_employer(self, storage: Path) -> None:
+        """Set a company in the closed desktop fixture store."""
+        ...
 
     def check_profile_readback(
         self,

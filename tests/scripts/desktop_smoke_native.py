@@ -294,7 +294,8 @@ def seed_employer(storage: Path) -> None:
     database = storage / "profiles" / slot / "client.db"
     with contextlib.closing(sqlite3.connect(database)) as db, db:
         row = db.execute(
-            "SELECT `value` FROM `settings` WHERE `key` = ?", ("profile_draft",)
+            "SELECT `value` FROM `settings` WHERE `key` = ?",
+            ("profile_draft",),
         ).fetchone()
         if row is None:
             raise RuntimeError("Employer fixture requires a saved draft")
