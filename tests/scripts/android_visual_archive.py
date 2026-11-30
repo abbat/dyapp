@@ -142,6 +142,7 @@ def unpack(
         "recovery",
         "links",
         "devices",
+        "profile-share",
     ):
         raise ValueError("Unknown native evidence kind")
     folder = {
@@ -154,6 +155,7 @@ def unpack(
         "recovery": "search-recovery-visual",
         "links": "chat-links-visual",
         "devices": "devices-visual",
+        "profile-share": "profile-share-visual",
     }[kind]
     prefix = f"files/{folder}/{width}"
     folders = {"files", f"files/{folder}", prefix}
@@ -165,8 +167,11 @@ def unpack(
         "recovery": r"search-recovery-[a-z-]+",
         "links": r"chat-links-[a-z-]+",
         "devices": r"devices-[a-z-]+",
+        "profile-share": r"profile-share-[a-z-]+",
     }.get(kind, r"owner-[a-z-]+")
     suffix = r"[0-9]{1,4}" if kind == "ime" else r"(top|bottom)"
+    if kind == "profile-share":
+        suffix = "dialog"
     pattern = re.compile(
         re.escape(prefix)
         + r"/(manifest\.json|"
@@ -202,7 +207,12 @@ def unpack(
 
 
 def validate(
-    output: Path, width: int, source: str, screens: tuple[str, ...] = SCREENS
+    output: Path,
+    width: int,
+    source: str,
+    screens: tuple[str, ...] = SCREENS,
+    *,
+    dialog: bool = False,
 ) -> int:
     manifest = json.loads((output / "manifest.json").read_text())
     if (
@@ -216,9 +226,9 @@ def validate(
         for screen, language, theme, font, edge in product(
             screens,
             ("en", "ru"),
-            ("light", "dark"),
-            (100, 200),
-            ("top", "bottom"),
+            ("light",) if dialog else ("light", "dark"),
+            (100,) if dialog else (100, 200),
+            ("dialog",) if dialog else ("top", "bottom"),
         )
     }
     frames = manifest.get("frames")
@@ -362,6 +372,7 @@ def main() -> None:
             "recovery",
             "links",
             "devices",
+            "profile-share",
         ),
         default="visual",
     )
@@ -380,8 +391,21 @@ def main() -> None:
             "recovery": RECOVERY_SCREENS,
             "links": LINK_SCREENS,
             "devices": DEVICE_SCREENS,
+            "profile-share": (
+                "profile-share-empty",
+                "profile-share-eligible",
+                "profile-share-sending",
+                "profile-share-failed",
+                "profile-share-sent",
+            ),
         }.get(args.kind, SCREENS)
-        count = validate(args.output, args.width, args.source, screens)
+        count = validate(
+            args.output,
+            args.width,
+            args.source,
+            screens,
+            dialog=args.kind == "profile-share",
+        )
     print(f"OK native visual matrix: {count} frames")
 
 

@@ -123,6 +123,13 @@ jobs:
             --archive "build/android-visual-reports/$DYAPP_VISUAL_WIDTH/receive.tar" \
             --output "build/android-visual-reports/$DYAPP_VISUAL_WIDTH/receive-frames" \
             --width "$DYAPP_VISUAL_WIDTH" --source "$DYAPP_VISUAL_SOURCE"
+      - name: validate profile share matrix
+        if: ${{ always() && inputs.suite == 'standard' }}
+        run: |
+          python3 -B tests/scripts/android_visual_archive.py --kind profile-share \
+            --archive "build/android-visual-reports/$DYAPP_VISUAL_WIDTH/profile-share.tar" \
+            --output "build/android-visual-reports/$DYAPP_VISUAL_WIDTH/profile-share-frames" \
+            --width "$DYAPP_VISUAL_WIDTH" --source "$DYAPP_VISUAL_SOURCE"
       - name: validate real IME matrix
         if: ${{ always() && inputs.suite == 'standard' }}
         run: |
