@@ -99,6 +99,11 @@ mod tests {
         assert!(store
             .save_pending_profile_publication(id, &reviewed, false)
             .unwrap());
+        let progressed = Profile {
+            pow_nonce: 42,
+            ..reviewed.clone()
+        };
+        store.save_profile_draft(&progressed).unwrap();
         let attempt = store
             .prepare_pending_profile_publication(&identity, id)
             .unwrap()
