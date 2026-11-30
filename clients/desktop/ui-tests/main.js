@@ -661,6 +661,7 @@ const readySmokeSteps = (mode) => ({
   'safety-number': smoke.checkOfflineSafetyNumber,
   'sticker-import': smoke.stickerFileChecks.importPack,
   'sticker-restart': smoke.stickerFileChecks.restart,
+  'sticker-missing-key': smoke.stickerFileChecks.missingKey,
   'profile-publish-fail': () => publishProfileOnLoopback(false, true),
   'profile-publish-retry': () => publishProfileOnLoopback(true),
   'search-forged': searchForged,

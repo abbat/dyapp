@@ -278,6 +278,25 @@ class DesktopSmoke:
             )
             if reopened != peer_id:
                 raise RuntimeError("sticker smoke changed the active identity")
+        if mode == "file":
+            root = Path(profile)
+            slot = (root / "active-profile").read_text().strip()
+            key = root / "profiles" / slot / "seal.key"
+            held = key.with_suffix(".held")
+            key.rename(held)
+            try:
+                self.case(
+                    "file-sticker-missing-key",
+                    [*flags, "--ui-test-step=sticker-missing-key"],
+                    profile,
+                )
+                if key.exists():
+                    raise RuntimeError(
+                        "sticker smoke regenerated a missing sealing key"
+                    )
+            finally:
+                if not key.exists():
+                    held.rename(key)
 
     def mixed(self, profile: str | Path, first: str) -> None:
         """Add a file identity to a system one, then crash, bad pointer."""

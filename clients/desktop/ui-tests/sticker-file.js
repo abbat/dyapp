@@ -195,5 +195,20 @@
       appApi.stickerCollection.close();
     }
   };
-  smoke.stickerFileChecks = { ownership, importPack, readback, restart };
+  const missingKey = async () => {
+    let refusal;
+    try {
+      await appBindings.invoke('saved_sticker_packs', {
+        identityId: appBindings.current.peerId,
+        after: null,
+      });
+    } catch (error) {
+      refusal = error;
+    }
+    check(
+      String(refusal) === 'Identity sealing key is missing or state is unreadable',
+      'Native sticker collection did not refuse access without its sealing key',
+    );
+  };
+  smoke.stickerFileChecks = { ownership, importPack, readback, restart, missingKey };
 })();
