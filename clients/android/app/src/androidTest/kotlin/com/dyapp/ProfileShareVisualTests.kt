@@ -87,12 +87,7 @@ class ProfileShareVisualTests {
         compose.runOnIdle {
             form.shown = false
             form.shown = true
-            if (state == "sending") form.sending = true
-            if (state == "failed") form.status = ChatStatus(R.string.chat_send_failed, "offline")
-            if (state == "sent") {
-                val accepted = ChatSubmission.Accepted(byteArrayOf(1))
-                form.completeSubmission(Result.success(accepted), peer, form.opening)
-            }
+            applyShareOutcome(state)
             scene.value = frame
         }
         compose.awaitNode(hasTestTag(frame.rootTag)).assertIsDisplayed()
@@ -105,5 +100,18 @@ class ProfileShareVisualTests {
         }
         compose.awaitNode(ready).assertIsDisplayed()
         output.capture(compose, frame, "dialog")
+    }
+
+    private fun applyShareOutcome(state: String) {
+        if (state == "empty" || state == "eligible") return
+        val opening = form.opening
+        check(form.admit(opening))
+        val result = when (state) {
+            "failed" -> Result.failure(IllegalStateException("offline"))
+            "sent" -> Result.success(ChatSubmission.Accepted(byteArrayOf(1)))
+            "sending" -> return
+            else -> error("Unknown share state: $state")
+        }
+        form.completeSubmission(result, peer, opening)
     }
 }
