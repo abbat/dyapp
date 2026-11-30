@@ -156,14 +156,23 @@ async fn drain_identity_at(
     state: &IdentityState,
     expected: Option<u64>,
 ) -> Result<identity_gate::Transition<identity_runtime::ActiveIdentity>, String> {
+    let transition = begin_identity_transition(app, state, expected)?;
+    let searching = app.state::<search::SearchState>();
+    let checks = app.state::<NetworkState>();
+    drain_and_clear(transition, &searching, &checks).await
+}
+
+fn begin_identity_transition(
+    app: &tauri::AppHandle,
+    state: &IdentityState,
+    expected: Option<u64>,
+) -> Result<identity_gate::Transition<identity_runtime::ActiveIdentity>, String> {
     let transition = state.start_transition_with(expected, || {
         app.state::<ProfileState>().cancel();
         network::cancel(&app.state::<NetworkState>());
     })?;
     app.state::<link_review::Reviews>().clear();
-    let searching = app.state::<search::SearchState>();
-    let checks = app.state::<NetworkState>();
-    drain_and_clear(transition, &searching, &checks).await
+    Ok(transition)
 }
 
 async fn drain_and_clear(

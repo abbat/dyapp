@@ -488,9 +488,12 @@ does not establish that it is the highest profile observed in the current networ
 
 ## Current desktop runtime ownership
 
-The Tauri link receiver checks the selection generation captured during polling
-when it closes identity admission for installation. Switching away and back
-invalidates that capture even if the selected slot path matches again.
+Tauri uses the core `LinkReceiver` for source validation, polling, cancellation and receipt
+retention. It captures the desktop selection generation when starting the invitation and holds a
+desktop identity lease during the receive. The worker releases that lease before closing admission
+for installation and waiting for other identity operations to finish. Switching away and back
+invalidates the invitation even if the selected slot path matches again. The desktop callback
+stores and reopens the device credential, then updates the in-process selection from the core receipt.
 
 The Tauri shell stores the selected identity and slot directory in one admission gate.
 Identity-bound network, profile, search, privacy, chat, safety, clipboard, node and usage
@@ -1511,7 +1514,8 @@ adapter receipt. It takes the invitation out of its short state lock for actual 
 it only after normal empty/transport-error completion, and retains received state before invoking
 local installation. Repeated terminal polls return their phase without another connection or writer;
 `result` copies the cached adapter receipt. A poisoned state is an explicit recovery error and never
-permits another attempt. Adapters supply connection, credential IO and receipt projection only.
+permits another attempt. Mobile uses the core view guard for installation. Tauri supplies its own
+exclusive identity transition and checks the captured generation before entering the registry writer.
 Owner-side core `prepare_link_sender` binds an immutable `LinkSender` target and original
 selected source/view without an idle lease or network transfer. `link::parse_input` preserves
 the existing desktop pasted-code trimming and malformed/expired distinction; wire parsing is

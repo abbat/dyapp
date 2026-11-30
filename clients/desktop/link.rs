@@ -4,29 +4,23 @@
 //! nothing of a link survives a restart before that. [`crate::profile::finish_link`] does the rest.
 
 use std::collections::HashMap;
-use std::path::{Path, PathBuf};
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::path::Path;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use dyapp_client::identity_slots::{self as core, Layout, Registry};
-use dyapp_client::link::{Invite, Linked};
-use dyapp_identity::network::{self, Settings};
+use dyapp_client::identity_slots::{self as core, Layout, LinkPhase, LinkReceiver, Registry};
 use dyapp_identity::Identity;
+use tauri::Manager as _;
 
 use crate::safety::QrMatrix;
-use crate::slots::{self, Opened, Slot};
+use crate::slots::{self, Opened};
 use crate::{slot_keys, IdentityState};
 
-struct Pending {
-    invite: Invite,
-    device: Identity,
-    dir: PathBuf,
-}
+type Receipt = HashMap<&'static str, String>;
+type Receiver = LinkReceiver<Receipt, String, u64>;
 
 #[derive(Default)]
 struct Link {
-    pending: Option<Pending>,
-    /// Bumped by a start or a cancel, so a poll that was running then finds its link gone.
-    turn: u64,
+    receiver: Option<Arc<Receiver>>,
     /// The slot this run's wizard made: a link replaces it, as it was made only to reach a node.
     wizard: Option<String>,
 }
@@ -46,12 +40,6 @@ impl Links {
     pub fn made(&self, id: &str) {
         self.lock().wizard = Some(id.to_owned());
     }
-
-    fn take(&self, dir: &Path) -> Option<(Pending, u64)> {
-        let mut link = self.lock();
-        let pending = link.pending.take().filter(|pending| pending.dir == dir)?;
-        Some((pending, link.turn))
-    }
 }
 
 /// A code to show, as text and as a QR matrix.
@@ -70,23 +58,35 @@ pub struct Shown {
     reason = "Tauri extracts command state and request values by value"
 )]
 pub fn start_link(
+    app: tauri::AppHandle,
     state: tauri::State<'_, IdentityState>,
     links: tauri::State<'_, Links>,
 ) -> Result<Shown, String> {
     let lease = state.lease()?;
-    let device = Identity::try_generate().map_err(|e| e.to_string())?;
-    let mailbox = dyapp_client::mailbox(&device.public_key());
-    let invite = Invite::new(mailbox, dyapp_client::now()).map_err(|e| e.to_string())?;
-    let code = invite.code().text();
-    let qr = crate::safety::matrix(code.as_bytes())?;
-    let dir = lease.active().1.clone();
+    let (identity, dir) = lease.active();
+    let root = crate::config_dir(&app)?;
+    let source = slots::list(&root)?
+        .into_iter()
+        .find(|slot| &slot.dir == dir)
+        .ok_or("Unknown identity")?;
     let mut link = links.lock();
-    link.turn += 1;
-    link.pending = Some(Pending {
-        invite,
-        device,
-        dir,
-    });
+    let registry = Registry::new(root, Layout::Desktop);
+    let invitation = registry.begin_link(
+        &source.id,
+        &identity.peer_id(),
+        link.wizard.as_ref() == Some(&source.id),
+        &slot_keys::Keys,
+        dyapp_client::now(),
+    )?;
+    let receiver = Receiver::new(invitation, lease.generation())?;
+    let code = receiver.code().text();
+    let qr = crate::safety::matrix(code.as_bytes())?;
+    if let Some(previous) = &link.receiver {
+        if previous.cancel() == LinkPhase::Installing {
+            return Err("Link installation is in progress".into());
+        }
+    }
+    link.receiver = Some(Arc::new(receiver));
     Ok(Shown { code, qr })
 }
 
@@ -99,8 +99,11 @@ pub fn start_link(
 )]
 pub fn cancel_link(links: tauri::State<'_, Links>) {
     let mut link = links.lock();
-    link.turn += 1;
-    link.pending = None;
+    if let Some(receiver) = &link.receiver {
+        if receiver.cancel() != LinkPhase::Installing {
+            link.receiver = None;
+        }
+    }
 }
 
 /// Whether the open identity is linked but has not listed itself yet.
@@ -147,18 +150,6 @@ pub fn linked_device(state: tauri::State<'_, IdentityState>) -> Result<bool, Str
     store.is_linked_device().map_err(|e| e.to_string())
 }
 
-async fn receive(pending: &mut Pending, now: u64) -> Result<Option<Linked>, String> {
-    let active = network::load(&pending.dir, Settings::Active)
-        .map_err(|e| e.to_string())?
-        .ok_or("notConnected")?;
-    let mut node = crate::profile::connect_at(&pending.dir, &active).await?;
-    pending
-        .invite
-        .receive(&mut node, &pending.device, now)
-        .await
-        .map_err(|e| e.to_string())
-}
-
 /// Looks for the record once. `None` means keep waiting; a record opens its new slot, with the
 /// result of `identity_state`. Errors are `expired`, which ends the link, or `notConnected` or a
 /// node message, which do not: the next poll tries again. A link started elsewhere or left behind
@@ -167,101 +158,85 @@ async fn receive(pending: &mut Pending, now: u64) -> Result<Option<Linked>, Stri
 #[tauri::command]
 pub async fn poll_link(
     app: tauri::AppHandle,
-    state: tauri::State<'_, IdentityState>,
     links: tauri::State<'_, Links>,
-) -> Result<Option<HashMap<&'static str, String>>, String> {
+) -> Result<Option<Receipt>, String> {
     let root = crate::config_dir(&app)?;
-    let lease = state.lease()?;
-    let (_, dir) = lease.active().clone();
-    let generation = lease.generation();
-    let Some((mut pending, turn)) = links.take(&dir) else {
+    let Some(receiver) = links.lock().receiver.clone() else {
         return Ok(None);
     };
-    let now = dyapp_client::now();
-    if now >= pending.invite.code().expires_at {
-        return Err("expired".into());
-    }
-    // The client's node is not `Sync`, as in `crate::publish_profile`.
-    let (pending, received) = tauri::async_runtime::spawn_blocking(move || {
-        let _lease = lease;
-        let received = tauri::async_runtime::block_on(receive(&mut pending, now));
-        (pending, received)
-    })
-    .await
-    .map_err(|e| e.to_string())?;
-    let (linked, wizard) = {
-        let mut link = links.lock();
-        if link.turn != turn {
+    tauri::async_runtime::spawn_blocking(move || {
+        match receiver.phase() {
+            LinkPhase::Completed | LinkPhase::Failed => return receiver.result()?.transpose(),
+            LinkPhase::Waiting => {}
+            _ => return Ok(None),
+        }
+        let state = app.state::<IdentityState>();
+        let lease = state.lease()?;
+        if lease.generation() != *receiver.generation() {
+            let _ = receiver.cancel();
             return Ok(None);
         }
-        match received {
-            Ok(Some(linked)) => (linked, link.wizard.clone()),
-            other => {
-                link.pending = Some(pending);
-                return other.map(|_| None);
-            }
+        let phase = tauri::async_runtime::block_on(receiver.poll_exclusive(
+            &slot_keys::Keys,
+            dyapp_client::now(),
+            |network, dir| async move { crate::profile::connect_at(&dir, &network).await },
+            |generation, received| {
+                drop(lease);
+                install(&app, &root, *generation, received)
+            },
+        ))?;
+        match phase {
+            LinkPhase::Completed | LinkPhase::Failed => receiver.result()?.transpose(),
+            _ => Ok(None),
         }
-    };
-    let transition = crate::drain_identity_at(&app, &state, Some(generation)).await?;
-    let recover_dir = root.clone();
-    let written = tauri::async_runtime::spawn_blocking(move || {
-        write(&root, &pending, &linked, wizard.as_deref())
     })
     .await
-    .map_err(|e| e.to_string())
-    .and_then(|written| written);
-    match written {
-        Ok((slot, identity, durability)) => {
-            crate::respond_durable(Opened::Ready(slot, identity), transition, durability).map(Some)
-        }
+    .map_err(|e| e.to_string())?
+}
+
+fn install(
+    app: &tauri::AppHandle,
+    root: &Path,
+    generation: u64,
+    received: &mut core::ReceivedLink,
+) -> Result<Receipt, String> {
+    let state = app.state::<IdentityState>();
+    let transition = crate::begin_identity_transition(app, &state, Some(generation))?;
+    let transition = IdentityState::drain_blocking(transition)?;
+    app.state::<crate::search::SearchState>().clear()?;
+    app.state::<crate::NetworkState>().clear_checked()?;
+    match received.install_with(&slot_keys::Keys, &save_device) {
+        Ok((slot, identity, durability)) => crate::respond_durable(
+            Opened::Ready(
+                slot_keys::local(slot),
+                Identity::from_secret(&identity.secret()),
+            ),
+            transition,
+            durability.clone(),
+        ),
         Err(error) => {
-            IdentityState::reconcile(recover_dir, transition).await?;
-            Err(error)
+            IdentityState::reconcile_blocking(root, transition)?;
+            Err(error.to_string())
         }
     }
 }
 
-/// Makes the slot of `linked` in the storage mode of the slot the wait ran in, through the core
-/// registry. It removes that slot when it is `wizard`'s and holds no draft: the identity made this
-/// run may have been published since, and the link then came from Settings.
-fn write(
-    root: &Path,
-    pending: &Pending,
-    linked: &Linked,
-    wizard: Option<&str>,
-) -> Result<
-    (
-        Slot,
-        Identity,
-        dyapp_client::identity_slots::SelectionDurability,
-    ),
-    String,
-> {
-    let from = slots::list(root)?
-        .into_iter()
-        .find(|slot| slot.dir == pending.dir)
-        .ok_or("Unknown identity")?
-        .id;
-    let device = |slot: &core::Slot| {
-        let slot = slot_keys::local(slot);
-        let (path, name) = (slot.device_path(), slot.device_name());
-        crate::save_key(&slot, &path, &name, &pending.device)?;
-        match crate::load_key(&slot, &path, &name)? {
-            Some(saved) if saved.public_key() == pending.device.public_key() => Ok(()),
-            _ => Err("Saved device key does not reopen".into()),
-        }
-    };
-    let registry = Registry::new(root.to_path_buf(), Layout::Desktop);
-    let wizard = wizard == Some(from.as_str());
-    let (slot, identity, durability) =
-        registry.link(&from, linked, wizard, &slot_keys::Keys, &device)?;
-    Ok((slot_keys::local(&slot), identity, durability))
+/// Store and reopen the device credential using the linked slot's storage mode.
+fn save_device(slot: &core::Slot, device: &Identity) -> Result<(), String> {
+    let slot = slot_keys::local(slot);
+    let (path, name) = (slot.device_path(), slot.device_name());
+    crate::save_key(&slot, &path, &name, device)?;
+    match crate::load_key(&slot, &path, &name)? {
+        Some(saved) if saved.public_key() == device.public_key() => Ok(()),
+        _ => Err("Saved device key does not reopen".into()),
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dyapp_identity::network::Network;
+    use dyapp_client::link::Linked;
+    use dyapp_identity::network::{self, Network, Settings};
     use dyapp_profile::Profile;
     use std::fs;
 
@@ -283,26 +258,33 @@ mod tests {
             store.save_profile_draft(&Profile::default()).unwrap();
         }
         let device = Identity::try_generate().unwrap();
-        let pending = Pending {
-            invite: Invite::new([0; 32], dyapp_client::now()).unwrap(),
-            device: Identity::from_secret(&device.secret()),
-            dir: old.dir.clone(),
-        };
+        let linked_identity = Identity::try_generate().unwrap();
         let linked = Linked {
-            identity: Identity::try_generate().unwrap(),
+            identity: Identity::from_secret(&linked_identity.secret()),
             state: b"state".to_vec(),
         };
-        let wizard = wizard.then_some(old.id.as_str());
-        let (slot, _, _) = write(&root, &pending, &linked, wizard).unwrap();
+        let registry = Registry::new(root.clone(), Layout::Desktop);
+        let mut received = core::ReceivedLink::new(
+            &registry,
+            old.id.clone(),
+            current.peer_id(),
+            wizard,
+            linked,
+            Identity::from_secret(&device.secret()),
+        );
+        let (slot, _, _) = received
+            .install_with(&slot_keys::Keys, &save_device)
+            .unwrap();
+        let slot = slot_keys::local(slot);
 
         assert_eq!(slots::active(&root).as_deref(), Some(slot.id.as_str()));
         let opened = crate::load(&slot).unwrap().unwrap();
-        assert_eq!(opened.peer_id(), linked.identity.peer_id());
-        let saved = crate::device_key(&root, &slot.dir, &linked.identity).unwrap();
+        assert_eq!(opened.peer_id(), linked_identity.peer_id());
+        let saved = crate::device_key(&root, &slot.dir, &linked_identity).unwrap();
         assert_eq!(saved.public_key(), device.public_key());
         let copied = network::load(&slot.dir, Settings::Active).unwrap();
         assert_eq!(copied, Some(rows));
-        let store = crate::profile::open(&slot.dir, &linked.identity).unwrap();
+        let store = crate::profile::open(&slot.dir, &linked_identity).unwrap();
         assert_eq!(store.link_pending().unwrap().unwrap(), b"state");
         // Windows cannot remove a directory with an open database in it.
         drop(store);

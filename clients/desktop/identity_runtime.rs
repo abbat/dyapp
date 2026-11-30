@@ -43,12 +43,16 @@ impl IdentityState {
     pub(super) async fn drain(
         transition: Transition<ActiveIdentity>,
     ) -> Result<Transition<ActiveIdentity>, String> {
-        tauri::async_runtime::spawn_blocking(move || {
-            transition.wait().map_err(gate_error)?;
-            Ok::<_, String>(transition)
-        })
-        .await
-        .map_err(|error| error.to_string())?
+        tauri::async_runtime::spawn_blocking(move || Self::drain_blocking(transition))
+            .await
+            .map_err(|error| error.to_string())?
+    }
+
+    pub(super) fn drain_blocking(
+        transition: Transition<ActiveIdentity>,
+    ) -> Result<Transition<ActiveIdentity>, String> {
+        transition.wait().map_err(gate_error)?;
+        Ok(transition)
     }
 
     /// A failed slot mutation may have changed its key or active pointer. Reopen only the
@@ -57,29 +61,33 @@ impl IdentityState {
         root: PathBuf,
         transition: Transition<ActiveIdentity>,
     ) -> Result<(), String> {
+        tauri::async_runtime::spawn_blocking(move || Self::reconcile_blocking(&root, transition))
+            .await
+            .map_err(|error| error.to_string())?
+    }
+
+    pub(super) fn reconcile_blocking(
+        root: &Path,
+        transition: Transition<ActiveIdentity>,
+    ) -> Result<(), String> {
         let previous_dir = transition
             .previous()
             .map_err(gate_error)?
             .map(|(_, dir)| dir);
-        let opened = tauri::async_runtime::spawn_blocking(move || {
-            let active_id = slots::active(&root);
-            let selected = slots::list(&root)?.into_iter().find(|slot| {
+        let opened = (|| {
+            let active_id = slots::active(root);
+            let selected = slots::list(root)?.into_iter().find(|slot| {
                 active_id.as_ref().map_or_else(
                     || previous_dir.as_ref() == Some(&slot.dir),
                     |id| id == &slot.id,
                 )
             });
             match selected {
-                Some(slot) => slots::inspect(&root, slot),
+                Some(slot) => slots::inspect(root, slot),
                 None => Ok(Opened::Picker),
             }
-        })
-        .await;
-        let opened = match opened {
-            Ok(Ok(opened)) => opened,
-            _ => Opened::Picker,
-        };
-        respond(opened, transition).map(|_| ())
+        })();
+        respond(opened.unwrap_or(Opened::Picker), transition).map(|_| ())
     }
 }
 
