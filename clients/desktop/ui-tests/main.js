@@ -474,6 +474,34 @@ const checkHeightFilter = async () => {
   if (above !== appApi.strings['search.empty']) throw new Error(`height search above: ${above}`);
   await search('', '');
 };
+const checkEmployerFilter = async () => {
+  const filters = byId('search-more');
+  const wasOpen = filters.open;
+  filters.open = true;
+  const choice = byId('search-employer');
+  const company = byId('search-company');
+  const notice = document.querySelector('[data-i18n="search.employerNotice"]');
+  if (
+    !notice?.getClientRects().length ||
+    notice.textContent !== appApi.strings['search.employerNotice']
+  )
+    throw new Error('Local-only employer visibility notice is missing');
+  company.value = 'Unlisted employer';
+  try {
+    for (const [mode, count] of [['any', 1], ['same', 0], ['exclude', 1]]) {
+      choice.value = mode;
+      if (choice.value !== mode) throw new Error(`Employer mode unavailable: ${mode}`);
+      byId('run-search').click();
+      await appApi.searchDone;
+      const actual = document.querySelectorAll('#search-results [data-peer-id]').length;
+      if (actual !== count) throw new Error(`Employer mode ${mode}: expected ${count}, got ${actual}`);
+    }
+  } finally {
+    choice.value = 'any';
+    company.value = '';
+    filters.open = wasOpen;
+  }
+};
 // The published profile states smoking only: its value matches, another or an empty field does not.
 const checkHabitFilters = async () => {
   const search = async (id, value) => {
@@ -603,6 +631,7 @@ const searchOnLoopback = (() => {
     await checkStatus(true);
     await smoke.shot('statusbar');
     await checkHeightFilter();
+    await checkEmployerFilter();
     await checkHabitFilters();
     await checkMutualFilter();
     if (document.getElementById('search-place-row').hidden)
