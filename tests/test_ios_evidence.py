@@ -22,6 +22,39 @@ SPEC.loader.exec_module(APPLE)
 
 
 class IosEvidence(unittest.TestCase):
+    def test_received_view_export_requires_opened_profile(self) -> None:
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        with TemporaryDirectory(dir=build) as temporary:
+            reports = Path(temporary)
+            directory = reports / "incoming-profile-view-ru"
+            directory.mkdir()
+            stem = "incoming-profile-view-ru-history"
+            (directory / "history.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+            (directory / "history.txt").write_text(
+                "element=20x20 viewport=30x30 "
+                "actualTextSize=accessibility-medium"
+            )
+            entries = [
+                {
+                    "exportedFileName": f"history.{suffix}",
+                    "suggestedHumanReadableName": f"{stem}{kind}_0_1.{suffix}",
+                }
+                for kind, suffix in (("", "png"), ("-geometry", "txt"))
+            ]
+            (directory / "manifest.json").write_text(
+                json.dumps([{"attachments": entries}])
+            )
+            with (
+                patch.object(APPLE, "run"),
+                self.assertRaisesRegex(
+                    RuntimeError, "incoming-profile-view-ru-profile"
+                ),
+            ):
+                APPLE.export_received_view_evidence(
+                    reports, reports / "test.xcresult", "ru"
+                )
+
     def test_sticker_export_requires_all_states_in_both_languages(
         self,
     ) -> None:
