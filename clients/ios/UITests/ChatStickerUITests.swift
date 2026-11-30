@@ -17,6 +17,11 @@ extension ChatsUITests {
             "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)", "--ui-test-chat-peer",
             "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
         ]
+        if language == "ru" {
+            app.launchArguments += [
+                "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
+            ]
+        }
         app.launchEnvironment["DYAPP_UI_TEST_STICKER_PACK"] = try Data(contentsOf: fixture)
             .base64EncodedString()
         app.launch()
@@ -99,8 +104,11 @@ extension ChatsUITests {
         let frame = element.frame
         let viewport = revealViewport(try? app.snapshot())
         XCTAssertTrue(!frame.isEmpty && viewport.intersects(frame))
+        let textSize = language == "ru" ? "UICTContentSizeCategoryAccessibilityM" : "default"
         let geometry = XCTAttachment(
-            string: "element=\(frame) viewport=\(viewport) locale=\(language)")
+            string:
+                "element=\(frame) viewport=\(viewport) locale=\(language) requestedTextSize=\(textSize)"
+        )
         geometry.name = "\(name)-\(language)-geometry"
         geometry.lifetime = .keepAlways
         add(geometry)
