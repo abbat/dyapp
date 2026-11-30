@@ -179,8 +179,7 @@ impl Store {
         if attempt.owner != self.owner_peer_id {
             return Err(Error::WrongIdentity);
         }
-        let transaction =
-            Transaction::new_unchecked(&self.db, TransactionBehavior::Immediate)?;
+        let transaction = Transaction::new_unchecked(&self.db, TransactionBehavior::Immediate)?;
         let current = self.profile_publication_snapshot()?;
         let saved = current.request == attempt.request
             && current.hidden == attempt.hidden

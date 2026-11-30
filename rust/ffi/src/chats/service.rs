@@ -88,7 +88,10 @@ impl ChatSession {
         } else {
             let mut id = [0; 16];
             getrandom::fill(&mut id).map_err(failed)?;
-            if !store.save_reviewed_profile_publication(id, &attempt).map_err(failed)? {
+            if !store
+                .save_reviewed_profile_publication(id, &attempt)
+                .map_err(failed)?
+            {
                 return Err(CoreError::Failed("publicationSuperseded".into()));
             }
             id
@@ -106,7 +109,11 @@ impl ChatSession {
     /// Returns storage, validation, device authority or network errors.
     pub fn resume_profile_publication(&self) -> Result<Option<ProfilePublished>, CoreError> {
         let mut session = self.session.lock().map_err(failed)?;
-        let Some((id, _, _)) = session.store().pending_profile_publication().map_err(failed)? else {
+        let Some((id, _, _)) = session
+            .store()
+            .pending_profile_publication()
+            .map_err(failed)?
+        else {
             return Ok(None);
         };
         let Some(attempt) = session
@@ -117,7 +124,8 @@ impl ChatSession {
             return Ok(None);
         };
         validate_publication_attempt(&attempt, true)?;
-        self.publish_prepared_profile(&mut session, attempt).map(Some)
+        self.publish_prepared_profile(&mut session, attempt)
+            .map(Some)
     }
 
     /// Where the chat with `peer_id` stands.

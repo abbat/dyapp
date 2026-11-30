@@ -194,7 +194,9 @@ mod tests {
             .unwrap();
         assert_eq!(published.pow_nonce, progressed.pow_nonce);
         let signed = published.sign(&identity).encode_to_vec();
-        assert!(store.record_profile_publication_dispatch(id, &signed).unwrap());
+        assert!(store
+            .record_profile_publication_dispatch(id, &signed)
+            .unwrap());
         assert_eq!(
             store.profile_publication_dispatch(id).unwrap().as_deref(),
             Some(signed.as_slice())
@@ -207,7 +209,9 @@ mod tests {
             Some(signed.as_slice())
         );
         assert!(!store.cancel_pending_profile_publication(id).unwrap());
-        assert!(!store.record_profile_publication_dispatch(id, &signed).unwrap());
+        assert!(!store
+            .record_profile_publication_dispatch(id, &signed)
+            .unwrap());
         store.record_pending_dispatch(&attempt, &signed).unwrap();
         assert!(matches!(
             store.record_pending_dispatch(&attempt, b"different"),
