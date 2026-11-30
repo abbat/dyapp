@@ -654,8 +654,11 @@ const saveProfile = async (call = invoke, readDraft = profileDraft) => {
 // The dialog lists exactly the public fields and asks both consents afresh each time.
 /** @param {profileFieldsModule.ProfileView} view */
 const openPublishDialog = (view) => {
+  const fields = publicFields(view.draft, placeInput.value);
+  if (view.company)
+    fields.push(`${localeModule_strings['linkReview.field.company']}: ${view.company}`);
   domById('profile-public-fields', HTMLUListElement).replaceChildren(
-    ...listItems(publicFields(view.draft, placeInput.value)),
+    ...listItems(fields),
   );
   domById('profile-date-warning', HTMLParagraphElement).hidden = !(
     view.draft.birthYear &&

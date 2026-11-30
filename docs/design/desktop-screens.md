@@ -207,7 +207,8 @@ focused, `photo-remove-confirm` is right. A change keeps focus on the moved phot
 Add photo after an add or a removal. Status line states are in
 [profile photos](profile-photos.md#states).
 
-`publish-dialog` lists exactly the public fields, with the number of photos, and needs both boxes;
+`publish-dialog` lists the public fields, including any company already stored in the profile and
+the number of photos, and needs both boxes;
 `publish-progress` shows the proof of work with elapsed time. Cancel is left and focused.
 
 | Control | ID | Notes |

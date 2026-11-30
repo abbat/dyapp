@@ -178,6 +178,8 @@ pub fn scales() -> Vec<PickerScale> {
 #[expect(unreachable_pub, reason = "Retained module API visibility")]
 pub struct View {
     pub draft: Draft,
+    /// Existing public company, also disclosed when republishing an imported profile.
+    pub company: String,
     /// The last published version; 0 before the first publish.
     pub published: u64,
     /// Youngest and oldest possible age today; `None` without a birth year.
@@ -278,6 +280,7 @@ pub(crate) fn view(
     };
     Ok(View {
         draft: Draft::from(profile),
+        company: profile.company.clone(),
         published: profile.version,
         ages: profile.possible_age_range(today),
         problem: publish::check(profile, true, today).err().map(code),

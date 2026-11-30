@@ -265,7 +265,8 @@ const preparePublishDraft = (saved) => {
 const publishProfileOnLoopback = async (saved = false, fails = false, photos = 0) => {
   preparePublishDraft(saved);
   const fields = await openPublishForTest();
-  if (fields.join('|') !== expectedFields(photos))
+  const company = saved ? `|${appApi.strings['linkReview.field.company']}: Acme Corp` : '';
+  if (fields.join('|') !== expectedFields(photos) + company)
     throw new Error(`profile preview changed: ${fields}`);
   consent('profile-disclosure');
   consent('profile-attested');
