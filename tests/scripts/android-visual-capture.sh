@@ -88,7 +88,7 @@ python3 /runner/tests/scripts/android_instrumentation.py \
     --report "$report/profile-share-instrumentation.txt" --deadline 900 --phase-callbacks -- \
     adb -s emulator-5554 shell am instrument -w -r \
     -e profileShareVisual 1 -e sourceSha "$source_sha" -e expectedWidth "$width" \
-    -e class 'com.dyapp.ProfileShareDialogTests#capturesProfileShareDialogStates' \
+    -e class com.dyapp.ProfileShareVisualTests \
     com.dyapp.test/androidx.test.runner.AndroidJUnitRunner
 python3 /runner/tests/scripts/check-instrumentation-results.py "$report/profile-share-instrumentation.txt" 1
 timeout 30 adb -s emulator-5554 shell ime enable com.android.inputmethod.latin/.LatinIME

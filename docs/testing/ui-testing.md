@@ -1691,7 +1691,7 @@ The profile-sharing journey also selects a new identity, opens a third profile f
 received like and waits for the empty destination state. The first identity's open chat must
 never appear in the new identity's sharing dialog.
 The standard Android visual job also collects `profile-share.tar` for each viewport width,
-with English and Russian frames of the empty, eligible, failed and sent dialog states.
+with English and Russian frames of the empty, eligible, sending, failed and sent dialog states.
 Android publishes local chat history before sending network read receipts. Refreshes coalesce behind
 an active local read instead of cancelling it; changing the conversation cancels its presentation
 owner, so a late native result cannot update the new conversation. `ChatReadEffectsTests` control
