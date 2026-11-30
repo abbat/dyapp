@@ -3,6 +3,35 @@ use super::offline::{establish, snapshot};
 use super::*;
 
 #[test]
+fn profile_share_picker_preserves_order_and_excludes_ineligible_rows() {
+    let rows: Vec<_> = [
+        ("second", ChatState::Open),
+        ("shared", ChatState::Open),
+        ("received", ChatState::RequestReceived),
+        ("sent", ChatState::RequestSent),
+        ("closed", ChatState::Closed),
+        ("first", ChatState::Open),
+        ("none", ChatState::None),
+    ]
+    .into_iter()
+    .map(|(peer_id, state)| ChatRow {
+        peer_id: peer_id.into(),
+        state,
+        last_message: None,
+        preview: ChatListPreview {
+            body: ChatPreviewBody::Empty,
+            forwarded: false,
+            sent_at_ms: None,
+        },
+        unread_count: 0,
+        muted: false,
+    })
+    .collect();
+    let expected = vec![rows[0].clone(), rows[5].clone()];
+    assert_eq!(eligible_profile_share_rows(rows, "shared".into()), expected);
+}
+
+#[test]
 fn native_share_queues_one_canonical_link_and_retains_its_exact_committed_bytes() {
     let f = Fixture::new();
     let target = establish(&f);
