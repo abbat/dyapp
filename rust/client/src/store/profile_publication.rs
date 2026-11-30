@@ -257,7 +257,7 @@ impl Store {
         profile_retention::retain(&transaction, &hashes, &draft)?;
         self.remember_profile_completion(identity, published, &queued)?;
         if let Some(job_id) = attempt.pending_job {
-            self.cancel_pending_profile_publication(job_id)?;
+            self.retire_pending_profile_publication(job_id)?;
         }
         transaction.commit()?;
         Ok(ProfilePublicationOutcome::snapshot(

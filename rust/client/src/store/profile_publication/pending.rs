@@ -28,6 +28,11 @@ impl Store {
         Ok(inserted == 1)
     }
 
+    // Retirement after verified completion runs under the publication writer.
+    pub(super) fn retire_pending_profile_publication(&self, id: [u8; 16]) -> Result<bool, Error> {
+        self.cancel_pending_profile_publication(id)
+    }
+
     /// Cancel only the matching job, even when two jobs review identical content.
     ///
     /// # Errors
@@ -104,6 +109,19 @@ mod tests {
             ..reviewed.clone()
         };
         store.save_profile_draft(&progressed).unwrap();
+        let attempt = store
+            .prepare_pending_profile_publication(&identity, id)
+            .unwrap()
+            .unwrap();
+        assert!(store.cancel_pending_profile_publication(id).unwrap());
+        assert!(matches!(
+            store.check_pending_publication(&identity, &attempt),
+            Err(Error::ProfileCompletionSuperseded)
+        ));
+        let id = [2; 16];
+        assert!(store
+            .save_pending_profile_publication(id, &reviewed, false)
+            .unwrap());
         let attempt = store
             .prepare_pending_profile_publication(&identity, id)
             .unwrap()
