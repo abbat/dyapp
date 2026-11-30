@@ -1,5 +1,6 @@
 package com.dyapp
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -8,12 +9,14 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -33,7 +36,9 @@ private fun ComposeTestRule.eligibility(id: Int) = waitForText("profile-publish-
 private fun ComposeTestRule.openPublish() {
     // The no-network test runs the proof without ever activating the node.
     setTestProfilePowBits(4u)
-    onNodeWithTag("profile-publish").performScrollTo().performClick()
+    awaitNode(hasTestTag("profile-publish") and isEnabled())
+        .performScrollTo()
+        .performSemanticsAction(SemanticsActions.OnClick)
     awaitNode(hasTestTag("profile-public-fields"))
 }
 
