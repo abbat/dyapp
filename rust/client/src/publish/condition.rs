@@ -88,3 +88,22 @@ pub(super) fn bind(
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn replay_keeps_the_condition_of_the_already_accepted_record() {
+        let owner = Identity::try_generate().unwrap();
+        let mut next = Profile::default();
+        bind(&mut next, None).unwrap();
+        assert!(next.previous.is_some());
+        let accepted = (next.sign(&owner), next.clone());
+        next.previous = None;
+
+        bind(&mut next, Some(&accepted)).unwrap();
+
+        assert_eq!(next.sign(&owner), accepted.0);
+    }
+}
