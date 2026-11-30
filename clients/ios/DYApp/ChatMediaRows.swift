@@ -223,7 +223,13 @@ struct ChatPhotoPreview: View {
         ZStack {
             if let image = original ?? image {
                 image.resizable().scaledToFit().frame(maxWidth: 120, maxHeight: 120)
-                    .accessibilityHidden(true)
+                    #if DEBUG && IOS_UI_FIXTURES
+                        .accessibilityIdentifier(
+                            original == nil
+                                ? "msg-photo-inline-preview" : "msg-photo-inline-original")
+                    #else
+                        .accessibilityHidden(true)
+                    #endif
             }
         }
         .task(id: bytes) {

@@ -39,6 +39,11 @@ extension ChatsUITests {
     }
 
     private func verifyOriginalOpensOnRequest(_ app: XCUIApplication) {
+        #if DEBUG && IOS_UI_FIXTURES
+            let preview = app.images["msg-photo-inline-preview"]
+            XCTAssertTrue(preview.waitForExistence(timeout: 30))
+            XCTAssertFalse(app.images["msg-photo-inline-original"].exists)
+        #endif
         let load = reveal(app.buttons["msg-photo-load"], in: app, fullyVisible: true)
         guard ready(load) else { return }
         load.tap()
