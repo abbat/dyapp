@@ -190,6 +190,11 @@ mod tests {
         assert_eq!(store.profile_publication_dispatch([3; 16]).unwrap(), None);
         assert!(!store.cancel_pending_profile_publication(id).unwrap());
         assert!(!store.record_profile_publication_dispatch(id, &signed).unwrap());
+        store.record_pending_dispatch(&attempt, &signed).unwrap();
+        assert!(matches!(
+            store.record_pending_dispatch(&attempt, b"different"),
+            Err(Error::ProfileCompletionSuperseded)
+        ));
         let mut invalid = published.clone();
         invalid.name = "Unconfirmed".into();
         assert!(store

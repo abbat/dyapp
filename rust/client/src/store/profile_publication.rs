@@ -289,10 +289,12 @@ impl Store {
         let Some(id) = attempt.pending_job else {
             return Ok(());
         };
-        if !self.record_profile_publication_dispatch(id, signed)? {
-            return Err(Error::ProfileCompletionSuperseded);
+        if self.record_profile_publication_dispatch(id, signed)?
+            || self.profile_publication_dispatch(id)?.as_deref() == Some(signed)
+        {
+            return Ok(());
         }
-        Ok(())
+        Err(Error::ProfileCompletionSuperseded)
     }
 
     /// Freeze and validate the exact next record before any network request.
