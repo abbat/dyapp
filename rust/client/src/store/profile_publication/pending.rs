@@ -157,6 +157,33 @@ mod tests {
     use dyapp_identity::Identity;
 
     #[test]
+    fn changed_draft_cannot_be_saved_under_previous_consent() {
+        let dir = dyapp_test_support::test_dir().unwrap();
+        let identity = Identity::from_secret(&[7; 32]);
+        let store = Store::open(&dir.path().join("client.db"), &identity).unwrap();
+        let reviewed = store.prepare_profile_publication(&identity).unwrap();
+        let edited = Profile {
+            name: "Changed after confirmation".into(),
+            ..Profile::default()
+        };
+        store.save_profile_draft(&edited).unwrap();
+
+        assert!(!store
+            .save_reviewed_profile_publication([1; 16], &reviewed)
+            .unwrap());
+        assert_eq!(store.pending_profile_publication().unwrap(), None);
+
+        let confirmed = store.prepare_profile_publication(&identity).unwrap();
+        assert!(store
+            .save_reviewed_profile_publication([2; 16], &confirmed)
+            .unwrap());
+        assert_eq!(
+            store.pending_profile_publication().unwrap(),
+            Some(([2; 16], edited, false))
+        );
+    }
+
+    #[test]
     fn completed_publication_retires_its_pending_job() {
         let dir = dyapp_test_support::test_dir().unwrap();
         let identity = Identity::from_secret(&[7; 32]);
