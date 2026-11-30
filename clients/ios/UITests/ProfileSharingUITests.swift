@@ -1,6 +1,39 @@
 import XCTest
 
 extension ChatsUITests {
+    #if DEBUG && IOS_UI_FIXTURES
+        func testUnmeteredProfilePhotoLoadsWithoutRequest() {
+            let app = openLikedPeer(network: "--ui-test-unmetered-network")
+            let photo = reveal(app.descendants(matching: .any)["view-photo"], in: app)
+            waitForOriginalPhoto(photo)
+            XCTAssertFalse(app.buttons["view-photo-load"].exists)
+        }
+    #endif
+
+    func openLikedPeer(network: String) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
+            "--ui-test-chat-peer-likes", network,
+        ]
+        app.launch()
+        createIdentity(app)
+        connectLocalNode(app)
+        publishProfile(app)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        reveal(app.buttons["chats-open"], in: app, timeout: 30).tap()
+
+        let liked = app.buttons["chats-liked"]
+        XCTAssertTrue(liked.waitForExistence(timeout: 10), app.debugDescription)
+        liked.tap()
+        let row = app.buttons["liked-1"]
+        XCTAssertTrue(row.waitForExistence(timeout: 150), app.debugDescription)
+        row.tap()
+
+        XCTAssertTrue(app.buttons["view-back"].waitForExistence(timeout: 30), app.debugDescription)
+        return app
+    }
+
     func waitForOriginalPhoto(_ photo: XCUIElement) {
         #if DEBUG && IOS_UI_FIXTURES
             let original = XCTNSPredicateExpectation(
