@@ -82,6 +82,21 @@ impl ChatSession {
         // The guard stays on this thread; the session it lends moves to the network thread.
         let session: &mut Session = &mut guard;
         let attempt = publishable_attempt(session.store(), &self.key.identity, attested)?;
+        let store = session.store();
+        let id = if let Some((id, _, _)) = store.pending_profile_publication().map_err(failed)? {
+            id
+        } else {
+            let mut id = [0; 16];
+            getrandom::fill(&mut id).map_err(failed)?;
+            if !store.save_reviewed_profile_publication(id, &attempt).map_err(failed)? {
+                return Err(CoreError::Failed("publicationSuperseded".into()));
+            }
+            id
+        };
+        let attempt = store
+            .prepare_pending_profile_publication(&self.key.identity, id)
+            .map_err(failed)?
+            .ok_or_else(|| CoreError::Failed("publicationSuperseded".into()))?;
         self.publish_prepared_profile(session, attempt)
     }
 

@@ -167,6 +167,28 @@ impl Store {
         Ok(prepared)
     }
 
+    /// Persist the exact reviewed snapshot carried by a prepared publication.
+    ///
+    /// # Errors
+    /// Returns an owner mismatch or a storage failure.
+    pub fn save_reviewed_profile_publication(
+        &self,
+        id: [u8; 16],
+        attempt: &ProfilePublication,
+    ) -> Result<bool, Error> {
+        if attempt.owner != self.owner_peer_id {
+            return Err(Error::WrongIdentity);
+        }
+        let transaction =
+            Transaction::new_unchecked(&self.db, TransactionBehavior::Immediate)?;
+        let current = self.profile_publication_snapshot()?;
+        let saved = current.request == attempt.request
+            && current.hidden == attempt.hidden
+            && self.save_pending_profile_publication(id, &attempt.request, attempt.hidden)?;
+        transaction.commit()?;
+        Ok(saved)
+    }
+
     /// Prepare a saved publication only if the reviewed draft and visibility still match.
     ///
     /// Proof progress may change while the reviewed public fields stay the same.
