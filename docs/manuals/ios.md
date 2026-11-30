@@ -121,7 +121,8 @@ sticker packs intact. If the result of a change is uncertain, refresh the cache 
 making another change.
 
 When you reopen a profile, iOS retries a confirmed publication if the saved draft and visibility
-still match.
+still match. Before dispatch, select **Cancel publication** in the profile editor to keep the draft
+and cancel the saved publication.
 
 ## Linked devices
 
