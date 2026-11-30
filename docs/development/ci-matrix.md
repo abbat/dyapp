@@ -11,6 +11,10 @@
 `workflow_dispatch`. An open PR uses its PR run rather than a duplicate branch-push matrix.
 Other branch heads need a PR or manual dispatch. All admitted events run the same full jobs;
 check names remain `ci / <job>`, e.g. `ci / native - ios`, `ci / core / quality`.
+The required Apple matrix also includes `native - ios chats`. Its independent
+runner executes `ChatsUITests` and exports share evidence as
+`ios-screen-evidence-chats`. The main iOS job runs the other XCTest classes,
+the two isolated scenarios and the search recovery evidence export.
 
 A newer run of the same event and ref cancels the older one, so `ci` and `codeql` spend no runners
 on a commit that has been superseded. A commit that was pushed over therefore shows `cancelled`

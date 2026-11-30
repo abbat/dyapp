@@ -2102,7 +2102,7 @@ retry is [flaky](README.md#flaky-tests): `xcodebuild test` retries a failed test
 `xcresulttool get test-results tests` tree. The iOS profile-share UI test attaches native PNG files
 and viewport/element frames for the eligible target and sent confirmation to its xcresult. The
 English and Russian scenarios request Accessibility Medium text at launch.
-Native CI exports these attachments to `ios-screen-evidence`. For each locale, look up the
+Native CI exports these attachments to `ios-screen-evidence-chats`. For each locale, look up the
 semantic attachment names in `en/manifest.json` or `ru/manifest.json`. The root
 `provenance.json` records the source commit, simulator destination, executable SHA-256 and
 hashes of the named PNG and geometry files. Confirm the source commit before reviewing the screenshots.

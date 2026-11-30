@@ -257,7 +257,7 @@ jobs:
           if-no-files-found: error
 
   apple:
-    name: native - ${{ matrix.platform }}
+    name: native - ${{ matrix.platform }}${{ matrix.suffix }}
     runs-on: macos-15
     timeout-minutes: 90
     strategy:
@@ -265,6 +265,11 @@ jobs:
       matrix:
         include:
           - platform: ios
+            shard: main
+            targets: aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios
+          - platform: ios
+            shard: chats
+            suffix: ' chats'
             targets: aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios
           - platform: macos
             targets: aarch64-apple-darwin,x86_64-apple-darwin
@@ -304,10 +309,11 @@ jobs:
         id: apple-test
         env:
           APP_PLATFORM: ${{ matrix.platform }}
+          DYAPP_IOS_SHARD: ${{ matrix.shard }}
           DYAPP_IOS_UI_FIXTURES: '1'
         run: bash tests/scripts/apple-test-in-ci.sh
       - name: first-run receive test
-        if: ${{ !cancelled() && matrix.platform == 'ios' && steps.apple-test.outcome != 'skipped' }}
+        if: ${{ !cancelled() && matrix.shard == 'main' && steps.apple-test.outcome != 'skipped' }}
         timeout-minutes: 8
         env:
           APP_PLATFORM: ios
@@ -315,7 +321,7 @@ jobs:
           DYAPP_IOS_ISOLATED_TEST: first-run-receive
         run: bash tests/scripts/apple-test-in-ci.sh
       - name: incoming profile view test
-        if: ${{ !cancelled() && matrix.platform == 'ios' && steps.apple-test.outcome != 'skipped' }}
+        if: ${{ !cancelled() && matrix.shard == 'main' && steps.apple-test.outcome != 'skipped' }}
         timeout-minutes: 8
         env:
           APP_PLATFORM: ios
@@ -339,7 +345,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ always() && matrix.platform == 'ios' }}
         with:
-          name: ios-screen-evidence
+          name: ios-screen-evidence${{ matrix.shard == 'chats' && '-chats' || '' }}
           path: ${{ runner.temp }}/apple-results/attachments/
       # Only on `gh run rerun --debug`. A separate step, since a job that hits its time limit skips the test script's cleanup.
       - name: window diagnostics
@@ -354,7 +360,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: apple-${{ matrix.platform }}
+          name: apple-${{ matrix.platform }}${{ matrix.shard == 'chats' && '-chats' || '' }}
           path: |
             build/platform-check-output/
             ${{ runner.temp }}/apple-results/

@@ -273,11 +273,9 @@ def export_search_hide_evidence(
     return digests
 
 
-def export_ios_evidence(
-    reports: Path, result_bundle: Path, apps: list[Path], destination: str
-) -> None:
-    attachments = reports / "attachments"
-    attachments.mkdir(exist_ok=True)
+def export_chat_evidence(
+    attachments: Path, reports: Path, result_bundle: Path
+) -> dict[str, str]:
     digests = {}
     for language, test in (
         ("en", "testSharedProfileOpensFromItsCardAndSharesToAChat"),
@@ -307,7 +305,19 @@ def export_ios_evidence(
                 ).items()
             }
         )
-    if os.environ.get("DYAPP_IOS_UI_FIXTURES") == "1":
+    return digests
+
+
+def export_ios_evidence(
+    reports: Path, result_bundle: Path, apps: list[Path], destination: str
+) -> None:
+    attachments = reports / "attachments"
+    attachments.mkdir(exist_ok=True)
+    shard = os.environ.get("DYAPP_IOS_SHARD")
+    digests = {}
+    if shard != "main":
+        digests.update(export_chat_evidence(attachments, reports, result_bundle))
+    if shard != "chats" and os.environ.get("DYAPP_IOS_UI_FIXTURES") == "1":
         digests.update(export_search_hide_evidence(attachments, result_bundle))
     binaries = [
         app / "DYApp"
@@ -451,10 +461,19 @@ def test_selection(
         return [], deadline
     if isolated:
         return [f"-only-testing:{IOS_ISOLATED_TESTS[isolated]}"], deadline
+    shard = os.environ.get("DYAPP_IOS_SHARD")
+    chats = "DYAppUITests/ChatsUITests"
+    if shard == "chats":
+        return [
+            f"-only-testing:{chats}",
+            f"-skip-testing:{IOS_ISOLATED_TESTS['incoming-profile-view']}",
+        ], deadline
     if not deadline:
         return [], None
     deadline = str(int(deadline) - 16 * 60)
     skipped = [f"-skip-testing:{test}" for test in IOS_ISOLATED_TESTS.values()]
+    if shard == "main":
+        skipped.append(f"-skip-testing:{chats}")
     return skipped, deadline
 
 
@@ -629,6 +648,7 @@ def export_partial_ios_evidence(
     if (
         platform != "ios"
         or isolated
+        or os.environ.get("DYAPP_IOS_SHARD") == "chats"
         or os.environ.get("DYAPP_IOS_UI_FIXTURES") != "1"
         or not result_bundle.is_dir()
     ):
