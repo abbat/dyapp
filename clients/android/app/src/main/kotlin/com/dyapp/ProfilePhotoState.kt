@@ -92,7 +92,7 @@ private fun photoRows(opened: Opened.Ready, change: () -> ProfilePhotoSnapshot):
         change()
     } catch (_: ProfilePhotoEditException.Changed) {
         conflict = true
-        withPhotoDraft(opened, ::profilePhotoSnapshot)
+        RustBridge.withKey(opened, ::profilePhotoSnapshot)
     }
     return PhotoRows(snapshot, thumbnails(opened, snapshot.thumbnails), conflict)
 }
@@ -103,7 +103,7 @@ internal fun rememberOwnPhoto(opened: Opened.Ready): ImageBitmap? {
     val photo by produceState<ImageBitmap?>(null, opened.slot.id, photoEdits) {
         value = withContext(Dispatchers.IO) {
             runCatching {
-                val hashes = withPhotoDraft(opened, ::profilePhotos)
+                val hashes = RustBridge.withKey(opened, ::profilePhotos)
                 thumbnails(opened, hashes.take(1)).firstOrNull()
             }.getOrNull()
         }

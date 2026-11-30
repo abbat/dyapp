@@ -60,7 +60,9 @@ internal fun PhotosCard(opened: Opened.Ready) = FormCard(Modifier.testTag("profi
     val pick = rememberLauncherForActivityResult(PickVisualMedia()) { uri ->
         uri?.let { state.run(scope) { added(context, opened, it) } }
     }
-    LaunchedEffect(state) { state.run(scope, done = null) { withPhotoDraft(opened, ::profilePhotoSnapshot) } }
+    LaunchedEffect(state) {
+        state.run(scope, done = null) { RustBridge.withKey(opened, ::profilePhotoSnapshot) }
+    }
     CardTitle(R.string.profile_photos)
     val full = state.photos.size.toULong() >= profilePhotoLimit()
     Caption(stringResource(if (full) R.string.profile_photo_limit else R.string.profile_photo_hint))
