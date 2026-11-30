@@ -228,6 +228,12 @@
     await appApi.savedShown;
     buttons()[0].click();
     await appApi.savedOpened;
+    await appBindings.blockViewed(() => Promise.reject(new Error('internal block failure')));
+    if (
+      appBindings.profileView.hidden ||
+      document.getElementById('search-status').textContent !== appApi.strings['chats.blockFailed']
+    )
+      throw new Error('failed block must retain the profile and show the action-specific message');
     await appBindings.blockViewed(call);
     await appApi.savedShown;
     if (rows.children.length || !appBindings.profileView.hidden)
