@@ -1661,7 +1661,8 @@ app's profile is listed, and confirms the app's reply with a message of its own,
 for. The same open chat exercises the empty recent-sticker picker and its return to the composer
 using the rendered empty row, enabled Cancel button and sheet dismissal as transition signals.
 The sticker exchange test passes the Android test archive from the XCUITest bundle to the DEBUG
-peer. It requests the incoming pack, waits for the saved state, sends the sticker from the picker
+peer. After replying, it reopens the accepted conversation and checks keyboard dismissal before
+requesting the incoming pack. It waits for the saved state, sends the sticker from the picker
 and waits for a text acknowledgement from the peer after it reads the returned sticker. It
 then removes the saved pack in Settings and checks that its management row disappears.
 The English and Russian runs retain XCTest screenshots of the saved state, populated picker and

@@ -32,6 +32,15 @@ extension ChatsUITests {
         reveal(app.buttons["chats-open"], in: app, timeout: 30).tap()
         replyToTheRequest(app)
 
+        // Reopen the accepted chat so the reply keyboard cannot clip the sticker controls.
+        let back = app.buttons["chat-back"]
+        guard ready(back) else { return }
+        back.tap()
+        let conversation = app.buttons["chat-1"]
+        guard ready(conversation, timeout: 30) else { return }
+        conversation.tap()
+        waitGone(app.keyboards.firstMatch, in: app)
+
         let received = app.staticTexts["msg-sticker"]
         XCTAssertTrue(received.waitForExistence(timeout: 150), "Peer sticker did not arrive")
         XCTAssertEqual(received.label, "\u{1F63A} Android native cats")
