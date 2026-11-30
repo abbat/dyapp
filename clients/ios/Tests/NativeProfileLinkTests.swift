@@ -8,7 +8,7 @@ final class NativeProfileLinkTests: XCTestCase {
         XCTAssertEqual(profileLinkPeer(text: link), peer)
 
         for invalid in [
-            link + String(repeating: "a", count: 4096),
+            link + String(repeating: "a", count: 4_096),
             String(link.dropLast(2)) + "é",
             "https://example.invalid/\(peer)",
         ] {
