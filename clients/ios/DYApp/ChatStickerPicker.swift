@@ -81,9 +81,11 @@ private struct RecentStickersSheet: View {
                     }
                 } else if entries.isEmpty, !busy, selectedPack == nil {
                     Text("stickerPicker.noRecent")
+                        .accessibilityIdentifier("chat-sticker-empty")
                 }
             }
             Button("search.cancel") { dismiss() }.disabled(busy)
+                .accessibilityIdentifier("chat-sticker-cancel")
         }
         .interactiveDismissDisabled(busy)
         .task {

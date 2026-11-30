@@ -59,6 +59,7 @@ final class ChatsUITests: XCTestCase {
         XCTAssertTrue(
             shownText("Got your reply", in: app).waitForExistence(timeout: 150),
             app.debugDescription)
+        checkEmptyStickerPicker(app)
         menuItem("msg-forward", label: "Forward", opener: "msg-received-menu", in: app).tap()
         let empty = app.staticTexts["No other open chats are available."]
         XCTAssertTrue(empty.waitForExistence(timeout: 30), app.debugDescription)
@@ -68,6 +69,19 @@ final class ChatsUITests: XCTestCase {
         nameThePeer(app)
         muteClearAndBlock(app)
         toggleReceiptsAndUnblock(app)
+    }
+
+    private func checkEmptyStickerPicker(_ app: XCUIApplication) {
+        app.buttons["chat-sticker-picker"].tap()
+        let empty = app.staticTexts["chat-sticker-empty"]
+        XCTAssertTrue(empty.waitForExistence(timeout: 15), app.debugDescription)
+        let cancel = app.buttons["chat-sticker-cancel"]
+        let ready = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == true AND enabled == true"), object: cancel)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 15), .completed)
+        reveal(cancel, in: app, timeout: 15).tap()
+        waitGone(empty, in: app)
+        XCTAssertTrue(app.textFields["chat-input"].exists)
     }
 
     func testForwardedTextAndPhotoReachAnIndependentChat() {
