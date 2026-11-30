@@ -125,6 +125,10 @@ final class NetworkDraftTests: XCTestCase {
         let active = try XCTUnwrap(loadNetwork(dir: path.path, file: .active))
         XCTAssertEqual(active.seeds, [pinned])
         XCTAssertEqual(active.name, "")
+        XCTAssertThrowsError(try pinnedCheck.activate())
+        let afterRefusal = try XCTUnwrap(loadNetwork(dir: path.path, file: .active))
+        XCTAssertEqual(afterRefusal.seeds, active.seeds)
+        XCTAssertEqual(afterRefusal.name, active.name)
     }
 
     func testInvalidDuplicateAndUnreachableRowsStayOrdered() throws {
