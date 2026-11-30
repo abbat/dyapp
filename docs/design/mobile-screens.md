@@ -19,6 +19,10 @@ on the resulting route. Its only action continues without repeating or rolling b
 a fresh result owns a fresh acknowledgement. `identity-durability-dialog` mirrors this state in the
 static prototype over the selected profile. Native storage decisions stay in the common core.
 
+iOS identity settings read the shared originals-cache retention, exact MiB budget and measured
+usage. The core decides when a change needs confirmation. An uncertain write disables the controls
+until an authoritative refresh succeeds, while preserving the budget draft.
+
 Android chat attachments now use core-ordered mixed history. Photo metadata remains
 visible while stranger previews are blurred; Show preview reveals only the preview,
 and Download photo explicitly requests the original. Open conversations apply core

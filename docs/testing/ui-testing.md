@@ -2647,6 +2647,10 @@ in `android-check-output`, including evidence collected after a test failure.
 
 ## Native CI suites (iOS, macOS, Windows)
 
+The iOS originals-cache settings scenario edits the budget via visible native controls in English
+and Russian, waits for the saved value, cancels the clear prompt and verifies the budget on
+relaunch.
+
 These run only in `ci.yml`; see [ci-matrix.md](../development/ci-matrix.md#ciyml-jobs).
 
 - **macOS:** Cargo runs the shared desktop unit tests with `DYAPP_TEST_KEYCHAIN=1`.

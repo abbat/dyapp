@@ -120,6 +120,7 @@ struct IdentitySettingsView: View {
                 .accessibilityIdentifier("settings-received-views")
                 PrivacyToggleSection(feed: feed)
                 PhotoDownloadSection(feed: feed)
+                MediaCacheSettings(feed: feed).id(feed.owner)
                 StickerImportSection(feed: feed)
                 LinkedDevicesSection(feed: feed)
                 LinkApprovalSection(feed: feed)

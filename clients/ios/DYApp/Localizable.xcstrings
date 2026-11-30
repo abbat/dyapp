@@ -65,6 +65,310 @@
         }
       }
     },
+    "cache.budget.request": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set the limit to %1$@ MiB"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Установить лимит %1$@ MiB"
+          }
+        }
+      }
+    },
+    "cache.clear": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear cached originals"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Очистить кэш оригиналов"
+          }
+        }
+      }
+    },
+    "cache.confirm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply change"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Применить"
+          }
+        }
+      }
+    },
+    "cache.confirm.body": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@. This may remove originals from this device. History and saved sticker packs stay. Some originals may no longer be available to download."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@. Оригиналы на этом устройстве могут быть удалены. История и наборы стикеров останутся. Некоторые оригиналы уже нельзя будет загрузить снова."
+          }
+        }
+      }
+    },
+    "cache.confirm.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove cached originals?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить оригиналы из кэша?"
+          }
+        }
+      }
+    },
+    "cache.disable.request": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off retention"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выключить сохранение оригиналов"
+          }
+        }
+      }
+    },
+    "cache.enable.request": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on retention"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включить сохранение оригиналов"
+          }
+        }
+      }
+    },
+    "cache.failed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cache state could not be confirmed. Your limit draft remains. Refresh before another change."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось подтвердить состояние кэша. Черновик лимита сохранён. Обновите данные перед изменением."
+          }
+        }
+      }
+    },
+    "cache.hint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The limit is remembered while retention is off. History and saved sticker packs are separate."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "При выключении сохранения лимит остаётся. История и сохранённые наборы стикеров хранятся отдельно."
+          }
+        }
+      }
+    },
+    "cache.invalid": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a valid MiB quantity within the shown range, with no fraction of a byte."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите значение MiB в указанном диапазоне без дробной части байта."
+          }
+        }
+      }
+    },
+    "cache.keep": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep opened originals"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранять открытые оригиналы"
+          }
+        }
+      }
+    },
+    "cache.limit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cache limit (MiB)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лимит кэша (MiB)"
+          }
+        }
+      }
+    },
+    "cache.loading": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updating cache settings…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновляем настройки кэша…"
+          }
+        }
+      }
+    },
+    "cache.refresh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh cache state"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновить данные кэша"
+          }
+        }
+      }
+    },
+    "cache.retry": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry reading cache state"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторить чтение кэша"
+          }
+        }
+      }
+    },
+    "cache.save": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save limit"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить лимит"
+          }
+        }
+      }
+    },
+    "cache.saved.limit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved limit: %1$@ MiB. Allowed: %2$@–%3$@ MiB."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранённый лимит: %1$@ MiB. Допустимо: %2$@–%3$@ MiB."
+          }
+        }
+      }
+    },
+    "cache.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Originals on this device"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оригиналы на этом устройстве"
+          }
+        }
+      }
+    },
+    "cache.usage": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cached originals: %1$@ bytes."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оригиналы в кэше: %1$@ байт."
+          }
+        }
+      }
+    },
     "chat.block": {
       "localizations": {
         "en": {

@@ -1,0 +1,64 @@
+import XCTest
+
+extension ChatsUITests {
+    func testMediaCacheBudgetAndClearInEnglish() {
+        assertMediaCacheSettings(language: "en", locale: "en_US", cancel: "Cancel")
+    }
+
+    func testMediaCacheBudgetAndClearInRussian() {
+        assertMediaCacheSettings(language: "ru", locale: "ru_RU", cancel: "Отмена")
+    }
+
+    private func assertMediaCacheSettings(language: String, locale: String, cancel: String) {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
+            "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
+        ]
+        app.launch()
+        createIdentity(app)
+        connectLocalNode(app)
+        app.navigationBars.buttons.firstMatch.tap()
+        openMediaCacheSettings(app)
+
+        let budget = reveal(app.textFields["media-cache-budget"], in: app, fullyVisible: true)
+        guard ready(budget), let old = budget.value as? String else {
+            XCTFail("The cache budget did not load")
+            return
+        }
+        budget.tap()
+        budget.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
+        budget.typeText("10239")
+        let save = reveal(app.buttons["media-cache-save"], in: app, fullyVisible: true)
+        guard ready(save) else { return }
+        save.tap()
+        let limit = app.staticTexts["media-cache-saved-limit"]
+        let saved = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@", "10239 MiB."),
+            object: limit
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [saved], timeout: 15), .completed)
+
+        let clear = reveal(app.buttons["media-cache-clear"], in: app, fullyVisible: true)
+        guard ready(clear) else { return }
+        clear.tap()
+        let cancelButton = app.alerts.buttons[cancel]
+        guard ready(cancelButton) else { return }
+        cancelButton.tap()
+        guard ready(clear) else { return }
+
+        app.terminate()
+        XCTAssertTrue(app.wait(for: .notRunning, timeout: 10))
+        app.launch()
+        openMediaCacheSettings(app)
+        let reopened = reveal(app.textFields["media-cache-budget"], in: app, fullyVisible: true)
+        guard ready(reopened) else { return }
+        XCTAssertEqual(reopened.value as? String, "10239")
+    }
+
+    private func openMediaCacheSettings(_ app: XCUIApplication) {
+        let settings = reveal(app.buttons["settings-open"], in: app, fullyVisible: true)
+        guard ready(settings) else { return }
+        settings.tap()
+    }
+}
