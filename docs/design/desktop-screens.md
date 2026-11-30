@@ -295,7 +295,7 @@ profile (`shared_profile`) and opens this page.
 | Fields | `view-fields` | Looking for, children, interests, languages |
 | Claims note | `view-claims` | Written by the owner; nobody checks it |
 | Pass | `view-pass` | Quiet, beside Block; `view-unpass` after a pass |
-| Block | `view-block` | Quiet, under the fields. If blocking fails, the profile stays open and `view-status` offers a retry. |
+| Block | `view-block` | Quiet, under the fields. If blocking fails, the profile stays open and its status message suggests trying again. |
 
 `profile-view-safety` is the expanded comparison panel. `profile-view-verified` is the same panel after a
 confirmation, and `verify-dialog` is the question before it. The number and rendered QR are derived
