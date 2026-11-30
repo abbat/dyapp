@@ -297,6 +297,7 @@ extension ProfileDraftView {
 
     @MainActor
     private func cancelPublication(_ id: Data) async {
+        guard loadedIdentity == editorIdentity, pendingPublicationID == id else { return }
         let identity = ChatIdentity(candidate: candidate, peerId: peerId)
         let cancelled = await ForegroundChatIO.perform {
             (try? RustBridge.cancelPendingPublication(for: identity, id: id)) ?? false
