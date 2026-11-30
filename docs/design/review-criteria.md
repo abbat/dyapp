@@ -12,6 +12,20 @@ reason. The decision is in [ADR 0046](../decisions/0046-ui-review-criteria.md).
 Several criteria are house rules: the sources support them, but no standard
 gives a measurable rule for them. The [Gaps](#gaps) section lists which ones.
 
+## Error and empty-state copy
+
+Use plain language in English and Russian. Explain technical terms when the
+person needs them to act. Use the same term for the same concept across clients:
+in Russian, use «аккаунт» for the account and «профиль» for the public profile.
+
+- Say what happened in terms of the action the person just took.
+- Explain what was saved, sent or kept when that matters and the app can confirm it.
+- Give the next available action. Offer retry only when it is safe to retry.
+- For an empty view, say what would appear there and how to get started when the
+  person can take a useful action.
+- Keep raw diagnostics in details. Check the surrounding screen before editing
+  copy so the message matches the actual buttons and recovery options.
+
 ## Settings (S1-S8)
 
 The criteria apply to every settings screen and to each pane of a settings
