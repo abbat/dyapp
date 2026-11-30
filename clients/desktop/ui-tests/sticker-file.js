@@ -1,6 +1,7 @@
 // This public fixture is tests/fuzz/corpus/sticker_webp/lossy.webp, not peer media.
 (() => {
   const name = 'Native smoke cats';
+  const stickerCount = 9;
   const check = (ok, why) => {
     if (!ok) throw new Error(why);
   };
@@ -14,22 +15,21 @@
       atob('UklGRi4AAABXRUJQVlA4ICIAAABwAQCdASoBAAEAAUAmJZQCdAFAAAD+/DeBV/fU6D4r4AAA'),
       (byte) => byte.charCodeAt(0),
     );
+    const stickers = Array.from({ length: stickerCount }, (_, index) => ({
+      file: `cat-${index}.webp`,
+      emoji: index === stickerCount - 1 ? '🐱' : '😺',
+      sha256: '83e7a26e05ed89fa9d6732336ca8cb93b0dceb591df75ebcb9bd72eece9bf82c',
+    }));
     const manifest = encode(
       JSON.stringify({
         format: 1,
         name,
-        stickers: [
-          {
-            file: 'cat.webp',
-            emoji: '😺',
-            sha256: '83e7a26e05ed89fa9d6732336ca8cb93b0dceb591df75ebcb9bd72eece9bf82c',
-          },
-        ],
+        stickers,
       }),
     );
     const entries = [
       ['manifest.json', manifest],
-      ['cat.webp', image],
+      ...stickers.map(({ file }) => [file, image]),
     ];
     const bytes = new Uint8Array(
       1024 +
@@ -104,10 +104,23 @@
     );
     check(
       content.name === name &&
-        content.total === 1 &&
-        content.entries.length === 1 &&
+        content.total === stickerCount &&
+        content.entries.length === 8 &&
         content.entries[0].emoji === '😺',
       'Native imported manifest changed',
+    );
+    check(content.next === content.entries.length, 'Native picker omitted the next cursor');
+    const tail = await appBindings.invoke('saved_sticker_page', {
+      identityId,
+      packId: pack.id,
+      after: content.next,
+    });
+    check(
+      tail.next === null &&
+        tail.entries.length === 1 &&
+        tail.entries[0].index === content.next &&
+        tail.entries[0].emoji === '🐱',
+      'Native picker did not return the last sticker at the advertised cursor',
     );
     const frame = content.entries[0].frame;
     check(
