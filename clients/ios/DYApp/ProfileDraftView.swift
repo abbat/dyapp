@@ -309,6 +309,7 @@ extension ProfileDraftView {
     @MainActor
     private func load() async {
         (saveTicket, isSaving) = (nil, false)
+        pendingPublicationID = nil
         resetFields()
         invalidateConsent()
         let selected = candidate
