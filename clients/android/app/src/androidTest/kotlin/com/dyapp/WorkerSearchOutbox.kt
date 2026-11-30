@@ -74,22 +74,25 @@ internal class WorkerSearchOutbox(private val context: Context, private val owne
     }
 
     private fun requestDelivery(outbox: MobileSearchOutbox, signal: MailStorageSignal) {
-        val readyAt = checkpoint.read().getString("readyAt").toLong()
-        val readyAtMillis = readyAt * 1_000L
-        val remaining = readyAtMillis - System.currentTimeMillis()
+        val status = outbox.status()
+        if (status == SearchOutboxStatus.Idle) return
+        val readyAt = requireScheduled(status).readyAt.toLong()
+        val remaining = readyAt * 1_000L - System.currentTimeMillis()
         check(remaining <= SEARCH_WINDOW_LIMIT_MS) { "Unexpected search publication deadline: $readyAt" }
         Log.i("WorkerSearchOutbox", "Remaining native search window: ${remaining.coerceAtLeast(0)} ms")
-        if (awaitEarlyAcknowledgement(readyAtMillis, outbox, signal)) return
+        if (awaitEarlyAcknowledgement(outbox, signal)) return
         dispatchSearchJob(outbox)
     }
 
     private fun awaitEarlyAcknowledgement(
-        deadline: Long,
         outbox: MobileSearchOutbox,
         signal: MailStorageSignal
     ): Boolean {
         val watchdog = SystemClock.elapsedRealtime() + SEARCH_WINDOW_LIMIT_MS
-        while (outbox.status() != SearchOutboxStatus.Idle) {
+        while (true) {
+            val status = outbox.status()
+            if (status == SearchOutboxStatus.Idle) return true
+            val deadline = requireScheduled(status).readyAt.toLong() * 1_000L
             // Rust admits this record using Unix time. Recheck it after each wake,
             // including expiry of the wait, because the guest wall clock can move.
             val remaining = deadline - System.currentTimeMillis()
@@ -98,7 +101,6 @@ internal class WorkerSearchOutbox(private val context: Context, private val owne
             check(budget > 0) { "Guest clock did not reach the native search deadline: $deadline" }
             signal.awaitChange(minOf(remaining, budget))
         }
-        return true
     }
 
     private fun dispatchSearchJob(outbox: MobileSearchOutbox) {
