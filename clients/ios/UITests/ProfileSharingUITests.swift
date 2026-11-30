@@ -108,7 +108,7 @@ extension ChatsUITests {
         let textSize = element.value as? String
         XCTAssertEqual(textSize, "accessibility-medium")
         let frame = element.frame
-        let viewport = app.frame
+        let viewport = revealViewport(try? app.snapshot())
         XCTAssertTrue(!frame.isEmpty && viewport.contains(frame))
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "ios-profile-share-\(state)"
