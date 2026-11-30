@@ -50,6 +50,10 @@ extension ChatsUITests {
         clear.tap()
         let cancelButton = app.alerts.buttons[cancel]
         guard ready(cancelButton) else { return }
+        let evidence = XCTAttachment(screenshot: app.screenshot())
+        evidence.name = "media-cache-confirmation-\(language)"
+        evidence.lifetime = .keepAlways
+        add(evidence)
         cancelButton.tap()
         let dismissed = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "exists == false"),
