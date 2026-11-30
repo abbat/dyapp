@@ -29,6 +29,7 @@ extension ChatsUITests {
         XCTAssertTrue(
             shownText("Sticker received by peer", in: app).waitForExistence(timeout: 150),
             app.debugDescription)
+        removeSavedPack(app)
     }
 
     private func sendSavedSticker(_ app: XCUIApplication) {
@@ -38,5 +39,23 @@ extension ChatsUITests {
             XCTAssertTrue(choice.waitForExistence(timeout: 30), app.debugDescription)
             reveal(choice, in: app).tap()
         }
+    }
+
+    private func removeSavedPack(_ app: XCUIApplication) {
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        reveal(app.buttons["settings-open"], in: app).tap()
+        let remove = app.buttons["sticker-manager-remove"]
+        reveal(remove, in: app)
+        guard ready(remove) else { return }
+        let label = remove.label
+        remove.tap()
+        let confirm = app.buttons.matching(
+            NSPredicate(format: "label == %@ AND identifier != %@", label, "sticker-manager-remove")
+        ).firstMatch
+        guard ready(confirm) else { return }
+        confirm.tap()
+        waitGone(remove, in: app)
+        XCTAssertTrue(app.buttons["sticker-import"].exists)
     }
 }

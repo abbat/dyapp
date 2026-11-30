@@ -1648,7 +1648,8 @@ for. The same open chat exercises the empty recent-sticker picker and its return
 using the rendered empty row, enabled Cancel button and sheet dismissal as transition signals.
 The sticker exchange test passes the Android test archive from the XCUITest bundle to the DEBUG
 peer. It requests the incoming pack, waits for the saved state, sends the sticker from the picker
-and waits for a text acknowledgement from the peer after it reads the returned sticker.
+and waits for a text acknowledgement from the peer after it reads the returned sticker. It
+then removes the saved pack in Settings and checks that its management row disappears.
 With `--ui-test-chat-peer-likes` the peer likes the app's identity instead and stops, so the test
 can like back from Liked you. With `--ui-test-chat-peer-shares` its confirmation is the link to its own
 profile. `--ui-test-metered-network` and `--ui-test-unmetered-network` replace the

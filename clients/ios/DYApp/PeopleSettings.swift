@@ -152,7 +152,6 @@ struct StickerImportSection: View {
     @State private var next: Data?
     @State private var removing: Data?
     @State private var confirmRemoval = false
-
     var body: some View {
         Section {
             Button("stickers.import") {
@@ -173,6 +172,7 @@ struct StickerImportSection: View {
                         confirmRemoval = true
                     }
                     .disabled(working)
+                    .accessibilityIdentifier("sticker-manager-remove")
                 }
             }
             if let next {
