@@ -304,7 +304,7 @@
     <string name="network_connected">"Connected. You can continue."</string>
     <string name="network_continue">"Continue"</string>
     <string name="network_draft_only">"You can save these settings as a draft and check them later."</string>
-    <string name="network_empty">"Add at least one bootstrap node."</string>
+    <string name="network_empty">"Add at least one node address (host:port) to check the connection."</string>
     <string name="network_invalid_address">"Correct the marked rows and retry."</string>
     <string name="network_invalid_name">"The network name is invalid."</string>
     <string name="network_keep">"A failed or cancelled check keeps the previous network."</string>

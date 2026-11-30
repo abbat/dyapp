@@ -304,7 +304,7 @@
     <string name="network_connected">"Подключено. Можно продолжить."</string>
     <string name="network_continue">"Продолжить"</string>
     <string name="network_draft_only">"Настройки можно сохранить как черновик и проверить позже."</string>
-    <string name="network_empty">"Добавьте хотя бы один узел начальной загрузки."</string>
+    <string name="network_empty">"Чтобы проверить подключение, добавьте хотя бы один адрес узла в формате хост:порт."</string>
     <string name="network_invalid_address">"Исправьте отмеченные строки и повторите."</string>
     <string name="network_invalid_name">"Недопустимое имя сети."</string>
     <string name="network_keep">"Если проверка не удалась или отменена, остаётся прежняя сеть."</string>
