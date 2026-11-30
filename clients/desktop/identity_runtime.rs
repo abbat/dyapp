@@ -74,7 +74,7 @@ impl IdentityState {
             .previous()
             .map_err(gate_error)?
             .map(|(_, dir)| dir);
-        let opened = (|| {
+        let opened = (|| -> Result<Opened, String> {
             let active_id = slots::active(root);
             let selected = slots::list(root)?.into_iter().find(|slot| {
                 active_id.as_ref().map_or_else(
