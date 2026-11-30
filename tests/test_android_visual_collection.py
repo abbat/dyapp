@@ -175,8 +175,9 @@ class AndroidVisualCollection(unittest.TestCase):
         capture = (
             ROOT / "tests/scripts/android-visual-capture.sh"
         ).read_text()
-        phases = set(re.findall(r"([a-z]+):(files/[a-z-]+)", capture))
+        phases = set(re.findall(r"([a-z][a-z-]*):(files/[a-z-]+)", capture))
         self.assertIn(("recovery", "files/search-recovery-visual"), phases)
+        self.assertIn(("profile-share", "files/profile-share-visual"), phases)
         for name, directory in sorted(phases):
             with self.subTest(name=name):
                 before = len(self.calls()) if self.commands.exists() else 0
