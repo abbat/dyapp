@@ -26,6 +26,22 @@ final class AppTests: XCTestCase {
         XCTAssertEqual(requests.dates, [started, started.addingTimeInterval(MailRefresh.period)])
     }
 
+    func testRejectedSearchWakeCanBeSubmittedAgain() async {
+        let deadline = Date(timeIntervalSince1970: 1_000)
+        let requests = RefreshRequests()
+        let refresh = MailRefresh(poll: { deadline }) { date in
+            requests.append(date)
+            if requests.dates.count == 1 { throw RefreshRejected.unavailable }
+        }
+
+        await refresh.wake()
+        XCTAssertEqual(requests.dates, [deadline])
+        await refresh.wake()
+        XCTAssertEqual(requests.dates, [deadline, deadline])
+        await refresh.wake()
+        XCTAssertEqual(requests.dates, [deadline, deadline])
+    }
+
     func testBackgroundReceiveIsPermitted() {
         let info =
             Bundle.main.object(forInfoDictionaryKey: "BGTaskSchedulerPermittedIdentifiers")
@@ -73,6 +89,8 @@ final class AppTests: XCTestCase {
             "0.0.1")
     }
 }
+
+private enum RefreshRejected: Error { case unavailable }
 
 private final class RefreshRequests: @unchecked Sendable {
     private let lock = NSLock()
