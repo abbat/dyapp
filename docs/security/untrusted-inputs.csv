@@ -90,6 +90,7 @@ prost,rust/client/src/store/messages/stickers.rs#sticker_from,allow-list,rust/cl
 prost,rust/client/src/store/originals.rs#attachment_blob,allow-list,rust/client/src/store/originals.rs#attachment_blob
 prost,rust/client/src/store/peers/verification.rs#device_keys,allow-list,rust/client/src/store/peers/verification.rs#device_keys
 prost,rust/client/src/store/profile_draft.rs#load,allow-list,rust/client/src/store/profile_draft.rs#load
+prost,rust/client/src/store/profile_publication/pending.rs#decode,allow-list,rust/client/src/store/profile_publication/pending.rs#decode
 prost,rust/client/src/store/profile_publication/receipt.rs#completed_profile_version,allow-list,rust/client/src/store/profile_publication/receipt.rs#completed_profile_version
 prost,rust/client/src/store/search_projection.rs#search_head,allow-list,rust/client/src/store/search_projection.rs#search_head
 prost,rust/client/src/store/search_publish.rs#ready_at,allow-list,rust/client/src/store/search_publish.rs#ready_at
