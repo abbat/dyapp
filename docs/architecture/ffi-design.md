@@ -1,5 +1,8 @@
 # FFI Contract
 
+`ChatSession.resume_profile_publication()` resumes a saved owner-confirmed job through the same
+session and signed-readback path as `publish_profile`. It returns `None` when no saved job qualifies.
+
 `MobileClientUpdates(root, platform)` binds the private installation root and native build version,
 independently of identity selection. `read_state` and `set_interval` delegate to the shared update
 checker/storage and availability projection on an IO worker. Metadata reads remain available during

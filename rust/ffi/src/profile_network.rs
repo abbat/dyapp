@@ -169,6 +169,14 @@ pub(crate) fn publishable_attempt(
     let attempt = store
         .prepare_profile_publication(identity)
         .map_err(failed)?;
+    validate_publication_attempt(&attempt, attested)?;
+    Ok(attempt)
+}
+
+pub(crate) fn validate_publication_attempt(
+    attempt: &ProfilePublication,
+    attested: bool,
+) -> Result<(), CoreError> {
     let draft = attempt.draft();
     if let Some(reason) = block_at(draft, attested, today()?) {
         return Err(CoreError::Failed(format!("blocked: {reason}")));
@@ -176,7 +184,7 @@ pub(crate) fn publishable_attempt(
     if draft.pow_bits < dyapp_profile::required_pow_bits() {
         return Err(CoreError::Failed("unsolved".into()));
     }
-    Ok(attempt)
+    Ok(())
 }
 
 /// Per-identity publisher network session; its calls block and run off the UI thread.

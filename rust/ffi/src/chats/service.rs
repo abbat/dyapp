@@ -6,27 +6,20 @@ use super::{
 };
 use crate::contact_names::fetch_profiles;
 use crate::profile_network::{
-    active_network, connect_at, on_network_stack, publishable_attempt, send_held, ProfilePublished,
+    active_network, connect_at, on_network_stack, publishable_attempt, send_held,
+    validate_publication_attempt, ProfilePublished,
 };
 use crate::{CoreError, FoundProfile};
 use dyapp_client::{
     chat::MAX_TEXT_BYTES, interactions::Kind, publish::KEY_PACKAGES, session::Session,
 };
 
-#[uniffi::export]
 impl ChatSession {
-    /// Publish the solved draft listing this device, check the signed readback, then publish
-    /// `KeyPackages` so peers can invite the device. Errors as in `ProfilePublisher::publish`.
-    ///
-    /// # Errors
-    ///
-    /// Returns an error if the session lock, draft validation, device listing, active network,
-    /// profile publication, readback, key-package publication or held-photo update fails.
-    pub fn publish_profile(&self, attested: bool) -> Result<ProfilePublished, CoreError> {
-        let mut guard = self.session.lock().map_err(failed)?;
-        // The guard stays on this thread; the session it lends moves to the network thread.
-        let session: &mut Session = &mut guard;
-        let attempt = publishable_attempt(session.store(), &self.key.identity, attested)?;
+    fn publish_prepared_profile(
+        &self,
+        session: &mut Session,
+        attempt: dyapp_client::store::ProfilePublication,
+    ) -> Result<ProfilePublished, CoreError> {
         let network = active_network(&self.dir)?;
         let published = on_network_stack(|| {
             self.runtime.block_on(async {
@@ -72,6 +65,44 @@ impl ChatSession {
             })
         })?;
         Ok(ProfilePublished::from_outcome(&published))
+    }
+}
+
+#[uniffi::export]
+impl ChatSession {
+    /// Publish the solved draft listing this device, check the signed readback, then publish
+    /// `KeyPackages` so peers can invite the device. Errors as in `ProfilePublisher::publish`.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the session lock, draft validation, device listing, active network,
+    /// profile publication, readback, key-package publication or held-photo update fails.
+    pub fn publish_profile(&self, attested: bool) -> Result<ProfilePublished, CoreError> {
+        let mut guard = self.session.lock().map_err(failed)?;
+        // The guard stays on this thread; the session it lends moves to the network thread.
+        let session: &mut Session = &mut guard;
+        let attempt = publishable_attempt(session.store(), &self.key.identity, attested)?;
+        self.publish_prepared_profile(session, attempt)
+    }
+
+    /// Continue the saved publication for this identity when its consent still applies.
+    ///
+    /// # Errors
+    /// Returns storage, validation, device authority or network errors.
+    pub fn resume_profile_publication(&self) -> Result<Option<ProfilePublished>, CoreError> {
+        let mut session = self.session.lock().map_err(failed)?;
+        let Some((id, _, _)) = session.store().pending_profile_publication().map_err(failed)? else {
+            return Ok(None);
+        };
+        let Some(attempt) = session
+            .store()
+            .prepare_pending_profile_publication(&self.key.identity, id)
+            .map_err(failed)?
+        else {
+            return Ok(None);
+        };
+        validate_publication_attempt(&attempt, true)?;
+        self.publish_prepared_profile(&mut session, attempt).map(Some)
     }
 
     /// Where the chat with `peer_id` stands.
