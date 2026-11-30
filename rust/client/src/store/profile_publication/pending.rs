@@ -74,6 +74,29 @@ impl Store {
         Ok(inserted == 1)
     }
 
+    /// Read the exact signed bytes recorded for this job before dispatch.
+    ///
+    /// # Errors
+    /// Returns storage errors or rejects an unsupported record format.
+    pub fn profile_publication_dispatch(&self, id: [u8; 16]) -> Result<Option<Vec<u8>>, Error> {
+        let row: Option<(i64, Vec<u8>)> = self
+            .db
+            .query_row(
+                "SELECT `format_version`, substr(`value`, 17) FROM `settings`
+                 WHERE `key` = ?1 AND substr(`value`, 1, 16) = ?2",
+                params![DISPATCH_KEY, id.as_slice()],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .optional()?;
+        row.map(|(format, signed)| {
+            if format != 1 || signed.is_empty() {
+                return Err(Error::InvalidSetting);
+            }
+            Ok(signed)
+        })
+        .transpose()
+    }
+
     /// Read the reviewed profile and visibility from the local identity database.
     ///
     /// # Errors
@@ -160,6 +183,11 @@ mod tests {
         assert_eq!(published.pow_nonce, progressed.pow_nonce);
         let signed = published.sign(&identity).encode_to_vec();
         assert!(store.record_profile_publication_dispatch(id, &signed).unwrap());
+        assert_eq!(
+            store.profile_publication_dispatch(id).unwrap().as_deref(),
+            Some(signed.as_slice())
+        );
+        assert_eq!(store.profile_publication_dispatch([3; 16]).unwrap(), None);
         assert!(!store.cancel_pending_profile_publication(id).unwrap());
         assert!(!store.record_profile_publication_dispatch(id, &signed).unwrap());
         let mut invalid = published.clone();
