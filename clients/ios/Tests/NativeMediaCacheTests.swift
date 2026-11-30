@@ -31,6 +31,15 @@ final class NativeMediaCacheTests: XCTestCase {
             XCTAssertTrue(pending.confirmationRequired)
             XCTAssertEqual(pending.settings.state.usedBytes, UInt64(bytes.count))
             XCTAssertEqual(try Data(contentsOf: original), bytes)
+            XCTAssertThrowsError(
+                try session.changeMediaCache(edit: .budget(mib: "0.5"), confirmed: true)
+            ) { error in
+                guard case ChatMediaCacheError.InvalidLimit = error else {
+                    return XCTFail("Expected a typed invalid cache limit, got \(error)")
+                }
+            }
+            XCTAssertEqual(try session.mediaCacheSettings().limitMib, "1.5")
+            XCTAssertEqual(try Data(contentsOf: original), bytes)
 
             let unexpected = folder.appendingPathComponent("unexpected", isDirectory: true)
             try FileManager.default.createDirectory(
