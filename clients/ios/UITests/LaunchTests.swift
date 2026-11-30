@@ -46,17 +46,30 @@ final class LaunchTests: XCTestCase {
             predicate: NSPredicate(format: "value == %@", seed), object: seeds)
         XCTAssertEqual(XCTWaiter.wait(for: [entered], timeout: 10), .completed)
         reveal(app.buttons["network-check"], in: app).tap()
-        let status = reveal(app.staticTexts["network-check-status"], in: app)
-        let answered = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "label BEGINSWITH %@", "A compatible node answered."),
-            object: status)
-        guard XCTWaiter.wait(for: [answered], timeout: 30) == .completed else {
-            XCTFail("Bootstrap check did not report a compatible node: \(status.label)")
-            return
-        }
+        guard waitForCompatibleNode(app) else { return }
         let next = reveal(app.buttons["network-continue"], in: app)
         guard ready(next) else { return }
         next.tap()
+        verifyReceiveInvitation(start, in: app, peerID: peerID)
+    }
+
+    private func waitForCompatibleNode(_ app: XCUIApplication) -> Bool {
+        let status = app.staticTexts["network-check-status"]
+        let answered = XCTNSPredicateExpectation(
+            predicate: NSPredicate(
+                format: "exists == true AND label BEGINSWITH %@", "A compatible node answered."),
+            object: status)
+        guard XCTWaiter.wait(for: [answered], timeout: 30) == .completed else {
+            let detail = status.exists ? status.label : "status absent"
+            XCTFail("Bootstrap check did not report a compatible node: \(detail)")
+            return false
+        }
+        return true
+    }
+
+    private func verifyReceiveInvitation(
+        _ start: XCUIElement, in app: XCUIApplication, peerID: String
+    ) {
         XCTAssertTrue(start.waitForExistence(timeout: 10))
         let sourceReady = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "enabled == true"), object: start)
