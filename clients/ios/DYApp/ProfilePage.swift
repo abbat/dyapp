@@ -36,6 +36,12 @@ final class ProfilePage: ObservableObject {
     private var active = true
     private var viewOpening: ProfileViewOpening?
     private var submittedView = false
+    #if DEBUG && IOS_UI_FIXTURES
+        private var shareFixtureUsed = false
+
+        @Published private(set) var canRejectShareFixture = false
+
+    #endif
 
     init(peer: String, known: FoundProfile?, feed: ChatFeed) {
         self.peer = peer
@@ -45,6 +51,9 @@ final class ProfilePage: ObservableObject {
     }
 
     func retire() {
+        #if DEBUG && IOS_UI_FIXTURES
+            canRejectShareFixture = false
+        #endif
         favorite = FavoriteActionState()
         note = ContactNoteState()
         active = false
@@ -207,6 +216,15 @@ final class ProfilePage: ObservableObject {
         let peer = peer
         sending = true
         status = nil
+        #if DEBUG && IOS_UI_FIXTURES
+            if !shareFixtureUsed,
+                ProcessInfo.processInfo.arguments.contains("--ui-test-share-rejection")
+            {
+                shareFixtureUsed = true
+                canRejectShareFixture = true
+                return false
+            }
+        #endif
         let result = await feed.call(context) {
             try $0.submitProfileShare(peerId: target, sharedPeerId: peer)
         }
@@ -218,6 +236,15 @@ final class ProfilePage: ObservableObject {
         guard case .success = result else { return false }
         return true
     }
+
+    #if DEBUG && IOS_UI_FIXTURES
+        func rejectShareFixture() {
+            guard canRejectShareFixture, current(opening) else { return }
+            canRejectShareFixture = false
+            status = profileShareStatus(.failure(CoreError.Failed(message: "offline")))
+            sending = false
+        }
+    #endif
 
     /// True when the block held and the page should close.
     func block() async -> Bool {

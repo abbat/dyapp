@@ -225,6 +225,13 @@ class IosEvidence(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "Invalid geometry"):
                     APPLE.validate_ios_attachments(directory, "en")
             geometry.write_bytes(receipt)
+            with (
+                patch.dict(APPLE.os.environ, {"DYAPP_IOS_UI_FIXTURES": "1"}),
+                self.assertRaisesRegex(
+                    RuntimeError, "ios-profile-share-en-sending"
+                ),
+            ):
+                APPLE.validate_ios_attachments(directory, "en")
             with self.assertRaisesRegex(
                 RuntimeError, "ios-profile-share-ru-empty"
             ):

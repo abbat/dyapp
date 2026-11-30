@@ -70,6 +70,9 @@ extension ChatsUITests {
                 "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
                 "--ui-test-chat-peer-shares",
             ] + configuration
+        #if DEBUG && IOS_UI_FIXTURES
+            app.launchArguments.append("--ui-test-share-rejection")
+        #endif
         app.launch()
         createIdentity(app)
         connectLocalNode(app)
@@ -80,16 +83,7 @@ extension ChatsUITests {
 
         let cards = app.buttons.matching(identifier: "msg-profile")
         XCTAssertTrue(cards.firstMatch.waitForExistence(timeout: 150), app.debugDescription)
-        reveal(app.buttons["chat-profile"], in: app, above: true).tap()
-        let peerShare = app.buttons["view-share"]
-        XCTAssertTrue(peerShare.waitForExistence(timeout: 30), "Peer profile did not open")
-        reveal(peerShare, in: app).tap()
-        let empty = app.staticTexts["view-share-none"]
-        XCTAssertTrue(empty.waitForExistence(timeout: 30), "The sole chat belongs to this profile")
-        reveal(empty, in: app, fullyVisible: true)
-        attachShareState(
-            "\(language)-empty", app: app, element: empty, configuration: configuration)
-        reveal(app.buttons["view-back"], in: app, above: true).tap()
+        captureEmptyShare(app, language: language, configuration: configuration)
         XCTAssertTrue(cards.firstMatch.waitForExistence(timeout: 30))
         reveal(cards.firstMatch, in: app, fullyVisible: true).tap()
         XCTAssertTrue(app.buttons["view-back"].waitForExistence(timeout: 30), app.debugDescription)
@@ -100,6 +94,10 @@ extension ChatsUITests {
         attachShareState(
             "\(language)-eligible-target", app: app, element: target, configuration: configuration)
         target.tap()
+        #if DEBUG && IOS_UI_FIXTURES
+            captureShareRejection(app, language: language, configuration: configuration)
+            reveal(target, in: app, fullyVisible: true).tap()
+        #endif
         let sent = app.staticTexts.matching(identifier: "view-status").matching(
             NSPredicate(format: "label == %@", sentLabel)
         ).firstMatch
@@ -112,6 +110,43 @@ extension ChatsUITests {
             shownText("Shared profile received", in: app).waitForExistence(timeout: 150),
             "The distinct peer must receive the exact owner link once")
     }
+
+    private func captureEmptyShare(
+        _ app: XCUIApplication, language: String, configuration: [String]
+    ) {
+        reveal(app.buttons["chat-profile"], in: app, above: true).tap()
+        let peerShare = app.buttons["view-share"]
+        XCTAssertTrue(peerShare.waitForExistence(timeout: 30), "Peer profile did not open")
+        reveal(peerShare, in: app).tap()
+        let empty = app.staticTexts["view-share-none"]
+        XCTAssertTrue(empty.waitForExistence(timeout: 30), "The sole chat belongs to this profile")
+        reveal(empty, in: app, fullyVisible: true)
+        attachShareState(
+            "\(language)-empty", app: app, element: empty, configuration: configuration)
+        reveal(app.buttons["view-back"], in: app, above: true).tap()
+    }
+
+    #if DEBUG && IOS_UI_FIXTURES
+        private func captureShareRejection(
+            _ app: XCUIApplication, language: String, configuration: [String]
+        ) {
+            let reject = app.buttons["share-fixture-reject"]
+            XCTAssertTrue(reject.waitForExistence(timeout: 30))
+            let status = app.staticTexts["view-status"]
+            reveal(status, in: app, above: true, fullyVisible: true)
+            attachShareState(
+                "\(language)-sending", app: app, element: status, configuration: configuration)
+            reveal(reject, in: app, fullyVisible: true).tap()
+            let label = language == "ru" ? "Сообщение не отправлено." : "Message was not sent."
+            let failed = app.staticTexts.matching(identifier: "view-status").matching(
+                NSPredicate(format: "label == %@", label)
+            ).firstMatch
+            XCTAssertTrue(failed.waitForExistence(timeout: 30))
+            reveal(failed, in: app, fullyVisible: true)
+            attachShareState(
+                "\(language)-failed", app: app, element: failed, configuration: configuration)
+        }
+    #endif
 
     private func attachShareState(
         _ state: String, app: XCUIApplication, element: XCUIElement, configuration: [String]

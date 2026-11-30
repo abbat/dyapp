@@ -2133,6 +2133,8 @@ retry is [flaky](README.md#flaky-tests): `xcodebuild test` retries a failed test
 and viewport/element frames for the empty list, eligible target and sent confirmation to its
 xcresult. The English and Russian scenarios request Accessibility Medium text and record the
 actual SwiftUI category at each capture.
+The fixture-enabled run also captures sending and failure. Its first submission waits for the
+test to reject it locally, then the retry uses the real peer and verifies receipt.
 Native CI exports these attachments to `ios-screen-evidence-chats`. For each locale, look up the
 semantic attachment names in `en/manifest.json` or `ru/manifest.json`. The root
 `provenance.json` records the source commit, simulator destination, executable SHA-256 and
