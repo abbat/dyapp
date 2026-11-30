@@ -167,8 +167,6 @@ enum RustBridge {
         }
     }
 
-    /// A step or save writes back the draft it read, and a publish drops the photo blobs it did not
-    /// publish, so every draft write holds this one lock or a concurrent change is lost.
     /// Scope nonescaping native work to the selected identity.
     static func withIdentity<Value>(
         _ candidate: IdentityCandidate, peerId: String,
