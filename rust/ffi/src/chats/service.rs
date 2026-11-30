@@ -88,6 +88,7 @@ impl ChatSession {
                 .prepare_pending_profile_publication(&self.key.identity, id)
                 .map_err(failed)?
             {
+                validate_publication_attempt(&saved, attested)?;
                 return self.publish_prepared_profile(session, saved);
             }
             if !store.cancel_pending_profile_publication(id).map_err(failed)? {
