@@ -82,3 +82,40 @@ fn decode(bytes: &[u8]) -> Result<([u8; 16], Profile, bool), Error> {
     let profile = Profile::decode(body).map_err(|_| Error::InvalidSetting)?;
     Ok((*id, profile, *hidden != 0))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use dyapp_identity::Identity;
+
+    #[test]
+    fn completed_publication_retires_its_pending_job() {
+        let dir = dyapp_test_support::test_dir().unwrap();
+        let identity = Identity::from_secret(&[7; 32]);
+        let store = Store::open(&dir.path().join("client.db"), &identity).unwrap();
+        let reviewed = Profile::default();
+        let id = [1; 16];
+        store.save_profile_draft(&reviewed).unwrap();
+        assert!(store
+            .save_pending_profile_publication(id, &reviewed, false)
+            .unwrap());
+        let attempt = store
+            .prepare_pending_profile_publication(&identity, id)
+            .unwrap()
+            .unwrap();
+        let published = store.profile_publication_record(&identity, &attempt).unwrap();
+        let mut invalid = published.clone();
+        invalid.name = "Unconfirmed".into();
+        assert!(store
+            .commit_profile_publication(&identity, &attempt, &invalid, false)
+            .is_err());
+        assert_eq!(
+            store.pending_profile_publication().unwrap(),
+            Some((id, reviewed, false))
+        );
+        store
+            .commit_profile_publication(&identity, &attempt, &published, false)
+            .unwrap();
+        assert_eq!(store.pending_profile_publication().unwrap(), None);
+    }
+}

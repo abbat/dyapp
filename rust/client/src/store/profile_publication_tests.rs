@@ -60,28 +60,6 @@ fn pending_publication_keeps_the_reviewed_snapshot_across_reopen() {
 }
 
 #[test]
-fn completed_publication_retires_its_pending_job() {
-    let dir = dyapp_test_support::test_dir().unwrap();
-    let identity = owner();
-    let store = Store::open(&dir.path().join("client.db"), &identity).unwrap();
-    let reviewed = Profile::default();
-    let id = [1; 16];
-    store.save_profile_draft(&reviewed).unwrap();
-    assert!(store
-        .save_pending_profile_publication(id, &reviewed, false)
-        .unwrap());
-    let attempt = store
-        .prepare_pending_profile_publication(&identity, id)
-        .unwrap()
-        .unwrap();
-    let published = accepted(&attempt);
-    store
-        .commit_profile_publication(&identity, &attempt, &published, false)
-        .unwrap();
-    assert_eq!(store.pending_profile_publication().unwrap(), None);
-}
-
-#[test]
 fn unchanged_baseline_accepts_unsaved_request_and_keeps_exact_output() {
     let test_dir = dyapp_test_support::test_dir().unwrap();
     let identity = owner();
