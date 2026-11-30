@@ -236,7 +236,7 @@ final class ProfilePage: ObservableObject {
 
 /// Candidate rows are presentation only; submitProfileShare rechecks admission before staging.
 func profileShareTargets(_ rows: [ChatRow], sharedPeer: String) -> [ChatRow] {
-    rows.filter { $0.state == .open && $0.peerId != sharedPeer }
+    eligibleProfileShareRows(rows: rows, sharedPeer: sharedPeer)
 }
 
 func profileShareStatus(_ result: Result<ChatSubmission, Error>) -> ProfilePageStatus {

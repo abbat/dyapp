@@ -76,6 +76,7 @@ mod sticker_view;
 pub use photos::chat_photo_hours_left;
 pub use sticker_view::ChatSticker;
 mod profile_share;
+pub use profile_share::eligible_profile_share_rows;
 mod profile_view;
 pub use profile_view::ProfileViewOpening;
 mod profile_view_list;

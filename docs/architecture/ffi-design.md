@@ -488,6 +488,10 @@ does not establish that it is the highest profile observed in the current networ
 
 ## Current desktop runtime ownership
 
+Android and iOS filter their current chat-row snapshots through
+`eligible_profile_share_rows`. The Rust predicate preserves row order, admits only open
+conversations and excludes the shared profile. Submission independently checks the live pair.
+
 Tauri uses the core `LinkReceiver` for source validation, polling, cancellation and receipt
 retention. It captures the desktop selection generation when starting the invitation and holds a
 desktop identity lease during the receive. The worker releases that lease before closing admission

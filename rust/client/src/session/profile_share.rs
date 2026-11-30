@@ -4,6 +4,13 @@ use super::{Error, Node, Session, Submission, VerifiedProfile};
 use crate::store::Conversation;
 use dyapp_identity::profile_link::profile_link;
 
+/// Determine whether a conversation in the current snapshot can be offered in the picker.
+/// Submission also checks the live pair, moderation and canonical profile identifiers.
+#[must_use]
+pub fn profile_share_target(is_open: bool, target: &str, shared: &str) -> bool {
+    is_open && target != shared
+}
+
 impl Session {
     /// Prepare a canonical profile link for a distinct, unblocked, open target pair.
     ///

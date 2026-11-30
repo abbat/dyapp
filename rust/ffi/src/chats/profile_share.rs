@@ -1,8 +1,26 @@
 //! Profile sharing uses core admission in the same session that commits the ordinary link text.
-use super::{failed, listed_own, ChatSession, ChatSubmission};
+use super::{failed, listed_own, ChatRow, ChatSession, ChatState, ChatSubmission};
 use crate::profile_network::{active_network, connect_at, on_network_stack};
 use crate::CoreError;
 use dyapp_client::session::{Error, Session};
+
+/// Filter the caller's local chat snapshot without storage or network access.
+#[uniffi::export]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI lifts owned arguments"
+)]
+pub fn eligible_profile_share_rows(rows: Vec<ChatRow>, shared_peer: String) -> Vec<ChatRow> {
+    rows.into_iter()
+        .filter(|row| {
+            dyapp_client::session::profile_share_target(
+                row.state == ChatState::Open,
+                &row.peer_id,
+                &shared_peer,
+            )
+        })
+        .collect()
+}
 
 fn share_error(error: Error) -> CoreError {
     match error {

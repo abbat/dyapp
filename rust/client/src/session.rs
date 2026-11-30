@@ -958,6 +958,7 @@ pub use mailbox_failure::MailboxFailure;
 mod device_maintenance;
 mod operations;
 mod profile_share;
+pub use profile_share::profile_share_target;
 mod publication;
 mod receipts;
 mod receive;
