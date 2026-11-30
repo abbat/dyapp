@@ -39,7 +39,7 @@ extension ChatsUITests {
             XCTFail("The received profile row did not open its details")
             return
         }
-        let profile = reveal(app.descendants(matching: .any)["view-peer"], in: app)
+        let profile = reveal(app.staticTexts["view-peer"], in: app, above: true)
         XCTAssertFalse(peer.isEmpty)
         XCTAssertEqual(profile.label, "Peer ID: \(peer)")
     }
