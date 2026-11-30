@@ -5,6 +5,7 @@ use super::{
 };
 use crate::scores::Scores;
 use crate::selection::Operation;
+use dyapp_identity::SignedRecord;
 use dyapp_p2p_net::proto::Status;
 use prost::Message;
 
@@ -30,8 +31,9 @@ pub(super) async fn send_prepared(
     condition::bind(&mut next, observed.as_ref())?;
     let staged = photos::prepare(store, node, identity, &next, scores).await?;
     store.check_pending_publication(identity, attempt)?;
-    store.record_pending_dispatch(attempt, &next.sign(identity).encode_to_vec())?;
-    let profile = send(node, identity, next, scores)
+    let signed = next.sign(identity);
+    store.record_pending_dispatch(attempt, &signed.encode_to_vec())?;
+    let profile = send_signed(node, identity, next, signed, scores)
         .await
         .map_err(condition::publication_error)?;
     photos::finish(store, node, identity, staged, &profile, scores).await?;
@@ -46,9 +48,20 @@ pub(super) async fn send(
     profile: Profile,
     scores: &mut Scores,
 ) -> Result<Profile, Error> {
+    let signed = profile.sign(identity);
+    send_signed(node, identity, profile, signed, scores).await
+}
+
+async fn send_signed(
+    node: &mut Node,
+    identity: &Identity,
+    profile: Profile,
+    signed: SignedRecord,
+    scores: &mut Scores,
+) -> Result<Profile, Error> {
     let peer = node.peer();
     let started = std::time::Instant::now();
-    let result = send_inner(node, identity, profile).await;
+    let result = send_inner(node, identity, profile, signed).await;
     match &result {
         Ok(_) => scores.success(peer, Operation::ProfilePublish, started.elapsed()),
         Err(Error::Reply("readback differs from the published profile")) => {
@@ -63,9 +76,9 @@ async fn send_inner(
     node: &mut Node,
     identity: &Identity,
     profile: Profile,
+    signed: SignedRecord,
 ) -> Result<Profile, Error> {
     let peer_id = identity.peer_id();
-    let signed = profile.sign(identity);
     let result = if profile.previous.is_some() {
         node.publish_profile_conditional(signed.clone()).await
     } else {
