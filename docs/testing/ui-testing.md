@@ -2398,6 +2398,7 @@ notice is visible and the initial hint is hidden.
   `search-empty`, `search-error`, `chat-new-device`, `statusbar`, `tray-none`, `tray` (where
   the test flow reaches them). The in-progress network check and the publish puzzle finish
   too quickly to capture.
+
 - **Accessibility audit.** Linux and Windows CI supply checksum-pinned axe-core 4.14.0
   through `DYAPP_AXE`; a missing, unreadable or wrong-version engine fails. Before every
   named smoke screenshot checkpoint, including runs without `DYAPP_UI_SHOTS`, the shared
