@@ -1669,6 +1669,10 @@ The English and Russian runs retain XCTest screenshots of the saved state, popul
 management row. The iOS chats job exports these six named images and their measured element and
 viewport geometry with the checkout and binary
 provenance used for the other screen evidence.
+The iOS photo checks reopen Settings after relaunch to verify the saved download policy and
+check the seven-day retention explanation. The metered chat journey observes the inline preview,
+requests the original, and waits for the viewer to render it. The peer gallery checks original
+rendering after a manual request on a metered network and automatically on an unmetered network.
 With `--ui-test-chat-peer-likes` the peer likes the app's identity instead and stops, so the test
 can like back from Liked you. With `--ui-test-chat-peer-shares` its confirmation is the link to its own
 profile. `--ui-test-metered-network` and `--ui-test-unmetered-network` replace the
