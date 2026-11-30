@@ -67,7 +67,7 @@ struct ReceivedViewsSection: View {
     private var rowsSection: some View {
         let expected = opening
         let context = feed.context
-        Section {
+        return Section {
             Text("privacy.views.received.hint").font(.caption)
             if let rows {
                 ForEach(rows, id: \.peerId) { row in
