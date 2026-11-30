@@ -108,7 +108,8 @@ private struct ReceivedStickerPack: View {
     @State private var failed = false
 
     var body: some View {
-        Group { controls }
+        // Keep a concrete task host even before the first status produces a control.
+        VStack(alignment: .leading, spacing: 0) { controls }
             .task(id: feed.version) {
                 guard !busy else { return }
                 await read(background: true)
