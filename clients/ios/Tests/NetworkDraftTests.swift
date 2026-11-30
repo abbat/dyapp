@@ -125,7 +125,11 @@ final class NetworkDraftTests: XCTestCase {
         let active = try XCTUnwrap(loadNetwork(dir: path.path, file: .active))
         XCTAssertEqual(active.seeds, [pinned])
         XCTAssertEqual(active.name, "")
-        XCTAssertThrowsError(try pinnedCheck.activate())
+        XCTAssertThrowsError(try pinnedCheck.activate()) { error in
+            guard let refusal = error as? CheckError, case .NotChecked = refusal else {
+                return XCTFail("Expected the consumed check refusal, got \(error)")
+            }
+        }
         let afterRefusal = try XCTUnwrap(loadNetwork(dir: path.path, file: .active))
         XCTAssertEqual(afterRefusal.seeds, active.seeds)
         XCTAssertEqual(afterRefusal.name, active.name)
