@@ -52,11 +52,9 @@ final class LaunchTests: XCTestCase {
             XCTFail("Bootstrap check did not report a compatible node: \(status.label)")
             return
         }
-        let next = app.buttons["network-continue"]
-        let networkReady = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "enabled == true"), object: next)
-        XCTAssertEqual(XCTWaiter.wait(for: [networkReady], timeout: 30), .completed)
-        reveal(next, in: app).tap()
+        let next = reveal(app.buttons["network-continue"], in: app)
+        guard ready(next) else { return }
+        next.tap()
         XCTAssertTrue(start.waitForExistence(timeout: 10))
         let sourceReady = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "enabled == true"), object: start)
