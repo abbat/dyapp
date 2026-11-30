@@ -6,6 +6,7 @@ extension ChatsUITests {
         app.launchArguments = [
             "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)", "--ui-test-chat-forward",
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+            "--ui-test-metered-network",
         ]
         app.launch()
         createIdentity(app)
@@ -20,6 +21,7 @@ extension ChatsUITests {
         returnToChatList(app)
 
         openForwardChat("Photo", in: app)
+        verifyOriginalOpensOnRequest(app)
         menuItem("msg-forward", label: "Forward", opener: "msg-received-menu", in: app).tap()
         selectForwardTarget(app)
         let photoMenu = app.buttons["msg-photo-menu"]
@@ -34,6 +36,18 @@ extension ChatsUITests {
                 timeout: 30))
         XCTAssertTrue(
             app.staticTexts["msg-photo-forwarded"].waitForExistence(timeout: 30))
+    }
+
+    private func verifyOriginalOpensOnRequest(_ app: XCUIApplication) {
+        let load = reveal(app.buttons["msg-photo-load"], in: app, fullyVisible: true)
+        guard ready(load) else { return }
+        load.tap()
+        let original = app.descendants(matching: .any)["msg-photo-original"]
+        XCTAssertTrue(original.waitForExistence(timeout: 60), "Chat photo original did not render")
+        let dismiss = reveal(app.buttons["Cancel"], in: app, fullyVisible: true)
+        guard ready(dismiss) else { return }
+        dismiss.tap()
+        waitGone(original, in: app)
     }
 
     private func returnToChatList(_ app: XCUIApplication) {
