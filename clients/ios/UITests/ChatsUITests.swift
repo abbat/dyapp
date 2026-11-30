@@ -126,6 +126,7 @@ final class ChatsUITests: XCTestCase {
         let loadFull = reveal(app.buttons["view-photo-load"], in: app)
         loadFull.tap()
         waitGone(loadFull, in: app)
+        waitForOriginalPhoto(photo)
 
         assertPrivateFavoriteRoundTrip(app)
         assertPrivateNoteRoundTrip(app)

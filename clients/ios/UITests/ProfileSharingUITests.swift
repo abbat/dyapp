@@ -1,6 +1,14 @@
 import XCTest
 
 extension ChatsUITests {
+    func waitForOriginalPhoto(_ photo: XCUIElement) {
+        #if DEBUG && IOS_UI_FIXTURES
+            let original = XCTNSPredicateExpectation(
+                predicate: NSPredicate(format: "value == %@", "original-loaded"), object: photo)
+            XCTAssertEqual(XCTWaiter.wait(for: [original], timeout: 30), .completed)
+        #endif
+    }
+
     func testPhotoDownloadPolicySurvivesRelaunch() {
         let app = XCUIApplication()
         app.launchArguments = [

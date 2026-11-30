@@ -269,6 +269,9 @@ struct PeerGallery: View {
         // Only a drawn photo has this label; the letters read as themselves.
         .accessibilityLabel(shown == nil ? String(found.peerId.prefix(2)) : label(chosen))
         .accessibilityIdentifier("view-photo")
+        #if DEBUG && IOS_UI_FIXTURES
+            .accessibilityValue(large == nil ? "" : "original-loaded")
+        #endif
     }
 
     private var thumbnails: some View {
