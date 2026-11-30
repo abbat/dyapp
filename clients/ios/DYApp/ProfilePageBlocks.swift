@@ -51,12 +51,9 @@ struct ProfileActionStatus: View {
                 #if DEBUG
                     .modifier(ProfileShareTextSize())
                 #endif
-            #if DEBUG && IOS_UI_FIXTURES
-                if page.canRejectShareFixture {
-                    Button("Reject test submission", action: page.rejectShareFixture)
-                        .accessibilityIdentifier("share-fixture-reject")
-                }
-            #endif
+                #if DEBUG && IOS_UI_FIXTURES
+                    .onTapGesture { page.rejectShareFixture() }
+                #endif
         } else if let status = page.status ?? page.likesFailure {
             Text(LocalizedStringKey(status.key)).font(.caption)
                 .accessibilityIdentifier("view-status")

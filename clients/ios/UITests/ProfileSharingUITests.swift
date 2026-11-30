@@ -130,13 +130,12 @@ extension ChatsUITests {
         private func captureShareRejection(
             _ app: XCUIApplication, language: String, configuration: [String]
         ) {
-            let reject = app.buttons["share-fixture-reject"]
-            XCTAssertTrue(reject.waitForExistence(timeout: 30))
             let status = app.staticTexts["view-status"]
+            XCTAssertTrue(status.waitForExistence(timeout: 30), "Sending status did not appear")
             reveal(status, in: app, above: true, fullyVisible: true)
             attachShareState(
                 "\(language)-sending", app: app, element: status, configuration: configuration)
-            reveal(reject, in: app, fullyVisible: true).tap()
+            status.tap()
             let label = language == "ru" ? "Сообщение не отправлено." : "Message was not sent."
             let failed = app.staticTexts.matching(identifier: "view-status").matching(
                 NSPredicate(format: "label == %@", label)
