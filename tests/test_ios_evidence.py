@@ -49,6 +49,15 @@ class IosEvidence(unittest.TestCase):
                             "suggestedHumanReadableName": exported,
                         }
                     )
+                    geometry = f"{state}.txt"
+                    (directory / geometry).write_text("element=(0, 0, 20, 20)")
+                    stem = f"sticker-pack-{state}-{language}-geometry"
+                    entries.append(
+                        {
+                            "exportedFileName": geometry,
+                            "suggestedHumanReadableName": f"{stem}_0_1.txt",
+                        }
+                    )
                 (directory / "manifest.json").write_text(
                     json.dumps([{"attachments": entries}])
                 )

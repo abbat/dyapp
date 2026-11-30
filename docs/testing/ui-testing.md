@@ -1654,7 +1654,8 @@ peer. It requests the incoming pack, waits for the saved state, sends the sticke
 and waits for a text acknowledgement from the peer after it reads the returned sticker. It
 then removes the saved pack in Settings and checks that its management row disappears.
 The English and Russian runs retain XCTest screenshots of the saved state, populated picker and
-management row. The iOS chats job exports these six named images with the checkout and binary
+management row. The iOS chats job exports these six named images and their measured element and
+viewport geometry with the checkout and binary
 provenance used for the other screen evidence.
 With `--ui-test-chat-peer-likes` the peer likes the app's identity instead and stops, so the test
 can like back from Liked you. With `--ui-test-chat-peer-shares` its confirmation is the link to its own

@@ -33,8 +33,10 @@ extension ChatsUITests {
         let request = app.buttons["msg-sticker-pack-request"]
         XCTAssertTrue(request.waitForExistence(timeout: 30), app.debugDescription)
         reveal(request, in: app).tap()
-        XCTAssertTrue(app.staticTexts["msg-sticker-pack-saved"].waitForExistence(timeout: 150))
-        attachStickerState("sticker-pack-saved", in: app)
+        let saved = app.staticTexts["msg-sticker-pack-saved"]
+        XCTAssertTrue(saved.waitForExistence(timeout: 150))
+        reveal(saved, in: app, fullyVisible: true)
+        attachStickerState("sticker-pack-saved", in: app, element: saved)
         sendSavedSticker(app)
         XCTAssertTrue(
             shownText("Sticker received by peer", in: app).waitForExistence(timeout: 150),
@@ -50,7 +52,7 @@ extension ChatsUITests {
         let sticker = app.buttons["\u{1F63A} Android native cats"]
         XCTAssertTrue(sticker.waitForExistence(timeout: 30), app.debugDescription)
         reveal(sticker, in: app)
-        attachStickerState("sticker-pack-picker", in: app)
+        attachStickerState("sticker-pack-picker", in: app, element: sticker)
         sticker.tap()
         let queued = app.staticTexts["chat-sticker-queued"]
         let failed = app.staticTexts["chat-sticker-failed"]
@@ -74,7 +76,7 @@ extension ChatsUITests {
         let remove = app.buttons["sticker-manager-remove"]
         reveal(remove, in: app)
         guard ready(remove) else { return }
-        attachStickerState("sticker-pack-manager", in: app)
+        attachStickerState("sticker-pack-manager", in: app, element: remove)
         let label = remove.label
         remove.tap()
         let confirm = app.buttons.matching(
@@ -86,11 +88,21 @@ extension ChatsUITests {
         XCTAssertTrue(app.buttons["sticker-import"].exists)
     }
 
-    private func attachStickerState(_ name: String, in app: XCUIApplication) {
+    private func attachStickerState(
+        _ name: String, in app: XCUIApplication, element: XCUIElement
+    ) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         let language = app.launchArguments.contains("(ru)") ? "ru" : "en"
         attachment.name = "\(name)-\(language)"
         attachment.lifetime = .keepAlways
         add(attachment)
+        let frame = element.frame
+        let viewport = revealViewport(try? app.snapshot())
+        XCTAssertTrue(!frame.isEmpty && viewport.intersects(frame))
+        let geometry = XCTAttachment(
+            string: "element=\(frame) viewport=\(viewport) locale=\(language)")
+        geometry.name = "\(name)-\(language)-geometry"
+        geometry.lifetime = .keepAlways
+        add(geometry)
     }
 }

@@ -342,6 +342,12 @@ def export_sticker_evidence(
             digests[f"{directory.name}/{png.name}"] = hashlib.sha256(
                 data
             ).hexdigest()
+            geometry = evidence_file(
+                directory, manifest, f"{name}-geometry", ".txt"
+            )
+            digests[f"{directory.name}/{geometry.name}"] = hashlib.sha256(
+                geometry.read_bytes()
+            ).hexdigest()
     return digests
 
 
