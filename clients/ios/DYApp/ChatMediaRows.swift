@@ -219,7 +219,8 @@ struct ChatPhotoPreview: View {
     @State private var original: Image?
 
     var body: some View {
-        Group {
+        // The decode tasks need a concrete host before a preview or original is available.
+        ZStack {
             if let image = original ?? image {
                 image.resizable().scaledToFit().frame(maxWidth: 120, maxHeight: 120)
                     .accessibilityHidden(true)
