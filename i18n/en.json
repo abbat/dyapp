@@ -586,7 +586,7 @@
   "desktop.network.empty": "Add at least one node address (host:port) to check the connection.",
   "desktop.network.error": "No node answered, so nothing changed. Check the addresses and your connection, then try again.",
   "desktop.network.failed": "The settings could not be saved or checked:",
-  "desktop.network.idle": "Enter at least one bootstrap node, then check the connection.",
+  "desktop.network.idle": "Enter at least one node address, then check the connection.",
   "desktop.network.invalidAddress": "Correct the marked rows and check again.",
   "desktop.network.invalidNetwork": "The network name is not valid:",
   "desktop.network.keep": "A failed or cancelled check keeps the previous network.",

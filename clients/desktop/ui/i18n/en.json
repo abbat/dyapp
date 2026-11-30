@@ -268,7 +268,7 @@
   "network.empty": "Add at least one node address (host:port) to check the connection.",
   "network.error": "No node answered, so nothing changed. Check the addresses and your connection, then try again.",
   "network.failed": "The settings could not be saved or checked:",
-  "network.idle": "Enter at least one bootstrap node, then check the connection.",
+  "network.idle": "Enter at least one node address, then check the connection.",
   "network.invalidAddress": "Correct the marked rows and check again.",
   "network.invalidNetwork": "The network name is not valid:",
   "network.keep": "A failed or cancelled check keeps the previous network.",
