@@ -1673,6 +1673,8 @@ The iOS photo checks reopen Settings after relaunch to verify the saved download
 check the seven-day retention explanation. The metered chat journey observes the inline preview,
 requests the original, and waits for the viewer to render it. The peer gallery checks original
 rendering after a manual request on a metered network and automatically on an unmetered network.
+The chat transition test waits for the inline preview, injects a network cost change through
+the app's normal network observer, and waits for the original to render in the same chat.
 With `--ui-test-chat-peer-likes` the peer likes the app's identity instead and stops, so the test
 can like back from Liked you. With `--ui-test-chat-peer-shares` its confirmation is the link to its own
 profile. `--ui-test-metered-network` and `--ui-test-unmetered-network` replace the
