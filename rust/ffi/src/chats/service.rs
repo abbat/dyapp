@@ -83,9 +83,18 @@ impl ChatSession {
         let session: &mut Session = &mut guard;
         let attempt = publishable_attempt(session.store(), &self.key.identity, attested)?;
         let store = session.store();
-        let id = if let Some((id, _, _)) = store.pending_profile_publication().map_err(failed)? {
-            id
-        } else {
+        if let Some((id, _, _)) = store.pending_profile_publication().map_err(failed)? {
+            if let Some(saved) = store
+                .prepare_pending_profile_publication(&self.key.identity, id)
+                .map_err(failed)?
+            {
+                return self.publish_prepared_profile(session, saved);
+            }
+            if !store.cancel_pending_profile_publication(id).map_err(failed)? {
+                return Err(CoreError::Failed("publicationSuperseded".into()));
+            }
+        }
+        let id = {
             let mut id = [0; 16];
             getrandom::fill(&mut id).map_err(failed)?;
             if !store
