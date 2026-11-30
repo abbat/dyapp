@@ -207,6 +207,12 @@ mod tests {
             store.record_pending_dispatch(&attempt, b"different"),
             Err(Error::ProfileCompletionSuperseded)
         ));
+        let mut wrong_condition = published.clone();
+        wrong_condition.previous = Some(dyapp_profile::ProfileCondition::observed(None).unwrap());
+        assert!(matches!(
+            store.commit_profile_publication(&identity, &attempt, &wrong_condition, false),
+            Err(Error::ProfileCompletionSuperseded)
+        ));
         let mut invalid = published.clone();
         invalid.name = "Unconfirmed".into();
         assert!(store
