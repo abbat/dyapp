@@ -2,14 +2,20 @@ import XCTest
 
 extension ChatsUITests {
     func testMediaCacheBudgetAndClearInEnglish() {
-        assertMediaCacheSettings(language: "en", locale: "en_US", cancel: "Cancel")
+        assertMediaCacheSettings(
+            language: "en", locale: "en_US", cancel: "Cancel", confirm: "Apply change"
+        )
     }
 
     func testMediaCacheBudgetAndClearInRussian() {
-        assertMediaCacheSettings(language: "ru", locale: "ru_RU", cancel: "Отмена")
+        assertMediaCacheSettings(
+            language: "ru", locale: "ru_RU", cancel: "Отмена", confirm: "Применить"
+        )
     }
 
-    private func assertMediaCacheSettings(language: String, locale: String, cancel: String) {
+    private func assertMediaCacheSettings(
+        language: String, locale: String, cancel: String, confirm: String
+    ) {
         let app = XCUIApplication()
         app.launchArguments = [
             "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
@@ -63,6 +69,12 @@ extension ChatsUITests {
             XCTFail("The cache confirmation was still open after cancellation")
             return
         }
+        guard ready(clear) else { return }
+
+        clear.tap()
+        let confirmButton = app.alerts.buttons[confirm]
+        guard ready(confirmButton) else { return }
+        confirmButton.tap()
         guard ready(clear) else { return }
 
         app.terminate()
