@@ -200,6 +200,12 @@ mod tests {
             Some(signed.as_slice())
         );
         assert_eq!(store.profile_publication_dispatch([3; 16]).unwrap(), None);
+        drop(store);
+        let store = Store::open(&dir.path().join("client.db"), &identity).unwrap();
+        assert_eq!(
+            store.profile_publication_dispatch(id).unwrap().as_deref(),
+            Some(signed.as_slice())
+        );
         assert!(!store.cancel_pending_profile_publication(id).unwrap());
         assert!(!store.record_profile_publication_dispatch(id, &signed).unwrap());
         store.record_pending_dispatch(&attempt, &signed).unwrap();
