@@ -271,9 +271,11 @@ mod tests {
             store.pending_profile_publication().unwrap(),
             Some((id, reviewed, false))
         );
+        store.save_profile_draft(&changed).unwrap();
         store
             .commit_profile_publication(&identity, &attempt, &published, false)
             .unwrap();
+        assert_eq!(store.profile_draft().unwrap().unwrap().name, changed.name);
         assert_eq!(store.pending_profile_publication().unwrap(), None);
         assert_eq!(store.profile_publication_dispatch(id).unwrap(), None);
         assert!(matches!(
