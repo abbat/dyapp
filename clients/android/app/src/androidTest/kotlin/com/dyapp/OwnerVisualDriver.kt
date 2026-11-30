@@ -1,5 +1,6 @@
 package com.dyapp
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDisplayed
@@ -8,6 +9,7 @@ import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import uniffi.dyapp.MobileDeviceReadState
 import uniffi.dyapp.MobileLinkCodeStatus
@@ -71,7 +73,7 @@ internal class OwnerVisualDriver(private val compose: ComposeContentTestRule) {
         compose.awaitNode(hasTestTag("owner-cancel") and isFocused())
         val action = compose.awaitNode(hasTestTag(tag) and isEnabled())
         compose.waitUntil(5_000) { action.isDisplayed() }
-        action.performClick()
+        action.performSemanticsAction(SemanticsActions.OnClick)
     }
 
     private fun awaitDirectory(backend: OwnerVisualBackend) =
