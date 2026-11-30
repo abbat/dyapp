@@ -128,6 +128,17 @@
       importedId = null;
     let maxArchiveBytes = null;
     const identityId = appBindings.current.peerId;
+    const staleIdentity = `${identityId[0] === '0' ? '1' : '0'}${identityId.slice(1)}`;
+    let refusal;
+    try {
+      await appBindings.invoke('import_sticker_pack', {
+        identityId: staleIdentity,
+        bytes: Array.from(archive()),
+      });
+    } catch (error) {
+      refusal = error;
+    }
+    check(String(refusal) === 'Identity changed', 'Native import did not refuse a stale owner');
     const call = async (command, args) => {
       const result = await appBindings.invoke(command, args);
       if (command === 'saved_sticker_packs') maxArchiveBytes = result.maxArchiveBytes;
