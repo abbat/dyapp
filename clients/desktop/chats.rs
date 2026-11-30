@@ -853,10 +853,6 @@ mod tests {
         assert_eq!(chat_rows(&dir, &alice).unwrap().len(), 1);
         let row = &chat_rows(&dir, &alice).unwrap()[0];
         assert_empty_open_row(row, &bob_id);
-        let targets = project_chat_rows(&dir, &alice, Some(&alice_id)).unwrap();
-        assert_eq!(targets.len(), 1);
-        assert_empty_open_row(&targets[0], &bob_id);
-        assert_eq!(project_chat_rows(&dir, &alice, Some(&bob_id)).unwrap(), []);
         let history = chat_history(&dir, &alice, &bob_id).unwrap();
         assert_eq!(history.messages, Vec::<view::MessageView>::new());
         assert!(chat_rows(&dir, &bob).is_err());
@@ -879,14 +875,32 @@ mod tests {
         );
         let store = open(&dir, &alice).unwrap();
         store.set_blocked(&bob_id, true).unwrap();
-        assert_eq!(
-            project_chat_rows(&dir, &alice, Some(&alice_id)).unwrap(),
-            []
-        );
         assert_eq!(chat_rows(&dir, &alice).unwrap(), Vec::<ChatRowView>::new());
         assert_eq!(chat_history(&dir, &alice, &bob_id), Err("blocked".into()));
         assert_eq!(clear_chat(&dir, &alice, &bob_id), Err("blocked".into()));
         assert_eq!(mark_chat_read(&dir, &alice, &bob_id), Err("blocked".into()));
+    }
+
+    #[test]
+    fn profile_share_targets_exclude_the_shared_peer_and_blocked_chats() {
+        let dir = temp_dir();
+        let alice = Identity::try_generate().unwrap();
+        let bob = Identity::try_generate().unwrap();
+        let alice_id = alice.peer_id();
+        let bob_id = bob.peer_id();
+        match_fixture_peers(&dir, &alice, &bob);
+        let targets = project_chat_rows(&dir, &alice, Some(&alice_id)).unwrap();
+        assert_eq!(targets.len(), 1);
+        assert_empty_open_row(&targets[0], &bob_id);
+        assert_eq!(project_chat_rows(&dir, &alice, Some(&bob_id)).unwrap(), []);
+        open(&dir, &alice)
+            .unwrap()
+            .set_blocked(&bob_id, true)
+            .unwrap();
+        assert_eq!(
+            project_chat_rows(&dir, &alice, Some(&alice_id)).unwrap(),
+            []
+        );
     }
 
     #[tokio::test]
