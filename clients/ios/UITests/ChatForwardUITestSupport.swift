@@ -31,6 +31,16 @@ extension ChatsUITests {
             XCTAssertTrue(original.waitForExistence(timeout: 60), "Inline original did not render")
             XCTAssertFalse(app.buttons["msg-photo-viewer-dismiss"].exists)
         }
+
+        func testChatPhotoReevaluatesAfterNetworkCostChange() {
+            let app = openIncomingPhoto(network: "--ui-test-photo-network-transition")
+            let preview = app.descendants(matching: .any)["msg-photo-inline-preview"]
+            XCTAssertTrue(preview.waitForExistence(timeout: 30))
+            reveal(preview, in: app, fullyVisible: true).tap()
+            let original = app.images["msg-photo-inline-original"]
+            XCTAssertTrue(original.waitForExistence(timeout: 60))
+            XCTAssertFalse(app.buttons["msg-photo-viewer-dismiss"].exists)
+        }
     #endif
 
     func assertForwardedTextAndPhotoReachAnIndependentChat() {

@@ -226,7 +226,13 @@ struct ChatPhotoPreview: View {
                     #if DEBUG && IOS_UI_FIXTURES
                         .accessibilityIdentifier(
                             original == nil
-                                ? "msg-photo-inline-preview" : "msg-photo-inline-original")
+                                ? "msg-photo-inline-preview" : "msg-photo-inline-original"
+                        )
+                        .gesture(
+                            TapGesture().onEnded { _ in
+                                network.finishPhotoNetworkTransition()
+                            },
+                            including: transitionGesture)
                     #else
                         .accessibilityHidden(true)
                     #endif
@@ -250,6 +256,13 @@ struct ChatPhotoPreview: View {
             original = loaded
         }
     }
+
+    #if DEBUG && IOS_UI_FIXTURES
+        private var transitionGesture: GestureMask {
+            ProcessInfo.processInfo.arguments.contains("--ui-test-photo-network-transition")
+                && original == nil ? .all : .none
+        }
+    #endif
 }
 
 struct PhotoOpening: Identifiable {

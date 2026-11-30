@@ -15,7 +15,11 @@ final class NetworkType: ObservableObject {
         #if DEBUG
             // A runner's network must not decide whether a test sees the offer to load a photo.
             let arguments = ProcessInfo.processInfo.arguments
-            if arguments.contains("--ui-test-metered-network") { return }
+            if arguments.contains("--ui-test-metered-network")
+                || arguments.contains("--ui-test-photo-network-transition")
+            {
+                return
+            }
             if arguments.contains("--ui-test-unmetered-network") {
                 shared.report(metered: false)
                 return
@@ -28,6 +32,14 @@ final class NetworkType: ObservableObject {
         }
         monitor.start(queue: DispatchQueue(label: "com.dyapp.network-type"))
     }
+
+    #if DEBUG && IOS_UI_FIXTURES
+        func finishPhotoNetworkTransition() {
+            guard ProcessInfo.processInfo.arguments.contains("--ui-test-photo-network-transition")
+            else { return }
+            report(metered: false)
+        }
+    #endif
 
     private func report(metered: Bool) {
         guard self.metered != metered else { return }
