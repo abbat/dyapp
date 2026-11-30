@@ -24,6 +24,7 @@ pub struct ProfilePublication {
     request: Profile,
     source: Source,
     directory_only: bool,
+    pending_job: Option<[u8; 16]>,
 }
 
 impl ProfilePublication {
@@ -184,7 +185,8 @@ impl Store {
         let Some((id, mut reviewed, hidden)) = self.pending_profile_publication()? else {
             return Ok(None);
         };
-        let prepared = self.profile_publication_snapshot()?;
+        let mut prepared = self.profile_publication_snapshot()?;
+        prepared.pending_job = Some(job_id);
         reviewed.pow_nonce = prepared.request.pow_nonce;
         reviewed.pow_bits = prepared.request.pow_bits;
         snapshot.commit()?;
@@ -201,6 +203,7 @@ impl Store {
             baseline,
             source: Source::Unchecked,
             directory_only: false,
+            pending_job: None,
             hidden: self.profile_hidden()?,
         })
     }
@@ -251,6 +254,9 @@ impl Store {
         self.set_profile_hidden(stay_hidden)?;
         profile_retention::retain(&transaction, &hashes, &draft)?;
         self.remember_profile_completion(identity, published, &queued)?;
+        if let Some(job_id) = attempt.pending_job {
+            self.cancel_pending_profile_publication(job_id)?;
+        }
         transaction.commit()?;
         Ok(ProfilePublicationOutcome::snapshot(
             published,
