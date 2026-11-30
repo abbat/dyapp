@@ -8,6 +8,17 @@ extension ChatsUITests {
             waitForOriginalPhoto(photo)
             XCTAssertFalse(app.buttons["view-photo-load"].exists)
         }
+
+        func testProfilePhotoReevaluatesAfterNetworkCostChange() {
+            let app = openLikedPeer(network: "--ui-test-photo-network-transition")
+            let load = reveal(app.buttons["view-photo-load"], in: app)
+            guard ready(load) else { return }
+            let photo = reveal(app.descendants(matching: .any)["view-photo"], in: app, above: true)
+            XCTAssertNotEqual(photo.value as? String, "original-loaded")
+            photo.tap()
+            waitForOriginalPhoto(photo)
+            XCTAssertFalse(load.exists)
+        }
     #endif
 
     func openLikedPeer(network: String) -> XCUIApplication {

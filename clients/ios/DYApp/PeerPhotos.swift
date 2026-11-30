@@ -283,6 +283,10 @@ struct PeerGallery: View {
         .accessibilityIdentifier("view-photo")
         #if DEBUG && IOS_UI_FIXTURES
             .accessibilityValue(large == nil ? "" : "original-loaded")
+            .gesture(
+                TapGesture().onEnded { _ in network.finishPhotoNetworkTransition() },
+                including: ProcessInfo.processInfo.arguments.contains(
+                    "--ui-test-photo-network-transition") ? .all : .none)
         #endif
     }
 
