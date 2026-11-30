@@ -130,7 +130,8 @@ struct IdentitySettingsView: View {
             UpdatesSection()
 
             if let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
-                Text(verbatim: String(format: NSLocalizedString("settings.version", comment: ""), version))
+                let format = NSLocalizedString("settings.version", comment: "")
+                Text(verbatim: String(format: format, version))
                     .font(.caption)
                     .accessibilityIdentifier("settings-version")
             }
