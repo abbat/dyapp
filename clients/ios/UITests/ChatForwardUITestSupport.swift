@@ -44,7 +44,8 @@ extension ChatsUITests {
         load.tap()
         let original = app.descendants(matching: .any)["msg-photo-original"]
         XCTAssertTrue(original.waitForExistence(timeout: 60), "Chat photo original did not render")
-        let dismiss = reveal(app.buttons["Cancel"], in: app, fullyVisible: true)
+        let dismiss = reveal(
+            app.buttons["msg-photo-viewer-dismiss"], in: app, fullyVisible: true)
         guard ready(dismiss) else { return }
         dismiss.tap()
         waitGone(original, in: app)

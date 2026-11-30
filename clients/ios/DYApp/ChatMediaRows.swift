@@ -276,6 +276,7 @@ struct ChatPhotoViewer: View {
                 ProgressView("view.photoLoading")
             }
             Button("search.cancel") { dismiss() }
+                .accessibilityIdentifier("msg-photo-viewer-dismiss")
         }
         .task(id: attempt) { await load() }
         .onChange(of: feed.owner) { _ in
