@@ -30,7 +30,8 @@ extension ChatsUITests {
             return
         }
         let identifier = row.identifier
-        let receivedPeer = reveal(app.buttons[identifier], in: app)
+        let receivedPeer = reveal(
+            app.buttons.matching(identifier: identifier).firstMatch, in: app)
         guard ready(receivedPeer) else {
             attachReceivedViewFailure(app)
             return
@@ -52,6 +53,10 @@ extension ChatsUITests {
         evidence.name = "Incoming profile view failure"
         evidence.lifetime = .keepAlways
         add(evidence)
+        let hierarchy = XCTAttachment(string: app.debugDescription)
+        hierarchy.name = "Incoming profile view accessibility hierarchy"
+        hierarchy.lifetime = .keepAlways
+        add(hierarchy)
     }
 
     func assertProfileShare(language: String, locale: String, sentLabel: String) {
