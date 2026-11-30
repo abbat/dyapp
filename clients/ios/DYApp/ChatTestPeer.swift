@@ -44,6 +44,11 @@
                     } else {
                         let answer = try replyContent(to: me)
                         try converse(with: me, session: session, answer: answer)
+                        if let archive = ProcessInfo.processInfo.environment[
+                            "DYAPP_UI_TEST_STICKER_PACK"]
+                        {
+                            try exchangeSticker(with: me, session: session, archive: archive)
+                        }
                         if forwardsToPeer {
                             startForwardDestination(me: me)
                             try sendForwardSourcePhoto(to: me, session: session)
@@ -52,6 +57,29 @@
                 } catch {
                     NSLog("ChatTestPeer stopped: %@", String(describing: error))
                 }
+            }
+        }
+
+        private static func exchangeSticker(
+            with peer: String, session: ChatSession, archive: String
+        ) throws {
+            guard let bytes = Data(base64Encoded: archive) else {
+                throw CocoaError(.fileReadCorruptFile)
+            }
+            let pack = try session.importStickerPack(archive: bytes)
+            try retrying("sticker commitment") {
+                _ = try session.submitSavedSticker(peerId: peer, packId: pack.packId, index: 0)
+            }
+            try retrying("returned sticker receipt") {
+                _ = try session.receive()
+                let returned = try session.chatItems(peerId: peer).contains {
+                    guard case let .sticker(sticker) = $0 else { return false }
+                    return sticker.author == peer && sticker.packId == pack.packId
+                }
+                guard returned else { throw CocoaError(.fileReadNoSuchFile) }
+            }
+            try retrying("returned sticker acknowledgement") {
+                _ = try session.submitText(peerId: peer, text: "Sticker received by peer")
             }
         }
 

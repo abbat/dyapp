@@ -121,7 +121,9 @@ private struct ReceivedStickerPack: View {
             case .saved:
                 Text(
                     verbatim: String(
-                        format: NSLocalizedString("stickerRequest.saved", comment: ""), packName))
+                        format: NSLocalizedString("stickerRequest.saved", comment: ""), packName)
+                )
+                .accessibilityIdentifier("msg-sticker-pack-saved")
 
             case .waiting:
                 Text("stickerRequest.waiting")
@@ -138,6 +140,7 @@ private struct ReceivedStickerPack: View {
         }
         if let status, status.controls.contains(.request) {
             Button("sticker.pack.request") { update(.request) }.disabled(busy)
+                .accessibilityIdentifier("msg-sticker-pack-request")
         }
         if let status, let generation = status.generation {
             if status.controls.contains(.retry) {

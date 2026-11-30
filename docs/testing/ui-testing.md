@@ -1646,6 +1646,9 @@ launch argument `--ui-test-chat-peer` hosts the second identity inside the app u
 app's profile is listed, and confirms the app's reply with a message of its own, which the test waits
 for. The same open chat exercises the empty recent-sticker picker and its return to the composer
 using the rendered empty row, enabled Cancel button and sheet dismissal as transition signals.
+The sticker exchange test passes the Android test archive from the XCUITest bundle to the DEBUG
+peer. It requests the incoming pack, waits for the saved state, sends the sticker from the picker
+and waits for a text acknowledgement from the peer after it reads the returned sticker.
 With `--ui-test-chat-peer-likes` the peer likes the app's identity instead and stops, so the test
 can like back from Liked you. With `--ui-test-chat-peer-shares` its confirmation is the link to its own
 profile. `--ui-test-metered-network` and `--ui-test-unmetered-network` replace the
