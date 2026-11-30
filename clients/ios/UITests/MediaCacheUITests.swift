@@ -36,7 +36,9 @@ extension ChatsUITests {
         let save = reveal(app.buttons["media-cache-save"], in: app, fullyVisible: true)
         guard ready(save) else { return }
         save.tap()
-        let limit = app.staticTexts["media-cache-saved-limit"]
+        let limit = reveal(
+            app.staticTexts["media-cache-saved-limit"], in: app, above: true
+        )
         let saved = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "label CONTAINS %@", "\(target) MiB."),
             object: limit
@@ -49,6 +51,14 @@ extension ChatsUITests {
         let cancelButton = app.alerts.buttons[cancel]
         guard ready(cancelButton) else { return }
         cancelButton.tap()
+        let dismissed = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == false"),
+            object: app.alerts.firstMatch
+        )
+        guard XCTWaiter.wait(for: [dismissed], timeout: 10) == .completed else {
+            XCTFail("The cache confirmation was still open after cancellation")
+            return
+        }
         guard ready(clear) else { return }
 
         app.terminate()
