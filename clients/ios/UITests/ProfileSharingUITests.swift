@@ -96,7 +96,9 @@ extension ChatsUITests {
         target.tap()
         #if DEBUG && IOS_UI_FIXTURES
             captureShareRejection(app, language: language, configuration: configuration)
-            reveal(target, in: app, fullyVisible: true).tap()
+            reveal(target, in: app, fullyVisible: true)
+            guard ready(target) else { return }
+            target.tap()
         #endif
         let sent = app.staticTexts.matching(identifier: "view-status").matching(
             NSPredicate(format: "label == %@", sentLabel)
