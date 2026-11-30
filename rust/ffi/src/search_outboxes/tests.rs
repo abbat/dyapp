@@ -87,12 +87,17 @@ fn all_owner_queues_are_visited_without_changing_selection() {
 }
 
 #[test]
-fn reopening_android_registry_retains_signed_queue_and_deadline() {
+fn reopening_mobile_registry_retains_signed_queue_and_deadline() {
+    for layout in [MobileSlotLayout::Android, MobileSlotLayout::Ios] {
+        assert_reopened_queue(layout);
+    }
+}
+
+fn assert_reopened_queue(layout: MobileSlotLayout) {
     let test_dir = dyapp_test_support::test_dir().unwrap();
     let root = test_dir.to_path_buf().to_str().unwrap().to_owned();
     let keys = Arc::new(Keys::default());
-    let registry =
-        MobileIdentityRegistry::new(root.clone(), MobileSlotLayout::Android, keys.clone());
+    let registry = MobileIdentityRegistry::new(root.clone(), layout, keys.clone());
     let owner = queue(&registry, u64::MAX);
     let database = Path::new(&owner.slot.directory).join("client.db");
     let pending = || {
@@ -105,7 +110,7 @@ fn reopening_android_registry_retains_signed_queue_and_deadline() {
     let before = pending();
     drop(registry);
 
-    let reopened = MobileIdentityRegistry::new(root, MobileSlotLayout::Android, keys);
+    let reopened = MobileIdentityRegistry::new(root, layout, keys);
     assert!(matches!(
         MobileSearchOutboxes::new(reopened).poll().unwrap(),
         SearchOutboxWake::At {
