@@ -106,7 +106,11 @@
         content.entries[0].emoji === '😺',
       'Native imported manifest changed',
     );
-    check(content.next === content.entries.length, 'Native picker omitted the next cursor');
+    check(
+      content.entries.every((entry, index) => entry.index === index) &&
+        content.next === content.entries.length,
+      'Native picker returned an invalid first-page sequence or cursor',
+    );
     const tail = await appBindings.invoke('saved_sticker_page', {
       identityId,
       packId: pack.id,
