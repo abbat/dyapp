@@ -4433,6 +4433,22 @@
         }
       }
     },
+    "profile.cancelPublication": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel publication"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отменить публикацию"
+          }
+        }
+      }
+    },
     "profile.checkingEligibility": {
       "localizations": {
         "en": {

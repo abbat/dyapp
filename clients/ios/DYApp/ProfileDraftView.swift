@@ -212,7 +212,7 @@ struct ProfileDraftView: View {
             if isSaving { Text("profile.saving") }
             Section {
                 if let id = pendingPublicationID {
-                    Button("search.cancel", role: .destructive) {
+                    Button("profile.cancelPublication", role: .destructive) {
                         Task { await cancelPublication(id) }
                     }
                     .accessibilityIdentifier("profile-cancel-pending")

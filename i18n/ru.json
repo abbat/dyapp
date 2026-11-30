@@ -395,6 +395,7 @@
   "apple.profile.birthDay": "День рождения (необязательно)",
   "apple.profile.birthMonth": "Месяц рождения (необязательно)",
   "apple.profile.birthYear": "Год рождения (необязательно)",
+  "apple.profile.cancelPublication": "Отменить публикацию",
   "apple.profile.cancelProof": "Отменить подготовку",
   "apple.profile.confirmAdult": "Подтверждаю, что мне не меньше 18 лет",
   "apple.profile.confirmPublic": "Понимаю, что другие могут сохранить копии опубликованных данных",

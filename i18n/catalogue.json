@@ -402,6 +402,7 @@
     "apple.profile.birthDay": {"arguments": {}, "bindings": {"apple": {"profile.birthDay": {}}}, "context": "Platform wording/context: apple:profile.birthDay"},
     "apple.profile.birthMonth": {"arguments": {}, "bindings": {"apple": {"profile.birthMonth": {}}}, "context": "Platform wording/context: apple:profile.birthMonth"},
     "apple.profile.birthYear": {"arguments": {}, "bindings": {"apple": {"profile.birthYear": {}}}, "context": "Platform wording/context: apple:profile.birthYear"},
+    "apple.profile.cancelPublication": {"arguments": {}, "bindings": {"apple": {"profile.cancelPublication": {}}}, "context": "Cancel an unsent profile publication"},
     "apple.profile.cancelProof": {"arguments": {}, "bindings": {"apple": {"profile.cancelProof": {}}}, "context": "Platform wording/context: apple:profile.cancelProof"},
     "apple.profile.confirmAdult": {"arguments": {}, "bindings": {"apple": {"profile.confirmAdult": {}}}, "context": "Platform wording/context: apple:profile.confirmAdult"},
     "apple.profile.confirmPublic": {"arguments": {}, "bindings": {"apple": {"profile.confirmPublic": {}}}, "context": "Platform wording/context: apple:profile.confirmPublic"},
