@@ -18,6 +18,35 @@ fn fixture() -> (dyapp_test_support::TestDir, String, Arc<IdentityKey>) {
 }
 
 #[test]
+fn native_legacy_import_returns_and_persists_only_the_first_draft() {
+    let (_test_dir, dir, owner) = fixture();
+    let first = PublicProfileDraft {
+        name: "First draft".into(),
+        ..Default::default()
+    };
+    let later = PublicProfileDraft {
+        name: "Later import".into(),
+        ..Default::default()
+    };
+    assert_eq!(
+        import_profile_draft(dir.clone(), owner.clone(), first.clone())
+            .unwrap()
+            .name,
+        first.name
+    );
+    assert_eq!(
+        import_profile_draft(dir.clone(), owner.clone(), later)
+            .unwrap()
+            .name,
+        first.name
+    );
+    assert_eq!(
+        load_profile_draft(dir, owner).unwrap().unwrap().name,
+        first.name
+    );
+}
+
+#[test]
 fn native_interest_save_is_canonical_and_omission_preserves_while_empty_clears() {
     let (_test_dir, dir, owner) = fixture();
     let draft = PublicProfileDraft {

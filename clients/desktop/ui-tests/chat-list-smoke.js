@@ -476,9 +476,9 @@
     if (
       appBindings.chatDetail.hidden ||
       !appBindings.chatRequests.querySelector('button') ||
-      !document.getElementById('chats-status').textContent.includes('diskFailed')
+      document.getElementById('chats-status').textContent !== appApi.strings['chats.blockFailed']
     ) {
-      throw new Error('failed Block hid the chat');
+      throw new Error('failed Block must keep the chat open and show the localized error');
     }
   };
   const assertChatBlockBlockedPeerStayedInChatsOrRevocation = () => {
