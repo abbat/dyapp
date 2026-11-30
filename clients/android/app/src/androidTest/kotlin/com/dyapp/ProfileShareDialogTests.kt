@@ -103,6 +103,8 @@ class ProfileShareDialogTests {
         assumeTrue(arguments.getString("profileShareVisual") == "1")
         val width = checkNotNull(arguments.getString("expectedWidth")).toInt()
         val source = checkNotNull(arguments.getString("sourceSha"))
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.waitUntil(10_000) { target.resources.configuration.screenWidthDp == width }
         val output = NativeScreenVisualOutput(source, width, "profile-share-visual", 8)
         val scene = mutableStateOf<NativeScreenVisualScene?>(null)
         showVisualScenes(scene)
@@ -146,6 +148,7 @@ class ProfileShareDialogTests {
         compose.runOnIdle { scene.value = null }
         compose.waitForIdle()
         compose.runOnIdle {
+            form.shown = false
             form.shown = true
             if (state == "failed") form.status = ChatStatus(R.string.chat_send_failed, "offline")
             if (state == "sent") {
