@@ -879,7 +879,10 @@ mod tests {
         );
         let store = open(&dir, &alice).unwrap();
         store.set_blocked(&bob_id, true).unwrap();
-        assert_eq!(project_chat_rows(&dir, &alice, Some(&alice_id)).unwrap(), []);
+        assert_eq!(
+            project_chat_rows(&dir, &alice, Some(&alice_id)).unwrap(),
+            []
+        );
         assert_eq!(chat_rows(&dir, &alice).unwrap(), Vec::<ChatRowView>::new());
         assert_eq!(chat_history(&dir, &alice, &bob_id), Err("blocked".into()));
         assert_eq!(clear_chat(&dir, &alice, &bob_id), Err("blocked".into()));
