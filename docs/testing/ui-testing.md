@@ -2652,8 +2652,9 @@ visibility notice and waits for each employer search to complete. It verifies bo
 and nonmatching company names, including case and whitespace normalization.
 
 The iOS originals-cache settings scenario edits the budget via visible native controls in English
-and Russian, waits for the saved value, cancels the clear prompt and verifies the budget on
-relaunch.
+and Russian, waits for the saved value, exercises cancellation and confirmation of Clear, and
+verifies the budget on relaunch. The chats shard exports screenshots of the settings and clear
+confirmation for both languages with the tested source revision and simulator binary hash.
 
 These run only in `ci.yml`; see [ci-matrix.md](../development/ci-matrix.md#ciyml-jobs).
 
