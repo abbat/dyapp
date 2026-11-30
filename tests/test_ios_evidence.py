@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from typing import TextIO
 import unittest
 from unittest.mock import patch
+from uuid import NAMESPACE_OID, uuid5
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -137,7 +138,10 @@ class IosEvidence(unittest.TestCase):
                     (f"{stem}-geometry", ".txt", b"element=(0, 0, 20, 20)"),
                 ):
                     exported = f"{index}{suffix}"
-                    readable_name = f"{name}_0_1{suffix}"
+                    token = "1"
+                    if index == 0:
+                        token = str(uuid5(NAMESPACE_OID, name)).upper()
+                    readable_name = f"{name}_0_{token}{suffix}"
                     (directory / exported).write_bytes(content)
                     attachments.append(
                         {

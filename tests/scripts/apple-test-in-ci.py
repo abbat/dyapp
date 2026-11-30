@@ -224,7 +224,9 @@ def evidence_file(
     suffix: str,
 ) -> Path:
     exported_name = re.compile(
-        rf"{re.escape(name)}(?:_\d+)*{re.escape(suffix)}"
+        rf"{re.escape(name)}(?:_\d+)*"
+        r"(?:_[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12})?"
+        rf"{re.escape(suffix)}"
     )
     matches = [
         Path(item["exportedFileName"])
