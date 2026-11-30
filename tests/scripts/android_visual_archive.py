@@ -111,7 +111,7 @@ def allowed_size(
     return member.size
 
 
-DEVICE_SCREENS = {
+DEVICE_SCREENS = (
     "devices-saved",
     "devices-verified",
     "devices-unavailable",
@@ -122,7 +122,7 @@ DEVICE_SCREENS = {
     "devices-pending",
     "devices-partial",
     "devices-acknowledged",
-}
+)
 
 
 def unpack(
