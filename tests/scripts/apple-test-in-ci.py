@@ -209,8 +209,10 @@ def validate_ios_attachments(directory: Path, language: str) -> dict[str, str]:
             directory, manifest, f"{name}-geometry", ".txt"
         )
         receipt = geometry.read_text().rstrip()
-        if not receipt.startswith("element=") or not receipt.endswith(
-            " actualTextSize=accessibility-medium"
+        if (
+            not receipt.startswith("element=")
+            or " viewport=" not in receipt
+            or not receipt.endswith(" actualTextSize=accessibility-medium")
         ):
             raise RuntimeError(f"Invalid geometry attachment: {name}")
         for attachment in (png, geometry):
