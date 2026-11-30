@@ -81,7 +81,9 @@ extension ChatsUITests {
         let cards = app.buttons.matching(identifier: "msg-profile")
         XCTAssertTrue(cards.firstMatch.waitForExistence(timeout: 150), app.debugDescription)
         reveal(app.buttons["chat-profile"], in: app, above: true).tap()
-        reveal(app.buttons["view-share"], in: app).tap()
+        let peerShare = app.buttons["view-share"]
+        XCTAssertTrue(peerShare.waitForExistence(timeout: 30), "Peer profile did not open")
+        reveal(peerShare, in: app).tap()
         let empty = app.staticTexts["view-share-none"]
         XCTAssertTrue(empty.waitForExistence(timeout: 30), "The sole chat belongs to this profile")
         reveal(empty, in: app, fullyVisible: true)
@@ -101,7 +103,8 @@ extension ChatsUITests {
         let sent = app.staticTexts.matching(identifier: "view-status").matching(
             NSPredicate(format: "label == %@", sentLabel)
         ).firstMatch
-        reveal(sent, in: app, timeout: 60, above: true, fullyVisible: true)
+        XCTAssertTrue(sent.waitForExistence(timeout: 60), "Share confirmation did not arrive")
+        reveal(sent, in: app, above: true, fullyVisible: true)
         attachShareState("\(language)-sent", app: app, element: sent, configuration: configuration)
         reveal(app.buttons["view-back"], in: app, above: true).tap()
         XCTAssertTrue(cards.element(boundBy: 1).waitForExistence(timeout: 30), app.debugDescription)
