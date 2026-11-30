@@ -3,7 +3,10 @@ import XCTest
 @MainActor
 func assertPublishedReadbackSurvivesDraftEdit(_ app: XCUIApplication) {
     let pending = app.staticTexts["profile.publishedPending"]
-    let acceptedName = app.descendants(matching: .any)["preview-name"].firstMatch
+    // SwiftUI exposes the readback under its container identifier on the native runner.
+    let acceptedName = app.descendants(matching: .any)
+        .matching(identifier: "profile-published-readback")
+        .matching(NSPredicate(format: "label CONTAINS %@", "Published fixture")).firstMatch
     XCTAssertFalse(pending.exists)
     XCTAssertTrue(reveal(acceptedName, in: app, above: true).label.contains("Published fixture"))
 
