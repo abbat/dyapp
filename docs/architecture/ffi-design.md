@@ -863,6 +863,7 @@ Mobile and desktop proof workers check the 18+ gate on the same saved draft
 snapshot they use to prepare each proof step. The shared store merges completed
 proof progress into the latest draft in a short transaction. Android and iOS
 run proof steps without acquiring the UI draft-write lock.
+The iOS read-only eligibility query also runs without that lock.
 
 After adding a profile photo, Android and iOS use the thumbnail order and
 revision returned by `add_profile_photo_snapshot` from the committed draft.

@@ -302,10 +302,8 @@ enum RustBridge {
         for candidate: IdentityCandidate, peerId: String,
         attested: Bool
     ) throws -> String? {
-        try withDraftLock {
-            try withIdentity(candidate, peerId: peerId) { dir, key in
-                try profilePublishBlock(dir: dir, key: key, attested: attested)
-            }
+        try withIdentity(candidate, peerId: peerId) { dir, key in
+            try profilePublishBlock(dir: dir, key: key, attested: attested)
         }
     }
 
