@@ -27,10 +27,7 @@
         stickers,
       }),
     );
-    const entries = [
-      ['manifest.json', manifest],
-      ...stickers.map(({ file }) => [file, image]),
-    ];
+    const entries = [['manifest.json', manifest], ...stickers.map(({ file }) => [file, image])];
     const bytes = new Uint8Array(
       1024 +
         entries.reduce((total, [, data]) => total + 512 + Math.ceil(data.length / 512) * 512, 0),
