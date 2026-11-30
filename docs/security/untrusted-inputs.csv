@@ -277,6 +277,7 @@ uniffi,rust/ffi/src/pin.rs#verify_app_pin,allow-list,rust/ffi/src/pin.rs#verify_
 uniffi,rust/ffi/src/preview.rs#check_preview,fuzz,tests/fuzz/fuzz_targets/preview.rs
 uniffi,rust/ffi/src/preview.rs#make_preview,allow-list,rust/ffi/src/preview.rs#make_preview
 uniffi,rust/ffi/src/profile_draft.rs#load_profile_draft,allow-list,rust/ffi/src/profile_draft.rs#load_profile_draft
+uniffi,rust/ffi/src/profile_draft.rs#import_profile_draft,allow-list,rust/ffi/src/profile_draft.rs#validate_edit
 uniffi,rust/ffi/src/profile_draft.rs#save_profile_draft,allow-list,rust/ffi/src/profile_draft.rs#save_profile_draft
 uniffi,rust/ffi/src/profile_link.rs#profile_link_peer,fuzz,tests/fuzz/fuzz_targets/profile_link.rs
 uniffi,rust/ffi/src/profile_link.rs#profile_link_text,allow-list,rust/ffi/src/profile_link.rs#profile_link_text
@@ -284,6 +285,7 @@ uniffi,rust/ffi/src/profile_network.rs#profile_visibility,allow-list,rust/ffi/sr
 uniffi,rust/ffi/src/profile_photo_edits.rs#edit_profile_photos,allow-list,rust/ffi/src/profile_photo_edits.rs#edit_profile_photos
 uniffi,rust/ffi/src/profile_photo_edits.rs#profile_photo_snapshot,allow-list,rust/ffi/src/profile_photo_edits.rs#profile_photo_snapshot
 uniffi,rust/ffi/src/profile_photos.rs#add_profile_photo,allow-list,rust/ffi/src/profile_photos.rs#add_profile_photo
+uniffi,rust/ffi/src/profile_photos.rs#add_profile_photo_snapshot,allow-list,rust/ffi/src/profile_photos.rs#append
 uniffi,rust/ffi/src/profile_photos.rs#move_profile_photo,allow-list,rust/ffi/src/profile_photos.rs#move_profile_photo
 uniffi,rust/ffi/src/profile_photos.rs#profile_photo,allow-list,rust/ffi/src/profile_photos.rs#profile_photo
 uniffi,rust/ffi/src/profile_photos.rs#profile_photos,allow-list,rust/ffi/src/profile_photos.rs#profile_photos
