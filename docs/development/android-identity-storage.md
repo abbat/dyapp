@@ -270,15 +270,12 @@ IO. Cancel and screen disposal signal that current attempt immediately, includin
 admission. A late native result cannot become Connected after Cancel. Actual completion clears
 only its owner and releases the native handle on non-cancellable IO; retries allocate a new handle.
 
-While process-local draft serialization remains, every `draftWrites` monitor is acquired before
-native admission, including publication. A lease holder never waits for that monitor. Shared
-core serialization now covers editable-field saves through a SQLite immediate read/transform/write
+The shared core serializes editable-field saves through a SQLite immediate read/transform/write
 transaction, preserving the latest committed noneditable progress. Photo add/remove/move use
 this transaction too, with both added blobs and the draft committed atomically. Native proof steps
 compute outside writer ownership and merge only proof/cursor progress through a short transaction.
-Tauri editor saves also transform the latest draft under writer ownership. Publication still requires
-adoption before frontend monitors can be removed. Registry admission
-protects identity lifetime and is not itself a draft-write mutex.
+Publication captures the draft before connecting and merges the verified result into the latest
+draft in the core. Registry admission protects identity lifetime.
 
 The photo editor retains one native snapshot revision with its decoded images. Remove/move freeze
 that revision on UI (including when opening confirmation), then call `edit_profile_photos` on IO.

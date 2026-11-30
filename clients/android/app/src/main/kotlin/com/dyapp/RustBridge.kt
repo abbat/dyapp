@@ -23,12 +23,6 @@ class Shown(
 
 /** Thin ownership and presentation bridge over common native operations. */
 object RustBridge {
-    /**
-     * Serializes draft transformations until shared core draft serialization is adopted.
-     * Always take this before native admission; a lease holder must never wait for this monitor.
-     */
-    val draftWrites = Any()
-
     /** Backup-excluded identity storage; opening a registry does not generate keys. */
     fun slots(context: Context) = Slots(context.noBackupFilesDir)
 

@@ -86,6 +86,6 @@ internal fun loadDraft(opened: Opened.Ready): ProfileDraft =
     RustBridge.withKey(opened) { dir, key -> loadProfileDraft(dir, key)?.draft() ?: ProfileDraft() }
 
 /** Replace the editable fields of this identity's `client.db` draft, keeping its proof progress and photos. */
-internal fun saveDraft(opened: Opened.Ready, draft: ProfileDraft) = synchronized(RustBridge.draftWrites) {
+internal fun saveDraft(opened: Opened.Ready, draft: ProfileDraft) {
     RustBridge.withKey(opened) { dir, key -> saveProfileDraft(dir, key, draft.record()) }
 }

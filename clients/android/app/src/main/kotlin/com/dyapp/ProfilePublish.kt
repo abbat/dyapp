@@ -140,9 +140,7 @@ private suspend fun prepareAndPublish(
         val result = withContext(Dispatchers.IO) {
             runCatching {
                 withSearchOutboxChange {
-                    synchronized(
-                        RustBridge.draftWrites
-                    ) { RustBridge.withChats(opened) { it.publishProfile(attested) } }
+                    RustBridge.withChats(opened) { it.publishProfile(attested) }
                 }
             }
         }
