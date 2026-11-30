@@ -58,6 +58,15 @@ final class NativeMediaCacheTests: XCTestCase {
             XCTAssertFalse(cleared.confirmationRequired)
             XCTAssertEqual(cleared.settings.state.usedBytes, 0)
             XCTAssertFalse(FileManager.default.fileExists(atPath: original.path))
+
+            let disable = ChatMediaCacheEdit.retention(enabled: false)
+            let requested = try session.changeMediaCache(edit: disable, confirmed: false)
+            XCTAssertTrue(requested.confirmationRequired)
+            XCTAssertTrue(requested.settings.state.enabled)
+            let disabled = try session.changeMediaCache(edit: disable, confirmed: true)
+            XCTAssertFalse(disabled.confirmationRequired)
+            XCTAssertFalse(disabled.settings.state.enabled)
+            XCTAssertEqual(disabled.settings.limitMib, "1.5")
         }
 
         do {
@@ -65,6 +74,7 @@ final class NativeMediaCacheTests: XCTestCase {
                 id: id.uuidString.lowercased(), expectedPeer: owner.peerId,
                 store: PlatformKeyStore.forSlot(id).requiringExistingKey())
             XCTAssertEqual(try reopened.mediaCacheSettings().limitMib, "1.5")
+            XCTAssertFalse(try reopened.mediaCacheSettings().state.enabled)
             XCTAssertEqual(try reopened.contactNote(peerId: other.peerId), "Private")
             XCTAssertTrue(try reopened.favoriteState(peerId: other.peerId))
         }
