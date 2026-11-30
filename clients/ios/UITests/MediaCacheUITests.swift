@@ -51,6 +51,20 @@ extension ChatsUITests {
         )
         XCTAssertEqual(XCTWaiter.wait(for: [saved], timeout: 15), .completed)
 
+        checkClear(app, language: language, cancel: cancel, confirm: confirm)
+
+        app.terminate()
+        XCTAssertTrue(app.wait(for: .notRunning, timeout: 10))
+        app.launch()
+        openMediaCacheSettings(app)
+        let reopened = reveal(app.textFields["media-cache-budget"], in: app, fullyVisible: true)
+        guard ready(reopened) else { return }
+        XCTAssertEqual(reopened.value as? String, target)
+    }
+
+    private func checkClear(
+        _ app: XCUIApplication, language: String, cancel: String, confirm: String
+    ) {
         let clear = reveal(app.buttons["media-cache-clear"], in: app, fullyVisible: true)
         guard ready(clear) else { return }
         clear.tap()
@@ -76,14 +90,6 @@ extension ChatsUITests {
         guard ready(confirmButton) else { return }
         confirmButton.tap()
         guard ready(clear) else { return }
-
-        app.terminate()
-        XCTAssertTrue(app.wait(for: .notRunning, timeout: 10))
-        app.launch()
-        openMediaCacheSettings(app)
-        let reopened = reveal(app.textFields["media-cache-budget"], in: app, fullyVisible: true)
-        guard ready(reopened) else { return }
-        XCTAssertEqual(reopened.value as? String, target)
     }
 
     private func openMediaCacheSettings(_ app: XCUIApplication) {

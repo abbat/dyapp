@@ -2,6 +2,11 @@ import SwiftUI
 
 @MainActor
 struct MediaCacheSettings: View {
+    private struct Confirmation {
+        let edit: ChatMediaCacheEdit
+        let context: ChatFeed.Context
+    }
+
     @ObservedObject var feed: ChatFeed
     @State private var settings: ChatMediaCacheSettings?
     @State private var draft = ""
@@ -10,11 +15,6 @@ struct MediaCacheSettings: View {
     @State private var invalid = false
     @State private var pending: Confirmation?
     @FocusState private var budgetFocused: Bool
-
-    private struct Confirmation {
-        let edit: ChatMediaCacheEdit
-        let context: ChatFeed.Context
-    }
 
     var body: some View {
         Section("cache.title") {
@@ -92,6 +92,7 @@ struct MediaCacheSettings: View {
             if settings == nil { draft = value.limitMib }
             settings = value
             failed = false
+
         case .failure:
             failed = true
         }
@@ -120,8 +121,10 @@ struct MediaCacheSettings: View {
                 } else if case .budget = edit {
                     draft = value.settings.limitMib
                 }
+
             case .failure(ChatMediaCacheError.InvalidLimit):
                 invalid = true
+
             case .failure:
                 failed = true
             }
@@ -132,8 +135,10 @@ struct MediaCacheSettings: View {
         switch edit {
         case let .retention(enabled):
             formatted(enabled ? "cache.enable.request" : "cache.disable.request")
+
         case let .budget(mib):
             formatted("cache.budget.request", mib)
+
         case .clear:
             formatted("cache.clear")
         }

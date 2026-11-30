@@ -27,32 +27,7 @@ final class NativeMediaCacheTests: XCTestCase {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try bytes.write(to: original)
 
-            let pending = try session.changeMediaCache(edit: .clear, confirmed: false)
-            XCTAssertTrue(pending.confirmationRequired)
-            XCTAssertEqual(pending.settings.state.usedBytes, UInt64(bytes.count))
-            XCTAssertEqual(try Data(contentsOf: original), bytes)
-            XCTAssertThrowsError(
-                try session.changeMediaCache(edit: .budget(mib: "0.5"), confirmed: true)
-            ) { error in
-                guard case ChatMediaCacheError.InvalidLimit = error else {
-                    return XCTFail("Expected a typed invalid cache limit, got \(error)")
-                }
-            }
-            XCTAssertEqual(try session.mediaCacheSettings().limitMib, "1.5")
-            XCTAssertEqual(try Data(contentsOf: original), bytes)
-
-            let unexpected = folder.appendingPathComponent("unexpected", isDirectory: true)
-            try FileManager.default.createDirectory(
-                at: unexpected, withIntermediateDirectories: false)
-            XCTAssertThrowsError(try session.changeMediaCache(edit: .clear, confirmed: true)) {
-                error in
-                guard case ChatMediaCacheError.Failed = error else {
-                    return XCTFail("Expected a typed cache backend failure, got \(error)")
-                }
-            }
-            XCTAssertThrowsError(try session.mediaCacheSettings())
-            try FileManager.default.removeItem(at: unexpected)
-            XCTAssertEqual(try session.mediaCacheSettings().state.usedBytes, UInt64(bytes.count))
+            try checkRefusals(session, original: original, bytes: bytes, folder: folder)
 
             let cleared = try session.changeMediaCache(edit: .clear, confirmed: true)
             XCTAssertFalse(cleared.confirmationRequired)
@@ -84,5 +59,35 @@ final class NativeMediaCacheTests: XCTestCase {
             id: otherID.uuidString.lowercased(), expectedPeer: other.peerId,
             store: PlatformKeyStore.forSlot(otherID).requiringExistingKey())
         XCTAssertNotEqual(try otherSession.mediaCacheSettings().limitMib, "1.5")
+    }
+    private func checkRefusals(
+        _ session: ChatSession, original: URL, bytes: Data, folder: URL
+    ) throws {
+        let pending = try session.changeMediaCache(edit: .clear, confirmed: false)
+        XCTAssertTrue(pending.confirmationRequired)
+        XCTAssertEqual(pending.settings.state.usedBytes, UInt64(bytes.count))
+        XCTAssertEqual(try Data(contentsOf: original), bytes)
+        XCTAssertThrowsError(
+            try session.changeMediaCache(edit: .budget(mib: "0.5"), confirmed: true)
+        ) { error in
+            guard case ChatMediaCacheError.InvalidLimit = error else {
+                return XCTFail("Expected a typed invalid cache limit, got \(error)")
+            }
+        }
+        XCTAssertEqual(try session.mediaCacheSettings().limitMib, "1.5")
+        XCTAssertEqual(try Data(contentsOf: original), bytes)
+
+        let unexpected = folder.appendingPathComponent("unexpected", isDirectory: true)
+        try FileManager.default.createDirectory(
+            at: unexpected, withIntermediateDirectories: false)
+        XCTAssertThrowsError(try session.changeMediaCache(edit: .clear, confirmed: true)) {
+            error in
+            guard case ChatMediaCacheError.Failed = error else {
+                return XCTFail("Expected a typed cache backend failure, got \(error)")
+            }
+        }
+        XCTAssertThrowsError(try session.mediaCacheSettings())
+        try FileManager.default.removeItem(at: unexpected)
+        XCTAssertEqual(try session.mediaCacheSettings().state.usedBytes, UInt64(bytes.count))
     }
 }
