@@ -82,6 +82,40 @@ fn imported_collection_reopens_with_the_slot_secret() {
     assert!(store.saved_sticker_pack(&key, &id).unwrap().is_none());
 }
 
+#[test]
+fn admitted_import_finishes_in_the_original_slot_during_selection() {
+    let root = std::env::current_dir().unwrap().join("build").join(format!(
+        "sticker-transition-{}",
+        Identity::try_generate().unwrap().peer_id()
+    ));
+    std::fs::create_dir_all(&root).unwrap();
+    let (source, first, _) = crate::slots::create(&root, "file").unwrap();
+    let (destination, second, _) = crate::slots::create(&root, "file").unwrap();
+    let state = IdentityState::new();
+    state
+        .start_transition()
+        .unwrap()
+        .commit(Some((std::sync::Arc::new(first), source.dir)))
+        .unwrap();
+    let lease = state.lease().unwrap();
+    let transition = state.start_transition().unwrap();
+    assert!(state.lease().is_err());
+    let sessions = chats::Sessions::default();
+    let pack = import_admitted(&lease, &root, &sessions, &archive()).unwrap();
+    let (owner, dir) = lease.active();
+    let (store, key) = local_store(&root, dir, owner, &sessions).unwrap();
+    assert!(store.saved_sticker_pack(&key, &pack).unwrap().is_some());
+    drop(lease);
+    transition
+        .commit(Some((std::sync::Arc::new(second), destination.dir)))
+        .unwrap();
+    let current = state.lease().unwrap();
+    let (owner, dir) = current.active();
+    assert!(!dir.join("sticker-packs").exists());
+    let (store, key) = local_store(&root, dir, owner, &sessions).unwrap();
+    assert!(store.saved_sticker_pack(&key, &pack).unwrap().is_none());
+}
+
 /// The system `tar` of macOS and Windows is libarchive bsdtar, so a pack made there must import.
 #[cfg(any(target_os = "macos", windows))]
 #[test]

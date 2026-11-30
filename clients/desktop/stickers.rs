@@ -131,12 +131,19 @@ pub(crate) async fn import_sticker_pack(
     owner_matches(&lease.active().0, &identity_id)?;
     let root = crate::config_dir(&app)?;
     let sessions = chats::Sessions(sessions.inner().0.clone());
-    tauri::async_runtime::spawn_blocking(move || {
-        let (identity, dir) = lease.active();
-        import(&root, dir, identity, &sessions, &bytes)
-    })
+    tauri::async_runtime::spawn_blocking(move || import_admitted(&lease, &root, &sessions, &bytes))
     .await
     .map_err(|error| error.to_string())?
+}
+
+fn import_admitted(
+    lease: &crate::identity_gate::Lease<crate::identity_runtime::ActiveIdentity>,
+    root: &Path,
+    sessions: &chats::Sessions,
+    bytes: &[u8],
+) -> Result<[u8; 32], String> {
+    let (identity, dir) = lease.active();
+    import(root, dir, identity, sessions, bytes)
 }
 
 /// Authentication and WebP validation run off the UI thread, one pack at a time.
