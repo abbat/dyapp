@@ -176,15 +176,24 @@ pub async fn poll_link(
             let _ = receiver.cancel();
             return Ok(None);
         }
-        let phase = tauri::async_runtime::block_on(receiver.poll_exclusive(
+        let now = dyapp_client::now();
+        let polled = tauri::async_runtime::block_on(receiver.poll_exclusive(
             &slot_keys::Keys,
-            dyapp_client::now(),
+            now,
             |network, dir| async move { crate::profile::connect_at(&dir, &network).await },
             |generation, received| {
                 drop(lease);
                 install(&app, &root, *generation, received)
             },
-        ))?;
+        ));
+        let phase = polled.map_err(|error| {
+            if now >= receiver.code().expires_at {
+                let _ = receiver.cancel();
+                "expired".into()
+            } else {
+                error
+            }
+        })?;
         match phase {
             LinkPhase::Completed | LinkPhase::Failed => receiver.result()?.transpose(),
             _ => Ok(None),
