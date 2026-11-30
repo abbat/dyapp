@@ -550,6 +550,11 @@ def main() -> None:
                 reports / "device-build.log",
             )
         simulator, destination = ios_destination()
+        run(
+            ["xcrun", "simctl", "bootstatus", simulator, "-b"],
+            reports / "simulator-boot.log",
+            timeout=180,
+        )
     else:
         run(
             build
