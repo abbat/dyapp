@@ -107,6 +107,7 @@ internal fun ProfileShareDialog(
         onDispose { if (form.opening === opening) form.shown = false }
     }
     AlertDialog(
+        modifier = Modifier.testTag("profile-share-dialog"),
         onDismissRequest = cancel,
         title = { Text(stringResource(R.string.profile_share)) },
         text = { ProfileShareChoices(form, targets) { if (form.admit(opening)) send(it) } },

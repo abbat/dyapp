@@ -6,7 +6,7 @@ width=${DYAPP_VISUAL_WIDTH:?}
 source_sha=${DYAPP_VISUAL_SOURCE:?}
 suite=${DYAPP_VISUAL_SUITE:-standard}
 [[ $suite == standard || $suite == comparison || $suite == views || $suite == updates || $suite == activity || $suite == recovery || $suite == links || $suite == devices ]]
-visual_archives=(native:files/owner-approval-visual ime:files/owner-approval-ime receive:files/receive-visual)
+visual_archives=(native:files/owner-approval-visual ime:files/owner-approval-ime receive:files/receive-visual profile-share:files/profile-share-visual)
 if [[ $suite == comparison ]]; then visual_archives=(comparison:files/comparison-visual); fi
 if [[ $suite == views ]]; then visual_archives=(views:files/received-views-visual); fi
 if [[ $suite == updates ]]; then visual_archives=(updates:files/update-notice-visual); fi
@@ -84,6 +84,13 @@ python3 /runner/tests/scripts/android_instrumentation.py \
     -e receiveVisual 1 -e sourceSha "$source_sha" -e expectedWidth "$width" \
     -e class com.dyapp.ReceiveVisualTests com.dyapp.test/androidx.test.runner.AndroidJUnitRunner
 python3 /runner/tests/scripts/check-instrumentation-results.py "$report/receive-instrumentation.txt" 1
+python3 /runner/tests/scripts/android_instrumentation.py \
+    --report "$report/profile-share-instrumentation.txt" --deadline 900 --phase-callbacks -- \
+    adb -s emulator-5554 shell am instrument -w -r \
+    -e profileShareVisual 1 -e sourceSha "$source_sha" -e expectedWidth "$width" \
+    -e class 'com.dyapp.ProfileShareDialogTests#capturesProfileShareDialogStates' \
+    com.dyapp.test/androidx.test.runner.AndroidJUnitRunner
+python3 /runner/tests/scripts/check-instrumentation-results.py "$report/profile-share-instrumentation.txt" 1
 timeout 30 adb -s emulator-5554 shell ime enable com.android.inputmethod.latin/.LatinIME
 timeout 30 adb -s emulator-5554 shell ime set com.android.inputmethod.latin/.LatinIME
 python3 /runner/tests/scripts/android_instrumentation.py \
