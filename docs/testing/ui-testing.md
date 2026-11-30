@@ -311,7 +311,7 @@ opening the exact core-provided release URI adds no installer, identity or priva
 
 The independent `suite=devices` runs `DeviceDirectoryVisualTests` with `devicesVisual=1`.
 It drives the production Android device directory and revoke dialog through controlled read and
-write completions, then captures 160 EN/RU, light/dark, 100/200% and top/bottom frames per width.
+write completions, then captures 192 EN/RU, light/dark, 100/200% and top/bottom frames per width.
 The `devices` archive validator verifies the complete source-bound matrix at 360 and 412 dp.
 The separate real JNI linking journey verifies network revocation and profile isolation.
 

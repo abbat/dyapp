@@ -112,8 +112,10 @@ def allowed_size(
 
 
 DEVICE_SCREENS = (
+    "devices-loading",
     "devices-saved",
     "devices-verified",
+    "devices-verified-saved",
     "devices-unavailable",
     "devices-no-profile",
     "devices-empty",
