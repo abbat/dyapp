@@ -148,8 +148,8 @@ observes the committed result. Background work still coordinates through the exi
 Swift does not generate or write `device.key` or `chat-state.key`. Do not acquire another identity
 lease around chat bootstrap. Nonescaping profile draft, visibility, hide/withdraw, publication checks
 and photo-download policy reads use the opaque native identity operation through actual completion.
-Draft serialization is acquired before native admission, including publication through chats; a
-lease holder must not wait for that draft lock. Path-only network reads/writes now require the
+Shared Rust transactions serialize draft updates, legacy import, and publication completion.
+Path-only network reads/writes require the
 expected Peer ID and the same native operation. Proof workers use `ProfileSolve.for_slot`; each
 actual step reacquires protection and cannot recreate a removed identity, while idle proof handles
 do not prevent switching or removal. Peer-photo cache preparation now runs on native IO, with one
@@ -163,9 +163,8 @@ screen actions cannot replace a newer ticket. Search and photo workers now use `
 with the same application registry and expected Peer ID. Keyless `search_slot` and `contact_names_slot`
 obtain their own actual admission; do not wrap them in another identity lease. Mutual-draft reads
 complete and release their scope before a search begins. Own-photo listing and mutation retain the
-native identity operation through the write and all resulting preview reads, with draft serialization
-acquired before native admission. Image decoding/encoding finishes on native IO before either lock is
-acquired; photo work does not block the UI actor. The editor admits one photo operation at a time
+native identity operation through the write and all resulting preview reads.
+Image decoding/encoding finishes on native IO before admission. The editor admits one photo operation at a time
 and drops results from cancelled list reads. Presentation ownership of editor callbacks remains
 a separate acceptance requirement.
 The reserved `active-profile` value `none\n` means the user explicitly left no identity selected.

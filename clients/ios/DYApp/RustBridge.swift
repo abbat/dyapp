@@ -21,7 +21,6 @@ struct PublishedProfileSnapshot: Sendable {
 
 /// Bridge to the Rust core (`rust/ffi`) through its generated UniFFI bindings.
 enum RustBridge {
-    private static let draftWrites = NSLock()
     private static let identityStores = IdentityStoreCache()
 
     private static var uiTestSlotID: UUID? {
@@ -170,13 +169,7 @@ enum RustBridge {
 
     /// A step or save writes back the draft it read, and a publish drops the photo blobs it did not
     /// publish, so every draft write holds this one lock or a concurrent change is lost.
-    static func withDraftLock<Value>(_ write: () throws -> Value) rethrows -> Value {
-        draftWrites.lock()
-        defer { draftWrites.unlock() }
-        return try write()
-    }
-
-    /// Scope nonescaping native work; acquire draft serialization first when it is needed.
+    /// Scope nonescaping native work to the selected identity.
     static func withIdentity<Value>(
         _ candidate: IdentityCandidate, peerId: String,
         _ work: (String, IdentityKey) throws -> Value
@@ -188,12 +181,10 @@ enum RustBridge {
     static func loadProfileDraft(for candidate: IdentityCandidate, peerId: String) throws
         -> ProfileDraft?
     {
-        try withDraftLock {
-            try withIdentity(candidate, peerId: peerId) { _, key in
-                try ProfileRustDraftStore(
-                    root: directory(), candidate: candidate, peerId: peerId, key: key
-                ).load()
-            }
+        try withIdentity(candidate, peerId: peerId) { _, key in
+            try ProfileRustDraftStore(
+                root: directory(), candidate: candidate, peerId: peerId, key: key
+            ).load()
         }
     }
 
@@ -202,12 +193,10 @@ enum RustBridge {
         for candidate: IdentityCandidate, peerId: String,
         draft: ProfileDraft
     ) throws {
-        try withDraftLock {
-            try withIdentity(candidate, peerId: peerId) { _, key in
-                try ProfileRustDraftStore(
-                    root: directory(), candidate: candidate, peerId: peerId, key: key
-                ).save(draft)
-            }
+        try withIdentity(candidate, peerId: peerId) { _, key in
+            try ProfileRustDraftStore(
+                root: directory(), candidate: candidate, peerId: peerId, key: key
+            ).save(draft)
         }
     }
 
@@ -224,10 +213,8 @@ enum RustBridge {
         #endif
         defer { MailJob.wakeSearch(afterQueueChange: true) }
         // Only a chat session lists this device and its key packages; without them nobody can write here.
-        let result = try withDraftLock {
-            try withChats(ChatIdentity(candidate: candidate, peerId: peerId)) { session in
-                try session.publishProfile(attested: attested)
-            }
+        let result = try withChats(ChatIdentity(candidate: candidate, peerId: peerId)) { session in
+            try session.publishProfile(attested: attested)
         }
         return PublishedProfileSnapshot(result)
     }
@@ -274,10 +261,8 @@ enum RustBridge {
         -> ProfileVisibility
     {
         defer { MailJob.wakeSearch(afterQueueChange: true) }
-        return try withDraftLock {
-            try withIdentity(candidate, peerId: peerId) { dir, key in
-                try ProfilePublisher(dir: dir).hide(key: key)
-            }
+        return try withIdentity(candidate, peerId: peerId) { dir, key in
+            try ProfilePublisher(dir: dir).hide(key: key)
         }
     }
 
@@ -290,10 +275,8 @@ enum RustBridge {
             }
         #endif
         defer { MailJob.wakeSearch(afterQueueChange: true) }
-        try withDraftLock {
-            try withIdentity(candidate, peerId: peerId) { dir, key in
-                _ = try ProfilePublisher(dir: dir).withdraw(key: key)
-            }
+        try withIdentity(candidate, peerId: peerId) { dir, key in
+            _ = try ProfilePublisher(dir: dir).withdraw(key: key)
         }
     }
 
