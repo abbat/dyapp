@@ -2677,7 +2677,9 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   excludes Xcode DerivedData. Fetch a single log with `python3 -I -B tools/scripts/artifact-member.py
   <run> apple-ios build/ai/DIR tests.log flaky.log`, which sends HTTP range requests through
   `gh api`; `DIR/names.txt` then lists every member.
-  The isolated first-run receive test captures the last ten minutes of simulator fixture logs.
+  The isolated first-run receive test verifies the entered bootstrap address and waits for a
+  compatible-node result before activating the network. It captures the last ten minutes of
+  simulator fixture logs.
 When the main iOS suite fails, CI attempts to export the legacy Hide screenshots that
 were captured before the failure and preserves the original test failure.
 The iOS received-view test waits for the incoming row and then for its profile details.

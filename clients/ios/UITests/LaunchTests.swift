@@ -29,6 +29,7 @@ final class LaunchTests: XCTestCase {
 
     func testFirstRunReceiveOpensNetworkSetup() {
         let app = unlockedApp()
+        app.launchArguments += ["-AppleLanguages", "(en)"]
         app.launch()
         let receive = app.buttons["identity-receive"]
         XCTAssertTrue(receive.waitForExistence(timeout: 10))
@@ -39,9 +40,19 @@ final class LaunchTests: XCTestCase {
         XCTAssertFalse(start.exists)
         let seeds = reveal(app.textViews["network-bootstrap"], in: app)
         seeds.tap()
-        typeSlowly("127.0.0.1:33445", into: seeds)
+        let seed = "127.0.0.1:33445"
+        typeSlowly(seed, into: seeds)
+        XCTAssertEqual(seeds.value as? String, seed)
         reveal(app.buttons["network-check"], in: app).tap()
-        let next = reveal(app.buttons["network-continue"], in: app)
+        let status = reveal(app.staticTexts["network-check-status"], in: app)
+        let answered = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label BEGINSWITH %@", "A compatible node answered."),
+            object: status)
+        guard XCTWaiter.wait(for: [answered], timeout: 30) == .completed else {
+            XCTFail("Bootstrap check did not report a compatible node: \(status.label)")
+            return
+        }
+        let next = app.buttons["network-continue"]
         let networkReady = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "enabled == true"), object: next)
         XCTAssertEqual(XCTWaiter.wait(for: [networkReady], timeout: 30), .completed)
