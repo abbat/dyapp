@@ -651,7 +651,6 @@ const saveProfile = async (call = invoke, readDraft = profileDraft) => {
   profileMessage(view.problem ? `profile.problem.${view.problem}` : 'profile.saved');
   return view;
 };
-// The dialog lists exactly the public fields and asks both consents afresh each time.
 /** @param {profileFieldsModule.ProfileView} view */
 const openPublishDialog = (view) => {
   const fields = publicFields(view.draft, placeInput.value);
