@@ -28,13 +28,17 @@ extension ChatsUITests {
         }
         budget.tap()
         budget.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
-        budget.typeText("10239")
+        let target = old == "10239" ? "10240" : "10239"
+        typeSlowly(target, into: budget)
+        XCTAssertEqual(budget.value as? String, target)
+        budget.typeText("\n")
+        waitForProfileKeyboardDismissal(app)
         let save = reveal(app.buttons["media-cache-save"], in: app, fullyVisible: true)
         guard ready(save) else { return }
         save.tap()
         let limit = app.staticTexts["media-cache-saved-limit"]
         let saved = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "label CONTAINS %@", "10239 MiB."),
+            predicate: NSPredicate(format: "label CONTAINS %@", "\(target) MiB."),
             object: limit
         )
         XCTAssertEqual(XCTWaiter.wait(for: [saved], timeout: 15), .completed)
@@ -53,7 +57,7 @@ extension ChatsUITests {
         openMediaCacheSettings(app)
         let reopened = reveal(app.textFields["media-cache-budget"], in: app, fullyVisible: true)
         guard ready(reopened) else { return }
-        XCTAssertEqual(reopened.value as? String, "10239")
+        XCTAssertEqual(reopened.value as? String, target)
     }
 
     private func openMediaCacheSettings(_ app: XCUIApplication) {

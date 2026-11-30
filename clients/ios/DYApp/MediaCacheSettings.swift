@@ -9,6 +9,7 @@ struct MediaCacheSettings: View {
     @State private var failed = false
     @State private var invalid = false
     @State private var pending: Confirmation?
+    @FocusState private var budgetFocused: Bool
 
     private struct Confirmation {
         let edit: ChatMediaCacheEdit
@@ -51,6 +52,9 @@ struct MediaCacheSettings: View {
             ))
             .accessibilityIdentifier("media-cache-retention")
             TextField("cache.limit", text: $draft)
+                .focused($budgetFocused)
+                .submitLabel(.done)
+                .onSubmit { budgetFocused = false }
                 .accessibilityIdentifier("media-cache-budget")
             Text(verbatim: formatted(
                 "cache.saved.limit", settings.limitMib, settings.minMib, settings.maxMib
