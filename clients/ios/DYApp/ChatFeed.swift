@@ -99,11 +99,19 @@ final class ChatFeed: ObservableObject {
             }
         #endif
         await read()
+        #if IOS_UI_FIXTURES
+            var lastReceiveSucceeded: Bool?
+        #endif
         while !Task.isCancelled && isCurrent(context) {
             #if os(macOS)
                 let (rowsBefore, likedBefore) = (rows, liked)
             #endif
             let received = await call(context) { try $0.receive() }
+            #if IOS_UI_FIXTURES
+                if !Task.isCancelled, isCurrent(context) {
+                    ChatTestPeer.traceViewReceive(received, previous: &lastReceiveSucceeded)
+                }
+            #endif
             if case .failure = received, !Task.isCancelled, isCurrent(context) {
                 let cleanup = await ForegroundChatIO.perform {
                     RustBridge.completeRevokedDevice(identity)

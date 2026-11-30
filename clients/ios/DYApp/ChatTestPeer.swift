@@ -29,6 +29,23 @@
             ProcessInfo.processInfo.arguments.contains("--ui-test-chat-peer-shares")
         }
 
+        #if IOS_UI_FIXTURES
+            static func traceViewReceive(_ outcome: Result<UInt32, Error>, previous: inout Bool?) {
+                guard viewsFirst else { return }
+                switch outcome {
+                case let .success(count):
+                    if previous != true || count > 0 {
+                        NSLog("ChatTestPeer receiver mailbox completed: %u changes", count)
+                    }
+                    previous = true
+
+                case .failure:
+                    if previous != false { NSLog("ChatTestPeer receiver mailbox failed") }
+                    previous = false
+                }
+            }
+        #endif
+
         /// Sends the first message once `me` has published, waits for the reply and confirms it. With
         /// the likes argument it likes `me` and stops instead; with the shares argument its confirmation
         /// is an ordinary link naming the app owner, followed by an acknowledgement after receipt.
