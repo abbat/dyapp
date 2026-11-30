@@ -13,6 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -158,6 +159,13 @@ class ProfileShareDialogTests {
             scene.value = frame
         }
         compose.awaitNode(hasTestTag(frame.rootTag)).assertIsDisplayed()
+        val ready = when (state) {
+            "empty" -> hasText(frame.context.getString(R.string.profile_share_empty))
+            "failed" -> hasText(frame.context.getString(R.string.chat_send_failed))
+            "sent" -> hasTestTag(PROFILE_SHARE_OPEN_CHAT_TAG)
+            else -> hasTestTag("profile-share-$peer")
+        }
+        compose.awaitNode(ready).assertIsDisplayed()
         output.capture(compose, frame, "dialog")
     }
 
