@@ -103,17 +103,18 @@ impl ChatSession {
         self.publish_prepared_profile(session, attempt)
     }
 
-    /// Return the ID of the saved publication for this identity.
+    /// Return the ID of the saved publication if it can still be cancelled.
     ///
     /// # Errors
     /// Returns session lock or storage errors.
     pub fn pending_publication_id(&self) -> Result<Option<Vec<u8>>, CoreError> {
         let session = self.session.lock().map_err(failed)?;
-        session
-            .store()
-            .pending_profile_publication()
-            .map(|job| job.map(|(id, _, _)| id.to_vec()))
-            .map_err(failed)
+        let store = session.store();
+        let Some((id, _, _)) = store.pending_profile_publication().map_err(failed)? else {
+            return Ok(None);
+        };
+        let dispatched = store.profile_publication_dispatch(id).map_err(failed)?;
+        Ok(dispatched.is_none().then(|| id.to_vec()))
     }
 
     /// Cancel the selected publication if dispatch has not been recorded.
