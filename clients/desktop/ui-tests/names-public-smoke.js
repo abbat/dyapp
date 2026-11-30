@@ -245,8 +245,8 @@
       mark_chat_read: () => Promise.resolve(0),
       chat_rows: (args) =>
         Promise.resolve(
-          args?.sharedPeer
-            ? fixture.rows.filter((row) => row.state === 'open' && row.peerId !== args.sharedPeer)
+          args?.sharedPeer === fixture.sharedPeer
+            ? fixture.rows.filter((row) => row.peerId === fixture.chatPeer)
             : fixture.rows,
         ),
       shared_profile: (args) => readSharedProfile(fixture, args),
