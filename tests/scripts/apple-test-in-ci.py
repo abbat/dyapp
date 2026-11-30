@@ -310,6 +310,41 @@ def export_chat_evidence(
     return digests
 
 
+def export_sticker_evidence(
+    attachments: Path, reports: Path, result_bundle: Path
+) -> dict[str, str]:
+    digests = {}
+    for language, suffix in (("en", ""), ("ru", "InRussian")):
+        directory = attachments / f"stickers-{language}"
+        test = f"testReceivedStickerPackCanBeSavedAndSentBack{suffix}"
+        run(
+            [
+                "xcrun",
+                "xcresulttool",
+                "export",
+                "attachments",
+                "--path",
+                str(result_bundle),
+                "--output-path",
+                str(directory),
+                "--test-id",
+                f"ChatsUITests/{test}()",
+            ],
+            reports / f"attachments-stickers-{language}.log",
+        )
+        manifest = json.loads((directory / "manifest.json").read_text())
+        for state in ("saved", "picker", "manager"):
+            name = f"sticker-pack-{state}-{language}"
+            png = evidence_file(directory, manifest, name, ".png")
+            data = png.read_bytes()
+            if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+                raise RuntimeError(f"Invalid PNG attachment: {name}")
+            digests[f"{directory.name}/{png.name}"] = hashlib.sha256(
+                data
+            ).hexdigest()
+    return digests
+
+
 def export_ios_evidence(
     reports: Path, result_bundle: Path, apps: list[Path], destination: str
 ) -> None:
@@ -320,6 +355,9 @@ def export_ios_evidence(
     if shard != "main":
         digests.update(
             export_chat_evidence(attachments, reports, result_bundle)
+        )
+        digests.update(
+            export_sticker_evidence(attachments, reports, result_bundle)
         )
     if shard != "chats" and os.environ.get("DYAPP_IOS_UI_FIXTURES") == "1":
         digests.update(export_search_hide_evidence(attachments, result_bundle))
