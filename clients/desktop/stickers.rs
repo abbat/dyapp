@@ -132,8 +132,8 @@ pub(crate) async fn import_sticker_pack(
     let root = crate::config_dir(&app)?;
     let sessions = chats::Sessions(sessions.inner().0.clone());
     tauri::async_runtime::spawn_blocking(move || import_admitted(&lease, &root, &sessions, &bytes))
-    .await
-    .map_err(|error| error.to_string())?
+        .await
+        .map_err(|error| error.to_string())?
 }
 
 fn import_admitted(

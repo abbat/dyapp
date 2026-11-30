@@ -49,7 +49,9 @@ impl Store {
     /// # Errors
     /// Returns an error if the transaction, stored draft decoding or import fails.
     pub fn import_profile_draft(&mut self, draft: Profile) -> Result<Profile, Error> {
-        let transaction = self.db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let transaction = self
+            .db
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
         let current = if let Some(current) = load(&transaction)? {
             current
         } else {

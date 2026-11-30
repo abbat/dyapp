@@ -97,7 +97,12 @@ pub fn add_profile_photo_snapshot(
     Ok(snapshot(&append(&dir, &key, &full, &thumbnail)?))
 }
 
-fn append(dir: &str, key: &IdentityKey, full: &[u8], thumbnail: &[u8]) -> Result<Profile, CoreError> {
+fn append(
+    dir: &str,
+    key: &IdentityKey,
+    full: &[u8],
+    thumbnail: &[u8],
+) -> Result<Profile, CoreError> {
     if !profile_acceptable(full, ProfileImage::PreparedOriginal)
         || !profile_acceptable(thumbnail, ProfileImage::Thumbnail)
     {
@@ -195,8 +200,8 @@ mod tests {
         let dir = test_dir.path().to_str().unwrap().to_owned();
         let key = IdentityKey::generate().unwrap();
         let before = crate::profile_photo_snapshot(dir.clone(), key.clone()).unwrap();
-        let added = add_profile_photo_snapshot(dir.clone(), key.clone(), jpeg(4, 2), jpeg(2, 1))
-            .unwrap();
+        let added =
+            add_profile_photo_snapshot(dir.clone(), key.clone(), jpeg(4, 2), jpeg(2, 1)).unwrap();
         let committed = crate::profile_photo_snapshot(dir, key).unwrap();
         assert_ne!(added.revision, before.revision);
         assert_eq!(added.revision, committed.revision);
