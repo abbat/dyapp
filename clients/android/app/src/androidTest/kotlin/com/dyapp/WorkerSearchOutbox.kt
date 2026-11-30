@@ -56,47 +56,47 @@ internal class WorkerSearchOutbox(private val context: Context, private val owne
         val directory = RustBridge.withKey(owner) { dir, _ -> File(dir) }
         MailStorageSignal(directory).use { signal ->
             withOutbox { outbox ->
-                requestDelivery(outbox, signal)
-                PeerTransition("search acknowledgement").awaitSignal(
-                    ready = { outbox.status() == SearchOutboxStatus.Idle },
-                    advance = { remaining ->
-                        check(signal.awaitChange(remaining)) {
-                            val pending = context.getSystemService(JobScheduler::class.java)
-                                .getPendingJob(SEARCH_OUTBOX_JOB_ID)
-                            "No search acknowledgement signal: status=${outbox.status()}, job=$pending"
-                        }
-                    }
-                )
+                deliver(outbox, signal)
             }
         }
         Log.i("WorkerSearchOutbox", "Search acknowledgement observed")
         verifyDelivered(seeker)
     }
 
-    private fun requestDelivery(outbox: MobileSearchOutbox, signal: MailStorageSignal) {
-        val status = outbox.status()
-        if (status == SearchOutboxStatus.Idle) return
-        val readyAt = requireScheduled(status).readyAt.toLong()
-        val remaining = readyAt * 1_000L - System.currentTimeMillis()
-        check(remaining <= SEARCH_WINDOW_LIMIT_MS) { "Unexpected search publication deadline: $readyAt" }
-        Log.i("WorkerSearchOutbox", "Remaining native search window: ${remaining.coerceAtLeast(0)} ms")
-        if (awaitEarlyAcknowledgement(outbox, signal)) return
-        dispatchSearchJob(outbox)
+    private fun deliver(outbox: MobileSearchOutbox, signal: MailStorageSignal) {
+        repeat(3) {
+            val readyAt = awaitDue(outbox, signal) ?: return
+            dispatchSearchJob(outbox)
+            PeerTransition("search acknowledgement or updated deadline").awaitSignal(
+                ready = {
+                    val status = outbox.status()
+                    status == SearchOutboxStatus.Idle || requireScheduled(status).readyAt > readyAt
+                },
+                advance = { remaining ->
+                    check(signal.awaitChange(remaining)) {
+                        "No search acknowledgement or new deadline: status=${outbox.status()}, dispatched=$readyAt"
+                    }
+                }
+            )
+            if (outbox.status() == SearchOutboxStatus.Idle) return
+        }
+        error("Search delivery remained deferred after three distinct deadlines: ${outbox.status()}")
     }
 
-    private fun awaitEarlyAcknowledgement(
+    private fun awaitDue(
         outbox: MobileSearchOutbox,
         signal: MailStorageSignal
-    ): Boolean {
+    ): ULong? {
         val watchdog = SystemClock.elapsedRealtime() + SEARCH_WINDOW_LIMIT_MS
         while (true) {
             val status = outbox.status()
-            if (status == SearchOutboxStatus.Idle) return true
-            val deadline = requireScheduled(status).readyAt.toLong() * 1_000L
+            if (status == SearchOutboxStatus.Idle) return null
+            val readyAt = requireScheduled(status).readyAt
+            val deadline = readyAt.toLong() * 1_000L
             // Rust admits this record using Unix time. Recheck it after each wake,
             // including expiry of the wait, because the guest wall clock can move.
             val remaining = deadline - System.currentTimeMillis()
-            if (remaining <= 0) return false
+            if (remaining <= 0) return readyAt
             val budget = watchdog - SystemClock.elapsedRealtime()
             check(budget > 0) { "Guest clock did not reach the native search deadline: $deadline" }
             signal.awaitChange(minOf(remaining, budget))
