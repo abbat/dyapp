@@ -33,9 +33,12 @@ pub(super) async fn send_prepared(
     store.check_pending_publication(identity, attempt)?;
     let signed = next.sign(identity);
     store.record_pending_dispatch(attempt, &signed.encode_to_vec())?;
-    let profile = send_signed(node, identity, next, signed, scores)
-        .await
-        .map_err(condition::publication_error)?;
+    let profile = match observed {
+        Some((record, _)) if record == signed => next,
+        _ => send_signed(node, identity, next, signed, scores)
+            .await
+            .map_err(condition::publication_error)?,
+    };
     photos::finish(store, node, identity, staged, &profile, scores).await?;
     Ok(store.commit_profile_publication(identity, attempt, &profile, stay_hidden)?)
 }
