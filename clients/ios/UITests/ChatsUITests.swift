@@ -342,7 +342,8 @@ extension ChatsUITests {
         let month = app.textFields["profile-birth-month"]
         revealEditable(month, in: app)
         month.tap()
-        month.typeText("5")
+        month.typeText("5\n")
+        waitForProfileKeyboardDismissal(app)
         reveal(app.buttons["profile-save"], in: app).tap()
         // The save took 15 s on a slow simulator before the switch turned on. Below the keyboard
         // the switch's row is not created, so a wait in place never sees it.

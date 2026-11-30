@@ -82,7 +82,8 @@ final class ProfileUITests: XCTestCase {
         let month = app.textFields["profile-birth-month"]
         revealEditable(month, in: app)
         month.tap()
-        month.typeText("5")
+        month.typeText("5\n")
+        waitForProfileKeyboardDismissal(app)
         let save = app.buttons["profile-save"]
         reveal(save, in: app)
         save.tap()

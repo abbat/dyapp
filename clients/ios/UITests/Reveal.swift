@@ -143,3 +143,10 @@ func publish(_ app: XCUIApplication) {
 func typeSlowly(_ text: String, into element: XCUIElement) {
     for character in text { element.typeText(String(character)) }
 }
+
+@MainActor
+func waitForProfileKeyboardDismissal(_ app: XCUIApplication) {
+    let dismissed = XCTNSPredicateExpectation(
+        predicate: NSPredicate(format: "exists == false"), object: app.keyboards.firstMatch)
+    XCTAssertEqual(XCTWaiter.wait(for: [dismissed], timeout: 15), .completed)
+}

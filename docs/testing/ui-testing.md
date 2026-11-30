@@ -1640,6 +1640,9 @@ The link-destination cases in Apple's `ChatsUITests` send a message whose link l
 its target in English and Russian. They wait for the rendered host caption and check the ASCII
 and Unicode forms of the target.
 
+The iOS profile publication tests submit the birth-month field through the native keyboard and
+await its dismissal before scrolling to Save.
+
 The Apple two-peer test (`ChatsUITests`) cannot reach the FFI from the XCUITest process, so the DEBUG
 launch argument `--ui-test-chat-peer` hosts the second identity inside the app under test
 (`ChatTestPeer.swift`) and shortens the mailbox poll to 5 s. The peer sends a first message once the

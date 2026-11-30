@@ -105,6 +105,7 @@ struct ProfileDraftView: View {
     @State private var placeText = ""
     @State private var birthYear = ""
     @State private var birthMonth = ""
+    @FocusState private var birthMonthFocused: Bool
     @State private var birthDay = ""
     @State private var savedBirthYear = ""
     @State private var savedBirthMonth = ""
@@ -190,6 +191,8 @@ struct ProfileDraftView: View {
                 .accessibilityIdentifier("profile-birth-year")
             TextField("profile.birthMonth", text: $birthMonth)
                 .disabled(isLoading || readFailed || isSaving || isSolving)
+                .focused($birthMonthFocused)
+                .onSubmit { birthMonthFocused = false }
                 .accessibilityIdentifier("profile-birth-month")
             TextField("profile.birthDay", text: $birthDay)
                 .disabled(isLoading || readFailed || isSaving || isSolving)
