@@ -316,7 +316,9 @@ def export_ios_evidence(
     shard = os.environ.get("DYAPP_IOS_SHARD")
     digests = {}
     if shard != "main":
-        digests.update(export_chat_evidence(attachments, reports, result_bundle))
+        digests.update(
+            export_chat_evidence(attachments, reports, result_bundle)
+        )
     if shard != "chats" and os.environ.get("DYAPP_IOS_UI_FIXTURES") == "1":
         digests.update(export_search_hide_evidence(attachments, result_bundle))
     binaries = [
