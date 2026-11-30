@@ -21,6 +21,9 @@ struct FoundProfileView: View {
                 .font(.caption)
                 .textSelection(.enabled)
                 .accessibilityIdentifier("view-peer")
+                #if DEBUG
+                    .modifier(ProfileShareTextSize(fixture: "--ui-test-chat-peer-views"))
+                #endif
             if let found = page.found { PeerGallery(photos: feed.photos, found: found) }
             if !own {
                 ProfileLikesBlock(page: page, message: message)

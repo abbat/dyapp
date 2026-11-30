@@ -85,6 +85,9 @@ struct ReceivedViewsSection: View {
                         .contentShape(Rectangle())
                     }
                     .accessibilityIdentifier("received-view-" + row.peerId)
+                    #if DEBUG
+                        .modifier(ProfileShareTextSize(fixture: "--ui-test-chat-peer-views"))
+                    #endif
                 }
                 if rows.isEmpty {
                     Text("privacy.views.empty").accessibilityIdentifier("received-views-empty")

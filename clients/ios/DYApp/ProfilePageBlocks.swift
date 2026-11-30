@@ -72,12 +72,17 @@ struct ProfileActionStatus: View {
 }
 
 #if DEBUG
-    private struct ProfileShareTextSize: ViewModifier {
+    struct ProfileShareTextSize: ViewModifier {
         @Environment(\.sizeCategory) private var sizeCategory
+        let fixture: String
+
+        init(fixture: String = "--ui-test-chat-peer-shares") {
+            self.fixture = fixture
+        }
 
         func body(content: Content) -> some View {
             content.accessibilityValue(
-                ProcessInfo.processInfo.arguments.contains("--ui-test-chat-peer-shares")
+                ProcessInfo.processInfo.arguments.contains(fixture)
                     && sizeCategory == .accessibilityMedium ? "accessibility-medium" : "")
         }
     }

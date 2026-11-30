@@ -64,11 +64,14 @@ extension ChatsUITests {
         let frame = element.frame
         XCTAssertTrue(!frame.isEmpty && viewport.contains(frame))
         let name = "incoming-profile-view-\(state)"
+        let textSize = element.value as? String
+        XCTAssertEqual(textSize, "accessibility-medium")
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = name
         screenshot.lifetime = .keepAlways
         add(screenshot)
-        let geometry = XCTAttachment(string: "element=\(frame) viewport=\(viewport)")
+        let geometry = XCTAttachment(
+            string: "element=\(frame) viewport=\(viewport) actualTextSize=\(textSize ?? "unknown")")
         geometry.name = "\(name)-geometry"
         geometry.lifetime = .keepAlways
         add(geometry)
