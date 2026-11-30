@@ -200,6 +200,9 @@ class IosEvidence(unittest.TestCase):
                     APPLE, "export_sticker_evidence", return_value={}
                 ),
                 patch.object(
+                    APPLE, "export_media_cache_evidence", return_value={}
+                ),
+                patch.object(
                     APPLE.subprocess, "check_output", return_value="checkout\n"
                 ),
                 patch.dict(APPLE.os.environ, {"GITHUB_SHA": "workflow"}),
