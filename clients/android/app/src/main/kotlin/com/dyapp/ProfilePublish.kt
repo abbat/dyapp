@@ -94,7 +94,7 @@ private suspend fun runSteps(solve: ProfileSolve, state: PublishState, attested:
     var step: ProfileWorkStep?
     do {
         step = withContext(Dispatchers.IO) {
-            runCatching { synchronized(RustBridge.draftWrites) { solve.runStep(attested) } }
+            runCatching { solve.runStep(attested) }
         }.getOrNull()
         step?.let { state.nonce = it.nextNonce }
     } while (step != null && !step.solved && !step.cancelled)

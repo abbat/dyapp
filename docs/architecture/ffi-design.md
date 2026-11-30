@@ -861,7 +861,8 @@ remain in their existing layers; these defaults do not change node quotas or rep
 
 Mobile and desktop proof workers check the 18+ gate on the same saved draft
 snapshot they use to prepare each proof step. The shared store merges completed
-proof progress into the latest draft in a short transaction.
+proof progress into the latest draft in a short transaction. Android and iOS
+run proof steps without acquiring the UI draft-write lock.
 
 `dyapp_client::profile_editor` validates editable fields with stable draft errors and separately
 applies normalized fields to an existing `dyapp_profile::Profile`. It trims name/about, clears
