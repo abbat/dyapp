@@ -48,7 +48,9 @@ func reveal(
         }
         coordinate(drag.start).press(forDuration: 0, thenDragTo: coordinate(drag.end))
         guard revealState(app, row: row) != state else {
-            XCTFail("Form made no scroll progress revealing \(name), viewport=\(visible)")
+            XCTFail(
+                "Form made no scroll progress revealing \(name), viewport=\(visible), query=\(row)"
+            )
             return element
         }
         deadline = ProcessInfo.processInfo.systemUptime + timeout
