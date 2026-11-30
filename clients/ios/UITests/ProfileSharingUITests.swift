@@ -1,12 +1,16 @@
 import XCTest
 
 extension ChatsUITests {
-    func assertReceivedView() {
+    func testReceivedViewFromDistinctPeerInRussian() {
+        assertReceivedView(language: "ru", locale: "ru_RU")
+    }
+
+    func assertReceivedView(language: String, locale: String) {
         let app = XCUIApplication()
         app.launchArguments = [
             "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
             "--ui-test-chat-peer-views",
-            "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+            "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
             "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
         ]
         app.launch()
@@ -39,7 +43,7 @@ extension ChatsUITests {
             return
         }
         let peer = String(identifier.dropFirst("received-view-".count))
-        attachReceivedViewState("history", app: app, element: receivedPeer)
+        attachReceivedViewState("\(language)-history", app: app, element: receivedPeer)
         receivedPeer.tap()
         guard app.buttons["view-back"].waitForExistence(timeout: 30) else {
             attachReceivedViewFailure(app)
@@ -50,7 +54,7 @@ extension ChatsUITests {
             app.staticTexts["view-peer"], in: app, above: true, fullyVisible: true)
         XCTAssertFalse(peer.isEmpty)
         XCTAssertEqual(profile.label, "Peer ID: \(peer)")
-        attachReceivedViewState("profile", app: app, element: profile)
+        attachReceivedViewState("\(language)-profile", app: app, element: profile)
     }
 
     private func attachReceivedViewState(
@@ -59,7 +63,7 @@ extension ChatsUITests {
         let viewport = revealViewport(try? app.snapshot())
         let frame = element.frame
         XCTAssertTrue(!frame.isEmpty && viewport.contains(frame))
-        let name = "incoming-profile-view-en-\(state)"
+        let name = "incoming-profile-view-\(state)"
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = name
         screenshot.lifetime = .keepAlways

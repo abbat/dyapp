@@ -167,7 +167,7 @@ final class ChatsUITests: XCTestCase {
     }
 
     func testReceivedViewFromDistinctPeerWhileSendingDisabled() {
-        assertReceivedView()
+        assertReceivedView(language: "en", locale: "en_US")
     }
 
     func testSharedProfileInRussian() {
