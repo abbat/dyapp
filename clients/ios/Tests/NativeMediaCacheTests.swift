@@ -33,7 +33,8 @@ final class NativeMediaCacheTests: XCTestCase {
             XCTAssertEqual(try Data(contentsOf: original), bytes)
 
             let unexpected = folder.appendingPathComponent("unexpected", isDirectory: true)
-            try FileManager.default.createDirectory(at: unexpected, withIntermediateDirectories: false)
+            try FileManager.default.createDirectory(
+                at: unexpected, withIntermediateDirectories: false)
             XCTAssertThrowsError(try session.changeMediaCache(edit: .clear, confirmed: true)) {
                 error in
                 guard case ChatMediaCacheError.Failed = error else {

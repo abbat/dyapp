@@ -46,19 +46,24 @@ struct MediaCacheSettings: View {
 
     private func controls(_ settings: ChatMediaCacheSettings) -> some View {
         Group {
-            Toggle("cache.keep", isOn: Binding(
-                get: { settings.state.enabled },
-                set: { change(.retention(enabled: $0)) }
-            ))
+            Toggle(
+                "cache.keep",
+                isOn: Binding(
+                    get: { settings.state.enabled },
+                    set: { change(.retention(enabled: $0)) }
+                )
+            )
             .accessibilityIdentifier("media-cache-retention")
             TextField("cache.limit", text: $draft)
                 .focused($budgetFocused)
                 .submitLabel(.done)
                 .onSubmit { budgetFocused = false }
                 .accessibilityIdentifier("media-cache-budget")
-            Text(verbatim: formatted(
-                "cache.saved.limit", settings.limitMib, settings.minMib, settings.maxMib
-            ))
+            Text(
+                verbatim: formatted(
+                    "cache.saved.limit", settings.limitMib, settings.minMib, settings.maxMib
+                )
+            )
             .font(.caption)
             .accessibilityIdentifier("media-cache-saved-limit")
             if invalid { Text("cache.invalid").font(.caption) }
@@ -89,7 +94,8 @@ struct MediaCacheSettings: View {
     }
 
     private func change(
-        _ edit: ChatMediaCacheEdit, confirmed: Bool = false, context captured: ChatFeed.Context? = nil
+        _ edit: ChatMediaCacheEdit, confirmed: Bool = false,
+        context captured: ChatFeed.Context? = nil
     ) {
         guard !busy, !failed, let context = captured ?? feed.context, feed.isCurrent(context)
         else { return }
