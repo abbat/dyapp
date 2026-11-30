@@ -90,7 +90,8 @@ impl Store {
         if let Err(block) = publish::check(&draft, attested, today) {
             return Ok(Err(block));
         }
-        self.prepare_work_from(identity, bits, tries, &draft).map(Ok)
+        self.prepare_work_from(identity, bits, tries, &draft)
+            .map(Ok)
     }
 
     fn prepare_work_from(
