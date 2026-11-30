@@ -544,6 +544,10 @@ confirmation and queued-state screenshots for visual review. The English case al
 offline and verifies that the original owner remains selected and the UI reports that saved data
 was retained. Release builds omit the fixture entry point.
 
+The iOS identity persistence warning captures EN and RU after checking the rendered button's
+SwiftUI text size is Accessibility Medium. The attachment records that size and the measured
+button and viewport frames. Acknowledging the warning must preserve the selected Peer ID.
+
 The prototype keyboard fixture calibrates requested switcher visibility against both the real
 visible menu and a controlled hidden sidebar. It must reject all three missing identity actions;
 frame readiness and current hit testing establish exposure without fixed positions or delays.

@@ -32,6 +32,9 @@ struct ScrollingForm<Content: View>: View {
 /// The shared start screen opens a selected identity or asks for an explicit first creation.
 struct ContentView: View {
     @ObservedObject var identities: IdentitySession
+    #if os(iOS) && DEBUG && IOS_UI_FIXTURES
+        @Environment(\.sizeCategory) private var sizeCategory
+    #endif
     @State private var identity: IdentityResolution?
     @State private var activeNetwork: ActiveNetworkState = .loading
     @State private var pickerRows: [IdentityInventoryRow] = []
@@ -135,11 +138,20 @@ struct ContentView: View {
 
     @ViewBuilder private var persistenceNotice: some View {
         if let persistenceDetail = identities.persistenceDetail {
+            #if os(iOS) && DEBUG && IOS_UI_FIXTURES
+                let capturesWarning = ProcessInfo.processInfo.arguments.contains(
+                    "--ui-test-persistence-notice")
+            #endif
             VStack(alignment: .leading, spacing: 8) {
                 Text("identity.persistence.notice").font(.caption)
                 Text(verbatim: persistenceDetail).font(.caption).textSelection(.enabled)
                 Button("identity.persistence.ack", action: identities.acknowledgePersistence)
                     .accessibilityIdentifier("identity-persistence-ack")
+                    #if os(iOS) && DEBUG && IOS_UI_FIXTURES
+                        .accessibilityValue(
+                            capturesWarning && sizeCategory == .accessibilityMedium
+                                ? "accessibility-medium" : "")
+                    #endif
             }
             .padding()
             .accessibilityIdentifier("identity-persistence-notice")
