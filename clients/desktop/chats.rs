@@ -856,9 +856,7 @@ mod tests {
         let targets = project_chat_rows(&dir, &alice, Some(&alice_id)).unwrap();
         assert_eq!(targets.len(), 1);
         assert_empty_open_row(&targets[0], &bob_id);
-        assert!(project_chat_rows(&dir, &alice, Some(&bob_id))
-            .unwrap()
-            .is_empty());
+        assert_eq!(project_chat_rows(&dir, &alice, Some(&bob_id)).unwrap(), []);
         let history = chat_history(&dir, &alice, &bob_id).unwrap();
         assert_eq!(history.messages, Vec::<view::MessageView>::new());
         assert!(chat_rows(&dir, &bob).is_err());
@@ -881,9 +879,7 @@ mod tests {
         );
         let store = open(&dir, &alice).unwrap();
         store.set_blocked(&bob_id, true).unwrap();
-        assert!(project_chat_rows(&dir, &alice, Some(&alice_id))
-            .unwrap()
-            .is_empty());
+        assert_eq!(project_chat_rows(&dir, &alice, Some(&alice_id)).unwrap(), []);
         assert_eq!(chat_rows(&dir, &alice).unwrap(), Vec::<ChatRowView>::new());
         assert_eq!(chat_history(&dir, &alice, &bob_id), Err("blocked".into()));
         assert_eq!(clear_chat(&dir, &alice, &bob_id), Err("blocked".into()));
