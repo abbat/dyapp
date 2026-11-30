@@ -39,7 +39,7 @@ final class ProfilePage: ObservableObject {
     #if DEBUG && IOS_UI_FIXTURES
         private var shareFixtureUsed = false
 
-        private var canRejectShareFixture = false
+        @Published private(set) var canRejectShareFixture = false
 
     #endif
 

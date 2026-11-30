@@ -52,7 +52,9 @@ struct ProfileActionStatus: View {
                     .modifier(ProfileShareTextSize())
                 #endif
                 #if DEBUG && IOS_UI_FIXTURES
-                    .onTapGesture { page.rejectShareFixture() }
+                    .gesture(
+                        TapGesture().onEnded { page.rejectShareFixture() },
+                        including: page.canRejectShareFixture ? .all : .none)
                 #endif
         } else if let status = page.status ?? page.likesFailure {
             Text(LocalizedStringKey(status.key)).font(.caption)
