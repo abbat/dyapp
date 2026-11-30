@@ -70,14 +70,13 @@ private fun ComposeTestRule.checkProfileShareAfterSwitch(
         TestPeer("share-after-switch").use { viewed ->
             viewed.session.like(current, true)
             openPeer(viewed)
+            awaitNode(hasTestTag("view-share")).performScrollTo().performClick()
+            awaitNode(hasText(context.getString(R.string.profile_share_empty)))
+            onNodeWithTag("profile-share-${peer.peerId}").assertDoesNotExist()
+            val cancel = context.getString(R.string.search_cancel)
+            awaitNode(hasText(cancel) and isEnabled()).performClick()
+            awaitNode(hasTestTag("view-back")).performClick()
         }
-
-        awaitNode(hasTestTag("view-share")).performScrollTo().performClick()
-        awaitNode(hasText(context.getString(R.string.profile_share_empty)))
-        onNodeWithTag("profile-share-${peer.peerId}").assertDoesNotExist()
-        val cancel = context.getString(R.string.search_cancel)
-        awaitNode(hasText(cancel) and isEnabled()).performClick()
-        awaitNode(hasTestTag("view-back")).performClick()
     } finally {
         openSettingsPane()
         switchIdentity(original)
