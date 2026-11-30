@@ -23,6 +23,7 @@ impl IdentityState {
     }
 
     /// Closes admission before a command awaits the old slot's work.
+    #[cfg(test)]
     pub(super) fn start_transition(&self) -> Result<Transition<ActiveIdentity>, String> {
         self.0.start_transition().map_err(gate_error)
     }
@@ -30,9 +31,10 @@ impl IdentityState {
     /// Close admission before signalling cancellation to admitted work.
     pub(super) fn start_transition_with(
         &self,
+        expected: Option<u64>,
         cancel: impl FnOnce(),
     ) -> Result<Transition<ActiveIdentity>, String> {
-        let transition = self.start_transition()?;
+        let transition = self.0.start_transition_at(expected).map_err(gate_error)?;
         cancel();
         Ok(transition)
     }
@@ -89,6 +91,7 @@ fn gate_error(error: GateError) -> String {
     match error {
         GateError::NoActive => "No identity is open".into(),
         GateError::Transitioning => "Identity is changing".into(),
+        GateError::Stale => "Identity changed".into(),
         GateError::NotDrained => "Identity transition has running work".into(),
         GateError::Poisoned => "Identity state is unavailable".into(),
     }
@@ -190,12 +193,14 @@ mod tests {
     fn transition_signals_cancellation_only_after_closing_admission() {
         let state = IdentityState::new();
         let transition = state
-            .start_transition_with(|| {
+            .start_transition_with(None, || {
                 assert!(matches!(state.0.lease(), Err(GateError::Transitioning)));
             })
             .unwrap();
         let called = Cell::new(false);
-        assert!(state.start_transition_with(|| called.set(true)).is_err());
+        assert!(state
+            .start_transition_with(None, || called.set(true))
+            .is_err());
         assert!(!called.get());
         drop(transition);
     }

@@ -488,6 +488,10 @@ does not establish that it is the highest profile observed in the current networ
 
 ## Current desktop runtime ownership
 
+The Tauri link receiver checks the selection generation captured during polling
+when it closes identity admission for installation. Switching away and back
+invalidates that capture even if the selected slot path matches again.
+
 The Tauri shell stores the selected identity and slot directory in one admission gate.
 Identity-bound network, profile, search, privacy, chat, safety, clipboard, node and usage
 commands hold a gate lease through their blocking, async or synchronous work. A blocking worker

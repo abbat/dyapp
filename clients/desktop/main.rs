@@ -148,7 +148,15 @@ async fn drain_identity(
     app: &tauri::AppHandle,
     state: &IdentityState,
 ) -> Result<identity_gate::Transition<identity_runtime::ActiveIdentity>, String> {
-    let transition = state.start_transition_with(|| {
+    drain_identity_at(app, state, None).await
+}
+
+async fn drain_identity_at(
+    app: &tauri::AppHandle,
+    state: &IdentityState,
+    expected: Option<u64>,
+) -> Result<identity_gate::Transition<identity_runtime::ActiveIdentity>, String> {
+    let transition = state.start_transition_with(expected, || {
         app.state::<ProfileState>().cancel();
         network::cancel(&app.state::<NetworkState>());
     })?;

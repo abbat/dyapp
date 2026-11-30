@@ -14,6 +14,8 @@ pub enum GateError {
     NoActive,
     /// A switch or removal has closed admission.
     Transitioning,
+    /// The operation belongs to an earlier selection.
+    Stale,
     /// A lease is still running, so the transition cannot commit.
     NotDrained,
     /// The gate state was poisoned by a panicking holder.
@@ -66,11 +68,23 @@ impl<T: Clone> IdentityGate<T> {
     }
 
     /// Closes admission immediately; the caller then cancels work and waits to drain.
+    #[cfg(test)]
     #[expect(unreachable_pub, reason = "Retained module API visibility")]
     pub fn start_transition(self: &Arc<Self>) -> Result<Transition<T>, GateError> {
+        self.start_transition_at(None)
+    }
+
+    /// Check an optional captured generation while closing admission.
+    pub(super) fn start_transition_at(
+        self: &Arc<Self>,
+        expected: Option<u64>,
+    ) -> Result<Transition<T>, GateError> {
         let mut state = self.state.lock().map_err(|_| GateError::Poisoned)?;
         if state.transitioning {
             return Err(GateError::Transitioning);
+        }
+        if expected.is_some_and(|generation| generation != state.generation) {
+            return Err(GateError::Stale);
         }
         state.transitioning = true;
         Ok(Transition {
@@ -227,6 +241,25 @@ mod tests {
         transition.wait().unwrap();
         transition.commit(None).unwrap();
         assert_eq!(gate.lease().err(), Some(GateError::NoActive));
+    }
+
+    #[test]
+    fn returning_to_the_same_slot_does_not_readmit_an_old_generation() {
+        let gate = IdentityGate::new(Some("first"));
+        let generation = gate.lease().unwrap().generation();
+        gate.start_transition()
+            .unwrap()
+            .commit(Some("second"))
+            .unwrap();
+        gate.start_transition()
+            .unwrap()
+            .commit(Some("first"))
+            .unwrap();
+        assert_eq!(
+            gate.start_transition_at(Some(generation)).err(),
+            Some(GateError::Stale)
+        );
+        assert_eq!(gate.lease().unwrap().active(), &"first");
     }
 
     #[test]

@@ -173,6 +173,7 @@ pub async fn poll_link(
     let root = crate::config_dir(&app)?;
     let lease = state.lease()?;
     let (_, dir) = lease.active().clone();
+    let generation = lease.generation();
     let Some((mut pending, turn)) = links.take(&dir) else {
         return Ok(None);
     };
@@ -201,7 +202,7 @@ pub async fn poll_link(
             }
         }
     };
-    let transition = crate::drain_identity(&app, &state).await?;
+    let transition = crate::drain_identity_at(&app, &state, Some(generation)).await?;
     let recover_dir = root.clone();
     let written = tauri::async_runtime::spawn_blocking(move || {
         write(&root, &pending, &linked, wizard.as_deref())
