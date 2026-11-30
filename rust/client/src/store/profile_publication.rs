@@ -166,6 +166,32 @@ impl Store {
         Ok(prepared)
     }
 
+    /// Prepare a saved publication only if the reviewed draft and visibility still match.
+    ///
+    /// Proof progress may change while the reviewed public fields stay the same.
+    ///
+    /// # Errors
+    /// Returns owner mismatch, invalid persisted state or database errors.
+    pub fn prepare_pending_profile_publication(
+        &self,
+        identity: &Identity,
+        job_id: [u8; 16],
+    ) -> Result<Option<ProfilePublication>, Error> {
+        if identity.peer_id() != self.owner_peer_id {
+            return Err(Error::WrongIdentity);
+        }
+        let snapshot = Transaction::new_unchecked(&self.db, TransactionBehavior::Deferred)?;
+        let Some((id, mut reviewed, hidden)) = self.pending_profile_publication()? else {
+            return Ok(None);
+        };
+        let prepared = self.profile_publication_snapshot()?;
+        reviewed.pow_nonce = prepared.request.pow_nonce;
+        reviewed.pow_bits = prepared.request.pow_bits;
+        snapshot.commit()?;
+        Ok((id == job_id && hidden == prepared.hidden && reviewed == prepared.request)
+            .then_some(prepared))
+    }
+
     // Caller holds a read snapshot or the completion writer; never begin a nested transaction.
     fn profile_publication_snapshot(&self) -> Result<ProfilePublication, Error> {
         let baseline = self.profile_draft()?;

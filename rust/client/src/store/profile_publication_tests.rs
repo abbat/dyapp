@@ -41,6 +41,16 @@ fn pending_publication_keeps_the_reviewed_snapshot_across_reopen() {
         Some(([1; 16], reviewed.clone(), true))
     );
     assert_eq!(store.profile_draft().unwrap(), Some(edited));
+    assert!(store
+        .prepare_pending_profile_publication(&identity, [1; 16])
+        .unwrap()
+        .is_none());
+    store.save_profile_draft(&reviewed).unwrap();
+    // The reviewed job was hidden, while the current profile is visible.
+    assert!(store
+        .prepare_pending_profile_publication(&identity, [1; 16])
+        .unwrap()
+        .is_none());
     assert!(store.cancel_pending_profile_publication([1; 16]).unwrap());
     assert!(store
         .save_pending_profile_publication([2; 16], &reviewed, true)
