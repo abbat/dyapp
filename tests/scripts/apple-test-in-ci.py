@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import typing
 
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import hashlib
 import json
 import os
@@ -671,8 +671,15 @@ def main() -> None:
         if isolated
         else ["-retry-tests-on-failure", "-test-iterations", "3"]
     )
+    offline_fixture = (
+        silent_endpoint()
+        if platform == "ios"
+        and not isolated
+        and os.environ.get("DYAPP_IOS_SHARD") != "chats"
+        else nullcontext()
+    )
     try:
-        with local_node(reports), silent_endpoint():
+        with local_node(reports), offline_fixture:
             # Ends before the job's limit, which would skip the upload of
             # everything that says why the tests ran so long.
             run(

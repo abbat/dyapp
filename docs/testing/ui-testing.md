@@ -2676,7 +2676,9 @@ failure messages in the CI log.
   The failure cases use `127.0.0.1:33446` as a closed loopback endpoint, alongside malformed,
   repeated and invalid-pin rows. They assert the row order and keep Continue disabled when no
   compatible node answered.
-  A second local listener on `127.0.0.1:33447` accepts TCP without answering the peer handshake.
+  The main iOS suite starts a second local listener on `127.0.0.1:33447` that accepts TCP
+  without answering the peer handshake. The isolated receive and profile-view cases do not
+  use this listener.
   Shared native tests cancel that pending check and retry it while asserting the previously
   activated network remains unchanged. iOS UI cases cancel, retry, and reopen the same
   saved draft after a process restart.
