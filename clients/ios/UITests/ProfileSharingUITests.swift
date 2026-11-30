@@ -13,6 +13,12 @@ extension ChatsUITests {
         app.navigationBars.buttons.firstMatch.tap()
         let policy = openPhotoDownloadPolicy(app)
         guard ready(policy) else { return }
+        let retention = app.staticTexts.matching(
+            NSPredicate(format: "label CONTAINS %@", "usually keep originals for 7 days")
+        ).firstMatch
+        reveal(retention, in: app, fullyVisible: true)
+        XCTAssertTrue(retention.exists)
+        reveal(policy, in: app, above: true, fullyVisible: true)
         policy.tap()
         let onTap = app.buttons["Only when I ask"].firstMatch
         guard ready(onTap) else { return }
