@@ -104,7 +104,7 @@ impl<T, E, G> LinkReceiver<T, E, G> {
             now,
             connect,
             super::LinkPoll::install_exclusive,
-            |received| install(&self.generation, received),
+            |received| install(self.generation(), received),
         )
         .await
     }
