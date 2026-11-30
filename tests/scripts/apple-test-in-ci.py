@@ -405,21 +405,77 @@ def export_persistence_evidence(
     return digests
 
 
+def export_received_view_evidence(
+    attachments: Path, result_bundle: Path, language: str
+) -> dict[str, str]:
+    directory = attachments / f"incoming-profile-view-{language}"
+    test = (
+        "testReceivedViewFromDistinctPeerInRussian"
+        if language == "ru"
+        else "testReceivedViewFromDistinctPeerWhileSendingDisabled"
+    )
+    run(
+        [
+            "xcrun",
+            "xcresulttool",
+            "export",
+            "attachments",
+            "--path",
+            str(result_bundle),
+            "--output-path",
+            str(directory),
+            "--test-id",
+            f"ChatsUITests/{test}()",
+        ],
+        attachments.parent / f"attachments-incoming-{language}.log",
+    )
+    manifest = json.loads((directory / "manifest.json").read_text())
+    digests = {}
+    for state in ("history", "profile"):
+        stem = f"incoming-profile-view-{language}-{state}"
+        png = evidence_file(directory, manifest, stem, ".png")
+        geometry = evidence_file(
+            directory, manifest, f"{stem}-geometry", ".txt"
+        )
+        if not png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
+            raise RuntimeError(f"Invalid PNG attachment: {stem}")
+        for path in (png, geometry):
+            digests[f"{directory.name}/{path.name}"] = hashlib.sha256(
+                path.read_bytes()
+            ).hexdigest()
+    return digests
+
+
 def export_ios_evidence(
-    reports: Path, result_bundle: Path, apps: list[Path], destination: str
+    reports: Path,
+    result_bundle: Path,
+    apps: list[Path],
+    destination: str,
+    isolated: str | None = None,
 ) -> None:
     attachments = reports / "attachments"
     attachments.mkdir(exist_ok=True)
     shard = os.environ.get("DYAPP_IOS_SHARD")
     digests = {}
-    if shard != "main":
+    if isolated == "incoming-profile-view":
+        digests.update(
+            export_received_view_evidence(attachments, result_bundle, "en")
+        )
+    elif shard != "main":
         digests.update(
             export_chat_evidence(attachments, reports, result_bundle)
         )
         digests.update(
             export_sticker_evidence(attachments, reports, result_bundle)
         )
-    if shard != "chats" and os.environ.get("DYAPP_IOS_UI_FIXTURES") == "1":
+        digests.update(
+            export_received_view_evidence(attachments, result_bundle, "ru")
+        )
+    if (
+        not isolated
+        and shard != "chats"
+        and os.environ.get("DYAPP_IOS_UI_FIXTURES") == "1"
+    ):
         digests.update(export_search_hide_evidence(attachments, result_bundle))
         digests.update(export_persistence_evidence(attachments, result_bundle))
     binaries = [
@@ -742,8 +798,10 @@ def main() -> None:
     (reports / "artifacts.json").write_text(
         json.dumps([str(path) for path in apps])
     )
-    if platform == "ios" and not isolated:
-        export_ios_evidence(reports, result_bundle, apps, destination)
+    if platform == "ios" and isolated in (None, "incoming-profile-view"):
+        export_ios_evidence(
+            reports, result_bundle, apps, destination, isolated
+        )
     print(f"{platform}: application artifacts and native tests verified")
 
 

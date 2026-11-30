@@ -161,6 +161,9 @@ class IosEvidence(unittest.TestCase):
                 patch.object(APPLE, "run"),
                 patch.object(APPLE, "validate_ios_attachments"),
                 patch.object(
+                    APPLE, "export_received_view_evidence", return_value={}
+                ),
+                patch.object(
                     APPLE, "export_sticker_evidence", return_value={}
                 ),
                 patch.object(
