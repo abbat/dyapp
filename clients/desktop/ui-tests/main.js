@@ -481,6 +481,12 @@ const checkEmployerFilter = async () => {
   const choice = byId('search-employer');
   const company = byId('search-company');
   const notice = document.querySelector('[data-i18n="search.employerNotice"]');
+  const resultPeers = () =>
+    [...document.querySelectorAll('#search-results [data-peer-id]')].map((row) =>
+      row.getAttribute('data-peer-id'),
+    );
+  const [publishedPeer] = resultPeers();
+  if (!publishedPeer) throw new Error('Employer filter fixture was not found');
   if (
     !notice?.getClientRects().length ||
     notice.textContent !== appApi.strings['search.employerNotice']
@@ -493,8 +499,9 @@ const checkEmployerFilter = async () => {
       if (choice.value !== mode) throw new Error(`Employer mode unavailable: ${mode}`);
       byId('run-search').click();
       await appApi.searchDone;
-      const actual = document.querySelectorAll('#search-results [data-peer-id]').length;
-      if (actual !== count) throw new Error(`Employer mode ${mode}: expected ${count}, got ${actual}`);
+      const peers = resultPeers();
+      if (peers.length !== count || (count === 1 && peers[0] !== publishedPeer))
+        throw new Error(`Employer mode ${mode} returned unexpected profiles: ${peers.join(', ')}`);
     }
   } finally {
     choice.value = 'any';
