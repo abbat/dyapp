@@ -1,12 +1,12 @@
 import XCTest
 
 extension ChatsUITests {
-    func assertForwardedTextAndPhotoReachAnIndependentChat() {
+    private func openIncomingPhoto(network: String) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
             "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)", "--ui-test-chat-forward",
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
-            "--ui-test-metered-network",
+            network,
         ]
         app.launch()
         createIdentity(app)
@@ -21,6 +21,20 @@ extension ChatsUITests {
         returnToChatList(app)
 
         openForwardChat("Photo", in: app)
+        return app
+    }
+
+    #if DEBUG && IOS_UI_FIXTURES
+        func testUnmeteredChatPhotoLoadsInlineWithoutRequest() {
+            let app = openIncomingPhoto(network: "--ui-test-unmetered-network")
+            let original = app.images["msg-photo-inline-original"]
+            XCTAssertTrue(original.waitForExistence(timeout: 60), "Inline original did not render")
+            XCTAssertFalse(app.buttons["msg-photo-viewer-dismiss"].exists)
+        }
+    #endif
+
+    func assertForwardedTextAndPhotoReachAnIndependentChat() {
+        let app = openIncomingPhoto(network: "--ui-test-metered-network")
         verifyOriginalOpensOnRequest(app)
         menuItem("msg-forward", label: "Forward", opener: "msg-received-menu", in: app).tap()
         selectForwardTarget(app)
