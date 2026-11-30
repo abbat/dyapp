@@ -65,8 +65,12 @@ private fun ComposeTestRule.checkProfileShareAfterSwitch(
         publishToReadback()
         val current = ownPeerId()
         check(current != original)
-        peer.session.like(current, true)
-        openPeer(peer)
+        // The shared profile must differ from the old chat partner, which the picker
+        // would otherwise exclude even if the previous identity's rows leaked.
+        TestPeer("share-after-switch").use { viewed ->
+            viewed.session.like(current, true)
+            openPeer(viewed)
+        }
 
         awaitNode(hasTestTag("view-share")).performScrollTo().performClick()
         awaitNode(hasText(context.getString(R.string.profile_share_empty)))
