@@ -1338,7 +1338,7 @@
   "shared.settings.unpass": "Отменить пропуск",
   "shared.settings.updates": "Обновления",
   "shared.settings.version": "Версия {version}",
-  "shared.status.error": "Не удалось открыть хранилище ключа",
+  "shared.status.error": "Не удалось открыть аккаунт",
   "shared.status.ready": "Готово",
   "shared.sticker.manager.confirm": "Удалить набор",
   "shared.sticker.pack.refresh": "Обновить статус",

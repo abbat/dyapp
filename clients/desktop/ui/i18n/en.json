@@ -649,7 +649,7 @@
   "setup.step2": "Step 2 of 2",
   "setup.title": "Create your identity",
   "status.choose": "Choose where to store your identity key",
-  "status.error": "Identity storage could not be opened",
+  "status.error": "Couldn’t open your account",
   "status.loading": "Checking identity storage…",
   "status.pick": "Choose an identity",
   "status.ready": "Ready",

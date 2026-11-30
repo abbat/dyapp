@@ -698,7 +698,7 @@
     <string name="settings_updates">"Updates"</string>
     <string name="settings_version">"Version %1$s"</string>
     <string name="shared_profile_card">"Profile %1$s"</string>
-    <string name="status_error">"Identity storage could not be opened"</string>
+    <string name="status_error">"Couldn’t open your account"</string>
     <string name="status_no_network">"No network"</string>
     <string name="status_pick">"Choose an identity"</string>
     <string name="status_recovery">"This identity cannot be opened"</string>

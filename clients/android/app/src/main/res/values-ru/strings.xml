@@ -698,7 +698,7 @@
     <string name="settings_updates">"Обновления"</string>
     <string name="settings_version">"Версия %1$s"</string>
     <string name="shared_profile_card">"Анкета %1$s"</string>
-    <string name="status_error">"Не удалось открыть хранилище ключа"</string>
+    <string name="status_error">"Не удалось открыть аккаунт"</string>
     <string name="status_no_network">"Нет сети"</string>
     <string name="status_pick">"Выберите личность"</string>
     <string name="status_recovery">"Не удаётся открыть личность"</string>

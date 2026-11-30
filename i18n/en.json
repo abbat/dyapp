@@ -1338,7 +1338,7 @@
   "shared.settings.unpass": "Undo pass",
   "shared.settings.updates": "Updates",
   "shared.settings.version": "Version {version}",
-  "shared.status.error": "Identity storage could not be opened",
+  "shared.status.error": "Couldn’t open your account",
   "shared.status.ready": "Ready",
   "shared.sticker.manager.confirm": "Remove pack",
   "shared.sticker.pack.refresh": "Refresh status",
