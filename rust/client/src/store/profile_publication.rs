@@ -313,12 +313,18 @@ impl Store {
         let Some(id) = attempt.pending_job else {
             return Ok(());
         };
-        if self.record_profile_publication_dispatch(id, signed)?
-            || self.profile_publication_dispatch(id)?.as_deref() == Some(signed)
-        {
-            return Ok(());
+        let transaction = Transaction::new_unchecked(&self.db, TransactionBehavior::Immediate)?;
+        let current = self.profile_publication_snapshot()?;
+        if current.baseline != attempt.baseline || current.hidden != attempt.hidden {
+            return Err(Error::ProfileCompletionSuperseded);
         }
-        Err(Error::ProfileCompletionSuperseded)
+        if !self.record_profile_publication_dispatch(id, signed)?
+            && self.profile_publication_dispatch(id)?.as_deref() != Some(signed)
+        {
+            return Err(Error::ProfileCompletionSuperseded);
+        }
+        transaction.commit()?;
+        Ok(())
     }
 
     /// Freeze and validate the exact next record before any network request.
