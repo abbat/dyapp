@@ -795,7 +795,7 @@ const blockViewed = async (call = invoke) => {
   try {
     result = await call('block_peer', { peerId: found.peerId });
   } catch {
-    if (currentView()) searchMessage('chats.blockFailed');
+    if (currentView()) viewStatus.textContent = strings['chats.blockFailed'];
     return;
   }
   if (!currentView()) return;

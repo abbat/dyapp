@@ -231,7 +231,7 @@
     await appBindings.blockViewed(() => Promise.reject(new Error('internal block failure')));
     if (
       appBindings.profileView.hidden ||
-      document.getElementById('search-status').textContent !== appApi.strings['chats.blockFailed']
+      document.getElementById('view-status').textContent !== appApi.strings['chats.blockFailed']
     )
       throw new Error('failed block must retain the profile and show the action-specific message');
     await appBindings.blockViewed(call);
