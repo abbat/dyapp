@@ -859,6 +859,9 @@ remain in their existing layers; these defaults do not change node quotas or rep
 
 ## Shared profile editor policy
 
+The iOS legacy JSON importer uses a conditional Rust transaction. If another
+operation saved a draft first, the importer returns that draft.
+
 Mobile and desktop proof workers check the 18+ gate on the same saved draft
 snapshot they use to prepare each proof step. The shared store merges completed
 proof progress into the latest draft in a short transaction. Android and iOS

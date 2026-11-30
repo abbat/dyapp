@@ -101,8 +101,9 @@ struct ProfileRustDraftStore {
             return draft
         }
         guard let old = try legacy.load() else { return nil }
-        try save(ProfileDraft(values: old))
-        return Self.values(from: try Self.record(from: ProfileDraft(values: old)))
+        let imported = try importProfileDraft(
+            dir: directory.path, key: key, draft: Self.record(from: ProfileDraft(values: old)))
+        return Self.values(from: imported)
     }
 
     func save(_ draft: ProfileDraft) throws {

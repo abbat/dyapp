@@ -220,11 +220,7 @@ pub fn save_profile_draft(
     key: Arc<IdentityKey>,
     draft: PublicProfileDraft,
 ) -> Result<(), CoreError> {
-    let editable = Profile::from(&draft);
-    dyapp_client::profile_editor::validate(&editable).map_err(failed)?;
-    if draft.interests.is_some() {
-        dyapp_client::profile_editor::normalize_interests(&editable.interests).map_err(failed)?;
-    }
+    validate_edit(&draft)?;
     let path = database(&dir)?.join("client.db");
     let mut store = Store::open(&path, &key.identity).map_err(failed)?;
     store
@@ -234,6 +230,38 @@ pub fn save_profile_draft(
         })
         .map(|_| ())
         .map_err(failed)
+}
+
+/// Import a legacy draft if the shared store still has no draft.
+///
+/// # Errors
+/// Returns validation or storage errors, including a corrupt existing draft.
+#[uniffi::export]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI lifts owned arguments across the native language boundary"
+)]
+pub fn import_profile_draft(
+    dir: String,
+    key: Arc<IdentityKey>,
+    draft: PublicProfileDraft,
+) -> Result<PublicProfileDraft, CoreError> {
+    validate_edit(&draft)?;
+    let mut imported = Profile::default();
+    draft.apply_to(&mut imported);
+    let path = database(&dir)?.join("client.db");
+    let mut store = Store::open(&path, &key.identity).map_err(failed)?;
+    let current = store.import_profile_draft(imported).map_err(failed)?;
+    Ok(PublicProfileDraft::from(&current))
+}
+
+fn validate_edit(draft: &PublicProfileDraft) -> Result<(), CoreError> {
+    let editable = Profile::from(draft);
+    dyapp_client::profile_editor::validate(&editable).map_err(failed)?;
+    if draft.interests.is_some() {
+        dyapp_client::profile_editor::normalize_interests(&editable.interests).map_err(failed)?;
+    }
+    Ok(())
 }
 
 #[cfg(test)]

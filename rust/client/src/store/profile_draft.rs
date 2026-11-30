@@ -43,6 +43,22 @@ impl Store {
     pub fn profile_draft(&self) -> Result<Option<Profile>, Error> {
         load(&self.db)
     }
+
+    /// Import an older draft only if no draft has been saved, returning the authoritative value.
+    ///
+    /// # Errors
+    /// Returns an error if the transaction, stored draft decoding or import fails.
+    pub fn import_profile_draft(&mut self, draft: Profile) -> Result<Profile, Error> {
+        let transaction = self.db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let current = if let Some(current) = load(&transaction)? {
+            current
+        } else {
+            save(&transaction, &draft)?;
+            draft
+        };
+        transaction.commit()?;
+        Ok(current)
+    }
 }
 
 /// Store-internal transformations can atomically change related rows (such as photo blobs).
@@ -91,6 +107,28 @@ mod tests {
     use crate::store::{Error, Store};
     use dyapp_identity::Identity;
     use dyapp_profile::Profile;
+
+    #[test]
+    fn a_save_between_legacy_discovery_and_import_wins() {
+        let dir = dyapp_test_support::test_dir().unwrap();
+        let identity = Identity::from_secret(&[7; 32]);
+        let path = dir.path().join("client.db");
+        let mut importer = Store::open(&path, &identity).unwrap();
+        let mut editor = Store::open(&path, &identity).unwrap();
+        assert!(importer.profile_draft().unwrap().is_none());
+        let current = editor
+            .update_profile_draft(|draft| {
+                draft.name = "Current".into();
+                Ok(())
+            })
+            .unwrap();
+        let legacy = Profile {
+            name: "Legacy".into(),
+            ..Profile::default()
+        };
+        assert_eq!(importer.import_profile_draft(legacy).unwrap(), current);
+        assert_eq!(editor.profile_draft().unwrap(), Some(current));
+    }
 
     #[test]
     fn concurrent_first_opens_share_one_new_database() {

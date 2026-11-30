@@ -109,7 +109,9 @@ pub use pin::{
     AppPinConfirmation,
 };
 mod profile_draft;
-pub use profile_draft::{load_profile_draft, save_profile_draft, PublicProfileDraft};
+pub use profile_draft::{
+    import_profile_draft, load_profile_draft, save_profile_draft, PublicProfileDraft,
+};
 mod contact_names;
 pub use contact_names::ContactNameView;
 mod profile_link;
