@@ -87,7 +87,10 @@ async fn send_inner(
     match result {
         Ok(()) => {}
         Err(Error::Status(Status::Stale))
-            if node.get_profile_signed(&peer_id).await?.0 == signed => {}
+            if node.get_profile_signed(&peer_id).await?.0 == signed =>
+        {
+            return Ok(profile);
+        }
         Err(error) => return Err(error),
     }
     if node.get_profile_signed(&peer_id).await?.0 != signed {
