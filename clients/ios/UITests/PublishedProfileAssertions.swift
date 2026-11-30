@@ -5,7 +5,7 @@ func assertPublishedReadbackSurvivesDraftEdit(_ app: XCUIApplication) {
     let pending = app.staticTexts["profile.publishedPending"]
     let acceptedName = app.descendants(matching: .any)["preview-name"].firstMatch
     XCTAssertFalse(pending.exists)
-    XCTAssertTrue(reveal(acceptedName, in: app).label.contains("Published fixture"))
+    XCTAssertTrue(reveal(acceptedName, in: app, above: true).label.contains("Published fixture"))
 
     let draftName = app.textFields["profile-name"]
     revealEditable(draftName, in: app, above: true)
