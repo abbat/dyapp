@@ -99,6 +99,7 @@ final class ChatFeed: ObservableObject {
             }
         #endif
         await read()
+        await resumePublication(context)
         #if DEBUG && IOS_UI_FIXTURES
             var lastReceiveSucceeded: Bool?
         #endif
@@ -138,6 +139,17 @@ final class ChatFeed: ObservableObject {
                 }
             #endif
             try? await Task.sleep(nanoseconds: Self.receiveIntervalNs)
+        }
+    }
+
+    private func resumePublication(_ context: Context) async {
+        guard isCurrent(context), !Task.isCancelled else { return }
+        // The core resumes only a saved, explicitly confirmed publication for this owner.
+        if case .success(.some) = await call(context, { try $0.resumeProfilePublication() }),
+            isCurrent(context), !Task.isCancelled
+        {
+            MailJob.wakeSearch(afterQueueChange: true)
+            await read()
         }
     }
 
