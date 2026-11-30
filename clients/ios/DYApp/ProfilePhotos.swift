@@ -139,9 +139,7 @@ struct ProfilePhotosSection: View {
                     .accessibilityIdentifier("profile-photo-add")
                     .task(id: isEditing) {
                         guard !isEditing else { return }
-                        await apply(edits: false) { dir, key in
-                            try profilePhotoSnapshot(dir: dir, key: key)
-                        }
+                        await loadRows()
                     }
                     .confirmationDialog(
                         "profile.photoRemoveTitle",
@@ -168,7 +166,7 @@ struct ProfilePhotosSection: View {
             guard let removal = removing else { return }
             removing = nil
             Task {
-                await apply(edits: true) { dir, key in
+                await apply { dir, key in
                     try editProfilePhotos(
                         dir: dir, key: key, expectedRevision: removal.revision,
                         edit: .remove(index: removal.index))
@@ -232,7 +230,7 @@ struct ProfilePhotosSection: View {
     private func move(_ from: Int, to: Int) {
         let expected = rows.revision
         Task {
-            await apply(edits: true) { dir, key in
+            await apply { dir, key in
                 try editProfilePhotos(
                     dir: dir, key: key, expectedRevision: expected,
                     edit: .move(from: UInt32(from), to: UInt32(to)))
@@ -269,13 +267,22 @@ struct ProfilePhotosSection: View {
         }
     }
 
+    private func loadRows() async {
+        let selected = candidate
+        let peer = peerId
+        await perform(edits: false) {
+            try RustBridge.withIdentity(selected, peerId: peer) { dir, key in
+                try profilePhotoRows(dir: dir, key: key, change: profilePhotoSnapshot)
+            }
+        }
+    }
+
     private func apply(
-        edits: Bool,
         _ change: @escaping @Sendable (String, IdentityKey) throws -> ProfilePhotoSnapshot
     ) async {
         let selected = candidate
         let peer = peerId
-        await perform(edits: edits) {
+        await perform(edits: true) {
             try RustBridge.changeProfilePhotos(for: selected, peerId: peer, change: change)
         }
     }
