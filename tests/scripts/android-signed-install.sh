@@ -11,6 +11,15 @@ summary=$(timeout 60 apkanalyzer apk summary "$apk")
 read -r package code version extra <<< "$summary"
 [[ "$package" == "$app" && "$code" =~ ^[1-9][0-9]*$ && "$version" == "$expected_version" && -z "$extra" ]]
 
+resources=$(timeout 60 "${ANDROID_SDK_ROOT:?}/build-tools/36.0.0/aapt2" dump resources "$apk")
+for resource in mipmap/ic_launcher drawable/ic_launcher_{background,foreground,monochrome}; do
+    if ! grep -Eq "^[[:space:]]*resource 0x[[:xdigit:]]+[[:space:]]+(com[.]dyapp:)?$resource([[:space:]]|$)" \
+        <<< "$resources"; then
+        echo "Signed release APK is missing launcher resource $resource" >&2
+        exit 1
+    fi
+done
+
 packages=$(timeout 30 "${adb_device[@]}" shell pm list packages "$app")
 if grep -Fxq "package:$app" <<< "$packages"; then
     echo "Release install check requires a device without $app" >&2

@@ -240,7 +240,8 @@ both verified packages into the report directory. `release-sizes.yml` runs it on
 schedule and gates both unsigned packages ([size policy](ci-base.md#artifact-size-budgets)).
 The tagged `release.yml` workflow builds the same unsigned APK, signs it in a
 separate job using the protected `android-release` environment, verifies the
-signature, and publishes the signed APK with checksums and provenance. It fails
+signature and compiled adaptive launcher resources, and publishes the signed APK
+with checksums and provenance. It fails
 closed until the maintainer provisions the signing key and secrets; see the
 [Android release manual](../manuals/android.md). Store distribution is not planned
 for v0.0.1.
