@@ -6,6 +6,7 @@ use dyapp_client::session::{Error, Session};
 
 /// Filter the caller's local chat snapshot without storage or network access.
 #[uniffi::export]
+#[must_use]
 #[expect(
     clippy::needless_pass_by_value,
     reason = "UniFFI lifts owned arguments"
