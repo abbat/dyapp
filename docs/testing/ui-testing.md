@@ -546,7 +546,9 @@ was retained. Release builds omit the fixture entry point.
 
 The iOS identity persistence warning captures EN and RU after checking the rendered button's
 SwiftUI text size is Accessibility Medium. The attachment records that size and the measured
-button and viewport frames. Acknowledging the warning must preserve the selected Peer ID.
+button and viewport frames. The CI exporter requires both the measured geometry and the observed
+text size before recording the evidence hashes. Acknowledging the warning must preserve
+the selected Peer ID.
 
 The prototype keyboard fixture calibrates requested switcher visibility against both the real
 visible menu and a controlled hidden sidebar. It must reject all three missing identity actions;

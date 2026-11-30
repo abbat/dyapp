@@ -381,9 +381,18 @@ def export_persistence_evidence(
         image = png.read_bytes()
         if not image.startswith(b"\x89PNG\r\n\x1a\n"):
             raise RuntimeError(f"Invalid PNG attachment: {stem}")
+        receipt = geometry.read_bytes()
+        if (
+            not receipt.startswith(b"element=")
+            or b" viewport=" not in receipt
+            or not receipt.rstrip().endswith(
+                b" actualTextSize=accessibility-medium"
+            )
+        ):
+            raise RuntimeError(f"Invalid geometry or text size: {stem}")
         digests[f"{stem}/{png.name}"] = hashlib.sha256(image).hexdigest()
         digests[f"{stem}/{geometry.name}"] = hashlib.sha256(
-            geometry.read_bytes()
+            receipt
         ).hexdigest()
     return digests
 
