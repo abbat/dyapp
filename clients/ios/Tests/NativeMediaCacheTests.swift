@@ -50,11 +50,19 @@ final class NativeMediaCacheTests: XCTestCase {
             XCTAssertFalse(FileManager.default.fileExists(atPath: original.path))
         }
 
-        let reopened = try store.registry.openChats(
-            id: id.uuidString.lowercased(), expectedPeer: owner.peerId,
-            store: PlatformKeyStore.forSlot(id).requiringExistingKey())
-        XCTAssertEqual(try reopened.mediaCacheSettings().limitMib, "1.5")
-        XCTAssertEqual(try reopened.contactNote(peerId: other.peerId), "Private")
-        XCTAssertTrue(try reopened.favoriteState(peerId: other.peerId))
+        do {
+            let reopened = try store.registry.openChats(
+                id: id.uuidString.lowercased(), expectedPeer: owner.peerId,
+                store: PlatformKeyStore.forSlot(id).requiringExistingKey())
+            XCTAssertEqual(try reopened.mediaCacheSettings().limitMib, "1.5")
+            XCTAssertEqual(try reopened.contactNote(peerId: other.peerId), "Private")
+            XCTAssertTrue(try reopened.favoriteState(peerId: other.peerId))
+        }
+
+        let otherID = other.slot.id
+        let otherSession = try store.registry.openChats(
+            id: otherID.uuidString.lowercased(), expectedPeer: other.peerId,
+            store: PlatformKeyStore.forSlot(otherID).requiringExistingKey())
+        XCTAssertNotEqual(try otherSession.mediaCacheSettings().limitMib, "1.5")
     }
 }
