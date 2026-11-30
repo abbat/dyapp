@@ -475,11 +475,12 @@ def export_media_cache_evidence(
             reports / f"attachments-media-cache-{language}.log",
         )
         manifest = json.loads((directory / "manifest.json").read_text())
-        name = f"media-cache-confirmation-{language}"
-        png = evidence_file(directory, manifest, name, ".png")
-        digests[f"{directory.name}/{png.name}"] = hashlib.sha256(
-            png.read_bytes()
-        ).hexdigest()
+        for state in ("settings", "confirmation"):
+            name = f"media-cache-{state}-{language}"
+            png = evidence_file(directory, manifest, name, ".png")
+            digests[f"{directory.name}/{png.name}"] = hashlib.sha256(
+                png.read_bytes()
+            ).hexdigest()
     return digests
 
 

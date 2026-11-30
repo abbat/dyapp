@@ -32,6 +32,10 @@ extension ChatsUITests {
             XCTFail("The cache budget did not load")
             return
         }
+        let settingsEvidence = XCTAttachment(screenshot: app.screenshot())
+        settingsEvidence.name = "media-cache-settings-\(language)"
+        settingsEvidence.lifetime = .keepAlways
+        add(settingsEvidence)
         budget.tap()
         budget.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
         let target = old == "10239" ? "10240" : "10239"
