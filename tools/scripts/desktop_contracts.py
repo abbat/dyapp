@@ -37,6 +37,21 @@ class CaseRunner(Protocol):
 
 
 class NativeSmoke(Protocol):
+    def sticker_packs(
+        self,
+        case: CaseRunner,
+        profile: str | Path,
+        mode: str,
+        flags: Sequence[str],
+        peer_id: str,
+    ) -> None:
+        """Verify persistent sticker imports for the selected storage mode."""
+        ...
+
+    def russian_sticker_packs(self, case: CaseRunner, reports: Path) -> None:
+        """Exercise the localized Windows sticker collection."""
+        ...
+
     def sticker_exchange(
         self,
         case: CaseRunner,

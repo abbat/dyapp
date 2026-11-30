@@ -263,50 +263,6 @@ class DesktopSmoke:
                     peer=False,
                 )
 
-    def sticker_packs(
-        self,
-        profile: str | Path,
-        mode: str,
-        flags: Sequence[str],
-        peer_id: str,
-    ) -> None:
-        for step in ("import", "restart"):
-            reopened = self.case(
-                f"{mode}-sticker-{step}",
-                [*flags, f"--ui-test-step=sticker-{step}"],
-                profile,
-            )
-            if reopened != peer_id:
-                raise RuntimeError("sticker smoke changed the active identity")
-        if mode == "file":
-            root = Path(profile)
-            slot = (root / "active-profile").read_text().strip()
-            key = root / "profiles" / slot / "seal.key"
-            held = key.with_suffix(".held")
-            key.rename(held)
-            try:
-                reopened = self.case(
-                    "file-sticker-missing-key",
-                    [*flags, "--ui-test-step=sticker-missing-key"],
-                    profile,
-                )
-                if reopened != peer_id:
-                    raise RuntimeError("Missing-key smoke changed identity")
-                if key.exists():
-                    raise RuntimeError(
-                        "sticker smoke regenerated a missing sealing key"
-                    )
-            finally:
-                if not key.exists():
-                    held.rename(key)
-            reopened = self.case(
-                "file-sticker-restored-key",
-                [*flags, "--ui-test-step=sticker-restart"],
-                profile,
-            )
-            if reopened != peer_id:
-                raise RuntimeError("restored-key smoke changed the identity")
-
     def mixed(self, profile: str | Path, first: str) -> None:
         """Add a file identity to a system one, then crash, bad pointer."""
         root = Path(profile)
@@ -922,24 +878,16 @@ class DesktopSmoke:
                         f"{mode} storage changed Peer ID after restart"
                     )
                 if flows:
-                    self.sticker_packs(profile, mode, flags, peer_id)
+                    native.sticker_packs(
+                        self.case, profile, mode, flags, peer_id
+                    )
                     if mode == "system" and sys.platform.startswith("linux"):
                         self.system_files_only(profile)
                     (self.legacy if mode == "file" else self.mixed)(
                         profile, peer_id
                     )
-        if flows and sys.platform == "win32":
-            with tempfile.TemporaryDirectory(dir=self.reports) as profile:
-                flags = ["--ui-test-file", "--ui-test-ru"]
-                peer_id = self.case("ru-sticker-create", flags, profile)
-                for step in ("import", "restart"):
-                    reopened = self.case(
-                        f"ru-sticker-{step}",
-                        [*flags, f"--ui-test-step=sticker-{step}"],
-                        profile,
-                    )
-                    if reopened != peer_id:
-                        raise RuntimeError("Russian sticker identity changed")
+        if flows:
+            native.russian_sticker_packs(self.case, self.reports)
 
     def network_flows(self, flows: bool) -> None:
         if flows:

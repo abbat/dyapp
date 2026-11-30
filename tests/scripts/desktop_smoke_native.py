@@ -26,6 +26,66 @@ if TYPE_CHECKING:
     import desktop_contracts as dc
 
 
+def sticker_packs(
+    case: dc.CaseRunner,
+    profile: str | Path,
+    mode: str,
+    flags: Sequence[str],
+    peer_id: str,
+) -> None:
+    for step in ("import", "restart"):
+        reopened = case(
+            f"{mode}-sticker-{step}",
+            [*flags, f"--ui-test-step=sticker-{step}"],
+            profile,
+        )
+        if reopened != peer_id:
+            raise RuntimeError("sticker smoke changed the active identity")
+    if mode == "file":
+        root = Path(profile)
+        slot = (root / "active-profile").read_text().strip()
+        key = root / "profiles" / slot / "seal.key"
+        held = key.with_suffix(".held")
+        key.rename(held)
+        try:
+            reopened = case(
+                "file-sticker-missing-key",
+                [*flags, "--ui-test-step=sticker-missing-key"],
+                profile,
+            )
+            if reopened != peer_id:
+                raise RuntimeError("Missing-key smoke changed identity")
+            if key.exists():
+                raise RuntimeError(
+                    "sticker smoke regenerated a missing sealing key"
+                )
+        finally:
+            if not key.exists():
+                held.rename(key)
+        reopened = case(
+            "file-sticker-restored-key",
+            [*flags, "--ui-test-step=sticker-restart"],
+            profile,
+        )
+        if reopened != peer_id:
+            raise RuntimeError("restored-key smoke changed the identity")
+
+
+def russian_sticker_packs(case: dc.CaseRunner, reports: Path) -> None:
+    if sys.platform == "win32":
+        with tempfile.TemporaryDirectory(dir=reports) as profile:
+            flags = ["--ui-test-file", "--ui-test-ru"]
+            peer_id = case("ru-sticker-create", flags, profile)
+            for step in ("import", "restart"):
+                reopened = case(
+                    f"ru-sticker-{step}",
+                    [*flags, f"--ui-test-step=sticker-{step}"],
+                    profile,
+                )
+                if reopened != peer_id:
+                    raise RuntimeError("Russian sticker identity changed")
+
+
 def sticker_exchange(
     case: dc.CaseRunner,
     sender: tuple[str | Path, str],
