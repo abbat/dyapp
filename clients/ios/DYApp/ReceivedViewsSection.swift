@@ -84,6 +84,7 @@ struct ReceivedViewsSection: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
                     }
+                    .buttonStyle(.borderless)
                     .accessibilityIdentifier("received-view-" + row.peerId)
                     #if DEBUG
                         .modifier(ProfileShareTextSize(fixture: "--ui-test-chat-peer-views"))
