@@ -174,7 +174,8 @@ final class ChatFeed: ObservableObject {
     func read() async {
         guard let context else { return }
         let result = await call(context) { (try $0.chatRows(), try $0.likedYou()) }
-        guard isCurrent(context), case let .success((rows, liked)) = result else { return }
+        guard !Task.isCancelled, isCurrent(context), case let .success((rows, liked)) = result
+        else { return }
         self.rows = rows
         self.liked = liked
         version += 1
