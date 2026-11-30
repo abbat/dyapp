@@ -167,6 +167,56 @@ async fn cancellation_during_receive_retains_the_record_without_installing_it() 
 }
 
 #[tokio::test]
+async fn exclusive_receipt_uses_the_original_generation_and_never_retries_a_stale_write() {
+    let address = link_node().await;
+    let fixture = Fixture::new(&address);
+    let receiver = &fixture.receiver;
+    let now = dyapp_client::now();
+    let mut sender = connect(address.clone()).await.unwrap();
+    receiver
+        .code()
+        .send(
+            &mut sender,
+            &Identity::try_generate().unwrap(),
+            b"stale state",
+            now,
+        )
+        .await
+        .unwrap();
+    let phase = receiver
+        .poll_exclusive(
+            &Files,
+            now,
+            |_, _| async {
+                drop(fixture.view.transition().unwrap());
+                connect(address).await
+            },
+            |generation, received| {
+                let _guard = fixture.view.admit(generation)?;
+                install_id(received)
+            },
+        )
+        .await
+        .unwrap();
+    assert_eq!(phase, LinkPhase::Failed);
+    assert_eq!(
+        receiver.result().unwrap(),
+        Some(Err("Profile view changed".into()))
+    );
+    assert_eq!(fixture.registry.list().unwrap().len(), 1);
+    let repeated = receiver
+        .poll_exclusive(
+            &Files,
+            now,
+            |_, _| async { panic!("stale receiver dialed again") },
+            |_, _| panic!("stale receiver retried installation"),
+        )
+        .await
+        .unwrap();
+    assert_eq!(repeated, LinkPhase::Failed);
+}
+
+#[tokio::test]
 async fn a_callback_unwind_retains_interrupted_state_instead_of_retrying() {
     let address = link_node().await;
     let fixture = Fixture::new(&address);
