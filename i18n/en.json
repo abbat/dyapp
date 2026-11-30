@@ -367,7 +367,7 @@
   "apple.network.bootstrapHelp": "One host:port per line, in connection order. IPv6 addresses use brackets; an optional /peer ID pins a node.",
   "apple.network.cancelled": "Check cancelled. Draft and active connection were kept.",
   "apple.network.cancelling": "Cancelling check…",
-  "apple.network.checkFailed": "Connection check failed. Edit the draft and try again.",
+  "apple.network.checkFailed": "Couldn’t check the connection. Review the network settings and try again.",
   "apple.network.checkReady": "Check the saved or edited addresses before continuing.",
   "apple.network.checking": "Checking connection…",
   "apple.network.connected": "A compatible node answered. Continue to activate this connection.",

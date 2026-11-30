@@ -2982,13 +2982,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connection check failed. Edit the draft and try again."
+            "value": "Couldn’t check the connection. Review the network settings and try again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Проверка подключения не удалась. Измените черновик и повторите попытку."
+            "value": "Не удалось проверить подключение. Проверьте настройки сети и попробуйте ещё раз."
           }
         }
       }
