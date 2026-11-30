@@ -133,7 +133,19 @@ impl<'a> LinkPoll<'a> {
         let _ = self.admission.take();
         Ok(LinkWrite {
             admission,
-            _view: guard,
+            _view: Some(guard),
+        })
+    }
+
+    pub(super) fn install_exclusive(mut self) -> Result<LinkWrite<'a>, String> {
+        let admission = self.admission.ok_or("Link poll already consumed")?;
+        admission
+            .transition(LinkPhase::Receiving, LinkPhase::Installing)
+            .map_err(|_| "Link installation was cancelled".to_owned())?;
+        let _ = self.admission.take();
+        Ok(LinkWrite {
+            admission,
+            _view: None,
         })
     }
 }
@@ -150,7 +162,7 @@ impl Drop for LinkPoll<'_> {
 #[must_use = "a writer without a normal receipt remains interrupted"]
 pub struct LinkWrite<'a> {
     admission: &'a LinkAdmission,
-    _view: ProfileViewGuard<'a>,
+    _view: Option<ProfileViewGuard<'a>>,
 }
 
 impl LinkWrite<'_> {

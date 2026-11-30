@@ -1,6 +1,21 @@
 use super::*;
 
 #[test]
+fn exclusive_writer_is_admitted_once_and_cannot_be_cancelled() {
+    let cancelled = LinkAdmission::default();
+    let poll = cancelled.receive().unwrap();
+    assert_eq!(cancelled.cancel(), LinkPhase::Cancelled);
+    assert!(poll.install_exclusive().is_err());
+
+    let admitted = LinkAdmission::default();
+    let write = admitted.receive().unwrap().install_exclusive().unwrap();
+    assert_eq!(admitted.cancel(), LinkPhase::Installing);
+    assert!(matches!(admitted.receive(), Err(LinkPhase::Installing)));
+    write.finish(true);
+    assert_eq!(admitted.phase(), LinkPhase::Completed);
+}
+
+#[test]
 fn only_one_poll_is_admitted_and_normal_completion_allows_the_next() {
     let admission = LinkAdmission::default();
     assert_eq!(admission.phase(), LinkPhase::Waiting);

@@ -21,19 +21,19 @@ struct State<T, E> {
 
 /// Shared receiver lifecycle; adapters supply only connection, credential IO and receipt mapping.
 /// Retain the actual worker through completion; idle receivers hold no registry/view lease.
-pub struct LinkReceiver<T, E> {
+pub struct LinkReceiver<T, E, G = ProfileGeneration> {
     admission: LinkAdmission,
-    generation: ProfileGeneration,
+    generation: G,
     code: Code,
     state: Mutex<State<T, E>>,
 }
 
-impl<T, E> LinkReceiver<T, E> {
+impl<T, E, G> LinkReceiver<T, E, G> {
     /// Take ownership after capturing invitation and generation under the same view guard.
     ///
     /// # Errors
     /// Refuses an invitation whose record was already transferred.
-    pub fn new(invitation: LinkInvitation, generation: ProfileGeneration) -> Result<Self, String> {
+    pub fn new(invitation: LinkInvitation, generation: G) -> Result<Self, String> {
         let code = invitation.code().ok_or("Link record already received")?;
         Ok(Self {
             admission: LinkAdmission::default(),
@@ -51,6 +51,12 @@ impl<T, E> LinkReceiver<T, E> {
     #[must_use]
     pub fn code(&self) -> Code {
         self.code
+    }
+
+    /// Generation captured with the source, for adapters that also gate network admission.
+    #[must_use]
+    pub fn generation(&self) -> &G {
+        &self.generation
     }
 
     /// Non-blocking lifecycle observation, including while a platform writer runs.
@@ -77,19 +83,38 @@ impl<T, E> LinkReceiver<T, E> {
         Ok(self.state()?.result.clone())
     }
 
-    /// Receive once and admit local installation through the original view generation.
-    /// No state/view mutex is held during network work. The received record is retained in this
-    /// object before invoking the adapter, including when its credential callback unwinds.
+    /// Receive once, then ask the adapter to drain its original identity generation and install.
+    /// The callback runs only after cancellation admission and must check the supplied generation
+    /// while taking exclusive access, before modifying storage.
     ///
     /// # Errors
-    /// Returns network, expired code, stale view or poisoned-state failures.
-    /// Normal transport failures retain the invitation; installation results are cached separately.
-    pub async fn poll_with<F>(
+    /// Returns network, expired code or poisoned-state failures. The callback's receipt is cached.
+    pub async fn poll_exclusive<F>(
         &self,
         keys: &dyn KeyReader,
-        view: &ProfileView,
         now: u64,
         connect: impl FnOnce(Network, PathBuf) -> F,
+        install: impl FnOnce(&G, &mut ReceivedLink) -> Result<T, E>,
+    ) -> Result<LinkPhase, String>
+    where
+        F: Future<Output = Result<Node, String>>,
+    {
+        self.poll(
+            keys,
+            now,
+            connect,
+            super::LinkPoll::install_exclusive,
+            |received| install(&self.generation, received),
+        )
+        .await
+    }
+
+    async fn poll<'a, F>(
+        &'a self,
+        keys: &dyn KeyReader,
+        now: u64,
+        connect: impl FnOnce(Network, PathBuf) -> F,
+        admit: impl FnOnce(super::LinkPoll<'a>) -> Result<LinkWrite<'a>, String>,
         install: impl FnOnce(&mut ReceivedLink) -> Result<T, E>,
     ) -> Result<LinkPhase, String>
     where
@@ -116,8 +141,7 @@ impl<T, E> LinkReceiver<T, E> {
             }
             Ok(Some(received)) => {
                 self.state()?.received = Some(received);
-                let write = poll.install(view, &self.generation)?;
-                self.install(write, install)
+                self.install(admit(poll)?, install)
             }
         }
     }
@@ -140,5 +164,35 @@ impl<T, E> LinkReceiver<T, E> {
         self.state
             .lock()
             .map_err(|_| "Link receiver state poisoned".into())
+    }
+}
+
+impl<T, E> LinkReceiver<T, E> {
+    /// Receive once and admit local installation through the original view generation.
+    /// No state/view mutex is held during network work. The received record is retained in this
+    /// object before invoking the adapter, including when its credential callback unwinds.
+    ///
+    /// # Errors
+    /// Returns network, expired code, stale view or poisoned-state failures.
+    /// Normal transport failures retain the invitation; installation results are cached separately.
+    pub async fn poll_with<F>(
+        &self,
+        keys: &dyn KeyReader,
+        view: &ProfileView,
+        now: u64,
+        connect: impl FnOnce(Network, PathBuf) -> F,
+        install: impl FnOnce(&mut ReceivedLink) -> Result<T, E>,
+    ) -> Result<LinkPhase, String>
+    where
+        F: Future<Output = Result<Node, String>>,
+    {
+        self.poll(
+            keys,
+            now,
+            connect,
+            |poll| poll.install(view, &self.generation),
+            install,
+        )
+        .await
     }
 }
