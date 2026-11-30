@@ -2151,7 +2151,10 @@ and oversized selections must not invoke it. The oversized file derives its size
 invalid and pending metadata, advertised/actual size drift and the exact supplied boundary;
 only the boundary case reaches scripted native validation. The test intercepts only the OS chooser's default
 click, so it does not automate the chooser window. Native list/page readback checks owner,
-manifest and bounded RGBA before and after restart, with EN/RU import/restart captures. A
+manifest and bounded RGBA before and after restart, with EN/RU import/restart captures.
+Readback follows the first page's cursor to verify the final sticker and end of pagination.
+A Rust test closes admission with an import lease held, then verifies the import commits to
+the original slot and is absent from the successor's collection. A
 late old-input change after reopening must not import into the new manager. Locally prepared
 WebKit tests exercise these browser events with mocked IPC; only native CI proves the backend
 and process-restart path. Successful runs print
