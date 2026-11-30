@@ -48,8 +48,12 @@ struct ProfileActionStatus: View {
         if page.sending {
             Text("view.sending").font(.caption).accessibilityIdentifier("view-status")
         } else if let status = page.status ?? page.likesFailure {
-            Text(LocalizedStringKey(status.key)).font(.caption).accessibilityIdentifier(
-                "view-status")
+            Text(LocalizedStringKey(status.key)).font(.caption)
+                .accessibilityIdentifier("view-status")
+                #if DEBUG
+                    .modifier(ProfileShareTextSize())
+                #endif
+
             if let details = status.details {
                 Text(verbatim: details).font(.caption).textSelection(.enabled)
                     .accessibilityIdentifier("view-details")
@@ -58,9 +62,20 @@ struct ProfileActionStatus: View {
     }
 }
 
+#if DEBUG
+    private struct ProfileShareTextSize: ViewModifier {
+        @Environment(\.sizeCategory) private var sizeCategory
+
+        func body(content: Content) -> some View {
+            content.accessibilityValue(
+                ProcessInfo.processInfo.arguments.contains("--ui-test-chat-peer-shares")
+                    && sizeCategory == .accessibilityMedium ? "accessibility-medium" : "")
+        }
+    }
+#endif
+
 /// Sends this page's link to an open chat; what it told shows with the like's status above.
 struct ProfileShareBlock: View {
-    @Environment(\.sizeCategory) private var sizeCategory
     @ObservedObject var page: ProfilePage
     @ObservedObject var feed: ChatFeed
     let openChat: (String) -> Void
@@ -81,11 +96,6 @@ struct ProfileShareBlock: View {
         }
         .disabled(page.sending)
         .accessibilityIdentifier("view-share")
-        #if DEBUG
-            .accessibilityValue(
-                ProcessInfo.processInfo.arguments.contains("--ui-test-chat-peer-shares")
-                    && sizeCategory == .accessibilityMedium ? "accessibility-medium" : "")
-        #endif
         // A page opened from search comes before Chats has read any name.
         .task(id: open) { if open { await feed.loadNames(targets.map(\.peerId)) } }
         if open {
@@ -113,6 +123,9 @@ struct ProfileShareBlock: View {
                     }
                     .disabled(page.sending)
                     .accessibilityIdentifier("share-\(index + 1)")
+                    #if DEBUG
+                        .modifier(ProfileShareTextSize())
+                    #endif
                 }
             }
         }

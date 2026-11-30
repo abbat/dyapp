@@ -105,7 +105,7 @@ extension ChatsUITests {
         _ state: String, app: XCUIApplication, element: XCUIElement, configuration: [String]
     ) {
         XCTAssertTrue(element.exists && element.isHittable)
-        let textSize = app.buttons["view-share"].value as? String
+        let textSize = element.value as? String
         XCTAssertEqual(textSize, "accessibility-medium")
         let frame = element.frame
         let viewport = app.frame
