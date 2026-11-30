@@ -78,7 +78,11 @@ struct MediaCacheSettings: View {
     }
 
     private func load() async {
-        guard let context = feed.context else { return }
+        guard let context = feed.context else {
+            busy = false
+            failed = true
+            return
+        }
         busy = true
         let result = await feed.call(context) { try $0.mediaCacheSettings() }
         guard !Task.isCancelled, feed.isCurrent(context) else { return }
