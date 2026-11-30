@@ -123,6 +123,9 @@ struct ReceivedViewsSection: View {
     }
 
     private func apply(_ result: Result<[ReceivedProfileView], Error>) {
+        #if IOS_UI_FIXTURES
+            traceHistory(result)
+        #endif
         switch result {
         case let .success(read):
             rows = read
@@ -132,4 +135,22 @@ struct ReceivedViewsSection: View {
             failed = true
         }
     }
+
+    #if IOS_UI_FIXTURES
+        private func traceHistory(_ result: Result<[ReceivedProfileView], Error>) {
+            guard ProcessInfo.processInfo.arguments.contains("--ui-test-chat-peer-views") else {
+                return
+            }
+            switch result {
+            case let .success(read) where rows?.count != read.count || failed:
+                NSLog("ChatTestPeer receiver history count: %d", read.count)
+
+            case .failure where !failed:
+                NSLog("ChatTestPeer receiver history read failed")
+
+            default:
+                break
+            }
+        }
+    #endif
 }
