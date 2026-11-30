@@ -145,6 +145,8 @@ its returned chat session owns registry and chat locks through the actual blocki
 Foreground chat calls enqueue in main-actor admission order on a serial IO queue. An admitted
 write runs to completion even if its initiating task is cancelled, so a subsequent foreground read
 observes the committed result. Background work still coordinates through the existing chat lock.
+Foreground mail receipt signals a feed change even if the chat or liked-you list cannot refresh.
+The received-views screen uses that signal to reread its own local history.
 Swift does not generate or write `device.key` or `chat-state.key`. Do not acquire another identity
 lease around chat bootstrap. Nonescaping profile draft, visibility, hide/withdraw, publication checks
 and photo-download policy reads use the opaque native identity operation through actual completion.

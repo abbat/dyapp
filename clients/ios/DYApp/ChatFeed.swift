@@ -115,7 +115,12 @@ final class ChatFeed: ObservableObject {
                 }
             }
             guard !Task.isCancelled, isCurrent(context) else { return }
+            let beforeRead = version
             await read()
+            // Mail can commit even when the chat and liked-you projections cannot refresh.
+            if case .success = received, isCurrent(context), version == beforeRead {
+                version += 1
+            }
             #if os(macOS)
                 // After a switch `rows` are the next identity's and would count as new.
                 if !Task.isCancelled, isCurrent(context) {
