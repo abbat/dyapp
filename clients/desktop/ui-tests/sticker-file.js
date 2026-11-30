@@ -120,14 +120,7 @@
     );
     return pack.id;
   };
-  const importPack = async () => {
-    await ownership();
-    const manager = document.getElementById('sticker-manager');
-    manager.addEventListener('click', preventChooser, true);
-    let imports = 0,
-      importedId = null;
-    let maxArchiveBytes = null;
-    const identityId = appBindings.current.peerId;
+  const refusesStaleOwner = async (identityId) => {
     const staleIdentity = `${identityId[0] === '0' ? '1' : '0'}${identityId.slice(1)}`;
     let refusal;
     try {
@@ -139,6 +132,16 @@
       refusal = error;
     }
     check(String(refusal) === 'Identity changed', 'Native import did not refuse a stale owner');
+  };
+  const importPack = async () => {
+    await ownership();
+    const identityId = appBindings.current.peerId;
+    await refusesStaleOwner(identityId);
+    const manager = document.getElementById('sticker-manager');
+    manager.addEventListener('click', preventChooser, true);
+    let imports = 0,
+      importedId = null;
+    let maxArchiveBytes = null;
     const call = async (command, args) => {
       const result = await appBindings.invoke(command, args);
       if (command === 'saved_sticker_packs') maxArchiveBytes = result.maxArchiveBytes;
