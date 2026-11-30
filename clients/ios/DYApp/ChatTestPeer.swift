@@ -35,6 +35,7 @@
         static func start(me: String) {
             Thread.detachNewThread {
                 do {
+                    if viewsFirst { NSLog("ChatTestPeer incoming view fixture started") }
                     let (session, _) = try published()
                     if viewsFirst {
                         try sendView(to: me, session: session)
@@ -119,7 +120,11 @@
                 throw CocoaError(.fileWriteUnknown)
             }
             if case .queued = submission {
+                NSLog("ChatTestPeer incoming view queued")
                 try retrying("view outbox") { _ = try session.receive() }
+                NSLog("ChatTestPeer incoming view queue receive completed")
+            } else {
+                NSLog("ChatTestPeer incoming view accepted by node")
             }
         }
 
