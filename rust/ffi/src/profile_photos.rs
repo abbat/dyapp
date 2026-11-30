@@ -4,6 +4,7 @@
 //! thumbnail; shared core admission checks headers and bounds, and the Store owns count and writes.
 
 use crate::profile_draft::database;
+use crate::profile_photo_edits::{snapshot, ProfilePhotoSnapshot};
 use crate::{CoreError, IdentityKey};
 #[cfg(test)]
 use dyapp_client::photo::MAX_SIDE;
@@ -75,15 +76,36 @@ pub fn add_profile_photo(
     full: Vec<u8>,
     thumbnail: Vec<u8>,
 ) -> Result<Vec<Vec<u8>>, CoreError> {
-    if !profile_acceptable(&full, ProfileImage::PreparedOriginal)
-        || !profile_acceptable(&thumbnail, ProfileImage::Thumbnail)
+    Ok(thumbnails(&append(&dir, &key, &full, &thumbnail)?))
+}
+
+/// Append a photo and return the order and revision of the committed draft.
+///
+/// # Errors
+/// Returns the same validation and storage errors as [`add_profile_photo`].
+#[uniffi::export]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI lifts owned arguments across the native language boundary"
+)]
+pub fn add_profile_photo_snapshot(
+    dir: String,
+    key: Arc<IdentityKey>,
+    full: Vec<u8>,
+    thumbnail: Vec<u8>,
+) -> Result<ProfilePhotoSnapshot, CoreError> {
+    Ok(snapshot(&append(&dir, &key, &full, &thumbnail)?))
+}
+
+fn append(dir: &str, key: &IdentityKey, full: &[u8], thumbnail: &[u8]) -> Result<Profile, CoreError> {
+    if !profile_acceptable(full, ProfileImage::PreparedOriginal)
+        || !profile_acceptable(thumbnail, ProfileImage::Thumbnail)
     {
         return Err(CoreError::Failed("corrupted".into()));
     }
-    let mut store = store(&dir, &key)?;
-    Ok(thumbnails(
-        &store.add_profile_photo(&full, &thumbnail).map_err(code)?,
-    ))
+    store(dir, key)?
+        .add_profile_photo(full, thumbnail)
+        .map_err(code)
 }
 
 /// Drops the photo at `index` from the draft; the next publish drops it from the network.
@@ -165,6 +187,21 @@ mod tests {
 
     fn err<T: std::fmt::Debug>(result: Result<T, CoreError>) -> String {
         result.unwrap_err().to_string()
+    }
+
+    #[test]
+    fn append_returns_the_revision_of_the_committed_photo_order() {
+        let test_dir = dyapp_test_support::test_dir().unwrap();
+        let dir = test_dir.path().to_str().unwrap().to_owned();
+        let key = IdentityKey::generate().unwrap();
+        let before = crate::profile_photo_snapshot(dir.clone(), key.clone()).unwrap();
+        let added = add_profile_photo_snapshot(dir.clone(), key.clone(), jpeg(4, 2), jpeg(2, 1))
+            .unwrap();
+        let committed = crate::profile_photo_snapshot(dir, key).unwrap();
+        assert_ne!(added.revision, before.revision);
+        assert_eq!(added.revision, committed.revision);
+        assert_eq!(added.thumbnails, committed.thumbnails);
+        assert_eq!(added.thumbnails.len(), 1);
     }
 
     #[test]

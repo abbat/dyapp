@@ -128,7 +128,8 @@ pub use profile_photo_edits::{
 };
 mod profile_photos;
 pub use profile_photos::{
-    add_profile_photo, move_profile_photo, profile_photo, profile_photos, remove_profile_photo,
+    add_profile_photo, add_profile_photo_snapshot, move_profile_photo, profile_photo,
+    profile_photos, remove_profile_photo,
 };
 mod profile_publish;
 pub use profile_publish::{profile_publish_block, ProfileSolve, ProfileWorkStep};

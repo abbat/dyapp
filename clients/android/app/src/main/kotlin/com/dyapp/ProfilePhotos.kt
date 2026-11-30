@@ -40,15 +40,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import uniffi.dyapp.ProfilePhotoSnapshot
-import uniffi.dyapp.addProfilePhoto
+import uniffi.dyapp.addProfilePhotoSnapshot
 import uniffi.dyapp.profilePhotoLimit
 import uniffi.dyapp.profilePhotoSnapshot
 
 private fun added(context: Context, opened: Opened.Ready, uri: Uri): ProfilePhotoSnapshot {
     val photo = preparePhoto(readPicked(context, uri))
     return withPhotoDraft(opened) { dir, key ->
-        addProfilePhoto(dir, key, photo.full, photo.thumbnail)
-        profilePhotoSnapshot(dir, key)
+        addProfilePhotoSnapshot(dir, key, photo.full, photo.thumbnail)
     }
 }
 

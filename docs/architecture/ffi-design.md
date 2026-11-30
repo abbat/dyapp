@@ -864,6 +864,9 @@ snapshot they use to prepare each proof step. The shared store merges completed
 proof progress into the latest draft in a short transaction. Android and iOS
 run proof steps without acquiring the UI draft-write lock.
 
+After adding a profile photo, Android and iOS use the thumbnail order and
+revision returned by `add_profile_photo_snapshot` from the committed draft.
+
 `dyapp_client::profile_editor` validates editable fields with stable draft errors and separately
 applies normalized fields to an existing `dyapp_profile::Profile`. It trims name/about, clears
 seeking fields for not-looking, and preserves proof progress, photos, devices and all other

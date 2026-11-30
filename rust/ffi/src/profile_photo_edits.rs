@@ -46,7 +46,7 @@ pub enum ProfilePhotoEditError {
     },
 }
 
-fn snapshot(profile: &Profile) -> ProfilePhotoSnapshot {
+pub(crate) fn snapshot(profile: &Profile) -> ProfilePhotoSnapshot {
     ProfilePhotoSnapshot {
         revision: profile_photos::revision(profile).to_vec(),
         thumbnails: profile

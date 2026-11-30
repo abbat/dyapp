@@ -263,9 +263,8 @@ struct ProfilePhotosSection: View {
             // Decode/encode before draft serialization and native admission, never while holding either.
             let photo = try PhotoPrep.prepare(read())
             return try RustBridge.changeProfilePhotos(for: selected, peerId: peer) { dir, key in
-                _ = try addProfilePhoto(
+                try addProfilePhotoSnapshot(
                     dir: dir, key: key, full: photo.full, thumbnail: photo.thumbnail)
-                return try profilePhotoSnapshot(dir: dir, key: key)
             }
         }
     }
