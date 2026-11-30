@@ -85,10 +85,27 @@ fn shared_session(
 
 #[expect(unreachable_pub, reason = "Retained module API visibility")]
 pub fn chat_rows(dir: &Path, identity: &Identity) -> Result<Vec<ChatRowView>, String> {
+    project_chat_rows(dir, identity, None)
+}
+
+fn project_chat_rows(
+    dir: &Path,
+    identity: &Identity,
+    shared_peer: Option<&str>,
+) -> Result<Vec<ChatRowView>, String> {
     let store = open(dir, identity)?;
     let now = presence::now_ms()?;
     let mut rows = Vec::new();
     for row in store.chat_rows().map_err(|e| e.to_string())? {
+        if shared_peer.is_some_and(|shared| {
+            !dyapp_client::session::profile_share_target(
+                row.state == dyapp_client::store::Conversation::Open,
+                &row.peer_id,
+                shared,
+            )
+        }) {
+            continue;
+        }
         if store.blocked(&row.peer_id).map_err(|e| e.to_string())? {
             continue;
         }
@@ -493,17 +510,11 @@ pub mod commands {
     ) -> Result<Vec<super::ChatRowView>, String> {
         let lease = state.lease()?;
         let (identity, dir) = lease.active();
-        let mut rows = super::chat_rows(dir, identity)?;
-        if let Some(shared) = shared_peer {
-            rows.retain(|row| {
-                dyapp_client::session::profile_share_target(
-                    row.state == super::view::ChatState::Open,
-                    &row.peer_id,
-                    &shared,
-                )
-            });
+        if let Some(shared) = shared_peer.as_deref() {
+            super::project_chat_rows(dir, identity, Some(shared))
+        } else {
+            super::chat_rows(dir, identity)
         }
-        Ok(rows)
     }
 
     /// Ordered current messages for one peer of the active identity.
