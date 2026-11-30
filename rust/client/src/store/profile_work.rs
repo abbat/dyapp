@@ -59,11 +59,12 @@ impl Store {
         Ok(ProfileWorkResult { solved, next_nonce })
     }
 
-    /// Compute a bounded step outside writer ownership; keep the result through actual completion.
+    /// Compute a test step without the UI eligibility gate.
     ///
     /// # Errors
     /// Returns owner mismatch, draft/cursor decoding or database failures.
-    pub fn prepare_profile_work(
+    #[cfg(test)]
+    pub(crate) fn prepare_profile_work(
         &self,
         identity: &Identity,
         bits: u32,
