@@ -125,5 +125,9 @@ mod tests {
             .commit_profile_publication(&identity, &attempt, &published, false)
             .unwrap();
         assert_eq!(store.pending_profile_publication().unwrap(), None);
+        assert!(matches!(
+            store.check_pending_publication(&identity, &attempt),
+            Err(Error::ProfileCompletionSuperseded)
+        ));
     }
 }

@@ -267,6 +267,20 @@ impl Store {
         ))
     }
 
+    /// Recheck that a prepared job still belongs to the confirmed draft before dispatch.
+    pub(crate) fn check_pending_publication(
+        &self,
+        identity: &Identity,
+        attempt: &ProfilePublication,
+    ) -> Result<(), Error> {
+        let Some(id) = attempt.pending_job else {
+            return Ok(());
+        };
+        self.prepare_pending_profile_publication(identity, id)?
+            .map(|_| ())
+            .ok_or(Error::ProfileCompletionSuperseded)
+    }
+
     /// Freeze and validate the exact next record before any network request.
     pub(crate) fn profile_publication_record(
         &self,

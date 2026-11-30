@@ -28,6 +28,7 @@ pub(super) async fn send_prepared(
     }
     condition::bind(&mut next, observed.as_ref())?;
     let staged = photos::prepare(store, node, identity, &next, scores).await?;
+    store.check_pending_publication(identity, attempt)?;
     let profile = send(node, identity, next, scores)
         .await
         .map_err(condition::publication_error)?;
