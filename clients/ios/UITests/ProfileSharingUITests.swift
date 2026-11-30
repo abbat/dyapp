@@ -6,6 +6,8 @@ extension ChatsUITests {
         app.launchArguments = [
             "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
             "--ui-test-chat-peer-views",
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
         ]
         app.launch()
         createIdentity(app)
@@ -31,21 +33,41 @@ extension ChatsUITests {
         }
         let identifier = row.identifier
         let receivedPeer = reveal(
-            app.buttons.matching(identifier: identifier).firstMatch, in: app)
+            app.buttons.matching(identifier: identifier).firstMatch, in: app, fullyVisible: true)
         guard ready(receivedPeer) else {
             attachReceivedViewFailure(app)
             return
         }
         let peer = String(identifier.dropFirst("received-view-".count))
+        attachReceivedViewState("history", app: app, element: receivedPeer)
         receivedPeer.tap()
         guard app.buttons["view-back"].waitForExistence(timeout: 30) else {
             attachReceivedViewFailure(app)
             XCTFail("The received profile row did not open its details")
             return
         }
-        let profile = reveal(app.staticTexts["view-peer"], in: app, above: true)
+        let profile = reveal(
+            app.staticTexts["view-peer"], in: app, above: true, fullyVisible: true)
         XCTAssertFalse(peer.isEmpty)
         XCTAssertEqual(profile.label, "Peer ID: \(peer)")
+        attachReceivedViewState("profile", app: app, element: profile)
+    }
+
+    private func attachReceivedViewState(
+        _ state: String, app: XCUIApplication, element: XCUIElement
+    ) {
+        let viewport = revealViewport(try? app.snapshot())
+        let frame = element.frame
+        XCTAssertTrue(!frame.isEmpty && viewport.contains(frame))
+        let name = "incoming-profile-view-en-\(state)"
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = name
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+        let geometry = XCTAttachment(string: "element=\(frame) viewport=\(viewport)")
+        geometry.name = "\(name)-geometry"
+        geometry.lifetime = .keepAlways
+        add(geometry)
     }
 
     private func attachReceivedViewFailure(_ app: XCUIApplication) {
