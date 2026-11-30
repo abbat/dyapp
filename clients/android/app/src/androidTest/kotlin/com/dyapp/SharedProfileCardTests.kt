@@ -26,6 +26,9 @@ class SharedProfileCardTests {
         assertEquals(peer, sharedProfilePeer(message("sender", link)))
         assertNull(sharedProfilePeer(message("sender", "Look: $link")))
         assertNull(sharedProfilePeer(message("sender", peer)))
+        assertNull(sharedProfilePeer(message("sender", link + "a".repeat(4096))))
+        assertNull(sharedProfilePeer(message("sender", link.dropLast(2) + "é")))
+        assertNull(sharedProfilePeer(message("sender", "https://example.invalid/$peer")))
         assertNull(sharedProfilePeer(message("sender", link).copy(deleted = true)))
     }
 
