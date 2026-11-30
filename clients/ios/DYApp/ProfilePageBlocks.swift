@@ -84,7 +84,7 @@ struct ProfileShareBlock: View {
         #if DEBUG
             .accessibilityValue(
                 ProcessInfo.processInfo.arguments.contains("--ui-test-chat-peer-shares")
-                    ? (sizeCategory.isAccessibilityCategory ? "accessibility" : "standard") : "")
+                    && sizeCategory == .accessibilityMedium ? "accessibility-medium" : "")
         #endif
         // A page opened from search comes before Chats has read any name.
         .task(id: open) { if open { await feed.loadNames(targets.map(\.peerId)) } }

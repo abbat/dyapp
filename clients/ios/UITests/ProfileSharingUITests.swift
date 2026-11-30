@@ -83,7 +83,6 @@ extension ChatsUITests {
         cards.firstMatch.tap()
         XCTAssertTrue(app.buttons["view-back"].waitForExistence(timeout: 30), app.debugDescription)
         let share = reveal(app.buttons["view-share"], in: app)
-        XCTAssertEqual(share.value as? String, "accessibility")
         share.tap()
         let target = reveal(app.buttons["share-1"], in: app, fullyVisible: true)
         guard ready(target) else { return }
@@ -106,6 +105,8 @@ extension ChatsUITests {
         _ state: String, app: XCUIApplication, element: XCUIElement, configuration: [String]
     ) {
         XCTAssertTrue(element.exists && element.isHittable)
+        let textSize = app.buttons["view-share"].value as? String
+        XCTAssertEqual(textSize, "accessibility-medium")
         let frame = element.frame
         let viewport = app.frame
         XCTAssertTrue(!frame.isEmpty && viewport.contains(frame))
@@ -114,8 +115,9 @@ extension ChatsUITests {
         screenshot.lifetime = .keepAlways
         add(screenshot)
         let requested = configuration.joined(separator: " ")
+        let receipt = "element=\(frame) viewport=\(viewport) requested: \(requested)"
         let geometry = XCTAttachment(
-            string: "element=\(frame) viewport=\(viewport) requested: \(requested)")
+            string: "\(receipt) actualTextSize=\(textSize ?? "unknown")")
         geometry.name = "ios-profile-share-\(state)-geometry"
         geometry.lifetime = .keepAlways
         add(geometry)
