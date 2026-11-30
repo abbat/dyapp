@@ -29,10 +29,11 @@ final class AppTests: XCTestCase {
     func testRejectedSearchWakeCanBeSubmittedAgain() async {
         let deadline = Date(timeIntervalSince1970: 1_000)
         let requests = RefreshRequests()
-        let refresh = MailRefresh(poll: { deadline }) { date in
+        let submit: @Sendable (Date) throws -> Void = { date in
             requests.append(date)
             if requests.dates.count == 1 { throw RefreshRejected.unavailable }
         }
+        let refresh = MailRefresh(poll: { deadline }, submit: submit)
 
         await refresh.wake()
         XCTAssertEqual(requests.dates, [deadline])
