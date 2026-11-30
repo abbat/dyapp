@@ -103,7 +103,9 @@ mod tests {
             .prepare_pending_profile_publication(&identity, id)
             .unwrap()
             .unwrap();
-        let published = store.profile_publication_record(&identity, &attempt).unwrap();
+        let published = store
+            .profile_publication_record(&identity, &attempt)
+            .unwrap();
         let mut invalid = published.clone();
         invalid.name = "Unconfirmed".into();
         assert!(store

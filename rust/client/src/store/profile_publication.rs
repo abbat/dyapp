@@ -190,8 +190,10 @@ impl Store {
         reviewed.pow_nonce = prepared.request.pow_nonce;
         reviewed.pow_bits = prepared.request.pow_bits;
         snapshot.commit()?;
-        Ok((id == job_id && hidden == prepared.hidden && reviewed == prepared.request)
-            .then_some(prepared))
+        Ok(
+            (id == job_id && hidden == prepared.hidden && reviewed == prepared.request)
+                .then_some(prepared),
+        )
     }
 
     // Caller holds a read snapshot or the completion writer; never begin a nested transaction.
