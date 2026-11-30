@@ -35,5 +35,13 @@ mod tests {
         assert_eq!(profile_link_peer(text).as_deref(), Some(PEER));
         assert_eq!(profile_link_text("not a peer".to_owned()), None);
         assert_eq!(profile_link_peer(PEER.to_owned()), None);
+        let canonical = format!("dyapp-profile:1:{PEER}");
+        for invalid in [
+            format!("{canonical}{}", "a".repeat(4096)),
+            format!("dyapp-profile:1:{}é", &PEER[..62]),
+            format!("https://example.invalid/{PEER}"),
+        ] {
+            assert_eq!(profile_link_peer(invalid), None);
+        }
     }
 }
