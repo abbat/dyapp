@@ -350,11 +350,11 @@ jobs:
       - name: collect ios failure locations
         if: ${{ failure() && matrix.platform == 'ios' }}
         run: |
-          report="$RUNNER_TEMP/apple-results"
-          if [[ -f "$report/tests.log" ]]; then
-            grep -E '^/.*\.swift:[0-9]+: error: -\[' "$report/tests.log" |
-              cut -c1-400 > "$report/failure-locations.txt" || true
-          fi
+          for log in "$RUNNER_TEMP"/apple-results/{,*/}tests.log; do
+            [[ -f "$log" ]] || continue
+            grep -E '^/.*\.swift:[0-9]+: error: -\[' "$log" |
+              cut -c1-400 > "${log%/*}/failure-locations.txt" || true
+          done
       - name: upload ios failure summary
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ failure() && matrix.platform == 'ios' }}
@@ -363,6 +363,8 @@ jobs:
           path: |
             ${{ runner.temp }}/apple-results/summary.json
             ${{ runner.temp }}/apple-results/failure-locations.txt
+            ${{ runner.temp }}/apple-results/*/summary.json
+            ${{ runner.temp }}/apple-results/*/failure-locations.txt
           if-no-files-found: ignore
       # Only on `gh run rerun --debug`. A separate step, since a job that hits its time limit skips the test script's cleanup.
       - name: window diagnostics
