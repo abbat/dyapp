@@ -101,7 +101,7 @@ private func setSwitch(
     let nested = toggle.switches.firstMatch
     let control = nested.exists ? nested : toggle
     // A hittable row label does not establish that its native switch is exposed.
-    reveal(control, in: app, above: above)
+    reveal(control, in: app, above: above, fullyVisible: true)
     guard ready(control) else { return false }
     control.tap()
     let result = XCTWaiter.wait(
