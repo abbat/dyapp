@@ -53,7 +53,7 @@ struct ProfileActionStatus: View {
                 #endif
                 #if DEBUG && IOS_UI_FIXTURES
                     .gesture(
-                        TapGesture().onEnded { page.rejectShareFixture() },
+                        TapGesture().onEnded { _ in page.rejectShareFixture() },
                         including: page.canRejectShareFixture ? .all : .none)
                 #endif
         } else if let status = page.status ?? page.likesFailure {
