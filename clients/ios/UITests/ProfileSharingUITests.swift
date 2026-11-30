@@ -256,7 +256,11 @@ extension ChatsUITests {
             attachShareState(
                 "\(language)-sending", app: app, element: status, configuration: configuration)
             status.tap()
-            let label = language == "ru" ? "Сообщение не отправлено." : "Message was not sent."
+            let russian =
+                "\u{421}\u{43E}\u{43E}\u{431}\u{449}\u{435}"
+                + "\u{43D}\u{438}\u{435} \u{43D}\u{435} "
+                + "\u{43E}\u{442}\u{43F}\u{440}\u{430}\u{432}\u{43B}\u{435}\u{43D}\u{43E}."
+            let label = language == "ru" ? russian : "Message was not sent."
             let failed = app.staticTexts.matching(identifier: "view-status").matching(
                 NSPredicate(format: "label == %@", label)
             ).firstMatch
