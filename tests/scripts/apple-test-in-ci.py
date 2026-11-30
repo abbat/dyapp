@@ -200,7 +200,7 @@ def keep_log(
 def validate_ios_attachments(directory: Path, language: str) -> dict[str, str]:
     manifest = json.loads((directory / "manifest.json").read_text())
     digests = {}
-    for state in ("eligible-target", "sent"):
+    for state in ("empty", "eligible-target", "sent"):
         name = f"ios-profile-share-{language}-{state}"
         png = evidence_file(directory, manifest, name, ".png")
         if not png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):

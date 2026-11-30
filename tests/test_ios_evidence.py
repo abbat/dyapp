@@ -184,7 +184,8 @@ class IosEvidence(unittest.TestCase):
         with TemporaryDirectory(dir=build) as temporary:
             directory = Path(temporary)
             attachments = []
-            for index, state in enumerate(("eligible-target", "sent")):
+            states = ("empty", "eligible-target", "sent")
+            for index, state in enumerate(states):
                 stem = f"ios-profile-share-en-{state}"
                 for name, suffix, content in (
                     (stem, ".png", b"\x89PNG\r\n\x1a\n"),
@@ -211,7 +212,8 @@ class IosEvidence(unittest.TestCase):
             manifest.write_text(json.dumps([{"attachments": attachments}]))
             digests = APPLE.validate_ios_attachments(directory, "en")
             self.assertEqual(
-                set(digests), {"0.png", "0.txt", "1.png", "1.txt"}
+                set(digests),
+                {"0.png", "0.txt", "1.png", "1.txt", "2.png", "2.txt"},
             )
             geometry = directory / "0.txt"
             receipt = geometry.read_bytes()
@@ -224,10 +226,10 @@ class IosEvidence(unittest.TestCase):
                     APPLE.validate_ios_attachments(directory, "en")
             geometry.write_bytes(receipt)
             with self.assertRaisesRegex(
-                RuntimeError, "ios-profile-share-ru-eligible-target"
+                RuntimeError, "ios-profile-share-ru-empty"
             ):
                 APPLE.validate_ios_attachments(directory, "ru")
-            attachments[2]["suggestedHumanReadableName"] = "unrelated.png"
+            attachments[4]["suggestedHumanReadableName"] = "unrelated.png"
             manifest.write_text(json.dumps([{"attachments": attachments}]))
             with self.assertRaisesRegex(
                 RuntimeError, "ios-profile-share-en-sent"

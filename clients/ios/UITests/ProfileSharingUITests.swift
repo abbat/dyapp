@@ -80,6 +80,15 @@ extension ChatsUITests {
 
         let cards = app.buttons.matching(identifier: "msg-profile")
         XCTAssertTrue(cards.firstMatch.waitForExistence(timeout: 150), app.debugDescription)
+        reveal(app.buttons["chat-profile"], in: app, above: true).tap()
+        reveal(app.buttons["view-share"], in: app).tap()
+        let empty = app.staticTexts["view-share-none"]
+        XCTAssertTrue(empty.waitForExistence(timeout: 30), "The sole chat belongs to this profile")
+        reveal(empty, in: app, fullyVisible: true)
+        attachShareState(
+            "\(language)-empty", app: app, element: empty, configuration: configuration)
+        reveal(app.buttons["view-back"], in: app, above: true).tap()
+        XCTAssertTrue(cards.firstMatch.waitForExistence(timeout: 30))
         cards.firstMatch.tap()
         XCTAssertTrue(app.buttons["view-back"].waitForExistence(timeout: 30), app.debugDescription)
         let share = reveal(app.buttons["view-share"], in: app)

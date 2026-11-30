@@ -108,7 +108,11 @@ struct ProfileShareBlock: View {
                 }
                 .accessibilityIdentifier("share-open-chat")
             } else if targets.isEmpty {
-                Text("view.shareNone").font(.caption).accessibilityIdentifier("view-share-none")
+                Text("view.shareNone").font(.caption)
+                    .accessibilityIdentifier("view-share-none")
+                    #if DEBUG
+                        .modifier(ProfileShareTextSize())
+                    #endif
             } else {
                 ForEach(Array(targets.enumerated()), id: \.element.peerId) { index, row in
                     Button {
