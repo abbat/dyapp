@@ -129,6 +129,12 @@ struct IdentitySettingsView: View {
 
             UpdatesSection()
 
+            if let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
+                Text(verbatim: String(format: NSLocalizedString("settings.version", comment: ""), version))
+                    .font(.caption)
+                    .accessibilityIdentifier("settings-version")
+            }
+
             Section {
                 Text("settings.createWarning")
                 Button("settings.create") {

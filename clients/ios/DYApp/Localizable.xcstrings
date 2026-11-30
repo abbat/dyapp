@@ -8401,6 +8401,22 @@
         }
       }
     },
+    "settings.version": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %1$@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Версия %1$@"
+          }
+        }
+      }
+    },
     "settings.working": {
       "localizations": {
         "en": {

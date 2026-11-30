@@ -111,6 +111,9 @@ final class LaunchTests: XCTestCase {
         XCTAssertTrue(selected.waitForExistence(timeout: 10))
         XCTAssertTrue(selected.label.contains(peerID), selected.label)
         XCTAssertTrue(app.buttons["settings-network"].exists)
+        let version = app.staticTexts["settings-version"]
+        reveal(version, in: app)
+        XCTAssertEqual(version.label, "Version 0.0.1")
         app.terminate()
     }
 }
