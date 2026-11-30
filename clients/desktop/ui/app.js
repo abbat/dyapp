@@ -657,9 +657,7 @@ const openPublishDialog = (view) => {
   const fields = publicFields(view.draft, placeInput.value);
   if (view.company)
     fields.push(`${localeModule_strings['linkReview.field.company']}: ${view.company}`);
-  domById('profile-public-fields', HTMLUListElement).replaceChildren(
-    ...listItems(fields),
-  );
+  domById('profile-public-fields', HTMLUListElement).replaceChildren(...listItems(fields));
   domById('profile-date-warning', HTMLParagraphElement).hidden = !(
     view.draft.birthYear &&
     view.draft.birthMonth &&
