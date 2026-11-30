@@ -453,6 +453,36 @@ def export_received_view_evidence(
     return digests
 
 
+def export_media_cache_evidence(
+    attachments: Path, reports: Path, result_bundle: Path
+) -> dict[str, str]:
+    digests = {}
+    for language, suffix in (("en", "English"), ("ru", "Russian")):
+        directory = attachments / f"media-cache-{language}"
+        run(
+            [
+                "xcrun",
+                "xcresulttool",
+                "export",
+                "attachments",
+                "--path",
+                str(result_bundle),
+                "--output-path",
+                str(directory),
+                "--test-id",
+                f"ChatsUITests/testMediaCacheBudgetAndClearIn{suffix}()",
+            ],
+            reports / f"attachments-media-cache-{language}.log",
+        )
+        manifest = json.loads((directory / "manifest.json").read_text())
+        name = f"media-cache-confirmation-{language}"
+        png = evidence_file(directory, manifest, name, ".png")
+        digests[f"{directory.name}/{png.name}"] = hashlib.sha256(
+            png.read_bytes()
+        ).hexdigest()
+    return digests
+
+
 def export_ios_evidence(
     reports: Path,
     result_bundle: Path,
@@ -475,6 +505,12 @@ def export_ios_evidence(
         digests.update(
             export_sticker_evidence(attachments, reports, result_bundle)
         )
+        if not isolated:
+            digests.update(
+                export_media_cache_evidence(
+                    attachments, reports, result_bundle
+                )
+            )
         digests.update(
             export_received_view_evidence(attachments, result_bundle, "ru")
         )
