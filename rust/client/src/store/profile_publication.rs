@@ -11,6 +11,7 @@ mod import;
 #[path = "profile_publication/import_tests.rs"]
 mod import_tests;
 mod merge;
+mod pending;
 mod receipt;
 mod source;
 use source::Source;

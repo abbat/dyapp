@@ -12,6 +12,44 @@ fn accepted(attempt: &ProfilePublication) -> Profile {
 }
 
 #[test]
+fn pending_publication_keeps_the_reviewed_snapshot_across_reopen() {
+    let dir = dyapp_test_support::test_dir().unwrap();
+    let path = dir.path().join("client.db");
+    let identity = owner();
+    let reviewed = Profile {
+        name: "Reviewed".into(),
+        ..Profile::default()
+    };
+    let edited = Profile {
+        name: "Edited".into(),
+        ..reviewed.clone()
+    };
+    {
+        let store = Store::open(&path, &identity).unwrap();
+        assert_eq!(store.pending_profile_publication().unwrap(), None);
+        assert!(store
+            .save_pending_profile_publication([1; 16], &reviewed, true)
+            .unwrap());
+        store.save_profile_draft(&edited).unwrap();
+        assert!(!store
+            .save_pending_profile_publication([2; 16], &edited, false)
+            .unwrap());
+    }
+    let store = Store::open(&path, &identity).unwrap();
+    assert_eq!(
+        store.pending_profile_publication().unwrap(),
+        Some(([1; 16], reviewed.clone(), true))
+    );
+    assert_eq!(store.profile_draft().unwrap(), Some(edited));
+    assert!(store.cancel_pending_profile_publication([1; 16]).unwrap());
+    assert!(store
+        .save_pending_profile_publication([2; 16], &reviewed, true)
+        .unwrap());
+    assert!(!store.cancel_pending_profile_publication([1; 16]).unwrap());
+    assert!(store.cancel_pending_profile_publication([2; 16]).unwrap());
+}
+
+#[test]
 fn unchanged_baseline_accepts_unsaved_request_and_keeps_exact_output() {
     let test_dir = dyapp_test_support::test_dir().unwrap();
     let identity = owner();
