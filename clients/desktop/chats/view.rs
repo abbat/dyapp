@@ -186,22 +186,21 @@ impl From<ChatMessage> for MessageView {
             .current
             .text
             .map(|bytes| String::from_utf8_lossy(&bytes).into_owned());
-        let link_hosts = if message.current.deleted {
-            Vec::new()
+        let (link_hosts, shared_peer) = if message.current.deleted {
+            (Vec::new(), None)
         } else {
-            dyapp_client::chat_links::hosts(text.as_deref().unwrap_or_default())
+            let body = text.as_deref().unwrap_or_default();
+            let hosts = dyapp_client::chat_links::hosts(body)
                 .into_iter()
                 .map(|host| host.ascii)
-                .collect()
+                .collect();
+            (hosts, parse_profile_link(body).map(str::to_owned))
         };
         Self {
             group_id: message.key.group,
             author: message.key.author,
             id: message.key.id,
-            shared_peer: text
-                .as_deref()
-                .and_then(parse_profile_link)
-                .map(str::to_owned),
+            shared_peer,
             text,
             link_hosts,
             edited: message.current.edited,
@@ -402,6 +401,9 @@ mod tests {
             MessageView::from(shared.clone()).shared_peer,
             Some(peer.clone())
         );
+        let mut deleted = shared.clone();
+        deleted.current.deleted = true;
+        assert_eq!(MessageView::from(deleted).shared_peer, None);
         // Only the whole body is a link.
         shared.current.text = Some(format!("see dyapp-profile:1:{peer}").into_bytes());
         assert_eq!(MessageView::from(shared.clone()).shared_peer, None);
