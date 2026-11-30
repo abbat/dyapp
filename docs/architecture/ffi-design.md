@@ -868,7 +868,7 @@ The iOS read-only eligibility query also runs without that lock.
 After adding a profile photo, Android and iOS use the thumbnail order and
 revision returned by `add_profile_photo_snapshot` from the committed draft.
 Android and iOS initial photo-list reads use the identity lease directly.
-Android also uses it directly for stale-action refreshes.
+Android also uses it directly for photo edits and stale-action refreshes.
 
 `dyapp_client::profile_editor` validates editable fields with stable draft errors and separately
 applies normalized fields to an existing `dyapp_profile::Profile`. It trims name/about, clears

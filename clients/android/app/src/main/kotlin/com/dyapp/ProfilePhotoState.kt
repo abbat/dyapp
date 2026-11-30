@@ -13,7 +13,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import uniffi.dyapp.IdentityKey
 import uniffi.dyapp.ProfilePhotoEdit
 import uniffi.dyapp.ProfilePhotoEditException
 import uniffi.dyapp.ProfilePhotoSnapshot
@@ -43,7 +42,7 @@ internal class PhotosState(val opened: Opened.Ready) {
 
     fun move(scope: CoroutineScope, expected: ByteArray, from: Int, to: Int) {
         run(scope) {
-            withPhotoDraft(opened) { dir, key ->
+            RustBridge.withKey(opened) { dir, key ->
                 editProfilePhotos(dir, key, expected, ProfilePhotoEdit.Move(from.toUInt(), to.toUInt()))
             }
         }
@@ -52,7 +51,7 @@ internal class PhotosState(val opened: Opened.Ready) {
     fun remove(scope: CoroutineScope, removal: PhotoRemoval) {
         removing = null
         run(scope) {
-            withPhotoDraft(opened) { dir, key ->
+            RustBridge.withKey(opened) { dir, key ->
                 editProfilePhotos(dir, key, removal.revision, ProfilePhotoEdit.Remove(removal.index))
             }
         }
@@ -73,10 +72,6 @@ internal class PhotosState(val opened: Opened.Ready) {
         }
     }
 }
-
-// Keep the frontend monitor until publication uses shared core transactions.
-internal fun <T> withPhotoDraft(opened: Opened.Ready, action: (String, IdentityKey) -> T): T =
-    synchronized(RustBridge.draftWrites) { RustBridge.withKey(opened, action) }
 
 private fun thumbnails(opened: Opened.Ready, hashes: List<ByteArray>): List<ImageBitmap?> =
     RustBridge.withKey(opened) { dir, key ->

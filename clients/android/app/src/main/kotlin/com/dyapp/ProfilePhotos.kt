@@ -46,7 +46,7 @@ import uniffi.dyapp.profilePhotoSnapshot
 
 private fun added(context: Context, opened: Opened.Ready, uri: Uri): ProfilePhotoSnapshot {
     val photo = preparePhoto(readPicked(context, uri))
-    return withPhotoDraft(opened) { dir, key ->
+    return RustBridge.withKey(opened) { dir, key ->
         addProfilePhotoSnapshot(dir, key, photo.full, photo.thumbnail)
     }
 }
