@@ -38,11 +38,13 @@ final class LaunchTests: XCTestCase {
         let peerID = shownPeerId(app)
         let start = app.buttons["link-receive-start"]
         XCTAssertFalse(start.exists)
-        let seeds = reveal(app.textViews["network-bootstrap"], in: app)
+        let seeds = reveal(app.textViews["network-bootstrap"], in: app, fullyVisible: true)
         seeds.tap()
         let seed = "127.0.0.1:33445"
-        typeSlowly(seed, into: seeds)
-        XCTAssertEqual(seeds.value as? String, seed)
+        seeds.typeText(seed)
+        let entered = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value == %@", seed), object: seeds)
+        XCTAssertEqual(XCTWaiter.wait(for: [entered], timeout: 10), .completed)
         reveal(app.buttons["network-check"], in: app).tap()
         let status = reveal(app.staticTexts["network-check-status"], in: app)
         let answered = XCTNSPredicateExpectation(
