@@ -63,7 +63,7 @@ const showForwardDialog = (action, targets) => {
 /** @param {string} peerId */
 const openShare = async (peerId, call = invoke) => {
   const generation = identityState.generation;
-  const rows = await call('chat_rows').catch(() => []);
+  const rows = await call('chat_rows', { sharedPeer: peerId }).catch(() => []);
   if (!identityCurrent(generation) || forwardDialog.open) return;
   await loadPeerNames(
     rows.map((row) => row.peerId),
@@ -71,10 +71,7 @@ const openShare = async (peerId, call = invoke) => {
   ).catch(() => {});
   if (!identityCurrent(generation) || forwardDialog.open) return;
   chatState.forwardTarget = { share: peerId, generation };
-  showForwardDialog(
-    'share',
-    rows.filter((row) => row.state === 'open' && row.peerId !== peerId),
-  );
+  showForwardDialog('share', rows);
 };
 domById('view-share', HTMLButtonElement).addEventListener('click', () => {
   const found = viewed?.found;

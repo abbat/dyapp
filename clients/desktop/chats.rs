@@ -489,10 +489,21 @@ pub mod commands {
     )]
     pub(crate) fn chat_rows(
         state: tauri::State<'_, crate::IdentityState>,
+        shared_peer: Option<String>,
     ) -> Result<Vec<super::ChatRowView>, String> {
         let lease = state.lease()?;
         let (identity, dir) = lease.active();
-        super::chat_rows(dir, identity)
+        let mut rows = super::chat_rows(dir, identity)?;
+        if let Some(shared) = shared_peer {
+            rows.retain(|row| {
+                dyapp_client::session::profile_share_target(
+                    row.state == super::view::ChatState::Open,
+                    &row.peer_id,
+                    &shared,
+                )
+            });
+        }
+        Ok(rows)
     }
 
     /// Ordered current messages for one peer of the active identity.

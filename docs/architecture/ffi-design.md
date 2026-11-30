@@ -490,7 +490,9 @@ does not establish that it is the highest profile observed in the current networ
 
 Android and iOS filter their current chat-row snapshots through
 `eligible_profile_share_rows`. The Rust predicate preserves row order, admits only open
-conversations and excludes the shared profile. Submission independently checks the live pair.
+conversations and excludes the shared profile. Tauri passes the shared peer to `chat_rows`
+to apply the same predicate before returning the picker snapshot. Submission independently
+checks the live pair.
 
 Tauri uses the core `LinkReceiver` for source validation, polling, cancellation and receipt
 retention. It captures the desktop selection generation when starting the invitation and holds a

@@ -243,7 +243,12 @@
     const handlers = {
       chat_history: () => Promise.resolve({ state: 'open', messages: [fixture.link] }),
       mark_chat_read: () => Promise.resolve(0),
-      chat_rows: () => Promise.resolve(fixture.rows),
+      chat_rows: (args) =>
+        Promise.resolve(
+          args?.sharedPeer
+            ? fixture.rows.filter((row) => row.state === 'open' && row.peerId !== args.sharedPeer)
+            : fixture.rows,
+        ),
       shared_profile: (args) => readSharedProfile(fixture, args),
       contact_verified: () => Promise.resolve(false),
       peer_likes: () => Promise.resolve({ ours: false, matched: false }),
