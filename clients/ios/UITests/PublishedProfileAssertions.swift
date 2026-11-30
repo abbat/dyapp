@@ -5,7 +5,8 @@ func assertPublishedReadbackSurvivesDraftEdit(_ app: XCUIApplication) {
     let pending = app.descendants(matching: .any)
         .matching(identifier: "profile-published-readback")
         .matching(
-            NSPredicate(format: "label CONTAINS %@", "newer local changes remain unpublished"))
+            NSPredicate(format: "label CONTAINS %@", "newer local changes remain unpublished")
+        )
         .firstMatch
     // SwiftUI exposes the readback under its container identifier on the native runner.
     let acceptedName = app.descendants(matching: .any)
