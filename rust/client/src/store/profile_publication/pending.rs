@@ -239,6 +239,16 @@ mod tests {
         assert!(!store
             .record_profile_publication_dispatch(id, &signed)
             .unwrap());
+        let changed = Profile {
+            name: "Edited during dispatch".into(),
+            ..progressed.clone()
+        };
+        store.save_profile_draft(&changed).unwrap();
+        assert!(matches!(
+            store.record_pending_dispatch(&attempt, &signed),
+            Err(Error::ProfileCompletionSuperseded)
+        ));
+        store.save_profile_draft(&progressed).unwrap();
         store.record_pending_dispatch(&attempt, &signed).unwrap();
         assert!(matches!(
             store.record_pending_dispatch(&attempt, b"different"),
