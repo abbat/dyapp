@@ -52,6 +52,19 @@ extension ChatsUITests {
         reveal(sticker, in: app)
         attachStickerState("sticker-pack-picker", in: app)
         sticker.tap()
+        let queued = app.staticTexts["chat-sticker-queued"]
+        let failed = app.staticTexts["chat-sticker-failed"]
+        let cancel = app.buttons["chat-sticker-cancel"]
+        let finished = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in !cancel.exists || queued.exists || failed.exists },
+            object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [finished], timeout: 30), .completed)
+        XCTAssertFalse(failed.exists, app.debugDescription)
+        if queued.exists {
+            guard ready(cancel) else { return }
+            cancel.tap()
+            waitGone(cancel, in: app)
+        }
     }
 
     private func removeSavedPack(_ app: XCUIApplication) {

@@ -38,7 +38,11 @@ private struct RecentStickersSheet: View {
         ScrollingForm {
             Text("sticker.picker.title").font(.headline)
             if busy { ProgressView() }
-            if let status { Text(LocalizedStringKey(status.key)) }
+            if let status {
+                Text(LocalizedStringKey(status.key))
+                    .accessibilityIdentifier(
+                        committed ? "chat-sticker-queued" : "chat-sticker-failed")
+            }
             if !committed {
                 if selectedPack != nil {
                     Button("sticker.picker.title") { selectPack(nil) }.disabled(busy)
