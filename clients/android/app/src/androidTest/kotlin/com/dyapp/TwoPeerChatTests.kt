@@ -48,6 +48,38 @@ private fun ComposeTestRule.taggedBounds() = runCatching {
     ).fetchSemanticsNodes().take(40).map { "${it.config[SemanticsProperties.TestTag]}:${it.boundsInRoot}" }
 }.getOrNull()
 
+private fun ComposeTestRule.checkProfileShareAfterSwitch(
+    peer: TestPeer,
+    original: String,
+    openPeer: (TestPeer) -> Unit
+) {
+    onNodeWithTag("chat-back").performClick()
+    openSettingsPane("settings-account", "settings-identities-screen")
+    identityAction {
+        awaitNode(hasTestTag("settings-create") and isEnabled()).performScrollTo().performClick()
+    }
+    val context = InstrumentationRegistry.getInstrumentation().targetContext
+    try {
+        skipNetworkEntry()
+        activateLocalNode()
+        publishToReadback()
+        val current = ownPeerId()
+        check(current != original)
+        peer.session.like(current, true)
+        openPeer(peer)
+
+        awaitNode(hasTestTag("view-share")).performScrollTo().performClick()
+        awaitNode(hasText(context.getString(R.string.profile_share_empty)))
+        onNodeWithTag("profile-share-${peer.peerId}").assertDoesNotExist()
+        val cancel = context.getString(R.string.search_cancel)
+        awaitNode(hasText(cancel) and isEnabled()).performClick()
+        awaitNode(hasTestTag("view-back")).performClick()
+    } finally {
+        openSettingsPane()
+        switchIdentity(original)
+    }
+}
+
 internal fun ComposeTestRule.awaitOpenChatSnapshot() {
     val thread = awaitNode(hasTestTag("chat-thread") and SemanticsMatcher.keyIsDefined(chatHistoryStateKey))
     val state = thread.fetchSemanticsNode().config[chatHistoryStateKey]
@@ -134,6 +166,7 @@ class TwoPeerChatTests {
                 peer.awaitMessage(me, "the reply") { it.text == "Hello back" }
                 shareOwnProfile(peer, me)
                 openUnavailableProfile(peer, me)
+                compose.checkProfileShareAfterSwitch(peer, me, ::openLiked)
             }
         } finally {
             forgetNetworks()

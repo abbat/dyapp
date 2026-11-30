@@ -1675,6 +1675,9 @@ sharing first awaits the history's explicit state semantics, then asserts the ex
 and waits separately for composing to be enabled. Navigation and disabled controls do not prove
 snapshot completion. On a shared-card failure the test retains a bounded own-process JVM stack
 summary; it does not request another app-native admission while diagnosing a blocked load.
+The profile-sharing journey also selects a new identity, opens the same remote profile from a
+received like and waits for the empty destination state. The first identity's open chat must
+never appear in the new identity's sharing dialog.
 Android publishes local chat history before sending network read receipts. Refreshes coalesce behind
 an active local read instead of cancelling it; changing the conversation cancels its presentation
 owner, so a late native result cannot update the new conversation. `ChatReadEffectsTests` control
