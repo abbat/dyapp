@@ -20,7 +20,7 @@ extension ChatsUITests {
 
         let received = app.staticTexts["msg-sticker"]
         XCTAssertTrue(received.waitForExistence(timeout: 150), app.debugDescription)
-        XCTAssertEqual(received.label, "😺 Android native cats")
+        XCTAssertEqual(received.label, "\u{1F63A} Android native cats")
         let request = app.buttons["msg-sticker-pack-request"]
         XCTAssertTrue(request.waitForExistence(timeout: 30), app.debugDescription)
         reveal(request, in: app).tap()
@@ -34,7 +34,7 @@ extension ChatsUITests {
 
     private func sendSavedSticker(_ app: XCUIApplication) {
         reveal(app.buttons["chat-sticker-picker"], in: app).tap()
-        for label in ["Android native cats", "😺 Android native cats"] {
+        for label in ["Android native cats", "\u{1F63A} Android native cats"] {
             let choice = app.buttons[label]
             XCTAssertTrue(choice.waitForExistence(timeout: 30), app.debugDescription)
             reveal(choice, in: app).tap()
