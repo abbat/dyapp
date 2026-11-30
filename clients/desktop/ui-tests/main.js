@@ -497,8 +497,12 @@ const checkEmployerFilter = async () => {
     for (const [mode, count] of [['any', 1], ['same', 0], ['exclude', 1]]) {
       choice.value = mode;
       if (choice.value !== mode) throw new Error(`Employer mode unavailable: ${mode}`);
+      const previousSearch = appApi.searchDone;
       byId('run-search').click();
-      await appApi.searchDone;
+      const currentSearch = appApi.searchDone;
+      if (!currentSearch || currentSearch === previousSearch)
+        throw new Error(`Employer mode ${mode} did not start a search`);
+      await currentSearch;
       const peers = resultPeers();
       if (peers.length !== count || (count === 1 && peers[0] !== publishedPeer))
         throw new Error(`Employer mode ${mode} returned unexpected profiles: ${peers.join(', ')}`);
