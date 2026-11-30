@@ -1,6 +1,47 @@
 import XCTest
 
 extension ChatsUITests {
+    func testPhotoDownloadPolicySurvivesRelaunch() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
+            "-AppleLanguages", "(en)", "--ui-test-metered-network",
+        ]
+        app.launch()
+        createIdentity(app)
+        connectLocalNode(app)
+        app.navigationBars.buttons.firstMatch.tap()
+        let policy = openPhotoDownloadPolicy(app)
+        guard ready(policy) else { return }
+        policy.tap()
+        let onTap = app.buttons["Only when I ask"].firstMatch
+        guard ready(onTap) else { return }
+        onTap.tap()
+        waitForOnTapPhotoPolicy(openPhotoDownloadPicker(in: app))
+        app.terminate()
+        XCTAssertTrue(app.wait(for: .notRunning, timeout: 10))
+        app.launch()
+        waitForOnTapPhotoPolicy(openPhotoDownloadPolicy(app))
+    }
+
+    private func openPhotoDownloadPolicy(_ app: XCUIApplication) -> XCUIElement {
+        let settings = app.buttons["settings-open"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 30))
+        reveal(settings, in: app, fullyVisible: true).tap()
+        return reveal(openPhotoDownloadPicker(in: app), in: app, fullyVisible: true)
+    }
+
+    private func openPhotoDownloadPicker(in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any)["photo-download-policy"].firstMatch
+    }
+
+    private func waitForOnTapPhotoPolicy(_ policy: XCUIElement) {
+        let saved = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "enabled == true AND value == %@", "Only when I ask"),
+            object: policy)
+        XCTAssertEqual(XCTWaiter.wait(for: [saved], timeout: 30), .completed)
+    }
+
     func testReceivedViewFromDistinctPeerInRussian() {
         assertReceivedView(language: "ru", locale: "ru_RU")
     }
