@@ -530,7 +530,7 @@ const blockChat = async (call = invoke) => {
   let result;
   try {
     result = await call('block_peer', { peerId });
-  } catch (error) {
+  } catch {
     if (
       identityCurrent(generation) &&
       request === chatOpenRequest &&
@@ -538,7 +538,7 @@ const blockChat = async (call = invoke) => {
     ) {
       chatBlocking = false;
       updateComposer();
-      chatsMessage('chats.blockFailed', String(error));
+      chatsMessage('chats.blockFailed');
     }
     return;
   }

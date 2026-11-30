@@ -7,7 +7,7 @@
   "chats.active": "Active recently",
   "chats.attach": "Attach photo",
   "chats.back": "Back to Chats",
-  "chats.blockFailed": "Could not block this person:",
+  "chats.blockFailed": "Couldn’t block this person. Try again.",
   "chats.blocked.confirmed": "Blocked on this computer. One node accepted token revocation.",
   "chats.blocked.notNeeded": "Blocked on this computer. No issued tokens needed revocation.",
   "chats.blocked.pending": "Blocked on this computer. Network token revocation is pending; retry in Settings when connected.",

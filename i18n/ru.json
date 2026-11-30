@@ -442,7 +442,7 @@
   "desktop.chats.active": "Недавно в приложении",
   "desktop.chats.attach": "Прикрепить фото",
   "desktop.chats.back": "Назад к чатам",
-  "desktop.chats.blockFailed": "Не удалось заблокировать человека:",
+  "desktop.chats.blockFailed": "Не удалось заблокировать человека. Попробуйте ещё раз.",
   "desktop.chats.blocked.confirmed": "Заблокирован на этом компьютере. Один узел подтвердил отзыв токенов.",
   "desktop.chats.blocked.notNeeded": "Заблокирован на этом компьютере. Выданных токенов для отзыва нет.",
   "desktop.chats.blocked.pending": "Заблокирован на этом компьютере. Отзыв токенов в сети ожидается; повторите в Настройках после подключения.",
