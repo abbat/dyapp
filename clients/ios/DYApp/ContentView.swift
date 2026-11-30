@@ -139,6 +139,7 @@ struct ContentView: View {
                 Text("identity.persistence.notice").font(.caption)
                 Text(verbatim: persistenceDetail).font(.caption).textSelection(.enabled)
                 Button("identity.persistence.ack", action: identities.acknowledgePersistence)
+                    .accessibilityIdentifier("identity-persistence-ack")
             }
             .padding()
             .accessibilityIdentifier("identity-persistence-notice")
@@ -422,7 +423,17 @@ extension ContentView {
             return
         }
         pickerActionFailed = false
-        let succeeded = await identities.perform { try RustBridge.createIdentity() }
+        let succeeded = await identities.perform {
+            let update = try RustBridge.createIdentity()
+            #if DEBUG && IOS_UI_FIXTURES
+                if ProcessInfo.processInfo.arguments.contains("--ui-test-persistence-notice") {
+                    return IdentityUpdate(
+                        resolution: update.resolution,
+                        durabilityDetail: "Fixture: selection durability could not be confirmed")
+                }
+            #endif
+            return update
+        }
         guard !Task.isCancelled else { return }
         pickerActionFailed = !succeeded
     }

@@ -1643,6 +1643,11 @@ and Unicode forms of the target.
 The iOS profile publication tests submit the birth-month field through the native keyboard and
 await its dismissal before scrolling to Save.
 
+The iOS identity persistence tests create a real slot, then inject a synthetic durability
+detail at the successful storage boundary in a debug fixture build. They capture the actual
+notice and acknowledgement geometry in English and Russian at accessibility text size, and
+verify acknowledgement leaves the selected identity visible.
+
 The Apple two-peer test (`ChatsUITests`) cannot reach the FFI from the XCUITest process, so the DEBUG
 launch argument `--ui-test-chat-peer` hosts the second identity inside the app under test
 (`ChatTestPeer.swift`) and shortens the mailbox poll to 5 s. The peer sends a first message once the

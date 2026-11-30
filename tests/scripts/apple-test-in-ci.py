@@ -351,6 +351,43 @@ def export_sticker_evidence(
     return digests
 
 
+def export_persistence_evidence(
+    attachments: Path, result_bundle: Path
+) -> dict[str, str]:
+    digests = {}
+    for language, label in (("en", "English"), ("ru", "Russian")):
+        stem = f"identity-persistence-{language}"
+        directory = attachments / stem
+        run(
+            [
+                "xcrun",
+                "xcresulttool",
+                "export",
+                "attachments",
+                "--path",
+                str(result_bundle),
+                "--output-path",
+                str(directory),
+                "--test-id",
+                f"LaunchTests/testIdentityPersistenceNoticeIn{label}()",
+            ],
+            attachments.parent / f"attachments-{stem}.log",
+        )
+        manifest = json.loads((directory / "manifest.json").read_text())
+        png = evidence_file(directory, manifest, stem, ".png")
+        geometry = evidence_file(
+            directory, manifest, f"{stem}-geometry", ".txt"
+        )
+        image = png.read_bytes()
+        if not image.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise RuntimeError(f"Invalid PNG attachment: {stem}")
+        digests[f"{stem}/{png.name}"] = hashlib.sha256(image).hexdigest()
+        digests[f"{stem}/{geometry.name}"] = hashlib.sha256(
+            geometry.read_bytes()
+        ).hexdigest()
+    return digests
+
+
 def export_ios_evidence(
     reports: Path, result_bundle: Path, apps: list[Path], destination: str
 ) -> None:
@@ -367,6 +404,7 @@ def export_ios_evidence(
         )
     if shard != "chats" and os.environ.get("DYAPP_IOS_UI_FIXTURES") == "1":
         digests.update(export_search_hide_evidence(attachments, result_bundle))
+        digests.update(export_persistence_evidence(attachments, result_bundle))
     binaries = [
         app / "DYApp"
         for app in apps
