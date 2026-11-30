@@ -6,6 +6,7 @@ use super::{
 use crate::scores::Scores;
 use crate::selection::Operation;
 use dyapp_p2p_net::proto::Status;
+use prost::Message;
 
 pub(super) async fn send_prepared(
     store: &Store,
@@ -29,6 +30,7 @@ pub(super) async fn send_prepared(
     condition::bind(&mut next, observed.as_ref())?;
     let staged = photos::prepare(store, node, identity, &next, scores).await?;
     store.check_pending_publication(identity, attempt)?;
+    store.record_pending_dispatch(attempt, &next.sign(identity).encode_to_vec())?;
     let profile = send(node, identity, next, scores)
         .await
         .map_err(condition::publication_error)?;

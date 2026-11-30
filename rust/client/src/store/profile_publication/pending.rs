@@ -7,6 +7,7 @@ use rusqlite::{params, OptionalExtension};
 use super::{Error, Store};
 
 const KEY: &str = "profile_publication_pending";
+const DISPATCH_KEY: &str = "profile_publication_dispatch";
 
 impl Store {
     /// Save the reviewed profile before dispatch. An existing job keeps ownership
@@ -30,6 +31,10 @@ impl Store {
 
     // Retirement after verified completion runs under the publication writer.
     pub(super) fn retire_pending_profile_publication(&self, id: [u8; 16]) -> Result<bool, Error> {
+        self.db.execute(
+            "DELETE FROM `settings` WHERE `key` = ?1 AND substr(`value`, 1, 16) = ?2",
+            params![DISPATCH_KEY, id.as_slice()],
+        )?;
         self.cancel_pending_profile_publication(id)
     }
 
@@ -40,10 +45,33 @@ impl Store {
     pub fn cancel_pending_profile_publication(&self, id: [u8; 16]) -> Result<bool, Error> {
         let deleted = self.db.execute(
             "DELETE FROM `settings`
-             WHERE `key` = ?1 AND `format_version` = 1 AND substr(`value`, 1, 16) = ?2",
-            params![KEY, id.as_slice()],
+             WHERE `key` = ?1 AND `format_version` = 1 AND substr(`value`, 1, 16) = ?2
+             AND NOT EXISTS (SELECT 1 FROM `settings` WHERE `key` = ?3)",
+            params![KEY, id.as_slice(), DISPATCH_KEY],
         )?;
         Ok(deleted == 1)
+    }
+
+    /// Save the exact signed bytes before sending. A competing cancellation or
+    /// dispatch can win, but cannot overwrite this record.
+    ///
+    /// # Errors
+    /// Returns storage errors.
+    pub fn record_profile_publication_dispatch(
+        &self,
+        id: [u8; 16],
+        signed: &[u8],
+    ) -> Result<bool, Error> {
+        let mut bytes = id.to_vec();
+        bytes.extend_from_slice(signed);
+        let inserted = self.db.execute(
+            "INSERT INTO `settings` (`key`, `format_version`, `value`)
+             SELECT ?1, 1, ?2 FROM `settings`
+             WHERE `key` = ?3 AND `format_version` = 1 AND substr(`value`, 1, 16) = ?4
+             ON CONFLICT (`key`) DO NOTHING",
+            params![DISPATCH_KEY, bytes, KEY, id.as_slice()],
+        )?;
+        Ok(inserted == 1)
     }
 
     /// Read the reviewed profile and visibility from the local identity database.
@@ -130,6 +158,10 @@ mod tests {
             .profile_publication_record(&identity, &attempt)
             .unwrap();
         assert_eq!(published.pow_nonce, progressed.pow_nonce);
+        let signed = published.sign(&identity).encode_to_vec();
+        assert!(store.record_profile_publication_dispatch(id, &signed).unwrap());
+        assert!(!store.cancel_pending_profile_publication(id).unwrap());
+        assert!(!store.record_profile_publication_dispatch(id, &signed).unwrap());
         let mut invalid = published.clone();
         invalid.name = "Unconfirmed".into();
         assert!(store

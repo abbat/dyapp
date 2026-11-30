@@ -281,6 +281,20 @@ impl Store {
             .ok_or(Error::ProfileCompletionSuperseded)
     }
 
+    pub(crate) fn record_pending_dispatch(
+        &self,
+        attempt: &ProfilePublication,
+        signed: &[u8],
+    ) -> Result<(), Error> {
+        let Some(id) = attempt.pending_job else {
+            return Ok(());
+        };
+        if !self.record_profile_publication_dispatch(id, signed)? {
+            return Err(Error::ProfileCompletionSuperseded);
+        }
+        Ok(())
+    }
+
     /// Freeze and validate the exact next record before any network request.
     pub(crate) fn profile_publication_record(
         &self,
