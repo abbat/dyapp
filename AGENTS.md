@@ -27,6 +27,10 @@ Run long checks in the background and wait for the completion notice: do not pol
 
 ## Rules
 
+For v0.0.1, allocate development time proportionally across outstanding Android, iOS, and desktop
+release blockers within each CI cycle. While one platform awaits CI, advance ready blockers on the
+others so they can converge together across long CI runs.
+
 User instructions take priority over this file. Details:
 [docs/agents/project.md](docs/agents/project.md#rules-for-agents).
 
