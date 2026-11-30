@@ -111,6 +111,7 @@ mod tests {
         let published = store
             .profile_publication_record(&identity, &attempt)
             .unwrap();
+        assert_eq!(published.pow_nonce, progressed.pow_nonce);
         let mut invalid = published.clone();
         invalid.name = "Unconfirmed".into();
         assert!(store
