@@ -404,6 +404,10 @@ mod tests {
         );
         // Only the whole body is a link.
         shared.current.text = Some(format!("see dyapp-profile:1:{peer}").into_bytes());
+        assert_eq!(MessageView::from(shared.clone()).shared_peer, None);
+        shared.current.text = Some(format!("dyapp-profile:1:{}é", &peer[..62]).into_bytes());
+        assert_eq!(MessageView::from(shared.clone()).shared_peer, None);
+        shared.current.text = Some(format!("dyapp-profile:1:{peer}a").into_bytes());
         assert_eq!(MessageView::from(shared).shared_peer, None);
     }
 
