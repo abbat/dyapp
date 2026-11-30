@@ -25,6 +25,7 @@ extension ChatsUITests {
         XCTAssertTrue(request.waitForExistence(timeout: 30), app.debugDescription)
         reveal(request, in: app).tap()
         XCTAssertTrue(app.staticTexts["msg-sticker-pack-saved"].waitForExistence(timeout: 150))
+        attachStickerState("sticker-pack-saved", in: app)
         sendSavedSticker(app)
         XCTAssertTrue(
             shownText("Sticker received by peer", in: app).waitForExistence(timeout: 150),
@@ -34,11 +35,14 @@ extension ChatsUITests {
 
     private func sendSavedSticker(_ app: XCUIApplication) {
         reveal(app.buttons["chat-sticker-picker"], in: app).tap()
-        for label in ["Android native cats", "\u{1F63A} Android native cats"] {
-            let choice = app.buttons[label]
-            XCTAssertTrue(choice.waitForExistence(timeout: 30), app.debugDescription)
-            reveal(choice, in: app).tap()
-        }
+        let pack = app.buttons["Android native cats"]
+        XCTAssertTrue(pack.waitForExistence(timeout: 30), app.debugDescription)
+        reveal(pack, in: app).tap()
+        let sticker = app.buttons["\u{1F63A} Android native cats"]
+        XCTAssertTrue(sticker.waitForExistence(timeout: 30), app.debugDescription)
+        reveal(sticker, in: app)
+        attachStickerState("sticker-pack-picker", in: app)
+        sticker.tap()
     }
 
     private func removeSavedPack(_ app: XCUIApplication) {
@@ -48,6 +52,7 @@ extension ChatsUITests {
         let remove = app.buttons["sticker-manager-remove"]
         reveal(remove, in: app)
         guard ready(remove) else { return }
+        attachStickerState("sticker-pack-manager", in: app)
         let label = remove.label
         remove.tap()
         let confirm = app.buttons.matching(
@@ -57,5 +62,12 @@ extension ChatsUITests {
         confirm.tap()
         waitGone(remove, in: app)
         XCTAssertTrue(app.buttons["sticker-import"].exists)
+    }
+
+    private func attachStickerState(_ name: String, in app: XCUIApplication) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 }
