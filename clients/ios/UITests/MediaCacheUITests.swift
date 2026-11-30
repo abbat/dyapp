@@ -9,7 +9,9 @@ extension ChatsUITests {
 
     func testMediaCacheBudgetAndClearInRussian() {
         assertMediaCacheSettings(
-            language: "ru", locale: "ru_RU", cancel: "Отмена", confirm: "Применить"
+            language: "ru", locale: "ru_RU",
+            cancel: "\u{41e}\u{442}\u{43c}\u{435}\u{43d}\u{430}",
+            confirm: "\u{41f}\u{440}\u{438}\u{43c}\u{435}\u{43d}\u{438}\u{442}\u{44c}"
         )
     }
 
