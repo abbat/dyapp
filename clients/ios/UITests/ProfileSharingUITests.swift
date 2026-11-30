@@ -91,7 +91,7 @@ extension ChatsUITests {
             "\(language)-empty", app: app, element: empty, configuration: configuration)
         reveal(app.buttons["view-back"], in: app, above: true).tap()
         XCTAssertTrue(cards.firstMatch.waitForExistence(timeout: 30))
-        cards.firstMatch.tap()
+        reveal(cards.firstMatch, in: app, fullyVisible: true).tap()
         XCTAssertTrue(app.buttons["view-back"].waitForExistence(timeout: 30), app.debugDescription)
         let share = reveal(app.buttons["view-share"], in: app)
         share.tap()
