@@ -22,6 +22,47 @@ SPEC.loader.exec_module(APPLE)
 
 
 class IosEvidence(unittest.TestCase):
+    def test_sticker_export_requires_all_states_in_both_languages(
+        self,
+    ) -> None:
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        with TemporaryDirectory(dir=build) as temporary:
+            reports = Path(temporary)
+
+            def export(arguments: list[str], _log: Path) -> None:
+                directory = Path(
+                    arguments[arguments.index("--output-path") + 1]
+                )
+                directory.mkdir()
+                language = directory.name.rsplit("-", 1)[1]
+                entries = []
+                for state in ("saved", "picker", "manager"):
+                    if (language, state) == ("ru", "manager"):
+                        continue
+                    name = f"{state}.png"
+                    (directory / name).write_bytes(b"\x89PNG\r\n\x1a\n")
+                    exported = f"sticker-pack-{state}-{language}_0_1.png"
+                    entries.append(
+                        {
+                            "exportedFileName": name,
+                            "suggestedHumanReadableName": exported,
+                        }
+                    )
+                (directory / "manifest.json").write_text(
+                    json.dumps([{"attachments": entries}])
+                )
+
+            with (
+                patch.object(APPLE, "run", side_effect=export),
+                self.assertRaisesRegex(
+                    RuntimeError, "sticker-pack-manager-ru"
+                ),
+            ):
+                APPLE.export_sticker_evidence(
+                    reports, reports, reports / "test.xcresult"
+                )
+
     def test_shards_preserve_the_isolated_chat_case(self) -> None:
         chats = "DYAppUITests/ChatsUITests"
         incoming = APPLE.IOS_ISOLATED_TESTS["incoming-profile-view"]
