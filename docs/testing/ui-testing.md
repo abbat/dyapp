@@ -2385,6 +2385,7 @@ Linux CI sets this variable for the EN/RU smoke runs and includes their PNG file
 The desktop file-slot smoke imports a fixture pack and reopens it. It temporarily moves the
 fixture sealing key to verify that native readback refuses access and leaves the key absent,
 then restores the original key and checks readback under the same identity.
+The Windows smoke also exercises import and restart in Russian with a fresh file-slot profile.
 
 The shared sticker smoke captures `stickers-import-confirmation` after checking that the saved
 notice is visible and the initial hint is hidden.

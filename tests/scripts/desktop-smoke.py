@@ -928,6 +928,18 @@ class DesktopSmoke:
                     (self.legacy if mode == "file" else self.mixed)(
                         profile, peer_id
                     )
+        if flows and sys.platform == "win32":
+            with tempfile.TemporaryDirectory(dir=self.reports) as profile:
+                flags = ["--ui-test-file", "--ui-test-ru"]
+                peer_id = self.case("ru-sticker-create", flags, profile)
+                for step in ("import", "restart"):
+                    reopened = self.case(
+                        f"ru-sticker-{step}",
+                        [*flags, f"--ui-test-step=sticker-{step}"],
+                        profile,
+                    )
+                    if reopened != peer_id:
+                        raise RuntimeError("Russian sticker identity changed")
 
     def network_flows(self, flows: bool) -> None:
         if flows:
