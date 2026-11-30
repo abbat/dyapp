@@ -208,7 +208,10 @@ def validate_ios_attachments(directory: Path, language: str) -> dict[str, str]:
         geometry = evidence_file(
             directory, manifest, f"{name}-geometry", ".txt"
         )
-        if not geometry.read_text().startswith("element="):
+        receipt = geometry.read_text().rstrip()
+        if not receipt.startswith("element=") or not receipt.endswith(
+            " actualTextSize=accessibility-medium"
+        ):
             raise RuntimeError(f"Invalid geometry attachment: {name}")
         for attachment in (png, geometry):
             digests[attachment.name] = hashlib.sha256(

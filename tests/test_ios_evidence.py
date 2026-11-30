@@ -188,7 +188,11 @@ class IosEvidence(unittest.TestCase):
                 stem = f"ios-profile-share-en-{state}"
                 for name, suffix, content in (
                     (stem, ".png", b"\x89PNG\r\n\x1a\n"),
-                    (f"{stem}-geometry", ".txt", b"element=(0, 0, 20, 20)"),
+                    (
+                        f"{stem}-geometry",
+                        ".txt",
+                        b"element=20x20 actualTextSize=accessibility-medium",
+                    ),
                 ):
                     exported = f"{index}{suffix}"
                     token = "1"
@@ -208,6 +212,14 @@ class IosEvidence(unittest.TestCase):
             self.assertEqual(
                 set(digests), {"0.png", "0.txt", "1.png", "1.txt"}
             )
+            geometry = directory / "0.txt"
+            receipt = geometry.read_bytes()
+            geometry.write_bytes(
+                b"element=(0, 0, 20, 20) requested=accessibility-medium"
+            )
+            with self.assertRaisesRegex(RuntimeError, "Invalid geometry"):
+                APPLE.validate_ios_attachments(directory, "en")
+            geometry.write_bytes(receipt)
             with self.assertRaisesRegex(
                 RuntimeError, "ios-profile-share-ru-eligible-target"
             ):
