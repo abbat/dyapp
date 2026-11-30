@@ -103,6 +103,34 @@ impl ChatSession {
         self.publish_prepared_profile(session, attempt)
     }
 
+    /// Return the ID of the saved publication for this identity.
+    ///
+    /// # Errors
+    /// Returns session lock or storage errors.
+    pub fn pending_publication_id(&self) -> Result<Option<Vec<u8>>, CoreError> {
+        let session = self.session.lock().map_err(failed)?;
+        session
+            .store()
+            .pending_profile_publication()
+            .map(|job| job.map(|(id, _, _)| id.to_vec()))
+            .map_err(failed)
+    }
+
+    /// Cancel the selected publication if dispatch has not been recorded.
+    ///
+    /// # Errors
+    /// Returns invalid ID, session lock or storage errors.
+    pub fn cancel_pending_publication(&self, id: Vec<u8>) -> Result<bool, CoreError> {
+        let id = id
+            .try_into()
+            .map_err(|_| CoreError::Failed("invalidPublicationId".into()))?;
+        let session = self.session.lock().map_err(failed)?;
+        session
+            .store()
+            .cancel_pending_profile_publication(id)
+            .map_err(failed)
+    }
+
     /// Continue the saved publication for this identity when its consent still applies.
     ///
     /// # Errors
