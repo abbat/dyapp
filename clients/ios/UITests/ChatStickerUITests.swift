@@ -2,11 +2,20 @@ import XCTest
 
 extension ChatsUITests {
     func testReceivedStickerPackCanBeSavedAndSentBack() throws {
+        try checkStickerExchange(language: "en", locale: "en_US")
+    }
+
+    func testReceivedStickerPackCanBeSavedAndSentBackInRussian() throws {
+        try checkStickerExchange(language: "ru", locale: "ru_RU")
+    }
+
+    private func checkStickerExchange(language: String, locale: String) throws {
         let fixture = try XCTUnwrap(
             Bundle(for: Self.self).url(forResource: "sticker-pack", withExtension: "tar"))
         let app = XCUIApplication()
         app.launchArguments = [
             "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)", "--ui-test-chat-peer",
+            "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
         ]
         app.launchEnvironment["DYAPP_UI_TEST_STICKER_PACK"] = try Data(contentsOf: fixture)
             .base64EncodedString()
@@ -66,7 +75,8 @@ extension ChatsUITests {
 
     private func attachStickerState(_ name: String, in app: XCUIApplication) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
-        attachment.name = name
+        let language = app.launchArguments.contains("(ru)") ? "ru" : "en"
+        attachment.name = "\(name)-\(language)"
         attachment.lifetime = .keepAlways
         add(attachment)
     }
