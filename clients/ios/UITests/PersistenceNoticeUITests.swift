@@ -21,6 +21,7 @@
             createIdentity(app)
             let acknowledge = app.buttons["identity-persistence-ack"]
             guard ready(acknowledge) else { return }
+            let peer = shownPeerId(app)
             let frame = acknowledge.frame
             XCTAssertTrue(!frame.isEmpty && app.frame.contains(frame))
             let stem = "identity-persistence-\(language)"
@@ -38,7 +39,7 @@
             let dismissed = XCTNSPredicateExpectation(
                 predicate: NSPredicate(format: "exists == false"), object: acknowledge)
             XCTAssertEqual(XCTWaiter.wait(for: [dismissed], timeout: 15), .completed)
-            XCTAssertTrue(app.staticTexts["peer-id"].exists)
+            XCTAssertEqual(shownPeerId(app), peer)
         }
     }
 #endif
