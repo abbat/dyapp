@@ -31,6 +31,19 @@ final class NativeMediaCacheTests: XCTestCase {
             XCTAssertTrue(pending.confirmationRequired)
             XCTAssertEqual(pending.settings.state.usedBytes, UInt64(bytes.count))
             XCTAssertEqual(try Data(contentsOf: original), bytes)
+
+            let unexpected = folder.appendingPathComponent("unexpected", isDirectory: true)
+            try FileManager.default.createDirectory(at: unexpected, withIntermediateDirectories: false)
+            XCTAssertThrowsError(try session.changeMediaCache(edit: .clear, confirmed: true)) {
+                error in
+                guard case ChatMediaCacheError.Failed = error else {
+                    return XCTFail("Expected a typed cache backend failure, got \(error)")
+                }
+            }
+            XCTAssertThrowsError(try session.mediaCacheSettings())
+            try FileManager.default.removeItem(at: unexpected)
+            XCTAssertEqual(try session.mediaCacheSettings().state.usedBytes, UInt64(bytes.count))
+
             let cleared = try session.changeMediaCache(edit: .clear, confirmed: true)
             XCTAssertFalse(cleared.confirmationRequired)
             XCTAssertEqual(cleared.settings.state.usedBytes, 0)
