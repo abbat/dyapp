@@ -2647,8 +2647,9 @@ in `android-check-output`, including evidence collected after a test failure.
 
 ## Native CI suites (iOS, macOS, Windows)
 
-The shared desktop search smoke checks that the employer visibility notice is visible and
-localized, and waits for search completion in each employer mode before checking the result count.
+The shared desktop search smoke publishes a fixture with a company, checks the localized
+visibility notice and waits for each employer search to complete. It verifies both matching
+and nonmatching company names, including case and whitespace normalization.
 
 The iOS originals-cache settings scenario edits the budget via visible native controls in English
 and Russian, waits for the saved value, cancels the clear prompt and verifies the budget on

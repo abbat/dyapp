@@ -287,6 +287,25 @@ def signed_profile_payload(record_hex: "str") -> "bytes":
     return fields[2]
 
 
+def seed_employer(storage: Path) -> None:
+    # Profile.company is protobuf string field 29. Seed the closed fixture
+    # store; the app still publishes and signs the draft through its UI.
+    slot = (storage / "active-profile").read_text().strip()
+    database = storage / "profiles" / slot / "client.db"
+    with contextlib.closing(sqlite3.connect(database)) as db, db:
+        row = db.execute(
+            "SELECT `value` FROM `settings` WHERE `key` = ?", ("profile_draft",)
+        ).fetchone()
+        if row is None:
+            raise RuntimeError("Employer fixture requires a saved draft")
+        company = b"Acme Corp"
+        field = bytes((0xEA, 0x01, len(company))) + company
+        db.execute(
+            "UPDATE `settings` SET `value` = ? WHERE `key` = ?",
+            (bytes(row[0]) + field, "profile_draft"),
+        )
+
+
 def check_profile_readback(
     node: Path,
     seed: str,

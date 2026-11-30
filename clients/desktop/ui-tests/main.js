@@ -492,10 +492,16 @@ const checkEmployerFilter = async () => {
     notice.textContent !== appApi.strings['search.employerNotice']
   )
     throw new Error('Local-only employer visibility notice is missing');
-  company.value = 'Unlisted employer';
   try {
-    for (const [mode, count] of [['any', 1], ['same', 0], ['exclude', 1]]) {
+    for (const [mode, text, count] of [
+      ['any', 'Unlisted employer', 1],
+      ['same', ' acme  corp ', 1],
+      ['same', 'Unlisted employer', 0],
+      ['exclude', 'Unlisted employer; ACME CORP', 0],
+      ['exclude', 'Unlisted employer', 1],
+    ]) {
       choice.value = mode;
+      company.value = text;
       if (choice.value !== mode) throw new Error(`Employer mode unavailable: ${mode}`);
       const previousSearch = appApi.searchDone;
       byId('run-search').click();

@@ -580,6 +580,7 @@ class DesktopSmoke:
         env: Mapping[str, str],
         storage: Path,
     ) -> None:
+        native.seed_employer(storage)
         published = self.case(
             "profile-publish-retry",
             [*file, "--ui-test-step=profile-publish-retry"],
