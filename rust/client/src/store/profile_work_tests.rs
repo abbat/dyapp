@@ -11,6 +11,32 @@ fn solve(store: &mut Store, identity: &Identity, bits: u32) {
 }
 
 #[test]
+fn each_step_checks_the_current_draft_before_advancing_work() {
+    let test_dir = dyapp_test_support::test_dir().unwrap();
+    let identity = owner();
+    let path = test_dir.path().join("client-1.db");
+    let mut worker = Store::open(&path, &identity).unwrap();
+    let mut editor = Store::open(&path, &identity).unwrap();
+    let today = CivilDate::new(2025, 1, 1).unwrap();
+    let first = worker
+        .prepare_eligible_profile_work(&identity, 257, 2, true, today)
+        .unwrap()
+        .unwrap();
+    editor
+        .update_profile_draft(|draft| {
+            draft.birth_year = Some(2010);
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(worker.commit_profile_work(&first).unwrap().next_nonce, 2);
+    assert!(matches!(
+        worker.prepare_eligible_profile_work(&identity, 257, 2, true, today),
+        Ok(Err(Block::Underage))
+    ));
+    assert_eq!(worker.profile_work_status(257).unwrap().next_nonce, 2);
+}
+
+#[test]
 fn prepared_work_preserves_fields_and_photos_and_does_not_acquire_the_writer() {
     let test_dir = dyapp_test_support::test_dir().unwrap();
     let (path, identity) = (test_dir.path().join("client-1.db"), owner());

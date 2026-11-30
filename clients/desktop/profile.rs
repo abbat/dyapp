@@ -394,12 +394,11 @@ pub fn solve(
     bits: u32,
 ) -> Result<(), String> {
     let mut store = open(dir, identity)?;
-    let draft = stored(&store)?;
-    publish::check(&draft, attested, today()?).map_err(blocked)?;
     loop {
         let work = store
-            .prepare_profile_work(identity, bits, WORK_STEP_TRIES)
-            .map_err(|e| e.to_string())?;
+            .prepare_eligible_profile_work(identity, bits, WORK_STEP_TRIES, attested, today()?)
+            .map_err(|e| e.to_string())?
+            .map_err(blocked)?;
         let progress = store
             .commit_profile_work(&work)
             .map_err(|e| e.to_string())?;

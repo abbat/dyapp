@@ -1,6 +1,8 @@
 //! Proof search cursors are not proofs: never pair a resume nonce with an earlier claim.
 use super::{profile_draft, Error, Store};
+use crate::publish::{self, Block};
 use dyapp_identity::Identity;
+use dyapp_profile::{CivilDate, Profile};
 use rusqlite::{params, Connection, OptionalExtension};
 
 /// A core-computed step, bound to its identity and target. Only this module creates one.
@@ -67,11 +69,40 @@ impl Store {
         bits: u32,
         tries: u64,
     ) -> Result<ProfileWork, Error> {
+        let draft = self.profile_draft()?.unwrap_or_default();
+        self.prepare_work_from(identity, bits, tries, &draft)
+    }
+
+    /// Check eligibility and prepare work from the same saved draft snapshot.
+    ///
+    /// # Errors
+    /// Returns draft, cursor or database failures, or the eligibility refusal in the inner result.
+    pub fn prepare_eligible_profile_work(
+        &self,
+        identity: &Identity,
+        bits: u32,
+        tries: u64,
+        attested: bool,
+        today: CivilDate,
+    ) -> Result<Result<ProfileWork, Block>, Error> {
+        let draft = self.profile_draft()?.unwrap_or_default();
+        if let Err(block) = publish::check(&draft, attested, today) {
+            return Ok(Err(block));
+        }
+        self.prepare_work_from(identity, bits, tries, &draft).map(Ok)
+    }
+
+    fn prepare_work_from(
+        &self,
+        identity: &Identity,
+        bits: u32,
+        tries: u64,
+        draft: &Profile,
+    ) -> Result<ProfileWork, Error> {
         let owner = identity.peer_id();
         if owner != self.owner_peer_id {
             return Err(Error::WrongIdentity);
         }
-        let draft = self.profile_draft()?.unwrap_or_default();
         let (nonce, proof_bits) = if draft.pow_bits >= bits {
             (draft.pow_nonce, Some(draft.pow_bits))
         } else {

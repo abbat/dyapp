@@ -859,6 +859,10 @@ remain in their existing layers; these defaults do not change node quotas or rep
 
 ## Shared profile editor policy
 
+Mobile and desktop proof workers check the 18+ gate on the same saved draft
+snapshot they use to prepare each proof step. The shared store merges completed
+proof progress into the latest draft in a short transaction.
+
 `dyapp_client::profile_editor` validates editable fields with stable draft errors and separately
 applies normalized fields to an existing `dyapp_profile::Profile`. It trims name/about, clears
 seeking fields for not-looking, and preserves proof progress, photos, devices and all other

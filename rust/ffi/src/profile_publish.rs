@@ -23,11 +23,15 @@ pub(crate) fn block_at(
 ) -> Option<&'static str> {
     publish::check(profile, attested, today)
         .err()
-        .map(|block| match block {
-            Block::NotAttested => "notAttested",
-            Block::InvalidBirthDate => "invalidBirthDate",
-            Block::Underage => "underage",
-        })
+        .map(block_code)
+}
+
+fn block_code(block: Block) -> &'static str {
+    match block {
+        Block::NotAttested => "notAttested",
+        Block::InvalidBirthDate => "invalidBirthDate",
+        Block::Underage => "underage",
+    }
 }
 
 /// Return a stable blocking reason, or none if this identity's saved draft is publishable today.
@@ -145,10 +149,6 @@ impl ProfileSolve {
         let path = database(&self.dir)?.join("client.db");
         let mut store = Store::open(&path, &self.key.identity)
             .map_err(|error| CoreError::Failed(error.to_string()))?;
-        let draft = store
-            .profile_draft()
-            .map_err(|error| CoreError::Failed(error.to_string()))?
-            .unwrap_or_default();
         if self.cancelled.load(Ordering::Acquire) {
             let status = store
                 .profile_work_status(bits)
@@ -159,12 +159,16 @@ impl ProfileSolve {
                 next_nonce: status.next_nonce,
             });
         }
-        if let Some(reason) = block_at(&draft, attested, today()?) {
-            return Err(CoreError::Failed(format!("blocked: {reason}")));
-        }
         let work = store
-            .prepare_profile_work(&self.key.identity, bits, WORK_STEP_TRIES)
-            .map_err(|error| CoreError::Failed(error.to_string()))?;
+            .prepare_eligible_profile_work(
+                &self.key.identity,
+                bits,
+                WORK_STEP_TRIES,
+                attested,
+                today()?,
+            )
+            .map_err(|error| CoreError::Failed(error.to_string()))?
+            .map_err(|block| CoreError::Failed(format!("blocked: {}", block_code(block))))?;
         let progress = store
             .commit_profile_work(&work)
             .map_err(|error| CoreError::Failed(error.to_string()))?;
