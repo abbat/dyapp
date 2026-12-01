@@ -91,7 +91,10 @@ impl ChatSession {
                 validate_publication_attempt(&saved, attested)?;
                 return self.publish_prepared_profile(session, saved);
             }
-            if !store.cancel_pending_profile_publication(id).map_err(failed)? {
+            if !store
+                .cancel_pending_profile_publication(id)
+                .map_err(failed)?
+            {
                 return Err(CoreError::Failed("publicationSuperseded".into()));
             }
         }

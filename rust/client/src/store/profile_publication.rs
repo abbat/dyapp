@@ -250,7 +250,10 @@ impl Store {
             return Err(Error::ProfileCompletionSuperseded);
         }
         let mut request = published.clone();
-        request.version = request.version.checked_sub(1).ok_or(Error::InvalidSetting)?;
+        request.version = request
+            .version
+            .checked_sub(1)
+            .ok_or(Error::InvalidSetting)?;
         let attempt = ProfilePublication {
             owner: self.owner_peer_id.clone(),
             baseline: Some(reviewed),

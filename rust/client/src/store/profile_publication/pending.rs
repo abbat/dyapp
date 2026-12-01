@@ -237,8 +237,14 @@ mod tests {
             store.profile_publication_dispatch(id).unwrap().as_deref(),
             Some(signed.as_slice())
         );
-        assert_eq!(store.matching_dispatch(&attempt, &signed).unwrap(), Some(id));
-        assert_eq!(store.matching_dispatch(&attempt, b"different").unwrap(), None);
+        assert_eq!(
+            store.matching_dispatch(&attempt, &signed).unwrap(),
+            Some(id)
+        );
+        assert_eq!(
+            store.matching_dispatch(&attempt, b"different").unwrap(),
+            None
+        );
         assert!(!store.cancel_pending_profile_publication(id).unwrap());
         assert!(!store
             .record_profile_publication_dispatch(id, &signed)
