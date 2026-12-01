@@ -52,6 +52,7 @@ pub use profile_views::ReceivedProfileView;
 mod profile_work;
 pub use profile_work::{ProfileWork, ProfileWorkResult};
 pub mod read_projection;
+mod reactions;
 mod reads;
 mod search_projection;
 mod search_publish;
@@ -140,6 +141,7 @@ fn create_schema(db: &mut Connection, identity: &Identity) -> Result<(), Error> 
         conversations::SCHEMA,
         groups::SCHEMA,
         messages::SCHEMA,
+        reactions::SCHEMA,
         peers::SCHEMA,
         presence::SCHEMA,
         reads::SCHEMA,

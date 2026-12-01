@@ -271,6 +271,8 @@ These are the logical tables. Exact SQL and indexes belong to the storage implem
 | `chat_group_mentions` | Reserved, not used by code yet: messages that mention or answer the owner, with an unread flag | Keyed like `chat_messages`; removed with the message and by Clear chat. |
 | `chat_group_events` | Reserved, not used by code yet: system feed lines such as a member added or a name changed | Placed in the feed after the message with `after_arrival`, then by local order; Clear chat removes them. |
 | `mls_group_state` | Reserved, not used by code yet: sealed MLS state of one large group with a revision | Sealed with the `mls_state` key, bound to `(group ID, revision)`. |
+| `chat_reactions` | Reserved, not used by code yet. Stores per-reactor emoji, operation freshness, removal tombstones and local unread and delivery status. | Targets are live text or attachments. The primary key indexes the message, reactor and emoji. Removing or clearing the target removes its reactions. |
+| `reaction_recents` | Reserved, not used by code yet. Stores emoji and their last-used HLC. | Both reaction tables accept 1–64 UTF-8 bytes per emoji. Reactions are planned as MLS chat operations carried by the existing signal envelope class with the current bootstrap schema. |
 | `read_marks` | Per chat group and peer, the latest peer text a read receipt was sent for and the latest own text the peer has read | Order is `chat_messages` row order; a mark only moves forward, and a receipt from a blocked peer or naming an unknown text is dropped ([read receipts](read-receipts.md)). |
 
 `send_profile_views` defaults to false when absent; `send_presence` (presence audience: on is
