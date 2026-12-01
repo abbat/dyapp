@@ -1,7 +1,9 @@
 # Linux contact QR camera capture
 
 **Status: implemented, pending native CI and a real Debian 12 camera check.**
-The PNG/JPEG import and live camera paths share the bounded QR validator.
+The PNG/JPEG import and live camera paths share the bounded QR validator. It checks grayscale
+frames against the 768-pixel side limit and exact byte count before calling quircs 0.10.3. A decoder
+panic returns the same unreadable status as a frame the decoder cannot read.
 Neither sets a verified mark by itself.
 
 ## Decision and evidence

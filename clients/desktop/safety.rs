@@ -75,30 +75,33 @@ fn scan_frame(
     }
     let expected = dyapp_identity::safety::qr_payload_for_peer_ids(theirs, mine)
         .ok_or_else(|| "invalid Peer ID".to_owned())?;
-    let mut decoder = quircs::Quirc::default();
-    let mut result = None;
-    for code in decoder.identify(width, height, pixels) {
-        if result.is_some() {
-            return Ok("multiple");
+    let status = std::panic::catch_unwind(|| {
+        let mut decoder = quircs::Quirc::default();
+        let mut result = None;
+        for code in decoder.identify(width, height, pixels) {
+            if result.is_some() {
+                return "multiple";
+            }
+            let status = match code.ok().and_then(|code| code.decode().ok()) {
+                None => "unreadable",
+                Some(data)
+                    if data.payload.len() != expected.len()
+                        || data.payload.first() != expected.first() =>
+                {
+                    "invalid"
+                }
+                Some(data)
+                    if dyapp_identity::safety::qr_matches_peer_ids(&data.payload, mine, theirs) =>
+                {
+                    "matched"
+                }
+                Some(_) => "foreign",
+            };
+            result = Some(status);
         }
-        let status = match code.ok().and_then(|code| code.decode().ok()) {
-            None => "unreadable",
-            Some(data)
-                if data.payload.len() != expected.len()
-                    || data.payload.first() != expected.first() =>
-            {
-                "invalid"
-            }
-            Some(data)
-                if dyapp_identity::safety::qr_matches_peer_ids(&data.payload, mine, theirs) =>
-            {
-                "matched"
-            }
-            Some(_) => "foreign",
-        };
-        result = Some(status);
-    }
-    Ok(result.unwrap_or("notFound"))
+        result.unwrap_or("notFound")
+    });
+    Ok(status.unwrap_or("unreadable"))
 }
 
 /// Decodes one bounded grayscale frame against the active identity and selected contact.
