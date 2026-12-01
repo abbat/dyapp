@@ -125,6 +125,13 @@ impl ProfilePublicationOutcome {
     }
 }
 
+fn same_review(reviewed: &Profile, request: &Profile) -> bool {
+    let mut reviewed = reviewed.clone();
+    reviewed.pow_nonce = request.pow_nonce;
+    reviewed.pow_bits = request.pow_bits;
+    reviewed == *request
+}
+
 impl Store {
     // Ordinary observation/listing clocks only; editable and hidden search versions are separate.
     pub(crate) fn ordinary_profile_floor(&self) -> Result<u64, Error> {
@@ -188,7 +195,7 @@ impl Store {
         Ok(saved)
     }
 
-    /// Prepare a saved publication only if the reviewed draft and visibility still match.
+    /// Prepare a saved publication for dispatch or for reconciliation of an existing dispatch.
     ///
     /// Proof progress may change while the reviewed public fields stay the same.
     ///
@@ -199,22 +206,31 @@ impl Store {
         identity: &Identity,
         job_id: [u8; 16],
     ) -> Result<Option<ProfilePublication>, Error> {
+        self.prepare_pending_publication(identity, job_id, true)
+    }
+
+    fn prepare_pending_publication(
+        &self,
+        identity: &Identity,
+        job_id: [u8; 16],
+        reconcile_dispatched: bool,
+    ) -> Result<Option<ProfilePublication>, Error> {
         if identity.peer_id() != self.owner_peer_id {
             return Err(Error::WrongIdentity);
         }
         let snapshot = Transaction::new_unchecked(&self.db, TransactionBehavior::Deferred)?;
-        let Some((id, mut reviewed, hidden)) = self.pending_profile_publication()? else {
+        let Some((id, reviewed, hidden)) = self.pending_profile_publication()? else {
             return Ok(None);
         };
         let mut prepared = self.profile_publication_snapshot()?;
         prepared.pending_job = Some(job_id);
-        reviewed.pow_nonce = prepared.request.pow_nonce;
-        reviewed.pow_bits = prepared.request.pow_bits;
+        let review_matches = hidden == prepared.hidden && same_review(&reviewed, &prepared.request);
+        let dispatched = reconcile_dispatched && self.profile_publication_dispatch(id)?.is_some();
+        if dispatched && !review_matches {
+            prepared.request = reviewed;
+        }
         snapshot.commit()?;
-        Ok(
-            (id == job_id && hidden == prepared.hidden && reviewed == prepared.request)
-                .then_some(prepared),
-        )
+        Ok((id == job_id && (review_matches || dispatched)).then_some(prepared))
     }
 
     /// Reconcile an exact, verified node readback after a restart.
@@ -330,9 +346,21 @@ impl Store {
         let Some(id) = attempt.pending_job else {
             return Ok(());
         };
-        self.prepare_pending_profile_publication(identity, id)?
+        self.prepare_pending_publication(identity, id, false)?
             .map(|_| ())
             .ok_or(Error::ProfileCompletionSuperseded)
+    }
+
+    pub(crate) fn matching_dispatch(
+        &self,
+        attempt: &ProfilePublication,
+        signed: &[u8],
+    ) -> Result<Option<[u8; 16]>, Error> {
+        let Some(id) = attempt.pending_job else {
+            return Ok(None);
+        };
+        let dispatch = self.profile_publication_dispatch(id)?;
+        Ok((dispatch.as_deref() == Some(signed)).then_some(id))
     }
 
     pub(crate) fn record_pending_dispatch(

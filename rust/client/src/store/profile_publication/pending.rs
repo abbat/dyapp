@@ -237,6 +237,8 @@ mod tests {
             store.profile_publication_dispatch(id).unwrap().as_deref(),
             Some(signed.as_slice())
         );
+        assert_eq!(store.matching_dispatch(&attempt, &signed).unwrap(), Some(id));
+        assert_eq!(store.matching_dispatch(&attempt, b"different").unwrap(), None);
         assert!(!store.cancel_pending_profile_publication(id).unwrap());
         assert!(!store
             .record_profile_publication_dispatch(id, &signed)
@@ -272,6 +274,15 @@ mod tests {
             Some((id, reviewed, false))
         );
         store.save_profile_draft(&changed).unwrap();
+        let recovery = store
+            .prepare_pending_profile_publication(&identity, id)
+            .unwrap()
+            .unwrap();
+        assert_ne!(recovery.draft().name, changed.name);
+        assert!(matches!(
+            store.check_pending_publication(&identity, &recovery),
+            Err(Error::ProfileCompletionSuperseded)
+        ));
         store
             .reconcile_pending_publication(&identity, id, &published)
             .unwrap();

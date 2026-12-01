@@ -20,6 +20,14 @@ pub(super) async fn send_prepared(
 ) -> Result<ProfilePublicationOutcome, Failure> {
     let mut next = store.profile_publication_record(identity, attempt)?;
     let observed = condition::newest(node, identity, scores).await?;
+    if let Some((record, profile)) = observed.as_ref() {
+        if let Some(id) = store.matching_dispatch(attempt, &record.encode_to_vec())? {
+            let staged = photos::prepare(store, node, identity, profile, scores).await?;
+            photos::finish(store, node, identity, staged, profile, scores).await?;
+            return Ok(store.reconcile_pending_publication(identity, id, profile)?);
+        }
+    }
+    store.check_pending_publication(identity, attempt)?;
     let held = observed.as_ref().map(|(_, profile)| profile);
     if let Some(held) = condition::foreign_source(store, identity, attempt, held, &next)? {
         if matches!(foreign, ForeignDraft::Import) {
