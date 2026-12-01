@@ -199,15 +199,7 @@ mod tests {
             ..reviewed.clone()
         };
         store.save_profile_draft(&progressed).unwrap();
-        let attempt = store
-            .prepare_pending_profile_publication(&identity, id)
-            .unwrap()
-            .unwrap();
-        assert!(store.cancel_pending_profile_publication(id).unwrap());
-        assert!(matches!(
-            store.check_pending_publication(&identity, &attempt),
-            Err(Error::ProfileCompletionSuperseded)
-        ));
+        check_cancelled_attempt(&store, &identity, id);
         let id = [2; 16];
         assert!(store
             .save_pending_profile_publication(id, &reviewed, false)
@@ -233,67 +225,119 @@ mod tests {
         assert_eq!(store.profile_publication_dispatch([3; 16]).unwrap(), None);
         drop(store);
         let store = Store::open(&dir.path().join("client.db"), &identity).unwrap();
-        assert_eq!(
-            store.profile_publication_dispatch(id).unwrap().as_deref(),
-            Some(signed.as_slice())
-        );
-        assert_eq!(
-            store.pending_dispatch(&attempt).unwrap(),
-            Some((id, signed.clone()))
-        );
-        assert!(!store.cancel_pending_profile_publication(id).unwrap());
-        assert!(!store
-            .record_profile_publication_dispatch(id, &signed)
-            .unwrap());
+        check_reopened_dispatch(&store, &attempt, id, &signed);
         let changed = Profile {
             name: "Edited during dispatch".into(),
             ..progressed.clone()
         };
-        store.save_profile_draft(&changed).unwrap();
-        assert!(matches!(
-            store.record_pending_dispatch(&attempt, &signed),
-            Err(Error::ProfileCompletionSuperseded)
-        ));
-        store.save_profile_draft(&progressed).unwrap();
-        store.record_pending_dispatch(&attempt, &signed).unwrap();
-        assert!(matches!(
-            store.record_pending_dispatch(&attempt, b"different"),
-            Err(Error::ProfileCompletionSuperseded)
-        ));
-        let mut wrong_condition = published.clone();
-        wrong_condition.previous = Some(dyapp_profile::ProfileCondition::observed(None).unwrap());
-        assert!(matches!(
-            store.commit_profile_publication(&identity, &attempt, &wrong_condition, false),
-            Err(Error::ProfileCompletionSuperseded)
-        ));
-        let mut invalid = published.clone();
-        invalid.name = "Unconfirmed".into();
-        assert!(store
-            .commit_profile_publication(&identity, &attempt, &invalid, false)
-            .is_err());
+        check_dispatch_conflicts(
+            &store,
+            &identity,
+            &attempt,
+            &signed,
+            &changed,
+            &progressed,
+            &published,
+        );
         assert_eq!(
             store.pending_profile_publication().unwrap(),
             Some((id, reviewed, false))
         );
-        store.save_profile_draft(&changed).unwrap();
+        check_reconciliation(&store, &identity, &attempt, id, &published, &changed);
+    }
+
+    fn check_reconciliation(
+        store: &Store,
+        identity: &Identity,
+        attempt: &super::super::ProfilePublication,
+        id: [u8; 16],
+        published: &Profile,
+        changed: &Profile,
+    ) {
+        store.save_profile_draft(changed).unwrap();
         let recovery = store
-            .prepare_pending_profile_publication(&identity, id)
+            .prepare_pending_profile_publication(identity, id)
             .unwrap()
             .unwrap();
         assert_ne!(recovery.draft().name, changed.name);
         assert!(matches!(
-            store.check_pending_publication(&identity, &recovery),
+            store.check_pending_publication(identity, &recovery),
             Err(Error::ProfileCompletionSuperseded)
         ));
         store
-            .reconcile_pending_publication(&identity, id, &published)
+            .reconcile_pending_publication(identity, id, published)
             .unwrap();
         assert_eq!(store.profile_draft().unwrap().unwrap().name, changed.name);
         assert_eq!(store.pending_profile_publication().unwrap(), None);
         assert_eq!(store.profile_publication_dispatch(id).unwrap(), None);
         assert!(matches!(
-            store.check_pending_publication(&identity, &attempt),
+            store.check_pending_publication(identity, attempt),
             Err(Error::ProfileCompletionSuperseded)
         ));
+    }
+
+    fn check_cancelled_attempt(store: &Store, identity: &Identity, id: [u8; 16]) {
+        let attempt = store
+            .prepare_pending_profile_publication(identity, id)
+            .unwrap()
+            .unwrap();
+        assert!(store.cancel_pending_profile_publication(id).unwrap());
+        assert!(matches!(
+            store.check_pending_publication(identity, &attempt),
+            Err(Error::ProfileCompletionSuperseded)
+        ));
+    }
+
+    fn check_reopened_dispatch(
+        store: &Store,
+        attempt: &super::super::ProfilePublication,
+        id: [u8; 16],
+        signed: &[u8],
+    ) {
+        assert_eq!(
+            store.profile_publication_dispatch(id).unwrap().as_deref(),
+            Some(signed)
+        );
+        assert_eq!(
+            store.pending_dispatch(attempt).unwrap(),
+            Some((id, signed.to_vec()))
+        );
+        assert!(!store.cancel_pending_profile_publication(id).unwrap());
+        assert!(!store
+            .record_profile_publication_dispatch(id, signed)
+            .unwrap());
+    }
+
+    fn check_dispatch_conflicts(
+        store: &Store,
+        identity: &Identity,
+        attempt: &super::super::ProfilePublication,
+        signed: &[u8],
+        changed: &Profile,
+        progressed: &Profile,
+        published: &Profile,
+    ) {
+        store.save_profile_draft(changed).unwrap();
+        assert!(matches!(
+            store.record_pending_dispatch(attempt, signed),
+            Err(Error::ProfileCompletionSuperseded)
+        ));
+        store.save_profile_draft(progressed).unwrap();
+        store.record_pending_dispatch(attempt, signed).unwrap();
+        assert!(matches!(
+            store.record_pending_dispatch(attempt, b"different"),
+            Err(Error::ProfileCompletionSuperseded)
+        ));
+        let mut wrong_condition = published.clone();
+        wrong_condition.previous = Some(dyapp_profile::ProfileCondition::observed(None).unwrap());
+        assert!(matches!(
+            store.commit_profile_publication(identity, attempt, &wrong_condition, false),
+            Err(Error::ProfileCompletionSuperseded)
+        ));
+        let mut invalid = published.clone();
+        invalid.name = "Unconfirmed".into();
+        assert!(store
+            .commit_profile_publication(identity, attempt, &invalid, false)
+            .is_err());
     }
 }
