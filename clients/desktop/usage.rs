@@ -55,8 +55,7 @@ fn within(path: &Path) -> Option<u64> {
 /// Bytes of the client store in slot folder `dir` with its `-wal`/`-shm` siblings.
 #[expect(unreachable_pub, reason = "Retained module API visibility")]
 pub fn messages(dir: &Path) -> Option<u64> {
-    let siblings = ["client.db-wal", "client.db-shm"].map(|name| bytes(&dir.join(name)));
-    bytes(&dir.join("client.db")).map(|used| used + siblings.into_iter().flatten().sum::<u64>())
+    dyapp_client::message_store_bytes(dir)
 }
 
 /// The usage of slot folder `dir`; `config` is the app config directory that holds the slots.

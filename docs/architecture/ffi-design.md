@@ -1,5 +1,9 @@
 # FFI Contract
 
+The shared client measures identity store size from `client.db` and its SQLite WAL and
+shared-memory files. The size is unavailable if the database is absent or a present component
+cannot be measured. Desktop storage diagnostics use this calculation.
+
 `ChatSession.resume_profile_publication()` resumes a saved owner-confirmed job through the same
 session and signed-readback path as `publish_profile`. It returns `None` when no saved job qualifies.
 

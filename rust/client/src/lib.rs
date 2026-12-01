@@ -66,7 +66,7 @@ pub mod sticker_webp;
 pub mod store;
 mod text_input;
 mod traffic;
-pub use traffic::traffic;
+pub use traffic::{message_store_bytes, traffic};
 pub mod tokens;
 pub mod updates;
 
