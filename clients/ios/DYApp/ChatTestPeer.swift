@@ -181,6 +181,36 @@
             return link
         }
 
+        #if IOS_UI_FIXTURES
+            static func prepareOwner(_ candidate: IdentityCandidate, peer: String) throws {
+                let draft = ProfileDraft(values: ["birthMonth": 5])
+                try RustBridge.storeProfileDraft(for: candidate, peerId: peer, draft: draft)
+                let checker = try ConnectionCheck.forSlot(
+                    registry: RustBridge.identityStore().registry,
+                    id: candidate.location.marker, expectedPeer: peer)
+                try activateLocalNode(checker)
+                try RustBridge.withIdentity(candidate, peerId: peer) { dir, key in
+                    let solver = try ProfileSolve(dir: dir, key: key)
+                    try retrying("owner profile proof") {
+                        guard try solver.runStep(attested: true).solved else {
+                            throw CocoaError(.fileReadNoSuchFile)
+                        }
+                    }
+                }
+                let published = try RustBridge.publishProfile(
+                    for: candidate, peerId: peer, attested: true)
+                guard !published.pending else { throw CocoaError(.fileWriteUnknown) }
+            }
+        #endif
+
+        private static func activateLocalNode(_ checker: ConnectionCheck) throws {
+            try retrying("network activation") {
+                _ = try checker.run(
+                    draft: NetworkSettings(seeds: ["127.0.0.1:33445"], name: ""), waitMs: 15_000)
+                _ = try checker.activate()
+            }
+        }
+
         private static func published() throws -> (ChatSession, peer: String) {
             let dir = FileManager.default.temporaryDirectory.appendingPathComponent(
                 "peer-\(UUID().uuidString)")
@@ -192,12 +222,7 @@
             try saveProfileDraft(
                 dir: dir.path, key: key, draft: ProfileRustDraftStore.record(from: draft))
             let checker = try ConnectionCheck(dir: dir.path)
-            // The local node runs the public network: an empty name.
-            try retrying("network activation") {
-                _ = try checker.run(
-                    draft: NetworkSettings(seeds: ["127.0.0.1:33445"], name: ""), waitMs: 15_000)
-                _ = try checker.activate()
-            }
+            try activateLocalNode(checker)
             let solver = try ProfileSolve(dir: dir.path, key: key)
             while try !solver.runStep(attested: true).solved {}
             if likesFirst {

@@ -443,6 +443,11 @@ extension ContentView {
         let succeeded = await identities.perform {
             let update = try RustBridge.createIdentity()
             #if DEBUG && IOS_UI_FIXTURES
+                if ProcessInfo.processInfo.arguments.contains("--ui-test-published-owner"),
+                    case let .ready(candidate, peerId) = update.resolution
+                {
+                    try ChatTestPeer.prepareOwner(candidate, peer: peerId)
+                }
                 if ProcessInfo.processInfo.arguments.contains("--ui-test-persistence-notice") {
                     return IdentityUpdate(
                         resolution: update.resolution,

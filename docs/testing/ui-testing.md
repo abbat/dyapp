@@ -2690,8 +2690,11 @@ These run only in `ci.yml`; see [ci-matrix.md](../development/ci-matrix.md#ciyml
   and kqueue for Dock reopen and registered tray callback coverage, without
   coordinate clicks. Release builds omit these test hooks.
 - **iOS:** XcodeGen 2.46.0 generates `clients/ios/DYApp.xcodeproj` after
-  `build-apple-core.sh ios`. `apple-test-in-ci.py` builds the device app and runs
-  XCTest/XCUITest on an available iPhone simulator, signed ad hoc for Keychain.
+  `build-apple-core.sh ios`. `apple-test-in-ci.py` verifies the device build and
+  builds signed simulator products and the loopback node once. Four simulator jobs
+  consume that archive with `test-without-building`. Sticker exchange, profile sharing
+  and incoming profile history use a fixture that activates the loopback network and publishes the
+  owner profile through Rust. The profile suite still exercises publication through the UI.
   GitHub Actions retries failed XcodeGen archive downloads and verifies the pinned SHA-256 before extraction.
 On XCTest failure, the runner saves the result summary when available and prints up to ten bounded
 failure messages in the CI log.

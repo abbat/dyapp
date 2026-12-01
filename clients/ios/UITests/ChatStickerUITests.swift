@@ -24,12 +24,10 @@ extension ChatsUITests {
         }
         app.launchEnvironment["DYAPP_UI_TEST_STICKER_PACK"] = try Data(contentsOf: fixture)
             .base64EncodedString()
-        app.launch()
-        createIdentity(app)
-        connectLocalNode(app)
-        publishProfile(app)
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        reveal(app.buttons["chats-open"], in: app, timeout: 30).tap()
+        launchPublishedOwner(app)
+        let chats = app.buttons["chats-open"]
+        guard ready(chats, timeout: 60) else { return }
+        chats.tap()
         replyToTheRequest(app)
 
         // Reopen the accepted chat so the reply keyboard cannot clip the sticker controls.

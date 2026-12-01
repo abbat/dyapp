@@ -119,12 +119,10 @@ extension ChatsUITests {
             "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
             "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
         ]
-        app.launch()
-        createIdentity(app)
-        connectLocalNode(app)
-        publishProfile(app)
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        reveal(app.buttons["settings-open"], in: app).tap()
+        launchPublishedOwner(app)
+        let settings = app.buttons["settings-open"]
+        guard ready(settings, timeout: 60) else { return }
+        settings.tap()
         let preference = reveal(app.switches["send-profile-views"], in: app)
         guard ready(preference) else { return }
         XCTAssertEqual(preference.value as? String, "0")
@@ -208,12 +206,10 @@ extension ChatsUITests {
         #if DEBUG && IOS_UI_FIXTURES
             app.launchArguments.append("--ui-test-share-rejection")
         #endif
-        app.launch()
-        createIdentity(app)
-        connectLocalNode(app)
-        publishProfile(app)
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        reveal(app.buttons["chats-open"], in: app, timeout: 30).tap()
+        launchPublishedOwner(app)
+        let chats = app.buttons["chats-open"]
+        guard ready(chats, timeout: 60) else { return }
+        chats.tap()
         replyToTheRequest(app)
 
         let cards = app.buttons.matching(identifier: "msg-profile")
