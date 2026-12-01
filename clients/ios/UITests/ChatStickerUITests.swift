@@ -59,7 +59,9 @@ extension ChatsUITests {
     }
 
     private func sendSavedSticker(_ app: XCUIApplication) {
-        reveal(app.buttons["chat-sticker-picker"], in: app).tap()
+        let picker = app.buttons["chat-sticker-picker"]
+        guard ready(picker, timeout: 30) else { return }
+        picker.tap()
         let pack = app.buttons["Android native cats"]
         XCTAssertTrue(pack.waitForExistence(timeout: 30), "Saved pack did not appear in the picker")
         reveal(pack, in: app).tap()

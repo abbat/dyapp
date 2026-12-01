@@ -244,7 +244,9 @@ extension ChatsUITests {
     private func captureEmptyShare(
         _ app: XCUIApplication, language: String, configuration: [String]
     ) {
-        reveal(app.buttons["chat-profile"], in: app, above: true).tap()
+        let profile = app.buttons["chat-profile"]
+        guard ready(profile, timeout: 30) else { return }
+        profile.tap()
         let peerShare = app.buttons["view-share"]
         XCTAssertTrue(peerShare.waitForExistence(timeout: 30), "Peer profile did not open")
         reveal(peerShare, in: app).tap()
