@@ -7,6 +7,7 @@ use crate::{
 };
 use libp2p::StreamProtocol;
 use std::fmt;
+use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 const SLOTS: [&str; 11] = [
@@ -35,6 +36,7 @@ pub enum Dir {
 /// Share one instance across the node's codecs and application gossip handlers.
 #[derive(Default)]
 pub struct WireBytes {
+    aggregate: Option<Arc<Self>>,
     /// Bytes since start, `[in, out]` per slot; never reset.
     totals: [[AtomicU64; 2]; SLOTS.len()],
     /// `totals` at the last take.
@@ -45,6 +47,15 @@ pub struct WireBytes {
 pub struct WireCounts(pub [[u64; 2]; SLOTS.len()]);
 
 impl WireBytes {
+    /// Creates a counter that also contributes to the supplied aggregate.
+    #[must_use]
+    pub fn contributing_to(aggregate: Arc<Self>) -> Self {
+        Self {
+            aggregate: Some(aggregate),
+            ..Self::default()
+        }
+    }
+
     /// Slot of application gossip payloads.
     pub const GOSSIP: usize = 8;
     /// Slot of unknown protocols.
@@ -103,6 +114,9 @@ impl WireBytes {
             .and_then(|directions| directions.get(dir as usize))
         {
             counter.fetch_add(n as u64, Ordering::Relaxed);
+            if let Some(aggregate) = &self.aggregate {
+                aggregate.add(slot, dir, n);
+            }
         }
     }
 
