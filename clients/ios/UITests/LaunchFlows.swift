@@ -46,7 +46,8 @@ extension LaunchTests {
 
     func testAppearancePersistsAcrossRelaunchInRussian() {
         let dark = "\u{422}\u{451}\u{43c}\u{43d}\u{430}\u{44f}"
-        let system = "\u{41a}\u{430}\u{43a} \u{432} \u{441}\u{438}\u{441}\u{442}\u{435}\u{43c}\u{435}"
+        let system = "\u{41a}\u{430}\u{43a} "
+            + "\u{432} \u{441}\u{438}\u{441}\u{442}\u{435}\u{43c}\u{435}"
         checkAppearance(language: "ru", dark: dark, system: system)
     }
 
