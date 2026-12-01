@@ -38,7 +38,7 @@ pub(crate) fn acceptable(bytes: &[u8], full: bool) -> bool {
 
 /// Seed rows with installation-scoped cached fallback after complete seed failure.
 pub(crate) async fn reachable_at(dir: &Path, network: &Network) -> Result<Vec<Node>, CoreError> {
-    dyapp_client::seed_connections::reachable_cached(network, dir)
+    dyapp_client::seed_connections::reachable_for_slot(network, dir)
         .await
         .map_err(failed)
 }

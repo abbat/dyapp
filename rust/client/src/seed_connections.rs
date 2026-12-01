@@ -207,12 +207,16 @@ pub async fn first_cached(network: &Network, root: &Path) -> Result<Node, Connec
 /// # Errors
 /// Returns path, configuration or connection failures.
 pub async fn first_for_slot(network: &Network, dir: &Path) -> Result<Node, ConnectError> {
+    first_inner(network, Some(slot_cache(network, dir)?)).await
+}
+
+fn slot_cache(network: &Network, dir: &Path) -> Result<Cache, ConnectError> {
     let slot = dir
         .canonicalize()
         .map_err(|error| ConnectError::Configuration(error.to_string()))?;
     let mut cache = Cache::at(installation_root(&slot), &network.name);
     cache.traffic_slot = Some(slot);
-    first_inner(network, Some(cache)).await
+    Ok(cache)
 }
 
 async fn reachable_inner(
@@ -248,6 +252,13 @@ pub async fn reachable(network: &Network) -> Result<Vec<Node>, ConnectError> {
 pub async fn reachable_cached(network: &Network, root: &Path) -> Result<Vec<Node>, ConnectError> {
     let cache = Cache::at(installation_root(root), &network.name);
     reachable_inner(network, Some(cache)).await
+}
+
+/// Connects to reachable seeds with traffic attributed to this identity slot.
+/// # Errors
+/// Returns path or configuration failures.
+pub async fn reachable_for_slot(network: &Network, dir: &Path) -> Result<Vec<Node>, ConnectError> {
+    reachable_inner(network, Some(slot_cache(network, dir)?)).await
 }
 
 #[cfg(test)]

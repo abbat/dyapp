@@ -4,7 +4,7 @@ The shared client measures identity store size from `client.db` and its SQLite W
 shared-memory files. The size is unavailable if the database is absent or a present component
 cannot be measured. Desktop storage diagnostics and mobile `ChatSession.message_store_bytes()`
 use this calculation. The mobile method reads only the directory of its bound session.
-Mobile first-seed connections and their derived connections attribute payloads to the canonical
+Mobile seed selection and photo connections attribute payloads to the canonical
 identity directory while sharing the installation's node cache.
 
 `ChatSession.resume_profile_publication()` resumes a saved owner-confirmed job through the same
