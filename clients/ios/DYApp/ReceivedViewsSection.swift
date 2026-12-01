@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ReceivedViewsScreen: View {
+    @Environment(\.dismiss) private var dismiss
     @ObservedObject var feed: ChatFeed
     @State private var profile: String?
     @State private var chat: String?
@@ -25,7 +26,11 @@ struct ReceivedViewsScreen: View {
                 )
                 .id(chat)
             } else {
-                ReceivedViewsSection(feed: feed) { self.profile = $0 }
+                VStack {
+                    Button("view.back") { dismiss() }
+                    Text("privacy.views.received.title").font(.headline)
+                    ReceivedViewsSection(feed: feed) { self.profile = $0 }
+                }
             }
         }
         .navigationTitle("privacy.views.received.title")

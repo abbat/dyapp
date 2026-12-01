@@ -41,6 +41,7 @@ struct IdentitySettingsView: View {
     @State private var isWorking = false
     @State private var actionFailed = false
     @State private var showRemoveConfirmation = false
+    @State private var showReceivedViews = false
     /// This identity has published, so removal withdraws its profile first.
     @State private var hasPublished = false
     @State private var removalAllowed = false
@@ -135,10 +136,8 @@ struct IdentitySettingsView: View {
             if let feed {
                 MailNoticeSection(feed: feed)
                 PrivacyToggleSection(feed: feed, views: true)
-                NavigationLink("privacy.views.received.title") {
-                    ReceivedViewsScreen(feed: feed).id(feed.owner)
-                }
-                .accessibilityIdentifier("settings-received-views")
+                Button("privacy.views.received.title") { showReceivedViews = true }
+                    .accessibilityIdentifier("settings-received-views")
                 PrivacyToggleSection(feed: feed)
                 PhotoDownloadSection(feed: feed)
                 MediaCacheSettings(feed: feed).id(feed.owner)
@@ -196,6 +195,11 @@ struct IdentitySettingsView: View {
             }
         }
         .navigationTitle("settings.title")
+        .sheet(isPresented: $showReceivedViews) {
+            if let feed {
+                ReceivedViewsScreen(feed: feed).id(feed.owner)
+            }
+        }
         // Keep the presenter outside the conditional, scrolling Form section on macOS.
         .alert(
             "settings.removeTitle", isPresented: $showRemoveConfirmation, presenting: removableSlot
