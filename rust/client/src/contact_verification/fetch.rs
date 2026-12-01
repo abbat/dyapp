@@ -32,7 +32,7 @@ pub async fn fetch(
     peer: &str,
     scores: &mut Scores,
 ) -> Result<VerifiedProfile, FetchError> {
-    let mut nodes = crate::seed_connections::reachable_cached(network, dir)
+    let mut nodes = crate::seed_connections::reachable_for_slot(network, dir)
         .await
         .map_err(|error| FetchError::Network(error.to_string()))?;
     if nodes.is_empty() {
