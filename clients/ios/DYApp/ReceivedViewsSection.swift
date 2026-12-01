@@ -88,7 +88,7 @@ struct ReceivedViewsSection: View {
                         .padding(.vertical, 8)
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.borderedProminent)
                     .accessibilityLabel(Text(verbatim: "\(row.peerId), \(row.utcDate)"))
                     .accessibilityIdentifier("received-view-" + row.peerId)
                     #if DEBUG

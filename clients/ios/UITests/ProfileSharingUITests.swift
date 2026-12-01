@@ -147,7 +147,10 @@ extension ChatsUITests {
         let peer = String(identifier.dropFirst("received-view-".count))
         attachReceivedViewState("\(language)-history", app: app, element: row)
         row.tap()
-        guard app.buttons["view-back"].waitForExistence(timeout: 30) else {
+        let back = app.buttons["view-back"]
+        let profileOpened = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in !row.exists || back.exists }, object: nil)
+        guard XCTWaiter.wait(for: [profileOpened], timeout: 30) == .completed else {
             attachReceivedViewFailure(app)
             XCTFail("The received profile row did not open its details")
             return

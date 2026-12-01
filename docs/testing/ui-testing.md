@@ -2761,7 +2761,7 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   `ios-screen-evidence-chats`, with source and binary hashes.
   The incoming-profile-view screen ties refresh and navigation to its outer form lifetime so
   scrolling its rows does not retire the current opening. The history uses a scroll view with
-  materialized native buttons whose accessibility labels include the peer and date. The Profile shard
+  materialized bordered buttons whose accessibility labels include the peer and date. The Profile shard
   exports its search recovery screenshots to `ios-screen-evidence-profile`.
   The conversations shard installs and launches the app once before XCTest to
   warm up SpringBoard on its fresh simulator. Installation has a three-minute deadline.
