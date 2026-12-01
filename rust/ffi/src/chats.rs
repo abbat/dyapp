@@ -29,6 +29,7 @@ pub use forward::{ChatForwardError, ChatForwardSource};
 mod like_submission;
 mod service;
 pub use like_submission::{ChatLikeAttempt, ChatLikeState};
+pub use service::ClientTraffic;
 mod mail_pass;
 mod mailbox;
 pub use mail_pass::{mail_notice_line, ChatMailNotice, ChatMailPass};

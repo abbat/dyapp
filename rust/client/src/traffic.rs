@@ -40,6 +40,15 @@ pub fn traffic() -> Option<[u64; 2]> {
     Some(payload_totals(WIRE.get()?))
 }
 
+/// Returns received and sent payload bytes for the canonical identity directory.
+#[must_use]
+pub fn slot_traffic(dir: &Path) -> Option<[u64; 2]> {
+    let slot = dir.canonicalize().ok()?;
+    let counters = SLOT_COUNTERS.get()?.lock().ok()?;
+    let totals = payload_totals(counters.get(&slot)?);
+    (totals != [0, 0]).then_some(totals)
+}
+
 fn payload_totals(wire: &dyapp_p2p_net::WireBytes) -> [u64; 2] {
     wire.totals()
         .0

@@ -14,6 +14,15 @@ use dyapp_client::{
     chat::MAX_TEXT_BYTES, interactions::Kind, publish::KEY_PACKAGES, session::Session,
 };
 
+/// Process-lifetime payload counters for an identity.
+#[derive(uniffi::Record)]
+pub struct ClientTraffic {
+    /// Successfully decoded payload bytes.
+    pub received_bytes: u64,
+    /// Successfully written payload bytes.
+    pub sent_bytes: u64,
+}
+
 impl ChatSession {
     fn publish_prepared_profile(
         &self,
@@ -168,6 +177,16 @@ impl ChatSession {
         validate_publication_attempt(&attempt, true)?;
         self.publish_prepared_profile(&mut session, attempt)
             .map(Some)
+    }
+
+    /// Returns received and sent payload bytes measured for this session's identity.
+    #[must_use]
+    pub fn client_traffic(&self) -> Option<ClientTraffic> {
+        let [received_bytes, sent_bytes] = dyapp_client::slot_traffic(&self.dir)?;
+        Some(ClientTraffic {
+            received_bytes,
+            sent_bytes,
+        })
     }
 
     /// Returns the measured SQLite files for this session's identity.
