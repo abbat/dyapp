@@ -1,5 +1,8 @@
 # Android client
 
+In Settings → About, Diagnostics shows received and sent payload bytes for the active identity and
+the message-store size. Refresh rereads the measurements.
+
 Startup waits for the saved app-lock choice behind a protected loading screen. An unreadable
 choice keeps the app locked; profile setup and private content are not shown while it is pending.
 Skip waits for the saved choice. A failed save does not grant access, and a PIN or biometric lock
