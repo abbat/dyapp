@@ -205,7 +205,8 @@ private struct LikedList: View {
     }
 }
 
-private struct ChatListRow: View {
+struct ChatListRow: View {
+    @Environment(\.dynamicTypeSize) private var textSize
     let row: ChatRow
     let label: String
     let photos: PeerPhotos
@@ -214,30 +215,43 @@ private struct ChatListRow: View {
     var body: some View {
         HStack {
             PeerAvatar(photos: photos, peer: row.peerId, hash: photo)
+            details
+        }
+        // A click on the spacer between the name and the time did nothing without it.
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private var details: some View {
+        let layout = textSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading))
+            : AnyLayout(HStackLayout())
+        return layout {
             VStack(alignment: .leading) {
                 Text(verbatim: label).font(.headline)
                 Text(verbatim: chatListPreview(row.preview))
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer()
-            VStack(alignment: .trailing) {
-                if let time = chatTime(row.preview.sentAtMs) { Text(verbatim: time).font(.caption) }
-                if row.unreadCount > 0 {
-                    Text(verbatim: String(row.unreadCount)).accessibilityLabel(
-                        Text(
-                            verbatim: String(
-                                format: NSLocalizedString("chats.unread", comment: ""),
-                                String(row.unreadCount)
-                            )))
-                }
-                if row.muted {
-                    Text("chats.muted").font(.caption).accessibilityIdentifier("chat-muted")
-                }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            metadata
+        }
+    }
+
+    private var metadata: some View {
+        VStack(alignment: textSize.isAccessibilitySize ? .leading : .trailing) {
+            if let time = chatTime(row.preview.sentAtMs) { Text(verbatim: time).font(.caption) }
+            if row.unreadCount > 0 {
+                Text(verbatim: String(row.unreadCount)).accessibilityLabel(
+                    Text(
+                        verbatim: String(
+                            format: NSLocalizedString("chats.unread", comment: ""),
+                            String(row.unreadCount)
+                        )))
+            }
+            if row.muted {
+                Text("chats.muted").font(.caption).accessibilityIdentifier("chat-muted")
             }
         }
-        // A click on the spacer between the name and the time did nothing without it.
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
     }
 }
 

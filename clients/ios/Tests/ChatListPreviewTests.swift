@@ -1,4 +1,5 @@
 @testable import DYApp
+import SwiftUI
 import XCTest
 
 final class ChatListPreviewTests: XCTestCase {
@@ -26,6 +27,33 @@ final class ChatListPreviewTests: XCTestCase {
         let expected = String(
             format: NSLocalizedString("chats.profileLink", comment: ""), "@123456")
         XCTAssertEqual(chatListPreview(preview), expected)
+    }
+
+    @MainActor
+    func testNarrowChatRowGrowsForTheFullPreviewAtAccessibilitySizes() {
+        let longText = "One two three four five six seven eight nine ten eleven twelve thirteen."
+        for size in [DynamicTypeSize.large, .accessibility3] {
+            let short = rowHeight("One", size: size, width: 240)
+            let narrow = rowHeight(longText, size: size, width: 240)
+            let wide = rowHeight(longText, size: size, width: 390)
+            XCTAssertGreaterThan(narrow, short)
+            if size.isAccessibilitySize {
+                XCTAssertGreaterThan(narrow, wide)
+            }
+        }
+    }
+
+    @MainActor
+    private func rowHeight(_ text: String, size: DynamicTypeSize, width: CGFloat) -> CGFloat {
+        let row = ChatRow(
+            peerId: "peer", state: .open, lastMessage: nil,
+            preview: ChatListPreview(body: .text(text: text), forwarded: false, sentAtMs: 42),
+            unreadCount: 2, muted: true)
+        let host = UIHostingController(
+            rootView: ChatListRow(row: row, label: "Peer", photos: PeerPhotos(), photo: nil)
+                .dynamicTypeSize(size)
+                .frame(width: width))
+        return host.sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude)).height
     }
 
     func testCoreBoundedTextIsRenderedVerbatim() {

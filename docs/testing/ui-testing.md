@@ -898,6 +898,11 @@ provider needs no separate Dialog window. Its narrow host derives from measured 
 It requires wrapping, complete non-ellipsized content, timestamps below the preview and contained
 horizontal bounds, without guessed offsets or sleeps. These sources require actual SDK/device CI;
 static lint alone does not establish rendered acceptance.
+
+The iOS `ChatListPreviewTests` also sizes the production SwiftUI row at normal and accessibility
+Dynamic Type sizes. It compares short and multiline previews and checks that a narrower row grows
+vertically at accessibility size when original time, unread count and mute status are present.
+
 `ContactNameSnapshotTests` separately holds a replacement read pending and failing, completes a
 retired noncancellable read late, and fails a same-owner refresh. Each transition observes its
 completion signal; replacement snapshots must stay empty/current, while refresh may retain only

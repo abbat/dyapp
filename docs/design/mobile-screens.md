@@ -244,7 +244,9 @@ The IDs inside each section are the desktop ones; only the frame differs.
   row opens the chat. Android uses the core-selected bounded typed preview and its original time,
   including photo, sticker and shared-profile labels. It does not borrow older retained message text
   or time, truncate again, or fetch linked profiles/media while formatting. Preview text wraps above
-  metadata so a timestamp cannot squeeze it out. Full messages stay in the conversation.
+  metadata so a timestamp cannot squeeze it out. iOS also shows the typed preview and original time,
+  and places metadata below the preview at accessibility Dynamic Type sizes. Full messages stay in
+  the conversation.
   `chat-rename` in the chat menu names the peer on this device. On iOS and macOS
   the menu also opens a sheet with the safety number and QR code, without a copy, a scan or a
   verified mark. The app receives
