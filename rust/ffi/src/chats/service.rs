@@ -170,6 +170,13 @@ impl ChatSession {
             .map(Some)
     }
 
+    /// Returns the measured SQLite files for this session's identity.
+    /// Missing or unreadable files yield no measurement.
+    #[must_use]
+    pub fn message_store_bytes(&self) -> Option<u64> {
+        dyapp_client::message_store_bytes(&self.dir)
+    }
+
     /// Where the chat with `peer_id` stands.
     ///
     /// # Errors
