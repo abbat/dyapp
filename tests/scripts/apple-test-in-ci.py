@@ -791,7 +791,7 @@ def warm_simulator_app(products: Path, reports: Path, simulator: str) -> None:
     run(
         simctl + ["install", simulator, str(app)],
         reports / "warm-install.log",
-        timeout=60,
+        timeout=180,
     )
     run(
         simctl + ["launch", simulator, "com.dyapp.ios", "--app-lock-off"],

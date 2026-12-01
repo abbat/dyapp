@@ -140,15 +140,13 @@ extension ChatsUITests {
             return
         }
         let identifier = row.identifier
-        let receivedPeer = reveal(
-            app.buttons.matching(identifier: identifier).firstMatch, in: app, fullyVisible: true)
-        guard ready(receivedPeer) else {
+        guard ready(row, timeout: 30) else {
             attachReceivedViewFailure(app)
             return
         }
         let peer = String(identifier.dropFirst("received-view-".count))
-        attachReceivedViewState("\(language)-history", app: app, element: receivedPeer)
-        receivedPeer.tap()
+        attachReceivedViewState("\(language)-history", app: app, element: row)
+        row.tap()
         guard app.buttons["view-back"].waitForExistence(timeout: 30) else {
             attachReceivedViewFailure(app)
             XCTFail("The received profile row did not open its details")
