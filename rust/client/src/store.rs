@@ -17,6 +17,7 @@ mod chat_list;
 mod chat_list_tests;
 mod conversations;
 mod error;
+mod groups;
 pub use error::Error;
 #[cfg(test)]
 #[path = "store/group_catalog_tests.rs"]
@@ -137,6 +138,7 @@ fn create_schema(db: &mut Connection, identity: &Identity) -> Result<(), Error> 
     for schema in [
         SCHEMA,
         conversations::SCHEMA,
+        groups::SCHEMA,
         messages::SCHEMA,
         peers::SCHEMA,
         presence::SCHEMA,
