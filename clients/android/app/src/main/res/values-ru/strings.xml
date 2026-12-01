@@ -141,6 +141,12 @@
     <string name="devices_this">"Это устройство"</string>
     <string name="devices_title">"Устройства"</string>
     <string name="devices_uncertain">"Отключение не подтверждено. Часть изменений могла уже вступить в силу. Проверьте сеть и повторите для этого устройства."</string>
+    <string name="diagnostics_received">"Получено байт"</string>
+    <string name="diagnostics_refresh">"Обновить"</string>
+    <string name="diagnostics_sent">"Отправлено байт"</string>
+    <string name="diagnostics_storage">"Размер базы сообщений в байтах"</string>
+    <string name="diagnostics_title">"Диагностика"</string>
+    <string name="diagnostics_unavailable">"Недоступно"</string>
     <string name="favorites_add">"Сохранить приватно"</string>
     <string name="favorites_blocked">"Анкета заблокирована. Разблокируйте её в настройках перед сохранением."</string>
     <string name="favorites_change_failed">"Не удалось изменить отметку сохранения. Попробуйте ещё раз."</string>

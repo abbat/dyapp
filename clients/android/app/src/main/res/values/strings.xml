@@ -141,6 +141,12 @@
     <string name="devices_this">"This device"</string>
     <string name="devices_title">"Devices"</string>
     <string name="devices_uncertain">"Disconnection could not be confirmed. Some changes may already have taken effect. Check the network and retry for this device."</string>
+    <string name="diagnostics_received">"Received bytes"</string>
+    <string name="diagnostics_refresh">"Refresh"</string>
+    <string name="diagnostics_sent">"Sent bytes"</string>
+    <string name="diagnostics_storage">"Message store bytes"</string>
+    <string name="diagnostics_title">"Diagnostics"</string>
+    <string name="diagnostics_unavailable">"Unavailable"</string>
     <string name="favorites_add">"Save privately"</string>
     <string name="favorites_blocked">"This profile is blocked. Unblock it in Settings before saving."</string>
     <string name="favorites_change_failed">"The saved state could not be changed. Try again."</string>

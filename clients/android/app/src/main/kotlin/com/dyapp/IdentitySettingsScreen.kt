@@ -41,7 +41,10 @@ internal fun IdentitySettingsScreen(
             SettingsPane.NOTIFICATIONS -> NoticeCard(active)
             SettingsPane.PHOTOS -> PhotoSettings(active)
             SettingsPane.ACCOUNT -> AccountSettings(active, lockMode, route, actions.lock)
-            SettingsPane.ABOUT -> AboutSettings()
+            SettingsPane.ABOUT -> {
+                AboutSettings()
+                ClientDiagnostics(active)
+            }
             else -> SettingsCollection(route, slots, active, actions.act)
         }
     }

@@ -106,6 +106,10 @@ this page is an id or a data-on state in the prototype. The prototype wording is
 
 ## Layout
 
+Android Settings → About and iOS identity settings show received and sent payload bytes for the
+active identity and the message-store size. Refresh rereads the measurements. Traffic is unavailable
+until the current process records payload I/O for that identity.
+
 The iOS Appearance picker stores one device-wide preference. Follow system is the default.
 The selected SwiftUI color scheme applies at the window root, including the app-lock screen.
 The iOS Media cache section uses the active identity's shared cache snapshot for retention, budget
