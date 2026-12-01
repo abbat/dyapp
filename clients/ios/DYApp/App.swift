@@ -1,25 +1,31 @@
 import SwiftUI
 
 enum AppAppearance: String, CaseIterable {
-    static let preferenceKey = "app.appearance"
-
     case system
     case light
     case dark
 
+    static let preferenceKey = "app.appearance"
+
     var colorScheme: ColorScheme? {
         switch self {
-        case .system: nil
-        case .light: .light
-        case .dark: .dark
+        case .system:
+            nil
+        case .light:
+            .light
+        case .dark:
+            .dark
         }
     }
 
     var label: LocalizedStringKey {
         switch self {
-        case .system: "settings.appearance.system"
-        case .light: "settings.appearance.light"
-        case .dark: "settings.appearance.dark"
+        case .system:
+            "settings.appearance.system"
+        case .light:
+            "settings.appearance.light"
+        case .dark:
+            "settings.appearance.dark"
         }
     }
 }
