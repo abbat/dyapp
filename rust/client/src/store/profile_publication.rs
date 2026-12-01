@@ -16,6 +16,8 @@ mod receipt;
 mod source;
 use source::Source;
 
+type PendingDispatch = ([u8; 16], Vec<u8>);
+
 /// Owner-bound local baseline and mutable request; prepare before any network await.
 pub struct ProfilePublication {
     owner: String,
@@ -357,7 +359,7 @@ impl Store {
     pub(crate) fn pending_dispatch(
         &self,
         attempt: &ProfilePublication,
-    ) -> Result<Option<([u8; 16], Vec<u8>)>, Error> {
+    ) -> Result<Option<PendingDispatch>, Error> {
         let Some(id) = attempt.pending_job else {
             return Ok(None);
         };
