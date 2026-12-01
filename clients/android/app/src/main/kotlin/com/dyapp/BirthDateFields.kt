@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 private const val NO_PART = "-"
 private const val LAST_MONTH = 12
 private const val LAST_DAY = 31
+private const val BIRTH_PART_COUNT = 3
 
 private val DateGap = 8.dp
 private val DatePickerPadding = PaddingValues(horizontal = 8.dp)
@@ -70,7 +71,7 @@ internal fun BirthDateFields(birth: BirthInputs) {
 }
 
 @Composable
-private fun birthMinimumWidths(birth: BirthInputs): Dp {
+private fun birthRowMinimumWidth(birth: BirthInputs): Dp {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
@@ -89,7 +90,7 @@ private fun birthMinimumWidths(birth: BirthInputs): Dp {
         yearPadding.calculateLeftPadding(direction) + yearPadding.calculateRightPadding(direction)
     val partWidth = with(density) { widestPart.toDp() } +
         DatePickerPadding.calculateLeftPadding(direction) + DatePickerPadding.calculateRightPadding(direction)
-    return maxOf(yearWidth, partWidth) * 3
+    return maxOf(yearWidth, partWidth) * BIRTH_PART_COUNT
 }
 
 @Composable
@@ -105,7 +106,9 @@ private fun BirthDateControls(birth: BirthInputs, modifier: Modifier) {
             modifier = Modifier.fillMaxWidth().testTag("birth-year").semantics { contentDescription = year }
         )
     }
-    BirthSelect(modifier, R.string.profile_birth_part_month, "birth-month", birth.month, LAST_MONTH) { birth.month = it }
+    BirthSelect(modifier, R.string.profile_birth_part_month, "birth-month", birth.month, LAST_MONTH) {
+        birth.month = it
+    }
     BirthSelect(modifier, R.string.profile_birth_part_day, "birth-day", birth.day, LAST_DAY) { birth.day = it }
 }
 

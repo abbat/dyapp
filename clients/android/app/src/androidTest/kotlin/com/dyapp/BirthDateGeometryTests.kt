@@ -67,15 +67,19 @@ class BirthDateGeometryTests {
                 text.performScrollTo().assertIsDisplayed()
                 assertTrue(text.textLayout().textFitsLayout())
             }
-            val month = compose.onNodeWithTag("birth-month")
-            month.performScrollTo().performClick()
-            compose.onNodeWithTag("birth-month-none").performScrollTo().assertIsDisplayed().performClick()
-            month.assertTextEquals("-").performClick()
-            compose.onNodeWithTag("birth-month-12").performScrollTo().performClick()
-            month.assertTextEquals("12")
-            val goalPicker = compose.onNodeWithTag("profile-goal")
-            goalPicker.performScrollTo().performClick()
-            compose.onNodeWithTag("profile-goal-$goalCode").performScrollTo().assertIsDisplayed().performClick()
+            checkPickers(goalCode)
         }
+    }
+
+    private fun checkPickers(goalCode: Int) {
+        val month = compose.onNodeWithTag("birth-month")
+        month.performScrollTo().performClick()
+        compose.onNodeWithTag("birth-month-none").performScrollTo().assertIsDisplayed().performClick()
+        month.assertTextEquals("-").performClick()
+        compose.onNodeWithTag("birth-month-12").performScrollTo().performClick()
+        month.assertTextEquals("12")
+        val goalPicker = compose.onNodeWithTag("profile-goal")
+        goalPicker.performScrollTo().performClick()
+        compose.onNodeWithTag("profile-goal-$goalCode").performScrollTo().assertIsDisplayed().performClick()
     }
 }
