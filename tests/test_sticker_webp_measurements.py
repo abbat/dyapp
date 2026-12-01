@@ -3,8 +3,7 @@
 import importlib.util
 import json
 from pathlib import Path
-import unittest
-from unittest import mock
+from unittest import main, mock, TestCase
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
@@ -17,7 +16,7 @@ MEASURE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MEASURE)
 
 
-class StickerWebpMeasurements(unittest.TestCase):
+class StickerWebpMeasurements(TestCase):
     def test_metadata_rejects_malformed_or_incomplete_output(self) -> None:
         for text in ("not json", "[]", "{}"):
             with self.subTest(text=text), self.assertRaises(ValueError):
@@ -73,4 +72,4 @@ class StickerWebpMeasurements(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    main()

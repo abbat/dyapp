@@ -86,7 +86,6 @@ smoke.resizeWindow = async (set) => {
       'viewport geometry',
       viewportInsets(() => active),
     );
-    if (!active) return;
     await smoke.waitForSignal(
       'webview resize',
       (async () => {
