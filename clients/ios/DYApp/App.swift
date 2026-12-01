@@ -11,8 +11,10 @@ enum AppAppearance: String, CaseIterable {
         switch self {
         case .system:
             nil
+
         case .light:
             .light
+
         case .dark:
             .dark
         }
@@ -22,8 +24,10 @@ enum AppAppearance: String, CaseIterable {
         switch self {
         case .system:
             "settings.appearance.system"
+
         case .light:
             "settings.appearance.light"
+
         case .dark:
             "settings.appearance.dark"
         }
