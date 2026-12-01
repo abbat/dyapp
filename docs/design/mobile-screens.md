@@ -108,6 +108,9 @@ this page is an id or a data-on state in the prototype. The prototype wording is
 
 The iOS Appearance picker stores one device-wide preference. Follow system is the default.
 The selected SwiftUI color scheme applies at the window root, including the app-lock screen.
+The iOS Media cache section uses the active identity's shared cache snapshot for retention, budget
+and usage. Clear requires confirmation. After a storage error, refresh reloads the saved budget
+and reenables edits only after a successful read.
 
 In the static prototype, top/back bars and navigation grow with enlarged text instead of clipping
 it. Navigation labels and unread badges remain complete; distinct controls, hints and identity-sheet

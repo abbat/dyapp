@@ -93,9 +93,10 @@ struct MediaCacheSettings: View {
         busy = false
         switch result {
         case let .success(value):
-            if settings == nil { draft = value.limitMib }
+            draft = value.limitMib
             settings = value
             failed = false
+            invalid = false
 
         case .failure:
             failed = true

@@ -6,6 +6,11 @@ The `DYApp` client for iOS runs on iOS 15 or later. It covers identities, the ne
 the public profile, search, the Chats lists and the chat screen with message sending.
 **Settings** shows the installed app version. Under **Appearance**, choose **Follow the system**,
 **Light**, or **Dark**. The app remembers your choice after restart, and it applies to the lock screen.
+In an active identity's settings, **Media cache** shows the local usage and the saved budget
+(1–10,240 MiB). You can change whether originals are kept, adjust the budget, or clear cached
+originals after confirmation. Clearing the cache preserves chat history and saved sticker packs.
+If a change fails, refresh the cache state before making another change.
+
 In **Received profile views**, tap anywhere on a row to open that person's profile.
 
 **Chats** on the Ready screen lists Liked you, message requests and conversations of the current

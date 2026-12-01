@@ -899,6 +899,10 @@ It requires wrapping, complete non-ellipsized content, timestamps below the prev
 horizontal bounds, without guessed offsets or sleeps. These sources require actual SDK/device CI;
 static lint alone does not establish rendered acceptance.
 
+The iOS `MediaCacheUITests` use the active identity's settings in EN/RU. They exercise a saved
+budget across relaunch, cancellation and confirmed Clear, and collect the current settings and
+confirmation geometry.
+
 The iOS appearance launch flows select Dark in English and Russian, relaunch the same app,
 check the saved accessible picker value and restore Follow system.
 
