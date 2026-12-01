@@ -603,9 +603,8 @@ def read_failed_test_summary(bundle: Path, reports: Path) -> list[str]:
 
 
 def xctest_timeout(deadline: str | None, now: float) -> float:
-    remaining = (
-        95 * 60 if deadline is None else min(95 * 60, int(deadline) - now)
-    )
+    limit = 60 * 60
+    remaining = limit if deadline is None else min(limit, int(deadline) - now)
     if remaining <= 0:
         raise RuntimeError("iOS CI preparation exhausted the XCTest budget")
     return remaining
