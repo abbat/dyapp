@@ -7,8 +7,8 @@ use crate::{
 };
 use libp2p::StreamProtocol;
 use std::fmt;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Arc;
 
 const SLOTS: [&str; 11] = [
     "node",
