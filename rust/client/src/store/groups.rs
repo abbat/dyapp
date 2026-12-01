@@ -117,14 +117,16 @@ CREATE TABLE `mls_group_state` (
 
 #[cfg(test)]
 mod tests {
-    use super::super::{tests::temp_db_path, Store};
+    use crate::store::Store;
     use dyapp_identity::Identity;
 
     const LINK: &str = "x'000102030405060708090a0b0c0d0e0f'";
 
     #[test]
     fn reserved_group_tables_accept_realistic_rows_and_reject_bad_ones() {
-        let store = Store::open(&temp_db_path(), &Identity::generate()).unwrap();
+        let dir = dyapp_test_support::test_dir().unwrap();
+        let owner = Identity::from_secret(&[7; 32]);
+        let store = Store::open(&dir.path().join("client.db"), &owner).unwrap();
         let run = |sql: &str| store.db.execute_batch(sql);
         for sql in [
             "INSERT INTO `chat_groups` (`group_id`, `state`, `epoch`) VALUES (x'01', 2, 0)".to_owned(),

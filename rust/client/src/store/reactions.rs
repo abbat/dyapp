@@ -53,12 +53,14 @@ END;
 
 #[cfg(test)]
 mod tests {
-    use crate::store::{tests::temp_db_path, Store};
+    use crate::store::Store;
     use dyapp_identity::Identity;
 
     #[test]
     fn reserved_reactions_validate_targets_and_emoji_bytes() {
-        let store = Store::open(&temp_db_path(), &Identity::generate()).unwrap();
+        let dir = dyapp_test_support::test_dir().unwrap();
+        let owner = Identity::from_secret(&[7; 32]);
+        let store = Store::open(&dir.path().join("client.db"), &owner).unwrap();
         let db = &store.db;
         db.execute_batch(
             "INSERT INTO `chat_messages`
