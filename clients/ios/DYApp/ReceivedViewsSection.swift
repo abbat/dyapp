@@ -74,20 +74,24 @@ struct ReceivedViewsSection: View {
             Text("privacy.views.received.hint").font(.caption)
             if let rows {
                 ForEach(rows, id: \.peerId) { row in
-                    Button {
-                        guard let context, feed.isCurrent(context), opening == expected,
-                            self.rows?.contains(where: { $0.peerId == row.peerId }) == true
-                        else { return }
+                    let select = {
+                        guard let context, feed.isCurrent(context) else { return }
                         open(row.peerId)
-                    } label: {
+                    }
+                    Button(action: select) {
                         VStack(alignment: .leading) {
                             Text(verbatim: row.peerId)
                             Text(verbatim: row.utcDate).font(.caption)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 8)
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(verbatim: row.peerId))
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAction { select() }
                     .accessibilityIdentifier("received-view-" + row.peerId)
                     #if DEBUG
                         .modifier(ProfileShareTextSize(fixture: "--ui-test-chat-peer-views"))

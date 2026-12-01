@@ -15,7 +15,8 @@ The iOS build job compiles the device app and packages signed simulator tests an
 loopback node once. Four required simulator jobs run the main, profile, chats and
 conversation selections with `test-without-building`. The chats job keeps the share
 evidence in `ios-screen-evidence-chats`. The main job runs the two isolated scenarios
-and exports the search recovery evidence.
+and exports identity persistence evidence. The profile job exports search recovery
+evidence in `ios-screen-evidence-profile`.
 
 A newer run of the same event and ref cancels the older one, so `ci` and `codeql` spend no runners
 on a commit that has been superseded. A commit that was pushed over therefore shows `cancelled`

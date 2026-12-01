@@ -524,11 +524,17 @@ def export_ios_evidence(
         )
     if (
         not isolated
-        and shard not in ("chats", "profile")
+        and shard != "chats"
         and os.environ.get("DYAPP_IOS_UI_FIXTURES") == "1"
     ):
-        digests.update(export_search_hide_evidence(attachments, result_bundle))
-        digests.update(export_persistence_evidence(attachments, result_bundle))
+        if shard != "main":
+            digests.update(
+                export_search_hide_evidence(attachments, result_bundle)
+            )
+        if shard != "profile":
+            digests.update(
+                export_persistence_evidence(attachments, result_bundle)
+            )
     binaries = [
         app / "DYApp"
         for app in apps
@@ -773,7 +779,30 @@ def prepare_ios(
         reports / "simulator-boot.log",
         timeout=180,
     )
+    if shared and os.environ.get("DYAPP_IOS_SHARD") == "conversations":
+        warm_simulator_app(products, reports, simulator)
     return test, simulator, destination
+
+
+def warm_simulator_app(products: Path, reports: Path, simulator: str) -> None:
+    # Launch the app once before XCTest requests a background assertion.
+    (app,) = products.glob("*-iphonesimulator/DYApp.app")
+    simctl = ["xcrun", "simctl"]
+    run(
+        simctl + ["install", simulator, str(app)],
+        reports / "warm-install.log",
+        timeout=60,
+    )
+    run(
+        simctl + ["launch", simulator, "com.dyapp.ios", "--app-lock-off"],
+        reports / "warm-launch.log",
+        timeout=60,
+    )
+    run(
+        simctl + ["terminate", simulator, "com.dyapp.ios"],
+        reports / "warm-terminate.log",
+        timeout=30,
+    )
 
 
 def main() -> None:
@@ -915,7 +944,6 @@ def record_products(
         json.dumps([str(path) for path in apps])
     )
     evidence_shard = os.environ.get("DYAPP_IOS_SHARD") not in (
-        "profile",
         "conversations",
     )
     if (
@@ -946,7 +974,7 @@ def export_partial_ios_evidence(
         platform != "ios"
         or isolated
         or os.environ.get("DYAPP_IOS_SHARD")
-        in ("chats", "profile", "conversations")
+        in ("main", "chats", "conversations")
         or os.environ.get("DYAPP_IOS_UI_FIXTURES") != "1"
         or not result_bundle.is_dir()
     ):
