@@ -245,15 +245,6 @@ pub async fn reachable(network: &Network) -> Result<Vec<Node>, ConnectError> {
     reachable_inner(network, None).await
 }
 
-/// Connect seed rows, or bounded cached candidates when no seed answers.
-///
-/// # Errors
-/// Returns invalid network protocol configuration.
-pub async fn reachable_cached(network: &Network, root: &Path) -> Result<Vec<Node>, ConnectError> {
-    let cache = Cache::at(installation_root(root), &network.name);
-    reachable_inner(network, Some(cache)).await
-}
-
 /// Connects to reachable seeds with traffic attributed to this identity slot.
 /// # Errors
 /// Returns path or configuration failures.
