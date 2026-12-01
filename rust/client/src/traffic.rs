@@ -22,12 +22,19 @@ pub fn message_store_bytes(dir: &Path) -> Option<u64> {
 /// `None` before that. Excludes transport, encryption and gossip control traffic.
 #[must_use]
 pub fn traffic() -> Option<[u64; 2]> {
-    let slots = WIRE.get()?.totals().0;
-    let add = |a: u64, b: u64| a.saturating_add(b);
-    let totals = slots
+    Some(payload_totals(WIRE.get()?))
+}
+
+fn payload_totals(wire: &dyapp_p2p_net::WireBytes) -> [u64; 2] {
+    wire.totals()
+        .0
         .into_iter()
-        .fold([0, 0], |[i, o], [a, b]| [add(i, a), add(o, b)]);
-    Some(totals)
+        .fold([0_u64, 0_u64], |[received, sent], [incoming, outgoing]| {
+            [
+                received.saturating_add(incoming),
+                sent.saturating_add(outgoing),
+            ]
+        })
 }
 
 #[cfg(test)]
