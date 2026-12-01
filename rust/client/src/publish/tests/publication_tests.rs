@@ -56,6 +56,57 @@ async fn prepared_baseline_covers_edits_during_the_earlier_connection_await() {
     assert!(outcome.pending);
 }
 
+#[tokio::test]
+async fn reopened_dispatch_retries_the_exact_record_or_reconciles_verified_readback() {
+    for accepted in [false, true] {
+        let directory = dyapp_test_support::test_dir().unwrap();
+        let path = directory.path().join("client.db");
+        let owner = Identity::from_secret(&[7; 32]);
+        let id = [1; 16];
+        let reviewed = Profile {
+            name: "Reviewed".into(),
+            ..Profile::default()
+        };
+        let signed = Profile {
+            version: 1,
+            previous: Some(dyapp_profile::ProfileCondition::default()),
+            ..reviewed.clone()
+        }
+        .sign(&owner);
+        let store = Store::open(&path, &owner).unwrap();
+        store.save_profile_draft(&reviewed).unwrap();
+        assert!(store
+            .save_pending_profile_publication(id, &reviewed, false)
+            .unwrap());
+        assert!(store
+            .record_profile_publication_dispatch(id, &signed.encode_to_vec())
+            .unwrap());
+        drop(store);
+
+        let store = Store::open(&path, &owner).unwrap();
+        let (mut node, held) = profile_node(Vec::new()).await;
+        let mut edited = reviewed;
+        if accepted {
+            *held.lock().unwrap() = Some(signed.clone());
+            edited.name = "Concurrent edit".into();
+        }
+        edited.pow_nonce += 1;
+        store.save_profile_draft(&edited).unwrap();
+
+        let attempt = store
+            .prepare_pending_profile_publication(&owner, id)
+            .unwrap()
+            .unwrap();
+        let outcome = crate::publish::publish_prepared(&store, &mut node, &owner, &attempt)
+            .await
+            .unwrap();
+        assert_eq!(held.lock().unwrap().as_ref(), Some(&signed));
+        assert_eq!(outcome.published.name, "Reviewed");
+        assert_eq!(outcome.draft.name, edited.name);
+        assert!(store.pending_profile_publication().unwrap().is_none());
+    }
+}
+
 pub(super) fn edit_at_readback(
     path: std::path::PathBuf,
     identity: Identity,

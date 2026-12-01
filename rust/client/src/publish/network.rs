@@ -20,14 +20,19 @@ pub(super) async fn send_prepared(
 ) -> Result<ProfilePublicationOutcome, Failure> {
     let mut next = store.profile_publication_record(identity, attempt)?;
     let observed = condition::newest(node, identity, scores).await?;
-    if let Some((record, profile)) = observed.as_ref() {
-        if let Some(id) = store.matching_dispatch(attempt, &record.encode_to_vec())? {
-            let staged = photos::prepare(store, node, identity, profile, scores).await?;
-            photos::finish(store, node, identity, staged, profile, scores).await?;
-            return Ok(store.reconcile_pending_publication(identity, id, profile)?);
-        }
+    if let Some((id, bytes)) = store.pending_dispatch(attempt)? {
+        let dispatch = Dispatch::verify(id, &bytes, identity)?;
+        return resume_dispatch(
+            store,
+            node,
+            identity,
+            attempt,
+            dispatch,
+            observed.as_ref(),
+            scores,
+        )
+        .await;
     }
-    store.check_pending_publication(identity, attempt)?;
     let held = observed.as_ref().map(|(_, profile)| profile);
     if let Some(held) = condition::foreign_source(store, identity, attempt, held, &next)? {
         if matches!(foreign, ForeignDraft::Import) {
@@ -49,6 +54,71 @@ pub(super) async fn send_prepared(
     };
     photos::finish(store, node, identity, staged, &profile, scores).await?;
     Ok(store.commit_profile_publication(identity, attempt, &profile, stay_hidden)?)
+}
+
+struct Dispatch {
+    id: [u8; 16],
+    record: SignedRecord,
+    profile: Profile,
+}
+
+impl Dispatch {
+    fn verify(id: [u8; 16], bytes: &[u8], identity: &Identity) -> Result<Self, Failure> {
+        let record =
+            SignedRecord::decode(bytes).map_err(|_| crate::store::Error::InvalidSetting)?;
+        let verified = dyapp_profile::verify(&record).map_err(Error::from)?;
+        if verified.peer_id != identity.peer_id()
+            || verified.profile.deleted
+            || verified.profile.previous.is_none()
+            || record.encode_to_vec() != bytes
+        {
+            return Err(crate::store::Error::InvalidSetting.into());
+        }
+        Ok(Self {
+            id,
+            record,
+            profile: verified.profile,
+        })
+    }
+
+    fn was_accepted(&self, observed: Option<&(SignedRecord, Profile)>) -> Result<bool, Failure> {
+        if observed.is_some_and(|(record, _)| *record == self.record) {
+            return Ok(true);
+        }
+        let predecessor =
+            dyapp_profile::ProfileCondition::observed(observed.map(|(record, _)| record))
+                .map_err(Error::from)?;
+        if self.profile.previous.as_ref() != Some(&predecessor) {
+            return Err(Failure::Missed);
+        }
+        Ok(false)
+    }
+}
+
+async fn resume_dispatch(
+    store: &Store,
+    node: &mut Node,
+    identity: &Identity,
+    attempt: &ProfilePublication,
+    dispatch: Dispatch,
+    observed: Option<&(SignedRecord, Profile)>,
+    scores: &mut Scores,
+) -> Result<ProfilePublicationOutcome, Failure> {
+    let accepted = dispatch.was_accepted(observed)?;
+    if !accepted {
+        store.check_pending_publication(identity, attempt)?;
+    }
+    let staged = photos::prepare(store, node, identity, &dispatch.profile, scores).await?;
+    let profile = if accepted {
+        dispatch.profile
+    } else {
+        store.check_pending_publication(identity, attempt)?;
+        send_signed(node, identity, dispatch.profile, dispatch.record, scores)
+            .await
+            .map_err(condition::publication_error)?
+    };
+    photos::finish(store, node, identity, staged, &profile, scores).await?;
+    Ok(store.reconcile_pending_publication(identity, dispatch.id, &profile)?)
 }
 
 // Publish `profile` to `node` and read it back. Refused as stale unless the node holds this same

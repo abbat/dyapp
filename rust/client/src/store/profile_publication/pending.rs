@@ -238,12 +238,8 @@ mod tests {
             Some(signed.as_slice())
         );
         assert_eq!(
-            store.matching_dispatch(&attempt, &signed).unwrap(),
-            Some(id)
-        );
-        assert_eq!(
-            store.matching_dispatch(&attempt, b"different").unwrap(),
-            None
+            store.pending_dispatch(&attempt).unwrap(),
+            Some((id, signed.clone()))
         );
         assert!(!store.cancel_pending_profile_publication(id).unwrap());
         assert!(!store

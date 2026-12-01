@@ -354,16 +354,16 @@ impl Store {
             .ok_or(Error::ProfileCompletionSuperseded)
     }
 
-    pub(crate) fn matching_dispatch(
+    pub(crate) fn pending_dispatch(
         &self,
         attempt: &ProfilePublication,
-        signed: &[u8],
-    ) -> Result<Option<[u8; 16]>, Error> {
+    ) -> Result<Option<([u8; 16], Vec<u8>)>, Error> {
         let Some(id) = attempt.pending_job else {
             return Ok(None);
         };
-        let dispatch = self.profile_publication_dispatch(id)?;
-        Ok((dispatch.as_deref() == Some(signed)).then_some(id))
+        Ok(self
+            .profile_publication_dispatch(id)?
+            .map(|signed| (id, signed)))
     }
 
     pub(crate) fn record_pending_dispatch(
