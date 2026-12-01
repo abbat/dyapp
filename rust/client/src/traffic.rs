@@ -29,3 +29,23 @@ pub fn traffic() -> Option<[u64; 2]> {
         .fold([0, 0], |[i, o], [a, b]| [add(i, a), add(o, b)]);
     Some(totals)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn message_store_size_counts_only_database_and_sqlite_siblings() {
+        let dir = dyapp_test_support::test_dir().unwrap();
+        let path = dir.path();
+        fs::write(path.join("client.db-wal"), [0; 5]).unwrap();
+        assert_eq!(message_store_bytes(path), None);
+
+        fs::write(path.join("client.db"), [0; 9]).unwrap();
+        fs::write(path.join("unrelated"), [0; 20]).unwrap();
+        assert_eq!(message_store_bytes(path), Some(14));
+
+        fs::create_dir(path.join("client.db-shm")).unwrap();
+        assert_eq!(message_store_bytes(path), None);
+    }
+}
