@@ -6,6 +6,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableFloatStateOf
@@ -22,11 +23,13 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.width
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import uniffi.dyapp.ProfileScale
 import uniffi.dyapp.profileScales
 
 class BirthDateGeometryTests {
@@ -41,21 +44,7 @@ class BirthDateGeometryTests {
         val goalCode = goal.choices.first().code.toInt()
         var yearMinimum = 0.dp
         compose.setContent {
-            val density = LocalDensity.current
-            CompositionLocalProvider(LocalDensity provides Density(density.density, scale.floatValue)) {
-                MaterialTheme {
-                    val padding = OutlinedTextFieldDefaults.contentPaddingWithoutLabel()
-                    val direction = LocalLayoutDirection.current
-                    val text = rememberTextMeasurer().measure(birth.year, MaterialTheme.typography.bodyLarge)
-                    val minimum = with(LocalDensity.current) { text.size.width.toDp() } +
-                        padding.calculateLeftPadding(direction) + padding.calculateRightPadding(direction)
-                    SideEffect { yearMinimum = minimum }
-                    Column(Modifier.width(328.dp).verticalScroll(rememberScrollState())) {
-                        BirthDateFields(birth)
-                        ScalePicker(goal, goalCode, R.string.profile_unset) {}
-                    }
-                }
-            }
+            Content(birth, goal, scale.floatValue) { yearMinimum = it }
         }
         for (fontScale in listOf(1f, 2f)) {
             compose.runOnIdle { scale.floatValue = fontScale }
@@ -68,6 +57,25 @@ class BirthDateGeometryTests {
                 assertTrue(text.textLayout().textFitsLayout())
             }
             checkPickers(goalCode)
+        }
+    }
+
+    @Composable
+    private fun Content(birth: BirthInputs, goal: ProfileScale, scale: Float, measured: (Dp) -> Unit) {
+        val density = LocalDensity.current
+        CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
+            MaterialTheme {
+                val padding = OutlinedTextFieldDefaults.contentPaddingWithoutLabel()
+                val direction = LocalLayoutDirection.current
+                val text = rememberTextMeasurer().measure(birth.year, MaterialTheme.typography.bodyLarge)
+                val minimum = with(LocalDensity.current) { text.size.width.toDp() } +
+                    padding.calculateLeftPadding(direction) + padding.calculateRightPadding(direction)
+                SideEffect { measured(minimum) }
+                Column(Modifier.width(328.dp).verticalScroll(rememberScrollState())) {
+                    BirthDateFields(birth)
+                    ScalePicker(goal, goal.choices.first().code.toInt(), R.string.profile_unset) {}
+                }
+            }
         }
     }
 
