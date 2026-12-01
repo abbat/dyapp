@@ -8188,7 +8188,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Оформление"
+            "value": "Внешний вид"
           }
         }
       }
@@ -8204,7 +8204,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Тёмное"
+            "value": "Тёмная"
           }
         }
       }
@@ -8220,7 +8220,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Светлое"
+            "value": "Светлая"
           }
         }
       }
@@ -8230,7 +8230,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Follow system"
+            "value": "Follow the system"
           }
         },
         "ru": {

@@ -41,11 +41,11 @@ extension LaunchTests {
     }
 
     func testAppearancePersistsAcrossRelaunchInEnglish() {
-        checkAppearance(language: "en", dark: "Dark", system: "Follow system")
+        checkAppearance(language: "en", dark: "Dark", system: "Follow the system")
     }
 
     func testAppearancePersistsAcrossRelaunchInRussian() {
-        checkAppearance(language: "ru", dark: "Тёмное", system: "Как в системе")
+        checkAppearance(language: "ru", dark: "Тёмная", system: "Как в системе")
     }
 
     private func checkAppearance(language: String, dark: String, system: String) {
