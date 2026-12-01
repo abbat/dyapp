@@ -223,7 +223,8 @@ struct ChatListRow: View {
     }
 
     private var details: some View {
-        let layout = textSize.isAccessibilitySize
+        let layout =
+            textSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading))
             : AnyLayout(HStackLayout())
         return layout {
