@@ -203,6 +203,18 @@ pub async fn first_cached(network: &Network, root: &Path) -> Result<Node, Connec
     first_inner(network, Some(cache)).await
 }
 
+/// Connects using the installation cache and attributes payloads to this identity slot.
+/// # Errors
+/// Returns path, configuration or connection failures.
+pub async fn first_for_slot(network: &Network, dir: &Path) -> Result<Node, ConnectError> {
+    let slot = dir
+        .canonicalize()
+        .map_err(|error| ConnectError::Configuration(error.to_string()))?;
+    let mut cache = Cache::at(installation_root(&slot), &network.name);
+    cache.traffic_slot = Some(slot);
+    first_inner(network, Some(cache)).await
+}
+
 async fn reachable_inner(
     network: &Network,
     cache: Option<Cache>,

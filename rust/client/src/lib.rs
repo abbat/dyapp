@@ -224,7 +224,10 @@ impl Node {
         let options = SwarmOptions {
             mode: Mode::Client,
             protocols,
-            wire: wire(),
+            wire: cache
+                .as_ref()
+                .and_then(|entry| entry.traffic_slot.as_deref())
+                .map_or_else(wire, traffic::slot_wire),
             ..SwarmOptions::default()
         };
         let mut swarm = build_configured_swarm(Keypair::generate_ed25519(), options)

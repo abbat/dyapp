@@ -34,6 +34,7 @@ struct Inner {
 #[derive(Clone, Debug)]
 pub(crate) struct Cache {
     inner: Arc<Mutex<Inner>>,
+    pub(crate) traffic_slot: Option<PathBuf>,
 }
 
 type Entries = HashMap<PathBuf, Weak<Mutex<Inner>>>;
@@ -49,7 +50,10 @@ impl Cache {
             .unwrap_or_else(PoisonError::into_inner);
         caches.retain(|_, cache| cache.strong_count() != 0);
         if let Some(cache) = caches.get(&path).and_then(Weak::upgrade) {
-            return Self { inner: cache };
+            return Self {
+                inner: cache,
+                traffic_slot: None,
+            };
         }
         let inner = Arc::new(Mutex::new(Inner {
             entries: read(&path, network).unwrap_or_default(),
@@ -59,7 +63,10 @@ impl Cache {
             last_write: None,
         }));
         caches.insert(path, Arc::downgrade(&inner));
-        Self { inner }
+        Self {
+            inner,
+            traffic_slot: None,
+        }
     }
 
     pub(crate) fn record(&self, peer: PeerId, address: Multiaddr) {

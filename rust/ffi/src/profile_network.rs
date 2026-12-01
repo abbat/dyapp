@@ -98,7 +98,7 @@ pub(crate) fn active_network(dir: &Path) -> Result<Network, CoreError> {
 
 /// Dial seeds with installation-scoped cached fallback after complete seed failure.
 pub(crate) async fn connect_at(dir: &Path, network: &Network) -> Result<Node, CoreError> {
-    dyapp_client::seed_connections::first_cached(network, dir)
+    dyapp_client::seed_connections::first_for_slot(network, dir)
         .await
         .map_err(failed)
 }

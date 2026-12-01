@@ -1,7 +1,22 @@
 use super::WIRE;
+use dyapp_p2p_net::WireBytes;
+use std::collections::HashMap;
 use std::fs;
 use std::io::ErrorKind;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
+
+static SLOT_COUNTERS: OnceLock<Mutex<HashMap<PathBuf, Arc<WireBytes>>>> = OnceLock::new();
+
+pub(crate) fn slot_wire(slot: &Path) -> Arc<WireBytes> {
+    SLOT_COUNTERS
+        .get_or_init(Mutex::default)
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .entry(slot.to_path_buf())
+        .or_insert_with(|| Arc::new(WireBytes::contributing_to(super::wire())))
+        .clone()
+}
 
 /// Bytes occupied by the identity's database and its SQLite WAL and shared-memory files.
 /// Returns `None` if the main database is absent or a present component cannot be measured.
