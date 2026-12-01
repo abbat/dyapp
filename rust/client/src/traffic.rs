@@ -66,6 +66,25 @@ mod tests {
     use super::*;
 
     #[test]
+    fn overlapping_slot_counters_keep_payloads_separate() {
+        use dyapp_p2p_net::Dir;
+
+        let first = dyapp_test_support::test_dir().unwrap();
+        let second = dyapp_test_support::test_dir().unwrap();
+        let first_slot = first.path().canonicalize().unwrap();
+        let second_slot = second.path().canonicalize().unwrap();
+        let foreground = slot_wire(&first_slot);
+        let background = slot_wire(&first_slot);
+        let other = slot_wire(&second_slot);
+        assert_eq!(slot_traffic(&first_slot), None);
+        foreground.add(WireBytes::OTHER, Dir::In, 8);
+        other.add(WireBytes::OTHER, Dir::In, 19);
+        background.add(WireBytes::OTHER, Dir::Out, 13);
+        assert_eq!(slot_traffic(&first_slot), Some([8, 13]));
+        assert_eq!(slot_traffic(&second_slot), Some([19, 0]));
+    }
+
+    #[test]
     fn message_store_size_counts_only_database_and_sqlite_siblings() {
         let dir = dyapp_test_support::test_dir().unwrap();
         let path = dir.path();
