@@ -549,7 +549,9 @@ confirmation and queued-state screenshots for visual review. The English case al
 offline and verifies that the original owner remains selected and the UI reports that saved data
 was retained. Release builds omit the fixture entry point.
 
-The iOS identity persistence warning captures EN and RU after checking the rendered button's
+The identity persistence warning is displayed above navigation so the acknowledgement remains
+reachable while the selected identity's screen loads. The iOS evidence captures EN and RU after
+checking the rendered button's
 SwiftUI text size is Accessibility Medium. The attachment records that size and the measured
 button and viewport frames. The CI exporter requires both the measured geometry and the observed
 text size before recording the evidence hashes. Acknowledging the warning must preserve
@@ -1386,7 +1388,9 @@ OS backoff, reboot persistence, network recovery or deadline scheduling; those r
 planned. Host SDK compilation does not execute them.
 
 `LocalNetworkPermissionPhaseTests` uses an isolated native identity and real Rust connection checks.
-The ordinary API 31 runner explicitly executes its `legacy` phase before the UI suite. Native
+Both API 31 lanes execute the `legacy` phase before their suites to prove that the guest can
+reach the loopback node. If the lifecycle guest starts without a route, the runner cycles Wi-Fi
+once before the probe. Native
 connection completion admits the suite; a failed phase stops immediately with the guest-to-node
 address, last native connection result and guest route lookup, without bulk-suite retries or emulator
 restart guesses. Successful-connection readiness gives each native operation the transition's remaining
@@ -2668,6 +2672,10 @@ The shared desktop search smoke publishes a fixture with a company, checks the l
 visibility notice and waits for each employer search to complete. It verifies both matching
 and nonmatching company names, including case and whitespace normalization.
 
+iOS photo download settings show a loading row until the current policy is read. The profile
+editor dismisses the keyboard when the owner submits the name field, and a chat's profile
+button accepts taps across its avatar and name.
+
 The iOS originals-cache settings scenario edits the budget via visible native controls in English
 and Russian, waits for the saved value, exercises cancellation and confirmation of Clear, and
 verifies the budget on relaunch. The chats shard exports screenshots of the settings and clear
@@ -2740,6 +2748,7 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
 - A push cancels the running `ci`, so hold it while a run is the evidence you are waiting for.
   The iOS job reserves its last ten minutes for diagnostics and artifact upload by capping XCTest
   at a deadline set before checkout. The XCTest subprocess also has its own 70-minute ceiling.
+  Individual XCTest cases also have a ten-minute maximum execution allowance.
   First-run receive and incoming profile view run after the main suite in separate required
   eight-minute steps. Each isolated test runs once so a failure leaves time for diagnostics.
   Their reports are under `apple-results/first-run-receive` and

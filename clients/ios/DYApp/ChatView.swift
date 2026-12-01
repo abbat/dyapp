@@ -103,6 +103,7 @@ struct ChatView: View {
                     PeerAvatar(photos: feed.photos, peer: peer, hash: feed.names[peer]?.photo)
                     Text(verbatim: contactLabel(peer, feed.names[peer])).font(.headline)
                 }
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("chat-profile")

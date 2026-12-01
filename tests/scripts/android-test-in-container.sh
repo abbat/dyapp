@@ -170,8 +170,14 @@ case "${1:?suite required}" in
         timeout 300 adb -s emulator-5554 shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
         phase=${DYAPP_ANDROID_UI_PHASE:-all}
         case "$phase" in all|primary|lifecycle) ;; *) exit 2 ;; esac
+        if [[ $phase == lifecycle ]] &&
+            ! timeout 15 adb -s emulator-5554 shell ip route get 10.0.2.2 \
+                > "$report_dir/lifecycle-initial-route.txt" 2>&1; then
+            timeout 30 adb -s emulator-5554 shell svc wifi disable
+            timeout 30 adb -s emulator-5554 shell svc wifi enable
+        fi
+        bash /app/tests/scripts/android-lan-permission-phases.sh legacy "$report_dir" "10.0.2.2:33445"
         if [[ $phase != lifecycle ]]; then
-            bash /app/tests/scripts/android-lan-permission-phases.sh legacy "$report_dir" "10.0.2.2:33445"
             # am instrument has no retries: rerun the failed tests twice; failures before a passing
             # run are flaky (practice B5). A failed run that names no test reruns the whole suite.
             # These fixtures run below or in the permission lane with their required arguments.

@@ -343,8 +343,8 @@ extension LaunchTests {
 
     func createIdentity(_ app: XCUIApplication) {
         let create = app.buttons["identity-create"]
-        XCTAssertTrue(create.waitForExistence(timeout: 10), app.debugDescription)
-        if create.exists { create.tap() }
+        guard ready(create) else { return }
+        create.tap()
     }
 
     /// The button stays disabled until the identity list loads, and `tap()` does not wait for that.

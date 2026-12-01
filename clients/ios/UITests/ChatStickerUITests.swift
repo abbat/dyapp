@@ -86,8 +86,13 @@ extension ChatsUITests {
     }
 
     private func removeSavedPack(_ app: XCUIApplication) {
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let chatBack = app.buttons["chat-back"]
+        guard ready(chatBack) else { return }
+        chatBack.tap()
+        waitGone(chatBack, in: app)
+        let navigationBack = app.navigationBars.buttons.firstMatch
+        guard ready(navigationBack) else { return }
+        navigationBack.tap()
         reveal(app.buttons["settings-open"], in: app).tap()
         let remove = app.buttons["sticker-manager-remove"]
         reveal(remove, in: app)

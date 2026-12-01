@@ -98,10 +98,13 @@ private func genderChoices() -> [ProfileChoice] {
 struct ProfileExtraFields: View {
     @Binding var inputs: ProfileExtraInputs
     let disabled: Bool
+    @FocusState private var nameFocused: Bool
 
     var body: some View {
         Group {
             TextField("profile.name", text: $inputs.name)
+                .focused($nameFocused)
+                .onSubmit { nameFocused = false }
                 .accessibilityIdentifier("profile-name")
             Text("profile.nameHint").font(.caption)
             TextField("profile.height", text: $inputs.height)

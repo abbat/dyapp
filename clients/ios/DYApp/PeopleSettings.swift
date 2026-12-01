@@ -73,7 +73,6 @@ struct PrivacyToggleSection: View {
     }
 }
 
-/// Reads back the persisted selection before updating the control.
 struct PhotoDownloadSection: View {
     @ObservedObject var feed: ChatFeed
     @State private var mode: ChatPhotoDownload?
@@ -94,10 +93,11 @@ struct PhotoDownloadSection: View {
                 .disabled(busy)
                 .accessibilityIdentifier("photo-download-policy")
                 Text("photos.retention").font(.caption)
-            }
-            if failed {
+            } else if failed {
                 Text("profile.photoFailed").font(.caption)
                 Button("search.retry") { Task { await load() } }.disabled(busy)
+            } else {
+                ProgressView("settings.loading").accessibilityIdentifier("photo-download-loading")
             }
         }
         .task(id: feed.owner) { await load() }

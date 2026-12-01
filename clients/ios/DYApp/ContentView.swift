@@ -79,6 +79,25 @@ struct ContentView: View {
     }
 
     private var navigation: some View {
+        VStack(spacing: 0) {
+            persistenceNotice
+            identityNavigation
+        }
+        .task { identities.start() }
+        .onReceive(identities.$resolution) { useIdentity($0) }
+        .task(id: selectedMarker) { await loadActiveNetwork() }
+        .task(id: identity) { await loadPicker() }
+        // On the root, as iOS cancels a task of a screen covered by a pushed one.
+        .task(id: chatIdentity.map { $0.candidate.location.marker + ":" + $0.peerId }) {
+            if let chatIdentity {
+                await chats.poll(chatIdentity, onRevoked: identities.reloadAfterSlotChange)
+            } else {
+                chats.deactivate()
+            }
+        }
+    }
+
+    private var identityNavigation: some View {
         NavigationView {
             Group {
                 // Setup takes the whole column: a lazy form inside the stack hid its lower rows.
@@ -121,19 +140,6 @@ struct ContentView: View {
                 detail
             #endif
         }
-        .safeAreaInset(edge: .top) { persistenceNotice }
-        .task { identities.start() }
-        .onReceive(identities.$resolution) { useIdentity($0) }
-        .task(id: selectedMarker) { await loadActiveNetwork() }
-        .task(id: identity) { await loadPicker() }
-        // On the root, as iOS cancels a task of a screen covered by a pushed one.
-        .task(id: chatIdentity.map { $0.candidate.location.marker + ":" + $0.peerId }) {
-            if let chatIdentity {
-                await chats.poll(chatIdentity, onRevoked: identities.reloadAfterSlotChange)
-            } else {
-                chats.deactivate()
-            }
-        }
     }
 
     @ViewBuilder private var persistenceNotice: some View {
@@ -154,7 +160,6 @@ struct ContentView: View {
                     #endif
             }
             .padding()
-            .accessibilityIdentifier("identity-persistence-notice")
         }
     }
 

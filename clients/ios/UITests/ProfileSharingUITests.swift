@@ -86,7 +86,15 @@ extension ChatsUITests {
         let settings = app.buttons["settings-open"]
         XCTAssertTrue(settings.waitForExistence(timeout: 30))
         reveal(settings, in: app, fullyVisible: true).tap()
-        return reveal(openPhotoDownloadPicker(in: app), in: app, fullyVisible: true)
+        let picker = openPhotoDownloadPicker(in: app)
+        let loading = app.descendants(matching: .any)["photo-download-loading"].firstMatch
+        let photoSection = app.descendants(matching: .any).matching(
+            NSPredicate(
+                format: "identifier IN %@", ["photo-download-loading", "photo-download-policy"])
+        ).firstMatch
+        reveal(photoSection, in: app)
+        waitGone(loading, in: app)
+        return reveal(picker, in: app, fullyVisible: true)
     }
 
     private func openPhotoDownloadPicker(in app: XCUIApplication) -> XCUIElement {
@@ -247,9 +255,10 @@ extension ChatsUITests {
         let profile = app.buttons["chat-profile"]
         guard ready(profile, timeout: 30) else { return }
         profile.tap()
-        let peerShare = app.buttons["view-share"]
-        XCTAssertTrue(peerShare.waitForExistence(timeout: 30), "Peer profile did not open")
-        reveal(peerShare, in: app).tap()
+        guard ready(app.buttons["view-back"], timeout: 30) else { return }
+        let peerShare = reveal(app.buttons["view-share"], in: app)
+        guard ready(peerShare) else { return }
+        peerShare.tap()
         let empty = app.staticTexts["view-share-none"]
         XCTAssertTrue(empty.waitForExistence(timeout: 30), "The sole chat belongs to this profile")
         reveal(empty, in: app, fullyVisible: true)

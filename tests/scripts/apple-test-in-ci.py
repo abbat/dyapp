@@ -800,6 +800,8 @@ def main() -> None:
                     "YES",
                     "-default-test-execution-time-allowance",
                     "600",
+                    "-maximum-test-execution-time-allowance",
+                    "600",
                     "-resultBundlePath",
                     str(result_bundle),
                     "test",
