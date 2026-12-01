@@ -6,6 +6,9 @@ The `DYApp` client for iOS runs on iOS 15 or later. It covers identities, the ne
 the public profile, search, the Chats lists and the chat screen with message sending.
 **Settings** shows the installed app version. Under **Appearance**, choose **Follow the system**,
 **Light**, or **Dark**. The app remembers your choice after restart, and it applies to the lock screen.
+**Diagnostics** in the active identity's settings shows received and sent payload bytes for this
+app process and the current message-store size. **Refresh** updates the measurements.
+
 In an active identity's settings, **Media cache** shows the local usage and the saved budget
 (1–10,240 MiB). You can change whether originals are kept, adjust the budget, or clear cached
 originals after confirmation. Clearing the cache preserves chat history and saved sticker packs.

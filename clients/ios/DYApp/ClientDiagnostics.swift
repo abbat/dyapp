@@ -1,0 +1,52 @@
+import SwiftUI
+
+@MainActor
+struct ClientDiagnostics: View {
+    private struct Snapshot: Sendable {
+        let received: UInt64?
+        let sent: UInt64?
+        let storage: UInt64?
+    }
+
+    @ObservedObject var feed: ChatFeed
+    @State private var snapshot: Snapshot?
+    @State private var loading = false
+
+    var body: some View {
+        Section("diagnostics.title") {
+            metric("diagnostics.received", snapshot?.received)
+            metric("diagnostics.sent", snapshot?.sent)
+            metric("diagnostics.storage", snapshot?.storage)
+            if loading { ProgressView() }
+            Button("diagnostics.refresh") { Task { await refresh() } }
+                .disabled(loading)
+                .accessibilityIdentifier("diagnostics-refresh")
+        }
+        .task { await refresh() }
+    }
+
+    private func metric(_ key: LocalizedStringKey, _ bytes: UInt64?) -> some View {
+        VStack(alignment: .leading) {
+            Text(key)
+            if let bytes {
+                Text(verbatim: String(bytes))
+            } else {
+                Text("diagnostics.unavailable")
+            }
+        }
+    }
+
+    private func refresh() async {
+        guard !loading, let context = feed.context else { return }
+        loading = true
+        defer { loading = false }
+        let result = await feed.call(context) { session in
+            let traffic = session.clientTraffic()
+            return Snapshot(
+                received: traffic?.receivedBytes, sent: traffic?.sentBytes,
+                storage: session.messageStoreBytes())
+        }
+        guard !Task.isCancelled, feed.isCurrent(context) else { return }
+        snapshot = try? result.get()
+    }
+}

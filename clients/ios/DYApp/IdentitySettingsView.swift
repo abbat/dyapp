@@ -142,6 +142,9 @@ struct IdentitySettingsView: View {
                 PrivacyToggleSection(feed: feed)
                 PhotoDownloadSection(feed: feed)
                 MediaCacheSettings(feed: feed).id(feed.owner)
+                #if os(iOS)
+                    ClientDiagnostics(feed: feed).id(feed.owner)
+                #endif
                 StickerImportSection(feed: feed)
                 LinkedDevicesSection(feed: feed)
                 LinkApprovalSection(feed: feed)
