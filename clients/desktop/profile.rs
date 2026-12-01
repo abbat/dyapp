@@ -425,7 +425,7 @@ pub async fn connect_at(root: &Path, network: &Network) -> Result<Node, String> 
 /// Connect seed rows with installation-scoped cached fallback after complete seed failure.
 #[expect(unreachable_pub, reason = "Retained module API visibility")]
 pub async fn reachable_at(root: &Path, network: &Network) -> Result<Vec<Node>, String> {
-    dyapp_client::seed_connections::reachable_cached(network, root)
+    dyapp_client::seed_connections::reachable_for_slot(network, root)
         .await
         .map_err(|error| error.to_string())
 }
