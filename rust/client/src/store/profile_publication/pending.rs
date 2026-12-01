@@ -213,16 +213,7 @@ mod tests {
             .unwrap();
         assert_eq!(published.pow_nonce, progressed.pow_nonce);
         let signed = published.sign(&identity).encode_to_vec();
-        assert!(matches!(
-            store.commit_profile_publication(&identity, &attempt, &published, false),
-            Err(Error::ProfileCompletionSuperseded)
-        ));
-        store.record_pending_dispatch(&attempt, &signed).unwrap();
-        assert_eq!(
-            store.profile_publication_dispatch(id).unwrap().as_deref(),
-            Some(signed.as_slice())
-        );
-        assert_eq!(store.profile_publication_dispatch([3; 16]).unwrap(), None);
+        check_initial_dispatch(&store, &identity, &attempt, &published, id, &signed);
         drop(store);
         let store = Store::open(&dir.path().join("client.db"), &identity).unwrap();
         check_reopened_dispatch(&store, &attempt, id, &signed);
@@ -274,6 +265,26 @@ mod tests {
             store.check_pending_publication(identity, attempt),
             Err(Error::ProfileCompletionSuperseded)
         ));
+    }
+
+    fn check_initial_dispatch(
+        store: &Store,
+        identity: &Identity,
+        attempt: &super::super::ProfilePublication,
+        published: &Profile,
+        id: [u8; 16],
+        signed: &[u8],
+    ) {
+        assert!(matches!(
+            store.commit_profile_publication(identity, attempt, published, false),
+            Err(Error::ProfileCompletionSuperseded)
+        ));
+        store.record_pending_dispatch(attempt, signed).unwrap();
+        assert_eq!(
+            store.profile_publication_dispatch(id).unwrap().as_deref(),
+            Some(signed)
+        );
+        assert_eq!(store.profile_publication_dispatch([3; 16]).unwrap(), None);
     }
 
     fn check_cancelled_attempt(store: &Store, identity: &Identity, id: [u8; 16]) {
