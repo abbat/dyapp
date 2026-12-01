@@ -6,7 +6,7 @@ cannot be measured. Desktop storage diagnostics and mobile `ChatSession.message_
 use this calculation. The mobile method reads only the directory of its bound session.
 Mobile seed selection and photo connections attribute payloads to the canonical
 identity directory while sharing the installation's node cache. `ChatSession.client_traffic()`
-returns received and sent payload bytes for that directory since process start, or no measurement
+returns the shared `ClientTraffic` record with received and sent payload bytes for that directory since process start, or no measurement
 until successful payload I/O is recorded.
 
 `ChatSession.resume_profile_publication()` resumes a saved owner-confirmed job through the same

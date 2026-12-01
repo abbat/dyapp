@@ -27,7 +27,7 @@ internal fun ClientDiagnostics(active: Opened.Ready) {
             runCatching {
                 RustBridge.withChats(active) { session ->
                     val traffic = session.clientTraffic()
-                    Diagnostics(traffic?.receivedBytes, traffic?.sentBytes, session.messageStoreBytes())
+                    Diagnostics(traffic?.received, traffic?.sent, session.messageStoreBytes())
                 }
             }.getOrNull()
         }

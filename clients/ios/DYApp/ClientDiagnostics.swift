@@ -43,7 +43,7 @@ struct ClientDiagnostics: View {
         let result = await feed.call(context) { session in
             let traffic = session.clientTraffic()
             return Snapshot(
-                received: traffic?.receivedBytes, sent: traffic?.sentBytes,
+                received: traffic?.received, sent: traffic?.sent,
                 storage: session.messageStoreBytes())
         }
         guard !Task.isCancelled, feed.isCurrent(context) else { return }
