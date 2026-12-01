@@ -899,6 +899,9 @@ It requires wrapping, complete non-ellipsized content, timestamps below the prev
 horizontal bounds, without guessed offsets or sleeps. These sources require actual SDK/device CI;
 static lint alone does not establish rendered acceptance.
 
+The iOS appearance launch flows select Dark in English and Russian, relaunch the same app,
+check the saved accessible picker value and restore Follow system.
+
 The iOS `ChatListPreviewTests` also sizes the production SwiftUI row at normal and accessibility
 Dynamic Type sizes. It compares short and multiline previews and checks that a narrower row grows
 vertically at accessibility size when original time, unread count and mute status are present.

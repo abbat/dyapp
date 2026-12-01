@@ -40,6 +40,45 @@ extension LaunchTests {
         app.terminate()
     }
 
+    func testAppearancePersistsAcrossRelaunchInEnglish() {
+        checkAppearance(language: "en", dark: "Dark", system: "Follow system")
+    }
+
+    func testAppearancePersistsAcrossRelaunchInRussian() {
+        checkAppearance(language: "ru", dark: "Тёмное", system: "Как в системе")
+    }
+
+    private func checkAppearance(language: String, dark: String, system: String) {
+        let app = unlockedApp()
+        app.launchArguments += ["-AppleLanguages", "(\(language))"]
+        app.launch()
+        createIdentity(app)
+        let picker = app.buttons["settings-appearance"]
+        app.buttons["settings-open"].tap()
+        reveal(picker, in: app).tap()
+        let chooseDark = app.buttons[dark]
+        XCTAssertTrue(chooseDark.waitForExistence(timeout: 10))
+        chooseDark.tap()
+        assertAppearance(dark, picker: picker)
+
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.buttons["settings-open"].waitForExistence(timeout: 10))
+        app.buttons["settings-open"].tap()
+        assertAppearance(dark, picker: reveal(picker, in: app))
+        picker.tap()
+        let followSystem = app.buttons[system]
+        XCTAssertTrue(followSystem.waitForExistence(timeout: 10))
+        followSystem.tap()
+        assertAppearance(system, picker: picker)
+    }
+
+    private func assertAppearance(_ value: String, picker: XCUIElement) {
+        let changed = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value == %@", value), object: picker)
+        XCTAssertEqual(XCTWaiter.wait(for: [changed], timeout: 10), .completed)
+    }
+
     func testNetworkDraftSurvivesRelaunch() {
         let app = unlockedApp()
         app.launch()

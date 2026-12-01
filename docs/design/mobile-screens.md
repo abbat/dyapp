@@ -106,6 +106,9 @@ this page is an id or a data-on state in the prototype. The prototype wording is
 
 ## Layout
 
+The iOS Appearance picker stores one device-wide preference. Follow system is the default.
+The selected SwiftUI color scheme applies at the window root, including the app-lock screen.
+
 In the static prototype, top/back bars and navigation grow with enlarged text instead of clipping
 it. Navigation labels and unread badges remain complete; distinct controls, hints and identity-sheet
 rows retain the spacing required by the [review criteria](review-criteria.md#layout-l1-l2).

@@ -1,5 +1,26 @@
 import SwiftUI
 
+#if os(iOS)
+    private struct AppearanceSection: View {
+        @AppStorage(AppAppearance.preferenceKey) private var appearance = AppAppearance.system
+
+        var body: some View {
+            Section {
+                Picker("settings.appearance", selection: $appearance) {
+                    ForEach(AppAppearance.allCases, id: \.self) { choice in
+                        Text(choice.label)
+                            .tag(choice)
+                            .accessibilityIdentifier("appearance-\(choice.rawValue)")
+                    }
+                }
+                .pickerStyle(.menu)
+                .accessibilityValue(Text(appearance.label))
+                .accessibilityIdentifier("settings-appearance")
+            }
+        }
+    }
+#endif
+
 private enum InventoryLoad: Sendable {
     case loaded([IdentityInventoryRow], published: Bool, allowed: Bool, otherCopy: Bool), failed
 }
@@ -128,6 +149,9 @@ struct IdentitySettingsView: View {
                 PeopleSections(feed: feed)
             }
 
+            #if os(iOS)
+                AppearanceSection()
+            #endif
             UpdatesSection()
 
             if let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {

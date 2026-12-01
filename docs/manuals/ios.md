@@ -4,7 +4,8 @@ Who can see what about you: [Your privacy in dyapp](privacy.md).
 
 The `DYApp` client for iOS runs on iOS 15 or later. It covers identities, the network connection,
 the public profile, search, the Chats lists and the chat screen with message sending.
-**Settings** shows the installed app version.
+**Settings** shows the installed app version. Under **Appearance**, choose **Follow system**,
+**Light**, or **Dark**. The app remembers your choice after restart, and it applies to the lock screen.
 In **Received profile views**, tap anywhere on a row to open that person's profile.
 
 **Chats** on the Ready screen lists Liked you, message requests and conversations of the current
