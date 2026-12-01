@@ -256,59 +256,93 @@ jobs:
             build/complexity/linux/*/report.json
           if-no-files-found: error
 
-  apple:
-    name: native - ${{ matrix.platform }}${{ matrix.suffix }}
+  ios-build:
+    name: native - ios build
     runs-on: macos-15
-    timeout-minutes: 120
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: ios
-            shard: main
-            targets: aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios
-          - platform: ios
-            shard: chats
-            suffix: ' chats'
-            targets: aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios
-          - platform: macos
-            targets: aarch64-apple-darwin,x86_64-apple-darwin
+    timeout-minutes: 60
     steps:
-      - name: reserve ios diagnostics time
-        if: matrix.platform == 'ios'
-        run: echo "DYAPP_IOS_TEST_DEADLINE=$(($(date +%s) + 110 * 60))" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
         with:
           toolchain: '1.99.0'
-          targets: ${{ matrix.targets }}
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           # The workspace target dir is build/ (.cargo/config.toml), not target/.
           workspaces: ". -> build"
-          key: ${{ matrix.platform }}
+          key: ios
           # Keep PR/main acceleration, but build tagged artifacts without cached state.
           lookup-only: ${{ startsWith(github.ref, 'refs/tags/') }}
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: build core
-        if: matrix.platform == 'ios'
         env:
           DYAPP_IOS_UI_FIXTURES: '1'
-        run: bash tools/scripts/build-apple-core.sh "${{ matrix.platform }}"
+        run: bash tools/scripts/build-apple-core.sh "ios"
       - name: prepare xcode
-        if: matrix.platform == 'ios'
         run: |
           curl -fL --retry 3 --retry-all-errors --retry-max-time 60 https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip -o "$RUNNER_TEMP/xcodegen.zip"
           echo "4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c
           unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen"
-          "$RUNNER_TEMP/xcodegen/xcodegen/bin/xcodegen" generate --spec "clients/${{ matrix.platform }}/project.yml" --project "clients/${{ matrix.platform }}"
+          "$RUNNER_TEMP/xcodegen/xcodegen/bin/xcodegen" generate --spec "clients/ios/project.yml" --project "clients/ios"
+      - name: build device app and simulator tests
+        env:
+          APP_PLATFORM: ios
+          DYAPP_IOS_UI_FIXTURES: '1'
+          DYAPP_IOS_BUILD_ONLY: '1'
+        run: bash tests/scripts/apple-test-in-ci.sh
+      - name: package simulator products
+        working-directory: ${{ runner.temp }}/apple-results/DerivedData/Build/Products
+        run: tar -cf "$RUNNER_TEMP/ios-test-products.tar" ./*.xctestrun ./*-iphonesimulator ./dyappd
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-test-products
+          path: ${{ runner.temp }}/ios-test-products.tar
+          compression-level: 1
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: apple-ios-build
+          path: ${{ runner.temp }}/apple-results/*.log
+
+  apple:
+    name: native - ios${{ matrix.suffix }}
+    needs: ios-build
+    runs-on: macos-15
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: main
+          - shard: chats
+            suffix: ' chats'
+          - shard: profile
+            suffix: ' profile'
+          - shard: conversations
+            suffix: ' conversations'
+    steps:
+      - name: reserve ios diagnostics time
+        run: echo "DYAPP_IOS_TEST_DEADLINE=$(($(date +%s) + 110 * 60))" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ios-test-products
+          path: ${{ runner.temp }}/ios-test-input
+      - name: unpack simulator products
+        run: |
+          products="$RUNNER_TEMP/ios-test-input/Products"
+          mkdir -p "$products"
+          tar -xf "$RUNNER_TEMP/ios-test-input/ios-test-products.tar" -C "$products"
+          echo "DYAPP_IOS_TEST_PRODUCTS=$products" >> "$GITHUB_ENV"
       - name: test
-        if: matrix.platform == 'ios'
         id: apple-test
         env:
-          APP_PLATFORM: ${{ matrix.platform }}
+          APP_PLATFORM: ios
           DYAPP_IOS_SHARD: ${{ matrix.shard }}
           DYAPP_IOS_UI_FIXTURES: '1'
         run: bash tests/scripts/apple-test-in-ci.sh
@@ -328,24 +362,10 @@ jobs:
           DYAPP_IOS_UI_FIXTURES: '1'
           DYAPP_IOS_ISOLATED_TEST: incoming-profile-view
         run: bash tests/scripts/apple-test-in-ci.sh
-      - name: Tauri macOS tests
-        if: matrix.platform == 'macos'
-        env:
-          DYAPP_TEST_KEYCHAIN: '1'
-          MACOSX_DEPLOYMENT_TARGET: '12.0'
-          DYAPP_AXE: ${{ runner.temp }}/axe-core/axe.min.js
-        run: |
-          mkdir -p "$RUNNER_TEMP/axe-core" "$RUNNER_TEMP/apple-results"
-          curl -fL https://registry.npmjs.org/axe-core/-/axe-core-4.14.0.tgz -o "$RUNNER_TEMP/axe.tgz"
-          echo "2277b0a3ef47af9b52497faa3e71598e86e0a0e5e6eb295207a5657ede4709af  $RUNNER_TEMP/axe.tgz" | shasum -a 256 -c
-          tar -xzf "$RUNNER_TEMP/axe.tgz" -C "$RUNNER_TEMP/axe-core" --strip-components=1 package/axe.min.js
-          python3 tools/scripts/run-check.py --log-dir build/platform-check-output rust-test -- cargo test --manifest-path clients/macos/Cargo.toml --features ui-smoke --locked
-          python3 tools/scripts/run-check.py --log-dir build/platform-check-output macos-build -- python3 tools/scripts/build-macos-client.py --profile debug --features ui-smoke --output "$RUNNER_TEMP/apple-results/DYApp.app" --log-dir "$RUNNER_TEMP/apple-results"
-          python3 tests/scripts/desktop-smoke.py "$RUNNER_TEMP/apple-results/DYApp.app/Contents/MacOS/dyapp-macos"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ always() && matrix.platform == 'ios' }}
+        if: ${{ always() && (matrix.shard == 'main' || matrix.shard == 'chats') }}
         with:
-          name: ios-screen-evidence${{ matrix.shard == 'chats' && '-chats' || '' }}
+          name: ios-screen-evidence${{ matrix.shard != 'main' && format('-{0}', matrix.shard) || '' }}
           path: ${{ runner.temp }}/apple-results/attachments/
       - name: upload isolated ios screen evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -355,7 +375,7 @@ jobs:
           path: ${{ runner.temp }}/apple-results/incoming-profile-view/attachments/
           if-no-files-found: ignore
       - name: collect ios failure locations
-        if: ${{ failure() && matrix.platform == 'ios' }}
+        if: ${{ failure() }}
         run: |
           for log in "$RUNNER_TEMP"/apple-results/{,*/}tests.log; do
             [[ -f "$log" ]] || continue
@@ -369,9 +389,9 @@ jobs:
           done
       - name: upload ios failure summary
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ failure() && matrix.platform == 'ios' }}
+        if: ${{ failure() }}
         with:
-          name: ios-failure-summary${{ matrix.shard == 'chats' && '-chats' || '' }}
+          name: ios-failure-summary${{ matrix.shard != 'main' && format('-{0}', matrix.shard) || '' }}
           path: |
             ${{ runner.temp }}/apple-results/summary.json
             ${{ runner.temp }}/apple-results/failure-locations.txt
@@ -380,9 +400,59 @@ jobs:
             ${{ runner.temp }}/apple-results/*/failure-locations.txt
             ${{ runner.temp }}/apple-results/*/last-xctest-events.txt
           if-no-files-found: ignore
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: apple-ios${{ matrix.shard != 'main' && format('-{0}', matrix.shard) || '' }}
+          path: |
+            build/platform-check-output/
+            ${{ runner.temp }}/apple-results/
+            !${{ runner.temp }}/apple-results/attachments/**
+            !${{ runner.temp }}/apple-results/incoming-profile-view/attachments/**
+            !${{ runner.temp }}/apple-results/DerivedData/**
+            ${{ runner.temp }}/desktop-ui-results.json
+            ${{ runner.temp }}/moderation-shots-*/
+            ${{ runner.temp }}/received-views-shots-*/
+            ${{ runner.temp }}/link-review-shots-*/
+            ${{ runner.temp }}/publication-shots-*/
+          if-no-files-found: error
+
+  apple-macos:
+    name: native - macos
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: '1.99.0'
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          # The workspace target dir is build/ (.cargo/config.toml), not target/.
+          workspaces: ". -> build"
+          key: macos
+          # Keep PR/main acceleration, but build tagged artifacts without cached state.
+          lookup-only: ${{ startsWith(github.ref, 'refs/tags/') }}
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Tauri macOS tests
+        env:
+          DYAPP_TEST_KEYCHAIN: '1'
+          MACOSX_DEPLOYMENT_TARGET: '12.0'
+          DYAPP_AXE: ${{ runner.temp }}/axe-core/axe.min.js
+        run: |
+          mkdir -p "$RUNNER_TEMP/axe-core" "$RUNNER_TEMP/apple-results"
+          curl -fL https://registry.npmjs.org/axe-core/-/axe-core-4.14.0.tgz -o "$RUNNER_TEMP/axe.tgz"
+          echo "2277b0a3ef47af9b52497faa3e71598e86e0a0e5e6eb295207a5657ede4709af  $RUNNER_TEMP/axe.tgz" | shasum -a 256 -c
+          tar -xzf "$RUNNER_TEMP/axe.tgz" -C "$RUNNER_TEMP/axe-core" --strip-components=1 package/axe.min.js
+          python3 tools/scripts/run-check.py --log-dir build/platform-check-output rust-test -- cargo test --manifest-path clients/macos/Cargo.toml --features ui-smoke --locked
+          python3 tools/scripts/run-check.py --log-dir build/platform-check-output macos-build -- python3 tools/scripts/build-macos-client.py --profile debug --features ui-smoke --output "$RUNNER_TEMP/apple-results/DYApp.app" --log-dir "$RUNNER_TEMP/apple-results"
+          python3 tests/scripts/desktop-smoke.py "$RUNNER_TEMP/apple-results/DYApp.app/Contents/MacOS/dyapp-macos"
       # Only on `gh run rerun --debug`. A separate step, since a job that hits its time limit skips the test script's cleanup.
       - name: window diagnostics
-        if: ${{ always() && runner.debug == '1' && matrix.platform == 'macos' }}
+        if: ${{ always() && runner.debug == '1' }}
         timeout-minutes: 3
         run: |
           out="$RUNNER_TEMP/apple-results/window-diagnostics"
@@ -393,7 +463,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: apple-${{ matrix.platform }}${{ matrix.shard == 'chats' && '-chats' || '' }}
+          name: apple-macos
           path: |
             build/platform-check-output/
             ${{ runner.temp }}/apple-results/
@@ -460,7 +530,7 @@ jobs:
   summary:
     name: required
     runs-on: ubuntu-24.04
-    needs: [core, docker, docker-emulators, linux, apple, windows]
+    needs: [core, docker, docker-emulators, linux, ios-build, apple, apple-macos, windows]
     if: always()
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

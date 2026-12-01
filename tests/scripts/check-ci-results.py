@@ -4,7 +4,16 @@ import argparse
 import json
 import os
 
-REQUIRED = {"core", "docker", "docker-emulators", "linux", "apple", "windows"}
+REQUIRED = {
+    "core",
+    "docker",
+    "docker-emulators",
+    "linux",
+    "ios-build",
+    "apple",
+    "apple-macos",
+    "windows",
+}
 
 
 def validate(results: object) -> None:

@@ -52,9 +52,7 @@ def log_tail(log: Path) -> str:
         return output.read().decode(errors="replace")
 
 
-@contextmanager
-def local_node(reports: Path) -> typing.Iterator[tuple[str, str]]:
-    """Run loopback dyappd for native UI tests without public peers."""
+def build_local_node(reports: Path) -> None:
     run(
         [
             "cargo",
@@ -67,6 +65,15 @@ def local_node(reports: Path) -> typing.Iterator[tuple[str, str]]:
         ],
         reports / "node-build.log",
     )
+
+
+@contextmanager
+def local_node(reports: Path) -> typing.Iterator[tuple[str, str]]:
+    """Run loopback dyappd for native UI tests without public peers."""
+    shared = os.environ.get("DYAPP_IOS_TEST_PRODUCTS")
+    node = str(Path(shared) / "dyappd") if shared else "build/debug/dyappd"
+    if not shared:
+        build_local_node(reports)
     address = "127.0.0.1:33445"
     storage = reports / "node-storage"
     env = dict(
@@ -79,7 +86,7 @@ def local_node(reports: Path) -> typing.Iterator[tuple[str, str]]:
         DYAPPD_ROLES='["store", "search", "media"]',
     )
     run(
-        ["build/debug/dyappd", "keygen"],
+        [node, "keygen"],
         reports / "node-keygen.log",
         env=env,
         timeout=60,
@@ -89,7 +96,7 @@ def local_node(reports: Path) -> typing.Iterator[tuple[str, str]]:
     (reports / "node.json").write_text(json.dumps(metadata))
     with (reports / "node.log").open("w") as log:
         server = subprocess.Popen(
-            ["build/debug/dyappd"],
+            [node],
             env=env,
             stdout=log,
             stderr=subprocess.STDOUT,
@@ -499,7 +506,7 @@ def export_ios_evidence(
         digests.update(
             export_received_view_evidence(attachments, result_bundle, "en")
         )
-    elif shard != "main":
+    elif shard not in ("main", "profile"):
         digests.update(
             export_chat_evidence(attachments, reports, result_bundle)
         )
@@ -517,7 +524,7 @@ def export_ios_evidence(
         )
     if (
         not isolated
-        and shard != "chats"
+        and shard not in ("chats", "profile")
         and os.environ.get("DYAPP_IOS_UI_FIXTURES") == "1"
     ):
         digests.update(export_search_hide_evidence(attachments, result_bundle))
@@ -645,6 +652,14 @@ def verify_results(reports: Path, result_bundle: Path, isolated: bool) -> None:
     )
 
 
+IOS_CONVERSATION_TESTS = (
+    "testForwardedTextAndPhotoReachAnIndependentChat",
+    "testLikeBackFromLikedYouMatchesAndMessageOpensTheChat",
+    "testLinkDestinationsInEnglish",
+    "testLinkDestinationsInRussian",
+    "testPeerRequestRepliesEditsClearsAndBlocks",
+)
+
 IOS_ISOLATED_TESTS = {
     "first-run-receive": (
         "DYAppUITests/LaunchTests/testFirstRunReceiveOpensNetworkSetup"
@@ -666,17 +681,24 @@ def test_selection(
         return [f"-only-testing:{IOS_ISOLATED_TESTS[isolated]}"], deadline
     shard = os.environ.get("DYAPP_IOS_SHARD")
     chats = "DYAppUITests/ChatsUITests"
+    profile = "DYAppUITests/ProfileUITests"
+    if shard == "profile":
+        return [f"-only-testing:{profile}"], deadline
+    conversations = [f"{chats}/{name}" for name in IOS_CONVERSATION_TESTS]
+    if shard == "conversations":
+        return [f"-only-testing:{name}" for name in conversations], deadline
     if shard == "chats":
         return [
             f"-only-testing:{chats}",
             f"-skip-testing:{IOS_ISOLATED_TESTS['incoming-profile-view']}",
+            *(f"-skip-testing:{name}" for name in conversations),
         ], deadline
     if not deadline:
         return [], None
     deadline = str(int(deadline) - 16 * 60)
     skipped = [f"-skip-testing:{test}" for test in IOS_ISOLATED_TESTS.values()]
     if shard == "main":
-        skipped.append(f"-skip-testing:{chats}")
+        skipped.extend([f"-skip-testing:{chats}", f"-skip-testing:{profile}"])
     return skipped, deadline
 
 
@@ -707,6 +729,53 @@ def ios_destination() -> tuple[str, str]:
     return simulator, destination
 
 
+def prepare_ios(
+    common: list[str],
+    reports: Path,
+    products: Path,
+    shared: str | None,
+    isolated: str | None,
+) -> tuple[list[str], str, str] | None:
+    # The simulator needs an ad-hoc signature to use the Keychain.
+    test = common + ["CODE_SIGNING_ALLOWED=YES", "CODE_SIGN_IDENTITY=-"]
+    if not isolated and not shared:
+        run(
+            common
+            + [
+                "CODE_SIGNING_ALLOWED=NO",
+                "-destination",
+                "generic/platform=iOS",
+                "build",
+            ],
+            reports / "device-build.log",
+        )
+    if os.environ.get("DYAPP_IOS_BUILD_ONLY") == "1":
+        run(
+            test
+            + [
+                "-destination",
+                "generic/platform=iOS Simulator",
+                "build-for-testing",
+            ],
+            reports / "simulator-build.log",
+        )
+        build_local_node(reports)
+        shutil.copy2("build/debug/dyappd", products)
+        return None
+    if shared:
+        manifests = list(products.glob("*.xctestrun"))
+        if len(manifests) != 1:
+            raise RuntimeError("Expected one shared iOS XCTest manifest")
+        test = ["xcodebuild", "-xctestrun", str(manifests[0])]
+    simulator, destination = ios_destination()
+    run(
+        ["xcrun", "simctl", "bootstatus", simulator, "-b"],
+        reports / "simulator-boot.log",
+        timeout=180,
+    )
+    return test, simulator, destination
+
+
 def main() -> None:
     if os.environ.get("GITHUB_ACTIONS") != "true":
         raise RuntimeError("Native Apple tests require approved macOS CI")
@@ -732,28 +801,16 @@ def main() -> None:
         common.append("OTHER_SWIFT_FLAGS=$(inherited) -DIOS_UI_FIXTURES")
     unsigned = ["CODE_SIGNING_ALLOWED=NO"]
     build = common + unsigned
-    # The iOS Simulator refuses an unsigned app the Keychain (OSStatus
-    # -34018); an ad-hoc signature gives it an application identifier.
-    # macOS uses the login keychain unsigned.
-    test = common + (
-        ["CODE_SIGNING_ALLOWED=YES", "CODE_SIGN_IDENTITY=-"]
-        if platform == "ios"
-        else unsigned
-    )
+    test = build
     simulator = None
     run(["xcodebuild", "-version"], reports / "xcode-version.txt")
+    shared = os.environ.get("DYAPP_IOS_TEST_PRODUCTS")
+    products = Path(shared) if shared else derived / "Build" / "Products"
     if platform == "ios":
-        if not isolated:
-            run(
-                build + ["-destination", "generic/platform=iOS", "build"],
-                reports / "device-build.log",
-            )
-        simulator, destination = ios_destination()
-        run(
-            ["xcrun", "simctl", "bootstatus", simulator, "-b"],
-            reports / "simulator-boot.log",
-            timeout=180,
-        )
+        prepared = prepare_ios(common, reports, products, shared, isolated)
+        if prepared is None:
+            return
+        test, simulator, destination = prepared
     else:
         run(
             build
@@ -804,7 +861,7 @@ def main() -> None:
                     "600",
                     "-resultBundlePath",
                     str(result_bundle),
-                    "test",
+                    "test-without-building" if shared else "test",
                 ],
                 reports / "tests.log",
                 timeout=xctest_timeout(deadline, time.time()),
@@ -838,13 +895,34 @@ def main() -> None:
     verify_results_with_evidence(
         reports, result_bundle, bool(isolated), platform
     )
-    apps = list((derived / "Build" / "Products").glob("*/DYApp.app"))
+    record_products(
+        products, reports, result_bundle, destination, isolated, platform
+    )
+
+
+def record_products(
+    products: Path,
+    reports: Path,
+    result_bundle: Path,
+    destination: str,
+    isolated: str | None,
+    platform: str,
+) -> None:
+    apps = list(products.glob("*/DYApp.app"))
     if not apps:
         raise RuntimeError("Application artifact missing")
     (reports / "artifacts.json").write_text(
         json.dumps([str(path) for path in apps])
     )
-    if platform == "ios" and isolated in (None, "incoming-profile-view"):
+    evidence_shard = os.environ.get("DYAPP_IOS_SHARD") not in (
+        "profile",
+        "conversations",
+    )
+    if (
+        platform == "ios"
+        and evidence_shard
+        and isolated in (None, "incoming-profile-view")
+    ):
         export_ios_evidence(
             reports, result_bundle, apps, destination, isolated
         )
@@ -867,7 +945,8 @@ def export_partial_ios_evidence(
     if (
         platform != "ios"
         or isolated
-        or os.environ.get("DYAPP_IOS_SHARD") == "chats"
+        or os.environ.get("DYAPP_IOS_SHARD")
+        in ("chats", "profile", "conversations")
         or os.environ.get("DYAPP_IOS_UI_FIXTURES") != "1"
         or not result_bundle.is_dir()
     ):

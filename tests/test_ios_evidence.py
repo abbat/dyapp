@@ -112,11 +112,37 @@ class IosEvidence(unittest.TestCase):
             with patch.dict(APPLE.os.environ, {"DYAPP_IOS_SHARD": "main"}):
                 selection, _ = APPLE.test_selection("ios", None)
                 self.assertIn(f"-skip-testing:{chats}", selection)
+                self.assertIn(
+                    "-skip-testing:DYAppUITests/ProfileUITests", selection
+                )
+            with patch.dict(APPLE.os.environ, {"DYAPP_IOS_SHARD": "profile"}):
+                selection, _ = APPLE.test_selection("ios", None)
+                self.assertEqual(
+                    selection, ["-only-testing:DYAppUITests/ProfileUITests"]
+                )
+            with patch.dict(
+                APPLE.os.environ, {"DYAPP_IOS_SHARD": "conversations"}
+            ):
+                selection, _ = APPLE.test_selection("ios", None)
+                self.assertEqual(
+                    selection,
+                    [
+                        f"-only-testing:{chats}/{name}"
+                        for name in APPLE.IOS_CONVERSATION_TESTS
+                    ],
+                )
             with patch.dict(APPLE.os.environ, {"DYAPP_IOS_SHARD": "chats"}):
                 selection, _ = APPLE.test_selection("ios", None)
                 self.assertEqual(
                     selection,
-                    [f"-only-testing:{chats}", f"-skip-testing:{incoming}"],
+                    [
+                        f"-only-testing:{chats}",
+                        f"-skip-testing:{incoming}",
+                        *(
+                            f"-skip-testing:{chats}/{name}"
+                            for name in APPLE.IOS_CONVERSATION_TESTS
+                        ),
+                    ],
                 )
             selection, _ = APPLE.test_selection("ios", "incoming-profile-view")
             self.assertEqual(selection, [f"-only-testing:{incoming}"])

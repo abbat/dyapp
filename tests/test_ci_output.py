@@ -233,7 +233,7 @@ class CiOutputTests(unittest.TestCase):
         self,
     ) -> None:
         workflow = yaml.safe_load((WORKFLOWS / "ci.yml").read_text())
-        for job in ("linux", "apple"):
+        for job in ("linux", "ios-build", "apple-macos"):
             with self.subTest(job=job):
                 caches = [
                     item["with"]

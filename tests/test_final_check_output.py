@@ -24,7 +24,9 @@ class FinalChecks(unittest.TestCase):
                 "docker",
                 "docker-emulators",
                 "linux",
+                "ios-build",
                 "apple",
+                "apple-macos",
                 "windows",
             )
         }
