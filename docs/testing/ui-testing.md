@@ -2155,7 +2155,7 @@ test and any failure: `check-junit-results.py` (JUnit XML), `run-cargo-unit-bina
 retry is [flaky](README.md#flaky-tests): `xcodebuild test` retries a failed test up to twice
 (`-retry-tests-on-failure -test-iterations 3`, each try limited to 10 minutes by
 `-default-test-execution-time-allowance`, so a wedged test fails instead of using up the suite's
-70 minutes) and `check-flaky.py` reads the
+95 minutes) and `check-flaky.py` reads the
 `xcresulttool get test-results tests` tree. The iOS profile-share UI test attaches native PNG files
 and viewport/element frames for the empty list, eligible target and sent confirmation to its
 xcresult. The English and Russian scenarios request Accessibility Medium text and record the
@@ -2747,7 +2747,7 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   the other test targets take whole folders.
 - A push cancels the running `ci`, so hold it while a run is the evidence you are waiting for.
   The iOS job reserves its last ten minutes for diagnostics and artifact upload by capping XCTest
-  at a deadline set before checkout. The XCTest subprocess also has its own 70-minute ceiling.
+  at a deadline set before checkout. The XCTest subprocess also has its own 95-minute ceiling.
   Individual XCTest cases also have a ten-minute maximum execution allowance.
   First-run receive and incoming profile view run after the main suite in separate required
   eight-minute steps. Each isolated test runs once so a failure leaves time for diagnostics.
@@ -2756,7 +2756,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   to `ios-screen-evidence-incoming-profile-view` and the Russian pair to
   `ios-screen-evidence-chats`, with source and binary hashes.
   The incoming-profile-view screen ties refresh and navigation to its outer form lifetime so
-  scrolling its rows does not retire the current opening.
+  scrolling its rows does not retire the current opening. The history uses a scroll view with
+  materialized buttons so incoming rows are exposed to accessibility as soon as the read completes.
 - iOS identity settings show the registry inventory when the selected key is unreadable, provided
   the inventory itself loads. If the removal review or visibility read fails, removal stays disabled.
 - iOS invitation completion updates only the opening that admitted it. Leaving the screen or

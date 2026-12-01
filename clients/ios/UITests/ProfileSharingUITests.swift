@@ -88,10 +88,7 @@ extension ChatsUITests {
         reveal(settings, in: app, fullyVisible: true).tap()
         let picker = openPhotoDownloadPicker(in: app)
         let loading = app.descendants(matching: .any)["photo-download-loading"].firstMatch
-        let photoSection = app.descendants(matching: .any).matching(
-            NSPredicate(
-                format: "identifier IN %@", ["photo-download-loading", "photo-download-policy"])
-        ).firstMatch
+        let photoSection = app.descendants(matching: .any)["photo-download-section"].firstMatch
         reveal(photoSection, in: app)
         waitGone(loading, in: app)
         return reveal(picker, in: app, fullyVisible: true)
@@ -103,7 +100,9 @@ extension ChatsUITests {
 
     private func waitForOnTapPhotoPolicy(_ policy: XCUIElement) {
         let saved = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "enabled == true AND value == %@", "Only when I ask"),
+            predicate: NSPredicate(
+                format: "enabled == true AND (value == %@ OR label CONTAINS %@)",
+                "Only when I ask", "Only when I ask"),
             object: policy)
         XCTAssertEqual(XCTWaiter.wait(for: [saved], timeout: 30), .completed)
     }

@@ -81,6 +81,7 @@ struct PhotoDownloadSection: View {
 
     var body: some View {
         Section {
+            Text("photos.mode").font(.caption).accessibilityIdentifier("photo-download-section")
             if let mode {
                 let selection = Binding<ChatPhotoDownload>(
                     get: { mode }, set: { value in save(value) }
@@ -104,8 +105,7 @@ struct PhotoDownloadSection: View {
     }
 
     private func load() async {
-        mode = nil
-        failed = false
+        (mode, failed) = (nil, false)
         guard let context = feed.context else { return }
         let result = await feed.call(context) { try $0.photoDownload() }
         guard !Task.isCancelled, feed.isCurrent(context) else { return }

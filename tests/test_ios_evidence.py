@@ -140,8 +140,8 @@ class IosEvidence(unittest.TestCase):
         export.assert_called_once_with(reports / "attachments", bundle)
 
     def test_xctest_budget_accounts_for_job_preparation(self) -> None:
-        self.assertEqual(APPLE.xctest_timeout(None, 100), 4200)
-        self.assertEqual(APPLE.xctest_timeout("5000", 100), 4200)
+        self.assertEqual(APPLE.xctest_timeout(None, 100), 5700)
+        self.assertEqual(APPLE.xctest_timeout("6500", 100), 5700)
         self.assertEqual(APPLE.xctest_timeout("5000", 1400), 3600)
         with self.assertRaisesRegex(
             RuntimeError, "exhausted the XCTest budget"

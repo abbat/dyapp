@@ -20,11 +20,7 @@ func assertPublishedReadbackSurvivesDraftEdit(_ app: XCUIApplication) {
     draftName.tap()
     typeSlowly(" edited", into: draftName)
     XCTAssertEqual(draftName.value as? String, "Published fixture edited")
-    let month = app.textFields["profile-birth-month"]
-    revealEditable(month, in: app, above: true)
-    guard ready(month) else { return }
-    month.tap()
-    month.typeText("\n")
+    draftName.typeText("\n")
     waitForProfileKeyboardDismissal(app)
     XCTAssertTrue(reveal(pending, in: app).exists)
 

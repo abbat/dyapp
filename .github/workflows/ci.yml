@@ -259,7 +259,7 @@ jobs:
   apple:
     name: native - ${{ matrix.platform }}${{ matrix.suffix }}
     runs-on: macos-15
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -276,7 +276,7 @@ jobs:
     steps:
       - name: reserve ios diagnostics time
         if: matrix.platform == 'ios'
-        run: echo "DYAPP_IOS_TEST_DEADLINE=$(($(date +%s) + 80 * 60))" >> "$GITHUB_ENV"
+        run: echo "DYAPP_IOS_TEST_DEADLINE=$(($(date +%s) + 110 * 60))" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false

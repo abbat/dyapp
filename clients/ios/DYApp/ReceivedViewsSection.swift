@@ -49,19 +49,22 @@ struct ReceivedViewsSection: View {
     @State private var opening = UUID()
 
     var body: some View {
-        ScrollingForm { rowsSection }
-            .task(id: feed.owner) {
-                if let context = feed.context { await refresh(context, opening: opening) }
-            }
-            .onChange(of: feed.version) { _ in
-                guard let context = feed.context else { return }
-                let expected = opening
-                Task { await refresh(context, opening: expected) }
-            }
-            .onDisappear {
-                opening = UUID()
-                busy = false
-            }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) { rowsSection }
+                .padding()
+        }
+        .task(id: feed.owner) {
+            if let context = feed.context { await refresh(context, opening: opening) }
+        }
+        .onChange(of: feed.version) { _ in
+            guard let context = feed.context else { return }
+            let expected = opening
+            Task { await refresh(context, opening: expected) }
+        }
+        .onDisappear {
+            opening = UUID()
+            busy = false
+        }
     }
 
     private var rowsSection: some View {
@@ -84,7 +87,7 @@ struct ReceivedViewsSection: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.bordered)
                     .accessibilityIdentifier("received-view-" + row.peerId)
                     #if DEBUG
                         .modifier(ProfileShareTextSize(fixture: "--ui-test-chat-peer-views"))
