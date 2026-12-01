@@ -80,8 +80,11 @@ mod tests {
         assert!(react(&[1], &"❤".repeat(22)).is_err());
         assert!(react(&[2], "👍").is_err());
         assert_eq!(
-            db.execute("UPDATE `chat_reactions` SET `removed` = 1 WHERE `emoji` = ?1", ["👍"])
-                .unwrap(),
+            db.execute(
+                "UPDATE `chat_reactions` SET `removed` = 1 WHERE `emoji` = ?1",
+                ["👍"],
+            )
+            .unwrap(),
             1
         );
         let count = |sql| db.query_row(sql, [], |row| row.get::<_, i64>(0)).unwrap();
