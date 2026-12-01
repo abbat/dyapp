@@ -24,6 +24,8 @@ The iOS reveal helper reads its form, navigation bar and keyboard from one nativ
 snapshot so navigation cannot retire a queried collection between existence and frame reads.
 Known partially exposed rows request their measured edge clearance rather than recentering across
 the viewport; geometry replay tests cover both directions with actual CI scroll-response gains.
+Fixed chat controls outside the scroll view wait for native readiness directly. The thread viewport
+is used only to reveal rows inside the thread.
 The iOS `ChatComposerTests` deliver typed Accepted/Queued/failure completions directly to the
 presentation owner. The model is `composer`; the distinct `composerInput` view binds its draft.
 They exercise text revisions (including change-and-back), successor edits,
