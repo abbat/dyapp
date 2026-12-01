@@ -78,6 +78,7 @@ prost,rust/client/src/prepared.rs#prepare,allow-list,rust/client/src/prepared.rs
 prost,rust/client/src/publish.rs#device_keys,allow-list,rust/client/src/publish.rs#device_keys
 prost,rust/client/src/publish.rs#list_device,allow-list,rust/client/src/publish.rs#list_device
 prost,rust/client/src/publish.rs#unlist_device,allow-list,rust/client/src/publish.rs#unlist_device
+prost,rust/client/src/publish/network.rs#verify,allow-list,rust/client/src/publish/network.rs#verify
 prost,rust/client/src/sticker_pack.rs#from_peer,allow-list,rust/client/src/sticker_pack.rs#from_peer
 prost,rust/client/src/store/last_resort.rs#last_resort,allow-list,rust/client/src/store/last_resort.rs#last_resort
 prost,rust/client/src/store/link_state/import.rs#import_link_state,allow-list,rust/client/src/store/link_state/import.rs#import_link_state
