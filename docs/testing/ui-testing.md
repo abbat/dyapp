@@ -2684,6 +2684,7 @@ These run only in `ci.yml`; see [ci-matrix.md](../development/ci-matrix.md#ciyml
 - **iOS:** XcodeGen 2.46.0 generates `clients/ios/DYApp.xcodeproj` after
   `build-apple-core.sh ios`. `apple-test-in-ci.py` builds the device app and runs
   XCTest/XCUITest on an available iPhone simulator, signed ad hoc for Keychain.
+  GitHub Actions retries failed XcodeGen archive downloads and verifies the pinned SHA-256 before extraction.
 On XCTest failure, the runner saves the result summary when available and prints up to ten bounded
 failure messages in the CI log.
   `check-apple-results.py` and `check-flaky.py` validate its nonempty inventory.
