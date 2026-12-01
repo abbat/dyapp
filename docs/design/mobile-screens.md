@@ -116,8 +116,8 @@ Profile birth fields use the adaptive desktop grid pattern, keeping values reada
 move onto separate rows. The relationship-goal field reuses the shared wrapping choice dialog;
 `profile-goal-dialog` shows it open. Its labelled opener displays the complete selected value,
 and the hidden `profile-goal` select retains the value and choice semantics.
-The native birth row has not adopted this reflow yet; enlarged-font Compose verification remains
-planned.
+Android measures the year and month/day content using the current Compose typography and control
+padding. It places the three fields in a row when they fit and stacks them when space is limited.
 
 Phones get one screen at a time. Five top-level sections sit in a bottom navigation bar; each has
 a top app bar with its title, the connection status and the identity avatar. Detail

@@ -432,6 +432,9 @@ scroll/focus completion, current bounds and hit testing, including enlarged text
 covered and off-screen counterexamples calibrate the shared reachability check. Initial
 viewport PNG images alone do not show the entire long dialog or prove native removal behavior.
 
+`BirthDateGeometryTests` exercises the retained year, month and day at normal and doubled font scale.
+It checks current layout widths, picker selection and relationship-goal menu reachability.
+
 `LinkEnrollmentNoticeTests` exercises the production enrollment notices and controls in EN/RU.
 Uncertain authorization, private-state review, revoked and unlisted outcomes remain distinct and
 expose neither completion retry nor review refresh, including after a comparison was offered.
