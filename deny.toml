@@ -72,7 +72,13 @@ deny = ["openssl", "openssl-sys"]
 # Older copies kept by dependencies, not by our own choice. A new duplicate fails; drop an
 # entry when its last user upgrades (cargo-deny warns about an unmatched skip).
 skip = [
-    # RustCrypto 0.10 generation: snow (libp2p-noise), aes-gcm and ccm (webrtc rtc-crypto).
+    # Older RustCrypto retained by WebRTC and OpenMLS alongside snow's newer stack.
+    { crate = "aes@0.8.4", reason = "older AES for WebRTC and OpenMLS" },
+    { crate = "aes-gcm@0.10.3", reason = "older AES-GCM for WebRTC and OpenMLS" },
+    { crate = "blake2@0.10.6", reason = "older BLAKE2 for storage and identity dependencies" },
+    { crate = "ctr@0.9.2", reason = "older CTR for AES-GCM 0.10" },
+    { crate = "ghash@0.5.1", reason = "older GHASH for AES-GCM 0.10" },
+    { crate = "polyval@0.6.2", reason = "older POLYVAL for GHASH 0.5" },
     { crate = "aead@0.5.2", reason = "snow and webrtc stay on RustCrypto 0.10" },
     { crate = "block-buffer@0.10.4", reason = "snow and webrtc stay on RustCrypto 0.10" },
     { crate = "chacha20@0.9.1", reason = "snow and webrtc stay on RustCrypto 0.10" },

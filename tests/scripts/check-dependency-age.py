@@ -20,6 +20,14 @@ CRATES_IO = "registry+https://github.com/rust-lang/crates.io-index"
 # (crate, version): (date added, reason). Remove the entry once it is 14 days
 # old; an entry older than MIN_AGE is reported as stale.
 EXCEPTIONS: dict[tuple[str, str], tuple[str, str]] = {
+    ("snow", "0.10.3"): (
+        "2026-12-01",
+        "RUSTSEC-2026-0626 security fix; remove after 2026-12-15",
+    ),
+    ("curve25519-dalek", "5.1.0"): (
+        "2026-12-01",
+        "required by snow 0.10.3 security fix; remove after 2026-12-13",
+    ),
     ("cookie", "0.18.3"): (
         "2026-11-23",
         "RUSTSEC-2026-0594 security fix; remove after 2026-12-07",

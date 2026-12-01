@@ -401,6 +401,9 @@ To take a younger version, for example a security fix, add `(crate, version): (d
 `EXCEPTIONS` in the script; that mapping is the current list of temporary exceptions.
 Remove an entry once the ordinary publication-age check accepts the version without it.
 An exception older than 14 days fails the check even if its pinned version is already mature.
+The exact `snow 0.10.3` and its required `curve25519-dalek 5.1.0` use this policy for
+RUSTSEC-2026-0626. Their entries can be removed after publication maturity on 2026-12-15
+and 2026-12-13, respectively.
 The exact `url 2.5.9` and required `form_urlencoded 1.2.3` versions temporarily use this
 security-fix policy for RUSTSEC-2026-0592; remove their entries after publication maturity
 on 2026-12-04. The advisory remains enforced and unrelated versions retain the 14-day gate.
