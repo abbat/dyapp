@@ -41,13 +41,16 @@ internal fun IdentitySettingsScreen(
             SettingsPane.NOTIFICATIONS -> NoticeCard(active)
             SettingsPane.PHOTOS -> PhotoSettings(active)
             SettingsPane.ACCOUNT -> AccountSettings(active, lockMode, route, actions.lock)
-            SettingsPane.ABOUT -> {
-                AboutSettings()
-                ClientDiagnostics(active)
-            }
+            SettingsPane.ABOUT -> AboutWithDiagnostics(active)
             else -> SettingsCollection(route, slots, active, actions.act)
         }
     }
+}
+
+@Composable
+private fun AboutWithDiagnostics(active: Opened.Ready) {
+    AboutSettings()
+    ClientDiagnostics(active)
 }
 
 @Composable
