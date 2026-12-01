@@ -222,20 +222,28 @@ struct ChatListRow: View {
         .accessibilityElement(children: .combine)
     }
 
+    @ViewBuilder
     private var details: some View {
-        let layout =
-            textSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading))
-            : AnyLayout(HStackLayout())
-        return layout {
+        if textSize.isAccessibilitySize {
             VStack(alignment: .leading) {
-                Text(verbatim: label).font(.headline)
-                Text(verbatim: chatListPreview(row.preview))
-                    .fixedSize(horizontal: false, vertical: true)
+                titleAndPreview
+                metadata
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            metadata
+        } else {
+            HStack {
+                titleAndPreview
+                metadata
+            }
         }
+    }
+
+    private var titleAndPreview: some View {
+        VStack(alignment: .leading) {
+            Text(verbatim: label).font(.headline)
+            Text(verbatim: chatListPreview(row.preview))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var metadata: some View {
