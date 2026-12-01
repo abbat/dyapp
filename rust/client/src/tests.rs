@@ -582,3 +582,59 @@ async fn cached_discovered_endpoint_reconnects_after_all_seeds_fail() {
         .unwrap();
     task.abort();
 }
+
+#[tokio::test]
+async fn overlapping_slot_connections_attribute_mailbox_payloads() {
+    dyapp_p2p_net::set_id_pow_bits(0);
+    let first = dyapp_test_support::test_dir().unwrap();
+    let second = dyapp_test_support::test_dir().unwrap();
+    let mut server =
+        build_configured_swarm(Keypair::generate_ed25519(), SwarmOptions::default()).unwrap();
+    server
+        .listen_on("/ip4/127.0.0.1/tcp/0".parse().unwrap())
+        .unwrap();
+    let address = tokio::time::timeout(super::TIMEOUT, async {
+        loop {
+            if let SwarmEvent::NewListenAddr { address, .. } = server.select_next_some().await {
+                break address;
+            }
+        }
+    })
+    .await
+    .expect("mailbox server did not start listening");
+    let Some(libp2p::multiaddr::Protocol::Tcp(port)) = address.iter().last() else {
+        panic!("expected a TCP listen address");
+    };
+    let task = spawn_mailbox_put_server(server, Arc::new(Mutex::new(Vec::new())));
+    let network = dyapp_identity::network::Network {
+        seeds: vec![format!("127.0.0.1:{port}")],
+        name: String::new(),
+    };
+    let mut foreground = crate::seed_connections::first_for_slot(&network, first.path())
+        .await
+        .unwrap();
+    let mut background = crate::seed_connections::first_for_slot(&network, first.path())
+        .await
+        .unwrap();
+    let mut other = crate::seed_connections::first_for_slot(&network, second.path())
+        .await
+        .unwrap();
+    assert_eq!(crate::slot_traffic(first.path()), None);
+    assert_eq!(crate::slot_traffic(second.path()), None);
+
+    let payload = prepare_put(&[9; 32], vec![1; 128]).unwrap();
+    foreground.put_prepared(&payload).await.unwrap();
+    let first_sample = crate::slot_traffic(first.path()).unwrap();
+    assert!(first_sample[1] >= 128);
+    assert_eq!(crate::slot_traffic(second.path()), None);
+
+    other.put_prepared(&payload).await.unwrap();
+    let second_sample = crate::slot_traffic(second.path()).unwrap();
+    assert!(second_sample[1] >= 128);
+    assert_eq!(crate::slot_traffic(first.path()), Some(first_sample));
+
+    background.put_prepared(&payload).await.unwrap();
+    assert!(crate::slot_traffic(first.path()).unwrap()[1] >= first_sample[1] + 128);
+    assert_eq!(crate::slot_traffic(second.path()), Some(second_sample));
+    task.abort();
+}
