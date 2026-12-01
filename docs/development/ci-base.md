@@ -201,7 +201,8 @@ All jobs run directly on the runner, without Docker. Every check is a step of
 `tests/scripts/rust-check.sh`, the same script the dev image runs locally
 ([Running locally](#running-locally)). All jobs set `CARGO_INCREMENTAL=0`,
 `CARGO_PROFILE_DEV_DEBUG=0`, `CXXFLAGS=-g0` and `RUST_BACKTRACE=1`. Each job begins with
-`tools/scripts/ci-setup.sh rust`, which:
+`tools/scripts/ci-setup.sh rust`, which retries pinned tool downloads on transient failures,
+including nonstandard HTTP errors from GitHub release assets, and:
 
 - installs the apt packages that mirror `tools/docker/Dockerfile.dev`: build tools, clang,
   protobuf-compiler, libssl-dev, flake8, PyYAML and shellcheck;

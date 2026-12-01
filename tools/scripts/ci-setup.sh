@@ -2,10 +2,10 @@
 # Prepares a GitHub-hosted Ubuntu runner to run the checks without Docker. CI only: it installs
 # system packages with sudo. The package lists mirror tools/docker/Dockerfile.dev and Dockerfile.linux-test.
 set -euo pipefail
-# One 504 from a release download failed a whole quality job.
+# GitHub release downloads can fail transiently with nonstandard HTTP statuses.
 curl() {
     local result=0
-    command curl --retry 7 "$@" || result=$?
+    command curl --retry 7 --retry-all-errors "$@" || result=$?
     if (( result != 0 )); then
         # Every caller passes a public pinned URL last; never include environment credentials.
         printf 'Pinned download failed (curl exit %s): %s\n' "$result" "${!#}" >&2
