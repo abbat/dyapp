@@ -37,12 +37,17 @@ internal fun ClientDiagnostics(active: Opened.Ready) {
     }
     Text(stringResource(R.string.diagnostics_title))
     DiagnosticMetrics(snapshot)
+    DiagnosticRefresh(loading) {
+        loading = true
+        revision++
+    }
+}
+
+@Composable
+private fun DiagnosticRefresh(loading: Boolean, refresh: () -> Unit) {
     if (loading) LinearProgressIndicator()
     Button(
-        onClick = {
-            loading = true
-            revision++
-        },
+        onClick = refresh,
         modifier = Modifier.testTag("diagnostics-refresh"),
         enabled = !loading,
     ) {
