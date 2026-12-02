@@ -141,6 +141,10 @@ and cancel the saved publication.
 
 In identity settings, refresh the device list to check the published profile. You can disconnect another device after confirmation. You can start receiving a profile during first launch or from identity settings. Once the network is active, create a link code and show its QR or copy the text to the device that already owns the profile. On that device, enter the code, choose its QR image, or scan it with the camera on a supported iPhone running iOS 16 or later, then confirm full control. Return to the receiving device and refresh the invitation to check for the transfer.
 
+If mailbox access fails on a disconnected device, the app verifies the revocation against the
+published profile before removing that device's local copy of the identity. An unavailable
+network leaves the local copy in place until the app can verify the revocation.
+
 ## Build from source
 
 You need a Mac with Xcode 16, Rust 1.99 (`rustup`) and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
