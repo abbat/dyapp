@@ -92,8 +92,7 @@ impl NodeConfig {
             }
             self.relay.validate()?;
         }
-        // ponytail: a media node is found through the store role's key space; media-only nodes
-        // need their own Kademlia protocol.
+        // Media nodes share the store role's key space, so media-only nodes are rejected below.
         if self.roles.contains(&Role::Media) && !self.roles.contains(&Role::Store) {
             anyhow::bail!(message(
                 "role media needs role store",

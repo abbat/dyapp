@@ -856,8 +856,8 @@ impl Session {
 
     /// Act on a committed token body or join instead of showing it: store a contact's tokens, or
     /// answer its request and ask back; ask after a join. Returns the events the app sees.
-    // shortcut: a crash between the inbox commit and this step loses the answer or the stored
-    // tokens; the next refill asks again.
+    // shortcut: a crash between the inbox commit and this step loses the answer or stored tokens;
+    // the next refill asks again, so make it transactional only if exactly-once effects are required.
     async fn control(
         &mut self,
         nodes: &mut [Node],

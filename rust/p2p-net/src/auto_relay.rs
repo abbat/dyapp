@@ -215,7 +215,7 @@ impl NetworkBehaviour for AutoRelay {
                 Poll::Ready(ToSwarm::RemoveListener { id })
             }
             None if private => {
-                // ponytail: one reservation through any relay, fine for a handful of bootstraps.
+                // shortcut: one reservation through any relay, fine for a handful of bootstraps.
                 let Some((peer, (address, candidate))) = self
                     .relays
                     .iter_mut()

@@ -206,8 +206,7 @@ impl Service {
                 let expected = nonce.take();
                 self.ack(&record, |ack| fresh(expected, &ack.nonce))
             }
-            // ponytail: a replayed ack deletes only ids its owner already acked; ids are random,
-            // so no new envelope reuses them.
+            // shortcut: replay deletes only previously acked random IDs; revisit if IDs are reused.
             Some(mailbox_request::Request::ReplicaAck(record)) => self.ack(&record, |_| true),
             Some(mailbox_request::Request::Inventory(inventory)) => self.inventory(&inventory),
             Some(mailbox_request::Request::ReplicaPut(batch)) => self.replica_put(peer, &batch),
@@ -266,8 +265,7 @@ impl Service {
     }
 
     /// One status for the batch: DENIED if any envelope is forged (a strike), else the first
-    /// failure. ponytail: the sender rate limit applies per envelope, so a large gap of one
-    /// sender fills over several repairs.
+    /// failure. shortcut: sender quota is per envelope across repairs; add a repair quota if abused.
     ///
     /// An envelope keeps the sender's remaining time, at most this node's TTL; one with none
     /// left is dropped. Without a remaining time for every envelope each gets the full TTL.

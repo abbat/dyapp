@@ -688,7 +688,7 @@ fn closed(
     context
         .admission
         .closed(connection_id, peer_id, num_established == 0);
-    // ponytail: a scan of all watchers per closed connection; index them by
+    // shortcut: a scan of all watchers per closed connection; index them by
     // connection if many devices watch at once.
     context.watchers.retain(|_, list| {
         list.retain(|(_, connection)| *connection != connection_id);

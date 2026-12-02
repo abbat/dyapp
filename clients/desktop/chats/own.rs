@@ -70,7 +70,7 @@ pub async fn change_peer(
 /// Refreshes one contact's profile, the next in turn, since nothing else shows that a contact
 /// dropped a device that stays silent. One request per catch-up: `now` picks the contact, so a lost
 /// device of a contact goes within as many minutes as there are chats.
-// ponytail: stateless round robin, a stored cursor if a skipped contact ever matters.
+// shortcut: stateless round robin, a stored cursor if a skipped contact ever matters.
 #[expect(unreachable_pub, reason = "Retained module API visibility")]
 pub async fn refresh_contact(
     cache: &Mutex<ProfileCache>,

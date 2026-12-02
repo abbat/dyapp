@@ -77,6 +77,7 @@ fn check_status_log(path: &str, service: &Service) {
     assert_eq!(service.wire.take().0, [[0; 2]; 11]);
 }
 
+mod coverage_guards;
 mod deny_media;
 mod groups;
 mod log_redaction;

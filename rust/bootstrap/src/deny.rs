@@ -247,7 +247,7 @@ impl DenyStore {
         collect_bounded(rows, MAX_RESULT_ROWS)
     }
 
-    // ponytail: the node holds every entry in memory; query the indexed table per request if
+    // shortcut: the node holds every entry in memory; query the indexed table per request if
     // lists grow past a few hundred thousand entries.
     /// Every entry, without notes.
     ///

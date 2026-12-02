@@ -61,7 +61,7 @@ impl PowCache {
             return false;
         }
         if let Ok(mut known) = self.known.lock() {
-            // ponytail: cleared whole when full; an LRU if profiling shows churn.
+            // shortcut: cleared whole when full; an LRU if profiling shows churn.
             if known.len() >= MAX_ENTRIES {
                 known.clear();
             }

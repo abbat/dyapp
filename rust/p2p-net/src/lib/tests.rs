@@ -963,5 +963,19 @@ async fn dial_filter_refuses_denied_and_resolved_addresses_below_dns() {
     }
 }
 
+#[tokio::test]
+async fn unusable_seed_and_missing_routing_pow_are_rejected() {
+    let mut swarm = build_swarm(Keypair::generate_ed25519(), Mode::Client).unwrap();
+    join(&mut swarm, &["/ip4/127.0.0.1".parse().unwrap()], &[]);
+    let previous = id_pow_bits();
+    set_id_pow_bits(8);
+    let peer = (0..=255)
+        .map(|_| PeerId::random())
+        .find(|peer| !id_has_pow(peer, 8))
+        .expect("a peer without eight proof-of-work bits");
+    assert!(!has_routing_pow(&peer));
+    set_id_pow_bits(previous);
+}
+
 #[path = "tests/relay.rs"]
 mod relay;

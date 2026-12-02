@@ -213,7 +213,7 @@ impl SearchIndex {
     /// Copies the index into a new generation file, then replays the keys changed meanwhile
     /// until a round takes at most 1024. The old generation serves throughout; `min_free`
     /// bytes stay free on its disk.
-    // ponytail: batches run inline on the calling task; call it from a task of its own.
+    // shortcut: batches run inline; use a dedicated task if rebuilds block the caller.
     ///
     /// # Errors
     ///

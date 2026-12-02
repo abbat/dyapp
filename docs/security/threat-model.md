@@ -392,6 +392,9 @@ Android app exports only its launcher activity (the manifest is checked in CI). 
 wrapped by the platform keystore, device-only and outside OS backups
 ([encryption](encryption.md)); the file-backed desktop identity key is raw in its slot and may be
 copied manually by the user. That copy can be stolen or reused, so the user must protect it.
+Owned Rust secrets use zeroizing wrappers, but owned buffers and managed-language copies crossing
+FFI are freed, not guaranteed wiped; this platform-boundary residual is accepted for v0.0.1 and
+its callback-upgrade trigger stays explicit at the two wrap call sites.
 The local database and MLS state rely on platform data protection.
 A compromised OS, root and accessibility malware are out of scope.
 

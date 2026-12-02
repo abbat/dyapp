@@ -99,8 +99,7 @@ impl PeerRateLimiter {
 }
 
 /// Local misbehaviour score per peer: refused floods and bad signatures. Nothing is shared with
-/// other nodes. ponytail: keyed by peer ID only, which a client rotates freely; the IP-group
-/// limiter bounds what rotation buys.
+/// other nodes. shortcut: peer-ID bans rotate freely while IP groups bound them; revisit if that changes.
 pub struct Reputation {
     strikes: u32,
     ban: Duration,
@@ -177,7 +176,7 @@ impl Traffic {
     }
 
     /// The share of the byte rate used this second in percent, 0 without a rate.
-    // ponytail: fixed one-second window, a burst can straddle two; a token bucket if that matters.
+    // shortcut: fixed one-second window, a burst can straddle two; a token bucket if that matters.
     pub fn second(&self) -> u64 {
         self.count(0)
             .saturating_mul(100)

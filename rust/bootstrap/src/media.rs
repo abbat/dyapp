@@ -56,9 +56,9 @@ pub enum Attached {
 pub struct MediaStore {
     dir: PathBuf,
     cache: PathBuf,
-    // ponytail: one connection; puts hold it while the file is written (1 MiB at most).
+    // shortcut: one connection; puts hold it while writing at most 1 MiB, so pool if contention is measured.
     db: Mutex<Connection>,
-    // ponytail: dropped past MAX_REMOVED; a node then trusts an old repair for up to its interval.
+    // shortcut: dropped past MAX_REMOVED, so an old repair is trusted for one interval; persist if that proves insufficient.
     removed: Mutex<Vec<Vec<u8>>>,
 }
 
@@ -378,7 +378,7 @@ impl MediaStore {
         if others.unsigned_abs() >= max as u64 {
             return Ok(Attached::Full);
         }
-        // ponytail: a replayed attach renews the expiry, at most to its `created` + retention.
+        // shortcut: replay renews expiry only to created + retention; change if that bound is revised.
         tx.execute(
             "INSERT OR REPLACE INTO `attachments` (`slot`, `release`, `owner`, `expires`, `created`, `record`) \
              VALUES (?, ?, ?, ?, ?, ?)",

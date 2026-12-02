@@ -54,7 +54,7 @@ if TYPE_CHECKING:
 CLIENT = "/workspace/build/debug/dyappd"
 FLOOD_LIMIT = 5
 PLATEAU_SECONDS = 300
-# ponytail: a fixed share of the warm-up peak; tune it if allocator noise
+# shortcut: a fixed share of the warm-up peak; tune it if allocator noise
 # fails runs without a leak.
 PLATEAU_GROWTH = 0.10
 ANSI = re.compile(r"\x1b\[[0-9;]*m")

@@ -256,7 +256,7 @@ final class LockModel: ObservableObject {
         watchExpiry()
     }
 
-    // ponytail: touches on the app's windows only; keyboard typing lives in a separate system
+    // shortcut: touches on the app's windows only; keyboard typing lives in a separate system
     // window, so count text edits too once a screen takes long text input.
     private func watchTouches() {
         let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }

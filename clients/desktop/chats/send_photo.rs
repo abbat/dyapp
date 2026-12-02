@@ -33,7 +33,7 @@ pub(crate) fn code(error: session::Error) -> String {
     }
 }
 
-// ponytail: one node, so a node at its pending limit fails the send; pass `profile::reachable`
+// shortcut: one node, so a node at its pending limit fails the send; pass `profile::reachable`
 // nodes if a per-node refusal shows up in practice.
 async fn send(
     cache: &Mutex<ProfileCache>,

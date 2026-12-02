@@ -264,7 +264,7 @@ impl BootstrapStore {
     /// Deletes tokenless envelopes while they take more than `limit` bytes in the store: from
     /// the (mailbox, class) holding most of them, by the pool rule, until it is no longer the
     /// largest. Signals only unless `messages`. Bounded per call; returns the envelopes deleted.
-    // ponytail: picks the largest (mailbox, class) row, not a mailbox's sum over both classes.
+    // shortcut: picks the largest class row, not a mailbox sum; aggregate if split quotas underfit.
     ///
     /// # Errors
     ///
@@ -336,7 +336,7 @@ fn rows(db: &Connection, sql: &str, mailbox: &[u8], class: i64) -> Result<Vec<Ro
 
 /// The `seq`s to delete to free `over` bytes, taking each tier in turn; `None` when the
 /// incoming envelope would be a victim.
-// ponytail: recomputes the label sums per victim, O(rows × victims) over one mailbox's tier.
+// shortcut: recomputes label sums per victim; precompute if eviction profiling shows a hotspot.
 fn plan(tiers: Vec<Vec<Row>>, mut over: i64) -> Option<Vec<i64>> {
     let mut victims = Vec::new();
     for mut rows in tiers {

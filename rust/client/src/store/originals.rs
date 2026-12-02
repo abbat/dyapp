@@ -295,7 +295,7 @@ impl Store {
 
     /// Erases kept originals of attachments gone from every chat and what the limit no longer
     /// admits. Call after keeping an original, clearing a chat or changing the limit.
-    // ponytail: reads every descriptor, an index of blob hashes if histories outgrow this.
+    // shortcut: reads every descriptor, an index of blob hashes if histories outgrow this.
     ///
     /// # Errors
     ///

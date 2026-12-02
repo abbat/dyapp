@@ -90,7 +90,7 @@ pub async fn open(config: NodeConfig) -> anyhow::Result<Opened> {
 }
 
 // A host without IPv6 cannot open [::]; the node runs on whatever does open.
-fn listen(swarm: &mut Swarm<Behaviour>, addresses: &[String]) -> anyhow::Result<()> {
+pub(super) fn listen(swarm: &mut Swarm<Behaviour>, addresses: &[String]) -> anyhow::Result<()> {
     let mut listening: usize = 0;
     for address in addresses {
         for address in transports(address)? {
@@ -105,7 +105,7 @@ fn listen(swarm: &mut Swarm<Behaviour>, addresses: &[String]) -> anyhow::Result<
     Ok(())
 }
 
-fn connect(swarm: &mut Swarm<Behaviour>, config: &NodeConfig) -> anyhow::Result<()> {
+pub(super) fn connect(swarm: &mut Swarm<Behaviour>, config: &NodeConfig) -> anyhow::Result<()> {
     for address in &config.external {
         for address in transports(address)? {
             swarm.add_external_address(address);

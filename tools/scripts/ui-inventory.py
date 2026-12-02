@@ -117,7 +117,7 @@ def conditions(name: str, js: str) -> mc.Conditions:
     names = dict(
         re.findall(r"const (\w+) = document\.getElementById\('([^']+)'\)", js)
     )
-    # ponytail: line regex only; loops (`for (const each of ...)
+    # shortcut: line regex only; loops (`for (const each of ...)
     # each.hidden`) and querySelectorAll groups are not attributed.
     # Upgrade: parse the JS with a real parser.
     assign = re.compile(

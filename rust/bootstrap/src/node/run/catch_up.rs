@@ -49,7 +49,7 @@ pub(super) fn inventory_response(
     match index.versions(&keys) {
         Ok(local) => {
             let queue = queue.entry(id).or_default();
-            // ponytail: O(n) contains per key; a page holds at most 10 000 keys.
+            // shortcut: O(n) contains per key; a page holds at most 10 000 keys.
             for ((key, version), local) in have.iter().zip(local) {
                 if local.is_none_or(|local| local < *version) && !queue.contains(key) {
                     queue.push_back(*key);

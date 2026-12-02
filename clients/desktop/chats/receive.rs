@@ -14,7 +14,7 @@ use std::{
 };
 
 /// Mailbox pages one `receive` call reads; the saved cursor lets the next call go on from there.
-// ponytail: the next call waits for the poll, schedule it at once if a long backlog feels slow.
+// shortcut: the next call waits for the poll, schedule it at once if a long backlog feels slow.
 const RECEIVE_PAGES: usize = 8;
 
 /// Fetches this device's mailbox on the active network and applies it page by page with

@@ -144,9 +144,8 @@ pub(super) fn send_envelopes(
 /// watching fetch is remembered and starts a repair; a device's ack or revoke is forwarded to the
 /// nodes closest to the replica keys (their replies are ignored: the envelopes expire anyway); an
 /// inventory's sender gets the envelopes it lacks if it is near a replica key.
-/// ponytail: acks and inventories go to the closest node of each replica key only, where clients
-/// write; a replica written elsewhere because that node was full is not repaired and keeps an
-/// acked envelope until it expires.
+/// shortcut: only closest-key holders are repaired and alternate holders expire instead;
+/// repair every holder if alternate writes become common.
 fn mailbox_owner(record: &SignedRecord) -> Result<Vec<u8>, std::array::TryFromSliceError> {
     <[u8; 32]>::try_from(record.public_key.as_slice())
         .map(|key| dyapp_identity::key_hash(&key).to_vec())
@@ -217,7 +216,7 @@ pub(super) fn after_mailbox(
 ) {
     match request {
         Some(mailbox_request::Request::Put(record)) => push(swarm, watchers, vec![record]),
-        // ponytail: a batch with one failed envelope is not pushed; the device fetches the rest.
+        // shortcut: a failed batch is not pushed because the device fetches it; push subsets if fetch latency matters.
         Some(mailbox_request::Request::ReplicaPut(batch)) => push(swarm, watchers, batch.envelopes),
         Some(mailbox_request::Request::Fetch(record)) => {
             let watch = proto::Fetch::decode(record.payload.as_slice()).is_ok_and(|f| f.watch);

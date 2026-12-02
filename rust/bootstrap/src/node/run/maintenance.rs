@@ -163,7 +163,7 @@ fn save(path: &std::path::Path, peers: &[Multiaddr], message: &str) {
     if peers.is_empty() {
         return;
     }
-    // ponytail: saved hourly, not on shutdown; a crash loses at most an hour of churn.
+    // shortcut: saved hourly, not on shutdown; add shutdown persistence if an hour of churn matters.
     if let Err(error) = save_peers(path, peers) {
         tracing::error!(%error, "{message}");
     }

@@ -460,7 +460,7 @@ pub mod commands {
 
     use crate::search::{Found, SearchState};
 
-    // ponytail: one fixed cadence, also the bound for reconnect, resume and due retries; add
+    // shortcut: one fixed cadence, also the bound for reconnect, resume and due retries; add
     // wake sources if a minute of delivery delay becomes the complaint.
     const CATCH_UP_PERIOD: Duration = Duration::from_secs(60);
 

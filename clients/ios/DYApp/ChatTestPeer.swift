@@ -231,7 +231,8 @@
                 _ = try addProfilePhoto(
                     dir: dir.path, key: key, full: photo.full, thumbnail: photo.thumbnail)
             }
-            // shortcut: the peer's Keychain wrapping key stays behind after a run, harmless on a test machine.
+            // shortcut: the peer's Keychain wrapping key stays behind after a run;
+            // clean it if this fixture ever leaves disposable CI.
             let store = PlatformKeyStore.forSlot(UUID())
             let session = try ChatSession.open(
                 dir: dir.path, key: key, deviceKey: try IdentityKey.generate(), store: store,

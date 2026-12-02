@@ -19,14 +19,25 @@ fn capture(path: &Path, events: impl FnOnce()) -> String {
     std::fs::read_to_string(path).unwrap()
 }
 
+fn foreign_peer_logs(address: &Multiaddr, peer: PeerId) {
+    let mut foreign = crate::node::swarm(
+        Keypair::generate_ed25519(),
+        &Limits::default(),
+        &[Role::Store],
+    )
+    .unwrap();
+    identified::drop_foreign(&mut foreign, Some(address), peer, "foreign/1");
+    identified::drop_foreign(&mut foreign, None, peer, "foreign/1");
+}
+
 fn assert_redacted(log: &str, canaries: &[&str]) {
     for canary in canaries {
         assert!(!log.contains(canary), "log leaked {canary}: {log}");
     }
 }
 
-#[test]
-fn tracing_events_redact_identifiers_addresses_and_sensitive_canaries() {
+#[tokio::test]
+async fn tracing_events_redact_identifiers_addresses_and_sensitive_canaries() {
     let test_dir = dyapp_test_support::test_dir().unwrap();
     let dir = test_dir.path().join("case-log-redaction");
     let mut config = crate::NodeConfig::default();
@@ -49,6 +60,7 @@ fn tracing_events_redact_identifiers_addresses_and_sensitive_canaries() {
     let log = capture(&test_dir.path().join("redaction.log"), || {
         deny_lists::invalid_signature(&peer);
         run::events::external_addr(&address);
+        foreign_peer_logs(&address, peer);
         for _ in 0..100 {
             service.strike(&request_peer);
         }

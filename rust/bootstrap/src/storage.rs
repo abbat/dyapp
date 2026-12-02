@@ -53,7 +53,7 @@ pub use revocations::MAX_REVOKED;
 type EnvelopePage = (Vec<SignedRecord>, bool, Option<(i64, i64)>);
 
 /// One SQLite file per data type in the storage directory.
-// ponytail: one connection per store behind a mutex; a reader pool if reads contend.
+// shortcut: one connection per store behind a mutex; a reader pool if reads contend.
 pub struct BootstrapStore {
     profiles: Mutex<Connection>,
     messages: Mutex<Connection>,
@@ -650,7 +650,7 @@ impl BootstrapStore {
     /// Deletes the oldest envelopes (arrival order) until `messages.db` holds less than `target`
     /// bytes. A device that fetches and acks keeps its mailbox young, so the oldest envelopes are
     /// mostly those of mailboxes inactive longest.
-    // ponytail: arrival order, not per-mailbox activity; a spam flood ages out undelivered mail
+    // shortcut: arrival order, not per-mailbox activity; a spam flood ages out undelivered mail
     // of inactive users first (ADR 0009 accepts this; spam defences are ADR 0008).
     ///
     /// # Errors

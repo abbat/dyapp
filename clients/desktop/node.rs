@@ -76,7 +76,7 @@ fn save_network(root: &Path, active: &network::Network) -> Result<(), String> {
 pub fn config(dir: &Path, settings: &Settings, network: &network::Network) -> NodeConfig {
     let mut config = NodeConfig::default();
     config.storage.dir = dir.join("node");
-    // ponytail: a new port on every start, so peers relearn it; a saved port when it matters.
+    // shortcut: a new port on every start, so peers relearn it; a saved port when it matters.
     config.listen = vec!["[::]:0".into(), "0.0.0.0:0".into()];
     config.roles = vec![Role::Store, Role::Search];
     // A checked network may keep rows that failed; the node starts with the ones that parse.

@@ -126,7 +126,7 @@ impl SearchIndex {
         while held > self.newcomer_quota {
             let mut db = lock(&self.db)?;
             let mut tx = db.change()?;
-            // ponytail: walks heartbeat order past established keys; index newcomers by
+            // shortcut: walks heartbeat order past established keys; index newcomers by
             // heartbeat if this scan shows up in profiles.
             let mut statement = tx
                 .prepare_cached(

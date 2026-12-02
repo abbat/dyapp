@@ -34,8 +34,7 @@ impl Writer {
     }
 
     /// A transaction whose marked keys join the changed set on commit, in the same lock hold.
-    // ponytail: rusqlite also writes through `&Connection`, so the types cannot stop a write
-    // outside `change`; every index mutation goes through it.
+    // shortcut: &Connection cannot enforce change; add a guard if a mutation bypasses it.
     pub(super) fn change(&mut self) -> Result<Change<'_>> {
         Ok(Change {
             tx: self.conn.transaction().map_err(storage_error)?,

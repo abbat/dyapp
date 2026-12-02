@@ -150,8 +150,7 @@ pub fn swarm_with_protocols(
 
 /// The IP group of a remote address: its first IP masked to `ipv4_prefix` / `ipv6_prefix` bits,
 /// an IPv4-mapped IPv6 address as IPv4.
-/// ponytail: a relayed connection gets the relay's group; per-hop groups need the circuit's
-/// source address, which relays do not pass on.
+/// shortcut: a relayed connection gets the relay's group; revisit if circuits authenticate the source address.
 pub fn ip_group(address: &Multiaddr, limits: &Limits) -> String {
     let ip = address.iter().find_map(|protocol| match protocol {
         Protocol::Ip4(ip) => Some(IpAddr::V4(ip)),
@@ -495,7 +494,7 @@ enum Lookup {
 /// answer to this node's mailbox requests and per signed `replica_put`, `replica_ack` or
 /// `replica_revoke` accepted from it, -1 per mailbox request of this node it failed. Bad
 /// signatures and floods are strikes of the separate ban score in `Service`.
-/// ponytail: in memory only, so after a restart no peer gets replicas for `delay`.
+/// shortcut: in memory only, so restart delays replicas; persist only with privacy/poisoning review.
 #[derive(Default)]
 struct Trust {
     delay: Duration,
@@ -607,7 +606,7 @@ struct Replicas {
     /// Inventories sent and their mailbox.
     inventories: HashMap<OutboundRequestId, Vec<u8>>,
     /// Mailboxes repaired since the last hourly cleanup.
-    /// ponytail: cleared hourly, so a mailbox may be repaired twice within an hour.
+    /// shortcut: cleared hourly, so duplicate repair is possible; persist markers if duplicate traffic matters.
     repaired: HashSet<Vec<u8>>,
     profile_repaired: HashMap<Vec<u8>, (Instant, HashSet<PeerId>)>,
     profile_inventories: HashMap<OutboundRequestId, Arc<SignedRecord>>,
@@ -717,7 +716,7 @@ fn dispatch(
 
 /// Up to two distinct mesh peers from `pick` on that are asked for one topic's inventory, so one
 /// peer that keeps a subset or withholds records cannot leave a silent hole.
-// ponytail: keys missing from both inventories are fetched twice; dedupe if catch-up traffic shows.
+// shortcut: keys missing from both inventories are fetched twice; dedupe if catch-up traffic shows.
 fn catch_up_peers(peers: &[PeerId], pick: u32) -> Vec<PeerId> {
     let start = (pick as usize).checked_rem(peers.len().max(1)).unwrap_or(0);
     (0..peers.len().min(2))

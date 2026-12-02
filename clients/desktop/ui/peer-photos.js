@@ -50,7 +50,7 @@ const peerPhotoAuto = async (call) => {
 const peerPhotoLabel = (index, count) =>
   strings['profile.photoLabel'].replace('{n}', String(index + 1)).replace('{count}', String(count));
 
-// ponytail: the liked list redraws on each mail pass with news, so a missing thumbnail connects
+// shortcut: the liked list redraws on each mail pass with news, so a missing thumbnail connects
 // again then; remember misses here if that shows up in traffic.
 /** @param {{ draft: { photos?: number[][] } }[]} found @param {HTMLElement[]} cards */
 controller.showCardPhotos = async (found, cards, call = invoke) => {

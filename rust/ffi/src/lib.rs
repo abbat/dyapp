@@ -519,7 +519,8 @@ impl IdentityKey {
         reason = "UniFFI lifts owned arguments across the native language boundary"
     )]
     pub fn wrap(&self, store: Arc<dyn KeyStore>) -> Result<Vec<u8>, CoreError> {
-        // ponytail: the FFI buffer that carries the secret to the app is freed, not wiped.
+        // shortcut: owned FFI/managed buffers are freed, not guaranteed wiped;
+        // revisit the callback contract if borrowed wipeable buffers become supported.
         Ok(store.wrap(self.identity.secret().to_vec())?)
     }
 
