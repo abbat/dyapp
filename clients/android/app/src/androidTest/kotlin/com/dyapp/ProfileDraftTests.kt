@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -28,7 +29,8 @@ class ProfileDraftTests {
     private fun string(id: Int) = compose.activity.getString(id)
 
     private fun openPublish() {
-        compose.onNodeWithTag("profile-publish").performScrollTo().performClick()
+        compose.awaitNode(hasTestTag("profile-publish") and isEnabled()).performScrollTo().performClick()
+        compose.awaitNode(hasTestTag("profile-public-disclosure"))
     }
 
     private fun closePublish() {

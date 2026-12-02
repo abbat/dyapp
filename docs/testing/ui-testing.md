@@ -556,6 +556,9 @@ response without a published version. Both must preserve the accepted version an
 The recovery metadata refresh also preserves the accepted notice when its readback has neither a
 published version nor a hidden profile.
 
+The Android draft journeys wait for the public-disclosure row before reading the reviewed
+preview's age and place. Preparing the reviewed snapshot runs outside the UI thread.
+
 The Android publication failure test retries with fresh confirmations and verifies the second
 refusal with no active network. It closes the dialog and cancels the saved attempt from the editor,
 waiting for the pending cancellation action to disappear. The Android lifecycle test confirms a
