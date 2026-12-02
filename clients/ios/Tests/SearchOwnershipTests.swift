@@ -31,6 +31,9 @@ final class SearchOwnershipTests: XCTestCase {
         let first = try XCTUnwrap(session.begin(owner: owner))
         XCTAssertNil(session.begin(owner: owner), "A pending request cannot be submitted twice")
         session.cancel(owner: owner)
+        guard case .idle = session.state else {
+            return XCTFail("Cancellation did not return the search to idle")
+        }
         let retry = try XCTUnwrap(session.begin(owner: owner))
         XCTAssertNotEqual(first.id, retry.id)
         session.complete(outcome(offered: [46]), for: first)
@@ -38,9 +41,12 @@ final class SearchOwnershipTests: XCTestCase {
         XCTAssertTrue(session.filters.offered.isEmpty)
         session.complete(outcome(offered: [4]), for: retry)
         XCTAssertEqual(session.filters.offered, [4])
-        guard case .done = session.state else {
+        session.complete(outcome(offered: [46]), for: first)
+        XCTAssertEqual(session.filters.offered, [4])
+        guard case let .done(result) = session.state else {
             return XCTFail("The current callback was not accepted")
         }
+        XCTAssertEqual(result.offered, [4])
     }
 
     func testSwitchAwayAndBackCannotReviveOldActionsOrCompletion() throws {

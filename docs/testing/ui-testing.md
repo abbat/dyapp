@@ -51,7 +51,8 @@ signal, prepares a successor with the same Peer ID in another slot, and rejects 
 without refreshing the successor cache. The native constructor is checked off the main thread;
 successful cache reuse avoids another factory call. `SearchOwnershipTests` deliver sample callbacks
 directly: same-peer slot changes, cancellation/retry, switch-away-and-back and unchanged-selection
-reopening. They check presentation ownership only. `BoundSearchTests` separately exercises the real
+reopening. Cancellation returns to idle, and an obsolete callback cannot alter the retry before or
+after it produces results. These cases check presentation ownership. `BoundSearchTests` separately exercises the real
 exported registry/Keychain: pending slots refuse search and names before database creation, idle
 workers allow removal, and later calls cannot resurrect the deleted directory.
 `FavoriteActionTests` directly controls read/write completions: duplicate admission, obsolete reads,
