@@ -85,7 +85,7 @@ async fn upload_failure_keeps_job_and_common_outbox_with_dynamic_retry_deadline(
 async fn confirmed_blob_reuse_stages_response_and_mailbox_failure_uses_common_retry() {
     let (_test_dir_85, mut pair, _, pack, _) = pending();
     let descriptor = confirmed(&mut pair, &pack);
-    assert!(descriptor.release_secret != [0; 32]);
+    assert!(*descriptor.release_secret != [0; 32]);
     let count = pair.session.due_outbound(i64::MAX).unwrap().len();
     assert_eq!(
         pair.session

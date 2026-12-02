@@ -17,7 +17,7 @@ pub(super) fn stage_download(f: &Fixture, peer: &str, attached: bool) -> (ChatSt
     descriptor.mime = "image/webp".into();
     descriptor.width = frame.width;
     descriptor.height = frame.height;
-    descriptor.release_secret = [0; 32];
+    *descriptor.release_secret = [0; 32];
     let template = dyapp_client::chat::sticker::Sticker {
         id: [0; 16],
         hlc: 0,

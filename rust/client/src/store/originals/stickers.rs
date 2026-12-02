@@ -33,7 +33,7 @@ fn fixture() -> (
     descriptor.mime = "image/webp".into();
     descriptor.width = 1;
     descriptor.height = 1;
-    descriptor.release_secret = [0; 32];
+    *descriptor.release_secret = [0; 32];
     let sticker = Sticker {
         id: [1; 16],
         hlc: 1,

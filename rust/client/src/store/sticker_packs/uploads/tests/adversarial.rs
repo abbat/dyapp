@@ -5,7 +5,7 @@ fn descriptor_validation_and_corruption_fail_without_replacing_the_row() {
     let (_test_dir, mut store, _, _) = database();
     let good = candidate(1, 100);
     let mut invalid = good.clone();
-    invalid.release_secret = [0; 32];
+    *invalid.release_secret = [0; 32];
     assert!(store.plan_sticker_upload(&invalid, 100).is_err());
     invalid = good.clone();
     invalid.width = 513;

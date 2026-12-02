@@ -2,7 +2,7 @@ use super::*;
 
 fn sample() -> Sticker {
     let (mut attachment, _) = crate::attachment::seal(b"not decoded by the payload codec").unwrap();
-    attachment.release_secret = [0; 32];
+    *attachment.release_secret = [0; 32];
     Sticker {
         id: [1; 16],
         hlc: 7,

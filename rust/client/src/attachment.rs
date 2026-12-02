@@ -9,6 +9,7 @@ use crate::Error;
 use aes_gcm::aead::{Aead, KeyInit, Payload};
 use aes_gcm::{Aes256Gcm, Nonce};
 use dyapp_identity::sha256;
+use zeroize::Zeroizing;
 
 /// Plaintext bytes per chunk; every chunk but the last is full.
 pub const CHUNK_BYTES: usize = 64 * 1024;
@@ -30,13 +31,13 @@ const MAX_ASPECT: u64 = 20;
 #[derive(Clone, PartialEq, Eq)]
 pub struct Attachment {
     /// The single-use AES-256-GCM key.
-    pub key: [u8; 32],
+    pub key: Zeroizing<[u8; 32]>,
     /// SHA-256 of the plaintext.
     pub plaintext_sha256: [u8; 32],
     /// SHA-256 of the blob: the media hash it is stored and fetched under.
     pub blob_sha256: [u8; 32],
     /// 32 random bytes; the node holds only their SHA-256, [`Attachment::release_hash`].
-    pub release_secret: [u8; 32],
+    pub release_secret: Zeroizing<[u8; 32]>,
     /// Plaintext length in bytes, so a member can decide before fetching.
     pub size: u64,
     /// A JPEG preview of at most [`MAX_PREVIEW_BYTES`] from `make_preview`; empty when none.
@@ -61,7 +62,7 @@ impl Attachment {
     /// The hash the sender attaches the blob under; the release secret opens it.
     #[must_use]
     pub fn release_hash(&self) -> [u8; 32] {
-        sha256(&self.release_secret)
+        sha256(self.release_secret.as_slice())
     }
 
     /// Refuses a preview or MIME type over its bound or a MIME type that is not printable ASCII.
@@ -300,9 +301,9 @@ fn nonce(index: usize) -> Nonce<aes_gcm::aead::consts::U12> {
     nonce.into()
 }
 
-fn random() -> Result<[u8; 32], Error> {
-    let mut bytes = [0; 32];
-    getrandom::fill(&mut bytes).map_err(|_| Error::Attachment("no OS randomness"))?;
+fn random() -> Result<Zeroizing<[u8; 32]>, Error> {
+    let mut bytes = Zeroizing::new([0; 32]);
+    getrandom::fill(bytes.as_mut_slice()).map_err(|_| Error::Attachment("no OS randomness"))?;
     Ok(bytes)
 }
 
@@ -413,12 +414,21 @@ mod tests {
 
     #[test]
     fn every_attachment_has_its_own_key_and_secret() {
+        fn wipes_on_drop<T: zeroize::ZeroizeOnDrop>(_: &T) {}
+
         let (first, first_blob) = seal(b"same").unwrap();
+        wipes_on_drop(&first.key);
+        wipes_on_drop(&first.release_secret);
+        assert_eq!(format!("{:?}", first.key), "Zeroizing { .. }");
+        assert_eq!(format!("{:?}", first.release_secret), "Zeroizing { .. }");
         let (second, second_blob) = seal(b"same").unwrap();
         assert_ne!(first.key, second.key);
         assert_ne!(first.release_secret, second.release_secret);
         assert_ne!(first_blob, second_blob);
-        assert_eq!(first.release_hash(), sha256(&first.release_secret));
+        assert_eq!(
+            first.release_hash(),
+            sha256(first.release_secret.as_slice())
+        );
         assert!(!format!("{first:?}").contains(&format!("{:?}", first.key)));
     }
 }

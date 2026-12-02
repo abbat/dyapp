@@ -1,9 +1,11 @@
 //! Shared descriptor encoding for chat media; validation stays at the decode boundary.
 
 use super::{Attachment, AttachmentMessage};
+use zeroize::{Zeroize, Zeroizing};
 
 // Keep protobuf field numbers stable: these are already used by tag-6 messages.
 #[derive(Clone, PartialEq, Eq, prost::Message)]
+#[prost(skip_debug)]
 pub(super) struct AttachmentWire {
     #[prost(bytes = "vec", tag = "1")]
     pub(super) key: Vec<u8>,
@@ -29,6 +31,19 @@ pub(super) struct AttachmentWire {
     pub(super) hlc: Option<u64>,
 }
 
+impl std::fmt::Debug for AttachmentWire {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AttachmentWire").finish_non_exhaustive()
+    }
+}
+
+impl Drop for AttachmentWire {
+    fn drop(&mut self) {
+        self.key.zeroize();
+        self.release_secret.zeroize();
+    }
+}
+
 impl From<&AttachmentMessage> for AttachmentWire {
     fn from(message: &AttachmentMessage) -> Self {
         let attachment = &message.attachment;
@@ -49,17 +64,17 @@ impl From<&AttachmentMessage> for AttachmentWire {
 }
 
 impl AttachmentWire {
-    pub(super) fn open(self) -> Option<AttachmentMessage> {
-        let id = self.message_id.try_into().ok()?;
+    pub(super) fn open(mut self) -> Option<AttachmentMessage> {
+        let id = self.message_id.as_slice().try_into().ok()?;
         let hlc = self.hlc.filter(|value| i64::try_from(*value).is_ok())?;
         let attachment = Attachment {
-            key: self.key.try_into().ok()?,
-            plaintext_sha256: self.plaintext_sha256.try_into().ok()?,
-            blob_sha256: self.blob_sha256.try_into().ok()?,
-            release_secret: self.release_secret.try_into().ok()?,
+            key: Zeroizing::new(self.key.as_slice().try_into().ok()?),
+            plaintext_sha256: self.plaintext_sha256.as_slice().try_into().ok()?,
+            blob_sha256: self.blob_sha256.as_slice().try_into().ok()?,
+            release_secret: Zeroizing::new(self.release_secret.as_slice().try_into().ok()?),
             size: self.size,
-            preview: self.preview,
-            mime: self.mime,
+            preview: std::mem::take(&mut self.preview),
+            mime: std::mem::take(&mut self.mime),
             width: self.width,
             height: self.height,
         };

@@ -509,10 +509,10 @@ mod tests {
                 id: [2; 16],
                 hlc: 5 << 16,
                 attachment: Attachment {
-                    key: [201; 32],
+                    key: [201; 32].into(),
                     plaintext_sha256: [202; 32],
                     blob_sha256: [203; 32],
-                    release_secret: [204; 32],
+                    release_secret: [204; 32].into(),
                     size: 12,
                     preview: vec![7, 8],
                     mime: "image/jpeg".into(),

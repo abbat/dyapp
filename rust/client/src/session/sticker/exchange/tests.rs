@@ -150,7 +150,7 @@ fn response_staging_commits_current_job_and_stale_completion_cannot_advance_mls(
         .unwrap()
         .remove(0);
     let (mut attachment, _) = crate::attachment::seal(&pack.encode()).unwrap();
-    attachment.release_secret = [0; 32];
+    *attachment.release_secret = [0; 32];
     let answer = PackAnswer {
         pack_id: *pack.id(),
         attachment,

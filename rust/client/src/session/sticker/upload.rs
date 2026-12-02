@@ -126,7 +126,7 @@ impl Session {
             }
         };
         sticker.attachment = descriptor.map(|mut descriptor| {
-            descriptor.release_secret = [0; 32];
+            *descriptor.release_secret = [0; 32];
             descriptor
         });
         let (id, writes) = self.stage_sticker(&group, &sticker, seal_key)?;

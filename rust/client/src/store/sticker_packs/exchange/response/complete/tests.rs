@@ -61,7 +61,7 @@ fn fixture() -> (
 }
 fn answer(pack: &crate::sticker_pack::Pack) -> PackAnswer {
     let (mut attachment, _) = crate::attachment::seal(&pack.encode()).unwrap();
-    attachment.release_secret = [0; 32];
+    *attachment.release_secret = [0; 32];
     attachment.mime = "application/octet-stream".into();
     PackAnswer {
         pack_id: *pack.id(),

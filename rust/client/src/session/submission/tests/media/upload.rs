@@ -179,9 +179,9 @@ async fn saved_pack_refusal_is_unstaged_and_confirmed_reuse_is_explicitly_queued
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0].key.id, id);
     let descriptor = rows[0].sticker.attachment.as_ref().unwrap();
-    assert_eq!(descriptor.release_secret, [0; 32]);
+    assert_eq!(*descriptor.release_secret, [0; 32]);
     assert_eq!(descriptor.blob_sha256, pending.attachment.blob_sha256);
-    assert_ne!(pending.attachment.release_secret, [0; 32]);
+    assert_ne!(*pending.attachment.release_secret, [0; 32]);
 }
 
 #[tokio::test]

@@ -19,10 +19,10 @@ fn answer() -> PackAnswer {
     PackAnswer {
         pack_id: [1; 32],
         attachment: Attachment {
-            key: [1; 32],
+            key: [1; 32].into(),
             plaintext_sha256: [2; 32],
             blob_sha256: [3; 32],
-            release_secret: [0; 32],
+            release_secret: [0; 32].into(),
             size: 100,
             preview: vec![],
             mime: "application/octet-stream".into(),

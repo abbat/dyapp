@@ -21,10 +21,10 @@ fn sticker(id: u8, attached: bool) -> Sticker {
         emoji: "😺".into(),
         pack_name: "Cats".into(),
         attachment: attached.then_some(crate::attachment::Attachment {
-            key: [4; 32],
+            key: [4; 32].into(),
             plaintext_sha256: [3; 32],
             blob_sha256: [5; 32],
-            release_secret: [0; 32],
+            release_secret: [0; 32].into(),
             size: 20,
             preview: vec![],
             mime: "image/webp".into(),

@@ -73,10 +73,10 @@ fn attachment_photo() -> Body {
         id: [3; 16],
         hlc: Timestamp::new(1_000, 0).into(),
         attachment: crate::attachment::Attachment {
-            key: [1; 32],
+            key: [1; 32].into(),
             plaintext_sha256: [2; 32],
             blob_sha256: [3; 32],
-            release_secret: [4; 32],
+            release_secret: [4; 32].into(),
             size: 12,
             preview: vec![5],
             mime: "image/jpeg".into(),

@@ -51,7 +51,7 @@ fn reconstruction_binds_both_hashes_and_metadata_comes_from_validated_pack() {
         ("Cats", "😺")
     );
     assert!(sticker.attachment.is_none());
-    assert!(candidate.release_secret != [0; 32]);
+    assert!(*candidate.release_secret != [0; 32]);
     assert_eq!((candidate.width, candidate.height), (1, 1));
     let bytes = pack.sticker_bytes(0).unwrap();
     let blob = ciphertext(&candidate, bytes).unwrap();
@@ -147,7 +147,7 @@ async fn confirmed_reuse(
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0].key.id, id);
     let descriptor = rows[0].sticker.attachment.as_ref().unwrap();
-    assert_eq!(descriptor.release_secret, [0; 32]);
+    assert_eq!(*descriptor.release_secret, [0; 32]);
     assert_eq!(descriptor.blob_sha256, pending.attachment.blob_sha256);
     assert_eq!(descriptor.key, pending.attachment.key);
     assert!(pair.session.store.due_outbound(i64::MAX).unwrap().len() > before);

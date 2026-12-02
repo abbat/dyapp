@@ -43,7 +43,7 @@ fn sticker(pack: u8) -> Sticker {
 }
 fn answer(pack: u8) -> Body {
     let (mut attachment, _) = crate::attachment::seal(b"metadata only").unwrap();
-    attachment.release_secret = [0; 32];
+    *attachment.release_secret = [0; 32];
     Body::PackAnswer(Box::new(PackAnswer {
         pack_id: [pack; 32],
         attachment,

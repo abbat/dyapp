@@ -50,7 +50,7 @@ impl Session {
             if stop() {
                 break;
             }
-            descriptor.release_secret = [0; 32];
+            *descriptor.release_secret = [0; 32];
             let answer = PackAnswer {
                 pack_id: job.pack_id,
                 attachment: descriptor,

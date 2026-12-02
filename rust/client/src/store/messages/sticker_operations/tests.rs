@@ -20,7 +20,7 @@ fn fixture() -> Fixture {
     let mut store = Store::open(&test_dir.path().join("client-1.db"), &owner).unwrap();
     catalog_group(&mut store, &[9], &peer);
     let (mut attachment, _) = crate::attachment::seal(b"sticker").unwrap();
-    attachment.release_secret = [0; 32];
+    *attachment.release_secret = [0; 32];
     let sticker = Sticker {
         id: [1; 16],
         hlc: 1 << 16,

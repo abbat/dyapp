@@ -526,6 +526,7 @@ fn attachments_round_trip_and_refuse_wrong_lengths() {
             hlc: Some(123 << 16),
         };
         change(&mut wire);
+        assert_eq!(format!("{wire:?}"), "AttachmentWire { .. }");
         Body::decode(&[&[6], wire.encode_to_vec().as_slice()].concat())
     };
     assert!(wire(|_| {}).is_ok());

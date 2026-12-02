@@ -72,7 +72,7 @@ async fn sticker(chat: &mut ExistingChat) -> Attachment {
         .await
         .unwrap();
     protected_blob(chat, &descriptor, WEBP).await;
-    descriptor.release_secret = [0; 32];
+    *descriptor.release_secret = [0; 32];
     let sticker = Sticker {
         id: [0; 16],
         hlc: 0,

@@ -406,10 +406,10 @@ fn attachment_body(hlc: u64) -> Body {
         id: [5; 16],
         hlc,
         attachment: Attachment {
-            key: [1; 32],
+            key: [1; 32].into(),
             plaintext_sha256: [2; 32],
             blob_sha256: [3; 32],
-            release_secret: [4; 32],
+            release_secret: [4; 32].into(),
             size: 12,
             preview: vec![5],
             mime: "image/jpeg".into(),

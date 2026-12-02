@@ -318,6 +318,7 @@ Practice C6. Secret material lives only in wrappers that clear it on drop and ne
 |--------|--------|---------|
 | Ed25519 identity and device keys | `dyapp_identity::Identity` (ed25519-dalek's `SigningKey`, zeroized on drop); `Identity::secret` hands out `Zeroizing<[u8; 32]>` | `Identity("<peer id>")` |
 | node key file | read into and written from `Zeroizing` buffers (`config.rs`) | libp2p prints the public key only |
+| Attachment AES key and release capability | `Attachment` stores both as `Zeroizing<[u8; 32]>`; temporary decoded and encoded descriptor fields wipe on drop | `Attachment` shows only the blob hash; `AttachmentWire` shows no fields |
 | coturn `static-auth-secret` (`turn.secret`) | `dyapp_bootstrap::secret::Secret` (`Zeroizing<String>`); `Secret::hmac_sha1` derives the TURN passwords | `Secret(redacted)` or `Secret(unset)` |
 
 Secrets and nonces are compared only with `subtle::ConstantTimeEq`: `Secret`'s `PartialEq` and

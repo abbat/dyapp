@@ -21,7 +21,7 @@ fn request(f: &mut Fixture) -> PendingPack {
 
 fn answer(f: &mut Fixture) {
     let (mut attachment, _) = crate::attachment::seal(&f.pack.encode()).unwrap();
-    attachment.release_secret = [0; 32];
+    *attachment.release_secret = [0; 32];
     assert!(f
         .store
         .stage_sticker_pack_answer(

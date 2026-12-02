@@ -63,7 +63,7 @@ impl Sticker {
             if attachment.size == 0
                 || attachment.size > MAX_STICKER_BYTES as u64
                 || !attachment.preview.is_empty()
-                || attachment.release_secret != [0; 32]
+                || *attachment.release_secret != [0; 32]
             {
                 return Err(bad());
             }

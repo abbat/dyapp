@@ -76,7 +76,7 @@ impl PackAnswer {
         if size == 0
             || attachment::sealed_size(size).is_none_or(|size| size > 6 * 1024 * 1024)
             || !attachment.preview.is_empty()
-            || attachment.release_secret != [0; 32]
+            || *attachment.release_secret != [0; 32]
         {
             return Err(bad());
         }

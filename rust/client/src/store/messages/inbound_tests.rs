@@ -9,10 +9,10 @@ fn photo(id: u8, time: u64) -> Body {
         id: [id; 16],
         hlc: Timestamp::new(time, 0).into(),
         attachment: Attachment {
-            key: [3; 32],
+            key: [3; 32].into(),
             plaintext_sha256: [4; 32],
             blob_sha256: [5; 32],
-            release_secret: [6; 32],
+            release_secret: [6; 32].into(),
             size: 12,
             preview: vec![7],
             mime: "image/jpeg".into(),

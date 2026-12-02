@@ -61,7 +61,7 @@ fn encode(attachment: &Attachment, kind: Kind) -> Result<(Vec<u8>, i64), Error> 
                 && attachment.height == 0
         }
     };
-    if !valid || !attachment.preview.is_empty() || attachment.release_secret == [0; 32] {
+    if !valid || !attachment.preview.is_empty() || *attachment.release_secret == [0; 32] {
         return Err(Error::InboxConflict);
     }
     let size = usize::try_from(attachment.size).map_err(|_| Error::InboxConflict)?;

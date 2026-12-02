@@ -18,7 +18,7 @@ fn request(store: &mut Store, peer: &str, id: u8) -> (PendingPack, PackAnswer) {
         .stage_sticker_pack_request(b"request", &[], &[9], &selected, &request)
         .unwrap();
     let (mut attachment, _) = crate::attachment::seal(b"pack fixture").unwrap();
-    attachment.release_secret = [0; 32];
+    *attachment.release_secret = [0; 32];
     (
         pending,
         PackAnswer {

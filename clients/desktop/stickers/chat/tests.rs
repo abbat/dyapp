@@ -5,7 +5,7 @@ fn fixture() -> (ChatSticker, Selection, Vec<u8>) {
     let bytes = include_bytes!("../../../../tests/fuzz/corpus/sticker_webp/lossy.webp").to_vec();
     let frame = dyapp_client::sticker_webp::decode::first_frame(&bytes).unwrap();
     let (mut descriptor, _) = attachment::seal(&bytes).unwrap();
-    descriptor.release_secret = [0; 32];
+    *descriptor.release_secret = [0; 32];
     descriptor.mime = "image/webp".into();
     descriptor.width = frame.width;
     descriptor.height = frame.height;

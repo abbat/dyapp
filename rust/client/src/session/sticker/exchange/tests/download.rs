@@ -19,7 +19,7 @@ pub(super) fn admitted() -> (
         .stage_sticker_pack_request(&peer, &key, &SEAL)
         .unwrap();
     let (mut attachment, _) = crate::attachment::seal(&pack.encode()).unwrap();
-    attachment.release_secret = [0; 32];
+    *attachment.release_secret = [0; 32];
     deliver(
         &mut pair,
         &Body::PackAnswer(Box::new(PackAnswer {

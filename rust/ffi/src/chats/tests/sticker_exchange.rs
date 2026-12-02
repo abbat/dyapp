@@ -87,7 +87,7 @@ impl Received {
 
     pub(super) fn answer(&self) -> bool {
         let (mut descriptor, _) = dyapp_client::attachment::seal(&self.pack.encode()).unwrap();
-        descriptor.release_secret = [0; 32];
+        *descriptor.release_secret = [0; 32];
         let sealed = self
             .native
             .chats
