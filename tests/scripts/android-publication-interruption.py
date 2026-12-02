@@ -1,4 +1,4 @@
-"""Force-stop the lifecycle emulator app after its publication proof advances."""
+"""Stop the app once the publication proof advances on the emulator."""
 
 import argparse
 import subprocess
