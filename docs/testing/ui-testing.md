@@ -554,7 +554,7 @@ Accessibility Medium. After acknowledging the persistence warning, the same test
 loaded network setup form once Save Draft is visible and enabled. It then submits an invalid
 address through the network check, verifies the localized result and disabled Continue button,
 and captures the resulting row.
-CI requires original PNGs and measured geometry with the matching locale for each state.
+CI requires the original screenshots and measured geometry with the matching locale for each state.
 
 The Apple chat photo download menu gives the selected policy its own wrapping row below the
 section label. The EN/RU media-cache journeys assert the full selected text at observed
