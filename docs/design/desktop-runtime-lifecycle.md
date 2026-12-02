@@ -104,6 +104,11 @@ Python text writes can produce CRLF on Windows, which the network-settings decod
 Release the `Sessions` lock before calling Tauri window APIs such as `is_focused`.
 Window operations can wait for the UI thread, which also runs synchronous commands.
 
+## Tauri IPC payloads
+
+On Linux the WebView uses `postMessage` for Tauri IPC. Send binary input as a JSON
+byte array (`Array.from`), as the `scan_contact_qr` caller does.
+
 ## Implementation checkpoints
 
 1. Add one runtime gate around all identity-bound Tauri commands, including the network,
