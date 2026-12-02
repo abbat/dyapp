@@ -87,6 +87,43 @@ final class SearchUITests: XCTestCase {
         app.terminate()
     }
 
+    func testCancelKeepsReplacementAfterLateCompletion() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
+            "--ui-test-found-profile", "--ui-test-hold-first-search",
+        ]
+        app.launch()
+        createIdentity(app)
+        connectLocalNode(app)
+        openSearch(app)
+
+        let search = app.buttons["run-search"]
+        reveal(search, in: app).tap()
+        let cancel = app.buttons["search-cancel"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(search.isEnabled)
+        reveal(cancel, in: app).tap()
+
+        XCTAssertTrue(statusText(app).contains(idle), app.debugDescription)
+        XCTAssertTrue(search.isEnabled)
+        run(app)
+        let sample = statusText(app)
+        XCTAssertTrue(reveal(app.buttons["result-1"], in: app).exists, app.debugDescription)
+        let release = reveal(app.buttons["search-release-fixture"], in: app)
+        release.tap()
+        XCTAssertEqual(
+            XCTWaiter.wait(
+                for: [
+                    XCTNSPredicateExpectation(
+                        predicate: NSPredicate(format: "exists == false"), object: release
+                    )
+                ], timeout: 10), .completed, app.debugDescription)
+        XCTAssertEqual(statusText(app), sample)
+        XCTAssertTrue(reveal(app.buttons["result-1"], in: app).exists, app.debugDescription)
+        app.terminate()
+    }
+
     /// Continue opens the profile form over the start screen, so step back to the search link.
     private func openSearch(_ app: XCUIApplication) {
         if app.descendants(matching: .any)["profile-field-gender"].waitForExistence(timeout: 10) {

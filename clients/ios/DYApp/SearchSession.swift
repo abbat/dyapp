@@ -47,6 +47,17 @@ final class SearchSession: ObservableObject {
     private var searcher: ProfileSearcher?
     private var pending: UUID?
     private(set) var owner = UUID()
+    #if DEBUG
+        @Published private(set) var heldUITestRun: SearchRun?
+        private var didHoldUITestRun = false
+
+        func releaseUITestRun() {
+            guard let run = heldUITestRun else { return }
+            let failure = CoreError.Failed(message: "late fixture")
+            complete(SearchOutcome(searcher: nil, result: .failure(failure)), for: run)
+            heldUITestRun = nil
+        }
+    #endif
 
     /// Starts over when the selected identity changed since the screen was last open.
     func open(_ candidate: IdentityCandidate, peerId: String) {
@@ -85,6 +96,15 @@ final class SearchSession: ObservableObject {
 
     func run(owner expected: UUID) {
         guard let run = begin(owner: expected) else { return }
+        #if DEBUG
+            if !didHoldUITestRun,
+                ProcessInfo.processInfo.arguments.contains("--ui-test-hold-first-search")
+            {
+                didHoldUITestRun = true
+                heldUITestRun = run
+                return
+            }
+        #endif
         let cached = CachedSearchWorker(value: searcher)
         Task {
             let outcome = await IdentityIO.performBlocking {

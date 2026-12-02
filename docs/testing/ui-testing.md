@@ -252,6 +252,10 @@ in `finally`.
 The desktop peer-photo regression checks that cache admission produces fresh JPEGs and refuses
 malformed and oversized sources.
 
+The iOS search cancellation journey holds the first search completion in a Debug fixture, taps
+Cancel, and checks that a replacement search can render a result. It releases the held completion
+through the same session completion handler and checks that the replacement remains visible.
+
 The five Android update-dialog prototype outcomes run `update-fixture-tests.js` after capture.
 Five `update-notice-permission-*` Settings outcomes run `update-permission-fixture-tests.js`,
 covering explicit readback completion, refusal, read retry, pending duplicates and retired callbacks.

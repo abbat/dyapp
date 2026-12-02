@@ -61,6 +61,12 @@ struct SearchView: View {
                     .disabled(session.state.isLoading)
                     .accessibilityIdentifier("run-search")
                     status
+                    #if DEBUG
+                        if session.heldUITestRun != nil, !session.state.isLoading {
+                            Button("Release held search") { session.releaseUITestRun() }
+                                .accessibilityIdentifier("search-release-fixture")
+                        }
+                    #endif
                 }
             }
         }
