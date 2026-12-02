@@ -74,6 +74,10 @@ extension ChatsUITests {
     private func capturePhotoDownloadPolicy(
         _ app: XCUIApplication, language: String, locale: String
     ) {
+        let section = app.descendants(matching: .any)["photo-download-section"].firstMatch
+        reveal(section, in: app)
+        let loading = app.descendants(matching: .any)["photo-download-loading"].firstMatch
+        waitGone(loading, in: app)
         let policy = app.descendants(matching: .any)["photo-download-policy"].firstMatch
         reveal(policy, in: app, fullyVisible: true)
         guard ready(policy) else { return }
