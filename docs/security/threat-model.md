@@ -407,6 +407,14 @@ A compromised OS, root and accessibility malware are out of scope.
 | A lost or sold device keeps access to the account | Device loss | High × medium | Fix: another device of the owner revokes it: it leaves the signed device list, contacts remove it from MLS groups (`Group::remove_revoked`) and an identity-signed `revoke` closes its mailbox on the nodes (`publish::revoke_device`). The device detects the revocation, and refuses to list itself again, with `Session::own_device_revoked` and the Linux client wipes the identity once a node refuses its mailbox and the newest profile drops it (node, `rust/client` and the Linux screens and wipe implemented; the Android screens and wipe are planned). Accept: history stored on a stolen unlocked device; the planned app-wide [mobile app lock](../design/v0.0.1-client-screens.md#mobile-app-lock) narrows casual access but does not encrypt local files or defend against a compromised OS |
 | A compromised OS reads everything | Root, malware | High × low | Out of scope |
 
+The stored-data minimisation audit additionally distinguishes accepted exposure from actionable
+retention. Accepted: public profiles and protocol metadata, anti-rollback tombstones/replay marks,
+plain client SQLite under platform protection, optional OS notification content, operator-authored
+deny entries and physical-flash remnants. Follow-ups cover stale peer/anchor cache clearing,
+received-deny retention, sticker-sharing proof after Clear chat and legacy-root cleanup; existing
+work covers Android legacy root and iOS media-cache controls. No anonymity or guaranteed-erasure
+claim follows from those bounded caches.
+
 ### Node internals disclosure
 
 Class 13 in detail. In place: `NodeInfo` carries roles, limits and retention but no software

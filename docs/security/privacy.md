@@ -103,6 +103,22 @@ while any other keep or unexpired attachment holds them
 ([Bootstrap](../architecture/bootstrap.md#served-protocol)). Backups and replicas
 (if an operator adds them) keep their own copies.
 
+Node caches and moderation metadata have separate retention. `peers` and `anchors` contain
+multiaddrs with Peer IDs/IP addresses and are overwritten from live state during hourly
+maintenance only when nonempty; after a nonempty-to-empty transition, the previous files remain
+until a later nonempty save or operator cleanup. `deny.db` keeps operator entries and free-form
+operator notes until explicit removal. Received signed lists keep peer/time/record/received and
+are bounded to 1,000 by recency, not age. Follow-up work covers empty-cache clearing and a
+received-list retention/clear policy; neither cache nor received list is proof of current activity.
+
+Client Clear chat removes visible text/media/operations and unaccepted outbox writes, but keeps
+key-only cleared/replay marks for 31 days, conversation/open state, saved packs/recents and
+`sticker_shared_packs` historical peer/PackID proof. The last item preserves late-response
+authorization and is under retention/forget review. Originals and saved packs have separate
+bounded caches and explicit controls; identity removal deletes the owned slot but cannot guarantee
+physical flash erasure. The local database remains plain SQLite under the platform-protection
+decision in [Client local storage](../design/client-local-storage.md).
+
 Target: nothing is kept forever. The operator may delete any data at any time; under a full quota
 the data of the longest inactive profiles goes first
 ([ADR 0009](../decisions/0009-message-delivery-and-storage.md)),

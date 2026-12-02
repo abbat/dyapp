@@ -169,6 +169,44 @@ after all release checks and cannot be bypassed by an agent holding the same Git
 C9 covers downloadable Release files and the GHCR image; signing the Pages feed for clients would
 require a separate key-management and trust design and is not part of this release.
 
+### Emergency security fix
+
+Use the existing private GitHub Security Advisory, not a public issue. The maintainer records the
+affected versions, severity, reporter and disclosure decision there; local tracker entries stay
+private until disclosure. Keep identity/node keys, user data and third-party secrets out of the
+report and patch. A shared-core fix evaluates dyappd and every client, including platform adapters.
+
+1. Add a regression test naming the GHSA or CVE and validate the fix with focused tests and
+   `make quality`. Do not weaken a gate or reuse an accepted-risk exception to hide the defect.
+2. Increment the patch version in every release manifest and add the single changelog entry. Run
+   the same-source manual `release.yml` dry-run and the ordinary full CI gates. A critical fix does
+   not bypass the release checklist or protected `release` approval.
+3. Publish a **new patch tag**, never replace or rewrite an existing release. The workflow builds
+   and tests dyappd, Linux DEB/tarball, Windows ZIP, signed Android APK, unsigned macOS ZIP and iOS
+   IPA, two SPDX SBOMs and the GHCR image. It verifies every Release file and the image attestation
+   before creating the GitHub Release, then updates the verified client feed.
+4. Publish the GitHub Security Advisory with the fixed version and link the GitHub Release. That
+   advisory, release and update feed are the current announcement channels; there is no project
+   mailing list or store announcement channel. Apple artifacts remain unsigned, so their users
+   follow the self-build/signing manuals for the fixed tag.
+5. Complete the A8 postmortem and vulnerability-SLO record. Do not publish private reporter details
+   or exploit material beyond what the coordinated advisory decision permits.
+
+There is no provisioned private fork or private CI for an embargoed patch. Before public disclosure,
+only local/private validation is available; full public CI and the release dry-run run after the
+maintainer chooses to publish the fix. Do not claim confidential end-to-end CI acceptance. If that
+limitation is unacceptable for a specific report, the maintainer must arrange and approve a private
+environment before using it.
+
+#### Tabletop contract
+
+A hypothetical post-release v0.0.2 shared envelope-decoder fix becomes v0.0.3: private advisory and
+triage, private local patch with a GHSA regression, coordinated disclosure, all-manifest version
+bump, dry-run and public CI, protected approval, v0.0.3 artifacts for every platform, attestation
+verification, advisory/Release/feed announcement and A8 follow-up. No public issue, artifact
+replacement or unsupported signed-Apple promise is part of this path. The walkthrough record stays
+in the tracker until the policy is exercised by a real advisory.
+
 The Linux client SBOM lists Rust packages from the separate `clients/linux` Cargo project.
 It does not inventory native system libraries such as WebKitGTK or Debian package dependencies.
 
