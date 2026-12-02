@@ -44,7 +44,7 @@ pub use chats::{
 #[cfg(feature = "ios-ui-fixtures")]
 mod ios_ui_fixtures;
 #[cfg(feature = "ios-ui-fixtures")]
-pub use ios_ui_fixtures::seed_legacy_search_hide;
+pub use ios_ui_fixtures::{ios_employer_sample, seed_legacy_search_hide};
 mod link_review;
 pub use link_review::{
     LinkReviewChoice, LinkReviewError, LinkReviewField, LinkReviewPhoto, LinkReviewProfile,

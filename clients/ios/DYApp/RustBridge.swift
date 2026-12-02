@@ -133,6 +133,14 @@ enum RustBridge {
         // The bound worker owns actual admission; the mutual-draft scope has already ended.
         let result = try searcher.searchSlot(
             conditions: conditions, employer: request.employer, limit: 0)
+        #if DEBUG && IOS_UI_FIXTURES
+            if ProcessInfo.processInfo.arguments.contains("--ui-test-employer-sample") {
+                return ProfileSearchResult(
+                    offered: result.offered,
+                    profiles: try iosEmployerSample(employer: request.employer),
+                    partial: false, failures: [])
+            }
+        #endif
         #if DEBUG
             return try withUITestRow(result)
         #else

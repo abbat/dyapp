@@ -562,6 +562,10 @@ instrumentation runner force-stops the app on that signal. Reopening on the fixt
 target shows the signed version-one readback without another confirmation. A further restart
 checks that the journal has no retryable job and the accepted version is still one.
 
+The iOS employer test drives Any, Same and Exclude from the native picker and checks the local-only
+notice. Its sample contains three signed fixture profiles and uses the same Rust employer predicate
+as ordinary search. Release builds omit this fixture.
+
 The iOS publication restart test refuses dispatch after saving the actual reviewed job. Relaunch
 clears the fixture refusal, and the foreground worker produces the signed readback without another
 confirmation. A separate iOS journey waits until the proof cursor advances under an unreachable test

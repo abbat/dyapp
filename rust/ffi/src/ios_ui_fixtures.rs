@@ -1,8 +1,10 @@
 //! Fixture setup for isolated native iOS UI tests.
 
-use crate::{CoreError, IdentityKey};
+use crate::{CoreError, FoundProfile, IdentityKey, SearchEmployer};
+use dyapp_client::search::Employer;
 use dyapp_client::store::Store;
 use dyapp_identity::network::{self, Network, Settings};
+use dyapp_identity::Identity;
 use dyapp_profile::Profile;
 use std::{path::Path, sync::Arc};
 
@@ -43,6 +45,28 @@ pub fn seed_legacy_search_hide(dir: String, key: Arc<IdentityKey>) -> Result<(),
     store
         .hold_search_profile(&Profile::tombstone(2, 0, 0).sign(owner))
         .map_err(failed)
+}
+
+/// Filter a fixed verified sample through the same local employer predicate as a live search.
+///
+/// # Errors
+/// Returns an error if a fixture identity or signed profile cannot be constructed.
+#[uniffi::export]
+pub fn ios_employer_sample(employer: SearchEmployer) -> Result<Vec<FoundProfile>, CoreError> {
+    let entries = [("Acme  Corp", "DE"), ("Other", "IT"), ("", "FR")];
+    let mut verified = Vec::new();
+    for (company, country) in entries {
+        let owner = Identity::try_generate().map_err(failed)?;
+        let profile = Profile {
+            version: 1,
+            company: company.into(),
+            country: country.into(),
+            ..Profile::default()
+        };
+        verified.push(dyapp_profile::verify(&profile.sign(&owner)).map_err(failed)?);
+    }
+    Employer::from(employer).retain(&mut verified);
+    Ok(verified.iter().map(FoundProfile::from).collect())
 }
 
 fn failed(error: impl std::fmt::Display) -> CoreError {

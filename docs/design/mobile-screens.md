@@ -71,6 +71,8 @@ conditions while hidden. The checked common parser canonicalizes valid input and
 whole query for invalid offered text; the error asks for field correction rather than a retry.
 Search captures native conditions, employer choice and the offered mutual toggle together at UI
 admission, before waiting for backend readiness. Later edits cannot change that admitted request.
+The iOS employer picker offers Any, Same and Exclude. Its notice explains that filtering runs on
+this device after verification and that colleagues can still find a profile that names a company.
 The saved own profile for mutual eligibility is still read in IO through the common native parser;
 an incomplete own profile refuses mutual search instead of silently omitting its conditions.
 Run and Cancel actions capture their presentation revision. Admission, completion, cancellation

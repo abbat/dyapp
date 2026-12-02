@@ -87,6 +87,56 @@ final class SearchUITests: XCTestCase {
         app.terminate()
     }
 
+    #if IOS_UI_FIXTURES
+        func testEmployerModesFilterTheVerifiedSampleAndShowThePrivacyNotice() {
+            let app = XCUIApplication()
+            app.launchArguments = [
+                "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
+                "--ui-test-employer-sample", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+            ]
+            app.launch()
+            createIdentity(app)
+            connectLocalNode(app)
+            openSearch(app)
+            run(app)
+            XCTAssertEqual(statusText(app), "Verified profiles in this sample: 3")
+            let notice = app.staticTexts["search-employer-notice"]
+            XCTAssertTrue(
+                reveal(notice, in: app, above: true).label.contains(
+                    "only hides results on your device"))
+
+            type(" acme corp ", into: "search-company", in: app)
+            selectEmployer("Same company as typed below", in: app)
+            run(app)
+            XCTAssertEqual(statusText(app), "Verified profiles in this sample: 1")
+            assertCountry("Germany", row: 1, in: app)
+
+            selectEmployer("Hide companies typed below", in: app)
+            run(app)
+            XCTAssertEqual(statusText(app), "Verified profiles in this sample: 2")
+            assertCountry("Italy", row: 1, in: app)
+            assertCountry("France", row: 2, in: app)
+
+            selectEmployer("Any employer", in: app)
+            run(app)
+            XCTAssertEqual(statusText(app), "Verified profiles in this sample: 3")
+        }
+
+        private func selectEmployer(_ option: String, in app: XCUIApplication) {
+            reveal(app.descendants(matching: .any)["search-employer"], in: app, above: true).tap()
+            let choice = app.descendants(matching: .any).matching(
+                NSPredicate(format: "label == %@", option)
+            ).firstMatch
+            XCTAssertTrue(choice.waitForExistence(timeout: 10), app.debugDescription)
+            choice.tap()
+        }
+
+        private func assertCountry(_ country: String, row: Int, in app: XCUIApplication) {
+            let result = reveal(app.buttons["result-\(row)"], in: app)
+            XCTAssertTrue(result.label.contains(country) || result.staticTexts[country].exists)
+        }
+    #endif
+
     func testCancelKeepsReplacementAfterLateCompletion() {
         let app = XCUIApplication()
         app.launchArguments = [
