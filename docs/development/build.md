@@ -30,6 +30,14 @@ its own path and builds there.
 
 ## Local build and packaging
 
+Local build artifacts, reports and generated bindings go under `build/`.
+`.cargo/config.toml` sets the default Cargo target directory. Set `CARGO_TARGET_DIR`
+when a build needs an isolated target directory.
+
+The Linux, Windows and macOS Tauri crates are separate from the root workspace and share
+`clients/desktop/ui`. For iOS, add new `DYApp/*.swift` files to the app target's explicit
+source list in `clients/ios/project.yml`.
+
 macOS uses the shared Tauri desktop client. On macOS/Xcode,
 `python3 tools/scripts/build-macos-client.py --profile release --universal`
 builds both Darwin targets, verifies the merged architectures, and assembles
