@@ -37,6 +37,44 @@ fn each_step_checks_the_current_draft_before_advancing_work() {
 }
 
 #[test]
+fn reviewed_proof_resumes_and_refuses_a_cancelled_or_changed_draft() {
+    let test_dir = dyapp_test_support::test_dir().unwrap();
+    let identity = owner();
+    let path = test_dir.path().join("client-1.db");
+    let today = CivilDate::new(2025, 1, 1).unwrap();
+    let mut store = Store::open(&path, &identity).unwrap();
+    let review = store.prepare_profile_publication(&identity).unwrap();
+    let id = store
+        .record_reviewed_profile_publication(&review)
+        .unwrap()
+        .unwrap();
+    let step = |store: &Store| store.prepare_reviewed_profile_work(&identity, id, 257, 2, today);
+    let work = step(&store).unwrap().unwrap();
+    assert_eq!(store.commit_profile_work(&work).unwrap().next_nonce, 2);
+    drop(store);
+
+    let mut store = Store::open(&path, &identity).unwrap();
+    let work = step(&store).unwrap().unwrap();
+    assert_eq!(store.commit_profile_work(&work).unwrap().next_nonce, 4);
+    store
+        .update_profile_draft(|draft| {
+            draft.about = "unreviewed edit".into();
+            Ok(())
+        })
+        .unwrap();
+    assert!(matches!(step(&store), Err(Error::ProfileCompletionSuperseded)));
+    store
+        .update_profile_draft(|draft| {
+            draft.about.clear();
+            Ok(())
+        })
+        .unwrap();
+    assert!(step(&store).unwrap().is_ok());
+    assert!(store.cancel_pending_profile_publication(id).unwrap());
+    assert!(matches!(step(&store), Err(Error::ProfileCompletionSuperseded)));
+}
+
+#[test]
 fn prepared_work_preserves_fields_and_photos_and_does_not_acquire_the_writer() {
     let test_dir = dyapp_test_support::test_dir().unwrap();
     let (path, identity) = (test_dir.path().join("client-1.db"), owner());

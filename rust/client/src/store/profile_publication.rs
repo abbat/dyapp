@@ -226,7 +226,7 @@ impl Store {
         self.prepare_pending_publication(identity, job_id, true)
     }
 
-    fn prepare_pending_publication(
+    pub(super) fn prepare_pending_publication(
         &self,
         identity: &Identity,
         job_id: [u8; 16],

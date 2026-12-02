@@ -94,6 +94,32 @@ impl Store {
             .map(Ok)
     }
 
+    /// Prepare a proof step only for the job whose saved review still matches the draft.
+    ///
+    /// The caller can commit the resulting proof or cursor independently of subsequent edits.
+    /// Dispatch must recheck the job ID and reviewed fields before sending.
+    ///
+    /// # Errors
+    /// Returns wrong identity, superseded review, or storage errors. Eligibility refusal is
+    /// returned in the inner result.
+    pub fn prepare_reviewed_profile_work(
+        &self,
+        identity: &Identity,
+        job_id: [u8; 16],
+        bits: u32,
+        tries: u64,
+        today: CivilDate,
+    ) -> Result<Result<ProfileWork, Block>, Error> {
+        let reviewed = self
+            .prepare_pending_publication(identity, job_id, false)?
+            .ok_or(Error::ProfileCompletionSuperseded)?;
+        let draft = reviewed.draft();
+        if let Err(block) = publish::check(draft, true, today) {
+            return Ok(Err(block));
+        }
+        self.prepare_work_from(identity, bits, tries, draft).map(Ok)
+    }
+
     fn prepare_work_from(
         &self,
         identity: &Identity,

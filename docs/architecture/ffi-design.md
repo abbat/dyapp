@@ -16,7 +16,10 @@ refreshes the feed after an accepted publication. As with explicit publication, 
 call wakes the persisted search outbox scheduler even if the foreground session has ended.
 The Android profile editor offers cancellation when the current identity has a cancellable
 publication ID. The core confirms cancellation only before the dispatch record exists. The store allocates the
-publication ID and atomically checks the reviewed snapshot before admitting the job.
+publication ID and atomically checks the reviewed snapshot before admitting the job. The store
+can prepare a proof step from a saved review only while that job ID, draft and visibility match.
+Proof cursor commits remain independent of profile content. Dispatch rechecks the saved review.
+Client admission before the first proof step is tracked in `dyapp-9iqw`.
 Desktop explicit publication records the reviewed draft before opening the network and reuses
 an admitted job on explicit retry. The native mail catch-up pass also resumes qualifying jobs
 for the active identity under the same identity lease and session lock. Desktop profile views
