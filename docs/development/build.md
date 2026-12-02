@@ -28,6 +28,13 @@
 Run every script from any directory: each resolves the repository root from
 its own path and builds there.
 
+## Cargo lockfiles
+
+A shared path crate’s dependency change can affect the root, native desktop and fuzz
+workspaces. Resolve the affected lockfiles and preserve unrelated dependency edges and
+versions. Validate each affected manifest with `cargo metadata --locked --offline` or
+`cargo tree --locked --offline --depth 0`. Metadata with `--no-deps` skips resolution.
+
 ## Local build and packaging
 
 Run targeted `rustfmt` with the edition in the crate's Cargo manifest. A different edition
