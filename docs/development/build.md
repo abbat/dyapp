@@ -30,6 +30,9 @@ its own path and builds there.
 
 ## Local build and packaging
 
+Run targeted `rustfmt` with the edition in the crate's Cargo manifest. A different edition
+can reorder imports differently from `cargo fmt`.
+
 Local build artifacts, reports and generated bindings go under `build/`.
 `.cargo/config.toml` sets the default Cargo target directory. Set `CARGO_TARGET_DIR`
 when a build needs an isolated target directory.

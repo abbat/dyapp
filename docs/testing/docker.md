@@ -6,6 +6,12 @@ The lightweight `dyapp:prototype` image runs WebKitGTK under Xvfb. It installs `
 explicitly for the pinned axe-core HTTPS download: `--no-install-recommends` does not supply CA
 roots with curl. TLS verification and the archive checksum remain mandatory.
 
+## Executable scratch space
+
+Checks that run generated scripts or compiler fixtures need an executable scratch mount,
+for example `--tmpfs /tmp:rw,exec,mode=1777`. A `noexec` mount prevents execution even
+when files have executable mode bits.
+
 ## Linked worktrees
 
 `docker-local.py` mounts the main checkout’s Git metadata read-only for a linked worktree.
