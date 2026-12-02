@@ -1,5 +1,9 @@
 # Android client
 
+After an interruption, opening the app resumes publication for the selected identity when the
+saved confirmation still applies. The profile editor offers **Cancel pending publication** while
+the request can still be cancelled, before dispatch starts.
+
 In Settings → About, Diagnostics shows received and sent payload bytes for the active identity and
 the message-store size. Refresh rereads the measurements.
 
