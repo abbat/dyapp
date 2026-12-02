@@ -483,6 +483,42 @@ branches.
   (`&'static str`), or an integer the code computes where SQLite has no parameter (a `DEFAULT`
   in DDL, a pragma argument). Constant literals written in the SQL itself are fine.
 
+## Local quality and compatibility checks
+
+For collections implementing `Debug`, Clippy's `assert_is_empty` requires comparing with a typed
+empty collection using `assert_eq!`, so failures show the actual values. Boolean `is_empty()`
+assertions are retained only where that diagnostic comparison is unavailable.
+
+When an approved new Rust dependency is absent from the prepared offline image, fetch a minimal
+probe under `build/` with its own writable `CARGO_HOME`. If a cache refresh is authorized, a small
+Docker layer copying that registry into the existing prepared image preserves its source paths
+and cached build outputs; rebuilding the full toolchain image is unnecessary. Keep the old image
+tag for recovery and do not remove caches or images without confirmation.
+
+- Native profile publication is wired through `ChatSession.publish_profile` to the shared Rust
+  session; Android owns its confirmation/progress presentation. Pending device and release checks
+  remain separate from implemented bindings.
+- Docs must describe what the code does now; mark plans as plans.
+- Code changes need an agreed scope; a docs task does not authorise code fixes.
+- Production Rust has a fixed `unwrap`/`expect`/`panic!` budget per crate. Return `Result` for
+  anything a peer or user controls; an `allow` does not hide a counted site
+  ([explicit panic budgets](../development/code-quality.md#explicit-panic-budgets)).
+- Backticked IDs and states in `docs/design/desktop-screens.md` must exist in
+  `clients/desktop/prototype/index.html`, with strings in `prototype/strings.js`.
+- See [Tauri IPC payloads](../design/desktop-runtime-lifecycle.md#tauri-ipc-payloads) and
+  [window calls and session locks](../design/desktop-runtime-lifecycle.md#window-calls-and-session-locks).
+- `make fmt` checks the root workspace and the Linux, Windows and macOS desktop crates. `make test`
+  and CI differ in detail: `gh run download <id> -n core-check-output` holds the nextest output.
+  Native `desktop-ui-results.json` records expected outcomes in `passed`; deliberate rejection
+  controls can correctly have `passed: true` and `exit: 1`. Require the named positive case to have
+  `exit: 0`; a green job or an aggregate count alone does not prove a particular route ran.
+
+Unused-public analysis includes tests. A new real API call in a regression can resolve an exact
+`hawk.toml` dead-public expectation; remove that stale marker in the same change instead of
+replacing it with an allow or weakening the analysis.
+
+See [Docker check stage dispatch](../testing/docker.md#run-individual-check-stages).
+
 ## CI
 
 See [CI matrix](ci-matrix.md) and [CI base](ci-base.md). Job `quality` in `ci-base.yml` runs

@@ -30,6 +30,13 @@ key recovery and migration work, and can be revisited if the local threat model 
 
 ## Ownership and location
 
+Before the first app release, stored client databases have no compatibility promise. Change the
+version-1 schema directly and remove obsolete database migration paths; do not spend work on
+migrating development databases. Recreate a development database or restore a matching backup.
+Keep fail-closed checks for missing secrets, wrong identity and unknown schema versions.
+The ADR trigger checker also matches `CREATE TABLE` in test fixtures. Such commits need the
+storage ADR trailer even when the production schema does not change.
+
 Public Store helpers own their transactions. Within an existing write transaction, use the
 internal in-transaction helpers so the caller can commit or roll back the entire operation.
 

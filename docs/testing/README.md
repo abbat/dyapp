@@ -27,6 +27,12 @@ Native iOS CI compiles and runs these tests. macOS uses the shared Rust desktop 
 
 ## Core and platform test fixtures
 
+- libp2p-kad: a node in `Mode::Auto` answers DHT lookups only after
+  `swarm.add_external_address`; test nodes must confirm their listen address. Provider addresses
+  live only in the running query, so dial providers while it runs. After `close_connection`, wait
+  for `ConnectionClosed` before the next query: Kademlia may send it down the closing connection,
+  where it is never answered.
+
 unread text. Resolve tray/UI labels only on the detached notification thread: acquiring the tray
 lock while a Sessions lease is held can introduce a lock cycle through the main thread.
 
@@ -57,6 +63,11 @@ reordered equal-clock events and clears. Send private state only through own-dev
 a contact conversation must never receive it.
 
 ## Deterministic tests
+
+For a Compose stale-callback test, retain `applicationClickKey` from the control, not its
+`SemanticsActions.OnClick` wrapper. Foundation's wrapper dereferences a Modifier node before calling
+the app; invoking it after disposal can fail on a detached node without exercising the app's guard.
+Keep the real control click for admission and call the saved application closure only for retirement.
 
 In Python SQLite fixtures, use `with closing(sqlite3.connect(path)) as db, db:` to
 close the connection after the transaction. An unclosed connection can emit a Python 3.13

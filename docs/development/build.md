@@ -35,6 +35,19 @@ Workspace helper crates, including unpublished test support, inherit `license.wo
 
 ## Cargo lockfiles
 
+- A sudden Apple IPA/ZIP size jump: grep the release-sizes `build.log` artifact for embedded
+  `libswift_*.dylib`. Swift 6 mode with a deployment target below iOS 15 / macOS 12 embeds the
+  back-deployed concurrency runtime. Download artifacts with `gh run download <id> -n <name>`.
+- `clients/linux`, `clients/windows`, `clients/macos` and `tests/fuzz` have their own `Cargo.lock`,
+  built `--locked` in CI. A new dependency of a shared crate (`rust/client`, `rust/profile`, ...) or of
+  `clients/desktop` code must be added to each of them; when two versions of a crate are locked,
+  the dependency line names the version (`"miniz_oxide 0.8.9"`). Tests in `clients/desktop`
+  compile into all three desktop apps, so their dev-dependencies go into each `Cargo.toml` file.
+  A new dependency needs an `ADR:` trailer ([triggers](../decisions/README.md#triggers)); the
+  pre-commit hook does not check it, so run `make quality` before such a commit.
+  Before merging a grouped Dependabot PR, check release dates despite the configured cooldown
+  and regenerate every affected platform lockfile; bot PRs can omit a separate lockfile.
+
 A shared path crate’s dependency change can affect the root, native desktop and fuzz
 workspaces. Resolve the affected lockfiles and preserve unrelated dependency edges and
 versions. Validate each affected manifest with `cargo metadata --locked --offline` or

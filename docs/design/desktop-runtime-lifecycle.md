@@ -106,6 +106,20 @@ Window operations can wait for the UI thread, which also runs synchronous comman
 
 ## Desktop command modules
 
+The embedded desktop node belongs to the installation, not an identity: `node.json` and `node/`
+live at the app-config root. Profile transitions must not stop or apply it. Snapshot the active
+network only for explicit node settings/network activation, release the identity lease before
+node work, and preserve `node-config/network` for startup without an account. See the
+[embedded node contract](#why-the-desktop-node-runs-in-the-app).
+Bootstrap reserves `node/network` for its raw storage-binding marker; seed-list configuration
+must use the separate `node-config/` directory. Network-setting wire fixtures must write exact LF
+bytes: Python text writes translate to CRLF on Windows, which the strict decoder rejects.
+
+Windows links the same node library; it ships no separate daemon. Filesystem capacity queries
+belong in bootstrap's safe `storage::free` API (Unix statvfs, Windows caller-quota-aware
+GetDiskFreeSpaceExW), keeping unsafe code outside native desktop crates. In Linux smoke, the
+external daemon fixture uses `fixture-node/`, reserving installation `node/` for the embedded node.
+
 When moving a Tauri command, update its ordinary Rust callers and its command registration.
 For modules loaded with `#[path]`, give nested file modules explicit paths when their sources
 live in a subdirectory. This includes `#[cfg(test)]` modules. The root quality build excludes the

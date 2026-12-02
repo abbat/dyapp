@@ -1911,6 +1911,45 @@ depends on the native side not using a handle after freeing it.
 
 ## Native bindings and callback ownership
 
+A Kademlia lookup can omit the entry node or return its Peer ID with missing or unusable addresses;
+the client keeps the successful dial address, prefers it over lookup addresses and adds that
+connected holder as a replica-discovery fallback.
+
+Profile publication intents identify the exact encoded `SignedRecord`, including unknown protobuf
+fields. Use the client's verified signed-record readback for digest comparisons; decoding and
+re-signing a `Profile` changes those bytes. Media revisions are independent of profile versions,
+and refresh must preserve a different pending target when renewing live references.
+`dyapp_profile::verify` refuses version-zero records. Tests for a deleted verified target must
+sign a proper tombstone with an observed previous-record condition and no ordinary fields/devices;
+never forge an impossible zero-version
+`VerifiedProfile` to exercise a client guard.
+Automatic device-list writes use verified ordinary public fields and preserve the independent
+editable draft. Keep the actual local baseline for concurrency admission when preparing a
+directory-only request; a hidden search version never proves device authorization.
+Pending-link retries reuse exact private-state import progress; a profile completion receipt does
+not prove that prefix was imported. Check owner before import and clear only the exact applied
+pending bytes after network completion. Missing legacy progress requires explicit recovery.
+
+On a shared current-thread Tokio runtime, release the contact context mutex before network work:
+photo completions can need that mutex on the runtime driver. Snapshot generation/authority first,
+then recheck generation and admit through core authority under the mutex after completion.
+
+A core `ChatItem` variant needs matching Desktop and UniFFI history conversions. Android's
+`ChatThreadItem` is exhaustive over the generated enum; update it with the API. Keep media keys,
+release secrets and fetch descriptors out of screen records. Project authenticated timestamps
+through core helpers such as `ChatSticker::sent_at_ms()`: the separate native Desktop crates do
+not inherit the root workspace's dependencies, and root quality does not compile them.
+
+Android's `DeviceIdentifier` also renders receiving identifiers with context-specific labels.
+Its optional copy tag preserves existing automation targets. Fixed groups are display-only:
+accessibility and clipboard retain the raw identifier, which alone belongs in protocol input.
+In profile comparison, `LinkReviewFormState.failure` is a preview refusal; an authoritative save
+refusal is `LinkEnrollmentSnapshot.failure`. Never infer enrollment/retry authority from the former.
+
+FFI tests that directly inject SQLite fixtures declare `rusqlite` as a dev dependency, matching
+the client's existing version/features; transitive client dependencies are not importable by tests.
+Regenerate its root lock edge through offline Docker metadata; no new production dependency is needed.
+
 UniFFI callback/record member names must avoid target-language keywords. UniFFI 0.32.2 can
 leak Swift backtick escaping into C callback fields; regenerate the Swift header and compile
 it as C with Clang after callback changes. Binding generation alone does not validate it.

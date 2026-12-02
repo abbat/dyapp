@@ -3001,6 +3001,19 @@ changing its rows does not retire the opening that owns the native invitation.
 
 ## Desktop UI and prototype implementation checks
 
+- Desktop page: there is no Tauri capabilities directory, so page-side `event.listen` is denied
+  (app commands work; Rust reaches the page through `webview.eval`), and the CSP blocks `data:`
+  and `blob:` images, so draw through `createImageBitmap` and a canvas. UI dependencies use
+  native ES-module imports; do not expose application names on `window`. The entry module routes
+  Rust-dispatched DOM notifications to the relevant controller.
+  `criteria-axe.js` is also injected independently by `tests/scripts/prototype-shots.py`;
+  keep its event-readiness helpers available without the native smoke's `guards.js` or `common.js`.
+  Add a new `clients/desktop/ui-tests/*.js` to the ordered list in `ui-tests/mod.rs`. Modules
+  under `clients/desktop/chats/` need an explicit `#[path]`. `make fmt` checks native desktop
+  modules too; `make fmt-write` applies formatting in the Docker container.
+  Label readonly code with `dl`/`dt`/`dd`: the implicit code role cannot use `aria-labelledby`,
+  and Biome requires semantic elements instead of a generic `div role="group"`.
+
 Desktop smoke scripts are embedded by `clients/desktop/ui-tests/mod.rs`; add a new helper to
 that inventory and expose it through `smoke`. Native asset URLs serve production `ui/`, so an
 HTTP-only dynamic import of `../ui-tests/...` does not prove native smoke availability. Web
