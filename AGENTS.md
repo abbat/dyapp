@@ -31,8 +31,8 @@ For v0.0.1, allocate development time proportionally across outstanding Android,
 release blockers within each CI cycle. While one platform awaits CI, advance ready blockers on the
 others so they can converge together across long CI runs.
 
-User instructions take priority over this file. Details:
-[docs/agents/project.md](docs/agents/project.md#rules-for-agents).
+User instructions take priority over this file. Consult the [project guide](docs/agents/project.md#rules-for-agents)
+for the rules that apply to the area you are changing.
 
 - No automatic installs and no deletion without explicit user confirmation. Commit and push only
   when the user has authorised it.
