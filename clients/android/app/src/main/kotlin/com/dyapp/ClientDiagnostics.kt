@@ -36,9 +36,7 @@ internal fun ClientDiagnostics(active: Opened.Ready) {
         loading = false
     }
     Text(stringResource(R.string.diagnostics_title))
-    DiagnosticMetric(R.string.diagnostics_received, snapshot?.received)
-    DiagnosticMetric(R.string.diagnostics_sent, snapshot?.sent)
-    DiagnosticMetric(R.string.diagnostics_storage, snapshot?.storage)
+    DiagnosticMetrics(snapshot)
     if (loading) LinearProgressIndicator()
     Button(
         onClick = {
@@ -50,6 +48,13 @@ internal fun ClientDiagnostics(active: Opened.Ready) {
     ) {
         Text(stringResource(R.string.diagnostics_refresh))
     }
+}
+
+@Composable
+private fun DiagnosticMetrics(snapshot: Diagnostics?) {
+    DiagnosticMetric(R.string.diagnostics_received, snapshot?.received)
+    DiagnosticMetric(R.string.diagnostics_sent, snapshot?.sent)
+    DiagnosticMetric(R.string.diagnostics_storage, snapshot?.storage)
 }
 
 @Composable
