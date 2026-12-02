@@ -553,7 +553,10 @@ dyapp_client::peer_photo_cache::Cache owns the 256-thumbnail / 8-full-image LRU 
 selection and generation admission for Tauri and the common native adapter. Reads discard
 superseded-generation bytes; writes require the fetch's captured core Generation. Refusing an old
 or foreign completion preserves any newer cached bytes. Adapters still validate media hashes,
-encoding and byte/frame limits before admission.
+encoding and byte/frame limits before admission. Tauri decodes peer thumbnails and originals
+in the shared Rust codec and stores fresh JPEGs within the respective cache byte limits.
+The webview receives those display JPEGs through `peer_photo`. Re-encoding keeps binary IPC
+compact and preserves the canvas path, at the cost of a lossy encode on cache misses.
 
 Native fetch captures the generation before loading active settings and checks it at admission
 and completion. Lock order is shared context before the local photo cache; neither guard spans a

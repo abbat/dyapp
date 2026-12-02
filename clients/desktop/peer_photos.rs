@@ -7,7 +7,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 
 use dyapp_client::attachment;
-use dyapp_client::photo::{profile_acceptable, ProfileImage};
+use dyapp_client::photo::{self, prepare::reencode_profile_original};
 #[cfg(test)]
 use dyapp_client::store::profile_photos::{MAX_PHOTO_BYTES, MAX_THUMBNAIL_BYTES};
 use dyapp_identity::network::{self, Settings};
@@ -16,15 +16,12 @@ use crate::chat_photos::metered;
 use crate::profile;
 use crate::search::{ProfileCache, SearchState};
 
-fn acceptable(bytes: &[u8], full: bool) -> bool {
-    profile_acceptable(
-        bytes,
-        if full {
-            ProfileImage::Original
-        } else {
-            ProfileImage::Thumbnail
-        },
-    )
+fn display_jpeg(bytes: &[u8], full: bool) -> Option<Vec<u8>> {
+    if full {
+        return reencode_profile_original(bytes).ok();
+    }
+    let frame = photo::check_preview(bytes).ok()?;
+    photo::make_preview(&frame.pixels, frame.width, frame.height, photo::MAX_BYTES).ok()
 }
 
 /// Fetches what the cache lacks over one set of connections, so a page of cards costs one connect.
@@ -62,7 +59,7 @@ async fn fetch(
             let Ok(bytes) = node.get_media(hash).await else {
                 continue;
             };
-            if acceptable(&bytes, full) {
+            if let Some(bytes) = display_jpeg(&bytes, full) {
                 let mut cache = cache.lock().map_err(|e| e.to_string())?;
                 if cache.with_current(epoch, |context, photos| {
                     photos.put(context, &generation, hash.to_vec(), bytes, full)
@@ -96,7 +93,7 @@ pub(crate) async fn fetch_peer_photos(
     .map_err(|e| e.to_string())?
 }
 
-/// A cached photo's bytes; `notFound` when it was never fetched, was refused or left the cache.
+/// The core-produced display JPEG; `notFound` when it was never fetched, was refused or evicted.
 #[tauri::command]
 #[expect(
     clippy::needless_pass_by_value,
@@ -146,23 +143,37 @@ mod tests {
     }
 
     #[test]
-    fn a_blob_outside_the_photo_bounds_is_refused() {
+    fn only_bounded_core_encoded_jpegs_are_admitted() {
         let jpeg = encoded(ImageFormat::Jpeg);
-        assert!(acceptable(&jpeg, false) && acceptable(&jpeg, true));
-        assert!(!acceptable(&encoded(ImageFormat::Png), true));
+        for full in [false, true] {
+            let mut source = jpeg.clone();
+            source.extend_from_slice(b"peer-controlled trailer");
+            let display = display_jpeg(&source, full).unwrap();
+            assert!(display.ends_with(&[0xFF, 0xD9]));
+            assert_eq!(photo::frame_size(&display).unwrap(), (3, 2));
+            assert!(display_jpeg(&encoded(ImageFormat::Png), full).is_none());
+        }
         let mut wide = Cursor::new(Vec::new());
         RgbImage::new(dyapp_client::photo::MAX_SIDE + 1, 2)
             .write_to(&mut wide, ImageFormat::Jpeg)
             .unwrap();
-        assert!(!acceptable(wide.get_ref(), false));
-        assert!(acceptable(wide.get_ref(), true));
-        assert!(!acceptable(&[0xFF, 0xD8, 0xFF, 0xE0], true));
+        assert!(display_jpeg(wide.get_ref(), false).is_none());
+        assert!(display_jpeg(wide.get_ref(), true).is_some());
+        assert!(display_jpeg(&[0xFF, 0xD8, 0xFF, 0xE0], true).is_none());
+        let mut oversized = jpeg.clone();
+        let sof = oversized
+            .windows(2)
+            .position(|bytes| bytes == [0xFF, 0xC0])
+            .unwrap();
+        oversized[sof + 5..sof + 9].copy_from_slice(&[0x1F, 0x41, 0x1F, 0x41]);
+        assert_eq!(photo::frame_size(&oversized).unwrap(), (8001, 8001));
+        assert!(display_jpeg(&oversized, true).is_none());
         let mut padded = jpeg;
         padded.resize(MAX_THUMBNAIL_BYTES + 1, 0);
-        assert!(!acceptable(&padded, false));
-        assert!(acceptable(&padded, true));
+        assert!(display_jpeg(&padded, false).is_none());
+        assert!(display_jpeg(&padded, true).is_some());
         padded.resize(MAX_PHOTO_BYTES + 1, 0);
-        assert!(!acceptable(&padded, true));
+        assert!(display_jpeg(&padded, true).is_none());
     }
 
     #[test]

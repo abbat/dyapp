@@ -243,10 +243,15 @@ its declared getter/setter namespace before building a webview; runtime checks s
 The Tauri received-view smoke drives the actual Privacy pane: read-only loading, unchanged native
 cursors/dates, query reset, failure retention, explicit profile opening and Back focus after read
 completion. A held refresh completes after leaving the pane and must not replace known rows or
-admit a captured old row. These native webview checks run in desktop CI. Hidden-ancestor controls hide only the identity
-shell, without an area/identity event: a late disclosure preparation cannot submit, and a connected
-old received-row button cannot fetch a profile. Guards observe actual rendered rectangles rather
-than child-only hidden flags; each control restores the original shell in `finally`.
+admit a captured old row. These native webview checks run in desktop CI. Hidden-ancestor controls
+hide only the identity shell, without an area/identity event: a late disclosure preparation cannot
+submit, and a connected old received-row button cannot fetch a profile. Guards observe actual
+rendered rectangles rather than child-only hidden flags; each control restores the original shell
+in `finally`.
+
+The desktop peer-photo regression checks that cache admission produces fresh JPEGs and refuses
+malformed and oversized sources.
+
 The five Android update-dialog prototype outcomes run `update-fixture-tests.js` after capture.
 Five `update-notice-permission-*` Settings outcomes run `update-permission-fixture-tests.js`,
 covering explicit readback completion, refusal, read retry, pending duplicates and retired callbacks.
