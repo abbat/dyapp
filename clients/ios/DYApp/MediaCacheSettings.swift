@@ -63,7 +63,9 @@ struct PhotoDownloadSection: View {
         apply(result)
     }
 
-    private func policyAction(_ choice: ChatPhotoDownload, selected: ChatPhotoDownload, id: String) -> some View {
+    private func policyAction(
+        _ choice: ChatPhotoDownload, selected: ChatPhotoDownload, id: String
+    ) -> some View {
         Button {
             if choice != selected { save(choice) }
         } label: {
