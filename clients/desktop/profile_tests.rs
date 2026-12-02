@@ -16,6 +16,15 @@ fn retry_reuses_the_reviewed_publication_after_reopening_the_store() {
     let draft = store.prepare_profile_publication(&identity).unwrap();
     reviewed_attempt(&store, &identity, &draft).unwrap();
     assert_eq!(store.pending_profile_publication().unwrap().unwrap().0, id);
+    assert!(store.cancel_pending_profile_publication(id).unwrap());
+    drop(store);
+
+    let store = open(&dir, &identity).unwrap();
+    assert!(store.pending_profile_publication().unwrap().is_none());
+    assert!(store
+        .prepare_pending_profile_publication(&identity, id)
+        .unwrap()
+        .is_none());
 }
 
 #[test]
