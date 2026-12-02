@@ -165,15 +165,15 @@ fn config_path(path: &Path) -> &'static str {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("cargo:rerun-if-changed=../desktop/ipc_acl_build.rs");
     let out = PathBuf::from(env::var_os("OUT_DIR").ok_or("Missing OUT_DIR")?);
-    let permission = out.join("dyapp-main-permission.toml");
-    let capability = out.join("dyapp-main-capability.json");
+    let permission = out.join("desktop-main-permission.toml");
+    let capability = out.join("desktop-main-capability.json");
     fs::write(
         &permission,
         format!("[[permission]]\nidentifier = \"main-commands\"\ncommands.allow = {WEBVIEW_COMMANDS:?}\n"),
     )?;
     fs::write(
         &capability,
-        r#"{"identifier":"dyapp-main","local":true,"webviews":["main"],"permissions":["main-commands"]}"#,
+        r#"{"identifier":"desktop-main","local":true,"webviews":["main"],"permissions":["main-commands"]}"#,
     )?;
     let attributes = tauri_build::Attributes::new()
         .app_manifest(
