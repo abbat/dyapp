@@ -12,6 +12,11 @@ Checks that run generated scripts or compiler fixtures need an executable scratc
 for example `--tmpfs /tmp:rw,exec,mode=1777`. A `noexec` mount prevents execution even
 when files have executable mode bits.
 
+Filtered Cargo tests run from their crate directory. A test fixture that writes to a relative
+`build/` path needs writable scratch space at that location in a read-only container. Prepare the
+mount point in the checkout, then overlay it with a tmpfs owned by the test UID. The shared Cargo
+target cache does not make crate-local fixture paths writable.
+
 ## Linked worktrees
 
 `docker-local.py` mounts the main checkout’s Git metadata read-only for a linked worktree.
