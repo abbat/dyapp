@@ -9,3 +9,7 @@ ac6b8e85ce336df3d35050fdae7a1883fff481d3:clients/windows/Cargo.lock:generic-api-
 0e3547819b47099de1ba5201ffcffeb93796793e:clients/macos/Cargo.lock:generic-api-key:3614
 # Public Android fixture key SHA-256 checksum, not a credential; historical commit is immutable.
 cf2cc56dbc7a65f3a1b2bbfefef2c95ea3326f55:tests/fixtures/android-worker-node/provenance.json:generic-api-key:10
+
+# The upstream Tauri API uses a public example password in its invoke documentation.
+34be6887ea46413b2a115a234af0014c65c22ce4:clients/desktop/ui/vendor/tauri-2.12.0/core.d.ts:generic-api-key:296
+34be6887ea46413b2a115a234af0014c65c22ce4:clients/desktop/ui/vendor/tauri-2.12.0/core.js:generic-api-key:317
