@@ -6,7 +6,10 @@ extension ChatsUITests {
     }
 
     func testClientDiagnosticsInRussian() {
-        assertClientDiagnostics(language: "ru", locale: "ru_RU", refreshLabel: "Обновить")
+        assertClientDiagnostics(
+            language: "ru", locale: "ru_RU",
+            refreshLabel: "\u{41e}\u{431}\u{43d}\u{43e}\u{432}\u{438}\u{442}\u{44c}"
+        )
     }
 
     private func assertClientDiagnostics(language: String, locale: String, refreshLabel: String) {
