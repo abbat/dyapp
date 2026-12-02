@@ -561,7 +561,9 @@ a publication on a fresh identity, activates the fixture network, and force-stop
 instrumentation phases. Reopening shows the signed version-one readback without new confirmations.
 A further restart checks that the journal has no retryable job and the accepted version is still one.
 
-The iOS publication readback renders the public preview rows from the accepted snapshot.
+The iOS publication restart test refuses dispatch after saving the actual reviewed job. Relaunch
+clears the fixture refusal, and the foreground worker produces the signed readback without another
+confirmation. The readback renders the public preview rows from the accepted snapshot.
 The accepted version stays visible while later edits are pending, including after a local save.
 The Hide action clears the accepted readback.
 

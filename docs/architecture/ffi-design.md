@@ -24,8 +24,10 @@ remain independent of profile content. Dispatch rechecks the saved review.
 `confirm_profile_publication(review, attested)` saves that exact review and returns its job ID.
 `publish_confirmed_profile(id)` dispatches only the job selected by that ID. Android displays the
 captured review and confirms it before starting proof. Foreground recovery runs saved proof
-batches apart from mailbox polling and calls the same ID-bound dispatch. Explicit proof
-cancellation retires that job while dispatch is still avoidable.
+batches apart from mailbox polling and calls the same ID-bound dispatch. iOS checks the saved
+editor fields against the captured review before confirming it and runs the same proof and
+dispatch steps on foreground recovery. Explicit proof cancellation on both platforms retires
+the matching job while dispatch is still avoidable.
 Desktop explicit publication records the reviewed draft before opening the network and reuses
 an admitted job on explicit retry. The native mail catch-up pass also resumes qualifying jobs
 for the active identity under the same identity lease and session lock. Desktop profile views

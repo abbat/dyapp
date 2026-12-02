@@ -122,7 +122,6 @@ final class ProfileUITests: XCTestCase {
         app.launchArguments = base
         app.launch()
         openProfile(app)
-        publish(app)
         let readback = app.descendants(matching: .any).matching(
             identifier: "profile-published-readback")
         XCTAssertTrue(

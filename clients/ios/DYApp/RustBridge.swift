@@ -198,22 +198,37 @@ enum RustBridge {
         }
     }
 
-    /// Publish only the selected identity's solved draft through its active network, off the UI thread.
-    static func publishProfile(
-        for candidate: IdentityCandidate, peerId: String,
-        attested: Bool
-    ) throws -> PublishedProfileSnapshot {
+    static var refuseTestPublication: Bool {
         #if DEBUG
-            // Native UI tests see a failed publish while their local node keeps running.
-            if ProcessInfo.processInfo.arguments.contains("--ui-test-fail-publish") {
-                throw CoreError.Failed(message: "notConnected")
-            }
+            ProcessInfo.processInfo.arguments.contains("--ui-test-fail-publish")
+        #else
+            false
         #endif
-        defer { MailJob.wakeSearch(afterQueueChange: true) }
-        // Only a chat session lists this device and its key packages; without them nobody can write here.
-        let result = try withChats(ChatIdentity(candidate: candidate, peerId: peerId)) { session in
-            try session.publishProfile(attested: attested)
+    }
+
+    /// Save this owner's review only when its saved public fields still match the editor.
+    static func confirmProfilePublication(
+        for identity: ChatIdentity, expected: ProfileDraft, attested: Bool
+    ) throws -> Data {
+        try withChats(identity) { session in
+            let review = try session.profilePublicationReview()
+            let normalized = ProfileRustDraftStore.values(
+                from: try ProfileRustDraftStore.record(from: expected))
+            guard ProfileRustDraftStore.values(from: review.draft()) == normalized else {
+                throw CoreError.Failed(message: "publicationSuperseded")
+            }
+            return try session.confirmProfilePublication(review: review, attested: attested)
         }
+    }
+
+    /// Publish the selected identity's confirmed job through its active network, off the UI thread.
+    static func publishProfile(for identity: ChatIdentity, id: Data) throws
+        -> PublishedProfileSnapshot
+    {
+        // Native UI tests can refuse network publication after saving the actual job.
+        if refuseTestPublication { throw CoreError.Failed(message: "notConnected") }
+        defer { MailJob.wakeSearch(afterQueueChange: true) }
+        let result = try withChats(identity) { try $0.publishConfirmedProfile(id: id) }
         return PublishedProfileSnapshot(result)
     }
 

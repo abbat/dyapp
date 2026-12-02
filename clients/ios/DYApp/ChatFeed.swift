@@ -109,7 +109,8 @@ final class ChatFeed: ObservableObject {
             }
         #endif
         await read()
-        await resumePublication(context)
+        let recovery = Task { await resumePublication(context) }
+        defer { recovery.cancel() }
         #if DEBUG && IOS_UI_FIXTURES
             var lastReceiveSucceeded: Bool?
         #endif
@@ -153,15 +154,27 @@ final class ChatFeed: ObservableObject {
     }
 
     private func resumePublication(_ context: Context) async {
-        guard isCurrent(context), !Task.isCancelled else { return }
-        // The core resumes only a saved, explicitly confirmed publication for this owner.
-        if case .success(let result?) = await call(context, { try $0.resumeProfilePublication() }),
-            isCurrent(context), !Task.isCancelled
-        {
-            resumedPublication = PublishedProfileSnapshot(result)
-            MailJob.wakeSearch(afterQueueChange: true)
-            await read()
+        guard isCurrent(context), !Task.isCancelled, !RustBridge.refuseTestPublication else {
+            return
         }
+        guard let result = await recoverPublication(context),
+            isCurrent(context), !Task.isCancelled
+        else { return }
+        resumedPublication = PublishedProfileSnapshot(result)
+        MailJob.wakeSearch(afterQueueChange: true)
+        await read()
+    }
+
+    private func recoverPublication(_ context: Context) async -> ProfilePublished? {
+        guard case .success(let pending) = await call(context, { try $0.pendingPublicationId() })
+        else { return nil }
+        guard let id = pending else {
+            return try? await call(context, { try $0.resumeProfilePublication() }).get()
+        }
+        guard await ProfileSolveSession.completeSavedProof(id: id, for: context.identity),
+            isCurrent(context), !Task.isCancelled
+        else { return nil }
+        return try? await call(context, { try $0.publishConfirmedProfile(id: id) }).get()
     }
 
     /// Runs a blocking chat call off the main actor.

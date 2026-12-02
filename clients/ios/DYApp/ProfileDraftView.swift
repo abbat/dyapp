@@ -11,7 +11,6 @@ private enum ProfileEligibility: Sendable {
     case failed
 }
 
-
 /// Per-identity local editor state; a prior peer-named root draft is copied once on first read.
 struct ProfileDraftStore {
     let root: URL
@@ -216,6 +215,7 @@ struct ProfileDraftView: View {
                     Button("profile.cancelPublication", role: .destructive) {
                         Task { await cancelPublication(id) }
                     }
+                    .disabled(isSolving)
                     .accessibilityIdentifier("profile-cancel-pending")
                 }
                 Toggle("profile.confirmAdult", isOn: $confirmedAdult)
@@ -241,7 +241,9 @@ struct ProfileDraftView: View {
             await load()
             await readPendingPublication()
         }
-        .onChange(of: resumedPublication?.version) { _ in Task { await readPendingPublication() } }
+        .task(id: [isSolving ? 1 : 0, resumedPublication?.version ?? 0]) {
+            if !isSolving { await readPendingPublication() }
+        }
         .onChange(of: values) { _ in invalidateConsent() }
         .onChange(of: country) { _ in invalidateConsent() }
         .onChange(of: birthYear) { _ in invalidateConsent() }
