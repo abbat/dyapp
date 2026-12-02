@@ -1,6 +1,37 @@
 import XCTest
 
 extension ChatsUITests {
+    func testClientDiagnosticsInEnglish() {
+        assertClientDiagnostics(language: "en", locale: "en_US", refreshLabel: "Refresh")
+    }
+
+    func testClientDiagnosticsInRussian() {
+        assertClientDiagnostics(language: "ru", locale: "ru_RU", refreshLabel: "Обновить")
+    }
+
+    private func assertClientDiagnostics(language: String, locale: String, refreshLabel: String) {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
+            "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
+            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
+        ]
+        app.launch()
+        createIdentity(app)
+        connectLocalNode(app)
+        app.navigationBars.buttons.firstMatch.tap()
+        openMediaCacheSettings(app)
+
+        let refresh = reveal(app.buttons["diagnostics-refresh"], in: app, fullyVisible: true)
+        guard ready(refresh) else { return }
+        XCTAssertEqual(refresh.label, refreshLabel)
+        refresh.tap()
+        guard ready(refresh) else { return }
+        let storage = app.staticTexts["diagnostics.storage-bytes"]
+        XCTAssertTrue(storage.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertGreaterThan(UInt64(storage.label) ?? 0, 0)
+    }
+
     func testMediaCacheBudgetAndClearInEnglish() {
         assertMediaCacheSettings(
             language: "en", locale: "en_US", cancel: "Cancel", confirm: "Apply change"

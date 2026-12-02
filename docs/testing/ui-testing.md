@@ -253,6 +253,8 @@ Android's native client diagnostics test opens two fresh identities and reopens 
 checks that traffic is unavailable without an exchange and compares each store measurement with
 its SQLite database, WAL and shared-memory file sizes. The EN/RU Compose cases render the
 production diagnostics with enlarged text and wait for Refresh to become enabled again.
+iOS exercises the localized Refresh button at Accessibility Medium and checks for a positive
+message-store byte measurement after refresh.
 
 The desktop peer-photo regression checks that cache admission produces fresh JPEGs and refuses
 malformed and oversized sources.

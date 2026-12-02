@@ -25,11 +25,12 @@ struct ClientDiagnostics: View {
         .task { await refresh() }
     }
 
-    private func metric(_ key: LocalizedStringKey, _ bytes: UInt64?) -> some View {
+    private func metric(_ key: String, _ bytes: UInt64?) -> some View {
         VStack(alignment: .leading) {
-            Text(key)
+            Text(LocalizedStringKey(key))
             if let bytes {
                 Text(verbatim: String(bytes))
+                    .accessibilityIdentifier("\(key)-bytes")
             } else {
                 Text("diagnostics.unavailable")
             }
