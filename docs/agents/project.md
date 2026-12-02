@@ -87,28 +87,7 @@ See [Android Compose test setup](../testing/ui-testing.md#android-compose-test-s
 See [CodeQL triage](../security/assurance.md#codeql-triage).
 See [Android Compose callback ownership](../testing/ui-testing.md#android-compose-test-setup-and-callback-ownership).
 
-Desktop smoke scripts are embedded by `clients/desktop/ui-tests/mod.rs`; add a new helper to
-that inventory and expose it through `smoke`. Native asset URLs serve production `ui/`, so an
-HTTP-only dynamic import of `../ui-tests/...` does not prove native smoke availability. Web
-unused checks deliberately validate imports against the shipped asset root.
-Shared accessibility helpers need both native `SCRIPTS` registration and prototype `CRITERIA`
-registration. Prototype-only calibration modules are imported by the Python keyboard-fixture
-runner, with a fresh completion deadline per case; its audit bridge is test-only.
-Bind DOM-node identity before asynchronous audit rechecks: the same selector may name a replacement.
-WebKit2 GTK3 overrides `Gtk.Widget.get_settings()` with a non-null `WebKit2.Settings` result.
-Its consumed typing contract uses a call-site cast to the WebKit settings protocol; declaring that
-incompatible return type as a subclass override fails strict mypy. Keep `set_zoom_level` on WebView.
-GTK snapshot and focus-pixel audits need the GI Cairo foreign converter (`python3-gi-cairo`) in
-addition to `python3-gi`; the prototype image includes both. Use its manual CI capture for complete
-evidence, and retain full-document snapshots when content extends beyond the viewport. Changing
-only PNG serialization leaves the keyboard audit's snapshot conversion unresolved.
-Prototype services use Compose `init: true` for signal forwarding and child reaping; Xvfb stderr
-is retained in the bounded check log. Manual capture CI requires a small canonical snapshot pass
-before the full matrix, so display/Python startup failures do not consume its entire job budget.
-
-Android prototype capture validates layout and browser fixtures; it does not run the desktop-only
-criteria audit. Keep native runtime and full screen review as separate acceptance evidence; see
-[UI testing](../testing/ui-testing.md).
+See [desktop UI and prototype implementation checks](../testing/ui-testing.md#desktop-ui-and-prototype-implementation-checks).
 
 UniFFI callback/record member names must avoid target-language keywords. UniFFI 0.32.2 can
 leak Swift backtick escaping into C callback fields; regenerate the Swift header and compile
@@ -208,91 +187,7 @@ when advancing the imported clock, validate text at codec/store/import boundarie
 reordered equal-clock events and clears. Send private state only through own-device groups;
 a contact conversation must never receive it.
 
-Desktop code values and the Android prototype use `ui/identifiers.js`. It inserts WBR nodes,
-never whitespace, so textContent/copy contracts stay raw. Install one observer for the document,
-or use disjoint scopes: overlapping instances can repeatedly replace each other's cached nodes.
-The observer watches only text/child changes and disconnects while formatting to avoid its own edits.
-
-Prototype collection fixtures call `installCollections(strings, names)` once after localisation.
-The default installs all four desktop collections; Android passes its three explicit collection names.
-Reuse original row nodes and the shared refresh epoch checks so dialog handlers and view ownership survive paging.
-
-Prototype proof manifests must bind the served URL to the mounted asset path: the standard Android
-runner uses `/assets/android/prototype`, while paired probes may use `/assets/baseline/android/prototype`.
-Valid PNG files and source hashes alone cannot distinguish a real screen from an HTTP error page;
-require the requested document's initialisation marker before measuring or accepting captures.
-
-Main-world WebKit UserScript probes need a private function scope: top-level declarations can
-collide with the page's own bindings. Resolve injected dynamic imports against `location.href`;
-the injected script itself may have no usable module URL.
-Transport probe JSON through script-message or evaluation-completion callbacks: WebKit can truncate
-long document titles. A decode error must fail the phase immediately, rather than leave it waiting
-for an unrelated completion deadline.
-
-Dialog `close()` clears `open` before its queued close event updates other visibility state.
-Tests must await close completion before reopening and require open plus visible readiness.
-WebKit can retain nonzero client rectangles for descendants of closed `details`. Check the closed
-ancestor's disclosure state before treating geometry as visibility; separately open the disclosure
-and await real focus/hit-test readiness, then restore it. Longer deadlines do not expose hidden controls.
-Close handlers must check the current open state before hiding a modal: an older queued event can
-otherwise hide a newer opening. Use callbacks with transition deadlines rather than sleeps.
-
-A file chooser owns its input element and the opening that created it. Replace the hidden input
-for each chooser and capture its view in that element's change listener; a mutable global owner
-can otherwise admit an old selection into a reopened manager. Tests can intercept only the chooser
-click default, then assign real File/DataTransfer files and dispatch change through the real listener.
-
-Paginated identity actions retain the stable references from `ui/elements.js`: the removal button
-can be detached with its old row. Collection rendering must hide that reference directly; a later
-current-identity row reattaches it. Document lookup during paging fails while it is detached.
-Refresh reads also need a per-read sequence guard in addition to identity generation.
-
-Desktop photo/cache rendering lives in `ui/chat-photos.js`; message-row rendering lives in
-`ui/chat-message.js`. Own and peer avatars use `setAvatarPhoto`: keep fallback letters in a hidden
-span only while a decoded canvas is present, then restore them on removal or decode failure.
-Do not hide real contrast findings globally to compensate for covered fallback text.
-The native ES-module entry is `ui/entry.js`; dependencies use imports, not
-script order or page globals. Shared identity/chat state, clipboard/place helpers and DOM refs
-have independent modules so controller cycles do not read uninitialized imports.
-Unchanged chat render inputs preserve mounted rows and their original message objects:
-Edit/Delete use reference membership guards. Include identity, peer, displayed name, full history
-and call-function identity in reuse checks, and reset them on leaving or closing the chat.
-Media selectors and in-memory keys retain group, author and logical ID: catalogued groups may
-contain equal author/ID pairs with distinct originals. Forward the existing history group through IPC.
-Incoming chat-original validation uses the sealed wire budget, not the smaller composer output
-budget. Unspecified descriptor dimensions are valid on the generic wire; share original snapshots
-and cache/completion validation from `attachment::original` rather than duplicating adapter checks.
-A same-peer background read keeps the existing composer active until refreshed policy changes it;
-disabling it first can blur a textarea during typing. A different-peer open follows closeChat's
-draft-clearing policy, including direct navigation after Forward.
-
-Profile form element builders live in the ES module `ui/profile-form.js`, imported by `app.js`
-before startup completes. They import locale and field helpers explicitly and read draft data
-only when the identity-guarded profile load calls them. `ui/profile-fields.js` owns scale metadata;
-`ui/peer-labels.js` owns known peers. Add peers through its API instead of assigning controller
-globals. Desktop Settings list/refresh controllers live in `ui/settings.js` and import helpers
-explicitly. Native smoke uses a feature-only local interface in `ui-tests/interface.js`; do not
-restore page globals to expose module state. Rust UI notifications use the entry module's DOM
-event bridge. Keep modules below the per-file line limit.
-
-Desktop search result objects can be reused after Back and reopening a profile. Async UI
-callbacks must capture the per-opening view object plus identity generation; comparing only
-the result object or Peer ID admits old responses. Invalidate initial state reads once a local
-action starts, and keep busy guards on that view so old completions cannot unlock a new one.
-
-Disabling a focused native button can release focus immediately. Capture focus before setting
-busy controls, then restore it to a remaining action when pagination hides the old control.
-WebKit can also retain focus on a disabled button until hidden layout is applied: recovery must
-handle that element as well as the body, while preserving focus the user moved elsewhere.
-A lightweight DOM stub may miss this behavior; run the same smoke in the prepared WebKit
-prototype image with mocked IPC when testing focus or native disclosure events.
-A hash-only WebKit navigation is same-document and does not fire `load`. A probe
-that needs a fresh prototype document must use a distinct query URL and await load;
-otherwise observe the actual same-document transition. For probes that scroll controls into
-view, omit a redundant fragment when the page already defaults to the required screen:
-WebKit's pending fragment navigation can override that scroll after load. Check current
-viewport geometry before sampling paint. Native paste checks await input completion rather
-than treating the paste command's return as success.
+See [desktop UI and prototype implementation checks](../testing/ui-testing.md#desktop-ui-and-prototype-implementation-checks).
 
 Before the first app release, stored client databases have no compatibility promise. Change the
 version-1 schema directly and remove obsolete database migration paths; do not spend work on
