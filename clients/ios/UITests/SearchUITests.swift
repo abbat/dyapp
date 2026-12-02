@@ -176,7 +176,7 @@ final class SearchUITests: XCTestCase {
         let locale = ["--app-lock-off", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         let ownerRoot = "--ui-test-slot-root=\(UUID().uuidString)"
         let suffix = UUID().uuidString.prefix(6)
-        let canonical = "école \(suffix.lowercased())"
+        let canonical = "\u{E9}cole \(suffix.lowercased())"
         app.launchArguments = locale + [ownerRoot]
         app.launch()
         createIdentity(app)
@@ -196,7 +196,7 @@ final class SearchUITests: XCTestCase {
         run(app, expecting: "Nobody matches yet")
         XCTAssertFalse(app.buttons["result-1"].exists)
 
-        type("  ÉCOLE \(suffix)  ", into: "search-interest", in: app)
+        type("  \u{C9}COLE \(suffix)  ", into: "search-interest", in: app)
         run(app, expecting: "Verified profiles in this sample: 1")
         let result = reveal(app.buttons["result-1"], in: app)
         result.tap()
