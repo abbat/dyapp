@@ -528,6 +528,22 @@ async fn publish_profile(
     .map_err(|e| e.to_string())?
 }
 
+#[tauri::command]
+async fn cancel_pending_publication(
+    state: tauri::State<'_, IdentityState>,
+    id: [u8; 16],
+) -> Result<bool, String> {
+    let lease = state.lease()?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let (identity, dir) = lease.active();
+        profile::open(dir, identity)?
+            .cancel_pending_profile_publication(id)
+            .map_err(|error| error.to_string())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
 /// Hides the published profile from search with a tombstone; see `profile::hide`.
 #[tauri::command]
 async fn hide_profile(state: tauri::State<'_, IdentityState>) -> Result<profile::View, String> {
@@ -774,6 +790,7 @@ const GENERATED_COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = ta
     solve_profile,
     cancel_profile_solve,
     publish_profile,
+    cancel_pending_publication,
     hide_profile,
     search_recovery::prepare_search_recovery,
     search_recovery::confirm_search_recovery,

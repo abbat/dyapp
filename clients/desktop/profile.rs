@@ -197,6 +197,8 @@ pub struct View {
     pub max_profile_photos: usize,
     /// Core says local content remains different from the exact accepted publication.
     pub publication_pending: bool,
+    /// ID of the saved job only while dispatch has not been recorded.
+    pub cancellable_publication: Option<[u8; 16]>,
 }
 
 /// The page's name for a [`Block`].
@@ -289,7 +291,18 @@ pub(crate) fn view(
         photo_revision: profile_photos::revision(profile).to_vec(),
         max_profile_photos: profile_photos::MAX_PROFILE_PHOTOS,
         publication_pending: false,
+        cancellable_publication: store.map(cancellable_publication).transpose()?.flatten(),
     })
+}
+
+fn cancellable_publication(store: &Store) -> Result<Option<[u8; 16]>, String> {
+    let Some((id, _, _)) = store.pending_profile_publication().map_err(|e| e.to_string())? else {
+        return Ok(None);
+    };
+    let dispatched = store
+        .profile_publication_dispatch(id)
+        .map_err(|e| e.to_string())?;
+    Ok(dispatched.is_none().then_some(id))
 }
 
 fn unix_now() -> Result<u64, String> {

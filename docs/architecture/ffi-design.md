@@ -19,7 +19,8 @@ publication ID. The core confirms cancellation only before the dispatch record e
 publication ID and atomically checks the reviewed snapshot before admitting the job.
 Desktop explicit publication records the reviewed draft before opening the network and reuses
 an admitted job on explicit retry. The native mail catch-up pass also resumes qualifying jobs
-for the active identity under the same identity lease and session lock.
+for the active identity under the same identity lease and session lock. Desktop profile views
+report the cancellable job ID, and the cancellation command checks that ID in the active store.
 
 `MobileClientUpdates(root, platform)` binds the private installation root and native build version,
 independently of identity selection. `read_state` and `set_interval` delegate to the shared update

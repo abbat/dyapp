@@ -118,6 +118,7 @@
  *   set_tray: Command<[{ prefs?: TrayPreferences | null, labels: [string, string, string, string] }], TrayState>,
  *   profile_scales: Command<[], PickerScale[]>,
  *   load_profile: Command<[], import('./profile-fields.js').ProfileView>,
+ *   cancel_pending_publication: Command<[{ id: number[] }], boolean>,
  *   save_profile: Command<[{ draft: import('./profile-fields.js').ProfileDraftInput }], import('./profile-fields.js').ProfileView>,
  *   profile_editor_input: Command<[{ input: import('./profile-fields.js').ProfileTextInput }], import('./profile-fields.js').ProfileParsedInput>,
  *   solve_profile: Command<[{ attested: boolean }], void>,
