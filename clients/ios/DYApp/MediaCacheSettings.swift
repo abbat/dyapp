@@ -1,5 +1,112 @@
 import SwiftUI
 
+#if DEBUG && IOS_UI_FIXTURES
+    private struct PhotoPolicyEvidence: ViewModifier {
+        let sizeCategory: ContentSizeCategory
+
+        func body(content: Content) -> some View {
+            if ProcessInfo.processInfo.arguments.contains("--ui-test-photo-policy-evidence") {
+                content.accessibilityValue(
+                    sizeCategory == .accessibilityMedium ? "accessibility-medium" : "")
+            } else {
+                content
+            }
+        }
+    }
+#endif
+
+struct PhotoDownloadSection: View {
+    @ObservedObject var feed: ChatFeed
+    #if DEBUG && IOS_UI_FIXTURES
+        @Environment(\.sizeCategory) private var sizeCategory
+    #endif
+    @State private var mode: ChatPhotoDownload?
+    @State private var busy = false
+    @State private var failed = false
+
+    var body: some View {
+        Section {
+            Text("photos.mode").font(.caption).accessibilityIdentifier("photo-download-section")
+            if let mode {
+                let selection = Binding<ChatPhotoDownload>(
+                    get: { mode }, set: { value in save(value) }
+                )
+                Menu {
+                    Picker("photos.mode", selection: selection) {
+                        Text(policyLabel(.byNetwork)).tag(ChatPhotoDownload.byNetwork)
+                        Text(policyLabel(.always)).tag(ChatPhotoDownload.always)
+                        Text(policyLabel(.onTap)).tag(ChatPhotoDownload.onTap)
+                    }
+                } label: {
+                    HStack {
+                        Text(policyLabel(mode)).fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 8)
+                        Image(systemName: "chevron.up.chevron.down").accessibilityHidden(true)
+                    }
+                }
+                .disabled(busy)
+                .accessibilityIdentifier("photo-download-policy")
+                #if DEBUG && IOS_UI_FIXTURES
+                    .modifier(PhotoPolicyEvidence(sizeCategory: sizeCategory))
+                #endif
+                Text("photos.retention").font(.caption)
+            } else if failed {
+                Text("profile.photoFailed").font(.caption)
+                Button("search.retry") { Task { await load() } }.disabled(busy)
+            } else {
+                ProgressView("settings.loading").accessibilityIdentifier("photo-download-loading")
+            }
+        }
+        .task(id: feed.owner) { await load() }
+    }
+
+    private func load() async {
+        (mode, failed) = (nil, false)
+        guard let context = feed.context else { return }
+        let result = await feed.call(context) { try $0.photoDownload() }
+        guard !Task.isCancelled, feed.isCurrent(context) else { return }
+        apply(result)
+    }
+
+    private func policyLabel(_ mode: ChatPhotoDownload) -> LocalizedStringKey {
+        switch mode {
+        case .byNetwork:
+            return "photos.byNetwork"
+        case .always:
+            return "photos.always"
+        case .onTap:
+            return "photos.onTap"
+        }
+    }
+
+    private func save(_ value: ChatPhotoDownload) {
+        guard !busy, let context = feed.context else { return }
+        busy = true
+        Task {
+            let result = await feed.call(context) {
+                try $0.setPhotoDownload(mode: value)
+                return try $0.photoDownload()
+            }
+            busy = false
+            guard feed.isCurrent(context) else { return }
+            apply(result)
+            await feed.read()
+        }
+    }
+
+    private func apply(_ result: Result<ChatPhotoDownload, Error>) {
+        switch result {
+        case let .success(value):
+            mode = value
+            failed = false
+
+        case .failure:
+            mode = nil
+            failed = true
+        }
+    }
+}
+
 @MainActor
 struct MediaCacheSettings: View {
     private struct Confirmation {
