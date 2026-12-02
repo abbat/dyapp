@@ -201,7 +201,7 @@ case "${1:?suite required}" in
             phase_only=com.dyapp.LocalNetworkPermissionPhaseTests
             phase_only+=,com.dyapp.RetainedPeerPhaseTests,com.dyapp.WorkerPeerPhaseTests
             phase_only+=,com.dyapp.SearchTests#forgedResultsAreDroppedAndListed
-            phase_only+=,com.dyapp.NativeIncomingPngPhaseTests
+            phase_only+=,com.dyapp.NativeIncomingPngPhaseTests,com.dyapp.ProfilePublicationRestartTests
             phase_only+=,com.dyapp.OwnerApprovalVisualTests,com.dyapp.OwnerApprovalImeTests,com.dyapp.ReceiveVisualTests
             phase_only+=,com.dyapp.LinkReviewVisualTests,com.dyapp.ReceivedViewsVisualTests
             phase_only+=,com.dyapp.UpdateNoticeVisualTests,com.dyapp.PresenceVisualTests,com.dyapp.SearchRecoveryVisualTests
@@ -316,6 +316,15 @@ case "${1:?suite required}" in
                     peer_phase "$fixture" cleanup || true
                     exit 1
                 fi
+            done
+        fi
+        if [[ $phase != primary ]]; then
+            for publication_phase in queue resume reopen; do
+                timeout 30 adb -s emulator-5554 shell am force-stop com.dyapp
+                report="$report_dir/publication-restart-$publication_phase.txt"
+                run_instrumentation "$report" 300 -e publicationRestartPhase "$publication_phase" \
+                    -e class com.dyapp.ProfilePublicationRestartTests
+                python3 /app/tests/scripts/check-instrumentation-results.py "$report" 1
             done
         fi
         if [[ $phase != lifecycle ]]; then

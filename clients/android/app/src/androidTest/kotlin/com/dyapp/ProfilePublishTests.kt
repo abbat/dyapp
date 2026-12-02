@@ -33,7 +33,7 @@ private const val PUBLIC_NAME_CHARS = 64
 
 private fun ComposeTestRule.eligibility(id: Int) = waitForText("profile-publish-eligibility", id)
 
-private fun ComposeTestRule.openPublish() {
+internal fun ComposeTestRule.openPublish() {
     // The no-network test runs the proof without ever activating the node.
     setTestProfilePowBits(4u)
     awaitNode(hasTestTag("profile-publish") and isEnabled())
@@ -42,7 +42,7 @@ private fun ComposeTestRule.openPublish() {
     awaitNode(hasTestTag("profile-public-fields"))
 }
 
-private fun ComposeTestRule.confirmBoth() {
+internal fun ComposeTestRule.confirmBoth() {
     onNodeWithTag("profile-attested").performScrollTo().performClick()
     onNodeWithTag("profile-disclosure").performScrollTo().performClick()
     eligibility(R.string.profile_eligible)
@@ -71,7 +71,7 @@ internal fun ComposeTestRule.publishToReadback() {
     check(!shown("profile-publish-error")) { "Publish failed: ${texts("profile-publish-error")}" }
 }
 
-private fun ComposeTestRule.expectOfflinePublicationRefusal(message: String) {
+internal fun ComposeTestRule.expectOfflinePublicationRefusal(message: String) {
     onNodeWithTag("profile-publish-confirm").assertIsEnabled().performClick()
     waitUntil(PUBLISH_WAIT_MS) {
         onAllNodes(hasTestTag("profile-publish-error")).fetchSemanticsNodes().isNotEmpty()
