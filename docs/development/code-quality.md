@@ -416,6 +416,9 @@ publication maturity on 2026-11-25. Do not restore removed roots to satisfy depe
 
 ## Source debt markers
 
+The exact upstream Tauri core module keeps its original source comments and is covered by the
+vendor checksum test. Application code remains covered by the debt-marker check.
+
 B7 is enforced by `check-repository.py` in `make quality` and CI. Uppercase
 `TODO` and `FIXME` words are rejected in source comments and string literals,
 with file/line diagnostics and no allow-list. The inventory includes tracked

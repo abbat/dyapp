@@ -344,6 +344,8 @@ def debt_errors(texts: TextMap) -> list[str]:
         f"{name}:{number}: {match.group()} debt marker"
         for name, text in sorted(texts.items())
         if PurePosixPath(name).suffix in DEBT_SOURCE
+        # The checksum test fixes the unchanged upstream distribution bytes.
+        and name != "clients/desktop/ui/vendor/tauri-2.12.0/core.js"
         for number, line in enumerate(text.splitlines(), 1)
         for match in DEBT.finditer(line)
     ]
