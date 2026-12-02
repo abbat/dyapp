@@ -567,6 +567,9 @@ notice. Its sample contains three signed fixture profiles and uses the same Rust
 as ordinary search. A separate iOS place test publishes two verified profiles for different German
 cities to the owned loopback node. It selects Berlin's absolute GeoNames ID, verifies that the node
 sample narrows, and checks the place name on the opened profile. Release builds omit these fixtures.
+The iOS interest journey publishes text with mixed case, surrounding spaces and a decomposed
+accent through the profile editor. A second identity queries the same node, checks that a
+nonmatching interest returns no rows, then opens the match and reads its canonical interest.
 
 The iOS publication restart test refuses dispatch after saving the actual reviewed job. Relaunch
 clears the fixture refusal, and the foreground worker produces the signed readback without another

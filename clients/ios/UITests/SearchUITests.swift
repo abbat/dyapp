@@ -171,6 +171,52 @@ final class SearchUITests: XCTestCase {
         }
     #endif
 
+    func testInterestFromPublicationMatchesCanonicalSearch() {
+        let app = XCUIApplication()
+        let locale = ["--app-lock-off", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        let ownerRoot = "--ui-test-slot-root=\(UUID().uuidString)"
+        let suffix = UUID().uuidString.prefix(6)
+        let canonical = "école \(suffix.lowercased())"
+        app.launchArguments = locale + [ownerRoot]
+        app.launch()
+        createIdentity(app)
+        connectLocalNode(app)
+        publishInterest("  E\u{301}COLE \(suffix)  ", in: app)
+        app.terminate()
+
+        app.launchArguments = locale + ["--ui-test-slot-root=\(UUID().uuidString)"]
+        app.launch()
+        defer { app.terminate() }
+        createIdentity(app)
+        connectLocalNode(app)
+        openSearch(app)
+        run(app)
+
+        type("unmatched \(suffix)", into: "search-interest", in: app)
+        run(app, expecting: "Nobody matches yet")
+        XCTAssertFalse(app.buttons["result-1"].exists)
+
+        type("  ÉCOLE \(suffix)  ", into: "search-interest", in: app)
+        run(app, expecting: "Verified profiles in this sample: 1")
+        let result = reveal(app.buttons["result-1"], in: app)
+        result.tap()
+        let interest = reveal(app.descendants(matching: .any)["preview-interests"], in: app)
+        XCTAssertTrue(interest.label.contains(canonical), interest.debugDescription)
+    }
+
+    private func publishInterest(_ text: String, in app: XCUIApplication) {
+        let field = app.textViews["profile-interests"]
+        revealEditable(field, in: app)
+        field.tap()
+        typeSlowly(text, into: field)
+        guard saveDraftBeforePublication(app) else { return }
+        publish(app)
+        let readback = app.descendants(matching: .any).matching(
+            identifier: "profile-published-readback"
+        ).firstMatch
+        XCTAssertTrue(reveal(readback, in: app, timeout: 180).exists, app.debugDescription)
+    }
+
     func testCancelKeepsReplacementAfterLateCompletion() {
         let app = XCUIApplication()
         app.launchArguments = [
@@ -220,19 +266,17 @@ final class SearchUITests: XCTestCase {
     }
 
     /// Tap Search and wait for its finished status; a failed check is reported by the caller.
-    private func run(_ app: XCUIApplication) {
+    private func run(_ app: XCUIApplication, expecting expected: String? = nil) {
         reveal(app.buttons["run-search"], in: app).tap()
         let status = reveal(app.descendants(matching: .any)["search-status"], in: app)
+        let finished =
+            expected.map { NSPredicate(format: "label == %@", $0) }
+            ?? NSPredicate(
+                format: "NOT (label CONTAINS %@) AND NOT (label CONTAINS %@)", idle, loading)
         XCTAssertEqual(
             XCTWaiter.wait(
-                for: [
-                    XCTNSPredicateExpectation(
-                        predicate: NSPredicate(
-                            format: "NOT (label CONTAINS %@) AND NOT (label CONTAINS %@)", idle,
-                            loading),
-                        object: status
-                    )
-                ], timeout: 60), .completed, app.debugDescription)
+                for: [XCTNSPredicateExpectation(predicate: finished, object: status)],
+                timeout: 60), .completed, app.debugDescription)
     }
 
     private func statusText(_ app: XCUIApplication) -> String {
