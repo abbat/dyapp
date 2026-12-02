@@ -382,9 +382,18 @@ jobs:
             grep -E '^/.*\.swift:[0-9]+: error: -\[' "$log" |
               cut -c1-400 > "${log%/*}/failure-locations.txt" || true
             {
-              grep -E '^Test Case ' "$log" | tail -1 || true
-              grep -E '^[[:space:]]+t = [[:space:]]*[0-9]' "$log" |
-                tail -30 || true
+              awk '
+                /^Test Case .* started/ { start = $0; count = 0 }
+                /^[[:space:]]+t = |error: -\[/ {
+                  events[count++ % 30] = $0
+                }
+                /^Test Case .* failed/ {
+                  print start
+                  for (i = (count > 30 ? count - 30 : 0); i < count; i++)
+                    print events[i % 30]
+                  print $0
+                }
+              ' "$log"
             } | cut -c1-400 > "${log%/*}/last-xctest-events.txt"
           done
       - name: upload ios failure summary
