@@ -38,6 +38,10 @@ impl ChatSession {
     ///
     /// # Errors
     /// Returns eligibility, ownership, stale review, session or storage errors.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI lifts retained native object references as owned Arcs"
+    )]
     pub fn confirm_profile_publication(
         &self,
         review: Arc<ProfilePublicationReview>,
