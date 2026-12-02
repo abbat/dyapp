@@ -12,7 +12,8 @@ until successful payload I/O is recorded.
 `ChatSession.resume_profile_publication()` resumes a saved owner-confirmed job through the same
 session and signed-readback path as `publish_profile`. It returns `None` when no saved job qualifies.
 Android calls it once per started foreground chat-feed session for the selected identity and
-refreshes the feed after an accepted publication.
+refreshes the feed after an accepted publication. As with explicit publication, completing the
+call wakes the persisted search outbox scheduler even if the foreground session has ended.
 
 `MobileClientUpdates(root, platform)` binds the private installation root and native build version,
 independently of identity selection. `read_state` and `set_interval` delegate to the shared update

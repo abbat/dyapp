@@ -120,7 +120,9 @@ internal class ChatFeed(internal val opened: Opened.Ready) {
 // Removal waits on IO; disposing a screen does not release an in-flight native lease.
 private suspend fun ChatFeed.poll() {
     read()
-    val resumed = runCatching { RustBridge.withChats(opened) { it.resumeProfilePublication() } }
+    val resumed = runCatching {
+        withSearchOutboxChange { RustBridge.withChats(opened) { it.resumeProfilePublication() } }
+    }
     if (resumed.getOrNull() != null) read()
     while (true) {
         val received = runCatching { RustBridge.withChats(opened) { it.receive() } }
