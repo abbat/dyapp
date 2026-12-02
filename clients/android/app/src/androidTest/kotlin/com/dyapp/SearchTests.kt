@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
@@ -74,22 +75,23 @@ class SearchTests {
         compose.skipNetworkEntry()
         try {
             compose.activateLocalNode()
-            TestPeer("employer-filter").use {
+            TestPeer("employer-filter").use { peer ->
+                val row = compose.onNodeWithText(shortPeerId(peer.peerId), useUnmergedTree = true)
                 compose.onNodeWithTag("nav-search").performClick()
                 click("run-search")
                 checkLocalSample()
-                compose.onNodeWithTag("result-1").assertExists()
+                row.assertExists()
 
                 click("search-employer-same")
                 compose.onNodeWithTag("search-company").performScrollTo().performTextInput("Acme Corp")
                 click("run-search")
                 checkLocalSample()
-                compose.onNodeWithTag("result-1").assertDoesNotExist()
+                row.assertDoesNotExist()
 
                 click("search-employer-exclude")
                 click("run-search")
                 checkLocalSample()
-                compose.onNodeWithTag("result-1").assertExists()
+                row.assertExists()
             }
         } finally {
             forgetNetworks()
