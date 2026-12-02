@@ -32,6 +32,12 @@
                 predicate: NSPredicate(format: "exists == false"), object: acknowledge)
             XCTAssertEqual(XCTWaiter.wait(for: [dismissed], timeout: 15), .completed)
             XCTAssertEqual(shownPeerId(app), peer)
+            let save = reveal(app.buttons["network-save"], in: app)
+            guard ready(save) else { return }
+            let loaded = XCTNSPredicateExpectation(
+                predicate: NSPredicate(format: "enabled == true"), object: save)
+            XCTAssertEqual(XCTWaiter.wait(for: [loaded], timeout: 10), .completed)
+            capture("network-setup-\(language)", control: save, app: app, locale: locale)
         }
 
         private func capture(

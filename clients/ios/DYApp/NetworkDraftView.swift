@@ -13,6 +13,9 @@ struct NetworkDraftView: View {
     var header: AnyView?
     /// Called instead of pushing the profile when the start screen owns that navigation.
     var onActivated: (() -> Void)?
+    #if DEBUG && IOS_UI_FIXTURES
+        @Environment(\.sizeCategory) private var sizeCategory
+    #endif
     @State private var bootstrapRows = ""
     @State private var networkName = ""
     @State private var isLoading = true
@@ -146,6 +149,10 @@ struct NetworkDraftView: View {
                 }
                 .disabled(isLoading || readFailed || isSaving || isChecking || isActivating)
                 .accessibilityIdentifier("network-save")
+                #if DEBUG && IOS_UI_FIXTURES
+                    .accessibilityValue(
+                        sizeCategory == .accessibilityMedium ? "accessibility-medium" : "")
+                #endif
                 Text(statusKey)
                     .accessibilityIdentifier("network-draft-status")
             }
