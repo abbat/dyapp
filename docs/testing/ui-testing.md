@@ -662,7 +662,7 @@ separate scale witnesses still require real font changes to reach platform Dialo
 
 `EmployerFilterTests` exercises the Android Compose choices and local-only visibility notice.
 It checks that the company text and each selected choice produce the expected shared search filter.
-`SearchTests` also publishes a profile without a company on the local node and checks that
+`EmployerSearchTests` publishes a profile without a company on the local node and checks that
 matching a named employer hides the row while excluding that employer restores it.
 
 `SearchIntentTests` verifies that admitted native conditions, employer and mutual choice remain
