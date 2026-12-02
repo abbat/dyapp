@@ -166,10 +166,12 @@ previous network and its status.
 profile and fetched copies remain. `profile-hidden`: the switch is on, a tombstone is
 published and a notice explains how to return. `profile-dark`: the same screen in the dark theme.
 
+The native editor shows **Cancel pending publication** for a saved job before dispatch.
+If cancellation is refused, the editor refreshes availability and preserves unsaved fields.
+
 | Control | ID | Notes |
 | --- | --- | --- |
 | Status | `profile-status` | Draft, published with version, or hidden |
-| Cancel pending publication | `profile-cancel-pending` | Visible for a saved job before dispatch. A refusal refreshes availability without resetting the form. |
 | Hide from search | `profile-hidden` | Switch |
 | Hidden notice | `profile-hidden-notice` | Only while hidden |
 | Legacy Hide recovery | `profile-search-recovery` | Read-only preparation; explicit confirmation and retry of the original receipt |
