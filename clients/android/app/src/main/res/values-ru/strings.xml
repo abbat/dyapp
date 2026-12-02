@@ -834,4 +834,6 @@
     <string name="wizard_skip">"Пропустить"</string>
     <string name="wizard_step1">"Шаг 1 из 2"</string>
     <string name="wizard_step2">"Шаг 2 из 2"</string>
+    <string name="profile_cancel_pending_publication">Отменить отложенную публикацию</string>
+    <string name="profile_cancel_pending_publication_failed">Не удалось отменить публикацию. Возможно, отправка уже началась.</string>
 </resources>
