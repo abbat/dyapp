@@ -704,7 +704,10 @@ pub mod commands {
                     ))
                     .await;
                 }
-                Box::pin(super::receive(&cache, &root, &dir, &identity, &device, stop)).await
+                Box::pin(super::receive(
+                    &cache, &root, &dir, &identity, &device, stop,
+                ))
+                .await
             })
         });
         super::own::wipe_if_revoked(app, &dir, &passed);

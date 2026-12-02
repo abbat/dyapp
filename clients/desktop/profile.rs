@@ -606,7 +606,10 @@ pub async fn publish(
     }
     let attempt = reviewed_attempt(&store, identity, &attempt)?;
     publish::check(attempt.draft(), attested, today).map_err(blocked)?;
-    Box::pin(send_reviewed_publication(root, dir, identity, device_key, store, attempt)).await
+    Box::pin(send_reviewed_publication(
+        root, dir, identity, device_key, store, attempt,
+    ))
+    .await
 }
 
 pub(crate) async fn publish_confirmed(
@@ -625,7 +628,10 @@ pub(crate) async fn publish_confirmed(
     if attempt.draft().pow_bits < dyapp_profile::required_pow_bits() {
         return Err("unsolved".into());
     }
-    Box::pin(send_reviewed_publication(root, dir, identity, device_key, store, attempt)).await
+    Box::pin(send_reviewed_publication(
+        root, dir, identity, device_key, store, attempt,
+    ))
+    .await
 }
 
 /// Resumes only the exact reviewed job from the open identity's store.
