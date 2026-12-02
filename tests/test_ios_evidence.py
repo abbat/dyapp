@@ -22,6 +22,49 @@ SPEC.loader.exec_module(APPLE)
 
 
 class IosEvidence(unittest.TestCase):
+    def test_identity_export_requires_invalid_network_address(self) -> None:
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        with TemporaryDirectory(dir=build) as temporary:
+            reports = Path(temporary)
+            directory = reports / "identity-persistence-en"
+            directory.mkdir()
+            entries = []
+            for state in (
+                "identity-persistence",
+                "identity-setup",
+                "network-setup",
+            ):
+                stem = f"{state}-en"
+                for kind, suffix, content in (
+                    ("", "png", b"\x89PNG\r\n\x1a\n"),
+                    (
+                        "-geometry",
+                        "txt",
+                        b"element=20x20 viewport=30x30 actualTextSize=accessibility-medium",
+                    ),
+                ):
+                    name = f"{stem}{kind}.{suffix}"
+                    (directory / name).write_bytes(content)
+                    entries.append(
+                        {
+                            "exportedFileName": name,
+                            "suggestedHumanReadableName": f"{stem}{kind}_0_1.{suffix}",
+                        }
+                    )
+            (directory / "manifest.json").write_text(
+                json.dumps([{"attachments": entries}])
+            )
+            with (
+                patch.object(APPLE, "run"),
+                self.assertRaisesRegex(
+                    RuntimeError, "network-invalid-address-en"
+                ),
+            ):
+                APPLE.export_persistence_evidence(
+                    reports, reports / "test.xcresult"
+                )
+
     def test_received_view_export_requires_opened_profile(self) -> None:
         build = ROOT / "build"
         build.mkdir(exist_ok=True)
