@@ -250,7 +250,34 @@
     };
     return () => transitions.slice(-2).join('\n');
   };
+  const checkCancellation = async () => {
+    const { showPendingCancellation } = await import(
+      new URL('profile-cancellation.js', document.baseURI).href
+    );
+    const button = byId('profile-cancel-pending');
+    const name = byId('profile-name');
+    const original = name.value;
+    const id = Array(16).fill(7);
+    let refused = false;
+    let sentExpectedId = false;
+    try {
+      name.value = 'Unsaved name';
+      showPendingCancellation({ cancellablePublication: id }, async (command, args) => {
+        if (command === 'load_profile') return { cancellablePublication: null };
+        sentExpectedId = command === 'cancel_pending_publication' && args?.id === id;
+        return false;
+      }, () => true, () => { refused = true; });
+      if (button.hidden) throw new Error('Saved publication has no cancellation control');
+      await button.onclick();
+      if (!sentExpectedId || !refused || !button.hidden || name.value !== 'Unsaved name')
+        throw new Error('Cancellation refusal did not refresh only the control');
+    } finally {
+      name.value = original;
+      showPendingCancellation({}, async () => {}, () => false, () => {});
+    }
+  };
   const checkPendingPublication = async (openDialog, published, shot = smoke.shot) => {
+    await checkCancellation();
     const name = byId('profile-name');
     const before = name.value;
     const trace = tracePublication();
