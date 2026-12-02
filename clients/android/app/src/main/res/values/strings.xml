@@ -414,6 +414,8 @@
     <string name="profile_birth_part_month">"Month"</string>
     <string name="profile_birth_part_year">"Year"</string>
     <string name="profile_birth_year">"Birth year"</string>
+    <string name="profile_cancel_pending_publication">"Cancel pending publication"</string>
+    <string name="profile_cancel_pending_publication_failed">"Could not cancel publication. Sending may have already started."</string>
     <string name="profile_checking_eligibility">"Checking publication eligibility…"</string>
     <string name="profile_confirm_adult">"I am 18 or older"</string>
     <string name="profile_confirm_public">"I understand public fields may be copied and stay available after I remove them"</string>
@@ -834,6 +836,4 @@
     <string name="wizard_skip">"Skip for now"</string>
     <string name="wizard_step1">"Step 1 of 2"</string>
     <string name="wizard_step2">"Step 2 of 2"</string>
-    <string name="profile_cancel_pending_publication">Cancel pending publication</string>
-    <string name="profile_cancel_pending_publication_failed">Could not cancel publication. Sending may have already started.</string>
 </resources>
