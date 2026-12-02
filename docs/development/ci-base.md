@@ -245,18 +245,8 @@ Locally the same `rust-check.sh` steps run offline in the hardened dev container
 read-only, `cap_drop: ALL`, the host user's UID/GID. The entrypoint `rust-command-in-container.sh` checks the
 isolation first.
 
-```bash
-bash tests/scripts/docker-test.sh prepare     # once, online
-bash tests/scripts/docker-test.sh quality     # rust-check.sh quality
-make build
-bash tests/scripts/docker-test.sh test
-bash tests/scripts/docker-test.sh coverage    # cov-build + cov-test + cov-report
-make mutants                            # rust-check.sh mutants, against origin/main
-make fuzz                               # rust-check.sh fuzz, 60 s per target
-bash tests/scripts/docker-test.sh security
-bash tests/scripts/docker-test.sh network-prepare && bash tests/scripts/docker-test.sh network  # three node containers
-bash tests/scripts/docker-test.sh all         # all of the above + tests/scripts/ui-test.sh all
-```
+See the [local testing targets](../testing/docker.md) and the
+[Docker test driver](../../tests/scripts/docker-test.sh) for available commands.
 
 ## Related
 
