@@ -381,6 +381,8 @@ For traffic assertions, first cause a protocol request and wait for its response
 Practice B2, with cargo-mutants 27.1.0 (pinned in `tools/docker/Dockerfile.dev`, `ci-base.yml` and
 `mutants.yml`; settings in `.cargo/mutants.toml`). `test_tool = "nextest"` gives every protocol test
 its own process: cargo-test's shared threads made the unmutated baseline fail on global test state.
+Native protocol tests that simulate connection refusal use a distinct network name for the
+refusing seed, so the existing discovery cache cannot route the request to the previous node.
 Nextest does not run doctests, so the ordinary CI `cargo test --doc` step remains mandatory. A
 mutant is a small change to the code, such as
 `<` turned into `<=` or a function body replaced by a default value; a test should then fail.

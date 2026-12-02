@@ -153,7 +153,7 @@ fn refused_native_connection_cannot_record_a_hidden_draft_as_device_listing() {
     let factual = store.device_listed().unwrap();
     let before = hidden_draft(&mut store, &identity, "unpublished choice");
     assert!(before.version > factual);
-    super::offline::set_seed(&peer, super::offline::refusing_seed(&runtime));
+    super::offline::set_uncached_seed(&peer, super::offline::refusing_seed(&runtime));
     assert!(peer.open().publish_profile(true).is_err());
     assert_eq!(store.device_listed().unwrap(), factual);
     assert_eq!(store.profile_draft().unwrap(), Some(before));

@@ -77,11 +77,11 @@ fn set_network(peer: &NativePeer, seed: String, name: &str) {
     .unwrap();
 }
 
-pub(super) fn set_seed(peer: &NativePeer, seed: String) {
+fn set_seed(peer: &NativePeer, seed: String) {
     set_network(peer, seed, "");
 }
 
-fn set_uncached_seed(peer: &NativePeer, seed: String) {
+pub(super) fn set_uncached_seed(peer: &NativePeer, seed: String) {
     set_network(peer, seed, "offline-connection-refusal");
 }
 
