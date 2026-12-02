@@ -788,6 +788,9 @@ observed-mode re-enablement and refused background/disabled unlock. These tests 
 sleep. The production UI wakeup uses the core's remaining duration and is replaced by actual
 interaction/lifecycle events.
 
+The Android build container retries Gradle up to twice for Maven Central HTTP 429, using the
+same dependency cache and pins. Each attempt reports its own output. Other failures exit immediately.
+
 | Platform | Command | Runs where |
 |----------|---------|------------|
 | Android unit (1 JUnit) | `make ui-test-android` | Docker, local + CI |
