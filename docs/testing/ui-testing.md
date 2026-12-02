@@ -1433,7 +1433,7 @@ remain acceptance gates. API 31 and fake-ADB tests do not prove API 37 socket en
 
 Docker UI stages capture Gradle/emulator output in memory and print one `OK` line, or the
 captured output and an `ERROR` line. `DYAPP_VERBOSE=1 make ui-test` streams live output. See
-[local check output](../agents/project.md#local-check-output) for capture limits.
+[Docker check output](docker.md#using-the-helper-script) for capture limits.
 
 The Linux loopback pair also sends a public profile link through the Share dialog, reopens the
 recipient, opens its real profile card through verified native fetch and follows Message back to
@@ -2248,7 +2248,7 @@ cause diagnosis. Startup failures before the smoke starts retain Xvfb stderr and
 nonzero exit status; a display failure without `UI_SMOKE_FAIL` still fails the negative
 case. There are no added retries. Successful runs keep the usual single `OK` line.
 The shared runner retains raw logs and bounds displayed diagnostics as described in
-[local check output](../agents/project.md#local-check-output); native CI uploads them as
+[Docker check output](docker.md#using-the-helper-script); native CI uploads them as
 `linux-check-output`, while local Docker output identifies its retained log path.
 
 ### Localized strings
