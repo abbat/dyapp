@@ -741,6 +741,12 @@ fn ui_test_result(
     app.exit(i32::from(!success));
 }
 
+#[cfg(feature = "ui-smoke")]
+#[tauri::command]
+fn ui_test_denied() -> bool {
+    true
+}
+
 /// Settings → Window: the tray icon and close-to-tray, stored when `prefs` is given; `labels` are
 /// Open and Quit in the UI language. Async: building the icon must not hold the main thread.
 #[tauri::command]
@@ -902,6 +908,8 @@ const GENERATED_COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = ta
     ui_smoke::window::ui_test_key,
     #[cfg(feature = "ui-smoke")]
     ui_test_result,
+    #[cfg(feature = "ui-smoke")]
+    ui_test_denied,
     #[cfg(all(feature = "ui-smoke", target_os = "linux", debug_assertions))]
     video_frames::ui_test_video_frames,
     set_tray,

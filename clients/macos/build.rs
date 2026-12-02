@@ -1,3 +1,1 @@
-fn main() {
-    tauri_build::build();
-}
+include!("../desktop/ipc_acl_build.rs");

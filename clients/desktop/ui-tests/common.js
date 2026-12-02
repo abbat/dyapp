@@ -6,6 +6,25 @@ smoke.fail = (error) =>
     peerId: '',
     reason: String(error),
   });
+const expectIpcRefusal = async (command, args, expected) => {
+  try {
+    await invokeTest(command, args);
+  } catch (error) {
+    if (String(error).toLowerCase().includes(expected)) return;
+    throw error;
+  }
+  throw new Error(`${command} accepted a forbidden request`);
+};
+
+const version = await invokeTest('app_version');
+if (typeof version !== 'string' || !version) throw new Error('Allowed version command failed');
+await expectIpcRefusal('ui_test_denied', {}, 'not allowed');
+await expectIpcRefusal(
+  'solve_profile',
+  { attested: true, revision: Array(33).fill(0) },
+  'invalid args',
+);
+
 // A check that never settles fails by name instead of as a silent process timeout. The timers are
 // kept here because some checks replace the global ones.
 const CHECK_LIMIT_MS = 100000;

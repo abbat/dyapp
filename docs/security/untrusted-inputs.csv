@@ -250,6 +250,7 @@ tauri,clients/desktop/main.rs#ui_smoke::window::ui_test_restored,allow-list,clie
 tauri,clients/desktop/main.rs#ui_smoke::window::ui_test_window,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#ui_test_existing,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#ui_test_mode,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#ui_test_denied,allow-list,clients/desktop/ipc_acl_build.rs#WEBVIEW_COMMANDS
 tauri,clients/desktop/main.rs#ui_test_result,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#ui_test_shot,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#ui_test_step,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER

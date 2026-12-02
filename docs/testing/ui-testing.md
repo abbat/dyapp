@@ -3062,8 +3062,9 @@ changing its rows does not retire the opening that owns the native invitation.
   launch the manual `prototype-review` workflow. Ordinary push/PR CI does not capture prototypes;
   the manual workflow retains current full-matrix evidence and provenance for review. The
   heuristic review remains a delivery prerequisite.
-- Desktop page: there is no Tauri capabilities directory, so page-side `event.listen` is denied
-  (app commands work; Rust reaches the page through `webview.eval`), and the CSP blocks `data:`
+- Desktop page: the generated main-webview capability allows the listed application commands.
+  Native smoke checks an allowed command, a registered command excluded from the list and an
+  oversized fixed-width revision. Rust reaches the page through `webview.eval`, and the CSP blocks `data:`
   and `blob:` images, so draw through `createImageBitmap` and a canvas. UI dependencies use
   native ES-module imports; do not expose application names on `window`. The entry module routes
   Rust-dispatched DOM notifications to the relevant controller.

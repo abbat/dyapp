@@ -331,6 +331,14 @@ Volumetric floods below libp2p stay out of scope ([below](#out-of-scope)).
 | Signature and Argon2id checks used to burn CPU | Writes, search | Low × medium | Accept: Ed25519 is cheap and runs after the buckets; Argon2id has its own permits and a cache |
 | Slow or idle streams hold connections | libp2p | Low × medium | Accept: requests time out after 20 s, idle connections after 60 s. Direct and relay setup are bounded to 10 s by the final transport builder and free admission. Client discovery/failover chains have a 30-second total budget |
 
+### Desktop webview commands
+
+The three desktop builds generate one local capability for the `main` webview. The capability
+grants only the application commands listed in `clients/desktop/ipc_acl_build.rs`. Registering
+a command in the Rust dispatcher does not grant it to a webview. Remote origins and other
+webview labels have no capability. Native smoke builds allow their fixture commands explicitly
+and verify that a registered command outside the list is refused.
+
 ### Input inventory
 
 `untrusted-inputs.csv` maps each scanned protobuf, image, QR, archive, P2P event, Tauri and
