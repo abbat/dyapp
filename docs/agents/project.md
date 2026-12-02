@@ -44,17 +44,7 @@ See [failure handling for shell check discovery](../development/check-output.md#
 - **No automatic installs** (packages, toolchains, SDKs, `sudo`) and **no deletion** of files or
   data without explicit confirmation from the user. The `rm -f` / `apt-get -y` forms in AGENTS.md
   only say *how* to avoid interactive prompts, not that these actions are allowed.
-- The Android prototype imports the desktop prototype `STRINGS` before its local overrides.
-  Shared key splits or renames must update both HTML consumers. Native catalogue editing follows
-  the [shared source contract](../development/translations.md); prototype overrides remain separate.
-- Before changing the desktop prototype or any client screen, re-check the changed states and
-  their neighbours against Nielsen's 10 heuristics and record the findings, as described in the
-  [desktop heuristic review](../design/desktop-heuristics.md#when-to-review). No change ships
-  with an open finding of any severity (1-4) unless the maintainer accepted it as an exception.
-- After changing the desktop prototype or its screenshot helpers, run `make ui-prototype` or
-  launch the manual `prototype-review` workflow. Ordinary push/PR CI does not capture prototypes;
-  the manual workflow retains current full-matrix evidence and provenance for review. The
-  heuristic review above remains a delivery prerequisite.
+- Follow [UI delivery checks](../testing/ui-testing.md#desktop-ui-and-prototype-implementation-checks) for client and prototype changes.
 - Track work in GitHub Issues, or in beads when set up locally ([beads.md](beads.md)).
 - Start a session with `gh issue list --label nightly-failure`: each open issue is a failing
   scheduled workflow, opened by `nightly-health.yml`, and is worked before regular tasks. It
@@ -84,12 +74,7 @@ See [failure handling for shell check discovery](../development/check-output.md#
   backticked `BLOB` column, `PRAGMA user_version`). Give such a commit an
   `ADR: docs/architecture/bootstrap.md#storage-on-a-node` trailer before pushing; `make test` and the
   local pre-commit hook do not run this check, only `make quality` on the committed history.
-- cargo-mutants counts a mutant that makes a loop endless (a hash solver, a retry loop) as
-  TIMEOUT, which fails CI. Have the test run such a call in a thread and fail on
-  `recv_timeout`, so the mutant counts as caught. A local cargo-mutants baseline build in the
-  dev container may die with `rustc interrupted by SIGSEGV` in a random dependency; run it with
-  `RUST_MIN_STACK=67108864`. A new untracked file needs `git add -N` to enter the copied tree
-  and the `--in-diff` diff.
+- See [test and mutation fixtures](../testing/README.md#core-and-platform-test-fixtures).
 - Plain `cargo clippy -D warnings` does not count `unwrap`, `expect` or `panic!` in library
   code; `core / quality` does, against per-crate budgets (dyapp-client is 0). Run
   `python3 -B tests/scripts/check-panics.py` in the dev container before pushing new Rust code.

@@ -3001,6 +3001,18 @@ changing its rows does not retire the opening that owns the native invitation.
 
 ## Desktop UI and prototype implementation checks
 
+- The Android prototype imports the desktop prototype `STRINGS` before its local overrides.
+  Shared key splits or renames must update both HTML consumers. Native catalogue editing follows
+  the [shared source contract](../development/translations.md); prototype overrides remain separate.
+- Before changing the desktop prototype or any client screen, re-check the changed states and
+  their neighbours against Nielsen's 10 heuristics and record the findings, as described in the
+  [desktop heuristic review](../design/desktop-heuristics.md#when-to-review). No change ships
+  with an open finding of any severity (1-4) unless the maintainer accepted it as an exception.
+- After changing the desktop prototype or its screenshot helpers, run `make ui-prototype` or
+  launch the manual `prototype-review` workflow. Ordinary push/PR CI does not capture prototypes;
+  the manual workflow retains current full-matrix evidence and provenance for review. The
+  heuristic review remains a delivery prerequisite.
+
 - Desktop page: there is no Tauri capabilities directory, so page-side `event.listen` is denied
   (app commands work; Rust reaches the page through `webview.eval`), and the CSP blocks `data:`
   and `blob:` images, so draw through `createImageBitmap` and a canvas. UI dependencies use
