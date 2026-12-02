@@ -102,6 +102,16 @@ CodeQL actions are preparation or externally owned actions. They retain their
 tool metadata; project check wrappers do not rewrite action protocols or install
 tools. User permission for preparation remains a separate requirement.
 
+## Shell check failures
+
+When a check discovers inputs, capture the discovery command's result in a separate
+assignment. Propagate discovery failure and reject an empty selection before iterating.
+A loop over command substitution can finish successfully without checking anything.
+
+Bash suppresses `set -e` inside functions called from conditional tests, negations or
+Boolean lists. Explicitly propagate failures from required commands in those functions.
+Regression tests should exercise the failed command and empty selection paths.
+
 ## CI ownership and evidence
 
 `ci-base.yml` uses mapped Rust/quality/security stages. `ci.yml` uses mapped
