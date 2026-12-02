@@ -141,13 +141,6 @@ private suspend fun confirmPublication(
     }
 }
 
-internal suspend fun publishConfirmed(opened: Opened.Ready, id: ByteArray): Result<ProfilePublished> =
-    withContext(Dispatchers.IO) {
-        runCatching {
-            withSearchOutboxChange { RustBridge.withChats(opened) { it.publishConfirmedProfile(id) } }
-        }
-    }
-
 // Proves and publishes the saved draft; each attempt clears both confirmations, and success closes the dialog.
 private suspend fun prepareAndPublish(
     opened: Opened.Ready,

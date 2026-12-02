@@ -18,16 +18,15 @@ internal data class ReviewedPublication(val review: ProfilePublicationReview, va
 internal fun rememberPublicationReview(opened: Opened.Ready): State<Result<ReviewedPublication>?> {
     val result = remember(opened) { mutableStateOf<Result<ReviewedPublication>?>(null) }
     LaunchedEffect(opened) {
-        try {
+        runCatching {
             withNativeResource({ RustBridge.withChats(opened) { it.profilePublicationReview() } }) { review ->
                 val draft = withContext(Dispatchers.IO) { review.draft().draft() }
                 result.value = Result.success(ReviewedPublication(review, draft))
                 awaitCancellation()
             }
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Exception) {
-            result.value = Result.failure(error)
+        }.onFailure {
+            if (it is CancellationException) throw it
+            result.value = Result.failure(it)
         }
     }
     return result

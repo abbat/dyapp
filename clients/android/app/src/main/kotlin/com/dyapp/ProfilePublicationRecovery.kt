@@ -17,6 +17,13 @@ internal suspend fun resumeConfirmedPublication(opened: Opened.Ready): ProfilePu
         publishConfirmed(opened, pending).getOrNull()
     }
 
+internal suspend fun publishConfirmed(opened: Opened.Ready, id: ByteArray): Result<ProfilePublished> =
+    withContext(Dispatchers.IO) {
+        runCatching {
+            withSearchOutboxChange { RustBridge.withChats(opened) { it.publishConfirmedProfile(id) } }
+        }
+    }
+
 private fun reconcileDispatchedPublication(opened: Opened.Ready): ProfilePublished? =
     runCatching {
         withSearchOutboxChange { RustBridge.withChats(opened) { it.resumeProfilePublication() } }
