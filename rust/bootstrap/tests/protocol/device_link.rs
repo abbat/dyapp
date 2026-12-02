@@ -10,10 +10,12 @@ use dyapp_client::interactions::Kind;
 use dyapp_client::link::{Code, Invite};
 use dyapp_client::publish::{self, Failure};
 use dyapp_client::session::Session;
-use dyapp_client::store::{Conversation, Store};
+use dyapp_client::store::Store;
 use dyapp_profile::verify;
 use std::slice::from_mut;
 
+#[path = "device_link/finality.rs"]
+mod finality;
 #[path = "device_link/finish.rs"]
 mod finish;
 #[path = "device_link/maintenance.rs"]
@@ -293,9 +295,12 @@ async fn sync_linked_likes(
 ) {
     let [(alice_session, alice), (bob_session, bob), (laptop_session, laptop)] = participants;
     let bob_owner = bob.identity.peer_id();
-    // A like and an unlike from the phone hold on the laptop too, with the chat and its copy.
     bob_session
         .interact(from_mut(&mut bob.node), group_id, Kind::Like, &SEAL)
+        .await
+        .unwrap();
+    alice_session
+        .receive(from_mut(&mut alice.node), &alice.device_key, linked, &SEAL)
         .await
         .unwrap();
     alice_session
@@ -311,11 +316,15 @@ async fn sync_linked_likes(
         )
         .await
         .unwrap();
-    assert!(laptop_session.likes(&bob_owner).unwrap().matched());
-    assert_eq!(
-        laptop_session.conversation(&bob_owner).unwrap(),
-        Conversation::Open
-    );
+    let message = finality::assert_open_history(alice_session, laptop_session, &bob_owner);
+    Box::pin(finality::sync_block(
+        (&mut *alice_session, &mut *alice),
+        (&mut *laptop_session, &mut *laptop),
+        linked,
+        &bob_owner,
+        &message,
+    ))
+    .await;
     alice_session
         .interact(from_mut(&mut alice.node), group_id, Kind::Unlike, &SEAL)
         .await
@@ -329,12 +338,11 @@ async fn sync_linked_likes(
         )
         .await
         .unwrap();
-    assert!(!laptop_session.likes(&bob_owner).unwrap().ours);
-    assert_eq!(
-        laptop_session.conversation(&bob_owner).unwrap(),
-        Conversation::Closed
+    finality::assert_unmatched_history_erased(
+        [alice_session, laptop_session],
+        &bob_owner,
+        &message,
     );
-    assert!(laptop_session.store().chat_rows().unwrap().is_empty());
 }
 
 async fn drop_linked_laptop(
@@ -402,12 +410,13 @@ async fn check_removal_turns(
             .unwrap(),
         usize::from(!alice_first)
     );
+    // The phone is the sole remaining private group member, independent of the pair group turn.
     assert_eq!(
         alice_session
             .remove_dropped_devices(from_mut(&mut alice.node), dropped, now, &SEAL)
             .await
             .unwrap(),
-        usize::from(alice_first)
+        1 + usize::from(alice_first)
     );
     let (second, second_node, key) = if alice_first {
         (&mut *bob_session, &mut bob.node, &bob.device_key)

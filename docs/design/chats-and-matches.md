@@ -187,7 +187,9 @@ most a minute later. The cases:
    closes the chat and erases the copy on each own device as it receives the event.
 4. A device offline during a match: it shows Liked you until the own like arrives from its mailbox.
 5. Block on one device: the others apply it when the change arrives from their mailbox; until
-   then they still show the chat.
+   then they still show the chat. Unblock restores access to history already held on each device.
+   The linked-device protocol test drives block and unblock through the private group, then
+   confirms that an unlike erases the same saved message on both devices.
 
 ## Tests for the implementation
 
