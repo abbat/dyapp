@@ -102,6 +102,20 @@ CodeQL actions are preparation or externally owned actions. They retain their
 tool metadata; project check wrappers do not rewrite action protocols or install
 tools. User permission for preparation remains a separate requirement.
 
+## Local output and cleanup details
+
+`make -n TARGET` shows the command plan. Use `DYAPP_VERBOSE=1` to stream a long check.
+Interactive shells already stream, and quiet Compose checks disable the TTY. A failed stage
+keeps its original failure if cleanup also fails. Failed mandatory cleanup fails a successful stage.
+
+Use IDs registered in `tools/scripts/check-output.json`. Workflow display names do not register
+new IDs. Prototype image builds use `docker` and rendering uses `ui-tests`; `tests/test_ci_output.py`
+checks the actual runner dispatch with fixture tools.
+
+`network-test.py --local BIN_DIR` uses mapped output by default. Raw mode retains bounded output
+per node port across restarts and labels failures with the port. Combine `--raw` and
+`DYAPP_VERBOSE=1` for live node output.
+
 ## Shell check failures
 
 When a check discovers inputs, capture the discovery command's result in a separate
