@@ -9,14 +9,9 @@ automatically. This page holds the details. **The user's own instructions (globa
 Workspace helper crates inherit `license.workspace = true`, including unpublished test support.
 `cargo deny` checks their license metadata even when `publish = false`.
 
-A Rust module loaded with `#[path]` needs explicit paths for its nested file modules, including
-`#[cfg(test)]` children, when their files live in a subdirectory. The native desktop crates are
-outside root quality compilation; a dependency-free rustc fixture can verify module resolution.
-After moving a command, update ordinary Rust callers as well as Tauri command registration.
+See [desktop command modules](../design/desktop-runtime-lifecycle.md#desktop-command-modules).
 [Use the manifest edition for targeted Rust formatting](../development/build.md#local-build-and-packaging).
-Checks that execute generated scripts or tiny compiler fixtures need an executable container
-scratch mount, such as `--tmpfs /tmp:rw,exec,mode=1777`. A noexec scratch mount causes permission
-errors despite executable file modes; this is an environment failure, not a reason to weaken tests.
+See [executable Docker scratch space](../testing/docker.md#executable-scratch-space).
 
 The embedded desktop node belongs to the installation, not an identity: `node.json` and `node/`
 live at the app-config root. Profile transitions must not stop or apply it. Snapshot the active
@@ -608,9 +603,8 @@ tag for recovery and do not remove caches or images without confirmation.
   ([explicit panic budgets](../development/code-quality.md#explicit-panic-budgets)).
 - Backticked IDs and states in `docs/design/desktop-screens.md` must exist in
   `clients/desktop/prototype/index.html`, with strings in `prototype/strings.js`.
-- On Linux Tauri IPC uses `postMessage`, so a raw body gains nothing: byte arrays go as JSON
-  (`Array.from`), as `scan_contact_qr` does. Sync commands run on the main thread, and a window call
-  such as `is_focused` waits on it: never make one while holding the `Sessions` lock.
+- See [Tauri IPC payloads](../design/desktop-runtime-lifecycle.md#tauri-ipc-payloads) and
+  [window calls and session locks](../design/desktop-runtime-lifecycle.md#window-calls-and-session-locks).
 - `make fmt` checks the root workspace and the Linux, Windows and macOS desktop crates. `make test`
   and CI differ in detail: `gh run download <id> -n core-check-output` holds the nextest output.
   Native `desktop-ui-results.json` records expected outcomes in `passed`; deliberate rejection
@@ -676,10 +670,7 @@ See [failure handling for shell check discovery](../development/check-output.md#
   keep the mode). Docker `COPY` then hides the file from the non-root build user and
   `make prepare` fails with `permission denied`. `chmod 644` it; git does not record this bit,
   so nothing to commit.
-- The check containers run Python 3.13, which warns about unclosed `sqlite3` connections;
-  `with sqlite3.connect(path) as db` only commits. A late warning lands in another test's
-  captured stderr and fails it, while a local older Python shows nothing. In tests use
-  `with closing(sqlite3.connect(path)) as db, db:`.
+- See [Python SQLite fixtures](../testing/README.md#deterministic-tests).
 - The ADR check also matches SQL schema text in Rust tests (a throwaway `CREATE TABLE`, a
   backticked `BLOB` column, `PRAGMA user_version`). Give such a commit an
   `ADR: docs/architecture/bootstrap.md#storage-on-a-node` trailer before pushing; `make test` and the
@@ -696,20 +687,7 @@ See [failure handling for shell check discovery](../development/check-output.md#
 - Commit only on a recorded exit status: run `make quality > LOG 2>&1; echo rc=$? >> LOG` and
   start the commit with `grep -q '^rc=0$' LOG &&`; `tail LOG && git commit` commits a failure.
   Do not wait for a process with `pgrep -f PATTERN` in a loop: the loop's own command line
-  matches. For a failed CI job, download only its platform's artifact,
-  `gh run download <id> -D DIR -p '*android*'`; all artifacts include the large Apple bundles.
-  Android UI evidence is under `platform-reports/android-*/`: `instrumentation*.txt` (one per
-  attempt), `logcat.txt`, `failure.png`, and `node/` for the loopback dyappd.
-  The Apple bundles (`apple-ios`, `apple-macos`, ~700 MB each) do not fit a small `/tmp`: put
-  them under the ignored `build/`, with `TMPDIR` there too, since `gh` stages the zip in it.
-  A download takes 15 minutes or far longer; for logs and other single files use
-  `tools/scripts/artifact-member.py`, which takes seconds (any artifact, not only Apple).
-  A terminal job's log can be read before the whole run finishes with
-  `gh api --allow-escape-sequences repos/{owner}/{repo}/actions/jobs/JOB/logs > build/JOB.log`;
-  the escape flag belongs after `api`. Keep raw terminal sequences in the file and inspect only
-  failure windows. Clippy's compact job log may show only the final compilation summary: its
-  `analysis-check-output` artifact contains `clippy.json` compiler diagnostics with primary spans
-  and fixes. Download it by name with `TMPDIR` under `build/`, rather than the large native bundles.
+  matches. See [CI artifact diagnosis](../development/check-output.md#ci-artifact-diagnosis).
 - A sudden Apple IPA/ZIP size jump: grep the release-sizes `build.log` artifact for embedded
   `libswift_*.dylib`. Swift 6 mode with a deployment target below iOS 15 / macOS 12 embeds the
   back-deployed concurrency runtime. Download artifacts with `gh run download <id> -n <name>`.
