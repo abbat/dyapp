@@ -1,3 +1,5 @@
+import { invoke as invokeNative } from './vendor/tauri-2.12.0/core.js';
+
 /**
  * @template {unknown[]} Args
  * @template Result
@@ -237,11 +239,5 @@
  *   ...args: Commands[NoInfer<Name>]['args']
  * ) => Promise<Commands[Name]['result']>} Invoke
  * @typedef {{ 'dyapp-width': string, 'dyapp-height': string }} PhotoHeaders
- * @typedef {<Result = unknown>(command: string, args?: Record<string, unknown> | Uint8Array,
- *   options?: { headers?: Record<string, string> }) => Promise<Result>} RawInvoke
  */
-// Tauri injects this host API before page modules run; lib.dom does not declare it.
-const bridge = /** @type {{ __TAURI__: { core: { invoke: RawInvoke } } }} */ (
-  /** @type {unknown} */ (window)
-);
-export const invoke = /** @type {Invoke} */ (bridge.__TAURI__.core.invoke);
+export const invoke = /** @type {Invoke} */ (invokeNative);

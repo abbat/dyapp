@@ -3064,7 +3064,9 @@ changing its rows does not retire the opening that owns the native invitation.
   heuristic review remains a delivery prerequisite.
 - Desktop page: the generated main-webview capability allows the listed application commands.
   Native smoke checks an allowed command, a registered command excluded from the list and an
-  oversized fixed-width revision. Rust reaches the page through `webview.eval`, and the CSP blocks `data:`
+  oversized fixed-width revision. It checks that `window.__TAURI__` is absent, then verifies
+  that an injected replacement cannot affect calls through the module or widen native access.
+  Rust reaches the page through `webview.eval`, and the CSP blocks `data:`
   and `blob:` images, so draw through `createImageBitmap` and a canvas. UI dependencies use
   native ES-module imports; do not expose application names on `window`. The entry module routes
   Rust-dispatched DOM notifications to the relevant controller.

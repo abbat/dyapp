@@ -52,6 +52,19 @@ function entries() {
   if (!names.length) throw new Error('No desktop module entries');
   return names;
 }
+function smokeBridgeImport(registration) {
+  const bridge = registration.match(/const CORE_MODULE: &str = "\/([^"]+)";/);
+  if (
+    !bridge ||
+    bridge[1].includes('..') ||
+    path.isAbsolute(bridge[1]) ||
+    !fs.existsSync(path.join(ui, bridge[1]))
+  ) {
+    throw new Error('Missing native smoke bridge module');
+  }
+  const module = JSON.stringify(`./ui/${bridge[1]}`);
+  return `import { invoke as invokeTest, Channel as TestChannel } from ${module};`;
+}
 function smokeSource() {
   const directory = path.join(desktop, 'ui-tests');
   const registration = fs.readFileSync(path.join(directory, 'mod.rs'), 'utf8');
@@ -93,9 +106,10 @@ function smokeSource() {
       text: JSON.stringify(`./ui/${name}`),
     });
   });
-  return edits
+  const bundled = edits
     .sort((a, b) => b.start - a.start)
     .reduce((text, edit) => text.slice(0, edit.start) + edit.text + text.slice(edit.end), source);
+  return `${smokeBridgeImport(registration)}\n${bundled}`;
 }
 function checkJs() {
   const build = path.join(root, 'build');
@@ -122,6 +136,7 @@ function checkJs() {
       entry: [...entries(), 'smoke-entry.js'],
       project: ['ui/**/*.js'],
       includeEntryExports: true,
+      ignoreIssues: { 'ui/vendor/tauri-2.12.0/core.js': ['exports'] },
       treatConfigHintsAsErrors: true,
     }),
   );

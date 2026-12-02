@@ -3,7 +3,9 @@
   // The desktop web UI, its static prototype and the Android one; JSON data files are not linted.
   "files": {
     "includes": ["clients/desktop/**/*.js", "clients/desktop/**/*.html", "clients/desktop/**/*.css",
-      "clients/android/prototype/*", "tools/web-lint/**/*.mjs"]
+      "clients/android/prototype/*", "tools/web-lint/**/*.mjs",
+      "!clients/desktop/ui/vendor/tauri-2.12.0/core.js",
+      "!clients/desktop/ui/vendor/tauri-2.12.0/external/tslib/tslib.es6.js"]
   },
   "formatter": {
     "enabled": true,

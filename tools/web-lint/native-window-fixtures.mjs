@@ -56,12 +56,13 @@ const makeWindow = (listeners, invoke) => ({
     assert.equal(name, 'resize');
     assert.ok(listeners.delete(callback));
   },
-  __TAURI__: { core: { invoke } },
+  nativeInvoke: invoke,
 });
 const loadWindow = (smoke, window, timers) =>
   vm.runInNewContext(source, {
     smoke,
     window,
+    invokeTest: window.nativeInvoke,
     setTimeout: (callback) => {
       timers.add(callback);
       return callback;

@@ -17,6 +17,9 @@ const run = async (step) => {
     return { ui_test_mode: 'file', ui_test_existing: false, ui_test_step: step }[command];
   };
   const smoke = {
+    checkIpc: async () => {
+      calls.push('ipc');
+    },
     fail: (error) => {
       throw error;
     },
@@ -68,7 +71,7 @@ test(
   limits,
   async () => {
     for (const step of ['link-send:code', 'link-wait:seed', 'link-disconnect', 'link-wiped'])
-      assert.deepEqual(await run(step), ['module', `legacy:${step}`, 'result']);
+      assert.deepEqual(await run(step), ['ipc', 'module', `legacy:${step}`, 'result']);
   },
 );
 
@@ -81,6 +84,7 @@ test(
         for (const scale of ['100', '200']) {
           const step = `${family}:${theme}:${scale}`;
           assert.deepEqual(await run(step), [
+            'ipc',
             'module',
             'calibrate',
             'identity',

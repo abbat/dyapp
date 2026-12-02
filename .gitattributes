@@ -6,3 +6,6 @@ tests/fixtures/android-worker-node/node.key binary
 # geonames-names.py.
 rust/bootstrap/data/*.bin binary
 rust/client/data/*.z binary
+# Keep the checksum-verified Tauri distribution bytes on every platform.
+clients/desktop/ui/vendor/tauri-2.12.0/** -text
+clients/desktop/ui/vendor/tauri-2.12.0/external/tslib/tslib.es6.js whitespace=cr-at-eol

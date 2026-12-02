@@ -867,6 +867,7 @@ Promise.all([
   invokeTest('ui_test_step'),
 ])
   .then(async ([state, mode, existing, step]) => {
+    await smoke.checkIpc();
     if (step.startsWith('video-bench:') || step.startsWith('video:'))
       return smoke.uiSmokeSystemSteps.video(step);
     await checkModuleStartup();

@@ -11,7 +11,7 @@ const videoFrames = async (size, count = 4) => {
   const framesArrived = new Promise((resolve) => {
     resolveFrames = resolve;
   });
-  const channel = new window.__TAURI__.core.Channel();
+  const channel = new TestChannel();
   channel.onmessage = (bytes) => {
     if (!renderer.accept(bytes)) channelError = renderer.metrics().lastError || 'stale';
     received += 1;

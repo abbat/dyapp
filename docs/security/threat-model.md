@@ -337,7 +337,9 @@ The three desktop builds generate one local capability for the `main` webview. T
 grants only the application commands listed in `clients/desktop/ipc_acl_build.rs`. Registering
 a command in the Rust dispatcher does not grant it to a webview. Remote origins and other
 webview labels have no capability. Native smoke builds allow their fixture commands explicitly
-and verify that a registered command outside the list is refused.
+and verify that a registered command outside the list is refused. The shipped clients disable
+the `window.__TAURI__` API. Importing the bundled core module or adding a replacement global
+still leaves command admission with Tauri's native capability.
 
 ### Input inventory
 

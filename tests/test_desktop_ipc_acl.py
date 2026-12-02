@@ -1,5 +1,7 @@
 """The bundled desktop bridge has one explicit native IPC grant per command."""
 
+import hashlib
+import json
 import re
 import unittest
 from pathlib import Path
@@ -30,6 +32,39 @@ class DesktopIpcAclTests(unittest.TestCase):
             with self.subTest(platform=platform):
                 build = (ROOT / f"clients/{platform}/build.rs").read_text()
                 self.assertIn('include!("../desktop/ipc_acl_build.rs")', build)
+                config = json.loads(
+                    (ROOT / f"clients/{platform}/tauri.conf.json").read_text()
+                )
+                self.assertIs(config["app"]["withGlobalTauri"], False)
+
+    def test_pinned_tauri_vendor_files_match_the_published_package(
+        self,
+    ) -> None:
+        vendor = ROOT / "clients/desktop/ui/vendor/tauri-2.12.0"
+        expected = {
+            "core.js": (
+                "9ec3f310ca2e8450a186592d28dcbf00"
+                "5a5404d23f34d0ea775f86fe3d5d93a3"
+            ),
+            "core.d.ts": (
+                "5f32c4bd93cd5c24bd3254bf3b505564"
+                "a2e783ea221f0d678ae15b9c9ab62230"
+            ),
+            "LICENSE-MIT": (
+                "9dd42ea92cff2ede5cd477cbfcce051b"
+                "2d0115c0ac7f368ee88cb545055dff1d"
+            ),
+            "external/tslib/tslib.es6.js": (
+                "88571c39817ebe327cfb45cf2d5ff9e6"
+                "8c544523d526f09ac2cc99acfc8fcf1b"
+            ),
+        }
+        for path, digest in expected.items():
+            with self.subTest(path=path):
+                self.assertEqual(
+                    hashlib.sha256((vendor / path).read_bytes()).hexdigest(),
+                    digest,
+                )
 
 
 if __name__ == "__main__":

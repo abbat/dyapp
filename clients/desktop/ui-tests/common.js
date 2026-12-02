@@ -1,5 +1,4 @@
 // Runs in the actual Tauri webview after the bundled page loads.
-const invokeTest = window.__TAURI__.core.invoke;
 smoke.fail = (error) =>
   invokeTest('ui_test_result', {
     passed: false,
@@ -16,14 +15,27 @@ const expectIpcRefusal = async (command, args, expected) => {
   throw new Error(`${command} accepted a forbidden request`);
 };
 
-const version = await invokeTest('app_version');
-if (typeof version !== 'string' || !version) throw new Error('Allowed version command failed');
-await expectIpcRefusal('ui_test_denied', {}, 'not allowed');
-await expectIpcRefusal(
-  'solve_profile',
-  { attested: true, revision: Array(33).fill(0) },
-  'invalid args',
-);
+smoke.checkIpc = async () => {
+  if ('__TAURI__' in window) throw new Error('Unexpected global Tauri API');
+  Object.defineProperty(window, '__TAURI__', {
+    configurable: true,
+    get() {
+      throw new Error('Read a replacement global Tauri API');
+    },
+  });
+  try {
+    const version = await invokeTest('app_version');
+    if (typeof version !== 'string' || !version) throw new Error('Allowed version command failed');
+    await expectIpcRefusal('ui_test_denied', {}, 'not allowed');
+    await expectIpcRefusal(
+      'solve_profile',
+      { attested: true, revision: Array(33).fill(0) },
+      'invalid args',
+    );
+  } finally {
+    Reflect.deleteProperty(window, '__TAURI__');
+  }
+};
 
 // A check that never settles fails by name instead of as a silent process timeout. The timers are
 // kept here because some checks replace the global ones.

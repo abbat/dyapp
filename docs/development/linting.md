@@ -442,7 +442,12 @@ The quality step and `make lint-web` run `biome check --error-on-warnings` on
 `clients/desktop`, `clients/android/prototype` and `tools/web-lint`: JavaScript, HTML and CSS,
 including smoke scripts and the analysis tools. `make fmt-web` formats all these files in the dev Docker container with an explicit
 writable source mount. Checks retain read-only mounts. Formatting uses two spaces, single
-JavaScript quotes and 100 columns. Assist actions remain disabled.
+JavaScript quotes and 100 columns. Assist actions remain disabled. The two unchanged JavaScript
+files from the pinned [Tauri API 2.12.0 package](https://registry.npmjs.org/@tauri-apps/api/2.12.0)
+are excluded from Biome because reformatting would change the upstream bytes. The desktop IPC
+test checks the checksums of the vendor files. TypeScript loads the disposable-symbol definitions
+required by the package declarations. The production scripts still target ES2022. The unused
+export check exempts the upstream core module's public API and still checks application exports.
 Cognitive complexity 15 and function length 50 code lines are blocking for every JavaScript file
 under `clients/desktop`, including all production, prototype, video and native smoke scripts.
 The directory-wide glob also covers future helpers. Blank lines and immediate closure wrappers
