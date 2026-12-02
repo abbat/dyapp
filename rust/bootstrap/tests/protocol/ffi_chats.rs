@@ -68,6 +68,14 @@ impl NativePeer {
 
 /// An identity folder on the node's network whose device is published with `KeyPackages`.
 fn retained_person(address: &Multiaddr) -> NativePeer {
+    let peer = unpublished_person(address);
+    let solve = ProfileSolve::new(peer.dir.clone(), peer.key.clone()).unwrap();
+    while !solve.run_step(true).unwrap().solved {}
+    peer.open().publish_profile(true).unwrap();
+    peer
+}
+
+fn unpublished_person(address: &Multiaddr) -> NativePeer {
     let test_dir = dyapp_test_support::test_dir().unwrap();
     let dir = test_dir.to_path_buf();
     std::fs::create_dir_all(&dir).unwrap();
@@ -87,19 +95,15 @@ fn retained_person(address: &Multiaddr) -> NativePeer {
         },
     )
     .unwrap();
-    let solve = ProfileSolve::new(dir.clone(), key.clone()).unwrap();
-    while !solve.run_step(true).unwrap().solved {}
     let store: Arc<dyn KeyStore> = Arc::new(TestStore);
     let state_key = new_chat_state_key(store).unwrap();
-    let peer = NativePeer {
+    NativePeer {
         dir,
         key,
         device: IdentityKey::generate().unwrap(),
         state_key,
         test_dir,
-    };
-    peer.open().publish_profile(true).unwrap();
-    peer
+    }
 }
 
 fn person(

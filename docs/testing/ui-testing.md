@@ -556,6 +556,10 @@ response without a published version. Both must preserve the accepted version an
 The recovery metadata refresh also preserves the accepted notice when its readback has neither a
 published version nor a hidden profile.
 
+The Rust loopback test drives the generated publication API through an immutable review,
+refused consent, a changed draft, saved proof, and a signed version-one readback after reopening.
+It checks that an old, foreign or already accepted review cannot publish another version.
+
 The Android draft journeys wait for the public-disclosure row before reading the reviewed
 preview's age and place. Preparing the reviewed snapshot runs outside the UI thread.
 

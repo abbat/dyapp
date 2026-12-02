@@ -27,6 +27,85 @@ fn node() -> (tokio::runtime::Runtime, Multiaddr) {
     (runtime, address)
 }
 
+fn replace_review_name(peer: &NativePeer, name: &str) {
+    save_profile_draft(
+        peer.dir.clone(),
+        peer.key.clone(),
+        PublicProfileDraft {
+            gender: 1,
+            name: name.into(),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+}
+
+fn prepare_confirmed_job(peer: &NativePeer, foreign: &NativePeer) -> Vec<u8> {
+    let chats = peer.open();
+    let first = chats.profile_publication_review().unwrap();
+    assert!(chats
+        .confirm_profile_publication(first.clone(), false)
+        .is_err());
+    assert!(foreign
+        .open()
+        .confirm_profile_publication(first.clone(), true)
+        .is_err());
+    assert!(chats.pending_publication_id().unwrap().is_none());
+    let first_id = chats
+        .confirm_profile_publication(first.clone(), true)
+        .unwrap();
+    assert_eq!(
+        chats
+            .confirm_profile_publication(first.clone(), true)
+            .unwrap(),
+        first_id
+    );
+
+    replace_review_name(peer, "reviewed name");
+    assert_eq!(first.draft().name, "");
+    assert!(chats.confirm_profile_publication(first, true).is_err());
+    let review = chats.profile_publication_review().unwrap();
+    assert_eq!(review.draft().name, "reviewed name");
+    let id = chats.confirm_profile_publication(review, true).unwrap();
+    assert_ne!(id, first_id);
+    assert_eq!(chats.pending_publication_id().unwrap(), Some(id.clone()));
+    assert!(chats.publish_confirmed_profile(first_id).is_err());
+    assert!(chats.publish_confirmed_profile(vec![0]).is_err());
+    assert!(chats.publish_confirmed_profile(id.clone()).is_err());
+    id
+}
+
+#[test]
+fn saved_native_review_solves_and_dispatches_once_after_reopening() {
+    let (runtime, address) = node();
+    let peer = unpublished_person(&address);
+    let foreign = unpublished_person(&address);
+    let id = prepare_confirmed_job(&peer, &foreign);
+    let solver = ProfileSolve::new(peer.dir.clone(), peer.key.clone()).unwrap();
+    assert!(solver.run_saved_step(vec![0]).is_err());
+    while !solver.run_saved_step(id.clone()).unwrap().solved {}
+    let reopened = peer.open();
+    assert_eq!(reopened.pending_publication_id().unwrap(), Some(id.clone()));
+    let accepted = reopened.publish_confirmed_profile(id.clone()).unwrap();
+    assert_eq!(accepted.version, 1);
+    assert!(!accepted.pending);
+    assert!(reopened.publish_confirmed_profile(id).is_err());
+    assert!(reopened.resume_profile_publication().unwrap().is_none());
+
+    let mut node = runtime
+        .block_on(Node::connect(
+            address,
+            Arc::new(dyapp_p2p_net::Protocols::public()),
+        ))
+        .unwrap();
+    let held = runtime
+        .block_on(node.get_profile(&peer.key.peer_id()))
+        .unwrap()
+        .profile;
+    assert_eq!(held.version, 1);
+    assert_eq!(held.name, "reviewed name");
+}
+
 fn hidden_draft(store: &mut Store, identity: &Identity, name: &str) -> Profile {
     for _ in 0..2 {
         let draft = store.profile_draft().unwrap().unwrap();

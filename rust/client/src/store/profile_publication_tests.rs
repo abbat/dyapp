@@ -12,6 +12,27 @@ fn accepted(attempt: &ProfilePublication) -> Profile {
 }
 
 #[test]
+fn profile_review_revision_binds_owner_visibility_and_fields_but_not_proof() {
+    let dir = dyapp_test_support::test_dir().unwrap();
+    let store = Store::open(&dir.path().join("first.db"), &owner()).unwrap();
+    let other = Identity::from_secret(&[9; 32]);
+    let other_store = Store::open(&dir.path().join("second.db"), &other).unwrap();
+    let draft = Profile {
+        name: "Reviewed".into(),
+        ..Profile::default()
+    };
+    let review = store.profile_review_revision(&draft, false);
+    let mut progressed = draft.clone();
+    progressed.pow_nonce = 123;
+    progressed.pow_bits = 4;
+    assert_eq!(store.profile_review_revision(&progressed, false), review);
+    assert_ne!(store.profile_review_revision(&draft, true), review);
+    assert_ne!(other_store.profile_review_revision(&draft, false), review);
+    progressed.name = "Changed".into();
+    assert_ne!(store.profile_review_revision(&progressed, false), review);
+}
+
+#[test]
 fn pending_publication_keeps_the_reviewed_snapshot_across_reopen() {
     let dir = dyapp_test_support::test_dir().unwrap();
     let path = dir.path().join("client.db");
