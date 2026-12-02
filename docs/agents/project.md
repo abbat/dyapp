@@ -398,71 +398,7 @@ Architecture: [overview](../architecture/overview.md), [FFI design](../architect
 
 ## Commands
 
-Locally everything runs in Docker through `tools/scripts/` and `tests/scripts/`; nothing needs a host Rust toolchain. CI runs
-the same `tests/scripts/rust-check.sh` and `tests/scripts/linux-test.sh` directly on the runner after
-`tools/scripts/ci-setup.sh` (Android still uses Docker). Run
-`make prepare` once to build the images (it needs network access and is the only target that
-pulls anything). Pinned setup downloads preserve curl failures and print the failed public URL
-with its exit code; retain that line when investigating provider errors such as HTTP 429.
-
-| Goal | Command | Runs |
-|------|---------|------|
-| Unit tests | `make test` | `tests/scripts/docker-test.sh test` |
-| Integration | `make test-integration` | bootstrap `integration_tests` + network compose + `rust-check.sh memory` (5-minute RSS plateau) |
-| First-deployment rehearsal (about 3 h) | `make rehearsal FROM=<git ref>`, or CI `rehearsal.yml` (manual) | `rust-check.sh rehearsal`: `tests/scripts/rehearsal.py`, see [operator manual](../manuals/bootstrap.md#first-deployment) |
-| Everything (pre-push) | `make test-all` | `tests/scripts/docker-test.sh all` |
-| Debian 12 package | `make deb` | `tools/scripts/build-deb.sh` (.deb and tar.gz for `dyappd` and the desktop client), then `tests/scripts/deb-test.sh`, `tests/scripts/tarball-test.sh` and `tests/scripts/client-deb-test.sh` on bookworm-slim with procps and systemd (`tests/docker/Dockerfile.deb-test`; `deb-test.sh` runs `systemd-analyze verify` on the unit) |
-| Container image | `make image` | builds `dyappd:latest` (`tools/docker/Dockerfile.dyappd`), then `tests/scripts/image-test.sh` |
-| fmt check | `make fmt` | root workspace and native desktop crates; `make fmt-write` applies formatting in Docker |
-| Fast static checks | `make quick-check` | Rust formatting, Biome lint/format, SwiftLint/swift-format, Kotlin lint/format, Protobuf lint/format and Python lint in Docker; no compilation |
-| Lint / quality (pre-commit) | `make quality` (= `lint`, `check`) | `tests/scripts/check-quality.sh` |
-| Python lint only | `make lint-python` | Ruff format check, flake8 with complexity 10, strict mypy for every source/local stub and exact `noqa` validation in Docker |
-| Python formatting | `make fmt-python` | pinned Ruff writes all Python under `tests/` and `tools/` in Docker |
-| Kotlin formatting | `make fmt-kotlin` | pinned detekt-formatting corrects all owned Android Kotlin sources in Docker and checks the result |
-| Android lint only (seconds) | `make lint-android` | `tests/scripts/rust-check.sh android-lint`: `check-repository.py` and detekt, both run; nothing compiles, so after a UniFFI record gains a field grep its constructors in `src/test` and `src/androidTest` too |
-| Coverage ratchet (lines, tests/scripts/baselines.toml) | `make coverage` | `tests/scripts/docker-test.sh coverage` |
-| Security | `make security` (= `audit`, `deny`) | `tests/scripts/docker-test.sh security` |
-| MSRV / type check | `make msrv` | `cargo check --workspace --all-features --all-targets` |
-| Rust public API audit | `make lint-rust-api` | Hawk in Docker; compiles the root workspace, included in `make quality` |
-| Rust API docs | `make doc` | output stays in the Docker volume, see [documentation.md](../development/documentation.md) |
-| UI tests | `make ui-test`, `ui-test-android`, `ui-test-android-emulator`, `ui-test-linux` | see [ui-testing.md](../testing/ui-testing.md) |
-
-Android's shared text components in `Page.kt` are `PageTitle` for a page and `CardTitle` for a
-semantic group heading. Kotlin lint does not compile callers: it cannot prove that a helper name or
-generated FFI member exists; the Android/CodeQL compilation jobs supply that evidence.
-
-Hawk includes test and other non-production consumers. New regression tests can make an old
-`hawk::dead_public` expectation stale; remove the stale marker instead of relaxing the audit.
-On failure, inspect only the `diagnostics` list in the container's `build/unused-public.json`.
-Its production roots in `hawk.toml` exclude the standalone desktop workspaces. A core wrapper used
-only by desktop can therefore look unused: reuse an existing shared entry point when sufficient,
-and do not introduce a new dead-public exception merely to expose a thin representation adapter.
-
-`make msrv` covers only the root Cargo workspace; it does not compile the separate
-`clients/linux`, `clients/windows` and `clients/macos` test binaries. Their native CI jobs cover them.
-For direct filtered Cargo tests in a read-only container, remember that test processes run from
-each crate directory. Relative `build/` fixtures need writable per-crate scratch mounts; create
-the empty host mountpoint before overlaying it with a UID-1000 tmpfs. The root target cache alone
-does not make these fixture paths writable.
-A gated protocol responder must keep polling its swarm while awaiting release, so identify and
-probe traffic remains live. Finish auxiliary probe handshakes before holding a production request;
-then use the request signal to gate only the transition under review.
-Verify [filtered Rust test results](../testing/README.md#deterministic-tests).
-Do not delete caches or restart live checks to recover output.
-The Linux and Android UI services build the current checkout, mounted read-only; only a changed
-Dockerfile needs `make prepare`. The Android build (`android-build`) is online and fetches its
-Gradle and cargo dependencies into `build/android-build`.
-
-There are no other targets (no `ui-test-all`, no npm). Details: [testing](../testing/README.md),
-[Docker](../testing/docker.md), [CI](../development/ci-matrix.md).
-
-See [Docker checks in linked worktrees](../testing/docker.md#linked-worktrees).
-
-Rust tests run with the crate directory as their working directory. Repository-local test
-artifacts must derive the root `build/` path from `CARGO_MANIFEST_DIR`; `current_dir()/build`
-creates unignored fixture files under the crate and can break repository source checks.
-Store media lives in the database's parent directory: random database filenames alone do not
-isolate identity-local packs or originals. Give each test identity its own directory.
+See [project test and quality commands](../testing/docker.md#project-test-and-quality-commands).
 
 ## Local check output
 
