@@ -72,8 +72,10 @@ struct PhotoDownloadSection: View {
         switch mode {
         case .byNetwork:
             return "photos.byNetwork"
+
         case .always:
             return "photos.always"
+
         case .onTap:
             return "photos.onTap"
         }
