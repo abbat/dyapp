@@ -254,7 +254,8 @@ checks that traffic is unavailable without an exchange and compares each store m
 its SQLite database, WAL and shared-memory file sizes. The EN/RU Compose cases render the
 production diagnostics with enlarged text and wait for Refresh to become enabled again.
 iOS exercises the localized Refresh button at Accessibility Medium and checks for a positive
-message-store byte measurement after refresh.
+message-store byte measurement after refresh. A native binding test compares exact SQLite file
+sizes and checks unavailable traffic across a switch between two unused identities.
 
 The desktop peer-photo regression checks that cache admission produces fresh JPEGs and refuses
 malformed and oversized sources.

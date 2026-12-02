@@ -2,6 +2,31 @@
 import XCTest
 
 final class NativeMediaCacheTests: XCTestCase {
+    func testDiagnosticReadsUseTheOpenedIdentity() throws {
+        let root = try identitySlotTestRoot()
+        let store = IdentitySlotStore(root: root, legacyStore: .forSlot(UUID()))
+        let owner = try store.create()
+        let other = try store.create()
+        for active in [owner, other, owner] {
+            let id = active.slot.id
+            let marker = id.uuidString.lowercased()
+            let session = try store.registry.openChats(
+                id: marker, expectedPeer: active.peerId,
+                store: PlatformKeyStore.forSlot(id).requiringExistingKey())
+            let folder = root.appendingPathComponent("profiles").appendingPathComponent(marker)
+            let manager = FileManager.default
+            let bytes = try ["client.db", "client.db-wal", "client.db-shm"].reduce(UInt64(0)) {
+                let path = folder.appendingPathComponent($1).path
+                guard manager.fileExists(atPath: path) else { return $0 }
+                let attributes = try manager.attributesOfItem(atPath: path)
+                return $0 + (try XCTUnwrap(attributes[.size] as? NSNumber)).uint64Value
+            }
+            XCTAssertGreaterThan(bytes, 0)
+            XCTAssertEqual(session.messageStoreBytes(), bytes)
+            XCTAssertNil(session.clientTraffic())
+        }
+    }
+
     func testConfirmedClearPreservesBudgetPrivateNoteAndFavorite() throws {
         let root = try identitySlotTestRoot()
         let store = IdentitySlotStore(root: root, legacyStore: .forSlot(UUID()))
