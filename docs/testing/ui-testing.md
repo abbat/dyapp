@@ -1453,6 +1453,24 @@ due boundary through the public Store API, checks immediately before/at that bou
 once. No wall-clock offset window, global contact resume or arbitrary attempt count synchronizes
 this regression; the real responder records the envelope before completing its reply.
 
+## Android local-network permission tests
+
+Android targets API 37 and declares `ACCESS_LOCAL_NETWORK`, including for raw Rust TCP/UDP.
+The activity asks automatically once after unlock, with a persisted marker; a user network-check
+can request again. Both OS and target must be 37+ before requesting. Denial still releases
+foreground checks so public-network traffic remains usable; background jobs never show a prompt.
+Disposing a network form drops its pending permission continuation rather than redirecting it to
+another identity. Permission state is rechecked for every request; no IP/DNS policy is copied
+into Kotlin. Pure callback tests do not prove API 37 socket enforcement: device coverage remains
+required. SDK-jar probes must compile main/debug and androidTest as separate Kotlin modules with
+the main jar as a friend path: merging source sets can falsely conflict on private/internal constants.
+Instrumentation test SDK gates use AndroidX Test `SdkSuppress`, which the runner and SDK lint both
+understand; `RequiresApi` only propagates a caller requirement. When fixture setup needs a commit
+acknowledgement, retain the Boolean check in a dedicated editor helper: KTX `edit` returns `Unit`.
+Compile the actual device-test helper sources in that test module too; an existing Gradle output
+directory can lack their classes/metadata and produce false unresolved or private-constant errors.
+See [Android guidance](https://developer.android.com/privacy-and-security/local-network-permission).
+
 ## Android text and network-policy fixtures
 
 Compose text calibration fixtures put size-constrained Text inside a Box with loose child minimum

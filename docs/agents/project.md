@@ -6,8 +6,7 @@ automatically. This page holds the details. **The user's own instructions (globa
 
 ## Layout
 
-Workspace helper crates inherit `license.workspace = true`, including unpublished test support.
-`cargo deny` checks their license metadata even when `publish = false`.
+See [Cargo package metadata](../development/build.md#cargo-package-metadata).
 
 See [desktop command modules](../design/desktop-runtime-lifecycle.md#desktop-command-modules).
 [Use the manifest edition for targeted Rust formatting](../development/build.md#local-build-and-packaging).
@@ -57,21 +56,7 @@ release secrets and fetch descriptors out of screen records. Project authenticat
 through core helpers such as `ChatSticker::sent_at_ms()`: the separate native Desktop crates do
 not inherit the root workspace's dependencies, and root quality does not compile them.
 
-Android targets API 37 and declares `ACCESS_LOCAL_NETWORK`, including for raw Rust TCP/UDP.
-The activity asks automatically once after unlock, with a persisted marker; a user network-check
-can request again. Both OS and target must be 37+ before requesting. Denial still releases
-foreground checks so public-network traffic remains usable; background jobs never show a prompt.
-Disposing a network form drops its pending permission continuation rather than redirecting it to
-another identity. Permission state is rechecked for every request; no IP/DNS policy is copied
-into Kotlin. Pure callback tests do not prove API 37 socket enforcement: device coverage remains
-required. SDK-jar probes must compile main/debug and androidTest as separate Kotlin modules with
-the main jar as a friend path: merging source sets can falsely conflict on private/internal constants.
-Instrumentation test SDK gates use AndroidX Test `SdkSuppress`, which the runner and SDK lint both
-understand; `RequiresApi` only propagates a caller requirement. When fixture setup needs a commit
-acknowledgement, retain the Boolean check in a dedicated editor helper: KTX `edit` returns `Unit`.
-Compile the actual device-test helper sources in that test module too; an existing Gradle output
-directory can lack their classes/metadata and produce false unresolved or private-constant errors.
-See [Android guidance](https://developer.android.com/privacy-and-security/local-network-permission).
+See [Android local-network permission tests](../testing/ui-testing.md#android-local-network-permission-tests).
 
 See [Android screen layout](../design/mobile-screens.md) for system-bar insets.
 
