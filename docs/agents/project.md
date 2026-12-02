@@ -635,7 +635,7 @@ Unused-public analysis includes tests. A new real API call in a regression can r
 `hawk.toml` dead-public expectation; remove that stale marker in the same change instead of
 replacing it with an allow or weakening the analysis.
 
-See [Docker check stage dispatch](../testing/docker.md#linked-worktrees).
+See [Docker check stage dispatch](../testing/docker.md#run-individual-check-stages).
 
 ## Rules for agents
 
