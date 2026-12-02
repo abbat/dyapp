@@ -130,18 +130,6 @@ pub fn prepare_photo(
     })
 }
 
-/// Decode a received profile original and encode a fresh JPEG for a webview.
-///
-/// # Errors
-/// Rejects invalid originals and frames that cannot fit the profile JPEG budget.
-pub fn reencode_profile_original(bytes: &[u8]) -> Result<Vec<u8>, PrepareError> {
-    let frame = super::decode_profile_original(bytes).map_err(|_| PrepareError::Unsupported)?;
-    let flat =
-        flatten(&frame.pixels, frame.width, frame.height).map_err(|_| PrepareError::Unsupported)?;
-    let (sides, qualities, limit) = Purpose::Profile.policy();
-    fitted(&flat, sides, qualities, limit).map(|(jpeg, _, _)| jpeg)
-}
-
 fn jpeg(image: &RgbImage, quality: u8) -> Result<Vec<u8>, PrepareError> {
     let mut bytes = Vec::new();
     JpegEncoder::new_with_quality(&mut bytes, quality)

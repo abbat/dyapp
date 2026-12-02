@@ -7,7 +7,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 
 use dyapp_client::attachment;
-use dyapp_client::photo::{self, prepare::reencode_profile_original};
+use dyapp_client::photo::{self, prepare};
 #[cfg(test)]
 use dyapp_client::store::profile_photos::{MAX_PHOTO_BYTES, MAX_THUMBNAIL_BYTES};
 use dyapp_identity::network::{self, Settings};
@@ -18,7 +18,15 @@ use crate::search::{ProfileCache, SearchState};
 
 fn display_jpeg(bytes: &[u8], full: bool) -> Option<Vec<u8>> {
     if full {
-        return reencode_profile_original(bytes).ok();
+        let frame = photo::decode_profile_original(bytes).ok()?;
+        return prepare::prepare_photo(
+            &frame.pixels,
+            frame.width,
+            frame.height,
+            prepare::Purpose::Profile,
+        )
+        .ok()
+        .map(|prepared| prepared.full);
     }
     let frame = photo::check_preview(bytes).ok()?;
     photo::make_preview(&frame.pixels, frame.width, frame.height, photo::MAX_BYTES).ok()
