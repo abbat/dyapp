@@ -23,6 +23,7 @@ extension ChatsUITests {
             "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
             "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
             "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
+            "--ui-test-photo-policy-evidence",
         ]
         app.launch()
         createIdentity(app)

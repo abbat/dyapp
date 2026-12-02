@@ -73,6 +73,21 @@ struct PrivacyToggleSection: View {
     }
 }
 
+#if DEBUG && IOS_UI_FIXTURES
+    private struct PhotoPolicyEvidence: ViewModifier {
+        let sizeCategory: ContentSizeCategory
+
+        func body(content: Content) -> some View {
+            if ProcessInfo.processInfo.arguments.contains("--ui-test-photo-policy-evidence") {
+                content.accessibilityValue(
+                    sizeCategory == .accessibilityMedium ? "accessibility-medium" : "")
+            } else {
+                content
+            }
+        }
+    }
+#endif
+
 struct PhotoDownloadSection: View {
     @ObservedObject var feed: ChatFeed
     #if DEBUG && IOS_UI_FIXTURES
@@ -105,8 +120,7 @@ struct PhotoDownloadSection: View {
                 .disabled(busy)
                 .accessibilityIdentifier("photo-download-policy")
                 #if DEBUG && IOS_UI_FIXTURES
-                    .accessibilityValue(
-                        sizeCategory == .accessibilityMedium ? "accessibility-medium" : "")
+                    .modifier(PhotoPolicyEvidence(sizeCategory: sizeCategory))
                 #endif
                 Text("photos.retention").font(.caption)
             } else if failed {
