@@ -13,6 +13,9 @@ This lets checks read commit history and validate batches. For a `git clone --sh
 use a normal local clone created with `git clone --no-local` under `/tmp/ai`. The container
 cannot read the shared clone’s object alternates.
 
+`tests/scripts/rust-check.sh` runs one stage per invocation. Use separate invocations to
+verify multiple stages. The dispatcher ignores trailing stage names.
+
 ## Quick Start
 
 ### Run Tests
