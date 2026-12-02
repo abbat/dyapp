@@ -497,6 +497,18 @@ pub async fn publish(
     }
     let attempt = reviewed_attempt(&store, identity, &attempt)?;
     publish::check(attempt.draft(), attested, today).map_err(blocked)?;
+    send_reviewed_publication(root, dir, identity, device_key, store, attempt).await
+}
+
+async fn send_reviewed_publication(
+    root: &Path,
+    dir: &Path,
+    identity: &Identity,
+    device_key: &Identity,
+    store: Store,
+    attempt: dyapp_client::store::ProfilePublication,
+) -> Result<View, String> {
+    let today = today()?;
     let active = network::load(dir, Settings::Active)
         .map_err(|e| e.to_string())?
         .ok_or("notConnected")?;
