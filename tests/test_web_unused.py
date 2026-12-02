@@ -25,7 +25,9 @@ def fixture(root: "Path") -> None:
             'const SCRIPTS: &[&str] = &[include_str!("interface.js")];'
             'const CORE_MODULE: &str = "/vendor/tauri-2.12.0/core.js";'
         ),
-        "clients/desktop/ui-tests/interface.js": "invokeTest(); new TestChannel();",
+        "clients/desktop/ui-tests/interface.js": (
+            "invokeTest(); new TestChannel();"
+        ),
         "clients/desktop/ui/vendor/tauri-2.12.0/core.js": (
             "export const invoke = () => {}; export class Channel {} "
             "export const additionalVendorExport = 1;"
