@@ -176,6 +176,21 @@ impl Store {
         Ok(prepared)
     }
 
+    /// Allocate an ID and persist the exact reviewed snapshot if it is still current.
+    ///
+    /// # Errors
+    /// Returns an owner mismatch, randomness failure, or storage failure.
+    pub fn record_reviewed_profile_publication(
+        &self,
+        attempt: &ProfilePublication,
+    ) -> Result<Option<[u8; 16]>, Error> {
+        let mut id = [0; 16];
+        getrandom::fill(&mut id).map_err(|_| Error::Random)?;
+        Ok(self
+            .save_reviewed_profile_publication(id, attempt)?
+            .then_some(id))
+    }
+
     /// Persist the exact reviewed snapshot carried by a prepared publication.
     ///
     /// # Errors

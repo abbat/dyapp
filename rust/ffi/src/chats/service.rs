@@ -98,17 +98,10 @@ impl ChatSession {
                 return Err(CoreError::Failed("publicationSuperseded".into()));
             }
         }
-        let id = {
-            let mut id = [0; 16];
-            getrandom::fill(&mut id).map_err(failed)?;
-            if !store
-                .save_reviewed_profile_publication(id, &attempt)
-                .map_err(failed)?
-            {
-                return Err(CoreError::Failed("publicationSuperseded".into()));
-            }
-            id
-        };
+        let id = store
+            .record_reviewed_profile_publication(&attempt)
+            .map_err(failed)?
+            .ok_or_else(|| CoreError::Failed("publicationSuperseded".into()))?;
         let attempt = store
             .prepare_pending_profile_publication(&self.key.identity, id)
             .map_err(failed)?
