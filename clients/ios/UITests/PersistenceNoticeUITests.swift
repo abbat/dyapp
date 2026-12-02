@@ -44,7 +44,8 @@
         private func captureInvalidAddress(
             _ app: XCUIApplication, language: String, locale: String
         ) {
-            let editor = reveal(app.textViews["network-bootstrap"], in: app)
+            let editor = app.textViews["network-bootstrap"]
+            revealEditable(editor, in: app, above: true)
             guard ready(editor) else { return }
             editor.tap()
             typeSlowly("not-an-address", into: editor)
