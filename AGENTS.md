@@ -14,8 +14,8 @@ All project documentation lives in [docs/](docs/README.md); keep new docs there.
 ## Build & Test
 
 All targets run in Docker; `make prepare` builds the images once. Main checks: `make test`,
-`make quality`, `make test-all`. Full command table, layout and limits:
-[docs/agents/project.md](docs/agents/project.md).
+`make quality`, `make test-all`. For additional targets, consult the relevant
+rows in the [command table](docs/agents/project.md#commands).
 
 Prefer these Make targets: each Docker stage prints one `OK` line, or its captured output (first
 64 KiB and last 256 KiB) followed by an `ERROR` line. Set `DYAPP_VERBOSE=1` for live output.
