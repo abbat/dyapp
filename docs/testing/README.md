@@ -11,7 +11,7 @@ denied, and allowed Git dependencies require immutable revision specifications.
 
 Local Make checks retain complete Docker output and print `OK` on success or
 `FAIL`/`FIX`/`DETAILS` with the raw-log path on failure. Use `DYAPP_VERBOSE=1` for live output. See
-[local check output](../agents/project.md#local-check-output) for paths and retention.
+[Docker check output](docker.md#using-the-helper-script) for paths and retention.
 
 Multi-layer testing. Rust line coverage is a ratchet: the workspace total never drops below a stored baseline and changed lines are ≥80% covered — see [Coverage policy](#coverage-policy).
 
