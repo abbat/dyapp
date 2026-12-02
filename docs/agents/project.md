@@ -523,10 +523,8 @@ does not make these fixture paths writable.
 A gated protocol responder must keep polling its swarm while awaiting release, so identify and
 probe traffic remains live. Finish auxiliary probe handshakes before holding a production request;
 then use the request signal to gate only the transition under review.
-A filtered Cargo command exiting successfully is insufficient evidence: require the expected
-named tests and nonzero count in its final result. With concurrent work sharing the target cache,
-confirm the tested source revision and inventory; an unexpectedly empty selection must be
-investigated before claiming a pass. Do not delete caches or restart live checks to recover output.
+Verify [filtered Rust test results](../testing/README.md#deterministic-tests).
+Do not delete caches or restart live checks to recover output.
 The Linux and Android UI services build the current checkout, mounted read-only; only a changed
 Dockerfile needs `make prepare`. The Android build (`android-build`) is online and fetches its
 Gradle and cargo dependencies into `build/android-build`.
@@ -534,10 +532,7 @@ Gradle and cargo dependencies into `build/android-build`.
 There are no other targets (no `ui-test-all`, no npm). Details: [testing](../testing/README.md),
 [Docker](../testing/docker.md), [CI](../development/ci-matrix.md).
 
-Docker quality and test targets also work from a linked Git worktree. `docker-local.py` mounts the
-main checkout's git metadata read-only at the path referenced by the worktree, so history and batch
-checks keep working without a manual Compose override. A `--shared` clone still needs a normal
-local clone (`git clone --no-local`) under `/tmp/ai`, because its object alternates are unavailable.
+See [Docker checks in linked worktrees](../testing/docker.md#linked-worktrees).
 
 Rust tests run with the crate directory as their working directory. Repository-local test
 artifacts must derive the root `build/` path from `CARGO_MANIFEST_DIR`; `current_dir()/build`
@@ -640,8 +635,7 @@ Unused-public analysis includes tests. A new real API call in a regression can r
 `hawk.toml` dead-public expectation; remove that stale marker in the same change instead of
 replacing it with an allow or weakening the analysis.
 
-`tests/scripts/rust-check.sh` dispatches one stage per invocation. Run separate commands for
-multiple stages: trailing stage names are currently ignored and do not establish those checks ran.
+See [Docker check stage dispatch](../testing/docker.md#linked-worktrees).
 
 ## Rules for agents
 
