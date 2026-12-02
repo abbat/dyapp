@@ -27,6 +27,10 @@ Native iOS CI compiles and runs these tests. macOS uses the shared Rust desktop 
 
 ## Deterministic tests
 
+A native media fetch holds the `ChatSession` mutex. While a controlled response is paused,
+inspect or change durable state through a separate `Store`. Calling another method on the same
+session would wait for the fetch that the test is holding open.
+
 For filtered Rust runs, verify that the final result names the expected tests and reports a
 nonzero count. When builds share a target cache, also verify the source revision and selected
 test inventory. An empty selection calls for checking the filter and build inputs.
