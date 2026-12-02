@@ -299,23 +299,12 @@ async fn sync_linked_likes(
         .interact(from_mut(&mut bob.node), group_id, Kind::Like, &SEAL)
         .await
         .unwrap();
-    alice_session
-        .receive(from_mut(&mut alice.node), &alice.device_key, linked, &SEAL)
-        .await
-        .unwrap();
+    finality::receive((&mut *alice_session, &mut *alice), linked).await;
     alice_session
         .interact(from_mut(&mut alice.node), group_id, Kind::Like, &SEAL)
         .await
         .unwrap();
-    laptop_session
-        .receive(
-            from_mut(&mut laptop.node),
-            &laptop.device_key,
-            linked,
-            &SEAL,
-        )
-        .await
-        .unwrap();
+    finality::receive((&mut *laptop_session, &mut *laptop), linked).await;
     let message = finality::assert_open_history(alice_session, laptop_session, &bob_owner);
     Box::pin(finality::sync_block(
         (&mut *alice_session, &mut *alice),
@@ -329,15 +318,7 @@ async fn sync_linked_likes(
         .interact(from_mut(&mut alice.node), group_id, Kind::Unlike, &SEAL)
         .await
         .unwrap();
-    laptop_session
-        .receive(
-            from_mut(&mut laptop.node),
-            &laptop.device_key,
-            linked,
-            &SEAL,
-        )
-        .await
-        .unwrap();
+    finality::receive((&mut *laptop_session, &mut *laptop), linked).await;
     finality::assert_unmatched_history_erased(
         [alice_session, laptop_session],
         &bob_owner,

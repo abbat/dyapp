@@ -42,15 +42,7 @@ pub(super) async fn sync_block(
         .join_own_devices(from_mut(&mut source.node), &linked[0], 1_000_000, &SEAL)
         .await
         .unwrap());
-    receiver
-        .receive(
-            from_mut(&mut destination.node),
-            &destination.device_key,
-            linked,
-            &SEAL,
-        )
-        .await
-        .unwrap();
+    receive((&mut *receiver, &mut *destination), linked).await;
     assert_eq!(receiver.own_group().unwrap(), sender.own_group().unwrap());
 
     for blocked in [true, false] {
@@ -65,20 +57,24 @@ pub(super) async fn sync_block(
             .unwrap();
         assert_eq!(sender.store().blocked(peer).unwrap(), blocked);
         assert_ne!(receiver.store().blocked(peer).unwrap(), blocked);
-        receiver
-            .receive(
-                from_mut(&mut destination.node),
-                &destination.device_key,
-                linked,
-                &SEAL,
-            )
-            .await
-            .unwrap();
+        receive((&mut *receiver, &mut *destination), linked).await;
         assert_eq!(receiver.store().blocked(peer).unwrap(), blocked);
         for session in [&*sender, &*receiver] {
             assert!(session.store().chat_message(message).unwrap().is_some());
         }
     }
+}
+
+pub(super) async fn receive((session, person): DeviceSession<'_>, profiles: &[VerifiedProfile]) {
+    session
+        .receive(
+            from_mut(&mut person.node),
+            &person.device_key,
+            profiles,
+            &SEAL,
+        )
+        .await
+        .unwrap();
 }
 
 pub(super) fn assert_unmatched_history_erased(
