@@ -101,7 +101,9 @@ These rules apply to every new or modified test:
   tests cannot rely on another fixture changing that global. The native linked-device fixture
   initializes this explicitly before creating clients; a mismatch rejects replica candidates and
   can look like an unrelated mailbox `NotFound` error.
-- Advance steps on actual completion callbacks, readiness signals or state transitions. Register
+- Advance steps on actual completion callbacks, readiness signals or state transitions. The iOS
+  withdrawal test waits for the draft-saved status before toggling publication consent, since
+  saving resets both confirmation switches. Register
   listeners before triggering the action. Do not use `sleep`, arbitrary delays, extra retries or
   larger timeouts to hide races; add an observable readiness signal when one is missing.
 - A deadline bounds failure; its expiry must never mean success or readiness. Give each step or
