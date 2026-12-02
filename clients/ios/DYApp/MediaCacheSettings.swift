@@ -21,6 +21,7 @@ struct PhotoDownloadSection: View {
         @Environment(\.sizeCategory) private var sizeCategory
     #endif
     @State private var mode: ChatPhotoDownload?
+    @State private var choosingPolicy = false
     @State private var busy = false
     @State private var failed = false
 
@@ -28,10 +29,8 @@ struct PhotoDownloadSection: View {
         Section {
             Text("photos.mode").font(.caption).accessibilityIdentifier("photo-download-section")
             if let mode {
-                Menu {
-                    policyAction(.byNetwork, selected: mode, id: "photo-policy-by-network")
-                    policyAction(.always, selected: mode, id: "photo-policy-always")
-                    policyAction(.onTap, selected: mode, id: "photo-policy-on-tap")
+                Button {
+                    choosingPolicy.toggle()
                 } label: {
                     HStack {
                         Text(policyLabel(mode)).fixedSize(horizontal: false, vertical: true)
@@ -44,6 +43,11 @@ struct PhotoDownloadSection: View {
                 #if DEBUG && IOS_UI_FIXTURES
                     .modifier(PhotoPolicyEvidence(sizeCategory: sizeCategory))
                 #endif
+                if choosingPolicy {
+                    policyAction(.byNetwork, selected: mode, id: "photo-policy-by-network")
+                    policyAction(.always, selected: mode, id: "photo-policy-always")
+                    policyAction(.onTap, selected: mode, id: "photo-policy-on-tap")
+                }
                 Text("photos.retention").font(.caption)
             } else if failed {
                 Text("profile.photoFailed").font(.caption)
@@ -67,6 +71,7 @@ struct PhotoDownloadSection: View {
         _ choice: ChatPhotoDownload, selected: ChatPhotoDownload, id: String
     ) -> some View {
         Button {
+            choosingPolicy = false
             if choice != selected { save(choice) }
         } label: {
             if choice == selected {

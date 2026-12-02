@@ -72,7 +72,8 @@ extension ChatsUITests {
         XCTAssertTrue(retention.exists)
         reveal(policy, in: app, above: true, fullyVisible: true)
         policy.tap()
-        let onTap = app.buttons["photo-policy-on-tap"].firstMatch
+        let choice = app.buttons["photo-policy-on-tap"].firstMatch
+        let onTap = reveal(choice, in: app, fullyVisible: true)
         guard ready(onTap) else { return }
         onTap.tap()
         waitForOnTapPhotoPolicy(openPhotoDownloadPicker(in: app))
