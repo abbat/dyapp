@@ -24,6 +24,8 @@ class SearchTests {
     @get:Rule
     val rules: RuleChain = RuleChain.outerRule(lockChoice(skipped = true)).around(compose)
 
+    private fun searched() = compose.searched(compose.activity)
+
     private fun string(id: Int) = compose.activity.getString(id)
 
     private fun click(tag: String) = compose.onNodeWithTag(tag).performScrollTo().performClick()
@@ -34,7 +36,7 @@ class SearchTests {
         compose.onNodeWithTag("nav-search").performClick()
         compose.onNodeWithTag("search-status").assertTextEquals(string(R.string.search_idle))
         click("run-search")
-        check(compose.searched(compose.activity) == string(R.string.search_not_connected)) { "status ${compose.texts("search-status")}" }
+        check(searched() == string(R.string.search_not_connected)) { "status ${compose.texts("search-status")}" }
         compose.onNodeWithTag("search-retry").assertTextEquals(string(R.string.search_retry))
         click("search-open-network")
         compose.onNodeWithTag("network-seeds").assertExists()
@@ -73,12 +75,12 @@ class SearchTests {
             compose.onNodeWithTag("search-age-min").performScrollTo().performTextInput("30")
             compose.onNodeWithTag("search-age-max").performScrollTo().performTextInput("20")
             click("run-search")
-            check(compose.searched(compose.activity) == string(R.string.search_age_invalid)) { "status ${compose.texts("search-status")}" }
+            check(searched() == string(R.string.search_age_invalid)) { "status ${compose.texts("search-status")}" }
             compose.onNodeWithTag("search-age-max").performScrollTo().performTextReplacement("60")
             compose.onNodeWithTag("search-height-min").performScrollTo().performTextInput("190")
             compose.onNodeWithTag("search-height-max").performScrollTo().performTextInput("170")
             click("run-search")
-            check(compose.searched(compose.activity) == string(R.string.search_height_invalid)) { "status ${compose.texts("search-status")}" }
+            check(searched() == string(R.string.search_height_invalid)) { "status ${compose.texts("search-status")}" }
             compose.onNodeWithTag("search-height-max").performScrollTo().performTextReplacement("200")
             scaleFiltersOpenFromTheExpander()
             click("search-country")
@@ -111,7 +113,7 @@ class SearchTests {
         compose.onNodeWithTag("nav-search").performClick()
         click("search-mutual")
         click("run-search")
-        check(compose.searched(compose.activity) == string(R.string.search_mutual_unavailable)) { "status ${compose.texts("search-status")}" }
+        check(searched() == string(R.string.search_mutual_unavailable)) { "status ${compose.texts("search-status")}" }
         compose.onNodeWithTag("search-retry").assertDoesNotExist()
         compose.openProfileEditor()
         compose.onNodeWithTag("birth-year").performScrollTo().performTextInput("1990")
@@ -134,7 +136,7 @@ class SearchTests {
             compose.activateLocalNode()
             compose.onNodeWithTag("nav-search").performClick()
             click("run-search")
-            check(compose.searched(compose.activity) == string(R.string.search_empty)) { "status ${compose.texts("search-status")}" }
+            check(searched() == string(R.string.search_empty)) { "status ${compose.texts("search-status")}" }
             val failures = compose.textsIn("search-failures")
             compose.onNodeWithTag("result-1").assertDoesNotExist()
             check(string(R.string.search_failure_invalid) in failures) { "failures $failures" }
