@@ -179,6 +179,51 @@ pub fn profile_acceptable(bytes: &[u8], kind: ProfileImage) -> bool {
     }
 }
 
+/// Decode a received profile original into opaque RGBA for native presentation.
+///
+/// # Errors
+/// Rejects invalid JPEG framing, oversized decoded frames and codec failures.
+pub fn decode_profile_original(bytes: &[u8]) -> Result<Rgba, PhotoError> {
+    const DISPLAY_SIDE: u16 = 2048;
+    const DISPLAY_BUFFER_BYTES: usize = DISPLAY_SIDE as usize * DISPLAY_SIDE as usize * 4;
+    if !profile_acceptable(bytes, ProfileImage::Original) {
+        return Err(failed("invalid profile original"));
+    }
+    std::panic::catch_unwind(|| {
+        let (width, height) = frame_size(bytes)?;
+        let mut decoder = Decoder::new(bytes);
+        decoder.set_max_decoding_buffer_size(DISPLAY_BUFFER_BYTES);
+        let (width, height) = if width.max(height) <= u32::from(DISPLAY_SIDE) {
+            (width, height)
+        } else {
+            // The decoder rounds up to a supported IDCT scale. Request half the display
+            // limit so the next supported step can still fit the bounded output frame.
+            let (w, h) = fit(width, height, u32::from(DISPLAY_SIDE / 2));
+            let (w, h) = decoder
+                .scale(
+                    u16::try_from(w).map_err(|_| failed("invalid display width"))?,
+                    u16::try_from(h).map_err(|_| failed("invalid display height"))?,
+                )
+                .map_err(|error| PhotoError::Codec(error.to_string()))?;
+            (u32::from(w), u32::from(h))
+        };
+        let frame = decode_pixels(decoder, width, height)?;
+        let (target_width, target_height) = fit(width, height, u32::from(DISPLAY_SIDE));
+        if (width, height) == (target_width, target_height) {
+            return Ok(frame);
+        }
+        let source = image::RgbaImage::from_raw(width, height, frame.pixels)
+            .ok_or_else(|| failed("invalid profile pixel buffer"))?;
+        let pixels = imageops::resize(&source, target_width, target_height, FilterType::Triangle);
+        Ok(Rgba {
+            width: target_width,
+            height: target_height,
+            pixels: pixels.into_raw(),
+        })
+    })
+    .unwrap_or_else(|_| Err(failed("decoder panic")))
+}
+
 /// Decode a peer preview with 24 KiB input, 320 px sides and a 1 MiB decoder allocation limit.
 ///
 /// # Errors
@@ -265,6 +310,10 @@ fn complete_frame(size: Option<(u32, u32)>, scan: &[u8]) -> Result<(u32, u32), P
 fn decode(bytes: &[u8], width: u32, height: u32) -> Result<Rgba, PhotoError> {
     let mut decoder = Decoder::new(bytes);
     decoder.set_max_decoding_buffer_size(MAX_ALLOC);
+    decode_pixels(decoder, width, height)
+}
+
+fn decode_pixels(mut decoder: Decoder<&[u8]>, width: u32, height: u32) -> Result<Rgba, PhotoError> {
     let buffer = decoder
         .decode()
         .map_err(|error| PhotoError::Codec(error.to_string()))?;

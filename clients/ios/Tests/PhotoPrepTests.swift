@@ -70,7 +70,13 @@ final class PhotoPrepTests: XCTestCase {
         let png = try PhotoPrep.samplePNG(width: 8, height: 8, red: 1, alpha: 1)
         XCTAssertNil(fullPhotoImage(png))
         XCTAssertNotNil(fullPhotoImage(png, allowPNG: true))
-        XCTAssertNotNil(fullPhotoImage(try PhotoPrep.prepare(png).full))
+        let original = try PhotoPrep.prepare(png).full
+        let frame = try decodeProfileOriginal(bytes: original)
+        XCTAssertEqual(frame.width, 8)
+        XCTAssertEqual(frame.height, 8)
+        XCTAssertEqual(frame.pixels.count, 8 * 8 * 4)
+        XCTAssertNotNil(previewImage(frame))
+        XCTAssertThrowsError(try decodeProfileOriginal(bytes: png))
     }
 
     func testRawPixelRendererRequiresExactFrameLength() {

@@ -62,6 +62,24 @@ pub fn check_preview(bytes: Vec<u8>) -> Result<Rgba, CoreError> {
         .map_err(failed)
 }
 
+/// Decode a received profile JPEG to bounded opaque RGBA.
+///
+/// # Errors
+/// Returns an error when the original cannot be safely decoded.
+#[uniffi::export]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI lifts owned arguments across the native language boundary"
+)]
+pub fn decode_profile_original(bytes: Vec<u8>) -> Result<Rgba, CoreError> {
+    let decoded = photo::decode_profile_original(&bytes).map_err(failed)?;
+    Ok(Rgba {
+        width: decoded.width,
+        height: decoded.height,
+        pixels: decoded.pixels,
+    })
+}
+
 /// Report metered or unknown network state; platform adapters own this report.
 #[uniffi::export]
 pub fn set_network_metered(metered: bool) {

@@ -53,8 +53,7 @@ struct DecodedPhoto: @unchecked Sendable {
     let image: Image?
 }
 
-/// Decodes core-validated originals at up to 2048 px on the long side.
-/// Profile originals use JPEG. Chat originals may also use PNG.
+/// Decodes core-validated chat originals at up to 2048 px on the long side.
 func fullPhotoImage(_ bytes: Data, allowPNG: Bool = false) -> Image? {
     let options =
         [
@@ -161,7 +160,7 @@ final class PeerPhotos: ObservableObject {
         fetched += 1
     }
 
-    /// Only core-checked thumbnails or bounded native decoding reach the current presentation.
+    /// Only bounded core-decoded pixels reach the current presentation.
     func decoded(_ hash: Data?, full: Bool) async -> Image? {
         guard let hash, !hash.isEmpty, let worker = await currentWorker(), worker.owner == owner
         else { return nil }
@@ -169,7 +168,10 @@ final class PeerPhotos: ObservableObject {
             guard let bytes = try? worker.searcher.peerPhoto(hash: hash) else {
                 return DecodedPhoto(image: nil)
             }
-            if full { return DecodedPhoto(image: fullPhotoImage(bytes)) }
+            if full {
+                let frame = try? decodeProfileOriginal(bytes: bytes)
+                return DecodedPhoto(image: frame.flatMap(previewImage))
+            }
             return DecodedPhoto(image: (try? checkPreview(bytes: bytes)).flatMap(previewImage))
         }
         guard worker.owner == owner, !Task.isCancelled else { return nil }

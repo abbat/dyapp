@@ -163,7 +163,10 @@ pub use photo_prepare::{
     PhotoDecodePlan, PhotoPreparationError, PhotoPurpose, PreparedPhotoData,
 };
 mod preview;
-pub use preview::{check_preview, make_preview, network_metered, set_network_metered, Rgba};
+pub use preview::{
+    check_preview, decode_profile_original, make_preview, network_metered, set_network_metered,
+    Rgba,
+};
 mod strip;
 pub use strip::strip_metadata;
 

@@ -1,4 +1,26 @@
-use super::{profile_acceptable, ProfileImage};
+use super::{decode_profile_original, profile_acceptable, ProfileImage};
+
+#[test]
+fn original_decode_bounds_the_rgba_frame() {
+    for (width, height) in [(4096, 32), (32, 4096), (17_000, 128)] {
+        let source = image::RgbImage::from_pixel(width, height, image::Rgb([30, 60, 90]));
+        let mut jpeg = Vec::new();
+        image::codecs::jpeg::JpegEncoder::new(&mut jpeg)
+            .encode_image(&source)
+            .unwrap();
+        let decoded = decode_profile_original(&jpeg).unwrap();
+        assert!((1..=2048).contains(&decoded.width.max(decoded.height)));
+        assert_eq!(decoded.width > decoded.height, width > height);
+        let (rgba, remainder) = decoded.pixels.as_chunks::<4>();
+        assert_eq!(remainder, &[] as &[u8]);
+        assert!(rgba.iter().all(|pixel| pixel[3] == 255));
+        assert_eq!(
+            decoded.pixels.len(),
+            (decoded.width * decoded.height * 4) as usize
+        );
+    }
+    assert!(decode_profile_original(&frame(4096, 32)).is_err());
+}
 
 /// A framing-only witness: dimension admission must not allocate or decode the claimed pixels.
 fn frame(width: u16, height: u16) -> Vec<u8> {

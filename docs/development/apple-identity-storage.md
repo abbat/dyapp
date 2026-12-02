@@ -158,7 +158,8 @@ actual step reacquires protection and cannot recreate a removed identity, while 
 do not prevent switching or removal. Peer-photo cache preparation now runs on native IO, with one
 shared pending preparation per exact slot and Peer ID. Readers await that preparation; identity
 changes retire its presentation owner, clear the old cache and ignore late completion. Fetch/decode
-results cannot refresh a successor identity. The iOS RGBA renderer checks dimensions and exact
+results cannot refresh a successor identity. The peer gallery decodes thumbnails and profile
+originals through Rust on its blocking queue. The iOS RGBA renderer checks dimensions and exact
 byte count before handing a frame to Core Graphics. Search-screen selection compares slot and Peer ID;
 each submission has a distinct presentation ticket. Root identity changes retire pending search
 results and announcements immediately, while admitted native work finishes normally. Search-worker
