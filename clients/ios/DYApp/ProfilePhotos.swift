@@ -84,11 +84,14 @@ func stickerImage(width: UInt32, height: UInt32, pixels: Data) -> Image? {
 private func rgbaImage(width: UInt32, height: UInt32, pixels: Data, alpha: CGImageAlphaInfo)
     -> Image?
 {
-    guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+    let (rowBytes, rowOverflow) = Int(width).multipliedReportingOverflow(by: 4)
+    let (imageBytes, imageOverflow) = rowBytes.multipliedReportingOverflow(by: Int(height))
+    guard width > 0, height > 0, !rowOverflow, !imageOverflow, pixels.count == imageBytes,
+        let space = CGColorSpace(name: CGColorSpace.sRGB),
         let provider = CGDataProvider(data: pixels as CFData),
         let image = CGImage(
             width: Int(width), height: Int(height), bitsPerComponent: 8,
-            bitsPerPixel: 32, bytesPerRow: Int(width) * 4, space: space,
+            bitsPerPixel: 32, bytesPerRow: rowBytes, space: space,
             bitmapInfo: CGBitmapInfo(rawValue: alpha.rawValue),
             provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
     else { return nil }

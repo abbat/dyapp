@@ -73,6 +73,13 @@ final class PhotoPrepTests: XCTestCase {
         XCTAssertNotNil(fullPhotoImage(try PhotoPrep.prepare(png).full))
     }
 
+    func testRawPixelRendererRequiresExactFrameLength() {
+        XCTAssertNotNil(stickerImage(width: 2, height: 1, pixels: Data(repeating: 255, count: 8)))
+        XCTAssertNil(stickerImage(width: 2, height: 1, pixels: Data(repeating: 255, count: 7)))
+        XCTAssertNil(stickerImage(width: 2, height: 1, pixels: Data(repeating: 255, count: 9)))
+        XCTAssertNil(stickerImage(width: .max, height: .max, pixels: Data()))
+    }
+
     func testCoreCodesPickTheirText() {
         XCTAssertEqual(
             photoErrorKey(CoreError.Failed(message: "photoRefused")), "profile.photoRefused")
