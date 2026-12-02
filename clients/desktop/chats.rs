@@ -699,10 +699,12 @@ pub mod commands {
         let passed = crate::notify::around_pass(app, &dir, &identity, || {
             tauri::async_runtime::block_on(async {
                 if let Some(id) = publication.filter(|_| !stop()) {
-                    let _ = crate::profile::publish_confirmed(&root, &dir, &identity, &device, id)
-                        .await;
+                    let _ = Box::pin(crate::profile::publish_confirmed(
+                        &root, &dir, &identity, &device, id,
+                    ))
+                    .await;
                 }
-                super::receive(&cache, &root, &dir, &identity, &device, stop).await
+                Box::pin(super::receive(&cache, &root, &dir, &identity, &device, stop)).await
             })
         });
         super::own::wipe_if_revoked(app, &dir, &passed);

@@ -168,7 +168,8 @@ published and a notice explains how to return. `profile-dark`: the same screen i
 
 The native editor records the reviewed draft before proof and shows **Cancel pending publication**
 for a saved job before dispatch. Reopening an identity resumes its saved job in the background.
-Cancelling proof also retires the confirmed job.
+Cancelling proof also retires the confirmed job. Desktop runs publication and mailbox catch-up
+on its blocking worker and puts their larger async futures on the heap.
 If cancellation is refused, the editor refreshes availability and preserves unsaved fields.
 
 | Control | ID | Notes |
