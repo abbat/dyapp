@@ -346,16 +346,7 @@ extension ProfileUITests {
         createIdentity(app)
         connectLocalNode(app)
         openProfile(app)
-        let save = reveal(app.buttons["profile-save"], in: app)
-        guard ready(save) else { return }
-        save.tap()
-        let saved = app.staticTexts["profile-status"]
-        let saveCompleted = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "exists == true AND label == %@", "Draft saved"), object: saved)
-        guard XCTWaiter.wait(for: [saveCompleted], timeout: 30) == .completed else {
-            XCTFail("Draft save did not complete before publication consent")
-            return
-        }
+        guard saveDraftBeforePublication(app) else { return }
         publish(app)
         XCTAssertTrue(
             reveal(

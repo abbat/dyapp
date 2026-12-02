@@ -126,6 +126,21 @@ func flip(_ toggle: XCUIElement, in app: XCUIApplication, above: Bool = false) {
     _ = setSwitch(toggle, value: value == "0" ? "1" : "0", in: app, above: above)
 }
 
+/// Draft save clears consent, so wait for the successful save status before tapping switches.
+@MainActor
+func saveDraftBeforePublication(_ app: XCUIApplication) -> Bool {
+    let save = reveal(app.buttons["profile-save"], in: app)
+    guard ready(save) else { return false }
+    save.tap()
+    let status = app.staticTexts["profile-status"]
+    let saved = XCTNSPredicateExpectation(
+        predicate: NSPredicate(format: "exists == true AND label == %@", "Draft saved"),
+        object: status)
+    let result = XCTWaiter.wait(for: [saved], timeout: 30)
+    XCTAssertEqual(result, .completed, "Draft save did not complete before publication consent")
+    return result == .completed
+}
+
 /// Confirm the required state, observe each completion, then start proof and publication.
 @MainActor
 func publish(_ app: XCUIApplication) {
