@@ -10,6 +10,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -38,7 +40,14 @@ internal fun ClientDiagnostics(active: Opened.Ready) {
     DiagnosticMetric(R.string.diagnostics_sent, snapshot?.sent)
     DiagnosticMetric(R.string.diagnostics_storage, snapshot?.storage)
     if (loading) LinearProgressIndicator()
-    Button(onClick = { revision++ }, enabled = !loading) {
+    Button(
+        onClick = {
+            loading = true
+            revision++
+        },
+        modifier = Modifier.testTag("diagnostics-refresh"),
+        enabled = !loading,
+    ) {
         Text(stringResource(R.string.diagnostics_refresh))
     }
 }
