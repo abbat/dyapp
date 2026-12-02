@@ -169,12 +169,14 @@ final class ChatFeed: ObservableObject {
         guard case .success(let pending) = await call(context, { try $0.pendingPublicationId() })
         else { return nil }
         guard let id = pending else {
-            return try? await call(context, { try $0.resumeProfilePublication() }).get()
+            let result = await call(context) { try $0.resumeProfilePublication() }
+            return try? result.get()
         }
         guard await ProfileSolveSession.completeSavedProof(id: id, for: context.identity),
             isCurrent(context), !Task.isCancelled
         else { return nil }
-        return try? await call(context, { try $0.publishConfirmedProfile(id: id) }).get()
+        let result = await call(context) { try $0.publishConfirmedProfile(id: id) }
+        return try? result.get()
     }
 
     /// Runs a blocking chat call off the main actor.

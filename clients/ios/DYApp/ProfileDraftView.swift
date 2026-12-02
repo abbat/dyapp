@@ -136,7 +136,6 @@ struct ProfileDraftView: View {
 
     private var editorIdentity: String { candidate.location.marker + ":" + peerId }
     private var hasSavedDraft: Bool { savedDraft != nil }
-
     private var hasUnsavedEdits: Bool {
         values != savedValues || country != savedCountry || birthYear != savedBirthYear
             || birthMonth != savedBirthMonth || birthDay != savedBirthDay

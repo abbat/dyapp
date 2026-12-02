@@ -563,7 +563,9 @@ A further restart checks that the journal has no retryable job and the accepted 
 
 The iOS publication restart test refuses dispatch after saving the actual reviewed job. Relaunch
 clears the fixture refusal, and the foreground worker produces the signed readback without another
-confirmation. The readback renders the public preview rows from the accepted snapshot.
+confirmation. A separate iOS journey waits until the proof cursor advances under an unreachable test
+target, terminates the app, and checks for version-one signed readback on the same identity at the
+fixture node's normal target. The readback renders the public preview rows from the accepted snapshot.
 The accepted version stays visible while later edits are pending, including after a local save.
 The Hide action clears the accepted readback.
 

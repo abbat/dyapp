@@ -400,7 +400,7 @@ extension ProfileUITests {
             XCTWaiter().wait(for: [enabled], timeout: 30), .completed, element.debugDescription)
     }
 
-    private func connectLocalNode(_ app: XCUIApplication) {
+    func connectLocalNode(_ app: XCUIApplication) {
         openNetwork(app)
         XCTAssertEqual(
             XCTWaiter.wait(
@@ -431,7 +431,7 @@ extension ProfileUITests {
         next.tap()
     }
 
-    private func openProfile(_ app: XCUIApplication) {
+    func openProfile(_ app: XCUIApplication) {
         // The form creates rows lazily: the save button is off screen, the first field is not.
         if app.descendants(matching: .any)["profile-field-gender"].waitForExistence(timeout: 5) {
             return
@@ -444,13 +444,13 @@ extension ProfileUITests {
     }
 
     // Every launch starts with the app lock skipped, so the start screen renders.
-    private func unlockedApp() -> XCUIApplication {
+    func unlockedApp() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)"]
         return app
     }
 
-    private func createIdentity(_ app: XCUIApplication) {
+    func createIdentity(_ app: XCUIApplication) {
         let create = app.buttons["identity-create"]
         XCTAssertTrue(create.waitForExistence(timeout: 10), app.debugDescription)
         if create.exists { create.tap() }

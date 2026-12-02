@@ -19,6 +19,20 @@ final class ProfileSolveSession: @unchecked Sendable {
         self.solver = solver
     }
 
+    static func completeSavedProof(id: Data, for identity: ChatIdentity) async -> Bool {
+        let session = await IdentityIO.performBlocking {
+            try? RustBridge.profileSolveSession(for: identity.candidate, peerId: identity.peerId)
+        }
+        guard let session else { return false }
+        while !Task.isCancelled {
+            guard case .progress(let progress) = await session.runSavedStep(id: id),
+                !progress.cancelled
+            else { return false }
+            if progress.solved { return !Task.isCancelled }
+        }
+        return false
+    }
+
     func runStep(attested: Bool) async -> ProfileWorkAttempt {
         await run { try $0.runStep(attested: attested) }
     }
@@ -41,20 +55,6 @@ final class ProfileSolveSession: @unchecked Sendable {
                 return .failed
             }
         }
-    }
-
-    static func completeSavedProof(id: Data, for identity: ChatIdentity) async -> Bool {
-        let session = await IdentityIO.performBlocking {
-            try? RustBridge.profileSolveSession(for: identity.candidate, peerId: identity.peerId)
-        }
-        guard let session else { return false }
-        while !Task.isCancelled {
-            guard case .progress(let progress) = await session.runSavedStep(id: id),
-                !progress.cancelled
-            else { return false }
-            if progress.solved { return !Task.isCancelled }
-        }
-        return false
     }
 
     func cancel() {

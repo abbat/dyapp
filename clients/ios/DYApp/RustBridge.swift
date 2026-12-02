@@ -32,6 +32,14 @@ enum RustBridge {
         return UUID(uuidString: String(argument.dropFirst("--ui-test-slot-root=".count)))
     }
 
+    static var refuseTestPublication: Bool {
+        #if DEBUG
+            ProcessInfo.processInfo.arguments.contains("--ui-test-fail-publish")
+        #else
+            false
+        #endif
+    }
+
     /// Resolve the saved selection without creating a replacement identity.
     static func identityState() throws -> IdentityResolution {
         #if DEBUG
@@ -39,7 +47,9 @@ enum RustBridge {
             // The profile proof is lowered with the node's minimum: the full one can outlast a test's wait.
             if uiTestSlotID != nil {
                 setTestNodeIdPowBits(bits: 8)
-                setTestProfilePowBits(bits: 4)
+                let holdProof = ProcessInfo.processInfo.arguments.contains(
+                    "--ui-test-hold-profile-proof")
+                setTestProfilePowBits(bits: holdProof ? 257 : 4)
             }
             try seedUITestIdentity()
         #endif
@@ -196,14 +206,6 @@ enum RustBridge {
                 root: directory(), candidate: candidate, peerId: peerId, key: key
             ).save(draft)
         }
-    }
-
-    static var refuseTestPublication: Bool {
-        #if DEBUG
-            ProcessInfo.processInfo.arguments.contains("--ui-test-fail-publish")
-        #else
-            false
-        #endif
     }
 
     /// Save this owner's review only when its saved public fields still match the editor.

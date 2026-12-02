@@ -143,7 +143,7 @@ struct ProfileProofControls: View {
             return
         }
         switch start {
-        case .confirmed(let opened, let id):
+        case let .confirmed(opened, id):
             session = opened
             await runSteps(opened, id: id, in: expectedOpening)
 
