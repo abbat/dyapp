@@ -24,6 +24,7 @@ such a resource must also return or store the guard; dropping it removes the dir
 when the test fails. Do not create parallel `temp_*` helpers or ad hoc paths under `build/` or the
 system temporary directory.
 Native iOS CI compiles and runs these tests. macOS uses the shared Rust desktop tests.
+The iOS chat fixture confirms its owner profile before running proof and publishes the same job ID.
 
 ## Core and platform test fixtures
 

@@ -189,16 +189,18 @@
                     registry: RustBridge.identityStore().registry,
                     id: candidate.location.marker, expectedPeer: peer)
                 try activateLocalNode(checker)
+                let owner = ChatIdentity(candidate: candidate, peerId: peer)
+                let id = try RustBridge.confirmProfilePublication(
+                    for: owner, expected: draft, attested: true)
                 try RustBridge.withIdentity(candidate, peerId: peer) { dir, key in
                     let solver = try ProfileSolve(dir: dir, key: key)
                     try retrying("owner profile proof") {
-                        guard try solver.runStep(attested: true).solved else {
+                        guard try solver.runSavedStep(id: id).solved else {
                             throw CocoaError(.fileReadNoSuchFile)
                         }
                     }
                 }
-                let published = try RustBridge.publishProfile(
-                    for: candidate, peerId: peer, attested: true)
+                let published = try RustBridge.publishProfile(for: owner, id: id)
                 guard !published.pending else { throw CocoaError(.fileWriteUnknown) }
             }
         #endif
