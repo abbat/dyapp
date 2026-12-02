@@ -79,6 +79,7 @@ fn check_status_log(path: &str, service: &Service) {
 
 mod deny_media;
 mod groups;
+mod log_redaction;
 mod repair;
 mod replica_mutants;
 mod republish;

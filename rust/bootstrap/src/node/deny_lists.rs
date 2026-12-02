@@ -1,8 +1,8 @@
 //! Keep signature validation separate from atomic local deny reload and purge.
 use super::{DenyStore, HashSet, PeerId, PoisonError, Service, SignedRecord};
 
-fn invalid_signature(peer: &PeerId) {
-    tracing::warn!(%peer, "deny list with a bad signature dropped");
+pub(super) fn invalid_signature(_peer: &PeerId) {
+    tracing::warn!("deny list with a bad signature dropped");
 }
 
 /// Stores a received deny list only when the sending node signed it.
@@ -11,14 +11,14 @@ pub(super) fn keep(deny: &DenyStore, peer: &PeerId, record: &SignedRecord, now: 
         return invalid_signature(peer);
     };
     match deny.keep_received_at(&peer.to_string(), list.time, record, now) {
-        Ok(true) => received(peer, list.entries.len()),
+        Ok(true) => received(list.entries.len()),
         Ok(false) => {}
-        Err(error) => tracing::error!(%peer, %error, "deny list not stored"),
+        Err(error) => tracing::error!(%error, "deny list not stored"),
     }
 }
 
-fn received(peer: &PeerId, entries: usize) {
-    tracing::info!(%peer, entries, "deny list received");
+fn received(entries: usize) {
+    tracing::info!(entries, "deny list received");
 }
 
 fn hash(entry: &str) -> Option<Vec<u8>> {
@@ -45,7 +45,7 @@ fn purge(service: &Service, entries: &HashSet<String>) -> bool {
             continue;
         };
         if let Err(error) = media.purge(&hash) {
-            tracing::error!(hash = %entry, %error, "deny-listed media not purged");
+            tracing::error!(%error, "deny-listed media not purged");
             purged = false;
         }
     }

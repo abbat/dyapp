@@ -17,17 +17,15 @@ const MAX_LOGGED_VERSION: usize = 80;
 /// Disconnects a peer of another network (ADR 0017): identify and `AutoNAT` are the only protocols
 /// networks share. `dialed` is the address when this node dialled it, a seed or anchor of the
 /// wrong network.
-fn log_dialed_foreign(peer_id: PeerId, address: &Multiaddr, version: &str) {
+fn log_dialed_foreign(version: &str) {
     tracing::warn!(
-        %peer_id,
-        %address,
         ?version,
         "dialled a node of another network: check seeds and anchors"
     );
 }
 
-fn log_incoming_foreign(peer_id: PeerId, version: &str) {
-    tracing::debug!(%peer_id, ?version, "peer of another network dropped");
+fn log_incoming_foreign(version: &str) {
+    tracing::debug!(?version, "peer of another network dropped");
 }
 
 pub(super) fn drop_foreign(
@@ -37,10 +35,10 @@ pub(super) fn drop_foreign(
     version: &str,
 ) {
     let version = cut(version, MAX_LOGGED_VERSION);
-    if let Some(address) = dialed {
-        log_dialed_foreign(peer_id, address, version);
+    if dialed.is_some() {
+        log_dialed_foreign(version);
     } else {
-        log_incoming_foreign(peer_id, version);
+        log_incoming_foreign(version);
     }
     let _ = swarm.disconnect_peer_id(peer_id);
 }
@@ -180,7 +178,7 @@ fn prove_addresses(
         if dyapp_p2p_net::same_ip(remote, &address) {
             proved.push(address);
         } else if !admission.claims.claim(now, peer_id, address) {
-            tracing::debug!(%peer_id, "claimed address not queued for a probe");
+            tracing::debug!("claimed address not queued for a probe");
         }
     }
     proved

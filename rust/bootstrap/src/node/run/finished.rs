@@ -21,7 +21,7 @@ pub(super) fn store(
     }
     let Some(done) = done else {
         state.failed = state.failed.saturating_add(1);
-        tracing::error!(peer = %id, "store request panicked");
+        tracing::error!("store request panicked");
         return;
     };
     if stored::reply(

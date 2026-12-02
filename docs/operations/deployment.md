@@ -3,8 +3,9 @@
 ## Overview
 
 > ⚠️ **Not production-ready.** Chats are MLS-encrypted end to end, but calls are not encrypted
-> yet, a node sees metadata (mailbox, time, size bucket, sender IP), releases are not signed and
-> the code has had no outside security audit. The node checks Ed25519 signatures: the owner's on profiles, the
+> yet, a node sees metadata (mailbox, time, size bucket, sender IP), Windows and Apple packages
+> lack platform signatures, and the code has had no outside security audit. Release files and the
+> container image do carry signed build provenance. The node checks Ed25519 signatures: the owner's on profiles, the
 > sender's on envelopes and the device's on mailbox reads. See [Encryption & Security Status](../security/encryption.md).
 
 dyapp is **fully distributed** — each participant runs their own client. No central servers required (bootstrap servers are optional for peer discovery & message relay).
@@ -121,19 +122,52 @@ so until the first tag, build from a tagged commit with `make deb`.
 | Container image | `ghcr.io/abbat/dyappd:X.Y.Z` |
 
 Check the files and the image before installing; every one carries a signed build provenance
-attestation from this repository's `release.yml`:
+attestation from this repository's `release.yml`. After downloading the release files and
+checking their hashes, verify every artifact, including the SBOMs and checksum inventory:
 
 ```bash
 sha256sum -c SHA256SUMS
-gh attestation verify dyappd_X.Y.Z_amd64.deb --repo abbat/dyapp
-gh attestation verify dyapp_X.Y.Z_amd64.deb --repo abbat/dyapp
-gh attestation verify dyapp-X.Y.Z-x86_64-linux-gnu.tar.gz --repo abbat/dyapp
-gh attestation verify dyapp-X.Y.Z.spdx.json --repo abbat/dyapp
-gh attestation verify dyapp-X.Y.Z-x86_64-windows.zip --repo abbat/dyapp
-gh attestation verify dyapp-X.Y.Z-universal-macos-unsigned.zip --repo abbat/dyapp
-gh attestation verify dyapp-X.Y.Z-arm64-ios-unsigned.ipa --repo abbat/dyapp
+for file in \
+  dyappd_X.Y.Z_amd64.deb \
+  dyappd-X.Y.Z-x86_64-linux-gnu.tar.gz \
+  dyappd-X.Y.Z.spdx.json \
+  dyapp_X.Y.Z_amd64.deb \
+  dyapp-X.Y.Z-x86_64-linux-gnu.tar.gz \
+  dyapp-X.Y.Z.spdx.json \
+  dyapp-X.Y.Z-x86_64-windows.zip \
+  dyapp-X.Y.Z-android.apk \
+  dyapp-X.Y.Z-universal-macos-unsigned.zip \
+  dyapp-X.Y.Z-arm64-ios-unsigned.ipa \
+  SHA256SUMS
+do
+  gh attestation verify "$file" --repo abbat/dyapp
+done
 gh attestation verify oci://ghcr.io/abbat/dyappd:X.Y.Z --repo abbat/dyapp
 ```
+
+### Release approval and checklist
+
+A tag does not publish immediately. The `release - checklist` job requires a strict SemVer tag,
+the same version in every shipped package manifest, a changelog entry, green required CI checks
+on the tagged commit, and a successful manual dry-run of `release.yml` on that same commit. It
+writes JSON and Markdown reports listing every escape hatch since the previous release and every
+accepted C1/C2 risk. The protected `release` environment then requires the maintainer's approval
+of these reports before `release - publish` can start.
+
+The publish job creates attestations for the complete release inventory and the GHCR image, then
+runs `release-checklist.py attest` before creating the GitHub Release. Missing, additional or
+unattested files fail closed. The update feed is not a C9 release artifact: it is derived from
+attested packages and protected by the separate Pages trust boundary described below.
+
+#### Why
+
+The manual dry-run is the release rehearsal: it covers building and smoke-testing without using
+production signing or publishing. A separate test-signing/publication system was rejected as
+unnecessary infrastructure for the first release. Server-side environment approval, rather than
+tag creation or the earlier Android signing approval, is the final human gate because it occurs
+after all release checks and cannot be bypassed by an agent holding the same Git credentials.
+C9 covers downloadable Release files and the GHCR image; signing the Pages feed for clients would
+require a separate key-management and trust design and is not part of this release.
 
 The Linux client SBOM lists Rust packages from the separate `clients/linux` Cargo project.
 It does not inventory native system libraries such as WebKitGTK or Debian package dependencies.

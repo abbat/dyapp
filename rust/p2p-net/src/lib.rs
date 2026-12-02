@@ -762,8 +762,8 @@ pub fn join(swarm: &mut Swarm<Behaviour>, seeds: &[Multiaddr], cached: &[Multiad
         }
     }
     for seed in seeds {
-        if let Err(error) = swarm.dial(seed.clone()) {
-            tracing::warn!(%seed, %error, "seed not dialed");
+        if swarm.dial(seed.clone()).is_err() {
+            tracing::warn!("seed not dialed");
         }
     }
 }
@@ -859,7 +859,7 @@ fn route_ip_group(
         return false;
     };
     if routing_group_full(&usage, DISTINCT_GROUPS.load(Ordering::Relaxed)) {
-        tracing::debug!(%peer, %address, "routing table full for this IP group");
+        tracing::debug!("routing table full for this IP group");
         return false;
     }
     true
@@ -867,15 +867,15 @@ fn route_ip_group(
 
 fn has_routing_pow(peer: &PeerId) -> bool {
     if !id_has_pow(peer, id_pow_bits()) {
-        tracing::debug!(%peer, "peer ID without proof of work not routed");
+        tracing::debug!("peer ID without proof of work not routed");
         return false;
     }
     true
 }
 
-fn is_routable_address(peer: &PeerId, address: &Multiaddr) -> bool {
+fn is_routable_address(address: &Multiaddr) -> bool {
     if is_circuit(address) {
-        tracing::debug!(%peer, %address, "relay circuit not routed");
+        tracing::debug!("relay circuit not routed");
         return false;
     }
     true
@@ -887,7 +887,7 @@ fn admit(
     address: Multiaddr,
 ) -> bool {
     if !has_routing_pow(&peer)
-        || !is_routable_address(&peer, &address)
+        || !is_routable_address(&address)
         || !route_ip_group(kad, peer, &address)
     {
         return false;

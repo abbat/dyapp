@@ -9,6 +9,7 @@ const SCRIPTS: &[&str] = &[
     include_str!("criteria-popup.js"),
     include_str!("criteria-axe.js"),
     include_str!("criteria-modal.js"),
+    include_str!("criteria-preferences.js"),
     include_str!("common.js"),
     include_str!("safety-offline.js"),
     include_str!("dom.js"),

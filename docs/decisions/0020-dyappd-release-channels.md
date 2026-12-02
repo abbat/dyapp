@@ -39,5 +39,5 @@ Rejected for the first release:
 
 - Only `GITHUB_TOKEN` is needed: no outside account and no signing-key secret.
 - Anyone can rebuild the binary from the tag and compare (`tests/scripts/check-reproducible.py`).
-- A tag publishes immediately; a wrong release is fixed with a new version, not by replacing files.
+- A tag publishes only after the release checklist and protected-environment approval; a wrong release is fixed with a new version, not by replacing files.
 - A plain `vX.Y.Z` tag ties `dyappd` and the apps to one version line.

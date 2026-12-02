@@ -2,7 +2,7 @@
 
 use super::*;
 mod catch_up;
-mod events;
+pub(crate) mod events;
 mod finished;
 mod hangup;
 mod maintenance;

@@ -228,8 +228,9 @@ not as proof that an installer is safe.
 
 ## Trust and failure model
 
-HTTPS authenticates the hosting origin and protects the feed in transit. The
-publisher runs in this repository's release pipeline with a protected Pages
+HTTPS authenticates the hosting origin and protects the feed in transit. The feed itself has no
+C9 build attestation: it is derived from attested release packages, and clients do not treat a
+feed claim as package provenance. The publisher runs in this repository's release pipeline with a protected Pages
 deployment environment and narrowly scoped `pages:write` / `id-token:write`
 permissions. This does not create a signing authority independent of the GitHub
 account: a compromised repository or Pages deployment can lie about a version.

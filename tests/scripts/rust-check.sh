@@ -49,6 +49,7 @@ step() {
             check dependency-age python3 -B tests/scripts/check-dependency-age.py --raw
             check advisory-ignores python3 -B tests/scripts/check-advisory-ignores.py --raw
             check triggers python3 -B tests/scripts/triggers.py --raw
+            check security-evidence python3 -B tests/scripts/check-security-evidence.py --raw
             check docs-sync python3 -B tests/scripts/docs-sync.py --raw
             check actionlint actionlint
             check zizmor zizmor --offline --no-progress .github

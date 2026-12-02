@@ -688,7 +688,7 @@ fn enqueue(
     job: Job,
 ) {
     if queue.push(peer, (connection, job)).is_err() {
-        tracing::debug!(%peer, "store queue full, request dropped");
+        tracing::debug!("store queue full, request dropped");
     }
 }
 

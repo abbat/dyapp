@@ -74,7 +74,7 @@ pub async fn open(config: NodeConfig) -> anyhow::Result<Opened> {
     listen(&mut swarm, &config.listen)?;
     connect(&mut swarm, &config)?;
     let peer_id = *swarm.local_peer_id();
-    tracing::info!(%peer_id, roles = ?config.roles, "node started");
+    tracing::info!(roles = ?config.roles, "node started");
     let service = build_service(config, store, wire, protocols, dial_filter, deny_signer)?;
     let service = Arc::new(service);
     if let Some(scrapes) = scrapes {
@@ -94,9 +94,10 @@ fn listen(swarm: &mut Swarm<Behaviour>, addresses: &[String]) -> anyhow::Result<
     let mut listening: usize = 0;
     for address in addresses {
         for address in transports(address)? {
-            match swarm.listen_on(address.clone()) {
-                Ok(_) => listening = listening.saturating_add(1),
-                Err(error) => tracing::warn!(%address, %error, "not listening"),
+            if swarm.listen_on(address.clone()).is_ok() {
+                listening = listening.saturating_add(1);
+            } else {
+                tracing::warn!("not listening");
             }
         }
     }
@@ -112,8 +113,8 @@ fn connect(swarm: &mut Swarm<Behaviour>, config: &NodeConfig) -> anyhow::Result<
     }
     // Anchors are dialled first and the cache fills the routing table.
     for anchor in cached_peers(&config.storage.anchors_path()) {
-        if let Err(error) = swarm.dial(anchor.clone()) {
-            tracing::warn!(%anchor, %error, "anchor not dialed");
+        if swarm.dial(anchor.clone()).is_err() {
+            tracing::warn!("anchor not dialed");
         }
     }
     let cached = cached_peers(&config.storage.peers_path());

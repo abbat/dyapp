@@ -38,7 +38,7 @@ pub(super) fn handle(mut context: Context<'_>, event: SwarmEvent<BehaviourEvent>
     context.service.metrics.observe(context.swarm, &event);
     match event {
         SwarmEvent::Behaviour(event) => behaviour(&mut context, event),
-        SwarmEvent::NewListenAddr { address, .. } => tracing::info!(%address, "listening"),
+        SwarmEvent::NewListenAddr { .. } => tracing::info!("listening"),
         SwarmEvent::ExternalAddrConfirmed { address } => external_addr(&address),
         SwarmEvent::ConnectionEstablished {
             peer_id,
@@ -54,9 +54,9 @@ pub(super) fn handle(mut context: Context<'_>, event: SwarmEvent<BehaviourEvent>
         } => closed(&mut context, peer_id, connection_id, num_established),
         SwarmEvent::OutgoingConnectionError {
             connection_id,
-            peer_id,
+            peer_id: _,
             error,
-        } => outgoing_error(&mut context, connection_id, peer_id, &error),
+        } => outgoing_error(&mut context, connection_id, &error),
         SwarmEvent::IncomingConnectionError {
             error: ListenError::Denied { .. },
             ..
@@ -65,23 +65,18 @@ pub(super) fn handle(mut context: Context<'_>, event: SwarmEvent<BehaviourEvent>
     }
 }
 
-fn external_addr(address: &Multiaddr) {
-    tracing::info!(%address, "external address confirmed");
+pub(crate) fn external_addr(_address: &Multiaddr) {
+    tracing::info!("external address confirmed");
 }
 
-fn outgoing_error(
-    context: &mut Context<'_>,
-    connection_id: ConnectionId,
-    peer_id: Option<PeerId>,
-    error: &DialError,
-) {
+fn outgoing_error(context: &mut Context<'_>, connection_id: ConnectionId, error: &DialError) {
     context.admission.failed(
         context.swarm,
         connection_id,
         context.service.clock.instant(),
     );
     if matches!(error, DialError::WrongPeerId { .. }) {
-        tracing::warn!(?peer_id, %error, "outbound peer ID mismatch; connection refused");
+        tracing::warn!("outbound peer ID mismatch; connection refused");
     }
 }
 

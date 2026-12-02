@@ -706,7 +706,7 @@ impl MediaStore {
         }
         tx.commit().map_err(storage_error)?;
         if stored || file {
-            tracing::info!(hash = %hex(hash), "deny-listed media purged");
+            tracing::info!("deny-listed media purged");
         }
         Ok(stored || file)
     }

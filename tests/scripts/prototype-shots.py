@@ -588,6 +588,7 @@ CRITERIA = (
     + Path("/assets/desktop/ui-tests/criteria-popup.js").read_text()
     + Path("/assets/desktop/ui-tests/criteria-axe.js").read_text()
     + Path("/assets/desktop/ui-tests/criteria-text.js").read_text()
+    + Path("/assets/desktop/ui-tests/criteria-preferences.js").read_text()
     + "\nwindow.dyappPrototypeAudit = smoke;\n"
     if PLATFORM == "desktop"
     else ""
@@ -601,7 +602,8 @@ AUDIT = (
     "innerWidth >= 440 && "
     "document.documentElement.dataset.textScale !== '200' "
     "&& document.documentElement.lang !== 'en-XA'}), "
-    "...smoke.textClipping(), ...await smoke.accessibility()]);"
+    "...smoke.textClipping(), ...await smoke.accessibility(), "
+    "...smoke.prototypeInputAndMotion()]);"
     if PLATFORM == "desktop"
     else ""
 )

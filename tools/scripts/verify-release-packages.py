@@ -9,19 +9,17 @@ stage-update-feed.py; direct invocation cannot establish that baseline.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-from typing import TYPE_CHECKING, cast
-
 import hashlib
 import importlib.util
 import json
 import os
-import types
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
-
+import types
+from collections.abc import Sequence
+from pathlib import Path
+from typing import TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
     import release_contracts as rc
@@ -47,6 +45,7 @@ ANDROID = cast(
     "rc.AndroidPackageModule", load_module("android-release-package.py")
 )
 BUILD = cast("rc.FeedModule", load_module("build-update-feed.py"))
+CHECKLIST = cast("rc.AttestationModule", load_module("release-checklist.py"))
 REPO = "abbat/dyapp"
 SIGNER = "abbat/dyapp/.github/workflows/release.yml"
 
@@ -120,32 +119,9 @@ def verify_package(
         raise ValueError("downloaded package size mismatch")
     if digest_file(path) != package["sha256"]:
         raise ValueError("downloaded package digest mismatch")
-    output = run(
-        [
-            "gh",
-            "attestation",
-            "verify",
-            str(path),
-            "--repo",
-            REPO,
-            "--signer-workflow",
-            SIGNER,
-            "--source-ref",
-            f"refs/tags/{tag}",
-            "--source-digest",
-            commit,
-            "--deny-self-hosted-runners",
-            "--format",
-            "json",
-        ],
-        timeout=120,
+    CHECKLIST.verify_attestation(
+        str(path), tag, commit, lambda args: run(args, timeout=120)
     )
-    results = json.loads(output, object_pairs_hook=CANDIDATES.unique_object)
-    if not isinstance(results, list) or not any(
-        isinstance(row, dict) and row.get("verificationResult")
-        for row in results
-    ):
-        raise ValueError("no verified package attestation")
 
 
 def published_candidates(
@@ -251,7 +227,7 @@ def inventory(
     }
 
 
-def main() -> "int":
+def main() -> int:
     if len(sys.argv) != 2:
         print(__doc__, file=sys.stderr)
         return 2

@@ -5,6 +5,25 @@ threat. **Status** says whether the defence exists in code today; [Encryption & 
 Status](encryption.md) remains the source of truth for crypto claims and
 [Privacy](privacy.md) for who sees which field.
 
+## Machine-readable matrix
+
+[`threat-matrix.csv`](threat-matrix.csv) is the C1 component × STRIDE/LINDDUN matrix: six
+components and thirteen categories, 78 unique cells. `mitigated` cells name source or test
+evidence, `accepted` cells enter the A10 release report, `not-applicable` cells give a reason, and
+`open` cells use a stable tracker alias backed by a non-closed bead. A6-triggered changes update
+the affected cells in the same commit.
+
+Run `python3 -B tests/scripts/check-security-evidence.py` for the repository check and add
+`--tracker` locally to validate open aliases. The same check validates the C2 catalogue; unit
+tests include missing-cell and untrusted-evidence failure cases.
+
+### Why
+
+The maintainer deferred semantic quorums until after v0.0.1. This matrix is agent-prepared, not
+quorum-approved; open cells stay visible and accepted risks still need human A10 approval. A
+post-release blocker requires independent C1 review before the temporary annotation can be
+removed. This preserves an auditable completeness gate without fabricating consensus.
+
 ## Assets
 
 | Asset | Property we want |
@@ -153,7 +172,7 @@ checked by SHA-256, and an SPDX SBOM per CI run.
 | An unpinned tool pulled in CI: `cargo install cargo-deny` in CodeQL, `pip install flake8`, xcodegen without a checksum, `dtolnay/rust-toolchain` at a branch, `debian:bookworm-slim` by tag | CI workflows, test Dockerfiles | High × medium | Fix: pinned versions with `--locked`, checksums and digests |
 | A pull request poisons the GitHub Actions build cache read by `main` | Docker builds with the GHA cache | High × medium | Fix: only pushes to `main` write the cache, pull requests read it; every workflow sets `permissions` at the top |
 | A tampered Debian package from the mirror | apt in build images | Medium × low | Accept: Debian repositories are signed; versions are not pinned |
-| A forged or tampered release: deb, APK, app bundle, container image | Downloads, image registry | Critical × medium | Partial: a `vX.Y.Z` tag publishes the `dyappd` package, tarball, SBOM and GHCR image with Sigstore-signed SLSA build provenance ([ADR 0020](../decisions/0020-dyappd-release-channels.md)); nothing is published yet, the client artifacts have no pipeline, and the [operator manual](../manuals/bootstrap.md#updates) does not yet show the `gh attestation verify` check. Until then an operator builds from a tagged commit |
+| A forged or tampered release: deb, APK, app bundle, container image | Downloads, image registry | Critical × medium | Implemented before the first publication: a `vX.Y.Z` tag builds every server/client package, SBOM and GHCR image with Sigstore-signed SLSA build provenance; the release checklist verifies the complete inventory before creating the Release, and the [operator guide](../operations/deployment.md#getting-a-release) shows the `gh attestation verify` checks. The protected release environment gates publication; nothing is published yet. Provenance proves the build source, not that an update is safe or fresh |
 | A node's `node.key` is copied from a host or a backup | Node host, backups | High × low | Accept: a key cannot be revoked; the operator starts the node over with a new key and peer ID ([node key compromise](../manuals/bootstrap.md#node-key-compromise)) |
 | An operator rolls back to a vulnerable release | Node updates | Medium × low | Accept: the operator's choice; signatures prove origin, not freshness |
 | A hostile pull request | Repository | Critical × medium | Out of scope here: class 7 |

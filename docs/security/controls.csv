@@ -1,89 +1,89 @@
 id,scope,level,title,status,evidence
-ASVS-5.0.0-V1.1.1,dyappd,L2,Encoding and Sanitization Architecture,,
-ASVS-5.0.0-V1.1.2,dyappd,L2,Encoding and Sanitization Architecture,,
-ASVS-5.0.0-V1.2.1,dyappd,L1,Injection Prevention,,
-ASVS-5.0.0-V1.2.2,dyappd,L1,Injection Prevention,,
-ASVS-5.0.0-V1.2.3,dyappd,L1,Injection Prevention,,
-ASVS-5.0.0-V1.2.4,dyappd,L1,Injection Prevention,,
-ASVS-5.0.0-V1.2.5,dyappd,L1,Injection Prevention,,
-ASVS-5.0.0-V1.2.6,dyappd,L2,Injection Prevention,,
-ASVS-5.0.0-V1.2.7,dyappd,L2,Injection Prevention,,
-ASVS-5.0.0-V1.2.8,dyappd,L2,Injection Prevention,,
-ASVS-5.0.0-V1.2.9,dyappd,L2,Injection Prevention,,
-ASVS-5.0.0-V1.3.1,dyappd,L1,Sanitization,,
-ASVS-5.0.0-V1.3.2,dyappd,L1,Sanitization,,
-ASVS-5.0.0-V1.3.3,dyappd,L2,Sanitization,,
-ASVS-5.0.0-V1.3.4,dyappd,L2,Sanitization,,
-ASVS-5.0.0-V1.3.5,dyappd,L2,Sanitization,,
-ASVS-5.0.0-V1.3.6,dyappd,L2,Sanitization,,
-ASVS-5.0.0-V1.3.7,dyappd,L2,Sanitization,,
-ASVS-5.0.0-V1.3.8,dyappd,L2,Sanitization,,
-ASVS-5.0.0-V1.3.9,dyappd,L2,Sanitization,,
-ASVS-5.0.0-V1.3.10,dyappd,L2,Sanitization,,
-ASVS-5.0.0-V1.3.11,dyappd,L2,Sanitization,,
-ASVS-5.0.0-V1.4.1,dyappd,L2,"Memory, String, and Unmanaged Code",,
-ASVS-5.0.0-V1.4.2,dyappd,L2,"Memory, String, and Unmanaged Code",,
-ASVS-5.0.0-V1.4.3,dyappd,L2,"Memory, String, and Unmanaged Code",,
-ASVS-5.0.0-V1.5.1,dyappd,L1,Safe Deserialization,,
-ASVS-5.0.0-V1.5.2,dyappd,L2,Safe Deserialization,,
-ASVS-5.0.0-V2.1.1,dyappd,L1,Validation and Business Logic Documentation,,
-ASVS-5.0.0-V2.1.2,dyappd,L2,Validation and Business Logic Documentation,,
-ASVS-5.0.0-V2.1.3,dyappd,L2,Validation and Business Logic Documentation,,
-ASVS-5.0.0-V2.2.1,dyappd,L1,Input Validation,,
-ASVS-5.0.0-V2.2.2,dyappd,L1,Input Validation,,
-ASVS-5.0.0-V2.2.3,dyappd,L2,Input Validation,,
-ASVS-5.0.0-V2.3.1,dyappd,L1,Business Logic Security,,
-ASVS-5.0.0-V2.3.2,dyappd,L2,Business Logic Security,,
-ASVS-5.0.0-V2.3.3,dyappd,L2,Business Logic Security,,
-ASVS-5.0.0-V2.3.4,dyappd,L2,Business Logic Security,,
-ASVS-5.0.0-V2.4.1,dyappd,L2,Anti-automation,,
-ASVS-5.0.0-V4.2.1,dyappd,L2,HTTP Message Structure Validation,,
-ASVS-5.0.0-V12.1.1,dyappd,L1,General TLS Security Guidance,,
-ASVS-5.0.0-V12.1.2,dyappd,L2,General TLS Security Guidance,,
-ASVS-5.0.0-V12.1.3,dyappd,L2,General TLS Security Guidance,,
-ASVS-5.0.0-V12.2.1,dyappd,L1,HTTPS Communication with External Facing Services,,
-ASVS-5.0.0-V12.2.2,dyappd,L1,HTTPS Communication with External Facing Services,,
-ASVS-5.0.0-V12.3.1,dyappd,L2,General Service to Service Communication Security,,
-ASVS-5.0.0-V12.3.2,dyappd,L2,General Service to Service Communication Security,,
-ASVS-5.0.0-V12.3.3,dyappd,L2,General Service to Service Communication Security,,
-ASVS-5.0.0-V12.3.4,dyappd,L2,General Service to Service Communication Security,,
-ASVS-5.0.0-V13.1.1,dyappd,L2,Configuration Documentation,,
-ASVS-5.0.0-V13.2.1,dyappd,L2,Backend Communication Configuration,,
-ASVS-5.0.0-V13.2.2,dyappd,L2,Backend Communication Configuration,,
-ASVS-5.0.0-V13.2.3,dyappd,L2,Backend Communication Configuration,,
-ASVS-5.0.0-V13.2.4,dyappd,L2,Backend Communication Configuration,,
-ASVS-5.0.0-V13.2.5,dyappd,L2,Backend Communication Configuration,,
-ASVS-5.0.0-V13.3.1,dyappd,L2,Secret Management,,
-ASVS-5.0.0-V13.3.2,dyappd,L2,Secret Management,,
-ASVS-5.0.0-V13.4.1,dyappd,L1,Unintended Information Leakage,,
-ASVS-5.0.0-V13.4.2,dyappd,L2,Unintended Information Leakage,,
-ASVS-5.0.0-V13.4.3,dyappd,L2,Unintended Information Leakage,,
-ASVS-5.0.0-V13.4.4,dyappd,L2,Unintended Information Leakage,,
-ASVS-5.0.0-V13.4.5,dyappd,L2,Unintended Information Leakage,,
-ASVS-5.0.0-V15.2.1,dyappd,L1,Security Architecture and Dependencies,,
-ASVS-5.0.0-V15.2.2,dyappd,L2,Security Architecture and Dependencies,,
-ASVS-5.0.0-V15.2.3,dyappd,L2,Security Architecture and Dependencies,,
-MASVS-STORAGE-1,apps,L2+P,The app securely stores sensitive data.,,
-MASVS-STORAGE-2,apps,L2+P,The app prevents leakage of sensitive data.,,
-MASVS-CRYPTO-1,apps,L2+P,The app employs current strong cryptography and uses it according to industry best practices.,,
-MASVS-CRYPTO-2,apps,L2+P,The app performs key management according to industry best practices.,,
-MASVS-AUTH-1,apps,L2+P,The app uses secure authentication and authorization protocols and follows the relevant best practices.,,
-MASVS-AUTH-2,apps,L2+P,The app performs local authentication securely according to the platform best practices.,,
-MASVS-AUTH-3,apps,L2+P,The app secures sensitive operations with additional authentication.,,
-MASVS-NETWORK-1,apps,L2+P,The app secures all network traffic according to the current best practices.,,
-MASVS-NETWORK-2,apps,L2+P,The app performs identity pinning for all remote endpoints under the developer's control.,,
-MASVS-PLATFORM-1,apps,L2+P,The app uses IPC mechanisms securely.,,
-MASVS-PLATFORM-2,apps,L2+P,The app uses WebViews securely.,,
-MASVS-PLATFORM-3,apps,L2+P,The app uses the user interface securely.,,
-MASVS-CODE-1,apps,L2+P,The app requires an up-to-date platform version.,,
-MASVS-CODE-2,apps,L2+P,The app has a mechanism for enforcing app updates.,,
-MASVS-CODE-3,apps,L2+P,The app only uses software components without known vulnerabilities.,,
-MASVS-CODE-4,apps,L2+P,The app validates and sanitizes all untrusted inputs.,,
+ASVS-5.0.0-V1.1.1,dyappd,L2,Encoding and Sanitization Architecture,mitigated,docs/security/untrusted-inputs.csv and rust/p2p-net/src/lib/tests.rs canonical bounded decoding
+ASVS-5.0.0-V1.1.2,dyappd,L2,Encoding and Sanitization Architecture,mitigated,rust/p2p-net/src/lib/tests.rs protobuf output and rust/bootstrap/src/metrics/listener.rs fixed-text tests
+ASVS-5.0.0-V1.2.1,dyappd,L1,Injection Prevention,not-applicable,No HTML or XML response surface; docs/architecture/bootstrap.md#metrics-listener
+ASVS-5.0.0-V1.2.2,dyappd,L1,Injection Prevention,not-applicable,No untrusted dynamic URL construction; docs/architecture/bootstrap.md
+ASVS-5.0.0-V1.2.3,dyappd,L1,Injection Prevention,not-applicable,No JavaScript generation in dyappd; docs/architecture/bootstrap.md
+ASVS-5.0.0-V1.2.4,dyappd,L1,Injection Prevention,mitigated,docs/development/code-quality.md#sql and rust/bootstrap/src/storage.rs parameter binding tests
+ASVS-5.0.0-V1.2.5,dyappd,L1,Injection Prevention,not-applicable,dyappd executes no OS commands; docs/architecture/bootstrap.md
+ASVS-5.0.0-V1.2.6,dyappd,L2,Injection Prevention,not-applicable,No LDAP surface; docs/architecture/bootstrap.md
+ASVS-5.0.0-V1.2.7,dyappd,L2,Injection Prevention,not-applicable,No XPath surface; docs/architecture/bootstrap.md
+ASVS-5.0.0-V1.2.8,dyappd,L2,Injection Prevention,not-applicable,No LaTeX processor; docs/architecture/bootstrap.md
+ASVS-5.0.0-V1.2.9,dyappd,L2,Injection Prevention,not-applicable,No user-supplied regular expressions; docs/architecture/bootstrap.md
+ASVS-5.0.0-V1.3.1,dyappd,L1,Sanitization,not-applicable,No HTML editor or rendering surface; docs/architecture/bootstrap.md
+ASVS-5.0.0-V1.3.2,dyappd,L1,Sanitization,not-applicable,No eval or dynamic code execution; docs/architecture/bootstrap.md
+ASVS-5.0.0-V1.3.3,dyappd,L2,Sanitization,mitigated,docs/security/untrusted-inputs.csv and protocol allow-list and bound tests
+ASVS-5.0.0-V1.3.4,dyappd,L2,Sanitization,not-applicable,dyappd stores opaque media and renders no SVG; docs/architecture/bootstrap.md
+ASVS-5.0.0-V1.3.5,dyappd,L2,Sanitization,not-applicable,No Markdown or template interpreter; docs/architecture/bootstrap.md
+ASVS-5.0.0-V1.3.6,dyappd,L2,Sanitization,mitigated,docs/architecture/p2p-networking.md#dial-filtering and dial-guard tests
+ASVS-5.0.0-V1.3.7,dyappd,L2,Sanitization,not-applicable,No template construction; docs/architecture/bootstrap.md
+ASVS-5.0.0-V1.3.8,dyappd,L2,Sanitization,not-applicable,No JNDI surface; docs/architecture/bootstrap.md
+ASVS-5.0.0-V1.3.9,dyappd,L2,Sanitization,not-applicable,No memcache client; docs/architecture/bootstrap.md
+ASVS-5.0.0-V1.3.10,dyappd,L2,Sanitization,mitigated,docs/development/code-quality.md and clippy.toml compile-time format-string policies
+ASVS-5.0.0-V1.3.11,dyappd,L2,Sanitization,not-applicable,No SMTP or IMAP integration; docs/architecture/bootstrap.md
+ASVS-5.0.0-V1.4.1,dyappd,L2,"Memory, String, and Unmanaged Code",mitigated,Cargo.toml unsafe-code policy and tests/scripts/check-repository.py C5 checks
+ASVS-5.0.0-V1.4.2,dyappd,L2,"Memory, String, and Unmanaged Code",mitigated,clippy.toml arithmetic denies and tests/scripts/check-rust-complexity.py
+ASVS-5.0.0-V1.4.3,dyappd,L2,"Memory, String, and Unmanaged Code",mitigated,docs/development/practices.md C5 and Cargo.toml unsafe-code policy checks
+ASVS-5.0.0-V1.5.1,dyappd,L1,Safe Deserialization,not-applicable,No XML parser; docs/architecture/bootstrap.md
+ASVS-5.0.0-V1.5.2,dyappd,L2,Safe Deserialization,mitigated,docs/security/untrusted-inputs.csv and bounded prost codec and fuzz tests
+ASVS-5.0.0-V2.1.1,dyappd,L1,Validation and Business Logic Documentation,mitigated,docs/security/untrusted-inputs.csv defines structures and validation references
+ASVS-5.0.0-V2.1.2,dyappd,L2,Validation and Business Logic Documentation,mitigated,docs/security/untrusted-inputs.csv and docs/architecture/bootstrap.md document combined invariants
+ASVS-5.0.0-V2.1.3,dyappd,L2,Validation and Business Logic Documentation,mitigated,docs/architecture/bootstrap.md documents per-request and global limits
+ASVS-5.0.0-V2.2.1,dyappd,L1,Input Validation,mitigated,docs/security/untrusted-inputs.csv positive allow-list and fuzz/test evidence
+ASVS-5.0.0-V2.2.2,dyappd,L1,Input Validation,mitigated,docs/architecture/ffi-design.md and Rust service validation tests
+ASVS-5.0.0-V2.2.3,dyappd,L2,Input Validation,mitigated,rust/profile/src/lib.rs and rust/messaging/src/lib.rs combined-invariant tests
+ASVS-5.0.0-V2.3.1,dyappd,L1,Business Logic Security,mitigated,rust/messaging/src/lib.rs device and membership state-transition tests
+ASVS-5.0.0-V2.3.2,dyappd,L2,Business Logic Security,mitigated,rust/bootstrap/src/rate_limit.rs and rust/bootstrap/src/service.rs limit tests
+ASVS-5.0.0-V2.3.3,dyappd,L2,Business Logic Security,mitigated,rust/bootstrap/src/storage.rs transaction tests
+ASVS-5.0.0-V2.3.4,dyappd,L2,Business Logic Security,mitigated,rust/bootstrap/src/storage.rs transaction and storage-lock tests
+ASVS-5.0.0-V2.4.1,dyappd,L2,Anti-automation,mitigated,rust/bootstrap/src/pow.rs and rust/bootstrap/src/rate_limit.rs anti-automation tests
+ASVS-5.0.0-V4.2.1,dyappd,L2,HTTP Message Structure Validation,mitigated,rust/bootstrap/src/metrics/listener.rs and tests reject ambiguous HTTP boundaries
+ASVS-5.0.0-V12.1.1,dyappd,L1,General TLS Security Guidance,not-applicable,No TLS listener; authenticated Noise transport is documented in docs/security/encryption.md
+ASVS-5.0.0-V12.1.2,dyappd,L2,General TLS Security Guidance,not-applicable,No TLS cipher suites; docs/security/encryption.md specifies Noise and MLS suites
+ASVS-5.0.0-V12.1.3,dyappd,L2,General TLS Security Guidance,not-applicable,No mTLS client-certificate surface; docs/security/encryption.md
+ASVS-5.0.0-V12.2.1,dyappd,L1,HTTPS Communication with External Facing Services,not-applicable,No external-facing HTTP service; docs/architecture/bootstrap.md
+ASVS-5.0.0-V12.2.2,dyappd,L1,HTTPS Communication with External Facing Services,not-applicable,No public TLS certificate endpoint; docs/architecture/bootstrap.md
+ASVS-5.0.0-V12.3.1,dyappd,L2,General Service to Service Communication Security,mitigated,docs/security/encryption.md and rust/p2p-net/src/lib.rs Noise tests; metrics is loopback-only
+ASVS-5.0.0-V12.3.2,dyappd,L2,General Service to Service Communication Security,not-applicable,No TLS client; docs/architecture/bootstrap.md
+ASVS-5.0.0-V12.3.3,dyappd,L2,General Service to Service Communication Security,not-applicable,Only explicitly local loopback HTTP metrics; docs/architecture/bootstrap.md#metrics-listener
+ASVS-5.0.0-V12.3.4,dyappd,L2,General Service to Service Communication Security,not-applicable,No internal TLS connections; docs/architecture/bootstrap.md
+ASVS-5.0.0-V13.1.1,dyappd,L2,Configuration Documentation,mitigated,docs/architecture/bootstrap.md and docs/manuals/bootstrap.md document all communication needs
+ASVS-5.0.0-V13.2.1,dyappd,L2,Backend Communication Configuration,not-applicable,No separate account-based backend services; local SQLite and authenticated node protocols
+ASVS-5.0.0-V13.2.2,dyappd,L2,Backend Communication Configuration,mitigated,packaging/debian and docs/manuals/bootstrap.md least-privilege service tests
+ASVS-5.0.0-V13.2.3,dyappd,L2,Backend Communication Configuration,mitigated,rust/bootstrap/src/config.rs has no default service credentials and validation tests
+ASVS-5.0.0-V13.2.4,dyappd,L2,Backend Communication Configuration,accepted,Open outbound DHT is intentional with deny_dial protection; docs/architecture/p2p-networking.md#dial-filtering
+ASVS-5.0.0-V13.2.5,dyappd,L2,Backend Communication Configuration,accepted,Open outbound DHT is intentional with deny_dial protection; docs/architecture/p2p-networking.md#dial-filtering
+ASVS-5.0.0-V13.3.1,dyappd,L2,Secret Management,accepted,systemd credentials protect configured secrets; node-key file risk is documented in docs/security/threat-model.md
+ASVS-5.0.0-V13.3.2,dyappd,L2,Secret Management,mitigated,packaging/debian and docs/manuals/bootstrap.md permission and systemd-credential tests
+ASVS-5.0.0-V13.4.1,dyappd,L1,Unintended Information Leakage,mitigated,packaging/debian and tests/scripts/package-install checks exclude source metadata
+ASVS-5.0.0-V13.4.2,dyappd,L2,Unintended Information Leakage,mitigated,tests/scripts/check-no-ui-smoke.py and release-profile checks disable test/debug hooks
+ASVS-5.0.0-V13.4.3,dyappd,L2,Unintended Information Leakage,mitigated,rust/bootstrap/src/metrics/listener.rs fixed GET response and rejection tests
+ASVS-5.0.0-V13.4.4,dyappd,L2,Unintended Information Leakage,mitigated,rust/bootstrap/src/metrics/listener.rs rejects TRACE and other methods in tests
+ASVS-5.0.0-V13.4.5,dyappd,L2,Unintended Information Leakage,mitigated,docs/architecture/bootstrap.md#metrics-listener and loopback-only listener tests
+ASVS-5.0.0-V15.2.1,dyappd,L1,Security Architecture and Dependencies,mitigated,docs/security/assurance.md and vulnerability SLO and cargo-audit checks
+ASVS-5.0.0-V15.2.2,dyappd,L2,Security Architecture and Dependencies,mitigated,docs/architecture/bootstrap.md resource limits and rust/bootstrap/src/service.rs exhaustion tests
+ASVS-5.0.0-V15.2.3,dyappd,L2,Security Architecture and Dependencies,mitigated,tests/scripts/check-no-ui-smoke.py and release artifact tests exclude development functionality
+MASVS-STORAGE-1,apps,L2+P,The app securely stores sensitive data.,mitigated,docs/development/desktop-identity-storage.md and Android/iOS identity-storage tests
+MASVS-STORAGE-2,apps,L2+P,The app prevents leakage of sensitive data.,mitigated,rust/bootstrap/src/node/tests/log_redaction.rs and platform backup/log configuration tests
+MASVS-CRYPTO-1,apps,L2+P,The app employs current strong cryptography and uses it according to industry best practices.,mitigated,docs/security/encryption.md and rust/messaging/src/mls.rs tests
+MASVS-CRYPTO-2,apps,L2+P,The app performs key management according to industry best practices.,mitigated,docs/development/desktop-identity-storage.md and mobile keystore lifecycle tests
+MASVS-AUTH-1,apps,L2+P,The app uses secure authentication and authorization protocols and follows the relevant best practices.,mitigated,rust/identity/src/lib.rs and rust/p2p-net/src/lib.rs signature and Noise tests
+MASVS-AUTH-2,apps,L2+P,The app performs local authentication securely according to the platform best practices.,open,tracker:security:masvs-open-controls
+MASVS-AUTH-3,apps,L2+P,The app secures sensitive operations with additional authentication.,open,tracker:security:masvs-open-controls
+MASVS-NETWORK-1,apps,L2+P,The app secures all network traffic according to the current best practices.,mitigated,docs/security/encryption.md and Noise plus MLS integration tests
+MASVS-NETWORK-2,apps,L2+P,The app performs identity pinning for all remote endpoints under the developer's control.,open,tracker:security:masvs-open-controls
+MASVS-PLATFORM-1,apps,L2+P,The app uses IPC mechanisms securely.,mitigated,clients/android/app/src/main/AndroidManifest.xml and iOS entitlement plus exported-component tests
+MASVS-PLATFORM-2,apps,L2+P,The app uses WebViews securely.,not-applicable,Android and iOS use native UI without WebViews; docs/design/v0.0.1-client-screens.md
+MASVS-PLATFORM-3,apps,L2+P,The app uses the user interface securely.,mitigated,docs/security/untrusted-inputs.csv and platform untrusted-UI rendering tests
+MASVS-CODE-1,apps,L2+P,The app requires an up-to-date platform version.,open,tracker:security:masvs-open-controls
+MASVS-CODE-2,apps,L2+P,The app has a mechanism for enforcing app updates.,open,tracker:security:masvs-open-controls
+MASVS-CODE-3,apps,L2+P,The app only uses software components without known vulnerabilities.,mitigated,docs/security/assurance.md dependency audit and remediation SLO checks
+MASVS-CODE-4,apps,L2+P,The app validates and sanitizes all untrusted inputs.,mitigated,docs/security/untrusted-inputs.csv and shared Rust validation plus platform tests
 MASVS-RESILIENCE-1,apps,L2+P,The app validates the integrity of the platform.,out-of-profile,MASTG profile R is not chosen
 MASVS-RESILIENCE-2,apps,L2+P,The app implements anti-tampering mechanisms.,out-of-profile,MASTG profile R is not chosen
 MASVS-RESILIENCE-3,apps,L2+P,The app implements anti-static analysis mechanisms.,out-of-profile,MASTG profile R is not chosen
 MASVS-RESILIENCE-4,apps,L2+P,The app implements anti-dynamic analysis techniques.,out-of-profile,MASTG profile R is not chosen
-MASVS-PRIVACY-1,apps,L2+P,The app minimizes access to sensitive data and resources.,,
-MASVS-PRIVACY-2,apps,L2+P,The app prevents identification of the user.,,
-MASVS-PRIVACY-3,apps,L2+P,The app is transparent about data collection and usage.,,
-MASVS-PRIVACY-4,apps,L2+P,The app offers user control over their data.,,
+MASVS-PRIVACY-1,apps,L2+P,The app minimizes access to sensitive data and resources.,mitigated,clients/android/app/src/main/AndroidManifest.xml and iOS permission declarations with tests
+MASVS-PRIVACY-2,apps,L2+P,The app prevents identification of the user.,accepted,Stable public protocol identity is intentional and documented; docs/security/privacy.md
+MASVS-PRIVACY-3,apps,L2+P,The app is transparent about data collection and usage.,open,tracker:security:masvs-open-controls
+MASVS-PRIVACY-4,apps,L2+P,The app offers user control over their data.,mitigated,docs/design/v0.0.1-client-screens.md and profile/data deletion UI tests

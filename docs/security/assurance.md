@@ -122,11 +122,14 @@ every release; passing level remains a goal.
 
 ## Verification checklists
 
-Practice C2, planned: the control catalogue exists, statuses and evidence do not yet.
-[`controls.csv`](controls.csv) lists every control the checklist must give a status, one row
-per control: `id`, `scope` (`dyappd` or `apps`), `level`, `title`, then `status` and `evidence`,
-which the agent fills and a quorum reviews. Ids are the upstream ones with the revision in the
-ASVS prefix, and they are never renumbered; a new revision is a new catalogue.
+Practice C2 is adopted for agent-prepared evidence and machine completeness before v0.0.1;
+semantic quorum review is a separate post-release gate. [`controls.csv`](controls.csv) has one row
+per control: `id`, `scope` (`dyappd` or `apps`), `level`, `title`, then `status` and `evidence`.
+Ids are the upstream ones with the revision in the ASVS prefix, and they are never renumbered; a
+new revision is a new catalogue. Every row has evidence. An `open` row uses a stable `tracker:`
+alias instead of a local bead ID; `python3 -B tests/scripts/check-security-evidence.py --tracker`
+requires a matching non-closed bead, while the CI invocation without `--tracker` checks only the
+repository data. This keeps CI independent of beads without hiding open controls.
 
 | Scope | Standard | Pinned source | Rows |
 |-------|----------|---------------|------|
@@ -152,8 +155,17 @@ which the vulnerability checks below already cover. MASVS 2 has no levels: the l
 [MASTG](https://github.com/OWASP/mastg) testing profile, pinned to MASTG 2.0.0 profiles L2 and P
 (privacy). The RESILIENCE controls are tested under profile R, which is not chosen, so their status
 is `out-of-profile`: the code is open, and no secret or protocol guarantee may depend on an
-untampered client. A status is reviewed per platform (Android, iOS) once the apps exist; the
-completeness check is planned.
+untampered client. Android/iOS mappings are filled; their semantic per-platform review remains a
+post-release quorum gate. Run `python3 -B tests/scripts/check-security-evidence.py` in CI or with
+`--tracker` locally. Unit tests prove missing statuses, missing cells, unsupported mitigations and
+untracked open rows fail.
+
+### Why
+
+The maintainer deferred semantic quorums until after v0.0.1. The release therefore uses truthful
+agent-prepared mappings, explicit open follow-ups and A10 approval of accepted risks rather than
+claiming a review that did not happen. Two post-v0.0.1 release blockers require the C1 and C2
+quorums and removal of these temporary annotations after their findings are resolved.
 
 ## CodeQL triage
 

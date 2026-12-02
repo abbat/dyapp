@@ -60,7 +60,7 @@ Shell aggregate raw mode uses the first argument.
 
 | Entry points | Role |
 |---|---|
-| `check-repository.py`, `check-batches.py`, `docs-sync.py`, `triggers.py` validation, `check-panics.py`, `check-clock.py`, `check-unused-public.py`, `check-dependency-age.py`, `check-advisory-ignores.py` | repository and policy validation |
+| `check-repository.py`, `check-batches.py`, `docs-sync.py`, `triggers.py` validation, `check-panics.py`, `check-clock.py`, `check-unused-public.py`, `check-dependency-age.py`, `check-advisory-ignores.py`, `check-security-evidence.py` | repository and policy validation |
 | `check_coverage.py` | coverage ratchet; metrics remain in report files |
 | `check-junit-results.py`, `check-apple-results.py`, `check-instrumentation-results.py` | reject incomplete, empty or failing test inventories |
 | `check-container-isolation.sh`, `check-auditable.py`, `check-hardening.py` | self-contained isolation/ELF/PE/Mach-O checks (hardening also accepts `--android-apk` for every packaged JNI library; Android failures link to the Android release profile); fixtures bind their fix pointers to the map |
@@ -87,6 +87,7 @@ These are existing consumers, not exemptions for an otherwise quiet test.
 | `quorum-check.py` JSON/report | local exact-commit delivery gate and quorum evidence |
 | `priority-proposal.py` JSON/report/check | local proposal fingerprint and human approval protocol |
 | `flow-report.py` JSON/report | local weekly flow report and snapshot comparison |
+| `release-checklist.py` JSON/Markdown report | protected release approval and complete attestation verification before publication |
 | `ci-report-import.py` | local operator action updates beads; never invoked by CI |
 | `search-model.py` default / `--bench` | human capacity tables in [search capacity](../architecture/search-capacity.md) |
 | `search-bench.py` | measurement JSON read by that model; explicit benchmark progress is diagnostic |

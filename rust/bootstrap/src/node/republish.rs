@@ -152,7 +152,7 @@ impl Replicas {
             let batch = match read(service, store, self.republish.scanner.cursor(store)) {
                 Ok(batch) => batch,
                 Err(error) => {
-                    tracing::error!(%error, ?store, "republish scan failed");
+                    tracing::error!(%error, "republish scan failed");
                     continue;
                 }
             };

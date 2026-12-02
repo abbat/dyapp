@@ -407,7 +407,7 @@ impl Service {
     /// Counts misbehaviour of `peer`; the node drops a banned peer's connections.
     pub(crate) fn strike(&self, peer: &Peer) {
         if self.reputation.strike(&peer.id) {
-            tracing::warn!(peer = peer.id, group = peer.group, "peer banned");
+            tracing::warn!("peer banned");
         }
     }
 

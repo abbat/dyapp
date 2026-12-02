@@ -380,12 +380,38 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 -B tools/scripts/wait-native-ci.py "$GITHUB_REF_NAME" "$GITHUB_SHA"
 
-  publish:
-    name: release - publish
+  readiness:
+    name: release - checklist
     needs: [build, linux-ubuntu, windows, android-install, apple, apple-tests]
     if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: release preflight
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B tools/scripts/release-checklist.py preflight "$GITHUB_REF_NAME"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-preflight
+          path: build/release-preflight.*
+          if-no-files-found: error
+
+  publish:
+    name: release - publish
+    needs: readiness
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: release
     permissions:
       contents: write
       packages: write
@@ -447,6 +473,11 @@ jobs:
           subject-name: ${{ env.IMAGE }}
           subject-digest: ${{ steps.image.outputs.digest }}
           push-to-registry: true
+      - name: verify every attestation before publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_IMAGE: $IMAGE@${{ steps.image.outputs.digest }}
+        run: python3 -B tools/scripts/release-checklist.py attest "$GITHUB_REF_NAME" build/release "$RELEASE_IMAGE"
       - name: release
         env:
           GH_TOKEN: ${{ github.token }}

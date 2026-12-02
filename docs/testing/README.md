@@ -226,6 +226,17 @@ Multi-peer scenario testing:
 
 **Run:** `cargo test --test integration_tests`
 
+#### Log redaction (C7)
+
+`rust/bootstrap/src/node/tests/log_redaction.rs` captures real tracing output from deny-list,
+external-address and peer-ban events. It asserts that event names and counters remain while peer
+IDs, IP groups, addresses and key/token/message canaries do not appear. A deliberately leaking
+fixture proves the assertion fails. The node and p2p logs retain no explicit peer/address fields;
+errors and operator commands remain separate output contracts.
+
+Run with `cargo test -p dyapp-bootstrap
+tracing_events_redact_identifiers_addresses_and_sensitive_canaries`.
+
 ### 3. Property-Based Tests
 
 Implemented with the existing bootstrap `proptest` dev-dependency, with 64 cases per

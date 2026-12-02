@@ -32,7 +32,7 @@ pub async fn bind(addresses: &[SocketAddr]) -> anyhow::Result<Vec<TcpListener>> 
             Err(error) if error.kind() == std::io::ErrorKind::AddrInUse => {
                 anyhow::bail!("metrics.port {address}: {error}")
             }
-            Err(error) => tracing::warn!(%address, %error, "metrics not listening"),
+            Err(_) => tracing::warn!("metrics not listening"),
         }
     }
     anyhow::ensure!(!listeners.is_empty(), "metrics.port: no address opened");

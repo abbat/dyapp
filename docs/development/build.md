@@ -117,6 +117,14 @@ from the same tag/commit, stages the feed after publishing assets, and uploads
 first live publication remains unverified. Running the verifier locally
 requires a published tag and matching checkout.
 
+`python3 tools/scripts/release-checklist.py preflight TAG` is the tagged release admission gate.
+It checks the strict version/changelog contract, required CI checks and a same-commit manual
+release dry-run, then writes `build/release-preflight.json` and `.md` with escape hatches and
+accepted risks for the protected `release` environment. `release-checklist.py attest TAG
+build/release ghcr.io/abbat/dyappd@sha256:DIGEST` verifies every local Release file and the image
+against the tag, commit, repository and release workflow before the Release is created. The
+update-feed verifier below reuses that attestation boundary for downloaded client packages.
+
 `python3 tools/scripts/build-update-feed.py INVENTORY.json [PREVIOUS.json]`
 prints a deterministic schema 1 stable feed. The inventory is trusted release-CI
 input, and the optional previous feed must already come from the fixed trusted

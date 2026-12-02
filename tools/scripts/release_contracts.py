@@ -1,6 +1,6 @@
 """Release inventory, feed records and injected command/HTTP interfaces."""
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from contextlib import AbstractContextManager
 from pathlib import Path
 from re import Pattern
@@ -98,6 +98,18 @@ class Candidates(TypedDict):
 class CommandRunner(Protocol):
     def __call__(self, args: Sequence[str], timeout: int = 120) -> bytes:
         """Run an external verification command."""
+        ...
+
+
+class AttestationModule(Protocol):
+    def verify_attestation(
+        self,
+        subject: str,
+        tag: str,
+        commit: str,
+        run: Callable[[Sequence[str]], bytes],
+    ) -> None:
+        """Verify a file or OCI subject against the release identity."""
         ...
 
 
