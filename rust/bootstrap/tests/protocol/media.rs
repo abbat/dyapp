@@ -378,7 +378,9 @@ async fn assert_attachment_ciphertext(
 ) {
     let sealed = bob.node.get_media(&sent.blob_sha256).await.unwrap();
     assert!(!sealed.windows(16).any(|window| photo.starts_with(window)));
-    assert!(!sealed.windows(32).any(|window| window == sent.key));
+    assert!(!sealed
+        .windows(32)
+        .any(|window| window == sent.key.as_slice()));
 }
 
 async fn receive_photo_attachment(
