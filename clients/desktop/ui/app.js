@@ -6,12 +6,12 @@ import { removeDialog, removeIdentity, settingsRemove } from './elements.js';
 import { sizeText } from './formatting.js';
 import { identityState, identityCurrent } from './identity-state.js';
 import { invoke } from './ipc.js';
-import * as localeModule from './locale.js';
 import { strings as localeModule_strings, stringsShown, locale } from './locale.js';
 import { connectAtLaunch, wizardStep, controller as networkController } from './network.js';
 import { shortPeerId } from './peer-labels.js';
 import { controller as peerNamesController } from './peer-names.js';
 import { placePicker } from './places.js';
+import { showPendingCancellation } from './profile-cancellation.js';
 import * as profileFieldsModule from './profile-fields.js';
 import { profileForm as profileFormModule_profileForm } from './profile-form.js';
 import { showProfileInterests } from './profile-interests.js';
@@ -263,7 +263,6 @@ let statusTimer;
 const showStatus = async (call = invoke) => {
   clearTimeout(statusTimer);
   const generation = identityState.generation;
-  const { strings } = localeModule;
   const traffic = domById('status-traffic', HTMLSpanElement);
   const messages = domById('status-messages', HTMLSpanElement);
   try {
@@ -271,20 +270,20 @@ const showStatus = async (call = invoke) => {
     if (!identityCurrent(generation)) return;
     traffic.textContent =
       status.traffic === null
-        ? strings['statusbar.noTraffic']
-        : strings['statusbar.traffic']
+        ? localeModule_strings['statusbar.noTraffic']
+        : localeModule_strings['statusbar.traffic']
             .replace('{in}', sizeText(status.traffic[0]))
             .replace('{out}', sizeText(status.traffic[1]));
     messages.textContent =
       status.messages === null
-        ? strings['statusbar.noMessages']
-        : strings['statusbar.messages'].replace('{size}', sizeText(status.messages));
+        ? localeModule_strings['statusbar.noMessages']
+        : localeModule_strings['statusbar.messages'].replace('{size}', sizeText(status.messages));
   } catch (_) {
     if (!identityCurrent(generation)) return;
-    traffic.textContent = strings['statusbar.noTraffic'];
-    messages.textContent = strings['statusbar.noMessages'];
+    traffic.textContent = localeModule_strings['statusbar.noTraffic'];
+    messages.textContent = localeModule_strings['statusbar.noMessages'];
   }
-  traffic.title = strings['statusbar.trafficNote'];
+  traffic.title = localeModule_strings['statusbar.trafficNote'];
   if (identityCurrent(generation)) statusTimer = setTimeout(showStatus, 2000);
 };
 
@@ -550,31 +549,6 @@ const profileRecoveryMetadata = (view) => {
   const pending = profileStatus.dataset.statusKey === 'profile.publishedPending';
   if (!pending || view.published || view.hidden) showHidden(view);
 };
-const cancelPending = domById('profile-cancel-pending', HTMLButtonElement);
-/** @param {import('./profile-fields.js').ProfileView} view @param {typeof invoke} call */
-const showPendingCancellation = (view, call) => {
-  const id = view.cancellablePublication;
-  const generation = identityState.generation;
-  cancelPending.hidden = !id;
-  cancelPending.disabled = false;
-  cancelPending.onclick = id
-    ? async () => {
-        if (!identityCurrent(generation)) return;
-        cancelPending.disabled = true;
-        const cancelled = await call('cancel_pending_publication', { id }).catch(() => false);
-        if (!identityCurrent(generation)) return;
-        if (cancelled) {
-          cancelPending.hidden = true;
-        } else {
-          profileMessage('profile.cancelPendingPublicationFailed');
-          const current = await call('load_profile').catch(() => null);
-          if (!identityCurrent(generation)) return;
-          if (current) showPendingCancellation(current, call);
-        }
-        cancelPending.disabled = false;
-      }
-    : null;
-};
 const showProfile = async (call = invoke) => {
   const generation = identityState.generation;
   const [scales, view, countries] = await Promise.all([
@@ -584,7 +558,7 @@ const showProfile = async (call = invoke) => {
   ]);
   if (!identityCurrent(generation)) return;
   resetProfileInput();
-  showPendingCancellation(view, call);
+  showPendingCancellation(view, call, () => identityCurrent(generation), profileMessage);
   showSearchWait(view);
   if (view.searchMinutes === 0) sendSearchProfile(generation);
   profileFieldsModule.setScaleFields(scales);
