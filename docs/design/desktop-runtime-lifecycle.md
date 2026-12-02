@@ -104,6 +104,13 @@ Python text writes can produce CRLF on Windows, which the network-settings decod
 Release the `Sessions` lock before calling Tauri window APIs such as `is_focused`.
 Window operations can wait for the UI thread, which also runs synchronous commands.
 
+## Desktop command modules
+
+When moving a Tauri command, update its ordinary Rust callers and its command registration.
+For modules loaded with `#[path]`, give nested file modules explicit paths when their sources
+live in a subdirectory. This includes `#[cfg(test)]` modules. The root quality build excludes the
+native desktop crates, so verify their module resolution with native CI or a focused compiler fixture.
+
 ## Tauri IPC payloads
 
 On Linux the WebView uses `postMessage` for Tauri IPC. Send binary input as a JSON
