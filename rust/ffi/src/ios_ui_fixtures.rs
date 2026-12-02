@@ -85,7 +85,7 @@ pub fn seed_ios_place_profiles() -> Result<(), CoreError> {
             .map_err(failed)?;
         runtime.block_on(async {
             for (seed, place) in [(71, "2950159"), (72, "2867714")] {
-                seed_place(&Identity::from_secret(&[seed; 32]), place).await?;
+                Box::pin(seed_place(&Identity::from_secret(&[seed; 32]), place)).await?;
             }
             Ok(())
         })
