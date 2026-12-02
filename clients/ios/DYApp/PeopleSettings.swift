@@ -86,10 +86,18 @@ struct PhotoDownloadSection: View {
                 let selection = Binding<ChatPhotoDownload>(
                     get: { mode }, set: { value in save(value) }
                 )
-                Picker("photos.mode", selection: selection) {
-                    Text("photos.byNetwork").tag(ChatPhotoDownload.byNetwork)
-                    Text("photos.always").tag(ChatPhotoDownload.always)
-                    Text("photos.onTap").tag(ChatPhotoDownload.onTap)
+                Menu {
+                    Picker("photos.mode", selection: selection) {
+                        Text(policyLabel(.byNetwork)).tag(ChatPhotoDownload.byNetwork)
+                        Text(policyLabel(.always)).tag(ChatPhotoDownload.always)
+                        Text(policyLabel(.onTap)).tag(ChatPhotoDownload.onTap)
+                    }
+                } label: {
+                    HStack {
+                        Text(policyLabel(mode)).fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 8)
+                        Image(systemName: "chevron.up.chevron.down").accessibilityHidden(true)
+                    }
                 }
                 .disabled(busy)
                 .accessibilityIdentifier("photo-download-policy")
@@ -110,6 +118,14 @@ struct PhotoDownloadSection: View {
         let result = await feed.call(context) { try $0.photoDownload() }
         guard !Task.isCancelled, feed.isCurrent(context) else { return }
         apply(result)
+    }
+
+    private func policyLabel(_ mode: ChatPhotoDownload) -> LocalizedStringKey {
+        switch mode {
+        case .byNetwork: return "photos.byNetwork"
+        case .always: return "photos.always"
+        case .onTap: return "photos.onTap"
+        }
     }
 
     private func save(_ value: ChatPhotoDownload) {

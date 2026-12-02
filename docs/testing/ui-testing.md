@@ -556,6 +556,9 @@ address through the network check, verifies the localized result and disabled Co
 and captures the resulting row.
 CI requires original PNGs and measured geometry with the matching locale for each state.
 
+The Apple chat photo download menu gives the selected policy its own wrapping row below the
+section label. Check the full selected text at enlarged sizes in both locales.
+
 The identity persistence warning is displayed above navigation so the acknowledgement remains
 reachable while the selected identity's screen loads. The iOS evidence captures EN and RU after
 checking the rendered button's
