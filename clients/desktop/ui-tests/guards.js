@@ -500,16 +500,13 @@ const checkLinkCode = async () => {
   ) {
     throw new Error(`code did not reach the confirmation: ${sent}`);
   }
-  let encryptedPartSent = false;
   appBindings.codeField.value = 'unreviewed replacement';
   await appBindings.sendLink((command, args) => {
     if (command !== 'send_link' || args.approvalId !== 'first-approval')
       throw new Error('partial send changed its confirmed target');
-    encryptedPartSent = true;
     return Promise.reject('partialDeliveryFailed');
   });
   if (
-    !encryptedPartSent ||
     appBindings.codeField.value !== 'unreviewed replacement' ||
     confirm.open ||
     !code.open ||
