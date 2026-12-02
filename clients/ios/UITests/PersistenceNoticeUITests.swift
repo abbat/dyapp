@@ -38,6 +38,30 @@
                 predicate: NSPredicate(format: "enabled == true"), object: save)
             XCTAssertEqual(XCTWaiter.wait(for: [loaded], timeout: 10), .completed)
             capture("network-setup-\(language)", control: save, app: app, locale: locale)
+            captureInvalidAddress(app, language: language, locale: locale)
+        }
+
+        private func captureInvalidAddress(
+            _ app: XCUIApplication, language: String, locale: String
+        ) {
+            let editor = reveal(app.textViews["network-bootstrap"], in: app)
+            guard ready(editor) else { return }
+            editor.tap()
+            typeSlowly("not-an-address", into: editor)
+            let check = reveal(app.buttons["network-check"], in: app)
+            guard ready(check) else { return }
+            check.tap()
+            let result = app.descendants(matching: .any)["network-row-0"]
+            guard result.waitForExistence(timeout: 10) else {
+                XCTFail("Invalid address result did not appear")
+                return
+            }
+            XCTAssertTrue(result.label.contains("not-an-address"))
+            let next = app.buttons["network-continue"]
+            XCTAssertTrue(next.waitForExistence(timeout: 10))
+            XCTAssertFalse(next.isEnabled)
+            capture(
+                "network-invalid-address-\(language)", control: result, app: app, locale: locale)
         }
 
         private func capture(

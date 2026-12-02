@@ -190,6 +190,10 @@ struct NetworkDraftView: View {
                         }
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("network-row-\(index)")
+                        #if DEBUG && IOS_UI_FIXTURES
+                            .accessibilityValue(
+                                sizeCategory == .accessibilityMedium ? "accessibility-medium" : "")
+                        #endif
                     }
                 }
                 Button("network.continue") {

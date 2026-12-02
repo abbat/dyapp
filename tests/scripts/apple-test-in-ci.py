@@ -389,11 +389,10 @@ def export_persistence_evidence(
             attachments.parent / f"attachments-{stem}.log",
         )
         manifest = json.loads((directory / "manifest.json").read_text())
-        for state in (
-            stem,
-            f"identity-setup-{language}",
-            f"network-setup-{language}",
-        ):
+        identity = ("identity-persistence", "identity-setup")
+        network = ("network-setup", "network-invalid-address")
+        for prefix in identity + network:
+            state = f"{prefix}-{language}"
             png = evidence_file(directory, manifest, state, ".png")
             geometry = evidence_file(
                 directory, manifest, f"{state}-geometry", ".txt"

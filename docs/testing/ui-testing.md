@@ -551,8 +551,9 @@ was retained. Release builds omit the fixture entry point.
 
 The iOS identity setup capture records the initial receive control in EN and RU at observed
 Accessibility Medium. After acknowledging the persistence warning, the same test captures the
-loaded network setup form once Save Draft is visible and enabled. CI requires original PNGs and
-measured geometry for each state and locale alongside the persistence warning.
+loaded network setup form once Save Draft is visible and enabled. It then submits an invalid
+address through the network check, verifies Continue is disabled, and captures the resulting row.
+CI requires original PNGs and measured geometry for each state and locale.
 
 The identity persistence warning is displayed above navigation so the acknowledgement remains
 reachable while the selected identity's screen loads. The iOS evidence captures EN and RU after
