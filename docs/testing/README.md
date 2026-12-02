@@ -27,6 +27,10 @@ Native iOS CI compiles and runs these tests. macOS uses the shared Rust desktop 
 
 ## Deterministic tests
 
+For filtered Rust runs, verify that the final result names the expected tests and reports a
+nonzero count. When builds share a target cache, also verify the source revision and selected
+test inventory. An empty selection calls for checking the filter and build inputs.
+
 These rules apply to every new or modified test:
 
 - Make results reproducible with controlled inputs, fixtures and clocks when timing is involved.
