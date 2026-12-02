@@ -98,6 +98,10 @@ docker compose -f tools/docker/compose.dev.yml -f tests/docker/compose.dev.yml -
 
 ## Using the Helper Script
 
+`docker-local.py` keeps the first 64 KiB and last 256 KiB of each stage in memory.
+Full logs go to `DYAPP_CHECK_LOG_DIR` (default `/tmp/ai/check-output`). Pass
+`--log-file PATH` as the first argument to append the full output to a chosen file.
+
 Prefer `make test`, `make quality` and `make test-all` (or the equivalent helper commands
 below). Each captured Docker stage prints one `OK` line, or `FAIL`/`FIX`/`DETAILS`
 with selected diagnostics and a retained raw-log pointer.
