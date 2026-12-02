@@ -233,7 +233,9 @@ On Android 17 or later, the app requests local-network access once after unlocki
 This permission also covers LAN connections made by the Rust core. Denying it leaves public Internet
 access available, but LAN nodes can remain unreachable. A manual network check can request access
 again; system permission settings remain available after denial. Background jobs never display the
-permission dialog. Android 12–16 do not receive this request.
+permission dialog. Android 12–16 do not receive this request. A manual check rechecks the
+permission each time. Closing the network form discards its pending request continuation so a
+later permission result cannot act on another identity.
 
 ## Background mail
 
