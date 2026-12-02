@@ -53,6 +53,8 @@ android {
         textReport = true
         showAll = true
         error += ['UnusedResources', 'UnusedIds']
+        // Remote version announcements must not invalidate an unchanged build.
+        disable += ['GradleDependency']
     }
 
     bundle {

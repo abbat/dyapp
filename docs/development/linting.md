@@ -395,6 +395,8 @@ cannot verify this platform's enforcement, so SDK compilation/policy tests alone
 All Android Kotlin compilations treat warnings as errors through the built-in Kotlin
 compiler options. Android Lint also treats warnings as errors, explicitly enables
 `UnusedResources` and `UnusedIds` as errors, and checks test sources without a baseline.
+Developers review new Gradle releases through dependency update PRs. Android Lint disables
+`GradleDependency` so a registry announcement alone cannot fail a build of pinned versions.
 The Android build/test workflow runs `:app:lintDebug`; the release image runs that task
 and `:app:lintRelease`. The local Android build/test workflow uses the same gates.
 Full text diagnostics and XML reports retain every finding; Android CI uploads
