@@ -30,6 +30,9 @@ key recovery and migration work, and can be revisited if the local threat model 
 
 ## Ownership and location
 
+Public Store helpers own their transactions. Within an existing write transaction, use the
+internal in-transaction helpers so the caller can commit or roll back the entire operation.
+
 The app supplies an absolute database path to the Rust store; the store never guesses an OS
 directory or creates an identity key. On desktop, a new identity's database belongs under
 `<app-config>/profiles/<slot>/client.db`; the virtual legacy identity uses
