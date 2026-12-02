@@ -28,15 +28,10 @@ struct PhotoDownloadSection: View {
         Section {
             Text("photos.mode").font(.caption).accessibilityIdentifier("photo-download-section")
             if let mode {
-                let selection = Binding<ChatPhotoDownload>(
-                    get: { mode }, set: { value in save(value) }
-                )
                 Menu {
-                    Picker("photos.mode", selection: selection) {
-                        Text(policyLabel(.byNetwork)).tag(ChatPhotoDownload.byNetwork)
-                        Text(policyLabel(.always)).tag(ChatPhotoDownload.always)
-                        Text(policyLabel(.onTap)).tag(ChatPhotoDownload.onTap)
-                    }
+                    policyAction(.byNetwork, selected: mode, id: "photo-policy-by-network")
+                    policyAction(.always, selected: mode, id: "photo-policy-always")
+                    policyAction(.onTap, selected: mode, id: "photo-policy-on-tap")
                 } label: {
                     HStack {
                         Text(policyLabel(mode)).fixedSize(horizontal: false, vertical: true)
@@ -66,6 +61,19 @@ struct PhotoDownloadSection: View {
         let result = await feed.call(context) { try $0.photoDownload() }
         guard !Task.isCancelled, feed.isCurrent(context) else { return }
         apply(result)
+    }
+
+    private func policyAction(_ choice: ChatPhotoDownload, selected: ChatPhotoDownload, id: String) -> some View {
+        Button {
+            if choice != selected { save(choice) }
+        } label: {
+            if choice == selected {
+                Label(policyLabel(choice), systemImage: "checkmark")
+            } else {
+                Text(policyLabel(choice))
+            }
+        }
+        .accessibilityIdentifier(id)
     }
 
     private func policyLabel(_ mode: ChatPhotoDownload) -> LocalizedStringKey {

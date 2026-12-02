@@ -150,6 +150,7 @@ The received-views screen uses that signal to reread its own local history.
 Swift does not generate or write `device.key` or `chat-state.key`. Do not acquire another identity
 lease around chat bootstrap. Nonescaping profile draft, visibility, hide/withdraw, publication checks
 and photo-download policy reads use the opaque native identity operation through actual completion.
+The iOS photo-download menu exposes three direct actions and marks the stored policy with a checkmark.
 Shared Rust transactions serialize draft updates, legacy import, and publication completion.
 Path-only network reads/writes require the
 expected Peer ID and the same native operation. Proof workers use `ProfileSolve.for_slot`; each
