@@ -249,6 +249,10 @@ submit, and a connected old received-row button cannot fetch a profile. Guards o
 rendered rectangles rather than child-only hidden flags; each control restores the original shell
 in `finally`.
 
+Android's native client diagnostics test opens two fresh identities and reopens the first. It
+checks that traffic is unavailable without an exchange and compares each store measurement with
+its SQLite database, WAL and shared-memory file sizes.
+
 The desktop peer-photo regression checks that cache admission produces fresh JPEGs and refuses
 malformed and oversized sources.
 
