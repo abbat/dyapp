@@ -11,7 +11,7 @@ check ([code-quality.md](code-quality.md), [linting.md](linting.md), [testing](.
 A human is required only for:
 
 - **priorities**: the order of epics (A11 prepares a proposal);
-- **UX decisions**: approval of screen changes (D3);
+- **UX decisions**: new or disputed UX choices; agents approve routine screen changes against the frozen criteria;
 - **releases**: the final go (A10), including approval of accepted risks (C1, C2).
 
 Architecture and security decisions go through a [quorum](quorum.md) instead of a human (A6).
@@ -160,17 +160,23 @@ and [encryption.md](../security/encryption.md) are the starting point.
 | id | Practice and rule | Stage | Standard | Metric, threshold | Tool | Auto | U/F/C | Wave |
 |---|---|---|---|---|---|---|---|---|
 | D1 (adopted) | **i18n from day one.** Every visible string lives in resources (`strings.xml`, `.xcstrings`, a JSON catalogue for desktop) with ICU plurals; UI literals are banned; UI tests also run on a pseudo-locale (Android `en-XA`, Xcode double-length) | implement | Unicode CLDR, ICU MessageFormat | 0 literals, pseudo-locale green | [`check-repository.py`](../testing/ui-testing.md#localized-strings) (Compose, SwiftUI and HTML literals) | auto | 3/3/1 | W1 |
-| D2 (desktop slice adopted; native mobile deferred) | **Accessibility.** Desktop prototypes and UI smoke run pinned axe-core with WCAG 2.2 AA rules; prototype findings use a shrink-only baseline ([UI testing](../testing/ui-testing.md#desktop-prototype-screenshots)). Planned native mobile audits run XCUITest `performAccessibilityAudit()`, and Compose `enableAccessibilityChecks()` | verify | WCAG 2.2 AA | no new desktop violations; native mobile target: 0 | native audits + axe-core | auto | 3/3/1 | W1 |
-| D3 | **UX review checklist.** Every screen change gets a UX bead: screenshots on every platform (light, dark, large font), the platform HIG checklist and a Nielsen heuristics report; a human approves | design | Apple HIG, Material 3, Nielsen's 10 heuristics | 100% of changed screens have an approved UX bead | bead template + D4 screenshots | human-gate | 3/2/1 | W1 |
-| D4 | **Screenshot tests.** A screenshot that differs from its committed reference fails; the agent attaches the diff to the D3 bead locally | verify | snapshot testing | 0 unreviewed changes | Roborazzi, swift-snapshot-testing, Playwright | auto | 2/3/2 | W2 |
+| D2 (desktop slice adopted; native mobile planned for v0.0.2) | **Accessibility.** Desktop prototypes and UI smoke run pinned axe-core with WCAG 2.2 AA rules; prototype findings use a shrink-only baseline ([UI testing](../testing/ui-testing.md#desktop-prototype-screenshots)). Planned native mobile audits run XCUITest `performAccessibilityAudit()`, and Compose `enableAccessibilityChecks()` | verify | WCAG 2.2 AA | no new desktop violations; native mobile target: 0 | native audits + axe-core | auto | 3/3/1 | W1 |
 | D5 (adopted) | **Size budgets.** APK/AAB, IPA, desktop and `dyappd` binaries ratchet; growth > 5% needs `Size-Increase: <reason>` | verify | Android vitals, Apple app size guidance | ≤ +5% without a reason | CI script | auto | 2/3/1 | W1 |
 | D6 | **Cold-start budget** | verify | Android vitals, XCTest launch metrics | ≤ +10% over baseline | Macrobenchmark, `XCTApplicationLaunchMetric` | auto | 2/2/2 | W2 |
-| D7 | **User journeys as tests.** Every user-facing epic defines 1–3 journeys (such as "send the first message"), each a UI test on every platform | verify | JTBD, BDD | 100% of user-facing epics | platform UI tests | auto | 3/2/2 | W2 |
+| D7 | **User journeys as tests.** Every user-facing epic defines 1–3 journeys (such as "send the first message"), each a UI test on every applicable platform; operator and infrastructure epics record an explicit exclusion | verify | JTBD, BDD | 100% of applicable epics | journey inventory + platform UI tests | auto | 3/2/2 | W2 |
 | D8 | **Shared design tokens.** Colours, spacing and typography in one JSON file, generated for Compose, SwiftUI and CSS | implement | W3C Design Tokens | 0 magic colours or sizes in UI code | Style Dictionary + lint script | auto | 2/2/2 | W2 |
 | D9 | **Usability tests with people** | verify | ISO 9241-11, SUS | — | — | human | 3/1/3 | W3 |
 
 Permission and privacy UX (just-in-time permission requests with a rationale) is covered by
 MASVS-PRIVACY in C2.
+
+### Why
+
+UI changes follow the frozen review criteria and
+[Nielsen heuristics](../design/desktop-heuristics.md): agents review each change, while the
+maintainer decides new or disputed UX questions. Visual verification uses source-bound native PNG
+evidence where supported and geometry checks. Mandatory per-screen human approval was rejected as a
+standing blocker; pixel-reference snapshots were rejected as fragile cross-platform baselines.
 
 ## Excluded
 
@@ -187,26 +193,24 @@ MASVS-PRIVACY in C2.
 
 ## Adoption
 
-Each practice is one bead, grouped into one epic per area (A–D), with the wave as the priority
+Practices are tracked as beads and linked to the applicable release, with the wave as the priority
 (W1 → P1, W2 → P2, W3 deferred). At most three practices are in progress at a time. W1 runs in
 four groups, each after the previous one:
 
 1. guards: A3, A6a, A9, A12, C4, C5, A2;
 2. ratchets: B1, B6, B7, B8, B9, D5, and A7 limited to hatch counters and CI minutes;
 3. tests: B3, B5, B2, B4, C6, D1, D2;
-4. process: A1, A5, A7 in full, A8, A4, C3, C8, D3.
+4. process: A1, A5, A7 in full, A8, A4, C3, C8.
 
-The first bootstrap release comes first: D2, D3 and the other open D practices wait until it is
-out. The Nielsen heuristics part of D3 already applies to every screen change
-([desktop heuristic review](../design/desktop-heuristics.md)); the human approval waits.
+Native mobile D2, D6 and D8 are planned for v0.0.2. D7 is a v0.0.1 readiness check;
+D9 waits until after the public v0.0.2 release.
 
 Other dependencies between practices:
 
 - A6a before A6 and C1;
-- A12 before B4, B5, D4 and A8;
+- A12 before B4, B5 and A8;
 - A7 before A8 and before the four-week reviews;
-- A10 before C9; A7, C1 and C2 before A10, so C1 and C2 come before the first release;
-- D4 before D3 attaches screenshot diffs; until then D3 uses manual screenshots.
+- A10 before C9; A7, C1 and C2 before A10, so C1 and C2 come before the first release.
 
 Adopting a practice means: the check runs in CI or as a script, a failing case was observed, its id
 here is marked `(adopted)`, and the page that owns the check describes it.
