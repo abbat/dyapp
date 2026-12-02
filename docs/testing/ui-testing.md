@@ -1453,6 +1453,21 @@ due boundary through the public Store API, checks immediately before/at that bou
 once. No wall-clock offset window, global contact resume or arbitrary attempt count synchronizes
 this regression; the real responder records the envelope before completing its reply.
 
+## Android text and network-policy fixtures
+
+Compose text calibration fixtures put size-constrained Text inside a Box with loose child minimum
+constraints. A Text directly at the test root can inherit exact window minima that override its
+requested width/height and prevent every intended wrapping/clipping case. Derive dimensions from
+the current natural text measurement and retain explicit calibration preconditions with compact
+layout diagnostics; an SDK compilation does not prove those runtime conditions. For no-wrap
+horizontal calibration, capture the actual onTextLayout callback: CI observed that the semantics
+adapter reconstructed two wrapped lines for softWrap=false. Keep the horizontal-clipping assertion
+and assert no vertical overflow so another rejection cannot mask a broken horizontal guard.
+
+Use public API 31 `NetworkCapabilities.capabilities` snapshots in network-policy tests.
+`addCapability` and `removeCapability` are hidden SDK APIs. Keep these tests independent of
+the emulator's live connection and callback timing.
+
 ## Android retained-peer and worker-peer fixtures
 
 Android instrumentation runs retained-peer and worker-peer prepare/reopen/cleanup phases in separate
