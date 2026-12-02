@@ -88,6 +88,40 @@ final class SearchUITests: XCTestCase {
     }
 
     #if IOS_UI_FIXTURES
+        func testPlaceNarrowsTheNodeSampleAndResolvesTheFoundProfileName() {
+            let app = XCUIApplication()
+            app.launchArguments = [
+                "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
+                "--ui-test-place-sample", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+            ]
+            app.launch()
+            createIdentity(app)
+            connectLocalNode(app)
+            openSearch(app)
+            run(app)
+
+            reveal(app.buttons["search-country"], in: app, above: true).tap()
+            let countrySearch = app.searchFields.firstMatch
+            XCTAssertTrue(countrySearch.waitForExistence(timeout: 10), app.debugDescription)
+            countrySearch.tap()
+            countrySearch.typeText("Germany")
+            app.buttons["country-DE"].tap()
+            run(app)
+            XCTAssertTrue(statusText(app).hasSuffix(": 2"))
+
+            let place = app.textFields["search-place"]
+            revealEditable(place, in: app)
+            place.tap()
+            typeSlowly("Berl", into: place)
+            reveal(app.buttons["place-2950159"], in: app).tap()
+            run(app)
+            XCTAssertTrue(statusText(app).hasSuffix(": 1"))
+
+            reveal(app.buttons["result-1"], in: app).tap()
+            let row = app.descendants(matching: .any)["preview-place"]
+            XCTAssertTrue(reveal(row, in: app).label.contains("Berlin"), app.debugDescription)
+        }
+
         func testEmployerModesFilterTheVerifiedSampleAndShowThePrivacyNotice() {
             let app = XCUIApplication()
             app.launchArguments = [

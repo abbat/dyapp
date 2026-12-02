@@ -564,7 +564,9 @@ checks that the journal has no retryable job and the accepted version is still o
 
 The iOS employer test drives Any, Same and Exclude from the native picker and checks the local-only
 notice. Its sample contains three signed fixture profiles and uses the same Rust employer predicate
-as ordinary search. Release builds omit this fixture.
+as ordinary search. A separate iOS place test publishes two verified profiles for different German
+cities to the owned loopback node. It selects Berlin's absolute GeoNames ID, verifies that the node
+sample narrows, and checks the place name on the opened profile. Release builds omit these fixtures.
 
 The iOS publication restart test refuses dispatch after saving the actual reviewed job. Relaunch
 clears the fixture refusal, and the foreground worker produces the signed readback without another

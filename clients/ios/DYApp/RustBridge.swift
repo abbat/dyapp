@@ -32,6 +32,10 @@ enum RustBridge {
         return UUID(uuidString: String(argument.dropFirst("--ui-test-slot-root=".count)))
     }
 
+    #if DEBUG && IOS_UI_FIXTURES
+        private static let placeFixture = Result { try seedIosPlaceProfiles() }
+    #endif
+
     static var refuseTestPublication: Bool {
         #if DEBUG
             ProcessInfo.processInfo.arguments.contains("--ui-test-fail-publish")
@@ -130,6 +134,11 @@ enum RustBridge {
             else { throw CoreError.Failed(message: "mutual unavailable") }
             conditions += mutual
         }
+        #if DEBUG && IOS_UI_FIXTURES
+            if ProcessInfo.processInfo.arguments.contains("--ui-test-place-sample") {
+                try placeFixture.get()
+            }
+        #endif
         // The bound worker owns actual admission; the mutual-draft scope has already ended.
         let result = try searcher.searchSlot(
             conditions: conditions, employer: request.employer, limit: 0)

@@ -1,10 +1,13 @@
 //! Fixture setup for isolated native iOS UI tests.
 
+use crate::profile_network::on_network_stack;
 use crate::{CoreError, FoundProfile, IdentityKey, SearchEmployer};
 use dyapp_client::search::Employer;
 use dyapp_client::store::Store;
+use dyapp_client::{Error as ClientError, Node};
 use dyapp_identity::network::{self, Network, Settings};
 use dyapp_identity::Identity;
+use dyapp_p2p_net::{proto::Status, Protocols};
 use dyapp_profile::Profile;
 use std::{path::Path, sync::Arc};
 
@@ -67,6 +70,66 @@ pub fn ios_employer_sample(employer: SearchEmployer) -> Result<Vec<FoundProfile>
     }
     Employer::from(employer).retain(&mut verified);
     Ok(verified.iter().map(FoundProfile::from).collect())
+}
+
+/// Publish two signed place profiles on the suite-owned loopback node.
+///
+/// # Errors
+/// Returns an error if the node or fixture cannot be prepared or rejects a publication.
+#[uniffi::export]
+pub fn seed_ios_place_profiles() -> Result<(), CoreError> {
+    on_network_stack(|| {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .map_err(failed)?;
+        runtime.block_on(async {
+            for (seed, place) in [(71, "2950159"), (72, "2867714")] {
+                seed_place(&Identity::from_secret(&[seed; 32]), place).await?;
+            }
+            Ok(())
+        })
+    })
+}
+
+async fn seed_place(owner: &Identity, place: &str) -> Result<(), CoreError> {
+    let address = "/ip4/127.0.0.1/tcp/33445".parse().map_err(failed)?;
+    let mut node = Node::connect(address, Arc::new(Protocols::public()))
+        .await
+        .map_err(failed)?;
+    let bits = 4;
+    let nonce = dyapp_profile::solve(&owner.public_key(), bits, 0, 4096)
+        .map_err(|_| CoreError::Failed("Fixture proof exhausted".into()))?;
+    let profile = Profile {
+        version: 1,
+        country: "DE".into(),
+        place: place.into(),
+        pow_bits: bits,
+        pow_nonce: nonce,
+        ..Profile::default()
+    };
+    let record = profile.sign(owner);
+    match node.publish_profile(record.clone()).await {
+        Ok(()) => {}
+        Err(ClientError::Status(Status::Stale)) => {
+            if node
+                .get_profile(&owner.peer_id())
+                .await
+                .map_err(failed)?
+                .profile
+                != profile
+            {
+                return Err(CoreError::Failed(
+                    "Place fixture differs from signed readback".into(),
+                ));
+            }
+        }
+        Err(error) => return Err(failed(error)),
+    }
+    match node.search_publish(record).await {
+        Ok(()) | Err(ClientError::Status(Status::Stale)) => Ok(()),
+        Err(error) => Err(failed(error)),
+    }
 }
 
 fn failed(error: impl std::fmt::Display) -> CoreError {
