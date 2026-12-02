@@ -466,58 +466,9 @@ isolate identity-local packs or originals. Give each test identity its own direc
 
 ## Local check output
 
-The shared wrapper, `tools/scripts/run-check.py <check-id> -- <command> ...`,
-prints `OK` or `FAIL`/`FIX`/`DETAILS` and keeps raw logs separately. Its check map
-and documentation anchors are validated; [contract and rollout](../development/code-quality.md#check-output).
-Core Python checks have concise defaults and explicit `--raw` compatibility;
-trigger diff mode keeps its data output. The [complete inventory](../development/check-output.md)
-names quiet entry points, stage owners and explicit data consumers.
-
-Make suppresses recipe echo; `make -n TARGET` still shows the command plan.
-Shell aggregates (`docker-test.sh`, `ui-test.sh`, `check-quality.sh`) and the
-operator image test use one mapped result by default, including CLI errors.
-Their first `--raw` argument bypasses the aggregate frontend; `DYAPP_VERBOSE=1`
-streams the existing underlying stages. Help and valid interactive shells keep
-their direct output. Image-test cleanup preserves an original failure; failed
-mandatory cleanup also fails an otherwise successful check.
-
-The dev and test containers bind the checkout's `build/workspace` at `/workspace/build`. Compiler
-reports, including `build/complexity/` and `build/check-output/`, therefore remain readable in the
-same worktree after the container exits. No separate output mount is needed for generated artifacts.
-
-`run-check.py` accepts only check IDs registered in `tools/scripts/check-output.json`;
-GitHub step names are display labels, not new check IDs. Prototype image builds use `docker`
-and rendering uses `ui-tests`. Workflow lint alone cannot verify this runtime mapping;
-`tests/test_ci_output.py` executes the prototype steps against the actual runner with a fixture tool.
-See [Bash failure propagation](../development/check-output.md#shell-check-failures).
-
-Use the Make targets above for quiet successful checks. `tools/scripts/docker-local.py` captures
-stdout and stderr from each Docker stage, including Compose stop, in memory: the first 64 KiB
-and the last 256 KiB, with a `[... N bytes truncated ...]` marker between them.
-Full logs are retained under `DYAPP_CHECK_LOG_DIR` (default `/tmp/ai/check-output`),
-so the checkout can stay read-only. Success prints one `OK` line. Failure prints
-`FAIL`/`FIX`/`DETAILS` with selected diagnostics and a raw-log pointer; unknown
-output keeps its nonzero status and log pointer. The explicit first argument
-`--log-file PATH` appends the full output to that path instead.
-Follow the [background check rules](../../AGENTS.md#build--test). The original stage failure wins
-over a later stop failure. A failed stop also fails an otherwise successful stage.
-See [Docker check recovery after an observer timeout](../testing/docker.md#recover-a-live-check-after-an-observer-timeout).
-
-`DYAPP_VERBOSE=1 make test-all` streams output instead of capturing it. Shell targets set
-this automatically to preserve interaction and TTY behavior. Quiet checks disable the
-Compose TTY. Raw logs preserve output beyond the bounded diagnostic buffer.
-Long stages have no live progress in quiet mode; use verbose mode.
-Image builds use the same capture behavior. Rust build/test/coverage/network/memory
-stages use the shared runner in Docker and native CI. Failed Rust tests retain
-their failure blocks without earlier passing-test progress; coverage numbers
-remain in the JSON/LCOV/text reports. `bash tests/scripts/rust-check.sh --raw STAGE`
-selects the previous direct-tool output for diagnosis or an existing data consumer.
-Other commands that invoke tools directly keep their existing output.
-
-`network-test.py --local BIN_DIR` also defaults to the mapped quiet result. Its raw
-mode captures each node's stdout/stderr with the same head and tail limits, one
-capture per port across restarts. Raw failure evidence includes node-port headers;
-`--raw` with `DYAPP_VERBOSE=1` restores direct node streaming.
+See [check output and cleanup](../development/check-output.md#local-output-and-cleanup-details),
+[Docker log retention](../testing/docker.md#using-the-helper-script) and
+[recovery after a Docker observer timeout](../testing/docker.md#recover-a-live-check-after-an-observer-timeout).
 
 ## Limits to keep in mind
 
