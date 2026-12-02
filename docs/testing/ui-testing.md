@@ -659,6 +659,9 @@ fresh equivalent locale wrappers must not dispatch repeated configuration change
 regression retains the actual configured host and dialog draft across those equivalent wrappers;
 separate scale witnesses still require real font changes to reach platform Dialog windows.
 
+`EmployerFilterTests` exercises the Android Compose choices and local-only visibility notice.
+It checks that the company text and each selected choice produce the expected shared search filter.
+
 `SearchIntentTests` verifies that admitted native conditions, employer and mutual choice remain
 unchanged after every form field and offered list are edited. An admitted validation failure
 remains a failure after later correction; a captured mutual choice still requires the actual
