@@ -14,6 +14,10 @@ default; Cancel/Back do not write, unchanged selection does not recreate, and a 
 selection persists its tag and recreates the Activity on the same saved Settings route. Window-focus
 signals control initial/return focus; retired dialog openings or owners cannot apply choices.
 
+The Android theme paints the system-bar background and consumes safe-drawing insets at the
+root surface. Nested scaffolds receive the consumed insets. Keep system-bar padding at the root
+and match status and navigation icon contrast to the selected light or dark theme.
+
 Android acknowledges committed identity persistence uncertainty in a scrollable, localized dialog
 on the resulting route. Its only action continues without repeating or rolling back the change;
 a fresh result owns a fresh acknowledgement. `identity-durability-dialog` mirrors this state in the
