@@ -330,7 +330,7 @@ extension ContentView {
                 candidate: candidate, peerId: peerId,
                 resumedPublication: chats.publication(for: candidate, peerId: peerId)
             )
-                .id(candidate.location.marker + ":" + peerId)
+            .id(candidate.location.marker + ":" + peerId)
 
         case .search:
             SearchView(

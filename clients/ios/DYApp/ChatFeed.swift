@@ -62,7 +62,8 @@ final class ChatFeed: ObservableObject {
 
     func isCurrent(_ context: Context) -> Bool { context.owner == owner && identity != nil }
 
-    func publication(for candidate: IdentityCandidate, peerId: String) -> PublishedProfileSnapshot? {
+    func publication(for candidate: IdentityCandidate, peerId: String) -> PublishedProfileSnapshot?
+    {
         guard identity?.peerId == peerId,
             identity?.candidate.location.marker == candidate.location.marker
         else { return nil }
