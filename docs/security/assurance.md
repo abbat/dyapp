@@ -122,9 +122,10 @@ every release; passing level remains a goal.
 
 ## Verification checklists
 
-Attachment tests assert redacted diagnostic output, zeroize-on-drop secret field types, and
-existing wire and decryption behavior. The [secret inventory](../development/code-quality.md#secret-and-crypto-hygiene)
-identifies the owning types.
+Attachment tests check redacted diagnostics, zeroizing secret fields, and wire and decryption
+behavior. MLS round-trip and malformed-state tests exercise snapshot restoration. The secret
+inventory names the owning types and temporary buffers.
+[Secret inventory](../development/code-quality.md#secret-and-crypto-hygiene).
 
 Practice C2 is adopted for agent-prepared evidence and machine completeness before v0.0.1;
 semantic quorum review is a separate post-release gate. [`controls.csv`](controls.csv) has one row

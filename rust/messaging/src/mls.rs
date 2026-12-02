@@ -15,6 +15,7 @@ use openmls_basic_credential::SignatureKeyPair;
 use openmls_rust_crypto::OpenMlsRustCrypto;
 use openmls_traits::storage::StorageProvider as _;
 use prost::Message as _;
+use zeroize::Zeroizing;
 
 /// The only suite accepted, `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519` (0x0001).
 pub const CIPHERSUITE: Ciphersuite = Ciphersuite::MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519;
@@ -206,17 +207,31 @@ impl Device {
     /// storage cannot be read, nonce generation fails, or encryption fails.
     pub fn seal(&self, key: &[u8; 32]) -> Result<Vec<u8>, Error> {
         // Length-prefixed fields: the certificate, then each storage key and its value.
-        let mut state = Vec::new();
+        let certificate = self.certificate.encode_to_vec();
+        let entries = self.provider.storage().values.read().map_err(mls)?;
+        let initial = certificate.len().checked_add(4).ok_or(Error::State)?;
+        let capacity = entries
+            .iter()
+            .try_fold(initial, |size, (key, value)| {
+                size.checked_add(8)?
+                    .checked_add(key.len())?
+                    .checked_add(value.len())
+            })
+            .ok_or(Error::State)?;
+        // Reserve before writing so growth never leaves an older plaintext allocation behind.
+        let mut state = Zeroizing::new(Vec::new());
+        state.try_reserve_exact(capacity).map_err(mls)?;
         let mut push = |field: &[u8]| -> Result<(), Error> {
             state.extend_from_slice(&u32::try_from(field.len()).map_err(mls)?.to_be_bytes());
             state.extend_from_slice(field);
             Ok(())
         };
-        push(&self.certificate.encode_to_vec())?;
-        for (k, v) in self.provider.storage().values.read().map_err(mls)?.iter() {
+        push(&certificate)?;
+        for (k, v) in entries.iter() {
             push(k)?;
             push(v)?;
         }
+        drop(entries);
         let nonce: [u8; STATE_NONCE_LEN] = self.provider.rand().random_array().map_err(mls)?;
         let ciphertext = self
             .provider
@@ -248,30 +263,33 @@ impl Device {
             .split_at_checked(STATE_NONCE_LEN)
             .ok_or(Error::State)?;
         let provider = OpenMlsRustCrypto::default();
-        let state = provider
-            .crypto()
-            .aead_decrypt(
-                AeadType::ChaCha20Poly1305,
-                key,
-                ciphertext,
-                nonce,
-                STATE_AAD,
-            )
-            .map_err(|_| Error::State)?;
+        let state = Zeroizing::new(
+            provider
+                .crypto()
+                .aead_decrypt(
+                    AeadType::ChaCha20Poly1305,
+                    key,
+                    ciphertext,
+                    nonce,
+                    STATE_AAD,
+                )
+                .map_err(|_| Error::State)?,
+        );
         let mut rest = state.as_slice();
         let mut fields = std::iter::from_fn(|| {
             let (length, tail) = rest.split_first_chunk::<4>()?;
             let (field, tail) =
                 tail.split_at_checked(usize::try_from(u32::from_be_bytes(*length)).ok()?)?;
             rest = tail;
-            Some(field.to_vec())
+            Some(field)
         });
         let certificate = fields.next().ok_or(Error::State)?;
-        let certificate = SignedRecord::decode(certificate.as_slice()).map_err(|_| Error::State)?;
+        let certificate = SignedRecord::decode(certificate).map_err(|_| Error::State)?;
         {
             let mut values = provider.storage().values.write().map_err(mls)?;
             while let Some(k) = fields.next() {
-                values.insert(k, fields.next().ok_or(Error::State)?);
+                let v = fields.next().ok_or(Error::State)?;
+                values.insert(k.to_vec(), v.to_vec());
             }
         }
         if !rest.is_empty() {

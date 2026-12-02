@@ -319,6 +319,7 @@ Practice C6. Secret material lives only in wrappers that clear it on drop and ne
 | Ed25519 identity and device keys | `dyapp_identity::Identity` (ed25519-dalek's `SigningKey`, zeroized on drop); `Identity::secret` hands out `Zeroizing<[u8; 32]>` | `Identity("<peer id>")` |
 | node key file | read into and written from `Zeroizing` buffers (`config.rs`) | libp2p prints the public key only |
 | Attachment AES key and release capability | `Attachment` stores both as `Zeroizing<[u8; 32]>`; temporary decoded and encoded descriptor fields wipe on drop | `Attachment` shows only the blob hash; `AttachmentWire` shows no fields |
+| Plaintext MLS device snapshot | `Device::seal` reserves a single `Zeroizing<Vec<u8>>` before serialization; `Device::open` wraps decrypted bytes until restoration completes | `Zeroizing { .. }` |
 | coturn `static-auth-secret` (`turn.secret`) | `dyapp_bootstrap::secret::Secret` (`Zeroizing<String>`); `Secret::hmac_sha1` derives the TURN passwords | `Secret(redacted)` or `Secret(unset)` |
 
 Secrets and nonces are compared only with `subtle::ConstantTimeEq`: `Secret`'s `PartialEq` and
@@ -331,8 +332,7 @@ shows neither the secret nor its bytes.
 `sha1::Sha1`. A site that needs one says why with
 `#[expect(clippy::disallowed_types, reason = "...")]`; the only one is `Secret::hmac_sha1`, since
 coturn's REST credentials are HMAC-SHA1. The clippy step of `make quality` and CI enforces the
-list. Planned: the messaging and video encryption are placeholders without real key material;
-they get the same wrappers when they carry keys.
+list.
 
 ## Dependency checks (cargo-deny)
 

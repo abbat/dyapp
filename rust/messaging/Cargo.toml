@@ -16,6 +16,7 @@ openmls_rust_crypto = "0.6"
 openmls_traits = "0.6"
 prost.workspace = true
 thiserror = "2"
+zeroize = "1.9"
 proptest = { workspace = true, optional = true }
 proptest-derive = { workspace = true, optional = true }
 
