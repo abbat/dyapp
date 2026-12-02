@@ -73,20 +73,11 @@ Compile the actual device-test helper sources in that test module too; an existi
 directory can lack their classes/metadata and produce false unresolved or private-constant errors.
 See [Android guidance](https://developer.android.com/privacy-and-security/local-network-permission).
 
-Android's theme paints the system-bar background and consumes safe-drawing insets at the
-root surface. Nested scaffolds receive the consumed insets; do not add a second system-bar
-padding layer. Status and navigation icon contrast follows the chosen light or dark theme.
+See [Android screen layout](../design/mobile-screens.md) for system-bar insets.
 
 See [Android retained-peer and worker-peer fixtures](../testing/ui-testing.md#android-retained-peer-and-worker-peer-fixtures).
 
-Compose text calibration fixtures put size-constrained Text inside a Box with loose child minimum
-constraints. A Text directly at the test root can inherit exact window minima that override its
-requested width/height and prevent every intended wrapping/clipping case. Derive dimensions from
-the current natural text measurement and retain explicit calibration preconditions with compact
-layout diagnostics; an SDK compilation does not prove those runtime conditions. For no-wrap
-horizontal calibration, capture the actual onTextLayout callback: CI observed that the semantics
-adapter reconstructed two wrapped lines for softWrap=false. Keep the horizontal-clipping assertion
-and assert no vertical overflow so another rejection cannot mask a broken horizontal guard.
+See [Compose text calibration](../testing/ui-testing.md#android-text-and-network-policy-fixtures).
 
 Android's `DeviceIdentifier` also renders receiving identifiers with context-specific labels.
 Its optional copy tag preserves existing automation targets. Fixed groups are display-only:
@@ -99,15 +90,9 @@ For a Compose stale-callback test, retain `applicationClickKey` from the control
 the app; invoking it after disposal can fail on a detached node without exercising the app's guard.
 Keep the real control click for admission and call the saved application closure only for retirement.
 
-Android network-policy tests use public API 31 `NetworkCapabilities.capabilities` snapshots:
-`addCapability`/`removeCapability` on `NetworkCapabilities` are hidden SDK APIs. Keep these
-tests independent of an emulator's live connection and callback timing.
+See [Android network-policy fixtures](../testing/ui-testing.md#android-text-and-network-policy-fixtures).
 
-Detekt auto-correction rewrites every input file, including unchanged files. With a read-only
-checkout and writable overlays, scope its `--input` to those exact writable files.
-Swift-format replaces changed files atomically: a writable file bind alone cannot support its
-rename in a read-only parent. Bind the affected source directory writable and pass only the
-exact intended file paths to the formatter; keep the rest of the checkout read-only.
+See [Detekt and Swift-format in read-only checkouts](../development/linting.md#format-files-in-a-read-only-checkout).
 
 FFI tests that directly inject SQLite fixtures declare `rusqlite` as a dev dependency, matching
 the client's existing version/features; transitive client dependencies are not importable by tests.
