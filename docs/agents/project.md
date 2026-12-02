@@ -22,7 +22,8 @@ errors despite executable file modes; this is an environment failure, not a reas
 The embedded desktop node belongs to the installation, not an identity: `node.json` and `node/`
 live at the app-config root. Profile transitions must not stop or apply it. Snapshot the active
 network only for explicit node settings/network activation, release the identity lease before
-node work, and preserve `node-config/network` for startup without an account (ADR 0030).
+node work, and preserve `node-config/network` for startup without an account. See the
+[embedded node contract](../design/desktop-runtime-lifecycle.md#why-the-desktop-node-runs-in-the-app).
 Bootstrap reserves `node/network` for its raw storage-binding marker; seed-list configuration
 must use the separate `node-config/` directory. Network-setting wire fixtures must write exact LF
 bytes: Python text writes translate to CRLF on Windows, which the strict decoder rejects.
@@ -718,7 +719,7 @@ discovery and run nothing; regression tests must cover discovery errors and empt
   `with closing(sqlite3.connect(path)) as db, db:`.
 - The ADR check also matches SQL schema text in Rust tests (a throwaway `CREATE TABLE`, a
   backticked `BLOB` column, `PRAGMA user_version`). Give such a commit an
-  `ADR: docs/decisions/0015-sqlite-node-storage.md` trailer before pushing; `make test` and the
+  `ADR: docs/architecture/bootstrap.md#storage-on-a-node` trailer before pushing; `make test` and the
   local pre-commit hook do not run this check, only `make quality` on the committed history.
 - cargo-mutants counts a mutant that makes a loop endless (a hash solver, a retry loop) as
   TIMEOUT, which fails CI. Have the test run such a call in a thread and fail on

@@ -282,6 +282,11 @@ minute on 2 vCPU; [ADR 0008](../decisions/0008-sybil-and-eclipse-defences.md)).
 `storage.key` empty it takes `$CREDENTIALS_DIRECTORY/node.key` when the unit passes that
 credential, else `storage.dir/node.key`; a set `storage.key` always wins.
 
+The file interface lets systemd, containers and other init systems choose their own key protection.
+An in-process key store or passphrase prompt would couple the daemon to each host's protection
+mechanism. Systemd controls access to the decrypted credential through a service-user ACL.
+The ordinary file permission check applies to file-backed keys.
+
 **Sealed with systemd-creds (package default).** The plain key never touches the disk:
 
 ```bash
@@ -552,7 +557,7 @@ Used by the `turn` role only.
 Used by the `relay` role only. A circuit carries a peer's traffic through this node only until
 the peers punch a direct connection, so the limits are small. libp2p's own rate limits per
 peer and per IP apply on top. Every value must be at least 1
-([ADR 0031](../decisions/0031-circuit-relay-and-hole-punching.md)).
+([circuit relay rationale](../architecture/p2p-networking.md#why-peers-use-circuit-relay-v2)).
 
 | Key | Default | Meaning |
 |-----|---------|---------|
@@ -739,8 +744,14 @@ restart them one at a time as in a [rolling upgrade](#updates).
 
 ### Updates
 
-[ADR 0023](../decisions/0023-bootstrap-node-update-policy.md) requires an
-operator-controlled manual upgrade for v0.0.1. No unattended bootstrap updater
+For v0.0.1, upgrades are explicit operator actions. The node has no package
+installation privileges. Manual rolling upgrades keep migration, recovery and
+the storage trust window under operator control. An unattended installer would
+need independent authorization because a compromised release workflow can build
+and attest a malicious package. The earlier TUF proposal remains in git history.
+Reconsider signing-key custody, installer privileges, backups and coordinated
+rollout before adopting automatic installation. The separate
+[client update feed](../design/client-updates.md) announces releases only. No unattended bootstrap updater
 or automatic package channel is shipped. Do not enable unattended package
 upgrades for this node: they cannot account for the trust window or store
 migration. Follow the verification, backup, rolling upgrade and recovery steps

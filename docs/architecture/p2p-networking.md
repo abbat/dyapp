@@ -3,8 +3,7 @@
 ## Current code
 
 `rust/p2p-net` builds a [rust-libp2p](https://github.com/libp2p/rust-libp2p) 0.57 node
-([ADR 0008](../decisions/0008-sybil-and-eclipse-defences.md),
-[ADR 0014](../decisions/0014-libp2p-only-node-protocol.md)). `build_swarm(keypair, mode)` returns a
+([ADR 0008](../decisions/0008-sybil-and-eclipse-defences.md)). `build_swarm(keypair, mode)` returns a
 `Swarm` with the settings below. `build_configured_swarm(keypair, SwarmOptions)` accepts the
 mode, connection limits, stream cap, memory limit, search role and protocol namespace; `dyappd` uses it.
 `build_swarm` and `build_limited_swarm` retain their existing interfaces and delegate to it.
@@ -147,7 +146,7 @@ Not implemented yet:
 - Every swarm carries the circuit relay v2 client and DCUtR, and `SwarmOptions::relay` turns
   on the relay hop protocol with its limits; a p2p-net test connects two peers without
   listeners through a relay and exchanges a request. `dyappd` serves the hop protocol under its
-  `relay` role ([ADR 0031](../decisions/0031-circuit-relay-and-hole-punching.md)).
+  `relay` role ([relay rationale](#why-peers-use-circuit-relay-v2)).
   `AutoRelay` wraps AutoNAT and remembers peers it dialled directly whose identify lists the hop
   protocol. While AutoNAT reports the node private, it listens on
   `<relay address>/p2p/<relay>/p2p-circuit` through one of them, and identify announces the
@@ -157,6 +156,15 @@ Not implemented yet:
   every connected relay but that peer; smart dial starts circuits after the private and public
   direct addresses (250 ms later when public ones exist) and before DNS-only ones.
 - No seed list is built in: operators set `seeds` themselves; a client with no configured network or cached candidates does not join on its own.
+
+## Why peers use circuit relay v2
+
+Peers behind NAT can reach a public node for store-and-forward, but two such peers may
+need a third peer to coordinate a direct connection. Circuit relay v2 gives DCUtR that path
+and keeps a route available where the NAT cannot be punched. Short, bounded reservations
+and circuits cap the operator's bandwidth and connection costs. Circuit addresses stay out
+of the DHT. Peer IP limits see the relay IP, and Identify still applies the named-network
+boundary after a circuit connects. Video uses its own [WebRTC and TURN path](video.md).
 
 ## Dial filtering
 
@@ -204,7 +212,25 @@ loopback or private addresses turn it off, which keeps the peer-proof gate). Cli
 and dial unguarded. The hourly node status reports `throttled_dials`, the refusals of both since
 the preceding line.
 
+## Why the node protocol uses libp2p
+
+Clients and nodes exchange generated protobuf requests and replies over libp2p, using
+one protocol ID per service. The transport authenticates the peer key. Operations on an
+identity's data also require a record signed by that identity. WebRTC carries call media
+and uses node-operated TURN when needed. Libp2p finds the relay nodes.
+
+A parallel REST API would duplicate transport, authentication and test coverage. gRPC
+requires HTTP/2, which the libp2p request-response streams do not provide. Phone wake-up
+and traffic obfuscation are separate capabilities outside this protocol.
+
 ## Protocol namespaces
+
+Network names prevent an accidental cross-network seed from merging the DHT,
+gossip and stored data. They are public labels. Secret-based alternatives such
+as libp2p pnet or a Noise prologue would require distributing and protecting a
+shared secret. Pnet also excludes QUIC. A name inside each request would
+require decoding before rejection, so the boundary is enforced by protocol
+negotiation and Identify.
 
 `Protocols::public()` describes the existing public IDs and gossip defaults.
 `Protocols::new(name)` validates at most 64 printable ASCII bytes, with no leading or
@@ -240,7 +266,7 @@ network of their config's `network.name` and fail on an invalid name.
 `tests/scripts/network-test.py --local` checks a named node: keygen writes the marker, a client of the
 same name is served, a public client is not, and a public start on its storage is refused.
 After identify a node disconnects a peer whose `protocol_version` differs from its own and adds
-it to no DHT and no anchor list ([ADR 0017](../decisions/0017-network-names.md)): `warn` with
+it to no DHT and no anchor list ([protocol namespaces](#protocol-namespaces)): `warn` with
 the address when it dialled that peer (a seed or anchor of another network), `debug` otherwise;
 the peer's version is logged escaped and cut to 80 bytes.
 
@@ -254,10 +280,6 @@ the peer's version is logged escaped and cut to 80 bytes.
 
 ## Planned
 
-- **NAT traversal:** direct connection first, then DCUtR hole punching through a relay, then the
-  relay itself: peers behind NAT reserve slots and announce circuits
-  ([ADR 0031](../decisions/0031-circuit-relay-and-hole-punching.md)). Video uses its own WebRTC
-  stack ([Video](video.md)).
 - **Addresses:** link-local addresses are not announced. A host whose IPv6 does not work is
   remembered for a while, so its dials go straight to IPv4.
 - **Search and storage:** served by bootstrap nodes over libp2p request-response protocols

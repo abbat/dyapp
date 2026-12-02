@@ -2,7 +2,7 @@
 
 Every change to the [desktop prototype and shipped UI](desktop-screens.md) is reviewed against
 [Nielsen's heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/) and the
-[UI review criteria](review-criteria.md) (ADR 0046). This file holds the method, open findings and
+[UI review criteria](review-criteria.md). This file holds the method, open findings and
 accepted exceptions only; closed reviews stay in git history.
 
 ## Method

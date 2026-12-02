@@ -3,9 +3,11 @@
 import importlib.util
 from pathlib import Path
 import subprocess
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests/scripts"))
 SPEC = importlib.util.spec_from_file_location(
     "check_adr", ROOT / "tests/scripts/check-adr.py"
 )
@@ -83,9 +85,15 @@ class Adr(unittest.TestCase):
         )
 
     def test_trailer(self) -> None:
-        adr = "docs/decisions/0001-record-architecture-decisions.md"
+        adr = "docs/decisions/0007-open-bootstrap-network.md"
         for message, error in [
             (f"x\n\nADR: {adr}", None),
+            ("ADR: docs/development/documentation.md#local-use", None),
+            ("ADR: docs/missing.md#test", "names a missing decision document"),
+            (
+                "ADR: docs/decisions/README.md#missing",
+                "names a missing decision anchor",
+            ),
             (
                 "x\n\nADR: docs/decisions/9999-missing.md",
                 "names a missing ADR",

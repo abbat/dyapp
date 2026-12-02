@@ -34,7 +34,7 @@ it describe today's code.
 
 - **libp2p only.** Clients and nodes exchange protobuf messages over libp2p request-response,
   one protocol ID per service, schemas in `proto/`; no REST, no gRPC
-  ([ADR 0014](../decisions/0014-libp2p-only-node-protocol.md)). Call media goes over WebRTC.
+  ([node protocol rationale](p2p-networking.md#why-the-node-protocol-uses-libp2p)). Call media goes over WebRTC.
 - **Version-agnostic network.** Protocol IDs carry no version and nodes negotiate none. Messages
   evolve only by new protobuf fields; unknown fields are ignored and kept in signed payloads. A
   node states what it supports (limits, filters) in its replies.
@@ -64,7 +64,7 @@ Each role is enabled separately in the node config:
 | media | media blobs and erasure-coded shards, thumbnails |
 | search | the search index over profiles collected from the whole network |
 | TURN | short-lived credentials for an operator-run coturn relay of call media |
-| relay | nothing; serves short circuit relay v2 slots to peers behind NAT within the `[relay]` limits ([ADR 0031](../decisions/0031-circuit-relay-and-hole-punching.md)) |
+| relay | nothing; serves short circuit relay v2 slots to peers behind NAT within the `[relay]` limits ([circuit relay rationale](p2p-networking.md#why-peers-use-circuit-relay-v2)) |
 
 Every role has its own DHT key space, so replicas for a role are chosen only among the nodes
 that run it. A node announces its roles through libp2p identify. A reachable node is a DHT
@@ -149,7 +149,7 @@ on in `dyappd` with the `[relay]` limits. A node AutoNAT reports private reserve
 connected relay, and a dial to a peer also tries a circuit through every connected relay;
 circuit addresses never enter either DHT. `make test-integration` has two such peers
 exchange a request through a `dyappd` relay
-([ADR 0031](../decisions/0031-circuit-relay-and-hole-punching.md),
+([circuit relay rationale](p2p-networking.md#why-peers-use-circuit-relay-v2),
 [P2P networking](p2p-networking.md)).
 
 **Authorisation.** The Noise peer ID is a transport key, never an identity
@@ -363,11 +363,11 @@ resent from the sender's retry queue.
 - Every profile string follows one rule, `dyapp_profile::is_clean_text`: NFC, no control,
   format (bidi, zero-width) or private-use characters except ZWNJ and ZWJ; enum-like strings hold
   at most 64 characters and `interests` at most 32 items of 64; `publish` refuses a profile that
-  breaks it ([ADR 0026](../decisions/0026-profile-text-rules.md),
+  breaks it ([profile text rules](protobuf-schema.md#profile-text-rules),
   [Threat Model](../security/threat-model.md#spoofing)). The optional public `name` follows the
   same rule as an enum-like string; it proves nothing, so clients show it with the verified or
   unverified mark and a contact's local name replaces it
-  ([ADR 0027](../decisions/0027-optional-public-profile-name.md)).
+  ([public name and height rules](protobuf-schema.md#public-names-and-height)).
 - The identity-signed profile can carry a validated device directory. The node's KeyPackage
   rendezvous and the sender workflow are still planned. The directory is public, including the
   device count. See [Device directory and KeyPackages](#device-directory-and-keypackages).
@@ -613,7 +613,7 @@ maximum, from a newer client, stored as NULL),
   `search_fields`) is no `Profile` field: it is the UTC day of the key's `heartbeat` time, its
   last heartbeat or the time this node stored its profile, also from gossip or catch-up. The
   client cannot re-check it, so it drops the replies of a node that did not apply it.
-  [ADR 0029](../decisions/0029-partial-public-birth-date.md) adds virtual field 1001
+  [partial birth date](protobuf-schema.md#partial-birth-date) adds virtual field 1001
   in the pre-release index version 1: a `range` of two numeric `YYYYMMDD` bounds
   matches when the profile's earliest possible birth date is above the lower
   bound and its latest possible date is at most the upper bound. A profile
@@ -621,7 +621,7 @@ maximum, from a newer client, stored as NULL),
   advertise field 1001. Profile tag 3 is reserved; the retired integer age
   is neither published nor searchable. The client helper builds field 1001 from an explicit UTC civil date and rechecks
   each verified profile against its birth bounds.
-  [ADR 0043](../decisions/0043-seeking-and-mutual-search.md) adds two conditions for the mutual
+  [mutual search](protobuf-schema.md#mutual-search) adds two conditions for the mutual
   search, `search_results::SEEKING_GENDERS` (field 53) and `SEEKING_AGE` (field 54), each `eq` with
   one number: the searcher's gender code, held in the `seeking_gender` table, and the searcher's
   age in years, within the indexed `seeking_age_from..=seeking_age_to`. One open bound leaves that
@@ -702,7 +702,12 @@ maximum, from a newer client, stored as NULL),
 
 ### Storage on a node
 
-- One SQLite file per data type ([ADR 0015](../decisions/0015-sqlite-node-storage.md)): `profiles.db`, `profiles-idx.db` (disposable, rebuilt),
+Bundled SQLite needs only a C compiler and gives operators `sqlite3` inspection and `.backup`.
+RocksDB adds a clang dependency and would require a custom secondary-index layer. Separate SQLite
+files let each store be rebuilt independently while the node serves traffic. Writes serialize within
+each file, so scheduled checkpoints and incremental vacuum share a bounded I/O budget.
+
+- One SQLite file per data type: `profiles.db`, `profiles-idx.db` (disposable, rebuilt),
   `messages.db` (messages and signals), `deny.db` for the operator's deny list. No transaction spans two stores.
 - Media blobs are files, never database rows: `<media dir>/aa/bb/<hash>`, written to a temporary
   file, fsync'd and renamed; the name is the SHA-256 of the data. After rename, the parent and any
@@ -838,7 +843,7 @@ reload; the node refuses new puts and reads of that hash.
 - The node key is a libp2p key made once by `dyappd keygen` with the node-ID proof of work: a
   file (mode 0600) at `storage.key`, by default in the data directory, or, from the package, a
   `systemd-creds` credential the unit decrypts (`keygen -` pipes it to `systemd-creds encrypt`,
-  [ADR 0018](../decisions/0018-node-key-source.md)). The node does not start without it or with
+  [node key setup](../manuals/bootstrap.md#node-key)). The node does not start without it or with
   a key file that has group/other permission bits. It checks the opened file and suggests `chmod 600` without
   changing permissions. Owned serialization/loading buffers are cleared on drop. Keygen syncs a
   same-directory temporary file and atomically hard-links it without replacing an existing path;
@@ -1017,10 +1022,10 @@ before treating that as success. A later local failure can still follow remote s
   32-byte thumbnail hash and 1–64 full-image blob hashes, a tombstone (`deleted = true`)
   carries no other field but proof of work (`pow_nonce`, `pow_bits`) and protected `previous` metadata. `education_level` and
   the categorical scales take any value, so a code added by a later release reaches old nodes
-  ([ADR 0028](../decisions/0028-ordered-education-level.md)); `height`, when present, is 50–272
-  whole centimetres ([ADR 0041](../decisions/0041-optional-profile-height.md)); `about` is at most
+  ([categorical scales](protobuf-schema.md#categorical-scales)); `height`, when present, is 50–272
+  whole centimetres ([public name and height rules](protobuf-schema.md#public-names-and-height)); `about` is at most
   500 code points, the text rule applying to each line, and is not indexed
-  ([ADR 0042](../decisions/0042-habits-and-about-profile-fields.md)).
+  ([habits and biography](protobuf-schema.md#habits-and-biography)).
 
 Deletion publishes a tombstone with a higher version. While it is retained, a store node
 refuses every later profile version, and `get` returns the tombstone so peers learn of the
@@ -1046,7 +1051,7 @@ Source: `rust/bootstrap/src/service.rs` and `service/` (request handling), `node
 `dyappd` serves these libp2p request-response protocols over TCP and QUIC, one protobuf request and one reply
 per stream ([schema](protobuf-schema.md#node-protocol)). The IDs below are the public network's;
 a node with a `network.name` serves each as `/dyapp/net-<ns>/<p>`
-([ADR 0017](../decisions/0017-network-names.md)). Each request and reply is capped at
+([protocol namespaces](p2p-networking.md#protocol-namespaces)). Each request and reply is capped at
 1 MiB + 64 KiB, except `/dyapp/media`, which allows 6 MiB + 64 KiB. These are wire limits;
 the payload and storage limits below are checked separately.
 
@@ -1061,7 +1066,7 @@ with a nonzero hint then surfaces `checkClock` to Linux and Android. This is not
 `NodeInfo.capabilities` names optional features beyond the roles: `PROFILE_HEARTBEAT` with the
 store role, `SEARCH_PUZZLE` with the search role, `SHARED_DENY_LIST` with
 `network.share_deny_list`. Protocol evolution follows
-[ADR 0016](../decisions/0016-protocol-evolution.md): a change that tightens security ships as a
+[protocol evolution](protobuf-schema.md#evolution-rules-proto3): a change that tightens security ships as a
 new `oneof` variant that older nodes answer `UNSUPPORTED`; every `NodeInfo` value is a hint from
 an untrusted node that may raise a client's PoW (up to 20 bits) or lower its sizes, never the
 reverse, and a hint out of range skips the node (`dyapp_p2p_net::hints`, not yet called by a
@@ -1183,7 +1188,7 @@ The current protocol replies are:
   holder may accept the signed target without prior ownership. Repair preserves the complete signed
   intent. Safe catch-up of existing holders across skipped conditional revisions remains planned;
   mismatched expectations conservatively retain the holder's current references. The common Rust client
-  verifies replies and never falls back to legacy writes on `UNSUPPORTED`, following ADR 0016.
+  verifies replies and never falls back to legacy writes on `UNSUPPORTED`, following the [protocol evolution rules](protobuf-schema.md#evolution-rules-proto3).
   Media revisions are independent of profile versions. Shared publication stages additive references
   before publishing, then conditionally finalizes its exact signed target. Retention renewal preserves
   a different pending target; changed drafts can recover from an abandoned staged attempt.
@@ -1845,7 +1850,7 @@ Unit test coverage:
 Protocol tests (`rust/bootstrap/tests/protocol.rs`): `node::run` on loopback TCP with libp2p
 clients:
 
-- `node::open` from a config (the start `dyappd` and the desktop app share, ADR 0030) answers
+- `node::open` from a config (the [startup path shared by `dyappd` and the desktop app](../design/desktop-runtime-lifecycle.md#why-the-desktop-node-runs-in-the-app)) answers
   `info`, holds the storage lock while it runs and frees it when its task is dropped
 - Every request type: `info`, publish and get, mailbox put, challenge, fetch and ack
 - A challenge from one connection is `DENIED` on another and still valid on its own

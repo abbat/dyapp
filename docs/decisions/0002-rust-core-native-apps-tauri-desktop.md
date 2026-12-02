@@ -43,7 +43,7 @@ compile only on Linux; other desktops use their platform paths. iOS and Android 
 Network metering is such a path on each desktop: Windows reads the WinRT connection cost, and
 macOS reads the Network.framework path through `dyapp-bootstrap`, whose `network` module keeps
 the C calls and their `block2` handler behind a safe API, as `storage::free` does
-([ADR 0035](0035-windows-free-disk-space.md)).
+([free-space query rationale](../design/v0.0.1-client-screens.md#why-the-free-space-query-lives-in-bootstrap)).
 
 The shared Rust client photo core decodes incoming previews with `jpeg-decoder` 0.3.2; the
 common UniFFI adapter only converts data and errors. `image` remains the encoder
@@ -59,8 +59,8 @@ checking the input size and frame dimensions. The crash input remains in the fuz
   give for free: the app menu with Edit (copy and paste shortcuts), Dock reopen and the menu-bar
   tray.
 - macOS gains the desktop features it lacked, including the in-process node
-  ([ADR 0030](0030-desktop-full-node.md)), and needs the Keychain store of
-  [ADR 0022](0022-desktop-system-credential-storage.md).
+  ([embedded node](../design/desktop-runtime-lifecycle.md#why-the-desktop-node-runs-in-the-app)), and needs the Keychain store of
+  [desktop identity storage](../development/desktop-identity-storage.md#why-the-app-probes-each-credential-provider).
 - The macOS SwiftUI app, its XCUITests and the macOS slice of the Apple XCFramework go away; the
   Swift code, `build-apple-core.sh` and Apple CI remain for iOS.
 - Preview handling gains one direct Rust dependency and two JPEG implementations. CMYK and 16-bit

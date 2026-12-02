@@ -347,7 +347,7 @@ The IDs inside each section are the desktop ones; only the frame differs.
   groups while accessibility and action targets retain raw values. Peer ID/local-entry labels and
   spacing separate identifiers from status and actions; the shared formatter leaves copied text unchanged.
 - Android remains a light client, with no embedded store/search node controls
-  ([ADR 0030](../decisions/0030-desktop-full-node.md)).
+  ([embedded node](desktop-runtime-lifecycle.md#why-the-desktop-node-runs-in-the-app)).
   About retains the version and disabled `updates` placeholder: `update-6h`,
   `update-12h`, `update-24h`, `update-7d`, `update-state` and `update-check`.
   It sends no request and saves nothing. Five `update-notice-*` samples (package, source, saving,

@@ -61,8 +61,21 @@ the pseudo-locale and hidden-screen checks. Provider loss after selection must s
 never a new identity. The Windows file backend's inherited ACL and KDE Wallet/WSL providers
 remain limits of the current coverage.
 
-[ADR 0022](../decisions/0022-desktop-system-credential-storage.md) records the system-store
-choice and its trade-offs.
+## Why the app probes each credential provider
+
+A probe checks access in the current account before the user commits to a storage mode. An
+installed provider can be locked or denied, and a failed save must leave the existing identity
+recoverable. System storage protects the key at rest. The provider returns the secret to the app.
+
+On Linux, `dbus-secret-service` uses `libdbus` and Rust cryptography. `secret-service` 5 brings
+retired transitive dependencies through `zbus` 5. A custom `zbus` 6 backend would need an async
+adapter and would make the app own session encryption, prompts and error mapping. Keep the
+provider item attributes and hex representation compatible with existing credentials.
+
+Windows uses local persistence to prevent roaming. On macOS, the user login Keychain supports
+local storage without provisioning a protected-data store. The probe verifies removal of its own
+item. Identity entries contain raw 32-byte secrets, and the app preserves existing entries.
+File storage on macOS uses mode `0600`.
 
 ## Multiple identity layout
 
@@ -97,7 +110,7 @@ profile form does not create `client.db` before the first draft save.
 | Lifecycle | `<app-config>/profiles/<slot>/state`: `pending`, `ready`, or `deleting`. |
 | File-backed key | `<app-config>/profiles/<slot>/identity.key`, with `storage-mode` = `file` in that directory. |
 | Network settings | `<app-config>/profiles/<slot>/network-draft` and `network`, written by `dyapp_identity::network`; the legacy slot keeps them at the root. |
-| Node (Linux, Windows, macOS) | `<app-config>/node.json` holds installation settings; `<app-config>/node/` holds its key and stores, and `<app-config>/node-config/network` the explicitly applied active network, independent of profile selection ([ADR 0030](../decisions/0030-desktop-full-node.md)). |
+| Node (Linux, Windows, macOS) | `<app-config>/node.json` holds installation settings; `<app-config>/node/` holds its key and stores, and `<app-config>/node-config/network` the explicitly applied active network, independent of profile selection ([embedded node](../design/desktop-runtime-lifecycle.md#why-the-desktop-node-runs-in-the-app)). |
 | Profile draft database | `<app-config>/profiles/<slot>/client.db`; the virtual legacy slot uses root `client.db`. The broader client store is [planned](../design/client-local-storage.md). |
 | Linux system key | Secret Service attributes `application=dyapp`, `kind=identity`, `slot=profile:<slot>`; directory `storage-mode` = `system`. |
 | Windows system key | Credential Manager service `com.dyapp.identity`, user `profile:<slot>`, Local persistence; directory `storage-mode` = `system`. |

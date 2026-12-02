@@ -7,10 +7,39 @@ option lives and which control it uses, and they miss spacing. Each criterion
 below is a yes-or-no check with a source. Apply it to the whole screen at 440
 and 1280 px, in English and Russian. A failure has severity 3 and blocks the
 screen. If a failure is deliberate, record it in the screen page with its
-reason. The decision is in [ADR 0046](../decisions/0046-ui-review-criteria.md).
+reason.
+
+Heuristic review evaluates individual interactions. Explicit screen criteria
+also catch structural defects such as mixing growing collections with preferences
+or using checkboxes for immediate settings. Automated checks catch mechanical
+regressions against the recorded baseline. Reviewers still judge control fit,
+intentional spacing and exceptions.
 
 Several criteria are house rules: the sources support them, but no standard
 gives a measurable rule for them. The [Gaps](#gaps) section lists which ones.
+
+## Accessibility (A1-A6)
+
+- **A1** Allow paste in PIN, password and key fields. Provide an authentication path
+  that does not require memorizing or transcribing a secret.
+- **A2** Reuse or offer previously entered information within the same process, except
+  when re-entry is essential, security-related or the previous information is invalid.
+- **A3** Provide a single-pointer alternative to dragging unless dragging is essential.
+- **A4** Keep repeated help mechanisms in the same relative order across screens.
+- **A5** Respect `prefers-reduced-motion` and suppress nonessential transitions and animations.
+- **A6** In Windows Forced Colors, keep control boundaries and focus indicators visible.
+
+A1–A4 follow WCAG 2.2 criteria 3.3.8, 3.3.7, 2.5.7 and 3.2.6. A5 applies the
+intent of 2.3.3 to the system preference. A6 checks that controls and focus remain
+distinguishable under a system palette. EN 301 549 provides the broader ICT
+accessibility context.
+
+- [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+- [EN 301 549 V3.2.1](https://www.etsi.org/deliver/etsi_en/301500_301599/301549/03.02.01_60/en_301549v030201p.pdf)
+
+The desktop prototype audit checks whether visible editable secret fields cancel
+paste events. It reports running animations if the browser reports reduced motion.
+Use a real clipboard and a Windows system palette for the remaining native checks.
 
 ## Error and empty-state copy
 

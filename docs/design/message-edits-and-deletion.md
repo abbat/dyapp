@@ -31,7 +31,7 @@ limited to 64 KiB by the codec. Tag 12 reads
 `message ID (16) || original HLC (8, big endian) || text` and applies the 60-second future-clock
 guard when accepted into the Store. Session now sends tag 12 before the first client release;
 the Store persists its original HLC and Chats uses it for ordering. See
-[ADR 0037](../decisions/0037-chat-list-order.md). Tag 8 is an edit:
+[original chat clock](chats-and-matches.md#why-chat-order-uses-the-original-clock). Tag 8 is an edit:
 `target ID (16) || operation ID (16) || HLC (8, big endian) || replacement text`.
 Tag 9 is a delete with the same 40-byte header and no text. An operation ID is random and stays
 unchanged across retry. The sender identity and device key come from the verified MLS group,

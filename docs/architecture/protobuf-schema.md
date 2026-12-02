@@ -59,22 +59,20 @@ as received, so a node keeps fields it does not understand.
 Every field is public ([ADR 0003](../decisions/0003-public-signed-profile-encrypted-private-data.md)):
 anything private is end-to-end encrypted and never sent as a profile field. Empty strings, zero
 categorical scales and unset optionals mean "not published"; a scale code above the known maximum
-verifies and counts as not stated ([ADR 0028](../decisions/0028-ordered-education-level.md)). Tag 3 is reserved after removing the unreleased
+verifies and counts as not stated (see [Categorical scales](#categorical-scales)). Tag 3 is reserved after removing the unreleased
 integer `age` field. Three independent optional fields publish `birth_year`
 (tag 33), `birth_month` (34) and `birth_day` (35). All may be absent; a year is
 needed to derive age, while month and day may be published without one. Explicit
 zero or an impossible Gregorian combination is rejected. The profile core derives
-possible birth-date and age bounds at an explicit UTC date ([ADR 0029](../decisions/0029-partial-public-birth-date.md));
+possible birth-date and age bounds at an explicit UTC date ([partial birth date](#partial-birth-date));
 search nodes index the bounds and apply virtual age field 1001. The client
 filter helper constructs that condition for an explicit UTC date and rechecks
 verified profiles. Multi-node search reports partial coverage when a node skips
 it, fails or cuts a reply. `gender` and eight other searchable categories use closed `uint32`
 scales on tags 36–44; the former string tags 10, 11, 13–18 and 25 are reserved.
-Zero means unpublished for every scale, and values above each
-scale's maximum are invalid. The numeric vocabulary lives in `rust/profile/src/scales.rs`;
-[ADR 0028](../decisions/0028-ordered-education-level.md) lists its values. Zodiac is
+The numeric vocabulary lives in `rust/profile/src/scales.rs`. Zodiac is
 self-declared, independent of the birth date. `name` is optional public text,
-which proves nothing ([ADR 0027](../decisions/0027-optional-public-profile-name.md)). `version` orders updates (the highest validly
+which proves nothing (see [Public names and height](#public-names-and-height)). `version` orders updates (the highest validly
 signed version wins, subject to a conditional record's previous-state fence); `deleted` marks a
 tombstone with every other field except `pow_nonce`, `pow_bits` and protected purpose/condition metadata empty. `pow_nonce` and `pow_bits` carry the Argon2id proof of work over the signer's
 key (see [Proof of work](bootstrap.md#search)); missing means 0 bits. Tag 5 held
@@ -89,14 +87,111 @@ one binding per entry of `devices`: the device key's signature over the owner ke
 closes that device's mailbox ([bootstrap](bootstrap.md#mailbox-envelope)). A binding of an unlisted
 device or another owner invalidates the profile. `height` (field 46) is optional whole centimetres,
 50–272 inclusive; a value outside the range invalidates the profile
-([ADR 0041](../decisions/0041-optional-profile-height.md)). `about` (field 47) is plain text of at
+(see [Public names and height](#public-names-and-height)). `about` (field 47) is plain text of at
 most 500 code points that may hold line feeds; it is not indexed. `smoking`, `drinking`, `tattoos`,
 `marital_status` and `pets` (fields 48–52) are closed scales, zero when not published
-([ADR 0042](../decisions/0042-habits-and-about-profile-fields.md)). `seeking_genders`,
+(see [Habits and biography](#habits-and-biography)). `seeking_genders`,
 `seeking_age_from`, `seeking_age_to` and `not_looking` (fields 53–56) state who the owner is looking
 for: at most 16 nonzero distinct `Gender` codes and age bounds of 18–120 that are not reversed.
 `not_looking` together with any of the other three invalidates the profile
-([ADR 0043](../decisions/0043-seeking-and-mutual-search.md)).
+([mutual search](#mutual-search)).
+
+### Profile text rules
+
+Use the shared profile validator for public strings. Maintained ICU tables
+supply NFC normalization and Unicode categories. A handwritten deny list
+would miss characters and age as Unicode changes. Reject control, format
+and private-use characters. Keep ZWNJ and ZWJ for emoji and writing systems
+that need them. The biography has a separate line-feed allowance.
+
+Enum-like strings allow 64 code points, place allows 1024, and interests
+allow 32 items of up to 64 code points each. Trim Unicode whitespace, apply
+Unicode lowercase and normalize to NFC through the shared interest helper.
+Changing protocol limits requires compatibility review because older nodes
+can reject records under looser limits.
+
+Unassigned code points can become restricted in a future Unicode version.
+Names can still resemble one another. Verification marks and safety-number
+or QR comparison help establish identity.
+
+### Mutual search
+
+The mutual option returns profiles seeking the searcher's gender and exact adult
+age. Clients offer it when both values are known. A partial birth date can yield
+an exact age on some days. A result must include a sought gender and at least one
+age bound. An omitted bound leaves that side unrestricted. The client clears
+seeking fields when the owner selects `not_looking`, and the wire validator
+rejects contradictory records. Ordinary search leaves these profiles eligible.
+
+Nodes filter candidates in the index, and clients recheck signed results. This
+design reduces unrelated results but discloses the searcher's exact age and
+gender to queried nodes and binds those values to the query session.
+Device-only filtering would keep those values local and require scanning more
+unrelated profiles.
+
+### Partial birth date
+
+Separate optional components let owners disclose each part explicitly and avoid
+the special syntax of partial-date strings. A year-only field would prevent
+month/day disclosure. Publishing an integer age would require periodic updates,
+leave offline profiles stale and reveal when the age changed.
+
+Years range from 1 to 9999. The supplied parts must describe at least one valid
+Gregorian date, so February 29 without a year is valid. Clients display only the
+published parts and warn that a full date is linkable and can be copied.
+
+With a known year, age is computed at an explicit UTC date from the earliest
+and latest valid dates. A possible future birth date or an absent year leaves age
+unknown. February 29 birthdays use March 1 in non-leap years. Publication
+requires 18+ self-attestation and, when a year is supplied, a youngest possible
+age of at least 18. The node validates structure. Self-reported age cannot prove
+adulthood.
+
+Age search matches only when the entire possible birth interval falls within
+the selected cutoffs. The client reapplies the same condition to signed records
+and reports partial coverage when a node skips the virtual filter.
+
+### Public names and height
+
+The optional public name lets people name themselves without a registry. It is
+non-unique and can be copied by impostors. Desktop and mobile clients prefer
+the locally assigned contact name and use verification marks and safety-number
+comparison to communicate identity. The public name follows the profile text
+rules and is empty on tombstones.
+
+Height is optional, in whole centimetres, with inclusive bounds of 50–272.
+These are physical validation bounds, so an older verifier rejects a profile
+outside them. Search maps a missing lower or upper bound to the corresponding
+edge and rejects reversed bounds. A height filter excludes profiles with no
+height. Nodes and the client recheck use the same integer units and bounds.
+Fitness is represented separately by `fitness_level`.
+
+### Habits and biography
+
+Clients render the biography as literal text. Line feeds keep paragraphs readable,
+and each line follows the shared profile text rule. Nodes and clients reject text
+over 500 code points or text that violates that rule. Search omits the biography.
+
+Habit filters exclude profiles that omit the selected field. Ordered habits
+support ranges. Pets use the shared scale registry so all clients can reuse
+their existing pickers and distinguish an omitted answer from an explicit no.
+The scale leaves room to add kinds of pets.
+
+The 32-condition search limit accommodates filters on all fields. Conditions
+apply together within the scan bounded by `max_scan_rows`.
+
+### Categorical scales
+
+Numeric codes make exact filters independent of language and spelling. Zero means
+unpublished. Verification accepts unknown codes, search treats codes above the
+known maximum as unspecified, and clients publish only known codes. A filter
+using a value above the node's maximum matches nothing for that value.
+
+Preserve assigned codes after release. Append unordered options and insert
+ordered options into the gaps between existing codes. Inclusive ranges can then
+match new values inside those gaps, even on older nodes. Education, career
+ambition, financial philosophy and fitness support ranges. The shared scale
+registry defines the values and clients translate their labels.
 
 `search_only` (tag 58) is protected metadata: it requires `deleted = true` and no
 `previous` condition, and selects the search-withdrawal signing domain. Decoding and re-signing
@@ -288,6 +383,17 @@ disconnect policy remains planned.
 
 ## Evolution rules (proto3)
 
+Additive typed fields keep compatible operations usable across independent
+upgrades. Version negotiation would add rollout and fallback paths without
+solving retention of older signed records. Generic attribute maps would make
+validation and older clients' interpretation of security requirements ambiguous.
+
+Ship a tightened request in a new variant and retire the weaker variant after
+supported clients migrate. An additive field would leave the old request usable.
+Keep replica placement and shard layout in protocol constants or record metadata.
+Deploy readers before writers when changing that metadata. Node advertisements
+cannot define placement.
+
 - **No versions.** Protocol IDs and packages carry no version. Messages change only by new
   fields and new `oneof` variants.
 - **Field numbers are permanent.** A field can be renamed but never renumbered or retyped. When
@@ -312,7 +418,7 @@ and whether older nodes can read records written under the new rule. Apply this 
 | 3. PoW difficulty | Existing proof works while it meets the node minimum; a higher minimum can reject an old client until it recomputes. | Report `required_pow_bits` only for insufficient difficulty, not malformed content or clock failures. Store and search publish, and search heartbeat, send the hint today; client recomputation is planned. Never accept an untrusted hint outside the client's compiled bound. |
 | 4. Media replication | Changing the node's replica count needs no client release: the client uploads once. | Readers must retain old layouts. Current node readers require exactly K+4 shard hashes, so variable parity needs a node reader release before new writers. Changing the 1 MiB K unit first needs an additive `shard_size` field defaulting to 1 MiB; this is planned. Neither layout change is safe merely because a manifest lists hashes. |
 
-Clients treat hints as untrusted ([ADR 0016](../decisions/0016-protocol-evolution.md)): zero
+Clients treat hints as untrusted ([protocol evolution](#evolution-rules-proto3)): zero
 means absent, including older nodes. `dyapp_p2p_net::hints::Limits::with_hints` keeps the
 client's compiled floors, lets a hint raise PoW up to 20 bits and lower sizes, and skips a node
 whose profile size hint is below 64 KiB, media hint below 256 KiB or PoW above 20 bits. No client

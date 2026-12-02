@@ -3,7 +3,7 @@
 The Rust client keeps active MLS handles in memory and seals them to SQLite. This design gives each
 local identity durable chats, preferences and pending delivery while preserving the existing
 [per-identity desktop slot](../development/desktop-identity-storage.md#multiple-identity-layout).
-The [storage ADR](../decisions/0025-client-local-sqlite-storage.md) is accepted. The Linux desktop
+The Linux desktop
 uses the Store for profile drafts, privacy settings, likes, durable text/photo/sticker histories,
 pending delivery and mailbox work. The identity-bound version-1 schema is shared with the core.
 Before the first release, schema changes edit version 1 in place, without migration. It persists
@@ -16,6 +16,17 @@ Inbox dedupe and pending ACKs are now atomic with a sealed MLS snapshot, and
 `Session::receive` uses them for one-to-one chat and sends delivery receipts. The Linux desktop
 calls it while polling the active identity's mailbox and exposes the resulting local projection
 through its Chats list and thread controls.
+
+## Why each identity has a SQLite database
+
+One transaction commits the sealed MLS state with inbox or outbox work before sending or
+acknowledging over the network. A restart can then retry the exact ciphertext and deduplicate
+received envelopes. JSON files would require a custom journal to provide that guarantee. Bundled
+SQLite adds native code to client packages and gives each identity one database to back up.
+
+The platform key backend holds the identity and MLS sealing keys. Local history and preferences
+rely on platform data protection or desktop disk encryption. Whole-database encryption would add
+key recovery and migration work, and can be revisited if the local threat model changes.
 
 ## Ownership and location
 

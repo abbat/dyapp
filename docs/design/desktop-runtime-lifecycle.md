@@ -67,7 +67,7 @@ before updating shared option IDs or validity.
   rereads the identity state and renders it; a failed switch or creation takes the same way back.
   Profile creation, selection, linking, removal and recovery never stop or reconfigure the
   installation node. Only explicit node/network configuration changes or application exit do so
-  ([ADR 0030](../decisions/0030-desktop-full-node.md)).
+  ([embedded node](#why-the-desktop-node-runs-in-the-app)).
 - A cache entry or completion belongs to one slot and active network. Clearing the cache after
   the drain is sufficient for the first implementation; later concurrent slots may use a keyed
   cache. Activating a different network invalidates the old verified profile cache too.
@@ -80,6 +80,20 @@ The switch may wait for a slow request. The UI must show that it is switching an
 current identity visible until the transition completes or reports an error. Network operations
 need finite deadlines and cancellation checks; the transition must not abandon a blocking
 worker that holds a Store transaction.
+
+## Why the desktop node runs in the app
+
+The desktop app and `dyappd` use the same library startup path. An in-process task can
+contribute store and search capacity while the windowed app runs, with no second daemon or
+platform bridge. It increases the desktop binary size and can disappear whenever the user exits,
+so replication still has to tolerate churn. Mobile apps stay light because they have limited
+background time and battery. Dedicated nodes handle media and TURN.
+
+The embedded node is installation-scoped. It owns a key and stores under `node/` and an
+independent saved network under `node-config/network`. Keep the stores' distinct `node/network`
+binding marker in the bootstrap format. Profile transitions leave the node running. Startup
+restores its saved settings before opening an identity, and application exit waits for its stores
+to close. Node settings and status work without an open identity.
 
 ## Implementation checkpoints
 

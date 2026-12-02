@@ -30,8 +30,7 @@ if TYPE_CHECKING:
 
 TextMap = Mapping[str, str]
 
-HEADING = re.compile(r"#{1,6}\s+(.*?)\s*#*\s*$")
-HTML_ANCHOR = re.compile(r"""<a\s+(?:id|name)=["']([^"']+)["']""")
+
 INLINE_LINK = re.compile(r'\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\)')
 REFERENCE = re.compile(r"^\s{0,3}\[[^\]]+\]:\s*<?(\S+?)>?(?:\s|$)")
 SCHEME = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:|^//")
@@ -151,38 +150,6 @@ HANDLER = re.compile(
 SKIP = re.compile(r"^\s*#!?\[(?:cfg_attr\(.*)?mutants::(?:skip|exclude_re)\b")
 
 
-def prose(text: str, code: bool = False) -> Iterator[tuple[int, str]]:
-    """Lines outside fenced code blocks; inline code dropped unless code."""
-    fence = None
-    for number, line in enumerate(text.splitlines(), 1):
-        marker = re.match(r"\s{0,3}(`{3,}|~{3,})", line)
-        if marker:
-            if fence is None:
-                fence = marker.group(1)
-            elif marker.group(1).startswith(fence):
-                fence = None
-            continue
-        if fence is None:
-            yield number, line if code else re.sub(r"(`+).*?\1", "", line)
-
-
-def anchors(text: str) -> set[str]:
-    """GitHub heading slugs (duplicates get -1, -2, ...) and HTML ids."""
-    found: set[str] = set()
-    seen: dict[str, int] = {}
-    for _, line in prose(text, code=True):
-        found.update(HTML_ANCHOR.findall(line))
-        heading = HEADING.match(line)
-        if not heading:
-            continue
-        title = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", heading.group(1))
-        slug = re.sub(r"[^\w\- ]", "", title.lower()).replace(" ", "-")
-        count = seen.get(slug, 0)
-        seen[slug] = count + 1
-        found.add(f"{slug}-{count}" if count else slug)
-    return found
-
-
 def broken_links(
     documents: TextMap, exists: Callable[[str], bool]
 ) -> list[str]:
@@ -191,6 +158,8 @@ def broken_links(
     documents maps repository paths of .md files to their text; exists tells
     whether a repository path is a file or directory.
     """
+    from markdown_anchors import anchors
+
     slugs = {name: anchors(text) for name, text in documents.items()}
     errors = []
     for name, text in documents.items():
@@ -246,6 +215,8 @@ def output_map_errors(
 
 def links(name: str, text: str) -> Iterator[tuple[int, str, str, str]]:
     """(line, target, repository path, anchor) of relative links."""
+    from markdown_anchors import prose
+
     for number, line in prose(text):
         for target in INLINE_LINK.findall(line) + REFERENCE.findall(line):
             if SCHEME.match(target):

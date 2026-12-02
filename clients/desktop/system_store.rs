@@ -3,6 +3,7 @@ mod platform {
     use std::collections::HashMap;
     use std::fmt::Write;
 
+    // Keep Secret Service encryption and prompts in the maintained provider instead of a custom zbus adapter.
     use dbus_secret_service::{EncryptionType, Error, SecretService};
     use dyapp_identity::Identity;
     use zeroize::Zeroizing;

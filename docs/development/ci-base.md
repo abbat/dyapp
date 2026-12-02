@@ -101,7 +101,7 @@ its last measured value: the current test image's Cargo source cache is unreadab
 non-root runtime user, so a comparable Release build could not be made there. The native
 Linux budget was measured again in the
 [2026-10-25 scheduled run](https://github.com/abbat/dyapp/actions/runs/40176758307) after the
-Secret Service backend of [ADR 0022](../decisions/0022-desktop-system-credential-storage.md)
+Secret Service backend of [desktop identity storage](desktop-identity-storage.md#why-the-app-probes-each-credential-provider)
 grew the client by 44.8%. The device IPA and macOS ZIP budgets were measured again in the
 [2026-10-25 release-sizes run](https://github.com/abbat/dyapp/actions/runs/40179680688): Swift 6
 language mode with deployment targets below iOS 15 and macOS 12 embeds the back-deployed
@@ -111,7 +111,7 @@ The native Ubuntu, Android, IPA and macOS ZIP budgets were measured again on `6d
 [2026-10-27 reproducible run](https://github.com/abbat/dyapp/actions/runs/40477943040) and
 [release-sizes run](https://github.com/abbat/dyapp/actions/runs/40484057583), after a week of
 client growth: the Linux app links the node library of
-[ADR 0030](../decisions/0030-desktop-full-node.md) (+172%), the ZIP grew by 131%, the APK by 77%, the
+[embedded node](../design/desktop-runtime-lifecycle.md#why-the-desktop-node-runs-in-the-app) (+172%), the ZIP grew by 131%, the APK by 77%, the
 IPA by 41% and `dyappd` by 7.7%. Most of the mobile and macOS growth came when the FFI core began to link the client and the
 libp2p swarm (SQLite, OpenMLS, libp2p, then relay and hole punching); the macOS ZIP carries
 two architectures, so it grows twice as fast. The APK also packaged an unstripped core and two

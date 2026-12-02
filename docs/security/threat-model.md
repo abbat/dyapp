@@ -194,7 +194,7 @@ Class 5 in detail. In place: profiles are signed by the owner's identity key and
 its hash, so a profile cannot be forged, only copied under a new key; node IDs carry proof of
 work. The profile has no name field yet; every profile string is NFC and refuses control, format
 (bidi, zero-width) and private-use characters except ZWNJ and ZWJ
-([ADR 0026](../decisions/0026-profile-text-rules.md)).
+([profile text rules](../architecture/protobuf-schema.md#profile-text-rules)).
 
 | Attack | Entry point | Impact × likelihood | Verdict |
 |--------|-------------|---------------------|---------|
@@ -526,9 +526,9 @@ the proof of work are fixed in code.
 |--------|-------------|---------------------|---------|
 | Block UDP to force TCP instead of QUIC | Network | Low × medium | Accept: Noise over TCP is as strong as TLS 1.3 over QUIC |
 | Strip the security upgrade or offer a weaker one | multistream-select on TCP | High × low | Accept: Noise is the only upgrade offered and accepted; a plaintext or second security upgrade is never added |
-| Force an old protocol version | Protocol IDs | High × low | Accept: there are no versions; a node enforces every rule whatever the client sends ([ADR 0014](../decisions/0014-libp2p-only-node-protocol.md)) |
+| Force an old protocol version | Protocol IDs | High × low | Accept: there are no versions; a node enforces every rule whatever the client sends ([node protocol rationale](../architecture/p2p-networking.md#why-the-node-protocol-uses-libp2p)) |
 | Weak MLS ciphersuite | KeyPackages, Welcomes | Critical × low | Accept: only 0x0001 ([Cryptography](#cryptography)) |
-| A hostile node lies in `NodeInfo` to downgrade clients: a tiny size limit, a huge proof-of-work minimum, a weaker requirement | `node.info`, replies | Medium × medium | Implemented: `NodeInfo` values are hints only; a client keeps compiled floors, only tightens its requests and skips a node whose values fall outside the accepted range (`dyapp_p2p_net::hints`, [ADR 0016](../decisions/0016-protocol-evolution.md)) |
+| A hostile node lies in `NodeInfo` to downgrade clients: a tiny size limit, a huge proof-of-work minimum, a weaker requirement | `node.info`, replies | Medium × medium | Implemented: `NodeInfo` values are hints only; a client keeps compiled floors, only tightens its requests and skips a node whose values fall outside the accepted range (`dyapp_p2p_net::hints`, [protocol evolution](../architecture/protobuf-schema.md#evolution-rules-proto3)) |
 | A node announces weak Argon2id parameters | Proof of work | High × low | Accept: the parameters are constants, not announced |
 | An operator lowers `search.min_profile_pow_bits` or other limits | `dyappd` config | Low × medium | Accept: it weakens only that node; every other node checks gossip against its own minimum, and config validation bounds each value |
 

@@ -59,8 +59,12 @@ end-to-end encrypted, only to the owner's other devices; it is never published.
 ### Safety-number clipboard
 
 The desktop comparison panel copies the grouped safety number only on an
-explicit click. The [clipboard plugin](../decisions/0039-sensitive-safety-clipboard.md)
-asks the desktop clipboard manager to omit it from history where supported.
+explicit click. The native command recomputes it from the active identity and
+selected peer. The clipboard plugin's sensitive write asks the desktop clipboard
+manager to omit it from history where supported. The WebView Clipboard API
+lacks that hint, and restricted reads on WebKitGTK make browser-only expiry
+unreliable. The WebView can call the scoped safety commands. General clipboard
+plugin commands are outside its permissions.
 After 60 seconds the WebView asks a Rust command to read and clear the clipboard
 only if it still holds those exact bytes and no later in-app copy superseded
 it. The Rust read runs off the GUI thread. A changed value or failed read is
@@ -108,7 +112,7 @@ nodes honour best effort, without a guarantee ([ADR 0011](../decisions/0011-best
 ## Age and location
 
 The signed profile accepts independent optional birth year, month and day
-([ADR 0029](../decisions/0029-partial-public-birth-date.md)). Month/day without a
+([partial birth date](../architecture/protobuf-schema.md#partial-birth-date)). Month/day without a
 year reveals a birthday but leaves age unknown; with a year, the core derives a
 possible-age range. No app publishes the new fields yet. A full date reveals
 more than a year or month/day alone. The planned client defaults all parts to

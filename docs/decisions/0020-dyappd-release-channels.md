@@ -23,7 +23,8 @@ Dockerfiles alone with no layer cache, and publishes:
 
 Every file and the image digest get a Sigstore-signed SLSA build provenance attestation
 (`actions/attest-build-provenance`), checked with `gh attestation verify`. One tag covers the
-whole repository: the client artifacts of the same release join it later. x86_64 only for now.
+whole repository. The publish job includes the desktop and mobile client artifacts
+in the same GitHub release. The bootstrap package and tarball target x86_64.
 
 Rejected for the first release:
 

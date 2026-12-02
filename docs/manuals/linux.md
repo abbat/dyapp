@@ -223,7 +223,7 @@ sample** runs the same search again.
 ## Run a node
 
 While the window is open, the app can run a store and search node for the open identity on its
-active network ([ADR 0030](../decisions/0030-desktop-full-node.md)). It is off by default. When
+active network ([embedded node](../design/desktop-runtime-lifecycle.md#why-the-desktop-node-runs-in-the-app)). It is off by default. When
 on, it uses up to 1 GiB of disk by default (a quarter for profiles, half for mailboxes, a quarter
 for the search index) and 64 connections, and keeps its own node key and stores in the
 identity's folder. Switching identities stops the previous identity's node; removing an

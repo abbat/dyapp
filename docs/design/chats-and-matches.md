@@ -93,11 +93,19 @@ logical ID is acked and dropped. Edits and deletes of the pending text still app
 
 A request is text only. The shared decoder accepts legacy tag 1 and timed tag 12.
 As of 2026-11-01, `gh release list --limit 20` found no published releases, and no
-client app has shipped. The decoder-first condition in
-[ADR 0037](../decisions/0037-chat-list-order.md) is therefore satisfied before the first
-release; `Session::stage_text` and `Session::stage_text_to` now send tag 12. They draft one
+client app has shipped. The decoder-first condition below is therefore satisfied before the first release; `Session::stage_text` and `Session::stage_text_to` now send tag 12. They draft one
 HLC before encryption and commit it with MLS state, the outbox and the local text.
 Recheck the supported release inventory before any later wire change.
+
+### Why chat order uses the original clock
+
+Deploy decoders before sending a new tag. An older client can acknowledge and
+discard an unknown body. The authenticated original HLC preserves the order
+across devices and retains it through edits and deletion. Local receive time
+varies with offline delivery, and SQLite row IDs can be reused after deletion.
+Legacy texts remain in local arrival order before timed ones and show no sent
+time. Track unread state per message, since a per-chat clock watermark would
+miss an offline message arriving late with an older timestamp.
 
 Before the conversation is open and after it closes, the recipient acks and drops a non-match's
 attachments,

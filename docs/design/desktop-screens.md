@@ -1,7 +1,7 @@
 # Desktop screens
 
-Control IDs and states for every screen of the Linux and Windows shell in
-[ADR 0033](../decisions/0033-desktop-navigation-shell.md). The implementation and its UI tests use
+Control IDs and states for the [desktop shell](v0.0.1-client-screens.md#desktop-navigation).
+The implementation and its UI tests use
 these IDs; IDs already in the current client keep their meaning. The static prototype in
 `clients/desktop/prototype/` is the layout reference: it shows every state with the shipped
 stylesheet `clients/desktop/ui/style.css` and is not shipped itself. It models

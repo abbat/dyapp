@@ -106,7 +106,7 @@ scored 7.0 with four findings: `RUSTSEC-2026-0387` is the
 (`RUSTSEC-2026-0370`, `-0371`, `-0372`) mark the separate `zvariant`,
 `zbus_names` and `zvariant_derive` crates as unmaintained; the Linux client
 dropped them with `zbus 5`, see
-[ADR 0022](../decisions/0022-desktop-system-credential-storage.md). A fixed
+[desktop identity storage](../development/desktop-identity-storage.md#why-the-app-probes-each-credential-provider). A fixed
 `crypto-bigint` requires the `0.7.6` series, while the current OpenMLS crypto
 and credential crates still require `p256 0.13`. The maintainer accepted a
 temporary, advisory-specific exception for `RUSTSEC-2026-0387` on 2026-10-24;

@@ -3,7 +3,7 @@
 ## Current boundary
 
 This page describes the Swift iOS implementation. The macOS Tauri client uses direct login
-Keychain credentials through the [desktop system-store contract](../decisions/0022-desktop-system-credential-storage.md)
+Keychain credentials through the [desktop system-store contract](desktop-identity-storage.md#runtime-capability-contract)
 and [desktop slot layout](desktop-identity-storage.md#multiple-identity-layout), without the
 Swift wrapping-key layer. Pre-release Swift macOS stores are not migrated automatically.
 

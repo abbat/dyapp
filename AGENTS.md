@@ -56,6 +56,8 @@ User instructions take priority over this file. Details:
 - **Docs are for agents.** `docs/` holds only what an agent needs to decide or work: current
   behaviour, contracts, rules, commands. Research, audits, investigations, reviews and finished
   migrations go to beads (or the issue), not `docs/`; git history keeps the rest.
-- **ADRs are rare.** Offer an ADR only when an agent without it would make a wrong decision; this
-  overrides any skill's bias toward offering one. A gate A5 trigger that records no such decision
-  carries `ADR: none — <reason>` ([triggers](docs/decisions/README.md#triggers)).
+- Record local decisions and rejected alternatives in a **Why** section on the relevant contract
+  page. Before removing a document, move its rationale to a check, code comment or contract page.
+- **ADRs are rare.** Reserve standalone ADRs for cross-cutting decisions without a single contract
+  page when an agent would otherwise make a wrong decision. A gate A5 trigger with no decision to
+  record carries `ADR: none — <reason>` ([triggers](docs/decisions/README.md#triggers)).

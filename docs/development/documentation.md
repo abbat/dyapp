@@ -13,7 +13,7 @@
 | Markdown docs | `docs/` (index: [docs/README.md](../README.md)) | Written by hand; read on GitHub or in a clone. |
 | Rust API | `make doc` → `cargo doc --workspace --all-features --locked --no-deps` in the offline dev container, with warnings denied | All 6 crates, public items. Output stays in the dev container's workspace cache volume. `make quality` runs the same strict check. |
 | Swift / Kotlin API | none | No DocC catalog, no Dokka plugin. |
-| Link check | none | Markdown links are not checked by any script or CI job. |
+| Link check | `tests/scripts/check-repository.py` | `make quality` checks relative Markdown links and anchors. |
 
 ## What belongs in docs/
 
@@ -21,9 +21,12 @@ The reader is an AI agent. A page stays only if an agent needs it to make a deci
 work: current behaviour, contracts, rules, commands, and the FIX anchors that check output points
 to. Research, audits, investigations, design reviews, reference surveys and finished migrations
 go to a bead (or the issue) and leave `docs/` when their result has landed in code, a contract page
-or an ADR. Review files keep open findings only; closed ones live in git history. An ADR is
-written only when an agent without it would make a wrong decision
-([triggers](../decisions/README.md#triggers)).
+or an ADR. Review files keep open findings only; closed ones live in Git history.
+
+Record a new decision and the rejected alternatives an agent might reconsider in a **Why** section
+on the relevant contract page. Reserve standalone ADRs for cross-cutting decisions without a
+single contract page. Before removing a document, move its decision rationale to a check, a code
+comment or the contract page. See the [decision guide](../decisions/README.md#triggers).
 
 ## Local use
 
@@ -36,7 +39,7 @@ To browse the Rust API on the host, copy `/workspace/build/doc` from the retaine
 with `docker cp` into a new directory under `build/`, then open its `index.html`. A host Rust
 toolchain is not required.
 
-Check relative Markdown links by hand when moving files.
+Run `make quality` after moving files to check relative Markdown links and anchors.
 
 ## Writing API docs
 

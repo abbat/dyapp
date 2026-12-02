@@ -9,7 +9,14 @@ decoder dimensions/frame count/duration/output size, applies a 16 MiB decoder bu
 catches decoder panics, rejects a fully transparent first canvas and returns RGBA8.
 It decodes only the first frame; later compressed frames are not decoded for playback.
 Some library allocations ignore the budget, so this is not process isolation.
-[ADR 0045](../decisions/0045-sticker-webp-decoding.md) records that trade-off.
+The shared decoder keeps validation consistent across platforms and avoids
+additional OS decoder paths for peer bytes. Validate the RIFF container, canvas
+and all frames before constructing the decoder. Recheck dimensions, frame count,
+duration and output size. The decoder uses a 16 MiB memory limit and returns
+bounded first-frame RGBA. Reject fully transparent output and contain unwinding
+panics. Some allocations bypass the decoder limit, so header checks, fuzzing and
+CI measurements of CPU, binary growth and representative animated files remain
+required. Allocator aborts and hangs are outside the protection of panic handling.
 
 `sticker_manifest::check_files` structurally checks a decoded
 manifest against exact root files: safe unique names, count/byte bounds, SHA-256,
@@ -21,7 +28,11 @@ validate WebP pixels, and cannot authorize storage/rendering. The typed
 names and one-grapheme labels (both at most 64 code points), hashes and bounded entry
 count. Parsed entries stay bound to the original bytes when invoking file checks;
 unknown formats ask to update. Unknown JSON fields are ignored for extensions.
-[ADR 0044](../decisions/0044-sticker-manifest-validation.md) records the parser choices.
+The shared Rust core uses typed serde JSON decoding and Unicode grapheme
+segmentation. Per-platform parsers could disagree at the trust boundary.
+Maintained parsers avoid replicating JSON and grapheme rules by hand. Apply
+file membership and hash checks to the parsed entries, and derive pack identity
+from the original manifest bytes. WebP decoding has a separate validation path.
 `sticker_pack::import_tar` and `from_peer` build immutable protobuf pack records
 through the shared JSON/file/hash/first-frame validator. Original manifest bytes
 are field 1; field 2 repeats files in manifest order. Peer field lengths/counts are
@@ -95,7 +106,7 @@ COPYFILE_DISABLE=1 tar -cf cats.tar manifest.json *.webp   # macOS
 ```
 
 An unknown `format` fails with "update the app". The `name` and `emoji` are untrusted: they follow
-the display-safety rules of profile text ([ADR 0026](../decisions/0026-profile-text-rules.md)
+the display-safety rules of profile text ([profile text rules](../architecture/protobuf-schema.md#profile-text-rules)
 and `check_name`), the name is bounded and `emoji` is one grapheme.
 
 The reader lives in the core and accepts only regular files at the archive root. Links, folders,

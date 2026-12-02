@@ -30,7 +30,7 @@ it are entry points that tools discover by path (see
 
 ### Product and operator design
 
-- [Client local storage](design/client-local-storage.md): per-profile SQLite ownership, pre-release schema, durable mailbox work and local media; [storage ADR](decisions/0025-client-local-sqlite-storage.md), [visibility ADR](decisions/0036-search-visibility.md)
+- [Client local storage](design/client-local-storage.md): per-profile SQLite ownership, pre-release schema, durable mailbox work and local media; [visibility ADR](decisions/0036-search-visibility.md)
 - [Desktop runtime lifecycle](design/desktop-runtime-lifecycle.md): identity switch/removal gate, cancellation and cache isolation
 - [Desktop video rendering](design/desktop-video-rendering.md): synthetic-frame benchmark plan for Linux WebView and native fallback
 - [Desktop camera capture](design/desktop-camera-capture.md): evidence and validation plan for Linux contact QR scanning;
@@ -47,7 +47,7 @@ it are entry points that tools discover by path (see
 - [Desktop screens](design/desktop-screens.md): control IDs and states for the desktop shell (part shipped, the rest planned), checked against the static prototype
 - [Mobile screens](design/mobile-screens.md): control IDs and states for the Android client, checked against the static Android prototype
 - [Desktop heuristic review](design/desktop-heuristics.md): Nielsen heuristics review of the prototype and the shipped desktop UI, its fixes and the rule to re-check screen changes
-- [UI review criteria](design/review-criteria.md): sourced settings, layout, identifier and dialog criteria, and the checks that enforce them; [decision](decisions/0046-ui-review-criteria.md)
+- [UI review criteria](design/review-criteria.md): sourced settings, layout, identifier and dialog criteria, and the checks that enforce them
 - [Localized configuration diagnostics](design/localized-config-diagnostics.md): Russian guidance, technical details and secret-safe errors
 - [Client update discovery](design/client-updates.md): release source, version, schedule, platform delivery and EN/RU notice UX
 

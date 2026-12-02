@@ -9,8 +9,8 @@ origin/main for a local run before a push):
 - a wire-format change: any change to proto/*.proto;
 - a storage-schema change: an added or removed SQL schema line in Rust code.
 
-The trailer `ADR: docs/decisions/NNNN-title.md` must name an ADR that exists
-in that commit; an older ADR that covers the change is fine. A routine change
+An `ADR:` trailer may name a decision file or a Markdown section under docs/.
+The target must exist in the triggering commit. A routine change
 that records no decision says why instead: `ADR: none — <reason>`.
 """
 
@@ -21,6 +21,7 @@ from pathlib import PurePosixPath
 import re
 import subprocess
 import tomllib
+from markdown_anchors import anchors
 
 TRAILER = re.compile(r"^ADR: (docs/decisions/\d{4}-[\w.-]+\.md)$", re.M)
 NONE = re.compile(r"^ADR: none [—-] \S.{9,}$", re.M)
@@ -138,6 +139,21 @@ def trailer_error(message: str, sha: str) -> str | None:
     """Why the ADR trailer of a triggering commit is not accepted, or None."""
     if NONE.search(message):
         return None
+    target = re.search(
+        r"^ADR: (docs/(?:[\w.-]+/)*[\w.-]+\.md)#([^\s#]+)$", message, re.M
+    )
+    if target:
+        path, anchor = target.groups()
+        if ".." in PurePosixPath(path).parts:
+            return "names a missing decision document"
+        document = show(sha, path)
+        if not document:
+            return "names a missing decision document"
+        return (
+            None
+            if anchor in anchors(document)
+            else "names a missing decision anchor"
+        )
     adr = TRAILER.search(message)
     if adr and show(sha, adr.group(1)):
         return None

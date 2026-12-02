@@ -43,7 +43,7 @@ node, and there is no WebRTC signaling channel.
 | Video | `rust/video/src/` | library prototype | `session.rs` creates a real WebRTC offer or answer and applies the remote description and candidates; no media; no frame encryption |
 | FFI | `rust/ffi/src/lib.rs`, `dyapp.udl` | library prototype | UniFFI surface over the crates above |
 | Bootstrap server | `rust/bootstrap/src/service.rs`, `storage.rs` | library prototype | Answers every served protocol ([bootstrap](bootstrap.md#served-protocol)), SQLite storage, rate limiter (`rate_limit.rs`), Reed-Solomon media (`replication.rs`); profiles must be signed by their owner, mailbox reads by the device; mailbox push, replication to five DHT points and repair |
-| Node | `rust/bootstrap/src/bin/dyappd/main.rs`, `node.rs`, `node/open.rs`, `config.rs` | prototype | TOML/env config, startup checks, node key; `node::open` starts the libp2p node for `dyappd` and the Linux desktop app ([ADR 0030](../decisions/0030-desktop-full-node.md)) and serves the node protocol ([bootstrap](bootstrap.md#served-protocol)) |
+| Node | `rust/bootstrap/src/bin/dyappd/main.rs`, `node.rs`, `node/open.rs`, `config.rs` | prototype | TOML/env config, startup checks, node key; `node::open` starts the libp2p node for `dyappd` and the Linux desktop app ([embedded node](../design/desktop-runtime-lifecycle.md#why-the-desktop-node-runs-in-the-app)) and serves the node protocol ([bootstrap](bootstrap.md#served-protocol)) |
 | Node client | `rust/bootstrap/src/bin/dyappd/client.rs` | prototype | `dyappd info` and the other libp2p client commands for the node protocol; used by network tests |
 | Android app | `clients/android/` | skeleton | Shows the peer ID of its stored identity key, wrapped by the Android Keystore, via UniFFI Kotlin bindings |
 | iOS app | `clients/ios/` | native client | SwiftUI and UniFFI Swift bindings with Keychain-backed identity storage |
@@ -110,7 +110,7 @@ Open design choices:
 
 - NAT traversal for calls (TURN nodes). Messaging peers behind NAT reserve circuit relay v2
   slots on `dyappd` nodes with the `relay` role and try DCUtR hole punching
-  ([ADR 0031](../decisions/0031-circuit-relay-and-hole-punching.md)).
+  ([circuit relay rationale](p2p-networking.md#why-peers-use-circuit-relay-v2)).
 - Video signaling channel (over bootstrap, over QUIC, or other).
 - Replication between bootstrap nodes.
 - Local at-rest storage and its encryption on each platform.

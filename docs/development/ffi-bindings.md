@@ -38,7 +38,21 @@ on Android) and throws `CoreException` for a failed call.
 On Android, `DYApplication.onCreate` also loads the same library through `System.loadLibrary`
 and calls the JNI export `Java_com_dyapp_DYApplication_nativeInit` (`rust/ffi/src/android.rs`). It stores the Java VM and
 the application `Context` in `ndk-context` once per process, so the libp2p DNS resolver can read
-the system name servers ([ADR 0032](../decisions/0032-android-context-for-dns.md)).
+the system name servers.
+
+### Why DNS uses the Android application context
+
+The Kotlin application loads Rust through JNA. `DYApplication.nativeInit`
+registers the Java VM and a global application context before activities and
+services start, so the resolver can query `ConnectivityManager` through JNI.
+`ACCESS_NETWORK_STATE` permits that lookup. A fixed public resolver would
+bypass the user's DNS or VPN. Passing settings through each Kotlin call could
+retain stale servers, and removing DNS would break hostname seeds.
+
+When system DNS configuration is unavailable, the swarm logs a warning and
+can still dial IP addresses. Hostnames require a new swarm once DNS is available.
+Mobile checks and publication create new swarms, while a long-running node
+needs a restart.
 
 ## Android
 
