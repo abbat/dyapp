@@ -27,6 +27,10 @@ Native iOS CI compiles and runs these tests. macOS uses the shared Rust desktop 
 
 ## Deterministic tests
 
+In Python SQLite fixtures, use `with closing(sqlite3.connect(path)) as db, db:` to
+close the connection after the transaction. An unclosed connection can emit a Python 3.13
+resource warning during another test's stderr capture.
+
 A native media fetch holds the `ChatSession` mutex. While a controlled response is paused,
 inspect or change durable state through a separate `Store`. Calling another method on the same
 session would wait for the fetch that the test is holding open.
