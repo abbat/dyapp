@@ -2,6 +2,23 @@ use super::*;
 use dyapp_profile::MAX_FIELD_CHARS;
 
 #[test]
+fn retry_reuses_the_reviewed_publication_after_reopening_the_store() {
+    let dir = temp_dir();
+    let identity = Identity::try_generate().unwrap();
+    let id = {
+        let store = open(&dir, &identity).unwrap();
+        let draft = store.prepare_profile_publication(&identity).unwrap();
+        reviewed_attempt(&store, &identity, &draft).unwrap();
+        store.pending_profile_publication().unwrap().unwrap().0
+    };
+
+    let store = open(&dir, &identity).unwrap();
+    let draft = store.prepare_profile_publication(&identity).unwrap();
+    reviewed_attempt(&store, &identity, &draft).unwrap();
+    assert_eq!(store.pending_profile_publication().unwrap().unwrap().0, id);
+}
+
+#[test]
 fn a_link_code_is_told_apart_from_an_expired_one_and_from_other_text() {
     let code = Code {
         public: [1; 32],
