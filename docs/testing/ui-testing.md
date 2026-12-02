@@ -557,7 +557,8 @@ and captures the resulting row.
 CI requires original PNGs and measured geometry with the matching locale for each state.
 
 The Apple chat photo download menu gives the selected policy its own wrapping row below the
-section label. Check the full selected text at enlarged sizes in both locales.
+section label. The EN/RU media-cache journeys assert the full selected text at observed
+Accessibility Medium and attach the original policy screenshot and geometry.
 
 The identity persistence warning is displayed above navigation so the acknowledgement remains
 reachable while the selected identity's screen loads. The iOS evidence captures EN and RU after

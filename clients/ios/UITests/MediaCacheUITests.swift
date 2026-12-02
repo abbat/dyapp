@@ -22,12 +22,14 @@ extension ChatsUITests {
         app.launchArguments = [
             "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
             "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
+            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
         ]
         app.launch()
         createIdentity(app)
         connectLocalNode(app)
         app.navigationBars.buttons.firstMatch.tap()
         openMediaCacheSettings(app)
+        capturePhotoDownloadPolicy(app, language: language, locale: locale)
 
         let budget = reveal(app.textFields["media-cache-budget"], in: app, fullyVisible: true)
         guard ready(budget), let old = budget.value as? String else {
@@ -66,6 +68,32 @@ extension ChatsUITests {
         let reopened = reveal(app.textFields["media-cache-budget"], in: app, fullyVisible: true)
         guard ready(reopened) else { return }
         XCTAssertEqual(reopened.value as? String, target)
+    }
+
+    private func capturePhotoDownloadPolicy(
+        _ app: XCUIApplication, language: String, locale: String
+    ) {
+        let policy = app.descendants(matching: .any)["photo-download-policy"].firstMatch
+        reveal(policy, in: app, fullyVisible: true)
+        guard ready(policy) else { return }
+        let expected =
+            language == "ru"
+            ? "Кроме лимитной или неизвестной сети"
+            : "Unless the network is metered or unknown"
+        XCTAssertTrue(policy.label.contains(expected), policy.label)
+        let size = policy.value as? String
+        XCTAssertEqual(size, "accessibility-medium")
+        XCTAssertTrue(!policy.frame.isEmpty && app.frame.contains(policy.frame))
+        let image = XCTAttachment(screenshot: app.screenshot())
+        image.name = "photo-download-policy-\(language)"
+        image.lifetime = .keepAlways
+        add(image)
+        let geometry = XCTAttachment(
+            string: "element=\(policy.frame) viewport=\(app.frame) locale=\(locale) "
+                + "actualTextSize=\(size ?? "unknown")")
+        geometry.name = "photo-download-policy-\(language)-geometry"
+        geometry.lifetime = .keepAlways
+        add(geometry)
     }
 
     private func checkClear(

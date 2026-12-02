@@ -75,6 +75,9 @@ struct PrivacyToggleSection: View {
 
 struct PhotoDownloadSection: View {
     @ObservedObject var feed: ChatFeed
+    #if DEBUG && IOS_UI_FIXTURES
+        @Environment(\.sizeCategory) private var sizeCategory
+    #endif
     @State private var mode: ChatPhotoDownload?
     @State private var busy = false
     @State private var failed = false
@@ -101,6 +104,10 @@ struct PhotoDownloadSection: View {
                 }
                 .disabled(busy)
                 .accessibilityIdentifier("photo-download-policy")
+                #if DEBUG && IOS_UI_FIXTURES
+                    .accessibilityValue(
+                        sizeCategory == .accessibilityMedium ? "accessibility-medium" : "")
+                #endif
                 Text("photos.retention").font(.caption)
             } else if failed {
                 Text("profile.photoFailed").font(.caption)

@@ -471,28 +471,26 @@ def export_media_cache_evidence(
     digests = {}
     for language, suffix in (("en", "English"), ("ru", "Russian")):
         directory = attachments / f"media-cache-{language}"
+        test_id = f"ChatsUITests/testMediaCacheBudgetAndClearIn{suffix}()"
+        command = ["xcrun", "xcresulttool", "export", "attachments"]
+        command += ["--path", str(result_bundle)]
+        command += ["--output-path", str(directory)]
         run(
-            [
-                "xcrun",
-                "xcresulttool",
-                "export",
-                "attachments",
-                "--path",
-                str(result_bundle),
-                "--output-path",
-                str(directory),
-                "--test-id",
-                f"ChatsUITests/testMediaCacheBudgetAndClearIn{suffix}()",
-            ],
+            command + ["--test-id", test_id],
             reports / f"attachments-media-cache-{language}.log",
         )
         manifest = json.loads((directory / "manifest.json").read_text())
-        for state in ("settings", "confirmation"):
-            name = f"media-cache-{state}-{language}"
-            png = evidence_file(directory, manifest, name, ".png")
-            digests[f"{directory.name}/{png.name}"] = hashlib.sha256(
-                png.read_bytes()
-            ).hexdigest()
+        policy = f"photo-download-policy-{language}"
+        files = {
+            f"media-cache-settings-{language}": ".png",
+            f"media-cache-confirmation-{language}": ".png",
+            policy: ".png",
+            f"{policy}-geometry": ".txt",
+        }
+        for name, ext in files.items():
+            path = evidence_file(directory, manifest, name, ext)
+            key = f"{directory.name}/{path.name}"
+            digests[key] = hashlib.sha256(path.read_bytes()).hexdigest()
     return digests
 
 
