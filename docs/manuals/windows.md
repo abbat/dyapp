@@ -2,6 +2,9 @@
 
 Who can see what about you: [Your privacy in dyapp](privacy.md).
 
+The app retries a saved, confirmed profile publication for the active identity during sync.
+Use **Cancel pending publication** in the profile editor while the request can still be cancelled.
+
 The `dyapp` client for Windows is a portable ZIP with one EXE and no installer. This first version
 uses the shared desktop interface for identities, profiles, search and chats.
 
