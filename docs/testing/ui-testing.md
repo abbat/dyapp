@@ -216,6 +216,9 @@ The Android received-list hint uses `profile_views_received_hint`; the privacy p
 `profile_views_hint`. Keep these resource names distinct across all `values*` XML files. The repository checker rejects
 duplicate main string declarations, including aliases, within each qualifier across feature XML files;
 translations and other qualifiers remain independent.
+The iOS launch UI suite checks that a malformed owner-side link invitation displays a validation
+error before the confirmation action appears and preserves the selected Peer ID. It also checks
+receiver cancellation and invitation replacement with a live local seed.
 The Docker APK build retains Gradle stack traces on failure so dependency-resolution errors
 can be investigated from its captured build log.
 `ReceivedViewsCollectionTests` renders the production Android collection and native pager with

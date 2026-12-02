@@ -110,9 +110,12 @@ struct LinkApprovalSection: View {
                     .disabled(busy || confirming)
             }
             Button("network.continue") { prepare() }
-                .disabled(code.isEmpty || busy || confirming)
+                .disabled(code.isEmpty || busy || confirming || feed.context == nil)
+                .accessibilityIdentifier("link-owner-prepare")
             if let codeError {
-                Text(LocalizedStringKey(codeError)).font(.caption)
+                Text(LocalizedStringKey(codeError))
+                    .font(.caption)
+                    .accessibilityIdentifier("link-owner-code-error")
             }
             if failed { Text("devices.uncertain").font(.caption) }
             if approved { Image(systemName: "checkmark").accessibilityLabel(Text("devices.title")) }
@@ -144,6 +147,7 @@ struct LinkApprovalSection: View {
         }
         .confirmationDialog("devices.confirm.action", isPresented: $confirming) {
             Button("devices.confirm.action", role: .destructive) { send() }
+                .accessibilityIdentifier("link-owner-confirm")
             Button("search.cancel", role: .cancel) { pending = nil }
         } message: {
             Text("devices.confirm.text")

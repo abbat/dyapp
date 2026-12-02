@@ -114,6 +114,33 @@ final class LaunchTests: XCTestCase {
         app.terminate()
     }
 
+    func testLinkOwnerRejectsAlteredInvitationBeforeConfirmation() {
+        let app = unlockedApp()
+        app.launchArguments += ["-AppleLanguages", "(en)"]
+        app.launch()
+        createIdentity(app)
+        let peer = shownPeerId(app)
+        let settings = app.buttons["settings-open"]
+        guard ready(settings) else { return }
+        settings.tap()
+        let field = reveal(app.textFields["link-owner-code"], in: app, fullyVisible: true)
+        guard ready(field) else { return }
+        field.tap()
+        typeSlowly("dyapp-link:1:invalid", into: field)
+        let prepare = reveal(app.buttons["link-owner-prepare"], in: app)
+        let enabled = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "enabled == true"), object: prepare)
+        XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 10), .completed)
+        guard prepare.isEnabled, ready(prepare) else { return }
+        prepare.tap()
+        let error = reveal(app.staticTexts["link-owner-code-error"], in: app)
+        XCTAssertEqual(
+            error.label, "This is not a link code. Copy the whole code from the new device.")
+        XCTAssertFalse(app.buttons["link-owner-confirm"].exists)
+        let selected = reveal(app.descendants(matching: .any)["settings-active"], in: app)
+        XCTAssertTrue(selected.label.contains(peer))
+    }
+
     func testSettingsListsTheSelectedIdentity() {
         let app = unlockedApp()
         app.launch()
