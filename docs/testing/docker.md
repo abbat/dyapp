@@ -6,6 +6,13 @@ The lightweight `dyapp:prototype` image runs WebKitGTK under Xvfb. It installs `
 explicitly for the pinned axe-core HTTPS download: `--no-install-recommends` does not supply CA
 roots with curl. TLS verification and the archive checksum remain mandatory.
 
+## Linked worktrees
+
+`docker-local.py` mounts the main checkout’s Git metadata read-only for a linked worktree.
+This lets checks read commit history and validate batches. For a `git clone --shared` checkout,
+use a normal local clone created with `git clone --no-local` under `/tmp/ai`. The container
+cannot read the shared clone’s object alternates.
+
 ## Quick Start
 
 ### Run Tests
