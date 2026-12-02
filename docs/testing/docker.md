@@ -17,6 +17,13 @@ Filtered Cargo tests run from their crate directory. A test fixture that writes 
 mount point in the checkout, then overlay it with a tmpfs owned by the test UID. The shared Cargo
 target cache does not make crate-local fixture paths writable.
 
+## Recover a live check after an observer timeout
+
+Inspect the exact container before retrying. If it is still running, follow it with
+`docker attach --no-stdin --sig-proxy=false`, preserving the original log and saving
+continuation output separately. Verify the container exit status and expected artifacts.
+The observer timeout alone does not establish the check result.
+
 ## Linked worktrees
 
 `docker-local.py` mounts the main checkout’s Git metadata read-only for a linked worktree.
