@@ -165,7 +165,8 @@ log stay in `build/unused-public.json` and `build/unused-public.stderr`, also ar
 
 `hawk.toml` marks existing unused APIs with exact `expect` entries and reasons. No core code is
 removed: video APIs remain as groundwork for the next version. Separate entries explain real
-standalone desktop consumers and generated protobuf enum reflection helpers. An expectation
+standalone desktop consumers, including the publication review revision, and generated protobuf
+enum reflection helpers. An expectation
 fails when its item becomes used, disappears or no longer matches. New unused APIs require
 classification rather than increasing an aggregate budget or excluding a crate.
 

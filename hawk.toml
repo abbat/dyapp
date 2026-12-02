@@ -26,6 +26,14 @@ item = "network_check::connect"
 level = "expect"
 reason = "Used by clients/desktop/network.rs outside this Cargo workspace."
 
+[[override]]
+lint = "hawk::dead_public"
+crate = "dyapp_client"
+item = "store::profile_publication::<impl store::Store>::profile_review_revision"
+kind = "inherent_method"
+level = "expect"
+reason = "Clients in the standalone desktop workspaces bind confirmation to this review revision."
+
 # Currently unused convenience APIs; retained by maintainer instruction.
 [[override]]
 lint = "hawk::dead_public"
