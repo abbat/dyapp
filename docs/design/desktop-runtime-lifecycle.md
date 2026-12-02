@@ -99,6 +99,11 @@ In Linux smoke tests, keep the external daemon fixture in `fixture-node/` so `no
 owned by the embedded node. Write network-setting fixtures as exact LF bytes on every platform.
 Python text writes can produce CRLF on Windows, which the network-settings decoder rejects.
 
+## Window calls and session locks
+
+Release the `Sessions` lock before calling Tauri window APIs such as `is_focused`.
+Window operations can wait for the UI thread, which also runs synchronous commands.
+
 ## Implementation checkpoints
 
 1. Add one runtime gate around all identity-bound Tauri commands, including the network,
