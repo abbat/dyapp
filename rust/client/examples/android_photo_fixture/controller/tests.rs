@@ -87,7 +87,12 @@ fn a_new_command_gets_a_fresh_deadline() {
     };
     let mut source = Source::Socket(BufReader::new(stream));
     guest.write_all(b"{\"op\":\"text\"}\n").unwrap();
-    assert!(matches!(source.command().unwrap(), Some(Command::Text {})));
+    assert!(matches!(
+        source.command().unwrap(),
+        Some(Command::Text {
+            fixture: crate::wire::TextFixture::Plain
+        })
+    ));
 }
 
 #[tokio::test(flavor = "current_thread")]

@@ -1,4 +1,4 @@
-//! Host-only loopback client for Android incoming-PNG instrumentation.
+//! Host-only loopback client for Android incoming media and text instrumentation.
 
 mod controller;
 mod wire;
@@ -8,7 +8,7 @@ use dyapp_identity::Identity;
 use dyapp_p2p_net::Protocols;
 use dyapp_profile::Profile;
 use std::{path::Path, sync::Arc};
-use wire::{Command, Result};
+use wire::{Command, Result, TextFixture};
 use zeroize::Zeroizing;
 
 struct Fixture {
@@ -99,16 +99,12 @@ impl Fixture {
         }))
     }
 
-    async fn text(&mut self) -> Result<serde_json::Value> {
+    async fn text(&mut self, fixture: TextFixture) -> Result<serde_json::Value> {
         let peer = self.nodes[0].get_profile(&self.peer).await?;
+        let body = fixture.body();
         let result = self
             .session
-            .submit_text_to(
-                &mut self.nodes,
-                &[peer],
-                b"Android photo fixture",
-                &self.seal,
-            )
+            .submit_text_to(&mut self.nodes, &[peer], body.as_bytes(), &self.seal)
             .await?;
         Ok(wire::submitted(&result))
     }
@@ -138,7 +134,7 @@ impl Fixture {
     async fn command(&mut self, command: Command) -> Result<Option<serde_json::Value>> {
         let response = match command {
             Command::Receive {} => self.receive().await?,
-            Command::Text {} => self.text().await?,
+            Command::Text { fixture } => self.text(fixture).await?,
             Command::Photo {
                 bytes,
                 width,

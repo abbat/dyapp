@@ -49,6 +49,19 @@ fn controller_requires_complete_bounded_known_commands() {
 }
 
 #[test]
+fn text_commands_select_only_the_fixed_wire_fixtures() {
+    let line = b"{\"op\":\"text\",\"fixture\":\"max_word\"}\n";
+    let Some(Command::Text { fixture }) = read_from(Cursor::new(line)).unwrap() else {
+        panic!("missing word fixture");
+    };
+    let body = fixture.body();
+    assert_eq!(body.len(), dyapp_client::chat::MAX_TEXT_BYTES);
+    assert!(body.bytes().all(|byte| byte == b'x'));
+    let unknown = b"{\"op\":\"text\",\"fixture\":\"free_text\"}\n";
+    assert!(read_from(Cursor::new(unknown)).is_err());
+}
+
+#[test]
 fn byte_and_peer_bounds_are_explicit_without_platform_decoding() {
     let signature = b"\x89PNG\r\n\x1a\n";
     assert!(png(signature).is_ok()); // Pixel validity remains the receiver's responsibility.

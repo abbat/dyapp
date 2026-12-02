@@ -42,6 +42,8 @@ internal class HostPhotoPeer(owner: String) : AutoCloseable {
 
     fun text(): JSONObject = command(JSONObject().put("op", "text"))
 
+    fun textFixture(kind: String): JSONObject = command(JSONObject().put("op", "text").put("fixture", kind))
+
     fun photo(bytes: ByteArray, width: UInt, height: UInt): JSONObject {
         val encoded = JSONArray()
         bytes.forEach { encoded.put(it.toInt() and 0xff) }

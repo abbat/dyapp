@@ -23,6 +23,7 @@ internal class IncomingPngChecks(private val session: ChatSession, private val d
     fun run(host: HostPhotoPeer): ChatPhoto {
         session.setMediaCache(true, session.mediaCache().limitBytes)
         establish(host)
+        IncomingTextChecks(session).verify(host)
         val bytes = png()
         var saved: ChatPhoto? = null
         for ((width, height) in listOf(40u to 20u, 0u to 0u)) {

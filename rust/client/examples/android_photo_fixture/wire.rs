@@ -16,13 +16,40 @@ pub(super) enum Command {
         peer: String,
     },
     Receive {},
-    Text {},
+    Text {
+        #[serde(default)]
+        fixture: TextFixture,
+    },
     Photo {
         bytes: Vec<u8>,
         width: u32,
         height: u32,
     },
     Quit {},
+}
+
+#[derive(Default, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(super) enum TextFixture {
+    #[default]
+    Plain,
+    Unicode,
+    MaxWord,
+}
+
+impl TextFixture {
+    pub(super) fn body(self) -> String {
+        match self {
+            Self::Plain => "Android photo fixture".into(),
+            Self::Unicode => format!(
+                "left\u{202e}\u{202d}\u{202b}\u{202a}\u{202c}\u{2066}\u{2067}\u{2068}\u{2069}\
+                 \u{200b}\u{2060}\u{feff}\u{00ad}\u{e0061}\u{e000}right e\u{0301} q{} \
+                 \u{1f469}\u{1f3fd}\u{200d}\u{1f680} \u{0645}\u{06cc}\u{200c}\u{0631}\u{0648}\u{0645}",
+                "\u{0301}".repeat(50),
+            ),
+            Self::MaxWord => "x".repeat(dyapp_client::chat::MAX_TEXT_BYTES),
+        }
+    }
 }
 
 pub(super) fn loopback(value: &str) -> Result<Multiaddr> {

@@ -252,6 +252,9 @@ in `finally`.
 Core message tests cover bidirectional overrides, invisible characters, private-use code points,
 decomposed accents, combining-mark runs, a 64 KiB word, and preserved emoji and script shaping.
 The list and notification regressions verify that legacy text is cleaned for presentation.
+Android's external loopback peer sends the Unicode and full-size word fixtures before the
+incoming PNG checks. The guest verifies the resulting native text by message ID. A separate
+Compose case measures the rendered chat bubbles and checks that a neighboring row stays clear.
 
 Android's native client diagnostics test opens two fresh identities and reopens the first. It
 checks that traffic is unavailable without an exchange and compares each store measurement with
