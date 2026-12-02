@@ -13,8 +13,7 @@ A Rust module loaded with `#[path]` needs explicit paths for its nested file mod
 `#[cfg(test)]` children, when their files live in a subdirectory. The native desktop crates are
 outside root quality compilation; a dependency-free rustc fixture can verify module resolution.
 After moving a command, update ordinary Rust callers as well as Tauri command registration.
-Targeted `rustfmt` calls must use the Cargo manifest's edition: a newer command-line edition
-can silently reorder imports differently from `cargo fmt`.
+[Use the manifest edition for targeted Rust formatting](../development/build.md#local-build-and-packaging).
 Checks that execute generated scripts or tiny compiler fixtures need an executable container
 scratch mount, such as `--tmpfs /tmp:rw,exec,mode=1777`. A noexec scratch mount causes permission
 errors despite executable file modes; this is an environment failure, not a reason to weaken tests.
@@ -49,21 +48,13 @@ directory-only request; a hidden search version never proves device authorizatio
 Pending-link retries reuse exact private-state import progress; a profile completion receipt does
 not prove that prefix was imported. Check owner before import and clear only the exact applied
 pending bytes after network completion. Missing legacy progress requires explicit recovery.
-Public Store helpers own their transactions; compose their internal in-transaction helpers under
-an existing writer instead of nesting another public transaction.
-Native media retrieval holds its `ChatSession` mutex across the fetch. While a controlled response
-is paused, concurrency fixtures must inspect or change durable state through a separate `Store`;
-calling another method or a snapshot helper on that session waits for the paused operation itself.
+See [Store transaction ownership](../design/client-local-storage.md#ownership-and-location).
+See [synchronization for paused media tests](../testing/README.md#deterministic-tests).
 On a shared current-thread Tokio runtime, release the contact context mutex before network work:
 photo completions can need that mutex on the runtime driver. Snapshot generation/authority first,
 then recheck generation and admit through core authority under the mutex after completion.
 
-The root Cargo lockfile does not cover the three excluded native desktop crates. A shared path
-crate's dependency change also needs its edges resolved in Linux, Windows and macOS lockfiles;
-keep unrelated dependency edges unchanged as well as package versions, then validate each manifest
-with `cargo metadata --locked --offline` or `cargo tree --locked --offline --depth 0` (metadata
-with `--no-deps` does not resolve/validate the lock graph). A targeted Cargo update can otherwise
-rewire old edges. Check the fuzz workspace too when it depends on the changed crate.
+See [Cargo lockfile checks across workspaces](../development/build.md#cargo-lockfiles).
 
 A core `ChatItem` variant needs matching Desktop and UniFFI history conversions. Android's
 `ChatThreadItem` is exhaustive over the generated enum; update it with the API. Keep media keys,
@@ -565,9 +556,7 @@ same worktree after the container exits. No separate output mount is needed for 
 GitHub step names are display labels, not new check IDs. Prototype image builds use `docker`
 and rendering uses `ui-tests`. Workflow lint alone cannot verify this runtime mapping;
 `tests/test_ci_output.py` executes the prototype steps against the actual runner with a fixture tool.
-Shell functions invoked in `if`, `!` or boolean lists cannot rely on `set -e`: Bash disables it
-through the function body. Propagate each required command failure explicitly (`|| return`) and
-exercise the real failed-command path before adding contextual diagnostics around such a function.
+See [Bash failure propagation](../development/check-output.md#shell-check-failures).
 
 Use the Make targets above for quiet successful checks. `tools/scripts/docker-local.py` captures
 stdout and stderr from each Docker stage, including Compose stop, in memory: the first 64 KiB
@@ -579,10 +568,7 @@ output keeps its nonzero status and log pointer. The explicit first argument
 `--log-file PATH` appends the full output to that path instead.
 Follow the [background check rules](../../AGENTS.md#build--test). The original stage failure wins
 over a later stop failure. A failed stop also fails an otherwise successful stage.
-An orchestration timeout can leave its Docker container running: inspect the exact container before
-retrying, wait for its real exit and require complete artifacts. Keep the observer's exit status
-separate from the application's; reattach with `docker attach --no-stdin --sig-proxy=false` when
-following an existing run, preserving the original log and writing a separate continuation log.
+See [Docker check recovery after an observer timeout](../testing/docker.md#recover-a-live-check-after-an-observer-timeout).
 
 `DYAPP_VERBOSE=1 make test-all` streams output instead of capturing it. Shell targets set
 this automatically to preserve interaction and TTY behavior. Quiet checks disable the
@@ -650,9 +636,7 @@ See [Docker check stage dispatch](../testing/docker.md#run-individual-check-stag
   it and remove the resolved entries in the same commit. See the
   [shared practice rule](../development/practices.md#rules-shared-by-all-practices).
 
-Bash checks that discover work must capture discovery in a separate assignment and reject an
-empty selection before iteration. `for item in $(discover)` can exit successfully after failed
-discovery and run nothing; regression tests must cover discovery errors and empty work sets.
+See [failure handling for shell check discovery](../development/check-output.md#shell-check-failures).
 
 - **No automatic installs** (packages, toolchains, SDKs, `sudo`) and **no deletion** of files or
   data without explicit confirmation from the user. The `rm -f` / `apt-get -y` forms in AGENTS.md
