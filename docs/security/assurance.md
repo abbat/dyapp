@@ -155,6 +155,27 @@ is `out-of-profile`: the code is open, and no secret or protocol guarantee may d
 untampered client. A status is reviewed per platform (Android, iOS) once the apps exist; the
 completeness check is planned.
 
+## CodeQL triage
+
+Revalidate CodeQL dispositions against `most_recent_instance.commit_sha`. GitHub limits
+`dismissed_comment` to 280 characters; retain full evidence in the bead, send exact JSON through
+`gh api --input`, and inspect the returned state/reason. Verify workflows and other scanner tools
+separately from alert dispositions.
+For Kotlin CodeQL findings, inspect compiler lowering before changing working source. CodeQL 2.27.5
+can label `UInt` constants as `Integer` at `List<UInt>.contains`; Kotlin 2.4.21 actually inserts
+`UInt.box-impl`. A small Docker probe with present/absent fields and a deliberately boxed `Int`
+negative control distinguishes this false positive from a real container-type mismatch.
+Compose also generates class-specific synthetic static `$stable` fields; inherited names are expected
+stability metadata, not application-state shadowing. Verify the compiler/runtime contract and source
+members before dismissing that finding. Keep individual evidence in the bead; do not disable queries
+or add source suppressions for these cases. Python `Protocol` member bodies containing a docstring
+and `...` are intentional structural type declarations; trace calls to their real implementations
+before classifying an `ineffectual-statement` finding. A protocol stub is not an unfinished runtime
+implementation when the caller uses a structurally typed function or module.
+Imports under `TYPE_CHECKING` may be required by quoted annotations even without runtime use.
+For `unused-import`, trace the annotation alias and verify it with the strict checker before removal;
+a positive source check plus a missing-alias negative control distinguishes required typing imports.
+
 ## Vulnerability disclosure
 
 Practice C8. [`.github/SECURITY.md`](../../.github/SECURITY.md) asks reporters to use GitHub's

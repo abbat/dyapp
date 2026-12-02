@@ -1453,6 +1453,69 @@ due boundary through the public Store API, checks immediately before/at that bou
 once. No wall-clock offset window, global contact resume or arbitrary attempt count synchronizes
 this regression; the real responder records the envelope before completing its reply.
 
+## Android Compose test setup and callback ownership
+
+When changing Kotlin member APIs, search both qualified calls and unqualified calls inside
+extension functions. `ChatFeedActions.shareProfile` uses `history(peer)` and `send(peer, text)`
+without a receiver. `make lint-android` does not resolve method signatures; native Android CI
+must compile the changed callers and generated bindings. Fixture helpers that call `setContent`
+take `ComposeContentTestRule`; base `ComposeTestRule` supports synchronization/input only.
+Call `setContent` once per test. Multiple native UI phases reuse a mutable root scene with fresh
+reference-owned routes and await disposal/completion instead of installing another Compose root.
+`Opened.Ready` and `Opened.Recovery` deliberately keep reference equality: reopening the same
+slot/peer is a new UI owner. Preserve these class identities and key asynchronous routes by the
+opening, not only its coordinates; stale callbacks must not act on an equal-coordinate replacement.
+
+Raw `onNode`/`onAllNodes` are receiver members: call `compose.onNode(...)`/
+`compose.onAllNodes(...)` without importing top-level functions. Likewise `assertExists` and
+`assertDoesNotExist` are `SemanticsNodeInteraction` members; retain their node calls without
+`androidx.compose.ui.test` imports. Main-source CodeQL compilation does not validate androidTest
+imports; the Android test-APK compiler remains the authoritative check. Named helpers such as
+`onNodeWithTag` remain extensions requiring imports. Create Compose rules through
+`androidx.compose.ui.test.junit4.v2.createComposeRule` (or its Android rule counterpart): the old
+factory is deprecated and `-Werror` rejects it. V2 queues coroutine effects with StandardTestDispatcher;
+await actual state/UI readiness rather than depending on immediate effect execution. For UI-owned
+session transitions, use `compose.awaitSnapshot` so queued effects can resume; `runBlocking` with
+`Flow.first` can starve them. Pure IO retirement after disposal still awaits its real worker.
+App-lock configuration callbacks capture initial-only versus OS-authorized replacement from their
+specific settings route, never from mutable Activity state at invocation. Key the settings form by
+that authority mode so changing modes cancels its prior coroutine scope. Core initial-only admission
+checks New/Off and writes under one guard; a Kotlin mode preflight cannot replace that boundary.
+
+Localized instrumentation content uses `LocalizedTestContext` so context/configuration/resources
+agree and the actual Activity picker registry survives the configuration-context substitution.
+Use its font-scale argument for geometry cases; retain the original locale and text-layout assertions.
+The helper gives a real parent ComposeView a configured Activity-based context: a platform Dialog
+creates a separate owner and resets LocalDensity from its View context. A composition-local override
+alone does not scale that window. Keep the View/composition stable across configuration changes so
+remembered edits survive; retain the Activity window token and picker registry. Base the window
+context on the actual parent View's Activity context, not an application configuration context.
+Visual evidence must measure TextLayoutResult density inside the actual window, not label frames
+from requested settings.
+Create fixture locales with `Locale.forLanguageTag(language)`: the current SDK deprecates the
+single-string constructor and Android test compilation treats that warning as an error.
+
+When a native status/page object is a callback-admission token, use Compose
+`referentialEqualityPolicy` (or a separate explicit token). Default structural policy discards
+an equal fresh object, retaining the old reference and making stale callbacks appear current.
+Use actual `Opened.Ready` objects for operation-owning chat feeds; slot-ID equality alone does
+not identify an opening. File-picker registration belongs to component initialization, and its
+read/import job must outlive clearing the picker ticket while staying within the manager opening.
+
+Compose `produceState` restart keys do not recreate its remembered initial state. Profile loading
+uses an outer keyed composition for peer/feed ownership and verifies coroutine activity before
+publishing a fetch result; preserve both guards when changing retries or data sources.
+App-lock startup keys its read and initialization state by the Activity owner, but keeps admitted
+application content outside that key: an Activity-instance key around content changes nested
+`rememberSaveable` identities on recreation and loses restored navigation/wizard state.
+A `StateFlow`/Compose consumer can conflate a worker's busy and idle frames. UI admission latches
+therefore use an explicit worker completion result, independent of the UI coroutine; observing
+`busy = true` is not a prerequisite for releasing a completed validation-error retry. Generated
+UniFFI records can compare structurally equal across fresh reads: comparison form ownership uses a
+plain reference token, not the record itself.
+For a dynamic owner-key array, use one structural key such as `key(owners.toList())`.
+The Kotlin/Compose compiler 2.4.21 crashes in `irJoinKeyChain` on a spread-only `key(*owners)`.
+
 ## Android local-network permission tests
 
 Android targets API 37 and declares `ACCESS_LOCAL_NETWORK`, including for raw Rust TCP/UDP.
