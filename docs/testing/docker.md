@@ -100,6 +100,10 @@ docker compose -f tools/docker/compose.dev.yml -f tests/docker/compose.dev.yml -
 
 ## Using the Helper Script
 
+The dev and test containers mount the checkout's `build/workspace` at `/workspace/build`.
+Compiler reports under `build/complexity/` and `build/check-output/` inside the container
+remain available in that checkout after the container exits.
+
 `docker-local.py` keeps the first 64 KiB and last 256 KiB of each stage in memory.
 Full logs go to `DYAPP_CHECK_LOG_DIR` (default `/tmp/ai/check-output`). Pass
 `--log-file PATH` as the first argument to append the full output to a chosen file.
