@@ -24,6 +24,7 @@ const disconnectCancel = domById('disconnect-cancel', HTMLButtonElement);
 const disconnectButtons = [disconnectCancel, disconnectAction, disconnectRetry];
 const codeDialog = domById('device-code-dialog', HTMLDialogElement);
 const codeField = domById('device-code', HTMLTextAreaElement);
+const codeNext = domById('device-code-next', HTMLButtonElement);
 const codeProblem = domById('device-code-problem', HTMLParagraphElement);
 const codeInvalid = domById('device-code-invalid', HTMLParagraphElement);
 const confirmDialog = domById('device-confirm-dialog', HTMLDialogElement);
@@ -155,18 +156,25 @@ const openCode = (problem = '') => {
   codeDialog.showModal();
   codeField.focus();
 };
-// Nothing leaves this computer before the confirmation: Continue only reads the code.
+let approvalId = '';
+// Nothing leaves this computer before confirmation. Continue prepares the pasted target.
 const checkCode = async (call = invoke) => {
   const generation = identityState.generation;
   codeProblem.textContent = '';
   codeInvalid.hidden = true;
-  const failure = await call('check_link_code', { code: codeField.value }).then(() => '', String);
-  if (!identityCurrent(generation)) return;
+  const code = codeField.value;
+  const result = await call('check_link_code', { code }).then(
+    (id) => ({ id, failure: '' }),
+    (error) => ({ id: '', failure: String(error) }),
+  );
+  if (!identityCurrent(generation) || !codeDialog.open || codeField.value !== code) return;
+  const { id, failure } = result;
   if (failure === 'expired') {
     codeProblem.textContent = strings['devices.code.expired'];
   } else if (failure) {
     codeInvalid.hidden = false;
   } else {
+    approvalId = id;
     codeDialog.close();
     confirmDialog.hidden = false;
     confirmDialog.showModal();
@@ -177,7 +185,9 @@ const sendLink = async (call = invoke) => {
   const generation = identityState.generation;
   confirmCancel.disabled = true;
   confirmAction.disabled = true;
-  const failure = await call('send_link', { code: codeField.value }).then(() => '', String);
+  const id = approvalId;
+  approvalId = '';
+  const failure = await call('send_link', { approvalId: id }).then(() => '', String);
   confirmCancel.disabled = false;
   confirmAction.disabled = false;
   if (!identityCurrent(generation)) return;
@@ -201,8 +211,11 @@ domById('device-link', HTMLButtonElement).addEventListener('click', () => {
 domById('device-code-cancel', HTMLButtonElement).addEventListener('click', () =>
   codeDialog.close(),
 );
-domById('device-code-next', HTMLButtonElement).addEventListener('click', () => {
-  controller.codeChecked = checkCode();
+codeNext.addEventListener('click', () => {
+  codeNext.disabled = true;
+  controller.codeChecked = checkCode().finally(() => {
+    codeNext.disabled = false;
+  });
 });
 confirmCancel.addEventListener('click', () => confirmDialog.close());
 confirmAction.addEventListener('click', () => {

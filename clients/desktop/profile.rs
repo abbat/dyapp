@@ -7,7 +7,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use dyapp_client::link::Code;
 use dyapp_client::places;
 use dyapp_client::publish::{self, Block, KEY_PACKAGES, SEARCH_NODES, WORK_STEP_TRIES};
 use dyapp_client::search;
@@ -311,7 +310,7 @@ fn cancellable_publication(store: &Store) -> Result<Option<[u8; 16]>, String> {
     Ok(dispatched.is_none().then_some(id))
 }
 
-fn unix_now() -> Result<u64, String> {
+pub(crate) fn unix_now() -> Result<u64, String> {
     Ok(SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_err(|e| e.to_string())?
@@ -820,35 +819,6 @@ pub async fn revoke_device(
     .await
     .map_err(publish_code)?;
     view(&dropped, today()?, Some(&store))
-}
-
-/// The link code in `text`: `bad` when it is none, `expired` when it is too old.
-fn link_code(text: &str, now: u64) -> Result<Code, String> {
-    dyapp_client::link::parse_input(text, now).map_err(|error| error.to_string())
-}
-
-/// Checks a pasted link code before the owner is asked to give that device full control.
-#[expect(unreachable_pub, reason = "Retained module API visibility")]
-pub fn check_link_code(text: &str) -> Result<(), String> {
-    link_code(text, unix_now()?).map(|_| ())
-}
-
-/// Sends this identity's key and local state to the device that showed the code in `text`, after
-/// the owner confirmed it. Errors as in [`check_link_code`], or `notConnected` with no network.
-#[expect(unreachable_pub, reason = "Retained module API visibility")]
-pub async fn send_link(dir: &Path, identity: &Identity, text: &str) -> Result<(), String> {
-    let now = unix_now()?;
-    let code = link_code(text, now)?;
-    let state = open(dir, identity)?
-        .link_state()
-        .map_err(|e| e.to_string())?;
-    let active = network::load(dir, Settings::Active)
-        .map_err(|e| e.to_string())?
-        .ok_or("notConnected")?;
-    let mut node = connect_at(dir, &active).await?;
-    code.send(&mut node, identity, &state, now)
-        .await
-        .map_err(|e| e.to_string())
 }
 
 /// Publishes a final tombstone to profile storage before identity removal and holds it for search.

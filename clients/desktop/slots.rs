@@ -98,7 +98,7 @@ impl From<&dyapp_client::identity_slots::Slot> for Slot {
     }
 }
 
-fn registry(root: &Path) -> Registry {
+pub(crate) fn registry(root: &Path) -> Registry {
     Registry::new(root.to_path_buf(), Layout::Desktop)
 }
 

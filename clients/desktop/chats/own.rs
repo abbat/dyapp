@@ -14,7 +14,9 @@ use dyapp_identity::Identity;
 use tauri::Manager;
 
 use super::{open, Sessions};
+use crate::identity_runtime::{ActiveIdentity, PreparedLink};
 use crate::search::ProfileCache;
+use crate::slot_keys::Keys;
 use crate::IdentityState;
 
 /// Makes `change` about `peer_id` here and, once the owner's devices share a group, stages it for
@@ -175,31 +177,66 @@ pub(crate) async fn revoke_device(
     .map_err(|e| e.to_string())?
 }
 
-/// See `profile::check_link_code`.
+/// Prepare an immutable target and return the approval ID for the confirmation dialog.
 #[tauri::command]
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "Tauri extracts command state and request values by value"
-)]
-pub(crate) fn check_link_code(code: String) -> Result<(), String> {
-    crate::profile::check_link_code(&code)
+pub(crate) async fn check_link_code(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, IdentityState>,
+    code: String,
+) -> Result<String, String> {
+    let root = crate::config_dir(&app)?;
+    let lease = state.lease()?;
+    let approval = tauri::async_runtime::spawn_blocking(move || {
+        prepare_link(&root, &lease, &code, crate::profile::unix_now()?)
+    })
+    .await
+    .map_err(|error| error.to_string())??;
+    state.save_link_approval(approval)
 }
 
-/// Sends the active identity to a new device; see `profile::send_link`.
+fn prepare_link(
+    root: &Path,
+    lease: &crate::identity_gate::Lease<ActiveIdentity>,
+    code: &str,
+    now: u64,
+) -> Result<PreparedLink, String> {
+    let (identity, dir) = lease.active();
+    let registry = crate::slots::registry(root);
+    let source = registry
+        .list()?
+        .into_iter()
+        .find(|slot| &slot.dir == dir)
+        .ok_or("The link source changed")?;
+    // The desktop gate supplies selection generations for this prepared core view.
+    let view = dyapp_client::identity_slots::ProfileView::default();
+    let sender =
+        registry.prepare_link_sender(&view, &source.id, &identity.peer_id(), code, &Keys, now)?;
+    Ok(PreparedLink {
+        view,
+        sender,
+        generation: lease.generation(),
+    })
+}
+
+/// Confirm exactly one prepared target and retain identity admission through delivery.
 #[tauri::command]
 pub(crate) async fn send_link(
     state: tauri::State<'_, IdentityState>,
-    code: String,
+    approval_id: String,
 ) -> Result<(), String> {
     let lease = state.lease()?;
-    let (identity, dir) = lease.active().clone();
-    // The client store is not `Sync`, as in `crate::publish_profile`.
+    let approval = state.take_link_approval(&approval_id, &lease)?;
     tauri::async_runtime::spawn_blocking(move || {
         let _lease = lease;
-        tauri::async_runtime::block_on(crate::profile::send_link(&dir, &identity, &code))
+        tauri::async_runtime::block_on(approval.sender.confirm_and_send_with(
+            &Keys,
+            &approval.view,
+            crate::profile::unix_now()?,
+            |network, dir| async move { crate::profile::connect_at(&dir, &network).await },
+        ))
     })
     .await
-    .map_err(|e| e.to_string())?
+    .map_err(|error| error.to_string())?
 }
 
 /// [`change_peer`] for a command of the active identity, under the session lock.
@@ -227,6 +264,42 @@ pub(crate) async fn command(
 mod tests {
     use super::super::tests::temp_dir;
     use super::*;
+
+    #[test]
+    fn owner_approval_is_single_use_and_rejects_an_earlier_selection() {
+        let root = temp_dir();
+        let (slot, owner, _) = crate::slots::create(&root, "file").unwrap();
+        let active = (Arc::new(owner), slot.dir.clone());
+        let state = IdentityState::new();
+        let select = |value| {
+            state.start_transition().unwrap().commit(value).unwrap();
+        };
+        select(Some(active.clone()));
+        let invitation = dyapp_client::link::Invite::new([7; 32], 100).unwrap();
+        let code = invitation.code().text();
+        let prepare = || {
+            state
+                .save_link_approval(
+                    prepare_link(&root, &state.lease().unwrap(), &code, 100).unwrap(),
+                )
+                .unwrap()
+        };
+        let stale = prepare();
+        select(None);
+        select(Some(active));
+        let lease = state.lease().unwrap();
+        assert!(matches!(
+            state.take_link_approval(&stale, &lease),
+            Err(error) if error == "Identity changed"
+        ));
+        let replaced = prepare();
+        let current = prepare();
+        assert!(state.take_link_approval(&replaced, &lease).is_err());
+        let approval = state.take_link_approval(&current, &lease).unwrap();
+        assert_eq!(approval.sender.code(), *invitation.code());
+        assert!(state.take_link_approval(&current, &lease).is_err());
+        assert!(!slot.dir.join("client.db").exists());
+    }
 
     #[test]
     fn a_lone_device_applies_a_change_with_its_clock_value() {

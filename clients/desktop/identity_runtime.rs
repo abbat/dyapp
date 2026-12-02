@@ -1,25 +1,61 @@
 //! The desktop's active identity and transition admission.
 use crate::identity_gate::{GateError, IdentityGate, Lease, Transition};
 use crate::slots::{self, Opened};
-use dyapp_client::identity_slots::SelectionDurability;
+use dyapp_client::identity_slots::{LinkSender, ProfileView, SelectionDurability};
 use dyapp_identity::Identity;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 pub(super) type ActiveIdentity = (Arc<Identity>, PathBuf);
 
 /// The one source of truth for the selected identity. Command-held leases are wired separately.
-pub(super) struct IdentityState(Arc<IdentityGate<ActiveIdentity>>);
+pub(super) struct IdentityState(Arc<IdentityGate<ActiveIdentity>>, Mutex<LinkApprovals>);
+
+#[derive(Default)]
+struct LinkApprovals {
+    next_id: u64,
+    pending: Option<(u64, PreparedLink)>,
+}
+
+pub(super) struct PreparedLink {
+    pub(super) view: ProfileView,
+    pub(super) sender: LinkSender,
+    pub(super) generation: u64,
+}
 
 impl IdentityState {
     pub(super) fn new() -> Self {
-        Self(IdentityGate::new(None))
+        Self(IdentityGate::new(None), Mutex::default())
     }
 
     /// Keep this value alive through the command and all of its awaited work.
     pub(super) fn lease(&self) -> Result<Lease<ActiveIdentity>, String> {
         self.0.lease().map_err(gate_error)
+    }
+
+    pub(super) fn save_link_approval(&self, approval: PreparedLink) -> Result<String, String> {
+        let mut approvals = self.1.lock().map_err(|error| error.to_string())?;
+        let id = approvals.next_id;
+        approvals.next_id = id.checked_add(1).ok_or("Link approval IDs exhausted")?;
+        approvals.pending = Some((id, approval));
+        Ok(id.to_string())
+    }
+
+    pub(super) fn take_link_approval(
+        &self,
+        id: &str,
+        lease: &Lease<ActiveIdentity>,
+    ) -> Result<PreparedLink, String> {
+        let mut approvals = self.1.lock().map_err(|error| error.to_string())?;
+        let pending = approvals
+            .pending
+            .take_if(|(pending_id, _)| id.parse() == Ok(*pending_id))
+            .ok_or("Link approval changed")?;
+        if pending.1.generation != lease.generation() {
+            return Err(gate_error(GateError::Stale));
+        }
+        Ok(pending.1)
     }
 
     /// Closes admission before a command awaits the old slot's work.

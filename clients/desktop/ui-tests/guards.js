@@ -490,7 +490,7 @@ const checkLinkCode = async () => {
   const sent = [];
   await appBindings.checkCode((command) => {
     sent.push(command);
-    return Promise.resolve();
+    return Promise.resolve('first-approval');
   });
   if (
     code.open ||
@@ -501,28 +501,33 @@ const checkLinkCode = async () => {
     throw new Error(`code did not reach the confirmation: ${sent}`);
   }
   let encryptedPartSent = false;
+  appBindings.codeField.value = 'unreviewed replacement';
   await appBindings.sendLink((command, args) => {
-    if (command !== 'send_link' || args.code !== 'dyapp-link:1:code')
+    if (command !== 'send_link' || args.approvalId !== 'first-approval')
       throw new Error('partial send changed its confirmed target');
     encryptedPartSent = true;
     return Promise.reject('partialDeliveryFailed');
   });
   if (
     !encryptedPartSent ||
-    appBindings.codeField.value !== 'dyapp-link:1:code' ||
+    appBindings.codeField.value !== 'unreviewed replacement' ||
     confirm.open ||
     !code.open ||
     problem.textContent !== appApi.strings['devices.code.offline']
   ) {
     throw new Error('a failed send did not return to the code');
   }
-  code.close();
+  appBindings.codeField.value = 'dyapp-link:1:code';
+  await appBindings.checkCode((command) => {
+    sent.push(command);
+    return Promise.resolve('retry-approval');
+  });
   await appBindings.sendLink((command, args) => {
-    sent.push(command, args.code);
+    sent.push(command, args.approvalId);
     return Promise.resolve();
   });
   if (
-    sent.join() !== 'check_link_code,send_link,dyapp-link:1:code' ||
+    sent.join() !== 'check_link_code,check_link_code,send_link,retry-approval' ||
     document.getElementById('devices-status').textContent !== appApi.strings['devices.sent']
   ) {
     throw new Error(`send sent ${sent}`);

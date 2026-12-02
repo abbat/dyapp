@@ -1570,7 +1570,9 @@ exclusive identity transition and checks the captured generation before entering
 Owner-side core `prepare_link_sender` binds an immutable `LinkSender` target and original
 selected source/view without an idle lease or network transfer. `link::parse_input` preserves
 the existing desktop pasted-code trimming and malformed/expired distinction; wire parsing is
-unchanged. Tauri validation delegates to that same parser; its sender adoption is separate.
+unchanged. Tauri prepares through the same sender and gives the confirmation dialog a one-use
+approval ID. It checks the existing desktop identity generation when accepting that ID, then
+holds the admitted identity in the blocking worker through actual delivery.
 Explicit `confirm_and_send_with` rechecks view, selected source, owner and expiry,
 captures the private-state snapshot and active network under admission, then releases the view
 before dialing while retaining the actual identity operation. The private snapshot is owned by
