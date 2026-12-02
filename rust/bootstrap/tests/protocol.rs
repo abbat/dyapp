@@ -8,6 +8,8 @@ mod keypackages;
 mod profile_pow;
 #[path = "protocol/relay.rs"]
 mod relay;
+#[path = "protocol/transport_identity.rs"]
+mod transport_identity;
 
 use dyapp_bootstrap::config::{Limits, Role};
 use dyapp_bootstrap::search::SearchIndex;

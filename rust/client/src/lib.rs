@@ -180,6 +180,12 @@ pub struct Node {
 }
 
 impl Node {
+    /// The public libp2p transport Peer ID, unrelated to the user's identity Peer ID.
+    #[must_use]
+    pub fn transport_peer_id(&self) -> PeerId {
+        *self.swarm.local_peer_id()
+    }
+
     /// Dials `addr` with a fresh transport key and speaks `protocols`' network.
     ///
     /// # Errors

@@ -36,3 +36,6 @@ user signatures), which key separation forbids.
   open ([ADR 0012](0012-private-p2p-interactions.md)).
 - `dyappd` and the shared client use `rust/p2p-net` for libp2p QUIC (TLS 1.3) and TCP with
   Noise. The shared client generates a transport key when it builds its swarm.
+  `Node::transport_peer_id` exposes only the public transport identity; protocol integration
+  verifies that reconnecting with a fresh transport key preserves the signed profile and the
+  identity-certified MLS device credential.
