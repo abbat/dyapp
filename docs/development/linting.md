@@ -593,6 +593,12 @@ annotations. In the desktop web UI a `biome-ignore lint/<group>/<rule>: <reason>
 in JavaScript, `/* */` in CSS, `<!-- -->` in HTML) suppresses the next line; Biome reports a
 suppression that no longer matches a finding, and `--error-on-warnings` fails the check on it.
 
+## Format files in a read-only checkout
+
+Detekt auto-correction rewrites all input files. Scope `--input` to the exact files with
+writable overlays. Swift-format replaces changed files atomically, so give it a writable
+mount for the parent directory and pass only the intended file paths.
+
 ## Common fixes
 
 Quiet spelling diagnostics retain the error and source location from both ASCII and Unicode
