@@ -508,7 +508,7 @@ impl MediaStore {
     pub fn release(&self, secret: &[u8]) -> Result<bool> {
         let release = dyapp_identity::sha256(secret);
         Ok(self.drop_attachments(
-            "`release` = ?",
+            "SELECT `slot` FROM `attachments` WHERE `release` = ?1",
             "INSERT OR REPLACE INTO `released` SELECT `release`, MAX(`expires`) FROM `attachments`
              WHERE `release` = ?1 GROUP BY `release`",
             release.as_slice(),
@@ -524,26 +524,23 @@ impl MediaStore {
     /// or expired-record deletion or orphan-file removal fails.
     pub fn expire(&self, now: u64) -> Result<usize> {
         self.drop_attachments(
-            "`expires` <= ?",
+            "SELECT `slot` FROM `attachments` WHERE `expires` <= ?1",
             "DELETE FROM `released` WHERE `expires` <= ?1",
             i64::try_from(now).map_err(storage_error)?,
         )
     }
 
-    /// Runs `first` with `param`, then drops the attachments matching `which`.
+    /// Runs `first` with `param`, then drops the attachments selected by the fixed `select` query.
     fn drop_attachments(
         &self,
-        which: &'static str,
+        select: &'static str,
         first: &'static str,
         param: impl rusqlite::ToSql,
     ) -> Result<usize> {
         let mut db = lock(&self.db)?;
         let tx = db.transaction().map_err(storage_error)?;
         tx.execute(first, [&param]).map_err(storage_error)?;
-        // sql-format: which is a static clause chosen by internal callers.
-        let mut query = tx
-            .prepare(&format!("SELECT `slot` FROM `attachments` WHERE {which}"))
-            .map_err(storage_error)?;
+        let mut query = tx.prepare(select).map_err(storage_error)?;
         let rows = query
             .query_map([&param], |row| row.get::<_, String>(0))
             .map_err(storage_error)?;

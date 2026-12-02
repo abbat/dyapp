@@ -47,17 +47,23 @@ let statement = "SELECT * FROM `messages` WHERE `id` = ?1";"""
 ));"""
         self.assertEqual(len(CHECK.findings(PATH, source)), 1)
 
-    def test_annotation_does_not_hide_a_following_unreviewed_statement(
-        self,
-    ) -> None:
+    def test_annotations_cannot_be_reused_by_nearby_calls(self) -> None:
         source = """// sql-format: reviewed constant.
-db.execute(&format!("DELETE FROM `a` WHERE `id` = ?"), [id]);
+let first = format!("DELETE FROM `a` WHERE `id` = ?");
+let second = format!("DELETE FROM `b` WHERE `id` = {id}");"""
+        result = CHECK.findings(PATH, source)
+        self.assertEqual(len(result), 1)
+        self.assertIn("example.rs:3", result[0])
 
-
-
-
-db.execute(&format!("DELETE FROM `b` WHERE `id` = {id}"), []);"""
-        self.assertEqual(len(CHECK.findings(PATH, source)), 1)
+    def test_raw_and_concatenated_templates_are_reviewed(self) -> None:
+        samples = (
+            'format!{r#"/* SQL comment */ SELECT `{column}` FROM `peers`"#}',
+            'format!(concat!("INSERT INTO `{table}` ", "VALUES (?1)"))',
+            'format![r"REPLACE INTO `{table}` VALUES (?1)"]',
+        )
+        for source in samples:
+            with self.subTest(source=source):
+                self.assertEqual(len(CHECK.findings(PATH, source)), 1)
 
 
 if __name__ == "__main__":

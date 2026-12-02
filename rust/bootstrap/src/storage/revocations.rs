@@ -32,7 +32,7 @@ fn revocation_fits(
     record: &[u8],
     keys: &[Vec<u8>],
 ) -> Result<bool> {
-    let count = |sql: &str| -> Result<i64> {
+    let count = |sql: &'static str| -> Result<i64> {
         tx.query_row(sql, [mailbox], |row| row.get(0))
             .map_err(storage_error)
     };

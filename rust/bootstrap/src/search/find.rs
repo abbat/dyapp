@@ -126,7 +126,7 @@ fn seeking_age_filter(c: &Condition, op: Op) -> std::result::Result<Option<Filte
 }
 
 fn filter_target(
-    column: &str,
+    column: &'static str,
     interests: bool,
     active: bool,
     seeking: bool,
@@ -244,8 +244,12 @@ fn prepare_filters(conditions: &[Condition]) -> std::result::Result<Vec<Filter>,
 type Hits = Vec<([u8; 32], u64)>;
 type Scope = (&'static str, Vec<rusqlite::types::Value>);
 
-fn query_scopes(filters: &mut Vec<Filter>) -> (Vec<Scope>, String, Vec<rusqlite::types::Value>) {
-    use rusqlite::types::Value;
+struct ScanPredicate {
+    sql: String,
+    values: Vec<rusqlite::types::Value>,
+}
+
+fn query_scopes(filters: &mut Vec<Filter>) -> (Vec<Scope>, ScanPredicate) {
     // Scopes: (country, place) pairs on the index prefix; the rest filters inside the scan.
     // Two `in` filters on country and place make at most 256 scoped statements;
     // the scan-row budget caps rows, while preparation remains bounded separately.
@@ -280,7 +284,7 @@ fn query_scopes(filters: &mut Vec<Filter>) -> (Vec<Scope>, String, Vec<rusqlite:
         }
         _ => scopes.push(("1", vec![])),
     }
-    let rest = if filters.is_empty() {
+    let sql = if filters.is_empty() {
         "1".to_string()
     } else {
         filters
@@ -289,15 +293,14 @@ fn query_scopes(filters: &mut Vec<Filter>) -> (Vec<Scope>, String, Vec<rusqlite:
             .collect::<Vec<_>>()
             .join(" AND ")
     };
-    let rest_values: Vec<Value> = filters.drain(..).flat_map(|f| f.values).collect();
-    (scopes, rest, rest_values)
+    let values = filters.drain(..).flat_map(|f| f.values).collect();
+    (scopes, ScanPredicate { sql, values })
 }
 
 struct Scan<'a> {
     db: &'a rusqlite::Connection,
     scopes: &'a [Scope],
-    rest: &'a str,
-    rest_values: &'a [rusqlite::types::Value],
+    predicate: &'a ScanPredicate,
 }
 
 impl Scan<'_> {
@@ -312,7 +315,7 @@ impl Scan<'_> {
                     .prepare(&format!(
                         "SELECT `p`.`key`, `p`.`version`, `p`.`r`, COALESCE(({}), 0) FROM `profile` AS `p`
                      WHERE {scope} AND `p`.`r` BETWEEN ? AND ? ORDER BY `p`.`r` LIMIT ?",
-                        self.rest
+                        self.predicate.sql
                     ))
                     .map_err(storage_error)?,
             );
@@ -320,7 +323,7 @@ impl Scan<'_> {
         // The `rest` placeholders come first, then the scope, the range and LIMIT.
         let mut cursors = Vec::new();
         for (statement, (_, scope_values)) in statements.iter_mut().zip(self.scopes) {
-            let mut values = self.rest_values.to_vec();
+            let mut values = self.predicate.values.clone();
             values.extend(scope_values.iter().cloned());
             values.extend([
                 Value::Integer(lo),
@@ -380,13 +383,12 @@ impl SearchIndex {
             0 => 50,
             n => n.min(200),
         } as usize;
-        let (scopes, rest, rest_values) = query_scopes(&mut filters);
+        let (scopes, predicate) = query_scopes(&mut filters);
         let db = self.reader()?;
         let scan = Scan {
             db: &db,
             scopes: &scopes,
-            rest: &rest,
-            rest_values: &rest_values,
+            predicate: &predicate,
         };
         let start = i64::from_ne_bytes(rand_bytes()?);
         let (mut hits, mut scanned) = (Vec::new(), 0u32);

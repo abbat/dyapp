@@ -100,7 +100,7 @@ pub(super) fn read(db: &Connection, keys: &[[u8; 32]]) -> Result<Vec<([u8; 32], 
             out.push((*key, None));
             continue;
         };
-        let one = |sql: &str| -> Result<Option<Value>> {
+        let one = |sql: &'static str| -> Result<Option<Value>> {
             tx.prepare_cached(sql)
                 .map_err(storage_error)?
                 .query_row([&key[..]], |row| row.get(0))

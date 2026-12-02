@@ -317,7 +317,7 @@ impl BootstrapStore {
 }
 
 /// The eviction candidates of one mailbox and class, with their labels.
-fn rows(db: &Connection, sql: &str, mailbox: &[u8], class: i64) -> Result<Vec<Row>> {
+fn rows(db: &Connection, sql: &'static str, mailbox: &[u8], class: i64) -> Result<Vec<Row>> {
     let mut query = db.prepare(sql).map_err(storage_error)?;
     let count = query.column_count();
     let rows = query

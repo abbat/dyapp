@@ -130,7 +130,7 @@ impl Store {
         if peer == self.owner_peer_id || !self.send_read_receipts()? || self.blocked(peer)? {
             return Ok(false);
         }
-        later_than_mark(&self.db, group, peer, peer, seen, "sent_up_to")
+        later_than_mark(&self.db, group, peer, peer, seen, ReadMark::Sent)
     }
 
     /// Commit a drafted read receipt, its mark and the encrypted outbound writes in one
@@ -186,7 +186,7 @@ impl Store {
                 sender,
                 &self.owner_peer_id,
                 up_to,
-                "received_up_to",
+                ReadMark::Received,
             )?
         {
             return Ok(false);
@@ -220,15 +220,20 @@ impl Store {
     }
 }
 
-/// Whether `id` is a text by `author` in `group` recorded after the one named by the `column`
-/// mark for `peer`, or the first such text when there is no mark.
+enum ReadMark {
+    Sent,
+    Received,
+}
+
+/// Whether `id` is a text by `author` in `group` recorded after the mark for `peer`, or the
+/// first such text when there is no mark.
 fn later_than_mark(
     db: &Connection,
     group: &[u8],
     peer: &str,
     author: &str,
     id: [u8; 16],
-    column: &str,
+    direction: ReadMark,
 ) -> Result<bool, Error> {
     let rowid = |id: &[u8]| -> Result<Option<i64>, Error> {
         Ok(db
@@ -243,15 +248,16 @@ fn later_than_mark(
     let Some(new) = rowid(&id)? else {
         return Ok(false);
     };
-    // sql-format: column is selected by internal callers, never user input.
+    let sql = match direction {
+        ReadMark::Sent => {
+            "SELECT `sent_up_to` FROM `read_marks` WHERE `group_id` = ?1 AND `peer_id` = ?2"
+        }
+        ReadMark::Received => {
+            "SELECT `received_up_to` FROM `read_marks` WHERE `group_id` = ?1 AND `peer_id` = ?2"
+        }
+    };
     let mark: Option<Vec<u8>> = db
-        .query_row(
-            &format!(
-                "SELECT `{column}` FROM `read_marks` WHERE `group_id` = ?1 AND `peer_id` = ?2"
-            ),
-            params![group, peer],
-            |row| row.get(0),
-        )
+        .query_row(sql, params![group, peer], |row| row.get(0))
         .optional()?
         .flatten();
     Ok(match mark {

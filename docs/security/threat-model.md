@@ -540,9 +540,11 @@ record from being replayed as another ([Cryptography](#cryptography)).
 
 ### Injection
 
-Class 18 in detail. In place: every SQL value is a bound parameter and `format!` builds SQL only
-from in-code constants ([code quality](../development/code-quality.md#sql)); media files are named
-by the hex hash of their content; no node code runs a command; peer-supplied text is not logged.
+Class 18 in detail. SQL binds runtime values. Store identifiers and clauses come from fixed
+statements, typed selectors, or reviewed in-code constants. The quality gate checks formatted SQL
+templates and the Rust CodeQL job checks data flow into rusqlite. Media files are named by the hex
+hash of their content. The node runs no commands and logs no peer-supplied text.
+[SQL rules and checks](../development/code-quality.md#sql).
 
 | Attack | Entry point | Impact × likelihood | Verdict |
 |--------|-------------|---------------------|---------|

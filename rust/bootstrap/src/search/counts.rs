@@ -68,7 +68,7 @@ pub(super) fn remove_keys(tx: &mut writer::Change<'_>, keys: &[Vec<u8>]) -> Resu
 /// The first column of each row of `sql`.
 pub(super) fn select_keys(
     tx: &Connection,
-    sql: &str,
+    sql: &'static str,
     params: impl rusqlite::Params,
 ) -> Result<Vec<Vec<u8>>> {
     let mut statement = tx.prepare_cached(sql).map_err(storage_error)?;

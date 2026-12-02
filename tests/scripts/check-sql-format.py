@@ -8,14 +8,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = (ROOT / "rust/bootstrap/src", ROOT / "rust/client/src")
 SQL = re.compile(
-    r"^\s*(?:SELECT|INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|PRAGMA|"
-    r"EXPLAIN|WITH)\b",
-    re.IGNORECASE,
+    r"^\s*(?:(?:--[^\n]*\n|/\*.*?\*/)\s*)*"
+    r"(?:SELECT|INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|PRAGMA|EXPLAIN|WITH|"
+    r"REPLACE|VACUUM|REINDEX|ANALYZE|ATTACH|DETACH)\b",
+    re.IGNORECASE | re.DOTALL,
 )
 FORMAT = re.compile(
-    r'format!\s*\(\s*"((?:\\.|[^"\\])*)"',
+    r"\bformat!\s*[(\[{]\s*(?:concat!\s*[(\[{]\s*)?"
+    r'(?:"(?P<quoted>(?:\\.|[^"\\])*)"|r(?P<hashes>#{0,255})"'
+    r'(?P<raw>.*?)"(?P=hashes))',
     re.DOTALL,
 )
+REVIEW = re.compile(r"^\s*//\s*sql-format:\s*\S")
 CONTRACT = "docs/development/code-quality.md#sql"
 
 
@@ -32,12 +36,14 @@ def source_files() -> list[Path]:
 
 def findings(path: Path, text: str) -> list[str]:
     result = []
+    reviewed_through = 0
     for match in FORMAT.finditer(text):
-        statement = match.group(1)
+        statement = match["quoted"] or match["raw"] or ""
         if not SQL.match(statement):
             continue
-        preceding = text[: match.start()].splitlines()[-4:]
-        if any("sql-format:" in line for line in preceding):
+        preceding = text[reviewed_through : match.start()].splitlines()[-4:]
+        reviewed_through = match.end()
+        if any(REVIEW.match(line) for line in preceding):
             continue
         line = text.count("\n", 0, match.start()) + 1
         summary = " ".join(statement.split())[:100]

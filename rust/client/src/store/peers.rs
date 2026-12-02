@@ -14,6 +14,9 @@ mod verification_tests;
 use rusqlite::types::Value;
 use rusqlite::{params, Connection, OptionalExtension};
 
+mod flags;
+use flags::PeerFlag;
+
 // `seen_devices`: the device keys of the newest profile seen or verified, 32 bytes each; NULL
 // before the first. `seen_version` is the legacy clamp; `seen_version_exact` is its eight-byte
 // unsigned big-endian authority. A missing marker at the clamp is ambiguous. `verified`: the safety number or QR
@@ -223,7 +226,7 @@ impl Store {
     /// # Errors
     /// Returns database errors if reading or updating the peer state fails.
     pub fn set_blocked(&self, peer_id: &str, blocked: bool) -> Result<(), Error> {
-        self.set_flag("blocked", peer_id, blocked)
+        self.set_flag(PeerFlag::Blocked, peer_id, blocked)
     }
 
     /// Mute or unmute `peer_id` on this profile.
@@ -231,7 +234,7 @@ impl Store {
     /// # Errors
     /// Returns database errors if reading or updating the peer state fails.
     pub fn set_muted(&self, peer_id: &str, muted: bool) -> Result<(), Error> {
-        self.set_flag("muted", peer_id, muted)
+        self.set_flag(PeerFlag::Muted, peer_id, muted)
     }
 
     /// Whether this profile blocks `peer_id`; absent means not blocked.
@@ -239,7 +242,7 @@ impl Store {
     /// # Errors
     /// Returns database errors if reading or updating the peer state fails.
     pub fn blocked(&self, peer_id: &str) -> Result<bool, Error> {
-        self.flag("blocked", peer_id)
+        self.flag(PeerFlag::Blocked, peer_id)
     }
 
     /// Whether this profile mutes `peer_id`; absent means not muted.
@@ -247,7 +250,7 @@ impl Store {
     /// # Errors
     /// Returns database errors if reading or updating the peer state fails.
     pub fn muted(&self, peer_id: &str) -> Result<bool, Error> {
-        self.flag("muted", peer_id)
+        self.flag(PeerFlag::Muted, peer_id)
     }
 
     /// Whether this identity has saved a peer; blocking hides it without erasing this flag.
@@ -255,7 +258,7 @@ impl Store {
     /// # Errors
     /// Returns database errors if reading or updating the peer state fails.
     pub fn favorite(&self, peer_id: &str) -> Result<bool, Error> {
-        self.flag("favorite", peer_id)
+        self.flag(PeerFlag::Favorite, peer_id)
     }
 
     /// Saved peers visible to the app, excluding blocked peers in stable Peer ID order.
@@ -382,7 +385,7 @@ impl Store {
     /// # Errors
     /// Returns database errors if reading or updating the peer state fails.
     pub fn new_device(&self, peer_id: &str) -> Result<bool, Error> {
-        self.flag("new_device", peer_id)
+        self.flag(PeerFlag::NewDevice, peer_id)
     }
 
     /// End the new-device notice for `peer_id` after the user acknowledged it.
@@ -390,7 +393,7 @@ impl Store {
     /// # Errors
     /// Returns database errors if reading or updating the peer state fails.
     pub fn acknowledge_new_device(&self, peer_id: &str) -> Result<(), Error> {
-        self.set_flag("new_device", peer_id, false)
+        self.set_flag(PeerFlag::NewDevice, peer_id, false)
     }
 
     /// Every peer this profile blocks, in Peer ID order.
@@ -405,8 +408,9 @@ impl Store {
         collect_bounded(rows, MAX_RESULT_ROWS)
     }
 
-    // sql-format: `column` is one of the literals above, never caller input.
-    fn set_flag(&self, column: &str, peer_id: &str, value: bool) -> Result<(), Error> {
+    fn set_flag(&self, flag: PeerFlag, peer_id: &str, value: bool) -> Result<(), Error> {
+        let column = flag.column();
+        // sql-format: PeerFlag maps to fixed column literals.
         self.db.execute(
             &format!(
                 "INSERT INTO `peers` (`peer_id`, `{column}`) VALUES (?1, ?2)
@@ -417,10 +421,11 @@ impl Store {
         Ok(())
     }
 
-    fn flag(&self, column: &str, peer_id: &str) -> Result<bool, Error> {
+    fn flag(&self, flag: PeerFlag, peer_id: &str) -> Result<bool, Error> {
+        let column = flag.column();
         let value = self
             .db
-            // sql-format: callers pass only the flag-column literals used by set_flag.
+            // sql-format: PeerFlag maps to fixed column literals.
             .query_row(
                 &format!("SELECT `{column}` FROM `peers` WHERE `peer_id` = ?1"),
                 [peer_id],

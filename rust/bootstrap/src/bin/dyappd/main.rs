@@ -438,7 +438,7 @@ fn total(metrics: &str, family: &str, label: &str) -> u64 {
 
 /// One `name value` line each: health, then store counts (a store not created yet shows
 /// `none`), then traffic since the node started (`unavailable` when stopped or metrics are off).
-fn count(path: &Path, sql: &str) -> String {
+fn count(path: &Path, sql: &'static str) -> String {
     if !path.exists() {
         return "none".to_string();
     }

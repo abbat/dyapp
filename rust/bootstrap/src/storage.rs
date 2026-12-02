@@ -69,7 +69,7 @@ pub(crate) fn storage_error(error: impl ToString) -> BootstrapError {
 
 /// Opens a store file and creates `schema`. The format has no versions before the first release:
 /// a file with a nonzero `PRAGMA user_version` is from a newer dyappd and is refused.
-pub(crate) fn open(path: &Path, schema: &[&str]) -> Result<Mutex<Connection>> {
+pub(crate) fn open(path: &Path, schema: &[&'static str]) -> Result<Mutex<Connection>> {
     let db = Connection::open(path).map_err(storage_error)?;
     bound_values(&db).map_err(storage_error)?;
     let version: i64 = db
@@ -82,13 +82,15 @@ pub(crate) fn open(path: &Path, schema: &[&str]) -> Result<Mutex<Connection>> {
         )));
     }
     // auto_vacuum takes effect only before the first table is created.
-    // sql-format: schema is in-code DDL and WAL_LIMIT is a constant integer.
-    db.execute_batch(&format!(
-        "PRAGMA auto_vacuum = INCREMENTAL; PRAGMA journal_mode = WAL; \
-         PRAGMA synchronous = NORMAL; PRAGMA journal_size_limit = {WAL_LIMIT}; {}",
-        schema.concat()
-    ))
+    db.execute_batch(
+        "PRAGMA auto_vacuum = INCREMENTAL; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;",
+    )
     .map_err(storage_error)?;
+    db.pragma_update(None, "journal_size_limit", WAL_LIMIT)
+        .map_err(storage_error)?;
+    for ddl in schema {
+        db.execute_batch(ddl).map_err(storage_error)?;
+    }
     Ok(Mutex::new(db))
 }
 
@@ -129,8 +131,7 @@ const MAILBOXES_AFTER: &str = "SELECT DISTINCT `mailbox` FROM `envelopes` \
 const WAL_LIMIT: u64 = 64 * 1024 * 1024;
 
 /// Steps a statement to the end: `incremental_vacuum` frees one page per step.
-fn run_to_end(db: &Connection, sql: &str) -> Result<()> {
-    let mut statement = db.prepare(sql).map_err(storage_error)?;
+fn run_to_end(mut statement: rusqlite::Statement<'_>) -> Result<()> {
     let mut rows = statement.query([]).map_err(storage_error)?;
     while rows.next().map_err(storage_error)?.is_some() {}
     Ok(())
@@ -141,49 +142,44 @@ fn run_to_end(db: &Connection, sql: &str) -> Result<()> {
 pub(crate) fn maintain(db: &Connection, pages: u32) -> Result<i64> {
     // incremental_vacuum(0) would free the whole freelist in one go.
     // sql-format: incremental_vacuum accepts a computed integer, not a bound value.
-    run_to_end(db, &format!("PRAGMA incremental_vacuum({})", pages.max(1)))?;
-    run_to_end(db, "PRAGMA wal_checkpoint(TRUNCATE)")?;
-    run_to_end(db, "PRAGMA optimize")?;
+    let vacuum = format!("PRAGMA incremental_vacuum({})", pages.max(1));
+    for sql in [
+        vacuum.as_str(),
+        "PRAGMA wal_checkpoint(TRUNCATE)",
+        "PRAGMA optimize",
+    ] {
+        run_to_end(db.prepare(sql).map_err(storage_error)?)?;
+    }
     db.query_row("PRAGMA freelist_count", [], |row| row.get(0))
         .map_err(storage_error)
 }
 
 /// Bytes of live data in a store: pages in use.
 pub(crate) fn used(db: &Connection) -> Result<u64> {
-    // sql-format: pragma is invoked only with the literal names below.
-    let pragma = |name: &str| -> Result<u64> {
-        db.query_row(&format!("PRAGMA {name}"), [], |row| row.get::<_, i64>(0))
+    let pragma = |sql: &'static str| -> Result<u64> {
+        db.query_row(sql, [], |row| row.get::<_, i64>(0))
             .map(i64::unsigned_abs)
             .map_err(storage_error)
     };
-    Ok(pragma("page_count")?
-        .saturating_sub(pragma("freelist_count")?)
-        .saturating_mul(pragma("page_size")?))
+    Ok(pragma("PRAGMA page_count")?
+        .saturating_sub(pragma("PRAGMA freelist_count")?)
+        .saturating_mul(pragma("PRAGMA page_size")?))
 }
 
 /// Rows deleted per eviction step and steps per call, so one call holds the lock briefly.
 const EVICT_ROWS: u32 = 64;
 const EVICT_STEPS: u32 = 64;
 
-/// Deletes the rows of `table` with the lowest rowid, step by step, until the store holds less
-/// than `target` bytes or the step budget runs out. Returns the rows deleted.
-fn evict(db: &Mutex<Connection>, table: &'static str, target: u64) -> Result<usize> {
+/// Executes a fixed deletion of the lowest rowids until the store holds less than `target` bytes
+/// or the step budget runs out. The statement binds the per-step row limit as its sole argument.
+fn evict(db: &Mutex<Connection>, delete: &'static str, target: u64) -> Result<usize> {
     let db = lock(db)?;
     let mut evicted = 0usize;
     for _ in 0..EVICT_STEPS {
         if used(&db)? < target {
             break;
         }
-        // sql-format: table is a &'static str and EVICT_ROWS is a constant integer.
-        let deleted = db
-            .execute(
-                &format!(
-                    "DELETE FROM `{table}` WHERE `rowid` IN \
-                     (SELECT `rowid` FROM `{table}` ORDER BY `rowid` LIMIT {EVICT_ROWS})"
-                ),
-                [],
-            )
-            .map_err(storage_error)?;
+        let deleted = db.execute(delete, [EVICT_ROWS]).map_err(storage_error)?;
         if deleted == 0 {
             break;
         }
@@ -644,7 +640,12 @@ impl BootstrapStore {
     ///
     /// Returns an error if the profile database lock, page-usage query or bounded eviction fails.
     pub fn evict_profiles(&self, target: u64) -> Result<usize> {
-        evict(&self.profiles, "profiles", target)
+        evict(
+            &self.profiles,
+            "DELETE FROM `profiles` WHERE `rowid` IN
+             (SELECT `rowid` FROM `profiles` ORDER BY `rowid` LIMIT ?1)",
+            target,
+        )
     }
 
     /// Deletes the oldest envelopes (arrival order) until `messages.db` holds less than `target`
@@ -657,7 +658,12 @@ impl BootstrapStore {
     ///
     /// Returns an error if the mailbox database lock, page-usage query or bounded eviction fails.
     pub fn evict_envelopes(&self, target: u64) -> Result<usize> {
-        evict(&self.messages, "envelopes", target)
+        evict(
+            &self.messages,
+            "DELETE FROM `envelopes` WHERE `rowid` IN
+             (SELECT `rowid` FROM `envelopes` ORDER BY `rowid` LIMIT ?1)",
+            target,
+        )
     }
 
     /// Takes and releases the write lock of every store.
