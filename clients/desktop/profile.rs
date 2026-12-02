@@ -439,6 +439,38 @@ fn publish_code(failure: publish::Failure) -> String {
     }
 }
 
+fn reviewed_attempt(
+    store: &Store,
+    identity: &Identity,
+    attempt: &dyapp_client::store::ProfilePublication,
+) -> Result<dyapp_client::store::ProfilePublication, String> {
+    if let Some((id, _, _)) = store
+        .pending_profile_publication()
+        .map_err(|e| e.to_string())?
+    {
+        if let Some(prepared) = store
+            .prepare_pending_profile_publication(identity, id)
+            .map_err(|e| e.to_string())?
+        {
+            return Ok(prepared);
+        }
+        if !store
+            .cancel_pending_profile_publication(id)
+            .map_err(|e| e.to_string())?
+        {
+            return Err("publicationSuperseded".into());
+        }
+    }
+    let id = store
+        .record_reviewed_profile_publication(attempt)
+        .map_err(|e| e.to_string())?
+        .ok_or("publicationSuperseded")?;
+    store
+        .prepare_pending_profile_publication(identity, id)
+        .map_err(|e| e.to_string())?
+        .ok_or_else(|| "publicationSuperseded".into())
+}
+
 /// Publishes the solved draft to the active network and checks the signed readback; see
 /// `publish::publish`. Errors are `blocked: <code>`, `unsolved`, `notConnected` (no active
 /// network or no answering node), `full` (the node's quota has no room for the photos) or a node
@@ -463,6 +495,8 @@ pub async fn publish(
     if attempt.draft().pow_bits < bits {
         return Err("unsolved".into());
     }
+    let attempt = reviewed_attempt(&store, identity, &attempt)?;
+    publish::check(attempt.draft(), attested, today).map_err(blocked)?;
     let active = network::load(dir, Settings::Active)
         .map_err(|e| e.to_string())?
         .ok_or("notConnected")?;
