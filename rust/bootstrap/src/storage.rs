@@ -128,7 +128,7 @@ const PROFILES_AFTER: &str =
 const MAILBOXES_AFTER: &str = "SELECT DISTINCT `mailbox` FROM `envelopes` \
      WHERE `mailbox` > ? AND `expires_at` > ? ORDER BY `mailbox` LIMIT ?";
 /// Bytes a WAL file is truncated to after a checkpoint.
-const WAL_LIMIT: u64 = 64 * 1024 * 1024;
+const WAL_LIMIT: i64 = 64 * 1024 * 1024;
 
 /// Steps a statement to the end: `incremental_vacuum` frees one page per step.
 fn run_to_end(mut statement: rusqlite::Statement<'_>) -> Result<()> {
