@@ -64,7 +64,8 @@ class ProfilePublicationRestartTests {
         compose.waitUntil(READBACK_WAIT_MS) {
             compose.onAllNodes(hasTestTag(readback)).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithTag(readback).performScrollTo().assertTextEquals(context.getString(R.string.profile_published_version, "1"))
+        val expected = context.getString(R.string.profile_published_version, "1")
+        compose.onNodeWithTag(readback).performScrollTo().assertTextEquals(expected)
     }
 
     private fun verifySinglePublication() {
