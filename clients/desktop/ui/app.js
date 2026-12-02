@@ -550,6 +550,25 @@ const profileRecoveryMetadata = (view) => {
   const pending = profileStatus.dataset.statusKey === 'profile.publishedPending';
   if (!pending || view.published || view.hidden) showHidden(view);
 };
+const cancelPending = domById('profile-cancel-pending', HTMLButtonElement);
+/** @param {import('./profile-fields.js').ProfileView} view @param {typeof invoke} call */
+const showPendingCancellation = (view, call) => {
+  const id = view.cancellablePublication;
+  const generation = identityState.generation;
+  cancelPending.hidden = !id;
+  cancelPending.disabled = false;
+  cancelPending.onclick = id
+    ? async () => {
+        if (!identityCurrent(generation)) return;
+        cancelPending.disabled = true;
+        const cancelled = await call('cancel_pending_publication', { id }).catch(() => false);
+        if (!identityCurrent(generation)) return;
+        cancelPending.hidden = cancelled;
+        cancelPending.disabled = false;
+        if (!cancelled) profileMessage('profile.cancelPendingPublicationFailed');
+      }
+    : null;
+};
 const showProfile = async (call = invoke) => {
   const generation = identityState.generation;
   const [scales, view, countries] = await Promise.all([
@@ -559,6 +578,7 @@ const showProfile = async (call = invoke) => {
   ]);
   if (!identityCurrent(generation)) return;
   resetProfileInput();
+  showPendingCancellation(view, call);
   showSearchWait(view);
   if (view.searchMinutes === 0) sendSearchProfile(generation);
   profileFieldsModule.setScaleFields(scales);

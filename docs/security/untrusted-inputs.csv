@@ -210,6 +210,7 @@ tauri,clients/desktop/main.rs#profile_photos::move_profile_photo,allow-list,clie
 tauri,clients/desktop/main.rs#profile_photos::profile_photo,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#profile_photos::remove_profile_photo,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#profile_scales,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#cancel_pending_publication,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#publish_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#remove_identity,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#safety::acknowledge_new_device,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER

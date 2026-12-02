@@ -23,7 +23,7 @@ import { locale, strings } from './locale.js';
  *   Partial<Pick<ProfileDraft, DefaultedDraftFields>>} ProfileDraftInput
  * @typedef {{ draft: ProfileDraft, published: number, ages: [number, number] | null,
  *   problem: 'notAttested' | 'invalidBirthDate' | 'underage' | null,
- *   searchMinutes: number | null, hidden: boolean, photoRevision: number[], maxProfilePhotos: number, publicationPending: boolean, company: string }} ProfileView
+ *   searchMinutes: number | null, hidden: boolean, photoRevision: number[], maxProfilePhotos: number, publicationPending: boolean, cancellablePublication?: number[] | null, company: string }} ProfileView
  */
 /** @type {PickerScale[]} */
 export let scaleFields = [];
