@@ -22,7 +22,7 @@ SPEC.loader.exec_module(APPLE)
 
 
 class IosEvidence(unittest.TestCase):
-    def test_identity_export_requires_invalid_network_address(self) -> None:
+    def test_identity_export_requires_localized_evidence(self) -> None:
         build = ROOT / "build"
         build.mkdir(exist_ok=True)
         with TemporaryDirectory(dir=build) as temporary:
@@ -60,6 +60,20 @@ class IosEvidence(unittest.TestCase):
                 patch.object(APPLE, "run"),
                 self.assertRaisesRegex(
                     RuntimeError, "network-invalid-address-en"
+                ),
+            ):
+                APPLE.export_persistence_evidence(
+                    reports, reports / "test.xcresult"
+                )
+
+            (directory / "network-setup-en-geometry.txt").write_text(
+                "element=20x20 viewport=30x30 locale=ru_RU "
+                "actualTextSize=accessibility-medium"
+            )
+            with (
+                patch.object(APPLE, "run"),
+                self.assertRaisesRegex(
+                    RuntimeError, "Invalid geometry receipt: network-setup-en"
                 ),
             ):
                 APPLE.export_persistence_evidence(
