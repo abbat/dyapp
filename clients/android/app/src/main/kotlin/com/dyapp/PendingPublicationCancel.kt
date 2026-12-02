@@ -9,6 +9,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -39,6 +41,7 @@ internal fun PendingPublicationCancel(opened: Opened.Ready, publishing: Boolean)
                     }
                 }
             },
+            modifier = Modifier.testTag("profile-cancel-pending-publication"),
             enabled = !publishing && !cancelling,
         ) { Text(stringResource(R.string.profile_cancel_pending_publication)) }
     }

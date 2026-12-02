@@ -554,6 +554,10 @@ response without a published version. Both must preserve the accepted version an
 The recovery metadata refresh also preserves the accepted notice when its readback has neither a
 published version nor a hidden profile.
 
+The Android publication failure test verifies the retry label and fresh confirmations with no
+active network. It closes the dialog and cancels the saved attempt from the editor, waiting for
+the pending cancellation action to disappear.
+
 The iOS publication readback renders the public preview rows from the accepted snapshot.
 The accepted version stays visible while later edits are pending, including after a local save.
 The Hide action clears the accepted readback.

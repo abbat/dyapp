@@ -197,6 +197,17 @@ class ProfilePublishTests {
         compose.onNodeWithTag("profile-disclosure").performScrollTo().assertIsOff()
         compose.onNodeWithText(string(R.string.profile_retry_publish)).assertExists()
         compose.onNodeWithTag("profile-publish-confirm").assertIsNotEnabled()
+
+        compose.onNodeWithTag("profile-cancel").performClick()
+        val pendingCancel = "profile-cancel-pending-publication"
+        compose.waitUntil(PUBLISH_WAIT_MS) {
+            compose.onAllNodes(hasTestTag(pendingCancel)).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag(pendingCancel).performScrollTo().assertIsEnabled().performClick()
+        compose.waitUntil(PUBLISH_WAIT_MS) {
+            compose.onAllNodes(hasTestTag(pendingCancel)).fetchSemanticsNodes().isEmpty()
+        }
+        compose.onNodeWithText(string(R.string.profile_cancel_pending_publication_failed)).assertDoesNotExist()
     }
 
     @Test
