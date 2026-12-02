@@ -326,7 +326,10 @@ extension ContentView {
             #endif
 
         case .profile:
-            ProfileDraftView(candidate: candidate, peerId: peerId)
+            ProfileDraftView(
+                candidate: candidate, peerId: peerId,
+                resumedPublication: chats.publication(for: candidate, peerId: peerId)
+            )
                 .id(candidate.location.marker + ":" + peerId)
 
         case .search:

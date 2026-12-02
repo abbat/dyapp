@@ -40,6 +40,7 @@ final class ChatFeed: ObservableObject {
     /// Counts the reads, so an open chat reloads for a change the rows do not show.
     @Published private(set) var version = 0
     @Published private(set) var owner = UUID()
+    @Published private var resumedPublication: PublishedProfileSnapshot?
     @Published var likedOpen = false
     @Published var requestsOpen = false
     /// The last fetch of the Liked you profiles; nil until the first one ends.
@@ -61,11 +62,19 @@ final class ChatFeed: ObservableObject {
 
     func isCurrent(_ context: Context) -> Bool { context.owner == owner && identity != nil }
 
+    func publication(for candidate: IdentityCandidate, peerId: String) -> PublishedProfileSnapshot? {
+        guard identity?.peerId == peerId,
+            identity?.candidate.location.marker == candidate.location.marker
+        else { return nil }
+        return resumedPublication
+    }
+
     /// Invalidates presentation callbacks without interrupting an already owned native operation.
     func deactivate() {
         owner = UUID()
         identity = nil
         rows = []
+        resumedPublication = nil
         liked = []
         likedOpen = false
         requestsOpen = false
@@ -145,9 +154,10 @@ final class ChatFeed: ObservableObject {
     private func resumePublication(_ context: Context) async {
         guard isCurrent(context), !Task.isCancelled else { return }
         // The core resumes only a saved, explicitly confirmed publication for this owner.
-        if case .success(.some) = await call(context, { try $0.resumeProfilePublication() }),
+        if case .success(let result?) = await call(context, { try $0.resumeProfilePublication() }),
             isCurrent(context), !Task.isCancelled
         {
+            resumedPublication = PublishedProfileSnapshot(result)
             MailJob.wakeSearch(afterQueueChange: true)
             await read()
         }

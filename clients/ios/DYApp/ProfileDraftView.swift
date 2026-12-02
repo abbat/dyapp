@@ -98,6 +98,7 @@ struct ProfilePublicPreview {
 struct ProfileDraftView: View {
     let candidate: IdentityCandidate
     let peerId: String
+    var resumedPublication: PublishedProfileSnapshot?
     @State private var values: [String: UInt32] = [:]
     @State private var savedValues: [String: UInt32] = [:]
     @State private var country = ""
@@ -229,6 +230,7 @@ struct ProfileDraftView: View {
                     candidate: candidate, peerId: peerId, canPrepare: { canPrepareProof },
                     attested: confirmedAdult, resetToken: profileRevision,
                     savedDraft: savedDraft, hasUnsavedEdits: hasUnsavedEdits,
+                    resumedPublication: resumedPublication,
                     isSolving: $isSolving, clearConfirmations: clearConfirmations
                 ).id(editorIdentity)
             }
@@ -239,6 +241,7 @@ struct ProfileDraftView: View {
             await load()
             await readPendingPublication()
         }
+        .onChange(of: resumedPublication?.version) { _ in Task { await readPendingPublication() } }
         .onChange(of: values) { _ in invalidateConsent() }
         .onChange(of: country) { _ in invalidateConsent() }
         .onChange(of: birthYear) { _ in invalidateConsent() }

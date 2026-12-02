@@ -240,6 +240,7 @@ struct ProfileProofControls: View {
     let resetToken: Int
     let savedDraft: ProfileDraft?
     let hasUnsavedEdits: Bool
+    let resumedPublication: PublishedProfileSnapshot?
     @Binding var isSolving: Bool
     let clearConfirmations: @MainActor () -> Void
 
@@ -303,6 +304,7 @@ struct ProfileProofControls: View {
             )
             .id(candidate.location.marker + ":" + peerId)
         }
+        .task(id: resumedPublication?.version) { await restoreReadback() }
         .onChange(of: resetToken) { _ in
             cancelProof()
             resetProofState()
@@ -327,6 +329,7 @@ struct ProfileProofControls: View {
 
     @MainActor
     private func clearPublication() {
+        opening = UUID()
         resetProofState()
         published = nil
         publishedPreview = nil
@@ -439,17 +442,37 @@ struct ProfileProofControls: View {
         guard !Task.isCancelled else { return }
         switch outcome {
         case .published(let snapshot):
-            do {
-                let draft = snapshot.draft
-                publishedPreview = try ProfilePublicPreview(
-                    draft: draft.values, country: draft.country)
-                published = snapshot
-            } catch {
-                publishErrorKey = "profile.publishError.readback"
-            }
+            showReadback(snapshot)
 
         case .failed(let key):
             publishErrorKey = key
+        }
+    }
+
+    @MainActor
+    private func restoreReadback() async {
+        guard let resumedPublication else { return }
+        let expected = opening
+        let selected = candidate
+        let selectedPeer = peerId
+        let read = await IdentityIO.performProfile {
+            try? RustBridge.visibility(for: selected, peerId: selectedPeer)
+        }
+        guard !Task.isCancelled, opening == expected, let read, !read.hidden,
+            read.version == resumedPublication.version,
+            resumedPublication.version > (published?.version ?? 0)
+        else { return }
+        showReadback(resumedPublication)
+    }
+
+    @MainActor
+    private func showReadback(_ snapshot: PublishedProfileSnapshot) {
+        do {
+            let draft = snapshot.draft
+            publishedPreview = try ProfilePublicPreview(draft: draft.values, country: draft.country)
+            published = snapshot
+        } catch {
+            publishErrorKey = "profile.publishError.readback"
         }
     }
 

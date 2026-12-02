@@ -4,6 +4,8 @@ Who can see what about you: [Your privacy in dyapp](privacy.md).
 
 The `DYApp` client for iOS runs on iOS 15 or later. It covers identities, the network connection,
 the public profile, search, the Chats lists and the chat screen with message sending.
+On opening an identity with an active network, the app resumes a publication whose saved confirmation
+still applies. The editor shows the accepted version and signed public fields while preserving edits.
 **Settings** shows the installed app version. Under **Appearance**, choose **Follow the system**,
 **Light**, or **Dark**. The app remembers your choice after restart, and it applies to the lock screen.
 **Diagnostics** in the active identity's settings shows received and sent payload bytes for this
