@@ -296,7 +296,10 @@ pub(crate) fn view(
 }
 
 fn cancellable_publication(store: &Store) -> Result<Option<[u8; 16]>, String> {
-    let Some((id, _, _)) = store.pending_profile_publication().map_err(|e| e.to_string())? else {
+    let Some((id, _, _)) = store
+        .pending_profile_publication()
+        .map_err(|e| e.to_string())?
+    else {
         return Ok(None);
     };
     let dispatched = store
