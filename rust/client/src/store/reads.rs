@@ -220,6 +220,7 @@ impl Store {
     }
 }
 
+#[derive(Clone, Copy)]
 enum ReadMark {
     Sent,
     Received,
