@@ -3012,7 +3012,6 @@ changing its rows does not retire the opening that owns the native invitation.
   launch the manual `prototype-review` workflow. Ordinary push/PR CI does not capture prototypes;
   the manual workflow retains current full-matrix evidence and provenance for review. The
   heuristic review remains a delivery prerequisite.
-
 - Desktop page: there is no Tauri capabilities directory, so page-side `event.listen` is denied
   (app commands work; Rust reaches the page through `webview.eval`), and the CSP blocks `data:`
   and `blob:` images, so draw through `createImageBitmap` and a canvas. UI dependencies use
