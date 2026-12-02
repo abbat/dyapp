@@ -1,5 +1,6 @@
 //! An established offline operation retains its identity through restart and real-node retry.
 use super::*;
+use dyapp_client::store::Conversation;
 
 async fn matched_pair(
     alice: &mut Person,
