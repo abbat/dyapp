@@ -2,7 +2,8 @@
 
 After an interruption, opening the app resumes publication for the selected identity when the
 saved confirmation still applies. The profile editor offers **Cancel pending publication** while
-the request can still be cancelled, before dispatch starts.
+the request can still be cancelled, before dispatch starts. After recovery succeeds, the editor
+shows the accepted version and signed public fields without replacing ongoing edits.
 
 In Settings → About, Diagnostics shows received and sent payload bytes for the active identity and
 the message-store size. Refresh rereads the measurements.

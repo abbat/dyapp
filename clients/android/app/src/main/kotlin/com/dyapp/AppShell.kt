@@ -85,7 +85,8 @@ internal fun AppShell(
     CompositionLocalProvider(
         LocalPeerPhotos provides search.photos,
         LocalSettingsPane provides settings,
-        LocalActiveChatPeers provides feed.presence.peers
+        LocalActiveChatPeers provides feed.presence.peers,
+        LocalResumedPublication provides feed.resumedPublication
     ) {
         SavedStickerManagerHost(opened, remember(opened) { savedStickerCalls(opened) }) {
             ShellRoutes(context, feed, search)

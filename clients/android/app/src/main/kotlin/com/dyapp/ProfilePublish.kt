@@ -184,8 +184,13 @@ internal fun PublishSection(
             launchPublication(scope, state) { prepareAndPublish(opened, state) }
         }
     }
-    PendingPublicationCancel(opened, state.publishing)
-    state.published?.let { PublishedReadback(it, scales) }
+    val resumed = LocalResumedPublication.current
+    LaunchedEffect(resumed) {
+        resumed?.let { state.visibility.observed(it.currentVersion, it.hidden) }
+    }
+    PendingPublicationCancel(opened, state.publishing, resumed?.currentVersion)
+    val readback = state.published ?: resumed?.takeIf { it.currentVersion >= state.visibility.version }
+    readback?.let { PublishedReadback(it, scales) }
 }
 
 @Composable

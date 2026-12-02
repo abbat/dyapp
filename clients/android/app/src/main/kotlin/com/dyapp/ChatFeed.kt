@@ -2,6 +2,7 @@ package com.dyapp
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +21,9 @@ import uniffi.dyapp.ChatRow
 import uniffi.dyapp.ChatSession
 import uniffi.dyapp.ChatState
 import uniffi.dyapp.FoundProfile
+import uniffi.dyapp.ProfilePublished
+
+internal val LocalResumedPublication = compositionLocalOf<ProfilePublished?> { null }
 
 // As the desktop's mailbox poll.
 private const val RECEIVE_INTERVAL_MS = 60_000L
@@ -48,6 +52,9 @@ internal class ChatFeed(internal val opened: Opened.Ready) {
     var liked by mutableStateOf(emptyList<String>())
         private set
 
+    var resumedPublication by mutableStateOf<ProfilePublished?>(null)
+        private set
+
     val lists = ChatsLists()
     val presence = ChatPresence()
     private val photos = ChatPhotoFeed(opened, ::read)
@@ -66,6 +73,14 @@ internal class ChatFeed(internal val opened: Opened.Ready) {
                 it.activeChatPeers()
             }
         }
+    }
+
+    fun resumePublication() {
+        val result = runCatching {
+            withSearchOutboxChange { RustBridge.withChats(opened) { it.resumeProfilePublication() } }
+        }.getOrNull() ?: return
+        resumedPublication = result
+        read()
     }
 
     fun history(peer: String) = RustBridge.withChats(opened) { it.chatHistory(peer) }
@@ -120,10 +135,7 @@ internal class ChatFeed(internal val opened: Opened.Ready) {
 // Removal waits on IO; disposing a screen does not release an in-flight native lease.
 private suspend fun ChatFeed.poll() {
     read()
-    val resumed = runCatching {
-        withSearchOutboxChange { RustBridge.withChats(opened) { it.resumeProfilePublication() } }
-    }
-    if (resumed.getOrNull() != null) read()
+    resumePublication()
     while (true) {
         val received = runCatching { RustBridge.withChats(opened) { it.receive() } }
         if (received.isFailure && completeRevokedDevice(opened) != null) return

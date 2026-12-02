@@ -17,12 +17,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun PendingPublicationCancel(opened: Opened.Ready, publishing: Boolean) {
+internal fun PendingPublicationCancel(opened: Opened.Ready, publishing: Boolean, resumedVersion: ULong?) {
     var pending by remember(opened) { mutableStateOf<ByteArray?>(null) }
     var cancelling by remember(opened) { mutableStateOf(false) }
     var failed by remember(opened) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(opened, publishing, cancelling) {
+    LaunchedEffect(opened, publishing, cancelling, resumedVersion) {
         if (!publishing && !cancelling) pending = readPendingPublication(opened)
     }
     pending?.let { id ->
