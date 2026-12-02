@@ -71,6 +71,28 @@ internal fun ComposeTestRule.publishToReadback() {
     check(!shown("profile-publish-error")) { "Publish failed: ${texts("profile-publish-error")}" }
 }
 
+private fun ComposeTestRule.expectOfflinePublicationRefusal(message: String) {
+    onNodeWithTag("profile-publish-confirm").assertIsEnabled().performClick()
+    waitUntil(PUBLISH_WAIT_MS) {
+        onAllNodes(hasTestTag("profile-publish-error")).fetchSemanticsNodes().isNotEmpty()
+    }
+    onNodeWithTag("profile-publish-error").performScrollTo().assertTextEquals(message)
+    onNodeWithTag("profile-disclosure").performScrollTo().assertIsOff()
+}
+
+private fun ComposeTestRule.cancelSavedPublication(refusal: String) {
+    onNodeWithTag("profile-cancel").performClick()
+    val pendingCancel = "profile-cancel-pending-publication"
+    waitUntil(PUBLISH_WAIT_MS) {
+        onAllNodes(hasTestTag(pendingCancel)).fetchSemanticsNodes().isNotEmpty()
+    }
+    onNodeWithTag(pendingCancel).performScrollTo().assertIsEnabled().performClick()
+    waitUntil(PUBLISH_WAIT_MS) {
+        onAllNodes(hasTestTag(pendingCancel)).fetchSemanticsNodes().isEmpty()
+    }
+    onNodeWithText(refusal).assertDoesNotExist()
+}
+
 class ProfilePublishTests {
     val compose = createAndroidComposeRule<MainActivity>()
 
@@ -188,35 +210,13 @@ class ProfilePublishTests {
         compose.confirmBoth()
 
         // Skipped network entry leaves no active network: the proof runs, publication fails and retries.
-        compose.onNodeWithTag("profile-publish-confirm").performClick()
-        compose.waitUntil(PUBLISH_WAIT_MS) {
-            compose.onAllNodes(hasTestTag("profile-publish-error")).fetchSemanticsNodes().isNotEmpty()
-        }
-        compose.onNodeWithTag("profile-publish-error").performScrollTo()
-            .assertTextEquals(string(R.string.profile_publish_error_not_connected))
-        compose.onNodeWithTag("profile-disclosure").performScrollTo().assertIsOff()
+        compose.expectOfflinePublicationRefusal(string(R.string.profile_publish_error_not_connected))
         compose.onNodeWithText(string(R.string.profile_retry_publish)).assertExists()
         compose.onNodeWithTag("profile-publish-confirm").assertIsNotEnabled()
 
         compose.confirmBoth()
-        compose.onNodeWithTag("profile-publish-confirm").assertIsEnabled().performClick()
-        compose.waitUntil(PUBLISH_WAIT_MS) {
-            compose.onAllNodes(hasTestTag("profile-publish-error")).fetchSemanticsNodes().isNotEmpty()
-        }
-        compose.onNodeWithTag("profile-disclosure").performScrollTo().assertIsOff()
-        compose.onNodeWithTag("profile-publish-error").performScrollTo()
-            .assertTextEquals(string(R.string.profile_publish_error_not_connected))
-
-        compose.onNodeWithTag("profile-cancel").performClick()
-        val pendingCancel = "profile-cancel-pending-publication"
-        compose.waitUntil(PUBLISH_WAIT_MS) {
-            compose.onAllNodes(hasTestTag(pendingCancel)).fetchSemanticsNodes().isNotEmpty()
-        }
-        compose.onNodeWithTag(pendingCancel).performScrollTo().assertIsEnabled().performClick()
-        compose.waitUntil(PUBLISH_WAIT_MS) {
-            compose.onAllNodes(hasTestTag(pendingCancel)).fetchSemanticsNodes().isEmpty()
-        }
-        compose.onNodeWithText(string(R.string.profile_cancel_pending_publication_failed)).assertDoesNotExist()
+        compose.expectOfflinePublicationRefusal(string(R.string.profile_publish_error_not_connected))
+        compose.cancelSavedPublication(string(R.string.profile_cancel_pending_publication_failed))
     }
 
     @Test

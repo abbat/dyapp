@@ -23,11 +23,7 @@ internal fun PendingPublicationCancel(opened: Opened.Ready, publishing: Boolean)
     var failed by remember(opened) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(opened, publishing, cancelling) {
-        if (!publishing && !cancelling) {
-            pending = withContext(Dispatchers.IO) {
-                runCatching { RustBridge.withChats(opened) { it.pendingPublicationId() } }.getOrNull()
-            }
-        }
+        if (!publishing && !cancelling) pending = readPendingPublication(opened)
     }
     pending?.let { id ->
         Button(
@@ -47,6 +43,11 @@ internal fun PendingPublicationCancel(opened: Opened.Ready, publishing: Boolean)
     }
     if (failed) Text(stringResource(R.string.profile_cancel_pending_publication_failed))
 }
+
+private suspend fun readPendingPublication(opened: Opened.Ready): ByteArray? =
+    withContext(Dispatchers.IO) {
+        runCatching { RustBridge.withChats(opened) { it.pendingPublicationId() } }.getOrNull()
+    }
 
 private suspend fun cancelPendingPublication(opened: Opened.Ready, id: ByteArray): Boolean =
     withContext(Dispatchers.IO) {
