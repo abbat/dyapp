@@ -1,7 +1,8 @@
 //! Prepared own-publication snapshots and one atomic local completion.
 use super::{profile_retention, Error, Store};
-use dyapp_identity::Identity;
+use dyapp_identity::{sha256, Identity};
 use dyapp_profile::Profile;
+use prost::Message;
 use rusqlite::{Transaction, TransactionBehavior};
 
 mod adoption_context;
@@ -135,6 +136,18 @@ fn same_review(reviewed: &Profile, request: &Profile) -> bool {
 }
 
 impl Store {
+    /// Opaque owner-bound revision of the draft and visibility, independent of proof progress.
+    #[must_use]
+    pub fn profile_review_revision(&self, draft: &Profile, hidden: bool) -> [u8; 32] {
+        let mut reviewed = draft.clone();
+        reviewed.pow_nonce = 0;
+        reviewed.pow_bits = 0;
+        let mut encoded = self.owner_peer_id.as_bytes().to_vec();
+        encoded.extend([0, u8::from(hidden)]);
+        encoded.extend(reviewed.encode_to_vec());
+        sha256(&encoded)
+    }
+
     // Ordinary observation/listing clocks only; editable and hidden search versions are separate.
     pub(crate) fn ordinary_profile_floor(&self) -> Result<u64, Error> {
         Ok(self.own_profile_seen()?.max(self.device_listed()?))

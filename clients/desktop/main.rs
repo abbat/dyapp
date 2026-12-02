@@ -463,27 +463,26 @@ async fn save_profile(
     .map_err(|e| e.to_string())?
 }
 
-/// Runs the profile proof of work until solved or cancelled; see `profile::solve`.
+/// Runs the profile proof of work until solved or cancelled; see `profile::solve_publication`.
 #[tauri::command]
 async fn solve_profile(
     state: tauri::State<'_, IdentityState>,
     solving: tauri::State<'_, ProfileState>,
     attested: bool,
-) -> Result<(), String> {
+    revision: [u8; 32],
+) -> Result<[u8; 16], String> {
     let lease = state.lease()?;
     let (identity, dir) = lease.active().clone();
     let cancel = solving.begin()?;
-    // The transition may have signalled cancellation before this solve registered.
-    if lease
-        .transitioning()
-        .map_err(|error| format!("{error:?}"))?
-    {
-        cancel.store(true, std::sync::atomic::Ordering::Relaxed);
-    }
     tauri::async_runtime::spawn_blocking(move || {
-        let _lease = lease;
-        let bits = dyapp_profile::required_pow_bits();
-        profile::solve(&cancel, &dir, &identity, attested, bits)
+        profile::solve_publication(
+            &dir,
+            &identity,
+            revision,
+            attested,
+            || cancel.load(std::sync::atomic::Ordering::Relaxed),
+            || lease.transitioning().unwrap_or(true),
+        )
     })
     .await
     .map_err(|e| e.to_string())?
@@ -498,13 +497,13 @@ fn cancel_profile_solve(solving: tauri::State<'_, ProfileState>) {
     solving.cancel();
 }
 
-/// Publishes the solved draft and checks the readback; see `profile::publish`.
+/// Publishes the solved draft and checks the readback; see `profile::publish_confirmed`.
 #[tauri::command]
 async fn publish_profile(
     app: tauri::AppHandle,
     state: tauri::State<'_, IdentityState>,
     sessions: tauri::State<'_, chats::Sessions>,
-    attested: bool,
+    id: [u8; 16],
 ) -> Result<profile::View, String> {
     let lease = state.lease()?;
     let (identity, dir) = lease.active().clone();
@@ -515,13 +514,8 @@ async fn publish_profile(
         let _lease = lease;
         let _session = sessions.lock().map_err(|e| e.to_string())?;
         let device = device_key(&root, &dir, &identity)?;
-        tauri::async_runtime::block_on(profile::publish(
-            &root,
-            &dir,
-            &identity,
-            &device,
-            attested,
-            dyapp_profile::required_pow_bits(),
+        tauri::async_runtime::block_on(profile::publish_confirmed(
+            &root, &dir, &identity, &device, id,
         ))
     })
     .await

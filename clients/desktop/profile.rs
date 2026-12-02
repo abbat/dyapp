@@ -199,6 +199,8 @@ pub struct View {
     pub publication_pending: bool,
     /// ID of the saved job only while dispatch has not been recorded.
     pub cancellable_publication: Option<[u8; 16]>,
+    /// Owner-bound revision of the draft and visibility displayed for confirmation.
+    pub publication_revision: Option<[u8; 32]>,
 }
 
 /// The page's name for a [`Block`].
@@ -292,6 +294,7 @@ pub(crate) fn view(
         max_profile_photos: profile_photos::MAX_PROFILE_PHOTOS,
         publication_pending: false,
         cancellable_publication: store.map(cancellable_publication).transpose()?.flatten(),
+        publication_revision: store.map(|store| store.profile_review_revision(profile, hidden)),
     })
 }
 
@@ -405,6 +408,7 @@ impl Draft {
 /// later call resumes. Errors are `blocked: <code>`, `cancelled` or a storage message. The page
 /// keeps the form busy meanwhile; the core merges proof/cursor progress without replacing fields.
 #[expect(unreachable_pub, reason = "Retained module API visibility")]
+#[cfg(test)]
 pub fn solve(
     cancel: &AtomicBool,
     dir: &Path,
@@ -427,6 +431,74 @@ pub fn solve(
         if cancel.swap(false, Ordering::Relaxed) {
             return Err("cancelled".into());
         }
+    }
+}
+
+pub(crate) fn solve_publication(
+    dir: &Path,
+    identity: &Identity,
+    revision: [u8; 32],
+    attested: bool,
+    cancelled: impl Fn() -> bool,
+    switching: impl Fn() -> bool,
+) -> Result<[u8; 16], String> {
+    let mut store = open(dir, identity)?;
+    let reviewed = store
+        .prepare_profile_publication(identity)
+        .map_err(|error| error.to_string())?;
+    if store.profile_review_revision(reviewed.draft(), reviewed.hidden()) != revision {
+        return Err("publicationSuperseded".into());
+    }
+    publish::check(reviewed.draft(), attested, today()?).map_err(blocked)?;
+    if cancelled() || switching() {
+        return Err("cancelled".into());
+    }
+    let id = store
+        .confirm_profile_publication_review(&reviewed)
+        .map_err(|error| error.to_string())?
+        .ok_or("publicationSuperseded")?;
+    let result = solve_reviewed(&mut store, identity, id, || cancelled() || switching());
+    if cancelled() && !switching() {
+        store
+            .cancel_pending_profile_publication(id)
+            .map_err(|error| error.to_string())?;
+        return Err("cancelled".into());
+    }
+    result.map(|()| id)
+}
+
+fn solve_reviewed(
+    store: &mut Store,
+    identity: &Identity,
+    id: [u8; 16],
+    stop: impl Fn() -> bool,
+) -> Result<(), String> {
+    let bits = dyapp_profile::required_pow_bits();
+    while !stop() {
+        let work = store
+            .prepare_reviewed_profile_work(identity, id, bits, WORK_STEP_TRIES, today()?)
+            .map_err(|error| error.to_string())?
+            .map_err(blocked)?;
+        if store
+            .commit_profile_work(&work)
+            .map_err(|error| error.to_string())?
+            .solved
+        {
+            return Ok(());
+        }
+    }
+    Err("cancelled".into())
+}
+
+pub(crate) fn solve_pending(
+    dir: &Path,
+    identity: &Identity,
+    stop: impl Fn() -> bool,
+) -> Result<(), String> {
+    let mut store = open(dir, identity)?;
+    match cancellable_publication(&store)? {
+        Some(id) => solve_reviewed(&mut store, identity, id, stop),
+        None => Ok(()),
     }
 }
 
@@ -455,6 +527,7 @@ fn publish_code(failure: publish::Failure) -> String {
     }
 }
 
+#[cfg(test)]
 fn reviewed_attempt(
     store: &Store,
     identity: &Identity,
@@ -494,6 +567,7 @@ fn reviewed_attempt(
 /// The profile lists this device, made on the first publish under `device_key`, and its
 /// `KeyPackages` follow, so peers can invite it to chats.
 #[expect(unreachable_pub, reason = "Retained module API visibility")]
+#[cfg(test)]
 pub async fn publish(
     root: &Path,
     dir: &Path,
@@ -513,6 +587,25 @@ pub async fn publish(
     }
     let attempt = reviewed_attempt(&store, identity, &attempt)?;
     publish::check(attempt.draft(), attested, today).map_err(blocked)?;
+    send_reviewed_publication(root, dir, identity, device_key, store, attempt).await
+}
+
+pub(crate) async fn publish_confirmed(
+    root: &Path,
+    dir: &Path,
+    identity: &Identity,
+    device_key: &Identity,
+    id: [u8; 16],
+) -> Result<View, String> {
+    let store = open(dir, identity)?;
+    let attempt = store
+        .prepare_pending_profile_publication(identity, id)
+        .map_err(|error| error.to_string())?
+        .ok_or("publicationSuperseded")?;
+    publish::check(attempt.draft(), true, today()?).map_err(blocked)?;
+    if attempt.draft().pow_bits < dyapp_profile::required_pow_bits() {
+        return Err("unsolved".into());
+    }
     send_reviewed_publication(root, dir, identity, device_key, store, attempt).await
 }
 

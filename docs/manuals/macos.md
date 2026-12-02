@@ -2,7 +2,7 @@
 
 Who can see what about you: [Your privacy in dyapp](privacy.md).
 
-The app retries a saved, confirmed profile publication for the active identity during sync.
+During sync, the app continues proof or publication for the active identity's saved confirmation.
 Use **Cancel pending publication** in the profile editor while the request can still be cancelled.
 
 The shared Privacy interface includes [received profile views](linux.md#received-profile-views),

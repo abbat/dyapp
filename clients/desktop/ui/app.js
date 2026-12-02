@@ -49,9 +49,7 @@ const linkIdentity = domById('link-identity', HTMLButtonElement);
 const storageError = domById('storage-error', HTMLParagraphElement);
 const bootActions = domById('boot-actions', HTMLDivElement);
 const bootRetry = domById('boot-retry', HTMLButtonElement);
-
 const switchIdentity = domById('switch-identity', HTMLButtonElement);
-
 const wizardNetwork = domById('wizard-network', HTMLElement);
 const sections = [
   setup,
@@ -62,7 +60,6 @@ const sections = [
   domById('link', HTMLElement),
 ];
 // The opened identity or recovery state the remove dialog acts on.
-
 // Shows one section (or none, the boot page) with its status line.
 /** @param {HTMLElement | null} section @param {string} status */
 const show = (section, status) => {
@@ -651,8 +648,11 @@ const saveProfile = async (call = invoke, readDraft = profileDraft) => {
   profileMessage(view.problem ? `profile.problem.${view.problem}` : 'profile.saved');
   return view;
 };
+/** @type {number[]} */
+let publicationRevision = [];
 /** @param {profileFieldsModule.ProfileView} view */
 const openPublishDialog = (view) => {
+  publicationRevision = view.publicationRevision ?? [];
   const fields = publicFields(view.draft, placeInput.value);
   if (view.company)
     fields.push(`${localeModule_strings['linkReview.field.company']}: ${view.company}`);
@@ -798,10 +798,10 @@ const confirmPublish = async (call = invoke) => {
   const timer = startElapsed();
   try {
     profileMessage('profile.solving');
-    await call('solve_profile', { attested: true });
+    const id = await call('solve_profile', { attested: true, revision: publicationRevision });
     if (!identityCurrent(generation)) return;
     profileMessage('profile.publishing');
-    const published = await call('publish_profile', { attested: true });
+    const published = await call('publish_profile', { id });
     if (!identityCurrent(generation)) return;
     showPublication(published);
   } catch (error) {

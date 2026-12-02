@@ -288,6 +288,16 @@
       );
     }
   };
+  const completeReviewedPublication = (published) => {
+    const id = Array(16).fill(7);
+    return async (command, payload) => {
+      if (command === 'solve_profile') return id;
+      if (command !== 'publish_profile' || payload.id !== id) {
+        throw new Error('Proof and dispatch used different publication jobs');
+      }
+      return { ...published, draft: { name: 'Accepted server name' }, publicationPending: true };
+    };
+  };
   const checkPendingPublication = async (openDialog, published, shot = smoke.shot) => {
     await checkCancellation();
     const name = byId('profile-name');
@@ -301,15 +311,7 @@
         appBindings.identityGeneration,
         delayedSearch.call,
       );
-      await appBindings.confirmPublish((command) =>
-        command === 'solve_profile'
-          ? Promise.resolve()
-          : Promise.resolve({
-              ...published,
-              draft: { name: 'Accepted server name' },
-              publicationPending: true,
-            }),
-      );
+      await appBindings.confirmPublish(completeReviewedPublication(published));
       const assertPending = (phase) => {
         const status = appBindings.profileStatus.textContent;
         if (

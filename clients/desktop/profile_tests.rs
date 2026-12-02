@@ -1,6 +1,28 @@
 use super::*;
 use dyapp_profile::MAX_FIELD_CHARS;
 
+#[test]
+fn desktop_rejects_a_review_from_before_a_draft_change() {
+    let dir = temp_dir();
+    let identity = Identity::try_generate().unwrap();
+    let revision = save(&dir, &identity, woman(None))
+        .unwrap()
+        .publication_revision
+        .unwrap();
+    let mut store = open(&dir, &identity).unwrap();
+    store
+        .update_profile_draft(|draft| {
+            draft.about = "new content".into();
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(
+        solve_publication(&dir, &identity, revision, true, || false, || false),
+        Err("publicationSuperseded".into())
+    );
+    assert!(store.pending_profile_publication().unwrap().is_none());
+}
+
 #[tokio::test]
 async fn desktop_resume_after_cancellation_does_not_require_a_network() {
     let dir = temp_dir();

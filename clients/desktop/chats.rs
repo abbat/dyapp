@@ -690,9 +690,10 @@ pub mod commands {
         let root = crate::config_dir(app)?;
         let cache = Arc::clone(&app.state::<SearchState>().0);
         let sessions = Arc::clone(&app.state::<super::Sessions>().0);
+        let stop = || lease.transitioning().unwrap_or(true);
+        let _ = crate::profile::solve_pending(&dir, &identity, stop);
         let _session = sessions.lock().map_err(|e| e.to_string())?;
         let device = crate::device_key(&root, &dir, &identity)?;
-        let stop = || lease.transitioning().unwrap_or(true);
         let passed = crate::notify::around_pass(app, &dir, &identity, || {
             tauri::async_runtime::block_on(async {
                 if !stop() {

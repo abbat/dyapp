@@ -28,11 +28,11 @@ batches apart from mailbox polling and calls the same ID-bound dispatch. iOS che
 editor fields against the captured review before confirming it and runs the same proof and
 dispatch steps on foreground recovery. Explicit proof cancellation on both platforms retires
 the matching job while dispatch is still avoidable.
-Desktop explicit publication records the reviewed draft before opening the network and reuses
-an admitted job on explicit retry. The native mail catch-up pass also resumes qualifying jobs
-for the active identity under the same identity lease and session lock. Desktop profile views
-report the cancellable job ID. The editor offers **Cancel pending publication** for that ID,
-and the cancellation command checks it in the active store.
+Desktop returns an owner-bound revision with the review shown in the editor. The solve command
+confirms that revision and persists the job before the first proof batch. Dispatch takes the job
+ID returned by the solve command. The native catch-up pass finishes saved proof outside the chat
+session lock and then resumes dispatch for the active identity. The editor offers **Cancel pending
+publication** for the saved ID while dispatch has yet to start.
 
 `MobileClientUpdates(root, platform)` binds the private installation root and native build version,
 independently of identity selection. `read_state` and `set_interval` delegate to the shared update
