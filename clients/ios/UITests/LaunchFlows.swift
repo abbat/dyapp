@@ -41,7 +41,7 @@ extension LaunchTests {
     }
 
     func testAppearancePersistsAcrossRelaunchInEnglish() {
-        checkAppearance(language: "en", dark: "Dark", system: "Follow the system")
+        checkAppearance(language: "en", dark: "Dark", light: "Light", system: "Follow the system")
     }
 
     func testAppearancePersistsAcrossRelaunchInRussian() {
@@ -49,10 +49,11 @@ extension LaunchTests {
         let system =
             "\u{41a}\u{430}\u{43a} "
             + "\u{432} \u{441}\u{438}\u{441}\u{442}\u{435}\u{43c}\u{435}"
-        checkAppearance(language: "ru", dark: dark, system: system)
+        let light = "\u{421}\u{432}\u{435}\u{442}\u{43b}\u{430}\u{44f}"
+        checkAppearance(language: "ru", dark: dark, light: light, system: system)
     }
 
-    private func checkAppearance(language: String, dark: String, system: String) {
+    private func checkAppearance(language: String, dark: String, light: String, system: String) {
         let app = unlockedApp()
         app.launchArguments += ["-AppleLanguages", "(\(language))"]
         app.launch()
@@ -70,6 +71,18 @@ extension LaunchTests {
         XCTAssertTrue(app.buttons["settings-open"].waitForExistence(timeout: 10))
         app.buttons["settings-open"].tap()
         assertAppearance(dark, picker: reveal(picker, in: app))
+        picker.tap()
+        let chooseLight = app.buttons[light]
+        guard ready(chooseLight) else { return }
+        chooseLight.tap()
+        assertAppearance(light, picker: picker)
+
+        app.terminate()
+        app.launch()
+        let settings = app.buttons["settings-open"]
+        guard ready(settings) else { return }
+        settings.tap()
+        assertAppearance(light, picker: reveal(picker, in: app))
         picker.tap()
         let followSystem = app.buttons[system]
         XCTAssertTrue(followSystem.waitForExistence(timeout: 10))

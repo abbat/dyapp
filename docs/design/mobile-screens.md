@@ -478,6 +478,8 @@ The theme and language follow the system by default; the prototype shows the dar
 `?theme=dark` instead of a separate state. On Android a picked theme applies at once. A picked
 language relaunches the activity back into Settings; with an app lock on, that asks to unlock
 first and returns to the first section, as any activity relaunch does.
+On iOS the root window applies the stored appearance choice. The EN/RU launch journeys exercise
+both explicit appearance choices across relaunch and return the preference to System.
 
 ## Detail screens
 
