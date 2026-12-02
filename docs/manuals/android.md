@@ -1,6 +1,6 @@
 # Android client
 
-After an interruption, opening the app resumes publication for the selected identity when the
+After an interruption, opening the app resumes proof or publication for the selected identity when the
 saved confirmation still applies. The profile editor offers **Cancel pending publication** while
 the request can still be cancelled, before dispatch starts. After recovery succeeds, the editor
 shows the accepted version and signed public fields without replacing ongoing edits.

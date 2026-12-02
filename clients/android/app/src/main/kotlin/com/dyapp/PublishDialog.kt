@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import uniffi.dyapp.ProfilePublicationReview
 import uniffi.dyapp.ProfileScale
 import kotlin.reflect.KMutableProperty0
 
@@ -63,20 +64,21 @@ private fun Confirmation(checked: KMutableProperty0<Boolean>, text: Int, tag: St
 internal fun PublishDialog(
     state: PublishState,
     scales: List<ProfileScale>,
-    read: () -> ProfileDraft,
-    publish: () -> Unit,
+    opened: Opened.Ready,
+    publish: (ProfilePublicationReview) -> Unit,
 ) {
-    val draft by rememberNativeRead(state, read = read)
+    val loaded by rememberPublicationReview(opened)
+    val reviewed = loaded?.getOrNull()
     val eligibility = state.eligibility()
     AlertDialog(
         onDismissRequest = { if (!state.running) state.close() },
         title = { Text(stringResource(R.string.publish_title)) },
-        text = { PublishDialogBody(state, draft, scales, eligibility) },
+        text = { PublishDialogBody(state, loaded?.map { it.draft }, scales, eligibility) },
         confirmButton = {
             TextButton(
-                onClick = publish,
+                onClick = { reviewed?.let { publish(it.review) } },
                 Modifier.testTag("profile-publish-confirm"),
-                enabled = draft?.isSuccess == true && !state.running && eligibility == R.string.profile_eligible
+                enabled = reviewed != null && !state.running && eligibility == R.string.profile_eligible
             ) {
                 Text(stringResource(state.failure?.second ?: R.string.publish_confirm))
             }

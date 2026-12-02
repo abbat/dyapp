@@ -49,7 +49,7 @@ private suspend fun readPendingPublication(opened: Opened.Ready): ByteArray? =
         runCatching { RustBridge.withChats(opened) { it.pendingPublicationId() } }.getOrNull()
     }
 
-private suspend fun cancelPendingPublication(opened: Opened.Ready, id: ByteArray): Boolean =
+internal suspend fun cancelPendingPublication(opened: Opened.Ready, id: ByteArray): Boolean =
     withContext(Dispatchers.IO) {
         runCatching { RustBridge.withChats(opened) { it.cancelPendingPublication(id) } }.getOrDefault(false)
     }

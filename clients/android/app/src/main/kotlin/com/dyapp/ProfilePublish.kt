@@ -23,6 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import uniffi.dyapp.ProfilePublicationReview
 import uniffi.dyapp.ProfilePublished
 import uniffi.dyapp.ProfileScale
 import uniffi.dyapp.ProfileSolve
@@ -90,11 +91,11 @@ internal class PublishState(val visibility: VisibilityState, private val onPubli
 }
 
 // Short saved proof steps until solved, failed (null) or cancelled.
-private suspend fun runSteps(solve: ProfileSolve, state: PublishState, attested: Boolean): ProfileWorkStep? {
+private suspend fun runSteps(solve: ProfileSolve, state: PublishState, jobId: ByteArray): ProfileWorkStep? {
     var step: ProfileWorkStep?
     do {
         step = withContext(Dispatchers.IO) {
-            runCatching { solve.runStep(attested) }
+            runCatching { solve.runSavedStep(jobId) }
         }.getOrNull()
         step?.let { state.nonce = it.nextNonce }
     } while (step != null && !step.solved && !step.cancelled)
@@ -102,12 +103,12 @@ private suspend fun runSteps(solve: ProfileSolve, state: PublishState, attested:
 }
 
 // A new handle per attempt resumes the saved nonce; a failure is left in [state].
-private suspend fun solveProof(opened: Opened.Ready, state: PublishState, attested: Boolean): Boolean {
+private suspend fun solveProof(opened: Opened.Ready, state: PublishState, jobId: ByteArray): Boolean {
     val step = runCatching {
         withNativeResource(opened::profileSolver) { solve ->
             state.solve = solve
             try {
-                runSteps(solve, state, attested)
+                runSteps(solve, state, jobId)
             } finally {
                 state.solve = null
             }
@@ -115,18 +116,43 @@ private suspend fun solveProof(opened: Opened.Ready, state: PublishState, attest
     }.getOrNull()
     currentCoroutineContext().ensureActive()
     val failure = when {
+        state.cancelling -> R.string.profile_proof_cancelled
         step == null -> R.string.profile_proof_failed
         !step.solved -> R.string.profile_proof_cancelled
         else -> null
     }
     failure?.let { state.failure = it to R.string.profile_retry_proof }
+    if (state.cancelling) cancelPendingPublication(opened, jobId)
     return failure == null
 }
+
+private suspend fun confirmPublication(
+    opened: Opened.Ready,
+    state: PublishState,
+    review: ProfilePublicationReview,
+    attested: Boolean,
+): ByteArray? {
+    val result = withContext(Dispatchers.IO) {
+        runCatching { RustBridge.withChats(opened) { it.confirmProfilePublication(review, attested) } }
+    }
+    return result.getOrElse {
+        state.failure = publishError(it) to R.string.profile_retry_publish
+        null
+    }
+}
+
+internal suspend fun publishConfirmed(opened: Opened.Ready, id: ByteArray): Result<ProfilePublished> =
+    withContext(Dispatchers.IO) {
+        runCatching {
+            withSearchOutboxChange { RustBridge.withChats(opened) { it.publishConfirmedProfile(id) } }
+        }
+    }
 
 // Proves and publishes the saved draft; each attempt clears both confirmations, and success closes the dialog.
 private suspend fun prepareAndPublish(
     opened: Opened.Ready,
     state: PublishState,
+    review: ProfilePublicationReview,
 ) {
     val attested = state.adult
     state.adult = false
@@ -135,16 +161,12 @@ private suspend fun prepareAndPublish(
     state.failure = null
     state.published = null
     try {
-        if (!solveProof(opened, state, attested)) return
+        val id = confirmPublication(opened, state, review, attested) ?: return
+        if (!solveProof(opened, state, id)) return
         state.publishing = true
-        val result = withContext(Dispatchers.IO) {
-            runCatching {
-                withSearchOutboxChange {
-                    RustBridge.withChats(opened) { it.publishProfile(attested) }
-                }
-            }
+        publishConfirmed(opened, id).fold(state::completed) {
+            state.failure = publishError(it) to R.string.profile_retry_publish
         }
-        result.fold(state::completed) { state.failure = publishError(it) to R.string.profile_retry_publish }
     } finally {
         state.publishing = false
         state.cancelling = false
@@ -180,15 +202,15 @@ internal fun PublishSection(
         )
     }
     if (state.open) {
-        PublishDialog(state, scales, { loadDraft(opened) }) {
-            launchPublication(scope, state) { prepareAndPublish(opened, state) }
+        PublishDialog(state, scales, opened) { review ->
+            launchPublication(scope, state) { prepareAndPublish(opened, state, review) }
         }
     }
     val resumed = LocalResumedPublication.current
     LaunchedEffect(resumed) {
         resumed?.let { state.visibility.observed(it.currentVersion, it.hidden) }
     }
-    PendingPublicationCancel(opened, state.publishing, resumed?.currentVersion)
+    PendingPublicationCancel(opened, state.running, resumed?.currentVersion)
     val readback = state.published ?: resumed?.takeIf { it.currentVersion >= state.visibility.version }
     readback?.let { PublishedReadback(it, scales) }
 }

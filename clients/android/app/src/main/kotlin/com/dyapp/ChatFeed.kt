@@ -14,6 +14,7 @@ import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import uniffi.dyapp.ChatBlock
 import uniffi.dyapp.ChatMessage
@@ -75,10 +76,8 @@ internal class ChatFeed(internal val opened: Opened.Ready) {
         }
     }
 
-    fun resumePublication() {
-        val result = runCatching {
-            withSearchOutboxChange { RustBridge.withChats(opened) { it.resumeProfilePublication() } }
-        }.getOrNull() ?: return
+    suspend fun resumePublication() {
+        val result = resumeConfirmedPublication(opened) ?: return
         resumedPublication = result
         read()
     }
@@ -135,7 +134,6 @@ internal class ChatFeed(internal val opened: Opened.Ready) {
 // Removal waits on IO; disposing a screen does not release an in-flight native lease.
 private suspend fun ChatFeed.poll() {
     read()
-    resumePublication()
     while (true) {
         val received = runCatching { RustBridge.withChats(opened) { it.receive() } }
         if (received.isFailure && completeRevokedDevice(opened) != null) return
@@ -153,7 +151,10 @@ internal fun rememberChatFeed(opened: Opened.Ready): ChatFeed {
     LaunchedEffect(feed, owner) {
         owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
             // On IO the delay is real time, so Compose tests do not fast-forward this endless loop.
-            withContext(Dispatchers.IO) { feed.poll() }
+            withContext(Dispatchers.IO) {
+                launch { feed.resumePublication() }
+                feed.poll()
+            }
         }
     }
     return feed

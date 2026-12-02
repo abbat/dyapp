@@ -22,8 +22,10 @@ can prepare a proof step from a saved review only while that job ID, draft and v
 remain independent of profile content. Dispatch rechecks the saved review.
 `ChatSession.profile_publication_review()` captures the public fields and visibility for display.
 `confirm_profile_publication(review, attested)` saves that exact review and returns its job ID.
-`publish_confirmed_profile(id)` dispatches only the job selected by that ID. Adoption of these
-methods by the native clients is tracked in `dyapp-9iqw`.
+`publish_confirmed_profile(id)` dispatches only the job selected by that ID. Android displays the
+captured review and confirms it before starting proof. Foreground recovery runs saved proof
+batches apart from mailbox polling and calls the same ID-bound dispatch. Explicit proof
+cancellation retires that job while dispatch is still avoidable.
 Desktop explicit publication records the reviewed draft before opening the network and reuses
 an admitted job on explicit retry. The native mail catch-up pass also resumes qualifying jobs
 for the active identity under the same identity lease and session lock. Desktop profile views
