@@ -25,6 +25,37 @@ when the test fails. Do not create parallel `temp_*` helpers or ad hoc paths und
 system temporary directory.
 Native iOS CI compiles and runs these tests. macOS uses the shared Rust desktop tests.
 
+## Core and platform test fixtures
+
+unread text. Resolve tray/UI labels only on the detached notification thread: acquiring the tray
+lock while a Sessions lease is held can introduce a lock cycle through the main thread.
+
+Sticker manifests may repeat an image hash with different emoji labels. Recent-sticker lookup
+must match both hash and emoji within the PackID to preserve the selected fallback/accessibility label.
+
+Seed probes dial TCP and QUIC for a row's port. An unreachable/silent endpoint fixture must
+retain both TCP and UDP reservations through completion; dropping an ephemeral listener or
+reserving TCP alone lets another parallel test answer the probe.
+
+Timed receive fixtures must use a local wall time consistent with their staged HLC (derive it
+from the core timestamp or inject matching clocks). Mixing a live session HLC with a fixed historical
+wall time fails skew admission before reaching the behavior under test.
+`Store::draft_chat_text` proposes a timestamp without committing clock advancement. A trusted
+record-only fixture must choose ordering HLCs explicitly from stored messages; sequential draft
+calls or a later wall-clock read do not guarantee a later history position.
+Node acceptance keeps ordinary mailbox writes durable until recipient receipts, with slower retries.
+Submission tests compare prepared IDs/bytes; `Accepted` does not imply an empty outbox.
+
+Importer boundary tests use literal protocol byte limits and assert the specific rejection
+stage. Using the production limit in a fixture, or accepting a later digest/decoder failure,
+can hide a broken size guard; validate inclusive limits and each independent invalid operand.
+
+When extending private own-device peer state, carry the field value, HLC and MLS-authenticated
+sender device key through the atomic store merge and linked-device snapshot. Include its HLC
+when advancing the imported clock, validate text at codec/store/import boundaries, and test
+reordered equal-clock events and clears. Send private state only through own-device groups;
+a contact conversation must never receive it.
+
 ## Deterministic tests
 
 In Python SQLite fixtures, use `with closing(sqlite3.connect(path)) as db, db:` to
