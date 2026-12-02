@@ -69,6 +69,33 @@ class SearchTests {
         }
     }
 
+    @Test
+    fun employerFilterRemovesAndRestoresAProfileWithoutCompany() {
+        compose.skipNetworkEntry()
+        try {
+            compose.activateLocalNode()
+            TestPeer("employer-filter").use {
+                compose.onNodeWithTag("nav-search").performClick()
+                click("run-search")
+                checkLocalSample()
+                compose.onNodeWithTag("result-1").assertExists()
+
+                click("search-employer-same")
+                compose.onNodeWithTag("search-company").performScrollTo().performTextInput("Acme Corp")
+                click("run-search")
+                checkLocalSample()
+                compose.onNodeWithTag("result-1").assertDoesNotExist()
+
+                click("search-employer-exclude")
+                click("run-search")
+                checkLocalSample()
+                compose.onNodeWithTag("result-1").assertExists()
+            }
+        } finally {
+            forgetNetworks()
+        }
+    }
+
     // Checks the local node answered with a sample or a coverage result, not a missing-node failure.
     private fun checkLocalSample() {
         val status = searched()
