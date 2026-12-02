@@ -1008,6 +1008,11 @@ completion, verifies unchanged selection/active settings, and completes a curren
 positive control. Invalid-address results avoid network timing. This controls callback delivery;
 real API 37 permission-controller dialogs remain separate device acceptance.
 
+For SDK-jar compile probes, compile main/debug and `androidTest` as separate Kotlin modules.
+Use the main jar as a friend path and include the actual device-test helpers in the test module.
+Combining source sets can create false private/internal name conflicts. Existing Gradle output
+can omit test helpers and their Kotlin metadata.
+
 The modern permission lane also runs `LocalNetworkDialogTests` after restored-profile cleanup.
 AndroidX Test `SdkSuppress(minSdkVersion = 37)` gates the test class; setup separately requires target
 API 37. Setup and restoration retain checked synchronous preference commits, not unchecked KTX writes.
