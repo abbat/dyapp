@@ -256,8 +256,9 @@ the loopback node, compares both positive traffic values against the native sess
 and verifies unavailability after switching to an unused identity. The EN/RU cases render the
 production diagnostics with enlarged text and wait for Refresh to become enabled again.
 iOS exercises the localized Refresh button at Accessibility Medium and checks for a positive
-message-store byte measurement after refresh. A native binding test compares exact SQLite file
-sizes and checks unavailable traffic across a switch between two unused identities.
+message-store byte measurement. The English journey also displays both positive traffic values
+after publication. Native binding tests compare exact SQLite file sizes and verify that traffic
+produced by loopback search is unchanged on returning from an unused identity.
 
 The desktop peer-photo regression checks that cache admission produces fresh JPEGs and refuses
 malformed and oversized sources.

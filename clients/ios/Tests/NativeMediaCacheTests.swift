@@ -27,6 +27,46 @@ final class NativeMediaCacheTests: XCTestCase {
         }
     }
 
+    func testLoopbackTrafficStaysWithTheIdentityThatProducedIt() throws {
+        let root = try identitySlotTestRoot()
+        let store = IdentitySlotStore(root: root, legacyStore: .forSlot(UUID()))
+        let owner = try store.create()
+        let id = owner.slot.id.uuidString.lowercased()
+        let checker = try ConnectionCheck.forSlot(
+            registry: store.registry, id: id, expectedPeer: owner.peerId)
+        let rows = try checker.run(
+            draft: NetworkSettings(seeds: ["127.0.0.1:33445"], name: ""), waitMs: 30_000)
+        guard case .connected = try XCTUnwrap(rows.first) else {
+            return XCTFail("The loopback search node did not answer: \(rows)")
+        }
+        _ = try checker.activate()
+        let search = try ProfileSearcher.forSlot(
+            registry: store.registry, id: id, expectedPeer: owner.peerId)
+        _ = try search.searchSlot(
+            conditions: [], employer: searchEmployerFilter(mode: .any, text: ""), limit: 1)
+        let measured = try XCTUnwrap(
+            traffic(store, id: owner.slot.id, peer: owner.peerId))
+        XCTAssertGreaterThan(measured.received, 0)
+        XCTAssertGreaterThan(measured.sent, 0)
+
+        let other = try store.create()
+        XCTAssertNil(try traffic(store, id: other.slot.id, peer: other.peerId))
+        try store.select(.slot(owner.slot.id))
+        let restored = try XCTUnwrap(
+            traffic(store, id: owner.slot.id, peer: owner.peerId))
+        XCTAssertEqual(restored.received, measured.received)
+        XCTAssertEqual(restored.sent, measured.sent)
+    }
+
+    private func traffic(_ store: IdentitySlotStore, id: UUID, peer: String) throws
+        -> ClientTraffic?
+    {
+        try store.registry.openChats(
+            id: id.uuidString.lowercased(), expectedPeer: peer,
+            store: PlatformKeyStore.forSlot(id).requiringExistingKey()
+        ).clientTraffic()
+    }
+
     func testConfirmedClearPreservesBudgetPrivateNoteAndFavorite() throws {
         let root = try identitySlotTestRoot()
         let store = IdentitySlotStore(root: root, legacyStore: .forSlot(UUID()))

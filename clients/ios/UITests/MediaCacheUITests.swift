@@ -2,7 +2,8 @@ import XCTest
 
 extension ChatsUITests {
     func testClientDiagnosticsInEnglish() {
-        assertClientDiagnostics(language: "en", locale: "en_US", refreshLabel: "Refresh")
+        assertClientDiagnostics(
+            language: "en", locale: "en_US", refreshLabel: "Refresh", published: true)
     }
 
     func testClientDiagnosticsInRussian() {
@@ -12,17 +13,25 @@ extension ChatsUITests {
         )
     }
 
-    private func assertClientDiagnostics(language: String, locale: String, refreshLabel: String) {
+    private func assertClientDiagnostics(
+        language: String, locale: String, refreshLabel: String, published: Bool = false
+    ) {
         let app = XCUIApplication()
         app.launchArguments = [
             "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
             "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
             "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
         ]
-        app.launch()
-        createIdentity(app)
-        connectLocalNode(app)
-        app.navigationBars.buttons.firstMatch.tap()
+        if published {
+            launchPublishedOwner(app)
+            XCTAssertTrue(app.buttons["settings-open"].waitForExistence(timeout: 60))
+        } else {
+            app.launch()
+            createIdentity(app)
+            connectLocalNode(app)
+            app.navigationBars.buttons.firstMatch.tap()
+        }
+        defer { app.terminate() }
         openMediaCacheSettings(app)
 
         let refresh = reveal(app.buttons["diagnostics-refresh"], in: app, fullyVisible: true)
@@ -33,6 +42,12 @@ extension ChatsUITests {
         let storage = app.staticTexts["diagnostics.storage-bytes"]
         XCTAssertTrue(storage.waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertGreaterThan(UInt64(storage.label) ?? 0, 0)
+        if published {
+            for id in ["diagnostics.received-bytes", "diagnostics.sent-bytes"] {
+                let value = reveal(app.staticTexts[id], in: app, above: true)
+                XCTAssertGreaterThan(UInt64(value.label) ?? 0, 0)
+            }
+        }
     }
 
     func testMediaCacheBudgetAndClearInEnglish() {
