@@ -778,7 +778,8 @@ def prepare_ios(
         reports / "simulator-boot.log",
         timeout=180,
     )
-    if shared and os.environ.get("DYAPP_IOS_SHARD") == "conversations":
+    shard = os.environ.get("DYAPP_IOS_SHARD")
+    if shared and shard in ("chats", "conversations"):
         warm_simulator_app(products, reports, simulator)
     return test, simulator, destination
 

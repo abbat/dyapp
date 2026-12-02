@@ -41,7 +41,7 @@ final class LaunchTests: XCTestCase {
         let seeds = reveal(app.textViews["network-bootstrap"], in: app, fullyVisible: true)
         seeds.tap()
         let seed = "127.0.0.1:33445"
-        seeds.typeText(seed)
+        typeSlowly(seed, into: seeds)
         let entered = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "value == %@", seed), object: seeds)
         XCTAssertEqual(XCTWaiter.wait(for: [entered], timeout: 10), .completed)

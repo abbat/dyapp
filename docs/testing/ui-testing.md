@@ -2765,7 +2765,7 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   presents history in a sheet attached to the screen, keeping it open when form rows recycle.
   The Profile shard
   exports its search recovery screenshots to `ios-screen-evidence-profile`.
-  The conversations shard installs and launches the app once before XCTest to
+  The chats and conversations shards install and launch the app once before XCTest to
   warm up SpringBoard on its fresh simulator. Installation has a three-minute deadline.
 - iOS identity settings show the registry inventory when the selected key is unreadable, provided
   the inventory itself loads. If the removal review or visibility read fails, removal stays disabled.
