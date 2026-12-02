@@ -1,6 +1,24 @@
 use super::*;
 use dyapp_profile::MAX_FIELD_CHARS;
 
+#[tokio::test]
+async fn desktop_resume_after_cancellation_does_not_require_a_network() {
+    let dir = temp_dir();
+    let identity = Identity::try_generate().unwrap();
+    let device = Identity::try_generate().unwrap();
+    {
+        let store = open(&dir, &identity).unwrap();
+        let draft = store.prepare_profile_publication(&identity).unwrap();
+        reviewed_attempt(&store, &identity, &draft).unwrap();
+        let (id, _, _) = store.pending_profile_publication().unwrap().unwrap();
+        assert!(store.cancel_pending_profile_publication(id).unwrap());
+    }
+    assert_eq!(
+        resume_publication(&dir, &dir, &identity, &device).await,
+        Ok(())
+    );
+}
+
 #[test]
 fn retry_reuses_the_reviewed_publication_after_reopening_the_store() {
     let dir = temp_dir();
