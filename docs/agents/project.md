@@ -592,10 +592,8 @@ so the checkout can stay read-only. Success prints one `OK` line. Failure prints
 `FAIL`/`FIX`/`DETAILS` with selected diagnostics and a raw-log pointer; unknown
 output keeps its nonzero status and log pointer. The explicit first argument
 `--log-file PATH` appends the full output to that path instead.
-Agents run long checks in the background, wait for the completion notice instead of polling
-with `sleep`/`tail`, and read only the failing lines after `FAIL`. The original
-stage failure wins over a later stop failure; a failed stop also fails an otherwise successful
-stage.
+Follow the [background check rules](../../AGENTS.md#build--test). The original stage failure wins
+over a later stop failure. A failed stop also fails an otherwise successful stage.
 An orchestration timeout can leave its Docker container running: inspect the exact container before
 retrying, wait for its real exit and require complete artifacts. Keep the observer's exit status
 separate from the application's; reattach with `docker attach --no-stdin --sig-proxy=false` when
@@ -664,9 +662,6 @@ multiple stages: trailing stage names are currently ignored and do not establish
 - Plan client work with shared rules in Rust first, exposed through FFI before UI wiring
   ([ownership contract](../architecture/ffi-design.md#ownership-of-shared-logic)). Kotlin/Swift
   own presentation and required platform adapters; justify and agree exceptions before coding.
-- New and modified tests must follow the [deterministic testing rules](../testing/README.md#deterministic-tests).
-  Use completion/readiness callbacks and per-transition failure deadlines; derive UI positions
-  from current geometry. Sleeps and arbitrary waits are not synchronization.
 - Every changed file must reach zero baseline: fix all violations attributed to
   it and remove the resolved entries in the same commit. See the
   [shared practice rule](../development/practices.md#rules-shared-by-all-practices).
