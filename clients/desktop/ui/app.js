@@ -563,9 +563,15 @@ const showPendingCancellation = (view, call) => {
         cancelPending.disabled = true;
         const cancelled = await call('cancel_pending_publication', { id }).catch(() => false);
         if (!identityCurrent(generation)) return;
-        cancelPending.hidden = cancelled;
+        if (cancelled) {
+          cancelPending.hidden = true;
+        } else {
+          profileMessage('profile.cancelPendingPublicationFailed');
+          const current = await call('load_profile').catch(() => null);
+          if (!identityCurrent(generation)) return;
+          if (current) showPendingCancellation(current, call);
+        }
         cancelPending.disabled = false;
-        if (!cancelled) profileMessage('profile.cancelPendingPublicationFailed');
       }
     : null;
 };
