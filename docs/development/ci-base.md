@@ -197,163 +197,37 @@ unsafe-location listing remain data outputs for their report consumers.
 
 ## Jobs
 
-All jobs run directly on the runner, without Docker. Every check is a step of
-`tests/scripts/rust-check.sh`, the same script the dev image runs locally
-([Running locally](#running-locally)). All jobs set `CARGO_INCREMENTAL=0`,
-`CARGO_PROFILE_DEV_DEBUG=0`, `CXXFLAGS=-g0` and `RUST_BACKTRACE=1`. Each job begins with
-`tools/scripts/ci-setup.sh rust`, which retries pinned tool downloads on transient failures,
-including nonstandard HTTP errors from GitHub release assets, and:
-
-- installs the apt packages that mirror `tools/docker/Dockerfile.dev`: build tools, clang,
-  protobuf-compiler, libssl-dev, flake8, PyYAML and shellcheck;
-- installs Ruff 0.17.2 and isolated mypy 2.4.0 libraries/stubs through the shared checksum-verified
-  Python installers, using `tools/python-types/requirements.json` for the runner's Python ABI.
-  Each type-check dependency download allows at most three transport attempts with a fresh
-  60-second connection/read timeout. Only connection resets/timeouts and HTTP 408/500/502/503/504
-  retry; permanent HTTP, throttling and certificate failures remain errors. Failed responses close
-  before retry, and unchanged size/SHA-256 validation runs after transfer without retrying bad bytes;
-- copies `actionlint` 1.7.12 and `gitleaks` 8.30.1 out of their official images, pinned to the
-  digests `tools/docker/Dockerfile.dev` uses;
-- downloads the `typos` 1.50.3, `taplo` 0.10.0, `cargo-shear` 1.14.0, SwiftLint 0.65.1,
-  detekt 1.23.8, zizmor 1.30.1, age 1.3.2, Biome 2.6.3, rumdl 0.3.1, hadolint 2.15.1,
-  buf 1.75.0 and Hawk 0.1.17
-  release files and checks them against the sha256 sums
-  `tools/docker/Dockerfile.dev` uses (detekt runs on the runner's Java; the dev image installs
-  OpenJDK 21; `age` and `age-keygen` serve the real-age backup preflight test);
-- installs toolchain 1.99.0 with rustfmt, clippy and llvm-tools, and exports
-  `RUSTUP_TOOLCHAIN`.
-
-In the build job `taiki-e/install-action` then installs the pinned cargo-llvm-cov and
-cargo-deny. `Swatinem/rust-cache` caches the dependency builds per job; only `main` saves them
-(`save-if`), other branches restore the `main` copy. Cargo steps run online
-with `--locked`.
-
-Every action in every workflow, GitHub's own included, is pinned to a commit SHA with the release
-in a comment (`uses: owner/action@<sha> # v1.2.3`). Workflows without a job that writes default
-the token to `contents: read`.
-
-Dependabot (`.github/dependabot.yml`) opens version-update PRs weekly for GitHub Actions, Cargo
-(the root workspace, `clients/linux`, `clients/windows`, `tests/fuzz`), Gradle (`clients/android`) and the Dockerfiles in
-`tests/docker/` and `tools/docker/`. It waits 14 days after a release ([dependency age](code-quality.md#dependency-age)), groups minor and
-patch updates into one PR per ecosystem and moves all `libp2p*` crates in one PR, majors included. Cargo ignores
-libc 0.2.190 (`nix` fails to build for iOS against it), argon2 0.6+ (it needs blake2 0.11,
-while snow in libp2p noise still pins 0.10), and aes-gcm 0.11+ (snow and webrtc still require
-RustCrypto 0.10); the latter two introduce duplicates rejected by `cargo deny`. It also skips
-minor and major sysinfo updates: the Windows client reuses the version libp2p locks
-([ADR 0035](../decisions/0035-windows-free-disk-space.md)). Review these
-temporary ignores when the upstream dependencies move. Dependabot also applies these version
-ignores to security-update PRs for the excluded versions. A Gradle PR needs its
-[verification metadata](build.md#gradle-dependency-verification) regenerated. Vulnerability alerts and Dependabot
-security updates are enabled in the repository settings; eligible security PRs skip the schedule
-and the wait. GitHub secret scanning and repository push protection are also enabled. Push
-protection checks supported secret patterns before accepting a push; a contributor may bypass a
-block, which creates an alert. The local and CI `gitleaks` history scan below is a separate check.
+The [reusable core workflow](../../.github/workflows/ci-base.yml) defines the jobs and artifacts.
+[Runner setup](../../tools/scripts/ci-setup.sh) aligns native CI with the local dev image.
+Pinned tool downloads retry transient failures while checksum mismatches fail immediately.
+[Dependency update policy](code-quality.md#dependency-age) explains the cooldown.
 
 ### `quality` → **quality**
 
-This job runs on ubuntu-24.04 with a 60-minute timeout and a full-history checkout
-(`fetch-depth: 0`). After setup and a `cargo fetch` of every tracked `Cargo.lock` it runs
-`rust-check.sh quality`, which runs these checks in order:
-
-| Check | Command |
-|-------|---------|
-| Small batches | `tests/scripts/check-batches.py`: [A4](code-quality.md#small-batches), at most 400 changed text lines per commit or a justified `Large-Change:` trailer; JSON counts and exception reasons uploaded as `commit-batches`, including on failure |
-| Repository rules | `tests/scripts/check-repository.py`: whitespace, conflict markers, valid JSON/YAML, every workflow sets top-level `permissions:`, relative Markdown links and their anchors resolve, every file under `docs/` is reachable by links from `docs/README.md`, `AGENTS.md` at most 80 lines, [size budgets](code-quality.md#size-budgets), no tracker IDs, [commit messages](code-quality.md#commit-messages) |
-| Dependency age | `tests/scripts/check-dependency-age.py`: no crates.io version younger than 14 days in a tracked `Cargo.lock` ([dependency age](code-quality.md#dependency-age)) |
-| Advisory review dates | `tests/scripts/check-advisory-ignores.py`: every advisory ignore in `deny.toml` ends its reason in `review by YYYY-MM-DD (issue #N)`, every `osv-scanner.toml` entry has `ignoreUntil`, no date is more than 90 days ahead, and `.cargo/audit.toml` ignores exactly the `deny.toml` ids; expired dates do not fail here ([advisory ignores](code-quality.md#advisory-ignores)) |
-| Trigger list | `tests/scripts/triggers.py`: every glob of the [trigger list](code-quality.md#trigger-list) matches a tracked file |
-| Docs with the code | `tests/scripts/docs-sync.py`: commits since the push or PR base that change a config key, CLI flag, public API or Make target also change `docs/` ([rules](code-quality.md#docs-change-with-the-code)) |
-| Workflow lint | `actionlint` |
-| Workflow security | `zizmor --offline .github`: template injection, persisted checkout credentials, excessive permissions and the other offline audits; settings in `.github/zizmor.yml` |
-| Secret scan | `gitleaks git --redact --verbose` (redacted finding locations reach bounded diagnostics): the whole git history; known false positives in `.gitleaksignore`, or `gitleaks:allow` on the line; lockfile `libcrux-secrets` dependency-name matches use exact commit/path/line fingerprints, including macOS |
-| Spelling | `typos`: the tracked source tree; allowed words in `_typos.toml` |
-| TOML format | `taplo fmt --check`: every `*.toml`, style in `.taplo.toml` (4-space indent, 100 columns) |
-| Web lint | `biome check --error-on-warnings clients/desktop clients/android/prototype`: JavaScript, HTML and CSS lint and formatting; rules in `biome.jsonc` ([linting](linting.md#web-biomejsonc)) |
-| Markdown lint | `rumdl check .`; rules in `.rumdl.toml` ([linting](linting.md#markdown-rumdltoml)) |
-| Dockerfile lint | `hadolint tools/docker/Dockerfile.* tests/docker/Dockerfile.*`; rules in `.hadolint.yaml` ([linting](linting.md#dockerfiles-hadolintyaml)) |
-| Protobuf lint | `buf lint proto`; rules in `proto/buf.yaml` ([linting](linting.md#protobuf-protobufyaml)) |
-| Shell lint | `shellcheck tests/scripts/*.sh tools/scripts/*.sh tools/build-scripts/*.sh` |
-| Python tests | `python3 -m unittest discover -s tests` |
-| Python lint | `rust-check.sh python-check`: Ruff format, flake8, strict mypy for every source/local stub, and exact `noqa` validation |
-| Swift lint and format | SwiftLint strict plus `tests/scripts/swift-format.sh lint` (pinned official formatter container on CI) |
-| Kotlin lint | detekt CLI: `--config detekt.yml --input clients/android --build-upon-default-config` |
-| Format | Cargo fmt for workspace, native and tool manifests; `desktop-rust-format.py check` explicitly checks the shared desktop Rust reached through `include!` |
-| Unused dependencies | `rust-check.sh unused-dependencies`: `cargo shear` from the directory of every tracked `Cargo.lock`, with normal, dev and build dependencies checked against the imports; a false positive goes to `[package.metadata.cargo-shear] ignored` |
-| Lint | `check-rust-complexity.py`: strict all-feature/all-target workspace Clippy, 15/50/5 function limits with exact shrinking legacy budgets; `missing_docs` is denied ([B9](code-quality.md#public-api-documentation)). Raw metadata, diagnostics and parser reports stay under `build/complexity/`. `COMPLEXITY_BASE` binds budget changes to the push or PR base. |
-| Explicit panic budgets | `tests/scripts/check-panics.py`: [B8](code-quality.md#explicit-panic-budgets), non-test workspace Clippy `unwrap_used`/`expect_used`/`panic` and `arithmetic_side_effects` counts; JSON artifact `panic-budgets` when the checker ran |
-| Direct clock reads | `tests/scripts/check-clock.py`: bootstrap production code reads time through `rust/bootstrap/src/clock.rs`; per-file budgets of `Instant::now`/`SystemTime::now`/`Utc::now` outside test modules may only shrink |
-| Untrusted input inventory | `tests/scripts/check-untrusted-inputs.py`: every scanned decoder, P2P event, Tauri command and UniFFI byte/string input has a current guard row in `docs/security/untrusted-inputs.csv`; stale rows and removed guards fail ([contract](../security/threat-model.md#input-inventory)) |
-| Rust API docs | `RUSTDOCFLAGS='-D warnings' cargo doc --workspace --all-features --locked --no-deps` |
-
-Quality/security commands use the [shared output contract](code-quality.md#check-output):
-one `OK` per command or `FAIL`/`FIX`/`DETAILS`, with full raw command logs uploaded
-as `quality-check-output` / `core-check-output` from `build/rust-check-output`. The quality job also uploads the Hawk JSON report and
-compiler log as `unused-public-apis`; the shared `unused-public` stage rejects new unclassified
-public APIs and stale annotations without removing retained core code.
-Existing JSON budget/artifact schemas remain unchanged. Database revision output from the
-local offline security setup is kept in its raw log.
-
-`quality` does not execute Rust test binaries: Hawk compiles test and doctest targets for
-analysis, while `core` runs the tests. Locally `make test` executes them.
+The [quality stage](../../tests/scripts/rust-check.sh) applies repository and language checks
+to the hosted build. Full history is needed for the secret scan and commit-range gates.
+Hawk compiles test and doctest targets for public API analysis. The core build executes
+the test binaries. See the [output contract](code-quality.md#check-output) for diagnostics.
 
 ### `core` → **build**
 
-This job runs on ubuntu-24.04 with a 60-minute timeout and a full-history checkout
-(`fetch-depth: 0`, for the changed-line coverage diff). Setup installs cargo-llvm-cov 0.9.1,
-cargo-deny 0.20.2 and cargo-nextest 0.9.148. The instrumented target (without debuginfo) fits the
-runner's free disk, so there is no `free disk` step: deleting the preinstalled SDKs took about 5
-minutes.
-
-The workspace is compiled **once**, with coverage instrumentation. The `cov-*` steps and
-`network` re-derive the same environment from `cargo llvm-cov show-env`, with target dir
-`build/llvm-cov-target`, which is also the directory rust-cache keeps. `cov-build` builds with
-`cargo test --no-run`, which has the same unit graph as `cargo test`, so the test step rebuilds
-nothing.
-
-| Step | `rust-check.sh` step | What it runs |
-|------|----------------------|--------------|
-| build | `cov-build` | `cargo llvm-cov clean --workspace`; `cargo test --workspace --all-features --locked --no-run` |
-| tests | `cov-test` | `cargo nextest run` and `cargo test --doc` on that build; [flaky tests](../testing/README.md#flaky-tests) |
-| coverage | `cov-report` | `cargo llvm-cov report` → `build/coverage/coverage.{json,lcov,txt}` + `check_coverage.py` with `COVERAGE_BASE` = the PR base or `github.event.before` (gate: [Coverage policy](../testing/README.md#coverage-policy)) |
-| coverage upload (`if: always()`) | — | `upload-artifact`: artifact **`rust-workspace-coverage`**; `if-no-files-found: error` |
-| deny | `security` | `cargo deny --locked --manifest-path <manifest> --config deny.toml check advisories bans licenses sources` for every tracked `Cargo.lock`; it fetches the advisory DB at run time |
-| network | `network` | reuses `dyapp-bootstrap`'s `dyappd`, also the client, from the build step (`cargo test` builds it for the bootstrap integration tests). `network-test.py --local` then starts three `dyappd` processes on TCP and QUIC `127.0.0.1:7071`–`:7073`, each with its own storage and its listen addresses as external (`DYAPPD_LISTEN`, `DYAPPD_EXTERNAL`, `DYAPPD_STORAGE_DIR`); the second and third use the first as seed, the third allows 5 requests per second. Through the client commands it checks `info`, publishes a signed profile over TCP and reads it back over QUIC, expects `STALE` on replay, checks that the stores are independent, the mailbox round trip and that a watching fetch gets the next envelope pushed; then that a DHT lookup through the third node finds all three, that every replica holder serves the profile, that an ack on one mailbox replica node clears the envelope on all of them, that an envelope put to one replica node reaches another after a watching fetch there, that a flood of 15 gets on the third node gets the burst answered and the rest `RATE_LIMITED`, and, after stopping the second node, that new replicas skip it. It also checks the deny list (a listed mailbox and IP group refused after SIGHUP, the first node's shared list received by the third), that restarted nodes keep their peer ID and that SIGHUP's `node state` line shows nothing pending once the nodes idle |
-
-`core` does not run a release build; `make build` runs `tools/scripts/build-rust.sh`
-(`cargo build --release`).
-
-**Scope:** build and test Cargo steps use `--workspace`, which covers all 8 crates (`bootstrap`,
-`client`, `ffi`, `identity`, `messaging`, `p2p-net`, `profile`, `video`). Dependency checks also
-enumerate the separate Linux, macOS, Windows, fuzz and rust-functions lockfiles.
-
-**Freshness:** in CI, `deny` fetches the current advisory DB. The local dev image instead uses
-the snapshot taken when the image was built, offline with `--frozen`. `cargo audit --file` covers
-the same tracked inventory in `security.yml` ([ci-matrix.md](ci-matrix.md#other-workflows)).
+The coverage and network stages share one instrumented build. The target fits on the runner
+without deleting its preinstalled SDKs. The [coverage policy](../testing/README.md#coverage-policy)
+describes the changed-line gate. In CI the dependency check fetches the current advisory database.
+The local dev image uses its offline snapshot. See the
+[dependency checks](code-quality.md#dependency-checks-cargo-deny).
 
 ### `mutants` → **mutants**
 
-Practice B2 ([mutation testing](../testing/README.md#mutation-testing)). This job runs on
-ubuntu-24.04 with a 120-minute timeout and a full-history checkout. Setup installs
-cargo-mutants 27.1.0. Step `mutants` runs `rust-check.sh mutants` with `MUTANTS_BASE` = the PR
-base or `github.event.before` (`origin/main` when that commit is absent): every mutant in the changed Rust code must be caught. Artifact
-**`mutants-diff`** (`if: always()`) keeps the diff and the outcome lists. The weekly full run is
-`mutants.yml` ([ci-matrix.md](ci-matrix.md#other-workflows)). Its 32 shards use deterministic
-round-robin assignment to distribute slow packages across runners, with at most four simultaneous
-shards so a full campaign cannot occupy all ordinary CI capacity. Each shard retains two workers,
-the six-hour job limit and `rust-build` setup without unrelated quality-tool downloads.
-All shards still contribute to the unchanged aggregate score and invariant gates.
+The push and PR gate covers changed Rust code. The weekly campaign distributes the full suite
+across a bounded number of runners so ordinary CI retains capacity. See the
+[mutation testing policy](../testing/README.md#mutation-testing).
 
 ### `fuzz` → **fuzz**
 
-Practice B4 ([fuzzing](../testing/README.md#fuzzing)). This job runs on ubuntu-24.04 with a
-45-minute timeout, covering the sequential one-minute targets and compilation headroom. Both push
-and nightly fuzz jobs use `rust-build` setup, retaining compiler,
-linker and build libraries without downloading unrelated quality/UI tools. The separate pinned
-setup installs cargo-fuzz 0.13.2; rust-cache keeps `build/fuzz`. Step `fuzz`
-runs `rust-check.sh fuzz`: every target for 60 seconds, its saved corpus first. On failure the
-artifact **`fuzz-crashes`** keeps the crash inputs and the raw check logs. The nightly hour per target is `fuzz.yml`;
-its matrix is tested for exact equality with the targets declared in `tests/fuzz/Cargo.toml`
-([ci-matrix.md](ci-matrix.md#other-workflows)).
+The short push and PR run exercises the saved corpus. The nightly matrix is checked against
+the targets declared in [the fuzz manifest](../../tests/fuzz/Cargo.toml). See the
+[fuzzing policy](../testing/README.md#fuzzing).
 
 ## What is not here
 

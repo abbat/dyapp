@@ -26,34 +26,9 @@ dev Docker container without compiling code. Kotlin lint/format, Protobuf lint/f
 
 ## Where each linter runs
 
-| Language | Tool | Config | Quality container / CI `quality` | Other CI | Status |
-|----------|------|--------|-----------------------------------|----------|--------|
-| Rust | `cargo fmt`, `cargo clippy` | built-in defaults (no `rustfmt.toml`); Cargo `[lints]` for [unsafe](code-quality.md#unsafe-policy), docs and suppression policy | yes | `codeql.yml` (clippy, see below) | enforced |
-| Python | flake8; Ruff format 0.17.2; mypy 2.4.0 | `.flake8`, `.ruff.toml`, `.mypy.ini` | yes, on `tools tests` | `python-lint.yml`: shared Python stage | enforced |
-| GitHub Actions | actionlint | none | yes | — | enforced |
-| GitHub Actions security | zizmor (offline audits) | `.github/zizmor.yml` | yes | — | enforced |
-| Shell | ShellCheck on `tests/scripts/*.sh`, `tools/scripts/*.sh`, `tools/build-scripts/*.sh` | none (defaults) | yes | — | enforced |
-| Secrets | gitleaks on the git history | `.gitleaksignore` | yes | — | enforced |
-| Commit messages, tracker IDs | `tests/scripts/check-repository.py` ([rules](code-quality.md#commit-messages)) | `BASELINE` in the script | yes | — | enforced after the baseline commit |
-| Source file size | `tests/scripts/check-repository.py` ([rules](code-quality.md#size-budgets)) | `[size]` in `tests/scripts/baselines.toml` | yes | — | 1000 lines; older files budgeted |
-| Untrusted input entry points | `tests/scripts/check-untrusted-inputs.py` ([inventory](../security/threat-model.md#input-inventory)) | `docs/security/untrusted-inputs.csv` | yes | — | enforced; missing inputs, stale rows and removed guards fail |
-| Trigger list | `tests/scripts/triggers.py` ([rules](code-quality.md#trigger-list)) | `tests/scripts/triggers.toml` | yes | — | enforced: every glob matches a tracked file |
-| Docs with the code | `tests/scripts/docs-sync.py` ([rules](code-quality.md#docs-change-with-the-code)) | `RULES` in the script | yes | — | enforced: commits since the push or PR base |
-| Spelling | typos on the source tree | `_typos.toml` | yes | — | enforced |
-| TOML | `taplo fmt --check` | `.taplo.toml` | yes | — | enforced |
-| Cargo dependencies | cargo-shear (unused dependencies in every tracked Cargo workspace) | `[package.metadata.cargo-shear]` | yes | — | enforced |
-| Swift (iOS only) | SwiftLint 0.65.1 and strict swift-format from pinned Swift 6.4.0 | `.swiftlint.yml`, `.swift-format` | yes | — | enforced; three SourceKit rules are skipped on Linux |
-| Kotlin | detekt and detekt-formatting 1.23.8 on Android | `detekt.yml`, `detekt-baseline.xml`, `.editorconfig` | yes | Gradle `detekt`, `check` and app `preBuild` | enforced; empty baseline |
-| Shared translations | stdlib Python generator (`--check`) | `i18n/catalogue.json`, language dictionaries | yes | committed native resources | Android/desktop/Apple enforced |
-| Desktop UI JavaScript types | TypeScript 7.0.2 (`checkJs`, strict, no emit) | `rust-check.sh web-check` | yes | — | enforced |
-| JavaScript, HTML, CSS | Biome 2.6.3 (`biome check` on desktop and Android prototype) | `biome.jsonc` | yes | — | enforced; lint and formatting |
-| Markdown | rumdl 0.3.1 (`rumdl check .`) | `.rumdl.toml` | yes | — | enforced; `.beads/` excluded |
-| Dockerfiles | hadolint 2.15.1 on `tools/docker`, `tests/docker` | `.hadolint.yaml` | yes | — | enforced |
-| Protobuf | `buf lint` and `buf format` 1.75.0 on `proto` | `proto/buf.yaml` | yes | — | enforced; `STANDARD` lint and canonical formatting |
-
-The quality checks are `tests/scripts/rust-check.sh quality`, run in the dev container by `make quality` (also `make lint`,
-`make check`, `tests/scripts/check-quality.sh`) and directly on the runner by CI job `ci / core / quality`. Git hooks run only
-the fast staged checks, see [code-quality.md](code-quality.md#git-hooks).
+Use [the quality script](../../tests/scripts/rust-check.sh) for lint stages and
+[the workflow inventory](ci-matrix.md) for CI entry points.
+The [fast staged hooks](code-quality.md#git-hooks) cover a subset of the full check.
 
 ## Rust
 
