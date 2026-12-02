@@ -35,11 +35,11 @@ pub use chats::{
     ChatMediaCacheError, ChatMediaCacheResult, ChatMediaCacheSettings, ChatMessage, ChatNotice,
     ChatPhoto, ChatPhotoDownload, ChatPreviewBody, ChatRevocation, ChatRow, ChatSession, ChatState,
     ChatSticker, ChatStickerFrame, ChatStickerImage, ChatSubmission, ChatThread, ContactNoteError,
-    ContactVerificationState, FavoriteError, ProfileViewOpening, ReceivedProfileView,
-    RecentStickerPickerEntry, RecentStickerPickerPage, SavedStickerFrame, SavedStickerPackEntry,
-    SavedStickerPackImport, SavedStickerPackPage, SavedStickerPackState, SavedStickerPickerPage,
-    StickerPackSaveAction, StickerPackSaveAttempt, StickerPackSaveControl, StickerPackSaveFailure,
-    StickerPackSaveState, StickerPackSaveStatus, StickerPickerEntry,
+    ContactVerificationState, FavoriteError, ProfilePublicationReview, ProfileViewOpening,
+    ReceivedProfileView, RecentStickerPickerEntry, RecentStickerPickerPage, SavedStickerFrame,
+    SavedStickerPackEntry, SavedStickerPackImport, SavedStickerPackPage, SavedStickerPackState,
+    SavedStickerPickerPage, StickerPackSaveAction, StickerPackSaveAttempt, StickerPackSaveControl,
+    StickerPackSaveFailure, StickerPackSaveState, StickerPackSaveStatus, StickerPickerEntry,
 };
 #[cfg(feature = "ios-ui-fixtures")]
 mod ios_ui_fixtures;

@@ -18,8 +18,12 @@ The Android profile editor offers cancellation when the current identity has a c
 publication ID. The core confirms cancellation only before the dispatch record exists. The store allocates the
 publication ID and atomically checks the reviewed snapshot before admitting the job. The store
 can prepare a proof step from a saved review only while that job ID, draft and visibility match.
-Proof cursor commits remain independent of profile content. Dispatch rechecks the saved review.
-Client admission before the first proof step is tracked in `dyapp-9iqw`.
+`ProfileSolve.run_saved_step(id)` uses this check for each persisted batch. Proof cursor commits
+remain independent of profile content. Dispatch rechecks the saved review.
+`ChatSession.profile_publication_review()` captures the public fields and visibility for display.
+`confirm_profile_publication(review, attested)` saves that exact review and returns its job ID.
+`publish_confirmed_profile(id)` dispatches only the job selected by that ID. Adoption of these
+methods by the native clients is tracked in `dyapp-9iqw`.
 Desktop explicit publication records the reviewed draft before opening the network and reuses
 an admitted job on explicit retry. The native mail catch-up pass also resumes qualifying jobs
 for the active identity under the same identity lease and session lock. Desktop profile views

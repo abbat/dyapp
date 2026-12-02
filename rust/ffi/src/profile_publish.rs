@@ -4,7 +4,8 @@ use crate::profile_draft::database;
 use crate::slot_operation::SlotWorker;
 use crate::{load_profile_draft, CoreError, IdentityKey, MobileIdentityRegistry};
 use dyapp_client::publish::{self, Block, WORK_STEP_TRIES};
-use dyapp_client::store::Store;
+use dyapp_client::store::{ProfileWork, Store};
+use dyapp_identity::Identity;
 use dyapp_profile::{CivilDate, Profile};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -74,6 +75,36 @@ pub struct ProfileSolve {
     binding: Option<SlotWorker>,
 }
 
+enum ProofAdmission {
+    Attestation(bool),
+    Saved([u8; 16]),
+}
+
+impl ProofAdmission {
+    fn prepare(
+        self,
+        store: &Store,
+        identity: &Identity,
+        bits: u32,
+    ) -> Result<ProfileWork, CoreError> {
+        let today = today()?;
+        match self {
+            Self::Attestation(attested) => store.prepare_eligible_profile_work(
+                identity,
+                bits,
+                WORK_STEP_TRIES,
+                attested,
+                today,
+            ),
+            Self::Saved(id) => {
+                store.prepare_reviewed_profile_work(identity, id, bits, WORK_STEP_TRIES, today)
+            }
+        }
+        .map_err(|error| CoreError::Failed(error.to_string()))?
+        .map_err(|block| CoreError::Failed(format!("blocked: {}", block_code(block))))
+    }
+}
+
 #[uniffi::export]
 impl ProfileSolve {
     /// Prepare proof work for this identity without changing its saved draft.
@@ -111,7 +142,24 @@ impl ProfileSolve {
     /// Returns an error if locking, opening or reading the draft, checking the
     /// current UTC date, or persisting progress fails, or the publish gate blocks it.
     pub fn run_step(&self, attested: bool) -> Result<ProfileWorkStep, CoreError> {
-        self.step(attested, dyapp_profile::required_pow_bits())
+        self.step(
+            ProofAdmission::Attestation(attested),
+            dyapp_profile::required_pow_bits(),
+        )
+    }
+
+    /// Continue proof for the matching saved review, even in a fresh process.
+    ///
+    /// # Errors
+    /// Returns an invalid ID, superseded review, or the same errors as `run_step`.
+    pub fn run_saved_step(&self, id: Vec<u8>) -> Result<ProfileWorkStep, CoreError> {
+        let id = id
+            .try_into()
+            .map_err(|_| CoreError::Failed("invalidPublicationId".into()))?;
+        self.step(
+            ProofAdmission::Saved(id),
+            dyapp_profile::required_pow_bits(),
+        )
     }
 
     /// Request cancellation; the current short step finishes and saves before stopping.
@@ -136,7 +184,7 @@ impl ProfileSolve {
         }))
     }
 
-    fn step(&self, attested: bool, bits: u32) -> Result<ProfileWorkStep, CoreError> {
+    fn step(&self, admission: ProofAdmission, bits: u32) -> Result<ProfileWorkStep, CoreError> {
         let _operation = self
             .binding
             .as_ref()
@@ -159,16 +207,7 @@ impl ProfileSolve {
                 next_nonce: status.next_nonce,
             });
         }
-        let work = store
-            .prepare_eligible_profile_work(
-                &self.key.identity,
-                bits,
-                WORK_STEP_TRIES,
-                attested,
-                today()?,
-            )
-            .map_err(|error| CoreError::Failed(error.to_string()))?
-            .map_err(|block| CoreError::Failed(format!("blocked: {}", block_code(block))))?;
+        let work = admission.prepare(&store, &self.key.identity, bits)?;
         let progress = store
             .commit_profile_work(&work)
             .map_err(|error| CoreError::Failed(error.to_string()))?;
@@ -249,11 +288,11 @@ mod tests {
         .unwrap();
         let first = ProfileSolve::new(dir.clone(), key.clone()).unwrap();
         // A 257-bit target is impossible for a 256-bit hash, independently of timing/key luck.
-        let step = first.step(true, 257).unwrap();
+        let step = first.step(ProofAdmission::Attestation(true), 257).unwrap();
         assert!(!step.solved);
         assert!(step.next_nonce > 0);
         first.cancel();
-        let stopped = first.step(true, 257).unwrap();
+        let stopped = first.step(ProofAdmission::Attestation(true), 257).unwrap();
         assert!(stopped.cancelled);
         assert_eq!(stopped.next_nonce, step.next_nonce);
         let stored = Store::open(&Path::new(&dir).join("client.db"), &key.identity)
@@ -267,11 +306,13 @@ mod tests {
         );
 
         let resumed = ProfileSolve::new(dir, key).unwrap();
-        let progress = resumed.step(true, 257).unwrap();
+        let progress = resumed
+            .step(ProofAdmission::Attestation(true), 257)
+            .unwrap();
         assert!(progress.next_nonce > step.next_nonce);
         assert!(!progress.solved);
         // A different target uses its own proof/cursor, not the previous search's pending nonce.
-        let ready = resumed.step(true, 0).unwrap();
+        let ready = resumed.step(ProofAdmission::Attestation(true), 0).unwrap();
         assert!(ready.solved);
         assert_eq!(ready.next_nonce, 0);
     }

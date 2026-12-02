@@ -45,7 +45,7 @@ fn reviewed_proof_resumes_and_refuses_a_cancelled_or_changed_draft() {
     let mut store = Store::open(&path, &identity).unwrap();
     let review = store.prepare_profile_publication(&identity).unwrap();
     let id = store
-        .record_reviewed_profile_publication(&review)
+        .confirm_profile_publication_review(&review)
         .unwrap()
         .unwrap();
     let step = |store: &Store| store.prepare_reviewed_profile_work(&identity, id, 257, 2, today);
@@ -56,13 +56,24 @@ fn reviewed_proof_resumes_and_refuses_a_cancelled_or_changed_draft() {
     let mut store = Store::open(&path, &identity).unwrap();
     let work = step(&store).unwrap().unwrap();
     assert_eq!(store.commit_profile_work(&work).unwrap().next_nonce, 4);
+    assert_eq!(
+        store.confirm_profile_publication_review(&review).unwrap(),
+        Some(id)
+    );
     store
         .update_profile_draft(|draft| {
             draft.about = "unreviewed edit".into();
             Ok(())
         })
         .unwrap();
-    assert!(matches!(step(&store), Err(Error::ProfileCompletionSuperseded)));
+    assert_eq!(
+        store.confirm_profile_publication_review(&review).unwrap(),
+        None
+    );
+    assert!(matches!(
+        step(&store),
+        Err(Error::ProfileCompletionSuperseded)
+    ));
     store
         .update_profile_draft(|draft| {
             draft.about.clear();
@@ -71,7 +82,10 @@ fn reviewed_proof_resumes_and_refuses_a_cancelled_or_changed_draft() {
         .unwrap();
     assert!(step(&store).unwrap().is_ok());
     assert!(store.cancel_pending_profile_publication(id).unwrap());
-    assert!(matches!(step(&store), Err(Error::ProfileCompletionSuperseded)));
+    assert!(matches!(
+        step(&store),
+        Err(Error::ProfileCompletionSuperseded)
+    ));
 }
 
 #[test]

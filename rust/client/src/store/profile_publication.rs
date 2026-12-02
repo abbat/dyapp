@@ -176,6 +176,42 @@ impl Store {
         Ok(prepared)
     }
 
+    /// Confirm the displayed review before proof begins, or reuse its existing pending job.
+    ///
+    /// Proof and cursor progress can advance between display and confirmation. Any other change
+    /// rejects the review. An unresolved dispatch keeps ownership until reconciled.
+    ///
+    /// # Errors
+    /// Returns wrong identity, randomness or storage errors. Returns `None` if superseded.
+    pub fn confirm_profile_publication_review(
+        &self,
+        review: &ProfilePublication,
+    ) -> Result<Option<[u8; 16]>, Error> {
+        if review.owner != self.owner_peer_id {
+            return Err(Error::WrongIdentity);
+        }
+        let transaction = Transaction::new_unchecked(&self.db, TransactionBehavior::Immediate)?;
+        let current = self.profile_publication_snapshot()?;
+        if review.hidden != current.hidden || !same_review(&review.request, &current.request) {
+            return Ok(None);
+        }
+        match self.pending_profile_publication()? {
+            Some((id, request, hidden))
+                if hidden == current.hidden && same_review(&request, &current.request) =>
+            {
+                return Ok(Some(id));
+            }
+            Some((id, _, _)) if !self.cancel_pending_profile_publication(id)? => return Ok(None),
+            _ => {}
+        }
+        let mut id = [0; 16];
+        getrandom::fill(&mut id).map_err(|_| Error::Random)?;
+        let inserted =
+            self.save_pending_profile_publication(id, &current.request, current.hidden)?;
+        transaction.commit()?;
+        Ok(inserted.then_some(id))
+    }
+
     /// Allocate an ID and persist the exact reviewed snapshot if it is still current.
     ///
     /// # Errors

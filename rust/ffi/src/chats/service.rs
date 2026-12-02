@@ -15,7 +15,7 @@ use dyapp_client::{
 };
 
 impl ChatSession {
-    fn publish_prepared_profile(
+    pub(super) fn publish_prepared_profile(
         &self,
         session: &mut Session,
         attempt: dyapp_client::store::ProfilePublication,
