@@ -68,6 +68,20 @@ fn whitespace_and_controls_form_one_readable_line_without_mutating_history() {
 }
 
 #[test]
+fn legacy_controls_are_absent_from_the_list_projection() {
+    let source = "left\u{202e}right\u{2069} e\u{0301}";
+    let row = row(source);
+    assert_eq!(
+        for_row(&row).body,
+        ChatPreviewBody::Text {
+            text: "leftright \u{e9}".into()
+        }
+    );
+    let original = row.last_message.unwrap().current.text.unwrap();
+    assert_eq!(original, source.as_bytes());
+}
+
+#[test]
 fn emoji_and_combining_sequences_are_never_split_at_the_grapheme_limit() {
     let emoji = "👩🏽‍🚀";
     let accent = "e\u{301}";

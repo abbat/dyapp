@@ -3,7 +3,7 @@
 use super::{failed, ChatLikes, ChatSession, ChatSubmission};
 use crate::profile_network::{active_network, connect_at, on_network_stack};
 use crate::CoreError;
-use dyapp_client::chat::{PeerChange, MAX_TEXT_BYTES};
+use dyapp_client::chat::PeerChange;
 use dyapp_client::message_actions::{self, Kind, Source};
 use dyapp_client::session::Session;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -130,9 +130,7 @@ impl ChatSession {
         message_id: Vec<u8>,
         text: String,
     ) -> Result<ChatSubmission, CoreError> {
-        if text.is_empty() || text.len() > MAX_TEXT_BYTES {
-            return Err(code("invalidText"));
-        }
+        let text = dyapp_client::chat_text::for_send(&text).ok_or_else(|| code("invalidText"))?;
         self.operate(&peer_id, &group_id, &message_id, Some(&text))
     }
 

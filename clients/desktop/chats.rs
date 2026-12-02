@@ -233,9 +233,7 @@ pub(crate) async fn send_text(
     if peer_id == identity.peer_id() {
         return Err("ownPeer".into());
     }
-    if text.is_empty() || text.len() > dyapp_client::chat::MAX_TEXT_BYTES {
-        return Err("invalidText".into());
-    }
+    let text = dyapp_client::chat_text::for_send(text).ok_or("invalidText")?;
     let store = open(dir, identity)?;
     if store.blocked(peer_id).map_err(|e| e.to_string())? {
         return Err("blocked".into());

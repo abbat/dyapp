@@ -65,9 +65,11 @@ pub fn body(row: &ChatRow) -> Preview {
     let text = message
         .and_then(|message| message.current.text.as_deref())
         .and_then(|text| std::str::from_utf8(text).ok());
-    text.map_or(Preview::Empty, |text| {
-        Preview::Text(text.chars().take(TEXT_CHARS).collect())
-    })
+    text.map(crate::chat_text::visible)
+        .filter(|text| !text.is_empty())
+        .map_or(Preview::Empty, |text| {
+            Preview::Text(text.chars().take(TEXT_CHARS).collect())
+        })
 }
 
 /// Select allowed additions from eligible (already unmuted/unblocked) rows in core newest-first order.

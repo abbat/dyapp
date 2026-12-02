@@ -1325,6 +1325,8 @@ dependencies = [
  "dyapp-profile",
  "dyapp-test-support",
  "getrandom 0.4.3",
+ "icu_normalizer",
+ "icu_properties",
  "idna",
  "image",
  "image-webp",

@@ -185,7 +185,8 @@ impl From<ChatMessage> for MessageView {
         let text = message
             .current
             .text
-            .map(|bytes| String::from_utf8_lossy(&bytes).into_owned());
+            .as_deref()
+            .map(dyapp_client::chat_text::display);
         let (link_hosts, shared_peer) = if message.current.deleted {
             (Vec::new(), None)
         } else {

@@ -48,8 +48,11 @@ fn text(messages: &[ChatMessage], source: Source<'_>, id: [u8; 16]) -> Option<Ve
                 && message.key.id == id
                 && !message.current.deleted
         })
-        .and_then(|message| message.current.text.clone())
+        .and_then(|message| message.current.text.as_deref())
+        .filter(|text| text.len() <= MAX_TEXT_BYTES)
+        .map(crate::chat_text::display)
         .filter(|text| !text.is_empty() && text.len() <= MAX_TEXT_BYTES)
+        .map(String::into_bytes)
 }
 
 /// Read a frozen current text after source visibility and target-chat checks.

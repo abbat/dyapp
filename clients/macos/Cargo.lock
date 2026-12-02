@@ -1599,6 +1599,8 @@ dependencies = [
  "dyapp-p2p-net",
  "dyapp-profile",
  "getrandom 0.4.3",
+ "icu_normalizer",
+ "icu_properties",
  "idna",
  "image",
  "image-webp",

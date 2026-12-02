@@ -154,6 +154,14 @@ The first own text to a peer with no group runs `chat::invite` with the peer's v
 KeyPackages, then stages the text in the same epoch; the Welcome and the text share one outbox
 commit. Retries reuse the staged bytes, as for every chat write.
 
+## Plain-text messages
+
+The shared core cleans new text and edits before sending. Chat rows, history, notifications,
+copy and forwarding use the same presentation of legacy text. The core drops hidden formatting
+and private-use characters, normalizes to NFC and retains at most four combining marks after
+each base. It preserves line breaks, tabs, interior shaping joiners and ordinary emoji variation
+selectors. A submission must still contain visible text and fit the 64 KiB wire limit.
+
 ## Idempotency and replay
 
 - Texts, edits and deletes keep their logical and operation IDs; a replay is a no-op.

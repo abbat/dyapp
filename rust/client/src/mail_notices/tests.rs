@@ -40,6 +40,14 @@ fn mode_controls_sender_and_plain_content_without_platform_markup() {
 }
 
 #[test]
+fn notification_preview_cleans_legacy_text_and_omits_empty_content() {
+    let visible = row("peer", Conversation::Open, "left\u{202e}right\u{2069}", 1);
+    let hidden = row("peer", Conversation::Open, "\u{202e}\u{200b}\u{2069}", 1);
+    assert_eq!(body(&visible), Preview::Text("leftright".into()));
+    assert_eq!(body(&hidden), Preview::Empty);
+}
+
+#[test]
 fn no_increase_or_newest_request_never_borrows_another_open_chats_text() {
     let before = [row("peer", Conversation::Open, "seen", 1)];
     assert_eq!(content(NoticeContent::Text, &before, &before), None);

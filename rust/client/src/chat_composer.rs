@@ -55,7 +55,10 @@ pub fn assess(state: Option<State>, text: &str) -> Assessment {
         Some(State::None | State::RequestReceived | State::Open)
     );
     let too_long = text.len() > MAX_TEXT_BYTES;
-    let blank = crate::text_input::trim(text).is_empty();
+    let visible = (!too_long).then(|| crate::chat_text::visible(text));
+    let visible = visible.as_deref().unwrap_or(text);
+    let too_long = too_long || visible.len() > MAX_TEXT_BYTES;
+    let blank = crate::text_input::trim(visible).is_empty();
     Assessment {
         writable,
         too_long,

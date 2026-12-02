@@ -10,9 +10,7 @@ use crate::profile_network::{
     validate_publication_attempt, ProfilePublished,
 };
 use crate::{CoreError, FoundProfile};
-use dyapp_client::{
-    chat::MAX_TEXT_BYTES, interactions::Kind, publish::KEY_PACKAGES, session::Session,
-};
+use dyapp_client::{interactions::Kind, publish::KEY_PACKAGES, session::Session};
 
 impl ChatSession {
     pub(super) fn publish_prepared_profile(
@@ -217,9 +215,8 @@ impl ChatSession {
         if peer_id == self.key.identity.peer_id() {
             return Err(CoreError::Failed("ownPeer".into()));
         }
-        if text.is_empty() || text.len() > MAX_TEXT_BYTES {
-            return Err(CoreError::Failed("invalidText".into()));
-        }
+        let text = dyapp_client::chat_text::for_send(&text)
+            .ok_or_else(|| CoreError::Failed("invalidText".into()))?;
         let mut guard = self.session.lock().map_err(failed)?;
         // The guard stays on this thread; the session it lends moves to the network thread.
         let session: &mut Session = &mut guard;

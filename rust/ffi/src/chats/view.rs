@@ -76,7 +76,8 @@ impl From<messages::ChatMessage> for ChatMessage {
             text: message
                 .current
                 .text
-                .map(|bytes| String::from_utf8_lossy(&bytes).into_owned()),
+                .as_deref()
+                .map(dyapp_client::chat_text::display),
             edited: message.current.edited,
             deleted: message.current.deleted,
             unread: message.unread,

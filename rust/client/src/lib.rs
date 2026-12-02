@@ -11,6 +11,7 @@ pub mod chat_access;
 pub mod chat_composer;
 pub mod chat_links;
 pub mod chat_preview;
+pub mod chat_text;
 pub mod clock;
 pub mod compatibility;
 pub mod contact_notes;

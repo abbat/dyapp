@@ -97,7 +97,7 @@ fn from_text(message: Option<&ChatMessage>) -> ChatListPreview {
                 let content = String::from_utf8_lossy(bytes);
                 parse_profile_link(&content).map_or_else(
                     || ChatPreviewBody::Text {
-                        text: text::bounded(&content),
+                        text: text::bounded(&crate::chat_text::visible(&content)),
                     },
                     |peer| ChatPreviewBody::Profile {
                         peer_id: peer.to_owned(),

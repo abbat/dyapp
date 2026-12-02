@@ -3,7 +3,6 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use dyapp_client::chat::MAX_TEXT_BYTES;
 use dyapp_client::message_actions::{self, Kind, Source};
 use dyapp_client::session::Session;
 #[cfg(test)]
@@ -63,31 +62,6 @@ fn validate_target(
     .map_err(|error| error.to_string())
 }
 
-fn open_validated(
-    dir: &Path,
-    identity: &Identity,
-    peer_id: &str,
-    group_id: &[u8],
-    message_id: [u8; 16],
-    text: Option<&str>,
-) -> Result<Store, String> {
-    if let Some(text) = text {
-        if text.is_empty() || text.len() > MAX_TEXT_BYTES {
-            return Err("invalidText".into());
-        }
-    }
-    let store = super::open(dir, identity)?;
-    validate_target(
-        &store,
-        identity,
-        peer_id,
-        group_id,
-        message_id,
-        text.is_none(),
-    )?;
-    Ok(store)
-}
-
 #[expect(
     clippy::too_many_arguments,
     reason = "keep storage paths, author/device keys and authenticated message key explicit at the operation boundary"
@@ -102,7 +76,18 @@ async fn operate(
     message_id: [u8; 16],
     text: Option<&str>,
 ) -> Result<super::submission::Submitted, String> {
-    let store = open_validated(dir, identity, peer_id, group_id, message_id, text)?;
+    let text = text
+        .map(|text| dyapp_client::chat_text::for_send(text).ok_or("invalidText"))
+        .transpose()?;
+    let store = super::open(dir, identity)?;
+    validate_target(
+        &store,
+        identity,
+        peer_id,
+        group_id,
+        message_id,
+        text.is_none(),
+    )?;
     let active = network::load(dir, Settings::Active)
         .map_err(|e| e.to_string())?
         .ok_or("notConnected")?;

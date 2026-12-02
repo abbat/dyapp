@@ -249,6 +249,10 @@ submit, and a connected old received-row button cannot fetch a profile. Guards o
 rendered rectangles rather than child-only hidden flags; each control restores the original shell
 in `finally`.
 
+Core message tests cover bidirectional overrides, invisible characters, private-use code points,
+decomposed accents, combining-mark runs, a 64 KiB word, and preserved emoji and script shaping.
+The list and notification regressions verify that legacy text is cleaned for presentation.
+
 Android's native client diagnostics test opens two fresh identities and reopens the first. It
 checks that traffic is unavailable without an exchange and compares each store measurement with
 its SQLite database, WAL and shared-memory file sizes. A separate Compose case publishes through
