@@ -28,6 +28,11 @@
 Run every script from any directory: each resolves the repository root from
 its own path and builds there.
 
+## Cargo package metadata
+
+Workspace helper crates, including unpublished test support, inherit `license.workspace = true`.
+`cargo deny` checks license metadata even for crates with `publish = false`.
+
 ## Cargo lockfiles
 
 A shared path crate’s dependency change can affect the root, native desktop and fuzz
