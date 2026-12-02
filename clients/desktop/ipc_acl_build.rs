@@ -162,7 +162,7 @@ fn config_path(path: &Path) -> &'static str {
     Box::leak(path.to_string_lossy().replace('\\', "/").into_boxed_str())
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn desktop_acl() -> Result<tauri_build::Attributes, Box<dyn std::error::Error>> {
     println!("cargo:rerun-if-changed=../desktop/ipc_acl_build.rs");
     let out = PathBuf::from(env::var_os("OUT_DIR").ok_or("Missing OUT_DIR")?);
     let permission = out.join("desktop-main-permission.toml");
@@ -175,11 +175,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         &capability,
         r#"{"identifier":"desktop-main","local":true,"webviews":["main"],"permissions":["main-commands"]}"#,
     )?;
-    let attributes = tauri_build::Attributes::new()
+    Ok(tauri_build::Attributes::new()
         .app_manifest(
             tauri_build::AppManifest::new().permissions_path_pattern(config_path(&permission)),
         )
-        .capabilities_path_pattern(config_path(&capability));
-    tauri_build::try_build(attributes).map_err(|error| error.to_string())?;
-    Ok(())
+        .capabilities_path_pattern(config_path(&capability)))
 }
