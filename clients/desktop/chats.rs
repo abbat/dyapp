@@ -694,9 +694,13 @@ pub mod commands {
         let device = crate::device_key(&root, &dir, &identity)?;
         let stop = || lease.transitioning().unwrap_or(true);
         let passed = crate::notify::around_pass(app, &dir, &identity, || {
-            tauri::async_runtime::block_on(super::receive(
-                &cache, &root, &dir, &identity, &device, stop,
-            ))
+            tauri::async_runtime::block_on(async {
+                if !stop() {
+                    let _ =
+                        crate::profile::resume_publication(&root, &dir, &identity, &device).await;
+                }
+                super::receive(&cache, &root, &dir, &identity, &device, stop).await
+            })
         });
         super::own::wipe_if_revoked(app, &dir, &passed);
         passed

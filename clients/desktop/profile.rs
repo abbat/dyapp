@@ -500,6 +500,34 @@ pub async fn publish(
     send_reviewed_publication(root, dir, identity, device_key, store, attempt).await
 }
 
+pub(crate) async fn resume_publication(
+    root: &Path,
+    dir: &Path,
+    identity: &Identity,
+    device_key: &Identity,
+) -> Result<(), String> {
+    let store = open(dir, identity)?;
+    let Some((id, _, _)) = store
+        .pending_profile_publication()
+        .map_err(|e| e.to_string())?
+    else {
+        return Ok(());
+    };
+    let Some(attempt) = store
+        .prepare_pending_profile_publication(identity, id)
+        .map_err(|e| e.to_string())?
+    else {
+        return Ok(());
+    };
+    publish::check(attempt.draft(), true, today()?).map_err(blocked)?;
+    if attempt.draft().pow_bits < dyapp_profile::required_pow_bits() {
+        return Err("unsolved".into());
+    }
+    send_reviewed_publication(root, dir, identity, device_key, store, attempt)
+        .await
+        .map(|_| ())
+}
+
 async fn send_reviewed_publication(
     root: &Path,
     dir: &Path,
