@@ -41,7 +41,8 @@ class IosEvidence(unittest.TestCase):
                     (
                         "-geometry",
                         "txt",
-                        b"element=20x20 viewport=30x30 actualTextSize=accessibility-medium",
+                        b"element=20x20 viewport=30x30 locale=en_US "
+                        b"actualTextSize=accessibility-medium",
                     ),
                 ):
                     name = f"{stem}{kind}.{suffix}"

@@ -371,6 +371,7 @@ def export_persistence_evidence(
 ) -> dict[str, str]:
     digests = {}
     for language, label in (("en", "English"), ("ru", "Russian")):
+        locale = {"en": "en_US", "ru": "ru_RU"}[language]
         stem = f"identity-persistence-{language}"
         directory = attachments / stem
         run(
@@ -405,10 +406,10 @@ def export_persistence_evidence(
                 not receipt.startswith(b"element=")
                 or b" viewport=" not in receipt
                 or not receipt.rstrip().endswith(
-                    b" actualTextSize=accessibility-medium"
+                    f" locale={locale} actualTextSize=accessibility-medium".encode()
                 )
             ):
-                raise RuntimeError(f"Invalid geometry or text size: {state}")
+                raise RuntimeError(f"Invalid geometry receipt: {state}")
             digests[f"{stem}/{png.name}"] = hashlib.sha256(image).hexdigest()
             digests[f"{stem}/{geometry.name}"] = hashlib.sha256(
                 receipt
