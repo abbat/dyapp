@@ -95,6 +95,10 @@ binding marker in the bootstrap format. Profile transitions leave the node runni
 restores its saved settings before opening an identity, and application exit waits for its stores
 to close. Node settings and status work without an open identity.
 
+In Linux smoke tests, keep the external daemon fixture in `fixture-node/` so `node/` stays
+owned by the embedded node. Write network-setting fixtures as exact LF bytes on every platform.
+Python text writes can produce CRLF on Windows, which the network-settings decoder rejects.
+
 ## Implementation checkpoints
 
 1. Add one runtime gate around all identity-bound Tauri commands, including the network,
