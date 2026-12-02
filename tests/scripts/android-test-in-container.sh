@@ -319,7 +319,10 @@ case "${1:?suite required}" in
             done
         fi
         if [[ $phase != primary ]]; then
-            for publication_phase in queue resume reopen; do
+            timeout 30 adb -s emulator-5554 shell am force-stop com.dyapp
+            python3 -B /app/tests/scripts/android-publication-interruption.py \
+                "$report_dir/publication-restart-interrupt.txt"
+            for publication_phase in resume reopen; do
                 timeout 30 adb -s emulator-5554 shell am force-stop com.dyapp
                 report="$report_dir/publication-restart-$publication_phase.txt"
                 run_instrumentation "$report" 300 -e publicationRestartPhase "$publication_phase" \

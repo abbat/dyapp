@@ -556,10 +556,11 @@ published version nor a hidden profile.
 
 The Android publication failure test retries with fresh confirmations and verifies the second
 refusal with no active network. It closes the dialog and cancels the saved attempt from the editor,
-waiting for the pending cancellation action to disappear. The Android lifecycle lane also queues
-a publication on a fresh identity, activates the fixture network, and force-stops the app between
-instrumentation phases. Reopening shows the signed version-one readback without new confirmations.
-A further restart checks that the journal has no retryable job and the accepted version is still one.
+waiting for the pending cancellation action to disappear. The Android lifecycle test confirms a
+publication on a fresh identity and waits for progress under an unreachable proof target. The
+instrumentation runner force-stops the app on that signal. Reopening on the fixture node's normal
+target shows the signed version-one readback without another confirmation. A further restart
+checks that the journal has no retryable job and the accepted version is still one.
 
 The iOS publication restart test refuses dispatch after saving the actual reviewed job. Relaunch
 clears the fixture refusal, and the foreground worker produces the signed readback without another

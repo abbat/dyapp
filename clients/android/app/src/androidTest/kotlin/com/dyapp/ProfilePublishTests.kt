@@ -71,7 +71,7 @@ internal fun ComposeTestRule.publishToReadback() {
     check(!shown("profile-publish-error")) { "Publish failed: ${texts("profile-publish-error")}" }
 }
 
-internal fun ComposeTestRule.expectOfflinePublicationRefusal(message: String) {
+private fun ComposeTestRule.expectOfflinePublicationRefusal(message: String) {
     onNodeWithTag("profile-publish-confirm").assertIsEnabled().performClick()
     waitUntil(PUBLISH_WAIT_MS) {
         onAllNodes(hasTestTag("profile-publish-error")).fetchSemanticsNodes().isNotEmpty()
