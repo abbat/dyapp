@@ -18,15 +18,29 @@
                 "-AppleLocale", locale, "-UIPreferredContentSizeCategoryName", textSize,
             ]
             app.launch()
+            let receive = app.buttons["identity-receive"]
+            guard ready(receive) else { return }
+            capture("identity-setup-\(language)", control: receive, app: app, locale: locale)
             createIdentity(app)
             let acknowledge = app.buttons["identity-persistence-ack"]
             guard ready(acknowledge) else { return }
-            let renderedTextSize = acknowledge.value as? String
-            XCTAssertEqual(renderedTextSize, "accessibility-medium")
             let peer = shownPeerId(app)
-            let frame = acknowledge.frame
+            capture(
+                "identity-persistence-\(language)", control: acknowledge, app: app, locale: locale)
+            acknowledge.tap()
+            let dismissed = XCTNSPredicateExpectation(
+                predicate: NSPredicate(format: "exists == false"), object: acknowledge)
+            XCTAssertEqual(XCTWaiter.wait(for: [dismissed], timeout: 15), .completed)
+            XCTAssertEqual(shownPeerId(app), peer)
+        }
+
+        private func capture(
+            _ stem: String, control: XCUIElement, app: XCUIApplication, locale: String
+        ) {
+            let renderedTextSize = control.value as? String
+            XCTAssertEqual(renderedTextSize, "accessibility-medium")
+            let frame = control.frame
             XCTAssertTrue(!frame.isEmpty && app.frame.contains(frame))
-            let stem = "identity-persistence-\(language)"
             let image = XCTAttachment(screenshot: app.screenshot())
             image.name = stem
             image.lifetime = .keepAlways
@@ -38,11 +52,6 @@
             geometry.name = "\(stem)-geometry"
             geometry.lifetime = .keepAlways
             add(geometry)
-            acknowledge.tap()
-            let dismissed = XCTNSPredicateExpectation(
-                predicate: NSPredicate(format: "exists == false"), object: acknowledge)
-            XCTAssertEqual(XCTWaiter.wait(for: [dismissed], timeout: 15), .completed)
-            XCTAssertEqual(shownPeerId(app), peer)
         }
     }
 #endif

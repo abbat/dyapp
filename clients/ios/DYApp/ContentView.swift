@@ -184,6 +184,9 @@ struct ContentView: View {
                 }
                 .disabled(identities.busy)
                 .accessibilityIdentifier("identity-receive")
+                #if os(iOS) && DEBUG && IOS_UI_FIXTURES
+                    .modifier(ProfileShareTextSize(fixture: "--ui-test-persistence-notice"))
+                #endif
                 if pickerActionFailed {
                     Text("settings.actionFailed").accessibilityIdentifier("identity-create-error")
                 }

@@ -549,6 +549,9 @@ confirmation and queued-state screenshots for visual review. The English case al
 offline and verifies that the original owner remains selected and the UI reports that saved data
 was retained. Release builds omit the fixture entry point.
 
+The iOS identity setup capture records the initial receive control in EN and RU at observed
+Accessibility Medium. CI requires its PNG and geometry alongside the persistence warning.
+
 The identity persistence warning is displayed above navigation so the acknowledgement remains
 reachable while the selected identity's screen loads. The iOS evidence captures EN and RU after
 checking the rendered button's

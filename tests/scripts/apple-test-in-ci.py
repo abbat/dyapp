@@ -389,26 +389,27 @@ def export_persistence_evidence(
             attachments.parent / f"attachments-{stem}.log",
         )
         manifest = json.loads((directory / "manifest.json").read_text())
-        png = evidence_file(directory, manifest, stem, ".png")
-        geometry = evidence_file(
-            directory, manifest, f"{stem}-geometry", ".txt"
-        )
-        image = png.read_bytes()
-        if not image.startswith(b"\x89PNG\r\n\x1a\n"):
-            raise RuntimeError(f"Invalid PNG attachment: {stem}")
-        receipt = geometry.read_bytes()
-        if (
-            not receipt.startswith(b"element=")
-            or b" viewport=" not in receipt
-            or not receipt.rstrip().endswith(
-                b" actualTextSize=accessibility-medium"
+        for state in (stem, f"identity-setup-{language}"):
+            png = evidence_file(directory, manifest, state, ".png")
+            geometry = evidence_file(
+                directory, manifest, f"{state}-geometry", ".txt"
             )
-        ):
-            raise RuntimeError(f"Invalid geometry or text size: {stem}")
-        digests[f"{stem}/{png.name}"] = hashlib.sha256(image).hexdigest()
-        digests[f"{stem}/{geometry.name}"] = hashlib.sha256(
-            receipt
-        ).hexdigest()
+            image = png.read_bytes()
+            if not image.startswith(b"\x89PNG\r\n\x1a\n"):
+                raise RuntimeError(f"Invalid PNG attachment: {state}")
+            receipt = geometry.read_bytes()
+            if (
+                not receipt.startswith(b"element=")
+                or b" viewport=" not in receipt
+                or not receipt.rstrip().endswith(
+                    b" actualTextSize=accessibility-medium"
+                )
+            ):
+                raise RuntimeError(f"Invalid geometry or text size: {state}")
+            digests[f"{stem}/{png.name}"] = hashlib.sha256(image).hexdigest()
+            digests[f"{stem}/{geometry.name}"] = hashlib.sha256(
+                receipt
+            ).hexdigest()
     return digests
 
 
