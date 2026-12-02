@@ -77,54 +77,7 @@ Android's theme paints the system-bar background and consumes safe-drawing inset
 root surface. Nested scaffolds receive the consumed insets; do not add a second system-bar
 padding layer. Status and navigation icon contrast follows the chosen light or dark theme.
 
-Android instrumentation runs retained-peer and worker-peer prepare/reopen/cleanup phases in separate
-invocations before the forged-search fixture. Both use native inventory and credential ownership.
-Worker-peer uses the actual `noBackupFilesDir` registry, atomically records only public selectors and
-the previous logical selection/inventory, then removes only its fixture and restores that selection.
-Recovery, unfinished checkpoints or fixture selectors naming pre-existing inventory fail explicitly.
-A normal suite skips phase-only tests without their arguments. Worker phases publish a retained pair,
-record an anchor ID, stop the real node, queue and reopen the exact offline ID, reboot the guest,
-verify that ID again, then restart the node
-and check incoming/outgoing IDs through a JobScheduler-dispatched `MailJob`. Only the counterpart advances
-its mailbox directly. The message checkpoint is bound to both native Peer IDs and the initialized current public device
-keys read through the offline core directory; reopen compares both keys and never republishes profiles. Only preparation lowers test PoW; receive phases use a fresh process with production defaults
-and reject the preparation process by boot count, PID and process start timestamp. Native explicit-seed
-mail uses the client swarm without the node dial guard, and direct profile verification checks content
-and signatures rather than search PoW. This does not establish default-policy search/discovery coverage.
-`catchUpScheduled` uses a separate expedited one-shot job targeting the real service, dynamically
-allocates an unused job ID and cancels only that test job. It refuses live Activities as alternate mail
-consumers. FileObserver changes wake read-only history checks with the remaining transition budget;
-SQLite SHM writes do not reset or satisfy readiness. This checks service dispatch, not the production
-periodic job's timing or idle policy. The host reboot helper requires a changed kernel boot ID, boot
-completion and package-manager readiness with fresh deadlines, and probes production job 1 before any
-instrumentation launch can reschedule it. Its JSON report records the before/after boot IDs and job
-states. The build suite preserves `app-base.apk` and `app-upgrade.apk` under `build/android/lifecycle/`
-(outside Gradle's replaceable output directories). It assembles the upgrade with
-`-Pdyapp.testUpgradeVersionCode=2 -Pdyapp.prebuiltRust` in the same container/signing context.
-Only debug variant output versioning changes. Both emulator builds must pass
-`-Pdyapp.debugAbis=x86_64`: skipping Rust compilation without retaining that selection can package
-arm64 dependency libraries without an arm64 core. While the node remains offline, the UI runner installs
-the upgrade with `adb install -r`, probes job 1 before launching instrumentation, then requires installed
-`longVersionCode` to exceed
-the value checkpointed during preparation, then reopens the original native pair and queued ID.
-The same offline phases verify a previously fetched incoming JPEG through JNI and ImageDecoder,
-using a pair-bound full selector, SHA-256 and dimensions; they reuse the host-owned node stop
-rather than rewriting client network configuration. Runtime reboot/upgrade evidence and
-Doze/App Standby remain separate acceptance.
-Incoming PNG phases use the same actual native registry and public `WorkerMailRecord` proof;
-`incomingPngPhase` selects prepare, cold offline reopen and fixture cleanup in separate invocations.
-The host/node FIFO controllers acknowledge child exit before the offline read, and PNG lifecycle
-acknowledgements use `png-node-*` report names so worker phases cannot overwrite their evidence.
-Only preparation lowers fixture proof costs; reopening requires a new process and existing protected
-credentials. Preserve the previous identity inventory and logical selection through cleanup.
-Prepare and scheduled catch-up have a 15-minute outer process guard for multiple independent steps;
-individual proof, connection and delivery waits retain their own completion-based deadlines.
-The emulator test node is supervised through shared report FIFOs. One host client at a time runs
-`timeout 30 bash tests/scripts/android-node-control.sh command /reports/node stop` (or `start`,
-`status`, `shutdown`). Stop/shutdown acknowledge only after child exit; start acknowledges spawning,
-so the next native connection check must separately establish listener readiness. A timed-out exchange
-must fail the phase, not be retried against a possibly stale acknowledgement. Controller tests run with
-Python unittest and use pipe readiness and Linux pidfds; they do not build Android.
+See [Android retained-peer and worker-peer fixtures](../testing/ui-testing.md#android-retained-peer-and-worker-peer-fixtures).
 
 Compose text calibration fixtures put size-constrained Text inside a Box with loose child minimum
 constraints. A Text directly at the test root can inherit exact window minima that override its
