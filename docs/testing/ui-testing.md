@@ -251,7 +251,9 @@ in `finally`.
 
 Android's native client diagnostics test opens two fresh identities and reopens the first. It
 checks that traffic is unavailable without an exchange and compares each store measurement with
-its SQLite database, WAL and shared-memory file sizes. The EN/RU Compose cases render the
+its SQLite database, WAL and shared-memory file sizes. A separate Compose case publishes through
+the loopback node, compares both positive traffic values against the native session after Refresh,
+and verifies unavailability after switching to an unused identity. The EN/RU cases render the
 production diagnostics with enlarged text and wait for Refresh to become enabled again.
 iOS exercises the localized Refresh button at Accessibility Medium and checks for a positive
 message-store byte measurement after refresh. A native binding test compares exact SQLite file

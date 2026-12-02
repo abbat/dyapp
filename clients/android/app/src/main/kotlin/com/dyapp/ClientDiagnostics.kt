@@ -57,13 +57,16 @@ private fun DiagnosticRefresh(loading: Boolean, refresh: () -> Unit) {
 
 @Composable
 private fun DiagnosticMetrics(snapshot: Diagnostics?) {
-    DiagnosticMetric(R.string.diagnostics_received, snapshot?.received)
-    DiagnosticMetric(R.string.diagnostics_sent, snapshot?.sent)
-    DiagnosticMetric(R.string.diagnostics_storage, snapshot?.storage)
+    DiagnosticMetric(R.string.diagnostics_received, snapshot?.received, "diagnostics-received")
+    DiagnosticMetric(R.string.diagnostics_sent, snapshot?.sent, "diagnostics-sent")
+    DiagnosticMetric(R.string.diagnostics_storage, snapshot?.storage, "diagnostics-storage")
 }
 
 @Composable
-private fun DiagnosticMetric(label: Int, bytes: ULong?) {
+private fun DiagnosticMetric(label: Int, bytes: ULong?, tag: String) {
     Text(stringResource(label))
-    Text(bytes?.toString() ?: stringResource(R.string.diagnostics_unavailable))
+    Text(
+        bytes?.toString() ?: stringResource(R.string.diagnostics_unavailable),
+        modifier = Modifier.testTag(tag),
+    )
 }
