@@ -1,6 +1,35 @@
 import XCTest
 
 extension ChatsUITests {
+    func testChatListPreviewAtAccessibilityTextSize() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)", "--ui-test-chat-peer",
+            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
+        ]
+        app.launch()
+        createIdentity(app)
+        connectLocalNode(app)
+        publishProfile(app)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        reveal(app.buttons["chats-open"], in: app, timeout: 30).tap()
+        replyToTheRequest(app)
+        let preview = "Got your reply"
+        XCTAssertTrue(shownText(preview, in: app).waitForExistence(timeout: 150))
+        reveal(app.buttons["chat-back"], in: app, above: true).tap()
+
+        let row = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "chat-", preview)
+        ).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 30), app.debugDescription)
+        let visible = reveal(row, in: app)
+        XCTAssertTrue(visible.isHittable, app.debugDescription)
+        XCTAssertGreaterThanOrEqual(visible.frame.minX, app.frame.minX)
+        XCTAssertLessThanOrEqual(visible.frame.maxX, app.frame.maxX)
+        visible.tap()
+        XCTAssertTrue(shownText(preview, in: app).waitForExistence(timeout: 30))
+    }
+
     private func openIncomingPhoto(network: String) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
