@@ -466,19 +466,9 @@ Keep fail-closed checks for missing secrets, wrong identity and unknown schema v
 The ADR trigger checker also matches `CREATE TABLE` in test fixtures. Such commits need the
 storage ADR trailer even when the production schema does not change.
 
-| Path | What it is |
-|------|------------|
-| `rust/` | Cargo workspace (`Cargo.toml` at the root): `bootstrap`, `ffi`, `identity`, `messaging`, `p2p-net`, `profile`, `video`. Toolchain pinned to 1.99.0 in `rust-toolchain.toml`. |
-| `rust/bootstrap/src/bin/` | `dyappd`: the libp2p node; `dyappd/client.rs` holds its client commands (`dyappd info`, ...) used by network tests. |
-| `rust/ffi` | UniFFI 0.32 crate (`cdylib` + `rlib`). Android and Apple apps use identity, lock and profile-scale bindings. |
-| `clients/android/` | Gradle app (Kotlin) with generated Rust bindings. |
-| `clients/ios/` | XcodeGen (`project.yml`) Swift app with generated Rust bindings. Add new `DYApp/*.swift` files to the app target's explicit source list. |
-| `clients/linux/`, `clients/windows/`, `clients/macos/` | Separate Tauri crates (excluded from the workspace) serving `clients/desktop/ui`; macOS uses `build-macos-client.py` for `.app` assembly. |
-| `build/` | Ignored local output for Cargo, Gradle (`build/android/`), packages, reports and generated bindings. `.cargo/config.toml` sets Cargo's default target directory; `CARGO_TARGET_DIR` can override it. |
-| `proto/` | Protobuf schemas. |
-| `tools/` | Shared build, packaging and release scripts and images. `tools/docker/Dockerfile.linux-base` is the Debian 12 client build base for tests and `.deb` packages. |
-| `tests/` | Check scripts, test-only Compose definitions and images, and fuzz targets and corpus. Run test services with both the shared and test Compose files. |
-| `.agents/skills/` | Project skills shared by every agent (Codex, OpenCode); `.claude/skills/` symlinks to them for Claude Code. Edit the copy here, not a global one. |
+See the [build guide](../development/build.md#local-build-and-packaging) for build outputs,
+separate desktop workspaces and the iOS source list. Run test services with both shared and
+[test Compose files](../testing/docker.md). Edit project skills under `.agents/skills/`.
 
 Architecture: [overview](../architecture/overview.md), [FFI design](../architecture/ffi-design.md).
 
