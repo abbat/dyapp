@@ -52,8 +52,8 @@ checking the input size and frame dimensions. The crash input remains in the fuz
 
 ## Consequences
 
-- One protocol implementation to test; the FFI boundary becomes the main integration risk (no app
-  only the desktop shell links a core crate so far).
+- One protocol implementation serves all clients. The Swift and Kotlin apps integrate through
+  UniFFI, while the desktop shell calls the Rust crates directly.
 - Desktop UI is web technology inside Tauri on all three desktop systems; one screen change and one
   UI smoke cover them all. macOS loses native AppKit controls and must add what WKWebView does not
   give for free: the app menu with Edit (copy and paste shortcuts), Dock reopen and the menu-bar
