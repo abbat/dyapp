@@ -83,7 +83,9 @@ extension ChatsUITests {
         guard ready(policy) else { return }
         let expected =
             language == "ru"
-            ? "Кроме лимитной или неизвестной сети"
+            ? "\u{41a}\u{440}\u{43e}\u{43c}\u{435} \u{43b}\u{438}\u{43c}\u{438}\u{442}\u{43d}\u{43e}\u{439}"
+                + " \u{438}\u{43b}\u{438} \u{43d}\u{435}\u{438}\u{437}\u{432}\u{435}\u{441}\u{442}\u{43d}\u{43e}\u{439}"
+                + " \u{441}\u{435}\u{442}\u{438}"
             : "Unless the network is metered or unknown"
         XCTAssertTrue(policy.label.contains(expected), policy.label)
         let size = policy.value as? String

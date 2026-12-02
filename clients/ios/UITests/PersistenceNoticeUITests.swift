@@ -56,7 +56,10 @@
                 XCTFail("Invalid address result did not appear")
                 return
             }
-            let expected = language == "ru" ? "Неверный адрес" : "Invalid address"
+            let expected =
+                language == "ru"
+                ? "\u{41d}\u{435}\u{432}\u{435}\u{440}\u{43d}\u{44b}\u{439}" + " \u{430}\u{434}\u{440}\u{435}\u{441}"
+                : "Invalid address"
             XCTAssertTrue(result.label.contains("not-an-address"), result.label)
             XCTAssertTrue(result.label.contains(expected), result.label)
             let next = app.buttons["network-continue"]
