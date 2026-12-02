@@ -4,6 +4,9 @@ use tauri::webview::PageLoadEvent;
 #[path = "window.rs"]
 pub(crate) mod window;
 
+// An Argon2id digest has 256 bits, so this fixture can only commit a cursor.
+pub(crate) const INTERRUPTED_PROFILE_BITS: u32 = 257;
+
 const SCRIPTS: &[&str] = &[
     include_str!("interface.js"),
     include_str!("criteria-popup.js"),
@@ -89,7 +92,12 @@ pub(crate) fn attach(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<taur
     // The isolated loopback smoke uses a cheap node ID and profile proof on both ends.
     if test_mode && std::env::var_os("DYAPP_TEST_CONFIG_DIR").is_some() {
         dyapp_p2p_net::set_id_pow_bits(8);
-        dyapp_profile::set_required_pow_bits(4);
+        // The interruption case must commit an unfinished cursor before the harness stops it.
+        dyapp_profile::set_required_pow_bits(if crate::ui_test_step() == "profile-interrupt" {
+            INTERRUPTED_PROFILE_BITS
+        } else {
+            4
+        });
     }
     let break_ui = std::env::args().any(|arg| arg == "--break-ui");
     // axe-core for the UI test's accessibility audit; a set but unreadable path fails the run.

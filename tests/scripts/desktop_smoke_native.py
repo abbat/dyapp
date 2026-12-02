@@ -13,6 +13,7 @@ import json
 import os
 from pathlib import Path
 import re
+import select
 import signal
 import socket
 import sqlite3
@@ -305,6 +306,73 @@ def seed_employer(storage: Path) -> None:
             "UPDATE `settings` SET `value` = ? WHERE `key` = ?",
             (bytes(row[0]) + field, "profile_draft"),
         )
+
+
+def _interrupt_profile_proof(executable: str, profile: Path) -> None:
+    """Kill the application once it commits an unfinished proof cursor."""
+    arguments = [
+        executable,
+        "--ui-test",
+        "--ui-test-file",
+        "--ui-test-step=profile-interrupt",
+    ]
+    env = dict(os.environ, DYAPP_TEST_CONFIG_DIR=str(profile))
+    with subprocess.Popen(
+        arguments,
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        start_new_session=True,
+    ) as process:
+        assert process.stdout is not None
+        deadline = time.monotonic() + 30
+        output = bytearray()
+        try:
+            while b"UI_SMOKE_PROFILE_CURSOR" not in output:
+                remaining = deadline - time.monotonic()
+                if (
+                    remaining <= 0
+                    or not select.select([process.stdout], [], [], remaining)[
+                        0
+                    ]
+                ):
+                    raise RuntimeError(
+                        f"profile proof checkpoint timed out: {output!r}"
+                    )
+                chunk = os.read(process.stdout.fileno(), 4096)
+                if not chunk:
+                    raise RuntimeError(
+                        f"desktop exited before proof checkpoint: {output!r}"
+                    )
+                output.extend(chunk)
+        finally:
+            if process.poll() is None:
+                os.killpg(process.pid, signal.SIGKILL)
+            process.wait(timeout=10)
+
+
+def profile_restart(
+    case: dc.CaseRunner,
+    executable: str,
+    profile: Path,
+    peer_id: str,
+    node: Path,
+    seed: str,
+    env: Mapping[str, str],
+) -> None:
+    """Recover the reviewed draft and check that another launch is a no-op."""
+    _interrupt_profile_proof(executable, profile)
+    for name in ("profile-recover", "profile-recover-reopen"):
+        if (
+            case(
+                name,
+                ["--ui-test-file", "--ui-test-step=profile-recover"],
+                profile,
+            )
+            != peer_id
+        ):
+            raise RuntimeError("profile recovery changed the identity")
+        check_profile_readback(node, seed, peer_id, env, profile)
 
 
 def check_profile_readback(

@@ -11,7 +11,7 @@ import { connectAtLaunch, wizardStep, controller as networkController } from './
 import { shortPeerId } from './peer-labels.js';
 import { controller as peerNamesController } from './peer-names.js';
 import { placePicker } from './places.js';
-import { showPendingCancellation } from './profile-cancellation.js';
+import { resumePendingPublication, showPendingCancellation } from './profile-cancellation.js';
 import * as profileFieldsModule from './profile-fields.js';
 import { profileForm as profileFormModule_profileForm } from './profile-form.js';
 import { showProfileInterests } from './profile-interests.js';
@@ -34,6 +34,8 @@ controller.nodeApplied = undefined;
 controller.profileSaveDone = undefined;
 /** @type {Promise<void> | undefined} */
 controller.publishDone = undefined;
+/** @type {Promise<void> | undefined} */
+controller.publicationRecovery = undefined;
 /** @type {Promise<void> | undefined} */
 controller.hideDone = undefined;
 /** @type {Promise<void> | undefined} */
@@ -97,11 +99,6 @@ const showError = () => {
 /** @param {string | null | undefined} [reason] */
 const reasonText = (reason) =>
   localeModule_strings[`recovery.${reason}`] || localeModule_strings['recovery.unavailable'];
-
-// Copies `text()`, by default the text of `source`; where the webview refuses, shows it in
-// `source` and selects it for Ctrl+C instead.
-
-// A result belongs to the identity view that started it, even after its Rust lease ends.
 
 const durabilityNotice = domById('identity-durability', HTMLDivElement);
 domById('identity-durability-ack', HTMLButtonElement).addEventListener('click', () => {
@@ -463,10 +460,6 @@ const profileDisclosure = domById('profile-disclosure', HTMLInputElement);
 const profileCancel = domById('profile-cancel', HTMLButtonElement);
 let profileBusy = false;
 let profilePublished = false;
-// The place input holds a suggestion's text; ids maps each shown suggestion to its GeoNames ID,
-// so typed text that is no suggestion fails validation instead of being saved or searched.
-// Editing the country clears the place.
-
 const placeCountry = domById('profile-country', HTMLSelectElement);
 const placeInput = domById('profile-place', HTMLInputElement);
 const profilePlace = placePicker(
@@ -864,6 +857,15 @@ async function renderReady(state, generation, fresh) {
   setProfileBusy(false);
   profileCancel.disabled = false;
   if (publishDialog.open) publishDialog.close();
+  const revision = profileStatusRevision;
+  controller.publicationRecovery = resumePendingPublication(
+    invoke,
+    () => identityCurrent(generation) && !profileBusy,
+    profileMessage,
+    (view) => {
+      if (revision === profileStatusRevision) showPublication(view);
+    },
+  );
   searchController.resetSearch();
   chatsUiController.announcePresence();
   showArea('profile-area');
@@ -938,8 +940,6 @@ domById('add-identity', HTMLButtonElement).addEventListener('click', () =>
   act(invoke('storage_options')),
 );
 domById('retry', HTMLButtonElement).addEventListener('click', () => act(invoke('identity_state')));
-// Retry rereads the persisted selection after a failed identity transition.
-// The installation node is independent and is not restarted by this recovery.
 bootRetry.addEventListener('click', () => {
   show(null, 'status.loading');
   domById('boot-loading', HTMLParagraphElement).hidden = false;

@@ -167,7 +167,8 @@ profile and fetched copies remain. `profile-hidden`: the switch is on, a tombsto
 published and a notice explains how to return. `profile-dark`: the same screen in the dark theme.
 
 The native editor records the reviewed draft before proof and shows **Cancel pending publication**
-for a saved job before dispatch. Cancelling proof also retires the confirmed job.
+for a saved job before dispatch. Reopening an identity resumes its saved job in the background.
+Cancelling proof also retires the confirmed job.
 If cancellation is refused, the editor refreshes availability and preserves unsaved fields.
 
 | Control | ID | Notes |

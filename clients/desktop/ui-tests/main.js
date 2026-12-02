@@ -711,6 +711,17 @@ const readySmokeSteps = (mode) => ({
   'sticker-missing-key': smoke.stickerFileChecks.missingKey,
   'profile-publish-fail': () => publishProfileOnLoopback(false, true),
   'profile-publish-retry': () => publishProfileOnLoopback(true),
+  'profile-interrupt': () => publishProfileOnLoopback(),
+  'profile-recover': async () => {
+    await appBindings.controller.publicationRecovery;
+    const profile = await invokeTest('load_profile');
+    if (String(profile.published) !== '1' || profile.cancellablePublication) {
+      throw new Error('the reviewed publication did not finish exactly once');
+    }
+    if (!byId('profile-cancel-pending').hidden || byId('profile-about').value !== ABOUT) {
+      throw new Error('the reopened profile did not preserve the reviewed fields');
+    }
+  },
   'search-forged': searchForged,
   'profile-publish': () => publishProfileOnLoopback(),
   'profile-publish-photo': async () => {

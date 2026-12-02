@@ -33,3 +33,21 @@ const cancel = async (id, call, currentIdentity, reportFailure) => {
   }
   cancelPending.disabled = false;
 };
+
+/**
+ * @param {typeof import('./ipc.js').invoke} call
+ * @param {() => boolean} canRefresh
+ * @param {(key: 'profile.cancelPendingPublicationFailed') => void} reportFailure
+ * @param {(view: import('./profile-fields.js').ProfileView) => void} showPublication
+ */
+export const resumePendingPublication = async (
+  call,
+  canRefresh,
+  reportFailure,
+  showPublication,
+) => {
+  const view = await call('resume_profile_publication').catch(() => null);
+  if (!view || !canRefresh()) return;
+  showPendingCancellation(view, call, canRefresh, reportFailure);
+  showPublication(view);
+};

@@ -126,6 +126,7 @@ import { invoke as invokeNative } from './vendor/tauri-2.12.0/core.js';
  *   solve_profile: Command<[{ attested: boolean, revision: number[] }], number[]>,
  *   cancel_profile_solve: Command<[], void>,
  *   publish_profile: Command<[{ id: number[] }], import('./profile-fields.js').ProfileView>,
+ *   resume_profile_publication: Command<[], import('./profile-fields.js').ProfileView | null>,
  *   hide_profile: Command<[], import('./profile-fields.js').ProfileView>,
  *   prepare_search_recovery: Command<[], string | null>,
  *   confirm_search_recovery: Command<[{ token: string }], SearchRecoverySaved>,

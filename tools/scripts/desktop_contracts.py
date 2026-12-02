@@ -95,6 +95,19 @@ class NativeSmoke(Protocol):
         """Set a company in the closed desktop fixture store."""
         ...
 
+    def profile_restart(
+        self,
+        case: CaseRunner,
+        executable: str,
+        profile: Path,
+        peer_id: str,
+        node: Path,
+        seed: str,
+        env: Mapping[str, str],
+    ) -> None:
+        """Recover a reviewed publication after terminating its process."""
+        ...
+
     def check_profile_readback(
         self,
         node: Path,

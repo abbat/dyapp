@@ -773,7 +773,7 @@ class DesktopSmoke:
             )
             # A first run that connects on the wizard's network step.
             with tempfile.TemporaryDirectory(dir=self.reports) as fresh_name:
-                self.case(
+                fresh_peer = self.case(
                     "wizard-connect",
                     [*file, f"--ui-test-step=wizard-connect:{seed}"],
                     fresh_name,
@@ -782,6 +782,15 @@ class DesktopSmoke:
                 picked = (fresh / "active-profile").read_text().strip()
                 if not (fresh / "profiles" / picked / "network").is_file():
                     raise RuntimeError("the wizard did not activate a network")
+                native.profile_restart(
+                    self.case,
+                    self.executable,
+                    fresh,
+                    fresh_peer,
+                    node,
+                    seed,
+                    env,
+                )
             for language in ([], ["--pseudo-locale"]):
                 self.linked(peer_root, other_peer, seed, [*file, *language])
             # Removal sends the tombstone first: with no node it keeps the

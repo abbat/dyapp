@@ -23,11 +23,10 @@ fn desktop_rejects_a_review_from_before_a_draft_change() {
     assert!(store.pending_profile_publication().unwrap().is_none());
 }
 
-#[tokio::test]
-async fn desktop_resume_after_cancellation_does_not_require_a_network() {
+#[test]
+fn desktop_resume_after_cancellation_does_not_require_a_network() {
     let dir = temp_dir();
     let identity = Identity::try_generate().unwrap();
-    let device = Identity::try_generate().unwrap();
     {
         let store = open(&dir, &identity).unwrap();
         let draft = store.prepare_profile_publication(&identity).unwrap();
@@ -35,10 +34,7 @@ async fn desktop_resume_after_cancellation_does_not_require_a_network() {
         let (id, _, _) = store.pending_profile_publication().unwrap().unwrap();
         assert!(store.cancel_pending_profile_publication(id).unwrap());
     }
-    assert_eq!(
-        resume_publication(&dir, &dir, &identity, &device).await,
-        Ok(())
-    );
+    assert_eq!(solve_pending(&dir, &identity, || false), Ok(None));
 }
 
 #[test]

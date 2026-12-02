@@ -2187,6 +2187,10 @@ The Linux debug UI smoke injects the synthetic raw-frame Canvas consumer, receiv
 Tauri channel frames each at 360p and 720p, checks the final Canvas dimensions and RGBA pixel,
 rejects malformed and oversized buffers, and records bounded frame counts and ages in
 `desktop-ui-results.json`. Xvfb checks correctness only; it is not a performance benchmark.
+The native desktop smoke with a loopback node waits for a persisted proof cursor, kills the
+desktop process, and relaunches the same identity twice. It checks that the reviewed draft
+publishes as version 1 and compares the node's signed readback with the saved profile after
+both launches.
 The shared Linux/Windows desktop smoke blocks a known Peer ID in Settings, checks that Retry
 reports the token revocation state, then unblocks it and checks that the list clears. The native
 search and Liked you blocking flow remains for later UI coverage. A second identity joins the

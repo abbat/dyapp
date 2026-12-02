@@ -2,7 +2,8 @@
 
 Who can see what about you: [Your privacy in dyapp](privacy.md).
 
-During sync, the app continues proof or publication for the active identity's saved confirmation.
+When you reopen an identity, the app continues proof or publication from its saved confirmation.
+If the network is unavailable, the app retries during sync.
 Use **Cancel pending publication** in the profile editor while the request can still be cancelled.
 
 The `dyapp` client for Windows is a portable ZIP with one EXE and no installer. This first version

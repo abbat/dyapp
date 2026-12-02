@@ -790,6 +790,7 @@ const GENERATED_COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = ta
     solve_profile,
     cancel_profile_solve,
     publish_profile,
+    profile::resume_profile_publication,
     cancel_pending_publication,
     hide_profile,
     search_recovery::prepare_search_recovery,

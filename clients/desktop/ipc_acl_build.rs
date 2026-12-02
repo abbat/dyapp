@@ -36,6 +36,7 @@ const WEBVIEW_COMMANDS: &[&str] = &[
     "solve_profile",
     "cancel_profile_solve",
     "publish_profile",
+    "resume_profile_publication",
     "cancel_pending_publication",
     "hide_profile",
     "prepare_search_recovery",

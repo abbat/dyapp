@@ -479,12 +479,17 @@ fn solve_reviewed(
             .prepare_reviewed_profile_work(identity, id, bits, WORK_STEP_TRIES, today()?)
             .map_err(|error| error.to_string())?
             .map_err(blocked)?;
-        if store
+        let progress = store
             .commit_profile_work(&work)
-            .map_err(|error| error.to_string())?
-            .solved
-        {
+            .map_err(|error| error.to_string())?;
+        if progress.solved {
             return Ok(());
+        }
+        #[cfg(feature = "ui-smoke")]
+        if bits == crate::ui_smoke::INTERRUPTED_PROFILE_BITS && progress.next_nonce > 0 {
+            println!("UI_SMOKE_PROFILE_CURSOR");
+            // Hold at the persisted checkpoint until the harness kills this process.
+            std::thread::park();
         }
     }
     Err("cancelled".into())
@@ -494,12 +499,26 @@ pub(crate) fn solve_pending(
     dir: &Path,
     identity: &Identity,
     stop: impl Fn() -> bool,
-) -> Result<(), String> {
-    let mut store = open(dir, identity)?;
-    match cancellable_publication(&store)? {
-        Some(id) => solve_reviewed(&mut store, identity, id, stop),
-        None => Ok(()),
+) -> Result<Option<[u8; 16]>, String> {
+    let database = dir.join("client.db");
+    if !database.try_exists().map_err(|error| error.to_string())? {
+        return Ok(None);
     }
+    let mut store = Store::open_existing(&database, identity).map_err(|error| error.to_string())?;
+    let Some((id, _, _)) = store
+        .pending_profile_publication()
+        .map_err(|error| error.to_string())?
+    else {
+        return Ok(None);
+    };
+    if store
+        .profile_publication_dispatch(id)
+        .map_err(|error| error.to_string())?
+        .is_none()
+    {
+        solve_reviewed(&mut store, identity, id, stop)?;
+    }
+    Ok(Some(id))
 }
 
 /// Connect seeds with installation-scoped cached fallback after complete seed failure.
@@ -609,32 +628,32 @@ pub(crate) async fn publish_confirmed(
     send_reviewed_publication(root, dir, identity, device_key, store, attempt).await
 }
 
-pub(crate) async fn resume_publication(
-    root: &Path,
-    dir: &Path,
-    identity: &Identity,
-    device_key: &Identity,
-) -> Result<(), String> {
-    let store = open(dir, identity)?;
-    let Some((id, _, _)) = store
-        .pending_profile_publication()
-        .map_err(|e| e.to_string())?
-    else {
-        return Ok(());
-    };
-    let Some(attempt) = store
-        .prepare_pending_profile_publication(identity, id)
-        .map_err(|e| e.to_string())?
-    else {
-        return Ok(());
-    };
-    publish::check(attempt.draft(), true, today()?).map_err(blocked)?;
-    if attempt.draft().pow_bits < dyapp_profile::required_pow_bits() {
-        return Err("unsolved".into());
-    }
-    send_reviewed_publication(root, dir, identity, device_key, store, attempt)
-        .await
-        .map(|_| ())
+/// Resumes only the exact reviewed job from the open identity's store.
+#[tauri::command]
+pub(crate) async fn resume_profile_publication(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, crate::IdentityState>,
+    sessions: tauri::State<'_, crate::chats::Sessions>,
+) -> Result<Option<View>, String> {
+    let lease = state.lease()?;
+    let (identity, dir) = lease.active().clone();
+    let root = crate::config_dir(&app)?;
+    let sessions = Arc::clone(&sessions.0);
+    tauri::async_runtime::spawn_blocking(move || {
+        let stop = || lease.transitioning().unwrap_or(true);
+        let Some(id) = solve_pending(&dir, &identity, stop)? else {
+            return Ok(None);
+        };
+        let _session = sessions.lock().map_err(|error| error.to_string())?;
+        if stop() {
+            return Ok(None);
+        }
+        let device = crate::device_key(&root, &dir, &identity)?;
+        tauri::async_runtime::block_on(publish_confirmed(&root, &dir, &identity, &device, id))
+            .map(Some)
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }
 
 async fn send_reviewed_publication(
