@@ -261,6 +261,7 @@ impl Store {
     /// been pruned when pruning issued tokens fails.
     pub fn prune_tokens(&self, today: u32) -> Result<(), Error> {
         for table in ["held_tokens", "issued_tokens"] {
+            // sql-format: table comes from the literal array above.
             self.db.execute(
                 &format!("DELETE FROM `{table}` WHERE `epoch` + ?1 < ?2"),
                 params![KEEP_DAYS, today],

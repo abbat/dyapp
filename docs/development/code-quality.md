@@ -482,6 +482,11 @@ branches.
   into SQL. A `format!` fragment may only be an identifier or clause from an in-code constant
   (`&'static str`), or an integer the code computes where SQLite has no parameter (a `DEFAULT`
   in DDL, a pragma argument). Constant literals written in the SQL itself are fine.
+  Every dynamic SQL `format!` carries an adjacent `// sql-format: <safety reason>` naming its
+  constant fragment or computed-integer exception. `python3 -B tests/scripts/check-sql-format.py`
+  scans bootstrap/client sources and fails with the statement and this contract when the reason is
+  absent; bound parameters and non-SQL formatting need no annotation. The local annotation avoids
+  guessing Rust types and makes every exception reviewable rather than hiding it in a baseline.
 
 ## Local quality and compatibility checks
 

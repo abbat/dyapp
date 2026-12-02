@@ -286,6 +286,7 @@ fn clear_profile(tx: &Connection, key: &[u8; 32], stored: Option<i64>, version: 
     flip(tx, key, version.unsigned_abs())?;
     uncount(tx, &key[..])?;
     for table in ["profile", "interest", "seeking_gender", "record"] {
+        // sql-format: table comes from the literal array above.
         tx.execute(
             &format!("DELETE FROM `{table}` WHERE `key` = ?"),
             [&key[..]],

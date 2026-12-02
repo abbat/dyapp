@@ -306,6 +306,7 @@ impl Scan<'_> {
         let (mut hits, mut scanned) = (Vec::new(), 0u32);
         let mut statements = Vec::new();
         for (scope, _) in self.scopes {
+            // sql-format: scopes and Filter.sql are static clauses; values bind separately.
             statements.push(
                 self.db
                     .prepare(&format!(

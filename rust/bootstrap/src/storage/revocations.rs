@@ -116,6 +116,7 @@ impl BootstrapStore {
             .transaction_with_behavior(TransactionBehavior::Immediate)
             .map_err(storage_error)?;
         for table in ["revoked", "revokes"] {
+            // sql-format: table comes from the literal array above.
             tx.execute(
                 &format!("DELETE FROM `{table}` WHERE `mailbox` = ? AND `expires_at` <= ?"),
                 params![mailbox, now],
@@ -267,6 +268,7 @@ mod tests {
         let store = temp_store(test_dir.path());
         let db = lock(&store.messages).unwrap();
         for sql in [DELETE_REVOKED, DELETE_CLOSED, IS_REVOKED] {
+            // sql-format: test-only EXPLAIN wrapper around authored SQL fixtures.
             let mut query = db.prepare(&format!("EXPLAIN QUERY PLAN {sql}")).unwrap();
             let mut rows = query.raw_query();
             let mut plan = String::new();

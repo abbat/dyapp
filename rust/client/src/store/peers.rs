@@ -104,7 +104,7 @@ fn apply_change(
         PeerChange::Passed(on) => return write_pass(db, peer_id, *on, at, source_device),
     };
     let at = i64::try_from(u64::from(at)).map_err(|_| Error::ClockRange)?;
-    // Column identifiers are the literals above, never caller input.
+    // sql-format: column identifiers are the literals above, never caller input.
     let changed = db.execute(
         &format!(
             "INSERT INTO `peers` (`peer_id`, `{column}`, `{stamp}`, `{actor}`) VALUES (?1, ?2, ?3, ?4)
@@ -405,7 +405,7 @@ impl Store {
         collect_bounded(rows, MAX_RESULT_ROWS)
     }
 
-    // `column` is one of the literals above, never caller input.
+    // sql-format: `column` is one of the literals above, never caller input.
     fn set_flag(&self, column: &str, peer_id: &str, value: bool) -> Result<(), Error> {
         self.db.execute(
             &format!(
@@ -420,6 +420,7 @@ impl Store {
     fn flag(&self, column: &str, peer_id: &str) -> Result<bool, Error> {
         let value = self
             .db
+            // sql-format: callers pass only the flag-column literals used by set_flag.
             .query_row(
                 &format!("SELECT `{column}` FROM `peers` WHERE `peer_id` = ?1"),
                 [peer_id],

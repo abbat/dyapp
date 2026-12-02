@@ -82,6 +82,7 @@ pub(crate) fn open(path: &Path, schema: &[&str]) -> Result<Mutex<Connection>> {
         )));
     }
     // auto_vacuum takes effect only before the first table is created.
+    // sql-format: schema is in-code DDL and WAL_LIMIT is a constant integer.
     db.execute_batch(&format!(
         "PRAGMA auto_vacuum = INCREMENTAL; PRAGMA journal_mode = WAL; \
          PRAGMA synchronous = NORMAL; PRAGMA journal_size_limit = {WAL_LIMIT}; {}",
@@ -139,6 +140,7 @@ fn run_to_end(db: &Connection, sql: &str) -> Result<()> {
 /// statistics. Returns the free pages left.
 pub(crate) fn maintain(db: &Connection, pages: u32) -> Result<i64> {
     // incremental_vacuum(0) would free the whole freelist in one go.
+    // sql-format: incremental_vacuum accepts a computed integer, not a bound value.
     run_to_end(db, &format!("PRAGMA incremental_vacuum({})", pages.max(1)))?;
     run_to_end(db, "PRAGMA wal_checkpoint(TRUNCATE)")?;
     run_to_end(db, "PRAGMA optimize")?;
@@ -148,6 +150,7 @@ pub(crate) fn maintain(db: &Connection, pages: u32) -> Result<i64> {
 
 /// Bytes of live data in a store: pages in use.
 pub(crate) fn used(db: &Connection) -> Result<u64> {
+    // sql-format: pragma is invoked only with the literal names below.
     let pragma = |name: &str| -> Result<u64> {
         db.query_row(&format!("PRAGMA {name}"), [], |row| row.get::<_, i64>(0))
             .map(i64::unsigned_abs)
@@ -171,6 +174,7 @@ fn evict(db: &Mutex<Connection>, table: &'static str, target: u64) -> Result<usi
         if used(&db)? < target {
             break;
         }
+        // sql-format: table is a &'static str and EVICT_ROWS is a constant integer.
         let deleted = db
             .execute(
                 &format!(
@@ -259,6 +263,7 @@ fn free_platform(path: &str) -> Result<u64> {
 /// Panics if `EXPLAIN QUERY PLAN` shows a step that reads a table without an index.
 #[cfg(test)]
 pub(crate) fn assert_indexed(db: &Connection, sql: &str) {
+    // sql-format: test-only EXPLAIN wrapper around authored SQL fixtures.
     let mut query = db.prepare(&format!("EXPLAIN QUERY PLAN {sql}")).unwrap();
     let count = query.parameter_count();
     let steps: Vec<String> = query
@@ -588,6 +593,7 @@ impl BootstrapStore {
     pub fn cleanup_expired(&self, now: i64) -> Result<usize> {
         let db = lock(&self.messages)?;
         for table in ["revoked", "revokes"] {
+            // sql-format: table comes from the literal array above.
             db.execute(
                 &format!("DELETE FROM `{table}` WHERE `expires_at` <= ?"),
                 [now],
@@ -836,6 +842,7 @@ mod tests {
             .into_owned();
         let store = BootstrapStore::new(&dir).unwrap();
         let db = lock(&store.messages).unwrap();
+        // sql-format: test-only EXPLAIN wrapper around authored SQL fixtures.
         let plan = |sql: &str| -> String {
             db.prepare(&format!("EXPLAIN QUERY PLAN {sql}"))
                 .unwrap()

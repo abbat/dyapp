@@ -131,8 +131,16 @@ remain failures.
 | B7 (adopted) | **No TODO or FIXME in code.** Debt lives in the tracker; none remain | implement | — | 0 | script + clippy `todo` | auto | 2/3/1 | W1 |
 | B8 (adopted) | **No panics across FFI.** clippy `unwrap_used`, `expect_used`, `panic` for non-test code in `ffi`, then `p2p-net`; other crates ratchet the count | implement | Rust API Guidelines C-GOOD-ERR | `ffi`: 0; others ≤ baseline | clippy restriction lints + counter | auto | 3/3/2 | W1 |
 | B9 (adopted) | **Documented public API.** `missing_docs` is denied workspace-wide | implement | Rust API Guidelines C-CRATE-DOC | 0 warnings | rustc lint | auto | 2/3/1 | W1 |
-| B10 | **Performance regression.** Hot paths (crypto, codecs, search) are measured in instructions, not time, so CI noise does not matter | verify | — | ≤ +5% over baseline | iai-callgrind | auto | 2/2/2 | W2 |
-| B11 | **Deterministic network simulation.** Partitions, delay and loss for `p2p-net` and bootstrap | verify | FoundationDB-style DST | scenarios green | turmoil | auto | 3/2/3 | W3 |
+| B10 (deferred) | **Performance regression.** Hot paths (crypto, codecs, search) are measured in instructions, not time, so CI noise does not matter | verify | — | ≤ +5% over baseline | iai-callgrind | auto | 2/2/2 | W2 |
+| B11 (deferred) | **Deterministic network simulation.** Partitions, delay and loss for `p2p-net` and bootstrap | verify | FoundationDB-style DST | scenarios green | turmoil | auto | 3/2/3 | W3 |
+
+### Why B10 and B11 are deferred
+
+The maintainer excluded both from the v0.0.1 Practices B scope. B10 would add a pinned
+Valgrind/iai-callgrind toolchain and new baselines; B11 would add a separate deterministic model
+of libp2p/bootstrap. Existing capacity measurements and real-node fault tests remain, but neither
+instruction-count regression gates nor systematic delay/loss/partition interleavings are claimed.
+The standalone deferred beads retain both options for later evaluation.
 
 ## C. Security assurance
 

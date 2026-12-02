@@ -86,6 +86,7 @@ fn remove_evicted(tx: &Transaction<'_>, key: &MessageKey, kind: i64) -> Result<(
         2 => "chat_attachments",
         _ => return Err(Error::InboxConflict),
     };
+    // sql-format: table is selected from the two literal names above.
     tx.execute(
         &format!(
             "DELETE FROM `{table}` WHERE `group_id` = ?1 AND `author` = ?2 AND `message_id` = ?3"

@@ -85,6 +85,7 @@ pub(super) fn read(db: &Connection, keys: &[[u8; 32]]) -> Result<Vec<([u8; 32], 
     let tx = db.unchecked_transaction().map_err(storage_error)?;
     let mut out = Vec::with_capacity(keys.len());
     for key in keys {
+        // sql-format: KEY_COLUMNS is an in-code constant identifier list.
         let columns: Option<Vec<Value>> = tx
             .prepare_cached(&format!("SELECT {KEY_COLUMNS} FROM `key` WHERE `key` = ?"))
             .map_err(storage_error)?
@@ -156,6 +157,7 @@ pub(super) fn apply_rows(tx: &Connection, rows: &[([u8; 32], Option<Row>)]) -> R
             flip(tx, key, version.unsigned_abs())?;
             uncount(tx, &key[..])?;
             for table in ["profile", "interest", "seeking_gender", "record", "key"] {
+                // sql-format: table comes from the literal array above.
                 tx.execute(
                     &format!("DELETE FROM `{table}` WHERE `key` = ?"),
                     [&key[..]],
@@ -167,6 +169,7 @@ pub(super) fn apply_rows(tx: &Connection, rows: &[([u8; 32], Option<Row>)]) -> R
         let Some(row) = row else {
             continue;
         };
+        // sql-format: KEY_COLUMNS is a constant; every row value is bound.
         tx.execute(
             &format!("INSERT INTO `key` ({KEY_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"),
             rusqlite::params_from_iter(&row.columns),

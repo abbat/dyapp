@@ -19,6 +19,7 @@ fn dump(db: &Connection) -> Vec<Vec<Value>> {
         "place_count",
         "digest",
     ] {
+        // sql-format: test-only dump over the literal table array above.
         let mut statement = db
             .prepare(&format!("SELECT * FROM `{table}` ORDER BY 1, 2"))
             .unwrap();

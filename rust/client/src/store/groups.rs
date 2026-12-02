@@ -132,10 +132,12 @@ mod tests {
             "INSERT INTO `chat_groups` (`group_id`, `state`, `epoch`) VALUES (x'01', 2, 0)".to_owned(),
             "INSERT INTO `chat_group_members` (`group_id`, `peer_id`, `role`, `state`, `source`, `since_epoch`) \
              VALUES (x'01', 'alice', 1, 2, 1, 0)".to_owned(),
+            // sql-format: LINK is the test-only literal constant above.
             format!(
                 "INSERT INTO `chat_group_members` (`group_id`, `peer_id`, `role`, `state`, `source`, `via_link`, `since_epoch`) \
                  VALUES (x'01', 'bob', 3, 5, 2, {LINK}, 1)"
             ),
+            // sql-format: LINK is the test-only literal constant above.
             format!(
                 "INSERT INTO `chat_group_links` (`group_id`, `link_id`, `sealed_secret`, `created_by`, `created_epoch`) \
                  VALUES (x'01', {LINK}, x'aa', 'alice', 0)"
@@ -161,6 +163,7 @@ mod tests {
             "INSERT INTO `chat_group_cursors` VALUES (x'01', zeroblob(32), 'other', 0, -1)".to_owned(),
             "INSERT INTO `chat_group_links` (`group_id`, `link_id`, `sealed_secret`, `created_by`, `created_epoch`) \
              VALUES (x'01', zeroblob(15), x'aa', 'alice', 0)".to_owned(),
+            // sql-format: LINK is the test-only literal constant above.
             format!(
                 "INSERT INTO `chat_group_members` (`group_id`, `peer_id`, `role`, `state`, `source`, `via_link`, `since_epoch`) \
                  VALUES (x'01', 'dan', 3, 2, 1, {LINK}, 1)"

@@ -243,6 +243,7 @@ fn later_than_mark(
     let Some(new) = rowid(&id)? else {
         return Ok(false);
     };
+    // sql-format: column is selected by internal callers, never user input.
     let mark: Option<Vec<u8>> = db
         .query_row(
             &format!(

@@ -85,6 +85,7 @@
   "junit": {"fix":"docs/testing/ui-testing.md#troubleshooting","format":"python"},
   "python-tests": {"fix":"docs/testing/README.md#1-unit-tests-in-each-crate","format":"unittest"},
   "security-evidence": {"fix":"docs/security/assurance.md#verification-checklists","format":"python"},
+  "sql-format": {"fix":"docs/development/code-quality.md#sql","format":"python"},
   "json-check": {"fix":"docs/development/code-quality.md#check-output","format":"json"},
   "noqa": {"fix":"docs/development/linting.md#suppressing-a-finding","format":"lines","pattern":"^.+:\\d+: "},
   "mypy": {"fix":"docs/development/linting.md#python","format":"lines","pattern":"^.+:\\d+: (?:error|note):|^error:|^Python type check failed:"},

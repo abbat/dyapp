@@ -74,6 +74,7 @@ const OWNED: &str =
     "(`owner` = ?1 OR `owner` IN (SELECT `slot` FROM `attachments` WHERE `owner` = ?1))";
 
 fn owner_usage(db: &Connection, owner: &str) -> Result<u64> {
+    // sql-format: OWNED is the constant fragment above; owner remains bound.
     let used: i64 = db
         .query_row(
             &format!(
@@ -92,6 +93,7 @@ fn whole_charge(
     hash: &[u8],
     size: usize,
 ) -> Result<Option<(bool, u64)>> {
+    // sql-format: OWNED is a constant fragment; owner and hash are bound.
     let (rows, stored): (i64, i64) = db.query_row(
         &format!("SELECT COUNT(*), COALESCE(MIN(`size` IS NOT NULL AND `hash` NOT IN (SELECT `hash` FROM `manifests`)), 0) FROM `blobs` WHERE `hash` = ?2 AND {OWNED}"),
         params![owner, hash], |row| Ok((row.get(0)?, row.get(1)?)),
@@ -100,6 +102,7 @@ fn whole_charge(
         return Ok(None);
     }
     let used = owner_usage(db, owner)?;
+    // sql-format: OWNED is a constant fragment; owner and hash are bound.
     let previous: i64 = db.query_row(
         &format!("SELECT COALESCE(SUM(COALESCE(`cost`, `size` * 5)), 0) FROM `blobs` WHERE `hash` = ?2 AND {OWNED}"),
         params![owner, hash], |row| row.get(0),
@@ -537,6 +540,7 @@ impl MediaStore {
         let mut db = lock(&self.db)?;
         let tx = db.transaction().map_err(storage_error)?;
         tx.execute(first, [&param]).map_err(storage_error)?;
+        // sql-format: which is a static clause chosen by internal callers.
         let mut query = tx
             .prepare(&format!("SELECT `slot` FROM `attachments` WHERE {which}"))
             .map_err(storage_error)?;
@@ -831,6 +835,7 @@ impl MediaStore {
         if previous.as_ref().is_some_and(|old| *old != bytes) {
             return Ok(Put::Invalid);
         }
+        // sql-format: OWNED is a constant fragment; owner and hash are bound.
         let (rows, held): (i64, Option<i64>) = tx.query_row(
             &format!("SELECT COUNT(*), MIN(COALESCE(`cost`, `size` * 5)) FROM `blobs` WHERE `hash` = ?2 AND {OWNED}"),
             params![owner, manifest.hash], |r| Ok((r.get(0)?, r.get(1)?))
