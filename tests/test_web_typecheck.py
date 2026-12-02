@@ -50,7 +50,7 @@ class WebTypecheckTest(unittest.TestCase):
                             "--module",
                             "esnext",
                             "--lib",
-                            "es2022,dom",
+                            "es2022,esnext.disposable,dom",
                             "--pretty",
                             "false",
                             str(fixture),

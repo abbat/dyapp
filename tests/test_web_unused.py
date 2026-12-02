@@ -23,8 +23,13 @@ def fixture(root: "Path") -> None:
         "clients/desktop/prototype/index.html": "<html></html>",
         "clients/desktop/ui-tests/mod.rs": (
             'const SCRIPTS: &[&str] = &[include_str!("interface.js")];'
+            'const CORE_MODULE: &str = "/vendor/tauri-2.12.0/core.js";'
         ),
-        "clients/desktop/ui-tests/interface.js": "",
+        "clients/desktop/ui-tests/interface.js": "invokeTest(); new TestChannel();",
+        "clients/desktop/ui/vendor/tauri-2.12.0/core.js": (
+            "export const invoke = () => {}; export class Channel {} "
+            "export const additionalVendorExport = 1;"
+        ),
         "tools/web-lint/runtime-selectors.json": '{"selectors": {}}',
     }
     for name, source in sources.items():

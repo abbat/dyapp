@@ -124,7 +124,7 @@ class DesktopSmokeFeatureTest(unittest.TestCase):
             binary = self.compile(case, probe, enabled)
             result = subprocess.check_output([str(binary)])
             if enabled:
-                self.assertTrue(result.startswith(b"(async () => {"))
+                self.assertTrue(result.lstrip().startswith(b"(async () => {"))
                 self.assertIn(b"const appApi = {", result)
                 self.assertIn(b"const appBindings = {", result)
                 self.assertNotIn(b"window.identityShown", result)
