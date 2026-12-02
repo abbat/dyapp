@@ -112,6 +112,18 @@ Bash suppresses `set -e` inside functions called from conditional tests, negatio
 Boolean lists. Explicitly propagate failures from required commands in those functions.
 Regression tests should exercise the failed command and empty selection paths.
 
+## CI artifact diagnosis
+
+Download the affected platform's artifact by name with `gh run download`. Android UI
+reports under `platform-reports/android-*/` include instrumentation attempts, logcat,
+a failure screenshot and loopback node logs. Apple bundles can exceed the capacity of
+`/tmp`. Use `build/` for the download and `TMPDIR`.
+
+Use `tools/scripts/artifact-member.py` for one file from a large artifact. Clippy
+compiler spans and suggested fixes are in `clippy.json` in `analysis-check-output`.
+For a terminal job, `gh api --allow-escape-sequences repos/{owner}/{repo}/actions/jobs/JOB/logs`
+can retrieve the job log while other jobs are still running.
+
 ## CI ownership and evidence
 
 `ci-base.yml` uses mapped Rust/quality/security stages. `ci.yml` uses mapped
