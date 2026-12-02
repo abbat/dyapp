@@ -46,11 +46,12 @@ class IosEvidence(unittest.TestCase):
                     ),
                 ):
                     name = f"{stem}{kind}.{suffix}"
+                    readable_name = f"{stem}{kind}_0_1.{suffix}"
                     (directory / name).write_bytes(content)
                     entries.append(
                         {
                             "exportedFileName": name,
-                            "suggestedHumanReadableName": f"{stem}{kind}_0_1.{suffix}",
+                            "suggestedHumanReadableName": readable_name,
                         }
                     )
             (directory / "manifest.json").write_text(

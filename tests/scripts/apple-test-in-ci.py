@@ -406,7 +406,8 @@ def export_persistence_evidence(
                 not receipt.startswith(b"element=")
                 or b" viewport=" not in receipt
                 or not receipt.rstrip().endswith(
-                    f" locale={locale} actualTextSize=accessibility-medium".encode()
+                    f" locale={locale}".encode()
+                    + b" actualTextSize=accessibility-medium"
                 )
             ):
                 raise RuntimeError(f"Invalid geometry receipt: {state}")
