@@ -625,7 +625,7 @@ tag for recovery and do not remove caches or images without confirmation.
 - On Linux Tauri IPC uses `postMessage`, so a raw body gains nothing: byte arrays go as JSON
   (`Array.from`), as `scan_contact_qr` does. Sync commands run on the main thread, and a window call
   such as `is_focused` waits on it: never make one while holding the `Sessions` lock.
-- `make fmt` checks the root workspace and both native desktop crates. `make test`
+- `make fmt` checks the root workspace and the Linux, Windows and macOS desktop crates. `make test`
   and CI differ in detail: `gh run download <id> -n core-check-output` holds the nextest output.
   Native `desktop-ui-results.json` records expected outcomes in `passed`; deliberate rejection
   controls can correctly have `passed: true` and `exit: 1`. Require the named positive case to have
