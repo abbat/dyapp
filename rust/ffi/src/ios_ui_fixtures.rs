@@ -97,18 +97,31 @@ async fn seed_place(owner: &Identity, place: &str) -> Result<(), CoreError> {
     let mut node = Node::connect(address, Arc::new(Protocols::public()))
         .await
         .map_err(failed)?;
+    let profile = place_profile(owner, place)?;
+    let record = profile.sign(owner);
+    Box::pin(publish_place(&mut node, owner, profile, record)).await
+}
+
+fn place_profile(owner: &Identity, place: &str) -> Result<Profile, CoreError> {
     let bits = 4;
     let nonce = dyapp_profile::solve(&owner.public_key(), bits, 0, 4096)
         .map_err(|_| CoreError::Failed("Fixture proof exhausted".into()))?;
-    let profile = Profile {
+    Ok(Profile {
         version: 1,
         country: "DE".into(),
         place: place.into(),
         pow_bits: bits,
         pow_nonce: nonce,
         ..Profile::default()
-    };
-    let record = profile.sign(owner);
+    })
+}
+
+async fn publish_place(
+    node: &mut Node,
+    owner: &Identity,
+    profile: Profile,
+    record: dyapp_identity::SignedRecord,
+) -> Result<(), CoreError> {
     match node.publish_profile(record.clone()).await {
         Ok(()) => {}
         Err(ClientError::Status(Status::Stale)) => {
@@ -139,6 +152,41 @@ fn failed(error: impl std::fmt::Display) -> CoreError {
 #[cfg(test)]
 mod tests {
     use super::{seed_legacy_search_hide, Arc, IdentityKey, Store};
+
+    #[test]
+    fn place_fixtures_have_distinct_verified_owners_and_exact_place_ids() {
+        let berlin = super::Identity::from_secret(&[71; 32]);
+        let munich = super::Identity::from_secret(&[72; 32]);
+        assert_ne!(berlin.peer_id(), munich.peer_id());
+        for (owner, place) in [(berlin, "2950159"), (munich, "2867714")] {
+            let profile = super::place_profile(&owner, place).unwrap();
+            let verified = dyapp_profile::verify(&profile.sign(&owner)).unwrap();
+            assert_eq!(verified.profile, profile);
+            assert_eq!(profile.country, "DE");
+            assert_eq!(profile.place, place);
+        }
+    }
+
+    #[tokio::test]
+    async fn repeated_place_publication_requires_matching_signed_readback() {
+        let owner = super::Identity::from_secret(&[71; 32]);
+        let profile = super::place_profile(&owner, "2950159").unwrap();
+        let server =
+            crate::link_review::tests::server::Server::for_place_fixture(profile.sign(&owner));
+        let address = format!("/ip4/{}", server.network.seeds[0].replace(':', "/tcp/"));
+        let mut node = super::Node::connect(
+            address.parse().unwrap(),
+            Arc::new(super::Protocols::public()),
+        )
+        .await
+        .unwrap();
+        for place in ["2950159", "2867714"] {
+            let candidate = super::place_profile(&owner, place).unwrap();
+            let record = candidate.sign(&owner);
+            let result = Box::pin(super::publish_place(&mut node, &owner, candidate, record)).await;
+            assert_eq!(result.is_ok(), place == profile.place);
+        }
+    }
 
     #[test]
     fn seeds_only_an_existing_empty_slot_with_the_legacy_review() {

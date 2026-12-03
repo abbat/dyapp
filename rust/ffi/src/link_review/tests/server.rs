@@ -42,6 +42,7 @@ struct Replies {
     on_read: Callback,
     packages: Arc<Packages>,
     profile_writes: Arc<AtomicUsize>,
+    place_fixture: bool,
     media: Arc<media::Media>,
 }
 pub(crate) struct Server {
@@ -56,7 +57,16 @@ pub(crate) struct Server {
 }
 impl Server {
     pub(crate) fn new(record: SignedRecord) -> Self {
+        Self::start(record, false)
+    }
+
+    pub(crate) fn for_place_fixture(record: SignedRecord) -> Self {
+        Self::start(record, true)
+    }
+
+    fn start(record: SignedRecord, place_fixture: bool) -> Self {
         let replies = Replies {
+            place_fixture,
             record: Arc::new(Mutex::new(record)),
             on_read: Arc::default(),
             packages: Arc::default(),
@@ -171,6 +181,28 @@ fn reply(swarm: &mut Swarm<Behaviour>, event: BehaviourEvent, replies: &Replies)
                 .send_response(channel, response)
                 .unwrap();
         }
+        BehaviourEvent::Search(Event::Message {
+            message: Message::Request {
+                request, channel, ..
+            },
+            ..
+        }) if replies.place_fixture => {
+            assert!(matches!(
+                request.request,
+                Some(proto::search_request::Request::Publish(_))
+            ));
+            swarm
+                .behaviour_mut()
+                .search
+                .send_response(
+                    channel,
+                    proto::SearchResponse {
+                        status: proto::Status::Ok.into(),
+                        ..Default::default()
+                    },
+                )
+                .unwrap();
+        }
         BehaviourEvent::Media(Event::Message {
             message: Message::Request {
                 request, channel, ..
@@ -197,7 +229,12 @@ fn profile_reply(replies: &Replies, request: &proto::ProfileRequest) -> proto::P
     ) {
         replies.profile_writes.fetch_add(1, Ordering::SeqCst);
         return proto::ProfileResponse {
-            status: proto::Status::Refused.into(),
+            status: if replies.place_fixture {
+                proto::Status::Stale
+            } else {
+                proto::Status::Refused
+            }
+            .into(),
             ..Default::default()
         };
     }
