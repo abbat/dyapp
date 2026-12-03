@@ -138,7 +138,8 @@ still match. Before dispatch, select **Cancel publication** in the profile edito
 and cancel the saved publication.
 
 In **Compare safety number**, confirm **Copy safety number** to copy the grouped digits. The
-clipboard entry stays on this device and expires after 60 seconds.
+clipboard entry stays on this device and expires after 60 seconds. On iOS 17 and later, you can
+also select a photo of the contact’s QR code. A matching code leaves verification status unchanged.
 
 ## Linked devices
 

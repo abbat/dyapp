@@ -7377,6 +7377,54 @@
         }
       }
     },
+    "safety.scan": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan QR from a photo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сканировать QR с фотографии"
+          }
+        }
+      }
+    },
+    "safety.scan.failed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The photo does not contain a single matching contact QR code."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На фотографии нет одного подходящего QR-кода контакта."
+          }
+        }
+      }
+    },
+    "safety.scan.match": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The contact QR code matches."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR-код контакта совпадает."
+          }
+        }
+      }
+    },
     "safety.qr": {
       "localizations": {
         "en": {

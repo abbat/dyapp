@@ -3,6 +3,7 @@ import SwiftUI
 #if os(iOS)
     import UIKit
     import UniformTypeIdentifiers
+    import Vision
 #endif
 
 /// The QR code of `payload`, six pixels to a module so a camera can read it from a screen.
@@ -22,6 +23,9 @@ struct SafetyNumberSheet: View {
     @Environment(\.dismiss) private var dismiss
     #if os(iOS)
         @State private var confirmingCopy = false
+        @State private var pickingQR = false
+        @State private var scanResult: Bool?
+        @State private var scanOpening = UUID()
     #endif
     let me: String?
     let peer: String
@@ -47,6 +51,9 @@ struct SafetyNumberSheet: View {
                 }
                 Text("safety.compare").font(.caption)
                 #if os(iOS)
+                    if #available(iOS 17.0, *) {
+                        scanControls(mine: me)
+                    }
                     Button("safety.copy") { confirmingCopy = true }
                         .accessibilityIdentifier("safety-copy")
                         .confirmationDialog("safety.copy", isPresented: $confirmingCopy) {
@@ -76,4 +83,52 @@ struct SafetyNumberSheet: View {
         .padding()
         .frame(minWidth: 320)
     }
+
+    #if os(iOS)
+        @available(iOS 17.0, *)
+        @ViewBuilder
+        private func scanControls(mine: String) -> some View {
+            Button("safety.scan") {
+                scanOpening = UUID()
+                scanResult = nil
+                pickingQR = true
+            }
+            .accessibilityIdentifier("safety-scan")
+            .sheet(isPresented: $pickingQR) {
+                let opening = scanOpening
+                PhotoPicker { data in
+                    guard pickingQR, scanOpening == opening, isCurrent() else { return }
+                    pickingQR = false
+                    guard let data, let expected = safetyQrPayload(mine: peer, theirs: mine) else {
+                        return
+                    }
+                    Task {
+                        let matched = await IdentityIO.performBlocking {
+                            safetyQRMatches(data, expected: expected)
+                        }
+                        guard scanOpening == opening, isCurrent() else { return }
+                        scanResult = matched
+                    }
+                }
+            }
+            if let scanResult {
+                Text(LocalizedStringKey(scanResult ? "safety.scan.match" : "safety.scan.failed"))
+                    .accessibilityIdentifier("safety-scan-result")
+            }
+        }
+    #endif
 }
+
+#if os(iOS)
+    @available(iOS 17.0, *)
+    nonisolated func safetyQRMatches(_ data: Data, expected: Data) -> Bool {
+        guard let image = try? PhotoPrep.decoded(data, purpose: .chat) else { return false }
+        let request = VNDetectBarcodesRequest()
+        request.symbologies = [.qr]
+        let handler = VNImageRequestHandler(cgImage: image, options: [:])
+        guard (try? handler.perform([request])) != nil,
+            let results = request.results, results.count == 1
+        else { return false }
+        return results.first?.payloadData == expected
+    }
+#endif
