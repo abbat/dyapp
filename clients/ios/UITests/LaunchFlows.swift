@@ -72,6 +72,7 @@ extension LaunchTests {
         XCTAssertTrue(app.buttons["settings-open"].waitForExistence(timeout: 10))
         app.buttons["settings-open"].tap()
         assertAppearance(dark, picker: reveal(picker, in: app))
+        assertEffectiveAppearance("dark", in: app)
         picker.tap()
         let chooseLight = app.buttons[light]
         guard ready(chooseLight) else { return }
@@ -85,6 +86,7 @@ extension LaunchTests {
         guard ready(settings) else { return }
         settings.tap()
         assertAppearance(light, picker: reveal(picker, in: app))
+        assertEffectiveAppearance("light", in: app)
         picker.tap()
         let followSystem = app.buttons[system]
         XCTAssertTrue(followSystem.waitForExistence(timeout: 10))
