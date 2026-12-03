@@ -320,6 +320,12 @@ The response schemas reserve additive hints for limits checked by the receiving 
 | `MediaResponse` | `max_bytes` | 5 |
 | `SearchResponse` | `max_bytes` | 8 |
 | `SearchResponse` | `required_pow_bits` | 9 |
+| `SearchQuery` | `cursor` | 4 |
+| `SearchResponse` | `next_cursor` | 13 |
+
+Search cursors are optional bytes. An absent request cursor selects legacy sampling, an empty
+request cursor starts a paginated search, and a nonempty one resumes a scan on the same node.
+An absent reply cursor indicates legacy behavior, while an empty reply cursor indicates exhaustion.
 
 `max_bytes` describes the size bound for a `STATUS_TOO_LARGE` rejection;
 `required_pow_bits` describes the node's profile PoW threshold for a `STATUS_INVALID`
