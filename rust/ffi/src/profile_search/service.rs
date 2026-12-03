@@ -50,6 +50,9 @@ impl MobileProfileSearchPages {
         let operation = self.owner.bound_operation()?;
         let key = operation.key();
         let mut continuation = self.continuation.lock().map_err(failed)?;
+        if !continuation.can_fetch() {
+            return Err(failed("Search results are exhausted"));
+        }
         let result = self.owner.execute(
             &key,
             &self.query,

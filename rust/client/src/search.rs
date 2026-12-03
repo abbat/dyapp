@@ -70,6 +70,11 @@ impl SearchContinuation {
         !self.cursors.is_empty()
     }
 
+    /// The initial request or a subsequent page can still be issued.
+    pub fn can_fetch(&self) -> bool {
+        !self.started || self.has_more()
+    }
+
     fn cursor(&self, peer: libp2p::PeerId) -> Option<Vec<u8>> {
         if self.started {
             self.cursors.get(&peer).map(|(_, cursor)| cursor.clone())
