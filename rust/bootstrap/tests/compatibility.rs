@@ -53,6 +53,37 @@ fn check_legacy_info() {
     );
 }
 
+#[test]
+fn search_cursor_presence_is_preserved_on_the_wire() {
+    let legacy = proto::SearchQuery::decode(&[][..]).unwrap();
+    assert_eq!(legacy.cursor, None);
+    let first = proto::SearchQuery {
+        cursor: Some(Vec::new()),
+        ..legacy
+    };
+    assert_eq!(first.encode_to_vec(), [0x22, 0x00]);
+    assert_eq!(
+        proto::SearchQuery::decode(&[0x22, 0x00][..])
+            .unwrap()
+            .cursor,
+        Some(Vec::new())
+    );
+
+    let legacy = proto::SearchResponse::decode(&[][..]).unwrap();
+    assert_eq!(legacy.next_cursor, None);
+    let exhausted = proto::SearchResponse {
+        next_cursor: Some(Vec::new()),
+        ..legacy
+    };
+    assert_eq!(exhausted.encode_to_vec(), [0x6a, 0x00]);
+    assert_eq!(
+        proto::SearchResponse::decode(&[0x6a, 0x00][..])
+            .unwrap()
+            .next_cursor,
+        Some(Vec::new())
+    );
+}
+
 fn check_fixed_clock_tags(
     profile: proto::ProfileResponse,
     media: proto::MediaResponse,
