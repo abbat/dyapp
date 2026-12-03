@@ -353,6 +353,20 @@ commit as the input or guard. Separate multiple same-kind guard references with 
 target or behavioral test for a new parser. The scanner recognizes the documented decoder families;
 it is not a semantic data-flow analysis of every possible Rust input.
 
+#### Android platform boundaries
+
+- The exported `MainActivity` declares only the launcher filter. Startup follows saved identity
+  and app-lock state. The activity does not dispatch incoming URI, action or extra payloads to
+  application operations. `MailJob` is non-exported and requires the system job binding permission.
+- Photo picker streams enter `PhotoPrep.readPicked` through the core byte limit. Android
+  `ImageDecoder` applies the Rust MIME, dimensions and target-size plan before decoding pixels.
+  Sticker picker streams enter `SavedStickerPicker.archiveReader` and the bounded core TAR import.
+  The shared photo/preview and sticker TAR fuzz targets exercise the core decoders. Native
+  instrumentation covers the Android image and picker adapters.
+- Incoming chat text uses the shared `chat_text` projection before Compose rendering. The Android
+  emulator fixture supplies a Unicode message and a protocol-limit word over the real mailbox.
+  Compose checks row geometry and the expected visible text.
+
 ### Homoglyphs and Unicode tricks
 
 Class 10 in detail. In place: rustc refuses bidi control characters in Rust code, and
