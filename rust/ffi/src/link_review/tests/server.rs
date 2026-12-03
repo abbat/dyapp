@@ -187,21 +187,7 @@ fn reply(swarm: &mut Swarm<Behaviour>, event: BehaviourEvent, replies: &Replies)
             },
             ..
         }) if replies.place_fixture => {
-            assert!(matches!(
-                request.request,
-                Some(proto::search_request::Request::Publish(_))
-            ));
-            swarm
-                .behaviour_mut()
-                .search
-                .send_response(
-                    channel,
-                    proto::SearchResponse {
-                        status: proto::Status::Ok.into(),
-                        ..Default::default()
-                    },
-                )
-                .unwrap();
+            publish_search_fixture(swarm, request, channel);
         }
         BehaviourEvent::Media(Event::Message {
             message: Message::Request {
@@ -217,6 +203,28 @@ fn reply(swarm: &mut Swarm<Behaviour>, event: BehaviourEvent, replies: &Replies)
         }
         _ => {}
     }
+}
+
+fn publish_search_fixture(
+    swarm: &mut Swarm<Behaviour>,
+    request: proto::SearchRequest,
+    channel: libp2p::request_response::ResponseChannel<proto::SearchResponse>,
+) {
+    assert!(matches!(
+        request.request,
+        Some(proto::search_request::Request::Publish(_))
+    ));
+    swarm
+        .behaviour_mut()
+        .search
+        .send_response(
+            channel,
+            proto::SearchResponse {
+                status: proto::Status::Ok.into(),
+                ..Default::default()
+            },
+        )
+        .unwrap();
 }
 
 fn profile_reply(replies: &Replies, request: &proto::ProfileRequest) -> proto::ProfileResponse {
