@@ -54,6 +54,7 @@ def keep_launch_failure_log(reports: Path, simulator: str | None) -> None:
             simulator,
             "launch-assertion.log",
             '(process == "runningboardd" OR process == "SpringBoard" OR '
-            'process == "testmanagerd") AND eventMessage CONTAINS[c] "com.dyapp.ios"',
+            'process == "testmanagerd") AND '
+            'eventMessage CONTAINS[c] "com.dyapp.ios"',
             window="70m",
         )
