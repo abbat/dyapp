@@ -91,8 +91,10 @@ class NativeSmoke(Protocol):
         """Extract the signed payload."""
         ...
 
-    def seed_employer(self, storage: Path) -> None:
-        """Set a company in the closed desktop fixture store."""
+    def prepare_employer_fixture(
+        self, case: CaseRunner, file: Sequence[str], profile: str | Path, storage: Path
+    ) -> None:
+        """Save the draft and seed its company before publication."""
         ...
 
     def profile_restart(
