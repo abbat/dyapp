@@ -160,7 +160,8 @@ final class LaunchTests: XCTestCase {
         XCTAssertEqual(
             error.label, "This is not a link code. Copy the whole code from the new device.")
         XCTAssertFalse(app.buttons["link-owner-confirm"].exists)
-        let selected = reveal(app.descendants(matching: .any)["settings-active"], in: app)
+        let selected = reveal(
+            app.descendants(matching: .any)["settings-active"], in: app, above: true)
         XCTAssertTrue(selected.label.contains(peer))
     }
 
