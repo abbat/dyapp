@@ -359,7 +359,9 @@ Desktop shell JSON for the node, window and tray is read with a 64 KiB limit bef
 
 - The exported `MainActivity` declares only the launcher filter. Startup follows saved identity
   and app-lock state. The activity does not dispatch incoming URI, action or extra payloads to
-  application operations. `MailJob` is non-exported and requires the system job binding permission.
+  application operations. `LauncherIntentTests` verifies package resolution for the launcher and
+  refusal of implicit profile URI and text-sharing intents. `MailJob` is non-exported and requires
+  the system job binding permission.
 - Photo picker streams enter `PhotoPrep.readPicked` through the core byte limit. Android
   `ImageDecoder` applies the Rust MIME, dimensions and target-size plan before decoding pixels.
   Sticker picker streams enter `SavedStickerPicker.archiveReader` and the bounded core TAR import.
