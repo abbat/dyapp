@@ -221,9 +221,10 @@ error before the confirmation action appears and preserves the selected Peer ID.
 receiver cancellation and invitation replacement with a live local seed. The native
 `DeviceLinkTests` check cancellation without installation, QR generation and rejection of an altered
 invitation. They then exercise the Swift approval, loopback mailbox, install receipt and
-Keychain-backed identity reopening across two independent registries. A separate native test
-checks that the revocation probe without an active network preserves the identity slot and its
-Keychain wrapping key.
+Keychain-backed identity reopening across two independent registries. The published-owner fixture
+also checks both live device lists, confirmed revocation, and removal of the linked slot and its
+Keychain wrapping key while both original slots remain readable. A separate native test checks
+that the revocation probe without an active network preserves the identity slot and its wrapping key.
 `ChatDraftBoundsTests` checks the exact multibyte message limit, rejection of oversized input and
 restoration of the last valid draft through the production Compose state saver. The native forwarding
 journey also rejects an oversized edit and checks the retained draft after recreating `MainActivity`.

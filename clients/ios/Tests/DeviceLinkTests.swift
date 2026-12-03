@@ -3,46 +3,23 @@ import Foundation
 import XCTest
 
 final class DeviceLinkTests: XCTestCase {
-    func testDeviceLinkTransfersTheOwnerThroughTheLocalNode() throws {
+    func testDeviceLinkTransfersAndRevokesTheOwnerThroughTheLocalNode() throws {
+        setTestNodeIdPowBits(bits: 8)
+        setTestProfilePowBits(bits: 4)
+        defer {
+            setTestNodeIdPowBits(bits: 22)
+            setTestProfilePowBits(bits: 11)
+        }
         let owner = IdentitySlotStore(root: try identitySlotTestRoot())
         let receiver = IdentitySlotStore(root: try identitySlotTestRoot())
         let first = try owner.create()
         let source = try receiver.create()
         try activateLinkNetwork(in: owner, id: first.slot.id, peer: first.peerId)
         try activateLinkNetwork(in: receiver, id: source.slot.id, peer: source.peerId)
-        let ownerID = first.slot.id.uuidString.lowercased()
-        let sourceID = source.slot.id.uuidString.lowercased()
-        let cancelled = try MobileLinkReceiver.start(
-            registry: receiver.registry, id: sourceID, expectedPeer: source.peerId, wizard: false)
-        XCTAssertEqual(cancelled.cancel(), .cancelled)
-        XCTAssertEqual(try cancelled.poll(), .cancelled)
-        XCTAssertNil(try cancelled.result())
-        XCTAssertEqual(try receiver.slots(), [source.slot])
-
-        let invitation = try MobileLinkReceiver.start(
-            registry: receiver.registry, id: sourceID, expectedPeer: source.peerId, wizard: false)
-        XCTAssertEqual(try invitation.poll(), .waiting)
-        XCTAssertNil(try invitation.result())
-
-        let qr = try invitation.qrMatrix()
-        XCTAssertGreaterThan(qr.size, 0)
-        XCTAssertEqual(qr.modules.count, Int(qr.size) * Int(qr.size))
-        XCTAssertThrowsError(
-            try MobileLinkApproval.prepare(
-                registry: owner.registry, id: ownerID, expectedPeer: first.peerId,
-                code: invitation.code() + "!"))
-        XCTAssertNil(try invitation.result())
-
-        let approval = try MobileLinkApproval.prepare(
-            registry: owner.registry, id: ownerID, expectedPeer: first.peerId,
-            code: invitation.code())
-        XCTAssertEqual(approval.code(), invitation.code())
-        try approval.confirmAndSend()
-        XCTAssertEqual(try invitation.poll(), .completed)
-        guard case let .installed(selection)? = try invitation.result() else {
-            return XCTFail("The receiver did not retain the installation receipt")
-        }
-        let installed = try IdentityCandidate(native: selection.slot).location
+        try publishOwner(in: owner, id: first.slot.id, peer: first.peerId)
+        let installed = try receiveLink(
+            owner: owner, approvalSlot: (first.slot, first.peerId),
+            receiver: receiver, source: (source.slot, source.peerId))
         XCTAssertNotEqual(installed, .slot(source.slot.id))
         XCTAssertEqual(try receiver.open(installed).peerId(), first.peerId)
         XCTAssertEqual(try receiver.open(source.slot).peerId(), source.peerId)
@@ -56,6 +33,99 @@ final class DeviceLinkTests: XCTestCase {
         let original = try activeNetwork(
             in: receiver, location: .slot(source.slot.id), peer: source.peerId)
         XCTAssertEqual(active.seeds, original.seeds)
+        try verifyRevocation(
+            owner: owner, ownerID: first.slot.id, peer: first.peerId,
+            receiver: receiver, installed: installed)
+        XCTAssertEqual(try receiver.slots(), [source.slot])
+        XCTAssertEqual(try receiver.open(source.slot).peerId(), source.peerId)
+        XCTAssertEqual(try owner.open(first.slot).peerId(), first.peerId)
+    }
+
+    private func receiveLink(
+        owner: IdentitySlotStore, approvalSlot: (slot: IdentitySlot, peer: String),
+        receiver: IdentitySlotStore, source: (slot: IdentitySlot, peer: String)
+    ) throws -> IdentityLocation {
+        let ownerID = IdentityLocation.slot(approvalSlot.slot.id).marker
+        let sourceID = IdentityLocation.slot(source.slot.id).marker
+        let cancelled = try MobileLinkReceiver.start(
+            registry: receiver.registry, id: sourceID, expectedPeer: source.peer, wizard: false)
+        XCTAssertEqual(cancelled.cancel(), .cancelled)
+        XCTAssertEqual(try cancelled.poll(), .cancelled)
+        XCTAssertNil(try cancelled.result())
+        XCTAssertEqual(try receiver.slots(), [source.slot])
+
+        let invitation = try MobileLinkReceiver.start(
+            registry: receiver.registry, id: sourceID, expectedPeer: source.peer, wizard: false)
+        XCTAssertEqual(try invitation.poll(), .waiting)
+        XCTAssertNil(try invitation.result())
+
+        let qr = try invitation.qrMatrix()
+        XCTAssertGreaterThan(qr.size, 0)
+        XCTAssertEqual(qr.modules.count, Int(qr.size) * Int(qr.size))
+        XCTAssertThrowsError(
+            try MobileLinkApproval.prepare(
+                registry: owner.registry, id: ownerID, expectedPeer: approvalSlot.peer,
+                code: invitation.code() + "!"))
+        XCTAssertNil(try invitation.result())
+
+        let approval = try MobileLinkApproval.prepare(
+            registry: owner.registry, id: ownerID, expectedPeer: approvalSlot.peer,
+            code: invitation.code())
+        XCTAssertEqual(approval.code(), invitation.code())
+        try approval.confirmAndSend()
+        XCTAssertEqual(try invitation.poll(), .completed)
+        guard case let .installed(selection)? = try invitation.result() else {
+            throw CoreError.Failed(message: "The receiver did not retain the installation receipt")
+        }
+        return try IdentityCandidate(native: selection.slot).location
+    }
+
+    private func verifyRevocation(
+        owner: IdentitySlotStore, ownerID: UUID, peer: String,
+        receiver: IdentitySlotStore, installed: IdentityLocation
+    ) throws {
+        let ownerKey = PlatformKeyStore.forSlot(ownerID)
+        guard case let .slot(installedID) = installed else {
+            return XCTFail("The received identity did not have its own slot")
+        }
+        let installedKey = PlatformKeyStore.forSlot(installedID)
+        let credentials = installedKey.requiringExistingKey()
+        _ = try receiver.registry.openChats(
+            id: installed.marker, expectedPeer: peer, store: credentials)
+        let recovery = MobileLinkRecovery(
+            registry: receiver.registry, id: installed.marker,
+            expectedPeer: peer, store: credentials)
+        let review = try recovery.prepare()
+        let choices = review.snapshot().differences.map {
+            LinkReviewChoice(field: $0, source: .remote)
+        }
+        if !choices.isEmpty {
+            _ = try review.confirm(choices: choices)
+        }
+        XCTAssertTrue(try recovery.prepare().resumeLink())
+        let ownerDirectory = try MobileDeviceDirectory(
+            registry: owner.registry, id: IdentityLocation.slot(ownerID).marker, expectedPeer: peer,
+            store: ownerKey.requiringExistingKey())
+        let linkedDirectory = try MobileDeviceDirectory(
+            registry: receiver.registry, id: installed.marker,
+            expectedPeer: peer, store: credentials)
+        let linkedRows = try linkedDirectory.devices(live: true)
+        XCTAssertEqual(linkedRows.count, 2)
+        let currentDevice = linkedRows.first { $0.current }
+        let linkedDevice = try XCTUnwrap(currentDevice)
+        let ownerRows = try ownerDirectory.devices(live: true)
+        XCTAssertEqual(ownerRows.count, 2)
+        XCTAssertTrue(ownerRows.contains { $0.key == linkedDevice.key && !$0.current })
+        XCTAssertNil(try linkedDirectory.revokedDevice())
+
+        try ownerDirectory.revoke(deviceKey: linkedDevice.key)
+        let retainedRows = try ownerDirectory.devices(live: true)
+        XCTAssertEqual(retainedRows.count, 1)
+        XCTAssertTrue(try XCTUnwrap(retainedRows.first).current)
+        let removal = try XCTUnwrap(linkedDirectory.revokedDevice())
+        _ = try removal.complete()
+        XCTAssertFalse(try installedKey.containsWrappingKey())
+        XCTAssertThrowsError(try receiver.open(installed))
     }
 
     func testUnavailableRevocationEvidencePreservesTheLocalIdentity() throws {
@@ -74,6 +144,29 @@ final class DeviceLinkTests: XCTestCase {
         XCTAssertEqual(try store.open(location).peerId(), created.peerId)
         XCTAssertTrue(try keyStore.containsWrappingKey())
         XCTAssertEqual(try store.slots(), [created.slot])
+    }
+
+    private func publishOwner(in store: IdentitySlotStore, id: UUID, peer: String) throws {
+        let location = IdentityLocation.slot(id)
+        try store.withIdentity(location, peerId: peer) { dir, key in
+            let draft = ProfileDraft(values: [
+                "gender": 1, "birthYear": 1_990, "birthMonth": 1, "birthDay": 1,
+            ])
+            try saveProfileDraft(
+                dir: dir, key: key, draft: ProfileRustDraftStore.record(from: draft))
+        }
+        let solver = try ProfileSolve.forSlot(
+            registry: store.registry, id: location.marker, expectedPeer: peer)
+        let deadline = ContinuousClock.now + .seconds(15)
+        while try !solver.runStep(attested: true).solved {
+            guard ContinuousClock.now < deadline else {
+                throw CoreError.Failed(message: "Fixture profile proof did not complete")
+            }
+        }
+        let session = try store.registry.openChats(
+            id: location.marker, expectedPeer: peer,
+            store: PlatformKeyStore.forSlot(id).requiringExistingKey())
+        _ = try session.publishProfile(attested: true)
     }
 
     private func activeNetwork(
