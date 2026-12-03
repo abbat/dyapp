@@ -86,6 +86,20 @@ final class PhotoPrepTests: XCTestCase {
         XCTAssertNil(stickerImage(width: .max, height: .max, pixels: Data()))
     }
 
+    func testProviderFileReadPreservesExactLimitAndRefusesOverflow() throws {
+        let root = try identitySlotTestRoot()
+        let url = root.appendingPathComponent("image")
+        let bytes = Data(repeating: 7, count: 65_537)
+        try bytes.write(to: url)
+        XCTAssertEqual(try PhotoPrep.read(url, limit: 65_537), bytes)
+        XCTAssertThrowsError(try PhotoPrep.read(url, limit: 65_536)) { error in
+            guard case PhotoProblem.tooLarge = error else {
+                return XCTFail("Expected the byte limit error, got \(error)")
+            }
+        }
+        XCTAssertThrowsError(try PhotoPrep.read(root.appendingPathComponent("missing")))
+    }
+
     func testCoreCodesPickTheirText() {
         XCTAssertEqual(
             photoErrorKey(CoreError.Failed(message: "photoRefused")), "profile.photoRefused")

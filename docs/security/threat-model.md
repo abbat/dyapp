@@ -369,6 +369,12 @@ it is not a semantic data-flow analysis of every possible Rust input.
   draft when an edit exceeds the shared UTF-8 limit. Both the active draft and the draft held while
   editing are validated during Android saved-state serialization and restoration.
 
+#### iOS photo provider boundary
+
+The shared iOS photo picker reads the provider's temporary file during the callback, with the
+core byte limit applied before the image reaches profile, chat or QR decoding. The native
+`PhotoPrepTests` cover exact-limit, oversized and missing files.
+
 ### Homoglyphs and Unicode tricks
 
 Class 10 in detail. In place: rustc refuses bidi control characters in Rust code, and

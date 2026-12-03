@@ -354,8 +354,10 @@ struct ProfilePhotosSection: View {
                     Task { @MainActor in picked(nil) }
                     return
                 }
-                _ = provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) {
-                    data, _ in
+                _ = provider.loadFileRepresentation(forTypeIdentifier: UTType.image.identifier) {
+                    url, _ in
+                    // The provider owns this URL and removes it when the callback returns.
+                    let data = url.flatMap { try? PhotoPrep.read($0) }
                     Task { @MainActor in picked(data) }
                 }
             }
