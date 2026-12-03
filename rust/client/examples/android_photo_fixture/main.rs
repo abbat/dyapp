@@ -162,7 +162,10 @@ async fn main() -> Result<()> {
         // A blocked controller must not block the current-thread libp2p runtime.
         let command = controller.read().await?;
         let Some(command) = command else { break };
-        let Some(response) = fixture.command(command).await? else {
+        let response = fixture.command(command).await.inspect_err(|error| {
+            let _ = controller.reply(&serde_json::json!({"error": error.to_string()}));
+        })?;
+        let Some(response) = response else {
             controller.reply(&serde_json::json!({"closed": true}))?;
             break;
         };

@@ -1886,7 +1886,8 @@ credentials or contacting a node. The external node key has a 22-bit proof, whil
 preparation accept 8-bit test traffic; fresh receive phases preserve process defaults. This is not a
 claim that explicit-seed client mailbox dialing enforces discovery proof minima. Checkpoint tests
 reject replaced device keys, swapped owners and malformed or overflowing dimensions. These assertions require actual instrumentation; they add no Android node
-or separate emulator lane.
+or separate emulator lane. The external PNG peer returns a command error before closing so
+instrumentation can distinguish a rejected command from an unexpected disconnect.
 
 Core lookup tests additionally distinguish equal author/ID values across two groups. Shared
 original tests cover JPEG/PNG, unspecified and mismatched dimensions, literal sealed-byte/pixel

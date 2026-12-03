@@ -56,7 +56,9 @@ internal class HostPhotoPeer(owner: String) : AutoCloseable {
 
     private fun command(value: JSONObject): JSONObject {
         send(value)
-        return read("host PNG command completion")
+        val reply = read("host PNG command completion")
+        check(!reply.has("error")) { "Host PNG command ${value.getString("op")} failed: ${reply.getString("error")}" }
+        return reply
     }
 
     private fun send(value: JSONObject) {
