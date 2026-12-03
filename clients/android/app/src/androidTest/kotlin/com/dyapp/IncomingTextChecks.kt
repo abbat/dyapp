@@ -19,7 +19,9 @@ internal class IncomingTextChecks(private val session: ChatSession) {
     }
 
     private fun receive(host: HostPhotoPeer, fixture: String): ChatMessage {
-        val id = host.textFixture(fixture).photoHostBytes("id", 16)
+        val submitted = host.textFixture(fixture)
+        val accepted = submitted.getBoolean("accepted")
+        val id = submitted.photoHostBytes("id", 16)
         var message: ChatMessage? = null
         PeerTransition("wire chat text $fixture").await(
             ready = {
@@ -28,7 +30,10 @@ internal class IncomingTextChecks(private val session: ChatSession) {
                 }
                 message != null
             },
-            advance = { session.receive() }
+            advance = {
+                if (!accepted) host.receive()
+                session.receive()
+            }
         )
         return checkNotNull(message)
     }
