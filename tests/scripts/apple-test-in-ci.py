@@ -757,7 +757,9 @@ def prepare_ios(
     return test, simulator, destination
 
 
-def install_simulator_app(products: Path, reports: Path, simulator: str) -> None:
+def install_simulator_app(
+    products: Path, reports: Path, simulator: str
+) -> None:
     (app,) = products.glob("*-iphonesimulator/DYApp.app")
     run(
         ["xcrun", "simctl", "install", simulator, str(app)],
