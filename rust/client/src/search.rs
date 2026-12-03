@@ -374,6 +374,14 @@ pub async fn search_page_with_scores(
     scores.register_nodes(nodes);
     let peers: Vec<_> = nodes.iter().map(Node::peer).collect();
     let order = scores.ranked(&peers, Operation::Search);
+    if let Some(paging) = continuation.as_mut() {
+        for (index, peer) in peers.iter().enumerate() {
+            if !order.contains(&index) && paging.cursors.remove(peer).is_some() {
+                failures.push(SearchFailure::Unavailable);
+                partial = true;
+            }
+        }
+    }
     let mut yields = Vec::new();
     for index in order {
         let Some(node) = nodes.get_mut(index) else {
