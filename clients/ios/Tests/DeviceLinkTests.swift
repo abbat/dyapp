@@ -45,7 +45,13 @@ final class DeviceLinkTests: XCTestCase {
         let installed = try IdentityCandidate(native: selection.slot).location
         XCTAssertNotEqual(installed, .slot(source.slot.id))
         XCTAssertEqual(try receiver.open(installed).peerId(), first.peerId)
+        XCTAssertEqual(try receiver.open(source.slot).peerId(), source.peerId)
         XCTAssertEqual(try owner.open(first.slot).peerId(), first.peerId)
+        guard case let .ready(selected, peer) = try receiver.resolve() else {
+            return XCTFail("The installed identity was not selected")
+        }
+        XCTAssertEqual(selected.location, installed)
+        XCTAssertEqual(peer, first.peerId)
     }
 
     private func activateLinkNetwork(in store: IdentitySlotStore, id: UUID, peer: String) throws {
