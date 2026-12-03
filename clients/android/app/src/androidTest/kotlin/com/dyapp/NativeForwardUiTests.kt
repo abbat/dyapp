@@ -43,6 +43,7 @@ class NativeForwardUiTests {
                     conversations.establish(target, "Destination invitation")
                     assertFalse(conversations.source(source, FORWARD_SOURCE_TEXT).forwarded)
                     openSource(source)
+                    verifyDraftAfterRecreation()
                     val current = NativeForwardConversations(currentOwner())
                     check(current.owner.peerId == owner.peerId) { "App owner changed on recreation" }
                     cancelBeforeForward(current, target)
@@ -61,6 +62,17 @@ class NativeForwardUiTests {
         compose.awaitNode(row).performScrollTo().performClick()
         compose.awaitOpenChatSnapshot()
         compose.waitForThreadText(FORWARD_SOURCE_TEXT)
+    }
+
+    private fun verifyDraftAfterRecreation() {
+        val draft = "Unsent draft"
+        val input = hasTestTag("chat-input") and isEnabled()
+        compose.awaitNode(input).performTextReplacement(draft)
+        compose.awaitNode(input).performTextReplacement("x".repeat(65_537))
+        compose.onNodeWithTag("chat-input").assertTextEquals(draft)
+        compose.activityRule.scenario.recreate()
+        compose.awaitNode(input).assertTextEquals(draft)
+        compose.onNodeWithTag("chat-input").performTextReplacement("")
     }
 
     private fun openPicker() {

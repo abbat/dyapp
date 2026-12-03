@@ -222,7 +222,8 @@ receiver cancellation and invitation replacement with a live local seed. The nat
 `DeviceLinkTests` check cancellation without installation, then exercise the Swift approval, loopback mailbox, install receipt and
 Keychain-backed identity reopening across two independent registries.
 `ChatDraftBoundsTests` checks the exact multibyte message limit, rejection of oversized input and
-restoration of the last valid draft through the production Compose state saver.
+restoration of the last valid draft through the production Compose state saver. The native forwarding
+journey also rejects an oversized edit and checks the retained draft after recreating `MainActivity`.
 The Docker APK build retains Gradle stack traces on failure so dependency-resolution errors
 can be investigated from its captured build log.
 `ReceivedViewsCollectionTests` renders the production Android collection and native pager with
