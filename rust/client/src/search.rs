@@ -259,7 +259,10 @@ impl SearchContinuation {
             .cursors
             .iter()
             .map(|(&peer, (address, _))| (Some(peer), address.clone()));
-        Box::pin(connect_search_addresses(entry, protocols, scores, addresses)).await
+        Box::pin(connect_search_addresses(
+            entry, protocols, scores, addresses,
+        ))
+        .await
     }
 }
 
