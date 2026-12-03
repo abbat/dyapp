@@ -353,6 +353,8 @@ commit as the input or guard. Separate multiple same-kind guard references with 
 target or behavioral test for a new parser. The scanner recognizes the documented decoder families;
 it is not a semantic data-flow analysis of every possible Rust input.
 
+Desktop shell JSON for the node, window and tray is read with a 64 KiB limit before decoding.
+
 #### Android platform boundaries
 
 - The exported `MainActivity` declares only the launcher filter. Startup follows saved identity

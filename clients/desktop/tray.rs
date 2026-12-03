@@ -103,7 +103,7 @@ pub fn set(
     let mut inner = tray.lock();
     inner.prefs.get_or_insert_with(|| {
         config
-            .and_then(|dir| fs::read(dir.join(FILE)).ok())
+            .and_then(|dir| crate::file_store::read_settings(&dir.join(FILE)).ok())
             .and_then(|bytes| serde_json::from_slice(&bytes).ok())
             .unwrap_or_default()
     });

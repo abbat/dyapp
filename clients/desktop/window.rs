@@ -62,7 +62,7 @@ fn rect(position: PhysicalPosition<i32>, size: PhysicalSize<u32>) -> Rect {
 #[expect(unreachable_pub, reason = "Retained module API visibility")]
 pub fn restore<R: Runtime>(window: &WebviewWindow<R>, config: Option<&Path>) {
     let saved = config
-        .and_then(|dir| fs::read(dir.join(FILE)).ok())
+        .and_then(|dir| crate::file_store::read_settings(&dir.join(FILE)).ok())
         .and_then(|bytes| serde_json::from_slice::<Saved>(&bytes).ok());
     let displays: Vec<Rect> = window
         .available_monitors()

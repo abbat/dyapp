@@ -1,8 +1,25 @@
 use std::fs::{self, OpenOptions};
-use std::io::{Read, Write};
+use std::io::{self, Read, Write};
 use std::path::Path;
 
 use dyapp_identity::Identity;
+
+const SETTINGS_LIMIT: u64 = 64 * 1024;
+
+/// Bound shell settings before handing them to the JSON decoder.
+pub(crate) fn read_settings(path: &Path) -> io::Result<Vec<u8>> {
+    let mut bytes = Vec::new();
+    fs::File::open(path)?
+        .take(SETTINGS_LIMIT + 1)
+        .read_to_end(&mut bytes)?;
+    if bytes.len() as u64 > SETTINGS_LIMIT {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "Settings file is too large",
+        ));
+    }
+    Ok(bytes)
+}
 use zeroize::Zeroizing;
 
 #[cfg(unix)]
@@ -57,7 +74,25 @@ mod tests {
     use std::time::{SystemTime, UNIX_EPOCH};
 
     #[test]
-    fn round_trip_never_overwrites_and_rejects_corruption() {
+    fn shell_settings_reject_a_file_one_byte_over_the_limit() {
+        let dir = temp_dir();
+        let path = dir.join("settings.json");
+        assert_eq!(
+            read_settings(&path).unwrap_err().kind(),
+            io::ErrorKind::NotFound
+        );
+        let mut bytes = vec![b' '; 64 * 1024];
+        fs::write(&path, &bytes).unwrap();
+        assert_eq!(read_settings(&path).unwrap(), bytes);
+        bytes.push(b' ');
+        fs::write(&path, &bytes).unwrap();
+        assert_eq!(
+            read_settings(&path).unwrap_err().kind(),
+            io::ErrorKind::InvalidData
+        );
+    }
+
+    fn temp_dir() -> std::path::PathBuf {
         let nonce = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap()
@@ -65,6 +100,12 @@ mod tests {
         let dir =
             std::env::temp_dir().join(format!("dyapp-file-test-{}-{nonce}", std::process::id()));
         fs::create_dir(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn round_trip_never_overwrites_and_rejects_corruption() {
+        let dir = temp_dir();
         let path = dir.join("identity.key");
         let identity = Identity::try_generate().unwrap();
         save(&path, &identity).unwrap();

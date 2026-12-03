@@ -43,7 +43,7 @@ pub struct NodeState(Mutex<Option<Running>>);
 /// The installation settings in `dir`, or defaults when never saved.
 #[expect(unreachable_pub, reason = "Retained module API visibility")]
 pub fn load(dir: &Path) -> Result<Settings, String> {
-    match fs::read(dir.join("node.json")) {
+    match crate::file_store::read_settings(&dir.join("node.json")) {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(Settings::default()),
         Err(error) => Err(error.to_string()),
         Ok(text) => serde_json::from_slice(&text).map_err(|e| e.to_string()),
