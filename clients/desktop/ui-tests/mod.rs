@@ -74,7 +74,7 @@ pub(crate) fn scripts() -> String {
     const CORE_MODULE: &str = "/vendor/tauri-2.12.0/core.js";
     let body = SCRIPTS.join("\n");
     format!(
-        r#"
+        r"
 (async () => {{
   const {{ invoke: invokeTest, Channel: TestChannel }} = await import('{CORE_MODULE}');
   {body}
@@ -82,7 +82,7 @@ pub(crate) fn scripts() -> String {
   const {{ invoke }} = await import('{CORE_MODULE}');
   await invoke('ui_test_result', {{ passed: false, peerId: '', reason: String(error) }});
 }});
-"#
+"
     )
 }
 
