@@ -32,13 +32,21 @@ fn text_limit_is_inclusive_utf8_bytes_for_every_phase() {
 }
 
 #[test]
-fn blank_text_matches_the_linux_javascript_composer() {
-    for blank in ["", " \t\r\n", "\u{a0}", "\u{2007}\u{202f}", "\u{feff}"] {
+fn blank_text_is_assessed_after_shared_visible_text_projection() {
+    for blank in [
+        "",
+        " \t\r\n",
+        "\u{a0}",
+        "\u{2007}\u{202f}",
+        "\u{feff}",
+        "\u{85}",
+        "\u{1c}",
+    ] {
         assert!(!assess(Some(State::Open), blank).sendable);
         assert!(assess(Some(State::Open), blank).writable);
         assert!(assess(None, blank).blank);
     }
-    for nonblank in ["text", "  text\n", "\u{85}", "\u{1c}"] {
+    for nonblank in ["text", "  text\n", "\u{85}text\u{1c}"] {
         assert!(assess(Some(State::Open), nonblank).sendable);
         assert!(!assess(None, nonblank).blank);
     }

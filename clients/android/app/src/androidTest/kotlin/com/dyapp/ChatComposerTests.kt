@@ -34,7 +34,7 @@ class ChatComposerTests {
         for (blank in listOf("", " \n", "\u00a0", "\ufeff")) {
             assertFalse(chatSendable(ChatState.OPEN, blank))
         }
-        assertTrue(chatSendable(ChatState.OPEN, "\u0085"))
+        assertFalse(chatSendable(ChatState.OPEN, "\u0085"))
         assertTrue(chatSendable(ChatState.OPEN, "\u001c"))
     }
 }

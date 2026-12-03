@@ -114,7 +114,7 @@ final class ChatsTests: XCTestCase {
     func testComposerUsesSharedWhitespaceAndMultibyteBoundaries() {
         // Core uses the same trim rules as Android; Foundation treats BOM and NEL differently.
         XCTAssertFalse(chatSendable(.open, "\u{feff}\u{a0} \n"))
-        XCTAssertTrue(chatSendable(.open, "\u{85}"))
+        XCTAssertFalse(chatSendable(.open, "\u{85}"))
         XCTAssertTrue(chatSendable(.open, String(repeating: "\u{44f}", count: 32_768)))
         XCTAssertFalse(chatSendable(.open, String(repeating: "\u{44f}", count: 32_769)))
     }

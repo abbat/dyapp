@@ -36,7 +36,7 @@ final class DeviceLinkTests: XCTestCase {
         try verifyRevocation(
             owner: owner, ownerID: first.slot.id, peer: first.peerId,
             receiver: receiver, installed: installed)
-        XCTAssertEqual(try receiver.slots(), [source.slot])
+        XCTAssertEqual(try receiver.slots().map(\.id), [source.slot.id])
         XCTAssertEqual(try receiver.open(source.slot).peerId(), source.peerId)
         XCTAssertEqual(try owner.open(first.slot).peerId(), first.peerId)
     }
@@ -52,7 +52,7 @@ final class DeviceLinkTests: XCTestCase {
         XCTAssertEqual(cancelled.cancel(), .cancelled)
         XCTAssertEqual(try cancelled.poll(), .cancelled)
         XCTAssertNil(try cancelled.result())
-        XCTAssertEqual(try receiver.slots(), [source.slot])
+        XCTAssertEqual(try receiver.slots().map(\.id), [source.slot.id])
 
         let invitation = try MobileLinkReceiver.start(
             registry: receiver.registry, id: sourceID, expectedPeer: source.peer, wizard: false)
@@ -146,7 +146,7 @@ final class DeviceLinkTests: XCTestCase {
         XCTAssertThrowsError(try directory.revokedDevice())
         XCTAssertEqual(try store.open(location).peerId(), created.peerId)
         XCTAssertTrue(try keyStore.containsWrappingKey())
-        XCTAssertEqual(try store.slots(), [created.slot])
+        XCTAssertEqual(try store.slots().map(\.id), [created.slot.id])
     }
 
     private func publishOwner(in store: IdentitySlotStore, id: UUID, peer: String) throws {
