@@ -308,6 +308,13 @@ SHA-256 of the device public key (32 bytes each).
   exactly 256 hashes of 32 B: the buckets of the topic, or the sub-buckets of one bucket;
   `INVALID` for a topic past 15 or a bucket past 255.
 
+### Search pagination
+
+Search cursors are optional bytes. In `SearchQuery`, tag 4 is absent for legacy sampling,
+empty to start pagination, and nonempty to resume on the same node. In `SearchResponse`,
+tag 13 is absent for legacy replies, empty when the scan is exhausted, and nonempty when
+the client can request another page.
+
 ### Rejection hints
 
 The response schemas reserve additive hints for limits checked by the receiving node:
@@ -320,12 +327,6 @@ The response schemas reserve additive hints for limits checked by the receiving 
 | `MediaResponse` | `max_bytes` | 5 |
 | `SearchResponse` | `max_bytes` | 8 |
 | `SearchResponse` | `required_pow_bits` | 9 |
-| `SearchQuery` | `cursor` | 4 |
-| `SearchResponse` | `next_cursor` | 13 |
-
-Search cursors are optional bytes. An absent request cursor selects legacy sampling, an empty
-request cursor starts a paginated search, and a nonempty one resumes a scan on the same node.
-An absent reply cursor indicates legacy behavior, while an empty reply cursor indicates exhaustion.
 
 `max_bytes` describes the size bound for a `STATUS_TOO_LARGE` rejection;
 `required_pow_bits` describes the node's profile PoW threshold for a `STATUS_INVALID`
