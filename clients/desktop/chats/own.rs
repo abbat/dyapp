@@ -284,12 +284,12 @@ mod tests {
                 )
                 .unwrap()
         };
-        let stale = prepare();
+        let prior_approval = prepare();
         select(None);
         select(Some(active));
         let lease = state.lease().unwrap();
         assert!(matches!(
-            state.take_link_approval(&stale, &lease),
+            state.take_link_approval(&prior_approval, &lease),
             Err(error) if error == "Identity changed"
         ));
         let replaced = prepare();
