@@ -24,7 +24,9 @@ func reveal(
             return element
         }
         if let frame, revealFits(frame, in: visible) {
-            _ = ready(row, timeout: max(0, deadline - ProcessInfo.processInfo.systemUptime))
+            if row.isEnabled {
+                _ = ready(row, timeout: max(0, deadline - ProcessInfo.processInfo.systemUptime))
+            }
             return element
         }
         let anchors = revealAnchors(screen, visible: visible)

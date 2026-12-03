@@ -1955,7 +1955,9 @@ appears. Release builds compile none of this. The peer's `NSLog` lines reach nei
 result bundle, so `apple-test-in-ci.py` saves them as `chat-peer.log`.
 The enlarged chat-list test waits for the Back button on the chat screen before tapping it.
 The employer search test submits the company field and waits for keyboard dismissal before
-selecting the filter.
+selecting the filter. The cache confirmation test reveals Clear again after dismissing its alert.
+The invalid-network evidence test captures the result before scrolling to check that Continue
+is disabled.
 
 On an XCTest background-assertion timeout, `launch-assertion.log` captures simulator
 RunningBoard, SpringBoard and test manager events for the app. CI includes the log in the

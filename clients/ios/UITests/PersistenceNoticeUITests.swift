@@ -64,11 +64,13 @@
                 : "Invalid address"
             XCTAssertTrue(result.label.contains("not-an-address"), result.label)
             XCTAssertTrue(result.label.contains(expected), result.label)
-            let next = app.buttons["network-continue"]
-            XCTAssertTrue(next.waitForExistence(timeout: 10))
-            XCTAssertFalse(next.isEnabled)
+            reveal(result, in: app, fullyVisible: true)
             capture(
                 "network-invalid-address-\(language)", control: result, app: app, locale: locale)
+            let next = app.buttons["network-continue"]
+            reveal(next, in: app)
+            XCTAssertTrue(next.exists)
+            XCTAssertFalse(next.isEnabled)
         }
 
         private func capture(

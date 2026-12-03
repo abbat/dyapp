@@ -173,8 +173,8 @@ extension ChatsUITests {
             XCTFail("The cache confirmation was still open after cancellation")
             return
         }
+        reveal(clear, in: app, fullyVisible: true)
         guard ready(clear) else { return }
-
         clear.tap()
         let confirmButton = app.alerts.buttons[confirm]
         guard ready(confirmButton) else { return }
