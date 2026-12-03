@@ -13,7 +13,14 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.core.content.edit
 
 private const val LAN_PERMISSION_PREFS = "local-network-permission"
-private const val AUTO_REQUESTED = "auto-requested"
+internal const val AUTO_REQUESTED = "auto-requested"
+
+internal fun android.content.SharedPreferences.hasRequestedLanPermission(): Boolean =
+    try {
+        getBoolean(AUTO_REQUESTED, false)
+    } catch (_: ClassCastException) {
+        false
+    }
 
 /** OS adapter only: Rust retains all socket/address and network-selection policy. */
 // The permission name is an inlined string; required() keeps every use off pre-API-37 systems.
@@ -41,12 +48,7 @@ internal class LocalNetworkAccess(private val activity: ComponentActivity) {
     /** Restore existing active LAN profiles after target/OS upgrade, without repeated automatic prompts. */
     fun firstUnlock() {
         if (!required()) return
-        val alreadyRequested = try {
-            preferences.getBoolean(AUTO_REQUESTED, false)
-        } catch (_: ClassCastException) {
-            false
-        }
-        if (alreadyRequested) return
+        if (preferences.hasRequestedLanPermission()) return
         preferences.edit { putBoolean(AUTO_REQUESTED, true) }
         run {}
     }

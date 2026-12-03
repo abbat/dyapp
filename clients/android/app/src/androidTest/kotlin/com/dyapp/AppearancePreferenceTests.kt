@@ -9,6 +9,16 @@ import java.util.UUID
 
 class AppearancePreferenceTests {
     @Test
+    fun wrongTypeLanMarkerDoesNotBlockTheFirstPrompt() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val preferences = context.getSharedPreferences(UUID.randomUUID().toString(), Context.MODE_PRIVATE)
+        assertTrue(preferences.edit().putString(AUTO_REQUESTED, "true").commit())
+        org.junit.Assert.assertFalse(preferences.hasRequestedLanPermission())
+        assertTrue(preferences.edit().putBoolean(AUTO_REQUESTED, true).commit())
+        assertTrue(preferences.hasRequestedLanPermission())
+    }
+
+    @Test
     fun unexpectedPreferenceTypeUsesSystemFallback() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val preferences = context.getSharedPreferences(UUID.randomUUID().toString(), Context.MODE_PRIVATE)
