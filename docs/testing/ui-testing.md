@@ -232,7 +232,8 @@ journey also rejects an oversized edit and checks the retained draft after recre
 new sticker-manager and forwarding sessions can reopen the same conversation. A failed restored-chat wait
 reports the Compose semantics tree.
 The Docker APK build retains Gradle stack traces on failure so dependency-resolution errors
-can be investigated from its captured build log.
+can be investigated from its captured build log. The build records its Maven Central
+endpoint choice so the separate offline unit container uses the same Gradle cache entries.
 `ReceivedViewsCollectionTests` renders the production Android collection and native pager with
 controlled read completions: loading, exact-target search, failed-refresh retention, explicit retry
 and retired-owner actions. Loading copy names the received-view list; the profile-loading resource

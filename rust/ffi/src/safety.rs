@@ -55,6 +55,16 @@ mod tests {
     }
 
     #[test]
+    fn binary_qr_matrix_requires_the_safety_payload_length() {
+        let payload = safety_qr_payload("00".repeat(32), "11".repeat(32)).unwrap();
+        let expected = dyapp_client::qr::matrix(&payload).map(crate::MobileQrMatrix::from);
+        assert!(expected.is_some());
+        assert_eq!(safety_qr_matrix(payload), expected);
+        assert_eq!(safety_qr_matrix(vec![0; 64]), None);
+        assert_eq!(safety_qr_matrix(vec![0; 66]), None);
+    }
+
+    #[test]
     fn a_peer_id_that_is_not_canonical_gets_nothing() {
         let (good, bad) = ("00".repeat(32), "AA".repeat(32));
         assert_eq!(safety_number_text(good.clone(), bad.clone()), None);

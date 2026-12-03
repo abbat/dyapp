@@ -61,6 +61,7 @@ case "${1:?suite required}" in
         # Host dyappd for the emulator runner's loopback node.
         cargo build --locked -p dyapp-bootstrap --bin dyappd
         cargo build --locked -p dyapp-client --example android_photo_fixture
+        printf '%s\n' "$DYAPP_GRADLE_CENTRAL_MIRROR" > build/android/gradle-central-mirror
         ;;
     unit)
         mkdir -p /tmp/ai/src/clients /tmp/build/android
@@ -83,6 +84,11 @@ case "${1:?suite required}" in
         sh ./gradlew --offline --no-daemon --version > "$report_dir/gradle-version.txt"
         cat "$report_dir/gradle-version.txt"
         # No `tasks --all`: realising every task fails on AGP 9.5's release Compose Preview task.
+        # Offline Gradle must use the repository that warmed its cache in the build container.
+        if [[ -f /app/build/android/gradle-central-mirror ]]; then
+            read -r DYAPP_GRADLE_CENTRAL_MIRROR < /app/build/android/gradle-central-mirror
+            export DYAPP_GRADLE_CENTRAL_MIRROR
+        fi
         # The Rust sources are not copied here: reuse the core and bindings of the build suite.
         sh ./gradlew --offline --no-daemon --rerun-tasks -Pdyapp.prebuiltRust :app:testDebugUnitTest
         python3 /app/tests/scripts/check-junit-results.py /tmp/build/android/app/test-results/testDebugUnitTest
