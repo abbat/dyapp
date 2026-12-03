@@ -488,14 +488,7 @@ class DesktopSmoke:
         storage: Path,
     ) -> str:
         peer_id = self.case("connect-create", file, profile)
-        self.case(
-            "profile-save-employer-fixture",
-            [*file, "--ui-test-step=profile-save-employer-fixture"],
-            profile,
-        )
-        # The offline publication can resume as soon as the network connects.
-        # Its signed search record needs the same company as the retry.
-        native.seed_employer(storage)
+        native.prepare_employer_fixture(self.case, file, profile, storage)
         failed = self.case(
             "profile-publish-no-network",
             [*file, "--ui-test-step=profile-publish-employer-fail"],

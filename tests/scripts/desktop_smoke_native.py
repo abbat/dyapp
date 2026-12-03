@@ -288,9 +288,19 @@ def signed_profile_payload(record_hex: "str") -> "bytes":
     return fields[2]
 
 
-def seed_employer(storage: Path) -> None:
-    # Profile.company is protobuf string field 29. Seed the closed fixture
-    # store; the app still publishes and signs the draft through its UI.
+def prepare_employer_fixture(
+    case: dc.CaseRunner,
+    file: Sequence[str],
+    profile: str | Path,
+    storage: Path,
+) -> None:
+    case(
+        "profile-save-employer-fixture",
+        [*file, "--ui-test-step=profile-save-employer-fixture"],
+        profile,
+    )
+    # A resumed offline publication and its retry need the same company.
+    # Seed protobuf field 29 in the closed store before either can sign it.
     slot = (storage / "active-profile").read_text().strip()
     database = storage / "profiles" / slot / "client.db"
     with contextlib.closing(sqlite3.connect(database)) as db, db:
