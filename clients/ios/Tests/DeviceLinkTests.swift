@@ -24,6 +24,15 @@ final class DeviceLinkTests: XCTestCase {
         XCTAssertEqual(try invitation.poll(), .waiting)
         XCTAssertNil(try invitation.result())
 
+        let qr = try invitation.qrMatrix()
+        XCTAssertGreaterThan(qr.size, 0)
+        XCTAssertEqual(qr.modules.count, Int(qr.size) * Int(qr.size))
+        XCTAssertThrowsError(
+            try MobileLinkApproval.prepare(
+                registry: owner.registry, id: ownerID, expectedPeer: first.peerId,
+                code: invitation.code() + "!"))
+        XCTAssertNil(try invitation.result())
+
         let approval = try MobileLinkApproval.prepare(
             registry: owner.registry, id: ownerID, expectedPeer: first.peerId,
             code: invitation.code())
