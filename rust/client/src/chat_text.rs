@@ -25,9 +25,16 @@ pub fn visible(text: &str) -> String {
     {
         return text.to_owned();
     }
+    let filtered = strip_invisible(text);
+    let nfc = ComposingNormalizerBorrowed::new_nfc();
+    let bounded = bound_shaping(&nfc.normalize(&filtered));
+    nfc.normalize(&bounded).into_owned()
+}
+
+fn strip_invisible(text: &str) -> String {
     let categories = CodePointMapData::<GeneralCategory>::new();
     let invisible = CodePointSetData::new::<DefaultIgnorableCodePoint>();
-    let filtered: String = text
+    text
         .chars()
         .filter(|&ch| {
             matches!(ch, '\n' | '\t')
@@ -40,9 +47,11 @@ pub fn visible(text: &str) -> String {
                             | GeneralCategory::PrivateUse
                     ))
         })
-        .collect();
-    let nfc = ComposingNormalizerBorrowed::new_nfc();
-    let normalized = nfc.normalize(&filtered);
+        .collect()
+}
+
+fn bound_shaping(normalized: &str) -> String {
+    let categories = CodePointMapData::<GeneralCategory>::new();
     let mut remaining = 0_usize;
     let mut output = String::with_capacity(normalized.len());
     let mut chars = normalized.chars().peekable();
@@ -75,7 +84,7 @@ pub fn visible(text: &str) -> String {
             output.push(ch);
         }
     }
-    nfc.normalize(&output).into_owned()
+    output
 }
 
 /// Apply the same projection to decoded chat bytes, including legacy content.

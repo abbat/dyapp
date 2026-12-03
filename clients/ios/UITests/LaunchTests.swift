@@ -38,6 +38,11 @@ final class LaunchTests: XCTestCase {
         let peerID = shownPeerId(app)
         let start = app.buttons["link-receive-start"]
         XCTAssertFalse(start.exists)
+        connectToLocalNode(app)
+        verifyReceiveInvitation(start, in: app, peerID: peerID)
+    }
+
+    private func connectToLocalNode(_ app: XCUIApplication) {
         let seeds = reveal(app.textViews["network-bootstrap"], in: app, fullyVisible: true)
         seeds.tap()
         let seed = "127.0.0.1:33445"
@@ -50,7 +55,6 @@ final class LaunchTests: XCTestCase {
         let next = reveal(app.buttons["network-continue"], in: app)
         guard ready(next) else { return }
         next.tap()
-        verifyReceiveInvitation(start, in: app, peerID: peerID)
     }
 
     private func waitForCompatibleNode(_ app: XCUIApplication) -> Bool {
@@ -120,6 +124,13 @@ final class LaunchTests: XCTestCase {
         app.launch()
         createIdentity(app)
         let peer = shownPeerId(app)
+        XCTAssertTrue(app.buttons["network-save"].waitForExistence(timeout: 10))
+        connectToLocalNode(app)
+        XCTAssertTrue(
+            app.descendants(matching: .any)["profile-field-gender"].waitForExistence(timeout: 10))
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.staticTexts["app-ready"].waitForExistence(timeout: 10))
         let settings = app.buttons["settings-open"]
         guard ready(settings) else { return }
         settings.tap()
