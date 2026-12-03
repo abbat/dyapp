@@ -564,7 +564,9 @@ maximum, from a newer client, stored as NULL),
   in `(r, key)` order and returns a 40-byte exclusive cursor for the last scanned row when
   work remains, including on an empty page that used its scan budget. An empty response
   cursor means exhaustion, and an absent cursor identifies a legacy response. Cursor reads
-  use the live index, so a profile updated between pages may move to another page.
+  use the live index, so a profile updated between pages may move to another page. The shared
+  client validates cursor size and forward progress, binds continuation to the responding transport
+  peer, and applies the same signature, version and condition checks to each page.
   A derived `digest` table stores, per (topic, bucket), the XOR of
   SHA-256(key || version as eight big-endian bytes), including tombstones. Each topic has
   256 contiguous buckets and each bucket 256 sub-buckets, selected by the first 16 key bits

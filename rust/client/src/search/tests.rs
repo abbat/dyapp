@@ -42,6 +42,65 @@ fn ok(hits: Vec<SearchHit>, records: Vec<SignedRecord>, partial: bool) -> Search
     }
 }
 
+#[tokio::test]
+async fn page_reverifies_records_and_rejects_a_repeated_cursor() {
+    let identity = Identity::try_generate().unwrap();
+    let key = key(&identity);
+    let valid = record(&identity, 1, 25);
+    let mut forged = valid.clone();
+    forged.signature = vec![0; forged.signature.len()];
+    let mut first = true;
+    let (node, requests) = fake(move |request| match request {
+        Request::Query(query) => {
+            first = query.cursor.as_deref() == Some(&[]);
+            SearchResponse {
+                next_cursor: Some(vec![1; 40]),
+                ..ok(
+                    vec![hit(key.clone(), if first { 1 } else { 2 })],
+                    vec![],
+                    false,
+                )
+            }
+        }
+        Request::Get(_) => ok(
+            vec![],
+            vec![if first { valid.clone() } else { forged.clone() }],
+            false,
+        ),
+        _ => unreachable!(),
+    })
+    .await;
+    let mut nodes = [node];
+    let mut scores = Scores::default();
+    let cache = Profiles::default();
+    let mut continuation = SearchContinuation::default();
+    for has_more in [true, false] {
+        let page = search_page_with_scores(
+            &mut nodes,
+            &mut scores,
+            &[],
+            1,
+            0,
+            &cache,
+            &[],
+            Some(&mut continuation),
+        )
+        .await;
+        assert_eq!(page.profiles.len(), usize::from(has_more));
+        assert_eq!(page.failures.contains(&SearchFailure::Invalid), !has_more);
+        assert_eq!(continuation.has_more(), has_more);
+    }
+    let requests = requests.lock().unwrap();
+    let cursors: Vec<_> = requests
+        .iter()
+        .filter_map(|request| match request {
+            Request::Query(query) => query.cursor.as_deref(),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(cursors, [&[][..], &[1; 40][..]]);
+}
+
 type Requests = Arc<Mutex<Vec<Request>>>;
 
 // A search node that answers each request with `answer` and keeps what it was asked.

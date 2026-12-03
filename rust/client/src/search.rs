@@ -34,6 +34,41 @@ pub struct SearchResults {
     pub failures: Vec<SearchFailure>,
 }
 
+/// Per-provider continuation for an unchanged query on the same active network.
+#[derive(Default)]
+pub struct SearchContinuation {
+    started: bool,
+    cursors: HashMap<libp2p::PeerId, (libp2p::Multiaddr, Vec<u8>)>,
+}
+
+impl SearchContinuation {
+    /// At least one provider has more index rows to scan.
+    pub fn has_more(&self) -> bool {
+        !self.cursors.is_empty()
+    }
+
+    fn cursor(&self, peer: libp2p::PeerId) -> Option<Vec<u8>> {
+        if self.started {
+            self.cursors.get(&peer).map(|(_, cursor)| cursor.clone())
+        } else {
+            Some(Vec::new())
+        }
+    }
+
+    fn advance(&mut self, node: &Node, cursor: Option<Vec<u8>>, complete: bool) {
+        let peer = node.peer();
+        if let Some(cursor) = cursor {
+            if cursor.is_empty() {
+                self.cursors.remove(&peer);
+            } else {
+                self.cursors.insert(peer, (node.describe().1, cursor));
+            }
+        } else if complete {
+            self.cursors.remove(&peer);
+        }
+    }
+}
+
 /// A company filter applied only on this device to verified results; no node sees it, and it
 /// cannot hide anyone's own public profile from colleagues.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -171,12 +206,51 @@ pub async fn connect_search_nodes_with_scores(
     max: usize,
     scores: &mut Scores,
 ) -> SearchNodes {
+    let addresses = entry.providers(dyapp_p2p_net::SEARCH_KEY, max).await;
+    connect_search_addresses(
+        entry,
+        protocols,
+        scores,
+        addresses.into_iter().map(|address| (None, address)),
+    )
+    .await
+}
+
+impl SearchContinuation {
+    /// Connect only the providers that returned unfinished pages. Connection failures keep
+    /// their cursor available for a retry of the same search.
+    pub async fn connect(
+        &self,
+        entry: &Node,
+        protocols: Arc<Protocols>,
+        scores: &mut Scores,
+    ) -> SearchNodes {
+        let addresses = self
+            .cursors
+            .iter()
+            .map(|(&peer, (address, _))| (Some(peer), address.clone()));
+        connect_search_addresses(entry, protocols, scores, addresses).await
+    }
+}
+
+async fn connect_search_addresses(
+    entry: &Node,
+    protocols: Arc<Protocols>,
+    scores: &mut Scores,
+    addresses: impl IntoIterator<Item = (Option<libp2p::PeerId>, libp2p::Multiaddr)>,
+) -> SearchNodes {
     let (mut nodes, mut infos, mut failures) = (Vec::new(), Vec::new(), Vec::new());
-    for addr in entry.providers(dyapp_p2p_net::SEARCH_KEY, max).await {
+    for (expected, addr) in addresses {
         let started = Instant::now();
         let connection = Node::connect_optional_cache(addr, protocols.clone(), entry.cache()).await;
         let reached = match connection {
-            Ok(mut node) => node.info().await.map(|info| (node, info)),
+            Ok(mut node) if expected.is_none_or(|peer| peer == node.peer()) => {
+                node.info().await.map(|info| (node, info))
+            }
+            Ok(_) => {
+                failures.push(SearchFailure::Unavailable);
+                continue;
+            }
             Err(error) => Err(error),
         };
         match reached {
@@ -232,6 +306,35 @@ pub async fn search_with_scores(
     cache: &Profiles,
     blocked: &[String],
 ) -> SearchResults {
+    search_page_with_scores(
+        nodes,
+        scores,
+        conditions,
+        limit,
+        min_pow_bits,
+        cache,
+        blocked,
+        None,
+    )
+    .await
+}
+
+/// Verify one page and advance only the continuations returned by the queried providers.
+/// The caller keeps the original query and network fixed for the lifetime of the continuation.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "paging is optional alongside the existing verification and selection inputs"
+)]
+pub async fn search_page_with_scores(
+    nodes: &mut [Node],
+    scores: &mut Scores,
+    conditions: &[Condition],
+    limit: u32,
+    min_pow_bits: u32,
+    cache: &Profiles,
+    blocked: &[String],
+    mut continuation: Option<&mut SearchContinuation>,
+) -> SearchResults {
     let (mut replies, mut cached) = (Vec::new(), Vec::new());
     let mut observed = evidence::Observed::default();
     let mut partial = nodes.is_empty();
@@ -248,7 +351,13 @@ pub async fn search_with_scores(
         let Some(node) = nodes.get_mut(index) else {
             continue;
         };
-        let call = SearchCall::new(conditions, limit, hit_limit, cache, blocked);
+        let mut call = SearchCall::new(conditions, limit, hit_limit, cache, blocked);
+        if let Some(paging) = continuation.as_ref() {
+            call.cursor = paging.cursor(node.peer());
+            if call.cursor.is_none() {
+                continue;
+            }
+        }
         let result = search_node(
             node,
             scores,
@@ -259,10 +368,16 @@ pub async fn search_with_scores(
         )
         .await;
         partial |= result.partial;
+        if let Some(paging) = continuation.as_mut() {
+            paging.advance(node, result.next_cursor, result.count.is_some());
+        }
         if let Some(count) = result.count {
             yields.push((node.peer(), count, result.cost));
         }
         replies.push(result.records);
+    }
+    if let Some(paging) = continuation {
+        paging.started = true;
     }
     record_zero_yields(scores, yields);
     let mut found = search_results::check(conditions, min_pow_bits, &replies);
@@ -300,6 +415,7 @@ struct SearchCall<'a> {
     age: bool,
     cache: &'a Profiles,
     blocked: &'a [String],
+    cursor: Option<Vec<u8>>,
 }
 
 impl<'a> SearchCall<'a> {
@@ -319,6 +435,7 @@ impl<'a> SearchCall<'a> {
             age: needs(search_results::BIRTH_AGE),
             cache,
             blocked,
+            cursor: None,
         }
     }
 }
@@ -328,6 +445,7 @@ struct SearchYield {
     partial: bool,
     count: Option<usize>,
     cost: Duration,
+    next_cursor: Option<Vec<u8>>,
 }
 
 async fn search_node(
@@ -346,6 +464,19 @@ async fn search_node(
     };
     let mut partial = call.partial(&reply);
     let mut valid = true;
+    let next_cursor = match (call.cursor.as_deref(), reply.next_cursor.as_deref()) {
+        (Some(previous), Some(next))
+            if !next.is_empty() && (next.len() != 40 || !cursor_advances(previous, next)) =>
+        {
+            scores.invalid(peer, Operation::Search);
+            failures.push(SearchFailure::Invalid);
+            partial = true;
+            valid = false;
+            None
+        }
+        (Some(_), _) => reply.next_cursor,
+        (None, _) => None,
+    };
     if reply.hits.len() > call.hit_limit {
         scores.invalid(peer, Operation::Search);
         failures.push(SearchFailure::Invalid);
@@ -372,6 +503,17 @@ async fn search_node(
         records,
         partial,
         cost: started.elapsed(),
+        next_cursor,
+    }
+}
+
+fn cursor_advances(previous: &[u8], next: &[u8]) -> bool {
+    match (previous.split_first(), next.split_first()) {
+        (None, Some(_)) => true,
+        (Some((&previous, tail)), Some((&next, rest))) => {
+            (next ^ 0x80, rest) > (previous ^ 0x80, tail)
+        }
+        _ => false,
     }
 }
 
@@ -382,6 +524,7 @@ impl SearchYield {
             partial: true,
             count: None,
             cost,
+            next_cursor: None,
         }
     }
 }
@@ -395,7 +538,7 @@ async fn query_node(
     let peer = node.peer();
     let started = Instant::now();
     let reply = match node
-        .search_query(call.conditions.to_vec(), call.limit)
+        .search_query_cursor(call.conditions.to_vec(), call.limit, call.cursor.clone())
         .await
     {
         Ok(reply) => reply,
