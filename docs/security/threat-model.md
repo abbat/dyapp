@@ -377,6 +377,10 @@ Desktop shell JSON for the node, window and tray is read with a 64 KiB limit bef
   `ChatDraftBoundsTests` checks oversized input and the last valid draft through the
   production saved-state adapter.
 
+- Android appearance preferences accept packaged language tags and known theme values. A saved
+  value of an unexpected type falls back to the system appearance or language.
+  `AppearancePreferenceTests` exercises both wrong-type reads against Android preferences.
+
 #### iOS photo provider boundary
 
 The shared iOS photo picker reads the provider's temporary file during the callback, with the

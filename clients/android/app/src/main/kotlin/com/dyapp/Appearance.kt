@@ -44,13 +44,20 @@ private var relaunchTarget: StartTarget? = null
 
 private val Context.appearance get() = getSharedPreferences(APPEARANCE_STORE, Context.MODE_PRIVATE)
 
+internal fun android.content.SharedPreferences.appearanceString(key: String): String? =
+    try {
+        getString(key, null)
+    } catch (_: ClassCastException) {
+        null
+    }
+
 private fun Context.savedLanguage() =
-    selectedLanguage(appearance.getString(LANGUAGE, null), packagedLanguages())
+    selectedLanguage(appearance.appearanceString(LANGUAGE), packagedLanguages())
 
 /** Reads the saved theme into the state the app colours follow. */
 internal fun Context.loadTheme() {
     chosenTheme.value =
-        ThemeChoice.values().find { it.name == appearance.getString(THEME, null) } ?: ThemeChoice.SYSTEM
+        ThemeChoice.values().find { it.name == appearance.appearanceString(THEME) } ?: ThemeChoice.SYSTEM
 }
 
 @Composable
@@ -85,7 +92,7 @@ internal fun AppearanceCard() {
     // Activity ownership survives the localized window's ContextWrapper chain.
     val activity = checkNotNull(LocalActivity.current)
     val languages = remember(activity) { activity.packagedLanguages() }
-    val language = selectedLanguage(activity.appearance.getString(LANGUAGE, null), languages)
+    val language = selectedLanguage(activity.appearance.appearanceString(LANGUAGE), languages)
     val options = listOf(LanguageOption(null, stringResource(R.string.settings_follow_system))) +
         languages.map { LanguageOption(it, languageName(it)) }
     FormCard {
