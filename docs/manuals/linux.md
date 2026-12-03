@@ -217,7 +217,8 @@ with no gender or no age bound chosen. It tells the search nodes your gender and
 search and needs both in your saved profile, with a birth date that gives your exact age. The
 filters you set stay in the form. Each result shows the Peer ID; open it to see the public fields.
 
-While a search runs, its buttons are disabled; the rest of the window stays usable. An empty
+While a search runs, **Cancel** returns to the search form and leaves the filters available for a
+new request. The cancelled request can finish in the background without updating the results. An empty
 sample means it contained no verified matches, not that none exist. When some nodes fail, the
 matches found are kept, each node problem is listed (no node, unreachable, timeout, busy with the
 seconds to wait, an unsolved puzzle or a forged reply) and **Retry** asks again. When no node of

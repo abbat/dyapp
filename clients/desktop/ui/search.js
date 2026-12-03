@@ -61,6 +61,7 @@ const searchPlace = placePicker(
   searchCountryCode,
 );
 let searchBusy = false;
+let searchRevision = 0;
 /** Field numbers of the last results; the core builds conditions only for these. @type {number[]} */
 let lastOffered = [];
 /** @param {string} key */
@@ -910,6 +911,8 @@ const runSearch = async (call = invoke) => {
   for (const id of Object.values(rangeFields)) domById(id, HTMLInputElement).setCustomValidity('');
   if (searchBusy || !searchForm.reportValidity()) return;
   const generation = identityState.generation;
+  const revision = ++searchRevision;
+  const current = () => revision === searchRevision && identityCurrent(generation);
   // Read before the busy form disables its fields, which the query then leaves out.
   const query = searchQuery();
   const restore = shownSearch();
@@ -920,25 +923,33 @@ const runSearch = async (call = invoke) => {
   try {
     // The core builds the conditions and refuses a reversed range before any network work.
     const result = await call('search_profiles', { query });
-    if (!identityCurrent(generation)) return;
+    if (!current()) return;
     const found = await withPlaces(result.profiles);
-    if (!identityCurrent(generation)) return;
+    if (!current()) return;
     await loadPeerNames(
       found.map((item) => item.peerId),
       call,
     );
-    if (!identityCurrent(generation)) return;
+    if (!current()) return;
     renderSearchResults(result, found, call);
   } catch (error) {
-    if (!identityCurrent(generation)) return;
+    if (!current()) return;
     const field = rangeFields[String(error)];
     if (field) showRangeError(field, restore);
     else showSearchFailure(String(error));
   } finally {
-    if (identityCurrent(generation)) setSearchBusy(false);
+    if (current()) setSearchBusy(false);
   }
 };
+domById('search-cancel', HTMLButtonElement).addEventListener('click', () => {
+  if (!searchBusy) return;
+  searchRevision += 1;
+  setSearchBusy(false);
+  searchMessage('search.idle');
+  domById('run-search', HTMLButtonElement).focus();
+});
 controller.resetSearch = () => {
+  searchRevision += 1;
   setSearchBusy(false);
   searchForm.reset();
   searchPlace.set(null);

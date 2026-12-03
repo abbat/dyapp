@@ -282,6 +282,8 @@ produced by loopback search is unchanged on returning from an unused identity.
 The desktop peer-photo regression checks that cache admission produces fresh JPEGs and refuses
 malformed and oversized sources.
 
+The desktop smoke suite cancels a held search through the Search form, starts a replacement,
+and verifies that the cancelled response cannot change its loading state or displayed result.
 The iOS search cancellation journey holds the first search completion in a Debug fixture, taps
 Cancel, and checks that a replacement search can render a result. It releases the held completion
 through the same session completion handler and checks that the replacement remains visible.

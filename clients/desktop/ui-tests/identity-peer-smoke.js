@@ -70,6 +70,33 @@
       throw new Error('old refresh rendered Chats rows');
     await appBindings.act(Promise.resolve(readyState));
   };
+  const checkCancelledSearch = async () => {
+    const cancel = document.getElementById('search-cancel');
+    const run = document.getElementById('run-search');
+    const status = document.getElementById('search-status');
+    const first = smoke.pendingSmokeCall();
+    const late = appBindings.runSearch(() => first.call());
+    if (cancel.closest('[hidden]') || !run.disabled) throw new Error('Cancel is unavailable');
+    cancel.click();
+    if (run.disabled || status.textContent !== appApi.strings['search.idle']) {
+      throw new Error('Cancel did not reopen the search form');
+    }
+
+    const second = smoke.pendingSmokeCall();
+    const current = appBindings.runSearch((command) =>
+      command === 'contact_names' ? Promise.resolve([]) : second.call(),
+    );
+    first.resolve({ profiles: [], offered: [], partial: true, failures: [] });
+    await late;
+    if (!appBindings.searchBusy || status.textContent !== appApi.strings['search.loading']) {
+      throw new Error('Cancelled response replaced the active search');
+    }
+    second.resolve({ profiles: [], offered: [], filters: {}, partial: false, failures: [] });
+    await current;
+    if (appBindings.searchBusy || status.textContent !== appApi.strings['search.empty']) {
+      throw new Error('Replacement search did not present its result');
+    }
+  };
   const checkStaleSearchAndChats = async () => {
     const readyState = appBindings.current;
     await openArea('search-area');
@@ -90,6 +117,7 @@
     await newSearch;
     assertStaleSearchAndChatsCurrentSearchDidNotFinish();
 
+    await checkCancelledSearch();
     await checkStaleMailbox(readyState);
     await checkStaleChatRefresh(readyState);
   };
