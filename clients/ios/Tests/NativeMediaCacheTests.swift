@@ -43,7 +43,14 @@ final class NativeMediaCacheTests: XCTestCase {
         let session = try store.registry.openChats(
             id: id, expectedPeer: owner.peerId,
             store: PlatformKeyStore.forSlot(owner.slot.id).requiringExistingKey())
-        _ = try session.receive()
+        // The fresh owner is unpublished. The signed-profile lookup still exchanges payloads.
+        XCTAssertThrowsError(try session.receive()) { error in
+            guard let core = error as? CoreError,
+                case .Failed(message: "node replied NotFound") = core
+            else {
+                return XCTFail("Unexpected receive result: \(error)")
+            }
+        }
         let measured = try XCTUnwrap(
             traffic(store, id: owner.slot.id, peer: owner.peerId))
         XCTAssertGreaterThan(measured.received, 0)

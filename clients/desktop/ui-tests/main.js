@@ -272,7 +272,7 @@ const publishProfileOnLoopback = async (saved = false, fails = false, photos = 0
   consent('profile-attested');
   const result = waitForProfileStatus(
     fails ? 'profile.notConnected' : 'profile.published',
-    fails ? '' : '1',
+    fails ? '' : saved ? '2' : '1',
     150000,
   );
   byId('profile-publish-confirm').click();
