@@ -49,6 +49,7 @@ prost,rust/bootstrap/src/node/republish.rs#read,allow-list,rust/bootstrap/src/no
 prost,rust/bootstrap/src/search.rs#pow_bits,allow-list,rust/bootstrap/src/search.rs#pow_bits
 prost,rust/bootstrap/src/search.rs#records,allow-list,rust/bootstrap/src/search.rs#records
 prost,rust/bootstrap/src/search/candidate.rs#apply_rows,allow-list,rust/bootstrap/src/search/candidate.rs#apply_rows
+prost,rust/bootstrap/src/search/find.rs#query_cursor,test,rust/bootstrap/src/service/tests/search.rs#search_publish_query_get
 prost,rust/bootstrap/src/service/helpers.rs#owner_request,allow-list,rust/bootstrap/src/service/helpers.rs#owner_request
 prost,rust/bootstrap/src/service/keypackages.rs#current_device,fuzz,tests/fuzz/fuzz_targets/keypackage.rs
 prost,rust/bootstrap/src/service/keypackages.rs#publish_keypackage,fuzz,tests/fuzz/fuzz_targets/keypackage.rs
