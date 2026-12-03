@@ -109,9 +109,23 @@ fn check_search_queries(s: &Service) {
         limit: 0,
         ..Default::default()
     };
-    let r = search(s, search_request::Request::Query(q));
+    let r = search(s, search_request::Request::Query(q.clone()));
     assert_eq!(r.hits.len(), 1);
+    assert_eq!(r.next_cursor, None);
     assert_eq!(r.applied, vec![crate::search::BIRTH_AGE]);
+    let first_page = proto::SearchQuery {
+        cursor: Some(Vec::new()),
+        ..q.clone()
+    };
+    let page = search(s, search_request::Request::Query(first_page));
+    assert_eq!(page.hits, r.hits);
+    assert_eq!(page.next_cursor, Some(Vec::new()));
+    let malformed = proto::SearchQuery {
+        cursor: Some(vec![1; 39]),
+        ..q
+    };
+    let refused = search(s, search_request::Request::Query(malformed));
+    assert_eq!(search_status(&refused), Status::Invalid);
     assert_eq!(r.index_version, crate::search::INDEX_VERSION);
     let mut countries = vec!["other".to_owned(); 15];
     countries.push("DE".into());
