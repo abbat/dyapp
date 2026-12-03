@@ -101,6 +101,49 @@ async fn page_reverifies_records_and_rejects_a_repeated_cursor() {
     assert_eq!(cursors, [&[][..], &[1; 40][..]]);
 }
 
+#[tokio::test]
+async fn suspended_node_does_not_keep_the_next_page_available() {
+    let (node, requests) = fake(|_| SearchResponse {
+        next_cursor: Some(vec![1; 40]),
+        ..ok(vec![], vec![], false)
+    })
+    .await;
+    let peer = node.peer();
+    let mut nodes = [node];
+    let mut scores = Scores::default();
+    let mut continuation = SearchContinuation::default();
+    let cache = Profiles::default();
+    let _ = search_page_with_scores(
+        &mut nodes,
+        &mut scores,
+        &[],
+        1,
+        0,
+        &cache,
+        &[],
+        Some(&mut continuation),
+    )
+    .await;
+    assert!(continuation.has_more());
+
+    scores.invalid(peer, Operation::Search);
+    let page = search_page_with_scores(
+        &mut nodes,
+        &mut scores,
+        &[],
+        1,
+        0,
+        &cache,
+        &[],
+        Some(&mut continuation),
+    )
+    .await;
+    assert!(!continuation.has_more());
+    assert!(page.partial);
+    assert_eq!(page.failures, [SearchFailure::Unavailable]);
+    assert_eq!(requests.lock().unwrap().len(), 1);
+}
+
 type Requests = Arc<Mutex<Vec<Request>>>;
 
 // A search node that answers each request with `answer` and keeps what it was asked.
