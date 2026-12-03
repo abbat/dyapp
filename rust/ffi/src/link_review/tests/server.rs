@@ -187,7 +187,7 @@ fn reply(swarm: &mut Swarm<Behaviour>, event: BehaviourEvent, replies: &Replies)
             },
             ..
         }) if replies.place_fixture => {
-            publish_search_fixture(swarm, request, channel);
+            publish_search_fixture(swarm, &request, channel);
         }
         BehaviourEvent::Media(Event::Message {
             message: Message::Request {
@@ -207,7 +207,7 @@ fn reply(swarm: &mut Swarm<Behaviour>, event: BehaviourEvent, replies: &Replies)
 
 fn publish_search_fixture(
     swarm: &mut Swarm<Behaviour>,
-    request: proto::SearchRequest,
+    request: &proto::SearchRequest,
     channel: libp2p::request_response::ResponseChannel<proto::SearchResponse>,
 ) {
     assert!(matches!(
