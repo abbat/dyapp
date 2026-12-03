@@ -134,6 +134,18 @@ final class LaunchTests: XCTestCase {
         let settings = app.buttons["settings-open"]
         guard ready(settings) else { return }
         settings.tap()
+        let refresh = reveal(app.buttons["devices-refresh"], in: app)
+        let readyToRefresh = NSPredicate(format: "exists == true AND enabled == true")
+        XCTAssertEqual(
+            XCTWaiter.wait(
+                for: [XCTNSPredicateExpectation(predicate: readyToRefresh, object: refresh)],
+                timeout: 15), .completed)
+        refresh.tap()
+        XCTAssertEqual(
+            XCTWaiter.wait(
+                for: [XCTNSPredicateExpectation(predicate: readyToRefresh, object: refresh)],
+                timeout: 15), .completed)
+        XCTAssertFalse(app.buttons["device-disconnect"].exists)
         let field = reveal(app.textFields["link-owner-code"], in: app, fullyVisible: true)
         guard ready(field) else { return }
         field.tap()

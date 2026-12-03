@@ -225,15 +225,18 @@ struct LinkedDevicesSection: View {
                         confirming = true
                     }
                     .disabled(busy)
+                    .accessibilityIdentifier("device-disconnect")
                 }
             }
-            if busy { ProgressView() }
+            if busy { ProgressView().accessibilityIdentifier("devices-loading") }
             if failed { Text("devices.uncertain").font(.caption) }
             Button("devices.refresh") { refresh() }
                 .disabled(busy || feed.context == nil)
+                .accessibilityIdentifier("devices-refresh")
         }
         .confirmationDialog("devices.disconnect", isPresented: $confirming) {
             Button("devices.disconnect", role: .destructive, action: revoke)
+                .accessibilityIdentifier("device-disconnect-confirm")
             Button("search.cancel", role: .cancel) { revoking = nil }
         } message: {
             Text("disconnect.text")
