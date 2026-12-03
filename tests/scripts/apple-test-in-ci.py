@@ -204,6 +204,27 @@ def keep_log(
             output.write("log show timed out\n")
 
 
+def keep_launch_failure_log(reports: Path, simulator: str | None) -> None:
+    if simulator is None:
+        return
+    test_log = reports / "tests.log"
+    if not test_log.is_file():
+        return
+    with test_log.open(errors="replace") as source:
+        assertion_timeout = any(
+            "Timed out while acquiring background assertion" in line for line in source
+        )
+    if assertion_timeout:
+        keep_log(
+            reports,
+            simulator,
+            "launch-assertion.log",
+            '(process == "runningboardd" OR process == "SpringBoard" OR '
+            'process == "testmanagerd") AND eventMessage CONTAINS[c] "com.dyapp.ios"',
+            window="70m",
+        )
+
+
 def validate_ios_attachments(directory: Path, language: str) -> dict[str, str]:
     manifest = json.loads((directory / "manifest.json").read_text())
     digests = {}
@@ -901,6 +922,7 @@ def main() -> None:
             )
     except RuntimeError as error:
         failures = failed_test_summary(result_bundle, reports)
+        keep_launch_failure_log(reports, simulator)
         export_partial_ios_evidence(
             reports, result_bundle, bool(isolated), platform
         )

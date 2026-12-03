@@ -1952,7 +1952,9 @@ can like back from Liked you. With `--ui-test-chat-peer-shares` its confirmation
 profile. `--ui-test-metered-network` and `--ui-test-unmetered-network` replace the
 real network report, because a runner's network must not decide whether the offer to load a full photo
 appears. Release builds compile none of this. The peer's `NSLog` lines reach neither `tests.log` nor the
-result bundle, so `apple-test-in-ci.py` saves them as `chat-peer.log`. The same artifact records
+result bundle, so `apple-test-in-ci.py` saves them as `chat-peer.log`.
+On an XCTest background-assertion timeout, `launch-assertion.log` captures simulator
+RunningBoard, SpringBoard and test manager events for the app. The same artifact records
 fixture-only invitation Start and retired-opening events without including invitation codes.
 
 Android `AppPinInputTests` exercise the actual secure field through the common native PIN-input
