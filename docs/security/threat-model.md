@@ -371,7 +371,8 @@ Desktop shell JSON for the node, window and tray is read with a 64 KiB limit bef
   verifies that a provider result from a closed opening cannot reach archive import.
 - Incoming chat text uses the shared `chat_text` projection before Compose rendering. The Android
   emulator fixture supplies a Unicode message and a protocol-limit word over the real mailbox.
-  Compose checks row geometry and the expected visible text. Composer input retains the last valid
+  Compose uses paragraph line breaking for message bodies. The geometry test checks wrapping,
+  row bounds and the expected visible text. Composer input retains the last valid
   draft when an edit exceeds the shared UTF-8 limit. Both the active draft and the draft held while
   editing are validated during Android saved-state serialization and restoration.
   `ChatDraftBoundsTests` checks oversized input and the last valid draft through the
