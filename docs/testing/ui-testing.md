@@ -2652,10 +2652,13 @@ read-only root, `cap_drop: ALL`, the host user's UID/GID (`DYAPP_UID`/`DYAPP_GID
   is also how CI's **native - linux** runs it.
   Under `xvfb-run` + `dbus-run-session`, it unlocks a test GNOME Keyring, runs the
   unit binaries with `run-cargo-unit-binaries.py`, then `desktop-smoke.py` launches
-  `build/debug/dyapp-linux` 45 times using isolated test profiles. The network cases check an
+  `build/debug/dyapp-linux` using isolated test profiles. The network cases check an
   empty list, a refused and a malformed seed row, and that the draft survives a restart unactivated.
   The loopback cases start `build/debug/dyappd` (built by the image, or by the script when
-  missing), connect the form, activate the network, publish the profile and find it as the only search result. Then the script flips the
+  missing), connect the form, activate the network, publish the profile and find it as the only
+  search result. The fixture saves the same employer before the first publication attempt
+  and its retry, so the local employer filter can exercise the indexed result during the
+  search update window. Then the script flips the
   signature byte of that record in the node's search index: the next search shows no person
   and lists the forged reply. Hide from search then leaves a tombstone on the node and the
   hidden flag in the store. With the node stopped, removing the identity offers Retry and Remove

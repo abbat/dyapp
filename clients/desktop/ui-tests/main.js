@@ -262,6 +262,12 @@ const preparePublishDraft = (saved) => {
     fillSeeking();
   }
 };
+const saveEmployerFixture = async () => {
+  preparePublishDraft(false);
+  const saved = waitForProfileStatus('profile.saved');
+  byId('profile-save').click();
+  await saved;
+};
 const publishProfileOnLoopback = async (saved = false, fails = false, photos = 0) => {
   preparePublishDraft(saved);
   const fields = await openPublishForTest();
@@ -712,6 +718,8 @@ const readySmokeSteps = (mode) => ({
   'sticker-import': smoke.stickerFileChecks.importPack,
   'sticker-restart': smoke.stickerFileChecks.restart,
   'sticker-missing-key': smoke.stickerFileChecks.missingKey,
+  'profile-save-employer-fixture': saveEmployerFixture,
+  'profile-publish-employer-fail': () => publishProfileOnLoopback(true, true),
   'profile-publish-fail': () => publishProfileOnLoopback(false, true),
   'profile-publish-retry': () => publishProfileOnLoopback(true),
   'profile-interrupt': () => publishProfileOnLoopback(),
