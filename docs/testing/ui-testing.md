@@ -1367,7 +1367,9 @@ sending/status change or draft loss is permitted. Activity replacement with a ne
 separate lifecycle contract.
 
 `NativeForwardUiTests` prepares two conversations through the actual registered application owner and
-the suite's external node/TestPeer clients. Activity recreation reloads durable rows without a guessed
+the suite's external node/TestPeer clients. The composer saves its bounded draft under the slot,
+owner Peer ID and conversation Peer ID so it can restore the same chat after Activity recreation.
+Activity recreation reloads durable rows without a guessed
 mail-poll delay; the real shell then exercises received-text Forward, Cancel, exact full-ID selection,
 confirmation and loaded destination navigation. The receiver must store the app identity as forwarder
 with matching group/message IDs. The sender history and an isolated production `ChatContent` rendering

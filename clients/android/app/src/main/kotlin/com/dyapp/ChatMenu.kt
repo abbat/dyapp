@@ -65,14 +65,14 @@ private val chatDraftSaver = Saver<String, String>(
 
 /** The chat's [ChatForm] with its saveable parts kept across recreation. */
 @Composable
-internal fun rememberChatForm(): ChatForm {
-    val draft = rememberSaveable(stateSaver = chatDraftSaver) { mutableStateOf("") }
-    val dialog = rememberSaveable { mutableStateOf<ChatDialog?>(null) }
-    val editing = rememberSaveable { mutableStateOf<String?>(null) }
-    val deleting = rememberSaveable { mutableStateOf<String?>(null) }
-    val held = rememberSaveable(stateSaver = chatDraftSaver) { mutableStateOf("") }
-    val renaming = rememberSaveable { mutableStateOf<String?>(null) }
-    return remember { ChatForm(draft, dialog, editing, deleting, held, renaming) }
+internal fun rememberChatForm(owner: Opened.Ready): ChatForm {
+    val draft = rememberSaveable(owner, stateSaver = chatDraftSaver) { mutableStateOf("") }
+    val dialog = rememberSaveable(owner) { mutableStateOf<ChatDialog?>(null) }
+    val editing = rememberSaveable(owner) { mutableStateOf<String?>(null) }
+    val deleting = rememberSaveable(owner) { mutableStateOf<String?>(null) }
+    val held = rememberSaveable(owner, stateSaver = chatDraftSaver) { mutableStateOf("") }
+    val renaming = rememberSaveable(owner) { mutableStateOf<String?>(null) }
+    return remember(owner) { ChatForm(draft, dialog, editing, deleting, held, renaming) }
 }
 
 /** `chat-more` and its menu; the dialogs belong to the screen, which [ChatForm.dialog] opens. */
