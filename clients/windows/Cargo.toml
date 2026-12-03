@@ -103,6 +103,9 @@ wildcard_imports = "deny"
 allow_attributes = "deny"
 allow_attributes_without_reason = "deny"
 
+[profile.release]
+lto = "thin"
+
 # Argon2 runs at release speed in debug and test builds, as in the root workspace: the UI smoke
 # solves a profile puzzle of thousands of hashes.
 [profile.dev.package.argon2]

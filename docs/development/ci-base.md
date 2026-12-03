@@ -90,6 +90,8 @@ trailer inside `base..HEAD`. Use the actual change range; an older trailer does
 not authorize later growth. Missing/empty files, unknown artifact names, invalid
 budgets, shallow history and unavailable/non-ancestor revisions fail closed.
 Reports include measured bytes, baseline environment, growth and exception reasons.
+Windows Release uses ThinLTO. The iOS app's Release configuration optimizes
+Swift code for size.
 
 The inventory separates prepared-image and native Ubuntu release `dyappd`/Linux
 baselines. Native measurements were refreshed in the

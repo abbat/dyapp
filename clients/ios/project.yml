@@ -46,6 +46,9 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         # The device-owner check that recovers a forgotten app PIN may use Face ID.
         INFOPLIST_KEY_NSFaceIDUsageDescription: "Face ID unlocks the app."
+      configs:
+        Release:
+          SWIFT_OPTIMIZATION_LEVEL: -Osize
   DYAppTests:
     type: bundle.unit-test
     platform: iOS
