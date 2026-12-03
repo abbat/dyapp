@@ -1,0 +1,49 @@
+@testable import DYApp
+import Foundation
+import XCTest
+
+final class DeviceLinkTests: XCTestCase {
+    func testDeviceLinkTransfersTheOwnerThroughTheLocalNode() throws {
+        let owner = IdentitySlotStore(root: try identitySlotTestRoot())
+        let receiver = IdentitySlotStore(root: try identitySlotTestRoot())
+        let first = try owner.create()
+        let source = try receiver.create()
+        try activateLinkNetwork(in: owner, id: first.slot.id, peer: first.peerId)
+        try activateLinkNetwork(in: receiver, id: source.slot.id, peer: source.peerId)
+        let ownerID = first.slot.id.uuidString.lowercased()
+        let sourceID = source.slot.id.uuidString.lowercased()
+        let cancelled = try MobileLinkReceiver.start(
+            registry: receiver.registry, id: sourceID, expectedPeer: source.peerId, wizard: false)
+        XCTAssertEqual(cancelled.cancel(), .cancelled)
+        XCTAssertEqual(try cancelled.poll(), .cancelled)
+        XCTAssertNil(try cancelled.result())
+        XCTAssertEqual(try receiver.slots(), [source.slot])
+
+        let invitation = try MobileLinkReceiver.start(
+            registry: receiver.registry, id: sourceID, expectedPeer: source.peerId, wizard: false)
+        XCTAssertEqual(try invitation.poll(), .waiting)
+        XCTAssertNil(try invitation.result())
+
+        let approval = try MobileLinkApproval.prepare(
+            registry: owner.registry, id: ownerID, expectedPeer: first.peerId,
+            code: invitation.code())
+        XCTAssertEqual(approval.code(), invitation.code())
+        try approval.confirmAndSend()
+        XCTAssertEqual(try invitation.poll(), .completed)
+        guard case let .installed(selection)? = try invitation.result() else {
+            return XCTFail("The receiver did not retain the installation receipt")
+        }
+        let installed = try IdentityCandidate(native: selection.slot).location
+        XCTAssertNotEqual(installed, .slot(source.slot.id))
+        XCTAssertEqual(try receiver.open(installed).peerId(), first.peerId)
+        XCTAssertEqual(try owner.open(first.slot).peerId(), first.peerId)
+    }
+
+    private func activateLinkNetwork(in store: IdentitySlotStore, id: UUID, peer: String) throws {
+        let check = try ConnectionCheck.forSlot(
+            registry: store.registry, id: id.uuidString.lowercased(), expectedPeer: peer)
+        _ = try check.run(
+            draft: NetworkSettings(seeds: ["127.0.0.1:33445"], name: ""), waitMs: 5_000)
+        _ = try check.activate()
+    }
+}

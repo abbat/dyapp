@@ -218,7 +218,9 @@ duplicate main string declarations, including aliases, within each qualifier acr
 translations and other qualifiers remain independent.
 The iOS launch UI suite checks that a malformed owner-side link invitation displays a validation
 error before the confirmation action appears and preserves the selected Peer ID. It also checks
-receiver cancellation and invitation replacement with a live local seed.
+receiver cancellation and invitation replacement with a live local seed. The native
+`DeviceLinkTests` check cancellation without installation, then exercise the Swift approval, loopback mailbox, install receipt and
+Keychain-backed identity reopening across two independent registries.
 The Docker APK build retains Gradle stack traces on failure so dependency-resolution errors
 can be investigated from its captured build log.
 `ReceivedViewsCollectionTests` renders the production Android collection and native pager with
