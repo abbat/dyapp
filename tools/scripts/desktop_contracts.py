@@ -92,7 +92,11 @@ class NativeSmoke(Protocol):
         ...
 
     def prepare_employer_fixture(
-        self, case: CaseRunner, file: Sequence[str], profile: str | Path, storage: Path
+        self,
+        case: CaseRunner,
+        file: Sequence[str],
+        profile: str | Path,
+        storage: Path,
     ) -> None:
         """Save the draft and seed its company before publication."""
         ...
