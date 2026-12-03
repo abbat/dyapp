@@ -997,7 +997,8 @@ confirmation geometry.
 
 The iOS appearance launch flows select Dark in English and Russian, relaunch the same app,
 check the saved accessible picker value and restore Follow system. A Debug-only launch fixture
-also observes the effective SwiftUI color scheme after selecting Light or Dark.
+also observes the effective SwiftUI color scheme after selecting Light or Dark and at PIN unlock
+before the app renders private content.
 
 The iOS `ChatListPreviewTests` also sizes the production SwiftUI row at normal and accessibility
 Dynamic Type sizes. It compares short and multiline previews and checks that a narrower row grows

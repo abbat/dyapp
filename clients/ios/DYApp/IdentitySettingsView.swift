@@ -2,7 +2,6 @@ import SwiftUI
 
 #if os(iOS)
     private struct AppearanceSection: View {
-        @Environment(\.colorScheme) private var colorScheme
         @AppStorage(AppAppearance.preferenceKey) private var appearance = AppAppearance.system
 
         var body: some View {
@@ -17,12 +16,6 @@ import SwiftUI
                 .pickerStyle(.menu)
                 .accessibilityValue(Text(appearance.label))
                 .accessibilityIdentifier("settings-appearance")
-                #if DEBUG
-                    if ProcessInfo.processInfo.arguments.contains("--ui-test-appearance") {
-                        Text(verbatim: colorScheme == .dark ? "dark" : "light")
-                            .accessibilityIdentifier("effective-appearance")
-                    }
-                #endif
             }
         }
     }

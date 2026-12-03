@@ -6,6 +6,7 @@ import UIKit.UIGestureRecognizerSubclass
 /// unlock screen exists, so no profile, message or Peer ID renders while the app is locked.
 struct LockGate: View {
     @Environment(\.scenePhase) private var phase
+    @Environment(\.colorScheme) private var colorScheme
     @StateObject private var lock = LockModel()
     @ObservedObject var identities: IdentitySession
 
@@ -17,6 +18,15 @@ struct LockGate: View {
                     Color(.systemBackground).ignoresSafeArea()
                 }
             }
+            #if DEBUG
+                .overlay(alignment: .topTrailing) {
+                    if ProcessInfo.processInfo.arguments.contains("--ui-test-appearance") {
+                        Text(verbatim: colorScheme == .dark ? "dark" : "light")
+                        .accessibilityIdentifier("effective-appearance")
+                        .allowsHitTesting(false)
+                    }
+                }
+            #endif
             .onAppear { lock.phase(phase) }
             .onChange(of: phase) { lock.phase($0) }
             .onChange(of: lock.screen) { if $0 == .open { identities.reload() } }

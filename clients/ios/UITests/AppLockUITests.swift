@@ -48,9 +48,13 @@ final class AppLockUITests: XCTestCase {
         createIdentity(app)
         XCTAssertTrue(app.staticTexts["peer-id"].waitForExistence(timeout: 30))
         app.terminate()
-        app.launchArguments = [slotRoot]
+        app.launchArguments = [slotRoot, "--ui-test-appearance", "-app.appearance", "dark"]
         app.launch()
         XCTAssertTrue(app.staticTexts["app-locked"].waitForExistence(timeout: 10))
+        let appearance = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label == %@", "dark"),
+            object: app.staticTexts["effective-appearance"])
+        XCTAssertEqual(XCTWaiter.wait(for: [appearance], timeout: 10), .completed)
         XCTAssertFalse(app.staticTexts["peer-id"].exists)
         enter(app, "lock-pin", "000000")
         app.buttons["lock-unlock"].tap()
