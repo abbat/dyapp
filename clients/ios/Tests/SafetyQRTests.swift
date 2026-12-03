@@ -13,18 +13,22 @@ final class SafetyQRTests: XCTestCase {
         let reversed = try XCTUnwrap(safetyQrPayload(mine: mine, theirs: contact))
         XCTAssertTrue(safetyQRMatches(try photo(expected), expected: expected))
         XCTAssertFalse(safetyQRMatches(try photo(reversed), expected: expected))
+        XCTAssertFalse(safetyQRMatches(try photo(expected, copies: 2), expected: expected))
         XCTAssertFalse(safetyQRMatches(Data("invalid image".utf8), expected: expected))
     }
 
-    private func photo(_ payload: Data) throws -> Data {
+    private func photo(_ payload: Data, copies: Int = 1) throws -> Data {
         let image = try XCTUnwrap(safetyQRImage(payload))
-        let size = CGSize(width: image.width + 48, height: image.height + 48)
+        let stride = image.width + 48
+        let size = CGSize(width: stride * copies, height: image.height + 48)
         let renderer = UIGraphicsImageRenderer(size: size)
         return try XCTUnwrap(
             renderer.image { context in
                 UIColor.white.setFill()
                 context.fill(CGRect(origin: .zero, size: size))
-                UIImage(cgImage: image).draw(at: CGPoint(x: 24, y: 24))
+                for index in 0..<copies {
+                    UIImage(cgImage: image).draw(at: CGPoint(x: 24 + stride * index, y: 24))
+                }
             }.pngData())
     }
 }
