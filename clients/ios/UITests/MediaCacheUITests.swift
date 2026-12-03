@@ -127,7 +127,7 @@ extension ChatsUITests {
         reveal(section, in: app)
         let loading = app.descendants(matching: .any)["photo-download-loading"].firstMatch
         waitGone(loading, in: app)
-        let policy = app.descendants(matching: .any)["photo-download-policy"].firstMatch
+        let policy = app.buttons["photo-download-policy"].firstMatch
         reveal(policy, in: app, fullyVisible: true)
         guard ready(policy) else { return }
         let expected =

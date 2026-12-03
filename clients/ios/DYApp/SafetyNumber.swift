@@ -178,6 +178,17 @@ struct SafetyNumberSheet: View {
         guard let image = try? PhotoPrep.decoded(data, purpose: .chat) else { return false }
         let request = VNDetectBarcodesRequest()
         request.symbologies = [.qr]
+        #if targetEnvironment(simulator)
+            // Use the simulator's supported CPU implementation for each barcode compute stage.
+            if let stages = try? request.supportedComputeStageDevices {
+                for (stage, devices) in stages {
+                    for case .cpu(let device) in devices {
+                        request.setComputeDevice(.cpu(device), for: stage)
+                        break
+                    }
+                }
+            }
+        #endif
         let handler = VNImageRequestHandler(cgImage: image, options: [:])
         guard (try? handler.perform([request])) != nil,
             let results = request.results, results.count == 1

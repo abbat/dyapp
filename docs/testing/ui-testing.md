@@ -3052,7 +3052,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   Failed UI control waits and scrolls attach the screen and accessibility hierarchy to
   the XCTest result. A failed positive Safety QR assertion reports Vision observation counts
   and binary payload matches for both the generated code and the prepared PNG. The generated
-  image uses the shared binary QR encoder and includes an opaque white quiet zone.
+  image uses the shared binary QR encoder and includes an opaque white quiet zone. On the iOS
+  simulator Vision requests use the CPU where the barcode compute stage supports it.
   The job log prints only failures and the
   first line of a multi-line `app.debugDescription`; the
   element tree is in `tests.log` of the `apple-<platform>` artifact. CI retains the reports and
