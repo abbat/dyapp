@@ -1953,6 +1953,8 @@ profile. `--ui-test-metered-network` and `--ui-test-unmetered-network` replace t
 real network report, because a runner's network must not decide whether the offer to load a full photo
 appears. Release builds compile none of this. The peer's `NSLog` lines reach neither `tests.log` nor the
 result bundle, so `apple-test-in-ci.py` saves them as `chat-peer.log`.
+The native traffic test drives a mail receive pass over the active loopback node before
+comparing counters across identity slots.
 The enlarged chat-list test waits for the Back button on the chat screen before tapping it.
 The employer search test submits the company field and waits for keyboard dismissal before
 selecting the filter. The cache confirmation test reveals Clear again after dismissing its alert.

@@ -40,10 +40,10 @@ final class NativeMediaCacheTests: XCTestCase {
             return XCTFail("The loopback search node did not answer: \(rows)")
         }
         _ = try checker.activate()
-        let search = try ProfileSearcher.forSlot(
-            registry: store.registry, id: id, expectedPeer: owner.peerId)
-        _ = try search.searchSlot(
-            conditions: [], employer: searchEmployerFilter(mode: .any, text: ""), limit: 1)
+        let session = try store.registry.openChats(
+            id: id, expectedPeer: owner.peerId,
+            store: PlatformKeyStore.forSlot(owner.slot.id).requiringExistingKey())
+        _ = try session.receive()
         let measured = try XCTUnwrap(
             traffic(store, id: owner.slot.id, peer: owner.peerId))
         XCTAssertGreaterThan(measured.received, 0)
