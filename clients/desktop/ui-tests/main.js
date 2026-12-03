@@ -512,7 +512,10 @@ const checkEmployerFilter = async () => {
       await currentSearch;
       const peers = resultPeers();
       if (peers.length !== count || (count === 1 && peers[0] !== publishedPeer))
-        throw new Error(`Employer mode ${mode} returned unexpected profiles: ${peers.join(', ')}`);
+        throw new Error(
+          `Employer mode ${mode} returned unexpected profiles: ${peers.join(', ')}; ` +
+            byId('search-status').textContent,
+        );
     }
   } finally {
     choice.value = 'any';

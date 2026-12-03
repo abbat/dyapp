@@ -29,6 +29,7 @@ case "${1:?suite required}" in
         cd /tmp/ai/src
         echo '3b8a25775a69158b5ad2b1d17a80a88dc7b40a352a73eb27d06c612a7ce68e98  clients/android/gradle/wrapper/gradle-wrapper.jar' | sha256sum -c -
         # The debug core is x86_64 only: the emulator is the only device these packages run on.
+        export DYAPP_GRADLE_CENTRAL_MIRROR=0
         for attempt in 1 2 3; do
             gradle_log="/tmp/ai/gradle-build-${attempt}.log"
             if (cd clients/android && ./gradlew --no-daemon --stacktrace -Pdyapp.debugAbis=x86_64 \
@@ -45,7 +46,8 @@ case "${1:?suite required}" in
                 ! grep -Fq 'Received status code 429 from server' "$gradle_log"; then
                 exit "$gradle_status"
             fi
-            echo "Maven Central throttled Gradle; retrying with the same dependency cache."
+            echo "Maven Central throttled Gradle; retrying with its Google Cloud mirror."
+            export DYAPP_GRADLE_CENTRAL_MIRROR=1
             sleep "$((attempt * 15))"
         done
         # Preserve both versions, signed by this container's same debug keystore.

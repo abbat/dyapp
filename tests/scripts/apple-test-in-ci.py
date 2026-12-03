@@ -753,28 +753,16 @@ def prepare_ios(
     )
     shard = os.environ.get("DYAPP_IOS_SHARD")
     if shared and shard in ("chats", "conversations"):
-        warm_simulator_app(products, reports, simulator)
+        install_simulator_app(products, reports, simulator)
     return test, simulator, destination
 
 
-def warm_simulator_app(products: Path, reports: Path, simulator: str) -> None:
-    # Launch the app once before XCTest requests a background assertion.
+def install_simulator_app(products: Path, reports: Path, simulator: str) -> None:
     (app,) = products.glob("*-iphonesimulator/DYApp.app")
-    simctl = ["xcrun", "simctl"]
     run(
-        simctl + ["install", simulator, str(app)],
+        ["xcrun", "simctl", "install", simulator, str(app)],
         reports / "warm-install.log",
         timeout=180,
-    )
-    run(
-        simctl + ["launch", simulator, "com.dyapp.ios", "--app-lock-off"],
-        reports / "warm-launch.log",
-        timeout=60,
-    )
-    run(
-        simctl + ["terminate", simulator, "com.dyapp.ios"],
-        reports / "warm-terminate.log",
-        timeout=30,
     )
 
 
