@@ -383,16 +383,10 @@ pub async fn search_page_with_scores(
 ) -> SearchResults {
     let (mut replies, mut cached) = (Vec::new(), Vec::new());
     let mut observed = evidence::Observed::default();
-    let mut partial = nodes.is_empty();
-    let mut failures = if partial {
-        vec![SearchFailure::NoNodes]
-    } else {
-        Vec::new()
-    };
+    let mut failures = Vec::new();
     let mut call = SearchCall::new(conditions, limit, hit_limit(limit), cache, blocked);
-    scores.register_nodes(nodes);
     let order = ranked_page_nodes(nodes, scores, continuation.as_deref_mut(), &mut failures);
-    partial |= !failures.is_empty();
+    let mut partial = !failures.is_empty();
     let mut yields = Vec::new();
     for index in order {
         let Some(node) = nodes.get_mut(index) else {
@@ -440,6 +434,10 @@ fn ranked_page_nodes(
     continuation: Option<&mut SearchContinuation>,
     failures: &mut Vec<SearchFailure>,
 ) -> Vec<usize> {
+    if nodes.is_empty() {
+        failures.push(SearchFailure::NoNodes);
+    }
+    scores.register_nodes(nodes);
     let peers: Vec<_> = nodes.iter().map(Node::peer).collect();
     let order = scores.ranked(&peers, Operation::Search);
     if let Some(paging) = continuation {
