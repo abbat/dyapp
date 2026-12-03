@@ -90,14 +90,12 @@ impl SearchContinuation {
         peers: &[libp2p::PeerId],
         order: &[usize],
         failures: &mut Vec<SearchFailure>,
-    ) -> bool {
-        let before = failures.len();
+    ) {
         for (index, peer) in peers.iter().enumerate() {
             if !order.contains(&index) && self.cursors.remove(peer).is_some() {
                 failures.push(SearchFailure::Unavailable);
             }
         }
-        failures.len() != before
     }
 
     fn advance(&mut self, node: &Node, cursor: Option<Vec<u8>>, complete: bool) {
@@ -393,11 +391,8 @@ pub async fn search_page_with_scores(
     };
     let mut call = SearchCall::new(conditions, limit, hit_limit(limit), cache, blocked);
     scores.register_nodes(nodes);
-    let peers: Vec<_> = nodes.iter().map(Node::peer).collect();
-    let order = scores.ranked(&peers, Operation::Search);
-    if let Some(paging) = continuation.as_mut() {
-        partial |= paging.retire_suspended(&peers, &order, &mut failures);
-    }
+    let order = ranked_page_nodes(nodes, scores, continuation.as_deref_mut(), &mut failures);
+    partial |= !failures.is_empty();
     let mut yields = Vec::new();
     for index in order {
         let Some(node) = nodes.get_mut(index) else {
@@ -431,14 +426,47 @@ pub async fn search_page_with_scores(
         paging.started = true;
     }
     record_zero_yields(scores, yields);
-    let mut found = search_results::check(conditions, min_pow_bits, &replies);
-    merge_cached(&mut found, cached, cache);
-    found.retain(|profile| result_matches(profile, blocked, &observed, conditions, min_pow_bits));
+    let profiles = verified_page(&call, min_pow_bits, &replies, cached, &observed);
     SearchResults {
-        profiles: found,
+        profiles,
         partial,
         failures,
     }
+}
+
+fn ranked_page_nodes(
+    nodes: &[Node],
+    scores: &mut Scores,
+    continuation: Option<&mut SearchContinuation>,
+    failures: &mut Vec<SearchFailure>,
+) -> Vec<usize> {
+    let peers: Vec<_> = nodes.iter().map(Node::peer).collect();
+    let order = scores.ranked(&peers, Operation::Search);
+    if let Some(paging) = continuation {
+        paging.retire_suspended(&peers, &order, failures);
+    }
+    order
+}
+
+fn verified_page(
+    call: &SearchCall<'_>,
+    min_pow_bits: u32,
+    replies: &[Vec<SignedRecord>],
+    cached: Vec<VerifiedProfile>,
+    observed: &evidence::Observed,
+) -> Vec<VerifiedProfile> {
+    let mut found = search_results::check(call.conditions, min_pow_bits, replies);
+    merge_cached(&mut found, cached, call.cache);
+    found.retain(|profile| {
+        result_matches(
+            profile,
+            call.blocked,
+            observed,
+            call.conditions,
+            min_pow_bits,
+        )
+    });
+    found
 }
 
 fn hit_limit(limit: u32) -> usize {
