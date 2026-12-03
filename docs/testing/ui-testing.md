@@ -228,7 +228,9 @@ that the revocation probe without an active network preserves the identity slot 
 `ChatDraftBoundsTests` checks the exact multibyte message limit, rejection of oversized input and
 restoration of the last valid draft through the production Compose state saver. The native forwarding
 journey also rejects an oversized edit and checks the retained draft after recreating
-`MainActivity`. A failed restored-chat wait reports the Compose semantics tree.
+`MainActivity`. The app stores the chat route and draft under the stable identity key so the
+new sticker-manager session can reopen the same conversation. A failed restored-chat wait
+reports the Compose semantics tree.
 The Docker APK build retains Gradle stack traces on failure so dependency-resolution errors
 can be investigated from its captured build log.
 `ReceivedViewsCollectionTests` renders the production Android collection and native pager with

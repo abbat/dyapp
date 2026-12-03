@@ -260,7 +260,7 @@ internal fun ChatBubble(message: ChatMessage, own: Boolean, modifier: Modifier) 
                     chatPreview(message),
                     Modifier.testTag("chat-message-text"),
                     style = androidx.compose.material3.LocalTextStyle.current.copy(
-                        lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph
+                        lineBreak = androidx.compose.ui.text.style.LineBreak.Simple
                     )
                 )
             } else {

@@ -26,22 +26,21 @@ internal fun SavedStickerManagerHost(
     calls: SavedStickerCalls,
     content: @Composable () -> Unit
 ) {
-    key(owner) {
-        var opening by remember { mutableStateOf<Any?>(null) }
-        var revision by remember { mutableIntStateOf(0) }
-        val scope = rememberCoroutineScope()
-        val open: () -> Unit = { if (scope.isActive && opening == null) opening = Any() }
-        CompositionLocalProvider(
-            LocalSavedStickerManager provides open,
-            LocalSavedStickerRevision provides revision,
-            content = content
-        )
-        opening?.let { token ->
-            SavedStickerDialog(token, calls) {
-                if (scope.isActive && opening === token) {
-                    opening = null
-                    revision += 1
-                }
+    var opening by remember(owner) { mutableStateOf<Any?>(null) }
+    var revision by remember(owner) { mutableIntStateOf(0) }
+    val scope = key(owner) { rememberCoroutineScope() }
+    val open: () -> Unit = { if (scope.isActive && opening == null) opening = Any() }
+    // Keep the shell's saved-state keys independent of the current native session.
+    CompositionLocalProvider(
+        LocalSavedStickerManager provides open,
+        LocalSavedStickerRevision provides revision,
+        content = content
+    )
+    opening?.let { token ->
+        SavedStickerDialog(token, calls) {
+            if (scope.isActive && opening === token) {
+                opening = null
+                revision += 1
             }
         }
     }
