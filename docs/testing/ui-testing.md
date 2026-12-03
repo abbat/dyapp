@@ -1954,7 +1954,8 @@ real network report, because a runner's network must not decide whether the offe
 appears. Release builds compile none of this. The peer's `NSLog` lines reach neither `tests.log` nor the
 result bundle, so `apple-test-in-ci.py` saves them as `chat-peer.log`.
 On an XCTest background-assertion timeout, `launch-assertion.log` captures simulator
-RunningBoard, SpringBoard and test manager events for the app. The same artifact records
+RunningBoard, SpringBoard and test manager events for the app. CI includes the log in the
+small iOS failure summary artifact. The same artifact records
 fixture-only invitation Start and retired-opening events without including invitation codes.
 
 Android `AppPinInputTests` exercise the actual secure field through the common native PIN-input
