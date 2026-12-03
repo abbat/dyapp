@@ -113,6 +113,11 @@ fn check_search_queries(s: &Service) {
     assert_eq!(r.hits.len(), 1);
     assert_eq!(r.next_cursor, None);
     assert_eq!(r.applied, vec![crate::search::BIRTH_AGE]);
+    check_search_cursor(s, q, &r);
+    check_search_condition_limits(s);
+}
+
+fn check_search_cursor(s: &Service, q: proto::SearchQuery, r: &SearchResponse) {
     let first_page = proto::SearchQuery {
         cursor: Some(Vec::new()),
         ..q.clone()
@@ -127,6 +132,9 @@ fn check_search_queries(s: &Service) {
     let refused = search(s, search_request::Request::Query(malformed));
     assert_eq!(search_status(&refused), Status::Invalid);
     assert_eq!(r.index_version, crate::search::INDEX_VERSION);
+}
+
+fn check_search_condition_limits(s: &Service) {
     let mut countries = vec!["other".to_owned(); 15];
     countries.push("DE".into());
     let in_query = |strings| {

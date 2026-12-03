@@ -341,8 +341,6 @@ impl Scan<'_> {
         limit: usize,
     ) -> Result<ScanPage> {
         use rusqlite::types::Value;
-        let (mut hits, mut scanned) = (Vec::new(), 0u32);
-        let mut last = None;
         let after_clause = if after.is_some() {
             " AND (`p`.`r`, `p`.`key`) > (?, ?)"
         } else {
@@ -378,6 +376,12 @@ impl Scan<'_> {
                     .map_err(storage_error)?,
             );
         }
+        Self::merge(cursors, budget, limit)
+    }
+
+    fn merge(mut cursors: Vec<rusqlite::Rows<'_>>, budget: u32, limit: usize) -> Result<ScanPage> {
+        let (mut hits, mut scanned) = (Vec::new(), 0u32);
+        let mut last = None;
         let mut heads = Vec::new();
         for rows in &mut cursors {
             heads.push(next(rows)?);
@@ -475,6 +479,16 @@ impl SearchIndex {
                 next_cursor: Some(page.next.map_or_else(Vec::new, ScanPosition::encode)),
             }));
         }
+        self.sample(&scan, applied, max_scan_rows, limit)
+    }
+
+    fn sample(
+        &self,
+        scan: &Scan<'_>,
+        applied: Vec<u32>,
+        max_scan_rows: u32,
+        limit: usize,
+    ) -> Result<std::result::Result<Found, ()>> {
         let start = i64::from_ne_bytes(rand_bytes()?);
         let (mut hits, mut scanned) = (Vec::new(), 0u32);
         // From `start` up, then wrap to below `start`.

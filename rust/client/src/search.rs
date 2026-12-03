@@ -85,6 +85,21 @@ impl SearchContinuation {
         }
     }
 
+    fn retire_suspended(
+        &mut self,
+        peers: &[libp2p::PeerId],
+        order: &[usize],
+        failures: &mut Vec<SearchFailure>,
+    ) -> bool {
+        let before = failures.len();
+        for (index, peer) in peers.iter().enumerate() {
+            if !order.contains(&index) && self.cursors.remove(peer).is_some() {
+                failures.push(SearchFailure::Unavailable);
+            }
+        }
+        failures.len() != before
+    }
+
     fn advance(&mut self, node: &Node, cursor: Option<Vec<u8>>, complete: bool) {
         let peer = node.peer();
         if let Some(cursor) = cursor {
@@ -371,33 +386,28 @@ pub async fn search_page_with_scores(
     let (mut replies, mut cached) = (Vec::new(), Vec::new());
     let mut observed = evidence::Observed::default();
     let mut partial = nodes.is_empty();
-    let mut failures = Vec::new();
-    let hit_limit = hit_limit(limit);
-    if nodes.is_empty() {
-        failures.push(SearchFailure::NoNodes);
-    }
+    let mut failures = if partial {
+        vec![SearchFailure::NoNodes]
+    } else {
+        Vec::new()
+    };
+    let mut call = SearchCall::new(conditions, limit, hit_limit(limit), cache, blocked);
     scores.register_nodes(nodes);
     let peers: Vec<_> = nodes.iter().map(Node::peer).collect();
     let order = scores.ranked(&peers, Operation::Search);
     if let Some(paging) = continuation.as_mut() {
-        for (index, peer) in peers.iter().enumerate() {
-            if !order.contains(&index) && paging.cursors.remove(peer).is_some() {
-                failures.push(SearchFailure::Unavailable);
-                partial = true;
-            }
-        }
+        partial |= paging.retire_suspended(&peers, &order, &mut failures);
     }
     let mut yields = Vec::new();
     for index in order {
         let Some(node) = nodes.get_mut(index) else {
             continue;
         };
-        let mut call = SearchCall::new(conditions, limit, hit_limit, cache, blocked);
-        if let Some(paging) = continuation.as_ref() {
-            call.cursor = paging.cursor(node.peer());
-            if call.cursor.is_none() {
-                continue;
-            }
+        call.cursor = continuation
+            .as_ref()
+            .and_then(|paging| paging.cursor(node.peer()));
+        if continuation.is_some() && call.cursor.is_none() {
+            continue;
         }
         let result = search_node(
             node,

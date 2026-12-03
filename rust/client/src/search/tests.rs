@@ -42,15 +42,14 @@ fn ok(hits: Vec<SearchHit>, records: Vec<SignedRecord>, partial: bool) -> Search
     }
 }
 
-#[tokio::test]
-async fn page_reverifies_records_and_rejects_a_repeated_cursor() {
+async fn cursor_fixture() -> (Node, Requests) {
     let identity = Identity::try_generate().unwrap();
     let key = key(&identity);
     let valid = record(&identity, 1, 25);
     let mut forged = valid.clone();
     forged.signature = vec![0; forged.signature.len()];
     let mut first = true;
-    let (node, requests) = fake(move |request| match request {
+    fake(move |request| match request {
         Request::Query(query) => {
             first = query.cursor.as_deref() == Some(&[]);
             SearchResponse {
@@ -69,7 +68,12 @@ async fn page_reverifies_records_and_rejects_a_repeated_cursor() {
         ),
         _ => unreachable!(),
     })
-    .await;
+    .await
+}
+
+#[tokio::test]
+async fn page_reverifies_records_and_rejects_a_repeated_cursor() {
+    let (node, requests) = cursor_fixture().await;
     let mut nodes = [node];
     let mut scores = Scores::default();
     let cache = Profiles::default();
@@ -90,6 +94,10 @@ async fn page_reverifies_records_and_rejects_a_repeated_cursor() {
         assert_eq!(page.failures.contains(&SearchFailure::Invalid), !has_more);
         assert_eq!(continuation.has_more(), has_more);
     }
+    assert_search_cursors(&requests);
+}
+
+fn assert_search_cursors(requests: &Requests) {
     let requests = requests.lock().unwrap();
     let cursors: Vec<_> = requests
         .iter()
