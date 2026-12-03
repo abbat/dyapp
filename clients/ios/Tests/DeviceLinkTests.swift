@@ -58,6 +58,24 @@ final class DeviceLinkTests: XCTestCase {
         XCTAssertEqual(active.seeds, original.seeds)
     }
 
+    func testUnavailableRevocationEvidencePreservesTheLocalIdentity() throws {
+        let root = try identitySlotTestRoot()
+        let store = IdentitySlotStore(root: root)
+        let created = try store.create()
+        let location = IdentityLocation.slot(created.slot.id)
+        let keyStore = PlatformKeyStore.forSlot(created.slot.id)
+        _ = try store.registry.openChats(
+            id: location.marker, expectedPeer: created.peerId,
+            store: keyStore.requiringExistingKey())
+        let directory = try MobileDeviceDirectory(
+            registry: store.registry, id: location.marker, expectedPeer: created.peerId,
+            store: keyStore.requiringExistingKey())
+        XCTAssertThrowsError(try directory.revokedDevice())
+        XCTAssertEqual(try store.open(location).peerId(), created.peerId)
+        XCTAssertTrue(try keyStore.containsWrappingKey())
+        XCTAssertEqual(try store.slots(), [created.slot])
+    }
+
     private func activeNetwork(
         in store: IdentitySlotStore, location: IdentityLocation, peer: String
     ) throws -> NetworkSettings {
