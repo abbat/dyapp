@@ -1628,6 +1628,9 @@ See [Android guidance](https://developer.android.com/privacy-and-security/local-
 
 ## Android text and network-policy fixtures
 
+The lifecycle text fixture drives the sender's pending outbox when immediate node delivery fails.
+It waits for the original peer and message ID in native history without staging a second message.
+
 Compose text calibration fixtures put size-constrained Text inside a Box with loose child minimum
 constraints. A Text directly at the test root can inherit exact window minima that override its
 requested width/height and prevent every intended wrapping/clipping case. Derive dimensions from
