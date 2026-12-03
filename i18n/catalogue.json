@@ -429,6 +429,7 @@
   "apple.safety.scan": {"arguments": {}, "bindings": {"apple": {"safety.scan": {}}}, "context": "Platform wording/context: apple:safety.scan"},
   "apple.safety.scan.failed": {"arguments": {}, "bindings": {"apple": {"safety.scan.failed": {}}}, "context": "Platform wording/context: apple:safety.scan.failed"},
   "apple.safety.scan.match": {"arguments": {}, "bindings": {"apple": {"safety.scan.match": {}}}, "context": "Platform wording/context: apple:safety.scan.match"},
+  "apple.safety.camera.unavailable": {"arguments": {}, "bindings": {"apple": {"safety.camera.unavailable": {}}}, "context": "Platform wording/context: apple:safety.camera.unavailable"},
   "apple.safety.done": {"arguments": {}, "bindings": {"apple": {"safety.done": {}}}, "context": "Platform wording/context: apple:safety.done"},
     "apple.settings.actionFailed": {"arguments": {}, "bindings": {"apple": {"settings.actionFailed": {}}}, "context": "Platform wording/context: apple:settings.actionFailed"},
     "apple.settings.create": {"arguments": {}, "bindings": {"apple": {"settings.create": {}}}, "context": "Platform wording/context: apple:settings.create"},

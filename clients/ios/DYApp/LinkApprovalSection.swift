@@ -4,13 +4,14 @@ import Vision
 import VisionKit
 
 @available(iOS 16, *)
-private struct LinkCameraScanner: UIViewControllerRepresentable {
+struct LinkCameraScanner: UIViewControllerRepresentable {
     @MainActor
     final class Coordinator: NSObject, DataScannerViewControllerDelegate {
-        let picked: (String) -> Void
+        let picked: (RecognizedItem.Barcode) -> Bool
         let unavailable: () -> Void
 
-        init(picked: @escaping (String) -> Void, unavailable: @escaping () -> Void) {
+        init(picked: @escaping (RecognizedItem.Barcode) -> Bool, unavailable: @escaping () -> Void)
+        {
             self.picked = picked
             self.unavailable = unavailable
         }
@@ -28,18 +29,15 @@ private struct LinkCameraScanner: UIViewControllerRepresentable {
             allItems: [RecognizedItem]
         ) {
             for item in addedItems {
-                guard case let .barcode(barcode) = item, let code = barcode.payloadStringValue,
-                    deviceLinkCodeStatus(text: code) == .valid
-                else { continue }
+                guard case let .barcode(barcode) = item, picked(barcode) else { continue }
                 scanner.stopScanning()
-                picked(code)
                 break
             }
         }
     }
 
 
-    let picked: (String) -> Void
+    let picked: (RecognizedItem.Barcode) -> Bool
     let unavailable: () -> Void
 
     static func dismantleUIViewController(
@@ -134,10 +132,14 @@ struct LinkApprovalSection: View {
         .sheet(isPresented: $scanning) {
             if #available(iOS 16, *) {
                 let context = feed.context
-                LinkCameraScanner { text in
-                    guard scanning, let context, feed.isCurrent(context) else { return }
+                LinkCameraScanner { barcode in
+                    guard scanning, let context, feed.isCurrent(context) else { return true }
+                    guard let text = barcode.payloadStringValue,
+                        deviceLinkCodeStatus(text: text) == .valid
+                    else { return false }
                     code = text
                     scanning = false
+                    return true
                 } unavailable: {
                     guard scanning, let context, feed.isCurrent(context) else { return }
                     scanning = false

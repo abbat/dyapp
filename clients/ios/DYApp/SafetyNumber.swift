@@ -1,9 +1,11 @@
 import CoreImage
 import SwiftUI
 #if os(iOS)
+    import AVFoundation
     import UIKit
     import UniformTypeIdentifiers
     import Vision
+    import VisionKit
 #endif
 
 /// The QR code of `payload`, six pixels to a module so a camera can read it from a screen.
@@ -24,6 +26,8 @@ struct SafetyNumberSheet: View {
     #if os(iOS)
         @State private var confirmingCopy = false
         @State private var pickingQR = false
+        @State private var scanningQR = false
+        @State private var cameraUnavailable = false
         @State private var scanResult: Bool?
         @State private var scanOpening = UUID()
     #endif
@@ -87,7 +91,51 @@ struct SafetyNumberSheet: View {
     #if os(iOS)
         @available(iOS 17.0, *)
         @ViewBuilder
+        private func cameraControls(mine: String) -> some View {
+            if DataScannerViewController.isSupported {
+                Button("devices.code.camera") { requestCamera() }
+                    .accessibilityIdentifier("safety-camera")
+                    .sheet(isPresented: $scanningQR) {
+                        let opening = scanOpening
+                        LinkCameraScanner { barcode in
+                            guard scanningQR, scanOpening == opening, isCurrent() else {
+                                return true
+                            }
+                            let expected = safetyQrPayload(mine: peer, theirs: mine)
+                            scanResult =
+                                expected.map { barcode.observation.payloadData == $0 } ?? false
+                            scanningQR = false
+                            return true
+                        } unavailable: {
+                            guard scanningQR, scanOpening == opening, isCurrent() else { return }
+                            scanningQR = false
+                            cameraUnavailable = true
+                        }
+                    }
+            }
+        }
+
+        private func requestCamera() {
+            let opening = UUID()
+            scanOpening = opening
+            scanResult = nil
+            cameraUnavailable = false
+            Task {
+                let granted = await AVCaptureDevice.requestAccess(for: .video)
+                guard scanOpening == opening, isCurrent() else { return }
+                scanningQR = granted
+                cameraUnavailable = !granted
+            }
+        }
+
+        @available(iOS 17.0, *)
+        @ViewBuilder
         private func scanControls(mine: String) -> some View {
+            cameraControls(mine: mine)
+            if cameraUnavailable {
+                Text("safety.camera.unavailable")
+                    .accessibilityIdentifier("safety-camera-error")
+            }
             Button("safety.scan") {
                 scanOpening = UUID()
                 scanResult = nil

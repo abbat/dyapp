@@ -422,6 +422,7 @@
   "apple.safety.scan": "Scan QR from a photo",
   "apple.safety.scan.failed": "The photo does not contain a single matching contact QR code.",
   "apple.safety.scan.match": "The contact QR code matches.",
+  "apple.safety.camera.unavailable": "Camera unavailable. Check camera access in Settings or choose a photo.",
   "apple.safety.done": "Done",
   "apple.settings.actionFailed": "The identity action failed. Check device storage and retry; your current key was not replaced.",
   "apple.settings.create": "Create another identity",

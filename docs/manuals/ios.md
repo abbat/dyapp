@@ -139,7 +139,7 @@ and cancel the saved publication.
 
 In **Compare safety number**, confirm **Copy safety number** to copy the grouped digits. The
 clipboard entry stays on this device and expires after 60 seconds. On iOS 17 and later, you can
-also select a photo of the contact’s QR code. A matching code leaves verification status unchanged.
+also scan the contact’s QR code with a supported camera or select a photo of it. A matching code leaves verification status unchanged.
 
 ## Linked devices
 

@@ -7297,6 +7297,22 @@
         }
       }
     },
+    "safety.camera.unavailable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera unavailable. Check camera access in Settings or choose a photo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Камера недоступна. Проверьте доступ к камере в настройках или выберите фотографию."
+          }
+        }
+      }
+    },
     "safety.compare": {
       "localizations": {
         "en": {
@@ -7377,6 +7393,22 @@
         }
       }
     },
+    "safety.qr": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR code for comparing this contact"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR-код для сверки этого контакта"
+          }
+        }
+      }
+    },
     "safety.scan": {
       "localizations": {
         "en": {
@@ -7421,22 +7453,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "QR-код контакта совпадает."
-          }
-        }
-      }
-    },
-    "safety.qr": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "QR code for comparing this contact"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "QR-код для сверки этого контакта"
           }
         }
       }
