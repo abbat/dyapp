@@ -52,6 +52,18 @@ final class DeviceLinkTests: XCTestCase {
         }
         XCTAssertEqual(selected.location, installed)
         XCTAssertEqual(peer, first.peerId)
+        let active = try activeNetwork(in: receiver, location: installed, peer: first.peerId)
+        let original = try activeNetwork(
+            in: receiver, location: .slot(source.slot.id), peer: source.peerId)
+        XCTAssertEqual(active.seeds, original.seeds)
+    }
+
+    private func activeNetwork(
+        in store: IdentitySlotStore, location: IdentityLocation, peer: String
+    ) throws -> NetworkSettings {
+        try store.withIdentity(location, peerId: peer) { dir, _ in
+            try XCTUnwrap(loadNetwork(dir: dir, file: .active))
+        }
     }
 
     private func activateLinkNetwork(in store: IdentitySlotStore, id: UUID, peer: String) throws {
