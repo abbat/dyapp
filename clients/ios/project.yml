@@ -19,7 +19,7 @@ targets:
     platform: iOS
     sources: [DYApp/App.swift, DYApp/ContentView.swift, DYApp/IdentitySettingsView.swift, DYApp/ClientDiagnostics.swift,
               DYApp/NetworkDraftView.swift, DYApp/NetworkConnectionSession.swift,
-              DYApp/ProfileDraftView.swift, DYApp/PeerPhotos.swift, DYApp/PhotoPrep.swift, DYApp/ProfilePhotos.swift, DYApp/ProfileRustDraftStore.swift, DYApp/PlacePicker.swift,
+              DYApp/ProfileDraftView.swift, DYApp/ProfileDraftStore.swift, DYApp/PeerPhotos.swift, DYApp/PhotoPrep.swift, DYApp/ProfilePhotos.swift, DYApp/ProfileRustDraftStore.swift, DYApp/PlacePicker.swift,
               DYApp/ProfileSolveSession.swift, DYApp/ProfileProofControls.swift, DYApp/ProfileHideControls.swift, DYApp/RustBridge.swift,
               DYApp/PlatformKeyStore.swift, DYApp/NativeSlotKeys.swift, DYApp/IdentitySlotStore.swift, DYApp/IdentitySession.swift, DYApp/AppLockStore.swift, DYApp/AppLockSession.swift, DYApp/AppLockIO.swift, DYApp/LockGate.swift,
               DYApp/LockScreens.swift, DYApp/ProfilePreviewView.swift, DYApp/ProfileExtraFields.swift,

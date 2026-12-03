@@ -11,42 +11,6 @@ private enum ProfileEligibility: Sendable {
     case failed
 }
 
-/// Per-identity local editor state; a prior peer-named root draft is copied once on first read.
-struct ProfileDraftStore {
-    let root: URL
-    let candidate: IdentityCandidate
-    let peerId: String
-
-    var file: URL {
-        RustBridge.networkDirectory(root: root, candidate: candidate)
-            .appendingPathComponent("profile-draft.json")
-    }
-
-    private var oldFile: URL { root.appendingPathComponent("profile-draft-\(peerId).json") }
-
-    func load() throws -> [String: UInt32]? {
-        let files = FileManager.default
-        let current = file
-        if files.fileExists(atPath: current.path) {
-            return try JSONDecoder().decode([String: UInt32].self, from: Data(contentsOf: current))
-        }
-        guard files.fileExists(atPath: oldFile.path) else { return nil }
-        let data = try Data(contentsOf: oldFile)
-        let values = try JSONDecoder().decode([String: UInt32].self, from: data)
-        try data.write(to: current, options: .atomic)
-        return values
-    }
-
-    func save(_ values: [String: UInt32]) throws {
-        try JSONEncoder().encode(values).write(to: file, options: .atomic)
-    }
-
-    func save(_ values: [String: UInt32], birth: ProfileBirthParts) throws {
-        try birth.validate()
-        try save(birth.inserted(into: values))
-    }
-}
-
 struct ProfilePublicField: Equatable {
     let scaleKey: String
     let choiceKey: String

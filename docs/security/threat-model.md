@@ -373,7 +373,9 @@ it is not a semantic data-flow analysis of every possible Rust input.
 
 The shared iOS photo picker reads the provider's temporary file during the callback, with the
 core byte limit applied before the image reaches profile, chat or QR decoding. The native
-`PhotoPrepTests` cover exact-limit, oversized and missing files.
+`PhotoPrepTests` cover exact-limit, oversized and missing files. The iOS profile editor bounds
+both current and legacy local JSON drafts to 64 KiB before decoding or migration. A refused
+legacy draft stays in place and is never copied into the active slot.
 
 ### Homoglyphs and Unicode tricks
 
