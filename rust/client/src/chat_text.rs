@@ -34,8 +34,7 @@ pub fn visible(text: &str) -> String {
 fn strip_invisible(text: &str) -> String {
     let categories = CodePointMapData::<GeneralCategory>::new();
     let invisible = CodePointSetData::new::<DefaultIgnorableCodePoint>();
-    text
-        .chars()
+    text.chars()
         .filter(|&ch| {
             matches!(ch, '\n' | '\t')
                 || shaping_character(ch)
