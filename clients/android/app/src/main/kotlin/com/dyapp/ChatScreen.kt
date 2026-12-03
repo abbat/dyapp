@@ -68,6 +68,8 @@ internal class ChatForm(
     val held: MutableState<String> = mutableStateOf(""),
     val renaming: MutableState<String?> = mutableStateOf(null),
 ) {
+    var oversizedDraft by mutableStateOf(false)
+        private set
     var sending by mutableStateOf(false)
     var status by mutableStateOf<ChatStatus?>(null)
 
@@ -78,17 +80,28 @@ internal class ChatForm(
     var busy by mutableStateOf(false)
     var cleared by mutableStateOf(false)
 
+    fun updateDraft(text: String) {
+        oversizedDraft = chatTooLong(text)
+        if (!oversizedDraft) draft.value = text
+    }
+
     /** Loads [message] into the composer; a text typed before waits in [held]. */
     fun edit(message: ChatMessage) {
+        val text = message.text.orEmpty()
+        if (chatTooLong(text)) {
+            oversizedDraft = true
+            return
+        }
         if (editing.value == null) held.value = draft.value
-        draft.value = message.text.orEmpty()
+        draft.value = text
+        oversizedDraft = false
         editing.value = messageKey(message)
         status = null
     }
 
     /** Ends an edit, or a sent draft: [held] is empty unless an edit put a typed text there. */
     fun restoreDraft() {
-        draft.value = held.value
+        updateDraft(held.value)
         held.value = ""
         editing.value = null
     }
@@ -151,7 +164,7 @@ internal fun ChatContent(peer: String, me: String, history: ChatHistory?, form: 
         Column(Modifier.padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp)) {
             if (state == ChatState.REQUEST_SENT) Caption(stringResource(R.string.chat_first_wait))
             ChatStatusLine(form)
-            if (chatTooLong(form.draft.value)) Caption(stringResource(R.string.chat_too_long))
+            if (form.oversizedDraft) Caption(stringResource(R.string.chat_too_long))
             if (form.editing.value != null) EditingLine(form)
         }
         ChatComposer(state, form, ready, actions.onSend)
@@ -296,7 +309,7 @@ private fun ChatComposer(state: ChatState?, form: ChatForm, ready: Boolean, onSe
         // Read-only rather than disabled while sending, so the keyboard stays for the next text.
         OutlinedTextField(
             text,
-            { form.draft.value = it },
+            form::updateDraft,
             Modifier.weight(1f).testTag("chat-input"),
             enabled = chatWritable(state),
             readOnly = form.sending,
@@ -306,7 +319,7 @@ private fun ChatComposer(state: ChatState?, form: ChatForm, ready: Boolean, onSe
         IconButton(
             onClick = onSend,
             Modifier.testTag("chat-send"),
-            enabled = !form.sending && ready && chatSendable(state, text),
+            enabled = !form.sending && !form.oversizedDraft && ready && chatSendable(state, text),
         ) {
             Icon(painterResource(R.drawable.ic_send), stringResource(R.string.chat_send))
         }

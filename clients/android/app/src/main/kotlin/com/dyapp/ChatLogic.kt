@@ -11,7 +11,11 @@ import uniffi.dyapp.chatComposerPolicy
 /** Shared composer policy; null means the conversation is still loading. */
 internal fun chatWritable(state: ChatState?) = chatComposerPolicy(state, "").writable
 
-internal fun chatTooLong(text: String) = chatComposerPolicy(null, text).tooLong
+// Every UTF-16 code unit needs at least one UTF-8 byte. Bound the JNI copy before asking Rust.
+private const val CHAT_DRAFT_CODE_UNIT_LIMIT = 65_536
+
+internal fun chatTooLong(text: String) =
+    text.length > CHAT_DRAFT_CODE_UNIT_LIMIT || chatComposerPolicy(null, text).tooLong
 
 internal fun chatSendable(state: ChatState?, text: String) = chatComposerPolicy(state, text).sendable
 
@@ -47,6 +51,7 @@ internal fun changeable(message: ChatMessage, me: String) = message.author == me
  * nothing keeps the text for another try.
  */
 internal fun CoroutineScope.sendDraft(form: ChatForm, feed: ChatFeed, peer: String, before: List<ChatMessage>) {
+    if (form.oversizedDraft) return
     val text = form.draft.value
     val editing = before.byKey(form.editing.value)
     // An edit whose message is gone must not go out as a new text.

@@ -118,7 +118,7 @@ class ChatScreenTests {
 
     @Test
     fun aTooLongDraftCannotBeSentAndSaysWhy() {
-        form.draft.value = "a".repeat(65_537)
+        form.updateDraft("a".repeat(65_537))
         show(ChatState.OPEN)
         compose.onNodeWithText(string(R.string.chat_too_long)).assertExists()
         compose.onNodeWithTag("chat-send").assertIsNotEnabled()

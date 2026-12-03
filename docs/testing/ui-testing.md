@@ -221,6 +221,8 @@ error before the confirmation action appears and preserves the selected Peer ID.
 receiver cancellation and invitation replacement with a live local seed. The native
 `DeviceLinkTests` check cancellation without installation, then exercise the Swift approval, loopback mailbox, install receipt and
 Keychain-backed identity reopening across two independent registries.
+`ChatDraftBoundsTests` checks the exact multibyte message limit, rejection of oversized input and
+restoration of the last valid draft through the production Compose state saver.
 The Docker APK build retains Gradle stack traces on failure so dependency-resolution errors
 can be investigated from its captured build log.
 `ReceivedViewsCollectionTests` renders the production Android collection and native pager with

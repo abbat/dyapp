@@ -365,7 +365,9 @@ it is not a semantic data-flow analysis of every possible Rust input.
   instrumentation covers the Android image and picker adapters.
 - Incoming chat text uses the shared `chat_text` projection before Compose rendering. The Android
   emulator fixture supplies a Unicode message and a protocol-limit word over the real mailbox.
-  Compose checks row geometry and the expected visible text.
+  Compose checks row geometry and the expected visible text. Composer input retains the last valid
+  draft when an edit exceeds the shared UTF-8 limit. Both the active draft and the draft held while
+  editing are validated during Android saved-state serialization and restoration.
 
 ### Homoglyphs and Unicode tricks
 

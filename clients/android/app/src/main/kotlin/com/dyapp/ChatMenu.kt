@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -57,14 +58,19 @@ internal class ChatActions(
 /** Which confirmation the chat shows; saved, so a rotation keeps it open. */
 internal enum class ChatDialog { CLEAR, BLOCK }
 
+private val chatDraftSaver = Saver<String, String>(
+    save = { it.takeUnless(::chatTooLong) },
+    restore = { it.takeUnless(::chatTooLong) },
+)
+
 /** The chat's [ChatForm] with its saveable parts kept across recreation. */
 @Composable
 internal fun rememberChatForm(): ChatForm {
-    val draft = rememberSaveable { mutableStateOf("") }
+    val draft = rememberSaveable(stateSaver = chatDraftSaver) { mutableStateOf("") }
     val dialog = rememberSaveable { mutableStateOf<ChatDialog?>(null) }
     val editing = rememberSaveable { mutableStateOf<String?>(null) }
     val deleting = rememberSaveable { mutableStateOf<String?>(null) }
-    val held = rememberSaveable { mutableStateOf("") }
+    val held = rememberSaveable(stateSaver = chatDraftSaver) { mutableStateOf("") }
     val renaming = rememberSaveable { mutableStateOf<String?>(null) }
     return remember { ChatForm(draft, dialog, editing, deleting, held, renaming) }
 }
