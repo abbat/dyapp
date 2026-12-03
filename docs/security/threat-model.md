@@ -364,12 +364,16 @@ Desktop shell JSON for the node, window and tray is read with a 64 KiB limit bef
   `ImageDecoder` applies the Rust MIME, dimensions and target-size plan before decoding pixels.
   Sticker picker streams enter `SavedStickerPicker.archiveReader` and the bounded core TAR import.
   The shared photo/preview and sticker TAR fuzz targets exercise the core decoders. Native
-  instrumentation covers the Android image and picker adapters.
+  `PickedInputTests` checks the exact byte boundary and early provider failures, and
+  `PhotoPrepTests` exercises the native image adapter. `SavedStickerPresentationTests`
+  verifies that a provider result from a closed opening cannot reach archive import.
 - Incoming chat text uses the shared `chat_text` projection before Compose rendering. The Android
   emulator fixture supplies a Unicode message and a protocol-limit word over the real mailbox.
   Compose checks row geometry and the expected visible text. Composer input retains the last valid
   draft when an edit exceeds the shared UTF-8 limit. Both the active draft and the draft held while
   editing are validated during Android saved-state serialization and restoration.
+  `ChatDraftBoundsTests` checks oversized input and the last valid draft through the
+  production saved-state adapter.
 
 #### iOS photo provider boundary
 
