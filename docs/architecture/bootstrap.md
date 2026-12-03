@@ -560,6 +560,11 @@ fetch reveal device count and contact interest to store nodes; no private direct
 maximum, from a newer client, stored as NULL),
   `education_level`, photo count, and earliest/latest possible birth dates.
   Development indexes from earlier prototypes may need a manual reset.
+  Search queries may opt into bounded pagination with an empty first cursor. The node scans
+  in `(r, key)` order and returns a 40-byte exclusive cursor for the last scanned row when
+  work remains, including on an empty page that used its scan budget. An empty response
+  cursor means exhaustion, and an absent cursor identifies a legacy response. Cursor reads
+  use the live index, so a profile updated between pages may move to another page.
   A derived `digest` table stores, per (topic, bucket), the XOR of
   SHA-256(key || version as eight big-endian bytes), including tombstones. Each topic has
   256 contiguous buckets and each bucket 256 sub-buckets, selected by the first 16 key bits

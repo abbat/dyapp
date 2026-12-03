@@ -4,6 +4,36 @@ use dyapp_identity::Identity;
 use dyapp_p2p_net::proto::{Condition, Op};
 use std::collections::HashSet;
 
+#[test]
+fn cursor_walks_each_matching_key_once_with_bounded_scans() {
+    let (_directory, index, expected) = population();
+    let conditions = [
+        cond(4, Op::Eq, vec![], vec!["DE"]),
+        cond(20, Op::In, vec![], vec![SIX[0], SIX[3]]),
+        cond(19, Op::Eq, vec![], vec!["chess"]),
+    ];
+    let mut cursor = Vec::new();
+    let mut seen = HashSet::new();
+    for _ in 0..200 {
+        let page = index
+            .query_cursor(&conditions, 5, 3, Some(&cursor))
+            .unwrap()
+            .unwrap();
+        assert!(page.hits.len() <= 3);
+        assert!(page.hits.into_iter().all(|(key, _)| seen.insert(key)));
+        let next = page.next_cursor.unwrap();
+        if next.is_empty() {
+            assert_eq!(seen, expected);
+            assert!(!page.partial);
+            return;
+        }
+        assert!(page.partial);
+        assert_ne!(cursor, next);
+        cursor = next;
+    }
+    panic!("continuation did not exhaust the fixture");
+}
+
 fn cond(field: u32, op: Op, ints: Vec<i64>, strings: Vec<&str>) -> Condition {
     Condition {
         field,

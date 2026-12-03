@@ -601,6 +601,8 @@ message SearchQuery {
   uint32 limit = 2;
   // Required while the node asks for a puzzle (STATUS_PUZZLE).
   Puzzle puzzle = 3;
+  // Absent: legacy random sample. Empty: first page. Otherwise use this node's next_cursor.
+  optional bytes cursor = 4;
 }
 
 message SearchGet {
@@ -659,6 +661,8 @@ message SearchResponse {
   // PUZZLE: the challenge and difficulty to solve.
   bytes puzzle_challenge = 11;
   uint32 puzzle_bits = 12;
+  // Absent: no pagination support for this reply. Empty: exhausted. Otherwise resume here.
+  optional bytes next_cursor = 13;
 }
 
 // ---- /dyapp/inventory: search nodes catch up ----

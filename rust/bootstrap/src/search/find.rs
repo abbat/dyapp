@@ -83,6 +83,8 @@ pub struct Found {
     pub applied: Vec<u32>,
     /// Whether the scan stopped at its row limit before `limit` hits.
     pub partial: bool,
+    /// Absent for legacy queries; empty for an exhausted paginated query.
+    pub next_cursor: Option<Vec<u8>>,
 }
 
 /// A condition turned into SQL over the `p` alias, with its bound values.
@@ -242,6 +244,32 @@ fn prepare_filters(conditions: &[Condition]) -> std::result::Result<Vec<Filter>,
 }
 
 type Hits = Vec<([u8; 32], u64)>;
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+struct ScanPosition {
+    rank: i64,
+    key: [u8; 32],
+}
+
+impl ScanPosition {
+    fn decode(bytes: &[u8]) -> Option<Self> {
+        let rank = i64::from_be_bytes(bytes.get(..8)?.try_into().ok()?);
+        let key = bytes.get(8..)?.try_into().ok()?;
+        Some(Self { rank, key })
+    }
+
+    fn encode(self) -> Vec<u8> {
+        let mut bytes = self.rank.to_be_bytes().to_vec();
+        bytes.extend(self.key);
+        bytes
+    }
+}
+
+struct ScanPage {
+    hits: Hits,
+    scanned: u32,
+    next: Option<ScanPosition>,
+}
 type Scope = (&'static str, Vec<rusqlite::types::Value>);
 
 struct ScanPredicate {
@@ -304,9 +332,22 @@ struct Scan<'a> {
 }
 
 impl Scan<'_> {
-    fn range(&self, lo: i64, hi: i64, budget: u32, limit: usize) -> Result<(Hits, u32)> {
+    fn range(
+        &self,
+        lo: i64,
+        hi: i64,
+        after: Option<ScanPosition>,
+        budget: u32,
+        limit: usize,
+    ) -> Result<ScanPage> {
         use rusqlite::types::Value;
         let (mut hits, mut scanned) = (Vec::new(), 0u32);
+        let mut last = None;
+        let after_clause = if after.is_some() {
+            " AND (`p`.`r`, `p`.`key`) > (?, ?)"
+        } else {
+            ""
+        };
         let mut statements = Vec::new();
         for (scope, _) in self.scopes {
             // sql-format: scopes and Filter.sql are static clauses; values bind separately.
@@ -314,22 +355,23 @@ impl Scan<'_> {
                 self.db
                     .prepare(&format!(
                         "SELECT `p`.`key`, `p`.`version`, `p`.`r`, COALESCE(({}), 0) FROM `profile` AS `p`
-                     WHERE {scope} AND `p`.`r` BETWEEN ? AND ? ORDER BY `p`.`r` LIMIT ?",
+                     WHERE {scope} AND `p`.`r` BETWEEN ? AND ?{after_clause}
+                     ORDER BY `p`.`r`, `p`.`key` LIMIT ?",
                         self.predicate.sql
                     ))
                     .map_err(storage_error)?,
             );
         }
-        // The `rest` placeholders come first, then the scope, the range and LIMIT.
+        // Predicate, scope, rank range, optional position and lookahead limit.
         let mut cursors = Vec::new();
         for (statement, (_, scope_values)) in statements.iter_mut().zip(self.scopes) {
             let mut values = self.predicate.values.clone();
             values.extend(scope_values.iter().cloned());
-            values.extend([
-                Value::Integer(lo),
-                Value::Integer(hi),
-                Value::Integer(i64::from(budget)),
-            ]);
+            values.extend([Value::Integer(lo), Value::Integer(hi)]);
+            if let Some(after) = after {
+                values.extend([Value::Integer(after.rank), Value::Blob(after.key.to_vec())]);
+            }
+            values.push(Value::Integer(i64::from(budget) + 1));
             cursors.push(
                 statement
                     .query(rusqlite::params_from_iter(values))
@@ -345,10 +387,11 @@ impl Scan<'_> {
             let Some(i) = lowest_head(&heads) else {
                 break;
             };
-            let Some((key, version, _, ok)) = heads.get_mut(i).and_then(Option::take) else {
+            let Some((key, version, rank, ok)) = heads.get_mut(i).and_then(Option::take) else {
                 break;
             };
             scanned = scanned.saturating_add(1);
+            last = Some(ScanPosition { rank, key });
             if ok {
                 hits.push((key, version));
             }
@@ -357,7 +400,15 @@ impl Scan<'_> {
             };
             *head = next(rows)?;
         }
-        Ok((hits, scanned))
+        Ok(ScanPage {
+            hits,
+            scanned,
+            next: if heads.iter().any(Option::is_some) {
+                last
+            } else {
+                None
+            },
+        })
     }
 }
 
@@ -375,6 +426,29 @@ impl SearchIndex {
         limit: u32,
         max_scan_rows: u32,
     ) -> Result<std::result::Result<Found, ()>> {
+        self.query_cursor(conditions, limit, max_scan_rows, None)
+    }
+
+    /// Scan one bounded page in randomized-rank order from the supplied continuation.
+    ///
+    /// # Errors
+    /// Returns storage errors as in [Self::query]. Invalid filters or positions use the inner error.
+    pub fn query_cursor(
+        &self,
+        conditions: &[Condition],
+        limit: u32,
+        max_scan_rows: u32,
+        cursor: Option<&[u8]>,
+    ) -> Result<std::result::Result<Found, ()>> {
+        let after = match cursor {
+            None | Some([]) => None,
+            Some(bytes) => {
+                let Some(position) = ScanPosition::decode(bytes) else {
+                    return Ok(Err(()));
+                };
+                Some(position)
+            }
+        };
         let Ok(mut filters) = prepare_filters(conditions) else {
             return Ok(Err(()));
         };
@@ -390,6 +464,17 @@ impl SearchIndex {
             scopes: &scopes,
             predicate: &predicate,
         };
+        if cursor.is_some() {
+            let lower = after.map_or(i64::MIN, |position| position.rank);
+            let page = scan.range(lower, i64::MAX, after, max_scan_rows, limit)?;
+            let partial = page.hits.len() < limit && page.next.is_some() || self.refilling();
+            return Ok(Ok(Found {
+                hits: page.hits,
+                applied,
+                partial,
+                next_cursor: Some(page.next.map_or_else(Vec::new, ScanPosition::encode)),
+            }));
+        }
         let start = i64::from_ne_bytes(rand_bytes()?);
         let (mut hits, mut scanned) = (Vec::new(), 0u32);
         // From `start` up, then wrap to below `start`.
@@ -397,14 +482,15 @@ impl SearchIndex {
             if hits.len() >= limit || scanned >= max_scan_rows || lo > hi {
                 break;
             }
-            let (mut range_hits, range_scanned) = scan.range(
+            let page = scan.range(
                 lo,
                 hi,
+                None,
                 max_scan_rows.saturating_sub(scanned),
                 limit.saturating_sub(hits.len()),
             )?;
-            hits.append(&mut range_hits);
-            scanned = scanned.saturating_add(range_scanned);
+            hits.extend(page.hits);
+            scanned = scanned.saturating_add(page.scanned);
         }
         // A refilling index misses keys: clients complete the results from other nodes.
         let partial = hits.len() < limit && scanned >= max_scan_rows || self.refilling();
@@ -412,6 +498,7 @@ impl SearchIndex {
             hits,
             applied,
             partial,
+            next_cursor: None,
         }))
     }
 }
@@ -423,8 +510,8 @@ fn lowest_head(heads: &[Option<Head>]) -> Option<usize> {
     heads
         .iter()
         .enumerate()
-        .filter_map(|(i, head)| head.as_ref().map(|head| (i, head.2)))
-        .min_by_key(|(_, r)| *r)
+        .filter_map(|(i, head)| head.as_ref().map(|head| (i, (head.2, head.0))))
+        .min_by_key(|(_, position)| *position)
         .map(|(i, _)| i)
 }
 

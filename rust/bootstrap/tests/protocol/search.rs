@@ -30,7 +30,7 @@ fn year_query(year: i64) -> proto::search_request::Request {
             strings: vec![],
         }],
         limit: 0,
-        puzzle: None,
+        ..Default::default()
     })
 }
 

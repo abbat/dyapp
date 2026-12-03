@@ -88,7 +88,12 @@ pub fn run_query(
     max_scan_rows: u32,
 ) -> crate::Result<SearchResponse> {
     Ok(
-        match index.query(&query.conditions, query.limit, max_scan_rows)? {
+        match index.query_cursor(
+            &query.conditions,
+            query.limit,
+            max_scan_rows,
+            query.cursor.as_deref(),
+        )? {
             Err(()) => search_reply(Status::Invalid),
             Ok(found) => SearchResponse {
                 hits: found
@@ -101,6 +106,7 @@ pub fn run_query(
                     .collect(),
                 applied: found.applied,
                 partial: found.partial,
+                next_cursor: found.next_cursor,
                 index_version: index.index_version(),
                 ..search_reply(Status::Ok)
             },

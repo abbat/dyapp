@@ -107,7 +107,7 @@ fn check_search_queries(s: &Service) {
             strings: vec![],
         }],
         limit: 0,
-        puzzle: None,
+        ..Default::default()
     };
     let r = search(s, search_request::Request::Query(q));
     assert_eq!(r.hits.len(), 1);
@@ -134,7 +134,7 @@ fn check_search_queries(s: &Service) {
     let bad = proto::SearchQuery {
         conditions: vec![proto::Condition::default(); 33],
         limit: 0,
-        puzzle: None,
+        ..Default::default()
     };
     let r = search(s, search_request::Request::Query(bad));
     assert_eq!(search_status(&r), Status::Invalid);
@@ -200,7 +200,7 @@ fn r_key(s: &Service) -> Vec<u8> {
             strings: vec![],
         }],
         limit: 0,
-        puzzle: None,
+        ..Default::default()
     };
     search_as(s, &peer("key"), search_request::Request::Query(q)).hits[0]
         .key

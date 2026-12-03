@@ -637,11 +637,25 @@ impl Node {
         conditions: Vec<proto::Condition>,
         limit: u32,
     ) -> Result<proto::SearchResponse, Error> {
+        self.search_query_cursor(conditions, limit, None).await
+    }
+
+    /// Request a paginated search reply. An empty cursor starts a new traversal.
+    ///
+    /// # Errors
+    /// Returns request and puzzle failures as in [Self::search_query].
+    pub async fn search_query_cursor(
+        &mut self,
+        conditions: Vec<proto::Condition>,
+        limit: u32,
+        cursor: Option<Vec<u8>>,
+    ) -> Result<proto::SearchResponse, Error> {
         self.search_puzzled(|puzzle| {
             search_request::Request::Query(proto::SearchQuery {
                 conditions: conditions.clone(),
                 limit,
                 puzzle,
+                cursor: cursor.clone(),
             })
         })
         .await
