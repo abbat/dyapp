@@ -1297,7 +1297,9 @@ profile fields and requires explicit owner selection; device authorization stays
 Shared `publish::review_adoption` now freezes an owner-bound local draft/visibility before fetching
 verified ordinary readback. `AdoptionReview` owns no identity lease or database transaction while the
 owner reviews it. Its shared field vocabulary keeps birth, place, income and seeking groups indivisible;
-`select_fields` requires one explicit local/remote choice for every differing editable field and rejects
+A fresh linked slot without a saved draft has no editable fields to compare and can resume
+enrollment directly. For a slot with a draft, `select_fields` requires one explicit local/remote
+choice for every differing editable field and rejects
 missing, duplicate or unoffered choices. Selection produces a preview only: remote devices, owner
 bindings and metadata remain authoritative, stronger local proof survives, and storage is unchanged.
 The vocabulary exhaustively classifies wire fields so new fields require an explicit policy decision.

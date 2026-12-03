@@ -955,8 +955,8 @@ the flag and the pool.
 
 The node stores the signed record as received, once per (mailbox, id), and never learns the
 sender's identity: the sender key only proves someone signed it; puts are limited per sender key
-([Rate Limiting](#rate-limiting)). `rust/client` pads the plaintext to the next power of two from
-1 KiB before encryption (`chat::pad`) and signs every envelope with a fresh key it does not keep
+([Rate Limiting](#rate-limiting)). `rust/client` pads the plaintext in power-of-two buckets from
+1 KiB, with a 96 KiB bucket between 64 and 128 KiB to fit the 100 KiB envelope limit, before encryption (`chat::pad`) and signs every envelope with a fresh key it does not keep
 (sealed sender), never its published device key
 ([Threat Model](../security/threat-model.md#traffic-analysis)).
 

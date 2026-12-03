@@ -558,7 +558,7 @@ fn debug_shows_no_text_sender_or_mailbox() {
 }
 
 #[test]
-fn padding_hides_length_up_to_a_power_of_two() {
+fn padding_hides_length_within_size_buckets() {
     for (length, size) in [
         (0, 1024),
         (200, 1024),
@@ -566,6 +566,10 @@ fn padding_hides_length_up_to_a_power_of_two() {
         (1021, 2048),
         (1500, 2048),
         (5000, 8192),
+        (64 * 1024 - 4, 64 * 1024),
+        (MAX_TEXT_BYTES, 96 * 1024),
+        (96 * 1024 - 4, 96 * 1024),
+        (96 * 1024 - 3, 128 * 1024),
     ] {
         let plaintext = vec![7u8; length];
         let padded = pad(&plaintext);
@@ -578,7 +582,7 @@ fn padding_hides_length_up_to_a_power_of_two() {
 }
 
 #[test]
-fn short_signal_padding_fits_the_signed_payload_limit() {
+fn padding_buckets_fit_mailbox_payload_limits() {
     let (alice_id, alice, alice_profile) = person();
     let (bob_id, bob, bob_profile) = person();
     let profiles = [alice_profile, bob_profile];
@@ -594,9 +598,7 @@ fn short_signal_padding_fits_the_signed_payload_limit() {
         .encode_to_vec(),
     );
     let payload_size = |group: &mut dyapp_messaging::mls::Group, plaintext_len: usize, floor| {
-        let size = (4 + plaintext_len).max(floor).next_power_of_two();
-        let mut padded = vec![0; size];
-        padded[..4].copy_from_slice(&u32::try_from(plaintext_len).unwrap().to_be_bytes());
+        let padded = super::pad_from(&vec![0; plaintext_len], floor);
         let ciphertext = group.encrypt(&alice, &padded).unwrap();
         proto::Envelope {
             id: vec![0; 16],
@@ -611,6 +613,9 @@ fn short_signal_padding_fits_the_signed_payload_limit() {
     // 508 bytes plus the length prefix fills the 512-byte padding bucket.
     let introduction = payload_size(&mut group, 508, 256);
     let ordinary_padding = payload_size(&mut group, 16, MIN_PADDED_BYTES);
+    let maximum_text = Body::text_with_id([1; 16], vec![b'x'; MAX_TEXT_BYTES]).encode();
+    let large_text = payload_size(&mut group, maximum_text.len(), MIN_PADDED_BYTES);
+    assert!(large_text <= 100 * 1024, "large text payload: {large_text}");
     assert!(like <= 1024, "like signed payload: {like}");
     assert!(
         introduction <= 1024,

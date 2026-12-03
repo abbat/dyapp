@@ -227,7 +227,8 @@ Keychain wrapping key while both original slots remain readable. A separate nati
 that the revocation probe without an active network preserves the identity slot and its wrapping key.
 `ChatDraftBoundsTests` checks the exact multibyte message limit, rejection of oversized input and
 restoration of the last valid draft through the production Compose state saver. The native forwarding
-journey also rejects an oversized edit and checks the retained draft after recreating `MainActivity`.
+journey also rejects an oversized edit and checks the retained draft after recreating
+`MainActivity`. A failed restored-chat wait reports the Compose semantics tree.
 The Docker APK build retains Gradle stack traces on failure so dependency-resolution errors
 can be investigated from its captured build log.
 `ReceivedViewsCollectionTests` renders the production Android collection and native pager with
@@ -2661,7 +2662,7 @@ read-only root, `cap_drop: ALL`, the host user's UID/GID (`DYAPP_UID`/`DYAPP_GID
   search update window. Then the script flips the
   signature byte of that record in the node's search index: the next search shows no person
   and lists the forged reply. Hide from search then leaves a tombstone on the node and the
-  hidden flag in the store. With the node stopped, removing the identity offers Retry and Remove
+  hidden flag in the store. Relisting advances the persisted hidden draft version by one. With the node stopped, removing the identity offers Retry and Remove
   anyway and Cancel keeps it; with the node restarted the tombstone goes first and the identity is
   removed. Settings → Privacy starts at its defaults and keeps changes across a restart. This
   isolated fixture uses an 8-bit node-ID puzzle in both the node and test-mode client; production
@@ -3035,7 +3036,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   presents history in a sheet attached to the screen, keeping it open when form rows recycle.
   The Profile shard
   exports its search recovery screenshots to `ios-screen-evidence-profile`.
-  The chats and conversations shards install the app on their booted simulator before XCTest.
+  The search suite runs in its own shard under the same test deadline. The chats and
+  conversations shards install the app on their booted simulator before XCTest.
   Installation has a three-minute deadline. XCTest owns the app launch.
 - iOS identity settings show the registry inventory when the selected key is unreadable, provided
   the inventory itself loads. If the removal review or visibility read fails, removal stays disabled.
@@ -3046,7 +3048,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   launch errors without a Swift source location and reports from isolated test subdirectories.
   Failed UI control waits and scrolls attach the screen and accessibility hierarchy to
   the XCTest result. A failed positive Safety QR assertion reports Vision observation counts
-  and binary payload matches for both the generated code and the prepared PNG.
+  and binary payload matches for both the generated code and the prepared PNG. The generated
+  image includes an opaque white quiet zone.
   The job log prints only failures and the
   first line of a multi-line `app.debugDescription`; the
   element tree is in `tests.log` of the `apple-<platform>` artifact. CI retains the reports and

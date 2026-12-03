@@ -325,12 +325,13 @@ const unhideProfileOnLoopback = async () => {
   if (!hidden.checked || byId('profile-gender').value !== '1') {
     throw new Error('saved hidden draft missing before unhide');
   }
+  const before = await invokeTest('load_profile');
   hidden.checked = false;
   hidden.dispatchEvent(new Event('change'));
   await waitFor('publish-dialog');
   consent('profile-disclosure');
   consent('profile-attested');
-  const published = waitForProfileStatus('profile.published', '3', 150000);
+  const published = waitForProfileStatus('profile.published', String(before.published + 1), 150000);
   byId('profile-publish-confirm').click();
   await published;
   if (

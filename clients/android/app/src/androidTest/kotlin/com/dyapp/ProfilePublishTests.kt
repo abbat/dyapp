@@ -226,7 +226,7 @@ class ProfilePublishTests {
             compose.activateLocalNode()
             compose.publishToReadback()
             compose.onNodeWithTag("profile-publish-error").assertDoesNotExist()
-            compose.onNodeWithText(string(R.string.profile_published)).performScrollTo().assertIsDisplayed()
+            compose.onNodeWithTag("profile-published-readback").performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("profile-publish-confirm").assertDoesNotExist()
             compose.openPublish()
             compose.onNodeWithTag("profile-attested").performScrollTo().assertIsOff()

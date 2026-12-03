@@ -59,7 +59,8 @@ class ChatMessageGeometryTests {
         val bounds = text.getUnclippedBoundsInRoot()
         val row = rowBounds(tag)
         assertTrue("Text must fit its measured row", bounds.left >= row.left && bounds.right <= row.right)
-        assertTrue("The measured text must wrap within its available width", !text.textLayout().hasVisualOverflow)
+        val layout = text.textLayout()
+        assertTrue("The measured text must wrap within its available width", !layout.didOverflowWidth)
         return row
     }
 }

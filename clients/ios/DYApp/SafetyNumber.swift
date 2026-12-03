@@ -14,10 +14,11 @@ func safetyQRImage(_ payload: Data) -> CGImage? {
         name: "CIQRCodeGenerator",
         parameters: ["inputMessage": payload, "inputCorrectionLevel": "M"]
     )
-    guard let code = filter?.outputImage?.transformed(by: CGAffineTransform(scaleX: 6, y: 6)) else {
-        return nil
-    }
-    return CIContext().createCGImage(code, from: code.extent)
+    guard let modules = filter?.outputImage else { return nil }
+    let code = modules.transformed(by: CGAffineTransform(scaleX: 6, y: 6))
+    let extent = code.extent.insetBy(dx: -24, dy: -24)
+    let background = CIImage(color: CIColor(red: 1, green: 1, blue: 1))
+    return CIContext().createCGImage(code.composited(over: background), from: extent)
 }
 
 /// What the two people compare out of band.
@@ -46,11 +47,8 @@ struct SafetyNumberSheet: View {
                 if let payload = safetyQrPayload(mine: me, theirs: peer),
                     let code = safetyQRImage(payload)
                 {
-                    // White whatever the theme: a scanner needs the light margin around the code.
                     Image(code, scale: 1, label: Text("safety.qr"))
                         .interpolation(.none)
-                        .padding(24)
-                        .background(Color.white)
                         .accessibilityIdentifier("safety-qr")
                 }
                 Text("safety.compare").font(.caption)

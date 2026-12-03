@@ -19,6 +19,29 @@ fn frozen(
 }
 
 #[test]
+fn a_new_link_has_no_local_fields_to_compare() {
+    let dir = dyapp_test_support::test_dir().unwrap();
+    let identity = Identity::from_secret(&[7; 32]);
+    let store = Store::open(&dir.path().join("client.db"), &identity).unwrap();
+    store.set_link_pending(b"fresh link").unwrap();
+    let context = store
+        .prepare_profile_adoption_context(&identity)
+        .unwrap()
+        .unwrap();
+    let remote = Profile {
+        name: "Published name".into(),
+        ..Profile::default()
+    };
+    let review = AdoptionReview {
+        context,
+        remote: remote.clone(),
+    };
+    assert_eq!(review.differences(), Vec::<AdoptionField>::new());
+    assert_eq!(review.select_fields(&[]).unwrap(), remote);
+    assert_eq!(store.profile_draft().unwrap(), None);
+}
+
+#[test]
 fn explicit_sources_form_a_preview_without_changing_either_snapshot_or_storage() {
     let local = Profile {
         version: 9,

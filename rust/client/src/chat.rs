@@ -863,18 +863,20 @@ pub(crate) fn device_mailbox(certificate: &SignedRecord) -> Result<Vec<u8>, Erro
     Ok(mailbox(&key).to_vec())
 }
 
-/// `plaintext` after its length, zero-filled to the next power of two from
-/// [`MIN_PADDED_BYTES`].
+/// `plaintext` after its length, zero-filled to a size bucket from
+/// [`MIN_PADDED_BYTES`]. The 96 KiB bucket leaves space under the 100 KiB envelope limit.
 #[must_use]
 pub fn pad(plaintext: &[u8]) -> Vec<u8> {
     pad_from(plaintext, MIN_PADDED_BYTES)
 }
 
 fn pad_from(plaintext: &[u8], floor: usize) -> Vec<u8> {
-    let size = LENGTH_BYTES
-        .saturating_add(plaintext.len())
-        .max(floor)
-        .next_power_of_two();
+    let needed = LENGTH_BYTES.saturating_add(plaintext.len()).max(floor);
+    let size = if (64 * 1024 + 1..=96 * 1024).contains(&needed) {
+        96 * 1024
+    } else {
+        needed.next_power_of_two()
+    };
     let length = u32::try_from(plaintext.len()).unwrap_or(u32::MAX);
     let mut padded = Vec::with_capacity(size);
     padded.extend_from_slice(&length.to_be_bytes());

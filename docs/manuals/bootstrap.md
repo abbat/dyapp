@@ -9,7 +9,7 @@ option needs more than a paragraph.
 > ⚠️ **Not production-ready.** Calls are not encrypted yet, metadata is not hidden, releases
 > are not signed and the code has had no outside security audit; the reasons are listed in
 > [Encryption & Security Status](../security/encryption.md). Clients built on `rust/client` send messages only as MLS
-> ciphertext, padded to the next power of two from 1 KiB, so an operator sees envelope sizes and
+> ciphertext with plaintext padded in size buckets starting at 1 KiB, so an operator sees envelope sizes and
 > timing but not text; the node cannot check that a client encrypts. The node checks Ed25519
 > signatures: the owner's on profiles, the sender's on envelopes and the device's on mailbox reads.
 > What a node sees is listed in [Privacy](../security/privacy.md); what your users should know is

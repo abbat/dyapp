@@ -15,6 +15,10 @@ pub(crate) struct ProfileAdoptionContext {
 }
 
 impl ProfileAdoptionContext {
+    pub(crate) fn has_local_draft(&self) -> bool {
+        self.publication.baseline.is_some()
+    }
+
     pub(crate) fn pending_link_state(&self) -> &[u8] {
         &self.pending_link
     }

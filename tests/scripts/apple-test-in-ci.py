@@ -660,8 +660,11 @@ def test_selection(
     shard = os.environ.get("DYAPP_IOS_SHARD")
     chats = "DYAppUITests/ChatsUITests"
     profile = "DYAppUITests/ProfileUITests"
+    search = "DYAppUITests/SearchUITests"
     if shard == "profile":
         return [f"-only-testing:{profile}"], deadline
+    if shard == "search":
+        return [f"-only-testing:{search}"], deadline
     conversations = [f"{chats}/{name}" for name in IOS_CONVERSATION_TESTS]
     if shard == "conversations":
         return [f"-only-testing:{name}" for name in conversations], deadline
@@ -676,7 +679,9 @@ def test_selection(
     deadline = str(int(deadline) - 16 * 60)
     skipped = [f"-skip-testing:{test}" for test in IOS_ISOLATED_TESTS.values()]
     if shard == "main":
-        skipped.extend([f"-skip-testing:{chats}", f"-skip-testing:{profile}"])
+        skipped.extend(
+            f"-skip-testing:{suite}" for suite in (chats, profile, search)
+        )
     return skipped, deadline
 
 
@@ -909,6 +914,7 @@ def record_products(
     )
     evidence_shard = os.environ.get("DYAPP_IOS_SHARD") not in (
         "conversations",
+        "search",
     )
     if (
         platform == "ios"
@@ -938,7 +944,7 @@ def export_partial_ios_evidence(
         platform != "ios"
         or isolated
         or os.environ.get("DYAPP_IOS_SHARD")
-        in ("main", "chats", "conversations")
+        in ("main", "chats", "conversations", "search")
         or os.environ.get("DYAPP_IOS_UI_FIXTURES") != "1"
         or not result_bundle.is_dir()
     ):

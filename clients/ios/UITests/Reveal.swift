@@ -23,7 +23,7 @@ func reveal(
         {
             return element
         }
-        if let frame, revealFits(frame, in: visible) {
+        if let frame, revealFits(frame, in: visible), !fullyVisible || !row.isEnabled {
             if row.isEnabled {
                 _ = ready(row, timeout: max(0, deadline - ProcessInfo.processInfo.systemUptime))
             }
@@ -34,7 +34,7 @@ func reveal(
         guard visited.insert(state).inserted,
             let drag = revealDrag(
                 anchors: anchors.map(\.frame), visible: visible,
-                target: frame.flatMap { $0.isEmpty ? nil : $0 },
+                target: frame.flatMap { revealFits($0, in: visible) || $0.isEmpty ? nil : $0 },
                 above: above)
         else {
             failControl(

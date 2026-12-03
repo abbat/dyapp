@@ -174,6 +174,15 @@ class IosEvidence(unittest.TestCase):
                 self.assertIn(
                     "-skip-testing:DYAppUITests/ProfileUITests", selection
                 )
+                self.assertIn(
+                    "-skip-testing:DYAppUITests/SearchUITests", selection
+                )
+            with patch.dict(APPLE.os.environ, {"DYAPP_IOS_SHARD": "search"}):
+                selection, deadline = APPLE.test_selection("ios", None)
+                self.assertEqual(
+                    selection, ["-only-testing:DYAppUITests/SearchUITests"]
+                )
+                self.assertEqual(deadline, "5000")
             with patch.dict(APPLE.os.environ, {"DYAPP_IOS_SHARD": "profile"}):
                 selection, _ = APPLE.test_selection("ios", None)
                 self.assertEqual(

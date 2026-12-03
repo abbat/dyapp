@@ -101,6 +101,9 @@ impl AdoptionReview {
     /// Differing editable fields in the shared stable presentation order.
     #[must_use]
     pub fn differences(&self) -> Vec<AdoptionField> {
+        if !self.context.has_local_draft() {
+            return Vec::new();
+        }
         AdoptionField::ALL
             .iter()
             .copied()

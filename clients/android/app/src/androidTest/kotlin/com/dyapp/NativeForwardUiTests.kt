@@ -10,11 +10,13 @@ import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.printToString
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertFalse
 import org.junit.Rule
@@ -71,7 +73,11 @@ class NativeForwardUiTests {
         compose.awaitNode(input).performTextReplacement("x".repeat(65_537))
         compose.onNodeWithTag("chat-input").assertTextEquals(draft)
         compose.activityRule.scenario.recreate()
-        compose.awaitOpenChatSnapshot()
+        runCatching { compose.awaitOpenChatSnapshot() }.onFailure { failure ->
+            val tree = runCatching { compose.onRoot(useUnmergedTree = true).printToString() }
+                .getOrElse { "No Compose hierarchy: ${it.message}" }
+            throw AssertionError("Recreated chat did not load:\n$tree", failure)
+        }
         compose.waitForThreadText(FORWARD_SOURCE_TEXT)
         compose.awaitNode(input).assertTextEquals(draft)
         compose.onNodeWithTag("chat-input").performTextReplacement("")
