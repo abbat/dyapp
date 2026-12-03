@@ -23,6 +23,33 @@ private struct CachedSearchWorker: @unchecked Sendable {
 struct SearchOutcome: @unchecked Sendable {
     let searcher: ProfileSearcher?
     let result: Result<ProfileSearchResult, Error>
+    var pages: MobileProfileSearchPages?
+}
+
+private struct SearchPageWork: @unchecked Sendable {
+    let pages: MobileProfileSearchPages
+    let previous: ProfileSearchResult
+
+    func next() throws -> MobileProfileSearchPage {
+        let page = try pages.nextPage()
+        var profiles = previous.profiles
+        var positions = Dictionary(
+            uniqueKeysWithValues: profiles.enumerated().map {
+                ($0.element.peerId, $0.offset)
+            })
+        for found in page.result.profiles {
+            if let index = positions[found.peerId] {
+                if profiles[index].version < found.version { profiles[index] = found }
+            } else {
+                positions[found.peerId] = profiles.count
+                profiles.append(found)
+            }
+        }
+        let result = ProfileSearchResult(
+            offered: previous.offered, profiles: profiles, partial: page.result.partial,
+            failures: page.result.failures)
+        return MobileProfileSearchPage(result: result, hasMore: page.hasMore)
+    }
 }
 
 enum SearchState {
@@ -46,6 +73,8 @@ final class SearchSession: ObservableObject {
     // The searcher keeps verified versions, so a later sample never shows an older one.
     private var searcher: ProfileSearcher?
     private var pending: UUID?
+    private var pages: MobileProfileSearchPages?
+    var hasMore: Bool { pages != nil }
     private(set) var owner = UUID()
     #if DEBUG
         @Published private(set) var heldUITestRun: SearchRun?
@@ -113,11 +142,12 @@ final class SearchSession: ObservableObject {
                         ?? RustBridge.profileSearcher(
                             for: run.request.candidate, peerId: run.request.peerId)
                 }
+                let found = Result {
+                    try RustBridge.searchProfiles(run.request, searcher: prepared.get())
+                }
                 return SearchOutcome(
-                    searcher: try? prepared.get(),
-                    result: Result {
-                        try RustBridge.searchProfiles(run.request, searcher: prepared.get())
-                    })
+                    searcher: try? prepared.get(), result: found.map { $0.0 },
+                    pages: (try? found.get())?.1)
             }
             complete(outcome, for: run)
         }
@@ -127,13 +157,40 @@ final class SearchSession: ObservableObject {
         guard owner == run.owner, pending == run.id else { return }
         pending = nil
         searcher = outcome.searcher
+        pages = outcome.pages
         finish(outcome.result)
+    }
+
+    func loadMore(owner expected: UUID) {
+        guard owner == expected, let pages, case let .done(previous) = state else { return }
+        let id = UUID()
+        pending = id
+        state = .loading
+        let work = SearchPageWork(pages: pages, previous: previous)
+        let cached = CachedSearchWorker(value: searcher)
+        Task {
+            let outcome = await IdentityIO.performBlocking {
+                do {
+                    let page = try work.next()
+                    return SearchOutcome(
+                        searcher: cached.value, result: .success(page.result),
+                        pages: page.hasMore ? work.pages : nil)
+                } catch {
+                    return SearchOutcome(searcher: cached.value, result: .failure(error))
+                }
+            }
+            guard owner == expected, pending == id else { return }
+            pending = nil
+            self.pages = outcome.pages
+            finish(outcome.result)
+        }
     }
 
     /// Abandons presentation only; the native operation retains its ownership through completion.
     func cancel(owner expected: UUID) {
         guard owner == expected else { return }
         pending = nil
+        pages = nil
         state = .idle
     }
 
@@ -143,6 +200,7 @@ final class SearchSession: ObservableObject {
         candidate = nil
         peerId = ""
         searcher = nil
+        pages = nil
         filters = SearchFilterInputs()
         state = .idle
     }

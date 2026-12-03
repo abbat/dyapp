@@ -42,6 +42,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import uniffi.dyapp.FoundProfile
+import uniffi.dyapp.MobileProfileSearchPages
 import uniffi.dyapp.ProfileSearchFailure
 import uniffi.dyapp.ProfileSearchResult
 import uniffi.dyapp.ProfileSearcher
@@ -53,7 +54,7 @@ private const val MS_PER_SECOND = 1000uL
 internal sealed interface SearchState {
     data object Idle : SearchState
     data object Loading : SearchState
-    data class Done(val result: ProfileSearchResult) : SearchState
+    data class Done(val result: ProfileSearchResult, val pages: MobileProfileSearchPages? = null) : SearchState
     data class Failed(val text: Int, val details: String) : SearchState
 }
 
@@ -148,7 +149,20 @@ private fun SearchEmpty(result: ProfileSearchResult) {
 
 // Typed failures, then each verified profile, which opens its page.
 @Composable
-private fun SearchFound(result: ProfileSearchResult, run: () -> Unit, openProfile: (FoundProfile) -> Unit) {
+private fun SearchCompleted(
+    shown: SearchState.Done,
+    run: () -> Unit,
+    loadMore: () -> Unit,
+    openProfile: (FoundProfile) -> Unit,
+) {
+    val result = shown.result
+    if (result.profiles.isEmpty()) SearchEmpty(result)
+    if (shown.pages != null) {
+        OutlinedButton(onClick = loadMore, modifier = Modifier.fillMaxWidth().testTag("search-more-results")) {
+            Text(stringResource(R.string.search_next_page))
+        }
+    }
+    if (result.profiles.isEmpty()) return
     val count = result.profiles.size
     Column(Modifier.testTag("search-results"), Arrangement.spacedBy(12.dp)) {
         Caption(
@@ -172,13 +186,14 @@ private suspend fun sample(
     searcher: Result<ProfileSearcher>,
     admitted: Result<SearchIntent>,
 ): SearchState {
-    val result = withContext(Dispatchers.IO) {
+    return withContext(Dispatchers.IO) {
         runCatching {
             val intent = admitted.getOrThrow()
-            searcher.getOrThrow().searchSlot(intent.conditions(opened), intent.employer, 0u)
-        }
+            val pages = searcher.getOrThrow().startSearchPages(intent.conditions(opened), intent.employer, 0u)
+            val page = pages.nextPage()
+            SearchState.Done(page.result, pages.takeIf { page.hasMore })
+        }.fold({ it }, { SearchState.Failed(searchError(it), it.toString()) })
     }
-    return result.fold({ SearchState.Done(it) }, { SearchState.Failed(searchError(it), it.toString()) })
 }
 
 /** One identity's search; the shell owns it so the results outlive the pages opened over them. */
@@ -208,6 +223,25 @@ internal class SearchSession(private val opened: Opened.Ready, private val scope
     }
 
     fun runAction(): () -> Unit = presentation.runAction()
+
+    fun moreAction(): () -> Unit = presentation.moreAction { previous ->
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val pages = checkNotNull(previous.pages)
+                val page = pages.nextPage()
+                val profiles = previous.result.profiles.associateByTo(linkedMapOf()) { it.peerId }
+                for (found in page.result.profiles) {
+                    val held = profiles[found.peerId]
+                    if (held == null || held.version < found.version) profiles[found.peerId] = found
+                }
+                val result = page.result.copy(
+                    offered = previous.result.offered,
+                    profiles = profiles.values.toList(),
+                )
+                SearchState.Done(result, pages.takeIf { page.hasMore })
+            }.fold({ it }, { SearchState.Failed(searchError(it), it.toString()) })
+        }
+    }
 
     fun cancelAction(): () -> Unit = presentation.cancelAction()
 
@@ -259,9 +293,7 @@ internal fun SearchScreen(
             SearchState.Idle -> Caption(stringResource(R.string.search_idle), STATUS)
             SearchState.Loading -> SearchLoading(search.cancelAction())
             is SearchState.Failed -> SearchFailed(shown, run, openNetwork)
-            is SearchState.Done -> shown.result.let {
-                if (it.profiles.isEmpty()) SearchEmpty(it) else SearchFound(it, run, openProfile)
-            }
+            is SearchState.Done -> SearchCompleted(shown, run, search.moreAction(), openProfile)
         }
     }
 }

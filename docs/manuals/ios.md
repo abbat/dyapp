@@ -46,7 +46,8 @@ height, country and place, **Only people looking for someone like me** (it needs
 birth date that gives your exact age in the saved profile) and more values. Each result shows the end
 of the Peer ID, the possible age and the country. Opening a result shows its full Peer ID and public
 fields with the same actions, and **Back to results** returns to the same sample without a new query. When some nodes fail,
-the matches found stay and each node problem is listed.
+the matches found stay and each node problem is listed. **Load more results** appends the next
+page to the current search. **Search** starts a new query with the selected filters.
 
 After creating or reopening an identity without an active network, the connection form opens
 automatically. An identity with an active network reaches Ready; **Network connection** opens

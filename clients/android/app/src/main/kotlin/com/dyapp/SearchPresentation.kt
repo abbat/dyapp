@@ -32,6 +32,19 @@ internal class SearchPresentation(
         }
     }
 
+    fun moreAction(execute: suspend (SearchState.Done) -> SearchState): () -> Unit {
+        val shown = revision
+        val previous = state as? SearchState.Done
+        return {
+            if (active && revision === shown && previous?.pages != null) {
+                val operation = Any()
+                revision = operation
+                state = SearchState.Loading
+                job = scope.launch { complete(operation, execute(previous)) }
+            }
+        }
+    }
+
     fun cancelAction(): () -> Unit {
         val shown = revision
         return {

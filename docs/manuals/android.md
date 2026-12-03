@@ -69,7 +69,9 @@ another field leaves untouched interests in storage. Saved publication previews 
 show the canonical list. When reached nodes offer it, Search shows an **Interest** filter for
 one complete tag. Case and Unicode normalization follow the common core; commas and semicolons
 remain part of that tag. Blank input means any interest. Invalid input must be corrected before
-searching; a filter hidden by a later sample does not constrain that query.
+searching; a filter hidden by a later sample does not constrain that query. **Load more results**
+continues the current search when a node has more pages, keeping verified profiles already shown.
+Tap **Search** to apply changed filters to a new query.
 
 Removing a published identity first tries to withdraw its profile. If withdrawal cannot be
 confirmed, you can retry, cancel or explicitly remove it anyway. Local removal does not guarantee

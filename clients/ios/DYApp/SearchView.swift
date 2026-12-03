@@ -120,6 +120,10 @@ struct SearchView: View {
                 open: { opened = OpenedProfile(peer: $0.peerId, known: $0) },
                 again: { if let owner { session.run(owner: owner) } }
             )
+            if session.hasMore, let owner {
+                Button("search.nextPage") { session.loadMore(owner: owner) }
+                    .accessibilityIdentifier("search-more-results")
+            }
         }
     }
 }

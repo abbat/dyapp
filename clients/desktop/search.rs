@@ -103,6 +103,18 @@ pub struct Query {
     pub limit: u32,
     /// Also ask for profiles that seek the saved profile's gender and age.
     pub mutual: bool,
+    pub request: u64,
+    pub next_page: bool,
+}
+
+#[derive(Clone)]
+pub(crate) struct SearchPages {
+    epoch: u64,
+    request: u64,
+    conditions: Vec<proto::Condition>,
+    employer: search::Employer,
+    limit: u32,
+    continuation: Arc<tokio::sync::Mutex<search::SearchContinuation>>,
 }
 
 impl Query {
@@ -229,6 +241,7 @@ pub struct Results {
     pub partial: bool,
     /// Why providers were dropped or requests failed, in order.
     pub failures: Vec<Failure>,
+    pub has_more: bool,
 }
 
 /// Searches up to `limit` hits per node (0 means 50) of up to 3 search providers of the active
@@ -244,20 +257,41 @@ pub async fn search(
     identity: &Identity,
     query: Query,
 ) -> Result<Results, String> {
-    let limit = query.limit;
-    let employer = query.employer();
-    let today = profile::today()?;
+    let request = query.request;
     let store = Store::open(&dir.join("client.db"), identity).map_err(|e| e.to_string())?;
     let mut hidden = store.blocked_peers().map_err(|e| e.to_string())?;
     hidden.extend(store.passed_peers().map_err(|e| e.to_string())?);
     let own = profile::stored(&store)?;
-    let conditions = node_conditions(&query, &own, today)?;
     // Capture the context before loading settings: activation saves settings and advances this
     // epoch under the same cache lock.
-    let (epoch, seen) = {
+    let (epoch, seen, pages) = {
         let mut cache = cache.lock().map_err(|e| e.to_string())?;
         cache.bind(dir)?;
-        cache.snapshot()?
+        let (epoch, seen) = cache.snapshot()?;
+        if !query.next_page {
+            if cache
+                .search_pages
+                .as_ref()
+                .is_some_and(|held| held.epoch == epoch && held.request > request)
+            {
+                return Err("notConnected".into());
+            }
+            cache.search_pages = Some(SearchPages {
+                epoch,
+                request,
+                conditions: node_conditions(&query, &own, profile::today()?)?,
+                employer: query.employer(),
+                limit: query.limit,
+                continuation: Arc::default(),
+            });
+        }
+        let pages = cache
+            .search_pages
+            .as_ref()
+            .filter(|pages| pages.epoch == epoch && pages.request == request)
+            .ok_or("notConnected")?
+            .clone();
+        (epoch, seen, pages)
     };
     let active = network::load(dir, Settings::Active)
         .map_err(|e| e.to_string())?
@@ -269,20 +303,26 @@ pub async fn search(
     let scores = dyapp_client::contact_verification::scores(dir).map_err(|e| e.to_string())?;
     let mut scores = scores.lock().await;
     let mut entry = profile::connect_at(dir, &active).await?;
-    let mut reached =
+    let mut continuation = pages.continuation.lock().await;
+    let mut reached = if query.next_page {
+        continuation.connect(&entry, protocols, &mut scores).await
+    } else {
         search::connect_search_nodes_with_scores(&mut entry, protocols, SEARCH_NODES, &mut scores)
-            .await;
-    let mut results = search::search_with_scores(
+            .await
+    };
+    let mut results = search::search_page_with_scores(
         &mut reached.nodes,
         &mut scores,
-        &conditions,
-        limit,
+        &pages.conditions,
+        pages.limit,
         dyapp_profile::required_pow_bits(),
         &seen,
         &hidden,
+        Some(&mut continuation),
     )
     .await;
-    employer.retain(&mut results.profiles);
+    pages.employer.retain(&mut results.profiles);
+    let has_more = continuation.has_more();
     compatibility::rank(&own, &mut results.profiles);
     let profiles = project_current(cache, epoch, results.profiles)?;
     let partial = results.partial || !reached.failures.is_empty();
@@ -293,6 +333,7 @@ pub async fn search(
         profiles,
         partial,
         failures: reached.failures.into_iter().map(Failure::from).collect(),
+        has_more,
     })
 }
 

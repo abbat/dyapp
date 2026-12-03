@@ -1285,6 +1285,7 @@
   "shared.safety.failed": "Could not show the safety number.",
   "shared.safety.qr": "QR code for comparing this contact",
   "shared.search.again": "Show another sample",
+  "shared.search.nextPage": "Load more results",
   "shared.search.ageInvalid": "Enter an age range from 18 that can match a birth date.",
   "shared.search.ageMax": "Age to",
   "shared.search.ageMin": "Age from",

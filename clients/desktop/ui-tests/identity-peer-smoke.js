@@ -70,6 +70,35 @@
       throw new Error('old refresh rendered Chats rows');
     await appBindings.act(Promise.resolve(readyState));
   };
+  const checkSearchPages = async () => {
+    const more = document.getElementById('search-more-results');
+    const requests = [];
+    const call = (command, payload) => {
+      if (command === 'contact_names') return Promise.resolve([]);
+      const { request, nextPage } = payload.query;
+      requests.push({ request, nextPage });
+      return Promise.resolve({
+        profiles: [],
+        offered: [],
+        filters: {},
+        partial: !nextPage,
+        failures: [],
+        hasMore: !nextPage,
+      });
+    };
+    await appBindings.runSearch(call);
+    if (more.hidden) throw new Error('Empty partial page hid the continuation');
+    await appBindings.runSearch(call, true);
+    if (
+      !more.hidden ||
+      requests.length !== 2 ||
+      requests[0].nextPage ||
+      !requests[1].nextPage ||
+      requests[0].request !== requests[1].request
+    ) {
+      throw new Error('Search continuation did not keep its original query or stop at exhaustion');
+    }
+  };
   const checkCancelledSearch = async () => {
     const cancel = document.getElementById('search-cancel');
     const run = document.getElementById('run-search');
@@ -118,6 +147,7 @@
     assertStaleSearchAndChatsCurrentSearchDidNotFinish();
 
     await checkCancelledSearch();
+    await checkSearchPages();
     await checkStaleMailbox(readyState);
     await checkStaleChatRefresh(readyState);
   };

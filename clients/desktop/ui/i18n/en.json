@@ -571,6 +571,7 @@
   "search.mutual": "Only people looking for someone like me",
   "search.mutualHint": "Shows profiles that seek your gender and age. Search nodes see your gender and age for this search. Uses your saved profile.",
   "search.mutualUnavailable": "Mutual search needs your gender and a birth date that gives your exact age. Add them to your saved profile.",
+  "search.nextPage": "Load more results",
   "search.notConnected": "No active network node answered. Check the connection, then retry.",
   "search.offline": "Search needs a connection, and no network node answered.",
   "search.partial": "Some nodes did not answer fully, so this sample may miss matches. Verified profiles shown:",

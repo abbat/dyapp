@@ -7969,6 +7969,22 @@
         }
       }
     },
+    "search.nextPage": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load more results"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загрузить ещё результаты"
+          }
+        }
+      }
+    },
     "search.notConnected": {
       "localizations": {
         "en": {

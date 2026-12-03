@@ -1285,6 +1285,7 @@
   "shared.safety.failed": "Не удалось показать номер безопасности.",
   "shared.safety.qr": "QR-код для сверки этого контакта",
   "shared.search.again": "Показать другую выборку",
+  "shared.search.nextPage": "Загрузить ещё результаты",
   "shared.search.ageInvalid": "Введите диапазон возраста от 18, которому может соответствовать дата рождения.",
   "shared.search.ageMax": "Возраст до",
   "shared.search.ageMin": "Возраст от",

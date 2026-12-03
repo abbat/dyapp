@@ -223,7 +223,8 @@ sample means it contained no verified matches, not that none exist. When some no
 matches found are kept, each node problem is listed (no node, unreachable, timeout, busy with the
 seconds to wait, an unsolved puzzle or a forged reply) and **Retry** asks again. When no node of
 the active network answered, the error shows **Open Network** instead of Retry. **Load another
-sample** runs the same search again.
+sample** starts a fresh query. **Load more results** continues the current query and keeps
+matched profiles already shown.
 
 ## Run a node
 

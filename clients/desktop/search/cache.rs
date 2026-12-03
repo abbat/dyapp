@@ -21,6 +21,7 @@ pub struct ProfileCache {
     observed: Generation,
     pub(crate) context: Arc<Mutex<Context>>,
     pub photos: PhotoCache,
+    pub(super) search_pages: Option<super::SearchPages>,
 }
 
 impl Default for ProfileCache {
@@ -32,6 +33,7 @@ impl Default for ProfileCache {
             observed,
             context: Arc::new(Mutex::new(context)),
             photos: PhotoCache::default(),
+            search_pages: None,
         }
     }
 }
@@ -50,6 +52,7 @@ impl ProfileCache {
         self.epoch = self.epoch.checked_add(1).ok_or("context epoch exhausted")?;
         self.context = shared;
         self.observed = observed;
+        self.search_pages = None;
         self.photos = PhotoCache::default();
         Ok(self.epoch)
     }
@@ -103,6 +106,7 @@ impl ProfileCache {
     pub fn clear(&mut self) -> Result<(), String> {
         let mut context = self.context.lock().map_err(|e| e.to_string())?;
         context.clear();
+        self.search_pages = None;
         self.photos = PhotoCache::default();
         // Exhaustion must leave the observed generation stale, never revive an old epoch.
         self.epoch = self.epoch.checked_add(1).ok_or("context epoch exhausted")?;

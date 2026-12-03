@@ -123,7 +123,7 @@ enum RustBridge {
     /// One blocking verified sample; a mutual search without a usable saved gender and age says so
     /// rather than searching unfiltered.
     static func searchProfiles(_ request: SearchRequest, searcher: ProfileSearcher) throws
-        -> ProfileSearchResult
+        -> (ProfileSearchResult, MobileProfileSearchPages?)
     {
         var conditions = request.conditions
         if request.mutual {
@@ -140,20 +140,24 @@ enum RustBridge {
             }
         #endif
         // The bound worker owns actual admission; the mutual-draft scope has already ended.
-        let result = try searcher.searchSlot(
+        let pages = try searcher.startSearchPages(
             conditions: conditions, employer: request.employer, limit: 0)
+        let page = try pages.nextPage()
+        let result = page.result
         #if DEBUG && IOS_UI_FIXTURES
             if ProcessInfo.processInfo.arguments.contains("--ui-test-employer-sample") {
-                return ProfileSearchResult(
-                    offered: result.offered,
-                    profiles: try iosEmployerSample(employer: request.employer),
-                    partial: false, failures: [])
+                return (
+                    ProfileSearchResult(
+                        offered: result.offered,
+                        profiles: try iosEmployerSample(employer: request.employer),
+                        partial: false, failures: []), nil
+                )
             }
         #endif
         #if DEBUG
-            return try withUITestRow(result)
+            return (try withUITestRow(result), page.hasMore ? pages : nil)
         #else
-            return result
+            return (result, page.hasMore ? pages : nil)
         #endif
     }
 

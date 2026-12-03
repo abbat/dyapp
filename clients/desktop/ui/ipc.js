@@ -68,7 +68,7 @@ import { invoke as invokeNative } from './vendor/tauri-2.12.0/core.js';
  * @typedef {Partial<{ offered: number[], picked: Record<string, number>, country: string,
  *   interest: string, place: number | null, ageMin: string, ageMax: string, heightMin: string,
  *   heightMax: string, employer: EmployerChoice, company: string, limit: number,
- *   mutual: boolean }>} SearchQuery
+ *   mutual: boolean, request: number, nextPage: boolean }>} SearchQuery
  * @typedef {{ age: boolean, height: boolean, interest: boolean, country: boolean,
  *   place: boolean, mutual: boolean }} SearchFilters
  * @typedef {{ kind: 'noNodes' | 'unavailable' | 'timeout' | 'puzzle' | 'invalid' } |
@@ -76,7 +76,7 @@ import { invoke as invokeNative } from './vendor/tauri-2.12.0/core.js';
  * @typedef {{ peerId: string, draft: import('./profile-fields.js').ProfileDraft,
  *   fullPhotos: number[][], version: number, age?: [number, number] | null }} FoundProfile
  * @typedef {{ offered: number[], filters: SearchFilters, profiles: FoundProfile[],
- *   partial: boolean, failures: SearchFailure[] }} SearchResults
+ *   partial: boolean, failures: SearchFailure[], hasMore: boolean }} SearchResults
  * @typedef {'byNetwork' | 'always' | 'onTap'} AutoDownloadMode
  * @typedef {{ enabled: boolean, limitBytes: number, usedBytes: number, minBytes: number,
  *   maxBytes: number }} MediaCache

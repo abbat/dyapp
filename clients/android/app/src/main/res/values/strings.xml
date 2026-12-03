@@ -650,6 +650,7 @@
     <string name="search_mutual">"Only people looking for someone like me"</string>
     <string name="search_mutual_hint">"Shows profiles that seek your gender and age. Search nodes see your gender and age for this search. Uses your saved profile."</string>
     <string name="search_mutual_unavailable">"Mutual search needs your gender and a birth date that gives your exact age. Add them to your saved profile."</string>
+    <string name="search_next_page">"Load more results"</string>
     <string name="search_not_connected">"No active network node answered. Check the connection, then retry."</string>
     <string name="search_open_network">"Open Network"</string>
     <string name="search_partial">"Some nodes did not answer fully, so this sample may miss matches. Verified profiles shown: %1$d"</string>

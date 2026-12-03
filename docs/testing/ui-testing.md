@@ -284,6 +284,8 @@ malformed and oversized sources.
 
 The desktop smoke suite cancels a held search through the Search form, starts a replacement,
 and verifies that the cancelled response cannot change its loading state or displayed result.
+It also checks continuation after an empty partial page, reuse of the original request, and hiding
+of the continuation action at exhaustion.
 The iOS search cancellation journey holds the first search completion in a Debug fixture, taps
 Cancel, and checks that a replacement search can render a result. It releases the held completion
 through the same session completion handler and checks that the replacement remains visible.

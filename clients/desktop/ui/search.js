@@ -6,6 +6,7 @@ import { controller as favoritesController } from './favorites.js';
 import { identityState, identityCurrent } from './identity-state.js';
 import { invoke } from './ipc.js';
 import { strings } from './locale.js';
+import { failureText, mergeSearchRows, summaryText } from './search-result-display.js';
 import { shortPeerId } from './peer-labels.js';
 import { loadPeerNames, controller as peerNamesController } from './peer-names.js';
 import { controller as peerPhotosController } from './peer-photos.js';
@@ -62,6 +63,10 @@ const searchPlace = placePicker(
 );
 let searchBusy = false;
 let searchRevision = 0;
+let searchRequest = 0;
+/** @type {FoundWithPlace[]} */
+let searchRows = [];
+const searchMore = domById('search-more-results', HTMLButtonElement);
 /** Field numbers of the last results; the core builds conditions only for these. @type {number[]} */
 let lastOffered = [];
 /** @param {string} key */
@@ -157,25 +162,6 @@ const searchQuery = () => {
     mutual: mutual.checked && !mutual.disabled,
   };
 };
-/** @param {import('./ipc.js').SearchFailure} failure */
-const failureText = (failure) => {
-  const text = strings[`search.failure.${failure.kind}`];
-  return failure.kind === 'rateLimited'
-    ? `${text} ${Math.ceil(failure.retryAfterMs / 1000)}`
-    : text;
-};
-// The core's possible age today, a range while the birthday may be ahead.
-/** @param {[number, number] | null | undefined} age */
-const ageText = (age) => (!age ? '' : age[0] === age[1] ? String(age[0]) : `${age[0]}–${age[1]}`);
-/** @param {import('./profile-fields.js').ProfileDraft} draft */
-const genderText = (draft) => {
-  const scale = profileFieldsModule.scaleFields.find((field) => field.key === 'gender');
-  const option = scale?.choices.find((choice) => choice.code === draft.gender);
-  return option ? strings[`profile.value.gender.${option.key}`] : '';
-};
-/** @param {FoundWithPlace} found */
-const summaryText = (found) =>
-  [genderText(found.draft), ageText(found.age), found.place].filter(Boolean).join(' · ');
 // Cards show the letters of the short ID until `showCardPhotos` draws over them; nothing marks a
 // self-declared claim as verified.
 /**
@@ -842,6 +828,7 @@ const clearSearch = () => {
   domById('search-empty', HTMLDivElement).hidden = true;
   searchResults.replaceChildren();
   searchAgain.hidden = true;
+  searchMore.hidden = true;
 };
 /**
  * @param {import('./ipc.js').SearchResults} result @param {import('./ipc.js').Invoke} call
@@ -907,14 +894,18 @@ const showSearchFailure = (code) => {
     code,
   );
 };
-const runSearch = async (call = invoke) => {
+const runSearch = async (call = invoke, nextPage = false) => {
   for (const id of Object.values(rangeFields)) domById(id, HTMLInputElement).setCustomValidity('');
-  if (searchBusy || !searchForm.reportValidity()) return;
+  if (searchBusy || (!nextPage && !searchForm.reportValidity())) return;
   const generation = identityState.generation;
   const revision = ++searchRevision;
   const current = () => revision === searchRevision && identityCurrent(generation);
   // Read before the busy form disables its fields, which the query then leaves out.
-  const query = searchQuery();
+  if (!nextPage) {
+    searchRequest = revision;
+    searchRows = [];
+  }
+  const query = { ...searchQuery(), request: searchRequest, nextPage };
   const restore = shownSearch();
   closeFound();
   clearSearch();
@@ -931,7 +922,9 @@ const runSearch = async (call = invoke) => {
       call,
     );
     if (!current()) return;
-    renderSearchResults(result, found, call);
+    searchRows = mergeSearchRows(searchRows, found);
+    renderSearchResults(result, searchRows, call);
+    searchMore.hidden = !result.hasMore;
   } catch (error) {
     if (!current()) return;
     const field = rangeFields[String(error)];
@@ -948,8 +941,12 @@ domById('search-cancel', HTMLButtonElement).addEventListener('click', () => {
   searchMessage('search.idle');
   domById('run-search', HTMLButtonElement).focus();
 });
+searchMore.addEventListener('click', () => {
+  controller.searchDone = runSearch(invoke, true);
+});
 controller.resetSearch = () => {
   searchRevision += 1;
+  searchRows = [];
   setSearchBusy(false);
   searchForm.reset();
   searchPlace.set(null);
