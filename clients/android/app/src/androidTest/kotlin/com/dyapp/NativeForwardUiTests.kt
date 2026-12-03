@@ -71,6 +71,8 @@ class NativeForwardUiTests {
         compose.awaitNode(input).performTextReplacement("x".repeat(65_537))
         compose.onNodeWithTag("chat-input").assertTextEquals(draft)
         compose.activityRule.scenario.recreate()
+        compose.awaitOpenChatSnapshot()
+        compose.waitForThreadText(FORWARD_SOURCE_TEXT)
         compose.awaitNode(input).assertTextEquals(draft)
         compose.onNodeWithTag("chat-input").performTextReplacement("")
     }
