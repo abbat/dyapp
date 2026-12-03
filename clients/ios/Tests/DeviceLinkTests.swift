@@ -168,9 +168,9 @@ final class DeviceLinkTests: XCTestCase {
         }
         let solver = try ProfileSolve.forSlot(
             registry: store.registry, id: location.marker, expectedPeer: peer)
-        let deadline = ContinuousClock.now + .seconds(15)
+        let deadline = ProcessInfo.processInfo.systemUptime + 15
         while try !solver.runSavedStep(id: publication).solved {
-            guard ContinuousClock.now < deadline else {
+            guard ProcessInfo.processInfo.systemUptime < deadline else {
                 throw CoreError.Failed(message: "Fixture profile proof did not complete")
             }
         }

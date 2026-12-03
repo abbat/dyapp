@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.testTag
 import uniffi.dyapp.ChatHistory
+import java.io.File
 
 /** Receiver history rendering only; the actual registered app remains the sender behind this view. */
 internal class NativeForwardReceiverView(private val activity: ComponentActivity) {
@@ -20,10 +21,11 @@ internal class NativeForwardReceiverView(private val activity: ComponentActivity
             view,
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         )
+        val owner = Opened.Ready(Slot("receiver", File("build/unopened-receiver"), SlotState.READY), me)
         view.setContent {
             MaterialTheme {
                 Surface(Modifier.fillMaxSize().testTag("native-forward-receiver")) {
-                    ChatContent(peer, me, history, rememberChatForm(), ChatActions({}, {}, {}, {}, {}))
+                    ChatContent(peer, me, history, rememberChatForm(owner), ChatActions({}, {}, {}, {}, {}))
                 }
             }
         }

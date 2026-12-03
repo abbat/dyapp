@@ -131,7 +131,14 @@ async fn serve(
 ) {
     let mut ready = Some(ready);
     let mut swarm = Box::new(
-        build_configured_swarm(Keypair::generate_ed25519(), SwarmOptions::default()).unwrap(),
+        build_configured_swarm(
+            Keypair::generate_ed25519(),
+            SwarmOptions {
+                search: replies.place_fixture,
+                ..SwarmOptions::default()
+            },
+        )
+        .unwrap(),
     );
     swarm
         .listen_on("/ip4/127.0.0.1/tcp/0".parse().unwrap())
