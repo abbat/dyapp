@@ -369,7 +369,7 @@ impl Scan<'_> {
             if let Some(after) = after {
                 values.extend([Value::Integer(after.rank), Value::Blob(after.key.to_vec())]);
             }
-            values.push(Value::Integer(i64::from(budget) + 1));
+            values.push(Value::Integer(i64::from(budget).saturating_add(1)));
             cursors.push(
                 statement
                     .query(rusqlite::params_from_iter(values))
