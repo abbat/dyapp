@@ -28,7 +28,7 @@ impl Node {
     /// Request a paginated search reply. An empty cursor starts a new traversal.
     ///
     /// # Errors
-    /// Returns request and puzzle failures as in [Self::search_query].
+    /// Returns request and puzzle failures as in [`Self::search_query`].
     pub async fn search_query_cursor(
         &mut self,
         conditions: Vec<proto::Condition>,
@@ -66,11 +66,13 @@ pub struct SearchContinuation {
 
 impl SearchContinuation {
     /// At least one provider has more index rows to scan.
+    #[must_use]
     pub fn has_more(&self) -> bool {
         !self.cursors.is_empty()
     }
 
     /// The initial request or a subsequent page can still be issued.
+    #[must_use]
     pub fn can_fetch(&self) -> bool {
         !self.started || self.has_more()
     }
@@ -235,12 +237,12 @@ pub async fn connect_search_nodes_with_scores(
     scores: &mut Scores,
 ) -> SearchNodes {
     let addresses = entry.providers(dyapp_p2p_net::SEARCH_KEY, max).await;
-    connect_search_addresses(
+    Box::pin(connect_search_addresses(
         entry,
         protocols,
         scores,
         addresses.into_iter().map(|address| (None, address)),
-    )
+    ))
     .await
 }
 
@@ -257,7 +259,7 @@ impl SearchContinuation {
             .cursors
             .iter()
             .map(|(&peer, (address, _))| (Some(peer), address.clone()));
-        connect_search_addresses(entry, protocols, scores, addresses).await
+        Box::pin(connect_search_addresses(entry, protocols, scores, addresses)).await
     }
 }
 

@@ -432,7 +432,7 @@ impl SearchIndex {
     /// Scan one bounded page in randomized-rank order from the supplied continuation.
     ///
     /// # Errors
-    /// Returns storage errors as in [Self::query]. Invalid filters or positions use the inner error.
+    /// Returns storage errors as in [`Self::query`]. Invalid filters or positions use the inner error.
     pub fn query_cursor(
         &self,
         conditions: &[Condition],
