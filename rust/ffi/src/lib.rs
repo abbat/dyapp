@@ -154,8 +154,8 @@ pub use search_choices::{
 };
 mod profile_search;
 pub use profile_search::{
-    FoundProfile, ProfileSearchFailure, ProfileSearchResult, ProfileSearcher, SearchCondition,
-    SearchEmployer, SearchOp,
+    FoundProfile, MobileProfileSearchPage, MobileProfileSearchPages, ProfileSearchFailure,
+    ProfileSearchResult, ProfileSearcher, SearchCondition, SearchEmployer, SearchOp,
 };
 mod photo_prepare;
 pub use photo_prepare::{

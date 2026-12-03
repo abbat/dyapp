@@ -2,6 +2,7 @@
 
 use crate::peer_photos::PhotoCache;
 mod service;
+pub use service::{MobileProfileSearchPage, MobileProfileSearchPages};
 
 use crate::profile_draft::database;
 use crate::profile_publish::today;
