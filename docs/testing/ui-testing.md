@@ -993,7 +993,8 @@ static lint alone does not establish rendered acceptance.
 
 The iOS `MediaCacheUITests` use the active identity's settings in EN/RU. They exercise a saved
 budget across relaunch, cancellation and confirmed Clear, and collect the current settings and
-confirmation geometry.
+confirmation geometry. `ChatOwnerTests` checks that Clear confirmation expires on identity switch,
+including a switch away and back to the original slot.
 
 The iOS appearance launch flows select Dark in English and Russian, relaunch the same app,
 check the saved accessible picker value and restore Follow system. A Debug-only launch fixture

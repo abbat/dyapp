@@ -42,6 +42,18 @@ final class ChatOwnerTests: XCTestCase {
         guard case .failure = result else { return XCTFail("Expected a precommit refusal") }
     }
 
+    func testCacheClearConfirmationExpiresAfterSwitchingAwayAndBack() {
+        let feed = ChatFeed()
+        let first = identity(peer: "first")
+        let context = feed.activate(first)
+        let confirmation = MediaCacheSettings.Confirmation(edit: .clear, context: context)
+        XCTAssertNotNil(confirmation.admittedContext(in: feed))
+        feed.activate(identity(peer: "second"))
+        XCTAssertNil(confirmation.admittedContext(in: feed))
+        feed.activate(first)
+        XCTAssertNil(confirmation.admittedContext(in: feed))
+    }
+
     private func identity(peer: String) -> ChatIdentity {
         ChatIdentity(
             candidate: IdentityCandidate(location: .slot(UUID()), state: .ready), peerId: peer)

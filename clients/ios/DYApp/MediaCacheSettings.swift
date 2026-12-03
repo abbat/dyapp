@@ -126,9 +126,14 @@ struct PhotoDownloadSection: View {
 
 @MainActor
 struct MediaCacheSettings: View {
-    private struct Confirmation {
+    struct Confirmation {
         let edit: ChatMediaCacheEdit
         let context: ChatFeed.Context
+
+        @MainActor
+        func admittedContext(in feed: ChatFeed) -> ChatFeed.Context? {
+            feed.isCurrent(context) ? context : nil
+        }
     }
 
     @ObservedObject var feed: ChatFeed
@@ -160,7 +165,9 @@ struct MediaCacheSettings: View {
         }
         .alert("cache.confirm.title", isPresented: confirming, presenting: pending) { request in
             Button("cache.confirm", role: .destructive) {
-                change(request.edit, confirmed: true, context: request.context)
+                if let context = request.admittedContext(in: feed) {
+                    change(request.edit, confirmed: true, context: context)
+                }
             }
             Button("search.cancel", role: .cancel) {}
         } message: { request in
