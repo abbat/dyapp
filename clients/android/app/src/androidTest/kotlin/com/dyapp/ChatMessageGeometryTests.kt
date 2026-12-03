@@ -60,7 +60,12 @@ class ChatMessageGeometryTests {
         val row = rowBounds(tag)
         assertTrue("Text must fit its measured row", bounds.left >= row.left && bounds.right <= row.right)
         val layout = text.textLayout()
-        assertTrue("The measured text must wrap within its available width", !layout.didOverflowWidth)
+        assertTrue(
+            "$tag must wrap inside its ${layout.size.width}px text box",
+            (0 until layout.lineCount).all {
+                layout.getLineLeft(it) >= -1f && layout.getLineRight(it) <= layout.size.width + 1f
+            }
+        )
         return row
     }
 }

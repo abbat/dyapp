@@ -229,7 +229,7 @@ that the revocation probe without an active network preserves the identity slot 
 restoration of the last valid draft through the production Compose state saver. The native forwarding
 journey also rejects an oversized edit and checks the retained draft after recreating
 `MainActivity`. The app stores the chat route and draft under the stable identity key so the
-new sticker-manager session can reopen the same conversation. A failed restored-chat wait
+new sticker-manager and forwarding sessions can reopen the same conversation. A failed restored-chat wait
 reports the Compose semantics tree.
 The Docker APK build retains Gradle stack traces on failure so dependency-resolution errors
 can be investigated from its captured build log.
@@ -3051,7 +3051,7 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   Failed UI control waits and scrolls attach the screen and accessibility hierarchy to
   the XCTest result. A failed positive Safety QR assertion reports Vision observation counts
   and binary payload matches for both the generated code and the prepared PNG. The generated
-  image includes an opaque white quiet zone.
+  image uses the shared binary QR encoder and includes an opaque white quiet zone.
   The job log prints only failures and the
   first line of a multi-line `app.debugDescription`; the
   element tree is in `tests.log` of the `apple-<platform>` artifact. CI retains the reports and

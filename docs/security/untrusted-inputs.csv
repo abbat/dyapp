@@ -300,6 +300,7 @@ uniffi,rust/ffi/src/profile_photos.rs#profile_photos,allow-list,rust/ffi/src/pro
 uniffi,rust/ffi/src/profile_photos.rs#remove_profile_photo,allow-list,rust/ffi/src/profile_photos.rs#remove_profile_photo
 uniffi,rust/ffi/src/profile_publish.rs#profile_publish_block,allow-list,rust/ffi/src/profile_publish.rs#profile_publish_block
 uniffi,rust/ffi/src/safety.rs#safety_number_text,allow-list,rust/ffi/src/safety.rs#safety_number_text
+uniffi,rust/ffi/src/safety.rs#safety_qr_matrix,allow-list,rust/ffi/src/safety.rs#safety_qr_matrix
 uniffi,rust/ffi/src/safety.rs#safety_qr_payload,allow-list,rust/ffi/src/safety.rs#safety_qr_payload
 uniffi,rust/ffi/src/search_employer.rs#search_employer_filter,allow-list,rust/ffi/src/search_employer.rs#search_employer_filter
 uniffi,rust/ffi/src/slot_removal.rs#identity_removal_allowed,allow-list,rust/ffi/src/slot_removal.rs#identity_removal_allowed

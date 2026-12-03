@@ -15,8 +15,8 @@ internal fun ChatForwardScope(
     peer: String,
     open: (String) -> Unit,
     content: @Composable () -> Unit,
-) = key(feed.opened, peer) {
-    val context = remember { nativeForwardContext(feed, peer) }
+) {
+    val context = remember(feed, peer) { nativeForwardContext(feed, peer) }
     ChatForwardBoundary(context, open, content)
 }
 
@@ -25,10 +25,10 @@ internal fun ChatForwardBoundary(
     context: ChatForwardContext,
     open: (String) -> Unit,
     content: @Composable () -> Unit,
-) = key(context) {
+) {
     DisposableEffect(context) { onDispose { context.state.retire() } }
     CompositionLocalProvider(LocalChatForward provides context, content = content)
-    ChatForwardHost(context, open)
+    key(context) { ChatForwardHost(context, open) }
 }
 
 private fun nativeForwardContext(feed: ChatFeed, peer: String) = ChatForwardContext(

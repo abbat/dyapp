@@ -22,6 +22,20 @@ pub fn safety_qr_payload(mine: String, theirs: String) -> Option<Vec<u8>> {
     dyapp_identity::safety::qr_payload_for_peer_ids(&mine, &theirs)
 }
 
+/// Encode the fixed-length safety payload with the same binary QR encoder as desktop.
+#[uniffi::export]
+#[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI lifts owned bytes across the native language boundary"
+)]
+pub fn safety_qr_matrix(payload: Vec<u8>) -> Option<crate::MobileQrMatrix> {
+    if payload.len() != 65 {
+        return None;
+    }
+    dyapp_client::qr::matrix(&payload).map(Into::into)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

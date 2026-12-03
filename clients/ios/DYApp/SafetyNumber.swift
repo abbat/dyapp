@@ -10,15 +10,22 @@ import SwiftUI
 
 /// The QR code of `payload`, six pixels to a module so a camera can read it from a screen.
 func safetyQRImage(_ payload: Data) -> CGImage? {
-    let filter = CIFilter(
-        name: "CIQRCodeGenerator",
-        parameters: ["inputMessage": payload, "inputCorrectionLevel": "M"]
-    )
-    guard let modules = filter?.outputImage else { return nil }
-    let code = modules.transformed(by: CGAffineTransform(scaleX: 6, y: 6))
-    let extent = code.extent.insetBy(dx: -24, dy: -24)
-    let background = CIImage(color: CIColor(red: 1, green: 1, blue: 1))
-    return CIContext().createCGImage(code.composited(over: background), from: extent)
+    guard let matrix = safetyQrMatrix(payload: payload) else { return nil }
+    let size = Int(matrix.size)
+    let side = (size + 8) * 6
+    var pixels = Data(repeating: 255, count: side * side)
+    for (index, dark) in matrix.modules.enumerated() where dark {
+        let start = (24 + index / size * 6) * side + 24 + index % size * 6
+        for row in 0..<6 {
+            let offset = start + row * side
+            pixels.replaceSubrange(offset..<(offset + 6), with: repeatElement(UInt8(0), count: 6))
+        }
+    }
+    guard let provider = CGDataProvider(data: pixels as CFData) else { return nil }
+    return CGImage(
+        width: side, height: side, bitsPerComponent: 8, bitsPerPixel: 8,
+        bytesPerRow: side, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: [],
+        provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent)
 }
 
 /// What the two people compare out of band.

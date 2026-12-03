@@ -117,7 +117,7 @@ pub use contact_names::ContactNameView;
 mod profile_link;
 pub use profile_link::{profile_link_peer, profile_link_text};
 mod safety;
-pub use safety::{safety_number_text, safety_qr_payload};
+pub use safety::{safety_number_text, safety_qr_matrix, safety_qr_payload};
 mod profile_network;
 pub use profile_network::{
     profile_visibility, resume_network_selection, ProfilePublished, ProfilePublisher,
