@@ -417,6 +417,8 @@
   "apple.rename.hint": "Only you see this name. Leave it empty to remove it.",
   "apple.rename.label": "Name on this device",
   "apple.safety.compare": "Compare all digits with this person in a trusted channel, or let them scan this code on their desktop app. A match does not mark the contact as verified here.",
+  "apple.safety.copy": "Copy safety number",
+  "apple.safety.copy.warning": "The number stays on this device’s clipboard for 60 seconds.",
   "apple.safety.done": "Done",
   "apple.settings.actionFailed": "The identity action failed. Check device storage and retry; your current key was not replaced.",
   "apple.settings.create": "Create another identity",

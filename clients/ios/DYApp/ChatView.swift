@@ -115,7 +115,14 @@ struct ChatView: View {
         } message: {
             Text("clear.text") + Text(verbatim: " ") + Text("clear.later")
         }
-        .sheet(isPresented: $comparing) { SafetyNumberSheet(me: feed.me, peer: peer) }
+        .sheet(isPresented: $comparing) {
+            let context = feed.context
+            let opening = composer.opening
+            SafetyNumberSheet(me: feed.me, peer: peer) {
+                guard let context else { return false }
+                return comparing && composer.opening == opening && feed.isCurrent(context)
+            }
+        }
     }
 
     private var moreMenu: some View {

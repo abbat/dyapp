@@ -7313,6 +7313,38 @@
         }
       }
     },
+    "safety.copy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy safety number"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копировать номер безопасности"
+          }
+        }
+      }
+    },
+    "safety.copy.warning": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The number stays on this device’s clipboard for 60 seconds."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Номер останется в буфере обмена этого устройства на 60 секунд."
+          }
+        }
+      }
+    },
     "safety.done": {
       "localizations": {
         "en": {

@@ -1,5 +1,9 @@
 import CoreImage
 import SwiftUI
+#if os(iOS)
+    import UIKit
+    import UniformTypeIdentifiers
+#endif
 
 /// The QR code of `payload`, six pixels to a module so a camera can read it from a screen.
 func safetyQRImage(_ payload: Data) -> CGImage? {
@@ -13,12 +17,15 @@ func safetyQRImage(_ payload: Data) -> CGImage? {
     return CIContext().createCGImage(code, from: code.extent)
 }
 
-/// What the two people compare out of band. The digits cannot be selected: a copy has to be
-/// marked sensitive and cleared after 60 seconds, which only the desktop app does so far.
+/// What the two people compare out of band.
 struct SafetyNumberSheet: View {
     @Environment(\.dismiss) private var dismiss
+    #if os(iOS)
+        @State private var confirmingCopy = false
+    #endif
     let me: String?
     let peer: String
+    let isCurrent: () -> Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -39,6 +46,25 @@ struct SafetyNumberSheet: View {
                         .accessibilityIdentifier("safety-qr")
                 }
                 Text("safety.compare").font(.caption)
+                #if os(iOS)
+                    Button("safety.copy") { confirmingCopy = true }
+                        .accessibilityIdentifier("safety-copy")
+                        .confirmationDialog("safety.copy", isPresented: $confirmingCopy) {
+                            Button("safety.copy") {
+                                guard isCurrent() else { return }
+                                UIPasteboard.general.setItems(
+                                    [[UTType.plainText.identifier: number]],
+                                    options: [
+                                        .localOnly: true,
+                                        .expirationDate: Date().addingTimeInterval(60),
+                                    ])
+                            }
+                            .accessibilityIdentifier("safety-copy-confirm")
+                            Button("search.cancel", role: .cancel) {}
+                        } message: {
+                            Text("safety.copy.warning")
+                        }
+                #endif
             } else {
                 Text("safety.failed").font(.caption).accessibilityIdentifier("safety-error")
             }
