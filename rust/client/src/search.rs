@@ -24,6 +24,29 @@ const GET_KEYS: usize = 50;
 
 mod evidence;
 
+impl Node {
+    /// Request a paginated search reply. An empty cursor starts a new traversal.
+    ///
+    /// # Errors
+    /// Returns request and puzzle failures as in [Self::search_query].
+    pub async fn search_query_cursor(
+        &mut self,
+        conditions: Vec<proto::Condition>,
+        limit: u32,
+        cursor: Option<Vec<u8>>,
+    ) -> Result<proto::SearchResponse, Error> {
+        self.search_puzzled(|puzzle| {
+            proto::search_request::Request::Query(proto::SearchQuery {
+                conditions: conditions.clone(),
+                limit,
+                puzzle,
+                cursor: cursor.clone(),
+            })
+        })
+        .await
+    }
+}
+
 /// Verified profiles and whether search coverage may be incomplete.
 pub struct SearchResults {
     /// Matches, one per owner at the highest seen version, in no set order.
