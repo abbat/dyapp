@@ -380,6 +380,8 @@ Desktop shell JSON for the node, window and tray is read with a 64 KiB limit bef
 - Android appearance preferences accept packaged language tags and known theme values. A saved
   value of an unexpected type falls back to the system appearance or language.
   `AppearancePreferenceTests` exercises both wrong-type reads against Android preferences.
+  A wrong-type local-network prompt marker is treated as absent. The platform permission check
+  still controls access, and the next automatic prompt attempt records a boolean marker.
 
 #### iOS photo provider boundary
 

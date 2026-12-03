@@ -40,7 +40,13 @@ internal class LocalNetworkAccess(private val activity: ComponentActivity) {
 
     /** Restore existing active LAN profiles after target/OS upgrade, without repeated automatic prompts. */
     fun firstUnlock() {
-        if (!required() || preferences.getBoolean(AUTO_REQUESTED, false)) return
+        if (!required()) return
+        val alreadyRequested = try {
+            preferences.getBoolean(AUTO_REQUESTED, false)
+        } catch (_: ClassCastException) {
+            false
+        }
+        if (alreadyRequested) return
         preferences.edit { putBoolean(AUTO_REQUESTED, true) }
         run {}
     }
