@@ -37,8 +37,8 @@ func reveal(
                 target: frame.flatMap { $0.isEmpty ? nil : $0 },
                 above: above)
         else {
-            XCTFail(
-                "Cannot reveal \(name): frame=\(String(describing: frame)), viewport=\(visible)"
+            failControl(
+                row, in: app, "Cannot reveal \(name), viewport=\(visible)"
             )
             return element
         }
@@ -50,14 +50,14 @@ func reveal(
         }
         coordinate(drag.start).press(forDuration: 0, thenDragTo: coordinate(drag.end))
         guard revealState(app, row: row) != state else {
-            XCTFail(
-                "Form made no scroll progress revealing \(name), viewport=\(visible), query=\(row)"
+            failControl(
+                row, in: app, "Form made no scroll progress revealing \(name), viewport=\(visible)"
             )
             return element
         }
         deadline = ProcessInfo.processInfo.systemUptime + timeout
     }
-    XCTFail("Reveal deadline exceeded before the target became ready")
+    failControl(row, in: app, "Reveal deadline exceeded before the target became ready")
     return element
 }
 
@@ -79,9 +79,27 @@ func ready(_ control: XCUIElement, timeout: TimeInterval = 10) -> Bool {
                 object: control)
         ], timeout: timeout)
     if result != .completed {
-        XCTFail("Control not ready: \(control)")
+        let message = "Control not ready: \(control), waiter=\(result)"
+        failControl(control, in: XCUIApplication(), message)
     }
     return result == .completed
+}
+
+@MainActor
+private func failControl(
+    _ control: XCUIElement, in app: XCUIApplication, _ message: String,
+    file: StaticString = #filePath, line: UInt = #line
+) {
+    XCTContext.runActivity(named: "UI state at control failure") { activity in
+        let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        screenshot.name = "Screen at control failure"
+        activity.add(screenshot)
+        let hierarchy = XCTAttachment(
+            string: "Target: \(control.debugDescription)\n\n\(app.debugDescription)")
+        hierarchy.name = "Accessibility hierarchy at control failure"
+        activity.add(hierarchy)
+    }
+    XCTFail(message, file: file, line: line)
 }
 
 /// Draft loading, scrolling and focus readiness are independent completed transitions.

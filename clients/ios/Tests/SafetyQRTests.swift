@@ -1,5 +1,6 @@
 @testable import DYApp
 import UIKit
+import Vision
 import XCTest
 
 final class SafetyQRTests: XCTestCase {
@@ -11,10 +12,43 @@ final class SafetyQRTests: XCTestCase {
         let contact = String(repeating: "11", count: 32)
         let expected = try XCTUnwrap(safetyQrPayload(mine: contact, theirs: mine))
         let reversed = try XCTUnwrap(safetyQrPayload(mine: mine, theirs: contact))
-        XCTAssertTrue(safetyQRMatches(try photo(expected), expected: expected))
+        let image = try XCTUnwrap(safetyQRImage(expected))
+        let png = try photo(expected)
+        XCTAssertTrue(
+            safetyQRMatches(png, expected: expected),
+            scanDiagnostics(image, png: png, expected: expected))
         XCTAssertFalse(safetyQRMatches(try photo(reversed), expected: expected))
         XCTAssertFalse(safetyQRMatches(try photo(expected, copies: 2), expected: expected))
         XCTAssertFalse(safetyQRMatches(Data("invalid image".utf8), expected: expected))
+    }
+
+    @available(iOS 17.0, *)
+    private func scanDiagnostics(_ generated: CGImage, png: Data, expected: Data) -> String {
+        let direct = barcodeDiagnostics(generated, expected: expected)
+        do {
+            let prepared = try PhotoPrep.decoded(png, purpose: .chat)
+            let decoded = barcodeDiagnostics(prepared, expected: expected)
+            return "Generated: \(direct), prepared PNG: \(decoded)"
+        } catch {
+            return "Generated: \(direct); PNG preparation failed: \(error)"
+        }
+    }
+
+    @available(iOS 17.0, *)
+    private func barcodeDiagnostics(_ image: CGImage, expected: Data) -> String {
+        let request = VNDetectBarcodesRequest()
+        request.symbologies = [.qr]
+        do {
+            try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
+            let results = request.results ?? []
+            let payloads = results.map { result in
+                "bytes=\(result.payloadData?.count ?? 0), matches=\(result.payloadData == expected)"
+            }
+            let dimensions = "\(image.width)x\(image.height)"
+            return "\(dimensions), expectedBytes=\(expected.count), observations=\(payloads)"
+        } catch {
+            return "Vision failed: \(error)"
+        }
     }
 
     private func photo(_ payload: Data, copies: Int = 1) throws -> Data {
