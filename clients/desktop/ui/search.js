@@ -894,9 +894,11 @@ const showSearchFailure = (code) => {
     code,
   );
 };
+/** @param {boolean} nextPage */
+const canSearch = (nextPage) => nextPage || searchForm.reportValidity();
 const runSearch = async (call = invoke, nextPage = false) => {
   for (const id of Object.values(rangeFields)) domById(id, HTMLInputElement).setCustomValidity('');
-  if (searchBusy || (!nextPage && !searchForm.reportValidity())) return;
+  if (searchBusy || !canSearch(nextPage)) return;
   const generation = identityState.generation;
   const revision = ++searchRevision;
   const current = () => revision === searchRevision && identityCurrent(generation);
