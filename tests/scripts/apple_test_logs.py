@@ -45,7 +45,8 @@ def keep_launch_failure_log(reports: Path, simulator: str | None) -> None:
         return
     with test_log.open(errors="replace") as source:
         assertion_timeout = any(
-            "Timed out while acquiring background assertion" in line for line in source
+            "Timed out while acquiring background assertion" in line
+            for line in source
         )
     if assertion_timeout:
         keep_log(

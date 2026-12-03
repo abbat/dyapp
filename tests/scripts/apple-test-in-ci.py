@@ -173,7 +173,6 @@ def keep_crash_reports(reports: "Path") -> "bool":
     return kept
 
 
-
 def validate_ios_attachments(directory: Path, language: str) -> dict[str, str]:
     manifest = json.loads((directory / "manifest.json").read_text())
     digests = {}
