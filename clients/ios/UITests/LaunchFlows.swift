@@ -55,7 +55,7 @@ extension LaunchTests {
 
     private func checkAppearance(language: String, dark: String, light: String, system: String) {
         let app = unlockedApp()
-        app.launchArguments += ["-AppleLanguages", "(\(language))"]
+        app.launchArguments += ["-AppleLanguages", "(\(language))", "--ui-test-appearance"]
         app.launch()
         createIdentity(app)
         let picker = app.buttons["settings-appearance"]
@@ -65,6 +65,7 @@ extension LaunchTests {
         XCTAssertTrue(chooseDark.waitForExistence(timeout: 10))
         chooseDark.tap()
         assertAppearance(dark, picker: picker)
+        assertEffectiveAppearance("dark", in: app)
 
         app.terminate()
         app.launch()
@@ -76,6 +77,7 @@ extension LaunchTests {
         guard ready(chooseLight) else { return }
         chooseLight.tap()
         assertAppearance(light, picker: picker)
+        assertEffectiveAppearance("light", in: app)
 
         app.terminate()
         app.launch()
@@ -88,6 +90,13 @@ extension LaunchTests {
         XCTAssertTrue(followSystem.waitForExistence(timeout: 10))
         followSystem.tap()
         assertAppearance(system, picker: picker)
+    }
+
+    private func assertEffectiveAppearance(_ value: String, in app: XCUIApplication) {
+        let marker = app.staticTexts["effective-appearance"]
+        let changed = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label == %@", value), object: marker)
+        XCTAssertEqual(XCTWaiter.wait(for: [changed], timeout: 10), .completed)
     }
 
     private func assertAppearance(_ value: String, picker: XCUIElement) {
