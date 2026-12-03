@@ -225,6 +225,7 @@ func searchFailureText(_ failure: ProfileSearchFailure) -> String {
 /// Filters the last sample offered, the optional scales behind a switch, and the local employer filter.
 private struct SearchFilterFields: View {
     @Binding var inputs: SearchFilterInputs
+    @FocusState private var editingCompany: Bool
 
     var body: some View {
         if inputs.ageOffered {
@@ -264,7 +265,11 @@ private struct SearchFilterFields: View {
             Text("search.employerExclude").tag(SearchEmployerKind.exclude)
         }
         .accessibilityIdentifier("search-employer")
-        TextField("search.company", text: $inputs.company).accessibilityIdentifier("search-company")
+        TextField("search.company", text: $inputs.company)
+            .focused($editingCompany)
+            .submitLabel(.done)
+            .onSubmit { editingCompany = false }
+            .accessibilityIdentifier("search-company")
         Text("search.employerNotice").font(.caption).accessibilityIdentifier(
             "search-employer-notice")
     }

@@ -1953,6 +1953,10 @@ profile. `--ui-test-metered-network` and `--ui-test-unmetered-network` replace t
 real network report, because a runner's network must not decide whether the offer to load a full photo
 appears. Release builds compile none of this. The peer's `NSLog` lines reach neither `tests.log` nor the
 result bundle, so `apple-test-in-ci.py` saves them as `chat-peer.log`.
+The enlarged chat-list test waits for the Back button on the chat screen before tapping it.
+The employer search test submits the company field and waits for keyboard dismissal before
+selecting the filter.
+
 On an XCTest background-assertion timeout, `launch-assertion.log` captures simulator
 RunningBoard, SpringBoard and test manager events for the app. CI includes the log in the
 small iOS failure summary artifact. The same artifact records

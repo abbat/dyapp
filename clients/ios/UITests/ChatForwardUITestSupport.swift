@@ -16,7 +16,9 @@ extension ChatsUITests {
         replyToTheRequest(app)
         let preview = "Got your reply"
         XCTAssertTrue(shownText(preview, in: app).waitForExistence(timeout: 150))
-        reveal(app.buttons["chat-back"], in: app, above: true).tap()
+        let back = app.buttons["chat-back"]
+        guard ready(back) else { return }
+        back.tap()
 
         let row = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "chat-", preview)

@@ -6,6 +6,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 
 use dyapp_client::compatibility;
+use dyapp_client::profiles::Profiles;
 use dyapp_client::search::{self, Employer, SearchFailure, SEARCH_NODES};
 use dyapp_client::search_input::{employer_filter, EmployerMode, SearchChoiceInputs};
 use dyapp_client::store::Store;
@@ -257,42 +258,11 @@ pub async fn search(
     identity: &Identity,
     query: Query,
 ) -> Result<Results, String> {
-    let request = query.request;
     let store = Store::open(&dir.join("client.db"), identity).map_err(|e| e.to_string())?;
     let mut hidden = store.blocked_peers().map_err(|e| e.to_string())?;
     hidden.extend(store.passed_peers().map_err(|e| e.to_string())?);
     let own = profile::stored(&store)?;
-    // Capture the context before loading settings: activation saves settings and advances this
-    // epoch under the same cache lock.
-    let (epoch, seen, pages) = {
-        let mut cache = cache.lock().map_err(|e| e.to_string())?;
-        cache.bind(dir)?;
-        let (epoch, seen) = cache.snapshot()?;
-        if !query.next_page {
-            if cache
-                .search_pages
-                .as_ref()
-                .is_some_and(|held| held.epoch == epoch && held.request > request)
-            {
-                return Err("notConnected".into());
-            }
-            cache.search_pages = Some(SearchPages {
-                epoch,
-                request,
-                conditions: node_conditions(&query, &own, profile::today()?)?,
-                employer: query.employer(),
-                limit: query.limit,
-                continuation: Arc::default(),
-            });
-        }
-        let pages = cache
-            .search_pages
-            .as_ref()
-            .filter(|pages| pages.epoch == epoch && pages.request == request)
-            .ok_or("notConnected")?
-            .clone();
-        (epoch, seen, pages)
-    };
+    let (epoch, seen, pages) = search_context(cache, dir, &query, &own)?;
     let active = network::load(dir, Settings::Active)
         .map_err(|e| e.to_string())?
         .ok_or("notConnected")?;
@@ -335,6 +305,42 @@ pub async fn search(
         failures: reached.failures.into_iter().map(Failure::from).collect(),
         has_more,
     })
+}
+
+fn search_context(
+    cache: &Mutex<ProfileCache>,
+    dir: &Path,
+    query: &Query,
+    own: &Profile,
+) -> Result<(u64, Profiles, SearchPages), String> {
+    let request = query.request;
+    let mut cache = cache.lock().map_err(|e| e.to_string())?;
+    cache.bind(dir)?;
+    let (epoch, seen) = cache.snapshot()?;
+    if !query.next_page {
+        if cache
+            .search_pages
+            .as_ref()
+            .is_some_and(|held| held.epoch == epoch && held.request > request)
+        {
+            return Err("notConnected".into());
+        }
+        cache.search_pages = Some(SearchPages {
+            epoch,
+            request,
+            conditions: node_conditions(query, own, profile::today()?)?,
+            employer: query.employer(),
+            limit: query.limit,
+            continuation: Arc::default(),
+        });
+    }
+    let pages = cache
+        .search_pages
+        .as_ref()
+        .filter(|pages| pages.epoch == epoch && pages.request == request)
+        .ok_or("notConnected")?
+        .clone();
+    Ok((epoch, seen, pages))
 }
 
 // Finalize under the activation lock: suppress returned results as well as stale cache writes.

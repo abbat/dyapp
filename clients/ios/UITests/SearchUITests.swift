@@ -140,6 +140,8 @@ final class SearchUITests: XCTestCase {
                     "only hides results on your device"))
 
             type(" acme corp ", into: "search-company", in: app)
+            app.textFields["search-company"].typeText("\n")
+            waitForProfileKeyboardDismissal(app)
             selectEmployer("Same company as typed below", in: app)
             run(app)
             XCTAssertEqual(statusText(app), "Verified profiles in this sample: 1")

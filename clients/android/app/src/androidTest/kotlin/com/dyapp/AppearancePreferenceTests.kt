@@ -1,6 +1,7 @@
 package com.dyapp
 
 import android.content.Context
+import androidx.core.content.edit
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -12,9 +13,9 @@ class AppearancePreferenceTests {
     fun wrongTypeLanMarkerDoesNotBlockTheFirstPrompt() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val preferences = context.getSharedPreferences(UUID.randomUUID().toString(), Context.MODE_PRIVATE)
-        assertTrue(preferences.edit().putString(AUTO_REQUESTED, "true").commit())
+        preferences.edit(commit = true) { putString(AUTO_REQUESTED, "true") }
         org.junit.Assert.assertFalse(preferences.hasRequestedLanPermission())
-        assertTrue(preferences.edit().putBoolean(AUTO_REQUESTED, true).commit())
+        preferences.edit(commit = true) { putBoolean(AUTO_REQUESTED, true) }
         assertTrue(preferences.hasRequestedLanPermission())
     }
 
@@ -22,7 +23,10 @@ class AppearancePreferenceTests {
     fun unexpectedPreferenceTypeUsesSystemFallback() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val preferences = context.getSharedPreferences(UUID.randomUUID().toString(), Context.MODE_PRIVATE)
-        assertTrue(preferences.edit().putBoolean("theme", true).putInt("language", 1).commit())
+        preferences.edit(commit = true) {
+            putBoolean("theme", true)
+            putInt("language", 1)
+        }
         assertNull(preferences.appearanceString("theme"))
         assertNull(preferences.appearanceString("language"))
     }
