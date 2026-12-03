@@ -109,19 +109,22 @@ final class DeviceLinkTests: XCTestCase {
         let linkedDirectory = try MobileDeviceDirectory(
             registry: receiver.registry, id: installed.marker,
             expectedPeer: peer, store: credentials)
-        let linkedRows = try linkedDirectory.devices(live: true)
-        XCTAssertEqual(linkedRows.count, 2)
-        let currentDevice = linkedRows.first { $0.current }
+        let linked = try linkedDirectory.snapshot(live: true)
+        XCTAssertEqual(linked.state, .verified)
+        XCTAssertEqual(linked.devices.count, 2)
+        let currentDevice = linked.devices.first { $0.current }
         let linkedDevice = try XCTUnwrap(currentDevice)
-        let ownerRows = try ownerDirectory.devices(live: true)
-        XCTAssertEqual(ownerRows.count, 2)
-        XCTAssertTrue(ownerRows.contains { $0.key == linkedDevice.key && !$0.current })
+        let before = try ownerDirectory.snapshot(live: true)
+        XCTAssertEqual(before.state, .verified)
+        XCTAssertEqual(before.devices.count, 2)
+        XCTAssertTrue(before.devices.contains { $0.key == linkedDevice.key && !$0.current })
         XCTAssertNil(try linkedDirectory.revokedDevice())
 
         try ownerDirectory.revoke(deviceKey: linkedDevice.key)
-        let retainedRows = try ownerDirectory.devices(live: true)
-        XCTAssertEqual(retainedRows.count, 1)
-        XCTAssertTrue(try XCTUnwrap(retainedRows.first).current)
+        let after = try ownerDirectory.snapshot(live: true)
+        XCTAssertEqual(after.state, .verified)
+        XCTAssertEqual(after.devices.count, 1)
+        XCTAssertTrue(try XCTUnwrap(after.devices.first).current)
         let removal = try XCTUnwrap(linkedDirectory.revokedDevice())
         _ = try removal.complete()
         XCTAssertFalse(try installedKey.containsWrappingKey())
@@ -155,18 +158,25 @@ final class DeviceLinkTests: XCTestCase {
             try saveProfileDraft(
                 dir: dir, key: key, draft: ProfileRustDraftStore.record(from: draft))
         }
+        let credentials = PlatformKeyStore.forSlot(id).requiringExistingKey()
+        let publication: Data
+        do {
+            let session = try store.registry.openChats(
+                id: location.marker, expectedPeer: peer, store: credentials)
+            let review = try session.profilePublicationReview()
+            publication = try session.confirmProfilePublication(review: review, attested: true)
+        }
         let solver = try ProfileSolve.forSlot(
             registry: store.registry, id: location.marker, expectedPeer: peer)
         let deadline = ContinuousClock.now + .seconds(15)
-        while try !solver.runStep(attested: true).solved {
+        while try !solver.runSavedStep(id: publication).solved {
             guard ContinuousClock.now < deadline else {
                 throw CoreError.Failed(message: "Fixture profile proof did not complete")
             }
         }
         let session = try store.registry.openChats(
-            id: location.marker, expectedPeer: peer,
-            store: PlatformKeyStore.forSlot(id).requiringExistingKey())
-        _ = try session.publishProfile(attested: true)
+            id: location.marker, expectedPeer: peer, store: credentials)
+        _ = try session.publishConfirmedProfile(id: publication)
     }
 
     private func activeNetwork(
