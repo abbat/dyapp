@@ -15,7 +15,7 @@ extension ChatsUITests {
         let app = XCUIApplication()
         app.launchArguments = [
             "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)", "--ui-test-chat-peer",
-            "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
+            "--ui-test-pause-sticker-response", "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
         ]
         if language == "ru" {
             app.launchArguments += [
@@ -46,6 +46,14 @@ extension ChatsUITests {
         XCTAssertTrue(request.waitForExistence(timeout: 30), "Pack request action did not appear")
         reveal(request, in: app).tap()
         let saved = app.staticTexts["msg-sticker-pack-saved"]
+        let waiting = app.staticTexts["msg-sticker-pack-waiting"]
+        guard waiting.waitForExistence(timeout: 30) else {
+            XCTFail("Pack request never reached waiting")
+            return
+        }
+        XCTAssertFalse(saved.exists, "The paused sender has not processed the request")
+        let resume = app.buttons["ui-test-resume-sticker-peer"]
+        reveal(resume, in: app).tap()
         XCTAssertTrue(saved.waitForExistence(timeout: 150), "Requested pack did not become saved")
         reveal(saved, in: app, fullyVisible: true)
         attachStickerState("sticker-pack-saved", in: app, element: saved)

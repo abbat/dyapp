@@ -4,6 +4,11 @@
     /// A second identity on the local node for the two-peer UI tests. XCUITest runs out of process and
     /// cannot reach the FFI, so the app under test hosts the peer behind a launch argument.
     enum ChatTestPeer {
+        static let stickerResume = DispatchSemaphore(value: 0)
+        static var pausesStickerResponse: Bool {
+            ProcessInfo.processInfo.arguments.contains("--ui-test-pause-sticker-response")
+        }
+
         static let greeting = "Hello from the peer"
         static let reply = "Hello back"
         static let confirmation = "Got your reply"
@@ -86,6 +91,9 @@
             let pack = try session.importStickerPack(archive: bytes)
             try retrying("sticker commitment") {
                 _ = try session.submitSavedSticker(peerId: peer, packId: pack.packId, index: 0)
+            }
+            if pausesStickerResponse, stickerResume.wait(timeout: .now() + 150) == .timedOut {
+                throw CocoaError(.fileReadNoSuchFile)
             }
             try retrying("returned sticker receipt") {
                 _ = try session.receive()

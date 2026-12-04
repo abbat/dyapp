@@ -128,6 +128,13 @@ private struct ReceivedStickerPack: View {
 
             case .waiting:
                 Text("stickerRequest.waiting")
+                    .accessibilityIdentifier("msg-sticker-pack-waiting")
+                #if DEBUG
+                    if ChatTestPeer.pausesStickerResponse {
+                        Button("Resume sticker peer") { ChatTestPeer.stickerResume.signal() }
+                            .accessibilityIdentifier("ui-test-resume-sticker-peer")
+                    }
+                #endif
 
             case .downloading:
                 Text("stickerRequest.downloading")
