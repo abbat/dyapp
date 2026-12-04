@@ -18,14 +18,20 @@ final class SafetyQRTests: XCTestCase {
         XCTAssertEqual(image.width, side)
         XCTAssertEqual(image.height, side)
         XCTAssertEqual(image.bytesPerRow, side)
-        XCTAssertEqual(CFDataGetLength(data), side * side)
+        guard CFDataGetLength(data) == side * side else {
+            XCTFail("Unexpected QR pixel buffer size")
+            return
+        }
         for y in 0..<side {
             for x in 0..<side {
                 let row = y / 6 - 4
                 let column = x / 6 - 4
                 let inside = (0..<modules).contains(row) && (0..<modules).contains(column)
                 let dark = inside && matrix.modules[row * modules + column]
-                XCTAssertEqual(pixels[y * side + x], dark ? 0 : 255, "Pixel at (\(x), \(y))")
+                guard pixels[y * side + x] == (dark ? 0 : 255) else {
+                    XCTFail("Unexpected QR pixel at (\(x), \(y))")
+                    return
+                }
             }
         }
     }
