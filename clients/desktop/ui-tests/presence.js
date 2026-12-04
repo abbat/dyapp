@@ -134,6 +134,12 @@ const presenceSteps = {
     document.getElementById('view-like').click();
     await appApi.likeDone;
     if (!(await liveMatched(peer))) throw new Error('the second like made no match');
+    if (document.getElementById('view-match').hidden)
+      throw new Error('the profile did not show the mutual match');
+    document.getElementById('view-message').click();
+    await Promise.all([appApi.chatOpened, appApi.chatsDone]);
+    liveState('open');
+    if (appBindings.chatInput.disabled) throw new Error('the matched chat composer is disabled');
   },
   'presence-send': async (peer) => {
     await openArea('chats-area');

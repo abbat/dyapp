@@ -2942,6 +2942,10 @@ in `android-check-output`, including evidence collected after a test failure.
 
 ## Native CI suites (iOS, macOS, Windows)
 
+The shared native desktop peer flow uses two live identities. The recipient opens the incoming
+like from Liked You, likes back, checks the visible match, and opens an enabled chat composer
+from the matched profile. This flow runs on Linux, Windows and macOS.
+
 The Apple release job inspects the iOS IPA for the `AppIcon` declaration, compiled asset
 catalog and referenced primary icon PNG resources. `tests/test_apple_packages.py` exercises
 the check with an IPA fixture whose icon resource is missing and one that includes it.
