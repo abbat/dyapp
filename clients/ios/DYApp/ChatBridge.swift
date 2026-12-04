@@ -46,8 +46,10 @@ enum ChatPrivacyPreference: Sendable {
         switch self {
         case .views:
             "privacy.views"
+
         case .receipts:
             "receipts.toggle"
+
         case .typing:
             "privacy.typing.toggle"
         }
@@ -57,8 +59,10 @@ enum ChatPrivacyPreference: Sendable {
         switch self {
         case .views:
             "privacy.views.hint"
+
         case .receipts:
             "receipts.hint"
+
         case .typing:
             nil
         }
@@ -68,8 +72,10 @@ enum ChatPrivacyPreference: Sendable {
         switch self {
         case .views:
             "privacy.views.failed"
+
         case .receipts:
             "receipts.failed"
+
         case .typing:
             "privacy.preference.failed"
         }
@@ -79,8 +85,10 @@ enum ChatPrivacyPreference: Sendable {
         switch self {
         case .views:
             "send-profile-views"
+
         case .receipts:
             "send-read-receipts"
+
         case .typing:
             "send-typing"
         }
@@ -90,8 +98,10 @@ enum ChatPrivacyPreference: Sendable {
         switch self {
         case .views:
             "profile-views-error"
+
         case .receipts:
             "receipts-error"
+
         case .typing:
             "typing-error"
         }
@@ -101,8 +111,10 @@ enum ChatPrivacyPreference: Sendable {
         switch self {
         case .views:
             try session.profileViewsEnabled()
+
         case .receipts:
             try session.readReceipts()
+
         case .typing:
             try session.typingEnabled()
         }
@@ -112,8 +124,10 @@ enum ChatPrivacyPreference: Sendable {
         switch self {
         case .views:
             try session.setProfileViewsEnabled(enabled: value)
+
         case .receipts:
             try session.setReadReceipts(enabled: value)
+
         case .typing:
             try session.setTypingEnabled(enabled: value)
         }
