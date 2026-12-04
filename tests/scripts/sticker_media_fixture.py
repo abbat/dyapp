@@ -12,6 +12,8 @@ def expire_sticker_media(node_storage: Path, owner: str) -> None:
     for node maintenance. Signed packets and MLS history stay intact; the
     receiver has no saved pack or retained image yet. Nothing is deleted.
     """
+    if len(owner) != 64 or any(char not in "0123456789abcdef" for char in owner):
+        raise ValueError("invalid sticker sender Peer ID")
     database = node_storage / "media.db"
     if not database.is_file():
         raise RuntimeError("sticker media database is missing")
@@ -28,8 +30,8 @@ def expire_sticker_media(node_storage: Path, owner: str) -> None:
         ).rowcount
     if changed < 1 or not blobs:
         raise RuntimeError("no sticker attachment deadline was advanced")
-    quarantine = node_storage / "expired-sticker-media"
-    quarantine.mkdir()
+    quarantine = node_storage / "expired-sticker-media" / owner
+    quarantine.mkdir(parents=True, exist_ok=True)
     moved = 0
     for (digest,) in blobs:
         if len(digest) != 32:
