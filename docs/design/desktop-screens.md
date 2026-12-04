@@ -2,7 +2,8 @@
 
 Desktop sections and dialogs with a reference state declare `data-prototype-key` in the production HTML.
 Each key names a state in `clients/desktop/prototype/index.html`. `make quality` rejects a
-production key whose reference state no longer exists.
+production key whose reference state no longer exists and a form with a missing key.
+The edit-message form still needs its reference state.
 
 Control IDs and states for the [desktop shell](v0.0.1-client-screens.md#desktop-navigation).
 The implementation and its UI tests use

@@ -184,7 +184,7 @@
         </div>
         <p id="profile-hidden-notice" class="notice warn" data-i18n="profile.hiddenNotice" hidden></p>
         <section id="profile-search-recovery" data-prototype-key="profile-recovery-review" hidden></section>
-        <form id="profile" novalidate>
+        <form id="profile" data-prototype-key="profile" novalidate>
           <div class="card">
             <h2 data-i18n="profile.photos"></h2>
             <div id="profile-photos" class="photo-grid"></div>
@@ -275,7 +275,7 @@
           <button id="saved-profile-refresh" class="btn quiet" type="button" data-i18n="favorites.refresh"></button>
           <ul id="saved-profile-rows"></ul>
         </details>
-        <form id="search" class="card" novalidate>
+        <form id="search" data-prototype-key="search" class="card" novalidate>
           <div id="search-filters" class="grid" hidden>
             <div id="search-age" class="contents" hidden>
               <div class="field"><label for="search-age-min" data-i18n="search.ageMin"></label>
@@ -478,7 +478,7 @@
             <p data-i18n="chats.requestNotice"></p>
             <button id="request-block" class="btn quiet" type="button" data-i18n="view.block"></button>
           </div>
-          <form id="chat-composer">
+          <form id="chat-composer" data-prototype-key="chat">
             <label for="chat-input" class="sr-only" data-i18n="chats.message"></label>
             <div class="composer">
               <button id="chat-attach" class="btn quiet icon-button" type="button" aria-label="Attach photo" data-i18n-label="chats.attach" disabled><svg class="icon" aria-hidden="true"><use href="#i-attach"/></svg></button>
@@ -494,7 +494,7 @@
       <section id="network-area" data-prototype-key="network" hidden>
         <h1 data-i18n="network.title"></h1>
         <!-- Check and connect activates only a list a node of the network answered. -->
-        <form id="network" class="card" novalidate>
+        <form id="network" data-prototype-key="network" class="card" novalidate>
           <p id="network-status" class="muted" role="status"></p>
           <div id="network-error" class="notice error" role="alert" hidden>
             <p data-i18n="network.error"></p>
@@ -559,7 +559,7 @@
         </div>
         </div>
         <div data-settings-pane="privacy" hidden>
-        <form id="privacy" class="card" novalidate>
+        <form id="privacy" data-prototype-key="settings-privacy" class="card" novalidate>
           <h2 data-i18n="settings.privacy"></h2>
           <label class="choice"><input id="send-views" type="checkbox">
             <span><span data-i18n="privacy.views"></span><br>
@@ -599,7 +599,7 @@
           </div>
         </div>
         <div data-settings-pane="notifications" hidden>
-          <form id="notifications" class="card" novalidate>
+          <form id="notifications" data-prototype-key="settings-notifications" class="card" novalidate>
             <h2 data-i18n="settings.hub.notifications"></h2>
           <label class="choice"><input id="message-notifications" type="checkbox">
             <span data-i18n="privacy.notifications"></span></label>
@@ -614,7 +614,7 @@
           </form>
         </div>
         <div data-settings-pane="photos" hidden>
-        <form id="photo-mode" class="card" novalidate>
+        <form id="photo-mode" data-prototype-key="settings-photos" class="card" novalidate>
           <h2 data-i18n="settings.photos"></h2>
           <fieldset><legend data-i18n="photos.mode"></legend>
             <label class="choice"><input type="radio" name="photo-mode" value="byNetwork">
@@ -642,7 +642,7 @@
         </div>
         </div>
         <div data-settings-pane="node" hidden>
-        <form id="node" class="card" novalidate hidden>
+        <form id="node" data-prototype-key="settings-node" class="card" novalidate hidden>
           <h2 data-i18n="node.title"></h2>
           <label class="choice"><input id="node-enabled" type="checkbox">
             <span data-i18n="node.enabled"></span></label>
@@ -844,7 +844,7 @@
   </dialog>
   <dialog id="chat-rename-dialog" data-prototype-key="chat-rename-dialog" class="modal" aria-labelledby="chat-rename-title" hidden>
     <h2 id="chat-rename-title" data-i18n="chats.rename"></h2>
-    <form id="chat-rename-form">
+    <form id="chat-rename-form" data-prototype-key="chat-rename-dialog">
       <label for="chat-rename-input" data-i18n="chats.renameLabel"></label>
       <input id="chat-rename-input" type="text" maxlength="64" aria-describedby="chat-rename-hint">
       <p id="chat-rename-hint" class="caption" data-i18n="chats.renameHint"></p>
@@ -866,7 +866,7 @@
   </dialog>
   <dialog id="chat-forward-dialog" data-prototype-key="chat-forward-dialog" class="modal" aria-labelledby="chat-forward-title" hidden>
     <h2 id="chat-forward-title" data-i18n="chats.forwardTitle"></h2>
-    <form id="chat-forward-form">
+    <form id="chat-forward-form" data-prototype-key="chat-forward-dialog">
       <label for="chat-forward-peer" data-i18n="chats.forwardTo"></label>
       <select id="chat-forward-peer"></select>
       <p id="chat-forward-error" class="notice error" role="alert" hidden></p>
