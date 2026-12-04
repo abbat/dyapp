@@ -127,6 +127,7 @@ private const val LOCKED_TAG = "app-locked"
 
 /** The locked surface in biometric mode: [onUnlock] opens BiometricPrompt with the OS credential fallback. */
 @Composable
+@PrototypeKey("lock-biometric-unlock")
 fun BiometricUnlockScreen(deviceSecure: Boolean, onUnlock: () -> Unit) = Page(actions = {
     DeviceCredentialButton(deviceSecure, R.string.lock_use_biometric, primary = true, onUnlock)
 }) {

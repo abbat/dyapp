@@ -97,7 +97,8 @@ page/chooser opening constrain asynchronous presentation; core admission remains
 
 Control IDs and states for every screen of the Android client. The static prototype in
 The Android PIN setup and unlock composables declare `@PrototypeKey` with the reference
-states `lock-setup` and `lock-unlock`. The search, conversation list and conversation screens
+states `lock-setup` and `lock-unlock`. Biometric mode uses `lock-biometric-unlock` and
+hands authentication off to the system prompt. The search, conversation list and conversation screens
 use `search`, `chats` and `chat`. `make quality` checks that declared keys exist in the Android
 prototype and requires keys for PIN setup, PIN unlock, search, chats, conversation, profile
 and network. Network and profile forms share their containing screen’s key. Device, identity
