@@ -126,6 +126,7 @@ signed copy is yours, not an upstream release. The
 [release page](https://github.com/abbat/dyapp/releases) carries the file with `SHA256SUMS` and build
 provenance; no release has been published yet.
 
+Release CI checks the packaged IPA for the declared DYApp app icon and its bundled resources.
 Download the SPDX inventory of the IPA's Rust dependencies for the same tag and verify its provenance.
 
 ```bash

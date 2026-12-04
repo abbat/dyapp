@@ -2942,6 +2942,10 @@ in `android-check-output`, including evidence collected after a test failure.
 
 ## Native CI suites (iOS, macOS, Windows)
 
+The Apple release job inspects the iOS IPA for the `AppIcon` declaration, compiled asset
+catalog and referenced primary icon PNG resources. `tests/test_apple_packages.py` exercises
+the check with an IPA fixture whose icon resource is missing and one that includes it.
+
 The shared desktop search smoke publishes a fixture with a company, checks the localized
 visibility notice and waits for each employer search to complete. It verifies both matching
 and nonmatching company names, including case and whitespace normalization.

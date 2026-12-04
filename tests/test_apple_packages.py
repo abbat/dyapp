@@ -1,12 +1,12 @@
 """Apple package structure is checked without native SDKs in Docker."""
 
 import importlib.util
-from pathlib import Path
 import plistlib
 import stat
 import tempfile
 import unittest
 import zipfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
@@ -99,6 +99,29 @@ class ApplePackages(unittest.TestCase):
             binary.chmod(0o644)
             with self.assertRaisesRegex(ValueError, "not executable"):
                 CHECK.executable(app, "ios")
+
+    def test_ios_ipa_rejects_missing_primary_icon(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            app, _ = app_fixture(root, "ios")
+            plist = app / "Info.plist"
+            metadata = plistlib.loads(plist.read_bytes())
+            metadata["CFBundleIcons"] = {
+                "CFBundlePrimaryIcon": {
+                    "CFBundleIconName": "AppIcon",
+                    "CFBundleIconFiles": ["AppIcon60x60"],
+                },
+            }
+            plist.write_bytes(plistlib.dumps(metadata))
+            (app / "Assets.car").write_bytes(b"BOMStore")
+            negative = root / "missing-icon.ipa"
+            CHECK.package(app, "ios", negative, {"arm64"})
+            with self.assertRaisesRegex(ValueError, "primary icon resource"):
+                CHECK.verify_ios_icon(negative)
+            (app / "AppIcon60x60@2x.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+            positive = root / "with-icon.ipa"
+            CHECK.package(app, "ios", positive, {"arm64"})
+            CHECK.verify_ios_icon(positive)
 
     def test_macos_zip_icon(self) -> None:
         spec = importlib.util.spec_from_file_location(

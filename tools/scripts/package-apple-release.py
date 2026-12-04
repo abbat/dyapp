@@ -1,14 +1,14 @@
 """Verify Apple bundle structure and archive unsigned CI Release packages."""
 
-from collections.abc import Iterable
 import argparse
 import os
-from pathlib import Path
 import plistlib
 import shutil
 import stat
 import subprocess
 import zipfile
+from collections.abc import Iterable
+from pathlib import Path
 
 PLATFORMS = {
     "ios": ("iphoneos", {"arm64"}),
@@ -67,9 +67,39 @@ def package(
                 archive.writestr(info, os.fsencode(os.readlink(member)))
             else:
                 info.file_size = member.stat().st_size
-                with member.open("rb") as source:
-                    with archive.open(info, "w") as out:
-                        shutil.copyfileobj(source, out)
+                with (
+                    member.open("rb") as source,
+                    archive.open(info, "w") as out,
+                ):
+                    shutil.copyfileobj(source, out)
+
+
+def verify_ios_icon(destination: Path) -> None:
+    prefix = "Payload/DYApp.app/"
+    with zipfile.ZipFile(destination) as archive:
+        metadata = plistlib.loads(archive.read(prefix + "Info.plist"))
+        primary = metadata.get("CFBundleIcons", {}).get(
+            "CFBundlePrimaryIcon", {}
+        )
+        names = primary.get("CFBundleIconFiles", [])
+        if primary.get("CFBundleIconName") != "AppIcon" or not names:
+            raise ValueError("iOS IPA is missing the AppIcon declaration")
+        catalog = archive.read(prefix + "Assets.car")
+        if not catalog.startswith(b"BOMStore"):
+            raise ValueError("iOS IPA is missing a compiled asset catalog")
+        entries = set(archive.namelist())
+        for name in names:
+            candidates = (
+                prefix + name + scale + ".png" for scale in ("", "@2x", "@3x")
+            )
+            if not any(
+                entry in entries
+                and archive.read(entry).startswith(b"\x89PNG\r\n\x1a\n")
+                for entry in candidates
+            ):
+                raise ValueError(
+                    f"iOS IPA is missing the primary icon resource {name}"
+                )
 
 
 def main() -> "int":
@@ -88,7 +118,15 @@ def main() -> "int":
             stderr=subprocess.PIPE,
         ).split()
         package(args.app, args.target, args.destination, architectures)
-    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        if args.target == "ios":
+            verify_ios_icon(args.destination)
+    except (
+        KeyError,
+        OSError,
+        ValueError,
+        zipfile.BadZipFile,
+        subprocess.CalledProcessError,
+    ) as error:
         print("FAIL apple-package: bundle verification or archiving failed")
         print("FIX: docs/development/build.md#unsigned-apple-release-packages")
         print("DETAILS:")

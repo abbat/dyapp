@@ -78,7 +78,9 @@ def build_app(target: str, reports: Path) -> tuple[Path, str, str]:
     return app, "ipa", "ios-macos15-arm64-release-unsigned-ipa"
 
 
-def verify_macos_signature(archive: "Path", app_name: "str", reports: "Path") -> "None":
+def verify_macos_signature(
+    archive: "Path", app_name: "str", reports: "Path"
+) -> "None":
     extracted = reports / "signature-check"
     run(
         ["ditto", "-x", "-k", str(archive), str(extracted)],
@@ -90,7 +92,9 @@ def verify_macos_signature(archive: "Path", app_name: "str", reports: "Path") ->
     plist = unpacked / "Contents/Info.plist"
     plist.write_bytes(plist.read_bytes() + b"\n")
     with (reports / "signature-tampered.log").open("wb") as log:
-        result = subprocess.run(verify, stdout=log, stderr=subprocess.STDOUT, check=False)
+        result = subprocess.run(
+            verify, stdout=log, stderr=subprocess.STDOUT, check=False
+        )
     if result.returncode == 0:
         raise ValueError("codesign accepted a modified macOS bundle")
 
