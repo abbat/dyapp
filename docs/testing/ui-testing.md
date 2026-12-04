@@ -3108,7 +3108,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   image uses the shared binary QR encoder and includes an opaque white quiet zone. `SafetyQRTests`
   compares the rendered pixels against the shared matrix and checks the four-module border. On the iOS
   simulator Vision requests use the CPU where the barcode compute stage supports it. An empty
-  result retries with Vision revision 1. Both paths require exactly one matching binary payload.
+  result or a Vision execution error retries with revision 1. Both paths require exactly one
+  matching binary payload.
   The job log prints only failures and the
   first line of a multi-line `app.debugDescription`; the
   element tree is in `tests.log` of the `apple-<platform>` artifact. CI retains the reports and

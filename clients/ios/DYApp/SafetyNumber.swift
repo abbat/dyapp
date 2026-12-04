@@ -190,10 +190,9 @@ struct SafetyNumberSheet: View {
             }
         #endif
         let handler = VNImageRequestHandler(cgImage: image, options: [:])
-        guard (try? handler.perform([request])) != nil, let results = request.results else {
-            return false
-        }
-        if !results.isEmpty {
+        if (try? handler.perform([request])) != nil,
+            let results = request.results, !results.isEmpty
+        {
             return results.count == 1 && results.first?.payloadData == expected
         }
         // Older Vision revisions use a different barcode detector.
