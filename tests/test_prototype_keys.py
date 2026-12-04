@@ -56,7 +56,7 @@ ANDROID_DECLARATION = re.compile(
 
 ANDROID_SURFACE = re.compile(
     r"(?m)^[ \t]*(?:internal |private |public )?fun "
-    r"([A-Z]\w*(?:Screen|Form|Dialog))\("
+    r"([A-Z]\w*(?:Screen|Form|Dialog|Sheet))\("
 )
 
 
@@ -85,10 +85,12 @@ internal fun ProfileDraftScreen() {}
 @Composable
 @PrototypeKey("profile")
 private fun ProfileDraftForm() {}
+@Composable
+private fun IdentitySheet() {}
 """
         self.assertEqual(
             set(ANDROID_SURFACE.findall(source)),
-            {"ProfileDraftScreen", "ProfileDraftForm"},
+            {"ProfileDraftScreen", "ProfileDraftForm", "IdentitySheet"},
         )
         self.assertEqual(
             ANDROID_DECLARATION.findall(source),
@@ -119,7 +121,7 @@ private fun ProfileDraftForm() {}
         self.assertEqual(
             surfaces - {name for name, _ in declarations} - {"MainScreen"},
             set(),
-            "Android screens, forms and dialogs need a prototype key",
+            "Android screens, forms, dialogs and sheets need a prototype key",
         )
         required = {
             ("ChatScreen", "chat"),

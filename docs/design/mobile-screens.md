@@ -109,7 +109,7 @@ use their corresponding reference states. Device disconnect uses `devices-confir
 `profile-share-sent` to open it after sending. The chat sticker picker uses `sticker-picker-ready`. Saved packs use `stickers-ready` and `stickers-remove-dialog`. The Android prototype screenshot
 suite includes these states and the biometric, cache, photo and profile-sharing states.
 Removing a profile photo uses the `photo-remove-dialog` confirmation state.
-The key check discovers Android functions named with a `Screen`, `Form` or `Dialog` suffix.
+The key check discovers Android functions named with a `Screen`, `Form`, `Dialog` or `Sheet` suffix.
 Review and remove obsolete inventory entries when deleting their Android functions.
 The root navigation host delegates to the individual screens. Settings panes declare their own keys, including identities, blocked profiles, passed profiles
 and received views.
