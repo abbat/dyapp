@@ -126,6 +126,8 @@ private fun ProfileDraftForm() {}
             ("WizardNetworkPage", "wizard-network"),
             ("WizardIdentity", "wizard-identity"),
             ("IdentityLoading", "identity-loading"),
+            ("PickerList", "picker"),
+            ("RecoveryDetails", "recovery"),
             ("IdentityDurabilityNotice", "identity-durability-dialog"),
             ("ChatsScreen", "chats"),
             ("SearchScreen", "search"),

@@ -84,6 +84,7 @@ internal fun StartColumn(shown: Shown, slots: Slots, act: (() -> Opened) -> Unit
 }
 
 @Composable
+@PrototypeKey("recovery")
 private fun RecoveryDetails(opened: Opened.Recovery) {
     ErrorNotice(
         reasonText(opened.reason),
@@ -99,6 +100,7 @@ private fun RecoveryDetails(opened: Opened.Recovery) {
 }
 
 @Composable
+@PrototypeKey("picker")
 private fun PickerList(entries: List<Opened>, slots: Slots, act: (() -> Opened) -> Unit) {
     Text(stringResource(R.string.picker_intro), color = MaterialTheme.colorScheme.onSurfaceVariant)
     Column(Modifier.testTag("identities")) {
