@@ -100,6 +100,20 @@ extension ChatsUITests {
         let save = reveal(app.buttons["media-cache-save"], in: app, fullyVisible: true)
         guard ready(save) else { return }
         save.tap()
+        checkBudgetSaved(app, target: target, confirm: confirm)
+
+        checkClear(app, language: language, cancel: cancel, confirm: confirm)
+
+        app.terminate()
+        XCTAssertTrue(app.wait(for: .notRunning, timeout: 10))
+        app.launch()
+        openMediaCacheSettings(app)
+        let reopened = reveal(app.textFields["media-cache-budget"], in: app, fullyVisible: true)
+        guard ready(reopened) else { return }
+        XCTAssertEqual(reopened.value as? String, target)
+    }
+
+    private func checkBudgetSaved(_ app: XCUIApplication, target: String, confirm: String) {
         let limit = reveal(
             app.staticTexts["media-cache-saved-limit"], in: app, above: true
         )
@@ -109,7 +123,7 @@ extension ChatsUITests {
         )
         let outcome = XCTNSPredicateExpectation(
             predicate: NSPredicate { _, _ in
-                app.alerts.firstMatch.exists || (limit.label.contains("\(target) MiB."))
+                app.alerts.firstMatch.exists || limit.label.contains("\(target) MiB.")
             },
             object: app
         )
@@ -122,16 +136,6 @@ extension ChatsUITests {
             confirmBudget.tap()
         }
         XCTAssertEqual(XCTWaiter.wait(for: [saved], timeout: 15), .completed, app.debugDescription)
-
-        checkClear(app, language: language, cancel: cancel, confirm: confirm)
-
-        app.terminate()
-        XCTAssertTrue(app.wait(for: .notRunning, timeout: 10))
-        app.launch()
-        openMediaCacheSettings(app)
-        let reopened = reveal(app.textFields["media-cache-budget"], in: app, fullyVisible: true)
-        guard ready(reopened) else { return }
-        XCTAssertEqual(reopened.value as? String, target)
     }
 
     private func capturePhotoDownloadPolicy(
