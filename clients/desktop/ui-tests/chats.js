@@ -145,7 +145,12 @@ const peerSteps = {
     }
   },
   'chat-first': async (peer) => {
-    await liveFound(peer);
+    await openArea('search-area');
+    const [found] = await appBindings.withPlaces([
+      await appBindings.invoke('shared_profile', { peerId: peer }),
+    ]);
+    if (found.peerId !== peer) throw new Error('Opened the wrong peer profile');
+    appBindings.openFound(found, document.getElementById('run-search'));
     document.getElementById('view-message').click();
     await Promise.all([appApi.chatOpened, appApi.chatsDone]);
     liveState('none');

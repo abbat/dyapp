@@ -2999,7 +2999,9 @@ Release acceptance waits for every iOS shard on the tag.
 
 The shared native desktop peer flow uses two live identities. When opening a peer from verified
 search, the smoke follows the available pages and starts a fresh search when a completed sample
-omits the peer. It uses a 30-second lookup deadline and reports the final search status or error. The recipient opens the incoming
+omits the peer. It uses a 30-second lookup deadline and reports the final search status or error.
+The first-message checks load the known peer through signed direct profile lookup before opening
+the production profile and chat UI. The recipient opens the incoming
 like from Liked You, likes back, checks the visible match, and opens an enabled chat composer
 from the matched profile. This flow runs on Linux, Windows and macOS.
 

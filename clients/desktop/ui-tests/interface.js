@@ -262,6 +262,9 @@ const appBindings = {
   get openFound() {
     return searchModule.openFound;
   },
+  get withPlaces() {
+    return searchModule.withPlaces;
+  },
   get openPublishDialog() {
     return appModule.openPublishDialog;
   },
