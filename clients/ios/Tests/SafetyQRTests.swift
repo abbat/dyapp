@@ -48,10 +48,12 @@ final class SafetyQRTests: XCTestCase {
     @available(iOS 17.0, *)
     private func scanDiagnostics(_ generated: CGImage, png: Data, expected: Data) -> String {
         let direct = barcodeDiagnostics(generated, expected: expected)
+        let control = Data(repeating: 65, count: expected.count)
+        let ascii = safetyQRImage(control).map { barcodeDiagnostics($0, expected: control) }
         do {
             let prepared = try PhotoPrep.decoded(png, purpose: .chat)
             let decoded = barcodeDiagnostics(prepared, expected: expected)
-            return "Generated: \(direct), prepared PNG: \(decoded)"
+            return "Generated: \(direct), prepared PNG: \(decoded), ASCII: \(ascii ?? "no image")"
         } catch {
             return "Generated: \(direct); PNG preparation failed: \(error)"
         }
