@@ -85,6 +85,7 @@ class AndroidPrototypeKeys(unittest.TestCase):
                 ("MediaCacheDialog", "media-cache-confirm"),
                 ("ChatPhotoDraftDialog", "chat-photo-draft"),
                 ("ProfileShareDialog", "profile-share-dialog"),
+                ("StickerPickerDialog", "sticker-picker-ready"),
             },
             declarations,
         )

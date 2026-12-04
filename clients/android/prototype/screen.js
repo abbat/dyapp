@@ -3,22 +3,21 @@ const query = new URLSearchParams(location.search);
 const screen = location.hash.slice(1) || 'profile';
 const lang = query.get('lang') === 'ru' ? 'ru' : 'en';
 const t = STRINGS[lang];
-const shown =
-  screen === 'chat-photo-draft'
-    ? 'chat'
-    : screen === 'media-cache-confirm'
-      ? 'settings-photos'
-      : screen.startsWith('search-recovery-')
-        ? 'profile-hidden'
-        : screen.startsWith('update-notice-permission-')
-          ? 'settings-about'
-          : screen.startsWith('update-notice-')
-            ? 'profile'
-            : /^(devices|owner)-/.test(screen)
-              ? 'settings-devices'
-              : screen === 'identity-durability-dialog'
-                ? 'profile'
-                : screen;
+const shown = ['chat-photo-draft', 'sticker-picker-ready'].includes(screen)
+  ? 'chat'
+  : screen === 'media-cache-confirm'
+    ? 'settings-photos'
+    : screen.startsWith('search-recovery-')
+      ? 'profile-hidden'
+      : screen.startsWith('update-notice-permission-')
+        ? 'settings-about'
+        : screen.startsWith('update-notice-')
+          ? 'profile'
+          : /^(devices|owner)-/.test(screen)
+            ? 'settings-devices'
+            : screen === 'identity-durability-dialog'
+              ? 'profile'
+              : screen;
 const base = screen.startsWith('profile-share-') ? 'profile-view' : shown;
 const has = (el, name) =>
   el.dataset[name].split(' ').some((state) => state === screen || state === base);

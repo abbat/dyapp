@@ -499,6 +499,7 @@ search providers asked: 0 of 3</pre>
       </div>
       <p class="caption" style="padding:0 16px" data-on="chat-first" data-t="chat.first.wait"></p>
       <div class="composer">
+        <button type="button" class="btn text" data-on="chat" data-go="sticker-picker-ready" data-t="stickers.title"></button>
         <textarea id="chat-input" rows="1" data-tp="chat.placeholder" data-disabled="chat-first chat-closed"></textarea>
         <!-- The sample box is empty, so Send is off everywhere; typing turns it on. -->
         <button type="button" class="icon-btn send" id="chat-send" data-ta="chat.send" disabled><svg aria-hidden="true" class="icon"><use href="#i-send"/></svg></button>
@@ -953,6 +954,14 @@ search providers asked: 0 of 3</pre>
       <button type="button" class="btn text" data-go="profile-view" data-t="action.cancel"></button>
       <button type="button" class="btn filled" data-on="profile-share-sent" data-go="chat" data-t="view.message"></button>
     </div>
+  </div>
+</div>
+
+<div class="scrim" data-on="sticker-picker-ready">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="android-sticker-picker-title">
+    <h2 id="android-sticker-picker-title" data-t="stickers.title"></h2>
+    <button type="button" class="btn" data-go="chat" aria-label="😺">😺</button>
+    <button type="button" class="btn text" data-go="chat" data-t="action.cancel"></button>
   </div>
 </div>
 

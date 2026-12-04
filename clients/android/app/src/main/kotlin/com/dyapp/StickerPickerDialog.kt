@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 
 @Composable
+@PrototypeKey("sticker-picker-ready")
 internal fun StickerPickerDialog(state: StickerPickerPresentation, actions: StickerPickerActions) {
     AlertDialog(
         onDismissRequest = actions::close,
