@@ -39,7 +39,7 @@
       </div>
     </div>
   </main>
-  <main id="setup" class="page" hidden>
+  <main id="setup" data-prototype-key="wizard-identity" class="page" hidden>
     <div class="card">
       <div id="setup-step" class="steps" data-i18n="setup.step1"></div>
       <h1 data-i18n="setup.title"></h1>
@@ -61,7 +61,7 @@
       </div>
     </div>
   </main>
-  <main id="picker" class="page" hidden>
+  <main id="picker" data-prototype-key="picker" class="page" hidden>
     <div class="card">
       <h1 data-i18n="status.pick"></h1>
       <div id="identities"></div>
@@ -71,7 +71,7 @@
       </div>
     </div>
   </main>
-  <main id="recovery" class="page" hidden>
+  <main id="recovery" data-prototype-key="recovery" class="page" hidden>
     <div class="card">
       <h1 data-i18n="status.recovery"></h1>
       <div class="notice error" role="alert"><p id="recovery-reason"></p>
@@ -91,7 +91,7 @@
     </div>
   </main>
   <!-- Step 2 borrows the Peer ID and the Network form from the shell while it shows. -->
-  <main id="link" class="page" hidden>
+  <main id="link" data-prototype-key="link-show" class="page" hidden>
     <div class="card">
       <div id="link-wait">
         <h1 data-i18n="link.steps"></h1>
@@ -120,7 +120,7 @@
       </div>
     </div>
   </main>
-  <main id="wizard-network" class="page" hidden>
+  <main id="wizard-network" data-prototype-key="wizard-network" class="page" hidden>
     <div class="card">
       <div id="wizard-step" class="steps" data-i18n="setup.step2"></div>
       <div id="wizard-link-step" class="steps" data-i18n="link.steps" hidden></div>

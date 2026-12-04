@@ -21,6 +21,11 @@ class PrototypeKeys(HTMLParser):
         self.states.update((attributes.get("data-on") or "").split())
         if (
             tag in {"section", "form", "dialog"}
+            or (
+                tag == "main"
+                and "page" in (attributes.get("class") or "").split()
+                and attributes.get("id") != "boot"
+            )
             or "data-prototype-key" in attributes
         ):
             surface = attributes.get("id") or f"<{tag}>"
