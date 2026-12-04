@@ -29,7 +29,8 @@ def swift_test_exists(directory: Path, suite: str, method: str) -> bool:
         contents = source.read_text(encoding="utf-8")
         # XCTest uses the class name even when the method is in an extension file.
         for block in re.split(r"(?m)^(?=(?:final )?class |extension )", contents):
-            owner = re.match(rf"(?:final )?(?:class|extension) {suite}\b", block)
+            pattern = rf"(?:final )?(?:class|extension) {suite}\b"
+            owner = re.match(pattern, block)
             if owner and re.search(rf"\bfunc {method}\(", block):
                 return True
     return False
@@ -68,7 +69,10 @@ def mapping_errors(table: str) -> list[str]:
                 errors.append(f"{journey}: missing {suffix} mapping")
                 continue
             suite, method = symbol.groups()
-            if not native_test_exists(directory, suffix, keyword, suite, method):
+            exists = native_test_exists(
+                directory, suffix, keyword, suite, method
+            )
+            if not exists:
                 errors.append(
                     f"{journey}: unknown native test {suite}.{method}"
                 )
