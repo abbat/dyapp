@@ -13,6 +13,7 @@ SOURCES = (
 
 
 REQUIRED_JOURNEYS = {
+    "Save a received sticker pack and send a sticker back",
     "Publish a profile and receive signed readback",
     "Find a verified profile through the local node",
     "Return an incoming like and open the matched chat",

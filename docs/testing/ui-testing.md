@@ -2966,6 +2966,7 @@ for the exposed value to change.
 | Edit and delete a sent message and observe the change on the peer | `TwoPeerChatTests.aMatchFromLikedYouOpensTheChatWhereEditDeleteAndBlockReachThePeer` | `ChatsUITests.testPeerRequestRepliesEditsClearsAndBlocks` | `desktop-smoke.py` runs `chat-open` and `chat-clear` |
 | Open a first-message request and deliver a reply to the sender | `TwoPeerChatTests.aRequestOpensFromItsRowAndTheReplyReachesThePeer` | `ChatsUITests.testPeerRequestRepliesEditsClearsAndBlocks` | `desktop-smoke.py` runs `chat-first`, `chat-reply` and `chat-open` |
 | Keep identity hidden at startup until the correct PIN is entered | `AppLockUITests.configuredLockHidesIdentityUntilTheRightPin` | `AppLockUITests.testPinLocksEveryStart` | Excluded. App lock is a mobile-only feature. |
+| Save a received sticker pack and send a sticker back | `NativeStickerPackUiTests.receivedPackCanBeSavedAndResentFromThePicker` | `ChatStickerUITests.testReceivedStickerPackCanBeSavedAndSentBack` | `desktop-smoke.py` runs `sticker-send`, `sticker-request`, `sticker-answer` and `sticker-reply-seen` |
 
 `make quality` checks for missing or duplicate required journeys and verifies references to
 test methods and desktop smoke steps. Mobile-only journeys state a desktop exclusion. Use the [native suite reports](#native-ci-suites-ios-macos-windows)
