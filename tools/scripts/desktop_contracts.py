@@ -52,6 +52,18 @@ class NativeSmoke(Protocol):
         """Exercise the localized Windows sticker collection."""
         ...
 
+    def forward_exchange(
+        self,
+        case: CaseRunner,
+        reports: Path,
+        seed: str,
+        source: tuple[str | Path, str],
+        forwarder: tuple[str | Path, str],
+        file: Sequence[str],
+    ) -> None:
+        """Verify forwarding between two open conversations."""
+        ...
+
     def sticker_exchange(
         self,
         case: CaseRunner,

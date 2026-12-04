@@ -13,6 +13,7 @@ SOURCES = (
 
 
 REQUIRED_JOURNEYS = {
+    "Forward a received message into a separate conversation",
     "Save a received sticker pack and send a sticker back",
     "Publish a profile and receive signed readback",
     "Find a verified profile through the local node",
@@ -26,8 +27,9 @@ REQUIRED_JOURNEYS = {
 def mapping_errors(table: str) -> list[str]:
     errors = []
     seen: set[str] = set()
-    runner = (ROOT / "tests/scripts/desktop-smoke.py").read_text(
-        encoding="utf-8"
+    runner = "\n".join(
+        (ROOT / "tests/scripts" / name).read_text(encoding="utf-8")
+        for name in ("desktop-smoke.py", "desktop_smoke_native.py")
     )
     for row in table.splitlines()[2:]:
         journey, android, ios, desktop = [

@@ -87,6 +87,39 @@ def russian_sticker_packs(case: dc.CaseRunner, reports: Path) -> None:
                     raise RuntimeError("Russian sticker identity changed")
 
 
+def forward_exchange(
+    case: dc.CaseRunner,
+    reports: Path,
+    seed: str,
+    source: tuple[str | Path, str],
+    forwarder: tuple[str | Path, str],
+    file: Sequence[str],
+) -> None:
+    target = Path(tempfile.mkdtemp(prefix="forward-peer-", dir=reports))
+    target_id = case("forward-create", file, target)
+    if not target_id or target_id in {source[1], forwarder[1]}:
+        raise RuntimeError("forwarding requires a distinct destination identity")
+    case("forward-connect", [*file, f"--ui-test-step=connect:{seed}"], target)
+    case(
+        "forward-publish",
+        [*file, "--ui-test-step=profile-publish-photo"],
+        target,
+        timeout=180,
+    )
+    for root, peer, step in (
+        (target, forwarder[1], "chat-first"),
+        (source[0], target_id, "chat-reply"),
+        (source[0], source[1], "forward-send"),
+        (target, forwarder[1], "forward-received"),
+    ):
+        case(
+            f"peers-{step}",
+            [*file, f"--ui-test-step=peer:{step}:{peer}"],
+            root,
+            timeout=180,
+        )
+
+
 def sticker_exchange(
     case: dc.CaseRunner,
     sender: tuple[str | Path, str],

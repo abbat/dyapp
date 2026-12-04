@@ -168,6 +168,49 @@ const peerSteps = {
       throw new Error('the reply did not move the row');
     }
   },
+  'forward-send': async (peer) => {
+    await liveChats(
+      () =>
+        liveRow('chat-list', peer) &&
+        [...document.querySelectorAll('#chat-list [data-peer-id]')].some(
+          (row) => row.dataset.peerId !== peer && row.textContent.includes('reply text'),
+        ),
+      'both forwarding conversations',
+    );
+    await liveOpen(liveRow('chat-list', peer));
+    const source = [...appBindings.chatMessages.querySelectorAll('.msg')].find((item) =>
+      item.textContent.includes('reply text'),
+    );
+    const action = [...(source?.querySelectorAll('button') ?? [])].find(
+      (button) => button.textContent === appApi.strings['chats.forward'],
+    );
+    if (!action) throw new Error('Received reply has no Forward action');
+    action.click();
+    const { forwardDialog, forwardSelect, forwardConfirm } = appBindings;
+    if (!forwardDialog.open || forwardSelect.options.length !== 1 || forwardConfirm.disabled) {
+      throw new Error('Forward picker did not offer the independent open chat');
+    }
+    const target = forwardSelect.value;
+    forwardConfirm.click();
+    await appApi.chatForwarded;
+    if (forwardDialog.open || appBindings.activeChat?.peerId !== target) {
+      throw new Error('Forward did not commit and open the destination chat');
+    }
+  },
+  'forward-received': async (peer) => {
+    await openArea('chats-area');
+    await livePoll(async () => {
+      await appApi.showChats();
+      const history = await appBindings.invoke('chat_history', { peerId: peer });
+      return history.messages.some(
+        (message) => message.author === peer && message.forwarded && message.text === 'reply text',
+      );
+    }, 'forwarded reply from the authenticated forwarder');
+    await liveOpen(liveRow('chat-list', peer));
+    if (!appBindings.chatMessages.textContent.includes(appApi.strings['chats.forwarded'])) {
+      throw new Error('Received forward is missing its label');
+    }
+  },
   'profile-view-send': async (peer) => {
     const privacy = await appBindings.invoke('privacy_settings');
     await appBindings.invoke('set_privacy', { privacy: { ...privacy, sendViews: true } });

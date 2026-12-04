@@ -523,6 +523,9 @@ const appApi = {
   get chatDeleted() {
     return chatsUiModule.controller.chatDeleted;
   },
+  get chatForwarded() {
+    return chatsUiModule.controller.chatForwarded;
+  },
   get chatEdited() {
     return chatsUiModule.controller.chatEdited;
   },

@@ -669,7 +669,6 @@ class DesktopSmoke:
             )
         check_profile_readback(node, seed, other_peer, env, peer_root)
         check_profile_readback(node, seed, peer_id, env, storage)
-        # Each step relaunches one of two identities on the same node.
         alice, bob = (profile, other_peer), (peer_root, peer_id)
         for (root, peer), step in (
             (alice, "photo-seen"),
@@ -709,7 +708,8 @@ class DesktopSmoke:
             if step == "sticker-answer":
                 native.sticker_exchange(self.case, alice, bob, file)
                 continue
-            # The step fails unless the click brings the window back.
+            if step == "catch-up":
+                native.forward_exchange(self.case, self.reports, seed, alice, bob, file)
             with (
                 self.fake_tray("click", root, "fake-notify.py")
                 if step == "notice-click"
