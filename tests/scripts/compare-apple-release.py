@@ -1,4 +1,4 @@
-"""Compare two native CI Apple release builds and report changed ZIP members."""
+"""Compare native Apple release builds and report changed ZIP members."""
 
 import argparse
 import hashlib

@@ -1,4 +1,4 @@
-"""Produce Apple release packages without Developer ID signing in approved native CI."""
+"""Produce Apple release packages in native CI without Developer ID."""
 
 from __future__ import annotations
 
