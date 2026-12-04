@@ -24,9 +24,14 @@ func announceForegroundPresence(_ identity: ChatIdentity) async {
     let admission = PresenceAdmission()
     await withTaskCancellationHandler {
         await ForegroundChatIO.perform {
-            _ = try? RustBridge.withChats(identity) { session in
+            do {
                 try admission.check()
-                return try session.announcePresence()
+                try RustBridge.withChats(identity) { session in
+                    try admission.check()
+                    _ = try session.announcePresence()
+                }
+            } catch {
+                // Activity is best effort. A later foreground opening can try again.
             }
         }
     } onCancel: {

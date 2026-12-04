@@ -10,8 +10,8 @@ expiry. The desktop sends it and shows the mark. Android shows received marks in
 chat heading, refreshing after mailbox passes and hiding marks after a failed read or identity
 change. iOS uses the same shared projection in its chat list and open chat heading, and clears
 marks on read failure or identity replacement. The unlocked iOS root announces activity when its
-scene becomes active or a connected identity opens. Cancellation is checked after the native
-session opens, before staging. iOS Settings exposes the same identity-scoped audience. A failed
+scene becomes active or a connected identity opens. Cancellation is checked before opening the
+native session and again before staging. iOS Settings exposes the same identity-scoped audience. A failed
 read or save requires a fresh read before another change. The native iOS chats suite checks that
 changing the audience to Nobody persists across a process restart and observes a live matched
 peer’s activity in the open chat heading. The test returns the app to the foreground and waits
