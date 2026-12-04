@@ -2,6 +2,7 @@ package com.dyapp
 
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -29,7 +30,9 @@ class NativeReceivedViewsUiTests {
             TestPeer("received-view-ui").use { sender ->
                 deliverView(owner, sender)
                 compose.openSettingsPane("settings-privacy", "settings-views")
-                compose.awaitNode(hasTestTag("received-view-open-1")).performScrollTo().performClick()
+                compose.awaitNode(hasTestTag("received-view-open-1") and isEnabled())
+                    .performScrollTo()
+                    .performClick()
                 compose.awaitNode(hasTestTag("view-peer"))
                     .assertTextEquals(compose.activity.getString(R.string.search_peer, sender.peerId))
                 assertFalse(RustBridge.withChats(owner) { it.profileViewsEnabled() })
