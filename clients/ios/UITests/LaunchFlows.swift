@@ -40,6 +40,22 @@ extension LaunchTests {
         app.terminate()
     }
 
+    func testLanguageOpensSystemSettings() {
+        let app = unlockedApp()
+        app.launch()
+        defer { app.terminate() }
+        createIdentity(app)
+        let settings = app.buttons["settings-open"]
+        guard ready(settings) else { return }
+        settings.tap()
+        let language = reveal(app.buttons["settings-language"], in: app, fullyVisible: true)
+        guard ready(language) else { return }
+        language.tap()
+
+        let systemSettings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        XCTAssertTrue(systemSettings.wait(for: .runningForeground, timeout: 15))
+    }
+
     func testAppearancePersistsAcrossRelaunchInEnglish() {
         checkAppearance(language: "en", dark: "Dark", light: "Light", system: "Follow the system")
     }

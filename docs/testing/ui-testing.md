@@ -2990,6 +2990,9 @@ practices have their own acceptance checks and do not require a client UI journe
 
 ## Native CI suites (iOS, macOS, Windows)
 
+`LaunchTests.testLanguageOpensSystemSettings` checks that the Language action hands off to iOS
+Settings. Verification of a change made in the system language picker requires a separate run.
+
 The `native - ios unit` job runs `DYAppTests` from the shared simulator build.
 The main iOS job skips that target and keeps its existing UI deadline.
 Release acceptance waits for every iOS shard on the tag.
