@@ -80,7 +80,7 @@ struct PresenceAudienceSection: View {
     var body: some View {
         Section {
             if let enabled {
-                Picker("presence.title", selection: Binding(get: { enabled }, set: save)) {
+                Picker("presence.title", selection: Binding(get: { enabled }, set: { save($0) })) {
                     Text("presence.matches").tag(true)
                     Text("presence.nobody").tag(false)
                 }
