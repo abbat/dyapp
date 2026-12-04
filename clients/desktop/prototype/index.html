@@ -32,7 +32,7 @@
   <symbol id="i-photo-remove" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
 </svg>
 
-<main class="page" data-on="boot"><div class="card"><h1 data-t="app.name"></h1><p class="muted" data-t="status.loading"></p></div></main>
+<main class="page" data-on="boot boot-storage-error"><div class="card"><h1 data-t="app.name"></h1><p class="muted" data-on="boot" data-t="status.loading"></p><p class="notice error" role="alert" data-on="boot-storage-error" data-t="storage.error"></p><div class="actions" data-on="boot-storage-error"><a class="btn primary" href="#boot" data-t="recovery.retry">Retry</a></div></div></main>
 <main class="page" data-on="wizard-identity revoked-dialog">
   <div class="card">
     <div class="steps" data-t="wizard.step1"></div>

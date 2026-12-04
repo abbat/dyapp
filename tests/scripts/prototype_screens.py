@@ -2,6 +2,7 @@
 
 DESKTOP = [
     "boot",
+    "boot-storage-error",
     "wizard-identity",
     "wizard-network",
     "picker",
