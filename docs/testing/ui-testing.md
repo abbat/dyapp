@@ -2995,9 +2995,14 @@ Settings. Verification of a change made in the system language picker requires a
 
 The `native - ios unit` job runs `DYAppTests` from the shared simulator build.
 The main iOS job skips that target and keeps its existing UI deadline.
-Release acceptance waits for every iOS shard on the tag. Safety QR failures report Vision results
-for the rendered code, prepared PNG, ASCII fixture and independent Core Image encoder control.
-All four inputs use the production Vision handler, simulator CPU selection and revision fallback.
+Release acceptance waits for every iOS shard on the tag. Safety QR scanning decodes the single
+Byte-mode segment from the Vision `CIQRCodeDescriptor` error-corrected payload, using its symbol
+version for the count width; `payloadData` is only an exact-match fallback when no descriptor exists.
+Failures distinguish nil, empty and populated Vision payloads and report descriptor, version, stream
+and decoded sizes for the rendered code, prepared PNG, ASCII fixture and independent Core Image
+ASCII and binary controls. All inputs use the production Vision handler, simulator CPU selection and
+revision fallback. Fixed parser vectors cover both count widths, padding, truncation, unsupported
+modes and additional segments.
 
 The shared native desktop peer flow uses two live identities. When opening a peer from verified
 search, the smoke follows the available pages and starts a fresh search when a completed sample

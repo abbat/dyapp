@@ -177,7 +177,59 @@ struct SafetyNumberSheet: View {
     nonisolated func safetyQRMatches(_ data: Data, expected: Data) -> Bool {
         guard let image = try? PhotoPrep.decoded(data, purpose: .chat) else { return false }
         guard let observed = try? safetyQRObservations(in: image) else { return false }
-        return observed.count == 1 && observed.first?.payloadData == expected
+        return observed.count == 1
+            && observed.first.flatMap { safetyQRDecodedPayload($0) } == expected
+    }
+
+    @available(iOS 17.0, *)
+    nonisolated func safetyQRDecodedPayload(_ observation: VNBarcodeObservation) -> Data? {
+        guard let descriptor = observation.barcodeDescriptor as? CIQRCodeDescriptor else {
+            return observation.payloadData
+        }
+        return decodeSafetyQRByteStream(
+            descriptor.errorCorrectedPayload, symbolVersion: descriptor.symbolVersion)
+    }
+
+    func decodeSafetyQRByteStream(_ data: Data, symbolVersion: Int) -> Data? {
+        guard (1...40).contains(symbolVersion) else { return nil }
+        var stream = SafetyQRBitStream(data: data)
+        let countBits = symbolVersion > 9 ? 16 : 8
+        guard stream.readBits(4) == 0x4,
+            let count = stream.readBits(countBits), count > 0,
+            let decoded = stream.readBytes(count),
+            stream.readBits(4) == 0
+        else { return nil }
+        return decoded
+    }
+
+    private struct SafetyQRBitStream {
+        let data: Data
+        var bitOffset = 0
+
+        var bitsRemaining: Int { data.count * 8 - bitOffset }
+
+        mutating func readBits(_ count: Int) -> Int? {
+            guard count > 0, bitsRemaining >= count else { return nil }
+            var value = 0
+            for _ in 0..<count {
+                let index = data.index(data.startIndex, offsetBy: bitOffset / 8)
+                let bit = (data[index] >> (7 - bitOffset % 8)) & 1
+                value = (value << 1) | Int(bit)
+                bitOffset += 1
+            }
+            return value
+        }
+
+        mutating func readBytes(_ count: Int) -> Data? {
+            guard count <= bitsRemaining / 8 else { return nil }
+            var decoded = Data()
+            decoded.reserveCapacity(count)
+            for _ in 0..<count {
+                guard let byte = readBits(8) else { return nil }
+                decoded.append(UInt8(byte))
+            }
+            return decoded
+        }
     }
 
     @available(iOS 17.0, *)
