@@ -76,7 +76,9 @@ class NativeStickerPackUiTests {
         compose.awaitNode(hasTestTag("chat-sticker-status") and hasText(unavailable))
         compose.onNodeWithTag("chat-sticker-image").assertDoesNotExist()
         val fallback = compose.activity.getString(
-            R.string.chat_sticker_fallback, "\uD83D\uDE3A", "Android native cats"
+            R.string.chat_sticker_fallback,
+            "\uD83D\uDE3A",
+            "Android native cats"
         )
         compose.awaitNode(hasText(fallback))
         clickEnabled("sticker-pack-REQUEST")
