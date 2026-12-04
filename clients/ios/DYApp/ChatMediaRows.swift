@@ -54,9 +54,6 @@ struct ChatStickerRow: View {
             Text("delete.text")
         }
         .task(id: network.metered) {
-            #if DEBUG
-                if ChatTestPeer.pausesStickerResponse { return }
-            #endif
             await load(manually: false)
         }
         .task(id: manual) { if manual { await load(manually: true) } }

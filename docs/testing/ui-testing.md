@@ -2979,7 +2979,9 @@ for the exposed value to change.
 test methods and desktop smoke steps. Mobile-only journeys state a desktop exclusion. Use the [native suite reports](#native-ci-suites-ios-macos-windows)
 to verify execution.
 Android and iOS parity and the desktop redesign use the same product journeys where the
-feature exists on each platform. The macOS Tauri migration uses the desktop smoke column.
+feature exists on each platform. The Android and iOS sticker journeys simulate a metered network to
+exercise explicit loading after the peer’s blob expires. The macOS Tauri migration uses the desktop
+smoke column.
 Bootstrap-node operation, account-free release packaging, operator manuals and repository
 practices have their own acceptance checks and do not require a client UI journey.
 
