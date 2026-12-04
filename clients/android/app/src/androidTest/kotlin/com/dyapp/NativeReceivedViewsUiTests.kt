@@ -35,6 +35,7 @@ class NativeReceivedViewsUiTests {
                     .performClick()
                 compose.awaitNode(hasTestTag("view-peer"))
                     .assertTextEquals(compose.activity.getString(R.string.search_peer, sender.peerId))
+                compose.awaitNode(hasTestTag("view-fields"))
                 assertFalse(RustBridge.withChats(owner) { it.profileViewsEnabled() })
             }
         } finally {
