@@ -104,7 +104,7 @@
                     _ = try session.submitText(peerId: peer, text: "Sticker media expired")
                 }
             }
-            if pausesStickerResponse, stickerResume.wait(timeout: .now() + 150) == .timedOut {
+            if pausesStickerResponse, await waitForStickerResume() == false {
                 throw CocoaError(.fileReadNoSuchFile)
             }
             try retrying("returned sticker receipt") {
@@ -117,6 +117,15 @@
             }
             try retrying("returned sticker acknowledgement") {
                 _ = try session.submitText(peerId: peer, text: "Sticker received by peer")
+            }
+        }
+
+        private static func waitForStickerResume() async -> Bool {
+            await withCheckedContinuation { continuation in
+                DispatchQueue.global(qos: .userInitiated).async {
+                    let resumed = stickerResume.wait(timeout: .now() + 150) == .success
+                    continuation.resume(returning: resumed)
+                }
             }
         }
 

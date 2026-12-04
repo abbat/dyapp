@@ -2980,7 +2980,8 @@ test methods and desktop smoke steps. Mobile-only journeys state a desktop exclu
 to verify execution.
 Android and iOS parity and the desktop redesign use the same product journeys where the
 feature exists on each platform. The Android and iOS sticker journeys simulate a metered network to
-exercise explicit loading after the peer’s blob expires. The macOS Tauri migration uses the desktop
+exercise explicit loading after the peer’s blob expires. The iOS fixture waits for the test’s resume
+signal on a dispatch worker with a bounded deadline. The macOS Tauri migration uses the desktop
 smoke column.
 Bootstrap-node operation, account-free release packaging, operator manuals and repository
 practices have their own acceptance checks and do not require a client UI journey.
@@ -2991,7 +2992,8 @@ The `native - ios unit` job runs `DYAppTests` from the shared simulator build.
 The main iOS job skips that target and keeps its existing UI deadline.
 Release acceptance waits for every iOS shard on the tag.
 
-The shared native desktop peer flow uses two live identities. The recipient opens the incoming
+The shared native desktop peer flow uses two live identities. When opening a peer from verified
+search, the smoke follows the available result pages until it finds that peer. The recipient opens the incoming
 like from Liked You, likes back, checks the visible match, and opens an enabled chat composer
 from the matched profile. This flow runs on Linux, Windows and macOS.
 
