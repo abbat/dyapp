@@ -28,7 +28,7 @@ class NativeReceivedViewsUiTests {
             val owner = RustBridge.slots(context).open() as Opened.Ready
             TestPeer("received-view-ui").use { sender ->
                 deliverView(owner, sender)
-                compose.openSettingsPane("settings-views")
+                compose.openSettingsPane("settings-privacy", "settings-views")
                 compose.awaitNode(hasTestTag("received-view-open-1")).performScrollTo().performClick()
                 compose.awaitNode(hasTestTag("view-peer"))
                     .assertTextEquals(compose.activity.getString(R.string.search_peer, sender.peerId))
