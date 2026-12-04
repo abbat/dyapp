@@ -128,7 +128,9 @@ extension ChatsUITests {
             object: app
         )
         guard XCTWaiter.wait(for: [outcome], timeout: 15) == .completed else {
-            return XCTFail("Budget save produced neither confirmation nor readback: \(app.debugDescription)")
+            return XCTFail(
+                "Budget save produced neither confirmation nor readback: \(app.debugDescription)"
+            )
         }
         let confirmBudget = app.alerts.buttons[confirm]
         if app.alerts.firstMatch.exists {
