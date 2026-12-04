@@ -1,0 +1,45 @@
+// Show the screen named by the hash in the language named by ?lang=; nothing else.
+const screen = location.hash.slice(1) || 'profile';
+const requestedLanguage = new URLSearchParams(location.search).get('lang');
+const lang = ['ru', 'en-XA'].includes(requestedLanguage) ? requestedLanguage : 'en';
+const t = lang === 'en-XA'
+  ? Object.fromEntries(Object.entries(STRINGS.en).map(([key, value]) => [key, window.expandPrototypeText(value)]))
+  : STRINGS[lang];
+window.strings = t;
+const shownScreen = ['chat-draft', 'chat-edit-dialog'].includes(screen) || screen.startsWith('sticker-picker-')
+  || screen.startsWith('chat-sticker-') ? 'chat'
+  : screen.startsWith('profile-recovery-') ? 'profile-hidden' : screen === 'profile-goal-dialog' ? 'profile' : screen;
+const has = (el, name) => el.dataset[name].split(' ').some((state) => state === shownScreen || state === screen);
+document.documentElement.lang = lang;
+document.documentElement.dataset.screen = screen;
+document.documentElement.dataset.theme = screen === 'profile-dark' ? 'dark'
+  : new URLSearchParams(location.search).get('theme') || 'light';
+document.documentElement.dataset.textScale = new URLSearchParams(location.search).get('textScale') || '100';
+for (const el of document.querySelectorAll('[data-on]')) el.hidden = !has(el, 'on');
+for (const el of document.querySelectorAll('[data-off]')) el.hidden = has(el, 'off');
+for (const el of document.querySelectorAll('[data-current]'))
+  if (has(el, 'current')) el.setAttribute('aria-current', 'page');
+for (const el of document.querySelectorAll('[data-disabled]')) el.disabled = has(el, 'disabled');
+for (const el of document.querySelectorAll('[data-checked]')) el.checked = has(el, 'checked');
+for (const el of document.querySelectorAll('[data-t]')) el.textContent = t[el.dataset.t] ?? `?${el.dataset.t}`;
+for (const el of document.querySelectorAll('[data-tv]')) el.value = t[el.dataset.tv];
+for (const el of document.querySelectorAll('[data-ta]')) el.setAttribute('aria-label', t[el.dataset.ta]);
+for (const el of document.querySelectorAll('[data-tp]')) el.placeholder = t[el.dataset.tp];
+for (const el of document.querySelectorAll('[data-tt]')) el.title = t[el.dataset.tt];
+const draft = document.getElementById('chat-input');
+const send = document.getElementById('chat-send');
+const updateSend = () => { send.hidden = !draft.value.trim(); send.disabled = draft.disabled || send.hidden; };
+if (screen === 'chat-draft') draft.value = t['chat.m1'];
+draft.addEventListener('input', updateSend);
+updateSend();
+document.getElementById('chat-stickers').addEventListener('click', () => { location.hash = 'sticker-picker-ready'; });
+for (const control of document.querySelectorAll('[role=switch]')) control.addEventListener('change', () => control.setAttribute('aria-checked', String(control.checked)));
+document.querySelectorAll('[data-on="chat-edit-dialog"] [data-go]').forEach((button) => {
+  button.addEventListener('click', () => { location.hash = button.dataset.go; });
+});
+window.addEventListener('hashchange', () => location.reload());
+document.title = `${t['app.name']} — ${screen}`;
+if (screen === 'device-send-error')
+  document.getElementById('device-code').value = document.getElementById('link-code').textContent;
+if (['stickers-remove-dialog', 'stickers-remove-unreadable'].includes(screen))
+  document.getElementById('sticker-remove-cancel').focus();

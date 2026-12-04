@@ -188,6 +188,9 @@ const STRINGS = {
     'rename.hint':
       'Only you see this name. It is shared with your linked devices when they synchronize. Leave it empty to remove it.',
     'rename.save': 'Save name',
+    'chats.editTitle': 'Edit message',
+    'chats.message': 'Message',
+    'chats.saveEdit': 'Save changes',
     'chat.clear': 'Clear chat',
     'chat.cleared': 'Chat cleared on this computer',
     'clear.title': 'Clear this chat?',
@@ -683,6 +686,9 @@ const STRINGS = {
     'rename.hint':
       'Это имя видите только вы. Оно передаётся вашим связанным устройствам при синхронизации. Оставьте поле пустым, чтобы убрать его.',
     'rename.save': 'Сохранить имя',
+    'chats.editTitle': 'Изменить сообщение',
+    'chats.message': 'Сообщение',
+    'chats.saveEdit': 'Сохранить изменения',
     'chat.clear': 'Очистить переписку',
     'chat.cleared': 'Переписка очищена на этом компьютере',
     'clear.title': 'Очистить переписку?',

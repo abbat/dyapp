@@ -99,8 +99,6 @@ class DesktopPrototypeKeys(unittest.TestCase):
         self.assertEqual(
             unresolved_keys(production, prototype),
             {
-                "chat-edit-dialog": "",
-                "chat-edit-form": "",
                 "link-review-dialog": "",
                 "photo-keep-dialog": "",
             },

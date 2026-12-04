@@ -2,7 +2,7 @@
 
 Desktop sections and dialogs with a reference state declare `data-prototype-key` in the production HTML.
 Each key names a state in `clients/desktop/prototype/index.html`. `make quality` rejects a
-production key whose reference state no longer exists and missing keys on sections, forms and dialogs. Link review, chat edit and photo retention
+production key whose reference state no longer exists and missing keys on sections, forms and dialogs. Link review and photo retention
 still need reference states.
 
 Control IDs and states for the [desktop shell](v0.0.1-client-screens.md#desktop-navigation).
