@@ -26,7 +26,7 @@
     "android.cache.saved.limit": {"arguments": {"limit": "string", "min": "string", "max": "string"}, "bindings": {"android": {"cache_saved_limit": {"limit": "%1$s", "min": "%2$s", "max": "%3$s"}}, "apple": {"cache.saved.limit": {"limit": "%1$@", "min": "%2$@", "max": "%3$@"}}}, "context": "Platform wording/context: android:cache_saved_limit"},
     "android.cache.title": {"arguments": {}, "bindings": {"android": {"cache_title": {}}, "apple": {"cache.title": {}}}, "context": "Platform wording/context: android:cache_title"},
     "android.cache.usage": {"arguments": {"bytes": "string"}, "bindings": {"android": {"cache_usage": {"bytes": "%1$s"}}, "apple": {"cache.usage": {"bytes": "%1$@"}}}, "context": "Platform wording/context: android:cache_usage"},
-    "android.chat.active.recently": {"arguments": {}, "bindings": {"android": {"chat_active_recently": {}}}, "context": "Platform wording/context: android:chat_active_recently"},
+    "android.chat.active.recently": {"arguments": {}, "bindings": {"android": {"chat_active_recently": {}}, "apple": {"chat.activeRecently": {}}}, "context": "Recent activity in the native chat list and heading"},
     "android.chat.clear.retry": {"arguments": {}, "bindings": {"android": {"chat_clear_retry": {}}}, "context": "Platform wording/context: android:chat_clear_retry"},
     "android.chat.clear.target.failed": {"arguments": {}, "bindings": {"android": {"chat_clear_target_failed": {}}}, "context": "Platform wording/context: android:chat_clear_target_failed"},
     "android.chat.forward.empty": {"arguments": {}, "bindings": {"android": {"chat_forward_empty": {}}, "apple": {"chat.forwardEmpty": {}}}, "context": "Platform wording/context: android:chat_forward_empty"},

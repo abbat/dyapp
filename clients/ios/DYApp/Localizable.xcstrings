@@ -369,6 +369,22 @@
         }
       }
     },
+    "chat.activeRecently": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active recently"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Недавно активен"
+          }
+        }
+      }
+    },
     "chat.block": {
       "localizations": {
         "en": {
@@ -1165,22 +1181,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ответьте взаимностью, чтобы симпатия стала взаимной."
-          }
-        }
-      }
-    },
-    "chat.activeRecently": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Active recently"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Недавно в сети"
           }
         }
       }
