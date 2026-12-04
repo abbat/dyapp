@@ -634,8 +634,7 @@ class DesktopSmoke:
         env: Mapping[str, str],
         storage: Path,
     ) -> tuple[Path, str]:
-        # Keep the first identity's removal flow intact while both
-        # published Peer IDs coexist on the loopback node.
+        # Keep the first identity's removal flow intact while both peers coexist.
         peer_root = Path(
             tempfile.mkdtemp(prefix="like-peer-", dir=self.reports)
         )
