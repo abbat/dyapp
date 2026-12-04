@@ -1,0 +1,89 @@
+package com.dyapp
+
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.assertArrayEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.RuleChain
+import uniffi.dyapp.ChatItem
+
+class NativeStickerPackUiTests {
+    private val compose = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule
+    val rules: RuleChain = RuleChain.outerRule(lockChoice(skipped = true)).around(compose)
+
+    @Test
+    fun receivedPackCanBeSavedAndResentFromThePicker() {
+        compose.skipNetworkEntry()
+        try {
+            compose.activateLocalNode()
+            compose.publishToReadback()
+            val instrumentation = InstrumentationRegistry.getInstrumentation()
+            val owner = RustBridge.slots(instrumentation.targetContext).open() as Opened.Ready
+            TestPeer("sticker-ui-sender").use { sender ->
+                NativeForwardConversations(owner).establish(sender, "Sticker pack invitation")
+                val archive = instrumentation.context.assets.open("sticker-pack.tar").use { it.readBytes() }
+                val pack = sender.session.importStickerPack(archive)
+                val frame = sender.session.savedStickerFrame(pack.packId, 0u)
+                sender.session.submitSavedSticker(owner.peerId, pack.packId, 0u)
+                openConversation(sender)
+                requestPack(sender)
+                resend(pack.packId)
+                val received = awaitReply(sender, owner.peerId)
+                assertArrayEquals(pack.packId, received.sticker.packId)
+                assertArrayEquals(frame.sha256, received.sticker.sha256)
+            }
+        } finally {
+            forgetNetworks()
+        }
+    }
+
+    private fun openConversation(sender: TestPeer) {
+        compose.activityRule.scenario.recreate()
+        compose.awaitNode(hasTestTag("nav-chats")).performClick()
+        val row = hasText(shortPeerId(sender.peerId)) and hasAnyAncestor(hasTestTag("chat-list"))
+        compose.awaitNode(row).performScrollTo().performClick()
+        compose.awaitOpenChatSnapshot()
+    }
+
+    private fun requestPack(sender: TestPeer) {
+        clickEnabled("sticker-pack-REQUEST")
+        compose.awaitNode(hasTestTag("sticker-pack-STOP_WAITING"))
+        val saved = compose.activity.getString(R.string.sticker_pack_saved, "Android native cats")
+        val caption = hasTestTag("sticker-pack-caption") and hasText(saved)
+        PeerTransition("sticker pack saved by the app").await(
+            ready = { compose.shown(caption) },
+            advance = { sender.session.receive() }
+        )
+    }
+
+    private fun resend(pack: ByteArray) {
+        val id = stickerPackIdText(pack)
+        clickEnabled("chat-stickers")
+        clickEnabled("sticker-picker-pack-$id")
+        clickEnabled("sticker-picker-choice-$id-0")
+    }
+
+    private fun clickEnabled(tag: String) {
+        compose.awaitNode(hasTestTag(tag) and isEnabled()).performScrollTo().performClick()
+    }
+
+    private fun awaitReply(sender: TestPeer, owner: String): ChatItem.Sticker {
+        fun received() = sender.session.chatItems(owner).filterIsInstance<ChatItem.Sticker>()
+            .singleOrNull { it.sticker.author == owner }
+
+        PeerTransition("saved sticker received by the original sender").await(
+            ready = { received() != null },
+            advance = { sender.session.receive() }
+        )
+        return checkNotNull(received())
+    }
+}

@@ -839,7 +839,9 @@ original desktop regression assertions remain and their argument helpers borrow 
 common matcher, including all original author/group/ID/kind counterexamples.
 Native sticker-delete boundary tests check exact selection and no writes before transport,
 including a valid own selector reaching an intentionally absent network and unchanged text-only
-compatibility. `NativeStickerExchangeTests` reuses its real peer pair for own deletion, foreign and
+compatibility. `NativeStickerPackUiTests` requests a real peer’s pack from the production chat,
+observes the waiting and saved states, resends from the saved sticker picker, and checks the
+received pack ID and frame digest on the other peer. `NativeStickerExchangeTests` reuses its real peer pair for own deletion, foreign and
 duplicate refusal, remote removal after native receive completion, and retained original sticker/packs.
 `StickerDeletePresentationTests` controls Cancel/reopen tokens, duplicate admission, precommit refusal
 and noncancellable completion after retirement. `StickerDeleteUiTests` drives actual own/foreign
