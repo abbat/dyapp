@@ -76,11 +76,17 @@ internal fun StartColumn(shown: Shown, slots: Slots, act: (() -> Opened) -> Unit
     Page(actions = { StartActions(opened, slots, act, open) }) {
         PageTitle(startStatus(opened), Modifier.testTag(APP_READY_TAG))
         when (opened) {
-            null -> Text(stringResource(R.string.storage_error))
+            null -> StartupStorageError()
             is Opened.Recovery -> RecoveryDetails(opened)
             else -> PickerList(shown.entries, slots, act)
         }
     }
+}
+
+@Composable
+@PrototypeKey("startup-storage-error")
+private fun StartupStorageError() {
+    Text(stringResource(R.string.storage_error))
 }
 
 @Composable

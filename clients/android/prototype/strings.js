@@ -1,6 +1,8 @@
 // Android wording over the desktop prototype strings (loaded first); the shipped strings live in
 // app/src/main/res. Only keys that differ on Android or exist only here.
 Object.assign(STRINGS.en, {
+  'startup.errorTitle': 'Couldn’t open your account',
+  'startup.errorBody': 'Restart the app. Your identity was not replaced.',
   'block.text':
     'They are hidden from search and chats on your devices and are not told. Texts they send while blocked are dropped.',
   'block.title': 'Block this person?',
@@ -131,6 +133,8 @@ Object.assign(STRINGS.en, {
     'A block hides someone from your search and chats and revokes their network tokens. They are not told. Retry the revocation if it is still pending.',
 });
 Object.assign(STRINGS.ru, {
+  'startup.errorTitle': 'Не удалось открыть аккаунт',
+  'startup.errorBody': 'Перезапустите приложение. Ваш ключ не был заменён.',
   'block.text':
     'Он будет скрыт из поиска и чатов на ваших устройствах и ничего не узнает. Его сообщения во время блокировки отбрасываются.',
   'block.title': 'Заблокировать этого человека?',
