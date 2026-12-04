@@ -72,6 +72,8 @@ class NativeStickerPackUiTests {
     }
 
     private fun requestPack(sender: TestPeer) {
+        // Explicit loading also exercises expiry on a metered emulator network.
+        clickEnabled("chat-sticker-load")
         val unavailable = compose.activity.getString(R.string.sticker_image_unavailable)
         compose.awaitNode(hasTestTag("chat-sticker-status") and hasText(unavailable))
         compose.onNodeWithTag("chat-sticker-image").assertDoesNotExist()
