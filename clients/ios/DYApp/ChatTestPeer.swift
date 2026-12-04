@@ -127,7 +127,9 @@
                 _ = try session.submitText(peerId: peer, text: "Sticker received by peer")
             }
         }
+    }
 
+    extension ChatTestPeer {
         private static func waitForStickerResume() async -> Bool {
             await withCheckedContinuation { continuation in
                 DispatchQueue.global(qos: .userInitiated).async {
