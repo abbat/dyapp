@@ -215,6 +215,17 @@ class IosEvidence(unittest.TestCase):
             selection, _ = APPLE.test_selection("ios", "incoming-profile-view")
             self.assertEqual(selection, [f"-only-testing:{incoming}"])
 
+    def test_unit_shard_owns_the_unit_target(self) -> None:
+        env = {"DYAPP_IOS_TEST_DEADLINE": "5000"}
+        with patch.dict(APPLE.os.environ, {**env, "DYAPP_IOS_SHARD": "unit"}):
+            self.assertEqual(
+                APPLE.test_selection("ios", None),
+                (["-only-testing:DYAppTests"], "5000"),
+            )
+        with patch.dict(APPLE.os.environ, {**env, "DYAPP_IOS_SHARD": "main"}):
+            selection, _ = APPLE.test_selection("ios", None)
+            self.assertIn("-skip-testing:DYAppTests", selection)
+
     def test_export_failure_preserves_the_original_test_failure(self) -> None:
         reports = ROOT / "build"
         bundle = ROOT / "tests"
