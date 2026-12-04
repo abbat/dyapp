@@ -20,6 +20,7 @@ REQUIRED_JOURNEYS = {
     "Find a verified profile through the local node",
     "Open a viewer’s profile from received views",
     "Return an incoming like and open the matched chat",
+    "Block a contact from an open chat",
     "Edit and delete a sent message and observe the change on the peer",
     "Open a first-message request and deliver a reply to the sender",
     "Keep identity hidden at startup until the correct PIN is entered",
