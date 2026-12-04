@@ -202,17 +202,23 @@ const peerSteps = {
   },
   'forward-received': async (peer) => {
     await openArea('chats-area');
-    await livePoll(async () => {
+    const deadline = performance.now() + 30_000;
+    do {
       await appApi.showChats();
       const history = await appBindings.invoke('chat_history', { peerId: peer });
-      return history.messages.some(
+      const received = history.messages.some(
         (message) => message.author === peer && message.forwarded && message.text === 'reply text',
       );
-    }, 'forwarded reply from the authenticated forwarder');
-    await liveOpen(liveRow('chat-list', peer));
-    if (!appBindings.chatMessages.textContent.includes(appApi.strings['chats.forwarded'])) {
-      throw new Error('Received forward is missing its label');
-    }
+      const row = liveRow('chat-list', peer);
+      if (received && row) {
+        await liveOpen(row);
+        if (!appBindings.chatMessages.textContent.includes(appApi.strings['chats.forwarded'])) {
+          throw new Error('Received forward is missing its label');
+        }
+        return;
+      }
+    } while (performance.now() < deadline);
+    throw new Error('Timed out waiting for the authenticated forward and its chat row');
   },
   'profile-view-send': async (peer) => {
     const privacy = await appBindings.invoke('privacy_settings');
