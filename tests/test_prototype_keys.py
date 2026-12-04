@@ -120,6 +120,7 @@ private fun ProfileDraftForm() {}
                 ("ProfileShareDialog", "profile-share-dialog"),
                 ("StickerPickerDialog", "sticker-picker-ready"),
                 ("StickerDeleteDialog", "delete-dialog"),
+                ("ChatDeleteConfirm", "delete-dialog"),
                 ("SavedStickerDialog", "stickers-ready"),
                 ("SavedStickerRemoveDialog", "stickers-remove-dialog"),
             },

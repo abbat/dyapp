@@ -5,6 +5,7 @@ import androidx.compose.runtime.key
 
 /** Keep the selected message until admission; the native action captures it before dismissal. */
 @Composable
+@PrototypeKey("delete-dialog")
 internal fun ChatDeleteConfirm(form: ChatForm, actions: ChatActions) {
     val selected = form.deleting.value ?: return
     key(selected) {
