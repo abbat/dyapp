@@ -108,6 +108,7 @@ use their corresponding reference states. Device disconnect uses `devices-confir
 `media-cache-confirm`. The chat photo preview and send confirmation use `chat-photo-draft`. Profile sharing uses `profile-share-dialog` to choose a chat and
 `profile-share-sent` to open it after sending. The chat sticker picker uses `sticker-picker-ready`. Saved packs use `stickers-ready` and `stickers-remove-dialog`. The Android prototype screenshot
 suite includes these states and the biometric, cache, photo and profile-sharing states.
+The confirmation for deleting a sent sticker uses the shared `delete-dialog` state.
 
 `clients/android/prototype/` is the layout reference: Material 3 phone layout, light and dark,
 every state below, no logic, not shipped. It reuses the desktop prototype wording

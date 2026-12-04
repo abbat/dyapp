@@ -14,6 +14,7 @@ import uniffi.dyapp.ChatSticker
 import uniffi.dyapp.ChatSubmission
 
 @Composable
+@PrototypeKey("delete-dialog")
 internal fun StickerDeleteDialog(
     sticker: ChatSticker,
     state: StickerDeletePresentation,
