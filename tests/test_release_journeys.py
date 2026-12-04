@@ -46,8 +46,9 @@ def native_test_exists(
 ) -> bool:
     if suffix == "swift":
         return swift_test_exists(directory, suite, method)
+    test = rf"(?m)^[ \t]*@Test\s+(?:public )?{keyword} {method}\("
     return any(
-        re.search(rf"\b{keyword} {method}\(", source.read_text(encoding="utf-8"))
+        re.search(test, source.read_text(encoding="utf-8"))
         for source in directory.rglob(f"{suite}.{suffix}")
     )
 
@@ -113,6 +114,14 @@ class ReleaseJourneys(unittest.TestCase):
             row for row in self.table.splitlines() if "correct PIN" not in row
         )
         self.assertIn("missing journey", "\n".join(mapping_errors(table)))
+
+    def test_android_helper_is_not_an_instrumentation_test(self) -> None:
+        known = "TwoPeerChatTests.aRequestOpensFromItsRowAndTheReplyReachesThePeer"
+        helper = "TwoPeerChatTests.reopenSharedCard"
+        self.assertIn(
+            f"unknown native test {helper}",
+            "\n".join(mapping_errors(self.table.replace(known, helper))),
+        )
 
     def test_missing_and_orphan_mappings_fail(self) -> None:
         known = "`AppLockUITests.testPinLocksEveryStart`"
