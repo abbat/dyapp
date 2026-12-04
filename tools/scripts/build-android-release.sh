@@ -25,6 +25,8 @@ if [[ ${DYAPP_ANDROID_FRESH:-0} == 1 ]]; then
 fi
 if python3 "$root/tools/scripts/android_release_environment.py" "$root" \
     sh ./gradlew "${gradle_args[@]}" :app:assembleRelease :app:bundleRelease \
+    "-Pdyapp.releaseDependencyInventory=$reports/release-dependencies.json" \
+    :app:exportReleaseDependencyInventory \
     > "$reports/build.log" 2>&1; then
     apk="$root/build/android/app/outputs/apk/release/app-release-unsigned.apk"
     aab="$root/build/android/app/outputs/bundle/release/app-release.aab"

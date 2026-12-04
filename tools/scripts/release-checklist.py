@@ -344,6 +344,7 @@ def release_names(version: str) -> set[str]:
         f"dyapp-{version}-windows.spdx.json",
         f"dyapp-{version}-macos.spdx.json",
         f"dyapp-{version}-ios.spdx.json",
+        f"dyapp-{version}-android.spdx.json",
         f"dyapp-{version}-x86_64-windows.zip",
         f"dyapp-{version}-android.apk",
         f"dyapp-{version}-arm64-ios-unsigned.ipa",

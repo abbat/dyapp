@@ -184,8 +184,9 @@ messaging,disclosure-of-information,accepted,Metadata is visible
             self.assertIn(
                 str(directory / ios_sbom), [call[3] for call in calls[2:]]
             )
-            self.assertEqual(len(names), 14)
-            self.assertEqual(len(calls), 17)
+            self.assertIn(f"dyapp-{TAG[1:]}-android.spdx.json", names)
+            self.assertEqual(len(names), 15)
+            self.assertEqual(len(calls), 18)
             for call in calls[2:]:
                 for option, expected in (
                     ("--source-ref", "refs/tags/" + TAG),

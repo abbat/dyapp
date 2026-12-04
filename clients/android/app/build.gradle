@@ -163,3 +163,21 @@ def debugAbis = providers.gradleProperty('dyapp.debugAbis').map { it.split(',') 
         dependsOn cargoNdk, uniffiBindgen
     }
 }
+
+// Read the resolved release artifacts so the SBOM uses selected versions and excludes
+// buildscript, test and debug dependencies.
+tasks.register('exportReleaseDependencyInventory') {
+    def destination = providers.gradleProperty('dyapp.releaseDependencyInventory')
+    doLast {
+        def modules = configurations.releaseRuntimeClasspath.incoming.artifacts.artifacts
+            .collect { it.id.componentIdentifier }
+            .findAll { it instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier }
+            .collect { [group: it.group, name: it.module, version: it.version] }
+            .unique()
+            .sort { a, b -> [a.group, a.name, a.version] <=> [b.group, b.name, b.version] }
+        if (modules.isEmpty()) {
+            throw new GradleException('Release dependency inventory is empty')
+        }
+        file(destination.get()).text = groovy.json.JsonOutput.toJson(modules) + '\n'
+    }
+}

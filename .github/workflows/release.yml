@@ -19,6 +19,7 @@ concurrency:
 jobs:
   build:
     name: release - build
+    needs: android
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     env:
@@ -44,6 +45,10 @@ jobs:
           python3 tools/scripts/docker-local.py -f tools/docker/compose.dev.yml -f tests/docker/compose.dev.yml --profile deb build deb-test
       - name: package and test
         run: make deb image
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-release-dependencies
+          path: build/android-dependencies
       # Prebuilt release binary, pinned by checksum, as in security.yml.
       - name: sbom
         run: |
@@ -58,6 +63,7 @@ jobs:
           jq -e '.spdxVersion == "SPDX-2.3" and any(.packages[]; .name == "dyapp-macos")' build/dyapp-macos.spdx.json
           cargo sbom --cargo-package dyapp-ffi --output-format spdx_json_2_3 > build/ios-core.spdx.json
           jq -e '.spdxVersion == "SPDX-2.3" and any(.packages[]; .name == "dyapp-ffi")' build/ios-core.spdx.json
+          cargo sbom --cargo-package dyapp-ffi --output-format spdx_json_2_3 > build/android-core.spdx.json
       - name: collect
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
@@ -72,6 +78,22 @@ jobs:
           cp build/dyapp-windows.spdx.json "build/release/dyapp-$version-windows.spdx.json"
           cp build/dyapp-macos.spdx.json "build/release/dyapp-$version-macos.spdx.json"
           cp build/ios-core.spdx.json "build/release/dyapp-$version-ios.spdx.json"
+          jq -e --arg version "$version" --slurpfile gradle build/android-dependencies/release-dependencies.json '
+            if .spdxVersion != "SPDX-2.3" or ($gradle[0] | length) == 0 then error("Invalid Android dependency inventory") else . end
+            | .name = "DYApp Android"
+            | .packages += [{
+                SPDXID: "SPDXRef-AndroidApp", name: "DYApp Android", versionInfo: $version,
+                downloadLocation: "NOASSERTION", filesAnalyzed: false
+              }]
+            | .relationships += [{spdxElementId: "SPDXRef-DOCUMENT", relationshipType: "DESCRIBES", relatedSpdxElement: "SPDXRef-AndroidApp"}]
+            | .relationships += [.packages[] | select(.name == "dyapp-ffi")
+                | {spdxElementId: "SPDXRef-AndroidApp", relationshipType: "DEPENDS_ON", relatedSpdxElement: .SPDXID}]
+            | reduce ($gradle[0] | to_entries[]) as $item (.;
+                ("SPDXRef-Gradle-" + ($item.key | tostring)) as $id
+                | .packages += [{SPDXID: $id, name: ($item.value.group + ":" + $item.value.name),
+                    versionInfo: $item.value.version, downloadLocation: "NOASSERTION", filesAnalyzed: false}]
+                | .relationships += [{spdxElementId: "SPDXRef-AndroidApp", relationshipType: "DEPENDS_ON", relatedSpdxElement: $id}])
+          ' build/android-core.spdx.json > "build/release/dyapp-$version-android.spdx.json"
           (cd build/release && sha256sum -- * > SHA256SUMS)
           docker save dyappd:latest | gzip -n > build/dyappd-image.tar.gz
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -209,6 +231,11 @@ jobs:
             -e SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)" \
             -v "$PWD/build/android-release:/reports" \
             dyapp:android-test bash /app/tools/scripts/build-android-release.sh /reports
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-release-dependencies
+          path: build/android-release/release-dependencies.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-release-unsigned

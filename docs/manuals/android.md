@@ -271,3 +271,10 @@ On a loaded profile page, **Share profile…** offers existing open chats, exclu
 ## Install
 
 Download the APK from the intended release and compare it with `SHA256SUMS`. Android may ask you to allow installation from the browser or file manager. On devices subject to [Android developer verification](https://developer.android.com/developer-verification/guides/faq), an unregistered APK may also require the one-time advanced install flow; ADB installation remains available. Requirements can change by region and Android version, so check the current policy before distributing a release. Future updates must be signed with the same key.
+
+Download the SPDX inventory of the Rust core and Gradle release dependencies for the same tag.
+
+```bash
+gh release download v0.0.1 --repo abbat/dyapp --pattern 'dyapp-0.0.1-android.spdx.json'
+gh attestation verify dyapp-0.0.1-android.spdx.json --repo abbat/dyapp
+```
