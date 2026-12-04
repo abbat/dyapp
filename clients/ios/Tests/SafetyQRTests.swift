@@ -5,7 +5,10 @@ import XCTest
 
 final class SafetyQRTests: XCTestCase {
     func testSafetyQRRendererPreservesModulesAndQuietZone() throws {
-        let payload = Data([0, 1, 128, 255])
+        let payload = try XCTUnwrap(
+            safetyQrPayload(
+                mine: String(repeating: "00", count: 32),
+                theirs: String(repeating: "ff", count: 32)))
         let matrix = try XCTUnwrap(safetyQrMatrix(payload: payload))
         let image = try XCTUnwrap(safetyQRImage(payload))
         let data = try XCTUnwrap(image.dataProvider?.data)

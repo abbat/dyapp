@@ -3098,7 +3098,7 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   the XCTest result. A failed positive Safety QR assertion reports Vision observation counts
   and binary payload matches for both the generated code and the prepared PNG. The generated
   image uses the shared binary QR encoder and includes an opaque white quiet zone. `SafetyQRTests`
-compares the rendered pixels against the shared matrix and checks the four-module border. On the iOS
+  compares the rendered pixels against the shared matrix and checks the four-module border. On the iOS
   simulator Vision requests use the CPU where the barcode compute stage supports it. An empty
   result retries with Vision revision 1. Both paths require exactly one matching binary payload.
   The job log prints only failures and the
