@@ -12,7 +12,7 @@ class PrototypeKeys(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
         self.states: set[str] = set()
-        self.mappings: dict[str, str] = {}
+        self.mappings: list[tuple[str, str]] = []
 
     def handle_starttag(
         self, tag: str, attrs: list[tuple[str, str | None]]
@@ -24,7 +24,8 @@ class PrototypeKeys(HTMLParser):
             or "data-prototype-key" in attributes
         ):
             surface = attributes.get("id") or f"<{tag}>"
-            self.mappings[surface] = attributes.get("data-prototype-key") or ""
+            key = attributes.get("data-prototype-key") or ""
+            self.mappings.append((surface, key))
 
 
 def unresolved_keys(production: str, prototype: str) -> dict[str, str]:
@@ -33,7 +34,7 @@ def unresolved_keys(production: str, prototype: str) -> dict[str, str]:
     reference.feed(prototype)
     return {
         surface: key
-        for surface, key in live.mappings.items()
+        for surface, key in live.mappings
         if key not in reference.states
     }
 
@@ -128,6 +129,15 @@ class DesktopPrototypeKeys(unittest.TestCase):
         self.assertEqual(
             unresolved_keys('<form id="new"></form>', ""),
             {"new": ""},
+        )
+
+    def test_mapped_form_cannot_hide_an_unmapped_form(self) -> None:
+        self.assertEqual(
+            unresolved_keys(
+                '<form></form><form data-prototype-key="edit"></form>',
+                '<div data-on="edit"></div>',
+            ),
+            {"<form>": ""},
         )
 
     def test_removed_reference_state_invalidates_key(self) -> None:
