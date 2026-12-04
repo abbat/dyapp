@@ -228,6 +228,17 @@ DESKTOP_SURFACES = {
     "search-area",
     "settings",
     "settings-views",
+    "settings pane about",
+    "settings pane account",
+    "settings pane appearance",
+    "settings pane blocked",
+    "settings pane devices",
+    "settings pane identities",
+    "settings pane node",
+    "settings pane notifications",
+    "settings pane passed",
+    "settings pane photos",
+    "settings pane privacy",
     "profile-view",
     "setup",
     "sticker-manager",
@@ -262,7 +273,7 @@ class DesktopPrototypeKeys(unittest.TestCase):
         self.assertEqual(
             obsolete_desktop_surfaces(production, DESKTOP_SURFACES),
             set(),
-            "Remove obsolete desktop surfaces from the prototype key inventory",
+            "Remove obsolete desktop entries from the prototype inventory",
         )
         self.assertEqual(unresolved_keys(production, prototype), {})
 
