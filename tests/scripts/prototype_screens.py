@@ -128,6 +128,8 @@ DESKTOP = [
     "disconnect-offline",
 ]
 ANDROID = [
+    "chat-block-dialog",
+    "photo-remove-dialog",
     "lock-biometric-unlock",
     "media-cache-confirm",
     "chat-photo-draft",
