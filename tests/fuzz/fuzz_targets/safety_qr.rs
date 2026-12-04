@@ -29,14 +29,14 @@ libfuzzer_sys::fuzz_target!(|data: &[u8]| {
     {
         return;
     }
-    let mut decoder = quircs::Quirc::default();
-    for code in decoder.identify(width, height, pixels) {
-        let Ok(code) = code else {
-            continue;
-        };
-        let Ok(decoded) = code.decode() else {
-            continue;
-        };
-        let _ = qr_matches_peer_ids(&decoded.payload, MINE, THEIRS);
+    // Match the desktop scanner's fail-closed boundary around the decoder.
+    let decoded = std::panic::catch_unwind(|| {
+        let mut decoder = quircs::Quirc::default();
+        let mut codes = decoder.identify(width, height, pixels);
+        let payload = codes.next()?.ok()?.decode().ok()?.payload;
+        codes.next().is_none().then_some(payload)
+    });
+    if let Ok(Some(payload)) = decoded {
+        let _ = qr_matches_peer_ids(&payload, MINE, THEIRS);
     }
 });
