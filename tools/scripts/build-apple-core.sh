@@ -22,7 +22,10 @@ esac
 profile=${2:-debug}
 case $profile in
     debug) cargo_profile=(--profile dev) ;;
-    release) cargo_profile=(--release) ;;
+    release)
+        export CARGO_PROFILE_RELEASE_OPT_LEVEL=s
+        cargo_profile=(--release)
+        ;;
     *) echo "unknown Apple core profile: $profile" >&2; exit 2 ;;
 esac
 ffi_features=()

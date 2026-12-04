@@ -39,6 +39,10 @@ iOS unsigned IPA, and iOS Rust static archive. A changed ZIP or IPA report lists
 whose contents differ. The packager sorts members and fixes ZIP timestamps, and macOS ad-hoc
 signing disables the signing timestamp. Build logs and Xcode versions are retained per runner.
 
+Windows release builds and the Rust core linked into the iOS Release app optimize for size.
+Windows also strips symbols from the executable. Verify the effect against the existing
+artifact budgets in the native `release-sizes` workflow.
+
 The Windows matrix uses two fresh Windows Server 2022 runners with the locked release build
 and portable packager. MSVC links with `/Brepro` to avoid wall-clock timestamps in the PE,
 and the portable packager gives ZIP members fixed timestamps. The comparison records SHA-256
