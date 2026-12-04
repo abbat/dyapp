@@ -1,5 +1,6 @@
 package com.dyapp
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.res.Configuration
@@ -68,6 +69,8 @@ internal fun chosenDarkTheme() = when (chosenTheme.value) {
 }
 
 /** This context in the saved language; following the system leaves it as it is. */
+// The app bundle ships every language: app/build.gradle disables language splits.
+@SuppressLint("AppBundleLocaleChanges")
 internal fun Context.inChosenLanguage(): Context {
     val language = savedLanguage()
     if (language == null) return this

@@ -13,6 +13,9 @@ rewriting preferences. Appearance lists every registered catalogue by its autony
 default; Cancel/Back do not write, unchanged selection does not recreate, and a deliberate new
 selection persists its tag and recreates the Activity on the same saved Settings route. Window-focus
 signals control initial/return focus; retired dialog openings or owners cannot apply choices.
+The Android bundle keeps all language resources together so the picker works offline. The locale
+adapter suppresses the lint diagnostic at the call site because the bundle already disables
+language splits.
 
 The Android theme paints the system-bar background and consumes safe-drawing insets at the
 root surface. Nested scaffolds receive the consumed insets. Keep system-bar padding at the root
