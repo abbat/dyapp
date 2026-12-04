@@ -14,7 +14,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 import uniffi.dyapp.ChatItem
-import uniffi.dyapp.ChatSubmission
 import java.net.InetSocketAddress
 import java.net.Socket
 
@@ -37,8 +36,8 @@ class NativeStickerPackUiTests {
                 val archive = instrumentation.context.assets.open("sticker-pack.tar").use { it.readBytes() }
                 val pack = sender.session.importStickerPack(archive)
                 val frame = sender.session.savedStickerFrame(pack.packId, 0u)
-                val sent = sender.session.submitSavedSticker(owner.peerId, pack.packId, 0u)
-                if (sent is ChatSubmission.Queued) sender.session.receive()
+                sender.session.submitSavedSticker(owner.peerId, pack.packId, 0u)
+                awaitIncomingSticker(owner, sender)
                 expireSticker(sender.peerId)
                 openConversation(sender)
                 requestPack(sender)
@@ -50,6 +49,22 @@ class NativeStickerPackUiTests {
         } finally {
             forgetNetworks()
         }
+    }
+
+    private fun awaitIncomingSticker(owner: Opened.Ready, sender: TestPeer) {
+        PeerTransition("app receives the sticker envelope").await(
+            ready = {
+                RustBridge.withChats(owner) { chat ->
+                    chat.chatItems(sender.peerId).any {
+                        it is ChatItem.Sticker && it.sticker.author == sender.peerId
+                    }
+                }
+            },
+            advance = {
+                sender.session.receive()
+                RustBridge.withChats(owner) { it.receive() }
+            }
+        )
     }
 
     private fun expireSticker(sender: String) {
