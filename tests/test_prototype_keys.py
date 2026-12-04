@@ -279,6 +279,18 @@ class DesktopPrototypeKeys(unittest.TestCase):
         )
         self.assertEqual(unresolved_keys(production, prototype), {})
 
+    def test_generated_profile_pickers_have_a_reference_state(self) -> None:
+        source = (DESKTOP / "ui/profile-choice.js").read_text(encoding="utf-8")
+        reference = PrototypeKeys()
+        reference.feed(
+            (DESKTOP / "prototype/index.html").read_text(encoding="utf-8")
+        )
+        keys = re.findall(
+            r"dialog\.dataset\.prototypeKey = '([^']+)';", source
+        )
+        self.assertEqual(keys, ["profile-goal-dialog"])
+        self.assertIn(keys[0], reference.states)
+
     def test_unmapped_settings_pane_fails(self) -> None:
         self.assertEqual(
             unresolved_keys('<div data-settings-pane="new"></div>', ""),
