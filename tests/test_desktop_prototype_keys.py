@@ -1,0 +1,52 @@
+"""Validate desktop production keys against the reference prototype."""
+
+import unittest
+from html.parser import HTMLParser
+from pathlib import Path
+
+DESKTOP = Path(__file__).resolve().parents[1] / "clients/desktop"
+
+
+class PrototypeKeys(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.states: set[str] = set()
+        self.mappings: dict[str, str] = {}
+
+    def handle_starttag(
+        self, tag: str, attrs: list[tuple[str, str | None]]
+    ) -> None:
+        attributes = dict(attrs)
+        self.states.update((attributes.get("data-on") or "").split())
+        if "data-prototype-key" in attributes:
+            surface = attributes.get("id") or f"<{tag}>"
+            self.mappings[surface] = attributes.get("data-prototype-key") or ""
+
+
+def unresolved_keys(production: str, prototype: str) -> dict[str, str]:
+    live, reference = PrototypeKeys(), PrototypeKeys()
+    live.feed(production)
+    reference.feed(prototype)
+    return {
+        surface: key
+        for surface, key in live.mappings.items()
+        if key not in reference.states
+    }
+
+
+class DesktopPrototypeKeys(unittest.TestCase):
+    def test_production_keys_resolve_to_reference_states(self) -> None:
+        production = (DESKTOP / "ui/index.html").read_text(encoding="utf-8")
+        prototype = (DESKTOP / "prototype/index.html").read_text(
+            encoding="utf-8"
+        )
+        self.assertEqual(unresolved_keys(production, prototype), {})
+
+    def test_removed_reference_state_invalidates_key(self) -> None:
+        self.assertEqual(
+            unresolved_keys(
+                '<dialog id="edit" data-prototype-key="edit-dialog"></dialog>',
+                '<div data-on="other-dialog"></div>',
+            ),
+            {"edit": "edit-dialog"},
+        )
