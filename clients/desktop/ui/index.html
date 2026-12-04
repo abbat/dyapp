@@ -183,7 +183,7 @@
           </div>
         </div>
         <p id="profile-hidden-notice" class="notice warn" data-i18n="profile.hiddenNotice" hidden></p>
-        <section id="profile-search-recovery" hidden></section>
+        <section id="profile-search-recovery" data-prototype-key="profile-recovery-review" hidden></section>
         <form id="profile" novalidate>
           <div class="card">
             <h2 data-i18n="profile.photos"></h2>
@@ -744,7 +744,7 @@
       <button id="link-review-resume" class="btn primary" type="button" data-i18n="linkReview.resume" hidden></button>
     </div>
   </dialog>
-  <dialog id="sticker-manager" class="modal" aria-labelledby="sticker-manager-title" hidden>
+  <dialog id="sticker-manager" data-prototype-key="stickers-ready" class="modal" aria-labelledby="sticker-manager-title" hidden>
         <div id="sticker-collection" class="card">
           <h2 id="sticker-manager-title" data-i18n="stickers.title"></h2>
           <details id="sticker-packs">
@@ -765,7 +765,7 @@
         </div>
     <div class="actions"><button id="sticker-manager-cancel" class="btn" type="button" data-i18n="page.cancel"></button></div>
   </dialog>
-  <dialog id="remove" class="modal" aria-labelledby="remove-title" hidden>
+  <dialog id="remove" data-prototype-key="remove-dialog" class="modal" aria-labelledby="remove-title" hidden>
     <h2 id="remove-title" data-i18n="remove.title"></h2>
     <p id="remove-who" class="who"></p>
     <p class="caption"><code id="remove-peer" class="full-id"></code></p>
@@ -791,7 +791,7 @@
       </div>
     </div>
   </dialog>
-  <dialog id="disconnect" class="modal" aria-labelledby="disconnect-title" hidden>
+  <dialog id="disconnect" data-prototype-key="disconnect-dialog" class="modal" aria-labelledby="disconnect-title" hidden>
     <h2 id="disconnect-title" data-i18n="disconnect.title"></h2>
     <p><code id="disconnect-device"></code></p>
     <p data-i18n="disconnect.text"></p>
@@ -802,7 +802,7 @@
       <button id="disconnect-retry" class="btn danger" type="button" data-i18n="recovery.retry" hidden></button>
     </div>
   </dialog>
-  <dialog id="device-code-dialog" class="modal" aria-labelledby="device-code-title" hidden>
+  <dialog id="device-code-dialog" data-prototype-key="device-code-dialog" class="modal" aria-labelledby="device-code-title" hidden>
     <h2 id="device-code-title" data-i18n="devices.code.title"></h2>
     <p data-i18n="devices.code.text"></p>
     <div class="field"><label for="device-code" data-i18n="devices.code.label"></label>
@@ -814,7 +814,7 @@
       <button id="device-code-next" class="btn primary" type="button" data-i18n="devices.code.next"></button>
     </div>
   </dialog>
-  <dialog id="device-confirm-dialog" class="modal" aria-labelledby="device-confirm-title" hidden>
+  <dialog id="device-confirm-dialog" data-prototype-key="device-confirm-dialog" class="modal" aria-labelledby="device-confirm-title" hidden>
     <h2 id="device-confirm-title" data-i18n="devices.confirm.title"></h2>
     <p data-i18n="devices.confirm.text"></p>
     <p class="notice warn" data-i18n="devices.confirm.warn"></p>
@@ -823,7 +823,7 @@
       <button id="device-confirm-action" class="btn danger" type="button" data-i18n="devices.confirm.action"></button>
     </div>
   </dialog>
-  <dialog id="revoked" class="modal" aria-labelledby="revoked-title" hidden>
+  <dialog id="revoked" data-prototype-key="revoked-dialog" class="modal" aria-labelledby="revoked-title" hidden>
     <h2 id="revoked-title" data-i18n="revoked.title"></h2>
     <p data-i18n="revoked.text"></p>
     <div class="actions">
@@ -855,7 +855,7 @@
       </div>
     </form>
   </dialog>
-  <dialog id="chat-delete-dialog" class="modal" aria-labelledby="chat-delete-title" hidden>
+  <dialog id="chat-delete-dialog" data-prototype-key="delete-dialog" class="modal" aria-labelledby="chat-delete-title" hidden>
     <h2 id="chat-delete-title" data-i18n="chats.deleteTitle"></h2>
     <p data-i18n="chats.deleteWarning"></p>
     <p id="chat-delete-error" class="notice error" role="alert" hidden></p>
@@ -943,7 +943,7 @@
         data-i18n="publish.confirm" disabled></button>
     </div>
   </dialog>
-  <dialog id="sticker-remove-dialog" class="modal" aria-labelledby="sticker-remove-title" aria-describedby="sticker-remove-hint" hidden>
+  <dialog id="sticker-remove-dialog" data-prototype-key="stickers-remove-dialog" class="modal" aria-labelledby="sticker-remove-title" aria-describedby="sticker-remove-hint" hidden>
     <h2 id="sticker-remove-title" data-i18n="stickers.removeTitle"></h2>
     <p id="sticker-remove-name"></p>
     <code id="sticker-remove-id" class="full-id"></code>
@@ -953,7 +953,7 @@
       <button id="sticker-remove-confirm" class="btn danger" type="button" data-i18n="stickers.removeConfirm"></button>
     </div>
   </dialog>
-  <dialog id="sticker-picker" class="modal sticker-picker" data-dialog-kind="choice" aria-labelledby="sticker-picker-title" hidden>
+  <dialog id="sticker-picker" data-prototype-key="sticker-picker-ready" class="modal sticker-picker" data-dialog-kind="choice" aria-labelledby="sticker-picker-title" hidden>
     <h2 id="sticker-picker-title" data-i18n="stickers.title"></h2>
     <nav id="sticker-picker-choices" class="sticker-choices" data-i18n-label="stickerPicker.packs"></nav>
     <div class="actions sticker-pagination">
