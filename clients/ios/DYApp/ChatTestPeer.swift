@@ -64,12 +64,7 @@
                     } else if likesFirst {
                         try retrying("like") { _ = try session.like(peerId: me, liked: true) }
                         if ProcessInfo.processInfo.arguments.contains("--ui-test-peer-presence") {
-                            try retrying("matched peer presence") {
-                                _ = try session.receive()
-                                guard try session.announcePresence() else {
-                                    throw CocoaError(.fileReadNoSuchFile)
-                                }
-                            }
+                            try exchangePresence(with: me, session: session)
                         }
                     } else {
                         let answer = try replyContent(to: me)
@@ -130,6 +125,22 @@
     }
 
     extension ChatTestPeer {
+        private static func exchangePresence(with peer: String, session: ChatSession) throws {
+            try retrying("matched peer presence") {
+                _ = try session.receive()
+                guard try session.announcePresence() else {
+                    throw CocoaError(.fileReadNoSuchFile)
+                }
+            }
+            try retrying("foreground presence acknowledgement") {
+                _ = try session.receive()
+                guard try session.activeChatPeers().contains(peer) else {
+                    throw CocoaError(.fileReadNoSuchFile)
+                }
+                _ = try session.submitText(peerId: peer, text: "Foreground presence received")
+            }
+        }
+
         private static func waitForStickerResume() async -> Bool {
             await withCheckedContinuation { continuation in
                 DispatchQueue.global(qos: .userInitiated).async {
