@@ -1,6 +1,6 @@
 # Desktop screens
 
-Desktop sections and dialogs with a reference state declare `data-prototype-key` in the production HTML.
+Desktop sections and dialogs with a reference state declare a prototype key in the production HTML.
 Each key names a state in `clients/desktop/prototype/index.html`. `make quality` rejects a
 production key whose reference state no longer exists and missing keys on sections, forms and dialogs. The photo retention confirmation uses `photo-keep-dialog`. Device link review uses `link-review-dialog`.
 
