@@ -4,6 +4,29 @@ import Vision
 import XCTest
 
 final class SafetyQRTests: XCTestCase {
+    func testSafetyQRRendererPreservesModulesAndQuietZone() throws {
+        let payload = Data([0, 1, 128, 255])
+        let matrix = try XCTUnwrap(safetyQrMatrix(payload: payload))
+        let image = try XCTUnwrap(safetyQRImage(payload))
+        let data = try XCTUnwrap(image.dataProvider?.data)
+        let pixels = try XCTUnwrap(CFDataGetBytePtr(data))
+        let modules = Int(matrix.size)
+        let side = (modules + 8) * 6
+        XCTAssertEqual(image.width, side)
+        XCTAssertEqual(image.height, side)
+        XCTAssertEqual(image.bytesPerRow, side)
+        XCTAssertEqual(CFDataGetLength(data), side * side)
+        for y in 0..<side {
+            for x in 0..<side {
+                let row = y / 6 - 4
+                let column = x / 6 - 4
+                let inside = (0..<modules).contains(row) && (0..<modules).contains(column)
+                let dark = inside && matrix.modules[row * modules + column]
+                XCTAssertEqual(pixels[y * side + x], dark ? 0 : 255, "Pixel at (\(x), \(y))")
+            }
+        }
+    }
+
     func testScanRequiresTheCurrentContactInTheCorrectOrder() throws {
         guard #available(iOS 17.0, *) else {
             throw XCTSkip("Vision binary QR payloads unavailable")
