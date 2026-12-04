@@ -126,11 +126,7 @@ final class ChatsUITests: XCTestCase {
             predicate: NSPredicate(format: "label CONTAINS %@", "Active recently"), object: heading)
         let received = XCTWaiter.wait(for: [activity], timeout: 60)
         XCTAssertEqual(received, .completed, app.debugDescription)
-        XCUIDevice.shared.press(.home)
-        app.activate()
-        XCTAssertTrue(
-            shownText("Foreground presence received", in: app).waitForExistence(timeout: 60),
-            app.debugDescription)
+        assertForegroundPresenceDelivered(app)
     }
 
 

@@ -46,6 +46,14 @@ extension ChatsUITests {
         return app
     }
 
+    func assertForegroundPresenceDelivered(_ app: XCUIApplication) {
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        XCTAssertTrue(
+            shownText("Foreground presence received", in: app).waitForExistence(timeout: 60),
+            app.debugDescription)
+    }
+
     func waitForOriginalPhoto(_ photo: XCUIElement) {
         #if DEBUG && IOS_UI_FIXTURES
             let original = XCTNSPredicateExpectation(
