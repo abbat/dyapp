@@ -2980,7 +2980,8 @@ test methods and desktop smoke steps. Mobile-only journeys state a desktop exclu
 to verify execution.
 Android and iOS parity and the desktop redesign use the same product journeys where the
 feature exists on each platform. The Android and iOS sticker journeys simulate a metered network to
-exercise explicit loading after the peer’s blob expires. The iOS fixture waits for the test’s resume
+exercise explicit loading after the peer’s blob expires. The Android test opens the picker from
+its fixed composer toolbar, then scrolls within the picker. The iOS fixture waits for the test’s resume
 signal on a dispatch worker with a bounded deadline. The macOS Tauri migration uses the desktop
 smoke column.
 Bootstrap-node operation, account-free release packaging, operator manuals and repository

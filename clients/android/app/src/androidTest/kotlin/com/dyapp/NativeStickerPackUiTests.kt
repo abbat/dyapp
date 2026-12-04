@@ -96,7 +96,7 @@ class NativeStickerPackUiTests {
 
     private fun resend(pack: ByteArray) {
         val id = stickerPackIdText(pack)
-        clickEnabled("chat-stickers")
+        compose.awaitNode(hasTestTag("chat-stickers") and isEnabled()).performClick()
         clickEnabled("sticker-picker-pack-$id")
         clickEnabled("sticker-picker-choice-$id-0")
     }
