@@ -101,7 +101,12 @@ struct ChatView: View {
             Button(action: profile) {
                 HStack {
                     PeerAvatar(photos: feed.photos, peer: peer, hash: feed.names[peer]?.photo)
-                    Text(verbatim: contactLabel(peer, feed.names[peer])).font(.headline)
+                    VStack(alignment: .leading) {
+                        Text(verbatim: contactLabel(peer, feed.names[peer])).font(.headline)
+                        if feed.activePeers.contains(peer) {
+                            Text("chat.activeRecently").font(.caption)
+                        }
+                    }
                 }
                 .contentShape(Rectangle())
             }

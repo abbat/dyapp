@@ -1169,6 +1169,22 @@
         }
       }
     },
+    "chat.activeRecently": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active recently"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Недавно в сети"
+          }
+        }
+      }
+    },
     "chats.muted": {
       "localizations": {
         "en": {

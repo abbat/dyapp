@@ -89,7 +89,8 @@ struct ChatsView: View {
             } label: {
                 ChatListRow(
                     row: row, label: contactLabel(row.peerId, feed.names[row.peerId]),
-                    photos: feed.photos, photo: feed.names[row.peerId]?.photo)
+                    photos: feed.photos, photo: feed.names[row.peerId]?.photo,
+                    activeRecently: feed.activePeers.contains(row.peerId))
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("\(prefix)-\(index + 1)")
@@ -211,6 +212,7 @@ struct ChatListRow: View {
     let label: String
     let photos: PeerPhotos
     let photo: Data?
+    var activeRecently = false
 
     var body: some View {
         HStack {
@@ -240,6 +242,7 @@ struct ChatListRow: View {
     private var titleAndPreview: some View {
         VStack(alignment: .leading) {
             Text(verbatim: label).font(.headline)
+            if activeRecently { Text("chat.activeRecently").font(.caption) }
             Text(verbatim: chatListPreview(row.preview))
                 .fixedSize(horizontal: false, vertical: true)
         }
