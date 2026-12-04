@@ -2963,6 +2963,9 @@ their own acceptance checks and do not require a client UI journey.
 
 ## Native CI suites (iOS, macOS, Windows)
 
+The `native - ios unit` job runs `DYAppTests` from the shared simulator build.
+The main iOS job skips that target and keeps its existing UI deadline.
+
 The shared native desktop peer flow uses two live identities. The recipient opens the incoming
 like from Liked You, likes back, checks the visible match, and opens an enabled chat composer
 from the matched profile. This flow runs on Linux, Windows and macOS.

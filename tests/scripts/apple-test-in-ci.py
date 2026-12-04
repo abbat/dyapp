@@ -661,6 +661,8 @@ def test_selection(
     chats = "DYAppUITests/ChatsUITests"
     profile = "DYAppUITests/ProfileUITests"
     search = "DYAppUITests/SearchUITests"
+    if shard == "unit":
+        return ["-only-testing:DYAppTests"], deadline
     if shard == "profile":
         return [f"-only-testing:{profile}"], deadline
     if shard == "search":
@@ -680,7 +682,8 @@ def test_selection(
     skipped = [f"-skip-testing:{test}" for test in IOS_ISOLATED_TESTS.values()]
     if shard == "main":
         skipped.extend(
-            f"-skip-testing:{suite}" for suite in (chats, profile, search)
+            f"-skip-testing:{suite}"
+            for suite in (chats, profile, search, "DYAppTests")
         )
     return skipped, deadline
 
@@ -915,6 +918,7 @@ def record_products(
     evidence_shard = os.environ.get("DYAPP_IOS_SHARD") not in (
         "conversations",
         "search",
+        "unit",
     )
     if (
         platform == "ios"
