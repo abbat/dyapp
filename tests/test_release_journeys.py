@@ -27,13 +27,14 @@ REQUIRED_JOURNEYS = {
 
 
 def swift_test_exists(directory: Path, suite: str, method: str) -> bool:
+    declaration = r"(?m)^(?=(?:final )?class |extension )"
+    owner = rf"(?:final )?(?:class|extension) {suite}\b"
+    test = rf"\bfunc {method}\("
+    # XCTest reports the suite name for methods declared in extensions.
     for source in directory.rglob("*.swift"):
         contents = source.read_text(encoding="utf-8")
-        # XCTest uses the class name even when the method is in an extension file.
-        for block in re.split(r"(?m)^(?=(?:final )?class |extension )", contents):
-            pattern = rf"(?:final )?(?:class|extension) {suite}\b"
-            owner = re.match(pattern, block)
-            if owner and re.search(rf"\bfunc {method}\(", block):
+        for block in re.split(declaration, contents):
+            if re.match(owner, block) and re.search(test, block):
                 return True
     return False
 
