@@ -96,6 +96,9 @@ Own cards expose sharing without like, pass or block. Captured feed ownership an
 page/chooser opening constrain asynchronous presentation; core admission remains authoritative.
 
 Control IDs and states for every screen of the Android client. The static prototype in
+The Android PIN setup and unlock composables declare `@PrototypeKey` with the reference
+states `lock-setup` and `lock-unlock`.
+
 `clients/android/prototype/` is the layout reference: Material 3 phone layout, light and dark,
 every state below, no logic, not shipped. It reuses the desktop prototype wording
 (`clients/desktop/prototype/strings.js`) and overrides only the Android lines in its own

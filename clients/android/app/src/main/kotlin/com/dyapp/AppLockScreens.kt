@@ -31,6 +31,7 @@ internal fun pinRejection(pin: String, repeat: String) = when (appPinConfirmatio
  * recovery method, so without one the options are explained in place. [onEnroll] runs the KDF
  * off the UI thread.
  */
+@PrototypeKey("lock-setup")
 @Composable
 fun SetupScreen(device: DeviceLock, onSkip: suspend () -> Boolean, onEnroll: suspend (String) -> Boolean) {
     val scope = rememberCoroutineScope()
@@ -89,6 +90,7 @@ private fun SetupIntro(deviceSecure: Boolean) {
  * the KDF off the UI thread and returns null when the record cannot be checked.
  * [onDeviceCredential] opens the OS screen-lock check, which also recovers a forgotten PIN.
  */
+@PrototypeKey("lock-unlock")
 @Composable
 fun UnlockScreen(deviceSecure: Boolean, onAttempt: suspend (String) -> PinAttempt?, onDeviceCredential: () -> Unit) {
     val scope = rememberCoroutineScope()
