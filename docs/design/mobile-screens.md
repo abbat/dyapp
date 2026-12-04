@@ -102,7 +102,7 @@ use `search`, `chats` and `chat`. `make quality` checks that declared keys exist
 prototype and requires keys for PIN setup, PIN unlock, search, chats, conversation, profile
 and network. Network and profile forms share their containing screen’s key. Device, identity
 removal, chat clear/forward/rename, linking, language, lock settings and publication surfaces
-use their corresponding reference states.
+use their corresponding reference states. Device disconnect uses `devices-confirm`.
 
 `clients/android/prototype/` is the layout reference: Material 3 phone layout, light and dark,
 every state below, no logic, not shipped. It reuses the desktop prototype wording

@@ -63,6 +63,7 @@ class AndroidPrototypeKeys(unittest.TestCase):
                 ("NetworkDraftScreen", "network"),
                 ("SetupScreen", "lock-setup"),
                 ("UnlockScreen", "lock-unlock"),
+                ("DeviceDisconnectDialog", "devices-confirm"),
             },
             declarations,
         )
