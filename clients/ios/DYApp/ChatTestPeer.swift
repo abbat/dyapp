@@ -69,7 +69,8 @@
                         if let archive = ProcessInfo.processInfo.environment[
                             "DYAPP_UI_TEST_STICKER_PACK"]
                         {
-                            try await exchangeSticker(with: me, sender: sender, session: session, archive: archive)
+                            try await exchangeSticker(
+                                with: me, sender: sender, session: session, archive: archive)
                         }
                         if forwardsToPeer {
                             startForwardDestination(me: me)
@@ -91,7 +92,8 @@
             let pack = try session.importStickerPack(archive: bytes)
             var submission: ChatSubmission?
             try retrying("sticker commitment") {
-                submission = try session.submitSavedSticker(peerId: peer, packId: pack.packId, index: 0)
+                submission = try session.submitSavedSticker(
+                    peerId: peer, packId: pack.packId, index: 0)
             }
             if case .queued? = submission {
                 try retrying("sticker outbox before pause") { _ = try session.receive() }
