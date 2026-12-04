@@ -98,7 +98,7 @@ def forward_exchange(
     target = Path(tempfile.mkdtemp(prefix="forward-peer-", dir=reports))
     target_id = case("forward-create", file, target)
     if not target_id or target_id in {source[1], forwarder[1]}:
-        raise RuntimeError("forwarding requires a distinct destination identity")
+        raise RuntimeError("forward target must be a distinct identity")
     connected_id = case(
         "forward-connect", [*file, f"--ui-test-step=connect:{seed}"], target
     )

@@ -709,7 +709,9 @@ class DesktopSmoke:
                 native.sticker_exchange(self.case, alice, bob, file)
                 continue
             if step == "catch-up":
-                native.forward_exchange(self.case, self.reports, seed, alice, bob, file)
+                native.forward_exchange(
+                    self.case, self.reports, seed, alice, bob, file
+                )
             with (
                 self.fake_tray("click", root, "fake-notify.py")
                 if step == "notice-click"
