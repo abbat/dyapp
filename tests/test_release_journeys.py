@@ -114,6 +114,7 @@ class ReleaseJourneys(unittest.TestCase):
         for replacement, message in (
             ("", "missing swift mapping"),
             ("`AppLockUITests.testMissingJourney`", "unknown native test"),
+            ("`ChatsUITests.testPinLocksEveryStart`", "unknown native test"),
         ):
             with self.subTest(replacement=replacement):
                 self.assertIn(
