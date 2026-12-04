@@ -1,8 +1,8 @@
 """Reuse completed Apple/Android native acceptance from the exact tag."""
 
 import importlib.util
-from pathlib import Path
 import unittest
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:

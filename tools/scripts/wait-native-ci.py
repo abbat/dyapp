@@ -9,11 +9,11 @@ The job's time limit bounds the wait, as a run can queue for hours.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
 import json
 import subprocess
 import sys
 import time
+from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING, Literal, cast
 
 if TYPE_CHECKING:
