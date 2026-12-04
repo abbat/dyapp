@@ -39,7 +39,7 @@ final class SafetyQRTests: XCTestCase {
 
     func testSafetyQRByteStreamDecodesOnlyOneCompleteByteSegment() throws {
         XCTAssertEqual(
-            decodeSafetyQRByteStream(Data([0x40, 0x05, 0x10]), symbolVersion: 1),
+            decodeSafetyQRByteStream(Data([0x40, 0x14, 0x10]), symbolVersion: 1),
             Data("A".utf8))
         let payload = try XCTUnwrap(
             safetyQrPayload(
