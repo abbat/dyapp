@@ -89,8 +89,12 @@
                 throw CocoaError(.fileReadCorruptFile)
             }
             let pack = try session.importStickerPack(archive: bytes)
+            var submission: ChatSubmission?
             try retrying("sticker commitment") {
-                _ = try session.submitSavedSticker(peerId: peer, packId: pack.packId, index: 0)
+                submission = try session.submitSavedSticker(peerId: peer, packId: pack.packId, index: 0)
+            }
+            if case .queued? = submission {
+                try retrying("sticker outbox before pause") { _ = try session.receive() }
             }
             if pausesStickerResponse, stickerResume.wait(timeout: .now() + 150) == .timedOut {
                 throw CocoaError(.fileReadNoSuchFile)
