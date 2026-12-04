@@ -144,7 +144,7 @@
 </main>
 
 <!-- App shell: every screen after first run. -->
-<div class="shell" data-on="profile profile-hidden profile-dark publish-dialog photo-remove-dialog publish-progress network network-checking network-error search search-loading search-empty search-error settings settings-appearance settings-privacy settings-notifications settings-photos settings-node settings-account settings-about settings-identities-screen settings-devices settings-blocked settings-passed stickers-remove-dialog stickers-remove-unreadable stickers-removing stickers-removed stickers-remove-error stickers-empty stickers-ready stickers-loading stickers-error stickers-importing stickers-quota switcher menu remove-dialog remove-offline devices-sent device-code-dialog device-code-error device-send-error device-code-bad device-confirm-dialog disconnect-dialog disconnect-offline profile-view profile-view-safety profile-view-verified verify-dialog profile-view-match unlike-dialog chats chat chat-closed chat-first chat-request chat-new-device chat-linked chat-menu chat-clear-dialog chat-rename-dialog chat-cleared delete-dialog chat-forward-dialog chat-forward-loading chat-forward-empty chat-forward-error chat-forward-send-error chat-forward-pending chat-forward-sent chat-forward-queued chat-forward-received-menu">
+<div class="shell" data-on="settings-views profile profile-hidden profile-dark publish-dialog photo-remove-dialog publish-progress network network-checking network-error search search-loading search-empty search-error settings settings-appearance settings-privacy settings-notifications settings-photos settings-node settings-account settings-about settings-identities-screen settings-devices settings-blocked settings-passed stickers-remove-dialog stickers-remove-unreadable stickers-removing stickers-removed stickers-remove-error stickers-empty stickers-ready stickers-loading stickers-error stickers-importing stickers-quota switcher menu remove-dialog remove-offline devices-sent device-code-dialog device-code-error device-send-error device-code-bad device-confirm-dialog disconnect-dialog disconnect-offline profile-view profile-view-safety profile-view-verified verify-dialog profile-view-match unlike-dialog chats chat chat-closed chat-first chat-request chat-new-device chat-linked chat-menu chat-clear-dialog chat-rename-dialog chat-cleared delete-dialog chat-forward-dialog chat-forward-loading chat-forward-empty chat-forward-error chat-forward-send-error chat-forward-pending chat-forward-sent chat-forward-queued chat-forward-received-menu">
   <header class="topbar">
     <button type="button" class="btn quiet" id="menu-open" data-ta="nav.menu"><svg aria-hidden="true" class="icon"><use href="#i-menu"/></svg></button>
     <span class="title" data-t="app.name"></span>
@@ -671,7 +671,13 @@ search providers asked: 0 of 3</pre>
         <p class="caption" data-t="settings.node.hint"></p>
       </div>
     </section>
-    <section id="settings-about" data-on="settings-about ">
+    <section id="settings-views" data-on="settings-views">
+  <h2 data-t="views.title"></h2><p class="caption" data-t="views.hint"></p>
+  <div class="field"><label for="views-query" data-t="settings.collection.search"></label><input id="views-query" type="text"></div>
+  <ul><li>Anna · <time datetime="2026-01-01">2026-01-01</time></li></ul>
+  <button type="button" class="btn" data-t="settings.collection.refresh"></button>
+</section>
+<section id="settings-about" data-on="settings-about ">
       <p><a href="#settings" data-t="nav.settings">Settings</a></p>
       <h1 data-t="settings.about"></h1>
       <p class="caption" data-t="settings.version"></p>

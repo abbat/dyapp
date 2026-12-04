@@ -223,6 +223,8 @@ DESKTOP_SURFACES = {
     "search",
     "search-area",
     "settings",
+    "settings-views",
+    "profile-view",
     "setup",
     "sticker-manager",
     "sticker-picker",
