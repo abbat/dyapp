@@ -6,6 +6,9 @@ In Settings, **Show recent activity to** lets the current identity choose **Matc
 The unlocked app can announce when it comes to the foreground or opens a connected identity.
 Choosing Nobody stops new signals. Peers can still see an existing mark for up to two hours.
 Received activity stays visible in the chat list and open conversation.
+Settings also stores the typing indicator preference for this identity. Sending typing indicators
+requires a direct client connection and is deferred. After an unconfirmed save, read the setting
+again before changing it.
 
 The `DYApp` client for iOS runs on iOS 15 or later. It covers identities, the network connection,
 the public profile, search, the Chats lists and the chat screen with message sending.

@@ -2,6 +2,31 @@
 import XCTest
 
 final class ChatsTests: XCTestCase {
+    func testTypingPreferencePersistsForOnlyTheSelectedIdentity() throws {
+        let root = try identitySlotTestRoot()
+        let store = IdentitySlotStore(root: root, legacyStore: .forSlot(UUID()))
+        let first = try store.create()
+        let second = try store.create()
+        let firstID = first.slot.id.uuidString.lowercased()
+        let secondID = second.slot.id.uuidString.lowercased()
+        let preference = ChatPrivacyPreference.typing
+        do {
+            let session = try store.registry.openChats(
+                id: firstID, expectedPeer: first.peerId,
+                store: PlatformKeyStore.forSlot(firstID).requiringExistingKey())
+            XCTAssertTrue(try preference.read(session))
+            try preference.write(false, to: session)
+        }
+        let reopened = try store.registry.openChats(
+            id: firstID, expectedPeer: first.peerId,
+            store: PlatformKeyStore.forSlot(firstID).requiringExistingKey())
+        XCTAssertFalse(try preference.read(reopened))
+        let other = try store.registry.openChats(
+            id: secondID, expectedPeer: second.peerId,
+            store: PlatformKeyStore.forSlot(secondID).requiringExistingKey())
+        XCTAssertTrue(try preference.read(other))
+    }
+
     func testNativeChatBootstrapNeverReplacesTheSavedWrappedKeys() throws {
         let root = try identitySlotTestRoot()
         let store = IdentitySlotStore(root: root, legacyStore: .forSlot(UUID()))

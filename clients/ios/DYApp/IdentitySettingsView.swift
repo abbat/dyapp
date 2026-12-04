@@ -135,10 +135,11 @@ struct IdentitySettingsView: View {
 
             if let feed {
                 MailNoticeSection(feed: feed)
-                PrivacyToggleSection(feed: feed, views: true)
+                PrivacyToggleSection(feed: feed, preference: .views)
                 Button("privacy.views.received.title") { showReceivedViews = true }
                     .accessibilityIdentifier("settings-received-views")
                 PrivacyToggleSection(feed: feed)
+                PrivacyToggleSection(feed: feed, preference: .typing).id(feed.owner)
                 PresenceAudienceSection(feed: feed).id(feed.owner)
                 PhotoDownloadSection(feed: feed)
                 MediaCacheSettings(feed: feed).id(feed.owner)

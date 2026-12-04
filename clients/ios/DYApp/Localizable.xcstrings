@@ -4385,6 +4385,54 @@
         }
       }
     },
+    "privacy.preference.failed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The setting could not be confirmed. Read it again before changing it."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось подтвердить настройку. Прочитайте её снова перед изменением."
+          }
+        }
+      }
+    },
+    "privacy.preference.retry": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read setting again"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прочитать настройку снова"
+          }
+        }
+      }
+    },
+    "privacy.typing.toggle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show when I am typing"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показывать, что я печатаю"
+          }
+        }
+      }
+    },
     "privacy.views": {
       "localizations": {
         "en": {

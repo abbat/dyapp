@@ -1,10 +1,10 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// A failed privacy preference read or save keeps the last value and says so.
+/// Reads and writes preferences for the current identity.
 struct PrivacyToggleSection: View {
     @ObservedObject var feed: ChatFeed
-    var views = false
+    var preference = ChatPrivacyPreference.receipts
     @State private var enabled: Bool?
     @State private var busy = false
     @State private var failed = false
@@ -12,17 +12,22 @@ struct PrivacyToggleSection: View {
     var body: some View {
         Section {
             Toggle(
-                LocalizedStringKey(views ? "privacy.views" : "receipts.toggle"),
+                LocalizedStringKey(preference.title),
                 isOn: Binding(get: { enabled ?? false }, set: { save($0) })
             )
             .disabled(enabled == nil || busy)
-            .accessibilityIdentifier(views ? "send-profile-views" : "send-read-receipts")
+            .accessibilityIdentifier(preference.identifier)
             .task(id: feed.owner) { await load() }
-            Text(LocalizedStringKey(views ? "privacy.views.hint" : "receipts.hint")).font(.caption)
+            if let hint = preference.hint {
+                Text(LocalizedStringKey(hint)).font(.caption)
+            }
             if failed {
-                Text(LocalizedStringKey(views ? "privacy.views.failed" : "receipts.failed"))
+                Text(LocalizedStringKey(preference.failure))
                     .font(.caption)
-                    .accessibilityIdentifier(views ? "profile-views-error" : "receipts-error")
+                    .accessibilityIdentifier(preference.errorIdentifier)
+                if preference == .typing {
+                    Button("privacy.preference.retry") { Task { await load() } }
+                }
             }
         }
     }
@@ -32,10 +37,8 @@ struct PrivacyToggleSection: View {
         busy = false
         failed = false
         guard let context = feed.context else { return }
-        let views = views
-        let result = await feed.call(context) {
-            try views ? $0.profileViewsEnabled() : $0.readReceipts()
-        }
+        let preference = preference
+        let result = await feed.call(context) { try preference.read($0) }
         guard !Task.isCancelled, feed.isCurrent(context) else { return }
         switch result {
         case let .success(value):
@@ -50,15 +53,9 @@ struct PrivacyToggleSection: View {
     private func save(_ value: Bool) {
         guard !busy, enabled != nil, let context = feed.context else { return }
         busy = true
-        let views = views
+        let preference = preference
         Task {
-            let result = await feed.call(context) {
-                if views {
-                    try $0.setProfileViewsEnabled(enabled: value)
-                } else {
-                    try $0.setReadReceipts(enabled: value)
-                }
-            }
+            let result = await feed.call(context) { try preference.write(value, to: $0) }
             guard feed.isCurrent(context) else { return }
             switch result {
             case .success:
@@ -66,6 +63,7 @@ struct PrivacyToggleSection: View {
                 failed = false
 
             case .failure:
+                if preference == .typing { enabled = nil }
                 failed = true
             }
             busy = false

@@ -39,6 +39,66 @@ func announceForegroundPresence(_ identity: ChatIdentity) async {
     }
 }
 
+enum ChatPrivacyPreference: Sendable {
+    case views, receipts, typing
+
+    var title: String {
+        switch self {
+        case .views: "privacy.views"
+        case .receipts: "receipts.toggle"
+        case .typing: "privacy.typing.toggle"
+        }
+    }
+
+    var hint: String? {
+        switch self {
+        case .views: "privacy.views.hint"
+        case .receipts: "receipts.hint"
+        case .typing: nil
+        }
+    }
+
+    var failure: String {
+        switch self {
+        case .views: "privacy.views.failed"
+        case .receipts: "receipts.failed"
+        case .typing: "privacy.preference.failed"
+        }
+    }
+
+    var identifier: String {
+        switch self {
+        case .views: "send-profile-views"
+        case .receipts: "send-read-receipts"
+        case .typing: "send-typing"
+        }
+    }
+
+    var errorIdentifier: String {
+        switch self {
+        case .views: "profile-views-error"
+        case .receipts: "receipts-error"
+        case .typing: "typing-error"
+        }
+    }
+
+    func read(_ session: ChatSession) throws -> Bool {
+        switch self {
+        case .views: try session.profileViewsEnabled()
+        case .receipts: try session.readReceipts()
+        case .typing: try session.typingEnabled()
+        }
+    }
+
+    func write(_ value: Bool, to session: ChatSession) throws {
+        switch self {
+        case .views: try session.setProfileViewsEnabled(enabled: value)
+        case .receipts: try session.setReadReceipts(enabled: value)
+        case .typing: try session.setTypingEnabled(enabled: value)
+        }
+    }
+}
+
 extension RustBridge {
     /// One session at a time: two would advance the same saved MLS state and the later one would
     /// drop the other's commit. Removing an identity waits too, so a receive cannot write into its folder.
