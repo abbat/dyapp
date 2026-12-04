@@ -4,8 +4,8 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
@@ -13,10 +13,10 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
+import uniffi.dyapp.ChatItem
+import uniffi.dyapp.ChatSubmission
 import java.net.InetSocketAddress
 import java.net.Socket
-import uniffi.dyapp.ChatSubmission
-import uniffi.dyapp.ChatItem
 
 class NativeStickerPackUiTests {
     private val compose = createAndroidComposeRule<MainActivity>()
@@ -54,7 +54,7 @@ class NativeStickerPackUiTests {
 
     private fun expireSticker(sender: String) {
         Socket().use { socket ->
-            socket.connect(InetSocketAddress("10.0.2.2", 33448), 10_000)
+            socket.connect(InetSocketAddress("10.0.2.2", 33_448), 10_000)
             socket.soTimeout = 30_000
             val request = "POST /$sender HTTP/1.0\r\nHost: 10.0.2.2\r\nContent-Length: 0\r\n\r\n"
             socket.getOutputStream().write(request.toByteArray(Charsets.US_ASCII))
