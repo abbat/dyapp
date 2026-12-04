@@ -53,7 +53,18 @@ class AndroidPrototypeKeys(unittest.TestCase):
                 source.read_text(encoding="utf-8"),
             )
         }
-        self.assertTrue(keys)
+        self.assertLessEqual(
+            {
+                "chat",
+                "chats",
+                "search",
+                "profile",
+                "network",
+                "lock-setup",
+                "lock-unlock",
+            },
+            keys,
+        )
         self.assertEqual(keys - reference.states, set())
 
 
