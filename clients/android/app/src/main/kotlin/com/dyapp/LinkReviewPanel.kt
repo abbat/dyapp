@@ -54,6 +54,7 @@ internal fun LinkReviewPanel(snapshot: LinkReceiverSnapshot, actions: LinkEnroll
 }
 
 @Composable
+@PrototypeKey("link-review-ready")
 private fun LinkReviewForm(
     opening: LinkReviewOpening,
     snapshot: LinkReceiverSnapshot,

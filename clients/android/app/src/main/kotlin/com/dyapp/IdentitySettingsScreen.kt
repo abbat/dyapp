@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
  * Switching and the network remain in the shell; detail pages provide their own back route.
  */
 @Composable
+@PrototypeKey("settings")
 internal fun IdentitySettingsScreen(
     slots: Slots,
     active: Opened.Ready,

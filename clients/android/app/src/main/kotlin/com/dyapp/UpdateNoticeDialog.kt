@@ -24,6 +24,7 @@ import uniffi.dyapp.MobileUpdateOffer
 
 /** Renders core data; opening a browser never installs or acknowledges an update. */
 @Composable
+@PrototypeKey("update-notice-package")
 internal fun UpdateNoticeDialog(
     state: UpdateNoticeUiState,
     later: (MobileUpdateOffer) -> Unit,

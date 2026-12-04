@@ -78,6 +78,9 @@ class AndroidPrototypeKeys(unittest.TestCase):
                 ("LockSettingsScreen", "lock-settings"),
                 ("ProfileViewScreen", "profile-view"),
                 ("PublishDialog", "publish-dialog"),
+                ("IdentitySettingsScreen", "settings"),
+                ("UpdateNoticeDialog", "update-notice-package"),
+                ("LinkReviewForm", "link-review-ready"),
             },
             declarations,
         )
