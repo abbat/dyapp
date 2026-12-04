@@ -19,6 +19,8 @@ import sys
 import tempfile
 import time
 
+from sticker_media_fixture import expire_sticker_media
+
 
 if TYPE_CHECKING:
     import desktop_contracts as dc
@@ -41,7 +43,6 @@ read_varint = native.read_varint
 signed_profile_payload = native.signed_profile_payload
 check_profile_readback = native.check_profile_readback
 forge_search_signature = native.forge_search_signature
-expire_sticker_media = native.expire_sticker_media
 video_smoke = native.video_smoke
 start_smoke_node = native.start_smoke_node
 

@@ -839,7 +839,8 @@ original desktop regression assertions remain and their argument helpers borrow 
 common matcher, including all original author/group/ID/kind counterexamples.
 Native sticker-delete boundary tests check exact selection and no writes before transport,
 including a valid own selector reaching an intentionally absent network and unchanged text-only
-compatibility. When the core reports unavailable sticker media, iOS keeps the emoji and pack name
+compatibility. Desktop smoke expires the isolated sender’s uploaded sticker media through
+`tests/scripts/sticker_media_fixture.py`. When the core reports unavailable sticker media, iOS keeps the emoji and pack name
 visible and presents `msg-sticker-error` alongside the manual load action. The iOS sticker journey pauses the fixture peer before it processes pack requests,
 captures the waiting state with geometry evidence, and explicitly resumes the peer before checking save.
 `NativeStickerPackUiTests` requests a real peer’s pack from the production chat,
