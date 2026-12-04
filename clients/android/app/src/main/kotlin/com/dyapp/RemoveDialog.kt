@@ -135,16 +135,20 @@ private fun RemovalWaiting(failed: Boolean, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.remove_title), Modifier.testTag(REMOVE_TITLE_TAG)) },
         text = {
-            Text(
-                stringResource(if (failed) R.string.storage_error else R.string.view_loading),
-                Modifier.testTag(if (failed) "remove-read-failed" else "remove-loading")
-            )
+            if (failed) RemovalReadFailure()
+            else Text(stringResource(R.string.view_loading), Modifier.testTag("remove-loading"))
         },
         confirmButton = {},
         dismissButton = {
             TextButton(onDismiss, Modifier.testTag(REMOVE_CANCEL_TAG)) { Text(stringResource(R.string.remove_cancel)) }
         }
     )
+}
+
+@Composable
+@PrototypeKey("remove-read-failed")
+private fun RemovalReadFailure() {
+    Text(stringResource(R.string.storage_error), Modifier.testTag("remove-read-failed"))
 }
 
 @Composable

@@ -145,6 +145,7 @@ private fun ProfileDraftForm() {}
             ("RemoveDialog", "remove-dialog"),
             ("ReadyRemovalDialog", "remove-dialog"),
             ("RemovalWaiting", "remove-loading"),
+            ("RemovalReadFailure", "remove-read-failed"),
             ("ChatClearDialog", "chat-clear-dialog"),
             ("ChatForwardDialog", "chat-forward-dialog"),
             ("RenameDialog", "chat-rename-dialog"),
