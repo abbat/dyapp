@@ -1,6 +1,7 @@
 """Screen states captured by the prototype screenshot suites."""
 
 DESKTOP = [
+    "boot",
     "wizard-identity",
     "wizard-network",
     "picker",

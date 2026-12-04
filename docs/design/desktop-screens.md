@@ -2,8 +2,8 @@
 
 Desktop sections and dialogs with a reference state declare a prototype key in the production HTML.
 Each key names a state in `clients/desktop/prototype/index.html`. `make quality` rejects a
-production key whose reference state no longer exists and missing keys on sections, forms, dialogs and standalone pages. The transient startup loading
-view delegates to the first available page. When removing a mapped desktop surface, remove its
+production key whose reference state no longer exists and missing keys on sections, forms, dialogs
+and standalone pages. The startup loading screen uses `boot`. When removing a mapped desktop surface, remove its
 obsolete entry from the test inventory. The profile detail, chat detail and settings panes with a reference
 state also declare their prototype keys. The check requires a key on every settings pane. The prototype settings hub links to received profile views at `settings-views`. The screenshot suite includes received views,
 message editing, photo retention and device link review. The generated profile choice dialogs

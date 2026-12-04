@@ -24,7 +24,6 @@ class PrototypeKeys(HTMLParser):
             or (
                 tag == "main"
                 and "page" in (attributes.get("class") or "").split()
-                and attributes.get("id") != "boot"
             )
             or attributes.get("id") in {"chat-detail", "profile-view"}
             or "data-settings-pane" in attributes
@@ -194,6 +193,7 @@ private fun ProfileDraftForm() {}
 
 
 DESKTOP_SURFACES = {
+    "boot",
     "chat-clear-dialog",
     "chat-composer",
     "chat-detail",

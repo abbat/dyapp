@@ -33,6 +33,7 @@ const STRINGS = {
     'searchRecovery.refresh': 'Read current state',
     'searchRecovery.close': 'Close',
     'action.copied': 'Copied',
+    'status.loading': 'Loading…',
     'views.title': 'Viewed you',
     'views.hint': 'Latest received viewing day (UTC). This local list does not send views.',
     'views.error': 'Could not read received views. Refresh to try again.',
@@ -523,6 +524,7 @@ const STRINGS = {
     'searchRecovery.refresh': 'Прочитать текущее состояние',
     'searchRecovery.close': 'Закрыть',
     'action.copied': 'Скопировано',
+    'status.loading': 'Загрузка…',
     'views.title': 'Просмотры вашей анкеты',
     'views.hint':
       'Последний полученный день просмотра (UTC). Этот локальный список не отправляет просмотры.',
