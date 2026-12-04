@@ -2945,6 +2945,7 @@ in `android-check-output`, including evidence collected after a test failure.
 | Journey and expected outcome | Android instrumentation | iOS XCTest | Linux, Windows and macOS native smoke |
 | --- | --- | --- | --- |
 | Publish a profile and receive signed readback | `ProfilePublishTests.publishThroughTheLocalNodeShowsTheSignedReadback` | `ProfileUITests.testProfileDraftRestartFailedPublishAndSignedReadback` | `desktop-smoke.py` runs `profile-publish-retry` and checks profile readback |
+| Find a verified profile through the local node | `SearchTests.searchThroughTheLocalNodeShowsAVerifiedSample` | `SearchUITests.testInterestFromPublicationMatchesCanonicalSearch` | `desktop-smoke.py` runs `search` |
 | Return an incoming like and open the matched chat | `TwoPeerChatTests.aMatchFromLikedYouOpensTheChatWhereEditDeleteAndBlockReachThePeer` | `ChatsUITests.testLikeBackFromLikedYouMatchesAndMessageOpensTheChat` | `desktop-smoke.py` runs `presence-match` |
 | Edit and delete a sent message and observe the change on the peer | `TwoPeerChatTests.aMatchFromLikedYouOpensTheChatWhereEditDeleteAndBlockReachThePeer` | `ChatsUITests.testPeerRequestRepliesEditsClearsAndBlocks` | `desktop-smoke.py` runs `chat-open` and `chat-clear` |
 | Open a first-message request and deliver a reply to the sender | `TwoPeerChatTests.aRequestOpensFromItsRowAndTheReplyReachesThePeer` | `ChatsUITests.testPeerRequestRepliesEditsClearsAndBlocks` | `desktop-smoke.py` runs `chat-first`, `chat-reply` and `chat-open` |
