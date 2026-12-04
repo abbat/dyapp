@@ -180,6 +180,7 @@ struct SafetyNumberSheet: View {
         return observed.count == 1 && observed.first?.payloadData == expected
     }
 
+    @available(iOS 17.0, *)
     nonisolated func safetyQRObservations(in image: CGImage) throws -> [VNBarcodeObservation] {
         let request = VNDetectBarcodesRequest()
         request.symbologies = [.qr]
