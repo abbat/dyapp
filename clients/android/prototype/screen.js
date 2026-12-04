@@ -3,7 +3,12 @@ const query = new URLSearchParams(location.search);
 const screen = location.hash.slice(1) || 'profile';
 const lang = query.get('lang') === 'ru' ? 'ru' : 'en';
 const t = STRINGS[lang];
-const shown = ['chat-photo-draft', 'sticker-picker-ready'].includes(screen)
+const shown = [
+  'chat-photo-draft',
+  'sticker-picker-ready',
+  'stickers-ready',
+  'stickers-remove-dialog',
+].includes(screen)
   ? 'chat'
   : screen === 'media-cache-confirm'
     ? 'settings-photos'

@@ -47,6 +47,7 @@ internal fun SavedStickerManagerHost(
 }
 
 @Composable
+@PrototypeKey("stickers-ready")
 private fun SavedStickerDialog(opening: Any, calls: SavedStickerCalls, close: () -> Unit) = key(opening) {
     val state = remember { SavedStickerPresentation() }
     val scope = rememberCoroutineScope()

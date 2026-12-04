@@ -103,7 +103,6 @@
     <button type="button" class="btn text" id="cancel-receive-network" data-off="wizard-network" data-go="profile" data-disabled="receive-network-activating" data-t="action.cancel"></button>
   </div>
 </main>
-
 <!-- Receiving result stays separate from enrollment and publication; fixtures contain no keys. -->
 <main class="page" data-on="link-receive-intro link-receive-starting link-receive-waiting link-receive-receiving link-receive-installing link-receive-cancelled link-receive-expired link-receive-invalidated link-receive-failed-admission link-receive-failed-reservation link-receive-failed-destination link-receive-failed-unconfirmed link-receive-received link-setup-running link-setup-complete link-setup-review link-setup-private-review link-setup-authorization link-setup-revoked link-setup-unlisted link-setup-error link-receive-durability link-receive-wizard-intro link-receive-start-error link-receive-poll-error">
   <h1 data-t="receive.title"></h1>
@@ -179,7 +178,6 @@
     </div>
   </div>
 </main>
-
 <!-- Owner choices apply to a frozen comparison, never to device authorization. -->
 <main class="page" data-on="link-review-loading link-review-comparison link-review-ready link-review-preview link-review-saving link-review-saved link-review-validation link-review-error link-review-equal">
   <h1 data-t="review.title"></h1>
@@ -207,7 +205,6 @@
     <button type="button" class="btn text" id="review-back" data-go="link-receive-received" data-disabled="link-review-saving" data-t="nav.back"></button>
   </div>
 </main>
-
 <!-- Identity picker: several identities and none chosen, or after a removal. -->
 <main class="page" data-on="picker">
   <h1 data-t="picker.title"></h1>
@@ -221,7 +218,6 @@
   <div class="grow"></div>
   <div class="actions"><button type="button" class="btn" id="add-identity" data-t="identity.add"></button></div>
 </main>
-
 <!-- Recovery: the chosen identity cannot be opened; nothing is created in its place. -->
 <main class="page" data-on="recovery">
   <h1 data-t="recovery.title"></h1>
@@ -240,7 +236,6 @@
     <button type="button" class="btn text danger" id="remove-identity" data-t="recovery.remove"></button>
   </div>
 </main>
-
 <!-- App shell: every screen after first run. Detail screens (a found profile, a chat, the app
      lock settings) bring their own back bar and hide the navigation bar. -->
 <div class="app" data-on="settings-views settings-views-loading settings-views-empty settings-views-error settings-views-stale profile profile-hidden profile-goal-dialog publish-dialog publish-progress network network-checking network-error search search-loading search-empty search-error profile-view profile-view-match unlike-dialog chats chat chat-closed chat-first chat-request chat-menu chat-clear-dialog chat-rename-dialog chat-cleared delete-dialog chat-forward-dialog chat-forward-loading chat-forward-empty chat-forward-error chat-forward-send-error chat-forward-pending chat-forward-sent chat-forward-queued chat-forward-received-menu settings settings-language-dialog switcher remove-dialog remove-offline lock-settings settings-appearance settings-privacy settings-notifications settings-photos settings-account settings-about settings-identities-screen settings-blocked settings-passed settings-devices">
@@ -261,7 +256,6 @@
     <button type="button" class="icon-btn" id="identity-switcher" aria-haspopup="dialog" data-ta="settings.identities">
       <span class="avatar small photo" aria-hidden="true"></span></button>
   </header>
-
   <main class="content">
     <!-- Profile: edit the draft; publishing opens a dialog with the preview and consents. -->
     <section id="profile" class="content" style="padding:0" data-on="profile profile-hidden profile-goal-dialog publish-dialog publish-progress switcher">
@@ -315,7 +309,6 @@
         <button type="button" class="btn filled" id="profile-publish" data-t="profile.publish"></button>
       </div>
     </section>
-
     <!-- Network: the name above the addresses, one Check and connect; a failure keeps the old one. -->
     <section id="network" class="content" style="padding:0" data-on="network network-checking network-error">
       <p class="muted" id="network-status" data-on="network" data-t="network.status.connected"></p>
@@ -354,7 +347,6 @@ node1.example.org:33445: timed out after 10 s
       </div>
       <p class="caption" data-t="network.keep"></p>
     </section>
-
     <!-- Search: filters, a verified sample, and its loading, empty and error states. -->
     <section id="search" class="content" style="padding:0" data-on="search search-loading search-empty search-error">
       <p class="muted" data-t="search.sample"></p>
@@ -440,7 +432,6 @@ search providers asked: 0 of 3</pre>
         <div class="actions"><button type="button" class="btn text" id="view-pass" data-on="profile-view" data-t="view.pass"></button><button type="button" class="btn text" id="view-unpass" data-t="view.unpass" hidden></button><button type="button" class="btn text danger" id="view-block" data-t="view.block"></button></div>
       </div>
     </section>
-
     <!-- Chats: likes, message requests and conversations of the active identity only. -->
     <section id="chats" class="content" style="padding:0" data-on="chats">
       <button type="button" class="list-item" id="chats-liked"><span class="avatar photo p3" aria-hidden="true"></span>
@@ -458,7 +449,6 @@ search providers asked: 0 of 3</pre>
       </div>
       <p class="caption" data-t="chats.identity"></p>
     </section>
-
     <!-- Chat: one conversation; the first message to a non-match, an incoming request. -->
     <section id="chat" class="chat" data-on="chat chat-closed chat-first chat-request chat-menu chat-clear-dialog chat-rename-dialog chat-cleared delete-dialog chat-forward-dialog chat-forward-loading chat-forward-empty chat-forward-error chat-forward-send-error chat-forward-pending chat-forward-sent chat-forward-queued chat-forward-received-menu">
       <div class="backbar">
@@ -505,7 +495,6 @@ search providers asked: 0 of 3</pre>
         <button type="button" class="icon-btn send" id="chat-send" data-ta="chat.send" disabled><svg aria-hidden="true" class="icon"><use href="#i-send"/></svg></button>
       </div>
     </section>
-
     <!-- Settings hub: collections and destructive actions have their own screens. -->
     <section id="settings" class="content" style="padding:0" data-on="settings">
 <div class="settings-hub">
@@ -668,7 +657,6 @@ search providers asked: 0 of 3</pre>
 <p class="notice" id="settings-passed-status" role="status" aria-live="polite"></p>
 <div class="actions"><button type="button" class="btn" id="settings-passed-previous" data-t="settings.collection.previous"></button><button type="button" class="btn" id="settings-passed-next" data-t="settings.collection.next"></button><button type="button" class="btn" id="settings-passed-refresh" data-t="settings.collection.refresh"></button></div>
     </section>
-
     <section id="settings-views" class="content" style="padding:0" data-on="settings-views settings-views-loading settings-views-empty settings-views-error settings-views-stale">
       <div class="backbar"><button type="button" class="icon-btn" data-go="settings-privacy" data-ta="nav.back"><svg aria-hidden="true" class="icon"><use href="#i-back"/></svg></button><h1 class="title" data-t="views.title"></h1></div>
       <div class="card"><p class="caption" data-t="views.hint"></p>
@@ -957,10 +945,24 @@ search providers asked: 0 of 3</pre>
   </div>
 </div>
 
+<div class="scrim" data-on="stickers-ready stickers-remove-dialog">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="saved-pack-title">
+    <h2 id="saved-pack-title" data-t="stickers.title"></h2>
+    <div data-on="stickers-ready"><p>😺 Cats</p><button type="button" class="btn" data-go="stickers-remove-dialog" data-t="stickers.remove"></button></div>
+    <div data-on="stickers-remove-dialog"><h3 data-t="stickers.removeTitle"></h3><p data-t="stickers.removeHint"></p></div>
+    <div class="actions">
+      <button type="button" class="btn text" data-on="stickers-ready" data-go="sticker-picker-ready" data-t="action.cancel"></button>
+      <button type="button" class="btn text" data-on="stickers-remove-dialog" data-go="stickers-ready" data-t="action.cancel"></button>
+      <button type="button" class="btn text danger" data-on="stickers-remove-dialog" data-go="sticker-picker-ready" data-t="stickers.removeConfirm"></button>
+    </div>
+  </div>
+</div>
+
 <div class="scrim" data-on="sticker-picker-ready">
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="android-sticker-picker-title">
     <h2 id="android-sticker-picker-title" data-t="stickers.title"></h2>
     <button type="button" class="btn" data-go="chat" aria-label="😺">😺</button>
+    <button type="button" class="btn" data-go="stickers-ready" data-t="stickers.title"></button>
     <button type="button" class="btn text" data-go="chat" data-t="action.cancel"></button>
   </div>
 </div>

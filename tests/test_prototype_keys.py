@@ -86,6 +86,8 @@ class AndroidPrototypeKeys(unittest.TestCase):
                 ("ChatPhotoDraftDialog", "chat-photo-draft"),
                 ("ProfileShareDialog", "profile-share-dialog"),
                 ("StickerPickerDialog", "sticker-picker-ready"),
+                ("SavedStickerDialog", "stickers-ready"),
+                ("SavedStickerRemoveDialog", "stickers-remove-dialog"),
             },
             declarations,
         )

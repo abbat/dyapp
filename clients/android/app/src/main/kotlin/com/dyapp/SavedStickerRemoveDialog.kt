@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontFamily
 import uniffi.dyapp.SavedStickerPackEntry
 
 @Composable
+@PrototypeKey("stickers-remove-dialog")
 internal fun SavedStickerRemoveDialog(
     state: SavedStickerPresentation,
     entry: SavedStickerPackEntry,
