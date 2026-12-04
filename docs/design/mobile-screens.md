@@ -105,7 +105,7 @@ and network. Network and profile forms share their containing screen’s key. De
 removal, chat clear/forward/rename, linking, language, lock settings and publication surfaces
 use their corresponding reference states. Device disconnect uses `devices-confirm`. Settings, update notices and link review use
 `settings`, `update-notice-package` and `link-review-ready`. The cache confirmation uses
-`media-cache-confirm`. The chat photo preview and send confirmation use `chat-photo-draft`. Profile sharing uses `profile-share-dialog` to choose a chat and
+`media-cache-confirm`. The prototype chat opens its photo preview and send confirmation at `chat-photo-draft`. Profile sharing uses `profile-share-dialog` to choose a chat and
 `profile-share-sent` to open it after sending. The chat sticker picker uses `sticker-picker-ready`. Saved packs use `stickers-ready` and `stickers-remove-dialog`. The Android prototype screenshot
 suite includes these states and the biometric, cache, photo and profile-sharing states.
 Removing a profile photo uses the `photo-remove-dialog` confirmation state.
