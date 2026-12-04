@@ -8,11 +8,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = (ROOT / "rust/bootstrap/src", ROOT / "rust/client/src")
 SQL = re.compile(
-    r"^\s*(?:(?:--[^\n]*\n|/\*.*?\*/)\s*)*"
     r"(?:SELECT|INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|PRAGMA|EXPLAIN|WITH|"
     r"REPLACE|VACUUM|REINDEX|ANALYZE|ATTACH|DETACH)\b",
     re.IGNORECASE | re.DOTALL,
 )
+SQL_PREFIX = re.compile(r"\s+|--[^\n]*\n|/\*.*?\*/", re.DOTALL)
 FORMAT = re.compile(
     r"\bformat!\s*[(\[{]\s*(?:concat!\s*[(\[{]\s*)?"
     r'(?:"(?P<quoted>(?:\\.|[^"\\])*)"|r(?P<hashes>#{0,255})"'
@@ -39,7 +39,10 @@ def findings(path: Path, text: str) -> list[str]:
     reviewed_through = 0
     for match in FORMAT.finditer(text):
         statement = match["quoted"] or match["raw"] or ""
-        if not SQL.match(statement):
+        start = 0
+        while prefix := SQL_PREFIX.match(statement, start):
+            start = prefix.end()
+        if not SQL.match(statement, start):
             continue
         preceding = text[reviewed_through : match.start()].splitlines()[-4:]
         reviewed_through = match.end()

@@ -55,6 +55,13 @@ let second = format!("DELETE FROM `b` WHERE `id` = {id}");"""
         self.assertEqual(len(result), 1)
         self.assertIn("example.rs:3", result[0])
 
+    def test_many_adjacent_comments_are_consumed_once(self) -> None:
+        prefix = "/* comment */" * 100
+        self.assertEqual(CHECK.findings(PATH, f'format!(r#"{prefix} prose"#)'), [])
+        self.assertEqual(
+            len(CHECK.findings(PATH, f'format!(r#"{prefix} SELECT 1"#)')), 1
+        )
+
     def test_raw_and_concatenated_templates_are_reviewed(self) -> None:
         samples = (
             'format!{r#"/* SQL comment */ SELECT `{column}` FROM `peers`"#}',
