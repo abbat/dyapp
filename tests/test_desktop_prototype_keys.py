@@ -18,7 +18,7 @@ class PrototypeKeys(HTMLParser):
     ) -> None:
         attributes = dict(attrs)
         self.states.update((attributes.get("data-on") or "").split())
-        if tag == "form" or "data-prototype-key" in attributes:
+        if tag in {"section", "form", "dialog"} or "data-prototype-key" in attributes:
             surface = attributes.get("id") or f"<{tag}>"
             self.mappings[surface] = attributes.get("data-prototype-key") or ""
 
@@ -40,9 +40,15 @@ class DesktopPrototypeKeys(unittest.TestCase):
         prototype = (DESKTOP / "prototype/index.html").read_text(
             encoding="utf-8"
         )
-        # The edit dialog still needs a reference prototype state.
+        # These production dialogs still need reference prototype states.
         self.assertEqual(
-            unresolved_keys(production, prototype), {"chat-edit-form": ""}
+            unresolved_keys(production, prototype),
+            {
+                "chat-edit-dialog": "",
+                "chat-edit-form": "",
+                "link-review-dialog": "",
+                "photo-keep-dialog": "",
+            },
         )
 
     def test_unmapped_form_fails(self) -> None:
