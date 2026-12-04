@@ -80,7 +80,8 @@ class NativeStickerPackUiTests {
         )
         compose.awaitNode(hasText(fallback))
         clickEnabled("sticker-pack-REQUEST")
-        compose.awaitNode(hasTestTag("sticker-pack-STOP_WAITING"))
+        val waiting = compose.activity.getString(R.string.sticker_pack_waiting, "Android native cats")
+        compose.awaitNode(hasTestTag("sticker-pack-caption") and hasText(waiting))
         val saved = compose.activity.getString(R.string.sticker_pack_saved, "Android native cats")
         val caption = hasTestTag("sticker-pack-caption") and hasText(saved)
         PeerTransition("sticker pack saved by the app", RECEIVE_WAIT_MS).await(
