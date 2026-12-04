@@ -15,7 +15,8 @@ native session and again before staging. iOS Settings exposes the same identity-
 read or save requires a fresh read before another change. The native iOS chats suite checks that
 changing the audience to Nobody persists across a process restart and observes a live matched
 peer’s activity in the open chat heading. The test returns the app to the foreground and waits
-for the peer’s acknowledgement after it reads the app’s authenticated activity mark. The shared native API exposes explicit foreground announcement and the matches/nobody
+for the peer’s acknowledgement after it reads the app’s authenticated activity mark. Before
+sending, the fixture verifies that the same native binding skips the announcement with Nobody. The shared native API exposes explicit foreground announcement and the matches/nobody
 setting, using the same core preflight and staging. Android's unlocked identity shell attempts
 announcement on RESUMED transitions and identity opening, never recomposition, mail refresh or timers.
 Pause, lock or identity replacement cancels queued work; a call waiting for native session admission

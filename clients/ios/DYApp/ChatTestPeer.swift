@@ -128,6 +128,11 @@
         private static func exchangePresence(with peer: String, session: ChatSession) throws {
             try retrying("matched peer presence") {
                 _ = try session.receive()
+                try session.setPresenceEnabled(enabled: false)
+                guard try !session.announcePresence() else {
+                    throw CocoaError(.fileWriteUnknown)
+                }
+                try session.setPresenceEnabled(enabled: true)
                 guard try session.announcePresence() else {
                     throw CocoaError(.fileReadNoSuchFile)
                 }
