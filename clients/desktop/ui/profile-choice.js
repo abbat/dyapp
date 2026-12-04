@@ -16,6 +16,7 @@ const choiceShell = (select, label, cancelText) => {
   dialog.className = 'modal';
   dialog.setAttribute('role', 'dialog');
   dialog.dataset.dialogKind = 'choice';
+  dialog.dataset.prototypeKey = 'profile-goal-dialog';
   dialog.dataset.opener = opener.id;
   opener.setAttribute('aria-controls', dialog.id);
   const title = document.createElement('h2');

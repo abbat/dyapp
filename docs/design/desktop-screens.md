@@ -6,7 +6,8 @@ production key whose reference state no longer exists and missing keys on sectio
 view delegates to the first available page. When removing a mapped desktop surface, remove its
 obsolete entry from the test inventory. The profile detail, chat detail and settings panes with a reference
 state also declare their prototype keys. The check requires a key on every settings pane. The prototype settings hub links to received profile views at `settings-views`. The screenshot suite includes received views,
-message editing, photo retention and device link review. The photo retention confirmation uses `photo-keep-dialog`. Device link review uses `link-review-dialog`.
+message editing, photo retention and device link review. The generated profile choice dialogs
+share the layout exercised by `profile-goal-dialog`. The photo retention confirmation uses `photo-keep-dialog`. Device link review uses `link-review-dialog`.
 
 Control IDs and states for the [desktop shell](v0.0.1-client-screens.md#desktop-navigation).
 The implementation and its UI tests use
