@@ -64,7 +64,8 @@ step() {
             check hadolint hadolint --no-color tools/docker/Dockerfile.* tests/docker/Dockerfile.*
             step proto-check
             check shellcheck shellcheck tests/scripts/*.sh tools/scripts/*.sh tools/build-scripts/*.sh
-            check python-tests python3 -B -m unittest discover -s tests -p 'test_*.py' -v
+            check python-tests env PYTHONPATH="$PWD/tests/scripts${PYTHONPATH:+:$PYTHONPATH}" \
+                python3 -B -m unittest discover -s tests -p 'test_*.py' -v
             step python-check
             step swift-check
             step fmt

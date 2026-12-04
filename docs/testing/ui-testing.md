@@ -844,7 +844,9 @@ compatibility. Desktop smoke expires the isolated sender’s uploaded sticker me
 visible and presents `msg-sticker-error` alongside the manual load action. The iOS sticker journey pauses the fixture peer before it processes pack requests,
 captures the waiting state with geometry evidence, and explicitly resumes the peer before checking save.
 The fixture expires uploaded media on the loopback test node before allowing the test to load it.
-XCTest captures the resulting fallback before requesting the pack.
+XCTest captures the resulting fallback before requesting the pack. The Docker Python test
+runner adds `tests/scripts` to `PYTHONPATH` so tests that load the runners by file path can
+resolve the shared fixture.
 `NativeStickerPackUiTests` requests a real peer’s pack from the production chat,
 observes the waiting and saved states, resends from the saved sticker picker, and checks the
 received pack ID and frame digest on the other peer. `NativeStickerExchangeTests` reuses its real peer pair for own deletion, foreign and
