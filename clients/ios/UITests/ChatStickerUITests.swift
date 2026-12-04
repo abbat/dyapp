@@ -15,7 +15,8 @@ extension ChatsUITests {
         let app = XCUIApplication()
         app.launchArguments = [
             "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)", "--ui-test-chat-peer",
-            "--ui-test-pause-sticker-response", "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
+            "--ui-test-pause-sticker-response", "-AppleLanguages", "(\(language))", "-AppleLocale",
+            locale,
         ]
         if language == "ru" {
             app.launchArguments += [
