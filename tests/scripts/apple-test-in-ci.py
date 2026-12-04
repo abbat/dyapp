@@ -17,7 +17,11 @@ import sys
 import threading
 import time
 
-from apple_test_logs import keep_launch_failure_log, keep_log
+from apple_test_logs import (
+    keep_launch_failure_log,
+    keep_log,
+    only_launch_assertion_failures,
+)
 from sticker_media_fixture import sticker_expiry_endpoint
 
 
@@ -597,6 +601,47 @@ def xctest_timeout(deadline: str | None, now: float) -> float:
     return remaining
 
 
+def run_apple_tests(
+    command: typing.Sequence[str],
+    reports: Path,
+    result_bundle: Path,
+    simulator: str | None,
+    deadline: str | None,
+    recover: bool,
+) -> None:
+    test_log = reports / "tests.log"
+    try:
+        run(command, test_log, timeout=xctest_timeout(deadline, time.time()))
+    except RuntimeError:
+        if (
+            not recover
+            or simulator is None
+            or not only_launch_assertion_failures(test_log)
+        ):
+            raise
+        keep_launch_failure_log(reports, simulator)
+        first = reports / "launch-recovery"
+        first.mkdir()
+        for path in (
+            test_log,
+            result_bundle,
+            reports / "launch-assertion.log",
+        ):
+            if path.exists():
+                shutil.move(str(path), str(first / path.name))
+        run(
+            ["xcrun", "simctl", "shutdown", simulator],
+            first / "shutdown.log",
+            timeout=30,
+        )
+        run(
+            ["xcrun", "simctl", "bootstatus", simulator, "-b"],
+            first / "boot.log",
+            timeout=180,
+        )
+        run(command, test_log, timeout=xctest_timeout(deadline, time.time()))
+
+
 def verify_results(reports: Path, result_bundle: Path, isolated: bool) -> None:
     summary = subprocess.check_output(
         [
@@ -861,7 +906,7 @@ def main() -> None:
         with local_node(reports), offline_fixture, sticker_fixture:
             # Ends before the job's limit, which would skip the upload of
             # everything that says why the tests ran so long.
-            run(
+            command = (
                 test
                 + selection
                 + retries
@@ -881,9 +926,15 @@ def main() -> None:
                     "-resultBundlePath",
                     str(result_bundle),
                     "test-without-building" if shared else "test",
-                ],
-                reports / "tests.log",
-                timeout=xctest_timeout(deadline, time.time()),
+                ]
+            )
+            run_apple_tests(
+                command,
+                reports,
+                result_bundle,
+                simulator,
+                deadline,
+                recover=platform == "ios" and not isolated,
             )
     except RuntimeError as error:
         failures = failed_test_summary(result_bundle, reports)

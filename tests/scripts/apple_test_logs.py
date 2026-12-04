@@ -4,6 +4,19 @@ from pathlib import Path
 import subprocess
 
 
+def only_launch_assertion_failures(test_log: Path) -> bool:
+    try:
+        lines = test_log.read_text(errors="replace").splitlines()
+    except FileNotFoundError:
+        return False
+    failures = [line for line in lines if ": error: -[" in line]
+    return bool(failures) and all(
+        "Failed to get background assertion for target app" in line
+        and "Timed out while acquiring background assertion" in line
+        for line in failures
+    )
+
+
 def keep_log(
     reports: Path,
     simulator: str | None,

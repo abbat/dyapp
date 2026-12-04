@@ -237,6 +237,112 @@ class IosEvidence(unittest.TestCase):
             selection, _ = APPLE.test_selection("ios", None)
             self.assertIn("-skip-testing:DYAppTests", selection)
 
+    def test_launch_assertion_recovery_reboots_and_preserves_first_run(
+        self,
+    ) -> None:
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        with TemporaryDirectory(dir=build) as temporary:
+            reports = Path(temporary)
+            result = reports / "ios.xcresult"
+            result.mkdir()
+            (reports / "tests.log").write_text(
+                "<unknown>:0: error: -[Test test] : "
+                "Failed to get background assertion for target app "
+                "with pid 1: "
+                "Timed out while acquiring background assertion.\n"
+            )
+            with (
+                patch.object(APPLE, "keep_launch_failure_log"),
+                patch.object(
+                    APPLE,
+                    "run",
+                    side_effect=[RuntimeError("launch"), None, None, None],
+                ) as invoke,
+            ):
+                APPLE.run_apple_tests(
+                    ["xcodebuild", "test"], reports, result, "SIM", None, True
+                )
+            self.assertEqual(invoke.call_count, 4)
+            self.assertEqual(
+                invoke.call_args_list[1].args[0],
+                ["xcrun", "simctl", "shutdown", "SIM"],
+            )
+            self.assertEqual(
+                invoke.call_args_list[2].args[0],
+                ["xcrun", "simctl", "bootstatus", "SIM", "-b"],
+            )
+            first = reports / "launch-recovery"
+            self.assertTrue((first / "tests.log").is_file())
+            self.assertTrue((first / "ios.xcresult").is_dir())
+
+    def test_launch_assertion_recovery_rejects_a_real_test_failure(
+        self,
+    ) -> None:
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        with TemporaryDirectory(dir=build) as temporary:
+            reports = Path(temporary)
+            (reports / "tests.log").write_text(
+                "<unknown>:0: error: -[Test testLaunch] : "
+                "Failed to get background assertion for target app "
+                "with pid 1: "
+                "Timed out while acquiring background assertion.\n"
+                "/tmp/ChatsUITests.swift:1: error: "
+                "-[Test test] : XCTAssertTrue failed\n"
+            )
+            with (
+                patch.object(
+                    APPLE, "run", side_effect=RuntimeError("tests")
+                ) as invoke,
+                self.assertRaisesRegex(RuntimeError, "tests"),
+            ):
+                APPLE.run_apple_tests(
+                    ["xcodebuild", "test"],
+                    reports,
+                    reports / "ios.xcresult",
+                    "SIM",
+                    None,
+                    True,
+                )
+            invoke.assert_called_once()
+            self.assertTrue((reports / "tests.log").is_file())
+
+    def test_launch_assertion_recovery_does_not_repeat_its_retry(self) -> None:
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        with TemporaryDirectory(dir=build) as temporary:
+            reports = Path(temporary)
+            (reports / "tests.log").write_text(
+                "<unknown>:0: error: -[Test test] : "
+                "Failed to get background assertion for target app "
+                "with pid 1: "
+                "Timed out while acquiring background assertion.\n"
+            )
+            with (
+                patch.object(APPLE, "keep_launch_failure_log"),
+                patch.object(
+                    APPLE,
+                    "run",
+                    side_effect=[
+                        RuntimeError("first"),
+                        None,
+                        None,
+                        RuntimeError("retry"),
+                    ],
+                ) as invoke,
+                self.assertRaisesRegex(RuntimeError, "retry"),
+            ):
+                APPLE.run_apple_tests(
+                    ["xcodebuild", "test"],
+                    reports,
+                    reports / "ios.xcresult",
+                    "SIM",
+                    None,
+                    True,
+                )
+            self.assertEqual(invoke.call_count, 4)
+
     def test_export_failure_preserves_the_original_test_failure(self) -> None:
         reports = ROOT / "build"
         bundle = ROOT / "tests"
