@@ -361,7 +361,7 @@
         </div>
         </div>
         <!-- A found profile opens inside Search, so the list and its scroll stay behind it. -->
-        <div id="profile-view" hidden>
+        <div id="profile-view" data-prototype-key="profile-view" hidden>
           <button id="view-back" class="btn quiet back" type="button"><svg class="icon"
             aria-hidden="true"><use href="#i-back"/></svg><span data-i18n="view.back"></span></button>
           <div id="view-photos" class="gallery">
@@ -531,7 +531,7 @@
           <button class="btn" type="button" data-settings-open="about" data-i18n="settings.hub.about"></button>
         </div>
         <button id="settings-back" class="btn" type="button" data-i18n="settings.hub.back" hidden></button>
-        <div data-settings-pane="appearance" hidden>
+        <div data-settings-pane="appearance" data-prototype-key="settings-appearance" hidden>
         <div class="card">
           <h2 data-i18n="settings.appearance"></h2>
           <fieldset id="theme"><legend data-i18n="settings.theme"></legend>
@@ -558,7 +558,7 @@
           <p id="tray-note" class="muted" data-i18n="tray.unavailable" hidden></p>
         </div>
         </div>
-        <div data-settings-pane="privacy" hidden>
+        <div data-settings-pane="privacy" data-prototype-key="settings-privacy" hidden>
         <form id="privacy" data-prototype-key="settings-privacy" class="card" novalidate>
           <h2 data-i18n="settings.privacy"></h2>
           <label class="choice"><input id="send-views" type="checkbox">
@@ -598,7 +598,7 @@
             </div>
           </div>
         </div>
-        <div data-settings-pane="notifications" hidden>
+        <div data-settings-pane="notifications" data-prototype-key="settings-notifications" hidden>
           <form id="notifications" data-prototype-key="settings-notifications" class="card" novalidate>
             <h2 data-i18n="settings.hub.notifications"></h2>
           <label class="choice"><input id="message-notifications" type="checkbox">
@@ -613,7 +613,7 @@
             <p id="notifications-error" class="notice error" role="alert" data-i18n="storage.error" hidden></p>
           </form>
         </div>
-        <div data-settings-pane="photos" hidden>
+        <div data-settings-pane="photos" data-prototype-key="settings-photos" hidden>
         <form id="photo-mode" data-prototype-key="settings-photos" class="card" novalidate>
           <h2 data-i18n="settings.photos"></h2>
           <fieldset><legend data-i18n="photos.mode"></legend>
@@ -641,7 +641,7 @@
           </div>
         </div>
         </div>
-        <div data-settings-pane="node" hidden>
+        <div data-settings-pane="node" data-prototype-key="settings-node" hidden>
         <form id="node" data-prototype-key="settings-node" class="card" novalidate hidden>
           <h2 data-i18n="node.title"></h2>
           <label class="choice"><input id="node-enabled" type="checkbox">
@@ -671,14 +671,14 @@
           </tbody></table>
         </div>
         </div>
-        <div data-settings-pane="account" hidden>
+        <div data-settings-pane="account" data-prototype-key="settings-account" hidden>
           <h2 data-i18n="settings.hub.account"></h2>
           <div class="settings-hub"><button class="btn" type="button" data-settings-open="identities" data-i18n="settings.identities"></button><button class="btn" type="button" data-settings-open="devices" data-i18n="devices.title"></button></div>
         </div>
-        <div data-settings-pane="about" hidden>
+        <div data-settings-pane="about" data-prototype-key="settings-about" hidden>
           <div class="card"><h2 data-i18n="settings.hub.about"></h2><p data-i18n="settings.hub.product"></p><p id="settings-version" class="caption"></p></div>
         </div>
-        <div data-settings-pane="identities" hidden>
+        <div data-settings-pane="identities" data-prototype-key="settings-identities-screen" hidden>
         <div class="card">
           <h2 data-i18n="settings.identities"></h2>
           <table class="rows"><tbody id="settings-identities"></tbody></table>
@@ -692,7 +692,7 @@
           <p><button id="device-join" class="btn quiet" type="button" data-i18n="devices.join"></button></p>
         </div>
         </div>
-        <div data-settings-pane="devices" hidden>
+        <div data-settings-pane="devices" data-prototype-key="settings-devices" hidden>
         <div id="devices" class="card" hidden>
           <h2 data-i18n="devices.title"></h2>
           <table class="rows"><tbody id="devices-list"></tbody></table>
@@ -701,7 +701,7 @@
           <div class="actions"><button id="device-link" class="btn" type="button" data-i18n="devices.link"></button></div>
         </div>
         </div>
-        <div data-settings-pane="blocked" hidden>
+        <div data-settings-pane="blocked" data-prototype-key="settings-blocked" hidden>
         <div id="blocked" class="card">
           <h2 data-i18n="settings.blocked"></h2>
           <table class="rows"><tbody id="blocked-list"></tbody></table>
@@ -710,7 +710,7 @@
           <p class="caption" data-i18n="settings.blocked.hint"></p>
         </div>
         </div>
-        <div data-settings-pane="passed" hidden>
+        <div data-settings-pane="passed" data-prototype-key="settings-passed" hidden>
         <div id="passed" class="card">
           <h2 data-i18n="settings.passed"></h2>
           <table class="rows"><tbody id="passed-list"></tbody></table>
