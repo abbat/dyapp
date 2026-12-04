@@ -24,6 +24,28 @@ REQUIRED_JOURNEYS = {
 }
 
 
+def swift_test_exists(directory: Path, suite: str, method: str) -> bool:
+    for source in directory.rglob("*.swift"):
+        contents = source.read_text(encoding="utf-8")
+        # XCTest uses the class name even when the method is in an extension file.
+        for block in re.split(r"(?m)^(?=(?:final )?class |extension )", contents):
+            owner = re.match(rf"(?:final )?(?:class|extension) {suite}\b", block)
+            if owner and re.search(rf"\bfunc {method}\(", block):
+                return True
+    return False
+
+
+def native_test_exists(
+    directory: Path, suffix: str, keyword: str, suite: str, method: str
+) -> bool:
+    if suffix == "swift":
+        return swift_test_exists(directory, suite, method)
+    return any(
+        re.search(rf"\b{keyword} {method}\(", source.read_text(encoding="utf-8"))
+        for source in directory.rglob(f"{suite}.{suffix}")
+    )
+
+
 def mapping_errors(table: str) -> list[str]:
     errors = []
     seen: set[str] = set()
@@ -46,14 +68,7 @@ def mapping_errors(table: str) -> list[str]:
                 errors.append(f"{journey}: missing {suffix} mapping")
                 continue
             suite, method = symbol.groups()
-            files = list(directory.rglob(f"{suite}.{suffix}"))
-            if not any(
-                re.search(
-                    rf"\b{keyword} {method}\(",
-                    source.read_text(encoding="utf-8"),
-                )
-                for source in files
-            ):
+            if not native_test_exists(directory, suffix, keyword, suite, method):
                 errors.append(
                     f"{journey}: unknown native test {suite}.{method}"
                 )
