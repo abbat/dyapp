@@ -22,6 +22,17 @@ SPEC.loader.exec_module(APPLE)
 
 
 class IosEvidence(unittest.TestCase):
+    def test_localized_geometry_requires_the_expected_locale(self) -> None:
+        receipt = (
+            b"element=(0, 0, 20, 20) viewport=(0, 0, 30, 30) "
+            b"locale=en_US actualTextSize=accessibility-medium"
+        )
+        self.assertTrue(APPLE.localized_geometry(receipt, "en_US"))
+        self.assertFalse(APPLE.localized_geometry(receipt, "ru_RU"))
+        self.assertFalse(
+            APPLE.localized_geometry(receipt.split(b" ", 1)[0], "en_US")
+        )
+
     def test_identity_export_requires_localized_evidence(self) -> None:
         build = ROOT / "build"
         build.mkdir(exist_ok=True)
