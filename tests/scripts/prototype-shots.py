@@ -394,6 +394,14 @@ DESKTOP = [
     "disconnect-offline",
 ]
 ANDROID = [
+    "lock-biometric-unlock",
+    "media-cache-confirm",
+    "chat-photo-draft",
+    "profile-share-dialog",
+    "profile-share-sent",
+    "sticker-picker-ready",
+    "stickers-ready",
+    "stickers-remove-dialog",
     "link-review-loading",
     "link-review-comparison",
     "link-review-ready",
