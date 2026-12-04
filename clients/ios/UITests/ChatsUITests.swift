@@ -98,7 +98,7 @@ final class ChatsUITests: XCTestCase {
 
     /// The DEBUG peer likes this identity; passing is undone, and liking back opens a chat from the match.
     func testLikeBackFromLikedYouMatchesAndMessageOpensTheChat() {
-        let app = openLikedPeer(network: "--ui-test-metered-network")
+        let app = openLikedPeer(network: "--ui-test-metered-network", peerPresence: true)
         // Only a drawn photo has this label; the full image then ends the offer to load it.
         let photo = reveal(app.descendants(matching: .any)["view-photo"], in: app)
         let drawn = XCTNSPredicateExpectation(
@@ -121,6 +121,10 @@ final class ChatsUITests: XCTestCase {
         reveal(app.buttons["view-message-match"], in: app).tap()
         XCTAssertTrue(
             app.textFields["chat-input"].waitForExistence(timeout: 30), app.debugDescription)
+        let heading = app.buttons["chat-profile"]
+        let activity = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@", "Active recently"), object: heading)
+        XCTAssertEqual(XCTWaiter.wait(for: [activity], timeout: 60), .completed, app.debugDescription)
     }
 
 

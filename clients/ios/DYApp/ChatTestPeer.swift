@@ -63,6 +63,14 @@
                         try sendView(to: me, session: session)
                     } else if likesFirst {
                         try retrying("like") { _ = try session.like(peerId: me, liked: true) }
+                        if ProcessInfo.processInfo.arguments.contains("--ui-test-peer-presence") {
+                            try retrying("matched peer presence") {
+                                _ = try session.receive()
+                                guard try session.announcePresence() else {
+                                    throw CocoaError(.fileReadNoSuchFile)
+                                }
+                            }
+                        }
                     } else {
                         let answer = try replyContent(to: me)
                         try converse(with: me, session: session, answer: answer)
