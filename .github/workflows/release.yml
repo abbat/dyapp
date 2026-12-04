@@ -56,6 +56,8 @@ jobs:
           jq -e '.spdxVersion == "SPDX-2.3" and any(.packages[]; .name == "dyapp-windows")' build/dyapp-windows.spdx.json
           cargo sbom --project-directory clients/macos --cargo-package dyapp-macos --output-format spdx_json_2_3 > build/dyapp-macos.spdx.json
           jq -e '.spdxVersion == "SPDX-2.3" and any(.packages[]; .name == "dyapp-macos")' build/dyapp-macos.spdx.json
+          cargo sbom --cargo-package dyapp-ffi --output-format spdx_json_2_3 > build/ios-core.spdx.json
+          jq -e '.spdxVersion == "SPDX-2.3" and any(.packages[]; .name == "dyapp-ffi")' build/ios-core.spdx.json
       - name: collect
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
@@ -69,6 +71,7 @@ jobs:
           cp build/dyapp.spdx.json "build/release/dyapp-$version.spdx.json"
           cp build/dyapp-windows.spdx.json "build/release/dyapp-$version-windows.spdx.json"
           cp build/dyapp-macos.spdx.json "build/release/dyapp-$version-macos.spdx.json"
+          cp build/ios-core.spdx.json "build/release/dyapp-$version-ios.spdx.json"
           (cd build/release && sha256sum -- * > SHA256SUMS)
           docker save dyappd:latest | gzip -n > build/dyappd-image.tar.gz
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -126,6 +126,13 @@ signed copy is yours, not an upstream release. The
 [release page](https://github.com/abbat/dyapp/releases) carries the file with `SHA256SUMS` and build
 provenance; no release has been published yet.
 
+Download the SPDX inventory of the IPA's Rust dependencies for the same tag and verify its provenance.
+
+```bash
+gh release download v0.0.1 --repo abbat/dyapp --pattern 'dyapp-0.0.1-ios.spdx.json'
+gh attestation verify dyapp-0.0.1-ios.spdx.json --repo abbat/dyapp
+```
+
 The profile editor accepts one public interest per line. The shared core normalizes tags on save.
 Search offers an interest filter when the network supports it.
 
