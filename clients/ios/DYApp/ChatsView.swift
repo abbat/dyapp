@@ -206,6 +206,18 @@ private struct LikedList: View {
     }
 }
 
+struct ChatHeading: View {
+    let label: String
+    let activeRecently: Bool
+
+    var body: some View {
+        VStack(alignment: .leading) {
+            Text(verbatim: label).font(.headline)
+            if activeRecently { Text("chat.activeRecently").font(.caption) }
+        }
+    }
+}
+
 struct ChatListRow: View {
     @Environment(\.dynamicTypeSize) private var textSize
     let row: ChatRow
@@ -241,8 +253,7 @@ struct ChatListRow: View {
 
     private var titleAndPreview: some View {
         VStack(alignment: .leading) {
-            Text(verbatim: label).font(.headline)
-            if activeRecently { Text("chat.activeRecently").font(.caption) }
+            ChatHeading(label: label, activeRecently: activeRecently)
             Text(verbatim: chatListPreview(row.preview))
                 .fixedSize(horizontal: false, vertical: true)
         }

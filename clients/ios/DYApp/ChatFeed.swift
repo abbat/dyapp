@@ -217,7 +217,9 @@ final class ChatFeed: ObservableObject {
             return try $0.forwardText(source: source, targetPeerId: target)
         }
     }
+}
 
+extension ChatFeed {
     /// Failures stay quiet and keep the last rows: no network and an unpublished profile are normal.
     func read() async {
         guard let context else { return }
