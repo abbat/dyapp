@@ -33,6 +33,12 @@ together; obtain both values from the mounted checkout on the host. Linux releas
 builds also need a writable source copy: Tauri generates schema files beside its
 manifest. Put that copy outside another Cargo workspace (for example `/build/`),
 and ensure the image's Cargo registry sources are readable by the build user.
+The Apple matrix builds the same commit on two fresh macos-15 runners per platform with the
+native release producer and no compiler cache. It compares SHA-256 for the macOS universal ZIP,
+iOS unsigned IPA, and iOS Rust static archive. A changed ZIP or IPA report lists the members
+whose contents differ. The packager sorts members and fixes ZIP timestamps, and macOS ad-hoc
+signing disables the signing timestamp. Build logs and Xcode versions are retained per runner.
+
 Each invocation retains both build trees and logs in `build/reproducible/`;
 allow room for two complete release builds. On failure inspect the reported log
 or compare the two executables; do not accept an absent output or reuse one

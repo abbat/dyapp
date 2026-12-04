@@ -81,6 +81,91 @@ jobs:
             build/reproducible/**/build-*.log
           if-no-files-found: error
 
+
+  apple-build:
+    name: reproducible build - ${{ matrix.platform }} - ${{ matrix.replica }}
+    runs-on: macos-15
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ios, macos]
+        replica: [1, 2]
+    env:
+      PLATFORM: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2 # Apple producer needs the parent for the size comparison.
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: '1.99.0'
+          targets: ${{ matrix.platform == 'ios' && 'aarch64-apple-ios' || 'aarch64-apple-darwin,x86_64-apple-darwin' }}
+      - name: prepare iOS release
+        if: matrix.platform == 'ios'
+        run: |
+          bash tools/scripts/build-apple-core.sh ios-device release
+          curl -fL --retry 3 --retry-all-errors --retry-max-time 60 https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip -o "$RUNNER_TEMP/xcodegen.zip"
+          echo "4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen"
+          "$RUNNER_TEMP/xcodegen/xcodegen/bin/xcodegen" generate --spec clients/ios/project.yml --project clients/ios
+      - name: build with release producer
+        run: |
+          python3 -B tools/scripts/apple-release-in-ci.py "$PLATFORM"
+          mkdir -p build/reproducible/apple
+          cp -f "$RUNNER_TEMP/release-$PLATFORM"/DYApp-unsigned.* build/reproducible/apple/
+          if [[ $PLATFORM == ios ]]; then
+            cp -f build/aarch64-apple-ios/release/libdyapp_ffi.a build/reproducible/apple/
+          fi
+      - name: packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reproducible-${{ matrix.platform }}-${{ matrix.replica }}
+          path: build/reproducible/apple/
+          if-no-files-found: error
+      - name: build evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reproducible-evidence-${{ matrix.platform }}-${{ matrix.replica }}
+          path: |
+            ${{ runner.temp }}/release-${{ matrix.platform }}/*.log
+            ${{ runner.temp }}/release-${{ matrix.platform }}/*.txt
+          if-no-files-found: warn
+
+  apple-compare:
+    name: release - ${{ matrix.platform }}
+    needs: apple-build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ios, macos]
+    env:
+      PLATFORM: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: reproducible-${{ matrix.platform }}-?
+          path: build/reproducible
+      - name: compare
+        run: |
+          mkdir -p build
+          python3 -B tests/scripts/compare-apple-release.py "$PLATFORM" build/reproducible > build/apple-difference.json
+      - name: evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reproducible-difference-${{ matrix.platform }}
+          path: build/apple-difference.json
+          if-no-files-found: error
+
   android:
     name: release - android
     runs-on: ubuntu-24.04

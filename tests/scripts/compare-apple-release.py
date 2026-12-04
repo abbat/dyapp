@@ -1,0 +1,66 @@
+"""Compare two native CI Apple release builds and report changed ZIP members."""
+
+import argparse
+import hashlib
+import json
+import zipfile
+from pathlib import Path
+
+
+def digest(path: Path) -> str:
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def members(path: Path) -> dict[str, str]:
+    with zipfile.ZipFile(path) as archive:
+        result = {}
+        for name in archive.namelist():
+            with archive.open(name) as stream:
+                result[name] = hashlib.file_digest(
+                    stream, "sha256"
+                ).hexdigest()
+    return result
+
+
+def compare(first: Path, second: Path) -> dict[str, object]:
+    hashes = [digest(first), digest(second)]
+    result: dict[str, object] = {
+        "sha256": hashes,
+        "identical": hashes[0] == hashes[1],
+    }
+    if first.suffix in {".ipa", ".zip"} and not result["identical"]:
+        left, right = members(first), members(second)
+        result["changed_members"] = {
+            name: [left.get(name), right.get(name)]
+            for name in sorted(left.keys() | right.keys())
+            if left.get(name) != right.get(name)
+        }
+    return result
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("platform", choices=("ios", "macos"))
+    parser.add_argument("artifacts", type=Path)
+    args = parser.parse_args()
+    files = (
+        ("DYApp-unsigned.ipa", "libdyapp_ffi.a")
+        if args.platform == "ios"
+        else ("DYApp-unsigned.zip",)
+    )
+    first, second = (
+        args.artifacts / f"reproducible-{args.platform}-{replica}"
+        for replica in (1, 2)
+    )
+    try:
+        report = {name: compare(first / name, second / name) for name in files}
+    except (OSError, zipfile.BadZipFile) as error:
+        print(json.dumps({"error": str(error)}))
+        return 1
+    print(json.dumps(report, indent=2))
+    return 0 if all(value["identical"] for value in report.values()) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
