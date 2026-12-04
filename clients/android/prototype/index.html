@@ -233,13 +233,13 @@
 </main>
 <!-- App shell: every screen after first run. Detail screens (a found profile, a chat, the app
      lock settings) bring their own back bar and hide the navigation bar. -->
-<div class="app" data-on="settings-views settings-views-loading settings-views-empty settings-views-error settings-views-stale profile profile-hidden profile-goal-dialog publish-dialog publish-progress network network-checking network-error search search-loading search-empty search-error profile-view profile-view-match unlike-dialog chats chat chat-closed chat-first chat-request chat-menu chat-clear-dialog chat-rename-dialog chat-cleared delete-dialog chat-forward-dialog chat-forward-loading chat-forward-empty chat-forward-error chat-forward-send-error chat-forward-pending chat-forward-sent chat-forward-queued chat-forward-received-menu settings settings-language-dialog switcher remove-dialog remove-offline lock-settings settings-appearance settings-privacy settings-notifications settings-photos settings-account settings-about settings-identities-screen settings-blocked settings-passed settings-devices">
-  <header class="appbar" data-off="settings-views settings-views-loading settings-views-empty settings-views-error settings-views-stale profile-view profile-view-match unlike-dialog chat chat-closed chat-first chat-request chat-menu chat-clear-dialog chat-rename-dialog chat-cleared delete-dialog chat-forward-dialog chat-forward-loading chat-forward-empty chat-forward-error chat-forward-send-error chat-forward-pending chat-forward-sent chat-forward-queued chat-forward-received-menu lock-settings settings-appearance settings-privacy settings-notifications settings-photos settings-account settings-about settings-identities-screen settings-blocked settings-passed settings-devices settings-language-dialog remove-dialog remove-offline">
+<div class="app" data-on="settings-views settings-views-loading settings-views-empty settings-views-error settings-views-stale profile profile-hidden profile-goal-dialog publish-dialog publish-progress network network-checking network-error search search-loading search-empty search-error profile-view profile-view-match unlike-dialog chats chat chat-closed chat-first chat-request chat-menu chat-clear-dialog chat-rename-dialog chat-cleared delete-dialog chat-forward-dialog chat-forward-loading chat-forward-empty chat-forward-error chat-forward-send-error chat-forward-pending chat-forward-sent chat-forward-queued chat-forward-received-menu settings settings-language-dialog switcher remove-dialog remove-offline remove-loading remove-read-failed lock-settings settings-appearance settings-privacy settings-notifications settings-photos settings-account settings-about settings-identities-screen settings-blocked settings-passed settings-devices">
+  <header class="appbar" data-off="settings-views settings-views-loading settings-views-empty settings-views-error settings-views-stale profile-view profile-view-match unlike-dialog chat chat-closed chat-first chat-request chat-menu chat-clear-dialog chat-rename-dialog chat-cleared delete-dialog chat-forward-dialog chat-forward-loading chat-forward-empty chat-forward-error chat-forward-send-error chat-forward-pending chat-forward-sent chat-forward-queued chat-forward-received-menu lock-settings settings-appearance settings-privacy settings-notifications settings-photos settings-account settings-about settings-identities-screen settings-blocked settings-passed settings-devices settings-language-dialog remove-dialog remove-offline remove-loading remove-read-failed">
     <span class="title"><span data-on="profile profile-hidden profile-goal-dialog publish-dialog publish-progress switcher" data-t="nav.profile"></span>
       <span data-on="search search-loading search-empty search-error" data-t="nav.search"></span>
       <span data-on="chats" data-t="nav.chats"></span>
       <span data-on="network network-checking network-error" data-t="nav.network"></span>
-      <span data-on="settings-views settings-views-loading settings-views-empty settings-views-error settings-views-stale settings settings-language-dialog remove-dialog remove-offline settings-appearance settings-privacy settings-notifications settings-photos settings-account settings-about settings-identities-screen settings-blocked settings-passed settings-devices" data-t="nav.settings"></span></span>
+      <span data-on="settings-views settings-views-loading settings-views-empty settings-views-error settings-views-stale settings settings-language-dialog remove-dialog remove-offline remove-loading remove-read-failed settings-appearance settings-privacy settings-notifications settings-photos settings-account settings-about settings-identities-screen settings-blocked settings-passed settings-devices" data-t="nav.settings"></span></span>
     <!-- Connected means one compatible node answered; it opens Network. -->
     <button type="button" class="status" id="connection-status">
       <span class="dot" data-off="search-error network-checking"></span>
@@ -606,7 +606,7 @@ search providers asked: 0 of 3</pre>
       </div>
 <p class="caption" data-t="settings.version"></p>
     </section>
-    <section id="settings-identities-screen" class="content" style="padding:0" data-on="settings-identities-screen remove-dialog remove-offline" data-collection-pane="identities">
+    <section id="settings-identities-screen" class="content" style="padding:0" data-on="settings-identities-screen remove-dialog remove-offline remove-loading remove-read-failed" data-collection-pane="identities">
       <div class="backbar"><button type="button" class="icon-btn" data-go="settings-account" data-ta="nav.back"><svg aria-hidden="true" class="icon"><use href="#i-back"/></svg></button><h1 class="title" data-t="settings.identities"></h1></div>
       <div class="card" id="settings-identities-card">
         <h2 data-t="settings.identities"></h2>
@@ -684,7 +684,7 @@ search providers asked: 0 of 3</pre>
       </div>
     </section>
   </main>
-  <nav class="navbar" aria-label="Main" data-off="settings-views settings-views-loading settings-views-empty settings-views-error settings-views-stale profile-view profile-view-match unlike-dialog chat chat-closed chat-first chat-request chat-menu chat-clear-dialog chat-rename-dialog chat-cleared delete-dialog chat-forward-dialog chat-forward-loading chat-forward-empty chat-forward-error chat-forward-send-error chat-forward-pending chat-forward-sent chat-forward-queued chat-forward-received-menu lock-settings settings-appearance settings-privacy settings-notifications settings-photos settings-account settings-about settings-identities-screen settings-blocked settings-passed settings-devices settings-language-dialog remove-dialog remove-offline">
+  <nav class="navbar" aria-label="Main" data-off="settings-views settings-views-loading settings-views-empty settings-views-error settings-views-stale profile-view profile-view-match unlike-dialog chat chat-closed chat-first chat-request chat-menu chat-clear-dialog chat-rename-dialog chat-cleared delete-dialog chat-forward-dialog chat-forward-loading chat-forward-empty chat-forward-error chat-forward-send-error chat-forward-pending chat-forward-sent chat-forward-queued chat-forward-received-menu lock-settings settings-appearance settings-privacy settings-notifications settings-photos settings-account settings-about settings-identities-screen settings-blocked settings-passed settings-devices settings-language-dialog remove-dialog remove-offline remove-loading remove-read-failed">
     <button type="button" class="nav-item" id="nav-profile" data-current="profile profile-hidden profile-goal-dialog publish-dialog publish-progress switcher">
       <span class="pill"><svg aria-hidden="true" class="icon"><use href="#i-profile"/></svg></span><span data-t="nav.profile"></span></button>
     <button type="button" class="nav-item" id="nav-search" data-current="search search-loading search-empty search-error">
@@ -694,7 +694,7 @@ search providers asked: 0 of 3</pre>
       <span class="badge" id="chats-unread" data-ta="chats.unread">3</span></button>
     <button type="button" class="nav-item" id="nav-network" data-current="network network-checking network-error">
       <span class="pill"><svg aria-hidden="true" class="icon"><use href="#i-network"/></svg></span><span data-t="nav.network"></span></button>
-    <button type="button" class="nav-item" id="nav-settings" data-current="settings-views settings-views-loading settings-views-empty settings-views-error settings-views-stale settings settings-language-dialog remove-dialog remove-offline settings-appearance settings-privacy settings-notifications settings-photos settings-account settings-about settings-identities-screen settings-blocked settings-passed settings-devices">
+    <button type="button" class="nav-item" id="nav-settings" data-current="settings-views settings-views-loading settings-views-empty settings-views-error settings-views-stale settings settings-language-dialog remove-dialog remove-offline remove-loading remove-read-failed settings-appearance settings-privacy settings-notifications settings-photos settings-account settings-about settings-identities-screen settings-blocked settings-passed settings-devices">
       <span class="pill"><svg aria-hidden="true" class="icon"><use href="#i-settings"/></svg></span><span data-t="nav.settings"></span><span class="badge" id="update-available-badge" hidden>•</span></button>
   </nav>
   <!-- Core-shaped update samples; no real feed, browser or storage is used. -->
@@ -895,7 +895,7 @@ search providers asked: 0 of 3</pre>
     </div>
   </div>
 
-  <!-- Remove dialog: tick to confirm; the profile is withdrawn first. -->
+  <div class="scrim" data-on="remove-loading remove-read-failed"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="remove-wait-title"><h2 id="remove-wait-title" data-t="remove.title"></h2><p id="remove-loading" data-on="remove-loading" data-t="remove.loading"></p><p id="remove-read-failed" data-on="remove-read-failed" data-t="startup.errorBody"></p><button type="button" class="btn text" data-go="settings-identities-screen" data-t="action.cancel"></button></div></div>
   <div class="scrim" data-on="remove-dialog remove-offline">
     <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="remove-title">
       <h2 id="remove-title" data-t="remove.title"></h2>

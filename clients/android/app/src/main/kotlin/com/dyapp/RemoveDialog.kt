@@ -129,6 +129,7 @@ private fun ReadyRemovalDialog(
 }
 
 @Composable
+@PrototypeKey("remove-loading")
 private fun RemovalWaiting(failed: Boolean, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,

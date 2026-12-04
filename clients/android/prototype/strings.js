@@ -1,6 +1,7 @@
 // Android wording over the desktop prototype strings (loaded first); the shipped strings live in
 // app/src/main/res. Only keys that differ on Android or exist only here.
 Object.assign(STRINGS.en, {
+  'remove.loading': 'Loading the profile…',
   'startup.networkLoading': 'Loading network settings…',
   'startup.errorTitle': 'Couldn’t open your account',
   'startup.errorBody': 'Restart the app. Your identity was not replaced.',
@@ -134,6 +135,7 @@ Object.assign(STRINGS.en, {
     'A block hides someone from your search and chats and revokes their network tokens. They are not told. Retry the revocation if it is still pending.',
 });
 Object.assign(STRINGS.ru, {
+  'remove.loading': 'Загрузка профиля…',
   'startup.networkLoading': 'Загружаем настройки сети…',
   'startup.errorTitle': 'Не удалось открыть аккаунт',
   'startup.errorBody': 'Перезапустите приложение. Ваш ключ не был заменён.',

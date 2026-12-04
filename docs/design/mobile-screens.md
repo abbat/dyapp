@@ -119,6 +119,8 @@ creation, network setup and the identity durability notice also declare prototyp
 network settings before first-run setup uses `startup-network-loading`.
 The identity sheet uses `switcher`. The chat clear confirmation and saved sticker manager declare
 keys on their dialog views as well as their entry points.
+Identity removal uses `remove-loading` while the review is read and `remove-read-failed`
+if the read fails. Both dialog states offer cancellation.
 Blocking a chat participant uses the `chat-block-dialog` confirmation state.
 Device-link approval starts at `owner-code`. The confirmation for deleting a sent message or sticker uses the shared `delete-dialog` state.
 
