@@ -2942,7 +2942,9 @@ in `android-check-output`, including evidence collected after a test failure.
 
 The iOS place-picker journey waits for the preview button to be hittable and checks the
 saved place as read-only accessibility content in the preview. The cache budget journey waits for
-saved-limit readback or a budget confirmation before checking the persisted value.
+saved-limit readback or a budget confirmation before checking the persisted value. When a
+SwiftUI switch exposes a nested native control, the UI test taps its measured center and waits
+for the exposed value to change.
 
 ## Release journey test map
 

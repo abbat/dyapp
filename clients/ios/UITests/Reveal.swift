@@ -123,7 +123,16 @@ private func setSwitch(
     // A hittable row label does not establish that its native switch is exposed.
     reveal(control, in: app, above: above, fullyVisible: true)
     guard ready(control) else { return false }
-    control.tap()
+    // Tap the native switch's current frame instead of the accessibility row's activation point.
+    if control == nested {
+        let frame = control.frame
+        let origin = app.frame.origin
+        app.coordinate(withNormalizedOffset: .zero).withOffset(
+            CGVector(dx: frame.midX - origin.x, dy: frame.midY - origin.y)
+        ).tap()
+    } else {
+        control.tap()
+    }
     let result = XCTWaiter.wait(
         for: [
             XCTNSPredicateExpectation(
