@@ -2968,6 +2968,7 @@ for the exposed value to change.
 | Keep identity hidden at startup until the correct PIN is entered | `AppLockUITests.configuredLockHidesIdentityUntilTheRightPin` | `AppLockUITests.testPinLocksEveryStart` | Excluded. App lock is a mobile-only feature. |
 | Forward a received message into a separate conversation | `NativeForwardUiTests.realShellForwardsReceivedTextAndNativeReceiverUsesTheForwarderAsSender` | `ChatsUITests.testForwardedTextAndPhotoReachAnIndependentChat` | `forward_exchange` runs `forward-send` and `forward-received` with three live identities |
 | Open a viewer’s profile from received views | `ReceivedViewsCollectionTests.loadingWaitsForTheReadAndSearchOpensTheExactTargetBeyondTheFirstPage` | `ChatsUITests.testReceivedViewFromDistinctPeerWhileSendingDisabled` | `desktop-smoke.py` runs `profile-view-send` and `profile-view-receive` |
+| Open a profile shared in chat | `TwoPeerChatTests.aRequestOpensFromItsRowAndTheReplyReachesThePeer` | `ChatsUITests.testSharedProfileOpensFromItsCardAndSharesToAChat` | `desktop-smoke.py` runs `share-profile-send` and `share-profile-open` |
 | Save a received sticker pack and send a sticker back | `NativeStickerPackUiTests.receivedPackCanBeSavedAndResentFromThePicker` | `ChatsUITests.testReceivedStickerPackCanBeSavedAndSentBack` | `desktop-smoke.py` runs `sticker-send`, `sticker-request`, `sticker-answer` and `sticker-reply-seen` |
 
 `make quality` checks for missing or duplicate required journeys and verifies references to
