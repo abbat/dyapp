@@ -35,13 +35,19 @@ const liveFound = async (peer) => {
   await appApi.searchDone;
   const selector = `#search-results [data-peer-id="${peer}"]`;
   const more = document.getElementById('search-more-results');
+  const deadline = performance.now() + 30_000;
   let card = document.querySelector(selector);
-  while (!card && !more.hidden && !more.disabled) {
+  while (!card && !more.hidden && !more.disabled && performance.now() < deadline) {
     more.click();
     await appApi.searchDone;
     card = document.querySelector(selector);
   }
-  if (!card) throw new Error('verified search did not return the other client');
+  if (!card) {
+    const error = document.getElementById('search-error');
+    const status = document.getElementById('search-status');
+    const detail = error.hidden ? status.textContent : error.textContent.trim();
+    throw new Error(`verified search did not return peer ${peer}: ${detail}`);
+  }
   card.click();
 };
 const liveRow = (list, peer) => document.querySelector(`#${list} [data-peer-id="${peer}"]`);
