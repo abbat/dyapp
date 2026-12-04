@@ -3121,7 +3121,9 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   The isolated first-run receive test verifies the entered bootstrap address and waits for a
   compatible-node result before activating the network. It captures the last ten minutes of
   simulator fixture logs.
-When the main iOS suite fails, CI attempts to export the legacy Hide screenshots that
+Legacy Search Hide confirmation and queued captures pair each PNG with measured geometry
+and the effective accessibility-medium Dynamic Type value. When the main iOS suite fails,
+CI attempts to export the legacy Hide screenshots that
 were captured before the failure and preserves the original test failure.
 The iOS received-view test waits for the incoming row and then for its profile details.
 The dedicated screen shows the list directly under its navigation title.

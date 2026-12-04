@@ -255,8 +255,16 @@ def export_search_hide_evidence(
             data = png.read_bytes()
             if not data.startswith(b"\x89PNG\r\n\x1a\n"):
                 raise RuntimeError(f"Invalid PNG attachment: {name}")
-            digest = hashlib.sha256(data).hexdigest()
-            digests[f"{directory.name}/{png.name}"] = digest
+            geometry = evidence_file(
+                directory, manifest, f"{name}-geometry", ".txt"
+            )
+            receipt = geometry.read_bytes()
+            if b"actualTextSize=accessibility-medium" not in receipt:
+                raise RuntimeError(f"Invalid geometry receipt: {name}")
+            for attachment, contents in ((png, data), (geometry, receipt)):
+                digests[f"{directory.name}/{attachment.name}"] = (
+                    hashlib.sha256(contents).hexdigest()
+                )
     return digests
 
 

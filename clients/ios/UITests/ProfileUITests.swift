@@ -43,7 +43,8 @@ final class ProfileUITests: XCTestCase {
             let enabled = XCTNSPredicateExpectation(
                 predicate: NSPredicate(format: "enabled == true"), object: confirm)
             XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 30), .completed)
-            attachSearchHideState(app, name: "search-hide-confirmation-\(language)")
+            attachSearchHideState(
+                app, name: "search-hide-confirmation-\(language)", control: confirm)
             confirm.tap()
             let status = app.staticTexts["search-recovery-status"]
             let saved = NSPredicate(format: "label CONTAINS %@", savedText)
@@ -52,18 +53,12 @@ final class ProfileUITests: XCTestCase {
             let observed = status.exists ? status.label : "status element absent"
             XCTAssertEqual(outcome, .completed, "Search Hide confirmation: \(observed)")
             reveal(status, in: app, fullyVisible: true)
-            attachSearchHideState(app, name: "search-hide-queued-\(language)")
+            attachSearchHideState(app, name: "search-hide-queued-\(language)", control: status)
             if language == "en" {
                 checkOfflineSearchHideRetry(app, owner: firstOwner)
             }
         }
 
-        private func attachSearchHideState(_ app: XCUIApplication, name: String) {
-            let screenshot = XCTAttachment(screenshot: app.screenshot())
-            screenshot.name = name
-            screenshot.lifetime = .keepAlways
-            add(screenshot)
-        }
     #endif
 
     /// An optional birth part survives restart; failed publishes show localized errors and ask for

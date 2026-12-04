@@ -53,6 +53,11 @@ struct ProfileHideControls: View {
                 .accessibilityIdentifier("search-recovery-owner")
             Text(LocalizedStringKey(recoveryError ?? recoveryStatus))
                 .accessibilityIdentifier("search-recovery-status")
+                #if DEBUG
+                    .modifier(
+                        ProfileShareTextSize(
+                            fixture: "--ui-test-identity-fixture=legacy-search-hide"))
+                #endif
             if recovered?.searchPending != false {
                 Button(LocalizedStringKey(recoveryAction)) {
                     let expected = opening
