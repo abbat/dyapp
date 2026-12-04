@@ -102,6 +102,7 @@ private fun IdentityContent(shown: Shown, slots: Slots, navigation: IdentityNavi
 }
 
 @Composable
+@PrototypeKey("identity-loading")
 private fun IdentityLoading() {
     Page(actions = {}) {
         PageTitle(R.string.app_name)

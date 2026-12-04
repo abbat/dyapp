@@ -125,6 +125,7 @@ private fun ProfileDraftForm() {}
             ("ChatScreen", "chat"),
             ("WizardNetworkPage", "wizard-network"),
             ("WizardIdentity", "wizard-identity"),
+            ("IdentityLoading", "identity-loading"),
             ("IdentityDurabilityNotice", "identity-durability-dialog"),
             ("ChatsScreen", "chats"),
             ("SearchScreen", "search"),

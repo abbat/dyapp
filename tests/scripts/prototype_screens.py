@@ -129,6 +129,7 @@ DESKTOP = [
     "disconnect-offline",
 ]
 ANDROID = [
+    "identity-loading",
     "chat-block-dialog",
     "photo-remove-dialog",
     "lock-biometric-unlock",

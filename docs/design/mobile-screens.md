@@ -113,7 +113,7 @@ The key check discovers Android functions named with a `Screen`, `Form` or `Dial
 Review and remove obsolete inventory entries when deleting their Android functions.
 The root navigation host delegates to the individual screens. Settings panes declare their own keys, including identities, blocked profiles, passed profiles
 and received views.
-First-run identity creation, network setup and the identity durability notice also declare
+Identity loading uses `identity-loading`. First-run identity creation, network setup and the identity durability notice also declare
 prototype keys.
 Blocking a chat participant uses the `chat-block-dialog` confirmation state.
 Device-link approval starts at `owner-code`. The confirmation for deleting a sent message or sticker uses the shared `delete-dialog` state.
