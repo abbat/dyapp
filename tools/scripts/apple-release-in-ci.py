@@ -1,4 +1,4 @@
-"""Produce unsigned Release Apple packages only in approved native CI."""
+"""Produce Apple release packages without Developer ID signing in approved native CI."""
 
 from __future__ import annotations
 
@@ -78,6 +78,23 @@ def build_app(target: str, reports: Path) -> tuple[Path, str, str]:
     return app, "ipa", "ios-macos15-arm64-release-unsigned-ipa"
 
 
+def verify_macos_signature(archive: "Path", app_name: "str", reports: "Path") -> "None":
+    extracted = reports / "signature-check"
+    run(
+        ["ditto", "-x", "-k", str(archive), str(extracted)],
+        reports / "signature-extract.log",
+    )
+    unpacked = extracted / app_name
+    verify = ["codesign", "--verify", "--deep", "--strict", str(unpacked)]
+    run(verify, reports / "signature-verify.log")
+    plist = unpacked / "Contents/Info.plist"
+    plist.write_bytes(plist.read_bytes() + b"\n")
+    with (reports / "signature-tampered.log").open("wb") as log:
+        result = subprocess.run(verify, stdout=log, stderr=subprocess.STDOUT, check=False)
+    if result.returncode == 0:
+        raise ValueError("codesign accepted a modified macOS bundle")
+
+
 def main() -> "int":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", choices=("ios", "macos"))
@@ -89,6 +106,18 @@ def main() -> "int":
         reports.mkdir(parents=True, exist_ok=True)
         run(["xcodebuild", "-version"], reports / "xcode-version.txt")
         app, suffix, name = build_app(args.target, reports)
+        if args.target == "macos":
+            run(
+                [
+                    "codesign",
+                    "--force",
+                    "--sign",
+                    "-",
+                    "--timestamp=none",
+                    str(app),
+                ],
+                reports / "codesign.log",
+            )
         archive = reports / f"DYApp-unsigned.{suffix}"
         run(
             [
@@ -101,6 +130,7 @@ def main() -> "int":
             reports / "package.log",
         )
         if args.target == "macos":
+            verify_macos_signature(archive, app.name, reports)
             binary = app / "Contents/MacOS/dyapp-macos"
             run(
                 [

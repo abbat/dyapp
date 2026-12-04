@@ -98,7 +98,7 @@ Legacy identities cannot be removed here. In the picker, select a surviving Peer
 another identity explicitly; an unreadable or deleting entry cannot be selected.
 
 This project has no Apple Developer ID. The published
-`dyapp-<version>-universal-macos-unsigned.zip` is **not signed or notarized**: it is the exact
+`dyapp-<version>-universal-macos-unsigned.zip` contains an **ad-hoc signed** bundle without Developer ID or notarization. It is the exact
 output of the native macOS CI build; the release waits for the unit and UI tests of the same tag.
 A Mac does not open it as downloaded. An Apple Developer Program member can build and sign
 a copy from the same tag; that signed copy is theirs, not an upstream release.
@@ -110,7 +110,8 @@ the bundle (`tools/scripts/package-apple-release.py`: both architectures, execut
 `tools/scripts/check-hardening.py` then checks that each slice of the executable is a PIE with no
 executable stack and no `LC_RPATH`, and that the bundled C code imports the stack protector;
 `tests/scripts/check-macos-icon.py` checks that the ZIP's `CFBundleIconFile` is the app icon. The
-hardened runtime is a signing flag, so the unsigned ZIP cannot carry it. The workflow then
+hardened runtime is a signing flag, and this ad-hoc signature does not enable it. CI extracts the ZIP and verifies the bundle with
+`codesign --verify --deep --strict`, then checks that modifying the extracted bundle breaks verification. The workflow then
 publishes the ZIP on the [release page](https://github.com/abbat/dyapp/releases) with
 `SHA256SUMS` and build provenance. No release has been published yet. Check a download with
 `sha256sum -c --ignore-missing SHA256SUMS` and

@@ -517,7 +517,7 @@ jobs:
       - name: release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" build/release/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --notes "dyappd, Linux and Windows desktop clients, Android APK, and unsigned macOS ZIP and iOS IPA $GITHUB_REF_NAME. The Apple files are not signed or notarized, see the macOS and iOS manuals. Verify each file with gh attestation verify <file> --repo $GITHUB_REPOSITORY; the image is $IMAGE:${GITHUB_REF_NAME#v}."
+        run: gh release create "$GITHUB_REF_NAME" build/release/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --notes "dyappd, Linux and Windows desktop clients, Android APK, and unsigned macOS ZIP and iOS IPA $GITHUB_REF_NAME. The macOS bundle is ad-hoc signed; the iOS IPA is unsigned. Neither is notarized. See the macOS and iOS manuals. Verify each file with gh attestation verify <file> --repo $GITHUB_REPOSITORY; the image is $IMAGE:${GITHUB_REF_NAME#v}."
       - name: configure Android package verification tools
         run: |
           sdk="${ANDROID_HOME:?}"
