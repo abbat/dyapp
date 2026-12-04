@@ -38,7 +38,26 @@ def unresolved_keys(production: str, prototype: str) -> dict[str, str]:
     }
 
 
+ANDROID_DECLARATION = re.compile(
+    r'@PrototypeKey\("([^"]*)"\)\s+(?:@Composable\s+)?'
+    r"(?:internal |private )?fun (\w+)\("
+)
+
+
 class AndroidPrototypeKeys(unittest.TestCase):
+    def test_another_form_cannot_supply_a_missing_screen_key(self) -> None:
+        source = """
+@Composable
+internal fun ProfileDraftScreen() {}
+@Composable
+@PrototypeKey("profile")
+private fun ProfileDraftForm() {}
+"""
+        self.assertEqual(
+            ANDROID_DECLARATION.findall(source),
+            [("profile", "ProfileDraftForm")],
+        )
+
     def test_declared_keys_resolve_to_reference_states(self) -> None:
         android = DESKTOP.with_name("android")
         reference = PrototypeKeys()
@@ -48,10 +67,8 @@ class AndroidPrototypeKeys(unittest.TestCase):
         declarations = {
             (name, key)
             for source in (android / "app/src/main/kotlin").rglob("*.kt")
-            for key, name in re.findall(
-                r'@PrototypeKey\("([^"]+)"\)\s+(?:@Composable\s+)?'
-                r"(?:internal |private )?fun (\w+)\(",
-                source.read_text(encoding="utf-8"),
+            for key, name in ANDROID_DECLARATION.findall(
+                source.read_text(encoding="utf-8")
             )
         }
         self.assertLessEqual(
