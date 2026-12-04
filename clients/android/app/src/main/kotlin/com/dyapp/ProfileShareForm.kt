@@ -95,6 +95,7 @@ internal fun ProfileShareButton(peer: String, feed: ChatFeed, openChat: (String)
 }
 
 @Composable
+@PrototypeKey("profile-share-dialog")
 internal fun ProfileShareDialog(
     form: ProfileShareForm,
     targets: List<uniffi.dyapp.ChatRow>,

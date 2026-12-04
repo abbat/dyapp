@@ -19,8 +19,9 @@ const shown =
               : screen === 'identity-durability-dialog'
                 ? 'profile'
                 : screen;
+const base = screen.startsWith('profile-share-') ? 'profile-view' : shown;
 const has = (el, name) =>
-  el.dataset[name].split(' ').some((state) => state === screen || state === shown);
+  el.dataset[name].split(' ').some((state) => state === screen || state === base);
 document.documentElement.lang = lang;
 document.documentElement.dataset.screen = screen;
 document.documentElement.dataset.theme = query.get('theme') === 'dark' ? 'dark' : 'light';

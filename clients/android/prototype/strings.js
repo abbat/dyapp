@@ -1,6 +1,8 @@
 // Android wording over the desktop prototype strings (loaded first); the shipped strings live in
 // app/src/main/res. Only keys that differ on Android or exist only here.
 Object.assign(STRINGS.en, {
+  'profile.share': 'Share profile',
+  'profile.shared': 'Profile sent.',
   'chat.photoDraft': 'Photo',
   'cache.confirmTitle': 'Remove cached originals?',
   'cache.confirmBody':
@@ -126,6 +128,8 @@ Object.assign(STRINGS.en, {
     'A block hides someone from your search and chats and revokes their network tokens. They are not told. Retry the revocation if it is still pending.',
 });
 Object.assign(STRINGS.ru, {
+  'profile.share': 'Поделиться профилем',
+  'profile.shared': 'Профиль отправлен.',
   'chat.photoDraft': 'Фото',
   'cache.confirmTitle': 'Удалить оригиналы из кэша?',
   'cache.confirmBody':

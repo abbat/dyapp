@@ -84,6 +84,7 @@ class AndroidPrototypeKeys(unittest.TestCase):
                 ("LinkReviewForm", "link-review-ready"),
                 ("MediaCacheDialog", "media-cache-confirm"),
                 ("ChatPhotoDraftDialog", "chat-photo-draft"),
+                ("ProfileShareDialog", "profile-share-dialog"),
             },
             declarations,
         )

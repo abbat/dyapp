@@ -419,6 +419,7 @@ search providers asked: 0 of 3</pre>
         <div class="notice" id="view-match" data-on="profile-view-match unlike-dialog"><b data-t="view.match"></b> <span data-t="view.match.text"></span></div>
         <div class="actions center">
           <button type="button" class="btn" id="view-message" data-on="profile-view" data-t="view.message"></button>
+      <button type="button" class="btn" data-go="profile-share-dialog" data-t="profile.share"></button>
           <button type="button" class="btn filled" id="view-like" data-on="profile-view" aria-pressed="false"><svg aria-hidden="true" class="icon"><use href="#i-heart"/></svg><span data-t="view.like"></span></button>
           <button type="button" class="btn tonal" id="view-unlike" data-on="profile-view-match unlike-dialog" aria-pressed="true"><svg aria-hidden="true" class="icon fill"><use href="#i-heart"/></svg><span data-t="view.liked"></span></button>
           <button type="button" class="btn filled" id="view-message-match" data-on="profile-view-match unlike-dialog" data-t="view.message"></button>
@@ -939,6 +940,18 @@ search providers asked: 0 of 3</pre>
           <button type="button" class="btn text danger" id="remove-anyway" data-t="remove.anyway"></button>
         </div>
       </div>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" data-on="profile-share-dialog profile-share-sent">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="share-profile-title">
+    <h2 id="share-profile-title" data-t="profile.share"></h2>
+    <button type="button" class="btn" data-on="profile-share-dialog" data-go="profile-share-sent">Anna</button>
+    <p role="status" data-on="profile-share-sent" data-t="profile.shared"></p>
+    <div class="actions">
+      <button type="button" class="btn text" data-go="profile-view" data-t="action.cancel"></button>
+      <button type="button" class="btn filled" data-on="profile-share-sent" data-go="chat" data-t="view.message"></button>
     </div>
   </div>
 </div>

@@ -105,7 +105,8 @@ and network. Network and profile forms share their containing screen’s key. De
 removal, chat clear/forward/rename, linking, language, lock settings and publication surfaces
 use their corresponding reference states. Device disconnect uses `devices-confirm`. Settings, update notices and link review use
 `settings`, `update-notice-package` and `link-review-ready`. The cache confirmation uses
-`media-cache-confirm`. The chat photo preview and send confirmation use `chat-photo-draft`.
+`media-cache-confirm`. The chat photo preview and send confirmation use `chat-photo-draft`. Profile sharing uses `profile-share-dialog` to choose a chat and
+`profile-share-sent` to open it after sending.
 
 `clients/android/prototype/` is the layout reference: Material 3 phone layout, light and dark,
 every state below, no logic, not shipped. It reuses the desktop prototype wording
