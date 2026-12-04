@@ -105,8 +105,14 @@ trailer inside `base..HEAD`. Use the actual change range; an older trailer does
 not authorize later growth. Missing/empty files, unknown artifact names, invalid
 budgets, shallow history and unavailable/non-ancestor revisions fail closed.
 Reports include measured bytes, baseline environment, growth and exception reasons.
-Windows Release uses ThinLTO. The iOS app's Release configuration optimizes
-Swift code for size.
+Windows Release and the iOS Rust Release core use size optimization (`z`),
+whole-program LTO and one codegen unit. The iOS app also optimizes Swift code for size.
+
+### Why
+
+The nightly release-size comparison checks the final EXE and IPA. Optimizing across
+crate boundaries and using a single codegen unit can eliminate more duplicate code
+at the cost of longer Release builds. Debug builds use their existing settings.
 
 The inventory separates prepared-image and native Ubuntu release `dyappd`/Linux
 baselines. Native measurements were refreshed in the

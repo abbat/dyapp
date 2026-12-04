@@ -23,7 +23,7 @@ profile=${2:-debug}
 case $profile in
     debug) cargo_profile=(--profile dev) ;;
     release)
-        export CARGO_PROFILE_RELEASE_OPT_LEVEL=s
+        export CARGO_PROFILE_RELEASE_OPT_LEVEL=z CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
         cargo_profile=(--release)
         ;;
     *) echo "unknown Apple core profile: $profile" >&2; exit 2 ;;
