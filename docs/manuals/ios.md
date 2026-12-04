@@ -18,6 +18,8 @@ while preserving edits. Cancelling proof or cancelling the pending publication d
 confirmation before dispatch.
 **Settings** shows the installed app version. Under **Appearance**, choose **Follow the system**,
 **Light**, or **Dark**. The app remembers your choice after restart, and it applies to the lock screen.
+**Language** opens DYApp’s page in iOS Settings. When iOS offers a per-app language choice, select
+it there and reopen DYApp. iOS controls the preferred language and its fallback.
 **Diagnostics** in the active identity's settings shows received and sent payload bytes for this
 app process and the current message-store size. **Refresh** updates the measurements.
 

@@ -2,6 +2,7 @@ import SwiftUI
 
 #if os(iOS)
     private struct AppearanceSection: View {
+        @Environment(\.openURL) private var openURL
         @AppStorage(AppAppearance.preferenceKey) private var appearance = AppAppearance.system
 
         var body: some View {
@@ -16,6 +17,11 @@ import SwiftUI
                 .pickerStyle(.menu)
                 .accessibilityValue(Text(appearance.label))
                 .accessibilityIdentifier("settings-appearance")
+
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    Button("settings.language") { openURL(url) }
+                        .accessibilityIdentifier("settings-language")
+                }
             }
         }
     }
