@@ -26,9 +26,13 @@ class PrototypeKeys(HTMLParser):
                 and "page" in (attributes.get("class") or "").split()
                 and attributes.get("id") != "boot"
             )
+            or "data-settings-pane" in attributes
             or "data-prototype-key" in attributes
         ):
-            surface = attributes.get("id") or f"<{tag}>"
+            pane = attributes.get("data-settings-pane")
+            surface = attributes.get("id") or (
+                f"settings pane {pane}" if pane else f"<{tag}>"
+            )
             key = attributes.get("data-prototype-key") or ""
             self.mappings.append((surface, key))
 
@@ -261,6 +265,12 @@ class DesktopPrototypeKeys(unittest.TestCase):
             "Remove obsolete desktop surfaces from the prototype key inventory",
         )
         self.assertEqual(unresolved_keys(production, prototype), {})
+
+    def test_unmapped_settings_pane_fails(self) -> None:
+        self.assertEqual(
+            unresolved_keys('<div data-settings-pane="new"></div>', ""),
+            {"settings pane new": ""},
+        )
 
     def test_unmapped_form_fails(self) -> None:
         self.assertEqual(
