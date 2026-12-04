@@ -124,7 +124,8 @@ final class ChatsUITests: XCTestCase {
         let heading = app.buttons["chat-profile"]
         let activity = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "label CONTAINS %@", "Active recently"), object: heading)
-        XCTAssertEqual(XCTWaiter.wait(for: [activity], timeout: 60), .completed, app.debugDescription)
+        let received = XCTWaiter.wait(for: [activity], timeout: 60)
+        XCTAssertEqual(received, .completed, app.debugDescription)
     }
 
 
