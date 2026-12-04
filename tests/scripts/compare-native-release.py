@@ -1,4 +1,4 @@
-"""Compare native Apple release builds and report changed ZIP members."""
+"""Compare native release builds and report changed ZIP members."""
 
 import argparse
 import hashlib
@@ -39,16 +39,19 @@ def compare(first: Path, second: Path) -> dict[str, object]:
     return result
 
 
+FILES = {
+    "ios": ("DYApp-unsigned.ipa", "libdyapp_ffi.a"),
+    "macos": ("DYApp-unsigned.zip",),
+    "windows": ("portable.zip", "dyapp-windows.exe"),
+}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("platform", choices=("ios", "macos"))
+    parser.add_argument("platform", choices=FILES)
     parser.add_argument("artifacts", type=Path)
     args = parser.parse_args()
-    files = (
-        ("DYApp-unsigned.ipa", "libdyapp_ffi.a")
-        if args.platform == "ios"
-        else ("DYApp-unsigned.zip",)
-    )
+    files = FILES[args.platform]
     first, second = (
         args.artifacts / f"reproducible-{args.platform}-{replica}"
         for replica in (1, 2)

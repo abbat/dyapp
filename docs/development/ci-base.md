@@ -39,6 +39,11 @@ iOS unsigned IPA, and iOS Rust static archive. A changed ZIP or IPA report lists
 whose contents differ. The packager sorts members and fixes ZIP timestamps, and macOS ad-hoc
 signing disables the signing timestamp. Build logs and Xcode versions are retained per runner.
 
+The Windows matrix uses two fresh Windows Server 2022 runners with the locked release build
+and portable packager. MSVC links with `/Brepro` to avoid wall-clock timestamps in the PE,
+and the portable packager gives ZIP members fixed timestamps. The comparison records SHA-256
+for both the ZIP and EXE, plus changed ZIP members when their contents differ.
+
 Each invocation retains both build trees and logs in `build/reproducible/`;
 allow room for two complete release builds. On failure inspect the reported log
 or compare the two executables; do not accept an absent output or reuse one
