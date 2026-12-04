@@ -111,6 +111,8 @@ suite includes these states and the biometric, cache, photo and profile-sharing 
 Removing a profile photo uses the `photo-remove-dialog` confirmation state.
 Settings panes declare their own keys, including identities, blocked profiles, passed profiles
 and received views.
+First-run identity creation, network setup and the identity durability notice also declare
+prototype keys.
 Device-link approval starts at `owner-code`. The confirmation for deleting a sent sticker uses the shared `delete-dialog` state.
 
 `clients/android/prototype/` is the layout reference: Material 3 phone layout, light and dark,

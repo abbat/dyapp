@@ -30,6 +30,7 @@ private fun IdentityDurabilityBody() {
 
 /** Acknowledges an already committed result; the native diagnostic is never a retry action. */
 @Composable
+@PrototypeKey("identity-durability-dialog")
 internal fun IdentityDurabilityNotice(shown: Shown) {
     var visible by remember(shown) { mutableStateOf(shown.durabilityDetail != null) }
     if (!visible) return

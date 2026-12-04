@@ -83,6 +83,7 @@ private fun permittedDraftActions(state: NetworkDraftState, actions: DraftAction
 }
 
 @Composable
+@PrototypeKey("wizard-network")
 private fun WizardNetworkPage(
     opened: Opened.Ready,
     state: NetworkDraftState,

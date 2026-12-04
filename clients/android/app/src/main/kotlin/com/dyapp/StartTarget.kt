@@ -29,6 +29,7 @@ internal enum class StartTarget { REMOVE, PROFILE, SEARCH, CHATS, NETWORK, SETTI
 
 /** First-run step 1: explains the key and creates nothing until [onCreate]. */
 @Composable
+@PrototypeKey("wizard-identity")
 internal fun WizardIdentity(onReceive: (() -> Unit)? = null, onCreate: () -> Unit) {
     Page(
         actions = {

@@ -75,6 +75,9 @@ private fun ProfileDraftForm() {}
         self.assertLessEqual(
             {
                 ("ChatScreen", "chat"),
+                ("WizardNetworkPage", "wizard-network"),
+                ("WizardIdentity", "wizard-identity"),
+                ("IdentityDurabilityNotice", "identity-durability-dialog"),
                 ("ChatsScreen", "chats"),
                 ("SearchScreen", "search"),
                 ("ProfileDraftScreen", "profile"),
