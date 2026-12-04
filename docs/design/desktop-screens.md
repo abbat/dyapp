@@ -1,5 +1,8 @@
 # Desktop screens
 
+The main desktop sections and mapped dialogs declare `data-prototype-key` in the production HTML.
+Each key names a state in `clients/desktop/prototype/index.html`.
+
 Control IDs and states for the [desktop shell](v0.0.1-client-screens.md#desktop-navigation).
 The implementation and its UI tests use
 these IDs; IDs already in the current client keep their meaning. The static prototype in

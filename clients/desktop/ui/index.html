@@ -158,7 +158,7 @@
           class="connection-label"></span><span id="connection-network" class="sub"></span></span></button>
     </nav>
     <main class="content">
-      <section id="profile-area">
+      <section id="profile-area" data-prototype-key="profile">
         <h1 data-i18n="nav.profile"></h1>
         <div class="card">
           <h2 data-i18n="storage.peerId"></h2>
@@ -264,7 +264,7 @@
           </div>
         </form>
       </section>
-      <section id="search-area" hidden>
+      <section id="search-area" data-prototype-key="search" hidden>
         <div id="search-main">
         <h1 data-i18n="search.title"></h1>
         <p class="muted" data-i18n="search.sample"></p>
@@ -436,7 +436,7 @@
         </div>
       </section>
       <!-- Liked you lists received likes; a card opens the found profile in Search. -->
-      <section id="chats-area" hidden>
+      <section id="chats-area" data-prototype-key="chats" hidden>
         <h1 data-i18n="nav.chats"></h1>
         <p id="chats-status" class="muted" role="status"></p>
         <div class="actions">
@@ -491,7 +491,7 @@
           </form>
         </div>
       </section>
-      <section id="network-area" hidden>
+      <section id="network-area" data-prototype-key="network" hidden>
         <h1 data-i18n="network.title"></h1>
         <!-- Check and connect activates only a list a node of the network answered. -->
         <form id="network" class="card" novalidate>
@@ -519,7 +519,7 @@
         </form>
         <p class="caption" data-i18n="network.keep"></p>
       </section>
-      <section id="settings" hidden>
+      <section id="settings" data-prototype-key="settings" hidden>
         <h1 data-i18n="settings.title"></h1>
         <div id="settings-root" class="settings-hub">
           <button class="btn" type="button" data-settings-open="appearance" data-i18n="settings.appearance"></button>
@@ -842,7 +842,7 @@
       </div>
     </form>
   </dialog>
-  <dialog id="chat-rename-dialog" class="modal" aria-labelledby="chat-rename-title" hidden>
+  <dialog id="chat-rename-dialog" data-prototype-key="chat-rename-dialog" class="modal" aria-labelledby="chat-rename-title" hidden>
     <h2 id="chat-rename-title" data-i18n="chats.rename"></h2>
     <form id="chat-rename-form">
       <label for="chat-rename-input" data-i18n="chats.renameLabel"></label>
@@ -864,7 +864,7 @@
       <button id="chat-delete-confirm" class="btn danger" type="button" data-i18n="chats.delete"></button>
     </div>
   </dialog>
-  <dialog id="chat-forward-dialog" class="modal" aria-labelledby="chat-forward-title" hidden>
+  <dialog id="chat-forward-dialog" data-prototype-key="chat-forward-dialog" class="modal" aria-labelledby="chat-forward-title" hidden>
     <h2 id="chat-forward-title" data-i18n="chats.forwardTitle"></h2>
     <form id="chat-forward-form">
       <label for="chat-forward-peer" data-i18n="chats.forwardTo"></label>
@@ -876,7 +876,7 @@
       </div>
     </form>
   </dialog>
-  <dialog id="chat-clear-dialog" class="modal" aria-labelledby="chat-clear-title" hidden>
+  <dialog id="chat-clear-dialog" data-prototype-key="chat-clear-dialog" class="modal" aria-labelledby="chat-clear-title" hidden>
     <h2 id="chat-clear-title" data-i18n="chats.clearTitle"></h2>
     <p id="chat-clear-name"></p>
     <dl class="confirm-id"><dt id="chat-clear-peer-label" class="caption" data-i18n="view.peer"></dt>
@@ -897,7 +897,7 @@
       <button id="photo-keep-confirm" class="btn danger" type="button" data-i18n="photos.keepErase"></button>
     </div>
   </dialog>
-  <dialog id="verify-dialog" class="modal" aria-labelledby="verify-title" hidden>
+  <dialog id="verify-dialog" data-prototype-key="verify-dialog" class="modal" aria-labelledby="verify-title" hidden>
     <h2 id="verify-title" data-i18n="verify.title"></h2>
     <p data-i18n="verify.text"></p>
     <div class="actions">
@@ -905,7 +905,7 @@
       <button id="verify-confirm" class="btn primary" type="button" data-i18n="verify.action"></button>
     </div>
   </dialog>
-  <dialog id="unlike-dialog" class="modal" aria-labelledby="unlike-title" hidden>
+  <dialog id="unlike-dialog" data-prototype-key="unlike-dialog" class="modal" aria-labelledby="unlike-title" hidden>
     <h2 id="unlike-title" data-i18n="unlike.title"></h2>
     <p data-i18n="unlike.text"></p>
     <div class="actions">
@@ -913,7 +913,7 @@
       <button id="unlike-confirm" class="btn danger" type="button" data-i18n="unlike.action"></button>
     </div>
   </dialog>
-  <dialog id="photo-remove-dialog" class="modal" aria-labelledby="photo-remove-title" hidden>
+  <dialog id="photo-remove-dialog" data-prototype-key="photo-remove-dialog" class="modal" aria-labelledby="photo-remove-title" hidden>
     <h2 id="photo-remove-title" data-i18n="photoRemove.title"></h2>
     <p data-i18n="photoRemove.text"></p>
     <div class="actions">
@@ -921,7 +921,7 @@
       <button id="photo-remove-confirm" class="btn danger" type="button" data-i18n="photoRemove.action"></button>
     </div>
   </dialog>
-  <dialog id="publish-dialog" class="modal" aria-labelledby="publish-title" hidden>
+  <dialog id="publish-dialog" data-prototype-key="publish-dialog" class="modal" aria-labelledby="publish-title" hidden>
     <h2 id="publish-title" data-i18n="publish.title"></h2>
     <p class="muted" data-i18n="publish.intro"></p>
     <ul id="profile-public-fields"></ul>
