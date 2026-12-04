@@ -12,8 +12,18 @@ SOURCES = (
 )
 
 
+REQUIRED_JOURNEYS = {
+    "Publish a profile and receive signed readback",
+    "Return an incoming like and open the matched chat",
+    "Edit and delete a sent message and observe the change on the peer",
+    "Open a first-message request and deliver a reply to the sender",
+    "Keep identity hidden at startup until the correct PIN is entered",
+}
+
+
 def mapping_errors(table: str) -> list[str]:
     errors = []
+    seen: set[str] = set()
     runner = (ROOT / "tests/scripts/desktop-smoke.py").read_text(
         encoding="utf-8"
     )
@@ -21,6 +31,9 @@ def mapping_errors(table: str) -> list[str]:
         journey, android, ios, desktop = [
             cell.strip() for cell in row.strip("|").split("|")
         ]
+        if journey in seen:
+            errors.append(f"{journey}: duplicate journey")
+        seen.add(journey)
         for cell, (directory, suffix, keyword) in zip(
             (android, ios), SOURCES, strict=True
         ):
@@ -48,6 +61,10 @@ def mapping_errors(table: str) -> list[str]:
         for step in steps:
             if f'"{step}"' not in runner:
                 errors.append(f"{journey}: unknown desktop step {step}")
+    errors.extend(
+        f"{journey}: missing journey"
+        for journey in sorted(REQUIRED_JOURNEYS - seen)
+    )
     return errors
 
 
@@ -62,6 +79,12 @@ class ReleaseJourneys(unittest.TestCase):
     def test_release_journeys_reference_native_tests(self) -> None:
         self.assertGreater(len(self.table.splitlines()), 2)
         self.assertEqual(mapping_errors(self.table), [])
+
+    def test_missing_journey_row_fails(self) -> None:
+        table = "\n".join(
+            row for row in self.table.splitlines() if "correct PIN" not in row
+        )
+        self.assertIn("missing journey", "\n".join(mapping_errors(table)))
 
     def test_missing_and_orphan_mappings_fail(self) -> None:
         known = "`AppLockUITests.testPinLocksEveryStart`"

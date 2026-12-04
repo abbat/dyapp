@@ -2950,8 +2950,8 @@ in `android-check-output`, including evidence collected after a test failure.
 | Open a first-message request and deliver a reply to the sender | `TwoPeerChatTests.aRequestOpensFromItsRowAndTheReplyReachesThePeer` | `ChatsUITests.testPeerRequestRepliesEditsClearsAndBlocks` | `desktop-smoke.py` runs `chat-first`, `chat-reply` and `chat-open` |
 | Keep identity hidden at startup until the correct PIN is entered | `AppLockUITests.configuredLockHidesIdentityUntilTheRightPin` | `AppLockUITests.testPinLocksEveryStart` | Excluded. App lock is a mobile-only feature. |
 
-`make quality` checks that each row points to existing test methods and desktop smoke steps
-or states a desktop exclusion. Use the [native suite reports](#native-ci-suites-ios-macos-windows)
+`make quality` checks for missing or duplicate required journeys and verifies references to
+test methods and desktop smoke steps. Mobile-only journeys state a desktop exclusion. Use the [native suite reports](#native-ci-suites-ios-macos-windows)
 to verify execution.
 Bootstrap-node operation, release packaging, operator manuals and repository practices have
 their own acceptance checks and do not require a client UI journey.
