@@ -5,6 +5,7 @@ import os
 import plistlib
 import shutil
 import stat
+import struct
 import subprocess
 import zipfile
 from collections.abc import Iterable
@@ -102,6 +103,23 @@ def verify_ios_icon(destination: Path) -> None:
                 )
 
 
+def verify_ios_hardening(destination: Path, binary_name: str) -> None:
+    with (
+        zipfile.ZipFile(destination) as archive,
+        archive.open(f"Payload/DYApp.app/{binary_name}") as binary,
+    ):
+        header = binary.read(32)
+    if len(header) != 32 or header[:4] != b"\xcf\xfa\xed\xfe":
+        raise ValueError("iOS IPA executable is not a thin 64-bit Mach-O")
+    cpu, _, filetype, _, _, flags, _ = struct.unpack_from("<7I", header, 4)
+    if cpu != 0x0100000C or filetype != 2:
+        raise ValueError("iOS IPA must contain an arm64 Mach-O executable")
+    if not flags & 0x200000:  # MH_PIE
+        raise ValueError("iOS IPA executable must be position-independent")
+    if flags & 0x20000:  # MH_ALLOW_STACK_EXECUTION
+        raise ValueError("iOS IPA executable allows stack execution")
+
+
 def main() -> "int":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", choices=PLATFORMS)
@@ -120,6 +138,7 @@ def main() -> "int":
         package(args.app, args.target, args.destination, architectures)
         if args.target == "ios":
             verify_ios_icon(args.destination)
+            verify_ios_hardening(args.destination, binary.name)
     except (
         KeyError,
         OSError,

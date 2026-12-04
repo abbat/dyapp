@@ -3,6 +3,7 @@
 import importlib.util
 import plistlib
 import stat
+import struct
 import tempfile
 import unittest
 import zipfile
@@ -122,6 +123,29 @@ class ApplePackages(unittest.TestCase):
             positive = root / "with-icon.ipa"
             CHECK.package(app, "ios", positive, {"arm64"})
             CHECK.verify_ios_icon(positive)
+
+    def test_ios_ipa_hardening(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            app, binary = app_fixture(root, "ios")
+            for flags, cause in (
+                (0x200000, None),
+                (0, "position-independent"),
+                (0x220000, "stack execution"),
+            ):
+                with self.subTest(flags=flags):
+                    binary.write_bytes(
+                        struct.pack(
+                            "<8I", 0xFEEDFACF, 0x0100000C, 0, 2, 0, 0, flags, 0
+                        )
+                    )
+                    output = root / f"{flags}.ipa"
+                    CHECK.package(app, "ios", output, {"arm64"})
+                    if cause is None:
+                        CHECK.verify_ios_hardening(output, binary.name)
+                    else:
+                        with self.assertRaisesRegex(ValueError, cause):
+                            CHECK.verify_ios_hardening(output, binary.name)
 
     def test_macos_zip_icon(self) -> None:
         spec = importlib.util.spec_from_file_location(

@@ -7,6 +7,10 @@ diagnostics still fail and retain their raw evidence. Nested mapped failures
 produce one frame. Signals and mandatory cleanup failures remain failures.
 Explicit raw-log copies are unbuffered: each captured chunk is available before
 normal shutdown, including small diagnostics from an interrupted process.
+The iOS release packager reports a failed Mach-O check under `FAIL apple-package`.
+Its package output is retained in `package.log` in the Apple release evidence.
+The expected flags are documented in the [iOS manual](../manuals/ios.md).
+
 Standalone hardening failure logs use mode `0644` so CI artifact collection can read the
 binary diagnostics when the Docker producer and host collector have different UIDs.
 Docker capture recognizes BuildKit terminal `ERROR:` lines, including numbered build-step

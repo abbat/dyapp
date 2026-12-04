@@ -127,6 +127,13 @@ signed copy is yours, not an upstream release. The
 provenance; no release has been published yet.
 
 Release CI checks the packaged IPA for the declared DYApp app icon and its bundled resources.
+
+The unsigned IPA must contain a thin arm64 Mach-O executable with `MH_PIE` set and
+`MH_ALLOW_STACK_EXECUTION` clear. These header checks catch changes that disable
+address randomization or allow stack execution, and require only Python's standard
+library. The verifier allows embedded-framework search paths and does not infer
+stack canary or fortify coverage from individual C imports.
+
 Download the SPDX inventory of the IPA's Rust dependencies for the same tag and verify its provenance.
 
 ```bash
