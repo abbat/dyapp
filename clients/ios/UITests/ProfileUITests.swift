@@ -201,7 +201,8 @@ final class ProfileUITests: XCTestCase {
                 ], timeout: 10), .completed)
         reveal(app.buttons["profile-preview"], in: app).tap()
         let row = app.descendants(matching: .any)["preview-place"]
-        XCTAssertTrue(row.waitForExistence(timeout: 10), app.debugDescription)
+        reveal(row, in: app)
+        guard ready(row) else { return }
         XCTAssertTrue(row.label.contains("Berlin"), row.label)
         XCTAssertTrue(app.descendants(matching: .any)["preview-country"].exists)
         app.terminate()

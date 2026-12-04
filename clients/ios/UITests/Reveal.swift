@@ -119,7 +119,7 @@ private func setSwitch(
     guard ready(toggle) else { return false }
     if toggle.value as? String == value { return true }
     let nested = toggle.switches.firstMatch
-    let control = nested.exists ? nested : toggle
+    let control = nested.exists && !nested.frame.isEmpty ? nested : toggle
     // A hittable row label does not establish that its native switch is exposed.
     reveal(control, in: app, above: above, fullyVisible: true)
     guard ready(control) else { return false }

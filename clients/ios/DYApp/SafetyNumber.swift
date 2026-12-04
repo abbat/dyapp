@@ -190,9 +190,19 @@ struct SafetyNumberSheet: View {
             }
         #endif
         let handler = VNImageRequestHandler(cgImage: image, options: [:])
-        guard (try? handler.perform([request])) != nil,
-            let results = request.results, results.count == 1
-        else { return false }
-        return results.first?.payloadData == expected
+        guard (try? handler.perform([request])) != nil, let results = request.results else {
+            return false
+        }
+        if !results.isEmpty {
+            return results.count == 1 && results.first?.payloadData == expected
+        }
+        // Older Vision revisions use a different barcode detector.
+        let fallback = VNDetectBarcodesRequest()
+        fallback.revision = VNDetectBarcodesRequestRevision1
+        fallback.symbologies = [.qr]
+        guard (try? handler.perform([fallback])) != nil, let observed = fallback.results else {
+            return false
+        }
+        return observed.count == 1 && observed.first?.payloadData == expected
     }
 #endif

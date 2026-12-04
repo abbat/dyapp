@@ -156,8 +156,16 @@ extension ChatsUITests {
         _ app: XCUIApplication, language: String, cancel: String, confirm: String
     ) {
         let clear = reveal(app.buttons["media-cache-clear"], in: app, fullyVisible: true)
-        guard ready(clear) else { return }
-        clear.tap()
+        guard clear.exists, clear.isEnabled,
+            let screen = try? app.snapshot(), revealFits(clear.frame, in: revealViewport(screen))
+        else {
+            return XCTFail("Clear cache is outside the visible settings form")
+        }
+        let frame = clear.frame
+        let origin = app.frame.origin
+        app.coordinate(withNormalizedOffset: .zero).withOffset(
+            CGVector(dx: frame.midX - origin.x, dy: frame.midY - origin.y)
+        ).tap()
         let cancelButton = app.alerts.buttons[cancel]
         guard ready(cancelButton) else { return }
         let evidence = XCTAttachment(screenshot: app.screenshot())
