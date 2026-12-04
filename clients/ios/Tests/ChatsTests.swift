@@ -13,17 +13,17 @@ final class ChatsTests: XCTestCase {
         do {
             let session = try store.registry.openChats(
                 id: firstID, expectedPeer: first.peerId,
-                store: PlatformKeyStore.forSlot(firstID).requiringExistingKey())
+                store: PlatformKeyStore.forSlot(first.slot.id).requiringExistingKey())
             XCTAssertTrue(try preference.read(session))
             try preference.write(false, to: session)
         }
         let reopened = try store.registry.openChats(
             id: firstID, expectedPeer: first.peerId,
-            store: PlatformKeyStore.forSlot(firstID).requiringExistingKey())
+            store: PlatformKeyStore.forSlot(first.slot.id).requiringExistingKey())
         XCTAssertFalse(try preference.read(reopened))
         let other = try store.registry.openChats(
             id: secondID, expectedPeer: second.peerId,
-            store: PlatformKeyStore.forSlot(secondID).requiringExistingKey())
+            store: PlatformKeyStore.forSlot(second.slot.id).requiringExistingKey())
         XCTAssertTrue(try preference.read(other))
     }
 
