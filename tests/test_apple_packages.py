@@ -124,6 +124,27 @@ class ApplePackages(unittest.TestCase):
             CHECK.package(app, "ios", positive, {"arm64"})
             CHECK.verify_ios_icon(positive)
 
+    def test_reproducibility_reports_changed_archive_members(self) -> None:
+        spec = importlib.util.spec_from_file_location(
+            "native_release", ROOT / "tests/scripts/compare-native-release.py"
+        )
+        assert spec is not None and spec.loader is not None
+        release = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(release)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            first, second = root / "first.ipa", root / "second.ipa"
+            entry = "Payload/DYApp.app/DYApp"
+            for path in (first, second):
+                with zipfile.ZipFile(path, "w") as archive:
+                    archive.writestr(zipfile.ZipInfo(entry), b"same")
+            self.assertTrue(release.compare(first, second)["identical"])
+            with zipfile.ZipFile(second, "w") as archive:
+                archive.writestr(zipfile.ZipInfo(entry), b"changed")
+            report = release.compare(first, second)
+            self.assertFalse(report["identical"])
+            self.assertIn(entry, report["changed_members"])
+
     def test_ios_ipa_hardening(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
