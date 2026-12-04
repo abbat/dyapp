@@ -82,6 +82,7 @@ class AndroidPrototypeKeys(unittest.TestCase):
                 ("IdentitySettingsScreen", "settings"),
                 ("UpdateNoticeDialog", "update-notice-package"),
                 ("LinkReviewForm", "link-review-ready"),
+                ("MediaCacheDialog", "media-cache-confirm"),
             },
             declarations,
         )

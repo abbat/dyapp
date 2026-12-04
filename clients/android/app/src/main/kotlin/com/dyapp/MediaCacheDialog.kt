@@ -10,6 +10,7 @@ import androidx.compose.ui.res.stringResource
 import uniffi.dyapp.ChatMediaCacheEdit
 
 @Composable
+@PrototypeKey("media-cache-confirm")
 internal fun MediaCacheDialog(state: MediaCachePresentation, confirm: (ChatMediaCacheEdit) -> Unit) {
     state.pending?.let { edit ->
         AlertDialog(

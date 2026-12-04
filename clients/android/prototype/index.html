@@ -571,7 +571,7 @@ search providers asked: 0 of 3</pre>
         <label class="choice"><input type="checkbox" class="switch" role="switch" aria-checked="true" id="keep-photos" checked><span data-t="photos.keep"></span></label>
         <div class="field"><label for="photo-cache-size" data-t="photos.cacheSize"></label><div class="quantity"><input id="photo-cache-size" type="number" min="1" max="10240" value="256" aria-describedby="photo-cache-unit"><span id="photo-cache-unit">MiB</span></div></div>
         <p class="caption" data-t="photos.cacheUsage"></p>
-        <div class="field"><button type="button" class="btn" id="photo-cache-clear" data-t="photos.cacheClear"></button></div>
+        <div class="field"><button type="button" class="btn" id="photo-cache-clear" data-go="media-cache-confirm" data-t="photos.cacheClear"></button></div>
         <p class="caption" data-t="photos.hint"></p>
       </div>
     </section>
@@ -943,6 +943,17 @@ search providers asked: 0 of 3</pre>
   </div>
 </div>
 
+<div class="scrim" data-on="media-cache-confirm">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="cache-confirm-title">
+    <h2 id="cache-confirm-title" data-t="cache.confirmTitle"></h2>
+    <p data-t="cache.confirmBody"></p>
+    <div class="actions">
+      <button type="button" class="btn text" data-go="settings-photos" data-t="action.cancel"></button>
+      <button type="button" class="btn text danger" data-go="settings-photos" data-t="photos.cacheClear"></button>
+    </div>
+  </div>
+</div>
+
 <script src="../../desktop/prototype/strings.js"></script>
 <script src="strings.js"></script>
 <script src="review-strings.js"></script>
@@ -954,7 +965,7 @@ const query = new URLSearchParams(location.search);
 const screen = location.hash.slice(1) || 'profile';
 const lang = query.get('lang') === 'ru' ? 'ru' : 'en';
 const t = STRINGS[lang];
-const shown = screen.startsWith('search-recovery-') ? 'profile-hidden' : screen.startsWith('update-notice-permission-') ? 'settings-about' : screen.startsWith('update-notice-') ? 'profile' : /^(devices|owner)-/.test(screen) ? 'settings-devices' : screen === 'identity-durability-dialog' ? 'profile' : screen;
+const shown = screen === 'media-cache-confirm' ? 'settings-photos' : screen.startsWith('search-recovery-') ? 'profile-hidden' : screen.startsWith('update-notice-permission-') ? 'settings-about' : screen.startsWith('update-notice-') ? 'profile' : /^(devices|owner)-/.test(screen) ? 'settings-devices' : screen === 'identity-durability-dialog' ? 'profile' : screen;
 const has = (el, name) => el.dataset[name].split(' ').some((state) => state === screen || state === shown);
 document.documentElement.lang = lang;
 document.documentElement.dataset.screen = screen;
