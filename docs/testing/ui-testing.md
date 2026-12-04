@@ -2975,8 +2975,10 @@ for the exposed value to change.
 `make quality` checks for missing or duplicate required journeys and verifies references to
 test methods and desktop smoke steps. Mobile-only journeys state a desktop exclusion. Use the [native suite reports](#native-ci-suites-ios-macos-windows)
 to verify execution.
-Bootstrap-node operation, release packaging, operator manuals and repository practices have
-their own acceptance checks and do not require a client UI journey.
+Android and iOS parity and the desktop redesign use the same product journeys where the
+feature exists on each platform. The macOS Tauri migration uses the desktop smoke column.
+Bootstrap-node operation, account-free release packaging, operator manuals and repository
+practices have their own acceptance checks and do not require a client UI journey.
 
 ## Native CI suites (iOS, macOS, Windows)
 
