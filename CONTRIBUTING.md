@@ -24,6 +24,9 @@ The process is in [pr-review.md](docs/development/pr-review.md). From your side:
    merge.
 3. Any new commit restarts the review, so push fixes in one go when you can.
 
+Unsigned commits are accepted and can be merged after these reviews and green required checks; a
+commit signature is not required.
+
 ## Making changes
 
 All checks run in Docker. Build the image once, then run the checks:
