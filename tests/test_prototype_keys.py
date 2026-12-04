@@ -45,27 +45,30 @@ class AndroidPrototypeKeys(unittest.TestCase):
         reference.feed(
             (android / "prototype/index.html").read_text(encoding="utf-8")
         )
-        keys = {
-            key
+        declarations = {
+            (name, key)
             for source in (android / "app/src/main/kotlin").rglob("*.kt")
-            for key in re.findall(
-                r'@PrototypeKey\("([^"]+)"\)',
+            for key, name in re.findall(
+                r'@PrototypeKey\("([^"]+)"\)\s+(?:@Composable\s+)?'
+                r"(?:internal |private )?fun (\w+)\(",
                 source.read_text(encoding="utf-8"),
             )
         }
         self.assertLessEqual(
             {
-                "chat",
-                "chats",
-                "search",
-                "profile",
-                "network",
-                "lock-setup",
-                "lock-unlock",
+                ("ChatScreen", "chat"),
+                ("ChatsScreen", "chats"),
+                ("SearchScreen", "search"),
+                ("ProfileDraftScreen", "profile"),
+                ("NetworkDraftScreen", "network"),
+                ("SetupScreen", "lock-setup"),
+                ("UnlockScreen", "lock-unlock"),
             },
-            keys,
+            declarations,
         )
-        self.assertEqual(keys - reference.states, set())
+        self.assertEqual(
+            {key for _, key in declarations} - reference.states, set()
+        )
 
 
 class DesktopPrototypeKeys(unittest.TestCase):
