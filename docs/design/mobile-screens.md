@@ -110,6 +110,7 @@ use their corresponding reference states. Device disconnect uses `devices-confir
 suite includes these states and the biometric, cache, photo and profile-sharing states.
 Removing a profile photo uses the `photo-remove-dialog` confirmation state.
 The key check discovers Android functions named with a `Screen`, `Form` or `Dialog` suffix.
+Review and remove obsolete inventory entries when deleting their Android functions.
 The root navigation host delegates to the individual screens. Settings panes declare their own keys, including identities, blocked profiles, passed profiles
 and received views.
 First-run identity creation, network setup and the identity durability notice also declare
