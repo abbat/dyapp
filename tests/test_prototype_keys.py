@@ -45,6 +45,12 @@ ANDROID_DECLARATION = re.compile(
 )
 
 
+ANDROID_SURFACE = re.compile(
+    r"(?m)^[ \t]*(?:internal |private |public )?fun "
+    r"([A-Z]\w*(?:Screen|Form|Dialog))\("
+)
+
+
 class AndroidPrototypeKeys(unittest.TestCase):
     def test_another_form_cannot_supply_a_missing_screen_key(self) -> None:
         source = """
@@ -54,6 +60,10 @@ internal fun ProfileDraftScreen() {}
 @PrototypeKey("profile")
 private fun ProfileDraftForm() {}
 """
+        self.assertEqual(
+            set(ANDROID_SURFACE.findall(source)),
+            {"ProfileDraftScreen", "ProfileDraftForm"},
+        )
         self.assertEqual(
             ANDROID_DECLARATION.findall(source),
             [("profile", "ProfileDraftForm")],
@@ -65,13 +75,26 @@ private fun ProfileDraftForm() {}
         reference.feed(
             (android / "prototype/index.html").read_text(encoding="utf-8")
         )
+        sources = [
+            source.read_text(encoding="utf-8")
+            for source in (android / "app/src/main/kotlin").rglob("*.kt")
+        ]
         declarations = {
             (name, key)
-            for source in (android / "app/src/main/kotlin").rglob("*.kt")
-            for key, name in ANDROID_DECLARATION.findall(
-                source.read_text(encoding="utf-8")
-            )
+            for source in sources
+            for key, name in ANDROID_DECLARATION.findall(source)
         }
+        surfaces = {
+            name
+            for source in sources
+            for name in ANDROID_SURFACE.findall(source)
+        }
+        # The root host routes to the individual screens.
+        self.assertEqual(
+            surfaces - {name for name, _ in declarations} - {"MainScreen"},
+            set(),
+            "Android screens, forms and dialogs need a prototype key",
+        )
         self.assertLessEqual(
             {
                 ("ChatScreen", "chat"),
