@@ -843,6 +843,8 @@ compatibility. Desktop smoke expires the isolated sender’s uploaded sticker me
 `tests/scripts/sticker_media_fixture.py`. When the core reports unavailable sticker media, iOS keeps the emoji and pack name
 visible and presents `msg-sticker-error` alongside the manual load action. The iOS sticker journey pauses the fixture peer before it processes pack requests,
 captures the waiting state with geometry evidence, and explicitly resumes the peer before checking save.
+The fixture expires uploaded media on the loopback test node before allowing the test to load it.
+XCTest captures the resulting fallback before requesting the pack.
 `NativeStickerPackUiTests` requests a real peer’s pack from the production chat,
 observes the waiting and saved states, resends from the saved sticker picker, and checks the
 received pack ID and frame digest on the other peer. `NativeStickerExchangeTests` reuses its real peer pair for own deletion, foreign and

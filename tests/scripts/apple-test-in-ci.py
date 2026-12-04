@@ -18,6 +18,7 @@ import threading
 import time
 
 from apple_test_logs import keep_launch_failure_log, keep_log
+from sticker_media_fixture import sticker_expiry_endpoint
 
 
 def run(
@@ -838,8 +839,13 @@ def main() -> None:
         and os.environ.get("DYAPP_IOS_SHARD") != "chats"
         else nullcontext()
     )
+    sticker_fixture = (
+        sticker_expiry_endpoint(reports / "node-storage")
+        if platform == "ios"
+        else nullcontext()
+    )
     try:
-        with local_node(reports), offline_fixture:
+        with local_node(reports), offline_fixture, sticker_fixture:
             # Ends before the job's limit, which would skip the upload of
             # everything that says why the tests ran so long.
             run(

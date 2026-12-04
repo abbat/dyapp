@@ -55,10 +55,10 @@
         /// the likes argument it likes `me` and stops instead; with the shares argument its confirmation
         /// is an ordinary link naming the app owner, followed by an acknowledgement after receipt.
         static func start(me: String) {
-            Thread.detachNewThread {
+            Task.detached {
                 do {
                     if viewsFirst { NSLog("ChatTestPeer incoming view fixture started") }
-                    let (session, _) = try published()
+                    let (session, sender) = try published()
                     if viewsFirst {
                         try sendView(to: me, session: session)
                     } else if likesFirst {
@@ -69,7 +69,7 @@
                         if let archive = ProcessInfo.processInfo.environment[
                             "DYAPP_UI_TEST_STICKER_PACK"]
                         {
-                            try exchangeSticker(with: me, session: session, archive: archive)
+                            try await exchangeSticker(with: me, sender: sender, session: session, archive: archive)
                         }
                         if forwardsToPeer {
                             startForwardDestination(me: me)
@@ -83,8 +83,8 @@
         }
 
         private static func exchangeSticker(
-            with peer: String, session: ChatSession, archive: String
-        ) throws {
+            with peer: String, sender: String, session: ChatSession, archive: String
+        ) async throws {
             guard let bytes = Data(base64Encoded: archive) else {
                 throw CocoaError(.fileReadCorruptFile)
             }
@@ -95,6 +95,12 @@
             }
             if case .queued? = submission {
                 try retrying("sticker outbox before pause") { _ = try session.receive() }
+            }
+            if pausesStickerResponse {
+                try await expireStickerMedia(sender: sender)
+                try retrying("expired sticker signal") {
+                    _ = try session.submitText(peerId: peer, text: "Sticker media expired")
+                }
             }
             if pausesStickerResponse, stickerResume.wait(timeout: .now() + 150) == .timedOut {
                 throw CocoaError(.fileReadNoSuchFile)
@@ -109,6 +115,18 @@
             }
             try retrying("returned sticker acknowledgement") {
                 _ = try session.submitText(peerId: peer, text: "Sticker received by peer")
+            }
+        }
+
+        private static func expireStickerMedia(sender: String) async throws {
+            guard let endpoint = URL(string: "http://127.0.0.1:33448/\(sender)") else {
+                throw CocoaError(.fileReadInvalidFileName)
+            }
+            var request = URLRequest(url: endpoint, timeoutInterval: 30)
+            request.httpMethod = "POST"
+            let (_, response) = try await URLSession.shared.data(for: request)
+            guard (response as? HTTPURLResponse)?.statusCode == 204 else {
+                throw CocoaError(.fileReadUnknown)
             }
         }
 

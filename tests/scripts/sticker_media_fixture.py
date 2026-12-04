@@ -1,8 +1,38 @@
 """Expire uploaded sticker media on a suite-owned local node."""
 
 import contextlib
+from http.server import BaseHTTPRequestHandler, HTTPServer
 import sqlite3
+import threading
+from collections.abc import Iterator
 from pathlib import Path
+
+
+@contextlib.contextmanager
+def sticker_expiry_endpoint(storage: Path) -> Iterator[None]:
+    """Accept expiry requests from a simulator on the same isolated runner."""
+
+    class ExpireSticker(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:
+            try:
+                owner = self.path.removeprefix("/")
+                expire_sticker_media(storage, owner)
+            except ValueError:
+                self.send_error(400)
+            except (OSError, RuntimeError, sqlite3.Error) as error:
+                self.send_error(409, str(error))
+            else:
+                self.send_response(204)
+                self.end_headers()
+
+    with HTTPServer(("127.0.0.1", 33448), ExpireSticker) as server:
+        worker = threading.Thread(target=server.serve_forever, daemon=True)
+        worker.start()
+        try:
+            yield
+        finally:
+            server.shutdown()
+            worker.join()
 
 
 def expire_sticker_media(node_storage: Path, owner: str) -> None:

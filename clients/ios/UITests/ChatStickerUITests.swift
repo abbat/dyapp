@@ -43,12 +43,23 @@ extension ChatsUITests {
         let received = app.staticTexts["msg-sticker"]
         XCTAssertTrue(received.waitForExistence(timeout: 150), "Peer sticker did not arrive")
         XCTAssertEqual(received.label, "\u{1F63A} Android native cats")
+        verifyExpiredSticker(app)
         requestAndSaveStickerPack(app)
         sendSavedSticker(app)
         XCTAssertTrue(
             shownText("Sticker received by peer", in: app).waitForExistence(timeout: 150),
             "Peer did not acknowledge the returned sticker")
         removeSavedPack(app)
+    }
+
+    private func verifyExpiredSticker(_ app: XCUIApplication) {
+        XCTAssertTrue(shownText("Sticker media expired", in: app).waitForExistence(timeout: 150))
+        let load = app.buttons["msg-sticker-load"]
+        reveal(load, in: app).tap()
+        let failure = app.staticTexts["msg-sticker-error"]
+        XCTAssertTrue(failure.waitForExistence(timeout: 30))
+        reveal(failure, in: app, fullyVisible: true)
+        attachStickerState("sticker-media-expired", in: app, element: failure)
     }
 
     private func requestAndSaveStickerPack(_ app: XCUIApplication) {
