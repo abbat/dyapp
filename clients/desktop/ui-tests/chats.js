@@ -178,9 +178,9 @@ const peerSteps = {
       'both forwarding conversations',
     );
     await liveOpen(liveRow('chat-list', peer));
-    const source = [...appBindings.chatMessages.querySelectorAll('.msg')].find((item) =>
-      item.textContent.includes('reply text'),
-    );
+    const source = [
+      ...appBindings.chatMessages.querySelectorAll('.msg:not(.out):not(.deleted)'),
+    ].find((item) => item.textContent.includes('reply text'));
     const action = [...(source?.querySelectorAll('button') ?? [])].find(
       (button) => button.textContent === appApi.strings['chats.forward'],
     );
