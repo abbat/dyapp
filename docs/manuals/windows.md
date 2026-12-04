@@ -116,9 +116,10 @@ with updates. If the window does not open and WebView2 is missing (it is not in 
 the Evergreen Runtime from Microsoft's
 [WebView2 page](https://developer.microsoft.com/microsoft-edge/webview2/).
 
-The EXE is not code-signed yet, so SmartScreen may say "Windows protected your PC" on the first
-run. Choose "More info", then "Run anyway", only for a ZIP whose checksum matched. Code signing is
-planned.
+The EXE is not code-signed because no SignPath certificate is available for this release, so
+SmartScreen may say "Windows protected your PC" on the first run. Choose "More info", then "Run
+anyway", only for a ZIP whose checksum matched and whose build provenance was verified with
+`gh attestation verify` as in [Download](#download). No Authenticode signing is provided in v0.0.1.
 
 ## Notifications
 
