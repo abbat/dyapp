@@ -78,11 +78,8 @@ final class SafetyQRTests: XCTestCase {
 
     @available(iOS 17.0, *)
     private func barcodeDiagnostics(_ image: CGImage, expected: Data) -> String {
-        let request = VNDetectBarcodesRequest()
-        request.symbologies = [.qr]
         do {
-            try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
-            let results = request.results ?? []
+            let results = try safetyQRObservations(in: image)
             let payloads = results.map { result in
                 "bytes=\(result.payloadData?.count ?? 0), matches=\(result.payloadData == expected)"
             }

@@ -176,6 +176,11 @@ struct SafetyNumberSheet: View {
     @available(iOS 17.0, *)
     nonisolated func safetyQRMatches(_ data: Data, expected: Data) -> Bool {
         guard let image = try? PhotoPrep.decoded(data, purpose: .chat) else { return false }
+        guard let observed = try? safetyQRObservations(in: image) else { return false }
+        return observed.count == 1 && observed.first?.payloadData == expected
+    }
+
+    nonisolated func safetyQRObservations(in image: CGImage) throws -> [VNBarcodeObservation] {
         let request = VNDetectBarcodesRequest()
         request.symbologies = [.qr]
         #if targetEnvironment(simulator)
@@ -193,15 +198,13 @@ struct SafetyNumberSheet: View {
         if (try? handler.perform([request])) != nil,
             let results = request.results, !results.isEmpty
         {
-            return results.count == 1 && results.first?.payloadData == expected
+            return results
         }
         // Older Vision revisions use a different barcode detector.
         let fallback = VNDetectBarcodesRequest()
         fallback.revision = VNDetectBarcodesRequestRevision1
         fallback.symbologies = [.qr]
-        guard (try? handler.perform([fallback])) != nil, let observed = fallback.results else {
-            return false
-        }
-        return observed.count == 1 && observed.first?.payloadData == expected
+        try handler.perform([fallback])
+        return fallback.results ?? []
     }
 #endif
