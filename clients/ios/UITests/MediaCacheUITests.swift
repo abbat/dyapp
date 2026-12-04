@@ -107,7 +107,21 @@ extension ChatsUITests {
             predicate: NSPredicate(format: "label CONTAINS %@", "\(target) MiB."),
             object: limit
         )
-        XCTAssertEqual(XCTWaiter.wait(for: [saved], timeout: 15), .completed)
+        let outcome = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in
+                app.alerts.firstMatch.exists || (limit.label.contains("\(target) MiB."))
+            },
+            object: app
+        )
+        guard XCTWaiter.wait(for: [outcome], timeout: 15) == .completed else {
+            return XCTFail("Budget save produced neither confirmation nor readback: \(app.debugDescription)")
+        }
+        let confirmBudget = app.alerts.buttons[confirm]
+        if app.alerts.firstMatch.exists {
+            guard ready(confirmBudget) else { return }
+            confirmBudget.tap()
+        }
+        XCTAssertEqual(XCTWaiter.wait(for: [saved], timeout: 15), .completed, app.debugDescription)
 
         checkClear(app, language: language, cancel: cancel, confirm: confirm)
 

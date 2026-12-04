@@ -2940,6 +2940,10 @@ to bind a test result to its APK receipt without timestamps or guessed ordering.
 CI publishes report files, APK/native SHA-256 inventories and captured Docker logs
 in `android-check-output`, including evidence collected after a test failure.
 
+The iOS place-picker journey waits for the preview button to be hittable and checks the
+saved place as read-only accessibility content in the preview. The cache budget journey waits for
+saved-limit readback or a budget confirmation before checking the persisted value.
+
 ## Release journey test map
 
 | Journey and expected outcome | Android instrumentation | iOS XCTest | Linux, Windows and macOS native smoke |

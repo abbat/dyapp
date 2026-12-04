@@ -199,10 +199,12 @@ final class ProfileUITests: XCTestCase {
                         predicate: NSPredicate(format: "label == 'Draft saved'"), object: status
                     )
                 ], timeout: 10), .completed)
-        reveal(app.buttons["profile-preview"], in: app).tap()
+        let preview = reveal(app.buttons["profile-preview"], in: app, fullyVisible: true)
+        guard ready(preview) else { return }
+        preview.tap()
         let row = app.descendants(matching: .any)["preview-place"]
         reveal(row, in: app)
-        guard ready(row) else { return }
+        XCTAssertTrue(row.waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertTrue(row.label.contains("Berlin"), row.label)
         XCTAssertTrue(app.descendants(matching: .any)["preview-country"].exists)
         app.terminate()
