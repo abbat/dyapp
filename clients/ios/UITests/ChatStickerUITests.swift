@@ -43,6 +43,15 @@ extension ChatsUITests {
         let received = app.staticTexts["msg-sticker"]
         XCTAssertTrue(received.waitForExistence(timeout: 150), "Peer sticker did not arrive")
         XCTAssertEqual(received.label, "\u{1F63A} Android native cats")
+        requestAndSaveStickerPack(app)
+        sendSavedSticker(app)
+        XCTAssertTrue(
+            shownText("Sticker received by peer", in: app).waitForExistence(timeout: 150),
+            "Peer did not acknowledge the returned sticker")
+        removeSavedPack(app)
+    }
+
+    private func requestAndSaveStickerPack(_ app: XCUIApplication) {
         let request = app.buttons["msg-sticker-pack-request"]
         XCTAssertTrue(request.waitForExistence(timeout: 30), "Pack request action did not appear")
         reveal(request, in: app).tap()
@@ -60,11 +69,6 @@ extension ChatsUITests {
         XCTAssertTrue(saved.waitForExistence(timeout: 150), "Requested pack did not become saved")
         reveal(saved, in: app, fullyVisible: true)
         attachStickerState("sticker-pack-saved", in: app, element: saved)
-        sendSavedSticker(app)
-        XCTAssertTrue(
-            shownText("Sticker received by peer", in: app).waitForExistence(timeout: 150),
-            "Peer did not acknowledge the returned sticker")
-        removeSavedPack(app)
     }
 
     private func sendSavedSticker(_ app: XCUIApplication) {
