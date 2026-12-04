@@ -51,7 +51,24 @@ ANDROID_SURFACE = re.compile(
 )
 
 
+def inventory_gaps(
+    required: set[tuple[str, str]],
+    declarations: set[tuple[str, str]],
+    functions: set[str],
+) -> tuple[set[tuple[str, str]], set[tuple[str, str]]]:
+    obsolete = {(name, key) for name, key in required if name not in functions}
+    return obsolete, required - declarations - obsolete
+
+
 class AndroidPrototypeKeys(unittest.TestCase):
+    def test_removed_surface_is_reported_as_obsolete(self) -> None:
+        removed = ("OldScreen", "old")
+        unmapped = ("CurrentScreen", "current")
+        self.assertEqual(
+            inventory_gaps({removed, unmapped}, set(), {"CurrentScreen"}),
+            ({removed}, {unmapped}),
+        )
+
     def test_another_form_cannot_supply_a_missing_screen_key(self) -> None:
         source = """
 @Composable
@@ -155,10 +172,7 @@ private fun ProfileDraftForm() {}
                 source,
             )
         }
-        obsolete = {
-            (name, key) for name, key in required if name not in functions
-        }
-        missing = required - declarations - obsolete
+        obsolete, missing = inventory_gaps(required, declarations, functions)
         self.assertFalse(
             obsolete or missing,
             f"Obsolete Android mappings: {sorted(obsolete)}. "
