@@ -99,6 +99,13 @@ $want = (Select-String -Path SHA256SUMS -Pattern " $zip$").Line.Split(' ')[0]
 gh attestation verify $zip --repo abbat/dyapp
 ```
 
+Скачайте SPDX-список зависимостей Cargo для Windows из того же релиза и проверьте его происхождение.
+
+```powershell
+gh release download v0.0.1 --repo abbat/dyapp --pattern 'dyapp-0.0.1-windows.spdx.json'
+gh attestation verify dyapp-0.0.1-windows.spdx.json --repo abbat/dyapp
+```
+
 Третья строка должна вывести `True`, а `gh attestation verify` должен сообщить, что файл собран
 workflow `release` этого репозитория. [GitHub CLI](https://cli.github.com/) нужен только для этой
 последней проверки.

@@ -101,6 +101,13 @@ $want = (Select-String -Path SHA256SUMS -Pattern " $zip$").Line.Split(' ')[0]
 gh attestation verify $zip --repo abbat/dyapp
 ```
 
+Download the Windows Cargo dependency SBOM for the same tag and verify its provenance.
+
+```powershell
+gh release download v0.0.1 --repo abbat/dyapp --pattern 'dyapp-0.0.1-windows.spdx.json'
+gh attestation verify dyapp-0.0.1-windows.spdx.json --repo abbat/dyapp
+```
+
 The third line must print `True`, and `gh attestation verify` must report that the file was built
 by this repository's `release` workflow. The [GitHub CLI](https://cli.github.com/) is only needed
 for that last check.

@@ -169,8 +169,13 @@ messaging,disclosure-of-information,accepted,Metadata is visible
                 return ATTESTED
 
             names = CHECKLIST.attest(TAG, directory, IMAGE, run)
-            self.assertEqual(len(names), 11)
-            self.assertEqual(len(calls), 14)
+            windows_sbom = f"dyapp-{TAG[1:]}-windows.spdx.json"
+            self.assertIn(windows_sbom, names)
+            self.assertIn(
+                str(directory / windows_sbom), [call[3] for call in calls[2:]]
+            )
+            self.assertEqual(len(names), 12)
+            self.assertEqual(len(calls), 15)
             for call in calls[2:]:
                 for option, expected in (
                     ("--source-ref", "refs/tags/" + TAG),
