@@ -88,6 +88,7 @@ private fun Activity.pickLanguage(language: String?) {
 
 /** The Settings card with the theme and the language; both apply to the whole app. */
 @Composable
+@PrototypeKey("settings-appearance")
 internal fun AppearanceCard() {
     // Activity ownership survives the localized window's ContextWrapper chain.
     val activity = checkNotNull(LocalActivity.current)

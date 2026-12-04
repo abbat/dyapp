@@ -49,12 +49,14 @@ internal fun IdentitySettingsScreen(
 }
 
 @Composable
+@PrototypeKey("settings-about")
 private fun AboutWithDiagnostics(active: Opened.Ready) {
     AboutSettings()
     ClientDiagnostics(active)
 }
 
 @Composable
+@PrototypeKey("settings-photos")
 private fun PhotoSettings(active: Opened.Ready) {
     PhotoDownloadCard(active)
     MediaCacheCard(active)
@@ -90,6 +92,7 @@ private fun SettingsCollection(
 }
 
 @Composable
+@PrototypeKey("settings-privacy")
 private fun PrivacySettings(active: Opened.Ready, route: androidx.compose.runtime.MutableState<SettingsPane>) {
     PrivacyPreferenceRow(active, PrivacyPreferenceKind.VIEWS)
     SettingsLink(SettingsPane.VIEWS, route)
@@ -101,6 +104,7 @@ private fun PrivacySettings(active: Opened.Ready, route: androidx.compose.runtim
 }
 
 @Composable
+@PrototypeKey("settings-account")
 private fun AccountSettings(
     active: Opened.Ready,
     mode: LockMode,

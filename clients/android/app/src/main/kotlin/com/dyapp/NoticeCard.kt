@@ -118,6 +118,7 @@ private fun rememberAllow(state: NoticeState): () -> Unit {
  * settings.
  */
 @Composable
+@PrototypeKey("settings-notifications")
 internal fun NoticeCard(
     active: Opened.Ready,
     read: suspend (Opened.Ready) -> Pair<Boolean, ChatNotice>? = ::loadNotice,
