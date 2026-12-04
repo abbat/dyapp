@@ -110,6 +110,14 @@ Hardened runtime задаётся подписью, поэтому в непод
 публикуется на [странице релизов](https://github.com/abbat/dyapp/releases) с `SHA256SUMS` и
 подтверждением происхождения сборки. Релизов пока не было. Проверить скачанный файл можно командами
 `sha256sum -c --ignore-missing SHA256SUMS` и `gh attestation verify <файл> --repo abbat/dyapp`.
+
+Скачайте SPDX-список зависимостей Cargo для macOS из того же релиза и проверьте его происхождение.
+
+```bash
+gh release download v0.0.1 --repo abbat/dyapp --pattern 'dyapp-0.0.1-macos.spdx.json'
+gh attestation verify dyapp-0.0.1-macos.spdx.json --repo abbat/dyapp
+```
+
 На чистом Mac файл в CI не проверялся.
 
 ## Сборка из исходников

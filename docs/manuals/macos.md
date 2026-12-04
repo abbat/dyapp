@@ -116,6 +116,13 @@ publishes the ZIP on the [release page](https://github.com/abbat/dyapp/releases)
 `sha256sum -c --ignore-missing SHA256SUMS` and
 `gh attestation verify <file> --repo abbat/dyapp`. CI has not tried the file on a fresh Mac.
 
+Fetch and verify the macOS Cargo dependency SBOM for the same tag.
+
+```bash
+gh release download v0.0.1 --repo abbat/dyapp --pattern 'dyapp-0.0.1-macos.spdx.json'
+gh attestation verify dyapp-0.0.1-macos.spdx.json --repo abbat/dyapp
+```
+
 ## Build from source
 
 You need a Mac with Xcode 16, Rust 1.99 (`rustup`). Check out the released tag, then build the shared Tauri client:

@@ -174,8 +174,13 @@ messaging,disclosure-of-information,accepted,Metadata is visible
             self.assertIn(
                 str(directory / windows_sbom), [call[3] for call in calls[2:]]
             )
-            self.assertEqual(len(names), 12)
-            self.assertEqual(len(calls), 15)
+            macos_sbom = f"dyapp-{TAG[1:]}-macos.spdx.json"
+            self.assertIn(macos_sbom, names)
+            self.assertIn(
+                str(directory / macos_sbom), [call[3] for call in calls[2:]]
+            )
+            self.assertEqual(len(names), 13)
+            self.assertEqual(len(calls), 16)
             for call in calls[2:]:
                 for option, expected in (
                     ("--source-ref", "refs/tags/" + TAG),
