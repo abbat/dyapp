@@ -31,17 +31,21 @@ const liveChats = async (ready, what) => {
 };
 const liveFound = async (peer) => {
   await openArea('search-area');
-  document.getElementById('run-search').click();
-  await appApi.searchDone;
+  const search = document.getElementById('run-search');
   const selector = `#search-results [data-peer-id="${peer}"]`;
   const more = document.getElementById('search-more-results');
   const deadline = performance.now() + 30_000;
-  let card = document.querySelector(selector);
-  while (!card && !more.hidden && !more.disabled && performance.now() < deadline) {
-    more.click();
+  let card;
+  do {
+    search.click();
     await appApi.searchDone;
     card = document.querySelector(selector);
-  }
+    while (!card && !more.hidden && !more.disabled && performance.now() < deadline) {
+      more.click();
+      await appApi.searchDone;
+      card = document.querySelector(selector);
+    }
+  } while (!card && !search.disabled && performance.now() < deadline);
   if (!card) {
     const error = document.getElementById('search-error');
     const status = document.getElementById('search-status');
