@@ -100,7 +100,6 @@ class DesktopPrototypeKeys(unittest.TestCase):
             unresolved_keys(production, prototype),
             {
                 "link-review-dialog": "",
-                "photo-keep-dialog": "",
             },
         )
 

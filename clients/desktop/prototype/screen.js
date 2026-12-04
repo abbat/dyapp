@@ -2,12 +2,23 @@
 const screen = location.hash.slice(1) || 'profile';
 const requestedLanguage = new URLSearchParams(location.search).get('lang');
 const lang = ['ru', 'en-XA'].includes(requestedLanguage) ? requestedLanguage : 'en';
+Object.assign(STRINGS.en, {
+    "photos.keepErase": "Erase",
+    "photos.keepEraseTitle": "Erase kept originals?",
+    "photos.keepEraseWarning": "Originals that no longer fit will be erased from this computer, the longest unopened first. After 7 days the nodes no longer hold them, so they cannot be downloaded again.",
+});
+Object.assign(STRINGS.ru, {
+    "photos.keepErase": "Стереть",
+    "photos.keepEraseTitle": "Стереть сохранённые оригиналы?",
+    "photos.keepEraseWarning": "Оригиналы, которые больше не помещаются, будут стёрты с этого компьютера, сначала те, что дольше не открывали. Через 7 дней узлы их уже не хранят, и скачать их снова не получится.",
+});
 const t = lang === 'en-XA'
   ? Object.fromEntries(Object.entries(STRINGS.en).map(([key, value]) => [key, window.expandPrototypeText(value)]))
   : STRINGS[lang];
 window.strings = t;
 const shownScreen = ['chat-draft', 'chat-edit-dialog'].includes(screen) || screen.startsWith('sticker-picker-')
   || screen.startsWith('chat-sticker-') ? 'chat'
+  : screen === 'photo-keep-dialog' ? 'settings-photos'
   : screen.startsWith('profile-recovery-') ? 'profile-hidden' : screen === 'profile-goal-dialog' ? 'profile' : screen;
 const has = (el, name) => el.dataset[name].split(' ').some((state) => state === shownScreen || state === screen);
 document.documentElement.lang = lang;
@@ -34,7 +45,7 @@ draft.addEventListener('input', updateSend);
 updateSend();
 document.getElementById('chat-stickers').addEventListener('click', () => { location.hash = 'sticker-picker-ready'; });
 for (const control of document.querySelectorAll('[role=switch]')) control.addEventListener('change', () => control.setAttribute('aria-checked', String(control.checked)));
-document.querySelectorAll('[data-on="chat-edit-dialog"] [data-go]').forEach((button) => {
+document.querySelectorAll('[data-on="chat-edit-dialog"] [data-go], [data-on="photo-keep-dialog"] [data-go]').forEach((button) => {
   button.addEventListener('click', () => { location.hash = button.dataset.go; });
 });
 window.addEventListener('hashchange', () => location.reload());
