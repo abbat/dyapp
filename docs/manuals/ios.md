@@ -2,6 +2,11 @@
 
 Who can see what about you: [Your privacy in dyapp](privacy.md).
 
+In Settings, **Show recent activity to** lets the current identity choose **Matches** or **Nobody**.
+The unlocked app can announce when it comes to the foreground or opens a connected identity.
+Choosing Nobody stops new signals. Peers can still see an existing mark for up to two hours.
+Received activity stays visible in the chat list and open conversation.
+
 The `DYApp` client for iOS runs on iOS 15 or later. It covers identities, the network connection,
 the public profile, search, the Chats lists and the chat screen with message sending.
 On opening an identity with an active network, the app resumes proof or publication when the

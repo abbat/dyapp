@@ -47,11 +47,12 @@ extension ChatsUITests {
     }
 
     func assertForegroundPresenceDelivered(_ app: XCUIApplication) {
+        let acknowledgement = shownText("Foreground presence received", in: app)
+        XCTAssertFalse(acknowledgement.exists, "Matching alone must not announce activity")
         XCUIDevice.shared.press(.home)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 15))
         app.activate()
-        XCTAssertTrue(
-            shownText("Foreground presence received", in: app).waitForExistence(timeout: 60),
-            app.debugDescription)
+        XCTAssertTrue(acknowledgement.waitForExistence(timeout: 60), app.debugDescription)
     }
 
     func waitForOriginalPhoto(_ photo: XCUIElement) {
