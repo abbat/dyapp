@@ -11,8 +11,11 @@ import XCTest
             let status = app.staticTexts["search-recovery-status"]
             let size = status.value as? String ?? "unknown"
             XCTAssertEqual(size, "accessibility-medium")
+            let locale = app.launchArguments.contains("(ru)") ? "ru_RU" : "en_US"
             let geometry = XCTAttachment(
-                string: "element=\(frame) viewport=\(viewport) actualTextSize=\(size)")
+                string:
+                    "element=\(frame) viewport=\(viewport) locale=\(locale) actualTextSize=\(size)"
+            )
             geometry.name = "\(name)-geometry"
             geometry.lifetime = .keepAlways
             add(geometry)

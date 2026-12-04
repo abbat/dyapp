@@ -224,6 +224,17 @@ def evidence_file(
     return directory / matches[0]
 
 
+def localized_geometry(receipt: bytes, locale: str) -> bool:
+    suffix = f" locale={locale}".encode()
+    return (
+        receipt.startswith(b"element=")
+        and b" viewport=" in receipt
+        and receipt.rstrip().endswith(
+            suffix + b" actualTextSize=accessibility-medium"
+        )
+    )
+
+
 def export_search_hide_evidence(
     attachments: Path, result_bundle: Path
 ) -> dict[str, str]:
@@ -259,7 +270,8 @@ def export_search_hide_evidence(
                 directory, manifest, f"{name}-geometry", ".txt"
             )
             receipt = geometry.read_bytes()
-            if b"actualTextSize=accessibility-medium" not in receipt:
+            locale = "ru_RU" if language == "ru" else "en_US"
+            if not localized_geometry(receipt, locale):
                 raise RuntimeError(f"Invalid geometry receipt: {name}")
             for attachment, contents in ((png, data), (geometry, receipt)):
                 digests[f"{directory.name}/{attachment.name}"] = (
@@ -380,14 +392,7 @@ def export_persistence_evidence(
             if not image.startswith(b"\x89PNG\r\n\x1a\n"):
                 raise RuntimeError(f"Invalid PNG attachment: {state}")
             receipt = geometry.read_bytes()
-            if (
-                not receipt.startswith(b"element=")
-                or b" viewport=" not in receipt
-                or not receipt.rstrip().endswith(
-                    f" locale={locale}".encode()
-                    + b" actualTextSize=accessibility-medium"
-                )
-            ):
+            if not localized_geometry(receipt, locale):
                 raise RuntimeError(f"Invalid geometry receipt: {state}")
             digests[f"{stem}/{png.name}"] = hashlib.sha256(image).hexdigest()
             digests[f"{stem}/{geometry.name}"] = hashlib.sha256(
