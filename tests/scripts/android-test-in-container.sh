@@ -142,6 +142,8 @@ case "${1:?suite required}" in
         bash "$control" serve /reports/node/photo-host \
             /app/build/debug/examples/android_photo_fixture /ip4/127.0.0.1/tcp/33445 \
             /reports/node/photo-host/client.sqlite3 --listen &
+        python3 -B /app/tests/scripts/sticker_media_fixture.py "$DYAPPD_STORAGE_DIR" \
+            > /reports/node/sticker-expiry.log 2>&1 &
         exec emulator -avd test_device -port 5554 -accel "${EMULATOR_ACCEL:-off}" -no-window -no-audio -no-metrics \
             -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 -cores 2 \
             -feature -Vulkan

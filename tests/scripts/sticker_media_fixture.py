@@ -3,6 +3,7 @@
 import contextlib
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import sqlite3
+import sys
 import threading
 from collections.abc import Iterator
 from pathlib import Path
@@ -75,3 +76,8 @@ def expire_sticker_media(node_storage: Path, owner: str) -> None:
             moved += 1
     if not moved:
         raise RuntimeError("no individual sticker blob was quarantined")
+
+
+if __name__ == "__main__":
+    with sticker_expiry_endpoint(Path(sys.argv[1])):
+        threading.Event().wait()

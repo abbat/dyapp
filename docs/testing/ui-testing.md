@@ -848,7 +848,9 @@ XCTest captures the resulting fallback before requesting the pack. The Docker Py
 runner adds `tests/scripts` to `PYTHONPATH` so tests that load the runners by file path can
 resolve the shared fixture.
 `NativeStickerPackUiTests` requests a real peer’s pack from the production chat,
-observes the waiting and saved states, resends from the saved sticker picker, and checks the
+expires the sender’s attachment on the isolated emulator node before opening the chat, observes
+fallback and waiting before processing the request as the sender, and resends from the saved
+sticker picker. The test checks the
 received pack ID and frame digest on the other peer. `NativeStickerExchangeTests` reuses its real peer pair for own deletion, foreign and
 duplicate refusal, remote removal after native receive completion, and retained original sticker/packs.
 `StickerDeletePresentationTests` controls Cancel/reopen tokens, duplicate admission, precommit refusal

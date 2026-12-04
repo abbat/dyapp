@@ -4,6 +4,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -12,6 +13,9 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
+import java.net.InetSocketAddress
+import java.net.Socket
+import uniffi.dyapp.ChatSubmission
 import uniffi.dyapp.ChatItem
 
 class NativeStickerPackUiTests {
@@ -33,7 +37,9 @@ class NativeStickerPackUiTests {
                 val archive = instrumentation.context.assets.open("sticker-pack.tar").use { it.readBytes() }
                 val pack = sender.session.importStickerPack(archive)
                 val frame = sender.session.savedStickerFrame(pack.packId, 0u)
-                sender.session.submitSavedSticker(owner.peerId, pack.packId, 0u)
+                val sent = sender.session.submitSavedSticker(owner.peerId, pack.packId, 0u)
+                if (sent is ChatSubmission.Queued) sender.session.receive()
+                expireSticker(sender.peerId)
                 openConversation(sender)
                 requestPack(sender)
                 resend(pack.packId)
@@ -46,6 +52,17 @@ class NativeStickerPackUiTests {
         }
     }
 
+    private fun expireSticker(sender: String) {
+        Socket().use { socket ->
+            socket.connect(InetSocketAddress("10.0.2.2", 33448), 10_000)
+            socket.soTimeout = 30_000
+            val request = "POST /$sender HTTP/1.0\r\nHost: 10.0.2.2\r\nContent-Length: 0\r\n\r\n"
+            socket.getOutputStream().write(request.toByteArray(Charsets.US_ASCII))
+            val response = socket.getInputStream().bufferedReader(Charsets.US_ASCII).readLine()
+            check(response?.split(' ')?.getOrNull(1) == "204") { "Sticker expiry failed: $response" }
+        }
+    }
+
     private fun openConversation(sender: TestPeer) {
         compose.activityRule.scenario.recreate()
         compose.awaitNode(hasTestTag("nav-chats")).performClick()
@@ -55,7 +72,9 @@ class NativeStickerPackUiTests {
     }
 
     private fun requestPack(sender: TestPeer) {
-        compose.awaitNode(hasTestTag("chat-sticker-image"))
+        val unavailable = compose.activity.getString(R.string.sticker_image_unavailable)
+        compose.awaitNode(hasTestTag("chat-sticker-status") and hasText(unavailable))
+        compose.onNodeWithTag("chat-sticker-image").assertDoesNotExist()
         clickEnabled("sticker-pack-REQUEST")
         compose.awaitNode(hasTestTag("sticker-pack-STOP_WAITING"))
         val saved = compose.activity.getString(R.string.sticker_pack_saved, "Android native cats")
