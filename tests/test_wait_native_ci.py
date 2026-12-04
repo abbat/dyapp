@@ -27,7 +27,18 @@ def job(
 MACOS, IOS = "native - macos", "native - ios"
 ANDROID = "docker - android-emulator"
 PERMISSIONS = "docker - android-permissions"
-REQUIRED = (MACOS, IOS, ANDROID, "docker - android-lifecycle", PERMISSIONS)
+REQUIRED = (
+    MACOS,
+    IOS,
+    "native - ios chats",
+    "native - ios conversations",
+    "native - ios profile",
+    "native - ios search",
+    "native - ios unit",
+    ANDROID,
+    "docker - android-lifecycle",
+    PERMISSIONS,
+)
 
 
 def native_run(*changes: "Job") -> "list[Job]":

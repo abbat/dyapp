@@ -2967,6 +2967,7 @@ their own acceptance checks and do not require a client UI journey.
 
 The `native - ios unit` job runs `DYAppTests` from the shared simulator build.
 The main iOS job skips that target and keeps its existing UI deadline.
+Release acceptance waits for every iOS shard on the tag.
 
 The shared native desktop peer flow uses two live identities. The recipient opens the incoming
 like from Liked You, likes back, checks the visible match, and opens an enabled chat composer

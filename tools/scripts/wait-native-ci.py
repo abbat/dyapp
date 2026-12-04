@@ -24,6 +24,11 @@ REPO = "abbat/dyapp"
 REQUIRED = {
     "native - macos",
     "native - ios",
+    "native - ios chats",
+    "native - ios conversations",
+    "native - ios profile",
+    "native - ios search",
+    "native - ios unit",
     "docker - android-emulator",
     "docker - android-lifecycle",
     "docker - android-permissions",
