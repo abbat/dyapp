@@ -95,13 +95,7 @@ class DesktopPrototypeKeys(unittest.TestCase):
         prototype = (DESKTOP / "prototype/index.html").read_text(
             encoding="utf-8"
         )
-        # These production dialogs still need reference prototype states.
-        self.assertEqual(
-            unresolved_keys(production, prototype),
-            {
-                "link-review-dialog": "",
-            },
-        )
+        self.assertEqual(unresolved_keys(production, prototype), {})
 
     def test_unmapped_form_fails(self) -> None:
         self.assertEqual(

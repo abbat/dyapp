@@ -3,11 +3,25 @@ const screen = location.hash.slice(1) || 'profile';
 const requestedLanguage = new URLSearchParams(location.search).get('lang');
 const lang = ['ru', 'en-XA'].includes(requestedLanguage) ? requestedLanguage : 'en';
 Object.assign(STRINGS.en, {
+  "linkReview.authority": "These choices cannot approve a device or restore a revoked device.",
+  "linkReview.intro": "Choose a value for every differing field. Nothing is chosen for you.",
+  "linkReview.noPublish": "Saving creates a local draft. Publishing edits and finishing device setup are separate actions.",
+  "linkReview.preview": "Preview chosen values",
+  "linkReview.refresh": "Load a fresh comparison",
+  "linkReview.save": "Save chosen fields",
+  "linkReview.title": "Review profile fields",
     "photos.keepErase": "Erase",
     "photos.keepEraseTitle": "Erase kept originals?",
     "photos.keepEraseWarning": "Originals that no longer fit will be erased from this computer, the longest unopened first. After 7 days the nodes no longer hold them, so they cannot be downloaded again.",
 });
 Object.assign(STRINGS.ru, {
+  "linkReview.authority": "Этим выбором нельзя подтвердить устройство или вернуть доступ отозванному устройству.",
+  "linkReview.intro": "Выберите значение для каждого различающегося поля. Ни один вариант не выбран заранее.",
+  "linkReview.noPublish": "Сохранится местный черновик. Публикация правок и завершение настройки устройства выполняются отдельно.",
+  "linkReview.preview": "Показать выбранные значения",
+  "linkReview.refresh": "Загрузить новое сравнение",
+  "linkReview.save": "Сохранить выбранные поля",
+  "linkReview.title": "Проверьте поля анкеты",
     "photos.keepErase": "Стереть",
     "photos.keepEraseTitle": "Стереть сохранённые оригиналы?",
     "photos.keepEraseWarning": "Оригиналы, которые больше не помещаются, будут стёрты с этого компьютера, сначала те, что дольше не открывали. Через 7 дней узлы их уже не хранят, и скачать их снова не получится.",
@@ -18,6 +32,7 @@ const t = lang === 'en-XA'
 window.strings = t;
 const shownScreen = ['chat-draft', 'chat-edit-dialog'].includes(screen) || screen.startsWith('sticker-picker-')
   || screen.startsWith('chat-sticker-') ? 'chat'
+  : screen === 'link-review-dialog' ? 'settings-account'
   : screen === 'photo-keep-dialog' ? 'settings-photos'
   : screen.startsWith('profile-recovery-') ? 'profile-hidden' : screen === 'profile-goal-dialog' ? 'profile' : screen;
 const has = (el, name) => el.dataset[name].split(' ').some((state) => state === shownScreen || state === screen);
@@ -45,7 +60,7 @@ draft.addEventListener('input', updateSend);
 updateSend();
 document.getElementById('chat-stickers').addEventListener('click', () => { location.hash = 'sticker-picker-ready'; });
 for (const control of document.querySelectorAll('[role=switch]')) control.addEventListener('change', () => control.setAttribute('aria-checked', String(control.checked)));
-document.querySelectorAll('[data-on="chat-edit-dialog"] [data-go], [data-on="photo-keep-dialog"] [data-go]').forEach((button) => {
+document.querySelectorAll('[data-on="chat-edit-dialog"] [data-go], [data-on="photo-keep-dialog"] [data-go], [data-on="link-review-dialog"] [data-go]').forEach((button) => {
   button.addEventListener('click', () => { location.hash = button.dataset.go; });
 });
 window.addEventListener('hashchange', () => location.reload());
