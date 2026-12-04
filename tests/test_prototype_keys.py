@@ -188,11 +188,75 @@ private fun ProfileDraftForm() {}
         )
 
 
+DESKTOP_SURFACES = {
+    "chat-clear-dialog",
+    "chat-composer",
+    "chat-delete-dialog",
+    "chat-edit-dialog",
+    "chat-edit-form",
+    "chat-forward-dialog",
+    "chat-forward-form",
+    "chat-rename-dialog",
+    "chat-rename-form",
+    "chats-area",
+    "device-code-dialog",
+    "device-confirm-dialog",
+    "disconnect",
+    "link",
+    "link-review-dialog",
+    "network",
+    "network-area",
+    "node",
+    "notifications",
+    "photo-keep-dialog",
+    "photo-mode",
+    "photo-remove-dialog",
+    "picker",
+    "privacy",
+    "profile",
+    "profile-area",
+    "profile-search-recovery",
+    "publish-dialog",
+    "recovery",
+    "remove",
+    "revoked",
+    "search",
+    "search-area",
+    "settings",
+    "setup",
+    "sticker-manager",
+    "sticker-picker",
+    "sticker-remove-dialog",
+    "unlike-dialog",
+    "verify-dialog",
+    "wizard-network",
+}
+
+
+def obsolete_desktop_surfaces(production: str, expected: set[str]) -> set[str]:
+    live = PrototypeKeys()
+    live.feed(production)
+    return expected - {surface for surface, _ in live.mappings}
+
+
 class DesktopPrototypeKeys(unittest.TestCase):
+    def test_removed_production_surface_is_obsolete(self) -> None:
+        self.assertEqual(
+            obsolete_desktop_surfaces(
+                '<form id="current"></form>', {"current", "old"}
+            ),
+            {"old"},
+        )
+
     def test_production_keys_resolve_to_reference_states(self) -> None:
         production = (DESKTOP / "ui/index.html").read_text(encoding="utf-8")
         prototype = (DESKTOP / "prototype/index.html").read_text(
             encoding="utf-8"
+        )
+        self.assertEqual(
+            obsolete_desktop_surfaces(production, DESKTOP_SURFACES),
+            set(),
+            "Remove obsolete desktop surfaces from the prototype key inventory",
         )
         self.assertEqual(unresolved_keys(production, prototype), {})
 
