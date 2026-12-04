@@ -27,6 +27,36 @@ final class ForegroundChatIOTests: XCTestCase {
         XCTAssertTrue(wrote)
     }
 
+    func testCancelledPresenceCannotEnterTheSessionOperation() async {
+        let admission = PresenceAdmission()
+        let waiting = NativeTestSignal("Presence waiting for session")
+        let release = DispatchSemaphore(value: 0)
+        let attempt = Task {
+            await withTaskCancellationHandler {
+                await ForegroundChatIO.perform {
+                    waiting.signal()
+                    guard release.wait(timeout: .now() + 10) == .success else { return false }
+                    do {
+                        try admission.check()
+                        return false
+                    } catch is CancellationError {
+                        return true
+                    } catch {
+                        return false
+                    }
+                }
+            } onCancel: {
+                admission.cancel()
+            }
+        }
+        defer { release.signal() }
+        guard await waiting.wait() else { return XCTFail("Presence did not enter the worker") }
+        attempt.cancel()
+        release.signal()
+        let refused = await attempt.value
+        XCTAssertTrue(refused)
+    }
+
     func testCancellingCallerStillDeliversActualWorkerResult() async {
         let entered = NativeTestSignal("Foreground write entered")
         let finished = NativeTestSignal("Foreground write finished")
