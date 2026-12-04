@@ -1,5 +1,6 @@
 """Validate desktop production keys against the reference prototype."""
 
+import re
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
@@ -18,7 +19,10 @@ class PrototypeKeys(HTMLParser):
     ) -> None:
         attributes = dict(attrs)
         self.states.update((attributes.get("data-on") or "").split())
-        if tag in {"section", "form", "dialog"} or "data-prototype-key" in attributes:
+        if (
+            tag in {"section", "form", "dialog"}
+            or "data-prototype-key" in attributes
+        ):
             surface = attributes.get("id") or f"<{tag}>"
             self.mappings[surface] = attributes.get("data-prototype-key") or ""
 
@@ -32,6 +36,25 @@ def unresolved_keys(production: str, prototype: str) -> dict[str, str]:
         for surface, key in live.mappings.items()
         if key not in reference.states
     }
+
+
+class AndroidPrototypeKeys(unittest.TestCase):
+    def test_declared_keys_resolve_to_reference_states(self) -> None:
+        android = DESKTOP.with_name("android")
+        reference = PrototypeKeys()
+        reference.feed(
+            (android / "prototype/index.html").read_text(encoding="utf-8")
+        )
+        keys = {
+            key
+            for source in (android / "app/src/main/kotlin").rglob("*.kt")
+            for key in re.findall(
+                r'@PrototypeKey\("([^"]+)"\)',
+                source.read_text(encoding="utf-8"),
+            )
+        }
+        self.assertTrue(keys)
+        self.assertEqual(keys - reference.states, set())
 
 
 class DesktopPrototypeKeys(unittest.TestCase):

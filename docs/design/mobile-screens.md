@@ -98,7 +98,8 @@ page/chooser opening constrain asynchronous presentation; core admission remains
 Control IDs and states for every screen of the Android client. The static prototype in
 The Android PIN setup and unlock composables declare `@PrototypeKey` with the reference
 states `lock-setup` and `lock-unlock`. The search, conversation list and conversation screens
-use `search`, `chats` and `chat`.
+use `search`, `chats` and `chat`. `make quality` checks that declared keys exist in the Android
+prototype.
 
 `clients/android/prototype/` is the layout reference: Material 3 phone layout, light and dark,
 every state below, no logic, not shipped. It reuses the desktop prototype wording
