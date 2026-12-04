@@ -23,6 +23,7 @@ import uniffi.dyapp.LocalCollectionEntry
 
 /** Local inventory paging never selects candidates or changes removal admission. */
 @Composable
+@PrototypeKey("settings-identities-screen")
 internal fun IdentityCollection(slots: Slots, active: Opened.Ready, act: (() -> Opened) -> Unit) = key(slots, active) {
     val state = remember { IdentityCollectionState() }
     val scope = rememberCoroutineScope()

@@ -109,7 +109,8 @@ use their corresponding reference states. Device disconnect uses `devices-confir
 `profile-share-sent` to open it after sending. The chat sticker picker uses `sticker-picker-ready`. Saved packs use `stickers-ready` and `stickers-remove-dialog`. The Android prototype screenshot
 suite includes these states and the biometric, cache, photo and profile-sharing states.
 Removing a profile photo uses the `photo-remove-dialog` confirmation state.
-Appearance, privacy, notifications, photos, account and diagnostics use their settings pane keys.
+Settings panes declare their own keys, including identities, blocked profiles, passed profiles
+and received views.
 Device-link approval starts at `owner-code`. The confirmation for deleting a sent sticker uses the shared `delete-dialog` state.
 
 `clients/android/prototype/` is the layout reference: Material 3 phone layout, light and dark,

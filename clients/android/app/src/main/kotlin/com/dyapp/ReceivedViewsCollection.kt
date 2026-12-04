@@ -29,6 +29,7 @@ import uniffi.dyapp.ReceivedProfileView
 
 /** Only an explicit row opens a profile; reading this collection never sends a view or fetches profiles. */
 @Composable
+@PrototypeKey("settings-views")
 internal fun ReceivedProfileViews(active: Opened.Ready) {
     val open = LocalSharedProfile.current
     ReceivedViewsCollection(

@@ -79,6 +79,7 @@ private suspend fun PeopleState.retry(active: Opened.Ready, peer: String, text: 
 
 /** The Settings card listing the people the active identity blocked, each with Unblock and a revocation retry. */
 @Composable
+@PrototypeKey("settings-blocked")
 internal fun BlockedCard(active: Opened.Ready) = key(active) {
     val scope = rememberCoroutineScope()
     val state = remember(active.slot.id) { PeopleState() }
@@ -117,6 +118,7 @@ internal fun BlockedActions(number: Int, busy: Boolean, retry: () -> Unit, unblo
 
 /** The Settings card listing the people the active identity passed on, each with Undo pass. */
 @Composable
+@PrototypeKey("settings-passed")
 internal fun PassedCard(active: Opened.Ready) = key(active) {
     val scope = rememberCoroutineScope()
     val state = remember(active.slot.id) { PeopleState() }
