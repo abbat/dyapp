@@ -113,6 +113,7 @@ internal class ChatForm(
  */
 @Composable
 @Suppress("LongParameterList") // The header opens the profile page and back leaves the chat.
+@PrototypeKey("chat")
 internal fun ChatScreen(
     opened: Opened.Ready,
     peer: String,

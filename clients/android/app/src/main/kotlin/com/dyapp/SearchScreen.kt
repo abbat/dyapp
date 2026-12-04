@@ -265,6 +265,7 @@ internal fun rememberSearchSession(opened: Opened.Ready): SearchSession {
  * runs the same query again. Cancel abandons the answer; the blocking call itself runs to its end.
  */
 @Composable
+@PrototypeKey("search")
 internal fun SearchScreen(
     search: SearchSession,
     openNetwork: () -> Unit,

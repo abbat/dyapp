@@ -39,6 +39,7 @@ import java.util.Date
 
 /** The Chats section; the Liked you profiles come from the network, so only an open list fetches them. */
 @Composable
+@PrototypeKey("chats")
 internal fun ChatsScreen(feed: ChatFeed, onOpen: (String) -> Unit, onProfile: (FoundProfile) -> Unit) {
     val lists = feed.lists
     val liked = feed.liked
