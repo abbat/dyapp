@@ -6,6 +6,34 @@ struct ChatIdentity: Sendable {
     let peerId: String
 }
 
+private final class PresenceAdmission: @unchecked Sendable {
+    private let lock = NSLock()
+    private var cancelled = false
+
+    func cancel() {
+        lock.withLock { cancelled = true }
+    }
+
+    func check() throws {
+        if lock.withLock({ cancelled }) { throw CancellationError() }
+    }
+}
+
+@MainActor
+func announceForegroundPresence(_ identity: ChatIdentity) async {
+    let admission = PresenceAdmission()
+    await withTaskCancellationHandler {
+        await ForegroundChatIO.perform {
+            _ = try? RustBridge.withChats(identity) { session in
+                try admission.check()
+                return try session.announcePresence()
+            }
+        }
+    } onCancel: {
+        admission.cancel()
+    }
+}
+
 extension RustBridge {
     /// One session at a time: two would advance the same saved MLS state and the later one would
     /// drop the other's commit. Removing an identity waits too, so a receive cannot write into its folder.

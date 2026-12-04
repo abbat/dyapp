@@ -74,6 +74,56 @@ struct PrivacyToggleSection: View {
 }
 
 @MainActor
+struct PresenceAudienceSection: View {
+    @ObservedObject var feed: ChatFeed
+    @State private var enabled: Bool?
+    @State private var busy = true
+
+    var body: some View {
+        Section {
+            if let enabled {
+                Picker("presence.title", selection: Binding(get: { enabled }, set: save)) {
+                    Text("presence.matches").tag(true)
+                    Text("presence.nobody").tag(false)
+                }
+                .disabled(busy)
+                .accessibilityIdentifier("presence-audience")
+            } else if busy {
+                ProgressView()
+            } else {
+                Text("presence.failed").font(.caption)
+                Button("presence.retry") { Task { await load() } }
+            }
+            Text("presence.hint").font(.caption)
+        }
+        .task { await load() }
+    }
+
+    private func load() async {
+        guard let context = feed.context else {
+            busy = false
+            return
+        }
+        busy = true
+        let result = await feed.call(context) { try $0.presenceEnabled() }
+        guard !Task.isCancelled, feed.isCurrent(context) else { return }
+        enabled = try? result.get()
+        busy = false
+    }
+
+    private func save(_ value: Bool) {
+        guard !busy, enabled != nil, let context = feed.context else { return }
+        busy = true
+        Task {
+            let result = await feed.call(context) { try $0.setPresenceEnabled(enabled: value) }
+            guard feed.isCurrent(context) else { return }
+            enabled = (try? result.get()).map { value }
+            busy = false
+        }
+    }
+}
+
+@MainActor
 struct StickerImportSection: View {
     @ObservedObject var feed: ChatFeed
     @State private var choosing = false

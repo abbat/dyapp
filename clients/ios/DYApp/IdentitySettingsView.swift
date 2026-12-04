@@ -139,6 +139,7 @@ struct IdentitySettingsView: View {
                 Button("privacy.views.received.title") { showReceivedViews = true }
                     .accessibilityIdentifier("settings-received-views")
                 PrivacyToggleSection(feed: feed)
+                PresenceAudienceSection(feed: feed).id(feed.owner)
                 PhotoDownloadSection(feed: feed)
                 MediaCacheSettings(feed: feed).id(feed.owner)
                 #if os(iOS)

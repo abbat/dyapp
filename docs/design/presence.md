@@ -9,8 +9,10 @@ used the app recently, and the user can hide it. Implemented in the Rust client:
 expiry. The desktop sends it and shows the mark. Android shows received marks in chat rows and the open
 chat heading, refreshing after mailbox passes and hiding marks after a failed read or identity
 change. iOS uses the same shared projection in its chat list and open chat heading, and clears
-marks on read failure or identity replacement. iOS foreground announcements and audience controls
-are planned. The shared native API exposes explicit foreground announcement and the matches/nobody
+marks on read failure or identity replacement. The unlocked iOS root announces activity when its
+scene becomes active or a connected identity opens. Cancellation is checked after the native
+session opens, before staging. iOS Settings exposes the same identity-scoped audience. A failed
+read or save requires a fresh read before another change. The shared native API exposes explicit foreground announcement and the matches/nobody
 setting, using the same core preflight and staging. Android's unlocked identity shell attempts
 announcement on RESUMED transitions and identity opening, never recomposition, mail refresh or timers.
 Pause, lock or identity replacement cancels queued work; a call waiting for native session admission

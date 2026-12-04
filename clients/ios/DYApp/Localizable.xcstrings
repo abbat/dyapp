@@ -4289,6 +4289,102 @@
         }
       }
     },
+    "presence.failed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The activity setting could not be confirmed. Read it again before changing it."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось подтвердить настройку активности. Прочитайте её снова перед изменением."
+          }
+        }
+      }
+    },
+    "presence.hint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For this identity on this device. Nobody stops new signals; already sent marks may remain for up to two hours. You can still see received activity. Enabling applies on the next foreground opening."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для этой личности на этом устройстве. «Никому» прекращает новые сигналы; отправленные отметки могут оставаться до двух часов. Входящая активность остаётся видна. Включение действует при следующем выходе на передний план."
+          }
+        }
+      }
+    },
+    "presence.matches": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matches"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Взаимным симпатиям"
+          }
+        }
+      }
+    },
+    "presence.nobody": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nobody"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Никому"
+          }
+        }
+      }
+    },
+    "presence.retry": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read activity setting again"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прочитать настройку активности снова"
+          }
+        }
+      }
+    },
+    "presence.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show recent activity to"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показывать недавнюю активность"
+          }
+        }
+      }
+    },
     "privacy.views": {
       "localizations": {
         "en": {

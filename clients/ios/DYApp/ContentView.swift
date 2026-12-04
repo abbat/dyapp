@@ -32,6 +32,7 @@ struct ScrollingForm<Content: View>: View {
 /// The shared start screen opens a selected identity or asks for an explicit first creation.
 struct ContentView: View {
     @ObservedObject var identities: IdentitySession
+    @Environment(\.scenePhase) private var scenePhase
     #if os(iOS) && DEBUG && IOS_UI_FIXTURES
         @Environment(\.sizeCategory) private var sizeCategory
     #endif
@@ -55,6 +56,11 @@ struct ContentView: View {
             return nil
         }
         return ChatIdentity(candidate: candidate, peerId: peerId)
+    }
+
+    private var presenceIdentityKey: String? {
+        guard scenePhase == .active, let chatIdentity else { return nil }
+        return chatIdentity.candidate.location.marker + ":" + chatIdentity.peerId
     }
 
     private var selectedMarker: String? {
@@ -87,6 +93,11 @@ struct ContentView: View {
         .onReceive(identities.$resolution) { useIdentity($0) }
         .task(id: selectedMarker) { await loadActiveNetwork() }
         .task(id: identity) { await loadPicker() }
+        .task(id: presenceIdentityKey) {
+            if presenceIdentityKey != nil, let chatIdentity {
+                await announceForegroundPresence(chatIdentity)
+            }
+        }
         // On the root, as iOS cancels a task of a screen covered by a pushed one.
         .task(id: chatIdentity.map { $0.candidate.location.marker + ":" + $0.peerId }) {
             if let chatIdentity {
