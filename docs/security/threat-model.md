@@ -126,9 +126,35 @@ Class 1 in detail. Keys and rules: [Encryption & Security Status](encryption.md#
 | Node key read from disk or backups | `node.key` | Medium × medium | Accept: sealed by `systemd-creds` in the package ([cloud host](#cloud-host-access)), else created with mode 0600; startup checks the opened file and refuses group/other permission bits without changing them; backups made with `umask 077`. A copied key is not revocable: the operator wipes the node and runs keygen for a new peer ID, and others replace or deny the old one ([runbook](../manuals/bootstrap.md#node-key-compromise)) |
 | MLS state read from a stolen device | Client database | High × low | Accept: platform data protection (iOS file protection, Android credential-encrypted storage) and desktop disk encryption; flash may keep deleted epoch secrets |
 | Proof-of-work parameters too cheap or too costly to check | Profile Argon2id (8 MiB, 1 pass), node-ID SHA-256 | Medium × low | Accept: pinned by tests; the cost to a checking node is class 9 |
-| Harvest now, decrypt later | X25519 in 0x0001, Ed25519 | High × medium | Accept for now: neither is post-quantum; a hybrid MLS ciphersuite is planned when openmls ships an audited one |
+| Harvest now, decrypt later and future public-key forgery | X25519 in MLS suite 0x0001; Ed25519 identity, device and envelope records | High × medium | Tracking: retain the current suite and wait for standardized production library support before migration work; public evidence shows no immediate widespread threat ([below](#post-quantum-migration-risk)) |
 | Algorithm migration opens a downgrade | Domain labels, ciphersuite | High × low | Accept: a new algorithm comes with a new label or suite and a dated cut-over, never by negotiation; negotiation in general is class 20 |
 | Timing leaks in crypto code | Signatures, AEAD | Medium × low | Out of scope here: class 21 |
+
+#### Post-quantum migration risk
+
+MLS suite 0x0001 uses X25519 and Ed25519 ([RFC 9420](https://www.rfc-editor.org/rfc/rfc9420.html#section-17.1));
+recorded traffic therefore has a future harvest-now-decrypt-later exposure, and a cryptographically
+relevant quantum computer would also threaten the classical signatures. The IETF is specifying
+ML-KEM and hybrid MLS suites in
+[draft-ietf-mls-pq-ciphersuites](https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/),
+but that document is still an Internet-Draft, not a final MLS standard.
+
+The 2 December 2026 [ONCD, NSA and CISA joint
+statement](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities)
+reports discoveries affecting some deployed cryptography but assesses **no immediate and widespread
+threat**. The [NCSC assessment](https://www.ncsc.gov.uk/news/ncsc-statement-on-recent-post-quantum-cryptography-research)
+of the published AI-assisted lattice research finds no threat to deployed ML-KEM or ML-DSA and leaves
+its migration timelines unchanged. Undisclosed research cannot be evaluated here and is not evidence
+of a practical break.
+
+The project does not implement cryptographic primitives, hybrid combiners or draft MLS extensions
+itself. Until a standardized suite with a final code point is available through a stable, reviewed
+production OpenMLS feature on every target, migration work is limited to upstream tracking and this
+threat model: no PQ implementation, draft spike or speculative migration rewrite. Reassess activation
+when that production gate is met, when credible practical cryptanalysis appears, or when NIST, CISA,
+NSA or NCSC materially changes its guidance. A later migration must include a dual-support rollout,
+an explicit anti-downgrade policy and a separate retirement stage; no date or emergency switch is
+assumed.
 
 ### MITM and key verification
 
