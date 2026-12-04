@@ -5,6 +5,7 @@ import uniffi.dyapp.ContactNameView
 
 /** The clear and block confirmations with their distinct effects. */
 @Composable
+@PrototypeKey("chat-block-dialog")
 internal fun ClearOrBlockConfirm(form: ChatForm, actions: ChatActions, name: ContactNameView?) {
     val cancel = { form.dialog.value = null }
     when (form.dialog.value) {

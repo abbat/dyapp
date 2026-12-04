@@ -30,7 +30,6 @@
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M3 11.5 21 3l-7 18-3-7.5z"/><path d="M11 13.5 21 3"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
 </svg>
-
 <!-- First launch: the app lock choice comes before any identity exists. -->
 <main class="page" data-on="lock-setup">
   <svg aria-hidden="true" class="icon"><use href="#i-lock"/></svg>
@@ -55,7 +54,6 @@
     <button type="button" class="btn text" id="lock-device" data-t="lock.device"></button>
   </div>
 </main>
-
 <main class="page" data-on="lock-biometric-unlock">
   <h1 data-t="lock.unlock.title"></h1>
   <div class="grow"></div>
@@ -74,7 +72,6 @@
   <div class="actions"><button type="button" class="btn filled" id="create-identity" data-t="wizard.create"></button>
     <button type="button" class="btn" id="receive-identity" data-go="receive-network" data-t="wizard.receive"></button></div>
 </main>
-
 <main class="page" data-on="wizard-network receive-network receive-network-ready receive-network-activating receive-network-active">
   <div class="steps" data-on="wizard-network" data-t="wizard.step2"></div>
   <h1 data-on="wizard-network" data-t="wizard.network.title"></h1>
@@ -463,7 +460,7 @@ search providers asked: 0 of 3</pre>
           <button type="button" role="menuitem" id="chat-rename" data-t="chat.rename"></button>
           <button type="button" role="menuitem" id="chat-clear" data-t="chat.clear"></button>
           <button type="button" role="menuitem" id="chat-mute" data-t="chat.mute"></button>
-          <button type="button" role="menuitem" id="chat-block" data-t="view.block"></button>
+          <button type="button" role="menuitem" id="chat-block" data-go="chat-block-dialog" data-t="view.block"></button>
         </div>
       </div>
       <div class="notice" id="chat-first-notice" data-on="chat-first" data-t="chat.first.notice"></div>
@@ -687,7 +684,6 @@ search providers asked: 0 of 3</pre>
       </div>
     </section>
   </main>
-
   <nav class="navbar" aria-label="Main" data-off="settings-views settings-views-loading settings-views-empty settings-views-error settings-views-stale profile-view profile-view-match unlike-dialog chat chat-closed chat-first chat-request chat-menu chat-clear-dialog chat-rename-dialog chat-cleared delete-dialog chat-forward-dialog chat-forward-loading chat-forward-empty chat-forward-error chat-forward-send-error chat-forward-pending chat-forward-sent chat-forward-queued chat-forward-received-menu lock-settings settings-appearance settings-privacy settings-notifications settings-photos settings-account settings-about settings-identities-screen settings-blocked settings-passed settings-devices settings-language-dialog remove-dialog remove-offline">
     <button type="button" class="nav-item" id="nav-profile" data-current="profile profile-hidden profile-goal-dialog publish-dialog publish-progress switcher">
       <span class="pill"><svg aria-hidden="true" class="icon"><use href="#i-profile"/></svg></span><span data-t="nav.profile"></span></button>
@@ -701,7 +697,6 @@ search providers asked: 0 of 3</pre>
     <button type="button" class="nav-item" id="nav-settings" data-current="settings-views settings-views-loading settings-views-empty settings-views-error settings-views-stale settings settings-language-dialog remove-dialog remove-offline settings-appearance settings-privacy settings-notifications settings-photos settings-account settings-about settings-identities-screen settings-blocked settings-passed settings-devices">
       <span class="pill"><svg aria-hidden="true" class="icon"><use href="#i-settings"/></svg></span><span data-t="nav.settings"></span><span class="badge" id="update-available-badge" hidden>•</span></button>
   </nav>
-
   <!-- Core-shaped update samples; no real feed, browser or storage is used. -->
   <div class="scrim" id="update-notice-scrim" data-on="update-notice-package update-notice-source update-notice-saving update-notice-write-error update-notice-open-error">
     <div class="dialog" id="update-notice" role="dialog" aria-modal="true" aria-labelledby="update-notice-title" tabindex="-1">
@@ -715,7 +710,6 @@ search providers asked: 0 of 3</pre>
       </div>
     </div>
   </div>
-
   <!-- Identity sheet: the avatar in the top bar opens it over the current screen. -->
   <div class="scrim bottom" data-on="switcher">
     <div class="sheet" id="identity-menu" role="dialog" aria-modal="true">
@@ -728,7 +722,6 @@ search providers asked: 0 of 3</pre>
         <span class="grow" data-t="identity.add"></span></button>
     </div>
   </div>
-
   <!-- Static forward fixtures share the bounded collection renderer, never the native backend. -->
   <div class="scrim" data-on="chat-forward-dialog chat-forward-loading chat-forward-empty chat-forward-error chat-forward-send-error chat-forward-pending">
     <div class="dialog" id="chat-forward-dialog" role="dialog" aria-modal="true" aria-labelledby="chat-forward-title">
@@ -756,7 +749,6 @@ search providers asked: 0 of 3</pre>
       </div>
     </div>
   </div>
-
   <!-- A committed result is acknowledged; no storage operation is repeated. -->
   <div class="scrim" data-on="identity-durability-dialog">
     <div class="dialog" id="identity-durability-dialog" role="dialog" aria-modal="true" aria-labelledby="identity-durability-title">
@@ -969,6 +961,14 @@ search providers asked: 0 of 3</pre>
       <button type="button" class="btn text" data-go="chat" data-t="action.cancel"></button>
       <button type="button" class="btn filled" data-go="chat" data-t="chat.send"></button>
     </div>
+  </div>
+</div>
+<div class="scrim" data-on="chat-block-dialog">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="block-title">
+    <h2 id="block-title" data-t="block.title"></h2>
+    <p data-t="block.text"></p>
+    <div class="actions"><button type="button" class="btn text" data-go="chat" data-t="action.cancel"></button>
+      <button type="button" class="btn text danger" data-go="chats" data-t="view.block"></button></div>
   </div>
 </div>
 <div class="scrim" data-on="photo-remove-dialog">

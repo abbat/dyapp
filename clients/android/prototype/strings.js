@@ -1,6 +1,9 @@
 // Android wording over the desktop prototype strings (loaded first); the shipped strings live in
 // app/src/main/res. Only keys that differ on Android or exist only here.
 Object.assign(STRINGS.en, {
+  'block.text':
+    'They are hidden from search and chats on your devices and are not told. Texts they send while blocked are dropped.',
+  'block.title': 'Block this person?',
   'profile.share': 'Share profile',
   'profile.shared': 'Profile sent.',
   'chat.photoDraft': 'Photo',
@@ -128,6 +131,9 @@ Object.assign(STRINGS.en, {
     'A block hides someone from your search and chats and revokes their network tokens. They are not told. Retry the revocation if it is still pending.',
 });
 Object.assign(STRINGS.ru, {
+  'block.text':
+    'Он будет скрыт из поиска и чатов на ваших устройствах и ничего не узнает. Его сообщения во время блокировки отбрасываются.',
+  'block.title': 'Заблокировать этого человека?',
   'profile.share': 'Поделиться профилем',
   'profile.shared': 'Профиль отправлен.',
   'chat.photoDraft': 'Фото',

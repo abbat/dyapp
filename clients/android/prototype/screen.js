@@ -5,6 +5,7 @@ const lang = query.get('lang') === 'ru' ? 'ru' : 'en';
 const t = STRINGS[lang];
 const shown = [
   'chat-photo-draft',
+  'chat-block-dialog',
   'sticker-picker-ready',
   'stickers-ready',
   'stickers-remove-dialog',

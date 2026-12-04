@@ -113,6 +113,7 @@ Settings panes declare their own keys, including identities, blocked profiles, p
 and received views.
 First-run identity creation, network setup and the identity durability notice also declare
 prototype keys.
+Blocking a chat participant uses the `chat-block-dialog` confirmation state.
 Device-link approval starts at `owner-code`. The confirmation for deleting a sent message or sticker uses the shared `delete-dialog` state.
 
 `clients/android/prototype/` is the layout reference: Material 3 phone layout, light and dark,
