@@ -126,6 +126,7 @@ private fun TileButton(glyph: String, description: String, enabled: Boolean, onC
     }
 
 @Composable
+@PrototypeKey("photo-remove-dialog")
 private fun RemovePhotoDialog(state: PhotosState, scope: CoroutineScope, removal: PhotoRemoval) = AlertDialog(
     onDismissRequest = { state.removing = null },
     title = { Text(stringResource(R.string.profile_photo_remove_title)) },

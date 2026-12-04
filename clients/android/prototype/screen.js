@@ -20,7 +20,7 @@ const shown = [
           ? 'profile'
           : /^(devices|owner)-/.test(screen)
             ? 'settings-devices'
-            : screen === 'identity-durability-dialog'
+            : ['identity-durability-dialog', 'photo-remove-dialog'].includes(screen)
               ? 'profile'
               : screen;
 const base = screen.startsWith('profile-share-') ? 'profile-view' : shown;

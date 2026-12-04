@@ -44,7 +44,6 @@
     <button type="button" class="btn text" id="lock-skip" data-t="lock.skip"></button>
   </div>
 </main>
-
 <!-- Unlock: every fresh start while a PIN is set; the device screen lock is always offered. -->
 <main class="page" data-on="lock-unlock">
   <h1 data-t="lock.unlock.title"></h1>
@@ -64,7 +63,6 @@
     <button type="button" class="btn filled" id="biometric-unlock" data-t="lock.biometric"></button>
   </div>
 </main>
-
 <!-- Identity: Android keeps the key in its platform store, so there is no storage choice. -->
 <main class="page" data-on="wizard-identity">
   <div class="steps" data-t="wizard.step1"></div>
@@ -932,7 +930,6 @@ search providers asked: 0 of 3</pre>
     </div>
   </div>
 </div>
-
 <div class="scrim" data-on="profile-share-dialog profile-share-sent">
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="share-profile-title">
     <h2 id="share-profile-title" data-t="profile.share"></h2>
@@ -944,7 +941,6 @@ search providers asked: 0 of 3</pre>
     </div>
   </div>
 </div>
-
 <div class="scrim" data-on="stickers-ready stickers-remove-dialog">
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="saved-pack-title">
     <h2 id="saved-pack-title" data-t="stickers.title"></h2>
@@ -957,7 +953,6 @@ search providers asked: 0 of 3</pre>
     </div>
   </div>
 </div>
-
 <div class="scrim" data-on="sticker-picker-ready">
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="android-sticker-picker-title">
     <h2 id="android-sticker-picker-title" data-t="stickers.title"></h2>
@@ -966,7 +961,6 @@ search providers asked: 0 of 3</pre>
     <button type="button" class="btn text" data-go="chat" data-t="action.cancel"></button>
   </div>
 </div>
-
 <div class="scrim" data-on="chat-photo-draft">
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="chat-photo-draft-title">
     <h2 id="chat-photo-draft-title" data-t="chat.photoDraft"></h2>
@@ -977,7 +971,14 @@ search providers asked: 0 of 3</pre>
     </div>
   </div>
 </div>
-
+<div class="scrim" data-on="photo-remove-dialog">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="photo-remove-title">
+    <h2 id="photo-remove-title" data-t="photoRemove.title"></h2>
+    <p data-t="photoRemove.text"></p>
+    <div class="actions"><button type="button" class="btn text" data-go="profile" data-t="action.cancel"></button>
+      <button type="button" class="btn text danger" data-go="profile" data-t="photoRemove.action"></button></div>
+  </div>
+</div>
 <div class="scrim" data-on="media-cache-confirm">
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="cache-confirm-title">
     <h2 id="cache-confirm-title" data-t="cache.confirmTitle"></h2>
@@ -988,7 +989,6 @@ search providers asked: 0 of 3</pre>
     </div>
   </div>
 </div>
-
 <script src="../../desktop/prototype/strings.js"></script>
 <script src="strings.js"></script>
 <script src="review-strings.js"></script>
