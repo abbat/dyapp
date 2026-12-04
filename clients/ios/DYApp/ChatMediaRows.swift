@@ -93,6 +93,8 @@ struct ChatStickerRow: View {
             failed = false
         } else if manually {
             failed = true
+        } else if case .success(.unavailable) = result {
+            failed = true
         }
     }
 }

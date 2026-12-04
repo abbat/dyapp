@@ -839,7 +839,8 @@ original desktop regression assertions remain and their argument helpers borrow 
 common matcher, including all original author/group/ID/kind counterexamples.
 Native sticker-delete boundary tests check exact selection and no writes before transport,
 including a valid own selector reaching an intentionally absent network and unchanged text-only
-compatibility. The iOS sticker journey pauses the fixture peer before it processes pack requests,
+compatibility. When the core reports unavailable sticker media, iOS keeps the emoji and pack name
+visible and presents `msg-sticker-error` alongside the manual load action. The iOS sticker journey pauses the fixture peer before it processes pack requests,
 captures the waiting state with geometry evidence, and explicitly resumes the peer before checking save.
 `NativeStickerPackUiTests` requests a real peer’s pack from the production chat,
 observes the waiting and saved states, resends from the saved sticker picker, and checks the
