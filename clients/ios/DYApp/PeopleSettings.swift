@@ -86,6 +86,7 @@ struct PresenceAudienceSection: View {
                 }
                 .pickerStyle(.menu)
                 .disabled(busy)
+                .accessibilityValue(Text(enabled ? "presence.matches" : "presence.nobody"))
                 .accessibilityIdentifier("presence-audience")
             } else if busy {
                 ProgressView()

@@ -189,7 +189,7 @@ struct SafetyNumberSheet: View {
                 }
             }
         #endif
-        let handler = VNImageRequestHandler(cgImage: image, options: [:])
+        let handler = VNImageRequestHandler(ciImage: CIImage(cgImage: image), options: [:])
         if (try? handler.perform([request])) != nil,
             let results = request.results, !results.isEmpty
         {

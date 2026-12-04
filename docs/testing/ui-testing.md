@@ -2995,7 +2995,8 @@ Settings. Verification of a change made in the system language picker requires a
 
 The `native - ios unit` job runs `DYAppTests` from the shared simulator build.
 The main iOS job skips that target and keeps its existing UI deadline.
-Release acceptance waits for every iOS shard on the tag.
+Release acceptance waits for every iOS shard on the tag. Safety QR failures report Vision results
+for the rendered code, prepared PNG, ASCII fixture and independent Core Image encoder control.
 
 The shared native desktop peer flow uses two live identities. When opening a peer from verified
 search, the smoke follows the available pages and starts a fresh search when a completed sample

@@ -1,4 +1,5 @@
 @testable import DYApp
+import CoreImage.CIFilterBuiltins
 import UIKit
 import Vision
 import XCTest
@@ -59,10 +60,16 @@ final class SafetyQRTests: XCTestCase {
         let direct = barcodeDiagnostics(generated, expected: expected)
         let control = Data(repeating: 65, count: expected.count)
         let ascii = safetyQRImage(control).map { barcodeDiagnostics($0, expected: control) }
+        let filter = CIFilter.qrCodeGenerator()
+        filter.message = control
+        let image = filter.outputImage?.transformed(by: CGAffineTransform(scaleX: 8, y: 8))
+        let system = image.flatMap { CIContext().createCGImage($0, from: $0.extent) }
+            .map { barcodeDiagnostics($0, expected: control) } ?? "no image"
         do {
             let prepared = try PhotoPrep.decoded(png, purpose: .chat)
             let decoded = barcodeDiagnostics(prepared, expected: expected)
-            return "Generated: \(direct), prepared PNG: \(decoded), ASCII: \(ascii ?? "no image")"
+            return "Generated: \(direct), prepared PNG: \(decoded), "
+                + "ASCII: \(ascii ?? "no image"), Core Image control: \(system)"
         } catch {
             return "Generated: \(direct); PNG preparation failed: \(error)"
         }

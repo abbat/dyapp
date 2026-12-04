@@ -31,9 +31,22 @@ final class NativeMediaCacheTests: XCTestCase {
         let root = try identitySlotTestRoot()
         let store = IdentitySlotStore(root: root, legacyStore: .forSlot(UUID()))
         let owner = try store.create()
-        let id = owner.slot.id.uuidString.lowercased()
+        try receiveLoopbackTraffic(store, id: owner.slot.id, peer: owner.peerId)
+        let measured = try XCTUnwrap(traffic(store, id: owner.slot.id, peer: owner.peerId))
+        XCTAssertGreaterThan(measured.received, 0)
+        XCTAssertGreaterThan(measured.sent, 0)
+
+        let other = try store.create()
+        XCTAssertNil(try traffic(store, id: other.slot.id, peer: other.peerId))
+        try store.select(.slot(owner.slot.id))
+        let restored = try XCTUnwrap(traffic(store, id: owner.slot.id, peer: owner.peerId))
+        XCTAssertEqual(restored.received, measured.received)
+        XCTAssertEqual(restored.sent, measured.sent)
+    }
+
+    private func receiveLoopbackTraffic(_ store: IdentitySlotStore, id: UUID, peer: String) throws {
         let checker = try ConnectionCheck.forSlot(
-            registry: store.registry, id: id, expectedPeer: owner.peerId)
+            registry: store.registry, id: id.uuidString.lowercased(), expectedPeer: peer)
         let rows = try checker.run(
             draft: NetworkSettings(seeds: ["127.0.0.1:33445"], name: ""), waitMs: 30_000)
         guard case .connected = try XCTUnwrap(rows.first) else {
@@ -41,8 +54,8 @@ final class NativeMediaCacheTests: XCTestCase {
         }
         _ = try checker.activate()
         let session = try store.registry.openChats(
-            id: id, expectedPeer: owner.peerId,
-            store: PlatformKeyStore.forSlot(owner.slot.id).requiringExistingKey())
+            id: id.uuidString.lowercased(), expectedPeer: peer,
+            store: PlatformKeyStore.forSlot(id).requiringExistingKey())
         // The fresh owner is unpublished. The signed-profile lookup still exchanges payloads.
         XCTAssertThrowsError(try session.receive()) { error in
             guard let core = error as? CoreError,
@@ -51,18 +64,6 @@ final class NativeMediaCacheTests: XCTestCase {
                 return XCTFail("Unexpected receive result: \(error)")
             }
         }
-        let measured = try XCTUnwrap(
-            traffic(store, id: owner.slot.id, peer: owner.peerId))
-        XCTAssertGreaterThan(measured.received, 0)
-        XCTAssertGreaterThan(measured.sent, 0)
-
-        let other = try store.create()
-        XCTAssertNil(try traffic(store, id: other.slot.id, peer: other.peerId))
-        try store.select(.slot(owner.slot.id))
-        let restored = try XCTUnwrap(
-            traffic(store, id: owner.slot.id, peer: owner.peerId))
-        XCTAssertEqual(restored.received, measured.received)
-        XCTAssertEqual(restored.sent, measured.sent)
     }
 
     private func traffic(_ store: IdentitySlotStore, id: UUID, peer: String) throws
