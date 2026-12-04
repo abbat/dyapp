@@ -33,7 +33,11 @@ fn decode(matrix: &QrMatrix) -> Vec<u8> {
 
 #[test]
 fn public_text_and_binary_payloads_roundtrip_through_an_independent_decoder() {
+    let sender = "11".repeat(32);
+    let receiver = "00".repeat(32);
+    let safety = dyapp_identity::safety::qr_payload_for_peer_ids(&sender, &receiver).unwrap();
     for payload in [
+        safety.as_slice(),
         b"public device link code".as_slice(),
         b"\0\xff\x80binary\0",
         b"",
