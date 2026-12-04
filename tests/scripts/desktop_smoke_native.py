@@ -99,13 +99,17 @@ def forward_exchange(
     target_id = case("forward-create", file, target)
     if not target_id or target_id in {source[1], forwarder[1]}:
         raise RuntimeError("forwarding requires a distinct destination identity")
-    case("forward-connect", [*file, f"--ui-test-step=connect:{seed}"], target)
-    case(
+    connected_id = case(
+        "forward-connect", [*file, f"--ui-test-step=connect:{seed}"], target
+    )
+    published_id = case(
         "forward-publish",
         [*file, "--ui-test-step=profile-publish-photo"],
         target,
         timeout=180,
     )
+    if connected_id != target_id or published_id != target_id:
+        raise RuntimeError("forwarding destination changed its Peer ID")
     for root, peer, step in (
         (target, forwarder[1], "chat-first"),
         (source[0], target_id, "chat-reply"),
