@@ -17,9 +17,10 @@ def members(path: Path) -> dict[str, str]:
         result = {}
         for name in archive.namelist():
             with archive.open(name) as stream:
-                result[name] = hashlib.file_digest(
-                    stream, "sha256"
-                ).hexdigest()
+                checksum = hashlib.sha256()
+                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                    checksum.update(chunk)
+                result[name] = checksum.hexdigest()
     return result
 
 
