@@ -49,6 +49,7 @@ internal fun ChatClearDialog(form: ChatForm, name: ContactNameView?, clear: () -
 }
 
 @Composable
+@PrototypeKey("chat-clear-dialog")
 private fun ClearDialogView(view: ClearView, clear: () -> Unit) {
     val shown = view.result?.getOrNull()
     val confirm = { view.opening.confirm(shown, clear) }

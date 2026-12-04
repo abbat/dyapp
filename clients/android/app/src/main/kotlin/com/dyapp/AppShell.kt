@@ -159,6 +159,7 @@ private fun ShellFrame(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+@PrototypeKey("switcher")
 private fun ShellIdentitySheet(context: ShellContext, dismiss: () -> Unit) {
     ModalBottomSheet(onDismissRequest = dismiss, Modifier.testTag("identity-menu")) {
         IdentityMenu(context.slots, context.opened) { action ->

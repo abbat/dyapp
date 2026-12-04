@@ -176,6 +176,9 @@ private fun ProfileDraftForm() {}
             ("ChatDeleteConfirm", "delete-dialog"),
             ("ClearOrBlockConfirm", "chat-block-dialog"),
             ("SavedStickerDialog", "stickers-ready"),
+            ("SavedStickerManagerView", "stickers-ready"),
+            ("ClearDialogView", "chat-clear-dialog"),
+            ("ShellIdentitySheet", "switcher"),
             ("SavedStickerRemoveDialog", "stickers-remove-dialog"),
         }
         functions = {

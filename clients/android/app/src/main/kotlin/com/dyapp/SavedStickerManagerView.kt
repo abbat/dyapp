@@ -14,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 
 /** One bounded core page; closing the view does not interrupt already-admitted native work. */
 @Composable
+@PrototypeKey("stickers-ready")
 internal fun SavedStickerManagerView(state: SavedStickerPresentation, actions: SavedStickerActions) {
     AlertDialog(
         onDismissRequest = actions.close,

@@ -117,6 +117,8 @@ Identity loading uses `identity-loading`. Identity selection uses `picker`, reco
 `recovery`, and failure to open storage at startup uses `startup-storage-error`. First-run identity
 creation, network setup and the identity durability notice also declare prototype keys. Loading
 network settings before first-run setup uses `startup-network-loading`.
+The identity sheet uses `switcher`. The chat clear confirmation and saved sticker manager declare
+keys on their dialog views as well as their entry points.
 Blocking a chat participant uses the `chat-block-dialog` confirmation state.
 Device-link approval starts at `owner-code`. The confirmation for deleting a sent message or sticker uses the shared `delete-dialog` state.
 
