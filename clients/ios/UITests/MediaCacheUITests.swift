@@ -21,7 +21,9 @@ extension ChatsUITests {
         guard ready(nobody) else { return }
         nobody.tap()
         let saved = XCTNSPredicateExpectation(
-            predicate: NSPredicate { _, _ in audience.isEnabled && audience.value as? String == "Nobody" },
+            predicate: NSPredicate { _, _ in
+                audience.isEnabled && audience.value as? String == "Nobody"
+            },
             object: audience
         )
         guard XCTWaiter.wait(for: [saved], timeout: 15) == .completed else {
