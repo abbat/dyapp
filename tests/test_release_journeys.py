@@ -94,6 +94,10 @@ def mapping_errors(table: str) -> list[str]:
         f"{journey}: missing journey"
         for journey in sorted(REQUIRED_JOURNEYS - seen)
     )
+    errors.extend(
+        f"{journey}: unexpected journey"
+        for journey in sorted(seen - REQUIRED_JOURNEYS)
+    )
     return errors
 
 
@@ -114,6 +118,16 @@ class ReleaseJourneys(unittest.TestCase):
             row for row in self.table.splitlines() if "correct PIN" not in row
         )
         self.assertIn("missing journey", "\n".join(mapping_errors(table)))
+
+    def test_orphan_journey_with_valid_mappings_fails(self) -> None:
+        row = self.table.splitlines()[2]
+        orphan = row.replace(
+            "Publish a profile and receive signed readback", "Orphan journey"
+        )
+        self.assertIn(
+            "Orphan journey: unexpected journey",
+            mapping_errors(f"{self.table}\n{orphan}"),
+        )
 
     def test_android_helper_is_not_an_instrumentation_test(self) -> None:
         known = "TwoPeerChatTests.aRequestOpensFromItsRowAndTheReplyReachesThePeer"
