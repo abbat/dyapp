@@ -127,6 +127,7 @@ private fun ProfileDraftForm() {}
             ("WizardIdentity", "wizard-identity"),
             ("IdentityLoading", "identity-loading"),
             ("StartupStorageError", "startup-storage-error"),
+            ("StartupNetworkLoading", "startup-network-loading"),
             ("PickerList", "picker"),
             ("RecoveryDetails", "recovery"),
             ("IdentityDurabilityNotice", "identity-durability-dialog"),

@@ -62,11 +62,17 @@ internal fun showNetworkWizard(opened: Opened.Ready, section: StartTarget?): Boo
     var networkDismissed by rememberSaveable(opened.slot.id) { mutableStateOf(false) }
     if (section != null || networkNeeded == false || networkDismissed) return false
     if (networkNeeded == null) {
-        Text(stringResource(R.string.network_loading))
+        StartupNetworkLoading()
     } else {
         NetworkDraftScreen(opened) { networkDismissed = true }
     }
     return true
+}
+
+@Composable
+@PrototypeKey("startup-network-loading")
+private fun StartupNetworkLoading() {
+    Text(stringResource(R.string.network_loading))
 }
 
 /** The start screen without a ready identity: the picker, recovery or a storage error. */
