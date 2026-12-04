@@ -130,7 +130,9 @@ class ReleaseJourneys(unittest.TestCase):
         )
 
     def test_android_helper_is_not_an_instrumentation_test(self) -> None:
-        known = "TwoPeerChatTests.aRequestOpensFromItsRowAndTheReplyReachesThePeer"
+        known = (
+            "TwoPeerChatTests.aRequestOpensFromItsRowAndTheReplyReachesThePeer"
+        )
         helper = "TwoPeerChatTests.reopenSharedCard"
         self.assertIn(
             f"unknown native test {helper}",
