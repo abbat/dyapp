@@ -22,14 +22,14 @@ final class SafetyQRTests: XCTestCase {
             XCTFail("Unexpected QR pixel buffer size")
             return
         }
-        for y in 0..<side {
-            for x in 0..<side {
-                let row = y / 6 - 4
-                let column = x / 6 - 4
+        for pixelY in 0..<side {
+            for pixelX in 0..<side {
+                let row = pixelY / 6 - 4
+                let column = pixelX / 6 - 4
                 let inside = (0..<modules).contains(row) && (0..<modules).contains(column)
                 let dark = inside && matrix.modules[row * modules + column]
-                guard pixels[y * side + x] == (dark ? 0 : 255) else {
-                    XCTFail("Unexpected QR pixel at (\(x), \(y))")
+                guard pixels[pixelY * side + pixelX] == (dark ? 0 : 255) else {
+                    XCTFail("Unexpected QR pixel at (\(pixelX), \(pixelY))")
                     return
                 }
             }
