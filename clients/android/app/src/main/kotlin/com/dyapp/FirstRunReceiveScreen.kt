@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 
 /** Read actual active settings after the activation callback; a saved UI step never proves readiness. */
 @Composable
+@PrototypeKey("link-receive-wizard-intro")
 internal fun FirstRunReceiveScreen(source: Opened.Ready, navigation: LinkReceiveNavigation) {
     var revision by rememberSaveable(source.slot.id, source.peerId) { mutableIntStateOf(0) }
     val needed = key(revision) { rememberNetworkEntryNeeded(source) }

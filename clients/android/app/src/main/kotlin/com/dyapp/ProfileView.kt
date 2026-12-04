@@ -47,6 +47,7 @@ private const val LOAD_TAG = "view-load"
  */
 @Composable
 @Suppress("LongParameterList") // The peer, its known profile, the chats and the routes are all distinct.
+@PrototypeKey("profile-view")
 internal fun ProfileViewScreen(
     opened: Opened.Ready,
     peer: String,

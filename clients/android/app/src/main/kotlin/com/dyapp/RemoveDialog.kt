@@ -67,6 +67,7 @@ private class RemoveState {
  * Settings keeps the active identity open when the removed one is another.
  */
 @Composable
+@PrototypeKey("remove-dialog")
 internal fun RemoveDialog(slots: Slots, target: Opened, act: (() -> Opened) -> Unit, onDismiss: () -> Unit) {
     val (slot, peerId) = when (target) {
         is Opened.Ready -> target.slot to target.peerId
@@ -98,6 +99,7 @@ private data class RemovalView(
 )
 
 @Composable
+@PrototypeKey("remove-dialog")
 private fun ReadyRemovalDialog(
     slots: Slots,
     view: RemovalView,

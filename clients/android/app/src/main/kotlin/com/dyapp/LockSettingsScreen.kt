@@ -102,6 +102,7 @@ enum class LockMode {
  * Device biometrics are offered while no PIN guards the choice.
  */
 @Composable
+@PrototypeKey("lock-settings")
 fun LockSettingsScreen(mode: LockMode, device: DeviceLock, onSetPin: PinSetter, onBack: () -> Unit) = key(mode) {
     val scope = rememberCoroutineScope()
     val form = remember { PinForm() }

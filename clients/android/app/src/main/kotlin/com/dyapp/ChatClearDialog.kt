@@ -32,6 +32,7 @@ private data class ClearView(
 
 /** Unknown target never becomes a guessed peer or an enabled destructive action. */
 @Composable
+@PrototypeKey("chat-clear-dialog")
 internal fun ChatClearDialog(form: ChatForm, name: ContactNameView?, clear: () -> Unit) {
     val calls = LocalChatClearCalls.current
     key(form, calls) {

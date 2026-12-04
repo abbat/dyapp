@@ -14,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 @Composable
+@PrototypeKey("chat-forward-dialog")
 internal fun ChatForwardDialog(state: ChatForwardPresentation, actions: ChatForwardActions) {
     val enabled = !state.busy && state.submitted == null
     AlertDialog(

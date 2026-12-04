@@ -26,6 +26,7 @@ import java.util.concurrent.TimeUnit
 
 /** Receiving is explicit; an old operation remains visible until its exact outcome is disposed. */
 @Composable
+@PrototypeKey("link-receive-intro")
 internal fun LinkReceiveScreen(
     source: LinkReceiveSource,
     navigation: LinkReceiveNavigation,

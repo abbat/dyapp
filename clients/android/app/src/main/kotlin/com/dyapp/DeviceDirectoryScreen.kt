@@ -24,6 +24,7 @@ import uniffi.dyapp.MobileDeviceReadState
 import uniffi.dyapp.MobileDeviceRowSource
 
 @Composable
+@PrototypeKey("settings-devices")
 internal fun DeviceDirectoryScreen(opened: Opened.Ready) = key(opened) {
     val session = remember { DeviceDirectorySession { nativeDeviceDirectoryCalls(opened) } }
     DeviceDirectoryScreen(session) { enabled -> LinkApprovalEntry(opened, enabled) }
@@ -31,6 +32,7 @@ internal fun DeviceDirectoryScreen(opened: Opened.Ready) = key(opened) {
 
 /** A fresh screen owns fresh presentation; retiring it cannot cancel admitted native work. */
 @Composable
+@PrototypeKey("settings-devices")
 internal fun DeviceDirectoryScreen(
     session: DeviceDirectorySession,
     ownerActions: @Composable (Boolean) -> Unit = {}

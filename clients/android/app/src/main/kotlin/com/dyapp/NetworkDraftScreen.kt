@@ -39,6 +39,7 @@ private const val CANCEL_TAG = "cancel-check"
  * steps; the section does both with one action, and a failed check leaves the active network alone.
  */
 @Composable
+@PrototypeKey("network")
 internal fun NetworkDraftScreen(opened: Opened.Ready, onBack: (() -> Unit)?) =
     NetworkDraftContent(opened, onBack?.let { NetworkWizardNavigation(it) })
 
@@ -115,6 +116,7 @@ private fun NetworkSection(opened: Opened.Ready, state: NetworkDraftState, actio
 }
 
 @Composable
+@PrototypeKey("network")
 private fun NetworkSectionForm(state: NetworkDraftState, actions: DraftActions) = FormCard {
     NetworkDraftFields(state, wizard = false)
     val checking = state.checkStatus == R.string.network_checking

@@ -30,6 +30,7 @@ import kotlinx.coroutines.withContext
 
 /** `chat-rename-dialog`: this identity's private contact name, shared with own devices; empty clears it. */
 @Composable
+@PrototypeKey("chat-rename-dialog")
 internal fun RenameDialog(form: ChatForm, onSave: () -> Unit) {
     val cancel = {
         form.renaming.value = null

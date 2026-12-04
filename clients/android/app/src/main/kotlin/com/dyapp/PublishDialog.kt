@@ -61,6 +61,7 @@ private fun Confirmation(checked: KMutableProperty0<Boolean>, text: Int, tag: St
 
 // Reads the saved draft once per opening; a running attempt keeps the dialog up until it ends or fails.
 @Composable
+@PrototypeKey("publish-dialog")
 internal fun PublishDialog(
     state: PublishState,
     scales: List<ProfileScale>,

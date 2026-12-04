@@ -45,6 +45,7 @@ private const val ABOUT_LINES = 3
  * Profile draft editor and publication dialog over `client.db`; Rust supplies the closed wire choices.
  */
 @Composable
+@PrototypeKey("profile")
 internal fun ProfileDraftScreen(opened: Opened.Ready, persist: (ProfileDraft) -> Unit = { saveDraft(opened, it) }) {
     val scales = remember { profileScales() }
     val loaded by rememberNativeRead(opened) { loadDraft(opened) to loadVisibility(opened) }
@@ -57,6 +58,7 @@ internal fun ProfileDraftScreen(opened: Opened.Ready, persist: (ProfileDraft) ->
 }
 
 @Composable
+@PrototypeKey("profile")
 private fun ProfileDraftForm(
     opened: Opened.Ready,
     scales: List<ProfileScale>,
