@@ -193,7 +193,10 @@ const peerSteps = {
     const target = forwardSelect.value;
     forwardConfirm.click();
     await appApi.chatForwarded;
-    if (forwardDialog.open || appBindings.activeChat?.peerId !== target) {
+    const committed = ['chats.forwardSent', 'chats.forwardQueued'].some(
+      (key) => appBindings.chatComposeStatus.textContent === appApi.strings[key],
+    );
+    if (!committed || forwardDialog.open || appBindings.activeChat?.peerId !== target) {
       throw new Error('Forward did not commit and open the destination chat');
     }
   },
