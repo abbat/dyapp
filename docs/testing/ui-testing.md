@@ -2961,6 +2961,7 @@ for the exposed value to change.
 | Journey and expected outcome | Android instrumentation | iOS XCTest | Linux, Windows and macOS native smoke |
 | --- | --- | --- | --- |
 | Publish a profile and receive signed readback | `ProfilePublishTests.publishThroughTheLocalNodeShowsTheSignedReadback` | `ProfileUITests.testProfileDraftRestartFailedPublishAndSignedReadback` | `desktop-smoke.py` runs `profile-publish-retry` and checks profile readback |
+| Recover a saved network draft after restart | `NetworkDraftTests.savedDraftSurvivesRestartAndFailedRowsBlockContinue` | `LaunchTests.testNetworkDraftSurvivesRelaunch` | `desktop-smoke.py` runs `network-check` and `network-restart` |
 | Find a verified profile through the local node | `SearchTests.searchThroughTheLocalNodeShowsAVerifiedSample` | `SearchUITests.testInterestFromPublicationMatchesCanonicalSearch` | `desktop-smoke.py` runs `search` |
 | Return an incoming like and open the matched chat | `TwoPeerChatTests.aMatchFromLikedYouOpensTheChatWhereEditDeleteAndBlockReachThePeer` | `ChatsUITests.testLikeBackFromLikedYouMatchesAndMessageOpensTheChat` | `desktop-smoke.py` runs `presence-match` |
 | Edit and delete a sent message and observe the change on the peer | `TwoPeerChatTests.aMatchFromLikedYouOpensTheChatWhereEditDeleteAndBlockReachThePeer` | `ChatsUITests.testPeerRequestRepliesEditsClearsAndBlocks` | `desktop-smoke.py` runs `chat-open` and `chat-clear` |

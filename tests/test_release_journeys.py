@@ -17,6 +17,7 @@ REQUIRED_JOURNEYS = {
     "Save a received sticker pack and send a sticker back",
     "Open a profile shared in chat",
     "Publish a profile and receive signed readback",
+    "Recover a saved network draft after restart",
     "Find a verified profile through the local node",
     "Open a viewer’s profile from received views",
     "Return an incoming like and open the matched chat",
