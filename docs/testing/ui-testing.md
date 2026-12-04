@@ -2947,6 +2947,7 @@ in `android-check-output`, including evidence collected after a test failure.
 | Publish a profile and receive signed readback | `ProfilePublishTests.publishThroughTheLocalNodeShowsTheSignedReadback` | `ProfileUITests.testProfileDraftRestartFailedPublishAndSignedReadback` | `desktop-smoke.py` runs `profile-publish-retry` and checks profile readback |
 | Return an incoming like and open the matched chat | `TwoPeerChatTests.aMatchFromLikedYouOpensTheChatWhereEditDeleteAndBlockReachThePeer` | `ChatsUITests.testLikeBackFromLikedYouMatchesAndMessageOpensTheChat` | `desktop-smoke.py` runs `presence-match` |
 | Edit and delete a sent message and observe the change on the peer | `TwoPeerChatTests.aMatchFromLikedYouOpensTheChatWhereEditDeleteAndBlockReachThePeer` | `ChatsUITests.testPeerRequestRepliesEditsClearsAndBlocks` | `desktop-smoke.py` runs `chat-open` and `chat-clear` |
+| Keep identity hidden at startup until the correct PIN is entered | `AppLockUITests.configuredLockHidesIdentityUntilTheRightPin` | `AppLockUITests.testPinLocksEveryStart` | Excluded. App lock is a mobile-only feature. |
 
 Use the [native suite reports](#native-ci-suites-ios-macos-windows) to verify execution.
 Bootstrap-node operation, release packaging, operator manuals and repository practices have
