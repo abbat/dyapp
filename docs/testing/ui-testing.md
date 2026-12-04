@@ -1012,6 +1012,12 @@ budget across relaunch, cancellation and confirmed Clear, and collect the curren
 confirmation geometry. `ChatOwnerTests` checks that Clear confirmation expires on identity switch,
 including a switch away and back to the original slot.
 
+The iOS AppLock PIN-entry helper fully reveals the target secure field, taps once and waits for both
+keyboard presentation and keyboard focus on that field before synchronous `typeText`. The existing
+exact populated-value readback remains mandatory; a focus timeout fails without typing. The helper
+uses no fixed delay, repeated tap or quarantine, and does not change the typed-profile journey's
+separate native-entry policy.
+
 The iOS appearance launch flows select Dark in English and Russian, relaunch the same app,
 check the saved accessible picker value and restore Follow system. A Debug-only launch fixture
 also observes the effective SwiftUI color scheme after selecting Light or Dark and at PIN unlock

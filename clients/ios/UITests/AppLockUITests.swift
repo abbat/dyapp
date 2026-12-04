@@ -222,6 +222,14 @@ final class AppLockUITests: XCTestCase {
         XCTAssertTrue(input.waitForExistence(timeout: 10))
         revealEditable(input, in: app)
         input.tap()
+        let focused = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "hasKeyboardFocus == 1"), object: input)
+        let keyboard = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == true"), object: app.keyboards.firstMatch)
+        guard XCTWaiter.wait(for: [focused, keyboard], timeout: 10) == .completed else {
+            XCTFail("PIN field did not receive keyboard focus: \(field)")
+            return
+        }
         input.typeText(text)
         let populated = XCTNSPredicateExpectation(
             predicate: NSPredicate { object, _ in
