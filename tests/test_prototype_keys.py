@@ -99,6 +99,7 @@ private fun ProfileDraftForm() {}
                 ("IdentitySettingsScreen", "settings"),
                 ("UpdateNoticeDialog", "update-notice-package"),
                 ("LinkReviewForm", "link-review-ready"),
+                ("LinkApprovalDialog", "owner-code"),
                 ("MediaCacheDialog", "media-cache-confirm"),
                 ("ChatPhotoDraftDialog", "chat-photo-draft"),
                 ("ProfileShareDialog", "profile-share-dialog"),

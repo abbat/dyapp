@@ -33,6 +33,7 @@ import androidx.compose.ui.window.DialogProperties
 internal val ownerCodeScroll = SemanticsPropertyKey<() -> Int>("OwnerCodeScroll")
 
 @Composable
+@PrototypeKey("owner-code")
 internal fun LinkApprovalDialog(session: LinkApprovalSession, identity: String, dismiss: () -> Unit) {
     val view by session.state.collectAsState()
     val draft = remember(session) { TextFieldState() }
