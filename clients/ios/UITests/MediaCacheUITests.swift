@@ -1,6 +1,42 @@
 import XCTest
 
 extension ChatsUITests {
+    func testPresenceAudienceSurvivesRestart() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+        ]
+        app.launch()
+        createIdentity(app)
+        connectLocalNode(app)
+        app.navigationBars.buttons.firstMatch.tap()
+        openMediaCacheSettings(app)
+        let audience = app.buttons["presence-audience"]
+        reveal(audience, in: app, fullyVisible: true)
+        guard ready(audience) else { return }
+        XCTAssertEqual(audience.value as? String, "Matches")
+        audience.tap()
+        let nobody = app.buttons["Nobody"]
+        guard ready(nobody) else { return }
+        nobody.tap()
+        let saved = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in audience.isEnabled && audience.value as? String == "Nobody" },
+            object: audience
+        )
+        guard XCTWaiter.wait(for: [saved], timeout: 15) == .completed else {
+            XCTFail("The activity audience did not change")
+            return
+        }
+        app.terminate()
+        app.launch()
+        defer { app.terminate() }
+        openMediaCacheSettings(app)
+        reveal(audience, in: app, fullyVisible: true)
+        guard ready(audience) else { return }
+        XCTAssertEqual(audience.value as? String, "Nobody")
+    }
+
     func testClientDiagnosticsInEnglish() {
         assertClientDiagnostics(
             language: "en", locale: "en_US", refreshLabel: "Refresh", published: true)

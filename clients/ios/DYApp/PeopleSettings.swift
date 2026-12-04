@@ -86,6 +86,7 @@ struct PresenceAudienceSection: View {
                     Text("presence.matches").tag(true)
                     Text("presence.nobody").tag(false)
                 }
+                .pickerStyle(.menu)
                 .disabled(busy)
                 .accessibilityIdentifier("presence-audience")
             } else if busy {

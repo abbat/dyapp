@@ -12,7 +12,8 @@ change. iOS uses the same shared projection in its chat list and open chat headi
 marks on read failure or identity replacement. The unlocked iOS root announces activity when its
 scene becomes active or a connected identity opens. Cancellation is checked after the native
 session opens, before staging. iOS Settings exposes the same identity-scoped audience. A failed
-read or save requires a fresh read before another change. The shared native API exposes explicit foreground announcement and the matches/nobody
+read or save requires a fresh read before another change. The native iOS chats suite checks that
+changing the audience to Nobody persists across a process restart. The shared native API exposes explicit foreground announcement and the matches/nobody
 setting, using the same core preflight and staging. Android's unlocked identity shell attempts
 announcement on RESUMED transitions and identity opening, never recomposition, mail refresh or timers.
 Pause, lock or identity replacement cancels queued work; a call waiting for native session admission
