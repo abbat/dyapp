@@ -55,11 +55,12 @@ class NativeStickerPackUiTests {
     }
 
     private fun requestPack(sender: TestPeer) {
+        compose.awaitNode(hasTestTag("chat-sticker-image"))
         clickEnabled("sticker-pack-REQUEST")
         compose.awaitNode(hasTestTag("sticker-pack-STOP_WAITING"))
         val saved = compose.activity.getString(R.string.sticker_pack_saved, "Android native cats")
         val caption = hasTestTag("sticker-pack-caption") and hasText(saved)
-        PeerTransition("sticker pack saved by the app").await(
+        PeerTransition("sticker pack saved by the app", RECEIVE_WAIT_MS).await(
             ready = { compose.shown(caption) },
             advance = { sender.session.receive() }
         )
