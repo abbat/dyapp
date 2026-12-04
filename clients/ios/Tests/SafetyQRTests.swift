@@ -63,7 +63,8 @@ final class SafetyQRTests: XCTestCase {
         let filter = CIFilter.qrCodeGenerator()
         filter.message = control
         let image = filter.outputImage?.transformed(by: CGAffineTransform(scaleX: 8, y: 8))
-        let system = image.flatMap { CIContext().createCGImage($0, from: $0.extent) }
+        let system =
+            image.flatMap { CIContext().createCGImage($0, from: $0.extent) }
             .map { barcodeDiagnostics($0, expected: control) } ?? "no image"
         do {
             let prepared = try PhotoPrep.decoded(png, purpose: .chat)
