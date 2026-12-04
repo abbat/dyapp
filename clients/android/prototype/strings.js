@@ -1,8 +1,10 @@
 // Android wording over the desktop prototype strings (loaded first); the shipped strings live in
 // app/src/main/res. Only keys that differ on Android or exist only here.
 Object.assign(STRINGS.en, {
+  'chat.photoDraft': 'Photo',
   'cache.confirmTitle': 'Remove cached originals?',
-  'cache.confirmBody': 'This may remove originals from this device. History and saved sticker packs stay.',
+  'cache.confirmBody':
+    'This may remove originals from this device. History and saved sticker packs stay.',
   'photos.cacheClear': 'Clear cached originals',
   'views.loading': 'Loading received views…',
   'owner.intro': 'On the new device choose Receive a profile, then paste its code here.',
@@ -124,8 +126,10 @@ Object.assign(STRINGS.en, {
     'A block hides someone from your search and chats and revokes their network tokens. They are not told. Retry the revocation if it is still pending.',
 });
 Object.assign(STRINGS.ru, {
+  'chat.photoDraft': 'Фото',
   'cache.confirmTitle': 'Удалить оригиналы из кэша?',
-  'cache.confirmBody': 'Оригиналы на этом устройстве могут быть удалены. История и сохранённые наборы стикеров останутся.',
+  'cache.confirmBody':
+    'Оригиналы на этом устройстве могут быть удалены. История и сохранённые наборы стикеров останутся.',
   'photos.cacheClear': 'Очистить кэш оригиналов',
   'views.loading': 'Загрузка полученных просмотров…',
   'owner.intro': 'На новом устройстве выберите «Получить профиль» и вставьте сюда его код.',

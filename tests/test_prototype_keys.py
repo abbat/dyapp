@@ -83,6 +83,7 @@ class AndroidPrototypeKeys(unittest.TestCase):
                 ("UpdateNoticeDialog", "update-notice-package"),
                 ("LinkReviewForm", "link-review-ready"),
                 ("MediaCacheDialog", "media-cache-confirm"),
+                ("ChatPhotoDraftDialog", "chat-photo-draft"),
             },
             declarations,
         )

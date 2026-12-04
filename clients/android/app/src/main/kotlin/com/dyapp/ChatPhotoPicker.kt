@@ -77,6 +77,7 @@ internal class ChatPhotoDraft {
 }
 
 @Composable
+@PrototypeKey("chat-photo-draft")
 internal fun ChatPhotoDraftDialog(
     state: ChatPhotoDraft,
     send: (PreparedPhoto) -> Result<uniffi.dyapp.ChatSubmission>,
