@@ -33,7 +33,6 @@ const STRINGS = {
     'searchRecovery.close': 'Close',
     'action.copied': 'Copied',
     'status.loading': 'Loading…',
-    'recovery.retry': 'Retry',
     'storage.error': 'Could not finish this action. Check the selected storage and try again.',
     'views.title': 'Viewed you',
     'views.hint': 'Latest received viewing day (UTC). This local list does not send views.',
@@ -526,7 +525,6 @@ const STRINGS = {
     'searchRecovery.close': 'Закрыть',
     'action.copied': 'Скопировано',
     'status.loading': 'Загрузка…',
-    'recovery.retry': 'Повторить',
     'storage.error':
       'Не удалось завершить действие. Проверьте выбранное хранилище и повторите попытку.',
     'views.title': 'Просмотры вашей анкеты',
