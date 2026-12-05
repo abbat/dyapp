@@ -420,6 +420,19 @@ core byte limit applied before the image reaches profile, chat or QR decoding. T
 both current and legacy local JSON drafts to 64 KiB before decoding or migration. A refused
 legacy draft stays in place and is never copied into the active slot.
 
+- Contact and device-link QR images go through bounded image preparation and exactly-one-payload
+  checks. Native tests cover malformed, wrong-owner, reversed and duplicate codes; the real contact
+  sheet also covers confirmed sensitive copying and denied camera access. Camera callbacks and
+  invitation completion check the current identity and opening.
+- Pasted or scanned device-link text is parsed before approval; the native UI journey rejects an
+  altered invitation before confirmation. The two-registry native fixture exercises transfer,
+  verified device lists, revocation and Keychain erasure. No peer-provided link becomes an arbitrary
+  URL or application command.
+- Peer text and profile fields use the common text/profile validation before presentation. Identity,
+  network and legacy startup files are opened only for their selected slot; malformed or unavailable
+  content stays in recovery and never creates a replacement identity. The common machine-checked
+  inventory covers the exported UniFFI byte/string calls, with native owner-switch regressions.
+
 ### Homoglyphs and Unicode tricks
 
 Class 10 in detail. In place: rustc refuses bidi control characters in Rust code, and
