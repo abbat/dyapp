@@ -386,8 +386,8 @@ extension ChatFeed {
     /// Reads cached trust and device notices without replacing known state after an error.
     func readVerification(_ peers: [String]) async {
         guard !peers.isEmpty, let context else { return }
-        let result = await call(context) {
-            try peers.map { try $0.contactVerification(peerId: $0) }
+        let result = await call(context) { session in
+            try peers.map { peer in try session.contactVerification(peerId: peer) }
         }
         guard isCurrent(context), case let .success(states) = result else { return }
         for (peer, state) in zip(peers, states) { verification[peer] = state }

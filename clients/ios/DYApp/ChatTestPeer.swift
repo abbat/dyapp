@@ -86,7 +86,7 @@
                     }
                     if addsDevice {
                         guard newDeviceTrigger.wait(timeout: .now() + 150) == .success else {
-                            throw CocoaError(.timedOut)
+                            throw URLError(.timedOut)
                         }
                         try retrying("new device publication") {
                             _ = try session.publishAddedDeviceForUI()
