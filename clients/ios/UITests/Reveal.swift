@@ -5,7 +5,7 @@ import XCTest
 @discardableResult
 func reveal(
     _ element: XCUIElement, in app: XCUIApplication, timeout: TimeInterval = 30,
-    above: Bool = false, fullyVisible: Bool = false
+    above: Bool = false, fullyVisible: Bool = false, readOnly: Bool = false
 ) -> XCUIElement {
     let row = element.firstMatch
     var deadline = ProcessInfo.processInfo.systemUptime + timeout
@@ -19,11 +19,11 @@ func reveal(
         // Hittability may describe only an exposed fragment. Editable controls must also
         // expose their actual tap area above the current keyboard before native entry.
         if let frame, !frame.isEmpty, frame.intersects(visible),
-            !fullyVisible || revealFits(frame, in: visible), row.isHittable
+            !fullyVisible || revealFits(frame, in: visible), readOnly || row.isHittable
         {
             return element
         }
-        if let frame, revealFits(frame, in: visible), !fullyVisible || !row.isEnabled {
+        if !readOnly, let frame, revealFits(frame, in: visible), !fullyVisible || !row.isEnabled {
             if row.isEnabled {
                 _ = ready(row, timeout: max(0, deadline - ProcessInfo.processInfo.systemUptime))
             }

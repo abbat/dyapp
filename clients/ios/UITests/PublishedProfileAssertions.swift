@@ -13,7 +13,7 @@ func assertPublishedReadbackSurvivesDraftEdit(_ app: XCUIApplication) {
         .matching(identifier: "profile-published-readback")
         .matching(NSPredicate(format: "label CONTAINS %@", "Published fixture")).firstMatch
     XCTAssertFalse(pending.exists)
-    XCTAssertTrue(reveal(acceptedName, in: app, above: true).label.contains("Published fixture"))
+    XCTAssertTrue(reveal(acceptedName, in: app, above: true, readOnly: true).label.contains("Published fixture"))
 
     let draftName = app.textFields["profile-name"]
     revealEditable(draftName, in: app, above: true)

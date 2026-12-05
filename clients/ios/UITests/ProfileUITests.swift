@@ -120,7 +120,7 @@ final class ProfileUITests: XCTestCase {
         let readback = app.descendants(matching: .any).matching(
             identifier: "profile-published-readback")
         XCTAssertTrue(
-            reveal(readback.firstMatch, in: app, timeout: 180).exists, app.debugDescription)
+            reveal(readback.firstMatch, in: app, timeout: 180, readOnly: true).exists, app.debugDescription)
         // One element per text, or one combined element whose label joins them with ", ".
         let texts = readback.allElementsBoundByIndex.map(\.label).joined(separator: ", ")
             .components(separatedBy: ", ")
@@ -482,11 +482,9 @@ extension ProfileUITests {
     extension ProfileUITests {
         fileprivate func openSearchHideProfile(_ app: XCUIApplication) {
             openProfile(app)
-            // The conditional recovery row is loaded only once its lazy section is mounted.
-            reveal(app.staticTexts["profile-publish-eligibility"], in: app)
-            XCTAssertTrue(
-                app.staticTexts["search-recovery-owner"].waitForExistence(timeout: 10),
-                app.debugDescription)
+            // At enlarged text, the recovery row can be below the eligibility label.
+            let owner = app.staticTexts["search-recovery-owner"]
+            reveal(owner, in: app, fullyVisible: true, readOnly: true)
         }
     }
 #endif
