@@ -66,9 +66,12 @@ action. Reports have no network destination and are outside this control matrix.
 | Likes, introductions and chat writes | Authenticated mailbox puts use sender-key and IP-group quotas; one pending request remains until a reply or match. `group_and_sender_quotas_and_bans` covers quotas and bans. | `limits.sender_puts_per_second`, `limits.strikes_to_ban`, `limits.ban_minutes` |
 | Media and repair | Byte-rate reservations and per-owner quotas shed expensive work before ordinary mailbox traffic. | `limits.media_requests_per_second`, `limits.bytes_per_second`, `limits.media_per_owner_mb` |
 
-Stable `RateLimited` answers carry their existing `retry_after` value. Buckets, strikes and the current
-byte window are currently in memory: restarting `dyappd` resets them. Restart persistence is required
-before the release acceptance; no raw client IP addresses are persisted.
+Stable `RateLimited` answers carry their existing `retry_after` value. A clean `dyappd` shutdown
+atomically snapshots each request namespace, reputation strikes and the current byte windows to
+`abuse.db`; startup restores only unexpired state and its remaining deadlines. The database holds
+HMAC-SHA256 keyed identifiers under a separate random key, never raw client IP addresses. Request
+buckets expire after one second, strikes after `limits.ban_minutes`, and byte windows at the next
+wall-clock second. Writes do not run on the swarm loop; an unclean exit can lose the latest window.
 
 ## Checking a report before acting
 

@@ -668,9 +668,11 @@ async fn sharded_writes_require_k_indices_and_queue_two_streams_per_peer() {
     assert_eq!(put.result(Instant::now()), None);
     put.shard_stored.insert(1);
     assert_eq!(put.result(Instant::now()), Some(Status::Ok));
+    let mut config = crate::NodeConfig::default();
+    config.storage.dir = test_dir.path().into();
     let service = Service::new(
         crate::BootstrapStore::new(test_dir.path().to_str().unwrap()).unwrap(),
-        crate::NodeConfig::default(),
+        config,
     )
     .unwrap();
     let mut swarm = dyapp_p2p_net::build_swarm(Keypair::generate_ed25519(), Mode::Auto).unwrap();
@@ -703,9 +705,11 @@ fn pending_media(latest: bool) -> PendingPut {
 #[tokio::test]
 async fn media_holder_status_counts_distinct_confirmations_for_the_latest_write() {
     let test_dir = dyapp_test_support::test_dir().unwrap();
+    let mut config = crate::NodeConfig::default();
+    config.storage.dir = test_dir.path().into();
     let service = Service::new(
         crate::BootstrapStore::new(test_dir.path().to_str().unwrap()).unwrap(),
-        crate::NodeConfig::default(),
+        config,
     )
     .unwrap();
     let mut swarm = dyapp_p2p_net::build_swarm(Keypair::generate_ed25519(), Mode::Auto).unwrap();

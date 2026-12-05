@@ -18,7 +18,8 @@
 
 ## Field visibility
 
-Source: `rust/bootstrap/src/service.rs`, `rust/bootstrap/src/storage.rs`.
+Source: `rust/bootstrap/src/service.rs`, `rust/bootstrap/src/storage.rs`,
+`rust/bootstrap/src/rate_limit/persistence.rs`.
 
 | Data | Who sees it today | Protection today | Retention today | Target protection | Residual risk even in target |
 |------|-------------------|------------------|-----------------|-------------------|------------------------------|
@@ -110,6 +111,11 @@ until a later nonempty save or operator cleanup. `deny.db` keeps operator entrie
 operator notes until explicit removal. Received signed lists keep peer/time/record/received and
 are bounded to 1,000 by recency, not age. Follow-up work covers empty-cache clearing and a
 received-list retention/clear policy; neither cache nor received list is proof of current activity.
+`abuse.db` is written on a clean shutdown with request budgets for one second, reputation strikes
+for `limits.ban_minutes` and byte counters for the current second. It stores HMAC-SHA256 values of
+peer/sender keys and IP groups under a separate random key in the same database, not raw IP
+addresses. These keyed identifiers expire with their budgets; possession of both the hashes and
+their key still permits a dictionary guess of a known IP group.
 
 Client Clear chat removes visible text/media/operations and unaccepted outbox writes, but keeps
 key-only cleared/replay marks for 31 days, conversation/open state, saved packs/recents and

@@ -159,3 +159,60 @@ fn replica_age_meets_the_profile_ttl_at_the_expiry_cutoff() {
     assert_eq!(node.seen_of(&last), None);
     assert_eq!(node.seen_of(&fresh), Some(T));
 }
+
+#[test]
+fn clean_service_restart_retains_request_reputation_and_byte_budgets() {
+    let manual = Manual::at(T);
+    let test_dir = dyapp_test_support::test_dir().unwrap();
+    let dir = test_dir
+        .path()
+        .join("case-restart")
+        .to_string_lossy()
+        .into_owned();
+    let mut config = NodeConfig::default();
+    config.storage.dir = dir.clone().into();
+    config.limits.requests_per_second = 1;
+    config.limits.strikes_to_ban = 2;
+    config.limits.bytes_per_second = 1000;
+    config.maintenance.io_mb_per_s = 1;
+    let open = || {
+        Service::with_clock(
+            BootstrapStore::new(&dir).unwrap(),
+            config.clone(),
+            manual.clock(),
+        )
+        .unwrap()
+    };
+
+    let service = open();
+    assert!(service.rate_limiter.check_limit("client"));
+    assert!(!service.rate_limiter.check_limit("client"));
+    assert!(!service.reputation.strike("bad"));
+    service.traffic.add(700);
+    service.search_sync.add(900);
+    drop(service);
+
+    let service = open();
+    assert!(
+        !service.rate_limiter.check_limit("client"),
+        "request budget reset"
+    );
+    assert!(service.reputation.strike("bad"), "reputation strike reset");
+    assert!(service.reputation.banned("bad"));
+    assert_eq!(service.traffic.second(), 70, "byte budget reset");
+    assert_eq!(service.search_sync.charged_bytes(), 900);
+    drop(service);
+    manual.advance(Duration::from_secs(1));
+
+    let service = open();
+    assert!(
+        service.rate_limiter.check_limit("client"),
+        "request did not refill"
+    );
+    assert!(
+        service.reputation.banned("bad"),
+        "reputation ban expired early"
+    );
+    assert_eq!(service.traffic.second(), 0, "stale byte window survived");
+    assert_eq!(service.search_sync.charged_bytes(), 0);
+}

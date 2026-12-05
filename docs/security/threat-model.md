@@ -60,7 +60,7 @@ removed. This preserves an auditable completeness gate without fabricating conse
 | Another client reads or empties a mailbox | Fetch and ack signed by the device key over a nonce issued for this connection | ✅ Implemented ([mailboxes](../architecture/bootstrap.md#mailboxes)) |
 | Replayed mailbox request | The nonce is bound to one libp2p connection; other requests are idempotent | ✅ Implemented |
 | Spam into a mailbox | Size limits per envelope and mailbox, puts limited per sender key and IP group | ✅ Implemented; the sender key is free, so the IP group is the real bound |
-| Request floods | Token buckets per peer ID and IP group, local ban after repeated refusals | ✅ Implemented ([rate limiting](../architecture/bootstrap.md#rate-limiting)) |
+| Request floods | Token buckets per peer ID and IP group, local ban after repeated refusals, clean-restart persistence with keyed identifiers and expiry | ✅ Implemented ([rate limiting](../architecture/bootstrap.md#rate-limiting)) |
 | Disk, traffic or connection exhaustion | Store size caps, free-space floor, byte rate, connection, stream and memory limits | ✅ Implemented ([resource guards](../architecture/bootstrap.md#resource-guards)) |
 | Oversized or malformed messages | Per-protocol wire caps: 1 MiB + 64 KiB, or 6 MiB + 64 KiB for media, protobuf decoding, unknown variants answered `UNSUPPORTED` | ✅ Implemented |
 | Operator withholds or drops data | R = 5 replicas on independent nodes; the client tries another replica ([ADR 0009](../decisions/0009-message-delivery-and-storage.md)) | ⚠️ Partial: nodes replicate and repair ([replication](../architecture/bootstrap.md#replication-and-repair)); client checks are planned ([below](#hostile-node)) |
@@ -699,7 +699,7 @@ the device clock; legacy zero hints and other failures keep their generic error 
 | Backdated record | Same | Low × low | Accept: a heartbeat or keep outside the window is `INVALID`; a backdated attach only expires sooner |
 | A user's device clock is more than 10 minutes off | Client | Medium × medium | Mitigated: startup `info` and signed-time `INVALID` replies feed a lower median from at least 3 distinct nodes, so one lying node cannot shift it; heartbeat, keep, media state and attach use the offset. With fewer than 3 hints local time remains in use; a user-facing clock warning is planned |
 | Spoofed NTP pushes a node's clock forward or back | Node host | Medium × low | Accept: the node is a cache and other replicas keep the data; [deployment](../manuals/bootstrap.md#clock) asks for authenticated time sync (chrony with NTS) |
-| Clock step against per-second rate limits | `limits.*_per_second` | Low × low | Accept: a step resets or extends one second's count |
+| Clock step against per-second rate limits | `limits.*_per_second` | Low × low | Accept: a step resets or extends one second's count; restored refill and ban deadlines follow wall time after a restart |
 | Fake send time in a message | Client | Low × medium | Accept: the app shows it as the sender's claim |
 | TURN credential expiry on a skewed relay | `node.turn` | Low × low | Accept: the node and its relay belong to one operator |
 

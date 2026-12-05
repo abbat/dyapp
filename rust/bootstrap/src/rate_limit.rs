@@ -1,10 +1,10 @@
 //! Request, ban, byte-rate and memory limits of the node.
 
+mod persistence;
+
 use crate::clock::Clock;
-use governor::middleware::NoOpMiddleware;
-use governor::nanos::Nanos;
-use governor::state::{InMemoryState, NotKeyed};
-use governor::{Quota, RateLimiter};
+pub(crate) use persistence::AbuseStore;
+use persistence::{BucketSnapshot, Persistence, ReputationSnapshot};
 use std::collections::HashMap;
 use std::num::NonZeroU32;
 use std::sync::{Arc, Mutex, PoisonError, RwLock};
@@ -13,10 +13,14 @@ use std::time::{Duration, Instant};
 /// Buckets kept before idle ones are dropped: bounds the map against rotating peer IDs.
 const MAX_BUCKETS: usize = 10_000;
 
-type Bucket = RateLimiter<NotKeyed, InMemoryState, Clock, NoOpMiddleware<Nanos>>;
+struct Bucket {
+    available: u32,
+    refill: Instant,
+    seen: Instant,
+}
 
 /// Buckets per key with the last time idle ones were dropped.
-type Buckets = (HashMap<String, (Bucket, Instant)>, Instant);
+type Buckets = (HashMap<Vec<u8>, Bucket>, Instant);
 
 /// A request-rate bucket per key (peer ID, IP group or sender key), dropping idle ones once a
 /// second and at `MAX_BUCKETS`.
@@ -24,6 +28,7 @@ pub struct PeerRateLimiter {
     limiters: Arc<RwLock<Buckets>>,
     messages_per_second: u32,
     clock: Clock,
+    persistence: Option<Persistence>,
 }
 
 impl PeerRateLimiter {
@@ -40,7 +45,50 @@ impl PeerRateLimiter {
             limiters: Arc::new(RwLock::new((HashMap::new(), clock.instant()))),
             messages_per_second,
             clock,
+            persistence: None,
         }
+    }
+
+    /// A bucket whose active windows are restored and saved by a clean shutdown.
+    pub(crate) fn persistent(
+        messages_per_second: u32,
+        clock: Clock,
+        store: &Arc<AbuseStore>,
+        namespace: &'static str,
+    ) -> crate::Result<Self> {
+        let persistence = store.persistent(namespace);
+        let now = clock.instant();
+        let wall = persistence::wall_time(&clock, now);
+        let mut limiters = HashMap::new();
+        for (key, saved) in persistence.load_buckets(messages_per_second, &clock)? {
+            let remaining = u64::try_from(saved.refill_at.saturating_sub(wall))
+                .unwrap_or(u64::MAX)
+                .min(1_000_000_000);
+            let refill = if saved.refill_at > wall {
+                now.checked_add(Duration::from_nanos(remaining))
+                    .unwrap_or(now)
+            } else {
+                let elapsed = u64::try_from(wall.saturating_sub(saved.refill_at))
+                    .unwrap_or(u64::MAX)
+                    .min(1_000_000_000);
+                now.checked_sub(Duration::from_nanos(elapsed))
+                    .unwrap_or(now)
+            };
+            limiters.insert(
+                key,
+                Bucket {
+                    available: saved.available,
+                    refill,
+                    seen: now,
+                },
+            );
+        }
+        Ok(Self {
+            limiters: Arc::new(RwLock::new((limiters, now))),
+            messages_per_second,
+            clock,
+            persistence: Some(persistence),
+        })
     }
 
     /// Keep the clock fixed for assertions about a single quota window.
@@ -75,16 +123,32 @@ impl PeerRateLimiter {
         // Not only at the cap: one-off keys (fresh peer IDs) would hold the map at its high water.
         if limiters.len() >= MAX_BUCKETS || now.saturating_duration_since(*pruned) >= second {
             // A bucket unused for a second has refilled: dropping it changes nothing.
-            limiters.retain(|_, (_, seen)| now.saturating_duration_since(*seen) < second);
+            limiters.retain(|_, bucket| now.saturating_duration_since(bucket.seen) < second);
             *pruned = now;
         }
-        let (limiter, seen) = limiters.entry(peer_id.to_string()).or_insert_with(|| {
-            let quota = Quota::per_second(rate);
-            let limiter = RateLimiter::direct_with_clock(quota, self.clock.clone());
-            (limiter, now)
+        let key = self
+            .persistence
+            .as_ref()
+            .map_or_else(|| peer_id.as_bytes().to_vec(), |saved| saved.hash(peer_id));
+        if !limiters.contains_key(&key) && limiters.len() >= MAX_BUCKETS {
+            return false;
+        }
+        let limiter = limiters.entry(key).or_insert_with(|| Bucket {
+            available: rate.get(),
+            refill: now,
+            seen: now,
         });
-        *seen = now;
-        matches!(limiter.check_n(units), Ok(Ok(())))
+        limiter.seen = now;
+        refill(limiter, rate.get(), now);
+        let was_full = limiter.available == rate.get();
+        if limiter.available < units.get() {
+            return false;
+        }
+        limiter.available -= units.get();
+        if was_full {
+            limiter.refill = now + refill_period(rate);
+        }
+        true
     }
 
     /// Keys with a bucket.
@@ -98,13 +162,71 @@ impl PeerRateLimiter {
     }
 }
 
+impl Drop for PeerRateLimiter {
+    fn drop(&mut self) {
+        let Some(persistence) = &self.persistence else {
+            return;
+        };
+        let guard = self.limiters.read().unwrap_or_else(PoisonError::into_inner);
+        let snapshots = guard
+            .0
+            .iter()
+            .filter(|(_, bucket)| bucket.available < self.messages_per_second)
+            .map(|(key, bucket)| {
+                (
+                    key.as_slice(),
+                    BucketSnapshot {
+                        available: bucket.available,
+                        refill_at: persistence::wall_time(&self.clock, bucket.refill),
+                    },
+                )
+            })
+            .collect::<Vec<_>>();
+        if let Err(error) = persistence.save_buckets(&snapshots, &self.clock) {
+            tracing::warn!(%error, "could not persist request-rate budgets");
+        }
+    }
+}
+
+fn refill_period(rate: NonZeroU32) -> Duration {
+    Duration::from_nanos(1_000_000_000u64.div_ceil(u64::from(rate.get())))
+}
+
+fn refill(bucket: &mut Bucket, rate: u32, now: Instant) {
+    if bucket.available >= rate {
+        bucket.available = rate;
+        bucket.refill = now;
+        return;
+    }
+    let period = refill_period(NonZeroU32::new(rate).expect("a charged rate is nonzero"));
+    if now < bucket.refill {
+        return;
+    }
+    let missing = rate - bucket.available;
+    let gained = u32::try_from(
+        (now.saturating_duration_since(bucket.refill).as_nanos() / period.as_nanos() + 1)
+            .min(u128::from(missing)),
+    )
+    .unwrap_or(missing);
+    if gained == 0 {
+        return;
+    }
+    bucket.available += gained;
+    bucket.refill = if bucket.available == rate {
+        now
+    } else {
+        bucket.refill + period * gained
+    };
+}
+
 /// Local misbehaviour score per peer: refused floods and bad signatures. Nothing is shared with
 /// other nodes. shortcut: peer-ID bans rotate freely while IP groups bound them; revisit if that changes.
 pub struct Reputation {
     strikes: u32,
     ban: Duration,
-    peers: Mutex<HashMap<String, (u32, Instant)>>,
+    peers: Mutex<HashMap<Vec<u8>, (u32, Instant)>>,
     clock: Clock,
+    persistence: Option<Persistence>,
 }
 
 impl Reputation {
@@ -117,7 +239,35 @@ impl Reputation {
             ban,
             peers: Mutex::new(HashMap::new()),
             clock,
+            persistence: None,
         }
+    }
+
+    pub(crate) fn persistent(
+        strikes: u32,
+        ban: Duration,
+        clock: Clock,
+        store: &Arc<AbuseStore>,
+    ) -> crate::Result<Self> {
+        let persistence = store.persistent("reputation");
+        let now = clock.instant();
+        let wall = persistence::wall_time(&clock, now);
+        let mut peers = HashMap::new();
+        for (key, saved) in persistence.load_reputation(&clock)? {
+            let elapsed =
+                u64::try_from(wall.saturating_sub(saved.last_at).max(0)).unwrap_or(u64::MAX);
+            let last = now
+                .checked_sub(Duration::from_nanos(elapsed))
+                .unwrap_or(now);
+            peers.insert(key, (saved.strikes, last));
+        }
+        Ok(Self {
+            strikes,
+            ban,
+            peers: Mutex::new(peers),
+            clock,
+            persistence: Some(persistence),
+        })
     }
 
     /// Counts a strike; returns true when it bans the peer.
@@ -127,7 +277,14 @@ impl Reputation {
         if peers.len() >= MAX_BUCKETS {
             peers.retain(|_, (_, last)| now.saturating_duration_since(*last) < self.ban);
         }
-        let (count, last) = peers.entry(peer.to_string()).or_insert((0, now));
+        let key = self
+            .persistence
+            .as_ref()
+            .map_or_else(|| peer.as_bytes().to_vec(), |saved| saved.hash(peer));
+        if !peers.contains_key(&key) && peers.len() >= MAX_BUCKETS {
+            return true;
+        }
+        let (count, last) = peers.entry(key).or_insert((0, now));
         if now.saturating_duration_since(*last) >= self.ban {
             *count = 0;
         }
@@ -139,9 +296,39 @@ impl Reputation {
     pub fn banned(&self, peer: &str) -> bool {
         let now = self.clock.instant();
         let peers = self.peers.lock().unwrap_or_else(PoisonError::into_inner);
-        peers.get(peer).is_some_and(|(count, last)| {
+        let key = self
+            .persistence
+            .as_ref()
+            .map_or_else(|| peer.as_bytes().to_vec(), |saved| saved.hash(peer));
+        peers.get(&key).is_some_and(|(count, last)| {
             *count >= self.strikes && now.saturating_duration_since(*last) < self.ban
         })
+    }
+}
+
+impl Drop for Reputation {
+    fn drop(&mut self) {
+        let Some(persistence) = &self.persistence else {
+            return;
+        };
+        let now = self.clock.instant();
+        let peers = self.peers.lock().unwrap_or_else(PoisonError::into_inner);
+        let snapshots = peers
+            .iter()
+            .filter(|(_, (_, last))| now.saturating_duration_since(*last) < self.ban)
+            .map(|(key, (strikes, last))| {
+                (
+                    key.as_slice(),
+                    ReputationSnapshot {
+                        strikes: *strikes,
+                        last_at: persistence::wall_time(&self.clock, *last),
+                    },
+                )
+            })
+            .collect::<Vec<_>>();
+        if let Err(error) = persistence.save_reputation(&snapshots, self.ban) {
+            tracing::warn!(%error, "could not persist reputation budgets");
+        }
     }
 }
 
@@ -151,6 +338,7 @@ pub struct Traffic {
     /// Bytes counted in the current second (Unix time).
     second: Mutex<(u64, u64)>,
     clock: Clock,
+    persistence: Option<Persistence>,
 }
 
 impl Traffic {
@@ -167,7 +355,24 @@ impl Traffic {
             rate,
             second: Mutex::default(),
             clock,
+            persistence: None,
         }
+    }
+
+    pub(crate) fn persistent(
+        rate: u64,
+        clock: Clock,
+        store: &Arc<AbuseStore>,
+        namespace: &'static str,
+    ) -> crate::Result<Self> {
+        let persistence = store.persistent(namespace);
+        let second = persistence.load_traffic(&clock)?.unwrap_or_default();
+        Ok(Self {
+            rate,
+            second: Mutex::new(second),
+            clock,
+            persistence: Some(persistence),
+        })
     }
 
     /// Counts `bytes` in this second.
@@ -214,6 +419,18 @@ impl Traffic {
         }
         second.1 = total;
         Some(total)
+    }
+}
+
+impl Drop for Traffic {
+    fn drop(&mut self) {
+        let Some(persistence) = &self.persistence else {
+            return;
+        };
+        let second = self.second.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Err(error) = persistence.save_traffic(second.0, second.1) {
+            tracing::warn!(%error, "could not persist the byte-rate window");
+        }
     }
 }
 
@@ -317,6 +534,7 @@ mod tests {
         let clock = Manual::new();
         let rate = Traffic::with_clock(1000, clock.clock());
         rate.add(800);
+
         assert_eq!(rate.second(), 80);
         let repair = Traffic::with_clock(1000, clock.clock());
         assert!(repair.try_add(700, 75));
@@ -328,6 +546,132 @@ mod tests {
         assert!(unlimited.try_add(u64::MAX, 75));
         unlimited.add(u64::MAX);
         assert_eq!(unlimited.second(), 0);
+    }
+
+    #[test]
+    fn request_budget_restart_preserves_deadlines_without_raw_keys() {
+        let dir = dyapp_test_support::test_dir().unwrap();
+        let clock = Manual::at(100_000);
+        {
+            let store = AbuseStore::open(dir.path()).unwrap();
+            let limiter = PeerRateLimiter::persistent(2, clock.clock(), &store, "test").unwrap();
+            assert!(limiter.check_limit("203.0.113.7/24"));
+            assert!(limiter.check_limit("203.0.113.7/24"));
+            assert!(!limiter.check_limit("203.0.113.7/24"));
+        }
+        let db = rusqlite::Connection::open(dir.path().join("abuse.db")).unwrap();
+        let keys = db
+            .prepare("SELECT `key` FROM `buckets`")
+            .unwrap()
+            .query_map([], |row| row.get::<_, Vec<u8>>(0))
+            .unwrap()
+            .collect::<std::result::Result<Vec<_>, _>>()
+            .unwrap();
+        assert_eq!(keys.len(), 1);
+        assert_eq!(keys[0].len(), 32);
+        assert_ne!(keys[0], b"203.0.113.7/24");
+        drop(db);
+
+        clock.advance(499 * MS);
+        {
+            let store = AbuseStore::open(dir.path()).unwrap();
+            let limiter = PeerRateLimiter::persistent(2, clock.clock(), &store, "test").unwrap();
+            assert!(!limiter.check_limit("203.0.113.7/24"), "refilled early");
+        }
+        clock.advance(MS);
+        {
+            let store = AbuseStore::open(dir.path()).unwrap();
+            let limiter = PeerRateLimiter::persistent(2, clock.clock(), &store, "test").unwrap();
+            assert!(limiter.check_limit("203.0.113.7/24"), "deadline was lost");
+            assert!(!limiter.check_limit("203.0.113.7/24"));
+        }
+        clock.advance(Duration::from_secs(1));
+        {
+            let store = AbuseStore::open(dir.path()).unwrap();
+            let limiter = PeerRateLimiter::persistent(2, clock.clock(), &store, "test").unwrap();
+            assert!(
+                limiter.check_units("203.0.113.7/24", 2),
+                "stale budget was kept"
+            );
+        }
+    }
+
+    #[test]
+    fn a_forged_unexpired_allowance_fails_closed() {
+        let dir = dyapp_test_support::test_dir().unwrap();
+        let clock = Manual::at(100_000);
+        {
+            let store = AbuseStore::open(dir.path()).unwrap();
+            let limiter = PeerRateLimiter::persistent(1, clock.clock(), &store, "test").unwrap();
+            assert!(limiter.check_limit("client"));
+            assert!(!limiter.check_limit("client"));
+        }
+        rusqlite::Connection::open(dir.path().join("abuse.db"))
+            .unwrap()
+            .execute("UPDATE `buckets` SET `available` = 99", [])
+            .unwrap();
+        let store = AbuseStore::open(dir.path()).unwrap();
+        let limiter = PeerRateLimiter::persistent(1, clock.clock(), &store, "test").unwrap();
+        assert!(
+            !limiter.check_limit("client"),
+            "forged capacity was accepted"
+        );
+    }
+
+    #[test]
+    fn reputation_restart_preserves_strikes_and_ban_expiry() {
+        let dir = dyapp_test_support::test_dir().unwrap();
+        let clock = Manual::at(100_000);
+        let ban = Duration::from_secs(300);
+        {
+            let store = AbuseStore::open(dir.path()).unwrap();
+            let reputation = Reputation::persistent(2, ban, clock.clock(), &store).unwrap();
+            assert!(!reputation.strike("bad"));
+        }
+        clock.advance(Duration::from_secs(1));
+        {
+            let store = AbuseStore::open(dir.path()).unwrap();
+            let reputation = Reputation::persistent(2, ban, clock.clock(), &store).unwrap();
+            assert!(reputation.strike("bad"), "the first strike was lost");
+            assert!(reputation.banned("bad"));
+        }
+        clock.advance(ban.saturating_sub(MS));
+        {
+            let store = AbuseStore::open(dir.path()).unwrap();
+            let reputation = Reputation::persistent(2, ban, clock.clock(), &store).unwrap();
+            assert!(reputation.banned("bad"), "the ban expired early");
+        }
+        clock.advance(MS);
+        {
+            let store = AbuseStore::open(dir.path()).unwrap();
+            let reputation = Reputation::persistent(2, ban, clock.clock(), &store).unwrap();
+            assert!(!reputation.banned("bad"), "the ban outlived its deadline");
+            assert!(!reputation.strike("bad"), "expired strikes were restored");
+        }
+    }
+
+    #[test]
+    fn traffic_restart_preserves_only_the_current_wall_second() {
+        let dir = dyapp_test_support::test_dir().unwrap();
+        let clock = Manual::at(100_000);
+        {
+            let store = AbuseStore::open(dir.path()).unwrap();
+            let traffic = Traffic::persistent(1000, clock.clock(), &store, "test").unwrap();
+            traffic.add(700);
+        }
+        {
+            let store = AbuseStore::open(dir.path()).unwrap();
+            let traffic = Traffic::persistent(1000, clock.clock(), &store, "test").unwrap();
+            assert_eq!(traffic.second(), 70);
+            assert!(!traffic.try_add(301, 100));
+            assert!(traffic.try_add(300, 100));
+        }
+        clock.advance(Duration::from_secs(1));
+        {
+            let store = AbuseStore::open(dir.path()).unwrap();
+            let traffic = Traffic::persistent(1000, clock.clock(), &store, "test").unwrap();
+            assert_eq!(traffic.second(), 0, "a stale byte window was restored");
+        }
     }
 
     #[test]

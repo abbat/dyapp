@@ -166,6 +166,10 @@ impl Service {
     /// # Errors
     ///
     /// Returns an error if the operating system cannot provide random keys.
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one explicit initializer per independent persisted abuse budget"
+    )]
     pub fn with_clock(
         store: BootstrapStore,
         config: NodeConfig,
@@ -173,36 +177,63 @@ impl Service {
     ) -> crate::Result<Self> {
         let l = &config.limits;
         let ban = Duration::from_secs(u64::from(l.ban_minutes) * 60);
+        let abuse = crate::rate_limit::AbuseStore::open(&config.storage.dir)?;
         Ok(Self {
             store,
             media: None,
             search: None,
             search_peers: Mutex::default(),
             pow: Arc::default(),
-            search_sync: Traffic::with_clock(
+            search_sync: Traffic::persistent(
                 u64::from(config.maintenance.io_mb_per_s) << 20,
                 clock.clone(),
-            ),
+                &abuse,
+                "search_sync",
+            )?,
             puzzle: crate::puzzle::Puzzle::new(
                 config.search.puzzle_wait_ms,
                 config.search.max_puzzle_bits,
                 clock.instant(),
             )?,
-            rate_limiter: PeerRateLimiter::with_clock(l.requests_per_second, clock.clone()),
-            media_peers: PeerRateLimiter::with_clock(l.media_requests_per_second, clock.clone()),
-            media_bytes: PeerRateLimiter::with_clock(
+            rate_limiter: PeerRateLimiter::persistent(
+                l.requests_per_second,
+                clock.clone(),
+                &abuse,
+                "requests",
+            )?,
+            media_peers: PeerRateLimiter::persistent(
+                l.media_requests_per_second,
+                clock.clone(),
+                &abuse,
+                "media_requests",
+            )?,
+            media_bytes: PeerRateLimiter::persistent(
                 u32::try_from(l.bytes_per_second).unwrap_or(u32::MAX).max(1),
                 clock.clone(),
-            ),
-            groups: PeerRateLimiter::with_clock(l.ip_group_requests_per_second, clock.clone()),
+                &abuse,
+                "media_bytes",
+            )?,
+            groups: PeerRateLimiter::persistent(
+                l.ip_group_requests_per_second,
+                clock.clone(),
+                &abuse,
+                "ip_groups",
+            )?,
             // Saturates for an unvalidated config, such as the fuzz node's unlimited one.
-            coarse_groups: PeerRateLimiter::with_clock(
+            coarse_groups: PeerRateLimiter::persistent(
                 l.ip_group_requests_per_second.saturating_mul(10),
                 clock.clone(),
-            ),
-            senders: PeerRateLimiter::with_clock(l.sender_puts_per_second, clock.clone()),
-            reputation: Reputation::with_clock(l.strikes_to_ban, ban, clock.clone()),
-            traffic: Traffic::with_clock(l.bytes_per_second, clock.clone()),
+                &abuse,
+                "coarse_ip_groups",
+            )?,
+            senders: PeerRateLimiter::persistent(
+                l.sender_puts_per_second,
+                clock.clone(),
+                &abuse,
+                "senders",
+            )?,
+            reputation: Reputation::persistent(l.strikes_to_ban, ban, clock.clone(), &abuse)?,
+            traffic: Traffic::persistent(l.bytes_per_second, clock.clone(), &abuse, "traffic")?,
             wire: Arc::default(),
             dial_filter: dyapp_p2p_net::DialFilter::default(),
             protocols: Arc::new(dyapp_p2p_net::Protocols::public()),

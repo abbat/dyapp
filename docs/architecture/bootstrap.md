@@ -1492,7 +1492,13 @@ Scope and limits:
   gains by rotating them. A relayed connection gets the relay's group. There is no Sybil
   resistance beyond that.
 - Buckets idle for a second (refilled, so dropping them changes nothing) are removed once a
-  second, and before a new one is added once a map holds 10 000 buckets.
+  second and at the 10 000-bucket cap. A new key is refused while 10 000 unexpired buckets fill
+  the map, rather than evicting an active budget.
+- A clean shutdown writes the remaining request budgets and refill deadlines to `abuse.db`.
+  Startup restores only unexpired, partially consumed buckets, caps their refill wait at one
+  second and expires them on the wall clock. Keys are HMAC-SHA256 values under a separate random
+  key in that database, so raw peer, sender and IP-group keys are not persisted. SQLite writes
+  happen at shutdown, not on the swarm loop; an unclean exit can lose the latest window.
 
 **Replica eligibility.** Mailbox, profile and media `replica_put`, media `shard_put` and mailbox
 `inventory` require a valid transport peer ID meeting this node's `network.id_pow_bits`; a
@@ -1506,9 +1512,12 @@ fan-out, profile-gap repair, mailbox repair batches and media replica/shard writ
 (a bad signature, a replayed or missing mailbox nonce) is a strike against the peer ID. At
 `strikes_to_ban` strikes (default 100), each within `ban_minutes` (default 10) of the previous one,
 the peer is banned: the node closes its connections, closes any new ones, and answers
-`RATE_LIMITED` to requests still in flight, until `ban_minutes` pass without a strike. Scores live
-in memory, go with a restart and are never shared with other nodes
-([ADR 0008](../decisions/0008-sybil-and-eclipse-defences.md)).
+`RATE_LIMITED` to requests still in flight, until `ban_minutes` pass without a strike. A clean
+shutdown saves unexpired strikes and their last-strike deadline in `abuse.db`; startup restores
+them under the same keyed hashes as request buckets. Expired scores are ignored and scores are
+never shared with other nodes ([ADR 0008](../decisions/0008-sybil-and-eclipse-defences.md)).
+The process-wide and search-sync byte counters use the same clean-shutdown snapshot, but only
+for their current wall-clock second.
 
 **Storage trust.** Replicas (forwarded acks, repair) go only to trusted peers. A peer is trusted
 once the node first connected to it at least `network.storage_trust_minutes` ago (default 60; 0
