@@ -321,6 +321,10 @@ Practice C6. Secret material lives only in wrappers that clear it on drop and ne
 | Attachment AES key and release capability | `Attachment` stores both as `Zeroizing<[u8; 32]>`; temporary decoded and encoded descriptor fields wipe on drop | `Attachment` shows only the blob hash; `AttachmentWire` shows no fields |
 | Plaintext MLS device snapshot | `Device::seal` reserves a single `Zeroizing<Vec<u8>>` before serialization; `Device::open` wraps decrypted bytes until restoration completes | `Zeroizing { .. }` |
 | coturn `static-auth-secret` (`turn.secret`) | `dyapp_bootstrap::secret::Secret` (`Zeroizing<String>`); `Secret::hmac_sha1` derives the TURN passwords | `Secret(redacted)` or `Secret(unset)` |
+| App-lock PIN | The owned input moves directly into `Zeroizing` in `hash` and `verify`; computed tags are also zeroized, and only the verifier record persists | No secret-bearing PIN type implements `Debug` or `Display`; error text excludes supplied digits |
+
+The current product has no recovery-phrase secret. If one is introduced, it needs an owning wrapper,
+a redaction/wipe regression and a row here before the feature ships.
 
 Secrets and nonces are compared only with `subtle::ConstantTimeEq`: `Secret`'s `PartialEq` and
 the mailbox challenge check (`fresh` in `service.rs`). Content hashes, peer IDs and signatures are
