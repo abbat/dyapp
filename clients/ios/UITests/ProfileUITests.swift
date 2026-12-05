@@ -196,7 +196,7 @@ final class ProfileUITests: XCTestCase {
                 ], timeout: 10), .completed)
         reveal(app.buttons["profile-preview"], in: app, fullyVisible: true).tap()
         let row = app.descendants(matching: .any)["preview-place"]
-        XCTAssertTrue(row.waitForExistence(timeout: 10), app.debugDescription)
+        reveal(row, in: app, readOnly: true)
         XCTAssertTrue(row.label.contains("Berlin"), row.label)
         XCTAssertTrue(app.descendants(matching: .any)["preview-country"].exists)
         app.terminate()
@@ -483,6 +483,7 @@ extension ProfileUITests {
         fileprivate func openSearchHideProfile(_ app: XCUIApplication) {
             openProfile(app)
             // At enlarged text, the recovery row can be below the eligibility label.
+            reveal(app.staticTexts["profile-publish-eligibility"], in: app, readOnly: true)
             let owner = app.staticTexts["search-recovery-owner"]
             reveal(owner, in: app, fullyVisible: true, readOnly: true)
         }

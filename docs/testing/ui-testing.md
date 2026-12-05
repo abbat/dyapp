@@ -3001,7 +3001,9 @@ practices have their own acceptance checks and do not require a client UI journe
 Settings. Verification of a change made in the system language picker requires a separate run.
 
 Profile UI tests scroll to the recovery owner row at enlarged text and use the readback element’s
-visible geometry for text assertions, since a static label may have no activation point.
+visible geometry for text assertions, since a static label may have no activation point. The network
+failure journey waits for the completed check before scrolling to its result rows. Chat setup
+failures include the final connection check status in the XCTest assertion.
 
 The `native - ios unit` job runs `DYAppTests` from the shared simulator build.
 The main iOS job skips that target and keeps its existing UI deadline.

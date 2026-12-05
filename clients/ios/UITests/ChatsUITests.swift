@@ -397,7 +397,7 @@ extension ChatsUITests {
                             format: "label BEGINSWITH %@", answered),
                         object: status
                     )
-                ], timeout: 30), .completed)
+                ], timeout: 30), .completed, "Loopback check result: \(status.label)")
         let next = reveal(app.buttons["network-continue"], in: app)
         guard ready(next) else { return }
         next.tap()

@@ -285,6 +285,11 @@ extension LaunchTests {
         typeSlowly(
             "not-an-address\n127.0.0.1:33446\n127.0.0.1:33446\n127.0.0.1:33445/bad", into: rows)
         reveal(app.buttons["network-check"], in: app).tap()
+        let status = app.staticTexts["network-check-status"]
+        let completed = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label BEGINSWITH %@", "No compatible node answered."),
+            object: status)
+        XCTAssertEqual(XCTWaiter.wait(for: [completed], timeout: 30), .completed, status.label)
         let expected = ["Invalid address", "Unreachable", "Duplicate address", "Invalid peer ID"]
         for (index, word) in expected.enumerated() {
             let result = app.descendants(matching: .any)["network-row-\(index)"]
