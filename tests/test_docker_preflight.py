@@ -120,7 +120,7 @@ class Preflight(unittest.TestCase):
             docker.write_text(
                 "#!/bin/sh\n"
                 'if [ "$1" = compose ]; then '
-                'printf \'%s\\n\' "$CONFIG"; exit 0; fi\n'
+                "printf '%s\\n' \"$CONFIG\"; exit 0; fi\n"
                 'printf \'%s\\n\' "$*" >> "$CALLS"\n'
             )
             docker.chmod(0o755)
