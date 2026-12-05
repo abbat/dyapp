@@ -3251,6 +3251,8 @@ changing its rows does not retire the opening that owns the native invitation.
   Native smoke checks an allowed command, a registered command excluded from the list and an
   oversized fixed-width revision. It checks that `window.__TAURI__` is absent, then verifies
   that an injected replacement cannot affect calls through the module or widen native access.
+  `DesktopIpcAclTests` also requires `freezePrototype`, disabled devtools and no HTML-parsing sink
+  in shipped UI JavaScript on all three desktop targets.
   Rust reaches the page through `webview.eval`, and the CSP blocks `data:`
   and `blob:` images, so draw through `createImageBitmap` and a canvas. UI dependencies use
   native ES-module imports; do not expose application names on `window`. The entry module routes

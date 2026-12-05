@@ -37,6 +37,23 @@ class DesktopIpcAclTests(unittest.TestCase):
                 )
                 self.assertIs(config["app"]["withGlobalTauri"], False)
 
+    def test_shipped_ui_disables_devtools_and_has_no_html_sinks(self) -> None:
+        for platform in ("linux", "macos", "windows"):
+            with self.subTest(platform=platform):
+                config = json.loads(
+                    (ROOT / f"clients/{platform}/tauri.conf.json").read_text()
+                )
+                self.assertIs(config["app"]["security"]["freezePrototype"], True)
+                self.assertIs(config["app"]["windows"][0]["devtools"], False)
+
+        sink = re.compile(
+            r"\b(?:innerHTML|outerHTML)\s*=|\binsertAdjacentHTML\s*\(|"
+            r"\bdocument\.write(?:ln)?\s*\("
+        )
+        for source in (ROOT / "clients/desktop/ui").rglob("*.js"):
+            with self.subTest(source=source.relative_to(ROOT)):
+                self.assertIsNone(sink.search(source.read_text()))
+
     def test_pinned_tauri_vendor_files_match_the_published_package(
         self,
     ) -> None:

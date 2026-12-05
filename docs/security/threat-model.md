@@ -365,7 +365,10 @@ a command in the Rust dispatcher does not grant it to a webview. Remote origins 
 webview labels have no capability. Native smoke builds allow their fixture commands explicitly
 and verify that a registered command outside the list is refused. The shipped clients disable
 the `window.__TAURI__` API. Importing the bundled core module or adding a replacement global
-still leaves command admission with Tauri's native capability.
+still leaves command admission with Tauri's native capability. Every shipped window disables
+devtools, and `freezePrototype` prevents injected code from replacing JavaScript built-ins.
+A repository regression rejects HTML-parsing sinks in shipped UI JavaScript; fixture-only scripts
+are outside the shipped frontend directory.
 
 ### Input inventory
 

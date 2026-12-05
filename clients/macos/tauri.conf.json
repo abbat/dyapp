@@ -17,10 +17,12 @@
         "minWidth": 400,
         "minHeight": 560,
         "center": true,
-        "visible": false
+        "visible": false,
+        "devtools": false
       }
     ],
     "security": {
+      "freezePrototype": true,
       "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost"
     }
   },

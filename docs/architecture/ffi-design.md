@@ -4,7 +4,9 @@ Desktop Tauri builds apply the same local `main` webview capability on Linux, ma
 Add a production bridge command to both the dispatcher and the explicit capability list when
 the bundled UI needs it. Tauri checks the capability before Rust deserializes command arguments.
 The bundled page imports `invoke` from the pinned Tauri core ES module. The native smoke imports
-`Channel` from the same module. All three builds disable `withGlobalTauri`.
+`Channel` from the same module. All three builds disable `withGlobalTauri` and devtools and enable
+`freezePrototype`. Shipped UI JavaScript contains no `innerHTML`/`outerHTML` assignment,
+`insertAdjacentHTML` or `document.write` call; the repository check rejects a new sink.
 
 The shared client measures identity store size from `client.db` and its SQLite WAL and
 shared-memory files. The size is unavailable if the database is absent or a present component
