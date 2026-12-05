@@ -236,6 +236,7 @@ step() {
             fi
             for target in $targets; do
                 mkdir -p "../../build/fuzz-corpus/$target" "../../build/fuzz-artifacts/$target"
+                mkdir -p "../../build/fuzz-output"
                 local -a limits=()
                 [[ $target == sticker_webp ]] && limits=(-max_len=262144)
                 [[ $target == chat_body ]] && limits=(-max_len=102400)
@@ -247,7 +248,9 @@ step() {
                 "../../build/fuzz/$host/release/$target" \
                     "../../build/fuzz-corpus/$target" "corpus/$target" \
                     -max_total_time="$seconds" -rss_limit_mb=4096 "${limits[@]}" \
-                    -artifact_prefix="../../build/fuzz-artifacts/$target/"
+                    -artifact_prefix="../../build/fuzz-artifacts/$target/" 2>&1 |
+                    tee "../../build/fuzz-output/$target.log"
+                grep -q 'Done [0-9][0-9]* runs in ' "../../build/fuzz-output/$target.log"
             done
             ;;
         network)

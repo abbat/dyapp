@@ -68,12 +68,19 @@ elif sys.argv[1:3] == ["fuzz", "build"]:
         binary.chmod(0o755)
 """
 BINARY = """#!/usr/bin/env python3
-import json, sys
+import json, os, sys
 from pathlib import Path
 root = Path(__file__).resolve().parents[4]
 with (root / "calls.jsonl").open("a") as stream:
     stream.write(json.dumps(
         ["run", Path(sys.argv[0]).name, *sys.argv[1:]]) + "\\n")
+failure = os.environ.get("FAIL_RUN")
+if failure == "incomplete":
+    sys.exit(0)
+if failure:
+    print(f"synthetic {failure}")
+    sys.exit(1)
+print("Done 1 runs in 1 second(s)")
 """
 
 
@@ -84,6 +91,7 @@ class FuzzRunner(unittest.TestCase):
         fail: "str | None" = None,
         fail_list: bool = False,
         empty_list: bool = False,
+        fail_run: "str | None" = None,
     ) -> "tuple[subprocess.CompletedProcess[str], list[list[str]]]":
         build = ROOT / "build"
         build.mkdir(exist_ok=True)
@@ -111,6 +119,9 @@ class FuzzRunner(unittest.TestCase):
             env.pop("FAIL_TARGET", None)
             env.pop("FAIL_LIST", None)
             env.pop("EMPTY_LIST", None)
+            env.pop("FAIL_RUN", None)
+            if fail_run is not None:
+                env["FAIL_RUN"] = fail_run
             if fail_list:
                 env["FAIL_LIST"] = "1"
             if empty_list:
@@ -157,6 +168,7 @@ class FuzzRunner(unittest.TestCase):
                 self.assertEqual([row[1] for row in runs], requested)
                 for row in runs:
                     self.assertIn("-max_total_time=1", row)
+                    self.assertIn("-rss_limit_mb=4096", row)
                     self.assertEqual(
                         "-max_len=262144" in row, row[1] == "sticker_webp"
                     )
@@ -199,6 +211,13 @@ class FuzzRunner(unittest.TestCase):
         result, calls = self.run_stage("sticker_webp", fail="sticker_webp")
         self.assertEqual(result.returncode, 42)
         self.assertFalse(any(row[0] == "run" for row in calls))
+
+    def test_panic_oom_and_incomplete_output_cannot_pass(self) -> None:
+        for failure in ["panic", "oom", "incomplete"]:
+            with self.subTest(failure=failure):
+                result, calls = self.run_stage("node", fail_run=failure)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(len([row for row in calls if row[0] == "run"]), 1)
 
 
 if __name__ == "__main__":

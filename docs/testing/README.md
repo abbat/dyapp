@@ -574,7 +574,10 @@ are covered by the mailbox, keypackage and replication targets rather than dupli
 Seed replay does not establish fuzz coverage.
 libFuzzer first runs every
 input in `tests/fuzz/corpus/<target>/`, then mutates them; new inputs go to `build/fuzz-corpus/` and a
-crash to `build/fuzz-artifacts/<target>/`, with the panic in the log.
+crash to `build/fuzz-artifacts/<target>/`, with the panic in the log. Every target also writes
+`build/fuzz-output/<target>.log`; a nonzero exit or a missing final `Done N runs in …` marker fails
+closed, so a silent or truncated run cannot pass. `tests/test_fuzz_runner.py` rejects synthetic
+panic, out-of-memory and incomplete-output fixtures and pins the existing 4096-MiB RSS cap.
 
 **Corpus.** `tests/fuzz/corpus/` holds the inputs, minimized with libFuzzer's `-merge=1`; it is marked
 binary in `.gitattributes`, so it has no diffs and no line count. To take in the inputs of a
