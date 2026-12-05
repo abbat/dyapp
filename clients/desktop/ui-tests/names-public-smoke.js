@@ -164,7 +164,7 @@
     if (
       !fixture.muted ||
       !shows('chats.unmute', true) ||
-      !appBindings.chatComposeStatus.textContent.includes(fixture.refuse)
+      appBindings.chatComposeStatus.textContent !== appApi.strings['chats.muteFailed']
     ) {
       throw new Error('a refused unmute did not explain itself');
     }
