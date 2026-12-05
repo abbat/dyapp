@@ -89,7 +89,7 @@
                             throw URLError(.timedOut)
                         }
                         try retrying("new device publication") {
-                            _ = try session.publishAddedDeviceForUI()
+                            _ = try session.publishAddedDeviceForUi()
                         }
                     }
                 } catch {
