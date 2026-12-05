@@ -296,8 +296,8 @@
   };
   const assertProfileShareFailedProfileCardWasSilent = () => {
     if (
-      !appBindings.chatComposeStatus.textContent.includes(appApi.strings['chats.profileFailed']) ||
-      !appBindings.chatComposeStatus.textContent.includes('unpublished')
+      !appBindings.profileView.hidden ||
+      appBindings.chatComposeStatus.textContent !== appApi.strings['chats.profileFailed']
     ) {
       throw new Error('failed profile card was silent');
     }
@@ -332,15 +332,11 @@
     card.click();
     await appApi.sharedOpened;
     assertProfileShareFailedProfileCardWasSilent();
+    appBindings.chatComposeStatus.textContent = '';
     fixture.fetchError = 'blocked';
     card.click();
     await appApi.sharedOpened;
-    if (
-      !appBindings.profileView.hidden ||
-      !appBindings.chatComposeStatus.textContent.includes('blocked')
-    ) {
-      throw new Error('a blocked shared profile opened or failed silently');
-    }
+    assertProfileShareFailedProfileCardWasSilent();
     fixture.fetchError = null;
     card.click();
     await appApi.sharedOpened;

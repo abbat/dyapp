@@ -460,7 +460,7 @@
     if (
       document.getElementById('view-unpass').disabled ||
       !card.hidden ||
-      !appBindings.viewStatus.textContent.includes('disk')
+      appBindings.viewStatus.textContent !== appApi.strings['view.pass.failed']
     )
       throw new Error('failed undo lost retry/state');
   };
