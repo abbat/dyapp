@@ -33,7 +33,7 @@
     <string name="chat_clear">"Clear chat"</string>
     <string name="chat_clear_failed">"This chat could not be cleared."</string>
     <string name="chat_clear_retry">"Retry verification"</string>
-    <string name="chat_clear_target_failed">"The conversation could not be verified. Nothing has been cleared."</string>
+    <string name="chat_clear_target_failed">"The conversation could not be verified. Nothing has been cleared. Try the verification again."</string>
     <string name="chat_cleared">"Chat cleared on this device"</string>
     <string name="chat_closed_notice">"You no longer match, so this chat is closed. A new match reopens it."</string>
     <string name="chat_delete">"Delete"</string>
@@ -133,7 +133,7 @@
     <string name="devices_read_error">"Could not read the saved device list. Return or try Refresh."</string>
     <string name="devices_read_no_profile">"No network profile was found. The saved device list remains visible; this does not confirm disconnection."</string>
     <string name="devices_read_saved">"Saved device list. This view does not confirm the current network state."</string>
-    <string name="devices_read_unavailable">"Could not read a verified network profile. The saved device list remains visible."</string>
+    <string name="devices_read_unavailable">"Could not read a verified network profile. The saved device list remains visible. Refresh to retry."</string>
     <string name="devices_read_verified">"Showing the device list from a verified network profile."</string>
     <string name="devices_read_verified_saved">"The saved device list is shown; the verified reply did not provide a newer version."</string>
     <string name="devices_retry">"Retry"</string>
@@ -181,7 +181,7 @@
     <string name="link_receive_destination_id">"Destination ID"</string>
     <string name="link_receive_dismiss">"Close this result"</string>
     <string name="link_receive_disposition">"Closing this result does not remove or repair stored profiles. Review them if installation could not be confirmed."</string>
-    <string name="link_receive_error">"The last step could not be confirmed. This original attempt is retained."</string>
+    <string name="link_receive_error">"The last step could not be confirmed. This original attempt is retained. Check the current result before starting again."</string>
     <string name="link_receive_expired">"This code has expired. Close this result before creating another code."</string>
     <string name="link_receive_expiry">"Code expires: %1$s"</string>
     <string name="link_receive_installing">"Saving the received profile. Cancellation can no longer undo this step."</string>
@@ -251,7 +251,7 @@
     <string name="link_review_yes">"Yes"</string>
     <string name="link_setup_authorization">"Earlier device enrollment is uncertain. New approval from an authorized device is required; retry cannot restore authorization."</string>
     <string name="link_setup_complete">"Pending device setup completed."</string>
-    <string name="link_setup_error">"Device setup could not be confirmed. The original attempt is retained; earlier steps may already have completed."</string>
+    <string name="link_setup_error">"Device setup could not be confirmed. The original attempt is retained; earlier steps may already have completed. Check the current device list before trying again."</string>
     <string name="link_setup_finish">"Finish device setup"</string>
     <string name="link_setup_no_publish">"Completing device setup does not publish profile edits."</string>
     <string name="link_setup_private_review">"Private data needs explicit recovery review. This action cannot choose how to restore it."</string>
@@ -658,7 +658,7 @@
     <string name="search_recovery_busy">"Processing the hiding request…"</string>
     <string name="search_recovery_close">"Close"</string>
     <string name="search_recovery_confirm">"Confirm hiding"</string>
-    <string name="search_recovery_error">"The operation could not be confirmed. Your saved data is retained."</string>
+    <string name="search_recovery_error">"The operation could not be confirmed. Your saved data is retained. Review the current state before retrying."</string>
     <string name="search_recovery_link_pending">"Complete setup of this linked device before restoring search hiding. Saved data is retained."</string>
     <string name="search_recovery_pending">"The hiding request is saved and waiting for delivery."</string>
     <string name="search_recovery_refresh">"Read current state"</string>

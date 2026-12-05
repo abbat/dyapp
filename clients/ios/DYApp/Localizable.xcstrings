@@ -7734,13 +7734,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The photo does not contain a single matching contact QR code."
+            "value": "The photo does not contain a single matching contact QR code. Choose another image or compare the numbers instead."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "На фотографии нет одного подходящего QR-кода контакта."
+            "value": "На фотографии нет одного подходящего QR-кода контакта. Выберите другое изображение или сравните числа вручную."
           }
         }
       }
@@ -8470,13 +8470,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The operation could not be confirmed. Your saved data is retained."
+            "value": "The operation could not be confirmed. Your saved data is retained. Review the current state before retrying."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось подтвердить выполнение. Сохранённые данные остались на месте."
+            "value": "Не удалось подтвердить выполнение. Сохранённые данные остались на месте. Проверьте текущее состояние перед повторной попыткой."
           }
         }
       }
@@ -9350,13 +9350,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Key unavailable"
+            "value": "Key unavailable. Reopen settings and try again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ключ недоступен"
+            "value": "Ключ недоступен. Откройте настройки заново и попробуйте ещё раз."
           }
         }
       }

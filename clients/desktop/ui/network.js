@@ -188,9 +188,9 @@ const check = async (call = invoke) => {
     if (linking) startLink();
   } catch (error) {
     if (!live()) return;
-    const [code, ...reason] = String(error).split(': ');
+    const [code] = String(error).split(': ');
     if (['empty', 'cancelled', 'invalidNetwork'].includes(code)) {
-      networkStatus(`network.${code}`, reason.join(': '));
+      networkStatus(`network.${code}`);
     } else {
       networkStatus('network.failed');
       showNetworkError(String(error));
