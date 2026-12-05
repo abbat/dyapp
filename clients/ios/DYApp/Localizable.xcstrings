@@ -726,13 +726,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The message could not be forwarded."
+            "value": "The message could not be forwarded. Try again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось переслать сообщение."
+            "value": "Не удалось переслать сообщение. Попробуйте ещё раз."
           }
         }
       }
@@ -742,13 +742,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The source message or destination chats could not be verified."
+            "value": "The source message or destination chats could not be verified. Review the open chats and try again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось проверить исходное сообщение или переписки для пересылки."
+            "value": "Не удалось проверить исходное сообщение или переписки для пересылки. Проверьте открытые переписки и попробуйте ещё раз."
           }
         }
       }
@@ -7686,13 +7686,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not show the safety number."
+            "value": "Could not show the safety number. Try opening it again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось показать номер безопасности."
+            "value": "Не удалось показать номер безопасности. Попробуйте открыть его ещё раз."
           }
         }
       }
