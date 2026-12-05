@@ -1,6 +1,6 @@
 # OpenMLS curve dependency migration
 
-Status: investigation, rechecked 2026-11-18. No dependency or MLS state format has changed.
+Status: investigation, rechecked 2026-12-05. No dependency or MLS state format has changed.
 
 ## Why the audit fails
 
@@ -37,6 +37,16 @@ when a compatible replacement passes the migration gates below; if still blocked
 at the review date, record the upstream reason and set a new date.
 
 ## Candidate path and gates
+
+A coherent release-candidate family was published on 2026-11-23: OpenMLS `0.10.0-rc.1`,
+`openmls_libcrux_crypto 0.5.0-rc.1` and `openmls_basic_credential 0.7.0-rc.1`.
+The provider uses `openmls_traits` and memory storage `0.7.0-rc.1` and fixes the old DRBG
+requirement to `libcrux-hmac-drbg 0.0.3`; BasicCredential uses `p256`/`p384 0.14` and
+`ed25519-dalek 3.0`. These manifests remove the specific old version blockers, but do not prove
+compatibility or a clean `cargo-deny` result. This is a major release-candidate migration, not an
+approved production switch. Resolve its full graph, run the sealed-state fixture and obtain the
+maintainer's ADR confirmation before changing the implementation. The stable provider remains
+0.4.0 with the documented blockers.
 
 OpenMLS documents a [libcrux provider](https://github.com/openmls/openmls) and permits a
 consumer-provided crypto provider. Investigate its current release as a replacement for
