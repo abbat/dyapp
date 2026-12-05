@@ -48,7 +48,7 @@
     <string name="chat_first_notice">"You have not matched yet, so you can send one message until they reply."</string>
     <string name="chat_first_wait">"Waiting for a reply. A like from them also opens the chat."</string>
     <string name="chat_forward">"Forward"</string>
-    <string name="chat_forward_empty">"No other open chats are available."</string>
+    <string name="chat_forward_empty">"No other open chats are available. Close this dialog and open the destination chat first."</string>
     <string name="chat_forward_failed">"The message could not be forwarded."</string>
     <string name="chat_forward_load_failed">"The source message or destination chats could not be verified."</string>
     <string name="chat_forward_title">"Forward message"</string>
@@ -85,7 +85,7 @@
     <string name="chats_blocked_pending">"Blocked on this device. Revoking their network tokens is pending."</string>
     <string name="chats_conversations">"Conversations"</string>
     <string name="chats_deleted">"Message deleted"</string>
-    <string name="chats_empty">"No conversations yet."</string>
+    <string name="chats_empty">"No conversations yet. Find a profile in Search and say hello."</string>
     <string name="chats_forwarded">"Forwarded · %1$s"</string>
     <string name="chats_identity">"Only the chats of this identity are shown."</string>
     <string name="chats_liked">"Liked you"</string>
@@ -106,7 +106,7 @@
     <string name="collection_count">"Shown by search: %1$d of %2$d"</string>
     <string name="collection_entry_id">"Local entry ID"</string>
     <string name="collection_next">"Next page"</string>
-    <string name="collection_no_results">"No entries match this search."</string>
+    <string name="collection_no_results">"No entries match this search. Try a different query."</string>
     <string name="collection_page">"Page %1$d of %2$d"</string>
     <string name="collection_peer_id">"Peer ID"</string>
     <string name="collection_previous">"Previous page"</string>
@@ -511,7 +511,7 @@
     <string name="profile_seeking_invalid">"Use a partner age from 18 to 120, the lower value first, or leave it empty."</string>
     <string name="profile_seeking_title">"Who you are looking for"</string>
     <string name="profile_share">"Share profile…"</string>
-    <string name="profile_share_empty">"No open chats to share to yet."</string>
+    <string name="profile_share_empty">"No open chats to share to yet. Start a conversation, then come back to share."</string>
     <string name="profile_shared">"Profile sent."</string>
     <string name="profile_unset">"Not published"</string>
     <string name="profile_value_career_ambition_High">"High"</string>
@@ -612,7 +612,7 @@
     <string name="remove_warning">"The key is deleted from this device, and without a backup this Peer ID cannot be restored."</string>
     <string name="remove_withdraws">"Its profile is withdrawn from search first."</string>
     <string name="rename">"Name this contact"</string>
-    <string name="rename_failed">"Could not save the name: %1$s"</string>
+    <string name="rename_failed">"Could not save the name. Your draft remains. Try again."</string>
     <string name="rename_hint">"Only you see this name. It is shared with your linked devices when they synchronize. Leave it empty to remove it."</string>
     <string name="rename_invalid">"Use up to 64 characters with no hidden symbols."</string>
     <string name="rename_label">"Private contact name"</string>
@@ -684,7 +684,7 @@
     <string name="settings_blocked_hint">"A block hides someone from your search and chats and revokes their network tokens. They are not told. Retry the revocation if it is still pending."</string>
     <string name="settings_blocked_none">"Nobody is blocked."</string>
     <string name="settings_blocked_retry">"Retry token revocation"</string>
-    <string name="settings_blocked_retry_failed">"Could not retry token revocation:"</string>
+    <string name="settings_blocked_retry_failed">"Could not repeat the block. The person remains blocked. Try again."</string>
     <string name="settings_follow_system">"Follow the system"</string>
     <string name="settings_identities">"Identities on this device"</string>
     <string name="settings_key_store">"Android Keystore"</string>

@@ -384,8 +384,7 @@ const sendLike = async (liked, call = invoke) => {
   } catch (error) {
     if (!currentView()) return;
     const code = String(error);
-    viewStatus.textContent =
-      strings[`view.like.${code}`] ?? `${strings['view.like.failed']} ${code}`;
+    viewStatus.textContent = strings[`view.like.${code}`] ?? strings['view.like.failed'];
     // A failed send can still be staged, so the stored state decides the button and says that
     // the catch-up pass will retry it.
     await call('peer_likes', { peerId: found.peerId }).then(
@@ -444,8 +443,8 @@ const sendPass = async (passed, call = invoke) => {
       );
     }
     viewStatus.textContent = strings[passed ? 'view.passed' : 'view.unpassed'];
-  } catch (error) {
-    if (currentView()) viewStatus.textContent = `${strings['view.pass.failed']} ${String(error)}`;
+  } catch {
+    if (currentView()) viewStatus.textContent = strings['view.pass.failed'];
   } finally {
     target.actionBusy = false;
     if (currentView()) for (const button of buttons) button.disabled = false;

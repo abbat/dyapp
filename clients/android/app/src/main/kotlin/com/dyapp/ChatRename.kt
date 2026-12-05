@@ -95,7 +95,7 @@ internal fun CoroutineScope.renamePeer(form: ChatForm, feed: ChatFeed, peer: Str
                 form.renameError = if (invalid) {
                     ChatStatus(R.string.rename_invalid, null)
                 } else {
-                    ChatStatus(R.string.rename_failed, it.toString())
+                    ChatStatus(R.string.rename_failed, null)
                 }
             }
         form.busy = false

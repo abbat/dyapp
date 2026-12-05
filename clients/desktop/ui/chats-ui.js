@@ -358,8 +358,8 @@ const acknowledgeDevice = async (call = invoke) => {
     await opening;
     if (deviceAckTarget === target && identityCurrent(generation) && reopened === chatOpenRequest)
       (chatInput.disabled ? domById('chat-back', HTMLButtonElement) : chatInput).focus();
-  } catch (error) {
-    if (shown()) chatsMessage('chats.newDevice.failed', String(error));
+  } catch {
+    if (shown()) chatsMessage('chats.newDevice.failed');
   } finally {
     if (deviceAckTarget === target) {
       deviceAckTarget = null;
@@ -510,8 +510,8 @@ const openChat = async (peerId, call = invoke) => {
     const rows = await call('chat_rows');
     if (!currentChat()) return;
     renderChatRows(rows);
-  } catch (error) {
-    if (currentChat()) chatsMessage('chats.failed', String(error));
+  } catch {
+    if (currentChat()) chatsMessage('chats.failed');
   }
 };
 domById('view-message', HTMLButtonElement).addEventListener('click', () => {
@@ -567,9 +567,9 @@ const muteChat = async (call = invoke) => {
   const generation = identityState.generation;
   try {
     await call('set_muted', { peerId, muted });
-  } catch (error) {
+  } catch {
     if (identityCurrent(generation) && chatState.activeChat?.peerId === peerId) {
-      chatComposeStatus.textContent = `${strings['chats.muteFailed']} ${String(error)}`;
+      chatComposeStatus.textContent = strings['chats.muteFailed'];
     }
     return;
   }
@@ -601,12 +601,12 @@ const clearChat = async (call = invoke) => {
   clearConfirm.disabled = true;
   try {
     await call('clear_chat', { peerId: target.peerId });
-  } catch (error) {
+  } catch {
     if (!currentClear()) return;
     clearBusy = false;
     clearCancel.disabled = false;
     clearConfirm.disabled = false;
-    clearError.textContent = `${strings['chats.clearFailed']} ${String(error)}`;
+    clearError.textContent = strings['chats.clearFailed'];
     clearError.hidden = false;
     return;
   }
@@ -676,7 +676,7 @@ const sendChatText = async (call = invoke) => {
       if (error === 'peerUnavailable') return strings['chats.peerUnavailable'];
       // The peer's unlike landed after this chat was drawn.
       if (String(error).endsWith('chat is closed')) return strings['chats.closedNotice'];
-      return `${strings['chats.sendFailed']} ${error}`;
+      return strings['chats.sendFailed'];
     },
     call,
   );
@@ -698,7 +698,6 @@ const editChatText = async (call = invoke) => {
   editCancel.disabled = true;
   updateEdit();
   let result;
-  let errorText = '';
   try {
     const submitted = await call('edit_chat_text', {
       peerId: target.peerId,
@@ -707,15 +706,14 @@ const editChatText = async (call = invoke) => {
       text,
     });
     result = submitted.queued === null ? 'editSent' : 'editQueued';
-  } catch (error) {
-    errorText = String(error);
+  } catch {
     result = 'failed';
   }
   if (!currentEdit()) return;
   editBusy = false;
   if (result === 'failed') {
     editCancel.disabled = false;
-    editError.textContent = `${strings['chats.editFailed']} ${errorText}`;
+    editError.textContent = strings['chats.editFailed'];
     editError.hidden = false;
     updateEdit();
     return;
@@ -742,7 +740,6 @@ const deleteChatText = async (call = invoke) => {
   deleteCancel.disabled = true;
   deleteConfirm.disabled = true;
   let result;
-  let errorText = '';
   try {
     const submitted = await call('delete_chat_text', {
       peerId: target.peerId,
@@ -750,8 +747,7 @@ const deleteChatText = async (call = invoke) => {
       messageId: target.messageId,
     });
     result = submitted.queued === null ? 'deleteSent' : 'deleteQueued';
-  } catch (error) {
-    errorText = String(error);
+  } catch {
     result = 'failed';
   }
   if (!currentDelete()) return;
@@ -759,7 +755,7 @@ const deleteChatText = async (call = invoke) => {
   if (result === 'failed') {
     deleteCancel.disabled = false;
     deleteConfirm.disabled = false;
-    deleteError.textContent = `${strings['chats.deleteFailed']} ${errorText}`;
+    deleteError.textContent = strings['chats.deleteFailed'];
     deleteError.hidden = false;
     return;
   }
@@ -772,12 +768,11 @@ const deleteChatText = async (call = invoke) => {
 deleteConfirm.addEventListener('click', () => {
   controller.chatDeleted = deleteChatText();
 });
-/** @param {string} errorText */
-const showForwardFailure = (errorText) => {
+const showForwardFailure = () => {
   forwardCancel.disabled = false;
   forwardConfirm.disabled = false;
   forwardSelect.disabled = false;
-  forwardError.textContent = `${strings['chats.forwardFailed']} ${errorText}`;
+  forwardError.textContent = strings['chats.forwardFailed'];
   forwardError.hidden = false;
 };
 /** @param {import('./chat-state.js').ForwardMessage} source */
@@ -803,18 +798,15 @@ const forwardChatText = async (call = invoke) => {
   forwardConfirm.disabled = true;
   forwardSelect.disabled = true;
   let result = 'failed';
-  let errorText = '';
   try {
     // A rejection is a pre-commit refusal; a queued result is committed and retried by the core.
     const { queued } = await chatsShareController.forwardMessage(source, targetPeerId, call);
     result = queued == null ? 'forwardSent' : 'forwardQueued';
-  } catch (error) {
-    errorText = String(error);
-  }
+  } catch {}
   if (!currentForward()) return;
   chatState.forwardBusy = false;
   if (result === 'failed') {
-    showForwardFailure(errorText);
+    showForwardFailure();
     return;
   }
   closeForward();
@@ -851,8 +843,8 @@ controller.showChats = async (call = invoke) => {
   let rows;
   try {
     rows = await call('chat_rows');
-  } catch (error) {
-    if (currentChats()) chatsMessage('chats.rowsFailed', String(error));
+  } catch {
+    if (currentChats()) chatsMessage('chats.rowsFailed');
     return;
   }
   if (!currentChats()) return;
@@ -879,7 +871,7 @@ controller.showChats = async (call = invoke) => {
     if (!currentChats()) return;
     const code = String(error);
     if (code === 'notConnected') chatsMessage('chats.notConnected');
-    else chatsMessage('chats.failed', code);
+    else chatsMessage('chats.failed');
   }
 };
 // The runtime reports each background pass: its changed-event count, or null after a failure,

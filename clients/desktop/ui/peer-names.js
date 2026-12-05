@@ -80,7 +80,7 @@ const saveRename = async (call = invoke) => {
     renameError.textContent =
       String(error) === 'invalidName'
         ? strings['chats.renameInvalid']
-        : `${strings['chats.renameFailed']} ${error}`;
+        : strings['chats.renameFailed'];
     renameError.hidden = false;
     return;
   }

@@ -408,8 +408,8 @@ controller.showNode = async (call = invoke) => {
     nodeEnabled.checked = saved.enabled;
     nodeDisk.value = String(saved.diskMb);
     nodeConnections.value = String(saved.maxConnections);
-  } catch (error) {
-    if (identityCurrent(generation)) nodeStatus('error', String(error));
+  } catch {
+    if (identityCurrent(generation)) nodeStatus('error');
   }
 };
 /** @param {{ enabled: boolean; diskMb: number; maxConnections: number; }} node */
@@ -421,8 +421,8 @@ const saveNodeSettings = (node, call = invoke) => {
     .then((result) => {
       if (identityCurrent(generation)) nodeResult(result);
     })
-    .catch((error) => {
-      if (identityCurrent(generation)) nodeStatus('error', String(error));
+    .catch(() => {
+      if (identityCurrent(generation)) nodeStatus('error');
     })
     .finally(() => {
       if (identityCurrent(generation)) nodeSave.disabled = false;
@@ -713,10 +713,10 @@ const profileFailure = (error) => {
   if (code === 'changed') {
     return showProfile().then(
       () => profileMessage('profile.changed'),
-      (failed) => profileMessage('profile.publishFailed', String(failed)),
+      () => profileMessage('profile.publishFailed'),
     );
   }
-  profileMessage('profile.publishFailed', code);
+  profileMessage('profile.publishFailed');
 };
 profileForm.addEventListener('input', () => {
   if (!profileBusy && profileStatus.dataset.statusKey !== 'profile.publishedPending')
@@ -728,8 +728,8 @@ const submitProfile = async (save = saveProfile) => {
   setProfileBusy(true);
   try {
     await save();
-  } catch (error) {
-    if (identityCurrent(generation)) profileMessage('profile.failed', String(error));
+  } catch {
+    if (identityCurrent(generation)) profileMessage('profile.failed');
   } finally {
     if (identityCurrent(generation)) setProfileBusy(false);
   }
@@ -745,8 +745,8 @@ const previewAndPublish = async (save = saveProfile) => {
   try {
     const view = await save();
     if (identityCurrent(generation) && view && !view.problem) openPublishDialog(view);
-  } catch (error) {
-    if (identityCurrent(generation)) profileMessage('profile.failed', String(error));
+  } catch {
+    if (identityCurrent(generation)) profileMessage('profile.failed');
   } finally {
     if (identityCurrent(generation)) setProfileBusy(false);
   }

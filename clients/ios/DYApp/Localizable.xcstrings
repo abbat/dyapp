@@ -678,13 +678,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No other open chats are available."
+            "value": "No other open chats are available. Close this dialog and open the destination chat first."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Других открытых переписок нет."
+            "value": "Других открытых переписок нет. Закройте это окно и сначала откройте переписку, куда хотите переслать сообщение."
           }
         }
       }
@@ -1094,13 +1094,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No conversations yet."
+            "value": "No conversations yet. Find a profile in Search and say hello."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пока нет переписок."
+            "value": "Пока нет переписок. Найдите профиль в поиске и напишите первым."
           }
         }
       }
@@ -7414,13 +7414,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not save the name: %1$@"
+            "value": "Could not save the name. Your draft remains. Try again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось сохранить имя: %1$@"
+            "value": "Не удалось сохранить имя. Введённый текст остался в поле. Попробуйте ещё раз."
           }
         }
       }
@@ -8758,13 +8758,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not retry token revocation:"
+            "value": "Could not repeat the block. The person remains blocked. Try again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось повторить отзыв токенов:"
+            "value": "Не удалось повторить блокировку. Человек остаётся заблокированным. Попробуйте ещё раз."
           }
         }
       }
@@ -8790,13 +8790,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No matching entries."
+            "value": "No matching entries. Try a different search."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Подходящих записей нет."
+            "value": "Подходящих записей нет. Попробуйте изменить запрос."
           }
         }
       }

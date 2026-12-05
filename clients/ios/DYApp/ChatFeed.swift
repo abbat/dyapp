@@ -341,7 +341,7 @@ extension ChatFeed {
         if details.contains("invalidName") {
             return ChatStatus(key: "rename.invalid", details: nil)
         }
-        return ChatStatus(key: "rename.failed", details: details)
+        return ChatStatus(key: "rename.failed", details: nil)
     }
 
     /// A failed read keeps the last names.

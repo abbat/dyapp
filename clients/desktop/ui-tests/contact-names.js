@@ -72,6 +72,17 @@
     ) {
       throw new Error('a refused name did not explain itself');
     }
+    fixture.refuse = 'CoreError: raw storage diagnostic';
+    input.value = 'Unsaved draft';
+    await saveRename(call);
+    if (
+      !dialog.open ||
+      input.value !== 'Unsaved draft' ||
+      error.textContent !== appApi.strings['chats.renameFailed'] ||
+      error.textContent.includes(fixture.refuse)
+    ) {
+      throw new Error('a failed rename exposed diagnostics or lost the draft');
+    }
     await checkRenameSaved(fixture, dialog, input);
   };
   const checkRenameSaved = async (fixture, dialog, input) => {

@@ -86,9 +86,8 @@ const openShared = async (peerId, card, call = invoke) => {
   try {
     const [found] = await withPlaces([await call('shared_profile', { peerId })]);
     if (identityCurrent(generation) && card.isConnected) openFound(found, card, call);
-  } catch (error) {
-    if (identityCurrent(generation))
-      chatComposeStatus.textContent = `${strings['chats.profileFailed']} ${String(error)}`;
+  } catch {
+    if (identityCurrent(generation)) chatComposeStatus.textContent = strings['chats.profileFailed'];
   }
 };
 /** @param {string} peerId @param {import('./ipc.js').Invoke} call */
@@ -113,13 +112,13 @@ controller.shareProfile = async (call = invoke) => {
   forwardSelect.disabled = true;
   try {
     await call('share_profile', { peerId: target.share, targetPeerId });
-  } catch (error) {
+  } catch {
     if (chatState.forwardTarget !== target || !identityCurrent(target.generation)) return;
     chatState.forwardBusy = false;
     forwardCancel.disabled = false;
     forwardConfirm.disabled = false;
     forwardSelect.disabled = false;
-    forwardError.textContent = `${strings['chats.shareFailed']} ${String(error)}`;
+    forwardError.textContent = strings['chats.shareFailed'];
     forwardError.hidden = false;
     return;
   }

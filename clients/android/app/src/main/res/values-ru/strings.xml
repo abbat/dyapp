@@ -48,7 +48,7 @@
     <string name="chat_first_notice">"Взаимности пока нет, поэтому до ответа можно отправить одно сообщение."</string>
     <string name="chat_first_wait">"Ждём ответа. Взаимная симпатия тоже откроет переписку."</string>
     <string name="chat_forward">"Переслать"</string>
-    <string name="chat_forward_empty">"Других открытых переписок нет."</string>
+    <string name="chat_forward_empty">"Других открытых переписок нет. Закройте это окно и сначала откройте переписку, куда хотите переслать сообщение."</string>
     <string name="chat_forward_failed">"Не удалось переслать сообщение."</string>
     <string name="chat_forward_load_failed">"Не удалось проверить исходное сообщение или переписки для пересылки."</string>
     <string name="chat_forward_title">"Переслать сообщение"</string>
@@ -85,7 +85,7 @@
     <string name="chats_blocked_pending">"Заблокирован на этом устройстве. Отзыв его токенов в сети ожидается."</string>
     <string name="chats_conversations">"Переписки"</string>
     <string name="chats_deleted">"Сообщение удалено"</string>
-    <string name="chats_empty">"Пока нет переписок."</string>
+    <string name="chats_empty">"Пока нет переписок. Найдите профиль в поиске и напишите первым."</string>
     <string name="chats_forwarded">"Переслано · %1$s"</string>
     <string name="chats_identity">"Показаны только чаты этой личности."</string>
     <string name="chats_liked">"Вы понравились"</string>
@@ -106,7 +106,7 @@
     <string name="collection_count">"Найдено: %1$d из %2$d"</string>
     <string name="collection_entry_id">"ID локальной записи"</string>
     <string name="collection_next">"Следующая страница"</string>
-    <string name="collection_no_results">"По этому запросу ничего не найдено."</string>
+    <string name="collection_no_results">"По этому запросу ничего не найдено. Попробуйте изменить запрос."</string>
     <string name="collection_page">"Страница %1$d из %2$d"</string>
     <string name="collection_peer_id">"Peer ID"</string>
     <string name="collection_previous">"Предыдущая страница"</string>
@@ -511,7 +511,7 @@
     <string name="profile_seeking_invalid">"Укажите возраст партнёра от 18 до 120, сначала меньшее значение, или оставьте поле пустым."</string>
     <string name="profile_seeking_title">"Кого вы ищете"</string>
     <string name="profile_share">"Поделиться анкетой…"</string>
-    <string name="profile_share_empty">"Пока нет открытых чатов для отправки."</string>
+    <string name="profile_share_empty">"Пока нет открытых переписок для отправки. Начните переписку, а затем вернитесь к отправке профиля."</string>
     <string name="profile_shared">"Анкета отправлена."</string>
     <string name="profile_unset">"Не публиковать"</string>
     <string name="profile_value_career_ambition_High">"Высокие"</string>
@@ -612,7 +612,7 @@
     <string name="remove_warning">"Ключ удаляется с этого устройства, и без резервной копии этот идентификатор узла не восстановить."</string>
     <string name="remove_withdraws">"Сначала её профиль снимается с поиска."</string>
     <string name="rename">"Назвать контакт"</string>
-    <string name="rename_failed">"Не удалось сохранить имя: %1$s"</string>
+    <string name="rename_failed">"Не удалось сохранить имя. Введённый текст остался в поле. Попробуйте ещё раз."</string>
     <string name="rename_hint">"Это имя видите только вы. Оно передаётся вашим связанным устройствам при синхронизации. Оставьте поле пустым, чтобы убрать его."</string>
     <string name="rename_invalid">"Используйте до 64 символов без скрытых знаков."</string>
     <string name="rename_label">"Личное имя контакта"</string>
@@ -684,7 +684,7 @@
     <string name="settings_blocked_hint">"Блокировка скрывает человека из вашего поиска и чатов и отзывает его сетевые токены. Человек об этом не узнает. Если отзыв ещё ожидается, повторите его."</string>
     <string name="settings_blocked_none">"Никто не заблокирован."</string>
     <string name="settings_blocked_retry">"Повторить отзыв токенов"</string>
-    <string name="settings_blocked_retry_failed">"Не удалось повторить отзыв токенов:"</string>
+    <string name="settings_blocked_retry_failed">"Не удалось повторить блокировку. Человек остаётся заблокированным. Попробуйте ещё раз."</string>
     <string name="settings_follow_system">"Как в системе"</string>
     <string name="settings_identities">"Личности на устройстве"</string>
     <string name="settings_key_store">"Хранилище ключей Android"</string>

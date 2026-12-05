@@ -88,8 +88,8 @@ const showNetwork = async (call = invoke) => {
     seeds.value = saved ? saved.seeds.join('\n') : '';
     networkName.value = saved ? saved.name : '';
     networkStatus(active ? 'network.active' : 'network.idle');
-  } catch (error) {
-    if (identityCurrent(generation)) networkStatus('network.failed', String(error));
+  } catch {
+    if (identityCurrent(generation)) networkStatus('network.failed');
   }
 };
 controller.showNetwork = showNetwork;
@@ -192,7 +192,7 @@ const check = async (call = invoke) => {
     if (['empty', 'cancelled', 'invalidNetwork'].includes(code)) {
       networkStatus(`network.${code}`, reason.join(': '));
     } else {
-      networkStatus('network.failed', String(error));
+      networkStatus('network.failed');
       showNetworkError(String(error));
     }
   } finally {
@@ -208,8 +208,8 @@ network.addEventListener('submit', (event) => {
 // Edits are kept even if the app closes before a check.
 const saveNetworkDraft = (call = invoke) => {
   const generation = identityState.generation;
-  return call('save_network_draft', { draft: draft() }).catch((error) => {
-    if (identityCurrent(generation)) networkStatus('network.failed', String(error));
+  return call('save_network_draft', { draft: draft() }).catch(() => {
+    if (identityCurrent(generation)) networkStatus('network.failed');
   });
 };
 network.addEventListener('change', () => {

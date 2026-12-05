@@ -51,7 +51,7 @@ const profilePhotoFailure = (error) => {
     photoChanged: 'profile.photoChanged',
   }[String(error)];
   if (key) profileMessage(key);
-  else profileMessage('profile.failed', String(error));
+  else profileMessage('profile.failed');
 };
 // Show the list that won; the user reviews it instead of the stale action being retried.
 /** @param {import('./ipc.js').Invoke} call @param {number} generation */

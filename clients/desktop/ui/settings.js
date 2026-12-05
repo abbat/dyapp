@@ -52,9 +52,9 @@ const retryRevocation = async (peerId, retry, call = invoke) => {
     if (identityCurrent(generation)) {
       status.textContent = strings[`settings.blocked.${result.revocation}`];
     }
-  } catch (error) {
+  } catch {
     if (identityCurrent(generation)) {
-      status.textContent = `${strings['settings.blocked.failed']} ${String(error)}`;
+      status.textContent = strings['settings.blocked.failed'];
     }
   } finally {
     if (identityCurrent(generation)) retry.disabled = false;
