@@ -2,11 +2,11 @@
 
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import tempfile
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = [
@@ -217,7 +217,9 @@ class FuzzRunner(unittest.TestCase):
             with self.subTest(failure=failure):
                 result, calls = self.run_stage("node", fail_run=failure)
                 self.assertNotEqual(result.returncode, 0)
-                self.assertEqual(len([row for row in calls if row[0] == "run"]), 1)
+                self.assertEqual(
+                    len([row for row in calls if row[0] == "run"]), 1
+                )
 
 
 if __name__ == "__main__":

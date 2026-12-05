@@ -28,6 +28,37 @@ REQUIRED_JOURNEYS = {
 }
 
 
+EPIC_JOURNEYS = {
+    "Finish iOS v0.0.1 with Android parity and shared core": (
+        "Publish a profile and receive signed readback",
+        "Find a verified profile through the local node",
+        "Open a first-message request and deliver a reply to the sender",
+    ),
+    "Bootstrap node: a working, tested network node on Linux": (),
+    "Epic: network names for independent networks": (
+        "Recover a saved network draft after restart",
+        "Find a verified profile through the local node",
+    ),
+    "First client release: core scenarios in all five apps": (
+        "Publish a profile and receive signed readback",
+        "Open a first-message request and deliver a reply to the sender",
+        "Edit and delete a sent message and observe the change on the peer",
+    ),
+    "Likes and matches as private P2P messages": (
+        "Return an incoming like and open the matched chat",
+    ),
+    "Practices D: product and UX": (),
+    "Close bootstrap test-coverage gaps found by the edge-case audit": (),
+    "Practices A: agent process and flow": (),
+    "Practices C: security assurance": (),
+    "Delete and edit messages": (
+        "Edit and delete a sent message and observe the change on the peer",
+    ),
+    "Practices B: hidden quality debt": (),
+    "Finish bootstrap v0.0.1 manuals and operator-facing design": (),
+}
+
+
 def swift_test_exists(directory: Path, suite: str, method: str) -> bool:
     declaration = r"(?m)^(?=(?:final )?class |extension )"
     owner = rf"(?:final )?(?:class|extension) {suite}\b"
@@ -103,17 +134,66 @@ def mapping_errors(table: str) -> list[str]:
     return errors
 
 
+def epic_mapping_errors(
+    epic: str, disposition: str, evidence: str
+) -> list[str]:
+    expected = EPIC_JOURNEYS.get(epic)
+    if expected is None:
+        return []
+    if not expected:
+        return (
+            []
+            if disposition == "Excluded." and evidence.strip()
+            else [f"{epic}: exclusion needs a reason"]
+        )
+    errors = []
+    if disposition != "Covered.":
+        errors.append(f"{epic}: missing coverage disposition")
+    for journey in expected:
+        if journey not in REQUIRED_JOURNEYS:
+            errors.append(f"{epic}: unknown journey {journey}")
+        elif journey not in evidence:
+            errors.append(f"{epic}: missing journey {journey}")
+    return errors
+
+
+def epic_errors(table: str) -> list[str]:
+    errors = []
+    seen: set[str] = set()
+    for row in table.splitlines()[2:]:
+        cells = [cell.strip() for cell in row.strip("|").split("|")]
+        if len(cells) != 3:
+            errors.append("Malformed release epic row")
+            continue
+        epic, disposition, evidence = cells
+        if epic in seen:
+            errors.append(f"{epic}: duplicate epic")
+        seen.add(epic)
+        errors.extend(epic_mapping_errors(epic, disposition, evidence))
+    errors.extend(
+        f"{epic}: missing epic" for epic in sorted(EPIC_JOURNEYS.keys() - seen)
+    )
+    errors.extend(
+        f"{epic}: unexpected epic"
+        for epic in sorted(seen - EPIC_JOURNEYS.keys())
+    )
+    return errors
+
+
 class ReleaseJourneys(unittest.TestCase):
     def setUp(self) -> None:
-        self.table = (
-            DOC.read_text(encoding="utf-8")
-            .split("## Release journey test map\n\n", 1)[1]
-            .split("\n\n", 1)[0]
-        )
+        document = DOC.read_text(encoding="utf-8")
+        self.table = document.split("## Release journey test map\n\n", 1)[
+            1
+        ].split("\n\n", 1)[0]
+        self.epics = document.split("## Release epic coverage\n\n", 1)[
+            1
+        ].split("\n\n", 1)[0]
 
     def test_release_journeys_reference_native_tests(self) -> None:
         self.assertGreater(len(self.table.splitlines()), 2)
         self.assertEqual(mapping_errors(self.table), [])
+        self.assertEqual(epic_errors(self.epics), [])
 
     def test_missing_journey_row_fails(self) -> None:
         table = "\n".join(
@@ -139,6 +219,29 @@ class ReleaseJourneys(unittest.TestCase):
         self.assertIn(
             f"unknown native test {helper}",
             "\n".join(mapping_errors(self.table.replace(known, helper))),
+        )
+
+    def test_missing_or_orphan_epic_fails(self) -> None:
+        rows = self.epics.splitlines()
+        missing = "\n".join(row for row in rows if "Practices B:" not in row)
+        self.assertIn("missing epic", "\n".join(epic_errors(missing)))
+        orphan = rows[-1].replace(
+            rows[-1].split("|")[1].strip(), "Orphan epic"
+        )
+        self.assertIn(
+            "Orphan epic: unexpected epic",
+            epic_errors(f"{self.epics}\n{orphan}"),
+        )
+
+    def test_exclusion_without_a_reason_fails(self) -> None:
+        row = next(
+            row for row in self.epics.splitlines() if "Practices B:" in row
+        )
+        cells = row.split("|")
+        cells[3] = " "
+        self.assertIn(
+            "exclusion needs a reason",
+            "\n".join(epic_errors(self.epics.replace(row, "|".join(cells)))),
         )
 
     def test_missing_and_orphan_mappings_fail(self) -> None:

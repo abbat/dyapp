@@ -3008,6 +3008,27 @@ smoke column.
 Bootstrap-node operation, account-free release packaging, operator manuals and repository
 practices have their own acceptance checks and do not require a client UI journey.
 
+## Release epic coverage
+
+| Release epic | Disposition | Existing journeys or exclusion reason |
+| --- | --- | --- |
+| Finish iOS v0.0.1 with Android parity and shared core | Covered. | Publish a profile and receive signed readback; Find a verified profile through the local node; Open a first-message request and deliver a reply to the sender |
+| Bootstrap node: a working, tested network node on Linux | Excluded. | Operator/node implementation has no client UI journey. |
+| Epic: network names for independent networks | Covered. | Recover a saved network draft after restart; Find a verified profile through the local node |
+| First client release: core scenarios in all five apps | Covered. | Publish a profile and receive signed readback; Open a first-message request and deliver a reply to the sender; Edit and delete a sent message and observe the change on the peer |
+| Likes and matches as private P2P messages | Covered. | Return an incoming like and open the matched chat |
+| Practices D: product and UX | Excluded. | UX practice/review process, not a separate product feature. |
+| Close bootstrap test-coverage gaps found by the edge-case audit | Excluded. | Test-coverage work is verified by its own tests, not a user journey. |
+| Practices A: agent process and flow | Excluded. | Agent process has no product UI. |
+| Practices C: security assurance | Excluded. | Security assurance has its own controls and no additional UI feature. |
+| Delete and edit messages | Covered. | Edit and delete a sent message and observe the change on the peer |
+| Practices B: hidden quality debt | Excluded. | Quality-debt work has no product UI. |
+| Finish bootstrap v0.0.1 manuals and operator-facing design | Excluded. | Operator manuals and documentation have no client UI journey. |
+
+The checker rejects a missing, duplicate or unknown epic, a missing mapped journey and an exclusion
+without a reason. These are classifications of existing release scope, not permission to add an
+epic without updating this inventory.
+
 ## Native CI suites (iOS, macOS, Windows)
 
 `LaunchTests.testLanguageOpensSystemSettings` hands off to iOS Settings, selects Russian in the
