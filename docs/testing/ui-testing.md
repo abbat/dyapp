@@ -3010,8 +3010,10 @@ practices have their own acceptance checks and do not require a client UI journe
 
 ## Native CI suites (iOS, macOS, Windows)
 
-`LaunchTests.testLanguageOpensSystemSettings` checks that the Language action hands off to iOS
-Settings. Verification of a change made in the system language picker requires a separate run.
+`LaunchTests.testLanguageOpensSystemSettings` hands off to iOS Settings, selects Russian in the
+real system picker, relaunches DYApp and checks the localized Settings title. It then restores
+English in the system picker so later tests keep their locale. App lock is explicitly disabled in
+this journey; lock-screen behavior is not claimed by this test.
 
 Profile UI tests scroll to the recovery owner row at enlarged text and use the readback element’s
 visible geometry for text assertions, since a static label may have no activation point. The network

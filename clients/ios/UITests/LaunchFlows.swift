@@ -54,6 +54,31 @@ extension LaunchTests {
 
         let systemSettings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
         XCTAssertTrue(systemSettings.wait(for: .runningForeground, timeout: 15))
+        selectSystemLanguage(
+            "\u{0420}\u{0443}\u{0441}\u{0441}\u{043A}\u{0438}\u{0439}", in: systemSettings)
+
+        app.activate()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.buttons["settings-open"].waitForExistence(timeout: 10))
+        app.buttons["settings-open"].tap()
+        let russianTitle =
+            "\u{041D}\u{0430}\u{0441}\u{0442}\u{0440}\u{043E}\u{0439}\u{043A}\u{0438}"
+        XCTAssertTrue(
+            app.navigationBars[russianTitle].waitForExistence(timeout: 15), app.debugDescription)
+
+        app.terminate()
+        systemSettings.activate()
+        selectSystemLanguage("English", in: systemSettings)
+    }
+
+    private func selectSystemLanguage(_ choice: String, in settings: XCUIApplication) {
+        let language = settings.descendants(matching: .any)["Language"]
+        if language.exists { language.tap() }
+        let option = settings.descendants(matching: .any)[choice]
+        XCTAssertTrue(option.waitForExistence(timeout: 15), settings.debugDescription)
+        option.tap()
     }
 
     func testAppearancePersistsAcrossRelaunchInEnglish() {
