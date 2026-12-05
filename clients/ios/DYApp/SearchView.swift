@@ -94,8 +94,9 @@ struct SearchView: View {
 
         case let .failed(key, details):
             Text(LocalizedStringKey(key)).accessibilityIdentifier("search-status")
-            Text(verbatim: details).font(.caption).textSelection(.enabled)
-                .accessibilityIdentifier("search-failures")
+            if !details.isEmpty {
+                DiagnosticDetails(text: details, identifier: "search-failures")
+            }
             if !searchFixTheFields.contains(key) {
                 if let openNetwork {
                     Button("search.openNetwork", action: openNetwork)

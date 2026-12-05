@@ -96,8 +96,7 @@ struct ProfileActionStatus: View {
                 #endif
 
             if let details = status.details {
-                Text(verbatim: details).font(.caption).textSelection(.enabled)
-                    .accessibilityIdentifier("view-details")
+                DiagnosticDetails(text: details, identifier: "view-details")
             }
         }
     }

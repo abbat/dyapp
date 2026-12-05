@@ -73,8 +73,9 @@ struct FoundProfileView: View {
             Text("view.loading").accessibilityIdentifier("view-load")
         } else if let failure = page.loadFailure {
             Text(LocalizedStringKey(failure.key)).accessibilityIdentifier("view-load")
-            Text(verbatim: failure.details ?? "").font(.caption).textSelection(.enabled)
-                .accessibilityIdentifier("view-load-details")
+            if let details = failure.details, !details.isEmpty {
+                DiagnosticDetails(text: details, identifier: "view-load-details")
+            }
             retryButton
         } else if page.searched {
             Text("view.notFound").accessibilityIdentifier("view-load")

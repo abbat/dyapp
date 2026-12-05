@@ -431,7 +431,7 @@ private struct PeopleSection: View {
                 Group {
                     Text(LocalizedStringKey(status.key))
                     if let details = status.details {
-                        Text(verbatim: details).textSelection(.enabled)
+                        DiagnosticDetails(text: details, identifier: "\(tag)-revoke-details")
                     }
                 }
                 .font(.caption)

@@ -211,8 +211,7 @@ struct ChatView: View {
             Text(LocalizedStringKey(status.key)).font(.caption).accessibilityIdentifier(
                 "chat-status")
             if let details = status.details {
-                Text(verbatim: details).font(.caption).textSelection(.enabled)
-                    .accessibilityIdentifier("chat-details")
+                DiagnosticDetails(text: details, identifier: "chat-details")
             }
         }
         if chatComposerPolicy(state: history?.state, text: composer.draft).tooLong {

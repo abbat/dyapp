@@ -1,5 +1,17 @@
 import SwiftUI
 
+struct DiagnosticDetails: View {
+    let text: String
+    let identifier: String
+
+    var body: some View {
+        DisclosureGroup("details") {
+            Text(verbatim: text).font(.caption).textSelection(.enabled)
+                .accessibilityIdentifier(identifier)
+        }
+    }
+}
+
 @MainActor
 struct ClientDiagnostics: View {
     private struct Snapshot: Sendable {

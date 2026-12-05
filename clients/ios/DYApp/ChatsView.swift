@@ -181,8 +181,8 @@ private struct LikedList: View {
             case let .failure(error):
                 Text(LocalizedStringKey(profileLoadKey(error))).accessibilityIdentifier(
                     "chats-liked-status")
-                Text(verbatim: String(describing: error)).font(.caption).textSelection(.enabled)
-                    .accessibilityIdentifier("chats-liked-details")
+                DiagnosticDetails(
+                    text: String(describing: error), identifier: "chats-liked-details")
             }
         } else {
             Text("view.loading").font(.caption)
