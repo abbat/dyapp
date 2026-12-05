@@ -29,7 +29,7 @@
     if (
       !appBindings.editDialog.open ||
       appBindings.editInput.value !== 'keep draft' ||
-      !appBindings.editError.textContent.includes('diskFailed')
+      appBindings.editError.textContent !== appApi.strings['chats.editFailed']
     ) {
       throw new Error('unstaged Edit lost its draft');
     }
@@ -178,7 +178,7 @@
   const assertChatDeleteUnstagedDeleteHidOwnText = () => {
     if (
       !appBindings.deleteDialog.open ||
-      !appBindings.deleteError.textContent.includes('diskFailed') ||
+      appBindings.deleteError.textContent !== appApi.strings['chats.deleteFailed'] ||
       !appBindings.chatMessages.textContent.includes('second')
     ) {
       throw new Error('unstaged Delete hid own text');
@@ -738,7 +738,7 @@
     await appBindings.forwardChatText(call);
     if (
       !appBindings.forwardDialog.open ||
-      !appBindings.forwardError.textContent.includes('diskFailed')
+      appBindings.forwardError.textContent !== appApi.strings['chats.forwardFailed']
     ) {
       throw new Error('unstaged Forward closed the target picker');
     }

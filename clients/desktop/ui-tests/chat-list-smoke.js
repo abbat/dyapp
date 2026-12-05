@@ -375,7 +375,7 @@
   const assertClearChatFailedClearLostChat = () => {
     if (
       !appBindings.clearDialog.open ||
-      !appBindings.clearError.textContent.includes('diskFailed') ||
+      appBindings.clearError.textContent !== appApi.strings['chats.clearFailed'] ||
       !appBindings.chatMessages.textContent.includes('private')
     )
       throw new Error('failed Clear lost chat');
