@@ -144,9 +144,9 @@ impl PeerRateLimiter {
         if limiter.available < units.get() {
             return false;
         }
-        limiter.available -= units.get();
+        limiter.available = limiter.available.saturating_sub(units.get());
         if was_full {
-            limiter.refill = now + refill_period(rate);
+            limiter.refill = now.checked_add(refill_period(rate.get())).unwrap_or(now);
         }
         true
     }
@@ -188,8 +188,8 @@ impl Drop for PeerRateLimiter {
     }
 }
 
-fn refill_period(rate: NonZeroU32) -> Duration {
-    Duration::from_nanos(1_000_000_000u64.div_ceil(u64::from(rate.get())))
+fn refill_period(rate: u32) -> Duration {
+    Duration::from_nanos(1_000_000_000u64.div_ceil(u64::from(rate.max(1))))
 }
 
 fn refill(bucket: &mut Bucket, rate: u32, now: Instant) {
@@ -198,24 +198,31 @@ fn refill(bucket: &mut Bucket, rate: u32, now: Instant) {
         bucket.refill = now;
         return;
     }
-    let period = refill_period(NonZeroU32::new(rate).expect("a charged rate is nonzero"));
+    let period = refill_period(rate);
     if now < bucket.refill {
         return;
     }
-    let missing = rate - bucket.available;
+    let missing = rate.saturating_sub(bucket.available);
     let gained = u32::try_from(
-        (now.saturating_duration_since(bucket.refill).as_nanos() / period.as_nanos() + 1)
+        now.saturating_duration_since(bucket.refill)
+            .as_nanos()
+            .checked_div(period.as_nanos())
+            .unwrap_or(0)
+            .saturating_add(1)
             .min(u128::from(missing)),
     )
     .unwrap_or(missing);
     if gained == 0 {
         return;
     }
-    bucket.available += gained;
+    bucket.available = bucket.available.saturating_add(gained);
     bucket.refill = if bucket.available == rate {
         now
     } else {
-        bucket.refill + period * gained
+        bucket
+            .refill
+            .checked_add(period.saturating_mul(gained))
+            .unwrap_or(now)
     };
 }
 

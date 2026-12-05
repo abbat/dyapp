@@ -101,7 +101,7 @@ impl Persistence {
 
 pub(crate) struct AbuseStore {
     db: Mutex<rusqlite::Connection>,
-    hash_key: [u8; 32],
+    hash_key: Hmac<Sha256>,
 }
 
 impl AbuseStore {
@@ -130,6 +130,8 @@ impl AbuseStore {
                 key
             }
         };
+        let hash_key = <Hmac<Sha256> as Mac>::new_from_slice(&hash_key)
+            .map_err(|_| storage_error("abuse.db has an invalid bucket hash key"))?;
         Ok(Arc::new(Self { db, hash_key }))
     }
 
@@ -141,8 +143,7 @@ impl AbuseStore {
     }
 
     fn hash(&self, key: &str) -> [u8; 32] {
-        let mut mac = <Hmac<Sha256> as Mac>::new_from_slice(&self.hash_key)
-            .expect("HMAC-SHA256 accepts a 32-byte key");
+        let mut mac = self.hash_key.clone();
         mac.update(key.as_bytes());
         mac.finalize().into_bytes().into()
     }

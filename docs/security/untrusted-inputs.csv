@@ -104,6 +104,7 @@ prost,rust/client/src/tokens.rs#check,allow-list,rust/client/src/tokens.rs#check
 prost,rust/client/src/tokens.rs#epoch,allow-list,rust/client/src/tokens.rs#epoch
 prost,rust/client/src/updates/storage.rs#read_snapshot,allow-list,rust/client/src/updates/storage.rs#read_snapshot
 prost,rust/ffi/src/chats/creation.rs#from_keys,allow-list,rust/ffi/src/chats/creation.rs#from_keys
+prost,rust/ffi/src/chats/publication.rs#publish_added_device_for_ui,allow-list,rust/ffi/src/chats/publication.rs#publish_added_device_for_ui
 prost,rust/ffi/src/mls.rs#verified,allow-list,rust/ffi/src/mls.rs#verified
 prost,rust/messaging/src/mls.rs#certified,allow-list,rust/messaging/src/mls.rs#certified
 prost,rust/messaging/src/mls.rs#device_key,allow-list,rust/messaging/src/mls.rs#device_key

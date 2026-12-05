@@ -2,6 +2,7 @@
 //! jumps that leave monotonic time where it was, and replica age against the profile TTL.
 use super::*;
 use crate::clock::Manual;
+use std::time::Duration;
 
 const T: u64 = 1_800_000_000;
 
