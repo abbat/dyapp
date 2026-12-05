@@ -57,7 +57,9 @@ let second = format!("DELETE FROM `b` WHERE `id` = {id}");"""
 
     def test_many_adjacent_comments_are_consumed_once(self) -> None:
         prefix = "/* comment */" * 100
-        self.assertEqual(CHECK.findings(PATH, f'format!(r#"{prefix} prose"#)'), [])
+        self.assertEqual(
+            CHECK.findings(PATH, f'format!(r#"{prefix} prose"#)'), []
+        )
         self.assertEqual(
             len(CHECK.findings(PATH, f'format!(r#"{prefix} SELECT 1"#)')), 1
         )

@@ -850,7 +850,8 @@ resolve the shared fixture.
 `NativeStickerPackUiTests` requests a real peer’s pack from the production chat,
 expires the sender’s attachment on the isolated emulator node before opening the chat, observes
 fallback and waiting before processing the request as the sender, and resends from the saved
-sticker picker. The test checks the
+sticker picker. Its manual load invokes the production application-click action on an idle UI,
+so automatic image completion cannot retire the touch target before injection. The test checks the
 received pack ID and frame digest on the other peer. `NativeStickerExchangeTests` reuses its real peer pair for own deletion, foreign and
 duplicate refusal, remote removal after native receive completion, and retained original sticker/packs.
 `StickerDeletePresentationTests` controls Cancel/reopen tokens, duplicate admission, precommit refusal

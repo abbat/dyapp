@@ -8,6 +8,7 @@ from typing import TextIO
 import unittest
 from unittest.mock import patch
 from uuid import NAMESPACE_OID, uuid5
+import apple_test_logs as LOGS
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -253,9 +254,9 @@ class IosEvidence(unittest.TestCase):
                 "Timed out while acquiring background assertion.\n"
             )
             with (
-                patch.object(APPLE, "keep_launch_failure_log"),
+                patch.object(LOGS, "keep_launch_failure_log"),
                 patch.object(
-                    APPLE,
+                    LOGS,
                     "run",
                     side_effect=[RuntimeError("launch"), None, None, None],
                 ) as invoke,
@@ -293,7 +294,7 @@ class IosEvidence(unittest.TestCase):
             )
             with (
                 patch.object(
-                    APPLE, "run", side_effect=RuntimeError("tests")
+                    LOGS, "run", side_effect=RuntimeError("tests")
                 ) as invoke,
                 self.assertRaisesRegex(RuntimeError, "tests"),
             ):
@@ -320,9 +321,9 @@ class IosEvidence(unittest.TestCase):
                 "Timed out while acquiring background assertion.\n"
             )
             with (
-                patch.object(APPLE, "keep_launch_failure_log"),
+                patch.object(LOGS, "keep_launch_failure_log"),
                 patch.object(
-                    APPLE,
+                    LOGS,
                     "run",
                     side_effect=[
                         RuntimeError("first"),
@@ -362,13 +363,13 @@ class IosEvidence(unittest.TestCase):
         export.assert_called_once_with(reports / "attachments", bundle)
 
     def test_xctest_budget_accounts_for_job_preparation(self) -> None:
-        self.assertEqual(APPLE.xctest_timeout(None, 100), 3600)
-        self.assertEqual(APPLE.xctest_timeout("6500", 100), 3600)
-        self.assertEqual(APPLE.xctest_timeout("5000", 1500), 3500)
+        self.assertEqual(LOGS.xctest_timeout(None, 100), 3600)
+        self.assertEqual(LOGS.xctest_timeout("6500", 100), 3600)
+        self.assertEqual(LOGS.xctest_timeout("5000", 1500), 3500)
         with self.assertRaisesRegex(
             RuntimeError, "exhausted the XCTest budget"
         ):
-            APPLE.xctest_timeout("5000", 5000)
+            LOGS.xctest_timeout("5000", 5000)
 
     def test_failure_summary_timeout_returns_a_diagnostic(self) -> None:
         with patch.object(

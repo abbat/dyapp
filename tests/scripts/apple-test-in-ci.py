@@ -20,43 +20,10 @@ import time
 from apple_test_logs import (
     keep_launch_failure_log,
     keep_log,
-    only_launch_assertion_failures,
+    run,
+    run_apple_tests,
 )
 from sticker_media_fixture import sticker_expiry_endpoint
-
-
-def run(
-    arguments: "typing.Sequence[str]",
-    log: "Path",
-    env: "typing.Mapping[str, str] | None" = None,
-    timeout: "float | None" = None,
-) -> None:
-    try:
-        with log.open("w") as output:
-            result = subprocess.run(
-                arguments,
-                stdout=output,
-                stderr=subprocess.STDOUT,
-                check=False,
-                env=env,
-                timeout=timeout,
-            )
-    except subprocess.TimeoutExpired as error:
-        raise RuntimeError(
-            f"Command timed out after {timeout}s: {arguments}\n{log_tail(log)}"
-        ) from error
-    if result.returncode:
-        # The check wrapper shows only this error, so it carries the log tail.
-        raise RuntimeError(
-            f"Command failed ({result.returncode}): {arguments}\n"
-            f"{log_tail(log)}"
-        )
-
-
-def log_tail(log: Path) -> str:
-    with log.open("rb") as output:
-        output.seek(max(0, log.stat().st_size - 4096))
-        return output.read().decode(errors="replace")
 
 
 def build_local_node(reports: Path) -> None:
@@ -591,55 +558,6 @@ def read_failed_test_summary(bundle: Path, reports: Path) -> list[str]:
         f"{str(issue.get('failureText'))[:600]}"
         for issue in issues[:10]
     ]
-
-
-def xctest_timeout(deadline: str | None, now: float) -> float:
-    limit = 60 * 60
-    remaining = limit if deadline is None else min(limit, int(deadline) - now)
-    if remaining <= 0:
-        raise RuntimeError("iOS CI preparation exhausted the XCTest budget")
-    return remaining
-
-
-def run_apple_tests(
-    command: typing.Sequence[str],
-    reports: Path,
-    result_bundle: Path,
-    simulator: str | None,
-    deadline: str | None,
-    recover: bool,
-) -> None:
-    test_log = reports / "tests.log"
-    try:
-        run(command, test_log, timeout=xctest_timeout(deadline, time.time()))
-    except RuntimeError:
-        if (
-            not recover
-            or simulator is None
-            or not only_launch_assertion_failures(test_log)
-        ):
-            raise
-        keep_launch_failure_log(reports, simulator)
-        first = reports / "launch-recovery"
-        first.mkdir()
-        for path in (
-            test_log,
-            result_bundle,
-            reports / "launch-assertion.log",
-        ):
-            if path.exists():
-                shutil.move(str(path), str(first / path.name))
-        run(
-            ["xcrun", "simctl", "shutdown", simulator],
-            first / "shutdown.log",
-            timeout=30,
-        )
-        run(
-            ["xcrun", "simctl", "bootstatus", simulator, "-b"],
-            first / "boot.log",
-            timeout=180,
-        )
-        run(command, test_log, timeout=xctest_timeout(deadline, time.time()))
 
 
 def verify_results(reports: Path, result_bundle: Path, isolated: bool) -> None:
