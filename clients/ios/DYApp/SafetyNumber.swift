@@ -176,7 +176,7 @@ struct SafetyNumberSheet: View {
 }
 
 #if os(iOS)
-    func safetyCopyOptions(now: Date) -> UIPasteboard.Options {
+    func safetyCopyOptions(now: Date) -> [UIPasteboard.OptionsKey: Any] {
         [.localOnly: true, .expirationDate: now.addingTimeInterval(60)]
     }
 

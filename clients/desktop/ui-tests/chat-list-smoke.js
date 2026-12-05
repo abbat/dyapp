@@ -65,7 +65,7 @@
   const assertChatProjectionFailedSendLostTheUnstagedDraft = () => {
     if (
       appBindings.chatInput.value !== 'keep draft' ||
-      !appBindings.chatComposeStatus.textContent.includes('notConnected')
+      appBindings.chatComposeStatus.textContent !== appApi.strings['chats.sendFailed']
     ) {
       throw new Error('failed send lost the unstaged draft');
     }

@@ -362,7 +362,9 @@ each check; `security.yml` similarly runs `cargo audit --file` for every tracked
 - **bans**: `openssl` and `openssl-sys` are denied; a second version of a crate fails unless
   `[bans] skip` lists that older version with the dependency that keeps it. cargo-deny warns about
   a skip that no longer matches; remove it then.
-- **sources**: crates.io only; an unknown registry or git source fails.
+- **sources** allow crates.io and the exact Git URLs listed in `deny.toml`.
+  Git dependencies require an immutable revision. The pinned `quircs` revision
+  supplies the decoder fix used by the safety QR test fixtures.
 
 The shared client pins `url` to 2.5.9, which avoids recursive origin resolution for nested
 `blob:` URLs (RUSTSEC-2026-0592). Keep this security update in the root, fuzz and all three

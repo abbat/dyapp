@@ -187,4 +187,8 @@ unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
 # Exact reviewed upstream JPEG fix; Cargo manifests pin its immutable revision.
 required-git-spec = "rev"
-allow-git = ["https://github.com/etemesi254/zune-image"]
+allow-git = [
+    "https://github.com/etemesi254/zune-image",
+    # QR decoder fix used by the safety QR test fixtures.
+    "https://github.com/legoushka/quircs",
+]
