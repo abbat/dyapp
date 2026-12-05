@@ -232,6 +232,10 @@ Keychain-backed identity reopening across two independent registries. The publis
 also checks both live device lists, confirmed revocation, and removal of the linked slot and its
 Keychain wrapping key while both original slots remain readable. A separate native test checks
 that the revocation probe without an active network preserves the identity slot and its wrapping key.
+`DeviceLinkUITests.testReceiveInstallListsAndRevokesTheOtherDevice` drives the production receiver,
+installation receipt, Continue action, linked-device list and Disconnect confirmation. Its DEBUG-only
+auto-approval uses a second real registry, a published owner and the same local node; it does not
+inject an installation or revocation result.
 `ChatDraftBoundsTests` checks the exact multibyte message limit, rejection of oversized input and
 restoration of the last valid draft through the production Compose state saver. The native forwarding
 journey also rejects an oversized edit and checks the retained draft after recreating

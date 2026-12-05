@@ -222,7 +222,16 @@ struct LinkReceiveSection: View {
                 return
             }
             busy = false
-            if case let .success(value) = result { invitation = value } else { failed = true }
+            if case let .success(value) = result {
+                invitation = value
+                #if IOS_UI_FIXTURES
+                    if ProcessInfo.processInfo.arguments.contains("--ui-test-link-auto-approve") {
+                        failed = !autoApproveLinkForUI(value.code)
+                    }
+                #endif
+            } else {
+                failed = true
+            }
         }
     }
 
