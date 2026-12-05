@@ -256,31 +256,6 @@ final class SearchUITests: XCTestCase {
         app.terminate()
     }
 
-    /// Continue opens the profile form over the start screen, so step back to the search link.
-    private func openSearch(_ app: XCUIApplication) {
-        if app.descendants(matching: .any)["profile-field-gender"].waitForExistence(timeout: 10) {
-            app.navigationBars.buttons.element(boundBy: 0).tap()
-        }
-        let link = app.buttons["search-open"]
-        XCTAssertTrue(link.waitForExistence(timeout: 10), app.debugDescription)
-        link.tap()
-        XCTAssertTrue(reveal(app.buttons["run-search"], in: app).exists, app.debugDescription)
-    }
-
-    /// Tap Search and wait for its finished status; a failed check is reported by the caller.
-    private func run(_ app: XCUIApplication, expecting expected: String? = nil) {
-        reveal(app.buttons["run-search"], in: app).tap()
-        let status = reveal(app.descendants(matching: .any)["search-status"], in: app)
-        let finished =
-            expected.map { NSPredicate(format: "label == %@", $0) }
-            ?? NSPredicate(
-                format: "NOT (label CONTAINS %@) AND NOT (label CONTAINS %@)", idle, loading)
-        XCTAssertEqual(
-            XCTWaiter.wait(
-                for: [XCTNSPredicateExpectation(predicate: finished, object: status)],
-                timeout: 60), .completed, app.debugDescription)
-    }
-
     private func statusText(_ app: XCUIApplication) -> String {
         reveal(app.descendants(matching: .any)["search-status"], in: app, above: true).label
     }
@@ -292,51 +267,5 @@ final class SearchUITests: XCTestCase {
         // An empty field reports its placeholder, and deleting past the start does nothing.
         let old = field.value as? String ?? ""
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count) + text)
-    }
-
-    /// The row's centre is its label; newer iOS nests the tappable switch inside the row, older
-    /// iOS has none and the switch sits at the trailing edge.
-    private func connectLocalNode(_ app: XCUIApplication) {
-        openNetwork(app)
-        XCTAssertEqual(
-            XCTWaiter.wait(
-                for: [
-                    XCTNSPredicateExpectation(
-                        predicate: NSPredicate(format: "enabled == true"),
-                        object: app.buttons["network-save"]
-                    )
-                ], timeout: 10), .completed)
-        let rows = app.textViews["network-bootstrap"]
-        rows.tap()
-        typeSlowly("127.0.0.1:33445", into: rows)
-        reveal(app.buttons["network-check"], in: app).tap()
-        // Reveal Continue only after the check answers: its rows move Continue while they appear.
-        let status = reveal(app.staticTexts["network-check-status"], in: app)
-        XCTAssertEqual(
-            XCTWaiter.wait(
-                for: [
-                    XCTNSPredicateExpectation(
-                        predicate: NSPredicate(
-                            format: "label CONTAINS %@", "compatible node answered"),
-                        object: status
-                    )
-                ], timeout: 30), .completed)
-        let next = reveal(app.buttons["network-continue"], in: app)
-        XCTAssertTrue(next.isEnabled)
-        next.tap()
-    }
-
-    private func createIdentity(_ app: XCUIApplication) {
-        let create = app.buttons["identity-create"]
-        XCTAssertTrue(create.waitForExistence(timeout: 10), app.debugDescription)
-        if create.exists { create.tap() }
-    }
-
-    private func openNetwork(_ app: XCUIApplication) {
-        if app.buttons["network-save"].waitForExistence(timeout: 10) { return }
-        let link = app.buttons["network-edit"]
-        XCTAssertTrue(link.waitForExistence(timeout: 10), app.debugDescription)
-        link.tap()
-        XCTAssertTrue(app.buttons["network-save"].waitForExistence(timeout: 10))
     }
 }

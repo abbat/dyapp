@@ -73,6 +73,10 @@ before continuing its existing pass/unpass/match journey. Every transition waits
 or state readiness. The DEBUG peer creates a fresh identity on each process start, so this UI journey
 does not relaunch it as if it were a stable counterpart; persistence is checked separately by native
 session reopening. Actual own-device sync and rendered EN/RU/enlarged acceptance remain separate.
+`LocalCollectionUITests.testSavedCollectionSearchesTheCompletePeerID` saves a real result, searches
+the local collection by its complete Peer ID, checks the empty state and Refresh, then opens the
+unchanged target. The `dyapp-ffi` pager regression covers 32/33-row boundaries, full-target/local-name
+matching, query reset and stale-cursor clamping through the actual exported DTOs.
 `ContactNoteStateTests` controls private-note completions without clocks: unknown/read-failed stays
 noneditable, failed save/clear retains the text, submission freezes its exact value, and late reads
 or another opening's results cannot overwrite the current draft. This presentation model delegates

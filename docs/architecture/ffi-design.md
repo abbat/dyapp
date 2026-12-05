@@ -72,7 +72,8 @@ normalized query; changing it resets the page, and refresh/removal clamps stale 
 results have one empty page. This pure projection performs no reads, network access or authorization;
 callers must bind the input snapshot, cursor, completions and actions to the current authenticated
 collection opening. Android identity/blocked/passed Settings lists use this projection off the UI
-thread, reset input/navigation on owner replacement and retain known native rows after a refresh
+thread. iOS applies the same pure projection to identity, device, blocked/passed and saved-profile
+lists. Both reset input/navigation on owner replacement and retain known native rows after a refresh
 failure. Identity rows map unchanged slot IDs back to their inventoried removal candidates; paging
 never selects a candidate. Native screen acceptance remains separate.
 

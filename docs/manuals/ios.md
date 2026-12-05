@@ -112,7 +112,9 @@ sender's name and the message, which show only while Show Previews in iOS Settin
 says when iOS blocks notices, with **Allow** to ask or to open iOS Settings. It then holds
 **Send read receipts** and the **Blocked people** and
 **Passed people** lists: each row undoes the block or the pass, and a blocked row can retry a
-pending token revocation.
+pending token revocation. Identity, device, blocked/passed and saved-profile lists search complete
+local IDs and cached names, show at most 32 rows per page and offer Refresh. A failed read preserves
+known rows.
 **Updates** shows the check interval, the last check and that updates for this platform are not
 published yet; its controls stay disabled and it sends no request.
 **Create another identity** makes a separate Peer ID only after you tap it. **Switch to this

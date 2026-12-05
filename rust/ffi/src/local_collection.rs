@@ -92,3 +92,52 @@ pub fn local_collection_page(
         next: page.next.map(Into::into),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn entries() -> Vec<LocalCollectionEntry> {
+        (0..70)
+            .map(|index| LocalCollectionEntry {
+                target: format!("peer-{index:03}-complete-target"),
+                label: if index == 69 {
+                    "Robin".into()
+                } else {
+                    String::new()
+                },
+            })
+            .collect()
+    }
+
+    #[test]
+    fn ffi_pages_keep_full_targets_and_clamp_refresh_cursors() {
+        let first = local_collection_page(entries(), String::new(), None);
+        assert_eq!(first.entries.len(), 32);
+        assert_eq!(first.total, 70);
+        assert_eq!(first.pages, 3);
+        let second = local_collection_page(entries(), String::new(), first.next);
+        assert_eq!(second.number, 2);
+        let third = local_collection_page(entries(), String::new(), second.next);
+        assert_eq!(third.entries.len(), 6);
+        assert_eq!(third.entries[0].target, "peer-064-complete-target");
+        let mut shortened = entries();
+        shortened.truncate(33);
+        let clamped = local_collection_page(
+            shortened,
+            String::new(),
+            Some(LocalCollectionCursor {
+                query: String::new(),
+                offset: 64,
+            }),
+        );
+        assert_eq!(clamped.number, 2);
+        assert_eq!(clamped.entries.len(), 1);
+        assert_eq!(clamped.entries[0].target, "peer-032-complete-target");
+
+        let found = local_collection_page(entries(), "robin".into(), third.next);
+        assert_eq!(found.matched, 1);
+        assert_eq!(found.number, 1);
+        assert_eq!(found.entries[0].target, "peer-069-complete-target");
+    }
+}

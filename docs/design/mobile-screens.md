@@ -493,6 +493,11 @@ below the identifier so enlarged labels cannot consume its width. Identity remov
 inventoried raw slot target and existing confirmation/active-selection behavior. Native
 runtime/visual acceptance remains separate.
 
+iOS identity, device, blocked/passed and saved-profile collections use the same common-core
+32-row search/paging projection. Search covers complete local IDs and cached local names; every
+opening owns its query and cursor, refresh rereads native state, and failed reads preserve known
+rows. Paging never replaces an action target with its shortened display label.
+
 Native Android Settings uses the six-category hub. Detailed panes hide the shell bars and provide
 UI/system Back: identity collection returns to Account, blocked/passed return to Privacy, and
 categories return to the hub. Appearance, receipts, notices, photo download modes, identities,
