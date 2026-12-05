@@ -17,9 +17,12 @@ final class UpdatesSectionTests: XCTestCase {
         let settings = app.buttons["settings-open"]
         XCTAssertTrue(settings.waitForExistence(timeout: 10), app.debugDescription)
         settings.tap()
+        openSettingsCategory("settings-account", in: app)
         let check = app.buttons["update-check"]
         XCTAssertTrue(
             app.buttons["settings-network"].waitForExistence(timeout: 10), app.debugDescription)
+        app.navigationBars.buttons.firstMatch.tap()
+        openSettingsCategory("settings-about", in: app)
         reveal(check, in: app)
         XCTAssertTrue(check.exists, app.debugDescription)
         XCTAssertFalse(check.isEnabled)

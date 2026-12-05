@@ -3147,6 +3147,10 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   simulator with bounded commands and repeats the same selection once. The first log, result bundle
   and RunningBoard diagnostics remain in `launch-recovery/`; any other test failure disables this
   infrastructure recovery.
+- `testSettingsHubSeparatesEveryCategoryFromIdentityData` checks all six native category links,
+  rejects identity/destructive controls in the root and opens a characteristic control in every
+  detail pane. Existing settings journeys navigate to their production category first; blocked
+  people open their count-bearing Privacy link, and sticker removal runs in the chat picker.
 - iOS identity settings show the registry inventory when the selected key is unreadable, provided
   the inventory itself loads. If the removal review or visibility read fails, removal stays disabled.
 - iOS invitation completion updates only the opening that admitted it. Leaving the screen or

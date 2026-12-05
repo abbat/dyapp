@@ -86,6 +86,8 @@ struct MailNoticeSection: View {
             }
             #if os(macOS)
                 .pickerStyle(.radioGroup)
+            #else
+                .pickerStyle(.inline)
             #endif
             .disabled(on != true)
             .accessibilityIdentifier("notice-content")

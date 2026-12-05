@@ -441,7 +441,7 @@ extension ContentView {
     {
         var view = IdentitySettingsView(
             candidate: candidate, peerId: peerId, feed: activeNetwork == .ready ? chats : nil,
-            identities: identities)
+            identities: identities, category: nil)
         view.openNetwork = openNetwork
         return view
     }

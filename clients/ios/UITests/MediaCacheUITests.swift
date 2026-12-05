@@ -70,7 +70,7 @@ extension ChatsUITests {
             app.navigationBars.buttons.firstMatch.tap()
         }
         defer { app.terminate() }
-        openMediaCacheSettings(app)
+        openMediaCacheSettings(app, category: "settings-about")
 
         let refresh = reveal(app.buttons["diagnostics-refresh"], in: app, fullyVisible: true)
         guard ready(refresh) else { return }
@@ -248,9 +248,12 @@ extension ChatsUITests {
         guard ready(clear) else { return }
     }
 
-    private func openMediaCacheSettings(_ app: XCUIApplication) {
+    private func openMediaCacheSettings(
+        _ app: XCUIApplication, category: String = "settings-photos"
+    ) {
         let settings = reveal(app.buttons["settings-open"], in: app, fullyVisible: true)
         guard ready(settings) else { return }
         settings.tap()
+        openSettingsCategory(category, in: app)
     }
 }

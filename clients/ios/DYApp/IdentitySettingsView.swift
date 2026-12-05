@@ -14,7 +14,7 @@ import SwiftUI
                             .accessibilityIdentifier("appearance-\(choice.rawValue)")
                     }
                 }
-                .pickerStyle(.menu)
+                .pickerStyle(.inline)
                 .accessibilityValue(Text(appearance.label))
                 .accessibilityIdentifier("settings-appearance")
 
@@ -41,6 +41,7 @@ struct IdentitySettingsView: View {
     @ObservedObject var identities: IdentitySession
     /// Replaces the network link where the start screen owns that navigation.
     var openNetwork: (() -> Void)?
+    var category: SettingsCategory?
     @State private var rows: [IdentityInventoryRow] = []
     @State private var isLoading = true
     @State private var readFailed = false
@@ -79,121 +80,144 @@ struct IdentitySettingsView: View {
     var body: some View {
         let currentOpening = opening
         ScrollingForm {
-            Section {
-                if isLoading && rows.isEmpty {
-                    ProgressView("settings.loading")
-                } else {
-                    if readFailed {
-                        Text("settings.readFailed").accessibilityIdentifier("settings-error")
-                        Button("identity.retry") { Task { await load() } }
-                    }
-                    LocalCollectionView(
-                        owner: feed?.owner ?? opening, tag: "identity", items: rows,
-                        entry: { LocalCollectionEntry(target: $0.id, label: $0.peerID ?? "") },
-                        refresh: { Task { await load() } },
-                        row: { row, _ in
-                            VStack(alignment: .leading) {
+            if category == nil { settingsHub() }
+            if category == .account {
+                Section("settings.identities") {
+                    if isLoading && rows.isEmpty {
+                        ProgressView("settings.loading")
+                    } else {
+                        if readFailed {
+                            Text("settings.readFailed").accessibilityIdentifier("settings-error")
+                            Button("identity.retry") { Task { await load() } }
+                        }
+                        LocalCollectionView(
+                            owner: feed?.owner ?? opening, tag: "identity", items: rows,
+                            entry: { LocalCollectionEntry(target: $0.id, label: $0.peerID ?? "") },
+                            refresh: { Task { await load() } },
+                            row: { row, _ in
                                 VStack(alignment: .leading) {
-                                    if let peerID = row.peerID {
-                                        Text(peerID)
-                                    } else {
-                                        Text(statusKey(for: row.candidate.state))
-                                    }
-                                    Text("settings.keychain")
-                                    if row.candidate.location == candidate.location {
-                                        Text("settings.active")
-                                    }
-                                }
-                                .accessibilityElement(children: .combine)
-                                .accessibilityIdentifier(
-                                    row.candidate.location == candidate.location
-                                        ? "settings-active" : "settings-identity-\(row.id)")
-                                if row.peerID != nil && row.candidate.location != candidate.location
-                                {
-                                    Button("settings.select") {
-                                        Task {
-                                            guard isCurrent(currentOpening) else { return }
-                                            await select(row.candidate.location)
+                                    VStack(alignment: .leading) {
+                                        if let peerID = row.peerID {
+                                            Text(peerID)
+                                        } else {
+                                            Text(statusKey(for: row.candidate.state))
+                                        }
+                                        Text("settings.keychain")
+                                        if row.candidate.location == candidate.location {
+                                            Text("settings.active")
                                         }
                                     }
-                                    .disabled(isWorking || identities.busy)
-                                    .accessibilityIdentifier("settings-select-\(row.id)")
+                                    .accessibilityElement(children: .combine)
+                                    .accessibilityIdentifier(
+                                        row.candidate.location == candidate.location
+                                            ? "settings-active" : "settings-identity-\(row.id)")
+                                    if row.peerID != nil
+                                        && row.candidate.location != candidate.location
+                                    {
+                                        Button("settings.select") {
+                                            Task {
+                                                guard isCurrent(currentOpening) else { return }
+                                                await select(row.candidate.location)
+                                            }
+                                        }
+                                        .disabled(isWorking || identities.busy)
+                                        .accessibilityIdentifier("settings-select-\(row.id)")
+                                    }
                                 }
-                            }
-                        })
+                            })
+                    }
                 }
-            } header: {
-                Text("settings.identities")
             }
 
-            Section {
-                if let openNetwork {
-                    Button("network.title", action: openNetwork)
+            if category == .account {
+                Section {
+                    if let openNetwork {
+                        Button("network.title", action: openNetwork)
+                            .accessibilityIdentifier("settings-network")
+                    } else {
+                        NavigationLink(
+                            destination: NetworkDraftView(candidate: candidate, peerId: peerId)
+                        ) {
+                            Text("network.title")
+                        }
                         .accessibilityIdentifier("settings-network")
-                } else {
-                    NavigationLink(
-                        destination: NetworkDraftView(candidate: candidate, peerId: peerId)
-                    ) {
-                        Text("network.title")
                     }
-                    .accessibilityIdentifier("settings-network")
                 }
             }
 
             #if os(macOS)
-                MenuBarSection()
-                StorageSection(candidate: candidate)
+                if category == .appearance { MenuBarSection() }
+                if category == .account { StorageSection(candidate: candidate) }
             #endif
 
             if let feed {
-                MailNoticeSection(feed: feed)
-                PrivacyToggleSection(feed: feed, preference: .views)
-                Button("privacy.views.received.title") { showReceivedViews = true }
-                    .accessibilityIdentifier("settings-received-views")
-                PrivacyToggleSection(feed: feed)
-                PrivacyToggleSection(feed: feed, preference: .typing).id(feed.owner)
-                PresenceAudienceSection(feed: feed).id(feed.owner)
-                PhotoDownloadSection(feed: feed)
-                MediaCacheSettings(feed: feed).id(feed.owner)
-                #if os(iOS)
-                    ClientDiagnostics(feed: feed).id(feed.owner)
-                #endif
-                StickerImportSection(feed: feed)
-                LinkedDevicesSection(feed: feed)
-                LinkApprovalSection(feed: feed)
-                LinkReceiveSection(feed: feed, installed: identities.reloadAfterSlotChange)
-                PeopleSections(feed: feed)
+                switch category {
+
+                case .some(.notifications):
+                    MailNoticeSection(feed: feed)
+
+                case .some(.privacy):
+                    PrivacyToggleSection(feed: feed, preference: .views)
+                    Button("privacy.views.received.title") { showReceivedViews = true }
+                        .accessibilityIdentifier("settings-received-views")
+                    PrivacyToggleSection(feed: feed)
+                    PrivacyToggleSection(feed: feed, preference: .typing).id(feed.owner)
+                    PresenceAudienceSection(feed: feed).id(feed.owner)
+                    PeopleSections(feed: feed)
+
+                case .some(.photos):
+                    PhotoDownloadSection(feed: feed)
+                    MediaCacheSettings(feed: feed).id(feed.owner)
+
+                case .some(.account):
+                    LinkedDevicesSection(feed: feed)
+                    LinkApprovalSection(feed: feed)
+                    LinkReceiveSection(feed: feed, installed: identities.reloadAfterSlotChange)
+
+                case .some(.about):
+                    #if os(iOS)
+                        ClientDiagnostics(feed: feed).id(feed.owner)
+                    #endif
+
+                default:
+                    EmptyView()
+                }
             }
 
             #if os(iOS)
-                AppearanceSection()
+                if category == .appearance { AppearanceSection() }
             #endif
-            UpdatesSection()
+            if category == .about { UpdatesSection() }
 
-            if let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
+            if category == .about,
+                let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
+            {
                 let format = NSLocalizedString("settings.version", comment: "")
                 Text(verbatim: String(format: format, version))
                     .font(.caption)
                     .accessibilityIdentifier("settings-version")
             }
 
-            Section {
-                Text("settings.createWarning")
-                Button("settings.create") {
-                    Task {
-                        guard isCurrent(currentOpening) else { return }
-                        await create()
+            if category == .account {
+                Section {
+                    Text("settings.createWarning")
+                    Button("settings.create") {
+                        Task {
+                            guard isCurrent(currentOpening) else { return }
+                            await create()
+                        }
                     }
-                }
-                .disabled(isLoading || readFailed || isWorking || identities.busy)
-                .accessibilityIdentifier("settings-create")
-                if isWorking { ProgressView("settings.working") }
-                if actionFailed {
-                    Text("settings.actionFailed").accessibilityIdentifier("settings-action-error")
+                    .disabled(isLoading || readFailed || isWorking || identities.busy)
+                    .accessibilityIdentifier("settings-create")
+                    if isWorking { ProgressView("settings.working") }
+                    if actionFailed {
+                        Text("settings.actionFailed").accessibilityIdentifier(
+                            "settings-action-error")
+                    }
                 }
             }
 
-            if let id = removableSlot {
+            if category == .account, let id = removableSlot {
                 Section {
                     if withdrawFailed {
                         removalRecovery(id, opening: currentOpening)
@@ -208,7 +232,7 @@ struct IdentitySettingsView: View {
                 }
             }
         }
-        .navigationTitle("settings.title")
+        .navigationTitle(category?.title ?? "settings.title")
         .sheet(isPresented: $showReceivedViews) {
             if let feed {
                 ReceivedViewsScreen(feed: feed).id(feed.owner)

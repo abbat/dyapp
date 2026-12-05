@@ -308,6 +308,9 @@ The IDs inside each section are the desktop ones; only the frame differs.
   The desktop defines the shared linking contract, see
   [desktop-screens.md](desktop-screens.md#linking-this-computer).
 - Settings, `settings`: a fixed category hub, with no identity/peer rows or destructive actions.
+  Native iOS uses the same six categories and back navigation. Account includes identities, network
+  and linked devices; Privacy opens separate blocked/passed collections with counts; sticker import
+  and removal live in the chat picker, not Settings.
   Categories are `settings-appearance`, `settings-privacy`, `settings-notifications`,
   `settings-photos`, `settings-account` and `settings-about`. Each has a
   back bar; detail categories hide the shell bars. Hash links demonstrate navigation only.

@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 @MainActor
 struct ChatStickerPicker: View {
@@ -88,6 +89,7 @@ private struct RecentStickersSheet: View {
                         .accessibilityIdentifier("chat-sticker-empty")
                 }
             }
+            StickerImportSection(feed: feed)
             Button("search.cancel") { dismiss() }.disabled(busy)
                 .accessibilityIdentifier("chat-sticker-cancel")
         }
@@ -171,6 +173,138 @@ private struct RecentStickersSheet: View {
                 if status == nil { dismiss() }
                 await feed.read()
             }
+        }
+    }
+}
+
+
+@MainActor
+struct StickerImportSection: View {
+    @ObservedObject var feed: ChatFeed
+    @State private var choosing = false
+    @State private var importContext: ChatFeed.Context?
+    @State private var working = false
+    @State private var failed = false
+    @State private var saved = false
+    @State private var packs: [SavedStickerPackEntry] = []
+    @State private var next: Data?
+    @State private var removing: Data?
+    @State private var confirmRemoval = false
+    var body: some View {
+        Section {
+            Button("stickers.import") {
+                importContext = feed.context
+                choosing = importContext != nil
+            }
+            .disabled(working || feed.context == nil)
+            .accessibilityIdentifier("sticker-import")
+            ForEach(packs, id: \.packId) { pack in
+                HStack {
+                    if case let .ready(name, _) = pack.state {
+                        Text(verbatim: name)
+                    } else {
+                        Text("chat.loadFailed")
+                    }
+                    Button("sticker.manager.confirm", role: .destructive) {
+                        removing = pack.packId
+                        confirmRemoval = true
+                    }
+                    .disabled(working)
+                    .accessibilityIdentifier("sticker-manager-remove")
+                }
+            }
+            if let next {
+                Button("search.more") { reload(after: next) }.disabled(working)
+            }
+            if working { ProgressView() }
+            if failed {
+                Text("stickers.importFailed")
+                Button("search.retry") { reload() }.disabled(working)
+            }
+            if saved { Image(systemName: "checkmark").accessibilityLabel(Text("stickers.import")) }
+        }
+        .fileImporter(
+            isPresented: $choosing,
+            allowedContentTypes: [UTType(filenameExtension: "tar") ?? .archive]
+        ) { result in
+            guard let context = importContext, feed.isCurrent(context), !working else { return }
+            importContext = nil
+            guard case let .success(url) = result else { return }
+            failed = false
+            saved = false
+            working = true
+            Task {
+                let outcome = await feed.call(context) { chats in
+                    let archive = try PhotoPrep.read(url, limit: stickerImportByteLimit())
+                    return try chats.importStickerPack(archive: archive)
+                }
+                guard feed.isCurrent(context) else { working = false; return }
+                await refresh()
+                working = false
+                guard feed.isCurrent(context) else { return }
+                if case .success = outcome { saved = true } else { failed = true }
+            }
+        }
+        .task(id: feed.owner) { await refresh() }
+        .confirmationDialog("sticker.manager.confirm", isPresented: $confirmRemoval) {
+            Button("sticker.manager.confirm", role: .destructive) { remove() }
+            Button("search.cancel", role: .cancel) { removing = nil }
+        }
+        .onChange(of: feed.owner) { _ in
+            packs = []
+            next = nil
+            removing = nil
+            confirmRemoval = false
+            choosing = false
+            importContext = nil
+            saved = false
+            failed = false
+        }
+    }
+
+    private func reload(after: Data? = nil) {
+        guard !working else { return }
+        working = true
+        Task {
+            await refresh(after: after)
+            working = false
+        }
+    }
+
+    private func refresh(after: Data? = nil) async {
+        guard let context = feed.context else { return }
+        let result = await feed.call(context) { try $0.savedStickerPacks(after: after) }
+        guard !Task.isCancelled, feed.isCurrent(context) else { return }
+        switch result {
+        case let .success(page):
+            packs = (after == nil ? [] : packs) + page.entries
+            next = page.next
+            failed = false
+
+        case .failure:
+            failed = true
+        }
+    }
+
+    private func remove() {
+        guard !working, let pack = removing, let context = feed.context else { return }
+        removing = nil
+        working = true
+        let identity = context.identity
+        Task {
+            let result = await IdentityIO.performBlocking {
+                Result {
+                    let registry = try RustBridge.identityStore().registry
+                    let operation = try registry.operation(
+                        id: identity.candidate.location.marker, expectedPeer: identity.peerId)
+                    return try operation.removeSavedStickerPack(packId: pack)
+                }
+            }
+            guard feed.isCurrent(context) else { working = false; return }
+            await refresh()
+            working = false
+            guard feed.isCurrent(context) else { return }
+            if case .failure = result { failed = true }
         }
     }
 }

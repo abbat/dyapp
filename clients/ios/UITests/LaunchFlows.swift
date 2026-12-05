@@ -7,6 +7,7 @@ extension LaunchTests {
         createIdentity(app)
         let first = shownPeerId(app)
         app.buttons["settings-open"].tap()
+        openSettingsCategory("settings-account", in: app)
         createAnotherIdentity(app)
         let peer = app.staticTexts["peer-id"]
         XCTAssertEqual(
@@ -20,6 +21,7 @@ extension LaunchTests {
         XCTAssertNotEqual(second, first)
         XCTAssertTrue(app.buttons["network-save"].waitForExistence(timeout: 10))
         app.buttons["settings-open"].tap()
+        openSettingsCategory("settings-account", in: app)
         let select = app.buttons.matching(
             NSPredicate(
                 format: "identifier BEGINSWITH %@", "settings-select-"
@@ -48,6 +50,7 @@ extension LaunchTests {
         let settings = app.buttons["settings-open"]
         guard ready(settings) else { return }
         settings.tap()
+        openSettingsCategory("settings-appearance", in: app)
         let language = reveal(app.buttons["settings-language"], in: app, fullyVisible: true)
         guard ready(language) else { return }
         language.tap()
@@ -63,8 +66,9 @@ extension LaunchTests {
         app.launch()
         XCTAssertTrue(app.buttons["settings-open"].waitForExistence(timeout: 10))
         app.buttons["settings-open"].tap()
+        openSettingsCategory("settings-appearance", in: app)
         let russianTitle =
-            "\u{041D}\u{0430}\u{0441}\u{0442}\u{0440}\u{043E}\u{0439}\u{043A}\u{0438}"
+            "\u{0412}\u{043D}\u{0435}\u{0448}\u{043D}\u{0438}\u{0439} \u{0432}\u{0438}\u{0434}"
         XCTAssertTrue(
             app.navigationBars[russianTitle].waitForExistence(timeout: 15), app.debugDescription)
 
@@ -101,7 +105,8 @@ extension LaunchTests {
         createIdentity(app)
         let picker = app.buttons["settings-appearance"]
         app.buttons["settings-open"].tap()
-        reveal(picker, in: app).tap()
+        openSettingsCategory("settings-appearance", in: app)
+        reveal(picker, in: app)
         let chooseDark = app.buttons[dark]
         XCTAssertTrue(chooseDark.waitForExistence(timeout: 10))
         chooseDark.tap()
@@ -112,9 +117,9 @@ extension LaunchTests {
         app.launch()
         XCTAssertTrue(app.buttons["settings-open"].waitForExistence(timeout: 10))
         app.buttons["settings-open"].tap()
+        openSettingsCategory("settings-appearance", in: app)
         assertAppearance(dark, picker: reveal(picker, in: app))
         assertEffectiveAppearance("dark", in: app)
-        picker.tap()
         let chooseLight = app.buttons[light]
         guard ready(chooseLight) else { return }
         chooseLight.tap()
@@ -126,9 +131,9 @@ extension LaunchTests {
         let settings = app.buttons["settings-open"]
         guard ready(settings) else { return }
         settings.tap()
+        openSettingsCategory("settings-appearance", in: app)
         assertAppearance(light, picker: reveal(picker, in: app))
         assertEffectiveAppearance("light", in: app)
-        picker.tap()
         let followSystem = app.buttons[system]
         XCTAssertTrue(followSystem.waitForExistence(timeout: 10))
         followSystem.tap()

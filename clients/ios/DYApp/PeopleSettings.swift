@@ -1,5 +1,4 @@
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// Reads and writes preferences for the current identity.
 struct PrivacyToggleSection: View {
@@ -123,136 +122,6 @@ struct PresenceAudienceSection: View {
     }
 }
 
-@MainActor
-struct StickerImportSection: View {
-    @ObservedObject var feed: ChatFeed
-    @State private var choosing = false
-    @State private var importContext: ChatFeed.Context?
-    @State private var working = false
-    @State private var failed = false
-    @State private var saved = false
-    @State private var packs: [SavedStickerPackEntry] = []
-    @State private var next: Data?
-    @State private var removing: Data?
-    @State private var confirmRemoval = false
-    var body: some View {
-        Section {
-            Button("stickers.import") {
-                importContext = feed.context
-                choosing = importContext != nil
-            }
-            .disabled(working || feed.context == nil)
-            .accessibilityIdentifier("sticker-import")
-            ForEach(packs, id: \.packId) { pack in
-                HStack {
-                    if case let .ready(name, _) = pack.state {
-                        Text(verbatim: name)
-                    } else {
-                        Text("chat.loadFailed")
-                    }
-                    Button("sticker.manager.confirm", role: .destructive) {
-                        removing = pack.packId
-                        confirmRemoval = true
-                    }
-                    .disabled(working)
-                    .accessibilityIdentifier("sticker-manager-remove")
-                }
-            }
-            if let next {
-                Button("search.more") { reload(after: next) }.disabled(working)
-            }
-            if working { ProgressView() }
-            if failed {
-                Text("stickers.importFailed")
-                Button("search.retry") { reload() }.disabled(working)
-            }
-            if saved { Image(systemName: "checkmark").accessibilityLabel(Text("stickers.import")) }
-        }
-        .fileImporter(
-            isPresented: $choosing,
-            allowedContentTypes: [UTType(filenameExtension: "tar") ?? .archive]
-        ) { result in
-            guard let context = importContext, feed.isCurrent(context), !working else { return }
-            importContext = nil
-            guard case let .success(url) = result else { return }
-            failed = false
-            saved = false
-            working = true
-            Task {
-                let outcome = await feed.call(context) { chats in
-                    let archive = try PhotoPrep.read(url, limit: stickerImportByteLimit())
-                    return try chats.importStickerPack(archive: archive)
-                }
-                guard feed.isCurrent(context) else { working = false; return }
-                await refresh()
-                working = false
-                guard feed.isCurrent(context) else { return }
-                if case .success = outcome { saved = true } else { failed = true }
-            }
-        }
-        .task(id: feed.owner) { await refresh() }
-        .confirmationDialog("sticker.manager.confirm", isPresented: $confirmRemoval) {
-            Button("sticker.manager.confirm", role: .destructive) { remove() }
-            Button("search.cancel", role: .cancel) { removing = nil }
-        }
-        .onChange(of: feed.owner) { _ in
-            packs = []
-            next = nil
-            removing = nil
-            confirmRemoval = false
-            choosing = false
-            importContext = nil
-            saved = false
-            failed = false
-        }
-    }
-
-    private func reload(after: Data? = nil) {
-        guard !working else { return }
-        working = true
-        Task {
-            await refresh(after: after)
-            working = false
-        }
-    }
-
-    private func refresh(after: Data? = nil) async {
-        guard let context = feed.context else { return }
-        let result = await feed.call(context) { try $0.savedStickerPacks(after: after) }
-        guard !Task.isCancelled, feed.isCurrent(context) else { return }
-        switch result {
-        case let .success(page):
-            packs = (after == nil ? [] : packs) + page.entries
-            next = page.next
-            failed = false
-
-        case .failure:
-            failed = true
-        }
-    }
-
-    private func remove() {
-        guard !working, let pack = removing, let context = feed.context else { return }
-        removing = nil
-        working = true
-        let identity = context.identity
-        Task {
-            let result = await IdentityIO.performBlocking {
-                Result {
-                    let registry = try RustBridge.identityStore().registry
-                    let operation = try registry.operation(
-                        id: identity.candidate.location.marker, expectedPeer: identity.peerId)
-                    return try operation.removeSavedStickerPack(packId: pack)
-                }
-            }
-            guard feed.isCurrent(context) else { working = false; return }
-            await refresh()
-            working = false
-            guard feed.isCurrent(context) else { return }
-            if case .failure = result { failed = true }
-        }
-    }
-}
 
 @MainActor
 struct LinkedDevicesSection: View {
@@ -379,14 +248,15 @@ struct PeopleSections: View {
             hint: "settings.blockedHint",
             none: "settings.blockedNone", failure: "settings.blockedFailed",
             undo: "settings.unblock",
-            canRetry: true, list: { try $0.blockedPeers() }, change: { try $0.unblock(peerId: $1) }
+            canRetry: true, list: { try $0.blockedPeers() }, change: { try $0.unblock(peerId: $1) },
+            linked: true
         )
         PeopleSection(
             feed: feed, tag: "passed", undoTag: "unpass", title: "settings.passed",
             hint: "settings.passedHint",
             none: "settings.passedNone", failure: "settings.passedFailed", undo: "settings.unpass",
             canRetry: false, list: { try $0.passedPeers() },
-            change: { _ = try $0.setPassed(peerId: $1, passed: false) }
+            change: { _ = try $0.setPassed(peerId: $1, passed: false) }, linked: true
         )
     }
 }
@@ -404,42 +274,68 @@ private struct PeopleSection: View {
     let canRetry: Bool
     let list: @Sendable (ChatSession) throws -> [String]
     let change: @Sendable (ChatSession, String) throws -> Void
+    var linked = false
     @State private var peers: [String]?
     @State private var busy = false
     @State private var failed = false
     @State private var status: ChatStatus?
 
     var body: some View {
-        Section {
-            Text(hint).font(.caption).task(id: feed.me) { await refresh(undoing: nil) }
-            if peers?.isEmpty == true {
-                Text(none).accessibilityIdentifier("\(tag)-none")
-            }
-            LocalCollectionView(
-                owner: feed.owner, tag: tag, items: peers,
-                entry: {
-                    LocalCollectionEntry(
-                        target: $0, label: contactLabel($0, feed.names[$0]))
-                },
-                refresh: { Task { await refresh(undoing: nil) } },
-                row: { row($0, number: $1) }
-            )
-            if failed {
-                Text(failure).font(.caption).accessibilityIdentifier("\(tag)-error")
-            }
-            if let status {
-                Group {
-                    Text(LocalizedStringKey(status.key))
-                    if let details = status.details {
-                        DiagnosticDetails(text: details, identifier: "\(tag)-revoke-details")
+        if linked {
+            Section {
+                NavigationLink(destination: detail) {
+                    HStack {
+                        Text(title)
+                        Spacer()
+                        if let peers {
+                            Text(verbatim: String(peers.count))
+                        } else {
+                            ProgressView()
+                        }
                     }
                 }
-                .font(.caption)
-                .accessibilityIdentifier("\(tag)-revoke-status")
+                .accessibilityIdentifier("settings-\(tag)")
             }
-        } header: {
-            Text(title)
+            .task(id: feed.me) { await refresh(undoing: nil) }
+            if failed { Text(failure).font(.caption) }
+        } else {
+            Section {
+                Text(hint).font(.caption).task(id: feed.me) { await refresh(undoing: nil) }
+                if peers?.isEmpty == true {
+                    Text(none).accessibilityIdentifier("\(tag)-none")
+                }
+                LocalCollectionView(
+                    owner: feed.owner, tag: tag, items: peers,
+                    entry: {
+                        LocalCollectionEntry(
+                            target: $0, label: contactLabel($0, feed.names[$0]))
+                    },
+                    refresh: { Task { await refresh(undoing: nil) } },
+                    row: { row($0, number: $1) }
+                )
+                if failed {
+                    Text(failure).font(.caption).accessibilityIdentifier("\(tag)-error")
+                }
+                if let status {
+                    Group {
+                        Text(LocalizedStringKey(status.key))
+                        if let details = status.details {
+                            DiagnosticDetails(text: details, identifier: "\(tag)-revoke-details")
+                        }
+                    }
+                    .font(.caption)
+                    .accessibilityIdentifier("\(tag)-revoke-status")
+                }
+            } header: {
+                Text(title)
+            }
         }
+    }
+
+    private var detail: Self {
+        Self(
+            feed: feed, tag: tag, undoTag: undoTag, title: title, hint: hint, none: none,
+            failure: failure, undo: undo, canRetry: canRetry, list: list, change: change)
     }
 
     private func row(_ peer: String, number: Int) -> some View {

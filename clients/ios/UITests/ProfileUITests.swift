@@ -145,6 +145,7 @@ final class ProfileUITests: XCTestCase {
         let settings = app.buttons["settings-open"]
         XCTAssertTrue(settings.waitForExistence(timeout: 10))
         settings.tap()
+        openSettingsCategory("settings-account", in: app)
         reveal(app.buttons["settings-remove"], in: app).tap()
         let confirmation = app.alerts["Remove identity?"]
         XCTAssertTrue(confirmation.waitForExistence(timeout: 10))
@@ -353,6 +354,7 @@ extension ProfileUITests {
         XCTAssertTrue(peer.waitForExistence(timeout: 10))
         let expectedPeer = peer.label
         app.buttons["settings-open"].tap()
+        openSettingsCategory("settings-account", in: app)
         openWithdrawalFailure(app)
         let warning = reveal(app.staticTexts["settings-remove-offline"], in: app)
         XCTAssertTrue(warning.label.contains(expectedPeer))

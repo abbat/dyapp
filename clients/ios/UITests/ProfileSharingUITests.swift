@@ -100,6 +100,7 @@ extension ChatsUITests {
         let settings = app.buttons["settings-open"]
         XCTAssertTrue(settings.waitForExistence(timeout: 30))
         reveal(settings, in: app, fullyVisible: true).tap()
+        openSettingsCategory("settings-photos", in: app)
         let picker = openPhotoDownloadPicker(in: app)
         let loading = app.descendants(matching: .any)["photo-download-loading"].firstMatch
         let photoSection = app.descendants(matching: .any)["photo-download-section"].firstMatch
@@ -137,6 +138,7 @@ extension ChatsUITests {
         let settings = app.buttons["settings-open"]
         guard ready(settings, timeout: 60) else { return }
         settings.tap()
+        openSettingsCategory("settings-privacy", in: app)
         let preference = reveal(app.switches["send-profile-views"], in: app)
         guard ready(preference) else { return }
         XCTAssertEqual(preference.value as? String, "0")
@@ -320,5 +322,39 @@ extension ChatsUITests {
         geometry.name = "ios-profile-share-\(state)-geometry"
         geometry.lifetime = .keepAlways
         add(geometry)
+    }
+}
+
+
+extension ChatsUITests {
+    /// Settings holds the receipts switch and the list the block above just filled.
+    func toggleReceiptsAndUnblock(_ app: XCUIApplication) {
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        reveal(app.buttons["settings-open"], in: app).tap()
+        openSettingsCategory("settings-privacy", in: app)
+
+        let receipts = app.switches["send-read-receipts"]
+        reveal(receipts, in: app)
+        XCTAssertEqual(
+            XCTWaiter.wait(
+                for: [
+                    XCTNSPredicateExpectation(
+                        predicate: NSPredicate(format: "enabled == true"), object: receipts
+                    )
+                ], timeout: 30), .completed, app.debugDescription)
+        let wanted = receipts.value as? String == "1" ? "0" : "1"
+        flip(receipts, in: app, above: false)
+        XCTAssertEqual(
+            XCTWaiter.wait(
+                for: [
+                    XCTNSPredicateExpectation(
+                        predicate: NSPredicate(format: "value == %@", wanted), object: receipts
+                    )
+                ], timeout: 30), .completed, app.debugDescription)
+
+        openSettingsCategory("settings-blocked", in: app)
+        reveal(app.buttons["unblock-1"], in: app).tap()
+        XCTAssertTrue(
+            app.staticTexts["blocked-none"].waitForExistence(timeout: 30), app.debugDescription)
     }
 }

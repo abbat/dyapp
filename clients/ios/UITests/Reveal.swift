@@ -1,5 +1,10 @@
 import XCTest
 
+
+@MainActor
+func openSettingsCategory(_ id: String, in app: XCUIApplication) {
+    reveal(app.buttons[id], in: app).tap()
+}
 /// Virtual rows are revealed with completed native gestures and fresh geometry per step.
 @MainActor
 @discardableResult

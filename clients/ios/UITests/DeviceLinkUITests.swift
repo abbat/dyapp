@@ -26,6 +26,7 @@ final class DeviceLinkUITests: XCTestCase {
         let settings = app.buttons["settings-open"]
         XCTAssertTrue(settings.waitForExistence(timeout: 10), app.debugDescription)
         settings.tap()
+        openSettingsCategory("settings-account", in: app)
         let start = reveal(app.buttons["link-receive-start"], in: app, fullyVisible: true)
         guard ready(start) else { return }
         start.tap()
