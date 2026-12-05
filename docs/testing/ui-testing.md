@@ -230,7 +230,9 @@ receiver cancellation and invitation replacement with a live local seed. The nat
 invitation. They then exercise the Swift approval, loopback mailbox, install receipt and
 Keychain-backed identity reopening across two independent registries. The published-owner fixture
 also checks both live device lists, confirmed revocation, and removal of the linked slot and its
-Keychain wrapping key while both original slots remain readable. A separate native test checks
+Keychain wrapping key while both original slots remain readable. After link resume, it saves and
+then removes a favorite on the owner and requires both changes to arrive on the linked registry
+through ordinary mailbox receives, without sleeps. A separate native test checks
 that the revocation probe without an active network preserves the identity slot and its wrapping key.
 `DeviceLinkUITests.testReceiveInstallListsAndRevokesTheOtherDevice` drives the production receiver,
 installation receipt, Continue action, linked-device list and Disconnect confirmation. Its DEBUG-only

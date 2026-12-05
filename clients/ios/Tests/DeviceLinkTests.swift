@@ -34,8 +34,8 @@ final class DeviceLinkTests: XCTestCase {
             in: receiver, location: .slot(source.slot.id), peer: source.peerId)
         XCTAssertEqual(active.seeds, original.seeds)
         try verifyRevocation(
-            owner: owner, ownerID: first.slot.id, peer: first.peerId,
-            receiver: receiver, installed: installed)
+            owner: owner, approval: (first.slot, first.peerId),
+            receiver: receiver, installed: installed, target: source.peerId)
         XCTAssertEqual(try receiver.slots().map(\.id), [source.slot.id])
         XCTAssertEqual(try receiver.open(source.slot).peerId(), source.peerId)
         XCTAssertEqual(try owner.open(first.slot).peerId(), first.peerId)
@@ -80,10 +80,42 @@ final class DeviceLinkTests: XCTestCase {
         return try IdentityCandidate(native: selection.slot).location
     }
 
-    private func verifyRevocation(
-        owner: IdentitySlotStore, ownerID: UUID, peer: String,
-        receiver: IdentitySlotStore, installed: IdentityLocation
+    private func verifyFavoriteSync(
+        owner: IdentitySlotStore, approval: (slot: IdentitySlot, peer: String),
+        receiver: IdentitySlotStore, installed: IdentityLocation, target: String
     ) throws {
+        let ownerID = approval.slot.id
+        let peer = approval.peer
+        let ownerChats = try owner.registry.openChats(
+            id: IdentityLocation.slot(ownerID).marker, expectedPeer: peer,
+            store: PlatformKeyStore.forSlot(ownerID).requiringExistingKey())
+        guard case let .slot(installedID) = installed else {
+            return XCTFail("The received identity did not have its own slot")
+        }
+        let linkedChats = try receiver.registry.openChats(
+            id: installed.marker, expectedPeer: peer,
+            store: PlatformKeyStore.forSlot(installedID).requiringExistingKey())
+        for saved in [true, false] {
+            try ownerChats.setFavorite(peerId: target, saving: saved)
+            let deadline = ProcessInfo.processInfo.systemUptime + 15
+            while try linkedChats.favoriteState(peerId: target) != saved {
+                _ = try ownerChats.receive()
+                _ = try linkedChats.receive()
+                guard ProcessInfo.processInfo.systemUptime < deadline else {
+                    throw CoreError.Failed(message: "Favorite sync did not complete")
+                }
+            }
+            XCTAssertEqual(
+                try linkedChats.favoritePeers().contains(target), saved)
+        }
+    }
+
+    private func verifyRevocation(
+        owner: IdentitySlotStore, approval: (slot: IdentitySlot, peer: String),
+        receiver: IdentitySlotStore, installed: IdentityLocation, target: String
+    ) throws {
+        let ownerID = approval.slot.id
+        let peer = approval.peer
         let ownerKey = PlatformKeyStore.forSlot(ownerID)
         guard case let .slot(installedID) = installed else {
             return XCTFail("The received identity did not have its own slot")
@@ -103,6 +135,9 @@ final class DeviceLinkTests: XCTestCase {
             _ = try review.confirm(choices: choices)
         }
         XCTAssertTrue(try recovery.prepare().resumeLink())
+        try verifyFavoriteSync(
+            owner: owner, approval: approval,
+            receiver: receiver, installed: installed, target: target)
         let ownerDirectory = try MobileDeviceDirectory(
             registry: owner.registry, id: IdentityLocation.slot(ownerID).marker, expectedPeer: peer,
             store: ownerKey.requiringExistingKey())
