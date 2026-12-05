@@ -265,24 +265,15 @@ struct LinkedDevicesSection: View {
 
     var body: some View {
         Section("devices.title") {
-            ForEach(rows, id: \.key) { device in
-                Text(verbatim: device.key.prefix(3).map { String(format: "%02x", $0) }.joined())
-                    .accessibilityIdentifier(device.current ? "device-current" : "device-other")
-                if !device.current {
-                    Button("devices.disconnect", role: .destructive) {
-                        guard let context = feed.context else { return }
-                        revoking = (device.key, context)
-                        confirming = true
-                    }
-                    .disabled(busy)
-                    .accessibilityIdentifier("device-disconnect")
-                }
-            }
+            LocalCollectionView(
+                owner: feed.owner, tag: "devices", refreshTitle: "devices.refresh", items: rows,
+                entry: {
+                    let key = $0.key.map { String(format: "%02x", $0) }.joined()
+                    return LocalCollectionEntry(target: key, label: key)
+                },
+                refresh: refresh, row: deviceRow)
             if busy { ProgressView().accessibilityIdentifier("devices-loading") }
             if failed { Text("devices.uncertain").font(.caption) }
-            Button("devices.refresh") { refresh() }
-                .disabled(busy || feed.context == nil)
-                .accessibilityIdentifier("devices-refresh")
         }
         .confirmationDialog("devices.disconnect", isPresented: $confirming) {
             Button("devices.disconnect", role: .destructive, action: revoke)
@@ -313,6 +304,21 @@ extension LinkedDevicesSection {
             store: RustBridge.keyStore(for: location).requiringExistingKey())
     }
 
+    private func deviceRow(_ device: MobileOwnDevice, at _: Int) -> some View {
+        Group {
+            Text(verbatim: device.key.prefix(3).map { String(format: "%02x", $0) }.joined())
+                .accessibilityIdentifier(device.current ? "device-current" : "device-other")
+            if !device.current {
+                Button("devices.disconnect", role: .destructive) {
+                    guard let context = feed.context else { return }
+                    revoking = (device.key, context)
+                    confirming = true
+                }
+                .disabled(busy)
+                .accessibilityIdentifier("device-disconnect")
+            }
+        }
+    }
 
     private func refresh() {
         guard !busy, let context = feed.context else { return }
@@ -409,9 +415,15 @@ private struct PeopleSection: View {
             if peers?.isEmpty == true {
                 Text(none).accessibilityIdentifier("\(tag)-none")
             }
-            ForEach(Array((peers ?? []).enumerated()), id: \.element) { index, peer in
-                row(peer, number: index + 1)
-            }
+            LocalCollectionView(
+                owner: feed.owner, tag: tag, items: peers,
+                entry: {
+                    LocalCollectionEntry(
+                        target: $0, label: contactLabel($0, feed.names[$0]))
+                },
+                refresh: { Task { await refresh(undoing: nil) } },
+                row: { row($0, number: $1) }
+            )
             if failed {
                 Text(failure).font(.caption).accessibilityIdentifier("\(tag)-error")
             }

@@ -80,41 +80,47 @@ struct IdentitySettingsView: View {
         let currentOpening = opening
         ScrollingForm {
             Section {
-                if isLoading {
+                if isLoading && rows.isEmpty {
                     ProgressView("settings.loading")
-                } else if readFailed {
-                    Text("settings.readFailed").accessibilityIdentifier("settings-error")
-                    Button("identity.retry") { Task { await load() } }
                 } else {
-                    ForEach(rows) { row in
-                        VStack(alignment: .leading) {
+                    if readFailed {
+                        Text("settings.readFailed").accessibilityIdentifier("settings-error")
+                        Button("identity.retry") { Task { await load() } }
+                    }
+                    LocalCollectionView(
+                        owner: feed?.owner ?? opening, tag: "identity", items: rows,
+                        entry: { LocalCollectionEntry(target: $0.id, label: $0.peerID ?? "") },
+                        refresh: { Task { await load() } },
+                        row: { row, _ in
                             VStack(alignment: .leading) {
-                                if let peerID = row.peerID {
-                                    Text(peerID)
-                                } else {
-                                    Text(statusKey(for: row.candidate.state))
-                                }
-                                Text("settings.keychain")
-                                if row.candidate.location == candidate.location {
-                                    Text("settings.active")
-                                }
-                            }
-                            .accessibilityElement(children: .combine)
-                            .accessibilityIdentifier(
-                                row.candidate.location == candidate.location
-                                    ? "settings-active" : "settings-identity-\(row.id)")
-                            if row.peerID != nil && row.candidate.location != candidate.location {
-                                Button("settings.select") {
-                                    Task {
-                                        guard isCurrent(currentOpening) else { return }
-                                        await select(row.candidate.location)
+                                VStack(alignment: .leading) {
+                                    if let peerID = row.peerID {
+                                        Text(peerID)
+                                    } else {
+                                        Text(statusKey(for: row.candidate.state))
+                                    }
+                                    Text("settings.keychain")
+                                    if row.candidate.location == candidate.location {
+                                        Text("settings.active")
                                     }
                                 }
-                                .disabled(isWorking || identities.busy)
-                                .accessibilityIdentifier("settings-select-\(row.id)")
+                                .accessibilityElement(children: .combine)
+                                .accessibilityIdentifier(
+                                    row.candidate.location == candidate.location
+                                        ? "settings-active" : "settings-identity-\(row.id)")
+                                if row.peerID != nil && row.candidate.location != candidate.location
+                                {
+                                    Button("settings.select") {
+                                        Task {
+                                            guard isCurrent(currentOpening) else { return }
+                                            await select(row.candidate.location)
+                                        }
+                                    }
+                                    .disabled(isWorking || identities.busy)
+                                    .accessibilityIdentifier("settings-select-\(row.id)")
+                                }
                             }
-                        }
-                    }
+                        })
                 }
             } header: {
                 Text("settings.identities")

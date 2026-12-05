@@ -34,32 +34,36 @@ struct SavedProfilesBlock: View {
                 Text("favorites.empty").font(.caption).accessibilityIdentifier(
                     "saved-profiles-empty")
             }
-            ForEach(model.peers ?? [], id: \.self) { peer in
-                let label = contactLabel(peer, feed.names[peer])
-                HStack {
-                    Button {
-                        guard model.canOpen(peer, owner: expected) else { return }
-                        open(peer)
-                    } label: {
-                        Text(verbatim: label).frame(maxWidth: .infinity, alignment: .leading)
+            LocalCollectionView(
+                owner: model.owner, tag: "saved-profiles", refreshTitle: "favorites.refresh",
+                items: model.peers,
+                entry: {
+                    LocalCollectionEntry(
+                        target: $0, label: contactLabel($0, feed.names[$0]))
+                },
+                refresh: { Task { await model.refresh(owner: expected) } },
+                row: { peer, _ in
+                    let label = contactLabel(peer, feed.names[peer])
+                    HStack {
+                        Button {
+                            guard model.canOpen(peer, owner: expected) else { return }
+                            open(peer)
+                        } label: {
+                            Text(verbatim: label).frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .accessibilityIdentifier("saved-open-\(peer)")
+                        Button("favorites.remove") {
+                            Task { await model.refresh(owner: expected, removing: peer) }
+                        }
+                        .accessibilityLabel(
+                            Text(
+                                verbatim: String(
+                                    format: NSLocalizedString("favorites.removeNamed", comment: ""),
+                                    label))
+                        )
+                        .accessibilityIdentifier("saved-remove-\(peer)")
                     }
-                    .accessibilityIdentifier("saved-open-\(peer)")
-                    Button("favorites.remove") {
-                        Task { await model.refresh(owner: expected, removing: peer) }
-                    }
-                    .accessibilityLabel(
-                        Text(
-                            verbatim: String(
-                                format: NSLocalizedString("favorites.removeNamed", comment: ""),
-                                label))
-                    )
-                    .accessibilityIdentifier("saved-remove-\(peer)")
-                }
-            }
-            Button("favorites.refresh") {
-                Task { await model.refresh(owner: expected) }
-            }
-            .accessibilityIdentifier("saved-profiles-refresh")
+                })
         }
         .buttonStyle(.borderless)
         .disabled(model.busy)
