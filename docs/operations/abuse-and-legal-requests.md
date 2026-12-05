@@ -53,6 +53,23 @@ sudo systemctl reload dyappd
 Other nodes keep their copies. One node's list removes no one from the network: the client
 moves to another replica.
 
+## Rate and abuse controls
+
+The first network identity is a published profile, not a local key-generation event. The node checks
+its owner signature and proof of work before accepting it; local key generation has no server-side
+action. Reports have no network destination and are outside this control matrix.
+
+| Flow | Server-side control and evidence | Operator setting |
+|------|----------------------------------|------------------|
+| First profile and later changes | Owner signature and proof of work in `search::Put`; `store_pow_admission_covers_weak_forged_busy_and_cached_proofs` covers weak, forged, busy and cached proofs. Request and IP-group buckets still apply. | `search.min_profile_pow_bits`, `limits.requests_per_second`, `limits.ip_group_requests_per_second` |
+| Search query/get | Per-peer and fine/coarse IP-group token buckets, fair queue and load puzzle. `service/tests/search.rs` covers bounded Retry-After, sync budgets and rate-limited responses. | `limits.requests_per_second`, `limits.ip_group_requests_per_second`, `limits.coarse_ipv4_prefix`, `limits.coarse_ipv6_prefix` |
+| Likes, introductions and chat writes | Authenticated mailbox puts use sender-key and IP-group quotas; one pending request remains until a reply or match. `group_and_sender_quotas_and_bans` covers quotas and bans. | `limits.sender_puts_per_second`, `limits.strikes_to_ban`, `limits.ban_minutes` |
+| Media and repair | Byte-rate reservations and per-owner quotas shed expensive work before ordinary mailbox traffic. | `limits.media_requests_per_second`, `limits.bytes_per_second`, `limits.media_per_owner_mb` |
+
+Stable `RateLimited` answers carry their existing `retry_after` value. Buckets, strikes and the current
+byte window are currently in memory: restarting `dyappd` resets them. Restart persistence is required
+before the release acceptance; no raw client IP addresses are persisted.
+
 ## Checking a report before acting
 
 Abuse reports can be forged to make you cut off a user. Before you add an entry:
