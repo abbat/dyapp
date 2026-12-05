@@ -14,7 +14,7 @@ extension ProfileUITests {
         app.terminate()
         app.launch()
         openProfile(app)
-        XCTAssertEqual(interestValue(app), "école \(suffix)")
+        XCTAssertEqual(interestValue(app), "\u{E9}cole \(suffix)")
 
         let name = revealEditable(app.textFields["profile-name"], in: app)
         name.tap()
@@ -24,7 +24,7 @@ extension ProfileUITests {
         app.terminate()
         app.launch()
         openProfile(app)
-        XCTAssertEqual(interestValue(app), "école \(suffix)")
+        XCTAssertEqual(interestValue(app), "\u{E9}cole \(suffix)")
 
         replaceInterest("", in: app)
         XCTAssertTrue(saveDraftBeforePublication(app))
