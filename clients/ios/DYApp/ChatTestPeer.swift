@@ -85,7 +85,10 @@
                         }
                     }
                     if addsDevice {
-                        guard newDeviceTrigger.wait(timeout: .now() + 150) == .success else {
+                        let confirmed = await IdentityIO.performBlocking {
+                            newDeviceTrigger.wait(timeout: .now() + 150) == .success
+                        }
+                        guard confirmed else {
                             throw URLError(.timedOut)
                         }
                         try retrying("new device publication") {
