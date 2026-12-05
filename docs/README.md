@@ -119,4 +119,4 @@ short and point here.
 | `LICENSE` | Git hosting, package metadata |
 | `.github/SECURITY.md` | GitHub security policy and private report guidance |
 | `CONTRIBUTING.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/ISSUE_TEMPLATE/` | Git hosting: contributor guide, pull request and issue forms |
-| `.agents/skills/*/SKILL.md` | Agent skill discovery (Codex; Claude Code via the `.claude/skills/*` symlinks) |
+| `.agents/skills/*/SKILL.md` | Repository agent skills |

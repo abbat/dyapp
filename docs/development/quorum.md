@@ -18,7 +18,7 @@ applies whenever a quorum is requested, and the A6 gate becomes blocking at rele
 - Pick the question, at least two participants and the synthesizer (the strongest model you
   have).
 - Make sure every participant's harness has `bd` and lean-ctx and loads the `analyse` skill from
-  the repository (`.agents/skills/analyse/`, symlinked as `.claude/skills/analyse/`), not a
+  the repository (`.agents/skills/analyse/`), not a
   global copy. A model without them stops and tells you.
 - Check out the commit to review with a clean tree, then build fresh lean-ctx indexes for it and
   check that graph, BM25, code graph and semantic are all ready:

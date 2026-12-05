@@ -12,7 +12,7 @@ page is the procedure.
 ## Required tools
 
 Every participant needs `bd`, lean-ctx ([lean-ctx.md](lean-ctx.md)) and the `analyse` skill
-from this repository (`.agents/skills/analyse/`, also `.claude/skills/analyse/`), so every model
+from this repository (`.agents/skills/analyse/`), so every model
 uses the same version. If any of them is missing, **stop and tell the human**; do not substitute
 your own method or a different copy of the skill.
 
