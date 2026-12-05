@@ -4,7 +4,7 @@ import SwiftUI
 struct LocalCollectionView<Item, Row: View>: View {
     let owner: UUID
     let tag: String
-    let refreshTitle: LocalizedStringKey = "privacy.views.refresh"
+    var refreshTitle: LocalizedStringKey = "privacy.views.refresh"
     let items: [Item]?
     let entry: (Item) -> LocalCollectionEntry
     let refresh: (() -> Void)?
