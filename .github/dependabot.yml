@@ -14,7 +14,7 @@ updates:
         patterns: ["*"]
 
   - package-ecosystem: cargo
-    directories: [/, /clients/linux, /clients/windows, /tests/fuzz]
+    directories: [/, /clients/linux, /clients/windows, /clients/macos, /tests/fuzz]
     schedule:
       interval: weekly
     cooldown:

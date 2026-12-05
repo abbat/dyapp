@@ -101,6 +101,78 @@ class Preflight(unittest.TestCase):
             self.assertEqual(len(saved), 1)
             self.assertIn("Traceback", saved[0].read_text())
 
+    def test_build_network_env_is_forwarded_and_validated(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "Dockerfile").write_text("FROM scratch\n")
+            config = json.dumps(
+                {
+                    "services": {
+                        "app": {
+                            "build": {"context": str(root)},
+                            "image": "app",
+                        }
+                    }
+                }
+            )
+            calls = root / "calls"
+            docker = root / "docker"
+            docker.write_text(
+                "#!/bin/sh\n"
+                'if [ "$1" = compose ]; then '
+                'printf \'%s\\n\' "$CONFIG"; exit 0; fi\n'
+                'printf \'%s\\n\' "$*" >> "$CALLS"\n'
+            )
+            docker.chmod(0o755)
+            env = dict(
+                os.environ,
+                PATH=f"{root}:{os.environ['PATH']}",
+                CONFIG=config,
+                CALLS=str(calls),
+                DYAPP_CHECK_LOG_DIR=str(root / "logs"),
+                DYAPP_BUILD_NETWORK="host",
+            )
+            for cache in (None, "gha"):
+                with self.subTest(cache=cache):
+                    calls.write_text("")
+                    env.pop("DYAPP_BUILD_CACHE", None)
+                    if cache:
+                        env["DYAPP_BUILD_CACHE"] = cache
+                    result = subprocess.run(
+                        [
+                            sys.executable,
+                            str(ROOT / "tools/scripts/docker-local.py"),
+                            "build",
+                            "app",
+                        ],
+                        env=env,
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    self.assertEqual(result.returncode, 0, result.stdout)
+                    command = calls.read_text().splitlines()[0]
+                    self.assertIn("--network host", command)
+                    self.assertEqual("buildx" in command, cache == "gha")
+
+            env["DYAPP_BUILD_NETWORK"] = "none"
+            before = calls.read_text()
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "tools/scripts/docker-local.py"),
+                    "build",
+                    "app",
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(result.returncode, 2, result.stdout)
+            self.assertIn("supports only 'host'", result.stdout)
+            self.assertEqual(calls.read_text(), before)
+
     def test_unsupported_configuration_never_launches_a_build(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

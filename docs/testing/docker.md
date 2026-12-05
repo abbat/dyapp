@@ -297,7 +297,9 @@ pinned SHA-256 remain mandatory; exhausted retries fail the image build.
 
 ### Build output
 
-The crates are fetched into the images. Containers run as the host user and write only to
+The crates are fetched into the images. If Docker's DNS fails during image preparation, run
+`DYAPP_BUILD_NETWORK=host make prepare`; this changes only build networking, never runtime isolation.
+Containers run as the host user and write only to
 bind-mounted directories under `build/` (`workspace`, `linux`, `*-reports`, `android-build`,
 `android-avd`), so `rm -rf build/workspace` clears the Rust build cache and
 `rm -rf build/android-build` the Android build, Gradle and cargo caches. The `workspace` bind mount

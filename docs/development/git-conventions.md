@@ -41,11 +41,11 @@ The summary starts with a capitalized imperative verb; the local `commit-msg` ho
 
 Every `Cargo.lock` is committed (including the root, native desktop and `tests/fuzz`
 lockfiles) for reproducible builds. Update it only through Cargo, in the same commit as the
-`Cargo.toml` change. A shared crate dependency change also updates both platform lockfiles:
+`Cargo.toml` change. A shared crate dependency change also updates all three desktop lockfiles:
 the root workspace lock does not cover their separate dependency graphs. Check the fuzz
 workspace too when it depends on the changed crate. Verify each with
 `cargo metadata --manifest-path clients/linux/Cargo.toml --locked` and the equivalent Windows
-manifest command in the appropriate build environment. Omit `--no-deps` for this check: it
+and macOS manifest commands in the appropriate build environment. Omit `--no-deps` for this check: it
 skips dependency resolution and can miss a stale lockfile.
 
 For a direct `dyapp:dev-prepared` run, mount the checkout at `/workspace`, the image's working

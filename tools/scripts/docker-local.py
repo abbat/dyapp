@@ -235,6 +235,8 @@ def image_build_command(
     )
     if build.get("target"):
         command.extend(["--target", build["target"]])
+    if environment.get("DYAPP_BUILD_NETWORK") == "host":
+        command.extend(["--network", "host"])
     for key, value in build.get("args", {}).items():
         command.extend(
             ["--build-arg", key if value is None else f"{key}={value}"]
@@ -289,6 +291,13 @@ def build_images(
     environment: Mapping[str, str],
     log_file: str | os.PathLike[str] | None = None,
 ) -> int:
+    if environment.get("DYAPP_BUILD_NETWORK") not in (None, "", "host"):
+        return config_failure(
+            "ValueError: DYAPP_BUILD_NETWORK supports only 'host'",
+            2,
+            environment,
+            log_file,
+        )
     value_options = {"-f", "--file", "--profile", "-p", "--project-name"}
     candidates = [i for i, value in enumerate(arguments) if value == "build"]
     index = next(
