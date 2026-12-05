@@ -2,6 +2,12 @@ name: codeql
 
 on:
   workflow_dispatch:
+    inputs:
+      seeded:
+        description: 'Create isolated known-vulnerable Kotlin and Swift inputs and require their findings'
+        required: false
+        type: boolean
+        default: false
   push:
   pull_request:
   schedule:
@@ -63,6 +69,22 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: seed a sensitive-logging input
+        if: ${{ inputs.seeded }}
+        run: |
+          mkdir -p clients/android/app/src/main/kotlin/com/dyapp
+          cat > clients/android/app/src/main/kotlin/com/dyapp/CodeQLSeeded.kt <<'KOTLIN'
+          package com.dyapp
+
+          import android.util.Log
+
+          class CodeQLSeeded {
+              fun record() {
+                  val password = "seeded-not-a-real-secret"
+                  Log.d("DYApp", "Password changed to $password")
+              }
+          }
+          KOTLIN
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: crazy-max/ghaction-github-runtime@04d248b84655b509d8c44dc1d6f990c879747487 # v4.0.0
       # uniffiBindgen builds the host core to generate the Kotlin bindings the app compiles against.
@@ -119,6 +141,11 @@ jobs:
         uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:
           category: "/language:java-kotlin"
+          output: ${{ github.workspace }}/build/codeql-results
+      - name: require the seeded finding
+        if: ${{ inputs.seeded }}
+        run: |
+          jq -e '[.runs[].results[] | select(.ruleId == "java-sensitive-log" and (.locations[].physicalLocation.artifactLocation.uri | contains("CodeQLSeeded.kt")))] | length > 0' build/codeql-results/*.sarif
       - name: check logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -140,6 +167,23 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: seed a cleartext-logging input
+        if: ${{ inputs.seeded }}
+        run: |
+          cat > clients/ios/DYApp/CodeQLSeeded.swift <<'SWIFT'
+          import Foundation
+
+          func codeQLSeededLog() {
+              let password = "seeded-not-a-real-secret"
+              NSLog("User password changed to %@", password)
+          }
+          SWIFT
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("clients/ios/project.yml")
+          text = path.read_text()
+          path.write_text(text.replace("DYApp/App.swift,", "DYApp/App.swift, DYApp/CodeQLSeeded.swift,", 1))
+          PY
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
         with:
           toolchain: '1.99.0'
@@ -172,6 +216,11 @@ jobs:
         uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:
           category: "/language:swift"
+          output: ${{ github.workspace }}/build/codeql-results
+      - name: require the seeded finding
+        if: ${{ inputs.seeded }}
+        run: |
+          jq -e '[.runs[].results[] | select(.ruleId == "swift/cleartext-logging" and (.locations[].physicalLocation.artifactLocation.uri | contains("CodeQLSeeded.swift")))] | length > 0' build/codeql-results/*.sarif
       - name: check logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
