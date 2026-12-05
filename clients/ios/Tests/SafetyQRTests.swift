@@ -58,6 +58,14 @@ final class SafetyQRTests: XCTestCase {
         XCTAssertNil(decodeSafetyQRByteStream(truncated, symbolVersion: 5))
     }
 
+    func testCopyIsLocalAndExpiresAfterOneMinute() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let options = safetyCopyOptions(now: now)
+        XCTAssertEqual(options[.localOnly] as? Bool, true)
+        XCTAssertEqual(
+            options[.expirationDate] as? Date, now.addingTimeInterval(60))
+    }
+
     func testScanRequiresTheCurrentContactInTheCorrectOrder() throws {
         guard #available(iOS 17.0, *) else {
             throw XCTSkip("Vision binary QR payloads unavailable")

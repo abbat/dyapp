@@ -1,0 +1,28 @@
+import XCTest
+
+extension ChatsUITests {
+    func testSafetyCopyAndDeniedCameraKeepTheCurrentContactSheet() {
+        let app = openLikedPeer(
+            network: "--ui-test-unmetered-network", extra: ["--ui-test-camera-denied"])
+        reveal(app.buttons["view-like"], in: app).tap()
+        reveal(app.buttons["view-message-match"], in: app, timeout: 60).tap()
+        menuItem(
+            "chat-safety", label: "Compare safety number", opener: "chat-more", in: app
+        ).tap()
+        let number = app.staticTexts["safety-number"]
+        XCTAssertTrue(number.waitForExistence(timeout: 10), app.debugDescription)
+
+        reveal(app.buttons["safety-copy"], in: app).tap()
+        reveal(app.buttons["safety-copy-confirm"], in: app).tap()
+        XCTAssertTrue(number.exists)
+        reveal(app.buttons["safety-camera"], in: app).tap()
+        XCTAssertTrue(
+            app.staticTexts["safety-camera-error"].waitForExistence(timeout: 10),
+            app.debugDescription)
+        XCTAssertFalse(app.staticTexts["safety-scan-result"].exists)
+        XCTAssertTrue(number.exists)
+        app.buttons["safety-done"].tap()
+        waitGone(number, in: app)
+        app.terminate()
+    }
+}

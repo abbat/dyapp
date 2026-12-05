@@ -70,10 +70,7 @@ struct SafetyNumberSheet: View {
                                 guard isCurrent() else { return }
                                 UIPasteboard.general.setItems(
                                     [[UTType.plainText.identifier: number]],
-                                    options: [
-                                        .localOnly: true,
-                                        .expirationDate: Date().addingTimeInterval(60),
-                                    ])
+                                    options: safetyCopyOptions(now: Date()))
                             }
                             .accessibilityIdentifier("safety-copy-confirm")
                             Button("search.cancel", role: .cancel) {}
@@ -126,7 +123,13 @@ struct SafetyNumberSheet: View {
             scanResult = nil
             cameraUnavailable = false
             Task {
-                let granted = await AVCaptureDevice.requestAccess(for: .video)
+                #if DEBUG
+                    let denied = ProcessInfo.processInfo.arguments.contains(
+                        "--ui-test-camera-denied")
+                #else
+                    let denied = false
+                #endif
+                let granted = denied ? false : await AVCaptureDevice.requestAccess(for: .video)
                 guard scanOpening == opening, isCurrent() else { return }
                 scanningQR = granted
                 cameraUnavailable = !granted
@@ -173,6 +176,10 @@ struct SafetyNumberSheet: View {
 }
 
 #if os(iOS)
+    func safetyCopyOptions(now: Date) -> UIPasteboard.Options {
+        [.localOnly: true, .expirationDate: now.addingTimeInterval(60)]
+    }
+
     @available(iOS 17.0, *)
     nonisolated func safetyQRMatches(_ data: Data, expected: Data) -> Bool {
         guard let image = try? PhotoPrep.decoded(data, purpose: .chat) else { return false }

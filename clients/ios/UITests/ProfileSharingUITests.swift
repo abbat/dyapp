@@ -21,12 +21,15 @@ extension ChatsUITests {
         }
     #endif
 
-    func openLikedPeer(network: String, peerPresence: Bool = false) -> XCUIApplication {
+    func openLikedPeer(
+        network: String, peerPresence: Bool = false, extra: [String] = []
+    ) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = [
-            "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
-            "--ui-test-chat-peer-likes", network,
-        ]
+        app.launchArguments =
+            [
+                "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
+                "--ui-test-chat-peer-likes", network,
+            ] + extra
         if peerPresence { app.launchArguments.append("--ui-test-peer-presence") }
         app.launch()
         createIdentity(app)
