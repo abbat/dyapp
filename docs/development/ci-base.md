@@ -16,6 +16,8 @@ Both `reproducible.yml` and `release-sizes.yml` select
 `build/release-check-output` and include it in their evidence artifacts, along
 with the existing JSON measurements and build logs. Add `--raw` to a release
 checker for its direct diagnostic output; report-file consumers do not need it.
+Apple producer checkouts use `fetch-depth: 0`: the artifact-size gate validates baseline ancestry,
+and a shallow parent-only checkout stops before the reproducibility comparison.
 
 `tests/scripts/check-reproducible.py dyappd` (or `linux`) builds the release executable
 twice with `--locked` in fresh independent Cargo target directories and compares

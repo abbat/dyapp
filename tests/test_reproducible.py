@@ -38,6 +38,12 @@ class Reproducibility(unittest.TestCase):
             second.write_bytes(first.read_bytes())
             self.assertEqual(len(set(CHECK.compare([first, second]))), 1)
 
+    def test_apple_size_gate_uses_full_git_history(self) -> None:
+        workflow = (ROOT / ".github/workflows/reproducible.yml").read_text()
+        apple = workflow.split("  apple-build:", 1)[1].split("  windows-build:", 1)[0]
+        self.assertIn("fetch-depth: 0", apple)
+        self.assertNotIn("fetch-depth: 2", apple)
+
     def test_no_git_host_metadata_and_failed_build_report(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             with patch.object(CHECK, "output", return_value="rustc") as query:
