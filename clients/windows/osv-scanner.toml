@@ -67,3 +67,8 @@ ignoreUntil = 2026-12-08
 id = "RUSTSEC-2026-0387"
 reason = "Temporary risk acceptance through 2026-12-24 (GH issue #25): crypto-bigint 0.5.5 is pulled in through OpenMLS P-curves; dyapp permits only suite 0x0001 (X25519/Ed25519), but absence of reachable vulnerable operations is unproven"
 ignoreUntil = 2026-12-24
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0620"
+reason = "curve25519-dalek 4.1.3 AVX-512 requires nightly; supported builds use stable; review by 2026-12-08 (issue #22)"
+ignoreUntil = 2026-12-08
