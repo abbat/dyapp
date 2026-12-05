@@ -5,6 +5,7 @@
     /// cannot reach the FFI, so the app under test hosts the peer behind a launch argument.
     enum ChatTestPeer {
         static let stickerResume = DispatchSemaphore(value: 0)
+        static let newDeviceTrigger = DispatchSemaphore(value: 0)
         static var pausesStickerResponse: Bool {
             ProcessInfo.processInfo.arguments.contains("--ui-test-pause-sticker-response")
         }
@@ -32,6 +33,9 @@
 
         private static var sharesProfile: Bool {
             ProcessInfo.processInfo.arguments.contains("--ui-test-chat-peer-shares")
+        }
+        private static var addsDevice: Bool {
+            ProcessInfo.processInfo.arguments.contains("--ui-test-peer-new-device")
         }
 
         #if IOS_UI_FIXTURES
@@ -78,6 +82,14 @@
                         if forwardsToPeer {
                             startForwardDestination(me: me)
                             try sendForwardSourcePhoto(to: me, session: session)
+                        }
+                    }
+                    if addsDevice {
+                        guard newDeviceTrigger.wait(timeout: .now() + 150) == .success else {
+                            throw CocoaError(.timedOut)
+                        }
+                        try retrying("new device publication") {
+                            _ = try session.publishAddedDeviceForUI()
                         }
                     }
                 } catch {

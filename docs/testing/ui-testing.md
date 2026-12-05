@@ -3163,9 +3163,11 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   result or a Vision execution error retries with revision 1. Both paths require exactly one
   matching binary payload. `ContactVerificationUITests.testVerifiedMarkUpdatesChatListAndCanBeRemoved`
   uses a real matched peer and the production confirm/unverify actions, checking the profile, open-chat
-  heading and chat-list row. The native `chats::verification` tests cover current-profile admission,
-  wrong/stale owners, durable new-device state and acknowledgement. A native UI journey that changes
-  a peer's real device directory is not claimed by this coverage.
+  heading and chat-list row. `testRealDevicePublicationRaisesOneNoticeAndClearsTheMark` releases the
+  peer only after confirmation; the peer publishes a real additional signed device certificate and
+  owner binding through `ChatSession`, then the UI checks the cleared mark, the notice and its
+  once-only acknowledgement. The native `chats::verification` tests cover current-profile admission,
+  wrong/stale owners, durable new-device state and acknowledgement.
   The job log prints only failures and the
   first line of a multi-line `app.debugDescription`; the
   element tree is in `tests.log` of the `apple-<platform>` artifact. CI retains the reports and

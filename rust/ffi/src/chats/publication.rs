@@ -78,6 +78,46 @@ impl ChatSession {
     }
 }
 
+#[cfg(debug_assertions)]
+use prost::Message;
+
+#[cfg(debug_assertions)]
+#[uniffi::export]
+impl ChatSession {
+    /// Publish a real additional signed device for the native UI fixture; never exported in release.
+    ///
+    /// # Errors
+    /// Returns key generation, certification, storage, proof or network publication failures.
+    pub fn publish_added_device_for_ui(&self) -> Result<ProfilePublished, CoreError> {
+        let mut guard = self.session.lock().map_err(failed)?;
+        let session: &mut dyapp_client::session::Session = &mut guard;
+        let mut attempt =
+            crate::profile_network::publishable_attempt(session.store(), &self.key.identity, true)?;
+        let new_device = crate::IdentityKey::generate().map_err(failed)?;
+        let device = crate::MlsDevice::new(
+            self.key.clone(),
+            new_device.clone(),
+            attempt.draft().version.saturating_add(1),
+        )?;
+        let certificate = dyapp_identity::SignedRecord::decode(device.certificate().as_slice())
+            .map_err(failed)?;
+        let binding =
+            dyapp_client::owner_binding(&new_device.identity, &self.key.identity.public_key());
+        dyapp_client::publish::list_device(attempt.draft_mut(), certificate, binding);
+        let id = session
+            .store()
+            .record_reviewed_profile_publication(&attempt)
+            .map_err(failed)?
+            .ok_or_else(superseded)?;
+        let attempt = session
+            .store()
+            .prepare_pending_profile_publication(&self.key.identity, id)
+            .map_err(failed)?
+            .ok_or_else(superseded)?;
+        self.publish_prepared_profile(session, attempt)
+    }
+}
+
 fn superseded() -> CoreError {
     CoreError::Failed("publicationSuperseded".into())
 }

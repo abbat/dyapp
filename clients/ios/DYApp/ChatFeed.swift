@@ -398,6 +398,11 @@ extension ChatFeed {
         guard isCurrent(context), case .success = result else { return false }
         await readNames([peer])
         await readVerification([peer])
+        #if IOS_UI_FIXTURES
+            if ProcessInfo.processInfo.arguments.contains("--ui-test-peer-new-device") {
+                ChatTestPeer.newDeviceTrigger.signal()
+            }
+        #endif
         return true
     }
 

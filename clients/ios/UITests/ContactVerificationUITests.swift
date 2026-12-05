@@ -38,4 +38,37 @@ extension ChatsUITests {
         XCTAssertEqual(XCTWaiter.wait(for: [unmarked], timeout: 30), .completed)
         app.terminate()
     }
+
+    func testRealDevicePublicationRaisesOneNoticeAndClearsTheMark() {
+        let app = openLikedPeer(
+            network: "--ui-test-unmetered-network", extra: ["--ui-test-peer-new-device"])
+        reveal(app.buttons["view-like"], in: app).tap()
+        reveal(app.buttons["view-message-match"], in: app, timeout: 60).tap()
+        reveal(app.buttons["chat-profile"], in: app).tap()
+        let confirm = app.buttons["view-confirm"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 30), app.debugDescription)
+        confirm.tap()
+        XCTAssertTrue(app.staticTexts["view-verified"].waitForExistence(timeout: 60))
+        reveal(app.buttons["view-back"], in: app).tap()
+
+        let notice = app.staticTexts["chat-new-device-notice"]
+        XCTAssertTrue(
+            reveal(notice, in: app, timeout: 150).exists,
+            "the signed device addition did not reach the open chat: \(app.debugDescription)")
+        let heading = app.buttons["chat-profile"]
+        let unmarked = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "NOT (label CONTAINS %@)", "Verified"), object: heading)
+        XCTAssertEqual(XCTWaiter.wait(for: [unmarked], timeout: 30), .completed)
+
+        reveal(app.buttons["chat-new-device-ack"], in: app).tap()
+        waitGone(notice, in: app)
+        reveal(app.buttons["chat-back"], in: app).tap()
+        reveal(app.buttons["chat-1"], in: app).tap()
+        let silent = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == false"), object: notice)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [silent], timeout: 30), .completed,
+            "an acknowledged device change reappeared")
+        app.terminate()
+    }
 }
