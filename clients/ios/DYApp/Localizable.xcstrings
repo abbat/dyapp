@@ -1201,6 +1201,54 @@
         }
       }
     },
+    "chats.newDevice": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This person's profile lists a new device, and they are not marked verified. Unless they told you about it, open their profile from Search and compare the safety number."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В профиле этого человека появилось новое устройство, и отметки о проверке у него нет. Если вас об этом не предупреждали, откройте профиль через «Поиск» и сравните номер безопасности."
+          }
+        }
+      }
+    },
+    "chats.newDevice.ack": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I understand"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Понятно"
+          }
+        }
+      }
+    },
+    "chats.newDevice.failed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not dismiss the notice. Try again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось скрыть уведомление. Попробуйте ещё раз."
+          }
+        }
+      }
+    },
     "chats.noMessages": {
       "localizations": {
         "en": {
@@ -4205,6 +4253,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Новые сообщения и лайки"
+          }
+        }
+      }
+    },
+    "peer.verified": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verified"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверен"
           }
         }
       }
@@ -9713,6 +9777,22 @@
         }
       }
     },
+    "verify.action": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark verified"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отметить как проверенный"
+          }
+        }
+      }
+    },
     "view.back": {
       "localizations": {
         "en": {
@@ -10029,6 +10109,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Загрузка…"
+          }
+        }
+      }
+    },
+    "view.safety.confirm.done": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marked verified for the devices in their current profile."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отмечен как проверенный для устройств из его текущего профиля."
+          }
+        }
+      }
+    },
+    "view.safety.confirm.failed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not mark this contact verified. Try again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось отметить контакт как проверенный. Попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "view.safety.confirm.removed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verified mark removed."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отметка о проверке снята."
+          }
+        }
+      }
+    },
+    "view.safety.unverify": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove verified mark"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Снять отметку о проверке"
           }
         }
       }

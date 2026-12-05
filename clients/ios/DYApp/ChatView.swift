@@ -43,6 +43,7 @@ struct ChatView: View {
             Button("chats.title", action: back).accessibilityIdentifier("chat-back")
             header
             notice
+            ChatVerificationNotice(feed: feed, peer: peer)
             // Each dialog sits on its own view, so one never shadows another.
             thread.confirmationDialog(
                 "block.title", isPresented: $confirmBlock, titleVisibility: .visible
@@ -70,7 +71,9 @@ struct ChatView: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("chat")
         // The feed counts its reads, so a received message and a finished send both land here.
-        .task(id: feed.version) { await reload() }
+        .task(id: feed.version) {
+            await reload(); await feed.readVerification([peer])
+        }
         .task(id: peer) { await feed.loadNames([peer]) }
         .onDisappear {
             composer.retire()
@@ -240,7 +243,6 @@ struct ChatView: View {
     private func reload() async {
         guard let context = feed.context else { return }
         let opening = composer.opening
-        let peer = peer
         let result = await feed.call(context) { try $0.chatThread(peerId: peer) }
         guard !Task.isCancelled, feed.isCurrent(context), composer.opening == opening else {
             return

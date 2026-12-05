@@ -168,6 +168,10 @@ and cancel the saved publication.
 In **Compare safety number**, confirm **Copy safety number** to copy the grouped digits. The
 clipboard entry stays on this device and expires after 60 seconds. On iOS 17 and later, you can
 also scan the contact’s QR code with a supported camera or select a photo of it. A matching code leaves verification status unchanged.
+On the other person's profile, **Mark verified** confirms the currently published profile after your
+comparison; **Remove verified mark** removes only that local trust mark. The mark is visible in the
+chat list and the open chat. A changed device produces a separate notice in the chat; acknowledging
+it does not restore the verified mark.
 
 ## Linked devices
 

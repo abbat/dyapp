@@ -26,6 +26,9 @@ final class ProfilePage: ObservableObject {
     @Published private(set) var likes: ChatLikes?
     @Published private(set) var likesFailure: ProfilePageStatus?
     @Published private(set) var sending = false
+    @Published private(set) var verificationBusy = false
+    @Published private(set) var verificationFailed = false
+    @Published private(set) var verificationStatus: String?
     @Published private(set) var status: ProfilePageStatus?
     @Published private(set) var favorite = FavoriteActionState()
     @Published private(set) var note = ContactNoteState()
@@ -56,6 +59,9 @@ final class ProfilePage: ObservableObject {
         #endif
         favorite = FavoriteActionState()
         note = ContactNoteState()
+        verificationBusy = false
+        verificationFailed = false
+        verificationStatus = nil
         active = false
         viewOpening?.retire()
         viewOpening = nil
@@ -208,6 +214,23 @@ final class ProfilePage: ObservableObject {
             status = ProfilePageStatus(key: "view.passFailed", details: String(describing: error))
         }
         sending = false
+    }
+
+    func verify(_ verified: Bool) async {
+        guard !verificationBusy, let context, current(opening) else { return }
+        verificationBusy = true
+        verificationFailed = false
+        verificationStatus = nil
+        let succeeded =
+            verified
+            ? await feed.confirmContact(peer, in: context)
+            : await feed.unverifyContact(peer, in: context)
+        guard current(opening) else { return }
+        verificationFailed = !succeeded
+        verificationStatus =
+            succeeded
+            ? (verified ? "view.safety.confirm.done" : "view.safety.confirm.removed") : nil
+        verificationBusy = false
     }
 
     /// Sends this page's link as a message in the chat with `target`.

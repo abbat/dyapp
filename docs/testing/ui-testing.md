@@ -3157,7 +3157,11 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   compares the rendered pixels against the shared matrix and checks the four-module border. On the iOS
   simulator Vision requests use the CPU where the barcode compute stage supports it. An empty
   result or a Vision execution error retries with revision 1. Both paths require exactly one
-  matching binary payload.
+  matching binary payload. `ContactVerificationUITests.testVerifiedMarkUpdatesChatListAndCanBeRemoved`
+  uses a real matched peer and the production confirm/unverify actions, checking the profile, open-chat
+  heading and chat-list row. The native `chats::verification` tests cover current-profile admission,
+  wrong/stale owners, durable new-device state and acknowledgement. A native UI journey that changes
+  a peer's real device directory is not claimed by this coverage.
   The job log prints only failures and the
   first line of a multi-line `app.debugDescription`; the
   element tree is in `tests.log` of the `apple-<platform>` artifact. CI retains the reports and

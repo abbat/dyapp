@@ -1,5 +1,37 @@
 import SwiftUI
 
+/// Contact trust follows the shared cached profile; only the core can admit the current target.
+struct ProfileVerificationBlock: View {
+    @ObservedObject var page: ProfilePage
+    @ObservedObject var feed: ChatFeed
+
+    var body: some View {
+        let state = feed.verification[page.peer]
+        VStack(alignment: .leading) {
+            if state?.verified == true {
+                Text("peer.verified").accessibilityIdentifier("view-verified")
+                Button("view.safety.unverify") { Task { await page.verify(false) } }
+                    .accessibilityIdentifier("view-unverify")
+            } else {
+                Button("verify.action") { Task { await page.verify(true) } }
+                    .accessibilityIdentifier("view-confirm")
+            }
+            if page.verificationBusy { ProgressView() }
+            if let status = page.verificationStatus {
+                Text(LocalizedStringKey(status)).font(.caption)
+                    .accessibilityIdentifier("view-verification-status")
+            }
+            if page.verificationFailed {
+                Text("view.safety.confirm.failed").font(.caption)
+                    .accessibilityIdentifier("view-verification-error")
+            }
+        }
+        .buttonStyle(.borderless)
+        .disabled(state == nil || page.verificationBusy)
+        .task(id: feed.owner) { await feed.readVerification([page.peer]) }
+    }
+}
+
 /// The match card, the like and message buttons and what the last action told.
 struct ProfileLikesBlock: View {
     @ObservedObject var page: ProfilePage

@@ -50,6 +50,7 @@ final class ChatFeed: ObservableObject {
     @Published private(set) var blocked: ChatBlock?
     /// How the screens name each peer, as far as read.
     @Published private(set) var names: [String: ContactNameView] = [:]
+    @Published private(set) var verification: [String: ContactVerificationState] = [:]
     /// Holds the fetched profiles that the public names and photos come from.
     let photos = PeerPhotos()
     private var identity: ChatIdentity?
@@ -84,6 +85,7 @@ final class ChatFeed: ObservableObject {
         likedProfiles = nil
         blocked = nil
         names = [:]
+        verification = [:]
         photos.reset()
     }
 
@@ -379,5 +381,38 @@ extension ChatFeed {
         if case let .success(found) = result {
             await photos.fetch(found.compactMap { $0.photos.first }, full: false)
         }
+    }
+
+    /// Reads cached trust and device notices without replacing known state after an error.
+    func readVerification(_ peers: [String]) async {
+        guard !peers.isEmpty, let context else { return }
+        let result = await call(context) {
+            try peers.map { try $0.contactVerification(peerId: $0) }
+        }
+        guard isCurrent(context), case let .success(states) = result else { return }
+        for (peer, state) in zip(peers, states) { verification[peer] = state }
+    }
+
+    func confirmContact(_ peer: String, in context: Context) async -> Bool {
+        let result = await call(context) { try $0.confirmContact(peerId: peer) }
+        guard isCurrent(context), case .success = result else { return false }
+        await readNames([peer])
+        await readVerification([peer])
+        return true
+    }
+
+    func unverifyContact(_ peer: String, in context: Context) async -> Bool {
+        let result = await call(context) { try $0.unverifyContact(peerId: peer) }
+        guard isCurrent(context), case .success = result else { return false }
+        await readNames([peer])
+        await readVerification([peer])
+        return true
+    }
+
+    func acknowledgeContactDevices(_ peer: String, in context: Context) async -> Bool {
+        let result = await call(context) { try $0.acknowledgeContactDevices(peerId: peer) }
+        guard isCurrent(context), case .success = result else { return false }
+        await readVerification([peer])
+        return true
     }
 }

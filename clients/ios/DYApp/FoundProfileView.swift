@@ -27,6 +27,7 @@ struct FoundProfileView: View {
             if let found = page.found { PeerGallery(photos: feed.photos, found: found) }
             if !own {
                 ProfileLikesBlock(page: page, message: message)
+                ProfileVerificationBlock(page: page, feed: feed)
                 ProfileFavoriteBlock(page: page)
                 ProfileNoteBlock(page: page)
             }
