@@ -88,6 +88,8 @@ opt-level = 3
 # Upstream JPEG overflow correction; remove when a fixed crates.io release is available.
 [patch.crates-io]
 zune-jpeg = { git = "https://github.com/etemesi254/zune-image", rev = "fe5bf991dc51b5b8cc4f6b28a96a612a4ce57d65" }
+# Upstream PR 9 fixes QR geometry overflows and bounds the alignment search; remove after release.
+quircs = { git = "https://github.com/legoushka/quircs", rev = "a177ecd2f3ae72c8ce8c90191fd537c7b267f5c7" }
 
 # Keep image and the patched decoder on the same published core types.
 [patch."https://github.com/etemesi254/zune-image"]

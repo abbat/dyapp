@@ -515,7 +515,7 @@ client targets feed what a client reads from other people.
 | `mls` | `mls::group_of`, `Device::create_group`, `Device::join`, `Group::process` | a KeyPackage, Welcome or group message, by the first byte |
 | `chat_body` | `chat::unpad`, `Body::decode` | decrypted MLS application plaintext and every chat-body variant from a contact |
 | `profile_link` | `profile_link::parse_profile_link` | arbitrary bytes and UTF-8 pasted as one profile link |
-| `safety_qr` | `safety::qr_matches_peer_ids`, `quircs::Quirc` | a safety payload or a bounded grayscale QR frame, selected by the first byte |
+| `safety_qr` | `safety::qr_matches_peer_ids`, `quircs::Quirc` | a safety payload or a bounded grayscale QR frame, selected by the first byte; `overflow-alignment.bin` is the saved upstream alignment-overflow regression |
 | `sframe` | `sframe::Receiver::decrypt` | an SFrame video frame; the first byte is the metadata length |
 | `sdp` | `RTCSessionDescription::answer`, `unmarshal_candidate` (rtc) | a call peer's SDP answer or ICE candidate |
 | `preview` | `dyapp_ffi::check_preview` | a preview or profile thumbnail; seeds include small JPEGs, saved OOM inputs and the malformed JPEG that exposed a `zune-jpeg` AVX2 panic |

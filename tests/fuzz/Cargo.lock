@@ -1253,6 +1253,7 @@ dependencies = [
  "serde_ignored",
  "serde_json",
  "sha1",
+ "sha2 0.10.9",
  "subtle",
  "thiserror 2.0.21",
  "tokio",
@@ -4679,8 +4680,7 @@ dependencies = [
 [[package]]
 name = "quircs"
 version = "0.10.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d71dee9e56835add6f9c26227e6c690b19eda9414f5affc666c3ec833ba140dc"
+source = "git+https://github.com/legoushka/quircs?rev=a177ecd2f3ae72c8ce8c90191fd537c7b267f5c7#a177ecd2f3ae72c8ce8c90191fd537c7b267f5c7"
 dependencies = [
  "num-derive",
  "num-traits",
