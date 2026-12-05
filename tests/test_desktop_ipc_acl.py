@@ -43,7 +43,9 @@ class DesktopIpcAclTests(unittest.TestCase):
                 config = json.loads(
                     (ROOT / f"clients/{platform}/tauri.conf.json").read_text()
                 )
-                self.assertIs(config["app"]["security"]["freezePrototype"], True)
+                self.assertIs(
+                    config["app"]["security"]["freezePrototype"], True
+                )
                 self.assertIs(config["app"]["windows"][0]["devtools"], False)
 
         sink = re.compile(

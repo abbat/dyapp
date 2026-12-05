@@ -1,4 +1,4 @@
-"""Seeded CodeQL validation requires real findings, not only successful jobs."""
+"""Seeded CodeQL validation requires real findings."""
 
 import unittest
 from pathlib import Path
@@ -7,7 +7,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class CodeQLSeededTests(unittest.TestCase):
-    def test_dispatch_seeds_both_mobile_languages_and_checks_sarif(self) -> None:
+    def test_dispatch_seeds_both_mobile_languages_and_checks_sarif(
+        self,
+    ) -> None:
         workflow = (ROOT / ".github/workflows/codeql.yml").read_text()
         for marker in (
             "type: boolean",

@@ -40,7 +40,9 @@ class Reproducibility(unittest.TestCase):
 
     def test_apple_size_gate_uses_full_git_history(self) -> None:
         workflow = (ROOT / ".github/workflows/reproducible.yml").read_text()
-        apple = workflow.split("  apple-build:", 1)[1].split("  windows-build:", 1)[0]
+        apple = workflow.split("  apple-build:", 1)[1].split(
+            "  windows-build:", 1
+        )[0]
         self.assertIn("fetch-depth: 0", apple)
         self.assertNotIn("fetch-depth: 2", apple)
 
