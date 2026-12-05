@@ -119,8 +119,8 @@ final class ProfileUITests: XCTestCase {
         openProfile(app)
         let readback = app.descendants(matching: .any).matching(
             identifier: "profile-published-readback")
-        XCTAssertTrue(
-            reveal(readback.firstMatch, in: app, timeout: 180, readOnly: true).exists, app.debugDescription)
+        let visible = reveal(readback.firstMatch, in: app, timeout: 180, readOnly: true)
+        XCTAssertTrue(visible.exists, app.debugDescription)
         // One element per text, or one combined element whose label joins them with ", ".
         let texts = readback.allElementsBoundByIndex.map(\.label).joined(separator: ", ")
             .components(separatedBy: ", ")
