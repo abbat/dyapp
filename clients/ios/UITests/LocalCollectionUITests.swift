@@ -1,5 +1,6 @@
 import XCTest
 
+@MainActor
 final class LocalCollectionUITests: XCTestCase {
     func testSavedCollectionSearchesTheCompletePeerID() {
         let app = XCUIApplication()
@@ -43,6 +44,7 @@ final class LocalCollectionUITests: XCTestCase {
 
 
 /// Continue opens the profile form over the start screen, so step back to the search link.
+@MainActor
 func openSearch(_ app: XCUIApplication) {
     if app.descendants(matching: .any)["profile-field-gender"].waitForExistence(timeout: 10) {
         app.navigationBars.buttons.element(boundBy: 0).tap()
@@ -54,6 +56,7 @@ func openSearch(_ app: XCUIApplication) {
 }
 
 /// Tap Search and wait for its finished status; a failed check is reported by the caller.
+@MainActor
 func run(_ app: XCUIApplication, expecting expected: String? = nil) {
     reveal(app.buttons["run-search"], in: app).tap()
     let status = reveal(app.descendants(matching: .any)["search-status"], in: app)
@@ -70,6 +73,7 @@ func run(_ app: XCUIApplication, expecting expected: String? = nil) {
 
 /// The row's centre is its label; newer iOS nests the tappable switch inside the row, older
 /// iOS has none and the switch sits at the trailing edge.
+@MainActor
 func connectLocalNode(_ app: XCUIApplication) {
     openNetwork(app)
     XCTAssertEqual(
@@ -100,12 +104,14 @@ func connectLocalNode(_ app: XCUIApplication) {
     next.tap()
 }
 
+@MainActor
 func createIdentity(_ app: XCUIApplication) {
     let create = app.buttons["identity-create"]
     XCTAssertTrue(create.waitForExistence(timeout: 10), app.debugDescription)
     if create.exists { create.tap() }
 }
 
+@MainActor
 private func openNetwork(_ app: XCUIApplication) {
     if app.buttons["network-save"].waitForExistence(timeout: 10) { return }
     let link = app.buttons["network-edit"]

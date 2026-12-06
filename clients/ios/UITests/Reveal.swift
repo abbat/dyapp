@@ -118,10 +118,13 @@ private func failControl(
 
 /// Draft loading, scrolling and focus readiness are independent completed transitions.
 @MainActor
-func revealEditable(_ field: XCUIElement, in app: XCUIApplication, above: Bool = false) {
+@discardableResult
+func revealEditable(_ field: XCUIElement, in app: XCUIApplication, above: Bool = false)
+    -> XCUIElement
+{
     reveal(field, in: app, above: above, fullyVisible: true)
-    guard ready(field, timeout: 30) else { return }
-    reveal(field, in: app, above: above, fullyVisible: true)
+    guard ready(field, timeout: 30) else { return field }
+    return reveal(field, in: app, above: above, fullyVisible: true)
 }
 
 /// Tap the actual native switch once; never retry a toggle that might hide a real state reset.
