@@ -89,7 +89,9 @@ extension ChatsUITests {
         let onTap = reveal(choice, in: app, fullyVisible: true)
         guard ready(onTap) else { return }
         onTap.tap()
-        waitForOnTapPhotoPolicy(openPhotoDownloadPicker(in: app))
+        waitGone(choice, in: app)
+        let updated = reveal(openPhotoDownloadPicker(in: app), in: app, above: true)
+        waitForOnTapPhotoPolicy(updated)
         app.terminate()
         XCTAssertTrue(app.wait(for: .notRunning, timeout: 10))
         app.launch()
@@ -110,7 +112,7 @@ extension ChatsUITests {
     }
 
     private func openPhotoDownloadPicker(in app: XCUIApplication) -> XCUIElement {
-        app.descendants(matching: .any)["photo-download-policy"].firstMatch
+        app.buttons["photo-download-policy"].firstMatch
     }
 
     private func waitForOnTapPhotoPolicy(_ policy: XCUIElement) {
@@ -119,7 +121,8 @@ extension ChatsUITests {
                 format: "enabled == true AND (value == %@ OR label CONTAINS %@)",
                 "Only when I ask", "Only when I ask"),
             object: policy)
-        XCTAssertEqual(XCTWaiter.wait(for: [saved], timeout: 30), .completed)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [saved], timeout: 30), .completed, policy.debugDescription)
     }
 
     func testReceivedViewFromDistinctPeerInRussian() {
