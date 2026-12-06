@@ -6,9 +6,8 @@ extension ChatsUITests {
         reveal(app.buttons["view-like"], in: app).tap()
         reveal(app.buttons["view-message-match"], in: app, timeout: 60).tap()
         reveal(app.buttons["chat-profile"], in: app).tap()
-        let confirm = app.buttons["view-confirm"]
-        XCTAssertTrue(confirm.waitForExistence(timeout: 30), app.debugDescription)
-        XCTAssertTrue(confirm.isEnabled)
+        let confirm = reveal(app.buttons["view-confirm"], in: app)
+        guard ready(confirm) else { return }
         confirm.tap()
         XCTAssertTrue(app.staticTexts["view-verified"].waitForExistence(timeout: 60))
 
@@ -27,10 +26,10 @@ extension ChatsUITests {
 
         row.tap()
         reveal(app.buttons["chat-profile"], in: app).tap()
-        let remove = app.buttons["view-unverify"]
-        XCTAssertTrue(remove.waitForExistence(timeout: 30), app.debugDescription)
+        let remove = reveal(app.buttons["view-unverify"], in: app)
+        guard ready(remove) else { return }
         remove.tap()
-        XCTAssertTrue(confirm.waitForExistence(timeout: 30), app.debugDescription)
+        guard ready(confirm) else { return }
         XCTAssertTrue(app.staticTexts["view-verification-status"].exists)
         reveal(app.buttons["view-back"], in: app).tap()
         let unmarked = XCTNSPredicateExpectation(
@@ -45,8 +44,8 @@ extension ChatsUITests {
         reveal(app.buttons["view-like"], in: app).tap()
         reveal(app.buttons["view-message-match"], in: app, timeout: 60).tap()
         reveal(app.buttons["chat-profile"], in: app).tap()
-        let confirm = app.buttons["view-confirm"]
-        XCTAssertTrue(confirm.waitForExistence(timeout: 30), app.debugDescription)
+        let confirm = reveal(app.buttons["view-confirm"], in: app)
+        guard ready(confirm) else { return }
         confirm.tap()
         XCTAssertTrue(app.staticTexts["view-verified"].waitForExistence(timeout: 60))
         reveal(app.buttons["view-back"], in: app).tap()

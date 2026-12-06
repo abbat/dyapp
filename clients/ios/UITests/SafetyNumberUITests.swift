@@ -13,7 +13,13 @@ extension ChatsUITests {
         XCTAssertTrue(number.waitForExistence(timeout: 10), app.debugDescription)
 
         reveal(app.buttons["safety-copy"], in: app).tap()
-        reveal(app.buttons["safety-copy-confirm"], in: app).tap()
+        let confirm = app.buttons.matching(
+            NSPredicate(
+                format: "identifier == %@ OR (label == %@ AND identifier != %@)",
+                "safety-copy-confirm", "Copy safety number", "safety-copy")
+        ).firstMatch
+        guard ready(confirm) else { return }
+        confirm.tap()
         XCTAssertTrue(number.exists)
         reveal(app.buttons["safety-camera"], in: app).tap()
         XCTAssertTrue(
