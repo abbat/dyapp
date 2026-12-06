@@ -45,7 +45,6 @@ extension ProfileUITests {
         let old = field.value as? String ?? ""
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
         typeSlowly(text, into: field)
-        waitForProfileKeyboardDismissal(app)
     }
 
     private func interestValue(_ app: XCUIApplication) -> String {

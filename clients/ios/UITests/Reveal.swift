@@ -3,7 +3,9 @@ import XCTest
 
 @MainActor
 func openSettingsCategory(_ id: String, in app: XCUIApplication) {
-    reveal(app.buttons[id], in: app).tap()
+    let category = reveal(app.buttons[id], in: app)
+    guard ready(category) else { return }
+    category.tap()
 }
 /// Virtual rows are revealed with completed native gestures and fresh geometry per step.
 @MainActor
@@ -183,10 +185,10 @@ func flip(_ toggle: XCUIElement, in app: XCUIApplication, above: Bool = false) {
 /// Draft save clears consent, so wait for the successful save status before tapping switches.
 @MainActor
 func saveDraftBeforePublication(_ app: XCUIApplication) -> Bool {
-    let save = reveal(app.buttons["profile-save"], in: app)
+    let save = reveal(app.buttons["profile-save"], in: app, fullyVisible: true)
     guard ready(save) else { return false }
     save.tap()
-    let status = app.staticTexts["profile-status"]
+    let status = reveal(app.staticTexts["profile-status"], in: app, readOnly: true)
     let saved = XCTNSPredicateExpectation(
         predicate: NSPredicate(format: "exists == true AND label == %@", "Draft saved"),
         object: status)

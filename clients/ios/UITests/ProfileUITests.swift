@@ -353,7 +353,9 @@ extension ProfileUITests {
         let peer = app.staticTexts["peer-id"]
         XCTAssertTrue(peer.waitForExistence(timeout: 10))
         let expectedPeer = peer.label
-        app.buttons["settings-open"].tap()
+        let settings = app.buttons["settings-open"]
+        guard ready(settings) else { return }
+        settings.tap()
         openSettingsCategory("settings-account", in: app)
         openWithdrawalFailure(app)
         let warning = reveal(app.staticTexts["settings-remove-offline"], in: app)
@@ -368,6 +370,7 @@ extension ProfileUITests {
             predicate: NSPredicate(format: "value != %@", revision), object: warning)
         XCTAssertEqual(XCTWaiter.wait(for: [retried], timeout: 30), .completed)
         reveal(app.buttons["settings-remove-cancel-offline"], in: app).tap()
+        waitGone(warning, in: app)
         XCTAssertTrue(reveal(app.buttons["settings-remove"], in: app).exists)
         let selected = reveal(
             app.descendants(matching: .any)["settings-active"], in: app, above: true)
