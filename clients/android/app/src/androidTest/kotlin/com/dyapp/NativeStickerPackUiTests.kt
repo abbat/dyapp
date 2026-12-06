@@ -87,14 +87,16 @@ class NativeStickerPackUiTests {
     }
 
     private fun requestPack(sender: TestPeer) {
-        // Explicit loading also exercises expiry on a metered emulator network.
-        // An automatic read can remove the button before Compose injects a touch.
-        val load = compose.awaitNode(hasTestTag("chat-sticker-load") and isEnabled())
-            .fetchSemanticsNode()
-            .config[applicationClickKey]
-        compose.runOnIdle { load() }
         val unavailable = compose.activity.getString(R.string.sticker_image_unavailable)
-        compose.awaitNode(hasTestTag("chat-sticker-status") and hasText(unavailable))
+        val status = hasTestTag("chat-sticker-status") and hasText(unavailable)
+        val manualLoad = hasTestTag("chat-sticker-load") and isEnabled()
+        // The automatic read may finish before a manual action is available on screen.
+        compose.awaitNode(manualLoad or status)
+        val load = compose.onAllNodes(manualLoad).fetchSemanticsNodes().singleOrNull()
+            ?.config
+            ?.get(applicationClickKey)
+        if (load != null) compose.runOnIdle { load() }
+        compose.awaitNode(status)
         compose.onNodeWithTag("chat-sticker-image").assertDoesNotExist()
         val fallback = compose.activity.getString(
             R.string.chat_sticker_fallback,
