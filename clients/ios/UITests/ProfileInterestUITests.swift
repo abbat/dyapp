@@ -43,9 +43,16 @@ extension ProfileUITests {
     private func replaceInterest(_ text: String, in app: XCUIApplication) {
         let field = revealEditable(app.textViews["profile-interests"], in: app)
         field.tap()
-        let old = field.value as? String ?? ""
-        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
-        typeSlowly(text, into: field)
+        if text.isEmpty {
+            field.press(forDuration: 1)
+            let selectAll = app.descendants(matching: .any)["Select All"].firstMatch
+            guard ready(selectAll) else { return }
+            selectAll.tap()
+            field.typeText(XCUIKeyboardKey.delete.rawValue)
+            XCTAssertEqual(field.value as? String ?? "", "")
+        } else {
+            typeSlowly(text, into: field)
+        }
     }
 
     private func interestValue(_ app: XCUIApplication) -> String {

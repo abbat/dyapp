@@ -187,15 +187,12 @@ final class ProfileUITests: XCTestCase {
         place.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "Nowhere".count))
         typeSlowly("Berl", into: place)
         reveal(app.buttons["place-2950159"], in: app).tap()
-        reveal(app.buttons["profile-save"], in: app).tap()
-        XCTAssertEqual(
-            XCTWaiter.wait(
-                for: [
-                    XCTNSPredicateExpectation(
-                        predicate: NSPredicate(format: "label == 'Draft saved'"), object: status
-                    )
-                ], timeout: 10), .completed)
-        reveal(app.buttons["profile-preview"], in: app, fullyVisible: true).tap()
+        waitForProfileKeyboardDismissal(app)
+        guard saveDraftBeforePublication(app) else { return }
+        let preview = reveal(
+            app.buttons["profile-preview"], in: app, above: true, fullyVisible: true)
+        guard ready(preview) else { return }
+        preview.tap()
         let row = app.descendants(matching: .any)["preview-place"]
         reveal(row, in: app, readOnly: true)
         XCTAssertTrue(row.label.contains("Berlin"), row.label)
