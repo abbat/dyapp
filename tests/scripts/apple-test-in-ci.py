@@ -737,6 +737,25 @@ def prepare_ios(
         timeout=180,
     )
     shard = os.environ.get("DYAPP_IOS_SHARD")
+    if shared and shard == "main":
+        # iOS Settings exposes app language with multiple preferred languages.
+        run(
+            [
+                "xcrun",
+                "simctl",
+                "spawn",
+                simulator,
+                "defaults",
+                "write",
+                "NSGlobalDomain",
+                "AppleLanguages",
+                "-array",
+                "en",
+                "ru",
+            ],
+            reports / "simulator-languages.log",
+            timeout=30,
+        )
     if shared and shard in ("chats", "conversations"):
         install_simulator_app(products, reports, simulator)
     return test, simulator, destination

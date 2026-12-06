@@ -645,6 +645,8 @@ scanner hardware and returns a denied result without asking for system permissio
 
 The iOS appearance test fixture exposes the stored appearance mode and the effective light or
 dark appearance in the debug app overlays. XCTest waits for both when verifying relaunch.
+The main iOS CI shard configures English and Russian as simulator preferred languages before
+XCTest opens the app-specific language setting.
 
 The iOS incoming-like peer fixture publishes a public name so the chat header and list can
 exercise the contact trust label attached to a public name.
