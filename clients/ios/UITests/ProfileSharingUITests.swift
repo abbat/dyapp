@@ -92,7 +92,7 @@ extension ChatsUITests {
         guard ready(onTap) else { return }
         onTap.tap()
         waitGone(choice, in: app)
-        let updated = reveal(openPhotoDownloadPicker(in: app), in: app, above: true)
+        let updated = revealPhotoDownloadPolicy(in: app, above: true)
         waitForOnTapPhotoPolicy(updated)
         app.terminate()
         XCTAssertTrue(app.wait(for: .notRunning, timeout: 10))
@@ -103,16 +103,16 @@ extension ChatsUITests {
     private func openPhotoDownloadPolicy(_ app: XCUIApplication) -> XCUIElement {
         openActiveIdentitySettings(app)
         openSettingsCategory("settings-photos", in: app)
-        let picker = openPhotoDownloadPicker(in: app)
-        let loading = app.descendants(matching: .any)["photo-download-loading"].firstMatch
-        let photoSection = app.descendants(matching: .any)["photo-download-section"].firstMatch
-        reveal(photoSection, in: app)
-        waitGone(loading, in: app)
-        return reveal(picker, in: app, fullyVisible: true)
+        return revealPhotoDownloadPolicy(in: app)
     }
 
-    private func openPhotoDownloadPicker(in app: XCUIApplication) -> XCUIElement {
-        app.buttons["photo-download-policy"].firstMatch
+    private func revealPhotoDownloadPolicy(in app: XCUIApplication, above: Bool = false)
+        -> XCUIElement
+    {
+        let picker = app.buttons["photo-download-policy"].firstMatch
+        let photoSection = app.descendants(matching: .any)["photo-download-section"].firstMatch
+        reveal(photoSection, in: app, above: above, fullyVisible: true, readOnly: true)
+        return reveal(picker, in: app, fullyVisible: true)
     }
 
     private func waitForOnTapPhotoPolicy(_ policy: XCUIElement) {
@@ -143,9 +143,12 @@ extension ChatsUITests {
             "\u{41F}\u{440}\u{438}\u{432}\u{430}\u{442}\u{43D}\u{43E}\u{441}\u{442}\u{44C}"
         let privacyTitle = language == "ru" ? russianPrivacy : "Privacy"
         guard openPrivacySettings(app, title: privacyTitle) else { return }
-        let preference = reveal(app.switches["send-profile-views"], in: app)
-        guard ready(preference) else { return }
-        XCTAssertEqual(preference.value as? String, "0")
+        let preference = reveal(app.switches["send-profile-views"], in: app, readOnly: true)
+        let disabled = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "enabled == true AND value == %@", "0"),
+            object: preference)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [disabled], timeout: 30), .completed, app.debugDescription)
         let receivedViews = reveal(
             app.buttons["settings-received-views"], in: app, fullyVisible: true)
         guard ready(receivedViews) else { return }

@@ -51,9 +51,11 @@ extension ChatsUITests {
         reveal(app.buttons["view-back"], in: app, above: true).tap()
 
         let notice = app.staticTexts["chat-new-device-notice"]
-        XCTAssertTrue(
-            reveal(notice, in: app, timeout: 150).exists,
-            "the signed device addition did not reach the open chat: \(app.debugDescription)")
+        guard notice.waitForExistence(timeout: 150) else {
+            XCTFail(
+                "The signed device addition did not reach the open chat: \(app.debugDescription)")
+            return
+        }
         let heading = app.buttons["chat-profile"]
         let unmarked = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "NOT (label CONTAINS %@)", "Verified"), object: heading)

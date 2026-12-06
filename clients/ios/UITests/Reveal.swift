@@ -15,7 +15,7 @@ func reveal(
     above: Bool = false, fullyVisible: Bool = false, readOnly: Bool = false
 ) -> XCUIElement {
     let row = element.firstMatch
-    let deadline = ProcessInfo.processInfo.systemUptime + timeout
+    var deadline = ProcessInfo.processInfo.systemUptime + timeout
     var visited = Set<String>()
     while ProcessInfo.processInfo.systemUptime < deadline {
         let screen = try? app.snapshot()
@@ -54,8 +54,11 @@ func reveal(
             return element
         }
         performRevealDrag(from: drag.start, to: drag.end, in: app)
-        guard revealState(app, row: row) != state else {
-            if !row.exists, awaitRevealTarget(row, until: deadline) { continue }
+        if revealState(app, row: row) != state {
+            deadline = ProcessInfo.processInfo.systemUptime + timeout
+        } else if !row.exists, awaitRevealTarget(row, until: deadline) {
+            deadline = ProcessInfo.processInfo.systemUptime + timeout
+        } else {
             failControl(
                 row, in: app, "Form made no scroll progress revealing \(name), viewport=\(visible)"
             )

@@ -19,7 +19,7 @@ extension ChatsUITests {
         audience.tap()
         // SwiftUI can expose a native menu choice as a menu item instead of a button.
         let nobody = app.descendants(matching: .any).matching(
-            NSPredicate(format: "label == %@ AND hittable == true", "Nobody")
+            NSPredicate(format: "label == %@", "Nobody")
         ).firstMatch
         guard ready(nobody) else { return }
         nobody.tap()
