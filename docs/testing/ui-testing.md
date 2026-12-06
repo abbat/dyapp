@@ -3008,6 +3008,65 @@ smoke column.
 Bootstrap-node operation, account-free release packaging, operator manuals and repository
 practices have their own acceptance checks and do not require a client UI journey.
 
+## Advisory native parity inventory
+
+This broader inventory maps user-facing scenarios to representative mobile native tests and desktop
+smoke steps. Unlike the required release journey map above, `Missing` is an accepted advisory state
+and does not fail `make quality`; `Excluded. <reason>` records an intentional platform difference.
+A reference in backticks claims that the test or step exists and is checked by
+`tests/test_release_journeys.py`. The table is an inventory, not a claim that referenced tests have
+identical assertion depth or that native CI has passed. Add newly discovered scenarios here without
+making their absence a release gate. Mobile user scenarios need desktop evidence or an explicit
+exclusion; desktop-only scenarios do not require reciprocal mobile rows.
+
+| User scenario | Android native evidence | iOS native evidence | Desktop native evidence |
+| --- | --- | --- | --- |
+| Open first-run receive and network setup | `FirstRunReceiveTests.explicitReceiveRestoresWithoutAnotherIdentityAndCancelPreservesTheDraft` | `LaunchTests.testFirstRunReceiveOpensNetworkSetup` | `network-launch` |
+| Reopen the selected identity with the same Peer ID | `NativeSlotsTests.createSwitchAndReopenUseTheSameVerifiedNativeIdentities` | `LaunchTests.testRelaunchKeepsPeerId` | `pick-restart` |
+| Create and switch identities without replacing keys | `AppUITests.addSwitchAndRelaunchKeepTheChosenIdentity` | `LaunchTests.testSettingsCreatesAndSwitchesWithoutReplacingKeys` | `readd` |
+| Confirm identity removal and retain a survivor | `AppUITests.removingTheActiveIdentityErasesItsKeyAndReturnsToThePicker` | `LaunchTests.testSettingsRemoveCancelThenSelectSurvivorAfterConfirm` | `remove-ready` |
+| Recover a missing identity credential without replacement | `AppUITests.interruptedSaveIsRecoveryNotANewIdentity` | `IdentityRecoveryTests.testMissingSlotKeyShowsRecovery` | `missing-key` |
+| Show and acknowledge the identity persistence notice | `IdentityDurabilityTests.retiredAcknowledgementCannotDismissAnEqualSuccessorAndSyncedResultClearsNotice` | `LaunchTests.testIdentityPersistenceNoticeInEnglish` | Missing |
+| Lock protected content until the correct PIN | `AppLockUITests.configuredLockHidesIdentityUntilTheRightPin` | `AppLockUITests.testPinLocksEveryStart` | Excluded. App lock is a mobile-only feature. |
+| Use biometrics and device credentials for app lock | `AppLockBiometricTests.settingsBiometricSharesPinAdmissionAndReportsRefusal` | `AppLockUITests.testBiometricsLockEveryStart` | Excluded. Biometrics and device credentials are mobile-only. |
+| Persist language and appearance choices | `AppearanceTests.aPickedLanguageReturnsToSettingsAndSurvivesARelaunch` | `LaunchTests.testAppearancePersistsAcrossRelaunchInEnglish` | `settings-english` |
+| Validate and recover a saved network draft | `NetworkDraftTests.savedDraftSurvivesRestartAndFailedRowsBlockContinue` | `LaunchTests.testNetworkDraftSurvivesRelaunch` | `network-restart` |
+| Edit and validate profile fields across restart | `ProfilePublishTests.aHeightIsShownClearedAndARefusedOneSaysWhy` | `ProfileUITests.testTypedFieldsRefuseBadHeightAndSurviveRestart` | `profile-restart` |
+| Edit canonical profile interests without unrelated data loss | `NativeProfileInterestDraftTests.unrelatedSavePreservesTagsAndExplicitEmptyClearsAfterReopening` | `ProfileUITests.testInterestEditingSurvivesUnrelatedSaveAndRestart` | Missing |
+| Add, reorder and remove profile photos | `ProfilePhotosTests.sixPhotosDisableAddAndTheEditorMovesAndRemovesThem` | `ProfileUITests.testPhotosAddMoveRemoveSurviveRestart` | Missing |
+| Select a suggested profile place | `ProfileDraftTests.placePickerSavesOnlyASuggestedPlace` | `ProfileUITests.testPlacePickerSavesOnlyASuggestedPlace` | `profile-save` |
+| Publish a profile and receive signed readback | `ProfilePublishTests.publishThroughTheLocalNodeShowsTheSignedReadback` | `ProfileUITests.testProfileDraftRestartFailedPublishAndSignedReadback` | `profile-publish-retry` |
+| Resume an interrupted confirmed publication | `ProfilePublicationRestartTests.savedPublicationSurvivesProcessRestart` | `ProfileUITests.testTerminationDuringProofResumesTheConfirmedPublication` | `profile-recover` |
+| Apply offered search filters and reject bad ranges | `SearchTests.offeredFiltersCheckTheAgeAndNarrowTheSample` | `SearchUITests.testSampleOffersFiltersThatRefuseBadRanges` | `search` |
+| Filter search by employer with a privacy notice | `EmployerSearchTests.employerFilterRemovesAndRestoresAProfileWithoutCompany` | `SearchUITests.testEmployerModesFilterTheVerifiedSampleAndShowThePrivacyNotice` | `search` |
+| Find and open a verified profile | `SearchTests.searchThroughTheLocalNodeShowsAVerifiedSample` | `SearchUITests.testInterestFromPublicationMatchesCanonicalSearch` | `search` |
+| Cancel a superseded search without changing its successor | `SearchPresentationTests.oldCancelAndLateCompletionCannotAlterASuccessorOrItsOfferedFields` | `SearchUITests.testCancelKeepsReplacementAfterLateCompletion` | Missing |
+| Return an incoming like and open the matched chat | `TwoPeerChatTests.aMatchFromLikedYouOpensTheChatWhereEditDeleteAndBlockReachThePeer` | `ChatsUITests.testLikeBackFromLikedYouMatchesAndMessageOpensTheChat` | `presence-match` |
+| Reply to a first-message request | `TwoPeerChatTests.aRequestOpensFromItsRowAndTheReplyReachesThePeer` | `ChatsUITests.testPeerRequestRepliesEditsClearsAndBlocks` | `chat-first`; `chat-reply` |
+| Edit and delete a sent message on the peer | `TwoPeerChatTests.aMatchFromLikedYouOpensTheChatWhereEditDeleteAndBlockReachThePeer` | `ChatsUITests.testPeerRequestRepliesEditsClearsAndBlocks` | `chat-open`; `chat-clear` |
+| Mute, clear and block a conversation with confirmation | `TwoPeerChatTests.aMatchFromLikedYouOpensTheChatWhereEditDeleteAndBlockReachThePeer` | `ChatsUITests.testPeerRequestRepliesEditsClearsAndBlocks` | `chat-clear`; `chat-block` |
+| Forward received text into an independent conversation | `NativeForwardUiTests.realShellForwardsReceivedTextAndNativeReceiverUsesTheForwarderAsSender` | `ChatsUITests.testForwardedTextAndPhotoReachAnIndependentChat` | `forward-send`; `forward-received` |
+| Exchange a chat photo through the native clients | `NativePhotoExchangeTests.receivedJpegUsesItsFullSelectorAndBlockClearRefuseTheCachedOriginal` | `ChatsUITests.testForwardedTextAndPhotoReachAnIndependentChat` | `photo-seen` |
+| Apply the network-dependent photo download policy | `NetworkTypeTests.onlyExplicitlyUnmeteredNetworksAllowAutomaticDownloads` | `ChatsUITests.testPhotoDownloadPolicySurvivesRelaunch` | `settings-privacy-restart` |
+| Open and reshare a profile received in chat | `TwoPeerChatTests.aRequestOpensFromItsRowAndTheReplyReachesThePeer` | `ChatsUITests.testSharedProfileOpensFromItsCardAndSharesToAChat` | `share-profile-send`; `share-profile-open` |
+| Open the exact peer from received views | `NativeReceivedViewsUiTests.incomingViewOpensTheExactPeerWhileSendingIsDisabled` | `ChatsUITests.testReceivedViewFromDistinctPeerWhileSendingDisabled` | `profile-view-send`; `profile-view-receive` |
+| Search the complete saved-profile collection | `LocalCollectionViewTests.pagesAreBoundedAndSearchFindsTheCompleteTargetBeyondTheFirstPage` | `LocalCollectionUITests.testSavedCollectionSearchesTheCompletePeerID` | Missing |
+| Manage blocked and passed contact lists | `IdentitySettingsTests.retryAndUnblockEmptyTheBlockedPeopleList` | Missing | `moderation-en` |
+| Save a private favorite without creating a public like | `NativePrivateContactTests.privateChangesPersistAndStaySeparateFromPublicDraftLikesAndChats` | `NativeFavoritesTests.testPrivateFavoritePersistsAcrossReopenAndDoesNotCreateALikeOrChat` | Missing |
+| Save and clear a private contact note | `NativePrivateContactTests.privateChangesPersistAndStaySeparateFromPublicDraftLikesAndChats` | `NativeContactNoteTests.testExactPrivateTextReopensWithoutLikeAndRemainsIsolatedAndClearableWhenBlocked` | Missing |
+| Compare contact safety and change the verified mark | Missing | `ChatsUITests.testVerifiedMarkUpdatesChatListAndCanBeRemoved` | `safety-number` |
+| Show and acknowledge a verified contact's new device | Missing | `ChatsUITests.testRealDevicePublicationRaisesOneNoticeAndClearsTheMark` | Missing |
+| Link, list and revoke an additional signed device | `NativeLinkJourneyTests.confirmedOwnerTransfersPrivateStateAndReceiverCompletesEnrollment` | `DeviceLinkUITests.testReceiveInstallListsAndRevokesTheOtherDevice` | `link-send`; `link-disconnect` |
+| Save a received sticker pack and send a sticker back | `NativeStickerPackUiTests.receivedPackCanBeSavedAndResentFromThePicker` | `ChatsUITests.testReceivedStickerPackCanBeSavedAndSentBack` | `sticker-send`; `sticker-request`; `sticker-answer`; `sticker-reply-seen` |
+| Browse and manage the saved sticker collection | `NativeSavedStickerCollectionTests.freshIdentityCanReadLocalPacksAndRejectedInputPreservesTheCollection` | Missing | `import`; `restart` |
+| Persist and clear the media cache budget | `NativeMediaCacheTests.actualClearRequiresConfirmationAndKeepsUnrelatedPrivateState` | `NativeMediaCacheTests.testConfirmedClearPreservesBudgetPrivateNoteAndFavorite` | Missing |
+| Navigate all settings categories independently of identity data | `SettingsHubTests.categoriesHideCollectionsAndRestoreShellOnBack` | `LaunchTests.testSettingsHubSeparatesEveryCategoryFromIdentityData` | `settings-english` |
+| Refresh diagnostics for the selected identity | `NativeClientDiagnosticsTests.refreshShowsMeasuredTrafficForOnlyTheSelectedIdentity` | `NativeMediaCacheTests.testDiagnosticReadsUseTheOpenedIdentity` | `search` |
+| Keep updates disabled until a verified feed is published | `UpdatesCardTests.updatesStayDisabledUntilTheFeedIsPublished` | `UpdatesSectionTests.testUpdatesStayDisabledUntilTheFeedIsPublished` | Missing |
+| Deliver private background mail notice text | `WorkerStickerNoticeTests.backgroundStickerPostsPrivateOsNoticeButMutedAndOffPassesStayQuiet` | `MailNoticeAdapterTests.testCoreTextIncludingStickerAndMarkupIsPresentedLiterally` | Excluded. Mobile background jobs and OS notices are platform-specific. |
+| Consent to provider-backed push notifications and opt out | Missing | Missing | Excluded. Provider device tokens are a mobile platform flow. |
+| Unmatch, report and locally reset a contact | Missing | Missing | Missing |
+
 ## Release epic coverage
 
 | Release epic | Disposition | Existing journeys or exclusion reason |
@@ -3186,7 +3245,7 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   compares the rendered pixels against the shared matrix and checks the four-module border. On the iOS
   simulator Vision requests use the CPU where the barcode compute stage supports it. An empty
   result or a Vision execution error retries with revision 1. Both paths require exactly one
-  matching binary payload. `ContactVerificationUITests.testVerifiedMarkUpdatesChatListAndCanBeRemoved`
+  matching binary payload. `ChatsUITests.testVerifiedMarkUpdatesChatListAndCanBeRemoved`
   uses a real matched peer and the production confirm/unverify actions, checking the profile, open-chat
   heading and chat-list row. `testRealDevicePublicationRaisesOneNoticeAndClearsTheMark` releases the
   peer only after confirmation; the peer publishes a real additional signed device certificate and

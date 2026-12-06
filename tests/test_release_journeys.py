@@ -10,6 +10,10 @@ SOURCES = (
     (ROOT / "clients/android/app/src/androidTest", "kt", "fun"),
     (ROOT / "clients/ios/UITests", "swift", "func"),
 )
+ADVISORY_SOURCES = (
+    (ROOT / "clients/android", "kt", "fun"),
+    (ROOT / "clients/ios", "swift", "func"),
+)
 
 
 REQUIRED_JOURNEYS = {
@@ -60,8 +64,8 @@ EPIC_JOURNEYS = {
 
 
 def swift_test_exists(directory: Path, suite: str, method: str) -> bool:
-    declaration = r"(?m)^(?=(?:final )?class |extension )"
-    owner = rf"(?:final )?(?:class|extension) {suite}\b"
+    declaration = r"(?m)^[ \t]*(?=(?:final )?class |extension )"
+    owner = rf"[ \t]*(?:final )?(?:class|extension) {suite}\b"
     if not method.startswith("test"):
         return False
     test = rf"(?m)^[ \t]*func {method}\("
@@ -134,6 +138,54 @@ def mapping_errors(table: str) -> list[str]:
     return errors
 
 
+def advisory_native_errors(
+    scenario: str, cell: str, source: tuple[Path, str, str]
+) -> list[str]:
+    if cell == "Missing" or cell.startswith("Excluded. "):
+        return []
+    directory, suffix, keyword = source
+    symbol = re.fullmatch(r"`(\w+)\.(\w+)`", cell)
+    if symbol is None:
+        return [f"{scenario}: invalid {suffix} advisory mapping"]
+    suite, method = symbol.groups()
+    if native_test_exists(directory, suffix, keyword, suite, method):
+        return []
+    return [f"{scenario}: unknown native test {suite}.{method}"]
+
+
+def advisory_desktop_errors(
+    scenario: str, cell: str, runner: str
+) -> list[str]:
+    if cell == "Missing" or cell.startswith("Excluded. "):
+        return []
+    steps = re.findall(r"`([a-z][a-z0-9-]+)`", cell)
+    if not steps:
+        return [f"{scenario}: missing desktop advisory mapping"]
+    return [
+        f"{scenario}: unknown desktop step {step}"
+        for step in steps
+        if f'"{step}"' not in runner
+    ]
+
+
+def advisory_mapping_errors(table: str) -> list[str]:
+    errors = []
+    runner = "\n".join(
+        (ROOT / "tests/scripts" / name).read_text(encoding="utf-8")
+        for name in ("desktop-smoke.py", "desktop_smoke_native.py")
+    )
+    for row in table.splitlines()[2:]:
+        cells = [cell.strip() for cell in row.strip("|").split("|")]
+        if len(cells) != 4:
+            errors.append("Malformed advisory parity row")
+            continue
+        scenario = cells[0]
+        for cell, source in zip(cells[1:3], ADVISORY_SOURCES, strict=True):
+            errors.extend(advisory_native_errors(scenario, cell, source))
+        errors.extend(advisory_desktop_errors(scenario, cells[3], runner))
+    return errors
+
+
 def epic_mapping_errors(
     epic: str, disposition: str, evidence: str
 ) -> list[str]:
@@ -189,11 +241,35 @@ class ReleaseJourneys(unittest.TestCase):
         self.epics = document.split("## Release epic coverage\n\n", 1)[
             1
         ].split("\n\n", 1)[0]
+        self.advisory = (
+            document.split("## Advisory native parity inventory\n\n", 1)[1]
+            .split("\n\n## Release epic coverage", 1)[0]
+            .split("\n\n")[-1]
+        )
 
     def test_release_journeys_reference_native_tests(self) -> None:
         self.assertGreater(len(self.table.splitlines()), 2)
         self.assertEqual(mapping_errors(self.table), [])
         self.assertEqual(epic_errors(self.epics), [])
+
+    def test_advisory_inventory_accepts_missing_work(self) -> None:
+        self.assertEqual(advisory_mapping_errors(self.advisory), [])
+        row = (
+            "| Scenario | Android | iOS | Desktop |\n"
+            "| --- | --- | --- | --- |\n"
+            "| Future | Missing | Excluded. Mobile only. | Missing |"
+        )
+        self.assertEqual(advisory_mapping_errors(row), [])
+
+    def test_advisory_inventory_rejects_an_unknown_present_test(self) -> None:
+        row = (
+            "| Scenario | Android | iOS | Desktop |\n"
+            "| --- | --- | --- | --- |\n"
+            "| Broken | `AppUITests.testMissing` | Missing | `missing-step` |"
+        )
+        errors = "\n".join(advisory_mapping_errors(row))
+        self.assertIn("unknown native test AppUITests.testMissing", errors)
+        self.assertIn("unknown desktop step missing-step", errors)
 
     def test_missing_journey_row_fails(self) -> None:
         table = "\n".join(
