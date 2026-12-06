@@ -15,6 +15,60 @@ use responder::{Mode, Responder, Trace};
 use std::path::Path;
 use std::sync::Arc;
 
+#[test]
+fn fixture_updates_the_signed_device_list_once_using_the_same_key_on_retry() {
+    use crate::IdentityKey;
+    use dyapp_client::publish;
+
+    let f = Fixture::new();
+    let owner = &f.key.identity;
+    let mut profile = dyapp_profile::Profile {
+        version: 1,
+        birth_month: Some(5),
+        ..Default::default()
+    };
+    {
+        let session = f.chats.session.lock().unwrap();
+        publish::list_device(
+            &mut profile,
+            session.certificate().unwrap(),
+            dyapp_client::owner_binding(&f.device.identity, &owner.public_key()),
+        );
+        assert!(publish::work(
+            &mut profile,
+            &owner.public_key(),
+            dyapp_profile::required_pow_bits(),
+            1_000_000,
+        ));
+        session.store().save_profile_draft(&profile).unwrap();
+    }
+    let server = Responder::start(
+        Mode::Directory(std::sync::Mutex::new(profile.sign(owner))),
+        owner.public_key(),
+    );
+    use_responder(&f, &server);
+    let added = IdentityKey::generate().unwrap();
+    let result = f.chats.publish_added_device_for_ui(added.clone()).unwrap();
+    assert_eq!(result.version, profile.version + 1);
+    let retry = f.chats.publish_added_device_for_ui(added.clone()).unwrap();
+    assert_eq!(retry.version, result.version);
+    let stored = f
+        .chats
+        .session
+        .lock()
+        .unwrap()
+        .store()
+        .profile_draft()
+        .unwrap()
+        .unwrap();
+    assert_eq!(stored.devices.len(), 2);
+    assert!(stored.device_owners.contains(&dyapp_client::owner_binding(
+        &added.identity,
+        &owner.public_key(),
+    )));
+    server.finish();
+}
+
 fn setup(mode: Mode) -> (Fixture, String, Responder, PreparedPhoto) {
     let f = Fixture::new();
     let peer = establish(&f);
@@ -31,6 +85,12 @@ fn prepare_network(f: &Fixture, mode: Mode) -> (Responder, PreparedPhoto) {
         .set_kept_originals_mib(1)
         .unwrap();
     let server = Responder::start(mode, f.key.identity.public_key());
+    use_responder(f, &server);
+    let photo = prepare_photo(&[255, 0, 0, 255], 1, 1, Purpose::Chat).unwrap();
+    (server, photo)
+}
+
+fn use_responder(f: &Fixture, server: &Responder) {
     let port = server
         .address
         .iter()
@@ -48,8 +108,6 @@ fn prepare_network(f: &Fixture, mode: Mode) -> (Responder, PreparedPhoto) {
         },
     )
     .unwrap();
-    let photo = prepare_photo(&[255, 0, 0, 255], 1, 1, Purpose::Chat).unwrap();
-    (server, photo)
 }
 
 fn submit(

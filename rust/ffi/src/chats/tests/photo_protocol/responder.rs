@@ -22,6 +22,7 @@ pub(super) enum Mode {
     RetryMailboxFull,
     Accepted,
     Forwarding(SignedRecord),
+    Directory(Mutex<SignedRecord>),
 }
 
 #[derive(Clone, Default)]
@@ -150,18 +151,27 @@ fn route(
 ) -> bool {
     match event {
         SwarmEvent::Behaviour(BehaviourEvent::Media(Event::Message {
-            message: Message::Request {
-                request, channel, ..
-            },
+            message:
+                Message::Request {
+                    mut request,
+                    channel,
+                    ..
+                },
             ..
-        })) => media(
-            swarm,
-            request,
-            channel,
-            mode,
-            owner,
-            &mut trace.lock().unwrap(),
-        ),
+        })) => {
+            if matches!(mode, Mode::Directory(_)) {
+                directory_media(swarm, request.request.take(), channel);
+            } else {
+                media(
+                    swarm,
+                    request,
+                    channel,
+                    mode,
+                    owner,
+                    &mut trace.lock().unwrap(),
+                );
+            }
+        }
         SwarmEvent::Behaviour(BehaviourEvent::Mailbox(Event::Message {
             message: Message::Request {
                 request, channel, ..
@@ -193,13 +203,17 @@ fn profile(
     channel: ResponseChannel<proto::ProfileResponse>,
     mode: &Mode,
 ) {
-    let Mode::Forwarding(record) = mode else {
-        panic!("unexpected profile request");
+    use proto::profile_request::Request;
+    let record = match (mode, &request.request) {
+        (Mode::Forwarding(record), Some(Request::Get(_))) => Some(record.clone()),
+        (Mode::Directory(held), Some(Request::Get(_))) => Some(held.lock().unwrap().clone()),
+        (Mode::Directory(held), Some(Request::ConditionalPublish(record))) => {
+            dyapp_profile::verify(record).unwrap();
+            *held.lock().unwrap() = record.clone();
+            None
+        }
+        _ => panic!("unexpected profile request"),
     };
-    assert!(matches!(
-        request.request,
-        Some(proto::profile_request::Request::Get(_))
-    ));
     swarm
         .behaviour_mut()
         .profile
@@ -207,7 +221,42 @@ fn profile(
             channel,
             proto::ProfileResponse {
                 status: proto::Status::Ok.into(),
-                record: Some(record.clone()),
+                record,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+}
+
+fn directory_media(
+    swarm: &mut Swarm,
+    request: Option<proto::media_request::Request>,
+    channel: ResponseChannel<proto::MediaResponse>,
+) {
+    let Some(proto::media_request::Request::ConditionalKeep(record)) = request else {
+        panic!("unexpected directory fixture media request");
+    };
+    record.verify(Domain::MediaConditionalKeep).unwrap();
+    let intent = proto::MediaKeepIntent::decode(record.payload.as_slice()).unwrap();
+    let applied = intent.expected.is_some();
+    let state = if applied {
+        proto::MediaKeepState {
+            version: intent.version,
+            owner_present: true,
+            record: Some(record),
+        }
+    } else {
+        proto::MediaKeepState::default()
+    };
+    swarm
+        .behaviour_mut()
+        .media
+        .send_response(
+            channel,
+            proto::MediaResponse {
+                status: proto::Status::Ok.into(),
+                keep_applied: applied,
+                keep_state: Some(Box::new(state)),
                 ..Default::default()
             },
         )

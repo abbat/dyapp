@@ -75,6 +75,35 @@ impl Subject {
 }
 
 #[tokio::test]
+async fn fixture_relists_a_device_on_verified_authority_without_republishing_on_retry() {
+    let mut f = Subject::new(true);
+    let device_key = Identity::from_secret(&[9; 32]);
+    let certificate = Device::new(&f.identity, device_key.public_key(), 2)
+        .unwrap()
+        .certificate()
+        .clone();
+    let binding = crate::owner_binding(&device_key, &f.identity.public_key());
+    let (mut node, held) = profile_node(Vec::new()).await;
+    *held.lock().unwrap() = Some(f.authority.sign(&f.identity));
+
+    let published = f
+        .session
+        .relist_fixture_device(&mut node, &f.identity, certificate.clone(), binding.clone())
+        .await
+        .unwrap()
+        .published;
+    assert_eq!(published.name, f.authority.name);
+    assert!(published.devices.contains(&certificate));
+    assert!(published.device_owners.contains(&binding));
+    let retry = f
+        .session
+        .relist_fixture_device(&mut node, &f.identity, certificate, binding)
+        .await
+        .unwrap();
+    assert_eq!(retry.published.version, published.version);
+}
+
+#[tokio::test]
 async fn ordinary_fields_keep_the_original_editor_baseline_and_verified_directory() {
     let mut f = Subject::new(true);
     let mut attempt = f.attempt();
