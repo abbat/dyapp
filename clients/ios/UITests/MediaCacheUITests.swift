@@ -17,7 +17,10 @@ extension ChatsUITests {
         guard ready(audience) else { return }
         XCTAssertEqual(audience.value as? String, "Matches")
         audience.tap()
-        let nobody = app.buttons["Nobody"]
+        // SwiftUI can expose a native menu choice as a menu item instead of a button.
+        let nobody = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label == %@ AND hittable == true", "Nobody")
+        ).firstMatch
         guard ready(nobody) else { return }
         nobody.tap()
         let saved = XCTNSPredicateExpectation(
