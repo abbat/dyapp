@@ -21,9 +21,23 @@ final class LocalCollectionUITests: XCTestCase {
             XCTFail("The selected search result did not open: \(app.debugDescription)")
             return
         }
-        let peer = details.label
+        let peerLabel = details.label
+        let prefix = "Peer ID: "
+        guard peerLabel.hasPrefix(prefix), peerLabel.count > prefix.count else {
+            XCTFail("The selected result did not expose a complete peer ID: \(peerLabel)")
+            return
+        }
+        let peer = String(peerLabel.dropFirst(prefix.count))
+        guard saveOpenProfile(app) else { return }
+        reveal(app.buttons["view-back"], in: app).tap()
+        reveal(app.buttons["saved-profiles-toggle"], in: app).tap()
+        assertSavedPeer(app, peer: peer, label: peerLabel)
+        app.terminate()
+    }
+
+    private func saveOpenProfile(_ app: XCUIApplication) -> Bool {
         let favorite = reveal(app.buttons["view-favorite-toggle"], in: app, fullyVisible: true)
-        guard ready(favorite) else { return }
+        guard ready(favorite) else { return false }
         XCTAssertEqual(favorite.label, "Save privately")
         favorite.tap()
         let saved = XCTNSPredicateExpectation(
@@ -31,10 +45,12 @@ final class LocalCollectionUITests: XCTestCase {
             object: favorite)
         guard XCTWaiter.wait(for: [saved], timeout: 30) == .completed else {
             XCTFail("The profile did not become saved: \(app.debugDescription)")
-            return
+            return false
         }
-        reveal(app.buttons["view-back"], in: app).tap()
-        reveal(app.buttons["saved-profiles-toggle"], in: app).tap()
+        return true
+    }
+
+    private func assertSavedPeer(_ app: XCUIApplication, peer: String, label: String) {
         let row = app.buttons["saved-open-\(peer)"]
         XCTAssertTrue(row.waitForExistence(timeout: 30), app.debugDescription)
 
@@ -50,8 +66,7 @@ final class LocalCollectionUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 30), app.debugDescription)
         row.tap()
         XCTAssertTrue(app.staticTexts["view-peer"].waitForExistence(timeout: 30))
-        XCTAssertEqual(app.staticTexts["view-peer"].label, peer)
-        app.terminate()
+        XCTAssertEqual(app.staticTexts["view-peer"].label, label)
     }
 }
 
