@@ -3247,7 +3247,7 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   The search suite runs in its own shard under the same test deadline. The chats and
   conversations shards install the app on their booted simulator before XCTest.
   Installation has a three-minute deadline. XCTest owns the app launch. If every test failure is
-  XCTest's `Timed out while acquiring background assertion` launch error, the shard reboots the
+  XCTest's `Timed out while acquiring background assertion` launch error, the iOS shard or isolated test reboots the
   simulator with bounded commands and repeats the same selection once. The first log, result bundle
   and RunningBoard diagnostics remain in `launch-recovery/`; any other test failure disables this
   infrastructure recovery.

@@ -754,7 +754,7 @@ def configure_simulator_languages(simulator: str, reports: Path) -> None:
         timeout=120,
     )
     readback = reports / "simulator-languages-readback.log"
-    run([*defaults, "read", *domain_key], readback, timeout=30)
+    run([*defaults, "read", *domain_key], readback, timeout=120)
     languages = readback.read_text().strip().strip("()").split(",")
     if [language.strip().strip('"') for language in languages] != ["en", "ru"]:
         raise RuntimeError(
@@ -872,7 +872,7 @@ def main() -> None:
                 result_bundle,
                 simulator,
                 deadline,
-                recover=platform == "ios" and not isolated,
+                recover=platform == "ios",
             )
     except RuntimeError as error:
         failures = failed_test_summary(result_bundle, reports)

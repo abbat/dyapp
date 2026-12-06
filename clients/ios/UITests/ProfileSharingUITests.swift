@@ -350,16 +350,7 @@ extension ChatsUITests {
     private func openPrivacySettings(_ app: XCUIApplication, title: String) -> Bool {
         let privacy = reveal(app.buttons["settings-privacy"], in: app, fullyVisible: true)
         guard ready(privacy) else { return false }
-        let label = privacy.staticTexts[title].firstMatch
-        guard label.waitForExistence(timeout: 10) else {
-            XCTFail("Privacy row did not expose its label: \(app.debugDescription)")
-            return false
-        }
-        let frame = label.frame
-        let origin = app.frame.origin
-        app.coordinate(withNormalizedOffset: .zero).withOffset(
-            CGVector(dx: frame.minX + frame.height / 2 - origin.x, dy: frame.midY - origin.y)
-        ).tap()
+        privacy.tap()
         guard app.navigationBars[title].waitForExistence(timeout: 30) else {
             XCTFail("Privacy settings did not open: \(app.debugDescription)")
             return false

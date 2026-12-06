@@ -234,6 +234,7 @@ struct IdentitySettingsView: View {
             }
         }
         .navigationTitle(category?.title ?? "settings.title")
+        .background { settingsRoute(selection: $selectedCategory) }
         .sheet(isPresented: $showReceivedViews) {
             if let feed {
                 ReceivedViewsScreen(feed: feed).id(feed.owner)
