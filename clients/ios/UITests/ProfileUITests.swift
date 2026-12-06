@@ -143,10 +143,17 @@ final class ProfileUITests: XCTestCase {
     private func removePublishedIdentity(_ app: XCUIApplication) {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         let settings = app.buttons["settings-open"]
-        XCTAssertTrue(settings.waitForExistence(timeout: 10))
+        guard ready(settings) else { return }
         settings.tap()
         openSettingsCategory("settings-account", in: app)
-        reveal(app.buttons["settings-remove"], in: app).tap()
+        let active = app.descendants(matching: .any)["settings-active"].firstMatch
+        guard active.waitForExistence(timeout: 30) else {
+            XCTFail("Account inventory did not show the active identity: \(app.debugDescription)")
+            return
+        }
+        let remove = reveal(app.buttons["settings-remove"], in: app)
+        guard ready(remove) else { return }
+        remove.tap()
         let confirmation = app.alerts["Remove identity?"]
         XCTAssertTrue(confirmation.waitForExistence(timeout: 10))
         XCTAssertTrue(
