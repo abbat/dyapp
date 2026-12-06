@@ -13,13 +13,26 @@ final class LocalCollectionUITests: XCTestCase {
         connectLocalNode(app)
         openSearch(app)
         runSearch(app)
-        reveal(app.buttons["result-1"], in: app).tap()
-        let peer = app.staticTexts["view-peer"].label
-        let favorite = reveal(app.buttons["view-favorite-toggle"], in: app)
+        let result = reveal(app.buttons["result-1"], in: app, fullyVisible: true)
+        guard ready(result) else { return }
+        result.tap()
+        let details = app.staticTexts["view-peer"]
+        guard details.waitForExistence(timeout: 30) else {
+            XCTFail("The selected search result did not open: \(app.debugDescription)")
+            return
+        }
+        let peer = details.label
+        let favorite = reveal(app.buttons["view-favorite-toggle"], in: app, fullyVisible: true)
+        guard ready(favorite) else { return }
+        XCTAssertEqual(favorite.label, "Save privately")
         favorite.tap()
         let saved = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "label == %@", "Remove from saved"), object: favorite)
-        XCTAssertEqual(XCTWaiter.wait(for: [saved], timeout: 30), .completed)
+            predicate: NSPredicate(format: "enabled == true AND label == %@", "Remove from saved"),
+            object: favorite)
+        guard XCTWaiter.wait(for: [saved], timeout: 30) == .completed else {
+            XCTFail("The profile did not become saved: \(app.debugDescription)")
+            return
+        }
         reveal(app.buttons["view-back"], in: app).tap()
         reveal(app.buttons["saved-profiles-toggle"], in: app).tap()
         let row = app.buttons["saved-open-\(peer)"]

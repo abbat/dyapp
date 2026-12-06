@@ -23,19 +23,36 @@ final class DeviceLinkUITests: XCTestCase {
         createIdentity(app)
         connectLocalNode(app)
         app.navigationBars.buttons.element(boundBy: 0).tap()
+        guard openApprovedInvitation(app) else { return }
+        verifyAdoptionAndRevoke(app, expectedIntro: expectedIntro)
+    }
+
+    private func openApprovedInvitation(_ app: XCUIApplication) -> Bool {
         let settings = app.buttons["settings-open"]
         XCTAssertTrue(settings.waitForExistence(timeout: 10), app.debugDescription)
         settings.tap()
         openSettingsCategory("settings-account", in: app)
         let start = reveal(app.buttons["link-receive-start"], in: app, fullyVisible: true)
-        guard ready(start) else { return }
+        guard ready(start) else { return false }
         start.tap()
         let code = app.staticTexts["link-receive-code"]
         XCTAssertTrue(code.waitForExistence(timeout: 30), app.debugDescription)
         XCTAssertFalse(code.label.isEmpty)
-        let check = reveal(app.buttons["link-receive-check"], in: app, timeout: 60)
-        guard ready(check, timeout: 60) else { return }
+        let check = app.buttons["link-receive-check"]
+        let approved = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == true AND enabled == true"), object: check)
+        guard XCTWaiter.wait(for: [approved], timeout: 120) == .completed else {
+            XCTFail(
+                "The paired receiver did not finish its approval step: \(app.debugDescription)")
+            return false
+        }
+        reveal(check, in: app, fullyVisible: true)
+        guard ready(check) else { return false }
         check.tap()
+        return true
+    }
+
+    private func verifyAdoptionAndRevoke(_ app: XCUIApplication, expectedIntro: String) {
         let installed = app.staticTexts["link-receive-peer"]
         XCTAssertTrue(installed.waitForExistence(timeout: 30), app.debugDescription)
         reveal(app.buttons["link-receive-review"], in: app).tap()

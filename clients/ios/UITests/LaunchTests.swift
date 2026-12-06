@@ -363,6 +363,12 @@ extension LaunchTests {
         let app = unlockedApp()
         app.launch()
         createIdentity(app)
+        connectLocalNode(app)
+        guard app.buttons["profile-preview"].waitForExistence(timeout: 30) else {
+            XCTFail("The connected profile editor did not open: \(app.debugDescription)")
+            return
+        }
+        app.navigationBars.buttons.firstMatch.tap()
         reveal(app.buttons["settings-open"], in: app).tap()
         let categories = [
             "settings-appearance", "settings-privacy", "settings-notifications",
