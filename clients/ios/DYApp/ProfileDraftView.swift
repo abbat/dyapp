@@ -456,8 +456,12 @@ extension ProfileDraftView {
         #if os(macOS)
             Button("profile.preview") { previewing = true }
         #else
-            NavigationLink("profile.preview") {
+            NavigationLink {
                 ProfilePreviewView(candidate: candidate, peerId: peerId)
+            } label: {
+                Text("profile.preview")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
             }
         #endif
     }

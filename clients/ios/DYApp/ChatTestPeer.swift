@@ -99,15 +99,7 @@
                         }
                     }
                     if addsDevice {
-                        let confirmed = await IdentityIO.performBlocking {
-                            newDeviceTrigger.wait(timeout: .now() + 150) == .success
-                        }
-                        guard confirmed else {
-                            throw URLError(.timedOut)
-                        }
-                        try retrying("new device publication") {
-                            _ = try session.publishAddedDeviceForUi()
-                        }
+                        try await addDevice(session: session)
                     }
                 } catch {
                     NSLog("ChatTestPeer stopped: %@", String(describing: error))
@@ -154,6 +146,22 @@
     }
 
     extension ChatTestPeer {
+        private static func addDevice(session: ChatSession) async throws {
+            let confirmed = await IdentityIO.performBlocking {
+                newDeviceTrigger.wait(timeout: .now() + 150) == .success
+            }
+            guard confirmed else { throw URLError(.timedOut) }
+            try retrying("new device publication") {
+                let update: ProfilePublished
+                if let id = try session.pendingPublicationId() {
+                    update = try session.publishConfirmedProfile(id: id)
+                } else {
+                    update = try session.publishAddedDeviceForUi()
+                }
+                guard !update.pending else { throw CocoaError(.fileWriteUnknown) }
+            }
+        }
+
         private static func exchangePresence(with peer: String, session: ChatSession) throws {
             try retrying("matched peer presence") {
                 _ = try session.receive()

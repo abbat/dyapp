@@ -92,8 +92,11 @@ extension ChatsUITests {
         guard ready(onTap) else { return }
         onTap.tap()
         waitGone(choice, in: app)
-        let updated = revealPhotoDownloadPolicy(in: app, above: true)
-        waitForOnTapPhotoPolicy(updated)
+        let back = app.navigationBars.buttons.firstMatch
+        guard ready(back) else { return }
+        back.tap()
+        openSettingsCategory("settings-photos", in: app)
+        waitForOnTapPhotoPolicy(revealPhotoDownloadPolicy(in: app))
         app.terminate()
         XCTAssertTrue(app.wait(for: .notRunning, timeout: 10))
         app.launch()
@@ -106,12 +109,10 @@ extension ChatsUITests {
         return revealPhotoDownloadPolicy(in: app)
     }
 
-    private func revealPhotoDownloadPolicy(in app: XCUIApplication, above: Bool = false)
-        -> XCUIElement
-    {
+    private func revealPhotoDownloadPolicy(in app: XCUIApplication) -> XCUIElement {
         let picker = app.buttons["photo-download-policy"].firstMatch
         let photoSection = app.descendants(matching: .any)["photo-download-section"].firstMatch
-        reveal(photoSection, in: app, above: above, fullyVisible: true, readOnly: true)
+        reveal(photoSection, in: app, fullyVisible: true, readOnly: true)
         return reveal(picker, in: app, fullyVisible: true)
     }
 

@@ -216,6 +216,7 @@ extension ChatsUITests {
     private func checkClear(
         _ app: XCUIApplication, language: String, cancel: String, confirm: String
     ) {
+        reveal(app.staticTexts["media-cache-hint"], in: app, readOnly: true)
         let clear = reveal(app.buttons["media-cache-clear"], in: app, fullyVisible: true)
         guard clear.exists, clear.isEnabled,
             let screen = try? app.snapshot(), revealFits(clear.frame, in: revealViewport(screen))
