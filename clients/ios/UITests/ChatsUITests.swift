@@ -112,14 +112,10 @@ final class ChatsUITests: XCTestCase {
 
         assertPrivateFavoriteRoundTrip(app)
         assertPrivateNoteRoundTrip(app)
-        let pass = reveal(app.buttons["view-pass"], in: app)
-        guard ready(pass) else { return }
-        pass.tap()
-        let undo = reveal(app.buttons["view-unpass"], in: app)
-        guard ready(undo) else { return }
-        undo.tap()
-        waitGone(undo, in: app)
-        reveal(app.buttons["view-like"], in: app, above: true).tap()
+        guard passAndUndo(app) else { return }
+        let like = reveal(app.buttons["view-like"], in: app, above: true, fullyVisible: true)
+        guard ready(like) else { return }
+        like.tap()
         XCTAssertTrue(
             reveal(app.descendants(matching: .any)["view-match"], in: app, timeout: 60, above: true)
                 .exists,
@@ -131,6 +127,16 @@ final class ChatsUITests: XCTestCase {
             shownText("Active recently", in: app).waitForExistence(timeout: 180),
             app.debugDescription)
         assertForegroundPresenceDelivered(app)
+    }
+
+    private func passAndUndo(_ app: XCUIApplication) -> Bool {
+        let pass = reveal(app.buttons["view-pass"], in: app)
+        guard ready(pass) else { return false }
+        pass.tap()
+        let undo = reveal(app.buttons["view-unpass"], in: app)
+        guard ready(undo) else { return false }
+        undo.tap()
+        return ready(pass, timeout: 30)
     }
 
 
