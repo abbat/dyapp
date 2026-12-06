@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum SettingsCategory: CaseIterable, Identifiable {
+enum SettingsCategory: CaseIterable, Hashable, Identifiable {
     case appearance
     case privacy
     case notifications
@@ -56,7 +56,7 @@ enum SettingsCategory: CaseIterable, Identifiable {
 }
 
 extension IdentitySettingsView {
-    @ViewBuilder func settingsHub() -> some View {
+    @ViewBuilder func settingsHub(selection: Binding<SettingsCategory?>) -> some View {
         ForEach(SettingsCategory.allCases) { category in
             NavigationLink(
                 destination: {
@@ -65,7 +65,7 @@ extension IdentitySettingsView {
                         identities: identities, category: category)
                     detail.openNetwork = openNetwork
                     return detail
-                }()
+                }(), tag: category, selection: selection
             ) {
                 Text(category.title)
                     .frame(maxWidth: .infinity, alignment: .leading)

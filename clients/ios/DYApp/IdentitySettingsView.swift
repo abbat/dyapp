@@ -42,6 +42,7 @@ struct IdentitySettingsView: View {
     /// Replaces the network link where the start screen owns that navigation.
     var openNetwork: (() -> Void)?
     var category: SettingsCategory?
+    @State private var selectedCategory: SettingsCategory?
     @State private var rows: [IdentityInventoryRow] = []
     @State private var isLoading = true
     @State private var readFailed = false
@@ -80,7 +81,7 @@ struct IdentitySettingsView: View {
     var body: some View {
         let currentOpening = opening
         ScrollingForm {
-            if category == nil { settingsHub() }
+            if category == nil { settingsHub(selection: $selectedCategory) }
             if category == .account {
                 Section("settings.identities") {
                     if isLoading && rows.isEmpty {
@@ -252,8 +253,11 @@ struct IdentitySettingsView: View {
         } message: { _ in
             removalMessage
         }
-        .task { await load() }
+        .task {
+            if category == .account { await load() }
+        }
         .onDisappear {
+            guard category == .account else { return }
             opening = UUID()
             isWorking = false
         }
