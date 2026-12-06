@@ -261,12 +261,6 @@ extension ChatsUITests {
             app.debugDescription)
     }
 
-    func waitGone(_ element: XCUIElement, in app: XCUIApplication) {
-        let gone = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "exists == false"), object: element)
-        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 60), .completed, app.debugDescription)
-    }
-
     func menuItem(
         _ id: String, label: String, opener: String = "msg-menu", in app: XCUIApplication
     ) -> XCUIElement {
@@ -286,13 +280,6 @@ extension ChatsUITests {
         ).firstMatch
         XCTAssertTrue(item.waitForExistence(timeout: 10), app.debugDescription)
         return item
-    }
-
-    /// A selectable text may carry its words in its value instead of its label.
-    func shownText(_ text: String, in app: XCUIApplication) -> XCUIElement {
-        app.descendants(matching: .any).matching(
-            NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", text, text)
-        ).firstMatch
     }
 
     func publishProfile(_ app: XCUIApplication) {
@@ -469,4 +456,19 @@ extension ChatsUITests {
         XCTAssertTrue(toggle.waitForExistence(timeout: 10))
         toggle.tap()
     }
+}
+
+@MainActor
+func waitGone(_ element: XCUIElement, in app: XCUIApplication) {
+    let gone = XCTNSPredicateExpectation(
+        predicate: NSPredicate(format: "exists == false"), object: element)
+    XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 60), .completed, app.debugDescription)
+}
+
+/// A selectable text may carry its words in its value instead of its label.
+@MainActor
+func shownText(_ text: String, in app: XCUIApplication) -> XCUIElement {
+    app.descendants(matching: .any).matching(
+        NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", text, text)
+    ).firstMatch
 }
