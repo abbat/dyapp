@@ -103,7 +103,7 @@ extension LaunchTests {
         app.launchArguments += ["-AppleLanguages", "(\(language))", "--ui-test-appearance"]
         app.launch()
         createIdentity(app)
-        let picker = app.buttons["settings-appearance"]
+        let picker = app.descendants(matching: .any)["settings-appearance"].firstMatch
         app.buttons["settings-open"].tap()
         openSettingsCategory("settings-appearance", in: app)
         reveal(picker, in: app)
