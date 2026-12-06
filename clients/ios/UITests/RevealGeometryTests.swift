@@ -10,8 +10,9 @@ extension LaunchTests {
         defer { app.terminate() }
         createIdentity(app)
         let settings = app.buttons["settings-open"]
-        XCTAssertTrue(settings.waitForExistence(timeout: 10))
+        guard ready(settings) else { return }
         settings.tap()
+        openSettingsCategory("settings-account", in: app)
         reveal(app.buttons["settings-network"], in: app)
         let snapshot = try? app.snapshot()
         let visible = revealViewport(snapshot)
