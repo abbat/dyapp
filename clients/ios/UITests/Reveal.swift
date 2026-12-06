@@ -21,6 +21,10 @@ func reveal(
         let snapshot = row.exists ? (try? row.snapshot()) : nil
         let frame = snapshot?.frame
         let name = snapshot?.identifier ?? "unmaterialized target"
+        // Fixed controls such as the chat header sit outside the scrolling viewport.
+        if !fullyVisible, !readOnly, let frame, !frame.intersects(visible), row.isHittable {
+            return element
+        }
         // Hittability may describe only an exposed fragment. Editable controls must also
         // expose their actual tap area above the current keyboard before native entry.
         if let frame, !frame.isEmpty, frame.intersects(visible),
@@ -47,13 +51,7 @@ func reveal(
             )
             return element
         }
-        let origin = app.coordinate(withNormalizedOffset: .zero)
-        let originFrame = app.frame
-        func coordinate(_ point: CGPoint) -> XCUICoordinate {
-            origin.withOffset(
-                CGVector(dx: point.x - originFrame.minX, dy: point.y - originFrame.minY))
-        }
-        coordinate(drag.start).press(forDuration: 0, thenDragTo: coordinate(drag.end))
+        performRevealDrag(from: drag.start, to: drag.end, in: app)
         guard revealState(app, row: row) != state else {
             if !row.exists, awaitRevealTarget(row, until: deadline) { continue }
             failControl(
@@ -64,6 +62,16 @@ func reveal(
     }
     failControl(row, in: app, "Reveal deadline exceeded before the target became ready")
     return element
+}
+
+@MainActor
+private func performRevealDrag(from start: CGPoint, to end: CGPoint, in app: XCUIApplication) {
+    let origin = app.coordinate(withNormalizedOffset: .zero)
+    let frame = app.frame
+    func coordinate(_ point: CGPoint) -> XCUICoordinate {
+        origin.withOffset(CGVector(dx: point.x - frame.minX, dy: point.y - frame.minY))
+    }
+    coordinate(start).press(forDuration: 0, thenDragTo: coordinate(end))
 }
 
 @MainActor

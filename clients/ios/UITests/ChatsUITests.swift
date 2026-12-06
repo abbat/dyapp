@@ -61,7 +61,7 @@ final class ChatsUITests: XCTestCase {
             app.debugDescription)
         checkEmptyStickerPicker(app)
         menuItem("msg-forward", label: "Forward", opener: "msg-received-menu", in: app).tap()
-        let empty = app.staticTexts["No other open chats are available."]
+        let empty = shownText("No other open chats are available.", in: app)
         XCTAssertTrue(empty.waitForExistence(timeout: 30), app.debugDescription)
         app.buttons["forward-cancel"].tap()
         waitGone(empty, in: app)
@@ -111,8 +111,13 @@ final class ChatsUITests: XCTestCase {
 
         assertPrivateFavoriteRoundTrip(app)
         assertPrivateNoteRoundTrip(app)
-        reveal(app.buttons["view-pass"], in: app).tap()
-        reveal(app.buttons["view-unpass"], in: app).tap()
+        let pass = reveal(app.buttons["view-pass"], in: app)
+        guard ready(pass) else { return }
+        pass.tap()
+        let undo = reveal(app.buttons["view-unpass"], in: app)
+        guard ready(undo) else { return }
+        undo.tap()
+        waitGone(undo, in: app)
         reveal(app.buttons["view-like"], in: app, above: true).tap()
         XCTAssertTrue(
             reveal(app.descendants(matching: .any)["view-match"], in: app, timeout: 60, above: true)
@@ -121,11 +126,9 @@ final class ChatsUITests: XCTestCase {
         reveal(app.buttons["view-message-match"], in: app).tap()
         XCTAssertTrue(
             app.textFields["chat-input"].waitForExistence(timeout: 30), app.debugDescription)
-        let heading = app.buttons["chat-profile"]
-        let activity = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "label CONTAINS %@", "Active recently"), object: heading)
-        let received = XCTWaiter.wait(for: [activity], timeout: 60)
-        XCTAssertEqual(received, .completed, app.debugDescription)
+        XCTAssertTrue(
+            shownText("Active recently", in: app).waitForExistence(timeout: 60),
+            app.debugDescription)
         assertForegroundPresenceDelivered(app)
     }
 

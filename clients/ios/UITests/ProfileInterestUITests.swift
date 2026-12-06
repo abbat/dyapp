@@ -6,6 +6,7 @@ extension ProfileUITests {
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
         createIdentity(app)
+        connectLocalNode(app)
         openProfile(app)
         let suffix = String(UUID().uuidString.prefix(6))
         replaceInterest("  E\u{301}COLE \(suffix)  ", in: app)

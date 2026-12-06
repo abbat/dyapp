@@ -11,7 +11,7 @@ extension ChatsUITests {
         createIdentity(app)
         connectLocalNode(app)
         app.navigationBars.buttons.firstMatch.tap()
-        openMediaCacheSettings(app)
+        openMediaCacheSettings(app, category: "settings-privacy")
         let audience = app.buttons["presence-audience"]
         reveal(audience, in: app, fullyVisible: true)
         guard ready(audience) else { return }
@@ -33,7 +33,7 @@ extension ChatsUITests {
         app.terminate()
         app.launch()
         defer { app.terminate() }
-        openMediaCacheSettings(app)
+        openMediaCacheSettings(app, category: "settings-privacy")
         reveal(audience, in: app, fullyVisible: true)
         guard ready(audience) else { return }
         XCTAssertEqual(audience.value as? String, "Nobody")
