@@ -99,9 +99,7 @@ extension ChatsUITests {
     }
 
     private func openPhotoDownloadPolicy(_ app: XCUIApplication) -> XCUIElement {
-        let settings = app.buttons["settings-open"]
-        XCTAssertTrue(settings.waitForExistence(timeout: 30))
-        reveal(settings, in: app, fullyVisible: true).tap()
+        openActiveIdentitySettings(app)
         openSettingsCategory("settings-photos", in: app)
         let picker = openPhotoDownloadPicker(in: app)
         let loading = app.descendants(matching: .any)["photo-download-loading"].firstMatch
@@ -138,9 +136,7 @@ extension ChatsUITests {
             "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
         ]
         launchPublishedOwner(app)
-        let settings = app.buttons["settings-open"]
-        guard ready(settings, timeout: 60) else { return }
-        settings.tap()
+        openActiveIdentitySettings(app)
         openSettingsCategory("settings-privacy", in: app)
         let preference = reveal(app.switches["send-profile-views"], in: app)
         guard ready(preference) else { return }
@@ -333,7 +329,7 @@ extension ChatsUITests {
     /// Settings holds the receipts switch and the list the block above just filled.
     func toggleReceiptsAndUnblock(_ app: XCUIApplication) {
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        reveal(app.buttons["settings-open"], in: app).tap()
+        openActiveIdentitySettings(app)
         openSettingsCategory("settings-privacy", in: app)
 
         let receipts = app.switches.matching(
@@ -363,5 +359,15 @@ extension ChatsUITests {
         reveal(app.buttons["unblock-1"], in: app).tap()
         XCTAssertTrue(
             app.staticTexts["blocked-none"].waitForExistence(timeout: 30), app.debugDescription)
+    }
+
+    private func openActiveIdentitySettings(_ app: XCUIApplication) {
+        // Network setup also offers Settings, but its destination has no chat store.
+        guard app.staticTexts["app-ready"].waitForExistence(timeout: 60) else {
+            return XCTFail("The active identity did not become ready: \(app.debugDescription)")
+        }
+        let settings = reveal(app.buttons["settings-open"], in: app, fullyVisible: true)
+        guard ready(settings) else { return }
+        settings.tap()
     }
 }
