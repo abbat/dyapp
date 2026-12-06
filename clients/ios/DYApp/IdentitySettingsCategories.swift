@@ -68,6 +68,8 @@ extension IdentitySettingsView {
                 }()
             ) {
                 Text(category.title)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
             }
             .accessibilityIdentifier(category.id)
         }
