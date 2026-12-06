@@ -6,6 +6,7 @@
     enum ChatTestPeer {
         static let stickerResume = DispatchSemaphore(value: 0)
         static let newDeviceTrigger = DispatchSemaphore(value: 0)
+        private static let presenceChatOpened = DispatchSemaphore(value: 0)
         static var pausesStickerResponse: Bool {
             ProcessInfo.processInfo.arguments.contains("--ui-test-pause-sticker-response")
         }
@@ -27,6 +28,11 @@
         private static var likesFirst: Bool {
             ProcessInfo.processInfo.arguments.contains("--ui-test-chat-peer-likes")
         }
+
+        private static var exchangesPresence: Bool {
+            ProcessInfo.processInfo.arguments.contains("--ui-test-peer-presence")
+        }
+
         private static var viewsFirst: Bool {
             ProcessInfo.processInfo.arguments.contains("--ui-test-chat-peer-views")
         }
@@ -36,6 +42,10 @@
         }
         private static var addsDevice: Bool {
             ProcessInfo.processInfo.arguments.contains("--ui-test-peer-new-device")
+        }
+
+        static func chatOpenedForPresence() {
+            if exchangesPresence { presenceChatOpened.signal() }
         }
 
         #if IOS_UI_FIXTURES
@@ -67,7 +77,11 @@
                         try sendView(to: me, session: session)
                     } else if likesFirst {
                         try retrying("like") { _ = try session.like(peerId: me, liked: true) }
-                        if ProcessInfo.processInfo.arguments.contains("--ui-test-peer-presence") {
+                        if exchangesPresence {
+                            let opened = await IdentityIO.performBlocking {
+                                presenceChatOpened.wait(timeout: .now() + 300) == .success
+                            }
+                            guard opened else { throw URLError(.timedOut) }
                             try exchangePresence(with: me, session: session)
                         }
                     } else {

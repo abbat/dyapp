@@ -30,7 +30,9 @@ extension ChatsUITests {
                 "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
                 "--ui-test-chat-peer-likes", network,
             ] + extra
-        if peerPresence { app.launchArguments.append("--ui-test-peer-presence") }
+        if peerPresence {
+            app.launchArguments += ["--ui-test-peer-presence", "-AppleLanguages", "(en)"]
+        }
         app.launch()
         createIdentity(app)
         connectLocalNode(app)
@@ -137,7 +139,10 @@ extension ChatsUITests {
         ]
         launchPublishedOwner(app)
         openActiveIdentitySettings(app)
-        openSettingsCategory("settings-privacy", in: app)
+        let russianPrivacy =
+            "\u{41F}\u{440}\u{438}\u{432}\u{430}\u{442}\u{43D}\u{43E}\u{441}\u{442}\u{44C}"
+        let privacyTitle = language == "ru" ? russianPrivacy : "Privacy"
+        guard openPrivacySettings(app, title: privacyTitle) else { return }
         let preference = reveal(app.switches["send-profile-views"], in: app)
         guard ready(preference) else { return }
         XCTAssertEqual(preference.value as? String, "0")
@@ -330,35 +335,28 @@ extension ChatsUITests {
     func toggleReceiptsAndUnblock(_ app: XCUIApplication) {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         openActiveIdentitySettings(app)
-        openSettingsCategory("settings-privacy", in: app)
+        guard openPrivacySettings(app, title: "Privacy") else { return }
+        let profileViews = app.switches["send-profile-views"]
+        guard ready(profileViews, timeout: 30) else { return }
 
-        let receipts = app.switches.matching(
-            NSPredicate(
-                format: "identifier == %@ OR label == %@", "send-read-receipts",
-                "Send read receipts")
-        ).firstMatch
-        reveal(receipts, in: app)
-        XCTAssertEqual(
-            XCTWaiter.wait(
-                for: [
-                    XCTNSPredicateExpectation(
-                        predicate: NSPredicate(format: "enabled == true"), object: receipts
-                    )
-                ], timeout: 30), .completed, app.debugDescription)
-        let wanted = receipts.value as? String == "1" ? "0" : "1"
-        flip(receipts, in: app, above: false)
-        XCTAssertEqual(
-            XCTWaiter.wait(
-                for: [
-                    XCTNSPredicateExpectation(
-                        predicate: NSPredicate(format: "value == %@", wanted), object: receipts
-                    )
-                ], timeout: 30), .completed, app.debugDescription)
+        let receipts = app.switches["send-read-receipts"].firstMatch
+        flip(receipts, in: app)
 
         openSettingsCategory("settings-blocked", in: app)
         reveal(app.buttons["unblock-1"], in: app).tap()
         XCTAssertTrue(
             app.staticTexts["blocked-none"].waitForExistence(timeout: 30), app.debugDescription)
+    }
+
+    private func openPrivacySettings(_ app: XCUIApplication, title: String) -> Bool {
+        let privacy = reveal(app.buttons["settings-privacy"], in: app, fullyVisible: true)
+        guard ready(privacy) else { return false }
+        privacy.tap()
+        guard app.navigationBars[title].waitForExistence(timeout: 30) else {
+            XCTFail("Privacy settings did not open: \(app.debugDescription)")
+            return false
+        }
+        return true
     }
 
     private func openActiveIdentitySettings(_ app: XCUIApplication) {

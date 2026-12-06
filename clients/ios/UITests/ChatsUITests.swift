@@ -47,6 +47,7 @@ final class ChatsUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = [
             "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)", "--ui-test-chat-peer",
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
         ]
         app.launch()
         createIdentity(app)
@@ -127,7 +128,7 @@ final class ChatsUITests: XCTestCase {
         XCTAssertTrue(
             app.textFields["chat-input"].waitForExistence(timeout: 30), app.debugDescription)
         XCTAssertTrue(
-            shownText("Active recently", in: app).waitForExistence(timeout: 60),
+            shownText("Active recently", in: app).waitForExistence(timeout: 180),
             app.debugDescription)
         assertForegroundPresenceDelivered(app)
     }

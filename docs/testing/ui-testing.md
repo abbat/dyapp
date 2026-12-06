@@ -2990,6 +2990,9 @@ saved place as read-only accessibility content in the preview. The cache budget 
 saved-limit readback or a budget confirmation before checking the persisted value. When a
 SwiftUI switch exposes a nested native control, the UI test taps its measured center and waits
 for the exposed value to change.
+The iOS matched-chat fixture waits for the conversation to open before beginning the peer
+presence exchange. The test observes the incoming status before backgrounding and reopening
+the app, then waits for the peer to acknowledge the foreground announcement.
 
 ## Release journey test map
 

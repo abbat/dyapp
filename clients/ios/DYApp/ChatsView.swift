@@ -40,6 +40,9 @@ struct ChatsView: View {
                     blocked: { self.chat = nil }
                 )
                 .id([feed.owner.uuidString, chat])
+                #if DEBUG
+                    .task(id: chat) { ChatTestPeer.chatOpenedForPresence() }
+                #endif
             } else {
                 list
             }
