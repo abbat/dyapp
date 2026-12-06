@@ -91,10 +91,18 @@ struct SafetyNumberSheet: View {
     }
 
     #if os(iOS)
+        private var deniesCameraForUITest: Bool {
+            #if DEBUG
+                ProcessInfo.processInfo.arguments.contains("--ui-test-camera-denied")
+            #else
+                false
+            #endif
+        }
+
         @available(iOS 17.0, *)
         @ViewBuilder
         private func cameraControls(mine: String) -> some View {
-            if DataScannerViewController.isSupported {
+            if DataScannerViewController.isSupported || deniesCameraForUITest {
                 Button("devices.code.camera") { requestCamera() }
                     .accessibilityIdentifier("safety-camera")
                     .sheet(isPresented: $scanningQR) {
@@ -123,13 +131,8 @@ struct SafetyNumberSheet: View {
             scanResult = nil
             cameraUnavailable = false
             Task {
-                #if DEBUG
-                    let denied = ProcessInfo.processInfo.arguments.contains(
-                        "--ui-test-camera-denied")
-                #else
-                    let denied = false
-                #endif
-                let granted = denied ? false : await AVCaptureDevice.requestAccess(for: .video)
+                let granted =
+                    deniesCameraForUITest ? false : await AVCaptureDevice.requestAccess(for: .video)
                 guard scanOpening == opening, isCurrent() else { return }
                 scanningQR = granted
                 cameraUnavailable = !granted

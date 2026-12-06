@@ -11,7 +11,7 @@ extension ChatsUITests {
         confirm.tap()
         XCTAssertTrue(app.staticTexts["view-verified"].waitForExistence(timeout: 60))
 
-        reveal(app.buttons["view-back"], in: app).tap()
+        reveal(app.buttons["view-back"], in: app, above: true).tap()
         let heading = app.buttons["chat-profile"]
         XCTAssertTrue(heading.waitForExistence(timeout: 10))
         let marked = XCTNSPredicateExpectation(
@@ -31,7 +31,7 @@ extension ChatsUITests {
         remove.tap()
         guard ready(confirm) else { return }
         XCTAssertTrue(app.staticTexts["view-verification-status"].exists)
-        reveal(app.buttons["view-back"], in: app).tap()
+        reveal(app.buttons["view-back"], in: app, above: true).tap()
         let unmarked = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "NOT (label CONTAINS %@)", "Verified"), object: heading)
         XCTAssertEqual(XCTWaiter.wait(for: [unmarked], timeout: 30), .completed)
@@ -48,7 +48,7 @@ extension ChatsUITests {
         guard ready(confirm) else { return }
         confirm.tap()
         XCTAssertTrue(app.staticTexts["view-verified"].waitForExistence(timeout: 60))
-        reveal(app.buttons["view-back"], in: app).tap()
+        reveal(app.buttons["view-back"], in: app, above: true).tap()
 
         let notice = app.staticTexts["chat-new-device-notice"]
         XCTAssertTrue(
