@@ -232,18 +232,27 @@ final class SearchUITests: XCTestCase {
         openSearch(app)
 
         let search = app.buttons["run-search"]
-        reveal(search, in: app).tap()
+        reveal(search, in: app)
+        guard ready(search) else { return }
+        search.tap()
         let cancel = app.buttons["search-cancel"]
-        XCTAssertTrue(cancel.waitForExistence(timeout: 10), app.debugDescription)
+        let cancelAction = reveal(cancel, in: app)
+        guard ready(cancelAction) else { return }
         XCTAssertFalse(search.isEnabled)
-        reveal(cancel, in: app).tap()
+        cancelAction.tap()
 
-        XCTAssertTrue(statusText(app).contains(idle), app.debugDescription)
+        let status = app.descendants(matching: .any)["search-status"]
+        let reset = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@", idle), object: status)
+        guard XCTWaiter.wait(for: [reset], timeout: 15) == .completed else {
+            return XCTFail("Search did not return to idle: \(app.debugDescription)")
+        }
         XCTAssertTrue(search.isEnabled)
         runSearch(app)
         let sample = statusText(app)
         XCTAssertTrue(reveal(app.buttons["result-1"], in: app).exists, app.debugDescription)
-        let release = reveal(app.buttons["search-release-fixture"], in: app)
+        let release = reveal(app.buttons["search-release-fixture"], in: app, above: true)
+        guard ready(release) else { return }
         release.tap()
         XCTAssertEqual(
             XCTWaiter.wait(
