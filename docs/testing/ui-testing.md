@@ -646,6 +646,9 @@ scanner hardware and returns a denied result without asking for system permissio
 The iOS appearance test fixture exposes the stored appearance mode in the settings form and
 the effective light or dark appearance on screen. XCTest waits for both when verifying relaunch.
 
+The iOS incoming-like peer fixture publishes a public name so the chat header and list can
+exercise the contact trust label attached to a public name.
+
 The iOS identity setup capture records the initial receive control in EN and RU at observed
 Accessibility Medium. After acknowledging the persistence warning, the same test captures the
 loaded network setup form once Save Draft is visible and enabled. It then submits an invalid

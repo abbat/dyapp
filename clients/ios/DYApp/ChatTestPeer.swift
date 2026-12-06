@@ -300,9 +300,10 @@
                 "peer-\(UUID().uuidString)")
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             let key = try IdentityKey.generate()
-            let draft = ProfileDraft(values: [
+            var draft = ProfileDraft(values: [
                 "gender": 1, "birthYear": 1_990, "birthMonth": 1, "birthDay": 1,
             ])
+            if likesFirst { draft.name = "Chat test peer" }
             try saveProfileDraft(
                 dir: dir.path, key: key, draft: ProfileRustDraftStore.record(from: draft))
             let checker = try ConnectionCheck(dir: dir.path)
