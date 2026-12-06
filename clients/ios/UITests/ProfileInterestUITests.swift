@@ -9,13 +9,14 @@ extension ProfileUITests {
         connectLocalNode(app)
         openProfile(app)
         let suffix = String(UUID().uuidString.prefix(6))
+        let canonical = "\u{E9}cole \(suffix.lowercased())"
         replaceInterest("  E\u{301}COLE \(suffix)  ", in: app)
         XCTAssertTrue(saveDraftBeforePublication(app))
 
         app.terminate()
         app.launch()
         openProfile(app)
-        XCTAssertEqual(interestValue(app), "\u{E9}cole \(suffix)")
+        XCTAssertEqual(interestValue(app), canonical)
 
         let name = revealEditable(app.textFields["profile-name"], in: app)
         name.tap()
@@ -25,7 +26,7 @@ extension ProfileUITests {
         app.terminate()
         app.launch()
         openProfile(app)
-        XCTAssertEqual(interestValue(app), "\u{E9}cole \(suffix)")
+        XCTAssertEqual(interestValue(app), canonical)
 
         replaceInterest("", in: app)
         XCTAssertTrue(saveDraftBeforePublication(app))
