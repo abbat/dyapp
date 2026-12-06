@@ -44,7 +44,7 @@ struct SavedProfilesBlock: View {
                 refresh: { Task { await model.refresh(owner: expected) } },
                 row: { peer, _ in
                     let label = contactLabel(peer, feed.names[peer])
-                    HStack {
+                    return HStack {
                         Button {
                             guard model.canOpen(peer, owner: expected) else { return }
                             open(peer)
