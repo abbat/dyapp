@@ -336,7 +336,11 @@ extension ChatsUITests {
         reveal(app.buttons["settings-open"], in: app).tap()
         openSettingsCategory("settings-privacy", in: app)
 
-        let receipts = app.descendants(matching: .any)["send-read-receipts"].firstMatch
+        let receipts = app.switches.matching(
+            NSPredicate(
+                format: "identifier == %@ OR label == %@", "send-read-receipts",
+                "Send read receipts")
+        ).firstMatch
         reveal(receipts, in: app)
         XCTAssertEqual(
             XCTWaiter.wait(
