@@ -92,11 +92,6 @@ extension ChatsUITests {
         guard ready(onTap) else { return }
         onTap.tap()
         waitGone(choice, in: app)
-        let back = app.navigationBars.buttons.firstMatch
-        guard ready(back) else { return }
-        back.tap()
-        openSettingsCategory("settings-photos", in: app)
-        waitForOnTapPhotoPolicy(revealPhotoDownloadPolicy(in: app))
         app.terminate()
         XCTAssertTrue(app.wait(for: .notRunning, timeout: 10))
         app.launch()

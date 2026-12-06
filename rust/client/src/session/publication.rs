@@ -57,6 +57,43 @@ impl Session {
         Ok(outcome)
     }
 
+    /// Publish an additional device belonging to the owner of the disposable UI fixture.
+    ///
+    /// # Errors
+    /// Returns storage, signed directory authority or network publication failures.
+    #[cfg(debug_assertions)]
+    pub async fn relist_fixture_device(
+        &mut self,
+        node: &mut Node,
+        identity: &Identity,
+        certificate: dyapp_identity::SignedRecord,
+        binding: dyapp_identity::SignedRecord,
+    ) -> Result<ProfilePublicationOutcome, Error> {
+        let mut attempt = self.store.prepare_profile_publication(identity)?;
+        let mut scores = self.scores.lock().await;
+        let source = publish::newest_with_scores(node, identity, &mut scores)
+            .await?
+            .filter(|profile| !profile.deleted)
+            .ok_or(publish::Failure::DirectoryAuthorityRequired)?;
+        if self.own_device_revoked(&source)? {
+            return Err(Error::Revoked);
+        }
+        if !source.devices.contains(&self.certificate()?) {
+            return Err(publish::Failure::DirectoryAuthorityRequired.into());
+        }
+        if source.device_owners.contains(&binding) {
+            return self
+                .store
+                .profile_publication_state(identity, &source)
+                .map_err(Into::into);
+        }
+        attempt.directory_from(&source);
+        publish::list_device(attempt.draft_mut(), certificate, binding);
+        publish::relist_prepared_with_scores(&self.store, node, identity, &attempt, &mut scores)
+            .await
+            .map_err(Into::into)
+    }
+
     /// Renew published profile photos using this session's media selection state.
     ///
     /// # Errors

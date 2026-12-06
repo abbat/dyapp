@@ -151,14 +151,9 @@
                 newDeviceTrigger.wait(timeout: .now() + 150) == .success
             }
             guard confirmed else { throw URLError(.timedOut) }
+            let device = try IdentityKey.generate()
             try retrying("new device publication") {
-                let update: ProfilePublished
-                if let id = try session.pendingPublicationId() {
-                    update = try session.publishConfirmedProfile(id: id)
-                } else {
-                    update = try session.publishAddedDeviceForUi()
-                }
-                guard !update.pending else { throw CocoaError(.fileWriteUnknown) }
+                _ = try session.publishAddedDeviceForUi(newDevice: device)
             }
         }
 

@@ -2990,17 +2990,17 @@ in `android-check-output`, including evidence collected after a test failure.
 
 The iOS place-picker journey waits for the full-width preview link to be hittable,
 then checks the saved place as read-only accessibility content. The cache budget journey waits
-for saved-limit readback or a budget confirmation, then locates the clear control from the cache
-hint. The photo policy test reopens Photos to verify the saved value before relaunching. When a
-SwiftUI switch exposes a nested native control, the UI test taps its measured center and waits
+for saved-limit readback or a budget confirmation. The clear control follows Save in Photos.
+The photo policy choices close after the write finishes and the test checks the value after
+relaunch. When a SwiftUI switch exposes a nested native control, the UI test taps its measured center and waits
 for the exposed value to change.
 The form reveal helper starts a fresh deadline after XCUITest completes a drag and confirms
 that the viewport, its contents or the target moved. A repeated layout still fails the reveal.
 The iOS matched-chat fixture waits for the conversation to open before beginning the peer
 presence exchange. The test observes the incoming status before backgrounding and reopening
 the app, then waits for the peer to acknowledge the foreground announcement.
-The device notice fixture resumes any pending publication of the signed device list before
-waiting for the open chat to report the change.
+The device notice fixture updates the verified signed device directory and waits for the open
+chat to report the change.
 
 ## Release journey test map
 

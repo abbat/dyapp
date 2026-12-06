@@ -71,8 +71,11 @@ struct PhotoDownloadSection: View {
         _ choice: ChatPhotoDownload, selected: ChatPhotoDownload, id: String
     ) -> some View {
         Button {
-            choosingPolicy = false
-            if choice != selected { save(choice) }
+            if choice == selected {
+                choosingPolicy = false
+            } else {
+                save(choice)
+            }
         } label: {
             if choice == selected {
                 Label(policyLabel(choice), systemImage: "checkmark")
@@ -80,6 +83,7 @@ struct PhotoDownloadSection: View {
                 Text(policyLabel(choice))
             }
         }
+        .disabled(busy)
         .accessibilityIdentifier(id)
     }
 
@@ -107,6 +111,7 @@ struct PhotoDownloadSection: View {
             busy = false
             guard feed.isCurrent(context) else { return }
             apply(result)
+            choosingPolicy = false
             await feed.read()
         }
     }
@@ -204,12 +209,11 @@ struct MediaCacheSettings: View {
             if invalid { Text("cache.invalid").font(.caption) }
             Button("cache.save") { change(.budget(mib: draft)) }
                 .accessibilityIdentifier("media-cache-save")
+            Button("cache.clear", role: .destructive) { change(.clear) }
+                .accessibilityIdentifier("media-cache-clear")
             Text(verbatim: formatted("cache.usage", String(settings.state.usedBytes)))
                 .accessibilityIdentifier("media-cache-usage")
             Text("cache.hint").font(.caption)
-                .accessibilityIdentifier("media-cache-hint")
-            Button("cache.clear", role: .destructive) { change(.clear) }
-                .accessibilityIdentifier("media-cache-clear")
         }
     }
 
