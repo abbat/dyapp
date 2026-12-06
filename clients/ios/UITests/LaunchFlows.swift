@@ -146,7 +146,7 @@ extension LaunchTests {
     }
 
     private func assertAppearance(_ value: String, in app: XCUIApplication) {
-        let selection = reveal(app.staticTexts["saved-appearance"], in: app, readOnly: true)
+        let selection = app.staticTexts["saved-appearance"]
         let changed = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "label == %@", value), object: selection)
         XCTAssertEqual(

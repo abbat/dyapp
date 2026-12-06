@@ -643,8 +643,8 @@ was retained. Release builds omit the fixture entry point.
 The debug safety-number camera denial fixture exposes the camera action on simulators without
 scanner hardware and returns a denied result without asking for system permission.
 
-The iOS appearance test fixture exposes the stored appearance mode in the settings form and
-the effective light or dark appearance on screen. XCTest waits for both when verifying relaunch.
+The iOS appearance test fixture exposes the stored appearance mode and the effective light or
+dark appearance in the debug app overlays. XCTest waits for both when verifying relaunch.
 
 The iOS incoming-like peer fixture publishes a public name so the chat header and list can
 exercise the contact trust label attached to a public name.

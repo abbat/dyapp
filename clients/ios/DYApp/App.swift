@@ -46,12 +46,25 @@ struct DYAppApp: App {
         WindowGroup {
             LockGate(identities: identities)
                 .preferredColorScheme(appearance.colorScheme)
+                #if DEBUG
+                    .overlay(alignment: .topLeading) { appearanceEvidence }
+                #endif
         }
         .onChange(of: phase) {
             if $0 == .background { MailJob.schedule() }
             if $0 == .active { MailJob.wakeSearch() }
         }
     }
+
+    #if DEBUG
+        @ViewBuilder private var appearanceEvidence: some View {
+            if ProcessInfo.processInfo.arguments.contains("--ui-test-appearance") {
+                Text(verbatim: appearance.rawValue)
+                    .accessibilityIdentifier("saved-appearance")
+                    .allowsHitTesting(false)
+            }
+        }
+    #endif
 
     init() {
         MailJob.register()
