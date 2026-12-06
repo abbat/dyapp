@@ -95,15 +95,28 @@ final class DeviceLinkTests: XCTestCase {
         let linkedChats = try receiver.registry.openChats(
             id: installed.marker, expectedPeer: peer,
             store: PlatformKeyStore.forSlot(installedID).requiringExistingKey())
-        for saved in [true, false] {
+        // Mail passes establish the own-device group. A favorite written before
+        // the group exists is local, so drive setup until a probe arrives.
+        let readiness = ProcessInfo.processInfo.systemUptime + 30
+        while try !linkedChats.favoriteState(peerId: target) {
+            guard ProcessInfo.processInfo.systemUptime < readiness else {
+                throw CoreError.Failed(message: "Own-device favorite sync did not become ready")
+            }
+            _ = try ownerChats.receive()
+            _ = try linkedChats.receive()
+            try ownerChats.setFavorite(peerId: target, saving: true)
+            _ = try ownerChats.receive()
+            _ = try linkedChats.receive()
+        }
+        for saved in [false, true] {
             try ownerChats.setFavorite(peerId: target, saving: saved)
             let deadline = ProcessInfo.processInfo.systemUptime + 15
             while try linkedChats.favoriteState(peerId: target) != saved {
-                _ = try ownerChats.receive()
-                _ = try linkedChats.receive()
                 guard ProcessInfo.processInfo.systemUptime < deadline else {
                     throw CoreError.Failed(message: "Favorite sync did not complete")
                 }
+                _ = try ownerChats.receive()
+                _ = try linkedChats.receive()
             }
             XCTAssertEqual(
                 try linkedChats.favoritePeers().contains(target), saved)
