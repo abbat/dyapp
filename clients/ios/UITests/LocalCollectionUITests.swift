@@ -12,7 +12,7 @@ final class LocalCollectionUITests: XCTestCase {
         createIdentity(app)
         connectLocalNode(app)
         openSearch(app)
-        run(app)
+        runSearch(app)
         reveal(app.buttons["result-1"], in: app).tap()
         let peer = app.staticTexts["view-peer"].label
         let favorite = reveal(app.buttons["view-favorite-toggle"], in: app)
@@ -57,7 +57,7 @@ func openSearch(_ app: XCUIApplication) {
 
 /// Tap Search and wait for its finished status; a failed check is reported by the caller.
 @MainActor
-func run(_ app: XCUIApplication, expecting expected: String? = nil) {
+func runSearch(_ app: XCUIApplication, expecting expected: String? = nil) {
     reveal(app.buttons["run-search"], in: app).tap()
     let status = reveal(app.descendants(matching: .any)["search-status"], in: app)
     let finished =

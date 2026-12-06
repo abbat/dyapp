@@ -26,12 +26,12 @@ final class SearchUITests: XCTestCase {
         openSearch(app)
         XCTAssertFalse(app.textFields["search-age-min"].exists, "filters wait for a first sample")
 
-        run(app)
+        runSearch(app)
         XCTAssertFalse(statusText(app).contains("No search node"), statusText(app))
 
         type("30", into: "search-age-min", in: app)
         type("20", into: "search-age-max", in: app)
-        run(app)
+        runSearch(app)
         XCTAssertTrue(statusText(app).contains(ageInvalid), statusText(app))
         XCTAssertFalse(app.buttons["search-retry"].exists)
 
@@ -39,12 +39,12 @@ final class SearchUITests: XCTestCase {
         type("60", into: "search-age-max", in: app)
         type("190", into: "search-height-min", in: app)
         type("170", into: "search-height-max", in: app)
-        run(app)
+        runSearch(app)
         XCTAssertTrue(statusText(app).contains(heightInvalid), statusText(app))
 
         type("", into: "search-height-min", in: app)
         type("200", into: "search-height-max", in: app)
-        run(app)
+        runSearch(app)
         XCTAssertFalse(statusText(app).contains(ageInvalid), statusText(app))
         XCTAssertFalse(statusText(app).contains(heightInvalid), statusText(app))
 
@@ -53,7 +53,7 @@ final class SearchUITests: XCTestCase {
         XCTAssertTrue(reveal(smoking, in: app).exists, app.debugDescription)
 
         flip(app.switches["search-mutual"], in: app, above: true)
-        run(app)
+        runSearch(app)
         XCTAssertTrue(statusText(app).contains(mutualUnavailable), statusText(app))
         XCTAssertFalse(app.buttons["search-retry"].exists)
         app.terminate()
@@ -69,7 +69,7 @@ final class SearchUITests: XCTestCase {
         createIdentity(app)
         connectLocalNode(app)
         openSearch(app)
-        run(app)
+        runSearch(app)
         let sample = statusText(app)
 
         reveal(app.buttons["result-1"], in: app).tap()
@@ -98,7 +98,7 @@ final class SearchUITests: XCTestCase {
             createIdentity(app)
             connectLocalNode(app)
             openSearch(app)
-            run(app)
+            runSearch(app)
 
             reveal(app.buttons["search-country"], in: app, above: true).tap()
             let countrySearch = app.searchFields.firstMatch
@@ -106,7 +106,7 @@ final class SearchUITests: XCTestCase {
             countrySearch.tap()
             countrySearch.typeText("Germany")
             app.buttons["country-DE"].tap()
-            run(app)
+            runSearch(app)
             XCTAssertTrue(statusText(app).hasSuffix(": 2"))
 
             let place = app.textFields["search-place"]
@@ -114,7 +114,7 @@ final class SearchUITests: XCTestCase {
             place.tap()
             typeSlowly("Berl", into: place)
             reveal(app.buttons["place-2950159"], in: app).tap()
-            run(app)
+            runSearch(app)
             XCTAssertTrue(statusText(app).hasSuffix(": 1"))
 
             reveal(app.buttons["result-1"], in: app).tap()
@@ -132,7 +132,7 @@ final class SearchUITests: XCTestCase {
             createIdentity(app)
             connectLocalNode(app)
             openSearch(app)
-            run(app)
+            runSearch(app)
             XCTAssertEqual(statusText(app), "Verified profiles in this sample: 3")
             let notice = app.staticTexts["search-employer-notice"]
             XCTAssertTrue(
@@ -143,18 +143,18 @@ final class SearchUITests: XCTestCase {
             app.textFields["search-company"].typeText("\n")
             waitForProfileKeyboardDismissal(app)
             selectEmployer("Same company as typed below", in: app)
-            run(app)
+            runSearch(app)
             XCTAssertEqual(statusText(app), "Verified profiles in this sample: 1")
             assertCountry("Germany", row: 1, in: app)
 
             selectEmployer("Hide companies typed below", in: app)
-            run(app)
+            runSearch(app)
             XCTAssertEqual(statusText(app), "Verified profiles in this sample: 2")
             assertCountry("Italy", row: 1, in: app)
             assertCountry("France", row: 2, in: app)
 
             selectEmployer("Any employer", in: app)
-            run(app)
+            runSearch(app)
             XCTAssertEqual(statusText(app), "Verified profiles in this sample: 3")
         }
 
@@ -192,14 +192,14 @@ final class SearchUITests: XCTestCase {
         createIdentity(app)
         connectLocalNode(app)
         openSearch(app)
-        run(app)
+        runSearch(app)
 
         type("unmatched \(suffix)", into: "search-interest", in: app)
-        run(app, expecting: "Nobody matches yet")
+        runSearch(app, expecting: "Nobody matches yet")
         XCTAssertFalse(app.buttons["result-1"].exists)
 
         type("  \u{C9}COLE \(suffix)  ", into: "search-interest", in: app)
-        run(app, expecting: "Verified profiles in this sample: 1")
+        runSearch(app, expecting: "Verified profiles in this sample: 1")
         let result = reveal(app.buttons["result-1"], in: app)
         result.tap()
         let interest = reveal(app.descendants(matching: .any)["preview-interests"], in: app)
@@ -239,7 +239,7 @@ final class SearchUITests: XCTestCase {
 
         XCTAssertTrue(statusText(app).contains(idle), app.debugDescription)
         XCTAssertTrue(search.isEnabled)
-        run(app)
+        runSearch(app)
         let sample = statusText(app)
         XCTAssertTrue(reveal(app.buttons["result-1"], in: app).exists, app.debugDescription)
         let release = reveal(app.buttons["search-release-fixture"], in: app)
