@@ -17,6 +17,12 @@ import SwiftUI
                 .pickerStyle(.inline)
                 .accessibilityValue(Text(appearance.label))
                 .accessibilityIdentifier("settings-appearance")
+                #if DEBUG
+                    if ProcessInfo.processInfo.arguments.contains("--ui-test-appearance") {
+                        Text(verbatim: appearance.rawValue)
+                            .accessibilityIdentifier("saved-appearance")
+                    }
+                #endif
 
                 if let url = URL(string: UIApplication.openSettingsURLString) {
                     Button("settings.language") { openURL(url) }

@@ -103,14 +103,12 @@ extension LaunchTests {
         app.launchArguments += ["-AppleLanguages", "(\(language))", "--ui-test-appearance"]
         app.launch()
         createIdentity(app)
-        let picker = app.descendants(matching: .any)["settings-appearance"].firstMatch
         app.buttons["settings-open"].tap()
         openSettingsCategory("settings-appearance", in: app)
-        reveal(picker, in: app)
         let chooseDark = app.buttons[dark]
         XCTAssertTrue(chooseDark.waitForExistence(timeout: 10))
         chooseDark.tap()
-        assertAppearance(dark, picker: picker)
+        assertAppearance("dark", in: app)
         assertEffectiveAppearance("dark", in: app)
 
         app.terminate()
@@ -118,12 +116,12 @@ extension LaunchTests {
         XCTAssertTrue(app.buttons["settings-open"].waitForExistence(timeout: 10))
         app.buttons["settings-open"].tap()
         openSettingsCategory("settings-appearance", in: app)
-        assertAppearance(dark, picker: reveal(picker, in: app))
+        assertAppearance("dark", in: app)
         assertEffectiveAppearance("dark", in: app)
         let chooseLight = app.buttons[light]
         guard ready(chooseLight) else { return }
         chooseLight.tap()
-        assertAppearance(light, picker: picker)
+        assertAppearance("light", in: app)
         assertEffectiveAppearance("light", in: app)
 
         app.terminate()
@@ -132,12 +130,12 @@ extension LaunchTests {
         guard ready(settings) else { return }
         settings.tap()
         openSettingsCategory("settings-appearance", in: app)
-        assertAppearance(light, picker: reveal(picker, in: app))
+        assertAppearance("light", in: app)
         assertEffectiveAppearance("light", in: app)
         let followSystem = app.buttons[system]
         XCTAssertTrue(followSystem.waitForExistence(timeout: 10))
         followSystem.tap()
-        assertAppearance(system, picker: picker)
+        assertAppearance("system", in: app)
     }
 
     private func assertEffectiveAppearance(_ value: String, in app: XCUIApplication) {
@@ -147,10 +145,12 @@ extension LaunchTests {
         XCTAssertEqual(XCTWaiter.wait(for: [changed], timeout: 10), .completed)
     }
 
-    private func assertAppearance(_ value: String, picker: XCUIElement) {
+    private func assertAppearance(_ value: String, in app: XCUIApplication) {
+        let selection = reveal(app.staticTexts["saved-appearance"], in: app, readOnly: true)
         let changed = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "value == %@", value), object: picker)
-        XCTAssertEqual(XCTWaiter.wait(for: [changed], timeout: 10), .completed)
+            predicate: NSPredicate(format: "label == %@", value), object: selection)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [changed], timeout: 10), .completed, app.debugDescription)
     }
 
     func testNetworkDraftSurvivesRelaunch() {
