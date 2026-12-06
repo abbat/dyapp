@@ -114,6 +114,7 @@ final class SearchUITests: XCTestCase {
             place.tap()
             typeSlowly("Berl", into: place)
             reveal(app.buttons["place-2950159"], in: app).tap()
+            waitForProfileKeyboardDismissal(app)
             runSearch(app)
             XCTAssertTrue(statusText(app).hasSuffix(": 1"))
 

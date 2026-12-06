@@ -23,6 +23,7 @@ struct PlacePicker: View {
     var idPrefix = "profile"
     var anyLabel: LocalizedStringKey = "profile.unset"
     var placeShown = true
+    @FocusState private var placeFocused: Bool
     #if os(macOS)
         @State private var choosing = false
     #endif
@@ -72,6 +73,7 @@ struct PlacePicker: View {
                 })
         )
         .disabled(disabled || country.isEmpty)
+        .focused($placeFocused)
         .accessibilityIdentifier(idPrefix + "-place")
         if place == nil && !text.isEmpty {
             ForEach(
@@ -80,6 +82,7 @@ struct PlacePicker: View {
                 Button(placeLabel(found)) {
                     place = found.id
                     text = placeLabel(found)
+                    placeFocused = false
                 }
                 .disabled(disabled)
                 .accessibilityIdentifier("place-\(found.id)")

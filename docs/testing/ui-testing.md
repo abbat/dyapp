@@ -1852,6 +1852,8 @@ with the `hidden` attribute is rendered; the ready screen repeats the last two c
 system-mode cases check that no file path is shown. The Android UI test also recreates the activity and
 checks that the peer ID, unwrapped again from the stored identity key, stays the same; the
 iOS `testRelaunchKeepsPeerId` relaunches the app for the same check.
+The iOS search test waits for the keyboard to dismiss after picking Berlin before running the search.
+
 The Android place picker test picks Germany, refuses to save unlisted text, picks Berlin from
 the "Berl" suggestions, checks the country and place in the publish dialog, then clears the
 country and checks both are gone from the dialog. The iOS `testPlacePickerSavesOnlyASuggestedPlace` searches for
