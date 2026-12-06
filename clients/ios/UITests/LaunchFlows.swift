@@ -77,14 +77,6 @@ extension LaunchTests {
         selectSystemLanguage("English", in: systemSettings)
     }
 
-    private func selectSystemLanguage(_ choice: String, in settings: XCUIApplication) {
-        let language = settings.descendants(matching: .any)["Language"]
-        if language.exists { language.tap() }
-        let option = settings.descendants(matching: .any)[choice]
-        XCTAssertTrue(option.waitForExistence(timeout: 15), settings.debugDescription)
-        option.tap()
-    }
-
     func testAppearancePersistsAcrossRelaunchInEnglish() {
         checkAppearance(language: "en", dark: "Dark", light: "Light", system: "Follow the system")
     }

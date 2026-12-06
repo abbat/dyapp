@@ -189,6 +189,30 @@ final class LaunchTests: XCTestCase {
 }
 
 extension LaunchTests {
+    func selectSystemLanguage(_ choice: String, in settings: XCUIApplication) {
+        let appRow = settings.buttons["com.dyapp.ios"].firstMatch
+        let language = settings.descendants(matching: .any)["Language"].firstMatch
+        let option = settings.descendants(matching: .any)[choice].firstMatch
+        let route = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in appRow.exists || language.exists || option.exists },
+            object: settings)
+        guard XCTWaiter.wait(for: [route], timeout: 15) == .completed else {
+            XCTFail(
+                "System Settings did not open an app language route: \(settings.debugDescription)")
+            return
+        }
+        if appRow.exists {
+            guard ready(appRow) else { return }
+            appRow.tap()
+        }
+        if !option.exists {
+            guard ready(language, timeout: 15) else { return }
+            language.tap()
+        }
+        guard ready(option, timeout: 15) else { return }
+        option.tap()
+    }
+
     @objc
     func testSettingsRemoveCancelThenSelectSurvivorAfterConfirm() {
         let app = unlockedApp()

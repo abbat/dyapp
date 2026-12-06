@@ -226,7 +226,13 @@ struct LinkReceiveSection: View {
                 invitation = value
                 #if IOS_UI_FIXTURES
                     if ProcessInfo.processInfo.arguments.contains("--ui-test-link-auto-approve") {
-                        failed = !autoApproveLinkForUI(value.code)
+                        busy = true
+                        let approved = await IdentityIO.performBlocking {
+                            autoApproveLinkForUI(value.code)
+                        }
+                        guard opening == ticket, feed.isCurrent(context) else { return }
+                        busy = false
+                        if invitation?.code == value.code { failed = !approved }
                     }
                 #endif
             } else {

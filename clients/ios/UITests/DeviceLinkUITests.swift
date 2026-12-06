@@ -33,7 +33,9 @@ final class DeviceLinkUITests: XCTestCase {
         let code = app.staticTexts["link-receive-code"]
         XCTAssertTrue(code.waitForExistence(timeout: 30), app.debugDescription)
         XCTAssertFalse(code.label.isEmpty)
-        reveal(app.buttons["link-receive-check"], in: app).tap()
+        let check = reveal(app.buttons["link-receive-check"], in: app, timeout: 60)
+        guard ready(check, timeout: 60) else { return }
+        check.tap()
         let installed = app.staticTexts["link-receive-peer"]
         XCTAssertTrue(installed.waitForExistence(timeout: 30), app.debugDescription)
         reveal(app.buttons["link-receive-review"], in: app).tap()
