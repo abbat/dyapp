@@ -738,27 +738,28 @@ def prepare_ios(
     )
     shard = os.environ.get("DYAPP_IOS_SHARD")
     if shared and shard == "main":
-        # iOS Settings exposes app language with multiple preferred languages.
-        run(
-            [
-                "xcrun",
-                "simctl",
-                "spawn",
-                simulator,
-                "defaults",
-                "write",
-                "NSGlobalDomain",
-                "AppleLanguages",
-                "-array",
-                "en",
-                "ru",
-            ],
-            reports / "simulator-languages.log",
-            timeout=30,
-        )
+        configure_simulator_languages(simulator, reports)
     if shared and shard in ("chats", "conversations"):
         install_simulator_app(products, reports, simulator)
     return test, simulator, destination
+
+
+def configure_simulator_languages(simulator: str, reports: Path) -> None:
+    # iOS Settings exposes app language with multiple preferred languages.
+    defaults = ["xcrun", "simctl", "spawn", simulator, "defaults"]
+    domain_key = ["NSGlobalDomain", "AppleLanguages"]
+    run(
+        [*defaults, "write", *domain_key, "-array", "en", "ru"],
+        reports / "simulator-languages.log",
+        timeout=120,
+    )
+    readback = reports / "simulator-languages-readback.log"
+    run([*defaults, "read", *domain_key], readback, timeout=30)
+    languages = readback.read_text().strip().strip("()").split(",")
+    if [language.strip().strip('"') for language in languages] != ["en", "ru"]:
+        raise RuntimeError(
+            f"Simulator preferred languages did not persist: {languages}"
+        )
 
 
 def install_simulator_app(
