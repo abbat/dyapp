@@ -234,10 +234,11 @@ Keychain wrapping key while both original slots remain readable. After link resu
 then removes a favorite on the owner and requires both changes to arrive on the linked registry
 through ordinary mailbox receives, without sleeps. A separate native test checks
 that the revocation probe without an active network preserves the identity slot and its wrapping key.
-`DeviceLinkUITests` drives the production receiver, a real divergent receipt, owner review of every
-differing field, Preview/Save/Resume, linked-device list and Disconnect confirmation. The scenario
-runs in English and Russian. Its DEBUG-only auto-approval uses a second real registry, a published
-owner and the same local node; it does not inject an installation, review or revocation result.
+`DeviceLinkUITests` drives the production receiver, comparison, linked-device list and Disconnect
+confirmation. Its fixture-only auto-approval uses a second real registry, a published owner and
+the same local node. The fresh-slot test completes setup directly. The EN and RU comparison tests
+save a private draft with a different name in the newly installed slot, then select the published
+name, preview, save and resume through the production UI.
 `ChatDraftBoundsTests` checks the exact multibyte message limit, rejection of oversized input and
 restoration of the last valid draft through the production Compose state saver. The native forwarding
 journey also rejects an oversized edit and checks the retained draft after recreating

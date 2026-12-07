@@ -11,25 +11,34 @@ final class DeviceLinkUITests: XCTestCase {
         verifyReceiveReviewAndRevoke(language: "en", expectedIntro: "Choose a value")
     }
 
+    func testReceiveReviewInEnglish() {
+        verifyReceiveReviewAndRevoke(
+            language: "en", expectedIntro: "Choose a value", divergentDraft: true)
+    }
+
     func testReceiveReviewInRussian() {
         verifyReceiveReviewAndRevoke(
             language: "ru",
-            expectedIntro: "\u{0412}\u{044b}\u{0431}\u{0435}\u{0440}\u{0438}\u{0442}\u{0435}")
+            expectedIntro: "\u{0412}\u{044b}\u{0431}\u{0435}\u{0440}\u{0438}\u{0442}\u{0435}",
+            divergentDraft: true)
     }
 
-    private func verifyReceiveReviewAndRevoke(language: String, expectedIntro: String) {
+    private func verifyReceiveReviewAndRevoke(
+        language: String, expectedIntro: String, divergentDraft: Bool = false
+    ) {
         let app = XCUIApplication()
         app.launchArguments = [
             "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
             "--ui-test-link-auto-approve", "-AppleLanguages", "(\(language))",
             "-AppleLocale", language == "ru" ? "ru_RU" : "en_US",
         ]
+        if divergentDraft { app.launchArguments.append("--ui-test-link-divergent-draft") }
         app.launch()
         createIdentity(app)
         connectLocalNode(app)
         app.navigationBars.buttons.element(boundBy: 0).tap()
         guard openApprovedInvitation(app) else { return }
-        verifyAdoptionAndRevoke(app, expectedIntro: expectedIntro)
+        verifyAdoptionAndRevoke(app, expectedIntro: expectedIntro, divergentDraft: divergentDraft)
     }
 
     private func openApprovedInvitation(_ app: XCUIApplication) -> Bool {
@@ -57,7 +66,9 @@ final class DeviceLinkUITests: XCTestCase {
         return true
     }
 
-    private func verifyAdoptionAndRevoke(_ app: XCUIApplication, expectedIntro: String) {
+    private func verifyAdoptionAndRevoke(
+        _ app: XCUIApplication, expectedIntro: String, divergentDraft: Bool
+    ) {
         let installed = app.staticTexts["link-receive-peer"]
         XCTAssertTrue(installed.waitForExistence(timeout: 30), app.debugDescription)
         let linkedPeer = installed.label
@@ -70,7 +81,7 @@ final class DeviceLinkUITests: XCTestCase {
             return
         }
         XCTAssertTrue(intro.label.contains(expectedIntro), app.debugDescription)
-        // The freshly installed slot has no local draft, so there are no field decisions.
+        if divergentDraft { guard acceptPublishedName(app) else { return } }
         let resume = reveal(app.buttons["link-review-resume"], in: app, fullyVisible: true)
         guard ready(resume) else { return }
         resume.tap()
@@ -97,5 +108,21 @@ final class DeviceLinkUITests: XCTestCase {
         waitGone(other, in: app)
         XCTAssertFalse(app.buttons["device-disconnect"].exists)
         app.terminate()
+    }
+
+    private func acceptPublishedName(_ app: XCUIApplication) -> Bool {
+        let local = reveal(app.buttons["link-review-name-local"], in: app, fullyVisible: true)
+        XCTAssertTrue(local.label.contains("Local draft"), app.debugDescription)
+        let remote = reveal(app.buttons["link-review-name-remote"], in: app, fullyVisible: true)
+        guard ready(remote) else { return false }
+        XCTAssertTrue(remote.label.contains("Published owner"), app.debugDescription)
+        remote.tap()
+        let preview = reveal(app.buttons["link-review-preview"], in: app, fullyVisible: true)
+        guard ready(preview) else { return false }
+        preview.tap()
+        let save = reveal(app.buttons["link-review-save"], in: app, fullyVisible: true)
+        guard ready(save) else { return false }
+        save.tap()
+        return true
     }
 }

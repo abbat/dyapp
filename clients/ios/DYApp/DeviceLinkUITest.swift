@@ -32,14 +32,29 @@
         _ = try check.activate()
     }
 
+    func seedLinkedDraftForUI(_ update: IdentityUpdate) throws {
+        guard ProcessInfo.processInfo.arguments.contains("--ui-test-link-divergent-draft"),
+            case let .ready(candidate, peerId) = update.resolution
+        else { return }
+        let store = try RustBridge.identityStore()
+        try store.withIdentity(candidate.location, peerId: peerId) { dir, key in
+            try saveProfileDraft(
+                dir: dir, key: key, draft: linkedProfileDraft(name: "Local draft"))
+        }
+    }
+
+    private func linkedProfileDraft(name: String) throws -> PublicProfileDraft {
+        try ProfileRustDraftStore.record(
+            from: ProfileDraft(
+                values: ["gender": 1, "birthYear": 1_990, "birthMonth": 1, "birthDay": 1],
+                name: name))
+    }
+
     private func publishLinkOwner(in store: IdentitySlotStore, id: UUID, peer: String) throws {
         let location = IdentityLocation.slot(id)
         try store.withIdentity(location, peerId: peer) { dir, key in
-            let draft = ProfileDraft(values: [
-                "gender": 1, "birthYear": 1_990, "birthMonth": 1, "birthDay": 1,
-            ])
             try saveProfileDraft(
-                dir: dir, key: key, draft: ProfileRustDraftStore.record(from: draft))
+                dir: dir, key: key, draft: linkedProfileDraft(name: "Published owner"))
         }
         let credentials = PlatformKeyStore.forSlot(id).requiringExistingKey()
         let publication: Data

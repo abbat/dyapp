@@ -254,6 +254,15 @@ struct LinkReceiveSection: View {
                 let update: IdentityUpdate?
                 if case let .installed(selection)? = receipt {
                     update = try? IdentityUpdate(native: selection)
+                    #if IOS_UI_FIXTURES
+                        if let update {
+                            do {
+                                try seedLinkedDraftForUI(update)
+                            } catch {
+                                NSLog("LinkReceive fixture draft failed: \(error)")
+                            }
+                        }
+                    #endif
                 } else {
                     update = nil
                 }
