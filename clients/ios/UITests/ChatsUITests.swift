@@ -128,6 +128,33 @@ final class ChatsUITests: XCTestCase {
             shownText("Active recently", in: app).waitForExistence(timeout: 180),
             app.debugDescription)
         assertForegroundPresenceDelivered(app)
+        assertTakingBackTheLikeClosesTheChat(app)
+    }
+
+    private func assertTakingBackTheLikeClosesTheChat(_ app: XCUIApplication) {
+        reveal(app.buttons["chat-profile"], in: app).tap()
+        let unlike = reveal(app.buttons["view-unlike"], in: app, fullyVisible: true)
+        guard ready(unlike) else { return }
+        unlike.tap()
+        let cancel = app.buttons["view-unlike-cancel"]
+        guard ready(cancel) else { return }
+        let warning = app.staticTexts.matching(
+            NSPredicate(format: "label CONTAINS %@", "your copy is erased")
+        ).firstMatch
+        XCTAssertTrue(warning.exists, app.debugDescription)
+        cancel.tap()
+        waitGone(cancel, in: app)
+        guard ready(unlike) else { return }
+        unlike.tap()
+        let confirm = app.buttons["view-unlike-confirm"]
+        guard ready(confirm) else { return }
+        confirm.tap()
+        waitGone(unlike, in: app)
+        reveal(app.buttons["view-back"], in: app, above: true).tap()
+        let closed = app.staticTexts["chat-closed-notice"]
+        XCTAssertTrue(closed.waitForExistence(timeout: 30), app.debugDescription)
+        XCTAssertFalse(app.textFields["chat-input"].isEnabled)
+        XCTAssertFalse(shownText("Foreground presence received", in: app).exists)
     }
 
     private func passAndUndo(_ app: XCUIApplication) -> Bool {

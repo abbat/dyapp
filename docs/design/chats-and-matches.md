@@ -77,6 +77,10 @@ What can be undone:
 | Profile tombstone | Final for the signed profile | Nothing; a node can forget it after its TTL ([bootstrap](../architecture/bootstrap.md)) |
 | Remove the identity | Deletes the local profile, with the key-loss warning | A backup of the key restores the Peer ID, not the local history |
 
+The iOS take-back dialog shows the action title and says which copy will be erased. Cancel keeps
+the match. After confirmation, returning to the thread shows the closed notice, disables the
+composer and hides the erased local history.
+
 The Linux Found profile's Message action opens a `none` conversation to send one first text.
 The Chats composer then follows these states: `requestSent` disables another send,
 `requestReceived` allows one reply, and `open` allows later text. It keeps a draft when a send

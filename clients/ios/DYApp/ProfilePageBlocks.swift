@@ -54,8 +54,13 @@ struct ProfileLikesBlock: View {
             Button("view.liked") { confirmUnlike = true }
                 .disabled(!ready)
                 .accessibilityIdentifier("view-unlike")
-                .confirmationDialog("unlike.title", isPresented: $confirmUnlike) {
+                .confirmationDialog(
+                    "unlike.title", isPresented: $confirmUnlike, titleVisibility: .visible
+                ) {
                     Button("unlike.action", role: .destructive) { Task { await page.like(false) } }
+                        .accessibilityIdentifier("view-unlike-confirm")
+                    Button("search.cancel", role: .cancel) {}
+                        .accessibilityIdentifier("view-unlike-cancel")
                 } message: {
                     Text("unlike.text")
                 }

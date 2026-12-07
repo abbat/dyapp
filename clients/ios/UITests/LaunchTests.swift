@@ -259,7 +259,8 @@ extension LaunchTests {
         XCTAssertTrue(
             alert.staticTexts.matching(
                 NSPredicate(
-                    format: "label CONTAINS %@", second
+                    format: "label CONTAINS %@ AND label CONTAINS %@", second,
+                    "cannot be recovered without a backup."
                 )
             ).firstMatch.exists)
         alert.buttons["Keep identity"].tap()
@@ -303,6 +304,12 @@ extension LaunchTests {
             "\u{423}\u{434}\u{430}\u{43b}\u{438}\u{442}\u{44c} \u{438}\u{434}\u{435}\u{43d}\u{442}\u{438}\u{447}\u{43d}\u{43e}\u{441}\u{442}\u{44c}?"
         ]
         XCTAssertTrue(alert.waitForExistence(timeout: 10))
+        let backupWarning =
+            "\u{411}\u{435}\u{437} \u{440}\u{435}\u{437}\u{435}\u{440}\u{432}\u{43d}\u{43e}\u{439} \u{43a}\u{43e}\u{43f}\u{438}\u{438} "
+            + "\u{43a}\u{43b}\u{44e}\u{447} \u{43d}\u{435}\u{43b}\u{44c}\u{437}\u{44f} \u{432}\u{43e}\u{441}\u{441}\u{442}\u{430}\u{43d}\u{43e}\u{432}\u{438}\u{442}\u{44c}."
+        XCTAssertTrue(
+            alert.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", backupWarning))
+                .firstMatch.exists)
         XCTAssertTrue(
             alert.buttons[
                 "\u{423}\u{434}\u{430}\u{43b}\u{438}\u{442}\u{44c} \u{43d}\u{430}\u{432}\u{441}\u{435}\u{433}\u{434}\u{430}"
@@ -313,6 +320,10 @@ extension LaunchTests {
         XCTAssertTrue(remove.exists)
         russian.terminate()
 
+        assertPseudoLanguageRemoval()
+    }
+
+    private func assertPseudoLanguageRemoval() {
         let pseudo = unlockedApp()
         pseudo.launchArguments += ["-NSDoubleLocalizedStrings", "YES"]
         pseudo.launch()
