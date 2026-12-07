@@ -42,18 +42,24 @@ Pack storage, the composer's collection manager and tag-14 receive are implement
 Session supports saved-pack upload reuse, metadata sends, guarded pack-control receive and
 bounded request/answer workers. Desktop has picker/send, image and Add-pack controls. Scheduled
 fuzz run 45385347498 passed `fuzz - sticker_webp` and retained its corpus/crash artifact.
-The `release-sizes` workflow has a `sticker WebP measurements` job: its release-measurement
-example and Python wrapper record real first-frame CPU/wall time, process peak RSS and input metadata
-for deterministic 512x512 static and 30-frame/3-second animated inputs. Its
-`sticker-webp-metrics` artifact remains required on this change. Peak RSS includes process
-and allocator high-water state, and first-frame numbers do not measure playback.
+The `release-sizes` workflow measures first-frame decoding on deterministic 512×512 images.
+The `sticker-webp-metrics` artifact contains raw samples, inputs and toolchain details. In
+[run 47856306109](https://github.com/abbat/dyapp/actions/runs/47856306109), on Linux x86-64 at
+`69239a282`, each sample ran 100 decodes. These are medians across three samples.
+
+| Fixture | Input | CPU per decode | Wall time per decode | Process peak RSS |
+|---------|------:|---------------:|---------------------:|-----------------:|
+| Static | 660 B | 0.130 ms | 0.126 ms | 15.1 MiB |
+| Animated, 30 frames over 3 s | 24,300 B | 0.199 ms | 0.184 ms | 15.1 MiB |
+
+Peak RSS includes process and allocator high-water state. The decoder only produces the first
+frame, so playback would require separate measurements.
 Windows final-client CI measured 33,354,240 bytes at 71b8db6f (run 42027448931) before the
 decoder and 34,326,016 bytes at 36eb6369 (run 42366936875) after it. The 971,776-byte
 (2.9135%) range includes unrelated intervening changes and is an upper bound, not isolated
 decoder cost; the existing 5% final-artifact budget remains the regression gate.
-The WebP fuzz target and static/animated/corrupt seeds are configured; its 256 KiB input cap
-covers the allowed compressed-byte range. The numbers marked *assumed* need measurement and
-may change.
+The WebP fuzz target uses static, animated and corrupt seeds. Its 256 KiB input cap
+covers the allowed compressed-byte range.
 The reader caps the archive envelope at 8 MiB (including TAR padding), files at
 121 including the 64 KiB manifest, and sticker file bytes at 256 KiB. The separate
 6 MiB sealed-pack limit is enforced by pack validation. GNU tar fixture bytes
@@ -120,15 +126,19 @@ naming the file. PAX metadata records are skipped.
 | One sticker | at most 256 KiB, longest side at most 512 px |
 | Animation | at most 90 frames and 3 s |
 | Pack | sealed size at most the node media limit of 6 MiB |
-| Stickers in a pack | at most 120 (*assumed*) |
+| Stickers in a pack | at most 120, also subject to the 6 MiB sealed-pack limit |
 | Manifest | at most 64 KiB |
 | First frame | not fully transparent |
 | Metadata | EXIF and XMP refused |
 | Saved packs on a device | 300 MiB; over it import or save fails with an error, nothing is evicted |
 | Individual chat stickers | Same storage settings and cleanup as other chat media; no separate sticker quota |
-| Single sticker uploads | 16 MiB charged per sender (*assumed*) |
+| Single sticker uploads | 16 MiB in charged units per sender |
 
-A pack over 6 MiB fails with the overflow in the message, and its author splits it.
+The entry limit bounds manifest validation even for tiny files. The manifest boundary test
+accepts 120 entries and rejects 121. A pack over 6 MiB reports the overflow so its author can
+split it. The standalone upload budget fits 12 distinct maximum-size stickers at 1,311,040
+charged units each while their reservations are live. Smaller uploads can fit more. The upload
+ledger tests check that exhausting this budget leaves sealed pack uploads available.
 
 ## Validation
 
