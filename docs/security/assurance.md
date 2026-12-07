@@ -89,9 +89,11 @@ scopes exceptions to a scan source's directory; [supported manifests](https://gi
 include Cargo locks and Gradle verification metadata.
 The new `RUSTSEC-2026-0385` for `ctutils 0.4.3` was addressed by updating both affected Cargo
 locks to the fixed `0.4.4`; the main Scorecard run above confirmed zero findings.
-Next review dates: 2026-12-08 for the recurring exception set and 2026-11-24 for the separate
-crypto-bigint risk acceptance. These reviews add no ignored advisory IDs and do not change expiry
-enforcement.
+Review dates are recorded with each exception. The separate `crypto-bigint` acceptance is due
+for review on 2026-12-24. The Dalek 4.1.3 exception is due on 2027-01-08. The affected
+AVX-512 backend requires a nightly compiler for that version, and release builds use stable.
+The lockfiles also contain fixed Dalek 5.1.0, while OpenMLS still resolves 4.1.3.
+See the [Dalek advisory](https://rustsec.org/advisories/RUSTSEC-2026-0620.html).
 
 For another low Scorecard Vulnerabilities score, download the run's `scorecard` artifact,
 map every advisory ID to **all** scanned manifests, and check the `osv-scanner.toml` beside
@@ -111,7 +113,7 @@ dropped them with `zbus 5`, see
 and credential crates still require `p256 0.13`. The maintainer accepted a
 temporary, advisory-specific exception for `RUSTSEC-2026-0387` on 2026-10-24;
 [issue #25](https://github.com/abbat/dyapp/issues/25) schedules its review by
-2026-11-24. The [OpenMLS curve migration investigation](openmls-curve-migration.md)
+2026-12-24. The [OpenMLS curve migration investigation](openmls-curve-migration.md)
 records the dependency paths, rejected alternatives and compatibility gates.
 A fresh CI/Scorecard run must confirm the exception is applied; its earlier red
 result is not evidence of the new configuration's status.
