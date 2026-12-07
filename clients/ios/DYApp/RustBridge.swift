@@ -259,10 +259,13 @@ enum RustBridge {
     static func prepareLinkReview(for location: IdentityLocation, peerId: String) throws
         -> ProfileAdoptionReview
     {
+        let registry = try identityStore().registry
+        let credentials = keyStore(for: location).requiringExistingKey()
+        // Installation stores the device key. Initialize its local session and release
+        // the chat lease before the review reacquires it for existing-state admission.
+        _ = try registry.openChats(id: location.marker, expectedPeer: peerId, store: credentials)
         return try MobileLinkRecovery(
-            registry: identityStore().registry, id: location.marker,
-            expectedPeer: peerId,
-            store: keyStore(for: location).requiringExistingKey()
+            registry: registry, id: location.marker, expectedPeer: peerId, store: credentials
         ).prepare()
     }
 

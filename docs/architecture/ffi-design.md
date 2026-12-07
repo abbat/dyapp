@@ -397,6 +397,9 @@ database and verifies the existing owner, device and sealing keys without bootst
 `Store::open_existing` disables SQLite file creation and schema initialization, including for
 an existing empty file. The returned operation retains the same registry/session locks only
 through actual work; a review dialog retains neither operation nor session.
+The iOS receiver initializes the installed slot's local chat session using its existing wrapping
+credential before opening the profile comparison. It releases that session before the review
+takes its own lease. The review and confirmation use existing-state admission.
 
 Bootstrap releases its exclusive lock before shared identity admission; it never upgrades a
 held shared lease. The returned `ChatOperation` retains both identity protection and an
