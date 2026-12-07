@@ -270,7 +270,23 @@ On a loaded profile page, **Share profile…** offers existing open chats, exclu
 
 ## Install
 
-Download the APK from the intended release and compare it with `SHA256SUMS`. Android may ask you to allow installation from the browser or file manager. On devices subject to [Android developer verification](https://developer.android.com/developer-verification/guides/faq), an unregistered APK may also require the one-time advanced install flow; ADB installation remains available. Requirements can change by region and Android version, so check the current policy before distributing a release. Future updates must be signed with the same key.
+Once v0.0.1 is published, download the signed APK and `SHA256SUMS` from the same
+[GitHub release](https://github.com/abbat/dyapp/releases). Run both commands in the download
+folder. Compare the digest printed by the first command with the APK entry in `SHA256SUMS`.
+The second command verifies build provenance.
+
+```sh
+apk=dyapp-0.0.1-android.apk
+shasum -a 256 "$apk"
+gh attestation verify "$apk" --repo abbat/dyapp
+```
+
+After verification, open the APK on your phone. Android may ask you to allow installation from the
+browser or file manager. On devices subject to
+[Android developer verification](https://developer.android.com/developer-verification/guides/faq),
+an unregistered APK may also require the one-time advanced install flow. ADB installation remains
+available. Requirements can change by region and Android version, so check the current policy
+before distributing a release. Future updates must be signed with the same key.
 
 Download the SPDX inventory of the Rust core and Gradle release dependencies for the same tag.
 
