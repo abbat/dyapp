@@ -136,7 +136,8 @@ extension IdentitySettingsView {
         @ViewBuilder let content: () -> Content
 
         var body: some View {
-            NavigationStack {
+            // Match the iOS 15 navigation container used by the app shell.
+            NavigationView {
                 content()
                     .navigationTitle(title)
                     .toolbar {
@@ -147,6 +148,7 @@ extension IdentitySettingsView {
                         }
                     }
             }
+            .navigationViewStyle(.stack)
             .interactiveDismissDisabled(busy)
         }
     }
