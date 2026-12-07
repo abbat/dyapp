@@ -153,13 +153,9 @@ private func setSwitch(
     // A hittable row label does not establish that its native switch is exposed.
     reveal(control, in: app, above: above, fullyVisible: true)
     guard ready(control) else { return false }
-    // Tap the native switch's current frame instead of the accessibility row's activation point.
+    // Resolve the native switch's center at tap time, after any form relayout.
     if control == nested {
-        let frame = control.frame
-        let origin = app.frame.origin
-        app.coordinate(withNormalizedOffset: .zero).withOffset(
-            CGVector(dx: frame.midX - origin.x, dy: frame.midY - origin.y)
-        ).tap()
+        control.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     } else {
         control.tap()
     }
