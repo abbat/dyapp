@@ -44,10 +44,11 @@ targets() {
 
 # iOS library-mode bindgen still needs the host macOS dylib. It is not an XCFramework slice.
 host=$(rustc -vV | sed -n 's/^host: //p')
-cargo build --locked -p dyapp-ffi --target "$host" ${ffi_features[@]+"${ffi_features[@]}"}
+# Match the device profile so the bindings see the same conditional exports.
+cargo build "${cargo_profile[@]}" --locked -p dyapp-ffi --target "$host" ${ffi_features[@]+"${ffi_features[@]}"}
 rm -rf "$out"
 mkdir -p "$out/headers"
-"build/$host/debug/uniffi-bindgen" generate --library "build/$host/debug/libdyapp_ffi.dylib" \
+"build/$host/$profile/uniffi-bindgen" generate --library "build/$host/$profile/libdyapp_ffi.dylib" \
     --language swift --out-dir "$out/swift"
 mv -f "$out/swift/dyappFFI.h" "$out/headers/"
 mv -f "$out/swift/dyappFFI.modulemap" "$out/headers/module.modulemap"

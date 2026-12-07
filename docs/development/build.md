@@ -313,7 +313,9 @@ architecture and filesystem layout.
 
 `release-sizes.yml` requests native macOS-15 Release builds for device iOS arm64
 and universal macOS arm64/x86_64. iOS uses `build-apple-core.sh ios-device release`,
-XcodeGen and `CODE_SIGNING_ALLOWED=NO`. macOS uses
+XcodeGen and `CODE_SIGNING_ALLOWED=NO`. UniFFI generates Swift bindings from a host
+library built with the same Cargo profile and feature flags as the iOS library.
+This keeps Debug-only exports out of Release bindings. macOS uses
 `build-macos-client.py --profile release --universal` over the shared Tauri crate.
 `tools/scripts/apple-release-in-ci.py <ios|macos>` packages the app, checks the
 macOS executable with `check-hardening.py` and the ZIP icon with

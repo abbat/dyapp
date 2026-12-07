@@ -83,6 +83,12 @@ class AppleCoreProfiles(unittest.TestCase):
                     calls = [
                         json.loads(row) for row in log.read_text().splitlines()
                     ]
+                    (host_build,) = [
+                        row for row in calls if row[:2] == ["cargo", "build"]
+                    ]
+                    self.assertEqual(
+                        "--release" in host_build, profile == "release"
+                    )
                     builds = [
                         row for row in calls if row[:2] == ["cargo", "rustc"]
                     ]

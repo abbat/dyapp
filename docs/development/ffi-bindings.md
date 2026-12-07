@@ -131,12 +131,14 @@ signed-release hardening remains its own gate.
 
 `tools/scripts/build-apple-core.sh [ios|ios-device|all] [debug|release]` runs
 on macOS with Xcode. The defaults remain `all debug`; `ios-device` builds only
-the device slice. `release` optimizes the target static libraries while the host
-binding generator stays in the dev profile. Outputs land in `build/apple`:
+the device slice. The host library used for binding generation and the target
+static libraries use the selected profile and the same feature flags. This keeps
+conditional exports consistent across Swift bindings and native slices. Outputs
+land in `build/apple`:
 
 | Step | Runs | Output |
 |------|------|--------|
-| Bindings | `cargo build --locked -p dyapp-ffi --target <host>`, then `uniffi-bindgen generate --library …/libdyapp_ffi.dylib --language swift` | `swift/dyapp.swift`; `headers/dyappFFI.h` and `headers/module.modulemap` (module `dyappFFI`) |
+| Bindings | `cargo build <profile flags> --locked -p dyapp-ffi --target <host>`, then `uniffi-bindgen generate --library …/libdyapp_ffi.dylib --language swift` | `swift/dyapp.swift`; `headers/dyappFFI.h` and `headers/module.modulemap` (module `dyappFFI`) |
 | Static libraries | `cargo rustc <profile flags> --locked -p dyapp-ffi --lib --crate-type staticlib --target <t>` per target, so `crate-type` stays `cdylib`/`rlib` for the other builds | `build/<t>/<debug-or-release>/libdyapp_ffi.a` |
 | Slices | `lipo` merges the architectures of one platform: `ios` = `aarch64-apple-ios`; `ios-simulator` = `aarch64-apple-ios-sim` + `x86_64-apple-ios` | `<slice>/libdyapp_ffi.a` |
 | XCFramework | `xcodebuild -create-xcframework` with one `-library`/`-headers` pair per slice | `DyappFFI.xcframework` |
