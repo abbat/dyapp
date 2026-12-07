@@ -6,7 +6,7 @@ final class LocalCollectionUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = [
             "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
-            "--ui-test-found-profile", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+            "--ui-test-place-sample", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
         ]
         app.launch()
         createIdentity(app)
@@ -117,7 +117,8 @@ func connectLocalNode(_ app: XCUIApplication) {
     typeSlowly("127.0.0.1:33445", into: rows)
     reveal(app.buttons["network-check"], in: app).tap()
     // Continue is enabled only after a compatible node answers, in every locale.
-    let next = reveal(app.buttons["network-continue"], in: app)
+    let next = app.buttons["network-continue"]
+    reveal(next, in: app, fullyVisible: true)
     XCTAssertEqual(
         XCTWaiter.wait(
             for: [
@@ -127,7 +128,6 @@ func connectLocalNode(_ app: XCUIApplication) {
                     object: next
                 )
             ], timeout: 30), .completed)
-    reveal(next, in: app, fullyVisible: true)
     guard ready(next) else { return }
     next.tap()
 }

@@ -650,7 +650,8 @@ and verifies the saved order. XCTest follows the DYApp row if iOS opens the Apps
 the list's search when the row is outside the viewport. It waits for the requested language
 option before selecting it.
 The paired-device approval fixture runs the other device's registry and node operations on a
-blocking worker. XCTest waits for the receiver's Check button to become ready after approval.
+blocking worker. It releases the publication review's chat lease before reopening the session
+to publish. XCTest waits for the receiver's Check button to become ready after approval.
 
 The iOS incoming-like peer fixture publishes a public name so the chat header and list can
 exercise the contact trust label attached to a public name.
@@ -3255,7 +3256,9 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
 - `testSettingsHubSeparatesEveryCategoryFromIdentityData` checks all six native category links,
   rejects identity/destructive controls in the root and opens a characteristic control in every
   detail pane. Existing settings journeys navigate to their production category first; blocked
-  people open their count-bearing Privacy link, and sticker removal runs in the chat picker.
+  and passed people open their count-bearing Privacy links into scrolling detail forms.
+  Sticker removal runs in the chat picker. The saved-profile collection test uses a signed
+  sample from the local node so the Peer ID passes the same validation as an ordinary result.
 - iOS identity settings show the registry inventory when the selected key is unreadable, provided
   the inventory itself loads. If the removal review or visibility read fails, removal stays disabled.
 - iOS invitation completion updates only the opening that admitted it. Leaving the screen or

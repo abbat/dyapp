@@ -315,11 +315,11 @@ final class ProfileUITests: XCTestCase {
         right.tap()
         XCTAssertFalse(app.buttons["profile-photo-left-0"].isEnabled)
         XCTAssertFalse(app.buttons["profile-photo-right-1"].isEnabled)
-        let remove = app.buttons["profile-photo-remove-1"]
-        waitEnabled(remove)
+        let remove = reveal(app.buttons["profile-photo-remove-1"], in: app, fullyVisible: true)
+        guard ready(remove) else { return }
         remove.tap()
         let confirm = app.buttons["Remove"]
-        XCTAssertTrue(confirm.waitForExistence(timeout: 10), app.debugDescription)
+        guard ready(confirm) else { return }
         confirm.tap()
         let second = app.descendants(matching: .any)["profile-photo-1"]
         let gone = XCTNSPredicateExpectation(
@@ -420,7 +420,7 @@ extension ProfileUITests {
         reveal(app.buttons["network-check"], in: app).tap()
         // Reveal Continue only after the check answers: its rows move Continue while they appear,
         // and a hit test of a moving button fails the test. A slow simulator takes about 20 s.
-        let status = reveal(app.staticTexts["network-check-status"], in: app)
+        let status = reveal(app.staticTexts["network-check-status"], in: app, readOnly: true)
         XCTAssertEqual(
             XCTWaiter.wait(
                 for: [
@@ -430,8 +430,8 @@ extension ProfileUITests {
                         object: status
                     )
                 ], timeout: 30), .completed)
-        let next = reveal(app.buttons["network-continue"], in: app)
-        XCTAssertTrue(next.isEnabled)
+        let next = reveal(app.buttons["network-continue"], in: app, fullyVisible: true)
+        guard ready(next) else { return }
         next.tap()
     }
 

@@ -48,10 +48,14 @@
                 dir: dir, key: key, draft: ProfileRustDraftStore.record(from: draft))
         }
         let credentials = PlatformKeyStore.forSlot(id).requiringExistingKey()
-        let session = try store.registry.openChats(
-            id: location.marker, expectedPeer: peer, store: credentials)
-        let review = try session.profilePublicationReview()
-        let publication = try session.confirmProfilePublication(review: review, attested: true)
+        let publication: Data
+        // Release the exclusive chat lease before opening the publisher again.
+        do {
+            let session = try store.registry.openChats(
+                id: location.marker, expectedPeer: peer, store: credentials)
+            let review = try session.profilePublicationReview()
+            publication = try session.confirmProfilePublication(review: review, attested: true)
+        }
         let solver = try ProfileSolve.forSlot(
             registry: store.registry, id: location.marker, expectedPeer: peer)
         let deadline = ProcessInfo.processInfo.systemUptime + 15

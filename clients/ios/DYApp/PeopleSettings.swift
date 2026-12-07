@@ -283,7 +283,7 @@ private struct PeopleSection: View {
     var body: some View {
         if linked {
             Section {
-                NavigationLink(destination: detail) {
+                NavigationLink(destination: ScrollingForm { detail }.navigationTitle(title)) {
                     HStack {
                         Text(title)
                         Spacer()

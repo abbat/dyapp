@@ -130,12 +130,13 @@ final class ChatsUITests: XCTestCase {
     }
 
     private func passAndUndo(_ app: XCUIApplication) -> Bool {
-        let pass = reveal(app.buttons["view-pass"], in: app)
+        let pass = reveal(app.buttons["view-pass"], in: app, fullyVisible: true)
         guard ready(pass) else { return false }
         pass.tap()
-        let undo = reveal(app.buttons["view-unpass"], in: app)
+        let undo = reveal(app.buttons["view-unpass"], in: app, fullyVisible: true)
         guard ready(undo) else { return false }
         undo.tap()
+        reveal(pass, in: app, fullyVisible: true)
         return ready(pass, timeout: 30)
     }
 
@@ -353,7 +354,7 @@ extension ChatsUITests {
         typeSlowly(seed, into: rows)
         XCTAssertEqual(rows.value as? String, seed, "The native editor must contain the full seed")
         reveal(app.buttons["network-check"], in: app).tap()
-        let status = reveal(app.staticTexts["network-check-status"], in: app)
+        let status = reveal(app.staticTexts["network-check-status"], in: app, readOnly: true)
         let answered =
             app.launchArguments.contains("(ru)")
             ? "\u{421}\u{43E}\u{432}\u{43C}\u{435}\u{441}\u{442}\u{438}\u{43C}\u{44B}\u{439} \u{443}\u{437}\u{435}\u{43B} \u{43E}\u{442}\u{432}\u{435}\u{442}\u{438}\u{43B}."
