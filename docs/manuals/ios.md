@@ -134,30 +134,6 @@ expire it, and another device can keep it published. The warning stays until you
 Legacy identities cannot be removed here. In the picker, select a surviving Peer ID or create
 another identity explicitly; an unreadable or deleting entry cannot be selected.
 
-This project has no Apple Developer Program account. The published
-`dyapp-<version>-arm64-ios-unsigned.ipa` is **not signed**, and iOS installs only signed apps, so
-nobody can install it as published. It is the exact output of the native CI build (`release` on
-`macos-15`); the release waits for the unit and UI tests of the same tag on the iOS Simulator (never
-a physical device). To use the app, build and sign it with your own Apple ID from the same tag. That
-signed copy is yours, not an upstream release. The
-[release page](https://github.com/abbat/dyapp/releases) carries the file with `SHA256SUMS` and build
-provenance; no release has been published yet.
-
-Release CI checks the packaged IPA for the declared DYApp app icon and its bundled resources.
-
-The unsigned IPA must contain a thin arm64 Mach-O executable with `MH_PIE` set and
-`MH_ALLOW_STACK_EXECUTION` clear. These header checks catch changes that disable
-address randomization or allow stack execution, and require only Python's standard
-library. The verifier allows embedded-framework search paths and does not infer
-stack canary or fortify coverage from individual C imports.
-
-Download the SPDX inventory of the IPA's Rust dependencies for the same tag and verify its provenance.
-
-```bash
-gh release download v0.0.1 --repo abbat/dyapp --pattern 'dyapp-0.0.1-ios.spdx.json'
-gh attestation verify dyapp-0.0.1-ios.spdx.json --repo abbat/dyapp
-```
-
 The profile editor accepts one public interest per line. The shared core normalizes tags on save.
 Search offers an interest filter when the network supports it.
 
@@ -187,6 +163,40 @@ or from **Settings → Account**. Once the network is active, create a link code
 If mailbox access fails on a disconnected device, the app verifies the revocation against the
 published profile before removing that device's local copy of the identity. An unavailable
 network leaves the local copy in place until the app can verify the revocation.
+
+## Download and verify the IPA
+
+CI builds `dyapp-<version>-arm64-ios-unsigned.ipa` on `macos-15`. The project has no Apple
+Developer Program account, so the release IPA is unsigned. iOS requires a signature for
+installation. To run the app on an iPhone, build it from the release tag and sign it in Xcode
+using the instructions below. Publication requires the unit and UI tests on the iOS Simulator
+to pass for the same tag.
+
+No release has been published yet. Once v0.0.1 is available, download the IPA and `SHA256SUMS` from
+the same release on the [release page](https://github.com/abbat/dyapp/releases). Run these commands
+in the download folder. Compare the digest from the first command with the IPA entry in
+`SHA256SUMS`. The second command verifies build provenance.
+
+```sh
+ipa=dyapp-0.0.1-arm64-ios-unsigned.ipa
+shasum -a 256 "$ipa"
+gh attestation verify "$ipa" --repo abbat/dyapp
+```
+
+Release CI checks the packaged IPA for the declared DYApp app icon and its bundled resources.
+
+The unsigned IPA must contain a thin arm64 Mach-O executable with `MH_PIE` set and
+`MH_ALLOW_STACK_EXECUTION` clear. These header checks catch changes that disable
+address randomization or allow stack execution, and require only Python's standard
+library. The verifier allows embedded-framework search paths and does not infer
+stack canary or fortify coverage from individual C imports.
+
+Download the SPDX inventory of the IPA's Rust dependencies for the same tag and verify its provenance.
+
+```bash
+gh release download v0.0.1 --repo abbat/dyapp --pattern 'dyapp-0.0.1-ios.spdx.json'
+gh attestation verify dyapp-0.0.1-ios.spdx.json --repo abbat/dyapp
+```
 
 ## Build from source
 
