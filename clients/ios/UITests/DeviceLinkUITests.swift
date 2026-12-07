@@ -2,6 +2,11 @@ import XCTest
 
 @MainActor
 final class DeviceLinkUITests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        continueAfterFailure = false
+    }
+
     func testReceiveInstallListsAndRevokesTheOtherDevice() {
         verifyReceiveReviewAndRevoke(language: "en", expectedIntro: "Choose a value")
     }
@@ -64,26 +69,21 @@ final class DeviceLinkUITests: XCTestCase {
             return
         }
         XCTAssertTrue(intro.label.contains(expectedIntro), app.debugDescription)
-        for field in ["gender", "birth"] {
-            reveal(app.buttons["link-review-\(field)-remote"], in: app).tap()
-        }
-        let preview = app.buttons["link-review-preview"]
-        let enabled = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "enabled == true"), object: preview)
-        XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 10), .completed)
-        preview.tap()
-        let save = app.buttons["link-review-save"]
-        XCTAssertTrue(save.waitForExistence(timeout: 10), app.debugDescription)
-        save.tap()
-        let resume = app.buttons["link-review-resume"]
-        XCTAssertTrue(resume.waitForExistence(timeout: 30), app.debugDescription)
+        // The freshly installed slot has no local draft, so there are no field decisions.
+        let resume = reveal(app.buttons["link-review-resume"], in: app, fullyVisible: true)
+        guard ready(resume) else { return }
         resume.tap()
+        waitGone(resume, in: app)
 
-        let other = app.descendants(matching: .any)["device-other"]
-        XCTAssertTrue(other.waitForExistence(timeout: 30), app.debugDescription)
-        reveal(app.buttons["device-disconnect"], in: app).tap()
+        // The device directory is above the receiving section in the Account form.
+        let other = app.staticTexts["device-other"]
+        reveal(other, in: app, above: true, readOnly: true)
+        let disconnect = reveal(
+            app.buttons["device-disconnect"], in: app, fullyVisible: true)
+        guard ready(disconnect) else { return }
+        disconnect.tap()
         let confirm = app.buttons["device-disconnect-confirm"]
-        XCTAssertTrue(confirm.waitForExistence(timeout: 10), app.debugDescription)
+        guard ready(confirm) else { return }
         confirm.tap()
         waitGone(other, in: app)
         XCTAssertFalse(app.buttons["device-disconnect"].exists)

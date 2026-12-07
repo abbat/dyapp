@@ -27,7 +27,9 @@ Native iOS CI compiles and runs these tests. macOS uses the shared Rust desktop 
 The iOS chat fixture confirms its owner profile before running proof and publishes the same job ID.
 The iOS device-link UI fixture uses the launch process's local node and profile proof thresholds
 through approval, installation and review. The review validates the profile produced by the
-fixture against those same thresholds.
+fixture against those same thresholds. The fresh-slot EN and RU UI flows verify the comparison
+instruction, finish device setup directly and revoke the other device. Editable choices require
+a local draft on the receiving slot.
 
 ## Core and platform test fixtures
 
