@@ -95,6 +95,22 @@ AVX-512 backend requires a nightly compiler for that version, and release builds
 The lockfiles also contain fixed Dalek 5.1.0, while OpenMLS still resolves 4.1.3.
 See the [Dalek advisory](https://rustsec.org/advisories/RUSTSEC-2026-0620.html).
 
+The recurring exceptions are due for review on 2027-01-08. The OpenMLS 0.6
+provider still uses HPKE 0.7, which pins libcrux KEM 0.0.9. The affected hybrid
+KEMs are outside the application's accepted MLS suite. UniFFI's Askama
+generator still uses `basic-toml`; libcrux's annotation macros still use
+`proc-macro-error2`. The current `if-watch` requires `netlink-packet-core`
+0.8, while the 0.9 release drops its `paste` dependency. These macro and
+template-parser dependencies run at build time.
+
+The desktop locks still resolve GTK 0.18. [Tauri 2.13](https://v2.tauri.app/blog/tauri-2.13/)
+moves to the fixed GTK and GLib stack. Check the age of the whole new graph
+and remove the GTK-related exceptions after the updated locks pass the scans.
+The old Zbus 5 split crates remain in the macOS and Windows locks through
+target-gated plugin dependencies. The Linux client already uses Zbus 6.
+Reed-Solomon 6.0 still needs the old LRU crate; its cache keys are vectors of
+integers with a non-panicking destructor.
+
 For another low Scorecard Vulnerabilities score, download the run's `scorecard` artifact,
 map every advisory ID to **all** scanned manifests, and check the `osv-scanner.toml` beside
 each one. Upgrade or remove affected dependencies where possible; add a reasoned local
