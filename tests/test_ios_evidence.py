@@ -34,6 +34,60 @@ class IosEvidence(unittest.TestCase):
             APPLE.localized_geometry(receipt.split(b" ", 1)[0], "en_US")
         )
 
+    def test_media_cache_export_requires_geometry_for_every_state(
+        self,
+    ) -> None:
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        with TemporaryDirectory(dir=build) as temporary:
+            reports = Path(temporary)
+            prefixes = (
+                "media-cache-settings",
+                "media-cache-confirmation",
+                "photo-download-policy",
+            )
+            for language, locale in (("en", "en_US"), ("ru", "ru_RU")):
+                directory = reports / f"media-cache-{language}"
+                directory.mkdir()
+                entries = []
+                receipt = (
+                    "element=(0, 0, 20, 20) viewport=(0, 0, 30, 30) "
+                    f"locale={locale} actualTextSize=accessibility-medium"
+                ).encode()
+                for prefix in prefixes:
+                    stem = f"{prefix}-{language}"
+                    for label, content in (
+                        (f"{stem}.png", b"\x89PNG\r\n\x1a\n"),
+                        (f"{stem}-geometry.txt", receipt),
+                    ):
+                        (directory / label).write_bytes(content)
+                        entries.append(
+                            {
+                                "exportedFileName": label,
+                                "suggestedHumanReadableName": label,
+                            }
+                        )
+                (directory / "manifest.json").write_text(
+                    json.dumps([{"attachments": entries}])
+                )
+            bundle = reports / "test.xcresult"
+            with patch.object(APPLE, "run"):
+                digests = APPLE.export_media_cache_evidence(
+                    reports, reports, bundle
+                )
+                self.assertEqual(len(digests), 12)
+                geometry = (
+                    reports
+                    / "media-cache-ru/media-cache-confirmation-ru-geometry.txt"
+                )
+                geometry.write_bytes(
+                    geometry.read_bytes().replace(b"ru_RU", b"en_US")
+                )
+                with self.assertRaisesRegex(
+                    RuntimeError, "media-cache-confirmation-ru"
+                ):
+                    APPLE.export_media_cache_evidence(reports, reports, bundle)
+
     def test_identity_export_requires_localized_evidence(self) -> None:
         build = ROOT / "build"
         build.mkdir(exist_ok=True)

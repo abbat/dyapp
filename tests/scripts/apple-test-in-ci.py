@@ -435,17 +435,26 @@ def export_media_cache_evidence(
             reports / f"attachments-media-cache-{language}.log",
         )
         manifest = json.loads((directory / "manifest.json").read_text())
-        policy = f"photo-download-policy-{language}"
-        files = {
-            f"media-cache-settings-{language}": ".png",
-            f"media-cache-confirmation-{language}": ".png",
-            policy: ".png",
-            f"{policy}-geometry": ".txt",
-        }
-        for name, ext in files.items():
-            path = evidence_file(directory, manifest, name, ext)
-            key = f"{directory.name}/{path.name}"
-            digests[key] = hashlib.sha256(path.read_bytes()).hexdigest()
+        locale = {"en": "en_US", "ru": "ru_RU"}[language]
+        for state in (
+            "media-cache-settings",
+            "media-cache-confirmation",
+            "photo-download-policy",
+        ):
+            name = f"{state}-{language}"
+            png = evidence_file(directory, manifest, name, ".png")
+            geometry = evidence_file(
+                directory, manifest, f"{name}-geometry", ".txt"
+            )
+            if not png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
+                raise RuntimeError(f"Invalid PNG attachment: {name}")
+            if not localized_geometry(geometry.read_bytes(), locale):
+                raise RuntimeError(f"Invalid geometry receipt: {name}")
+            for attachment in (png, geometry):
+                key = f"{directory.name}/{attachment.name}"
+                digests[key] = hashlib.sha256(
+                    attachment.read_bytes()
+                ).hexdigest()
     return digests
 
 

@@ -120,17 +120,16 @@ extension ChatsUITests {
         connectLocalNode(app)
         app.navigationBars.buttons.firstMatch.tap()
         openMediaCacheSettings(app)
-        capturePhotoDownloadPolicy(app, language: language, locale: locale)
+        let textSize = capturePhotoDownloadPolicy(app, language: language, locale: locale)
 
         let budget = reveal(app.textFields["media-cache-budget"], in: app, fullyVisible: true)
         guard ready(budget), let old = budget.value as? String else {
             XCTFail("The cache budget did not load")
             return
         }
-        let settingsEvidence = XCTAttachment(screenshot: app.screenshot())
-        settingsEvidence.name = "media-cache-settings-\(language)"
-        settingsEvidence.lifetime = .keepAlways
-        add(settingsEvidence)
+        captureCacheState(
+            "media-cache-settings-\(language)", app: app, control: budget,
+            locale: locale, textSize: textSize)
         budget.tap()
         budget.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
         let target = old == "10239" ? "10240" : "10239"
@@ -143,7 +142,11 @@ extension ChatsUITests {
         save.tap()
         checkBudgetSaved(app, target: target, confirm: confirm)
 
-        checkClear(app, language: language, cancel: cancel, confirm: confirm)
+        checkClear(app, cancel: cancel, confirm: confirm) { control in
+            captureCacheState(
+                "media-cache-confirmation-\(language)", app: app, control: control,
+                locale: locale, textSize: textSize)
+        }
 
         app.terminate()
         XCTAssertTrue(app.wait(for: .notRunning, timeout: 10))
@@ -183,14 +186,14 @@ extension ChatsUITests {
 
     private func capturePhotoDownloadPolicy(
         _ app: XCUIApplication, language: String, locale: String
-    ) {
+    ) -> String {
         let section = app.descendants(matching: .any)["photo-download-section"].firstMatch
         reveal(section, in: app)
         let loading = app.descendants(matching: .any)["photo-download-loading"].firstMatch
         waitGone(loading, in: app)
         let policy = app.buttons["photo-download-policy"].firstMatch
         reveal(policy, in: app, fullyVisible: true)
-        guard ready(policy) else { return }
+        guard ready(policy) else { return "unknown" }
         let expected =
             language == "ru"
             ? "\u{41a}\u{440}\u{43e}\u{43c}\u{435} \u{43b}\u{438}\u{43c}\u{438}\u{442}\u{43d}\u{43e}\u{439}"
@@ -198,23 +201,37 @@ extension ChatsUITests {
                 + " \u{441}\u{435}\u{442}\u{438}"
             : "Unless the network is metered or unknown"
         XCTAssertTrue(policy.label.contains(expected), policy.label)
-        let size = policy.value as? String
-        XCTAssertEqual(size, "accessibility-medium")
-        XCTAssertTrue(!policy.frame.isEmpty && app.frame.contains(policy.frame))
+        let size = policy.value as? String ?? "unknown"
+        captureCacheState(
+            "photo-download-policy-\(language)", app: app, control: policy,
+            locale: locale, textSize: size)
+        return size
+    }
+
+    /// The Photos pane reports its native size; the system alert can hide that pane from XCTest.
+    private func captureCacheState(
+        _ name: String, app: XCUIApplication, control: XCUIElement,
+        locale: String, textSize: String
+    ) {
+        let frame = control.frame
+        let viewport = app.frame
+        XCTAssertEqual(textSize, "accessibility-medium")
+        XCTAssertTrue(!frame.isEmpty && viewport.contains(frame))
         let image = XCTAttachment(screenshot: app.screenshot())
-        image.name = "photo-download-policy-\(language)"
+        image.name = name
         image.lifetime = .keepAlways
         add(image)
         let geometry = XCTAttachment(
-            string: "element=\(policy.frame) viewport=\(app.frame) locale=\(locale) "
-                + "actualTextSize=\(size ?? "unknown")")
-        geometry.name = "photo-download-policy-\(language)-geometry"
+            string: "element=\(frame) viewport=\(viewport) "
+                + "locale=\(locale) actualTextSize=\(textSize)")
+        geometry.name = "\(name)-geometry"
         geometry.lifetime = .keepAlways
         add(geometry)
     }
 
     private func checkClear(
-        _ app: XCUIApplication, language: String, cancel: String, confirm: String
+        _ app: XCUIApplication, cancel: String, confirm: String,
+        capture: (XCUIElement) -> Void
     ) {
         let clear = reveal(app.buttons["media-cache-clear"], in: app, fullyVisible: true)
         guard clear.exists, clear.isEnabled,
@@ -229,10 +246,7 @@ extension ChatsUITests {
         ).tap()
         let cancelButton = app.alerts.buttons[cancel]
         guard ready(cancelButton) else { return }
-        let evidence = XCTAttachment(screenshot: app.screenshot())
-        evidence.name = "media-cache-confirmation-\(language)"
-        evidence.lifetime = .keepAlways
-        add(evidence)
+        capture(cancelButton)
         cancelButton.tap()
         let dismissed = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "exists == false"),

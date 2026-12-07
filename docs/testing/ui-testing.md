@@ -3249,8 +3249,11 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   scrolling its rows does not retire the current opening. The history uses a scroll view with
   materialized bordered buttons whose accessibility labels include the peer and date. Settings
   presents history in a sheet attached to the screen, keeping it open when form rows recycle.
-  The Profile shard
-  exports its search recovery screenshots to `ios-screen-evidence-profile`.
+  The Photos journey attaches PNG screenshots and control geometry for the download policy, cache budget
+  and clear confirmation in English and Russian. The receipt uses the Dynamic Type size observed
+  on the Photos pane and measures each control again at capture, including the native Cancel
+  button. The chats exporter requires all three PNG and geometry pairs per locale.
+  The Profile shard exports its search recovery screenshots to `ios-screen-evidence-profile`.
   The search suite runs in its own shard under the same test deadline. The chats and
   conversations shards install the app on their booted simulator before XCTest.
   Installation has a three-minute deadline. XCTest owns the app launch. If every test failure is
