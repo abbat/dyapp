@@ -145,7 +145,7 @@ final class ProfileUITests: XCTestCase {
         let settings = app.buttons["settings-open"]
         guard ready(settings) else { return }
         settings.tap()
-        openSettingsCategory("settings-account", in: app)
+        openAccountIdentities(in: app)
         let active = app.descendants(matching: .any)["settings-active"].firstMatch
         guard active.waitForExistence(timeout: 30) else {
             XCTFail("Account inventory did not show the active identity: \(app.debugDescription)")
@@ -360,7 +360,7 @@ extension ProfileUITests {
         let settings = app.buttons["settings-open"]
         guard ready(settings) else { return }
         settings.tap()
-        openSettingsCategory("settings-account", in: app)
+        openAccountIdentities(in: app)
         openWithdrawalFailure(app)
         let warning = reveal(app.staticTexts["settings-remove-offline"], in: app)
         XCTAssertTrue(warning.label.contains(expectedPeer))

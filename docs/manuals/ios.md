@@ -21,9 +21,10 @@ confirmation before dispatch.
 **Language** opens DYApp’s page in iOS Settings. When iOS offers a per-app language choice, select
 it there and reopen DYApp. iOS controls the preferred language and its fallback.
 Settings opens six categories: **Appearance**, **Privacy**, **Notifications**, **Photos**,
-**Account** and **About**. Identities, the network, linked devices and identity removal are under
-Account. Blocked and passed profiles open from Privacy; sticker packs are imported or removed in
-the chat sticker picker.
+**Account** and **About**. In Account, **Identities on this device** and **Devices** show counts
+and open searchable lists. Create, select or remove an identity in its list. Open **Devices**
+to refresh the list or disconnect a device. Network and link setup also open from Account.
+Blocked and passed profiles open from Privacy. Manage sticker packs in the chat picker.
 **Diagnostics** in the active identity's settings shows received and sent payload bytes for this
 app process and the current message-store size. **Refresh** updates the measurements.
 
@@ -179,7 +180,9 @@ it does not restore the verified mark.
 
 ## Linked devices
 
-In identity settings, refresh the device list to check the published profile. You can disconnect another device after confirmation. You can start receiving a profile during first launch or from identity settings. Once the network is active, create a link code and show its QR or copy the text to the device that already owns the profile. On that device, enter the code, choose its QR image, or scan it with the camera on a supported iPhone running iOS 16 or later, then confirm full control. Return to the receiving device and refresh the invitation to check for the transfer.
+In **Settings → Account → Devices**, refresh the list to check the published profile.
+Confirm before disconnecting another device. You can start receiving a profile during first launch
+or from **Settings → Account**. Once the network is active, create a link code and show its QR or copy the text to the device that already owns the profile. On that device, enter the code, choose its QR image, or scan it with the camera on a supported iPhone running iOS 16 or later, then confirm full control. Return to the receiving device and refresh the invitation to check for the transfer.
 
 If mailbox access fails on a disconnected device, the app verifies the revocation against the
 published profile before removing that device's local copy of the identity. An unavailable

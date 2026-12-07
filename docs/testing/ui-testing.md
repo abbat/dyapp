@@ -3258,10 +3258,13 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   simulator with bounded commands and repeats the same selection once. The first log, result bundle
   and RunningBoard diagnostics remain in `launch-recovery/`; any other test failure disables this
   infrastructure recovery.
-- `testSettingsHubSeparatesEveryCategoryFromIdentityData` checks all six native category links,
-  rejects identity/destructive controls in the root and opens a characteristic control in every
-  detail pane. Existing settings journeys navigate to their production category first; blocked
-  and passed people open their count-bearing Privacy controls into scrolling detail forms.
+- `testSettingsHubSeparatesEveryCategoryFromIdentityData` checks all six native category links
+  against the measured viewport and rejects identity and destructive controls in the root.
+  It opens a characteristic control in each detail pane and checks that Account shows
+  collection links without identity or device rows.
+  Identity creation and device revocation check that the Account counts change when the list
+  changes. Existing settings journeys open their production category first. Blocked and passed
+  people open their count-bearing Privacy controls into scrolling detail forms.
   On iOS Privacy owns the collection sheet so recycling a form row leaves it open.
   Sticker removal runs in the chat picker. The saved-profile collection test uses a signed
   sample from the local node so the Peer ID passes the same validation as an ordinary result.

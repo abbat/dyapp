@@ -7,6 +7,22 @@ func openSettingsCategory(_ id: String, in app: XCUIApplication) {
     guard ready(category) else { return }
     category.tap()
 }
+
+@MainActor
+func openAccountIdentities(in app: XCUIApplication) {
+    openSettingsCategory("settings-account", in: app)
+    openSettingsCategory("settings-identities", in: app)
+}
+
+@MainActor
+func assertSettingsCollectionCount(_ id: String, count: Int, in app: XCUIApplication) {
+    let row = app.buttons[id]
+    let loaded = XCTNSPredicateExpectation(
+        predicate: NSPredicate(format: "exists == true AND value == %@", count.formatted()),
+        object: row)
+    XCTAssertEqual(XCTWaiter.wait(for: [loaded], timeout: 15), .completed, app.debugDescription)
+}
+
 /// Virtual rows are revealed with completed native gestures and fresh geometry per step.
 @MainActor
 @discardableResult

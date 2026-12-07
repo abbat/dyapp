@@ -126,13 +126,46 @@ struct PresenceAudienceSection: View {
 @MainActor
 struct LinkedDevicesSection: View {
     @ObservedObject var feed: ChatFeed
-    @State private var rows: [MobileOwnDevice] = []
+    @State private var rows: [MobileOwnDevice]?
+    @State private var showDevices = false
     @State private var revoking: (key: Data, context: ChatFeed.Context)?
     @State private var confirming = false
     @State private var busy = false
     @State private var failed = false
 
     var body: some View {
+        Group {
+            #if os(iOS)
+                Button {
+                    showDevices = true
+                } label: {
+                    SettingsCollectionLabel(title: "devices.title", count: rows?.count)
+                }
+                .accessibilityIdentifier("settings-devices")
+                .accessibilityValue(rows?.count.formatted() ?? "")
+                .sheet(isPresented: $showDevices) {
+                    SettingsCollectionSheet(
+                        title: "devices.title", backIdentifier: "settings-devices-back",
+                        isPresented: $showDevices
+                    ) {
+                        ScrollingForm { deviceList }
+                    }
+                }
+            #else
+                deviceList
+            #endif
+        }
+        .task(id: feed.owner) {
+            rows = nil
+            revoking = nil
+            confirming = false
+            busy = false
+            failed = false
+            refresh()
+        }
+    }
+
+    private var deviceList: some View {
         Section("devices.title") {
             LocalCollectionView(
                 owner: feed.owner, tag: "devices", refreshTitle: "devices.refresh", items: rows,
@@ -150,14 +183,6 @@ struct LinkedDevicesSection: View {
             Button("search.cancel", role: .cancel) { revoking = nil }
         } message: {
             Text("disconnect.text")
-        }
-        .task(id: feed.owner) {
-            rows = []
-            revoking = nil
-            confirming = false
-            busy = false
-            failed = false
-            refresh()
         }
     }
 }

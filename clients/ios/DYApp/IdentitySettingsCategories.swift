@@ -99,3 +99,73 @@ extension IdentitySettingsView {
         }
     #endif
 }
+
+#if os(iOS)
+    struct AppearanceSection: View {
+        @Environment(\.openURL) private var openURL
+        @AppStorage(AppAppearance.preferenceKey) private var appearance = AppAppearance.system
+
+        var body: some View {
+            Section {
+                Picker("settings.appearance", selection: $appearance) {
+                    ForEach(AppAppearance.allCases, id: \.self) { choice in
+                        Text(choice.label)
+                            .tag(choice)
+                            .accessibilityIdentifier("appearance-\(choice.rawValue)")
+                    }
+                }
+                .pickerStyle(.inline)
+                .accessibilityValue(Text(appearance.label))
+                .accessibilityIdentifier("settings-appearance")
+
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    Button("settings.language") { openURL(url) }
+                        .accessibilityIdentifier("settings-language")
+                }
+            }
+        }
+    }
+#endif
+
+#if os(iOS)
+    struct SettingsCollectionSheet<Content: View>: View {
+        let title: LocalizedStringKey
+        let backIdentifier: String
+        @Binding var isPresented: Bool
+        var busy = false
+        @ViewBuilder let content: () -> Content
+
+        var body: some View {
+            NavigationStack {
+                content()
+                    .navigationTitle(title)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("view.back") { isPresented = false }
+                                .disabled(busy)
+                                .accessibilityIdentifier(backIdentifier)
+                        }
+                    }
+            }
+            .interactiveDismissDisabled(busy)
+        }
+    }
+
+    struct SettingsCollectionLabel: View {
+        let title: LocalizedStringKey
+        let count: Int?
+
+        var body: some View {
+            HStack {
+                Text(title)
+                Spacer()
+                if let count {
+                    Text(count, format: .number)
+                        .accessibilityHidden(true)
+                }
+                Image(systemName: "chevron.forward").accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
+        }
+    }
+#endif

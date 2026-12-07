@@ -135,6 +135,7 @@ final class LaunchTests: XCTestCase {
         guard ready(settings) else { return }
         settings.tap()
         openSettingsCategory("settings-account", in: app)
+        openSettingsCategory("settings-devices", in: app)
         let refresh = reveal(app.buttons["devices-refresh"], in: app)
         let readyToRefresh = NSPredicate(format: "exists == true AND enabled == true")
         XCTAssertEqual(
@@ -147,6 +148,7 @@ final class LaunchTests: XCTestCase {
                 for: [XCTNSPredicateExpectation(predicate: readyToRefresh, object: refresh)],
                 timeout: 15), .completed)
         XCTAssertFalse(app.buttons["device-disconnect"].exists)
+        app.buttons["settings-devices-back"].tap()
         let field = reveal(app.textFields["link-owner-code"], in: app, fullyVisible: true)
         guard ready(field) else { return }
         field.tap()
@@ -161,6 +163,7 @@ final class LaunchTests: XCTestCase {
         XCTAssertEqual(
             error.label, "This is not a link code. Copy the whole code from the new device.")
         XCTAssertFalse(app.buttons["link-owner-confirm"].exists)
+        openSettingsCategory("settings-identities", in: app)
         let selected = reveal(
             app.descendants(matching: .any)["settings-active"], in: app, above: true)
         XCTAssertTrue(selected.label.contains(peer))
@@ -175,11 +178,16 @@ final class LaunchTests: XCTestCase {
         XCTAssertTrue(settings.waitForExistence(timeout: 10))
         settings.tap()
         openSettingsCategory("settings-account", in: app)
+        XCTAssertTrue(app.buttons["settings-network"].exists)
+        assertSettingsCollectionCount("settings-identities", count: 1, in: app)
+        openSettingsCategory("settings-identities", in: app)
         let selected = app.descendants(matching: .any)["settings-active"]
         XCTAssertTrue(selected.waitForExistence(timeout: 10))
         XCTAssertTrue(selected.label.contains(peerID), selected.label)
-        XCTAssertTrue(app.buttons["settings-network"].exists)
-        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["settings-identities-back"].tap()
+        let back = app.buttons["settings-category-back"]
+        guard ready(back) else { return }
+        back.tap()
         openSettingsCategory("settings-about", in: app)
         let version = app.staticTexts["settings-version"]
         reveal(version, in: app)
@@ -229,6 +237,7 @@ extension LaunchTests {
         let first = shownPeerId(app)
         app.buttons["settings-open"].tap()
         openSettingsCategory("settings-account", in: app)
+        openSettingsCategory("settings-identities", in: app)
         createAnotherIdentity(app)
         let peer = app.staticTexts["peer-id"]
         XCTAssertEqual(
@@ -241,6 +250,7 @@ extension LaunchTests {
         let second = shownPeerId(app)
         app.buttons["settings-open"].tap()
         openSettingsCategory("settings-account", in: app)
+        openSettingsCategory("settings-identities", in: app)
         let remove = reveal(app.buttons["settings-remove"], in: app)
         XCTAssertTrue(remove.waitForExistence(timeout: 10))
         remove.tap()
@@ -281,6 +291,7 @@ extension LaunchTests {
         createIdentity(russian)
         russian.buttons["settings-open"].tap()
         openSettingsCategory("settings-account", in: russian)
+        openSettingsCategory("settings-identities", in: russian)
         let remove = reveal(russian.buttons["settings-remove"], in: russian)
         XCTAssertTrue(remove.waitForExistence(timeout: 10))
         XCTAssertEqual(
@@ -308,6 +319,7 @@ extension LaunchTests {
         createIdentity(pseudo)
         pseudo.buttons["settings-open"].tap()
         openSettingsCategory("settings-account", in: pseudo)
+        openSettingsCategory("settings-identities", in: pseudo)
         let pseudoRemove = reveal(pseudo.buttons["settings-remove"], in: pseudo)
         XCTAssertTrue(pseudoRemove.waitForExistence(timeout: 10))
         XCTAssertTrue(pseudoRemove.label.hasPrefix("Remove this identity"))
@@ -338,6 +350,7 @@ extension LaunchTests {
         createIdentity(app)
         app.buttons["settings-open"].tap()
         openSettingsCategory("settings-account", in: app)
+        openSettingsCategory("settings-identities", in: app)
         let selected = app.descendants(matching: .any)["settings-active"].firstMatch
         // The selected row is in the first section and appears after the registry read.
         XCTAssertTrue(selected.waitForExistence(timeout: 10), app.debugDescription)
@@ -385,13 +398,19 @@ extension LaunchTests {
         for id in categories {
             XCTAssertTrue(app.buttons[id].waitForExistence(timeout: 10), app.debugDescription)
         }
+        let viewport = revealViewport(try? app.snapshot())
+        let categoryFrames = categories.map { app.buttons[$0].frame }
+        let rootBounds = categoryFrames.reduce(CGRect.null) { $0.union($1) }
+        XCTAssertTrue(categoryFrames.allSatisfy { !$0.isEmpty })
+        XCTAssertFalse(viewport.isEmpty)
+        XCTAssertLessThanOrEqual(rootBounds.height, 2 * viewport.height)
         XCTAssertFalse(app.descendants(matching: .any)["settings-active"].exists)
         XCTAssertFalse(app.buttons["settings-create"].exists)
         XCTAssertFalse(app.buttons["settings-remove"].exists)
 
         let expected = [
             "settings-appearance", "send-profile-views", "message-notifications",
-            "photo-download-section", "settings-active", "settings-version",
+            "photo-download-section", "settings-identities", "settings-version",
         ]
         for (id, control) in zip(categories, expected) {
             openSettingsCategory(id, in: app)
@@ -403,6 +422,12 @@ extension LaunchTests {
             back.tap()
             waitGone(back, in: app)
         }
+        openSettingsCategory("settings-account", in: app)
+        XCTAssertTrue(reveal(app.buttons["settings-devices"], in: app).isHittable)
+        XCTAssertFalse(app.descendants(matching: .any)["settings-active"].exists)
+        XCTAssertFalse(app.staticTexts["device-current"].exists)
+        XCTAssertFalse(app.buttons["settings-create"].exists)
+        XCTAssertFalse(app.buttons["settings-remove"].exists)
         app.terminate()
     }
 }

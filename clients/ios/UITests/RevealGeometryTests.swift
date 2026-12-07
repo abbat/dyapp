@@ -20,6 +20,7 @@ extension LaunchTests {
         XCTAssertTrue(
             anchors.contains { $0.identity.hasPrefix("settings-network|") },
             "The current native button must be available to reveal virtual settings rows")
+        openSettingsCategory("settings-identities", in: app)
         reveal(app.buttons["settings-create"], in: app)
         XCTAssertTrue(app.buttons["settings-create"].isHittable)
     }

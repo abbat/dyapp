@@ -7,7 +7,7 @@ extension LaunchTests {
         createIdentity(app)
         let first = shownPeerId(app)
         app.buttons["settings-open"].tap()
-        openSettingsCategory("settings-account", in: app)
+        openAccountIdentities(in: app)
         createAnotherIdentity(app)
         let peer = app.staticTexts["peer-id"]
         XCTAssertEqual(
@@ -17,11 +17,12 @@ extension LaunchTests {
                         predicate: NSPredicate(format: "label != %@", first), object: peer
                     )
                 ], timeout: 10), .completed)
-        let second = shownPeerId(app)
-        XCTAssertNotEqual(second, first)
+        XCTAssertNotEqual(shownPeerId(app), first)
         XCTAssertTrue(app.buttons["network-save"].waitForExistence(timeout: 10))
         app.buttons["settings-open"].tap()
         openSettingsCategory("settings-account", in: app)
+        assertSettingsCollectionCount("settings-identities", count: 2, in: app)
+        openSettingsCategory("settings-identities", in: app)
         let select = app.buttons.matching(
             NSPredicate(
                 format: "identifier BEGINSWITH %@", "settings-select-"

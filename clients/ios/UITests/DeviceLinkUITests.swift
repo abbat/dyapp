@@ -96,6 +96,8 @@ final class DeviceLinkUITests: XCTestCase {
         guard ready(settings, timeout: 30) else { return }
         settings.tap()
         openSettingsCategory("settings-account", in: app)
+        assertSettingsCollectionCount("settings-devices", count: 2, in: app)
+        openSettingsCategory("settings-devices", in: app)
         let other = app.staticTexts["device-other"]
         reveal(other, in: app, readOnly: true)
         let disconnect = reveal(
@@ -107,6 +109,8 @@ final class DeviceLinkUITests: XCTestCase {
         confirm.tap()
         waitGone(other, in: app)
         XCTAssertFalse(app.buttons["device-disconnect"].exists)
+        app.buttons["settings-devices-back"].tap()
+        assertSettingsCollectionCount("settings-devices", count: 1, in: app)
         app.terminate()
     }
 

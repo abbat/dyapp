@@ -1,32 +1,5 @@
 import SwiftUI
 
-#if os(iOS)
-    private struct AppearanceSection: View {
-        @Environment(\.openURL) private var openURL
-        @AppStorage(AppAppearance.preferenceKey) private var appearance = AppAppearance.system
-
-        var body: some View {
-            Section {
-                Picker("settings.appearance", selection: $appearance) {
-                    ForEach(AppAppearance.allCases, id: \.self) { choice in
-                        Text(choice.label)
-                            .tag(choice)
-                            .accessibilityIdentifier("appearance-\(choice.rawValue)")
-                    }
-                }
-                .pickerStyle(.inline)
-                .accessibilityValue(Text(appearance.label))
-                .accessibilityIdentifier("settings-appearance")
-
-                if let url = URL(string: UIApplication.openSettingsURLString) {
-                    Button("settings.language") { openURL(url) }
-                        .accessibilityIdentifier("settings-language")
-                }
-            }
-        }
-    }
-#endif
-
 private enum InventoryLoad: Sendable {
     case loaded([IdentityInventoryRow], published: Bool, allowed: Bool, otherCopy: Bool), failed
 }
@@ -50,6 +23,7 @@ struct IdentitySettingsView: View {
     @State private var actionFailed = false
     @State private var showRemoveConfirmation = false
     @State private var showReceivedViews = false
+    @State private var showIdentities = false
     @State private var peopleCollection: PeopleCollection?
     /// This identity has published, so removal withdraws its profile first.
     @State private var hasPublished = false
@@ -99,58 +73,15 @@ struct IdentitySettingsView: View {
     }
 
     private var form: some View {
-        let currentOpening = opening
-        return ScrollingForm {
+        let content = ScrollingForm {
             if category == nil { settingsHub(selection: $selectedCategory) }
             if category == .account {
-                Section("settings.identities") {
-                    if isLoading && rows.isEmpty {
-                        ProgressView("settings.loading")
-                    } else {
-                        if readFailed {
-                            Text("settings.readFailed").accessibilityIdentifier("settings-error")
-                            Button("identity.retry") { Task { await load() } }
-                        }
-                        LocalCollectionView(
-                            owner: feed?.owner ?? opening, tag: "identity", items: rows,
-                            entry: { LocalCollectionEntry(target: $0.id, label: $0.peerID ?? "") },
-                            refresh: { Task { await load() } },
-                            row: { row, _ in
-                                VStack(alignment: .leading) {
-                                    VStack(alignment: .leading) {
-                                        if let peerID = row.peerID {
-                                            Text(peerID)
-                                        } else {
-                                            Text(statusKey(for: row.candidate.state))
-                                        }
-                                        Text("settings.keychain")
-                                        if row.candidate.location == candidate.location {
-                                            Text("settings.active")
-                                        }
-                                    }
-                                    .accessibilityElement(children: .combine)
-                                    .accessibilityIdentifier(
-                                        row.candidate.location == candidate.location
-                                            ? "settings-active" : "settings-identity-\(row.id)")
-                                    if row.peerID != nil
-                                        && row.candidate.location != candidate.location
-                                    {
-                                        Button("settings.select") {
-                                            Task {
-                                                guard isCurrent(currentOpening) else { return }
-                                                await select(row.candidate.location)
-                                            }
-                                        }
-                                        .disabled(isWorking || identities.busy)
-                                        .accessibilityIdentifier("settings-select-\(row.id)")
-                                    }
-                                }
-                            })
-                    }
-                }
-            }
+                #if os(iOS)
+                    identitySummary
+                #else
+                    identityRows
+                #endif
 
-            if category == .account {
                 Section {
                     if let openNetwork {
                         Button("network.title", action: openNetwork)
@@ -223,39 +154,9 @@ struct IdentitySettingsView: View {
                     .accessibilityIdentifier("settings-version")
             }
 
-            if category == .account {
-                Section {
-                    Text("settings.createWarning")
-                    Button("settings.create") {
-                        Task {
-                            guard isCurrent(currentOpening) else { return }
-                            await create()
-                        }
-                    }
-                    .disabled(isLoading || readFailed || isWorking || identities.busy)
-                    .accessibilityIdentifier("settings-create")
-                    if isWorking { ProgressView("settings.working") }
-                    if actionFailed {
-                        Text("settings.actionFailed").accessibilityIdentifier(
-                            "settings-action-error")
-                    }
-                }
-            }
-
-            if category == .account, let id = removableSlot {
-                Section {
-                    if withdrawFailed {
-                        removalRecovery(id, opening: currentOpening)
-                    } else {
-                        Button("settings.remove", role: .destructive) {
-                            guard isCurrent(currentOpening) else { return }
-                            showRemoveConfirmation = true
-                        }
-                        .disabled(isLoading || readFailed || isWorking || identities.busy)
-                        .accessibilityIdentifier("settings-remove")
-                    }
-                }
-            }
+            #if os(macOS)
+                if category == .account { identityActions }
+            #endif
         }
         .navigationTitle(category?.title ?? "settings.title")
         .sheet(item: $peopleCollection) { collection in
@@ -272,20 +173,9 @@ struct IdentitySettingsView: View {
                 ReceivedViewsScreen(feed: feed).id(feed.owner)
             }
         }
-        // Keep the presenter outside the conditional, scrolling Form section on macOS.
-        .alert(
-            "settings.removeTitle", isPresented: $showRemoveConfirmation, presenting: removableSlot
-        ) { id in
-            Button("settings.removeCancel", role: .cancel) {}
-            Button("settings.removeConfirm", role: .destructive) {
-                Task {
-                    guard isCurrent(currentOpening) else { return }
-                    await withdrawThenRemove(id)
-                }
-            }
-        } message: { _ in
-            removalMessage
-        }
+        #if os(iOS)
+            .sheet(isPresented: $showIdentities) { identityInventory }
+        #endif
         .task {
             if category == .account { await load() }
         }
@@ -294,6 +184,143 @@ struct IdentitySettingsView: View {
             opening = UUID()
             isWorking = false
         }
+        #if os(iOS)
+            return content
+        #else
+            return identityRemovalAlert(content)
+        #endif
+    }
+
+    @ViewBuilder private var identityRows: some View {
+        let currentOpening = opening
+        Section("settings.identities") {
+            if isLoading && rows.isEmpty {
+                ProgressView("settings.loading")
+            } else {
+                if readFailed {
+                    Text("settings.readFailed").accessibilityIdentifier("settings-error")
+                    Button("identity.retry") { Task { await load() } }
+                }
+                LocalCollectionView(
+                    owner: feed?.owner ?? opening, tag: "identity", items: rows,
+                    entry: { LocalCollectionEntry(target: $0.id, label: $0.peerID ?? "") },
+                    refresh: { Task { await load() } },
+                    row: { row, _ in
+                        VStack(alignment: .leading) {
+                            VStack(alignment: .leading) {
+                                if let peerID = row.peerID {
+                                    Text(peerID)
+                                } else {
+                                    Text(statusKey(for: row.candidate.state))
+                                }
+                                Text("settings.keychain")
+                                if row.candidate.location == candidate.location {
+                                    Text("settings.active")
+                                }
+                            }
+                            .accessibilityElement(children: .combine)
+                            .accessibilityIdentifier(
+                                row.candidate.location == candidate.location
+                                    ? "settings-active" : "settings-identity-\(row.id)")
+                            if row.peerID != nil
+                                && row.candidate.location != candidate.location
+                            {
+                                Button("settings.select") {
+                                    Task {
+                                        guard isCurrent(currentOpening) else { return }
+                                        await select(row.candidate.location)
+                                    }
+                                }
+                                .disabled(isWorking || identities.busy)
+                                .accessibilityIdentifier("settings-select-\(row.id)")
+                            }
+                        }
+                    })
+            }
+        }
+    }
+
+    @ViewBuilder private var identityActions: some View {
+        let currentOpening = opening
+        Section {
+            Text("settings.createWarning")
+            Button("settings.create") {
+                Task {
+                    guard isCurrent(currentOpening) else { return }
+                    await create()
+                }
+            }
+            .disabled(isLoading || readFailed || isWorking || identities.busy)
+            .accessibilityIdentifier("settings-create")
+            if isWorking { ProgressView("settings.working") }
+            if actionFailed {
+                Text("settings.actionFailed").accessibilityIdentifier(
+                    "settings-action-error")
+            }
+        }
+
+        if let id = removableSlot {
+            Section {
+                if withdrawFailed {
+                    removalRecovery(id, opening: currentOpening)
+                } else {
+                    Button("settings.remove", role: .destructive) {
+                        guard isCurrent(currentOpening) else { return }
+                        showRemoveConfirmation = true
+                    }
+                    .disabled(isLoading || readFailed || isWorking || identities.busy)
+                    .accessibilityIdentifier("settings-remove")
+                }
+            }
+        }
+    }
+
+    #if os(iOS)
+        private var identityInventory: some View {
+            SettingsCollectionSheet(
+                title: "settings.identities", backIdentifier: "settings-identities-back",
+                isPresented: $showIdentities, busy: isWorking || identities.busy
+            ) {
+                identityRemovalAlert(
+                    ScrollingForm {
+                        identityRows
+                        identityActions
+                    })
+            }
+        }
+
+        private var identitySummary: some View {
+            Button {
+                showIdentities = true
+            } label: {
+                SettingsCollectionLabel(
+                    title: "settings.identities",
+                    count: isLoading || readFailed ? nil : rows.count)
+            }
+            .accessibilityIdentifier("settings-identities")
+            .accessibilityValue(isLoading || readFailed ? "" : rows.count.formatted())
+        }
+    #endif
+
+    private func identityRemovalAlert(_ content: some View) -> some View {
+        let currentOpening = opening
+        // Keep the presenter outside the conditional, scrolling Form section.
+        return
+            content
+            .alert(
+                "settings.removeTitle", isPresented: $showRemoveConfirmation,
+                presenting: removableSlot
+            ) { id in
+                Button("settings.removeCancel", role: .cancel) {}
+                Button("settings.removeConfirm", role: .destructive) {
+                    Task {
+                        guard isCurrent(currentOpening) else { return }
+                        await withdrawThenRemove(id)
+                    }
+                }
+            } message: { _ in
+                removalMessage
+            }
     }
 }
 
@@ -466,6 +493,7 @@ extension IdentitySettingsView {
     /// the identity change clears the selection that shows this detail instead.
     private func close() {
         #if os(iOS)
+            showIdentities = false
             dismiss()
         #endif
     }
