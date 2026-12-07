@@ -99,7 +99,7 @@ struct IdentitySettingsView: View {
 
     private var form: some View {
         let currentOpening = opening
-        ScrollingForm {
+        return ScrollingForm {
             if category == nil { settingsHub(selection: $selectedCategory) }
             if category == .account {
                 Section("settings.identities") {
