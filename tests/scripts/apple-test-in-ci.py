@@ -353,7 +353,8 @@ def export_persistence_evidence(
         manifest = json.loads((directory / "manifest.json").read_text())
         identity = ("identity-persistence", "identity-setup")
         network = ("network-setup", "network-invalid-address")
-        for prefix in identity + network:
+        settings = ("settings-hub", "settings-account", "settings-identities")
+        for prefix in identity + network + settings:
             state = f"{prefix}-{language}"
             png = evidence_file(directory, manifest, state, ".png")
             geometry = evidence_file(

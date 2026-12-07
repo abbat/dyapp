@@ -38,7 +38,48 @@
                 predicate: NSPredicate(format: "enabled == true"), object: save)
             XCTAssertEqual(XCTWaiter.wait(for: [loaded], timeout: 10), .completed)
             capture("network-setup-\(language)", control: save, app: app, locale: locale)
+            guard captureIdentitySettings(app, language: language, locale: locale) else { return }
             captureInvalidAddress(app, language: language, locale: locale)
+        }
+
+        private func captureIdentitySettings(
+            _ app: XCUIApplication, language: String, locale: String
+        ) -> Bool {
+            let settings = reveal(app.buttons["settings-open"], in: app, above: true)
+            guard ready(settings) else { return false }
+            settings.tap()
+            let account = reveal(app.buttons["settings-account"], in: app, fullyVisible: true)
+            guard ready(account) else { return false }
+            let accountTitle =
+                language == "ru" ? "\u{410}\u{43a}\u{43a}\u{430}\u{443}\u{43d}\u{442}" : "Account"
+            XCTAssertEqual(account.label, accountTitle)
+            capture("settings-hub-\(language)", control: account, app: app, locale: locale)
+            account.tap()
+
+            let back = app.buttons["settings-category-back"]
+            guard ready(back) else { return false }
+            assertSettingsCollectionCount("settings-identities", count: 1, in: app)
+            capture("settings-account-\(language)", control: back, app: app, locale: locale)
+            openSettingsCategory("settings-identities", in: app)
+            let active = app.descendants(matching: .any)["settings-active"].firstMatch
+            guard active.waitForExistence(timeout: 10) else {
+                XCTFail("The local identity did not appear: \(app.debugDescription)")
+                return false
+            }
+            reveal(active, in: app, fullyVisible: true, readOnly: true)
+            let inventoryBack = app.buttons["settings-identities-back"]
+            guard ready(inventoryBack) else { return false }
+            capture(
+                "settings-identities-\(language)", control: inventoryBack, app: app, locale: locale)
+            inventoryBack.tap()
+            waitGone(inventoryBack, in: app)
+            guard ready(back) else { return false }
+            back.tap()
+            waitGone(back, in: app)
+            let rootBack = app.navigationBars.buttons.firstMatch
+            guard ready(rootBack) else { return false }
+            rootBack.tap()
+            return true
         }
 
         private func captureInvalidAddress(

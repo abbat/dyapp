@@ -71,6 +71,9 @@ extension IdentitySettingsView {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier(category.id)
+                #if DEBUG && IOS_UI_FIXTURES
+                    .modifier(SettingsTextSizeEvidence())
+                #endif
             #else
                 NavigationLink(destination: settingsDetail(category)) {
                     Text(category.title)
@@ -96,6 +99,9 @@ extension IdentitySettingsView {
                 Label("settings.title", systemImage: "chevron.backward")
             }
             .accessibilityIdentifier("settings-category-back")
+            #if DEBUG && IOS_UI_FIXTURES
+                .modifier(SettingsTextSizeEvidence())
+            #endif
         }
     #endif
 }
@@ -127,6 +133,21 @@ extension IdentitySettingsView {
     }
 #endif
 
+#if os(iOS) && DEBUG && IOS_UI_FIXTURES
+    private struct SettingsTextSizeEvidence: ViewModifier {
+        @Environment(\.sizeCategory) private var size
+
+        func body(content: Content) -> some View {
+            if ProcessInfo.processInfo.arguments.contains("--ui-test-persistence-notice") {
+                content.accessibilityValue(
+                    size == .accessibilityMedium ? "accessibility-medium" : "")
+            } else {
+                content
+            }
+        }
+    }
+#endif
+
 #if os(iOS)
     struct SettingsCollectionSheet<Content: View>: View {
         let title: LocalizedStringKey
@@ -145,6 +166,9 @@ extension IdentitySettingsView {
                             Button("view.back") { isPresented = false }
                                 .disabled(busy)
                                 .accessibilityIdentifier(backIdentifier)
+                                #if DEBUG && IOS_UI_FIXTURES
+                                    .modifier(SettingsTextSizeEvidence())
+                                #endif
                         }
                     }
             }
