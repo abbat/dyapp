@@ -112,22 +112,43 @@ func connectLocalNode(_ app: XCUIApplication) {
                     object: app.buttons["network-save"]
                 )
             ], timeout: 10), .completed)
-    let rows = app.textViews["network-bootstrap"]
+    connectLoopbackEditor(app)
+}
+
+@MainActor
+func connectLoopbackEditor(_ app: XCUIApplication) {
+    let rows = revealEditable(app.textViews["network-bootstrap"], in: app)
     rows.tap()
-    typeSlowly("127.0.0.1:33445", into: rows)
-    reveal(app.buttons["network-check"], in: app).tap()
-    // Continue is enabled only after a compatible node answers, in every locale.
-    let next = app.buttons["network-continue"]
-    XCTAssertEqual(
-        XCTWaiter.wait(
-            for: [
-                XCTNSPredicateExpectation(
-                    predicate: NSPredicate(
-                        format: "exists == true AND enabled == true"),
-                    object: next
-                )
-            ], timeout: 30), .completed)
-    reveal(next, in: app, fullyVisible: true)
+    let focused = XCTNSPredicateExpectation(
+        predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: rows)
+    guard XCTWaiter.wait(for: [focused], timeout: 15) == .completed else {
+        XCTFail("Bootstrap editor did not receive focus: \(app.debugDescription)")
+        return
+    }
+    let seed = "127.0.0.1:33445"
+    typeSlowly(seed, into: rows)
+    let entered = XCTNSPredicateExpectation(
+        predicate: NSPredicate(format: "value == %@", seed), object: rows)
+    guard XCTWaiter.wait(for: [entered], timeout: 15) == .completed else {
+        XCTFail("The native editor did not contain the full seed: \(app.debugDescription)")
+        return
+    }
+    let check = reveal(app.buttons["network-check"], in: app, fullyVisible: true)
+    guard ready(check) else { return }
+    check.tap()
+    let status = reveal(app.staticTexts["network-check-status"], in: app, readOnly: true)
+    let answered =
+        app.launchArguments.contains("(ru)")
+        ? "\u{421}\u{43E}\u{432}\u{43C}\u{435}\u{441}\u{442}\u{438}\u{43C}\u{44B}\u{439} \u{443}\u{437}\u{435}\u{43B} \u{43E}\u{442}\u{432}\u{435}\u{442}\u{438}\u{43B}."
+        : "A compatible node answered."
+
+    let completed = XCTNSPredicateExpectation(
+        predicate: NSPredicate(format: "label BEGINSWITH %@", answered), object: status)
+    guard XCTWaiter.wait(for: [completed], timeout: 30) == .completed else {
+        XCTFail("Bootstrap check did not report a compatible node: \(app.debugDescription)")
+        return
+    }
+    let next = reveal(app.buttons["network-continue"], in: app, fullyVisible: true)
     guard ready(next) else { return }
     next.tap()
 }

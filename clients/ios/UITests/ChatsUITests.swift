@@ -348,30 +348,7 @@ extension ChatsUITests {
     }
 
     func connectLocalNode(_ app: XCUIApplication) {
-        let rows = reveal(app.textViews["network-bootstrap"], in: app)
-        guard ready(rows) else { return }
-        rows.tap()
-        let seed = "127.0.0.1:33445"
-        typeSlowly(seed, into: rows)
-        XCTAssertEqual(rows.value as? String, seed, "The native editor must contain the full seed")
-        reveal(app.buttons["network-check"], in: app).tap()
-        let status = reveal(app.staticTexts["network-check-status"], in: app, readOnly: true)
-        let answered =
-            app.launchArguments.contains("(ru)")
-            ? "\u{421}\u{43E}\u{432}\u{43C}\u{435}\u{441}\u{442}\u{438}\u{43C}\u{44B}\u{439} \u{443}\u{437}\u{435}\u{43B} \u{43E}\u{442}\u{432}\u{435}\u{442}\u{438}\u{43B}."
-            : "A compatible node answered."
-        XCTAssertEqual(
-            XCTWaiter.wait(
-                for: [
-                    XCTNSPredicateExpectation(
-                        predicate: NSPredicate(
-                            format: "label BEGINSWITH %@", answered),
-                        object: status
-                    )
-                ], timeout: 30), .completed, "Loopback check result: \(status.label)")
-        let next = reveal(app.buttons["network-continue"], in: app)
-        guard ready(next) else { return }
-        next.tap()
+        connectLoopbackEditor(app)
     }
 }
 
