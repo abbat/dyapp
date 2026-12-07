@@ -241,24 +241,51 @@ extension LinkedDevicesSection {
 /// The people this identity blocked, then those it passed on.
 struct PeopleSections: View {
     @ObservedObject var feed: ChatFeed
+    var open: ((PeopleCollection) -> Void)?
 
     var body: some View {
-        PeopleSection(
-            feed: feed, tag: "blocked", undoTag: "unblock", title: "settings.blocked",
-            hint: "settings.blockedHint",
-            none: "settings.blockedNone", failure: "settings.blockedFailed",
-            undo: "settings.unblock",
-            canRetry: true, list: { try $0.blockedPeers() }, change: { try $0.unblock(peerId: $1) },
-            linked: true
-        )
-        PeopleSection(
-            feed: feed, tag: "passed", undoTag: "unpass", title: "settings.passed",
-            hint: "settings.passedHint",
-            none: "settings.passedNone", failure: "settings.passedFailed", undo: "settings.unpass",
-            canRetry: false, list: { try $0.passedPeers() },
-            change: { _ = try $0.setPassed(peerId: $1, passed: false) }, linked: true
-        )
+        section(.blocked, open: open)
+        section(.passed, open: open)
     }
+
+    func detail(_ collection: PeopleCollection) -> some View {
+        ScrollingForm { section(collection, linked: false) }
+    }
+
+    @ViewBuilder private func section(
+        _ collection: PeopleCollection, linked: Bool = true,
+        open: ((PeopleCollection) -> Void)? = nil
+    ) -> some View {
+        switch collection {
+        case .blocked:
+            PeopleSection(
+                feed: feed, tag: "blocked", undoTag: "unblock", title: "settings.blocked",
+                hint: "settings.blockedHint",
+                none: "settings.blockedNone", failure: "settings.blockedFailed",
+                undo: "settings.unblock",
+                canRetry: true, list: { try $0.blockedPeers() },
+                change: { try $0.unblock(peerId: $1) },
+                linked: linked, open: open.map { action in { action(collection) } }
+            )
+
+        case .passed:
+            PeopleSection(
+                feed: feed, tag: "passed", undoTag: "unpass", title: "settings.passed",
+                hint: "settings.passedHint",
+                none: "settings.passedNone", failure: "settings.passedFailed",
+                undo: "settings.unpass",
+                canRetry: false, list: { try $0.passedPeers() },
+                change: { _ = try $0.setPassed(peerId: $1, passed: false) }, linked: linked,
+                open: open.map { action in { action(collection) } }
+            )
+        }
+    }
+}
+
+enum PeopleCollection: String, Identifiable {
+    case blocked, passed
+
+    var id: String { rawValue }
 }
 
 /// One list of people with an undo on each row. A failure keeps the last rows and says so.
@@ -275,6 +302,7 @@ private struct PeopleSection: View {
     let list: @Sendable (ChatSession) throws -> [String]
     let change: @Sendable (ChatSession, String) throws -> Void
     var linked = false
+    var open: (() -> Void)?
     @State private var peers: [String]?
     @State private var busy = false
     @State private var failed = false
@@ -283,18 +311,15 @@ private struct PeopleSection: View {
     var body: some View {
         if linked {
             Section {
-                NavigationLink(destination: ScrollingForm { detail }.navigationTitle(title)) {
-                    HStack {
-                        Text(title)
-                        Spacer()
-                        if let peers {
-                            Text(verbatim: String(peers.count))
-                        } else {
-                            ProgressView()
-                        }
+                if let open {
+                    Button(action: open) { summary }
+                        .accessibilityIdentifier("settings-\(tag)")
+                } else {
+                    NavigationLink(destination: ScrollingForm { detail }.navigationTitle(title)) {
+                        summary
                     }
+                    .accessibilityIdentifier("settings-\(tag)")
                 }
-                .accessibilityIdentifier("settings-\(tag)")
             }
             .task(id: feed.me) { await refresh(undoing: nil) }
             if failed { Text(failure).font(.caption) }
@@ -330,6 +355,19 @@ private struct PeopleSection: View {
                 Text(title)
             }
         }
+    }
+
+    private var summary: some View {
+        HStack {
+            Text(title)
+            Spacer()
+            if let peers {
+                Text(verbatim: String(peers.count))
+            } else {
+                ProgressView()
+            }
+        }
+        .contentShape(Rectangle())
     }
 
     private var detail: Self {

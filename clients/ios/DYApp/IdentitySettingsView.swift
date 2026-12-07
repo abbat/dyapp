@@ -50,6 +50,7 @@ struct IdentitySettingsView: View {
     @State private var actionFailed = false
     @State private var showRemoveConfirmation = false
     @State private var showReceivedViews = false
+    @State private var peopleCollection: PeopleCollection?
     /// This identity has published, so removal withdraws its profile first.
     @State private var hasPublished = false
     @State private var removalAllowed = false
@@ -183,7 +184,11 @@ struct IdentitySettingsView: View {
                     PrivacyToggleSection(feed: feed)
                     PrivacyToggleSection(feed: feed, preference: .typing).id(feed.owner)
                     PresenceAudienceSection(feed: feed).id(feed.owner)
-                    PeopleSections(feed: feed)
+                    #if os(iOS)
+                        PeopleSections(feed: feed) { peopleCollection = $0 }
+                    #else
+                        PeopleSections(feed: feed)
+                    #endif
 
                 case .some(.photos):
                     PhotoDownloadSection(feed: feed)
@@ -253,6 +258,15 @@ struct IdentitySettingsView: View {
             }
         }
         .navigationTitle(category?.title ?? "settings.title")
+        .sheet(item: $peopleCollection) { collection in
+            if let feed {
+                VStack {
+                    Button("view.back") { peopleCollection = nil }
+                    PeopleSections(feed: feed).detail(collection)
+                }
+                .id(feed.owner)
+            }
+        }
         .sheet(isPresented: $showReceivedViews) {
             if let feed {
                 ReceivedViewsScreen(feed: feed).id(feed.owner)

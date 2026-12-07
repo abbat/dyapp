@@ -3256,7 +3256,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
 - `testSettingsHubSeparatesEveryCategoryFromIdentityData` checks all six native category links,
   rejects identity/destructive controls in the root and opens a characteristic control in every
   detail pane. Existing settings journeys navigate to their production category first; blocked
-  and passed people open their count-bearing Privacy links into scrolling detail forms.
+  and passed people open their count-bearing Privacy controls into scrolling detail forms.
+  On iOS Privacy owns the collection sheet so recycling a form row leaves it open.
   Sticker removal runs in the chat picker. The saved-profile collection test uses a signed
   sample from the local node so the Peer ID passes the same validation as an ordinary result.
 - iOS identity settings show the registry inventory when the selected key is unreadable, provided
