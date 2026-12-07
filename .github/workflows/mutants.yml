@@ -70,4 +70,14 @@ jobs:
           pattern: mutants-*
           path: build/mutants
       - name: score
-        run: python3 -B tests/scripts/check-mutants.py build/mutants/*/outcomes.json
+        run: |
+          reports=()
+          for ((shard = 0; shard < 32; shard++)); do
+            report="build/mutants/mutants-$shard/outcomes.json"
+            if [[ ! -s "$report" ]]; then
+              echo "::error::Missing mutation outcomes for shard $shard: $report"
+              exit 1
+            fi
+            reports+=("$report")
+          done
+          python3 -B tests/scripts/check-mutants.py "${reports[@]}"
