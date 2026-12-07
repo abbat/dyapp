@@ -148,7 +148,8 @@ class CiSetupTest(unittest.TestCase):
         )
         steps = workflow["jobs"]["shard"]["steps"]
         baseline = next(
-            index for index, step in enumerate(steps)
+            index
+            for index, step in enumerate(steps)
             if step.get("name") == "mutants"
         )
         tools = {
