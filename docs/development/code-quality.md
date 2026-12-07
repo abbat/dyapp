@@ -414,6 +414,8 @@ Remove its age exception on 2026-12-16 after 16:29 UTC.
 The exact `snow 0.10.3` and its required `curve25519-dalek 5.1.0` use this policy for
 RUSTSEC-2026-0626. Their entries can be removed after publication maturity on 2026-12-15
 and 2026-12-13, respectively.
+The exact `serde_json 1.0.157` patches RUSTSEC-2026-0649. Remove its age exception on
+2026-12-21 after 03:08:15 UTC.
 
 ## Source debt markers
 
