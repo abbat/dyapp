@@ -50,7 +50,7 @@ struct PhotoDownloadSection: View {
                 }
                 Text("photos.retention").font(.caption)
             } else if failed {
-                Text("profile.photoFailed").font(.caption)
+                Text("photos.preferenceFailed").font(.caption)
                 Button("search.retry") { Task { await load() } }.disabled(busy)
             } else {
                 ProgressView("settings.loading").accessibilityIdentifier("photo-download-loading")

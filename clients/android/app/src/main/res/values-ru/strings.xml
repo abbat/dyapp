@@ -457,7 +457,7 @@
     <string name="profile_photo_add">"Добавить фото"</string>
     <string name="profile_photo_changed">"В черновике есть неопубликованные изменения."</string>
     <string name="profile_photo_conflict">"Список фото изменён. Проверьте обновлённый список и повторите действие."</string>
-    <string name="profile_photo_failed">"Не удалось изменить фото."</string>
+    <string name="profile_photo_failed">"Не удалось изменить фото. Попробуйте повторить действие."</string>
     <string name="profile_photo_hint">"До шести фото. Первое — главное. Они станут публичными после публикации."</string>
     <string name="profile_photo_label">"Фото %1$d из %2$d"</string>
     <string name="profile_photo_left">"Сдвинуть фото %1$d влево"</string>
@@ -497,12 +497,12 @@
     <string name="profile_published">"Опубликованный профиль проверен"</string>
     <string name="profile_published_version">"Версия: %1$s"</string>
     <string name="profile_publishing">"Публикация и проверка результата…"</string>
-    <string name="profile_read_failed">"Не удалось прочитать черновик."</string>
+    <string name="profile_read_failed">"Не удалось открыть черновик. Вернитесь назад и откройте его снова."</string>
     <string name="profile_retry_proof">"Повторить подготовку"</string>
     <string name="profile_retry_publish">"Повторить публикацию"</string>
     <string name="profile_save">"Сохранить черновик"</string>
     <string name="profile_save_changes_before_publish">"Сохраните изменения перед публикацией."</string>
-    <string name="profile_save_failed">"Не удалось сохранить черновик."</string>
+    <string name="profile_save_failed">"Не удалось сохранить черновик. Правки остались на экране. Попробуйте сохранить их снова."</string>
     <string name="profile_saved">"Черновик сохранён"</string>
     <string name="profile_seeking_age_from">"Возраст партнёра от"</string>
     <string name="profile_seeking_age_to">"Возраст партнёра до"</string>

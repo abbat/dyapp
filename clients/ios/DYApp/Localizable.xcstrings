@@ -3350,13 +3350,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not activate this connection. The previous active settings were kept."
+            "value": "Could not activate this connection. The previous active settings were kept. Select Continue to retry."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось активировать подключение. Прежние активные настройки сохранены."
+            "value": "Не удалось активировать подключение. Прежние настройки остались в силе. Нажмите «Продолжить», чтобы попробовать снова."
           }
         }
       }
@@ -4381,6 +4381,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Только по запросу"
+          }
+        }
+      }
+    },
+    "photos.preferenceFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not confirm your photo download setting. Select Retry to check the saved choice."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось проверить настройку загрузки фото. Нажмите «Повторить», чтобы уточнить, какой вариант сохранён."
           }
         }
       }
@@ -5590,13 +5606,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not change the photos."
+            "value": "Could not change the photos. Try the same action again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось изменить фото."
+            "value": "Не удалось изменить фото. Попробуйте повторить действие."
           }
         }
       }
@@ -6230,13 +6246,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not read the draft."
+            "value": "Could not read the draft. Go back and reopen it."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось прочитать черновик."
+            "value": "Не удалось открыть черновик. Вернитесь назад и откройте его снова."
           }
         }
       }
@@ -6326,13 +6342,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not save the draft."
+            "value": "Could not save the draft. Your edits are still on this screen. Try saving again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось сохранить черновик."
+            "value": "Не удалось сохранить черновик. Правки остались на экране. Попробуйте сохранить их снова."
           }
         }
       }
@@ -10294,13 +10310,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No open chats to share with."
+            "value": "There are no other open chats to share this profile with. Start another conversation, then come back to share."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нет открытых чатов, чтобы поделиться."
+            "value": "Нет другого открытого чата, куда можно отправить этот профиль. Начните новый разговор, затем вернитесь сюда."
           }
         }
       }
