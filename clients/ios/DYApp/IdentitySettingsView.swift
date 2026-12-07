@@ -78,7 +78,26 @@ struct IdentitySettingsView: View {
         return id
     }
 
-    var body: some View {
+    @ViewBuilder var body: some View {
+        #if os(iOS)
+            if category == nil, let selectedCategory {
+                settingsDetail(selectedCategory)
+                    .id(selectedCategory.id)
+                    .navigationBarBackButtonHidden(true)
+                    .toolbar {
+                        ToolbarItem(placement: .navigationBarLeading) {
+                            settingsBack { self.selectedCategory = nil }
+                        }
+                    }
+            } else {
+                form
+            }
+        #else
+            form
+        #endif
+    }
+
+    private var form: some View {
         let currentOpening = opening
         ScrollingForm {
             if category == nil { settingsHub(selection: $selectedCategory) }
@@ -234,7 +253,6 @@ struct IdentitySettingsView: View {
             }
         }
         .navigationTitle(category?.title ?? "settings.title")
-        .background { settingsRoute(selection: $selectedCategory) }
         .sheet(isPresented: $showReceivedViews) {
             if let feed {
                 ReceivedViewsScreen(feed: feed).id(feed.owner)

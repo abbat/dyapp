@@ -387,10 +387,13 @@ extension LaunchTests {
         ]
         for (id, control) in zip(categories, expected) {
             openSettingsCategory(id, in: app)
+            let back = app.buttons["settings-category-back"]
+            guard ready(back) else { return }
             XCTAssertTrue(
                 reveal(app.descendants(matching: .any)[control], in: app).exists,
                 "missing \(control) in \(id): \(app.debugDescription)")
-            app.navigationBars.buttons.firstMatch.tap()
+            back.tap()
+            waitGone(back, in: app)
         }
         app.terminate()
     }

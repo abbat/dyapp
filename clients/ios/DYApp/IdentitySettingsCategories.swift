@@ -82,7 +82,7 @@ extension IdentitySettingsView {
         }
     }
 
-    private func settingsDetail(_ category: SettingsCategory) -> IdentitySettingsView {
+    func settingsDetail(_ category: SettingsCategory) -> IdentitySettingsView {
         var detail = IdentitySettingsView(
             candidate: candidate, peerId: peerId, feed: feed,
             identities: identities, category: category)
@@ -90,20 +90,12 @@ extension IdentitySettingsView {
         return detail
     }
 
-    @ViewBuilder func settingsRoute(selection: Binding<SettingsCategory?>) -> some View {
-        #if os(iOS)
-            if category == nil {
-                NavigationLink(
-                    isActive: Binding(
-                        get: { selection.wrappedValue != nil },
-                        set: { if !$0 { selection.wrappedValue = nil } })
-                ) {
-                    if let selected = selection.wrappedValue { settingsDetail(selected) }
-                } label: {
-                    EmptyView()
-                }
-                .hidden()
+    #if os(iOS)
+        func settingsBack(_ back: @escaping () -> Void) -> some View {
+            Button(action: back) {
+                Label("settings.title", systemImage: "chevron.backward")
             }
-        #endif
-    }
+            .accessibilityIdentifier("settings-category-back")
+        }
+    #endif
 }
