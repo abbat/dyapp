@@ -50,11 +50,23 @@ class DesktopIpcAclTests(unittest.TestCase):
 
         sink = re.compile(
             r"\b(?:innerHTML|outerHTML)\s*=|\binsertAdjacentHTML\s*\(|"
-            r"\bdocument\.write(?:ln)?\s*\("
+            r"\bdocument\.write(?:ln)?\s*\(|\b(?:eval|Function)\s*\(|"
+            r"\bsrcdoc\s*=|\bsetAttribute\s*\(\s*['\"](?i:srcdoc)['\"]",
         )
-        for source in (ROOT / "clients/desktop/ui").rglob("*.js"):
-            with self.subTest(source=source.relative_to(ROOT)):
-                self.assertIsNone(sink.search(source.read_text()))
+        ui = ROOT / "clients/desktop/ui"
+        for source in ui.rglob("*.js"):
+            relative = source.relative_to(ui)
+            with self.subTest(source=relative):
+                text = source.read_text()
+                if relative == Path("vendor/tauri-2.12.0/core.js"):
+                    # The pinned vendor comment describes native code.
+                    text = text.replace("to `eval()` the callback", "")
+                self.assertIsNone(sink.search(text))
+        for source in ui.rglob("*.html"):
+            with self.subTest(source=source.relative_to(ui)):
+                self.assertIsNone(
+                    re.search(r"\bsrcdoc\s*=", source.read_text(), re.I)
+                )
 
     def test_pinned_tauri_vendor_files_match_the_published_package(
         self,
