@@ -191,17 +191,24 @@ final class LaunchTests: XCTestCase {
 extension LaunchTests {
     func selectSystemLanguage(_ choice: String, in settings: XCUIApplication) {
         let appRow = settings.buttons["com.dyapp.ios"].firstMatch
+        let apps = settings.navigationBars["Apps"]
         let language = settings.descendants(matching: .any)["Language"].firstMatch
         let option = settings.descendants(matching: .any)[choice].firstMatch
         let route = XCTNSPredicateExpectation(
-            predicate: NSPredicate { _, _ in appRow.exists || language.exists || option.exists },
+            predicate: NSPredicate { _, _ in apps.exists || language.exists || option.exists },
             object: settings)
         guard XCTWaiter.wait(for: [route], timeout: 15) == .completed else {
             XCTFail(
                 "System Settings did not open an app language route: \(settings.debugDescription)")
             return
         }
-        if appRow.exists {
+        if apps.exists {
+            if !appRow.exists || !appRow.isHittable {
+                let search = apps.searchFields.firstMatch
+                guard ready(search) else { return }
+                search.tap()
+                search.typeText("DYApp")
+            }
             guard ready(appRow) else { return }
             appRow.tap()
         }
@@ -364,7 +371,7 @@ extension LaunchTests {
         app.launch()
         createIdentity(app)
         connectLocalNode(app)
-        guard app.buttons["profile-preview"].waitForExistence(timeout: 30) else {
+        guard app.buttons["profile-photo-add"].waitForExistence(timeout: 30) else {
             XCTFail("The connected profile editor did not open: \(app.debugDescription)")
             return
         }

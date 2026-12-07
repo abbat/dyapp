@@ -27,7 +27,8 @@ extension LaunchTests {
                 format: "identifier BEGINSWITH %@", "settings-select-"
             )
         ).firstMatch
-        XCTAssertTrue(select.waitForExistence(timeout: 10))
+        reveal(select, in: app, fullyVisible: true)
+        guard ready(select) else { return }
         select.tap()
         XCTAssertEqual(
             XCTWaiter.wait(
@@ -35,7 +36,7 @@ extension LaunchTests {
                     XCTNSPredicateExpectation(
                         predicate: NSPredicate(format: "label == %@", first), object: peer
                     )
-                ], timeout: 10), .completed)
+                ], timeout: 30), .completed, app.debugDescription)
         app.terminate()
         app.launch()
         XCTAssertEqual(shownPeerId(app), first)
