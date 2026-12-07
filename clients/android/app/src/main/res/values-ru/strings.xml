@@ -629,8 +629,8 @@
     <string name="search_employer_exclude">"Скрыть компании, указанные ниже"</string>
     <string name="search_employer_notice">"Фильтр только скрывает результаты на вашем устройстве после проверки. Он не скрывает ваш профиль от коллег: единственный способ не попадать в поиск по работодателю — оставить поле компании пустым."</string>
     <string name="search_employer_same">"Та же компания, что указана ниже"</string>
-    <string name="search_empty">"Пока никто не подходит"</string>
-    <string name="search_empty_text">"Расширьте диапазон возраста или уберите город."</string>
+    <string name="search_empty">"В этой выборке нет проверенных совпадений"</string>
+    <string name="search_empty_text">"Измените один из фильтров и повторите поиск."</string>
     <string name="search_failed">"Поиск не удался. Повторите, когда будете готовы."</string>
     <string name="search_failure_invalid">"Узел поиска прислал искажённый или поддельный ответ; он отброшен."</string>
     <string name="search_failure_no_nodes">"В сети не найден ни один узел поиска."</string>

@@ -196,7 +196,7 @@ final class SearchUITests: XCTestCase {
         runSearch(app)
 
         type("unmatched \(suffix)", into: "search-interest", in: app)
-        runSearch(app, expecting: "Nobody matches yet")
+        runSearch(app, expecting: "No verified matches in this sample")
         XCTAssertFalse(app.buttons["result-1"].exists)
 
         type("  \u{C9}COLE \(suffix)  ", into: "search-interest", in: app)

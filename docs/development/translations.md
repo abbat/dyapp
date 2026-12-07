@@ -68,6 +68,7 @@ Use a separate key when recovery differs. The Apple photo-download preference re
 of the saved choice, while the profile editor lets the person repeat a photo edit.
 For mobile chat actions, name the failed action and where to retry when that depends on a menu.
 Only promise that data was kept when every caller can establish that outcome.
+An empty mobile search describes the current sample and points to changing a filter and searching again.
 Similar-looking text alone does not establish equivalent meaning: enum values, object-specific
 actions and status referents can need separate entries even when their current text matches.
 Add a language to `languages` and provide its complete source dictionary; there is no two-language

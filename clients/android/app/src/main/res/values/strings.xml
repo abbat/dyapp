@@ -629,8 +629,8 @@
     <string name="search_employer_exclude">"Hide companies typed below"</string>
     <string name="search_employer_notice">"This filter only hides results on your device, after they are verified. It cannot hide your profile from colleagues: the only way to stay out of employer searches is to leave your company field empty."</string>
     <string name="search_employer_same">"Same company as typed below"</string>
-    <string name="search_empty">"Nobody matches yet"</string>
-    <string name="search_empty_text">"Widen the age range or drop the city."</string>
+    <string name="search_empty">"No verified matches in this sample"</string>
+    <string name="search_empty_text">"Change a filter, then search again."</string>
     <string name="search_failed">"Search failed. Retry when ready."</string>
     <string name="search_failure_invalid">"A search node sent a malformed or forged reply; it was dropped."</string>
     <string name="search_failure_no_nodes">"No search node was found on the network."</string>

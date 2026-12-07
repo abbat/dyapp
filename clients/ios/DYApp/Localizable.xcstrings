@@ -7974,13 +7974,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nobody matches yet"
+            "value": "No verified matches in this sample"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пока никто не подходит"
+            "value": "В этой выборке нет проверенных совпадений"
           }
         }
       }
@@ -7990,13 +7990,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Widen the age range or drop the city."
+            "value": "Change a filter, then search again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Расширьте диапазон возраста или уберите город."
+            "value": "Измените один из фильтров и повторите поиск."
           }
         }
       }
