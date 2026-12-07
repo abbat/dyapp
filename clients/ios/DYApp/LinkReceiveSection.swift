@@ -251,22 +251,7 @@ struct LinkReceiveSection: View {
                 let result = Result { try value.receiver.poll() }
                 let phase = value.receiver.phase()
                 let receipt = phase == .completed ? try? value.receiver.result() : nil
-                let update: IdentityUpdate?
-                if case let .installed(selection)? = receipt {
-                    update = try? IdentityUpdate(native: selection)
-                    #if IOS_UI_FIXTURES
-                        if let update {
-                            do {
-                                try seedLinkedDraftForUI(update)
-                            } catch {
-                                NSLog("LinkReceive fixture draft failed: \(error)")
-                            }
-                        }
-                    #endif
-                } else {
-                    update = nil
-                }
-                return (result, phase, update)
+                return (result, phase, installedUpdate(receipt))
             }
             guard opening == ticket, feed.isCurrent(value.context) else { return }
             busy = false
@@ -295,4 +280,18 @@ struct LinkReceiveSection: View {
             }
         }
     }
+}
+
+private func installedUpdate(_ receipt: MobileLinkReceipt?) -> IdentityUpdate? {
+    guard case let .installed(selection)? = receipt,
+        let update = try? IdentityUpdate(native: selection)
+    else { return nil }
+    #if IOS_UI_FIXTURES
+        do {
+            try seedLinkedDraftForUI(update)
+        } catch {
+            NSLog("LinkReceive fixture draft failed: \(error)")
+        }
+    #endif
+    return update
 }
