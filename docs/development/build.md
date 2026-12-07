@@ -248,6 +248,8 @@ wrappers/incremental output and remap Rust/C/C++ source paths through the shared
 `-fstack-protector-strong` and `_FORTIFY_SOURCE=2` for bundled native dependencies;
 the build system retains control of optimization levels. The nightly reproducibility job uses
 this same runner and compares complete unsigned packages without normalization.
+The Gradle release dependency inventory lists each resolved module once and sorts
+entries by group, module name and version before generating the SPDX SBOM.
 
 The `dyapp:android-test` image carries the source and a writable Gradle cache, so
 the runner works in a throwaway container without network:

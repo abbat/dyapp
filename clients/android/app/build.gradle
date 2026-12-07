@@ -174,7 +174,9 @@ tasks.register('exportReleaseDependencyInventory') {
             .findAll { it instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier }
             .collect { [group: it.group, name: it.module, version: it.version] }
             .unique()
-            .sort { a, b -> [a.group, a.name, a.version] <=> [b.group, b.name, b.version] }
+            .sort { a, b ->
+                (a.group <=> b.group) ?: (a.name <=> b.name) ?: (a.version <=> b.version)
+            }
         if (modules.isEmpty()) {
             throw new GradleException('Release dependency inventory is empty')
         }
