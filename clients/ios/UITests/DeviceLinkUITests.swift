@@ -60,6 +60,7 @@ final class DeviceLinkUITests: XCTestCase {
     private func verifyAdoptionAndRevoke(_ app: XCUIApplication, expectedIntro: String) {
         let installed = app.staticTexts["link-receive-peer"]
         XCTAssertTrue(installed.waitForExistence(timeout: 30), app.debugDescription)
+        let linkedPeer = installed.label
         let review = reveal(app.buttons["link-receive-review"], in: app, fullyVisible: true)
         guard ready(review) else { return }
         review.tap()
@@ -73,11 +74,19 @@ final class DeviceLinkUITests: XCTestCase {
         let resume = reveal(app.buttons["link-review-resume"], in: app, fullyVisible: true)
         guard ready(resume) else { return }
         resume.tap()
-        waitGone(resume, in: app)
-
-        // The device directory is above the receiving section in the Account form.
+        let activePeer = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == true AND label == %@", linkedPeer),
+            object: app.staticTexts["peer-id"])
+        guard XCTWaiter.wait(for: [activePeer], timeout: 60) == .completed else {
+            XCTFail("Setup did not return to the linked identity: \(app.debugDescription)")
+            return
+        }
+        let settings = app.buttons["settings-open"]
+        guard ready(settings, timeout: 30) else { return }
+        settings.tap()
+        openSettingsCategory("settings-account", in: app)
         let other = app.staticTexts["device-other"]
-        reveal(other, in: app, above: true, readOnly: true)
+        reveal(other, in: app, readOnly: true)
         let disconnect = reveal(
             app.buttons["device-disconnect"], in: app, fullyVisible: true)
         guard ready(disconnect) else { return }
