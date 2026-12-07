@@ -126,7 +126,8 @@ jobs:
             image: dyapp:android-tools
             artifact: android-check-output
             phase: primary
-            budget: 30
+            # The main suite can use 30 minutes on its own. Leave time for the follow-up phases.
+            budget: 37
           - lane: android-lifecycle
             emulator_service: android-emulator
             image_service: android-build

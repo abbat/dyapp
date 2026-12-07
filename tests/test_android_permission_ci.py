@@ -106,8 +106,12 @@ class AndroidPermissionCi(unittest.TestCase):
             },
         )
         self.assertEqual(
-            {item["budget"] for item in matrix},
-            {15, 30},
+            {item["lane"]: item["budget"] for item in matrix},
+            {
+                "android-emulator": 37,
+                "android-lifecycle": 30,
+                "android-permissions": 15,
+            },
         )
         self.assertIn("docker-emulators", workflow["jobs"]["summary"]["needs"])
         build = workflow["jobs"]["docker"]["steps"]

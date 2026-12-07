@@ -2497,7 +2497,8 @@ none). The main suite and explicit peer/photo phase invocations use
 `android_instrumentation.py` with raw status callbacks (`am instrument -w -r`). Startup, each
 completed named test and final ADB exit have fresh failure budgets (normally 300 seconds, 900 for
 the main suite and long worker phases). The monitor has no aggregate suite timer; the CI lane still
-has its separate outer 30-minute command budget. Only matched start/completion records advance progress,
+has a separate outer command budget of 37 minutes for the primary lane. Only matched
+start/completion records advance progress,
 including failed or skipped test outcomes; logs, repeated statuses and partial lines do not.
 Each monitored invocation flushes validated start/completion events with exact test identity,
 completed count, outcome code, monotonic elapsed seconds and a Unix timestamp into its matching `.progress.jsonl`
@@ -2665,8 +2666,10 @@ read-only root, `cap_drop: ALL`, the host user's UID/GID (`DYAPP_UID`/`DYAPP_GID
     also captures `failure.png` and `window.txt`; `logcat.txt` is always captured.
   - CI runs the primary instrumentation, legacy permissions and forged search in `android-emulator`
     and the retained-peer, worker reboot/upgrade and incoming PNG scenarios in `android-lifecycle`.
-    Both start fresh emulators using the same prebuilt runtime artifact and keep their own 30-minute
-    budget and reports. The local `android-emulator` command still runs both phases.
+    Both start fresh emulators using the same prebuilt runtime artifact and keep their own reports.
+    The primary command has 37 minutes because the main instrumentation can take 30 minutes before
+    legacy permissions and forged search run. The lifecycle command has 30 minutes. The local
+    `android-emulator` command still runs both phases.
   - The emulator container is started as a dependency; `docker-local.py` runs
     `docker compose stop` when the test run ends, so it is stopped but not removed.
   - Manual launcher check (e.g. the app icon): start the emulator alone with
@@ -2689,7 +2692,8 @@ read-only root, `cap_drop: ALL`, the host user's UID/GID (`DYAPP_UID`/`DYAPP_GID
   Locally `docker-local.py` stops dependencies after each suite, so the two emulator lanes run
   sequentially. CI publishes the APKs and `dyappd` from one 45-minute build/unit job, then runs the
   two lanes in parallel on separate 45-minute runners with `fail-fast: false`. Their test budgets
-  are 30 minutes for API 31 and 15 minutes for API 37. Both retain host processes, container
+  are 37 minutes for API 31 primary, 30 minutes for API 31 lifecycle and 15 minutes for API 37.
+  The lanes retain host processes, container
   state/processes and one-off Compose logs on a stall; the main lane keeps the
   `android-check-output` artifact name.
 
