@@ -58,12 +58,10 @@ jobs:
           cargo sbom --cargo-package dyapp-bootstrap --output-format spdx_json_2_3 > build/dyappd.spdx.json
           cargo sbom --project-directory clients/linux --cargo-package dyapp-linux --output-format spdx_json_2_3 > build/dyapp.spdx.json
           cargo sbom --project-directory clients/windows --cargo-package dyapp-windows --output-format spdx_json_2_3 > build/dyapp-windows.spdx.json
-          jq -e '.spdxVersion == "SPDX-2.3" and any(.packages[]; .name == "dyapp-windows")' build/dyapp-windows.spdx.json
           cargo sbom --project-directory clients/macos --cargo-package dyapp-macos --output-format spdx_json_2_3 > build/dyapp-macos.spdx.json
-          jq -e '.spdxVersion == "SPDX-2.3" and any(.packages[]; .name == "dyapp-macos")' build/dyapp-macos.spdx.json
           cargo sbom --cargo-package dyapp-ffi --output-format spdx_json_2_3 > build/ios-core.spdx.json
-          jq -e '.spdxVersion == "SPDX-2.3" and any(.packages[]; .name == "dyapp-ffi")' build/ios-core.spdx.json
           cargo sbom --cargo-package dyapp-ffi --output-format spdx_json_2_3 > build/android-core.spdx.json
+          git diff --exit-code -- Cargo.lock clients/linux/Cargo.lock clients/windows/Cargo.lock clients/macos/Cargo.lock
       - name: collect
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
@@ -94,8 +92,32 @@ jobs:
                     versionInfo: $item.value.version, downloadLocation: "NOASSERTION", filesAnalyzed: false}]
                 | .relationships += [{spdxElementId: "SPDXRef-AndroidApp", relationshipType: "DEPENDS_ON", relatedSpdxElement: $id}])
           ' build/android-core.spdx.json > "build/release/dyapp-$version-android.spdx.json"
+          check_sbom() {
+            jq -e --arg package "$1" '
+              .spdxVersion == "SPDX-2.3" and any(.packages[]; .name == $package)
+            ' "$2" > /dev/null
+          }
+          check_sbom dyapp-bootstrap "build/release/dyappd-$version.spdx.json"
+          check_sbom dyapp-linux "build/release/dyapp-$version.spdx.json"
+          check_sbom dyapp-windows "build/release/dyapp-$version-windows.spdx.json"
+          check_sbom dyapp-macos "build/release/dyapp-$version-macos.spdx.json"
+          check_sbom dyapp-ffi "build/release/dyapp-$version-ios.spdx.json"
+          check_sbom 'DYApp Android' "build/release/dyapp-$version-android.spdx.json"
+          check_sbom dyapp-ffi "build/release/dyapp-$version-android.spdx.json"
           (cd build/release && sha256sum -- * > SHA256SUMS)
           docker save dyappd:latest | gzip -n > build/dyappd-image.tar.gz
+      - name: stage rehearsal SBOM evidence
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          mkdir -p build/rehearsal-sboms
+          cp build/release/*.spdx.json build/rehearsal-sboms/
+          (cd build/rehearsal-sboms && sha256sum -- *.spdx.json > SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: release-rehearsal-sboms
+          path: build/rehearsal-sboms/
+          if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dyappd-release
@@ -116,6 +138,28 @@ jobs:
           name: release-check-output
           path: build/release-check-output/
           if-no-files-found: ignore
+
+  rehearsal-sboms:
+    name: release - attest rehearsal SBOMs
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-rehearsal-sboms
+          path: build/rehearsal-sboms
+      - name: verify SBOM checksums
+        working-directory: build/rehearsal-sboms
+        run: sha256sum --strict -c SHA256SUMS
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: build/rehearsal-sboms/*
 
   linux-ubuntu:
     name: release - linux Ubuntu 24.04

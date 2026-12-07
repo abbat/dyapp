@@ -118,7 +118,7 @@ so until the first tag, build from a tagged commit with `make deb`.
 | Windows portable ZIP `dyapp-X.Y.Z-x86_64-windows.zip` | Same release, after native Windows UI smoke |
 | macOS ZIP `dyapp-X.Y.Z-universal-macos-unsigned.zip`, iOS IPA `dyapp-X.Y.Z-arm64-ios-unsigned.ipa` | Same release, unsigned, after the UI tests of the tag's `ci.yml` run (macOS, iOS Simulator). Signing, notarization and device installs are left to an account holder ([macOS](../manuals/macos.md), [iOS](../manuals/ios.md)) |
 | Tarball `dyappd-X.Y.Z-x86_64-linux-gnu.tar.gz` | GitHub Releases |
-| SPDX SBOMs `dyappd-X.Y.Z.spdx.json` and `dyapp-X.Y.Z.spdx.json`, plus `SHA256SUMS` | GitHub Releases |
+| SPDX SBOMs `dyappd-X.Y.Z.spdx.json`, `dyapp-X.Y.Z.spdx.json` and `dyapp-X.Y.Z-{android,ios,macos,windows}.spdx.json`, plus `SHA256SUMS` | GitHub Releases |
 | Container image | `ghcr.io/abbat/dyappd:X.Y.Z` |
 
 Check the files and the image before installing; every one carries a signed build provenance
@@ -134,6 +134,7 @@ for file in \
   dyapp_X.Y.Z_amd64.deb \
   dyapp-X.Y.Z-x86_64-linux-gnu.tar.gz \
   dyapp-X.Y.Z.spdx.json \
+  dyapp-X.Y.Z-{android,ios,macos,windows}.spdx.json \
   dyapp-X.Y.Z-x86_64-windows.zip \
   dyapp-X.Y.Z-android.apk \
   dyapp-X.Y.Z-universal-macos-unsigned.zip \
@@ -161,11 +162,10 @@ attested packages and protected by the separate Pages trust boundary described b
 
 #### Why
 
-The manual dry-run is the release rehearsal: it covers building and smoke-testing without using
-production signing or publishing. A separate test-signing/publication system was rejected as
-unnecessary infrastructure for the first release. Server-side environment approval, rather than
-tag creation or the earlier Android signing approval, is the final human gate because it occurs
-after all release checks and cannot be bypassed by an agent holding the same Git credentials.
+The manual dry-run builds and smoke-tests the release without production signing or publishing.
+It uploads the six SPDX files and their checksum list as `release-rehearsal-sboms`. A separate
+job verifies the checksums and attests those files as workflow evidence. The final human gate
+is the protected environment approval after all release checks.
 C9 covers downloadable Release files and the GHCR image; signing the Pages feed for clients would
 require a separate key-management and trust design and is not part of this release.
 
@@ -183,7 +183,7 @@ report and patch. A shared-core fix evaluates dyappd and every client, including
    not bypass the release checklist or protected `release` approval.
 3. Publish a **new patch tag**, never replace or rewrite an existing release. The workflow builds
    and tests dyappd, Linux DEB/tarball, Windows ZIP, signed Android APK, unsigned macOS ZIP and iOS
-   IPA, two SPDX SBOMs and the GHCR image. It verifies every Release file and the image attestation
+   IPA, six SPDX SBOMs and the GHCR image. It verifies every Release file and the image attestation
    before creating the GitHub Release, then updates the verified client feed.
 4. Publish the GitHub Security Advisory with the fixed version and link the GitHub Release. That
    advisory, release and update feed are the current announcement channels; there is no project
