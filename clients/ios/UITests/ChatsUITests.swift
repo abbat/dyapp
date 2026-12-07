@@ -380,7 +380,7 @@ extension ChatsUITests {
         let peer = app.staticTexts["view-peer"].label
         favoriteButton(app, label: "Save privately").tap()
         _ = favoriteButton(app, label: "Remove from saved")
-        XCTAssertTrue(reveal(app.buttons["view-like"], in: app).isEnabled)
+        XCTAssertTrue(reveal(app.buttons["view-like"], in: app, above: true).isEnabled)
         reveal(app.buttons["view-back"], in: app, above: true).tap()
         app.navigationBars.buttons.element(boundBy: 0).tap()
         openSavedCollection(app)
