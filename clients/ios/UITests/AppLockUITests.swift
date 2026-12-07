@@ -218,27 +218,7 @@ final class AppLockUITests: XCTestCase {
     }
 
     private func enter(_ app: XCUIApplication, _ field: String, _ text: String) {
-        let input = app.secureTextFields[field]
-        XCTAssertTrue(input.waitForExistence(timeout: 10))
-        revealEditable(input, in: app)
-        input.tap()
-        let focused = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "hasKeyboardFocus == 1"), object: input)
-        let keyboard = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "exists == true"), object: app.keyboards.firstMatch)
-        guard XCTWaiter.wait(for: [focused, keyboard], timeout: 10) == .completed else {
-            XCTFail("PIN field did not receive keyboard focus: \(field)")
-            return
-        }
-        input.typeText(text)
-        let populated = XCTNSPredicateExpectation(
-            predicate: NSPredicate { object, _ in
-                guard let field = object as? XCUIElement, let value = field.value as? String else {
-                    return false
-                }
-                return value.count == text.count && value != field.placeholderValue
-            }, object: input)
-        XCTAssertEqual(XCTWaiter.wait(for: [populated], timeout: 10), .completed, field)
+        enterAppLockPIN(app, field, text)
     }
 
     private func label(_ element: XCUIElement, _ text: String) -> Bool {
@@ -252,4 +232,42 @@ final class AppLockUITests: XCTestCase {
         XCTAssertTrue(notice.waitForExistence(timeout: 30))
         return notice.label
     }
+}
+
+let russianAppLocked =
+    "\u{41f}\u{440}\u{438}\u{43b}\u{43e}\u{436}\u{435}\u{43d}\u{438}\u{435} "
+    + "\u{437}\u{430}\u{431}\u{43b}\u{43e}\u{43a}\u{438}\u{440}\u{43e}\u{432}\u{430}\u{43d}\u{43e}"
+
+@MainActor
+func assertLanguageLock(_ app: XCUIApplication, label: String) {
+    let lock = app.staticTexts["app-locked"]
+    let localized = XCTNSPredicateExpectation(
+        predicate: NSPredicate(format: "exists == true AND label == %@", label), object: lock)
+    XCTAssertEqual(XCTWaiter.wait(for: [localized], timeout: 30), .completed, app.debugDescription)
+    XCTAssertFalse(app.buttons["settings-open"].exists)
+}
+
+@MainActor
+func enterAppLockPIN(_ app: XCUIApplication, _ field: String, _ text: String) {
+    let input = app.secureTextFields[field]
+    XCTAssertTrue(input.waitForExistence(timeout: 10))
+    revealEditable(input, in: app)
+    input.tap()
+    let focused = XCTNSPredicateExpectation(
+        predicate: NSPredicate(format: "hasKeyboardFocus == 1"), object: input)
+    let keyboard = XCTNSPredicateExpectation(
+        predicate: NSPredicate(format: "exists == true"), object: app.keyboards.firstMatch)
+    guard XCTWaiter.wait(for: [focused, keyboard], timeout: 10) == .completed else {
+        XCTFail("PIN field did not receive keyboard focus: \(field)")
+        return
+    }
+    input.typeText(text)
+    let populated = XCTNSPredicateExpectation(
+        predicate: NSPredicate { object, _ in
+            guard let field = object as? XCUIElement, let value = field.value as? String else {
+                return false
+            }
+            return value.count == text.count && value != field.placeholderValue
+        }, object: input)
+    XCTAssertEqual(XCTWaiter.wait(for: [populated], timeout: 10), .completed, field)
 }

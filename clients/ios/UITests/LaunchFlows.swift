@@ -44,9 +44,17 @@ extension LaunchTests {
     }
 
     func testLanguageOpensSystemSettings() {
-        let app = unlockedApp()
+        let app = XCUIApplication()
+        let persistentArguments = ["--device-passcode", "--ui-test-slot-root=\(UUID().uuidString)"]
+        app.launchArguments = persistentArguments + ["--app-lock-new"]
         app.launch()
         defer { app.terminate() }
+        let pin = "123456"
+        enterAppLockPIN(app, "lock-pin", pin)
+        enterAppLockPIN(app, "lock-pin-repeat", pin)
+        let setLock = reveal(app.buttons["lock-set"], in: app)
+        guard ready(setLock) else { return }
+        setLock.tap()
         createIdentity(app)
         let settings = app.buttons["settings-open"]
         guard ready(settings) else { return }
@@ -64,8 +72,14 @@ extension LaunchTests {
         app.activate()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
         app.terminate()
+        app.launchArguments = persistentArguments
         app.launch()
-        XCTAssertTrue(app.buttons["settings-open"].waitForExistence(timeout: 10))
+        assertLanguageLock(app, label: russianAppLocked)
+        enterAppLockPIN(app, "lock-pin", pin)
+        let unlock = reveal(app.buttons["lock-unlock"], in: app)
+        guard ready(unlock) else { return }
+        unlock.tap()
+        XCTAssertTrue(app.buttons["settings-open"].waitForExistence(timeout: 30))
         app.buttons["settings-open"].tap()
         openSettingsCategory("settings-appearance", in: app)
         let russianTitle =
@@ -76,6 +90,8 @@ extension LaunchTests {
         app.terminate()
         systemSettings.activate()
         selectSystemLanguage("English", in: systemSettings)
+        app.launch()
+        assertLanguageLock(app, label: "App is locked")
     }
 
     func testAppearancePersistsAcrossRelaunchInEnglish() {
