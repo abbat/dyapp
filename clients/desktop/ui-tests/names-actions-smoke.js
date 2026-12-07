@@ -293,9 +293,10 @@
       throw new Error('unknown note was editable or failed silently');
     }
   };
+  const contactNoteText = 'Case\n<mark>Личная заметка</mark> & text';
   const assertContactNotesFailedNoteSaveLostDraftRetry = (text, save, status) => {
     if (
-      text.value !== 'Case\nЛичная заметка' ||
+      text.value !== contactNoteText ||
       save.disabled ||
       status.textContent !== appApi.strings['notes.saveFailed']
     )
@@ -411,14 +412,14 @@
   const checkContactNotes = async () => {
     await openArea('search-area');
     const fixture = contactNoteFixture();
-    const { card, found, writes, call, text, save, status, edit } = fixture;
+    const { card, found, writes, call, text, save, status, panel, edit } = fixture;
     await appApi.noteShown;
     await appApi.saveContactNote();
     assertContactNotesUnknownNoteWasEditableOrFailedSilently(text, writes, status);
     fixture.readError = false;
     document.getElementById('view-note-retry').click();
     await appApi.noteShown;
-    edit('Case\nЛичная заметка');
+    edit(contactNoteText);
     fixture.writeError = 'disk';
     await appApi.saveContactNote();
     assertContactNotesFailedNoteSaveLostDraftRetry(text, save, status);
@@ -431,13 +432,14 @@
     fixture.finish();
     await pending;
     fixture.hold = false;
-    if (fixture.saved !== 'Case\nЛичная заметка') throw new Error('note case/lines changed');
+    if (fixture.saved !== contactNoteText) throw new Error('note case/lines changed');
     await smoke.shot('profile-private-note');
     await assertContactNotesPrivateNoteLeakedIntoPreviewSearch(fixture.saved);
     appBindings.closeFound();
     appBindings.openFound(found, card, call);
     await appApi.noteShown;
-    if (text.value !== fixture.saved) throw new Error('reopened note was lost');
+    if (text.value !== contactNoteText || panel.querySelector('mark'))
+      throw new Error('reopened note did not render as literal text');
     edit('Unsaved edit');
     fixture.writeError = 'disk';
     await appApi.saveContactNote(true);

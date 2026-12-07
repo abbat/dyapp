@@ -3,11 +3,13 @@
   // Desktop UI smoke: Chats list, first text, send, Clear and the two-client scenario.
   // Evaluated after identity.js in the same page scope.
   // The local projection renders requests, unread counts and original timestamps without a node.
+  const peerMessage = '<mark>hello</mark> & text';
   const assertChatProjectionLocalChatsRowsDisappearedWhenTheNode = (request, conversation) => {
     if (
       !request ||
       !conversation ||
-      !request.textContent.includes('hello') ||
+      !request.textContent.includes(peerMessage) ||
+      request.querySelector('mark') ||
       !request.textContent.includes(appApi.strings['chats.state.requestReceived']) ||
       !request.querySelector('.meta .caption').textContent ||
       !request.textContent.includes('2') ||
@@ -21,7 +23,8 @@
     if (
       !marked ||
       appBindings.chatDetail.hidden ||
-      appBindings.chatMessages.textContent.indexOf('hello') < 0 ||
+      !appBindings.chatMessages.textContent.includes(peerMessage) ||
+      appBindings.chatMessages.querySelector('mark') ||
       document.querySelector('#chats-requests .meta .badge')
     ) {
       throw new Error('chat history did not clear local unread');
@@ -239,7 +242,12 @@
     await appApi.chatsDone;
     const peer = 'd'.repeat(64);
     const other = 'e'.repeat(64);
-    const message = { author: peer, text: 'hello', deleted: false, sentAtMs: 1_700_000_000_000 };
+    const message = {
+      author: peer,
+      text: peerMessage,
+      deleted: false,
+      sentAtMs: 1_700_000_000_000,
+    };
     const rows = [
       {
         peerId: peer,

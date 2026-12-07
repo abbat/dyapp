@@ -1,6 +1,7 @@
 // Scoped fixture/assertion helpers and shared smoke scenarios.
 {
   // The public name: the editor, the publish list and how a second client's card and view show it.
+  const peerName = '<mark>Anna</mark>';
   const publicNameFixture = () => {
     const peer = 'd'.repeat(64);
     let verified = false;
@@ -8,14 +9,16 @@
       peerId: peer,
       version: 1,
       place: '',
-      draft: { name: 'Anna', birthYear: null, birthMonth: null, birthDay: null, country: '' },
+      draft: { name: peerName, birthYear: null, birthMonth: null, birthDay: null, country: '' },
     };
     const call = (command, args) => {
       if (command === 'search_profiles') {
         return Promise.resolve({ profiles: [found], offered: [], partial: false, failures: [] });
       }
       if (command === 'contact_names') {
-        return Promise.resolve(args.peerIds.map((peerId) => ({ peerId, name: 'Anna', verified })));
+        return Promise.resolve(
+          args.peerIds.map((peerId) => ({ peerId, name: peerName, verified })),
+        );
       }
       if (command === 'confirm_contact') {
         verified = true;
@@ -31,7 +34,8 @@
   };
   const assertPublicNameTheViewLostTheNameOrThe = (title, peerShort) => {
     if (
-      !title.textContent.startsWith('Anna') ||
+      !title.textContent.startsWith(peerName) ||
+      title.querySelector('mark') ||
       !title.textContent.endsWith(peerShort) ||
       document.getElementById('view-peer').textContent !== peerShort
     ) {
@@ -88,7 +92,9 @@
     const { peer, found, call } = publicNameFixture();
     await appBindings.runSearch(call);
     const card = liveRow('search-results', peer);
-    const marked = (mark) => card.textContent.includes(`Anna · ${appApi.strings[mark]}`);
+    const marked = (mark) =>
+      card.textContent.includes(`${peerName} · ${appApi.strings[mark]}`) &&
+      !card.querySelector('mark');
     if (!marked('peer.unverified')) throw new Error(`no unverified card: ${card.textContent}`);
     if (card.querySelector('.avatar').textContent !== appBindings.shortPeerId(peer).slice(1, 3)) {
       throw new Error('the avatar left the short Peer ID');
