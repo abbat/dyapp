@@ -142,6 +142,22 @@ class CiSetupTest(unittest.TestCase):
                     )
                 )
 
+    def test_nightly_mutants_install_nextest_before_the_baseline(self) -> None:
+        workflow = yaml.safe_load(
+            (ROOT / ".github/workflows/mutants.yml").read_text()
+        )
+        steps = workflow["jobs"]["shard"]["steps"]
+        baseline = next(
+            index for index, step in enumerate(steps)
+            if step.get("name") == "mutants"
+        )
+        tools = {
+            tool.split("@", 1)[0]
+            for step in steps[:baseline]
+            for tool in step.get("with", {}).get("tool", "").split(",")
+        }
+        self.assertLessEqual({"cargo-mutants", "cargo-nextest"}, tools)
+
     def test_reproducibility_selects_both_build_profiles(self) -> None:
         workflow = yaml.safe_load(
             (ROOT / ".github/workflows/reproducible.yml").read_text()
