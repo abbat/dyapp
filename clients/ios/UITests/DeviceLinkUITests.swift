@@ -59,7 +59,10 @@ final class DeviceLinkUITests: XCTestCase {
         guard ready(review) else { return }
         review.tap()
         let intro = app.staticTexts["link-review-intro"]
-        reveal(intro, in: app, timeout: 60, readOnly: true)
+        guard intro.waitForExistence(timeout: 60) else {
+            XCTFail("The linked profile comparison did not load: \(app.debugDescription)")
+            return
+        }
         XCTAssertTrue(intro.label.contains(expectedIntro), app.debugDescription)
         for field in ["gender", "birth"] {
             reveal(app.buttons["link-review-\(field)-remote"], in: app).tap()

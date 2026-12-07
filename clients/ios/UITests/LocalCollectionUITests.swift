@@ -118,7 +118,6 @@ func connectLocalNode(_ app: XCUIApplication) {
     reveal(app.buttons["network-check"], in: app).tap()
     // Continue is enabled only after a compatible node answers, in every locale.
     let next = app.buttons["network-continue"]
-    reveal(next, in: app, fullyVisible: true)
     XCTAssertEqual(
         XCTWaiter.wait(
             for: [
@@ -128,6 +127,7 @@ func connectLocalNode(_ app: XCUIApplication) {
                     object: next
                 )
             ], timeout: 30), .completed)
+    reveal(next, in: app, fullyVisible: true)
     guard ready(next) else { return }
     next.tap()
 }

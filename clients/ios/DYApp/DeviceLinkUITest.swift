@@ -3,12 +3,6 @@
 
     /// Runs the other phone through the real registry and local node before the UI polls the result.
     func autoApproveLinkForUI(_ code: String) -> Bool {
-        setTestNodeIdPowBits(bits: 8)
-        setTestProfilePowBits(bits: 4)
-        defer {
-            setTestNodeIdPowBits(bits: 22)
-            setTestProfilePowBits(bits: 11)
-        }
         do {
             let root = FileManager.default.temporaryDirectory.appendingPathComponent(
                 "dyapp-link-ui-\(UUID().uuidString)", isDirectory: true)

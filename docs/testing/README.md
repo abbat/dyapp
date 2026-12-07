@@ -25,6 +25,9 @@ when the test fails. Do not create parallel `temp_*` helpers or ad hoc paths und
 system temporary directory.
 Native iOS CI compiles and runs these tests. macOS uses the shared Rust desktop tests.
 The iOS chat fixture confirms its owner profile before running proof and publishes the same job ID.
+The iOS device-link UI fixture uses the launch process's local node and profile proof thresholds
+through approval, installation and review. The review validates the profile produced by the
+fixture against those same thresholds.
 
 ## Core and platform test fixtures
 

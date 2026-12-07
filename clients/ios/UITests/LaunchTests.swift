@@ -195,8 +195,10 @@ extension LaunchTests {
         let language = settings.descendants(matching: .any)["Language"].firstMatch
         let option = settings.descendants(matching: .any)[choice].firstMatch
         let route = XCTNSPredicateExpectation(
-            predicate: NSPredicate { _, _ in apps.exists || language.exists || option.exists },
-            object: settings)
+            predicate: NSPredicate { _, _ in
+                guard let screen = try? settings.snapshot() else { return false }
+                return self.isSystemLanguageRoute(screen, choice: choice)
+            }, object: settings)
         guard XCTWaiter.wait(for: [route], timeout: 15) == .completed else {
             XCTFail(
                 "System Settings did not open an app language route: \(settings.debugDescription)")
@@ -218,6 +220,13 @@ extension LaunchTests {
         }
         guard ready(option, timeout: 15) else { return }
         option.tap()
+    }
+
+    private func isSystemLanguageRoute(_ node: any XCUIElementSnapshot, choice: String) -> Bool {
+        if node.elementType == .navigationBar && node.identifier == "Apps" { return true }
+        let names = ["Language", choice]
+        return names.contains(node.identifier) || names.contains(node.label)
+            || node.children.contains { isSystemLanguageRoute($0, choice: choice) }
     }
 
     @objc
