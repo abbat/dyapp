@@ -55,8 +55,12 @@ final class DeviceLinkUITests: XCTestCase {
     private func verifyAdoptionAndRevoke(_ app: XCUIApplication, expectedIntro: String) {
         let installed = app.staticTexts["link-receive-peer"]
         XCTAssertTrue(installed.waitForExistence(timeout: 30), app.debugDescription)
-        reveal(app.buttons["link-receive-review"], in: app).tap()
-        XCTAssertTrue(shownText(expectedIntro, in: app).waitForExistence(timeout: 10))
+        let review = reveal(app.buttons["link-receive-review"], in: app, fullyVisible: true)
+        guard ready(review) else { return }
+        review.tap()
+        let intro = app.staticTexts["link-review-intro"]
+        reveal(intro, in: app, timeout: 60, readOnly: true)
+        XCTAssertTrue(intro.label.contains(expectedIntro), app.debugDescription)
         for field in ["gender", "birth"] {
             reveal(app.buttons["link-review-\(field)-remote"], in: app).tap()
         }

@@ -130,7 +130,7 @@ struct LinkAdoptionControls: View {
     var body: some View {
         let fields = snapshot.differences
         VStack(alignment: .leading, spacing: 12) {
-            Text("linkReview.intro")
+            Text("linkReview.intro").accessibilityIdentifier("link-review-intro")
             if needsRefresh {
                 Button("linkReview.refresh", action: refresh)
                     .accessibilityIdentifier("link-review-refresh")
