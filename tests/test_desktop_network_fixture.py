@@ -1,7 +1,9 @@
 """The native network fixture has the same wire bytes on every platform."""
 
 import importlib.util
+import os
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -10,6 +12,49 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class DesktopNetworkFixtureTests(unittest.TestCase):
+    def test_required_smoke_node_cannot_fall_back_to_offline(self) -> None:
+        from desktop_smoke_native import smoke_node
+
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=build) as directory:
+            root = Path(directory)
+            executable = root / "app" / "dyapp-windows.exe"
+            node = root / "dyappd.exe"
+            with patch.dict(os.environ, {"DYAPP_SMOKE_NODE": str(node)}):
+                with self.assertRaisesRegex(
+                    RuntimeError, "smoke node is missing"
+                ):
+                    smoke_node(executable)
+                node.touch()
+                self.assertEqual(smoke_node(executable), node.resolve())
+            with (
+                patch.dict(os.environ, clear=True),
+                patch.object(sys, "platform", "win32"),
+            ):
+                self.assertIsNone(smoke_node(executable))
+                executable.parent.mkdir()
+                adjacent = executable.with_name("dyappd.exe")
+                adjacent.touch()
+                self.assertEqual(smoke_node(executable), adjacent.resolve())
+
+    def test_proof_checkpoint_requires_the_emitted_signal(self) -> None:
+        from desktop_smoke_native import _wait_profile_checkpoint
+
+        read, write = os.pipe()
+        try:
+            os.write(write, b"UI_SMOKE_PROFILE_CURSOR\n")
+        finally:
+            os.close(write)
+        try:
+            _wait_profile_checkpoint(read)
+            with self.assertRaisesRegex(
+                RuntimeError, "exited before proof checkpoint"
+            ):
+                _wait_profile_checkpoint(read)
+        finally:
+            os.close(read)
+
     def test_mixed_setup_ignores_windows_text_newline_translation(
         self,
     ) -> None:

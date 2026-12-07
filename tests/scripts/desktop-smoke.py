@@ -734,12 +734,9 @@ class DesktopSmoke:
             raise RuntimeError(f"unexpected notice: {notice}")
         return peer_root, other_peer
 
-    def connect(self, profile: "str") -> None:
+    def connect(self, profile: str, node: Path) -> None:
         """A loopback dyappd answers the check, which activates the list."""
-        node, storage = (
-            Path(self.executable).with_name("dyappd"),
-            Path(profile),
-        )
+        storage = Path(profile)
         with socket.socket() as probe:
             probe.bind(("127.0.0.1", 0))
             seed = "127.0.0.1:%d" % probe.getsockname()[1]
@@ -907,11 +904,10 @@ class DesktopSmoke:
                 self.network(profile)
             with tempfile.TemporaryDirectory(dir=self.reports) as profile:
                 self.profile_draft(profile)
-        # linux-test.sh builds dyappd beside the app; Windows and the installed
-        # client packages have none.
-        if flows and Path(self.executable).with_name("dyappd").exists():
+        node = native.smoke_node(Path(self.executable)) if flows else None
+        if node is not None:
             with tempfile.TemporaryDirectory(dir=self.reports) as profile:
-                self.connect(profile)
+                self.connect(profile, node)
         elif flows:
             # The no-network start of connect(), which needs no node.
             with tempfile.TemporaryDirectory(dir=self.reports) as profile:

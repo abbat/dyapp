@@ -3028,7 +3028,10 @@ chat to report the change.
 
 `make quality` checks for missing or duplicate required journeys and verifies references to
 test methods and desktop smoke steps. Mobile-only journeys state a desktop exclusion. Use the [native suite reports](#native-ci-suites-ios-macos-windows)
-to verify execution.
+to verify execution. macOS and Windows native CI build a test-only node from the same checkout and
+set `DYAPP_SMOKE_NODE` to its executable. Linux sets the same variable to its adjacent node.
+A missing configured node fails the run. The publication restart fixture waits for the
+committed cursor signal on all three platforms.
 Android and iOS parity and the desktop redesign use the same product journeys where the
 feature exists on each platform. The Android and iOS sticker journeys simulate a metered network to
 exercise explicit loading after the peer’s blob expires. The Android test opens the picker from

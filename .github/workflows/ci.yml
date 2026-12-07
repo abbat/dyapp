@@ -456,6 +456,7 @@ jobs:
       - name: Tauri macOS tests
         env:
           DYAPP_TEST_KEYCHAIN: '1'
+          DYAPP_SMOKE_NODE: ${{ github.workspace }}/build/debug/dyappd
           MACOSX_DEPLOYMENT_TARGET: '12.0'
           DYAPP_AXE: ${{ runner.temp }}/axe-core/axe.min.js
         run: |
@@ -465,6 +466,7 @@ jobs:
           tar -xzf "$RUNNER_TEMP/axe.tgz" -C "$RUNNER_TEMP/axe-core" --strip-components=1 package/axe.min.js
           python3 tools/scripts/run-check.py --log-dir build/platform-check-output rust-test -- cargo test --manifest-path clients/macos/Cargo.toml --features ui-smoke --locked
           python3 tools/scripts/run-check.py --log-dir build/platform-check-output macos-build -- python3 tools/scripts/build-macos-client.py --profile debug --features ui-smoke --output "$RUNNER_TEMP/apple-results/DYApp.app" --log-dir "$RUNNER_TEMP/apple-results"
+          python3 tools/scripts/run-check.py --log-dir build/platform-check-output fixture-node -- cargo build --locked -p dyapp-bootstrap --bin dyappd
           python3 tests/scripts/desktop-smoke.py "$RUNNER_TEMP/apple-results/DYApp.app/Contents/MacOS/dyapp-macos"
       # Only on `gh run rerun --debug`. A separate step, since a job that hits its time limit skips the test script's cleanup.
       - name: window diagnostics
@@ -496,7 +498,7 @@ jobs:
   windows:
     name: native - windows
     runs-on: windows-2022
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -520,11 +522,15 @@ jobs:
         run: |
           python tools/scripts/run-check.py --log-dir build/platform-check-output rust-build -- cargo build --manifest-path clients/windows/Cargo.toml --features ui-smoke --locked
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/scripts/run-check.py --log-dir build/platform-check-output fixture-node -- cargo build --locked -p dyapp-bootstrap --bin dyappd
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $env:DYAPP_TEST_CREDENTIAL_MANAGER = '1'
           python tools/scripts/run-check.py --log-dir build/platform-check-output rust-test -- cargo test --manifest-path clients/windows/Cargo.toml --features ui-smoke --locked
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: smoke
         shell: pwsh
+        env:
+          DYAPP_SMOKE_NODE: ${{ github.workspace }}/build/debug/dyappd.exe
         run: |
           python tests/scripts/check-windows-icon.py build/debug/dyapp-windows.exe clients/windows/icons/icon.ico
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

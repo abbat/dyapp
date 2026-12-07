@@ -13,13 +13,14 @@ import json
 import os
 from pathlib import Path
 import re
-import select
+from queue import Empty, Queue
 import signal
 import socket
 import sqlite3
 import subprocess
 import sys
 import tempfile
+from threading import Thread
 import time
 
 
@@ -369,33 +370,47 @@ def _interrupt_profile_proof(executable: str, profile: Path) -> None:
         env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
-        start_new_session=True,
+        start_new_session=os.name == "posix",
     ) as process:
         assert process.stdout is not None
-        deadline = time.monotonic() + 30
-        output = bytearray()
         try:
-            while b"UI_SMOKE_PROFILE_CURSOR" not in output:
-                remaining = deadline - time.monotonic()
-                if (
-                    remaining <= 0
-                    or not select.select([process.stdout], [], [], remaining)[
-                        0
-                    ]
-                ):
-                    raise RuntimeError(
-                        f"profile proof checkpoint timed out: {output!r}"
-                    )
-                chunk = os.read(process.stdout.fileno(), 4096)
-                if not chunk:
-                    raise RuntimeError(
-                        f"desktop exited before proof checkpoint: {output!r}"
-                    )
-                output.extend(chunk)
+            _wait_profile_checkpoint(process.stdout.fileno())
         finally:
             if process.poll() is None:
-                os.killpg(process.pid, signal.SIGKILL)
+                if os.name == "posix":
+                    os.killpg(process.pid, signal.SIGKILL)
+                else:
+                    process.kill()
             process.wait(timeout=10)
+
+
+def _wait_profile_checkpoint(fd: int) -> None:
+    """Wait for the persisted cursor marker on a native subprocess pipe."""
+    events: Queue[tuple[bool, bytes]] = Queue()
+    reader = os.dup(fd)
+
+    def read_checkpoint() -> None:
+        output = b""
+        with contextlib.suppress(OSError):
+            try:
+                while chunk := os.read(reader, 4096):
+                    output = (output + chunk)[-8192:]
+                    if b"UI_SMOKE_PROFILE_CURSOR" in output:
+                        events.put((True, output))
+                        return
+            finally:
+                os.close(reader)
+        events.put((False, output))
+
+    Thread(target=read_checkpoint, daemon=True).start()
+    try:
+        reached, output = events.get(timeout=30)
+    except Empty as error:
+        raise RuntimeError("profile proof checkpoint timed out") from error
+    if not reached:
+        raise RuntimeError(
+            f"desktop exited before proof checkpoint: {output!r}"
+        )
 
 
 def profile_restart(
@@ -619,6 +634,20 @@ def received_views(
             indent=2,
         )
     )
+
+
+def smoke_node(executable: Path) -> Path | None:
+    configured = os.environ.get("DYAPP_SMOKE_NODE")
+    if configured is not None:
+        node = Path(configured)
+        if not node.is_file():
+            raise RuntimeError(
+                f"Configured desktop smoke node is missing: {node}"
+            )
+        return node.resolve()
+    name = "dyappd.exe" if sys.platform == "win32" else "dyappd"
+    node = executable.with_name(name)
+    return node.resolve() if node.is_file() else None
 
 
 def start_smoke_node(

@@ -168,6 +168,10 @@ class NativeSmoke(Protocol):
         """Audit received views and retain source-bound native frames."""
         ...
 
+    def smoke_node(self, executable: Path) -> Path | None:
+        """Resolve the required or adjacent smoke node."""
+        ...
+
     def start_smoke_node(
         self, node: Path, env: Mapping[str, str], seed: str, log: Path
     ) -> subprocess.Popen[bytes]:

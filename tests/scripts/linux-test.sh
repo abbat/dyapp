@@ -38,6 +38,7 @@ if ! cargo test --manifest-path "$manifest" --features ui-smoke --locked --no-ru
 fi
 # The desktop smoke checks the connection form against a loopback dyappd.
 cargo build --manifest-path "$root/Cargo.toml" --locked -p dyapp-bootstrap --bin dyappd
+export DYAPP_SMOKE_NODE="$root/build/debug/dyappd"
 mkdir -p /tmp/ai
 export DYAPP_XVFB_DIAGNOSTICS=1
 # The desktop smoke audits every screenshot point with axe-core (ci-setup.sh and the test image).
