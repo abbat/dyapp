@@ -105,7 +105,8 @@ These are separate workflows, not part of `ci.yml`.
 
 A manual `codeql` dispatch with `seeded=true` creates uncommitted known-vulnerable Kotlin and Swift
 sources, builds them, publishes SARIF and requires `java-sensitive-log` and `swift/cleartext-logging`
-results at those paths. The seeded files are never committed; ordinary runs do not create them.
+results at those paths. The seeded mobile runs keep SARIF on their runners and skip Code
+Scanning upload. Ordinary mobile runs upload their SARIF to Code Scanning.
 
 ## Required checks
 

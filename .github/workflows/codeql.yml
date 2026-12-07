@@ -141,11 +141,12 @@ jobs:
         uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:
           category: "/language:java-kotlin"
+          upload: ${{ inputs.seeded && 'never' || 'always' }}
           output: ${{ github.workspace }}/build/codeql-results
       - name: require the seeded finding
         if: ${{ inputs.seeded }}
         run: |
-          jq -e '[.runs[].results[] | select(.ruleId == "java-sensitive-log" and (.locations[].physicalLocation.artifactLocation.uri | contains("CodeQLSeeded.kt")))] | length > 0' build/codeql-results/*.sarif
+          jq -e '[.runs[].results[] | select(.ruleId == "java/sensitive-log" and (.locations[].physicalLocation.artifactLocation.uri | contains("CodeQLSeeded.kt")))] | length > 0' build/codeql-results/*.sarif
       - name: check logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -216,6 +217,7 @@ jobs:
         uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:
           category: "/language:swift"
+          upload: ${{ inputs.seeded && 'never' || 'always' }}
           output: ${{ github.workspace }}/build/codeql-results
       - name: require the seeded finding
         if: ${{ inputs.seeded }}

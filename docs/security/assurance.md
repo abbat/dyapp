@@ -195,7 +195,10 @@ quorums and removal of these temporary annotations after their findings are reso
 Revalidate CodeQL dispositions against `most_recent_instance.commit_sha`. GitHub limits
 `dismissed_comment` to 280 characters; retain full evidence in the bead, send exact JSON through
 `gh api --input`, and inspect the returned state/reason. Verify workflows and other scanner tools
-separately from alert dispositions.
+separately from alert dispositions. For v0.0.1, treat new high and critical Kotlin or Swift
+security findings as release blockers until a fix passes CodeQL or the maintainer accepts a
+source-backed disposition. This release triage is manual. The `main` ruleset does not require the
+Kotlin and Swift job statuses.
 For Kotlin CodeQL findings, inspect compiler lowering before changing working source. CodeQL 2.27.5
 can label `UInt` constants as `Integer` at `List<UInt>.contains`; Kotlin 2.4.21 actually inserts
 `UInt.box-impl`. A small Docker probe with present/absent fields and a deliberately boxed `Int`

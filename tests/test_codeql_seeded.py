@@ -16,11 +16,16 @@ class CodeQLSeededTests(unittest.TestCase):
             "default: false",
             "CodeQLSeeded.kt",
             "CodeQLSeeded.swift",
-            'ruleId == "java-sensitive-log"',
+            'ruleId == "java/sensitive-log"',
             'ruleId == "swift/cleartext-logging"',
             "output: ${{ github.workspace }}/build/codeql-results",
         ):
             self.assertIn(marker, workflow)
+        upload = "upload: ${{ inputs.seeded && 'never' || 'always' }}"
+        for language in ("java-kotlin", "swift"):
+            with self.subTest(language=language):
+                category = f'category: "/language:{language}"'
+                self.assertIn(f"{category}\n          {upload}", workflow)
         self.assertIn("DYApp/CodeQLSeeded.swift", workflow)
         self.assertGreaterEqual(workflow.count("if: ${{ inputs.seeded }}"), 4)
 
