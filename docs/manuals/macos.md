@@ -113,9 +113,18 @@ executable stack and no `LC_RPATH`, and that the bundled C code imports the stac
 hardened runtime is a signing flag, and this ad-hoc signature does not enable it. CI extracts the ZIP and verifies the bundle with
 `codesign --verify --deep --strict`, then checks that modifying the extracted bundle breaks verification. The workflow then
 publishes the ZIP on the [release page](https://github.com/abbat/dyapp/releases) with
-`SHA256SUMS` and build provenance. No release has been published yet. Check a download with
-`sha256sum -c --ignore-missing SHA256SUMS` and
-`gh attestation verify <file> --repo abbat/dyapp`. CI has not tried the file on a fresh Mac.
+`SHA256SUMS` and build provenance. No release has been published yet. Once v0.0.1 is available,
+download the ZIP and `SHA256SUMS` from the same release. Run these commands in the download
+folder. Compare the digest from the first command with the archive entry in `SHA256SUMS`.
+The second command verifies build provenance.
+
+```sh
+archive=dyapp-0.0.1-universal-macos-unsigned.zip
+shasum -a 256 "$archive"
+gh attestation verify "$archive" --repo abbat/dyapp
+```
+
+CI has not tried the file on a fresh Mac.
 
 Fetch and verify the macOS Cargo dependency SBOM for the same tag.
 
@@ -146,9 +155,9 @@ codesign --force --sign - build/macos/release/DYApp.app
 open build/macos/release/DYApp.app
 ```
 
-The unsigned ZIP from CI can be run the same way after
-`xattr -dr com.apple.quarantine DYApp.app`. Only do that if the ZIP's SHA-256 matches the
-published one: nobody vouches for these bytes except the CI run.
+The app in the CI ZIP already has an ad-hoc signature. Once the ZIP's SHA-256 matches the published
+digest and its attestation verifies, extract it. Clear the quarantine flag with
+`xattr -dr com.apple.quarantine DYApp.app` and launch it with `open DYApp.app`.
 
 ## Sign and notarize for other Macs
 
@@ -161,7 +170,7 @@ codesign --force --options runtime --timestamp \
     --sign "Developer ID Application: <Name> (<TEAMID>)" "$app"
 codesign --verify --strict --verbose=2 "$app"
 ditto -c -k --keepParent "$app" DYApp.zip
-xcrun notarytool store-credentials dyapp --apple-id <id> --team-id <TEAMID>  # once
+xcrun notarytool store-credentials dyapp --apple-id "<id>" --team-id "<TEAMID>"  # once
 xcrun notarytool submit DYApp.zip --keychain-profile dyapp --wait
 xcrun stapler staple "$app"
 spctl --assess --type execute --verbose "$app"  # accepted, source=Notarized Developer ID
