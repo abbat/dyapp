@@ -23,8 +23,14 @@ class RunOutcome(RunRef):
     conclusion: str | None
 
 
+class NativeRun(RunRef):
+    head_sha: str
+    event: str
+    status: str
+
+
 class RunPage(TypedDict):
-    workflow_runs: list[RunRef]
+    workflow_runs: list[NativeRun]
 
 
 class JobPage(TypedDict):

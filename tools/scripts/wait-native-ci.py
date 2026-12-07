@@ -23,6 +23,7 @@ if TYPE_CHECKING:
 REPO = "abbat/dyapp"
 REQUIRED = {
     "native - macos",
+    "native - ios build",
     "native - ios",
     "native - ios chats",
     "native - ios conversations",
@@ -37,14 +38,14 @@ POLL_SECONDS = 60
 
 
 def verdict(
-    runs: Sequence[Sequence[Job]],
+    runs: Sequence[tuple[str, Sequence[Job]]],
 ) -> Literal["passed", "waiting", "failed"]:
-    """One job list per run. A rerun shows as jobs not yet completed."""
+    """One status and job list per run. Required jobs must pass together."""
     waiting = not runs
-    for jobs in runs:
+    for status, jobs in runs:
         found = {job["name"]: job for job in jobs if job["name"] in REQUIRED}
         if set(found) != REQUIRED:
-            waiting = True
+            waiting |= status != "completed"
         elif all(
             job["status"] == "completed" and job["conclusion"] == "success"
             for job in found.values()
@@ -66,7 +67,7 @@ def api(path: str) -> RunPage | JobPage:
 
 def tag_runs(
     tag: str, commit: str, fetch: Callable[[str], RunPage | JobPage] = api
-) -> list[list[Job]]:
+) -> list[tuple[str, list[Job]]]:
     listed = cast(
         "RunPage",
         fetch(
@@ -75,11 +76,17 @@ def tag_runs(
         ),
     )
     return [
-        cast(
-            "JobPage",
-            fetch(f"repos/{REPO}/actions/runs/{run['id']}/jobs?per_page=100"),
-        )["jobs"]
+        (
+            run["status"],
+            cast(
+                "JobPage",
+                fetch(
+                    f"repos/{REPO}/actions/runs/{run['id']}/jobs?per_page=100"
+                ),
+            )["jobs"],
+        )
         for run in listed["workflow_runs"]
+        if run["head_sha"] == commit and run["event"] == "push"
     ]
 
 

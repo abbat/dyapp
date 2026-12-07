@@ -210,10 +210,12 @@ in the tracker until the policy is exercised by a real advisory.
 The Linux client SBOM lists Rust packages from the separate `clients/linux` Cargo project.
 It does not inventory native system libraries such as WebKitGTK or Debian package dependencies.
 
-A tag publishes nothing until `native - macos` and `native - ios` of its own `ci.yml` run pass, up
-to the wait job's limit of about six hours, so a release can sit waiting for macOS runners. If they
-fail or the wait expires, rerun the failed `ci.yml` jobs, then the failed release jobs. The Apple
-files stay out of the update feed: a release-page ZIP is not an installable update without a signature.
+Publication requires a macOS native smoke run, the iOS simulator build and all six iOS test
+shards, and the Android emulator, lifecycle and permissions jobs. The native acceptance gate
+checks one `ci.yml` run for the tag and commit, with a wait limit of about six hours. A finished
+run missing any required job fails the gate. If the gate fails, rerun the failed `ci.yml` jobs,
+then the failed release jobs. The Apple archives stay out of the update feed. The macOS and iOS
+manuals describe signing and installation for account holders.
 
 The tagged release workflow verifies published client packages, stages a
 `stable-update-feed` workflow artifact, then packages only the verified JSON
