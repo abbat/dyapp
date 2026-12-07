@@ -285,8 +285,8 @@ final class ProfileUITests: XCTestCase {
         publish(app)
         let error = app.staticTexts["profile-publish-error"]
         // The error row sits below the proof progress, past the lazy form's first screen.
-        XCTAssertTrue(reveal(error, in: app, timeout: 180).exists, app.debugDescription)
-        XCTAssertTrue(expected(error.label), error.label)
+        let message = (try? reveal(error, in: app, timeout: 180, readOnly: true).snapshot())?.label
+        XCTAssertTrue(expected(message ?? ""), message ?? app.debugDescription)
         XCTAssertFalse(app.buttons["profile-prepare-publish"].isEnabled)
         XCTAssertEqual(app.switches["profile-confirm-adult"].value as? String, "0")
         app.terminate()
