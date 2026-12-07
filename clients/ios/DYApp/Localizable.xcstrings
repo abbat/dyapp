@@ -438,13 +438,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This person could not be blocked."
+            "value": "Could not block this person. Try blocking them again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось заблокировать человека."
+            "value": "Не удалось заблокировать этого человека. Попробуйте ещё раз."
           }
         }
       }
@@ -470,13 +470,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This chat could not be cleared."
+            "value": "Could not clear this chat on this device. Try again from the chat menu."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось очистить переписку."
+            "value": "Не удалось очистить переписку на этом устройстве. Повторите попытку через меню чата."
           }
         }
       }
@@ -534,13 +534,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This message could not be deleted."
+            "value": "Could not delete the message. Try deleting it again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сообщение не удалось удалить."
+            "value": "Не удалось удалить сообщение. Попробуйте ещё раз."
           }
         }
       }
@@ -598,13 +598,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This message could not be edited."
+            "value": "Could not save your edit. Try editing the message again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сообщение не удалось изменить."
+            "value": "Не удалось сохранить правку. Попробуйте снова изменить сообщение."
           }
         }
       }
@@ -822,13 +822,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The notifications for this person could not be changed."
+            "value": "Could not change notifications for this person. Try again from the chat menu."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось изменить уведомления для этого человека."
+            "value": "Не удалось изменить уведомления для этого человека. Повторите попытку через меню чата."
           }
         }
       }
@@ -950,13 +950,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Message was not sent."
+            "value": "Could not send your message. Check your connection and try again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сообщение не отправлено."
+            "value": "Не удалось отправить сообщение. Проверьте подключение и попробуйте ещё раз."
           }
         }
       }
@@ -9942,13 +9942,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The like was not sent."
+            "value": "Could not send your like. Try again from the profile."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Симпатия не отправлена."
+            "value": "Не удалось отправить симпатию. Повторите попытку в профиле."
           }
         }
       }
@@ -10022,13 +10022,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The profile could not be loaded."
+            "value": "Could not load this profile. Try opening it again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось загрузить профиль."
+            "value": "Не удалось загрузить профиль. Попробуйте открыть его снова."
           }
         }
       }

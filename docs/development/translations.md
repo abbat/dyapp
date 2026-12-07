@@ -66,6 +66,8 @@ platforms in Docker. Shared messages use one semantic entry; platform wording/co
 marked in `context` and scoped keys. Preserve native resource names and argument contracts.
 Use a separate key when recovery differs. The Apple photo-download preference retries a read
 of the saved choice, while the profile editor lets the person repeat a photo edit.
+For mobile chat actions, name the failed action and where to retry when that depends on a menu.
+Only promise that data was kept when every caller can establish that outcome.
 Similar-looking text alone does not establish equivalent meaning: enum values, object-specific
 actions and status referents can need separate entries even when their current text matches.
 Add a language to `languages` and provide its complete source dictionary; there is no two-language
