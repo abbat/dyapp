@@ -37,19 +37,6 @@ EXCEPTIONS: dict[tuple[str, str], tuple[str, str]] = {
         "2026-11-23",
         "RUSTSEC-2026-0594 security fix; remove after 2026-12-07",
     ),
-    ("webpki-roots", "1.0.12"): (
-        "2026-11-22",
-        "Remove distrusted CAs: rustls/webpki-roots#139; "
-        "remove after 2026-11-25",
-    ),
-    ("url", "2.5.9"): (
-        "2026-11-22",
-        "RUSTSEC-2026-0592 security fix; remove after 2026-12-04",
-    ),
-    ("form_urlencoded", "1.2.3"): (
-        "2026-11-22",
-        "required by url 2.5.9 security fix; remove after 2026-12-04",
-    ),
 }
 
 
