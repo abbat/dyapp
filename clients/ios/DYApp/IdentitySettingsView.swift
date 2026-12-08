@@ -193,7 +193,7 @@ struct IdentitySettingsView: View {
 
     @ViewBuilder private var identityRows: some View {
         let currentOpening = opening
-        Section("settings.identities") {
+        Section {
             if isLoading && rows.isEmpty {
                 ProgressView("settings.loading")
             } else {
@@ -211,7 +211,7 @@ struct IdentitySettingsView: View {
                                 if let peerID = row.peerID {
                                     Text(peerID)
                                 } else {
-                                    Text(statusKey(for: row.candidate.state))
+                                    Text(row.candidate.state.inventoryLabel)
                                 }
                                 Text("settings.keychain")
                                 if row.candidate.location == candidate.location {
@@ -237,6 +237,9 @@ struct IdentitySettingsView: View {
                         }
                     })
             }
+        } header: {
+            Text("settings.identities")
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -278,7 +281,8 @@ struct IdentitySettingsView: View {
     #if os(iOS)
         private var identityInventory: some View {
             SettingsCollectionSheet(
-                title: "settings.identities", backIdentifier: "settings-identities-back",
+                title: contentSize.isAccessibilityCategory ? "" : "settings.identities",
+                backIdentifier: "settings-identities-back",
                 isPresented: $showIdentities, busy: isWorking || identities.busy
             ) {
                 identityRemovalAlert(
@@ -352,22 +356,6 @@ extension IdentitySettingsView {
         // These controls share one Form row; automatic style can activate every button in it.
         .buttonStyle(.borderless)
         .disabled(isWorking || identities.busy)
-    }
-
-    private func statusKey(for state: IdentitySlot.State) -> LocalizedStringKey {
-        switch state {
-        case .pending:
-            "settings.pending"
-
-        case .ready:
-            "settings.unavailable"
-
-        case .deleting:
-            "settings.deleting"
-
-        case .damaged:
-            "settings.damaged"
-        }
     }
 
     @MainActor

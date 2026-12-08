@@ -3310,10 +3310,12 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   geometry pairs per locale.
   The initial-setup journey opens Settings before entering the invalid address. Its EN/RU
   attachments show the Settings hub, Account, local identity inventory, Appearance with the
-  localized Language control, and About with the localized release version. The main exporter
-  requires all five screenshot and geometry pairs per locale, with the Dynamic Type size reported
-  by the app. The linked-device journey adds EN/RU
-  evidence of the device list before and after revocation, using the same Dynamic Type check.
+  localized Language control, and About with the localized release version. At accessibility
+  text sizes the iOS identity inventory uses its wrapping form heading and About displays
+  the fixed update interval on its own line. The main exporter requires all five screenshot and
+  geometry pairs per locale, with the Dynamic Type size reported by the app. The linked-device
+  journey adds EN/RU evidence of the device list before and after revocation, using the same
+  Dynamic Type check.
   The Profile shard exports its search recovery screenshots to `ios-screen-evidence-profile`.
   The search suite runs in its own shard under the same test deadline. The chats and
   conversations shards install the app on their booted simulator before XCTest.

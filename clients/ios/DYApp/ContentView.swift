@@ -266,7 +266,7 @@ struct ContentView: View {
                         .disabled(identities.busy || pickerWorking)
                         .accessibilityIdentifier("identity-picker-select-\(row.id)")
                     } else {
-                        Text(pickerStatus(for: row.candidate.state))
+                        Text(row.candidate.state.inventoryLabel)
                     }
                 }
                 Button("identity.create") { Task { await createIdentity() } }
@@ -354,22 +354,6 @@ extension ContentView {
 
         case .chats:
             ChatsView(feed: chats)
-        }
-    }
-
-    private func pickerStatus(for state: IdentitySlot.State) -> LocalizedStringKey {
-        switch state {
-        case .pending:
-            "settings.pending"
-
-        case .ready:
-            "settings.unavailable"
-
-        case .deleting:
-            "settings.deleting"
-
-        case .damaged:
-            "settings.damaged"
         }
     }
 

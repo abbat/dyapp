@@ -1,5 +1,23 @@
 import SwiftUI
 
+extension IdentitySlot.State {
+    var inventoryLabel: LocalizedStringKey {
+        switch self {
+        case .pending:
+            "settings.pending"
+
+        case .ready:
+            "settings.unavailable"
+
+        case .deleting:
+            "settings.deleting"
+
+        case .damaged:
+            "settings.damaged"
+        }
+    }
+}
+
 enum SettingsCategory: CaseIterable, Identifiable {
     case appearance
     case privacy
