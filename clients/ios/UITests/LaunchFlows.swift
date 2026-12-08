@@ -67,6 +67,7 @@ extension LaunchTests {
 
         let systemSettings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
         XCTAssertTrue(systemSettings.wait(for: .runningForeground, timeout: 15))
+        restoreEnglishAfterLanguageTest(launchArguments: persistentArguments)
         selectSystemLanguage(
             "\u{0420}\u{0443}\u{0441}\u{0441}\u{043A}\u{0438}\u{0439}", in: systemSettings)
 
@@ -87,12 +88,6 @@ extension LaunchTests {
             "\u{0412}\u{043D}\u{0435}\u{0448}\u{043D}\u{0438}\u{0439} \u{0432}\u{0438}\u{0434}"
         XCTAssertTrue(
             app.navigationBars[russianTitle].waitForExistence(timeout: 15), app.debugDescription)
-
-        app.terminate()
-        systemSettings.activate()
-        selectSystemLanguage("English", in: systemSettings)
-        app.launch()
-        assertLanguageLock(app, label: "App is locked")
     }
 
     func testAppearancePersistsAcrossRelaunchInEnglish() {

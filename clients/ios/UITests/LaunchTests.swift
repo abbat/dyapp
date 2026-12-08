@@ -197,6 +197,25 @@ final class LaunchTests: XCTestCase {
 }
 
 extension LaunchTests {
+    func restoreEnglishAfterLanguageTest(launchArguments: [String]) {
+        let restore: @Sendable () async throws -> Void = { @MainActor in
+            let app = XCUIApplication()
+            app.terminate()
+            let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+            settings.activate()
+            guard settings.wait(for: .runningForeground, timeout: 15) else {
+                XCTFail("Could not reopen System Settings to restore English")
+                return
+            }
+            self.selectSystemLanguage("English", in: settings)
+            app.launchArguments = launchArguments
+            app.launch()
+            defer { app.terminate() }
+            assertLanguageLock(app, label: "App is locked")
+        }
+        addTeardownBlock(restore)
+    }
+
     func selectSystemLanguage(_ choice: String, in settings: XCUIApplication) {
         let appRow = settings.buttons["com.dyapp.ios"].firstMatch
         let apps = settings.navigationBars["Apps"]
