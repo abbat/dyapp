@@ -52,7 +52,10 @@ targets:
   DYAppTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [Tests]
+    sources:
+      - Tests
+      - path: ../android/app/src/androidTest/assets/sticker-pack.tar
+        buildPhase: resources
     dependencies:
       - target: DYApp
     settings:

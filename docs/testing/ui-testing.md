@@ -980,6 +980,12 @@ in EN/RU at normal/doubled font scale. It scrolls semantic targets and uses live
 coordinate guesses. These require SDK/device CI; the real-node native sticker scenario separately
 proves backend pack authentication, send, recents and hidden controls.
 
+iOS `NativeSavedStickerCollectionTests` imports 33 valid TAR variants into a real slot,
+reads both native cursor pages, and checks persistence after reopening the registry.
+It checks that rejected input preserves the collection and that removal affects only
+its full pack ID in the owning slot. The two-language sticker exchange also checks
+that cancelling removal leaves the received pack available before confirmation.
+
 Android `ChatStickerImageTests` checks actual Bitmap alpha/channel conversion, rendered aspect and
 localized accessibility labels. Controlled native-like completion gates cover duplicate manual
 requests, replacement owners, retired callbacks and failure/retry. Both old and successor reads

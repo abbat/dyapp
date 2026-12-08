@@ -116,6 +116,18 @@ extension ChatsUITests {
         let confirm = app.buttons.matching(
             NSPredicate(format: "label == %@ AND identifier != %@", label, "sticker-manager-remove")
         ).firstMatch
+        let cancelLabel =
+            app.launchArguments.contains("(ru)")
+            ? "\u{41E}\u{442}\u{43C}\u{435}\u{43D}\u{430}" : "Cancel"
+        let cancel = app.buttons.matching(
+            NSPredicate(
+                format: "label == %@ AND identifier != %@", cancelLabel, "chat-sticker-cancel")
+        ).firstMatch
+        guard ready(confirm), ready(cancel) else { return }
+        cancel.tap()
+        waitGone(confirm, in: app)
+        guard ready(remove) else { return }
+        remove.tap()
         guard ready(confirm) else { return }
         confirm.tap()
         waitGone(remove, in: app)
