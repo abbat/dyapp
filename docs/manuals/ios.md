@@ -33,7 +33,7 @@ In an active identity's settings, **Media cache** shows the local usage and the 
 originals after confirmation. Clearing the cache preserves chat history and saved sticker packs.
 If a change fails, refresh the cache state before making another change.
 
-In **Received profile views**, tap anywhere on a row to open that person's profile.
+In **Settings → Privacy → Viewed you**, tap anywhere on a row to open that person's profile.
 
 **Chats** on the Ready screen lists Liked you, message requests and conversations of the current
 identity. Counts come from local data, and the app checks the mailbox once a minute while it runs.
@@ -43,8 +43,7 @@ before you can write more. Text that could not go out yet stays queued and is no
 Messages with web links show the destination hosts below the text, including both spellings for internationalized hosts.
 The menu at the top right of a chat names the person on this device, compares the safety number, clears
 this device's copy, mutes notifications and blocks the person. **Compare safety number** shows the 60
-digits and the QR code of the pair to check with that person; this app does not scan a code or record
-a match yet. A name you gave shows on the chat and its row; without one, the
+digits and the pair's QR code for comparison with that person. A name you gave shows on the chat and its row; without one, the
 person's public name shows with its mark and the short Peer ID. A request has its **Block** under the notice. After a block, Chats says whether the node has
 revoked that person's access yet.
 
