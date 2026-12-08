@@ -108,7 +108,9 @@ gh attestation verify $zip --repo abbat/dyapp `
 
 ```powershell
 gh release download v0.0.1 --repo abbat/dyapp --pattern 'dyapp-0.0.1-windows.spdx.json'
-gh attestation verify dyapp-0.0.1-windows.spdx.json --repo abbat/dyapp
+gh attestation verify dyapp-0.0.1-windows.spdx.json --repo abbat/dyapp `
+    --signer-workflow abbat/dyapp/.github/workflows/release.yml `
+    --source-ref refs/tags/v0.0.1
 ```
 
 Продолжайте, только если проверка контрольной суммы прошла без ошибок и команда

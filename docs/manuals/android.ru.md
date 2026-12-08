@@ -233,5 +233,7 @@ awk -v file="$apk" '$2 == file { print; count++ } END { exit (count != 1) }' SHA
 
 ```bash
 gh release download v0.0.1 --repo abbat/dyapp --pattern 'dyapp-0.0.1-android.spdx.json'
-gh attestation verify dyapp-0.0.1-android.spdx.json --repo abbat/dyapp
+gh attestation verify dyapp-0.0.1-android.spdx.json --repo abbat/dyapp \
+    --signer-workflow abbat/dyapp/.github/workflows/release.yml \
+    --source-ref refs/tags/v0.0.1
 ```
