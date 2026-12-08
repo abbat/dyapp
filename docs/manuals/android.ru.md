@@ -197,17 +197,21 @@
 ## Установка
 
 Когда выйдет v0.0.1, скачайте подписанный APK и `SHA256SUMS` из одного выпуска на
-[странице релизов GitHub](https://github.com/abbat/dyapp/releases). Выполните обе команды в папке
-со скачанными файлами. Сравните контрольную сумму из первой команды с записью для APK
-в `SHA256SUMS`. Вторая команда проверяет происхождение сборки.
+[странице релиза на GitHub](https://github.com/abbat/dyapp/releases/tag/v0.0.1). Выполните
+команды в папке со скачанными файлами. В `SHA256SUMS` должна быть ровно одна запись для
+APK. Команды сверяют с ней контрольную сумму файла, а затем проверяют, что он собран
+заданием выпуска из тега v0.0.1.
 
 ```sh
 apk=dyapp-0.0.1-android.apk
-shasum -a 256 "$apk"
-gh attestation verify "$apk" --repo abbat/dyapp
+awk -v file="$apk" '$2 == file { print; count++ } END { exit (count != 1) }' SHA256SUMS > "$apk.sha256" &&
+    shasum -a 256 -c "$apk.sha256" &&
+    gh attestation verify "$apk" --repo abbat/dyapp \
+        --signer-workflow abbat/dyapp/.github/workflows/release.yml \
+        --source-ref refs/tags/v0.0.1
 ```
 
-После проверки откройте APK на телефоне. Android может попросить разрешить установку приложений
+Если обе проверки прошли, откройте APK на телефоне. Android может попросить разрешить установку приложений
 из браузера или файлового менеджера. На устройствах, где действует
 [проверка разработчиков Android](https://developer.android.com/developer-verification/guides/faq),
 для незарегистрированного APK может понадобиться один раз пройти расширенную процедуру установки.

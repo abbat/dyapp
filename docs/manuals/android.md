@@ -271,17 +271,20 @@ On a loaded profile page, **Share profile…** offers existing open chats, exclu
 ## Install
 
 Once v0.0.1 is published, download the signed APK and `SHA256SUMS` from the same
-[GitHub release](https://github.com/abbat/dyapp/releases). Run both commands in the download
-folder. Compare the digest printed by the first command with the APK entry in `SHA256SUMS`.
-The second command verifies build provenance.
+[GitHub release](https://github.com/abbat/dyapp/releases/tag/v0.0.1). Run these commands
+in the download folder. They require a single matching entry in `SHA256SUMS`, check the
+APK's bytes against it and verify its provenance against the release workflow and tag.
 
 ```sh
 apk=dyapp-0.0.1-android.apk
-shasum -a 256 "$apk"
-gh attestation verify "$apk" --repo abbat/dyapp
+awk -v file="$apk" '$2 == file { print; count++ } END { exit (count != 1) }' SHA256SUMS > "$apk.sha256" &&
+    shasum -a 256 -c "$apk.sha256" &&
+    gh attestation verify "$apk" --repo abbat/dyapp \
+        --signer-workflow abbat/dyapp/.github/workflows/release.yml \
+        --source-ref refs/tags/v0.0.1
 ```
 
-After verification, open the APK on your phone. Android may ask you to allow installation from the
+Once both checks pass, open the APK on your phone. Android may ask you to allow installation from the
 browser or file manager. On devices subject to
 [Android developer verification](https://developer.android.com/developer-verification/guides/faq),
 an unregistered APK may also require the one-time advanced install flow. ADB installation remains
