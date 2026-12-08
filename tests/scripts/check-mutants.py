@@ -138,6 +138,18 @@ if __name__ == "__main__":
     from check_wrapper import wrap
 
     wrap("mutants")
-    outcomes = [json.loads(Path(name).read_text()) for name in sys.argv[1:]]
+    outcomes: list[Shard] = []
+    for name in sys.argv[1:]:
+        report: Shard = json.loads(Path(name).read_text())
+        baseline = [
+            outcome["summary"]
+            for outcome in report.get("outcomes", [])
+            if outcome["scenario"] == "Baseline"
+        ]
+        if baseline != ["Success"]:
+            raise ValueError(
+                f"{name}: expected one successful mutation baseline"
+            )
+        outcomes.append(report)
     mutants = tomllib.loads(BASELINES.read_text())["mutants"]
     print(check(outcomes, mutants["score"], mutants.get("invariants")))

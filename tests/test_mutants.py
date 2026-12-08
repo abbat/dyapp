@@ -121,7 +121,11 @@ class Mutants(unittest.TestCase):
     def test_cli_reads_shards_and_the_repository_baseline(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             report = Path(directory) / "outcomes.json"
-            report.write_text(json.dumps(shard(1, 0, 0)))
+            data: "fc.Shard" = {
+                **shard(1, 0, 0),
+                "outcomes": [{"scenario": "Baseline", "summary": "Success"}],
+            }
+            report.write_text(json.dumps(data))
             result = subprocess.run(
                 [sys.executable, "-B", str(SCRIPT), "--raw", str(report)],
                 capture_output=True,
@@ -132,6 +136,33 @@ class Mutants(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(
             "rust/bootstrap/src/media_repair.rs", result.stdout + result.stderr
+        )
+
+    def test_cli_rejects_a_shard_with_a_failed_baseline(self) -> None:
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=build) as directory:
+            report = Path(directory) / "outcomes.json"
+            report.write_text(
+                json.dumps(
+                    {
+                        **shard(0, 0, 0),
+                        "outcomes": [
+                            {"scenario": "Baseline", "summary": "Failure"},
+                        ],
+                    }
+                )
+            )
+            result = subprocess.run(
+                [sys.executable, "-B", str(SCRIPT), "--raw", str(report)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(
+            f"{report}: expected one successful mutation baseline",
+            result.stdout + result.stderr,
         )
 
     def test_mutants_attributes_need_a_reason(self) -> None:

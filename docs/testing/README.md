@@ -428,8 +428,9 @@ mutant with its own package's tests. The exclusion is reviewed by 2026-12-25
 ([#26](https://github.com/abbat/dyapp/issues/26)).
 
 **Full run, weekly.** `.github/workflows/mutants.yml` (Sundays 05:23 UTC, or manually) tests all
-mutants in 16 shards, two at a time each, and `tests/scripts/check-mutants.py` adds up their
-`outcomes.json`. The score is caught and timed-out mutants over all viable ones; it must not drop
+mutants in 32 shards with at most four shards running concurrently and two workers per shard.
+Each `outcomes.json` must record a successful unmutated baseline. The score is caught and
+timed-out mutants over all viable ones. It must not drop
 below `[mutants] score` in `tests/scripts/baselines.toml`, and the job asks to raise the value when the
 score is 0.5 points above it. The first full run (2026-10-19) scored 72.2%: 614 of 2205 viable
 mutants were missed, most of them in `node.rs`, `service.rs` and the client now in `bin/dyappd/client.rs`.
