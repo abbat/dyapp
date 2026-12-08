@@ -447,7 +447,7 @@
   "apple.settings.unavailable": "Key unavailable. Reopen settings and try again.",
   "apple.settings.working": "Updating identity…",
   "apple.view.likePending": "Saved on this device. It goes out when a node answers.",
-  "apple.view.shareNone": "There are no other open chats to share this profile with. Start another conversation, then come back to share.",
+  "apple.view.shareNone": "No other chats are open. Start a chat, then share this profile.",
   "apple.view.shared": "Profile sent.",
   "desktop.action.copied": "Copied",
   "desktop.backup.none": "For file storage, close the app and copy the whole identity folder. You are responsible for protecting the copy. Copying app files does not back up a key in system storage.",

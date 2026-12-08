@@ -2038,6 +2038,7 @@ Each required state has its own screenshot and receipt. The exporter rejects a m
 reuses an exported file across entries. Localized geometry requires a nonempty element rectangle
 inside the measured viewport, the expected locale and observed Accessibility Medium text size.
 Profile-sharing evidence uses the same receipt checks for all captured states.
+When no other chat is open, the empty state asks the person to start a chat and share the profile.
 The iOS photo checks reopen Settings after relaunch to verify the saved download policy and
 check the seven-day retention explanation. The metered chat journey observes the inline preview,
 requests the original, and waits for the viewer to render it. The peer gallery checks original

@@ -10342,13 +10342,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "There are no other open chats to share this profile with. Start another conversation, then come back to share."
+            "value": "No other chats are open. Start a chat, then share this profile."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нет другого открытого чата, куда можно отправить этот профиль. Начните новый разговор, затем вернитесь сюда."
+            "value": "Нет других открытых чатов. Начните чат, затем поделитесь профилем."
           }
         }
       }
