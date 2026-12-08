@@ -3,6 +3,7 @@
 import hashlib
 import json
 import re
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -46,7 +47,17 @@ class DesktopIpcAclTests(unittest.TestCase):
                 self.assertIs(
                     config["app"]["security"]["freezePrototype"], True
                 )
-                self.assertIs(config["app"]["windows"][0]["devtools"], False)
+                windows = config["app"]["windows"]
+                self.assertTrue(windows)
+                for window in windows:
+                    self.assertIs(window["devtools"], False, window["label"])
+                manifest = tomllib.loads(
+                    (ROOT / f"clients/{platform}/Cargo.toml").read_text()
+                )
+                tauri = manifest["dependencies"]["tauri"]
+                self.assertNotIn("devtools", tauri.get("features", []))
+                for features in manifest["features"].values():
+                    self.assertNotIn("tauri/devtools", features)
 
         sink = re.compile(
             r"\b(?:innerHTML|outerHTML)\s*=|\binsertAdjacentHTML\s*\(|"

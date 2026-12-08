@@ -3445,9 +3445,10 @@ changing its rows does not retire the opening that owns the native invitation.
   Native smoke checks an allowed command, a registered command excluded from the list and an
   oversized fixed-width revision. It checks that `window.__TAURI__` is absent, then verifies
   that an injected replacement cannot affect calls through the module or widen native access.
-  `DesktopIpcAclTests` requires `freezePrototype` and disabled devtools on all three desktop
-  targets. It checks the shipped UI for direct HTML-parsing and code-evaluation calls and for
-  inline frame documents declared through `srcdoc`. Native smoke checks that markup in a message,
+  `DesktopIpcAclTests` requires `freezePrototype` and explicitly disabled devtools for each
+  configured window on all three desktop targets. It also checks the shell manifests for direct
+  activation of the Tauri devtools feature. The shipped UI check covers direct HTML parsing,
+  code evaluation and inline frame documents declared through `srcdoc`. Native smoke checks that markup in a message,
   a public name and a private note stays literal text in their rendered views.
   Rust reaches the page through `webview.eval`, and the CSP blocks `data:`
   and `blob:` images, so draw through `createImageBitmap` and a canvas. UI dependencies use
