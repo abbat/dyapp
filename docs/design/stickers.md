@@ -545,16 +545,24 @@ generated blob files rather than waiting for maintenance; it does not change MLS
 clocks. Native execution and final release-size measurements remain CI acceptance, and local
 mocked WebKit checks do not replace them. Other platforms retain their own end-to-end acceptance.
 
-## To measure
+## Release verification
 
-- Real sizes and decode CPU of 512 px, 3 s WebP against the 256 KiB limit.
-- The 16 MiB decoder budget and sticker usage within the shared chat-media storage limit.
-- Whether the client upload path shards as the node quota assumes: a 6 MiB pack is charged 10 MiB
-  when sharded.
-- Library growth from `image-webp` against the release size check.
+The Android and iOS native chat suites exercise an uploaded sticker's expiry, a delayed response
+from the pack owner, saving the pack and resending a sticker. See the
+[native fixture contract](../testing/ui-testing.md) for what each suite observes.
 
-## Cost
+The latest recorded passing size checks below describe their named release artifacts. Each JSON
+size report identifies its source revision and baseline.
 
-Rough sizes, not commitments: format and validator M, store and upload M, wire and FFI M, each of
-Linux/Windows, Android and Apple UI M, end-to-end test S. Android and Apple depend on chat
-attachments reaching their clients, which is not done yet and now effectively blocks v0.0.1 too.
+| Artifact | Size | Growth against baseline | CI |
+|----------|-----:|------------------------:|----|
+| Linux x86-64 Release executable | 62,903,104 B | +3.57% | [reproducible 47832077086](https://github.com/abbat/dyapp/actions/runs/47832077086) |
+| Windows x86-64 unsigned Release EXE | 22,889,984 B | −42.88% | [release-sizes 47856306109](https://github.com/abbat/dyapp/actions/runs/47856306109) |
+| macOS universal unsigned Release ZIP | 34,229,943 B | +3.93% | [release-sizes 47856306109](https://github.com/abbat/dyapp/actions/runs/47856306109) |
+
+The same release-size run failed before producing Android APK/AAB size reports and cancelled the
+iOS IPA job. Release acceptance still needs passing size checks for the final source revision.
+
+The WebP fixtures measure decoder time, compressed input size and process peak RSS. The 16 MiB
+decoder limit and shared chat-media storage limits are enforced separately. A measured upload
+charge for a near-limit sealed sticker pack through the client transport is still pending.
