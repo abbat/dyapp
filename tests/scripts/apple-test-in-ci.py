@@ -185,15 +185,18 @@ def evidence_file(
         r"(?:_[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12})?"
         rf"{re.escape(suffix)}"
     )
+    items = [item for test in manifest for item in test["attachments"]]
     matches = [
         Path(item["exportedFileName"])
-        for test in manifest
-        for item in test["attachments"]
+        for item in items
         if exported_name.fullmatch(item.get("suggestedHumanReadableName", ""))
     ]
     if len(matches) != 1 or matches[0].name != str(matches[0]):
         raise RuntimeError(f"Expected exactly one exported attachment: {name}")
-    return directory / matches[0]
+    filename = matches[0].name
+    if sum(item["exportedFileName"] == filename for item in items) != 1:
+        raise RuntimeError(f"Attachment shared between entries: {name}")
+    return directory / filename
 
 
 def localized_geometry(receipt: bytes, locale: str) -> bool:

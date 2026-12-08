@@ -24,6 +24,24 @@ SPEC.loader.exec_module(APPLE)
 
 
 class IosEvidence(unittest.TestCase):
+    def test_one_exported_image_cannot_satisfy_two_states(self) -> None:
+        states = ("sticker-pack-saved-en", "sticker-pack-picker-en")
+        manifest = [
+            {
+                "attachments": [
+                    {
+                        "suggestedHumanReadableName": f"{state}.png",
+                        "exportedFileName": "same-frame.png",
+                    }
+                    for state in states
+                ]
+            }
+        ]
+        with self.assertRaisesRegex(RuntimeError, "shared between entries"):
+            APPLE.evidence_file(
+                Path("attachments"), manifest, "sticker-pack-saved-en", ".png"
+            )
+
     def test_built_sticker_fixture_requires_boolean_file_sharing(self) -> None:
         with TemporaryDirectory() as directory:
             products = Path(directory)

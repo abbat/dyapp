@@ -2029,13 +2029,13 @@ peer. After replying, it reopens the accepted conversation and checks keyboard d
 requesting the incoming pack. It waits for the saved state, sends the sticker from the picker
 and waits for a text acknowledgement from the peer after it reads the returned sticker. It
 then removes the saved pack in Settings and checks that its management row disappears.
-The English and Russian runs retain XCTest screenshots of the saved state, populated picker and
-management row. The iOS chats job exports these six named images and their measured element and
-viewport geometry with the checkout and binary
-provenance used for the other screen evidence. The localized evidence exporter requires a
-nonempty element rectangle inside the measured viewport, with the expected locale and
-observed Accessibility Medium text size. Profile-sharing evidence uses the same receipt checks
-for all captured states.
+The English and Russian runs retain XCTest screenshots of the expired media, waiting request,
+saved state, populated picker and management row. The iOS chats job exports these ten images
+and their measured element and viewport geometry with checkout and binary provenance.
+Each required state has its own screenshot and receipt. The exporter rejects a manifest that
+reuses an exported file across entries. Localized geometry requires a nonempty element rectangle
+inside the measured viewport, the expected locale and observed Accessibility Medium text size.
+Profile-sharing evidence uses the same receipt checks for all captured states.
 The iOS photo checks reopen Settings after relaunch to verify the saved download policy and
 check the seven-day retention explanation. The metered chat journey observes the inline preview,
 requests the original, and waits for the viewer to render it. The peer gallery checks original
