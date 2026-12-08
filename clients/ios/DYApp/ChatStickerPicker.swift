@@ -1,6 +1,23 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+struct StickerEvidenceTextSize: ViewModifier {
+    @Environment(\.sizeCategory) private var size
+
+    func body(content: Content) -> some View {
+        #if DEBUG
+            if ChatTestPeer.pausesStickerResponse {
+                content.accessibilityValue(
+                    size == .accessibilityMedium ? "accessibility-medium" : "")
+            } else {
+                content
+            }
+        #else
+            content
+        #endif
+    }
+}
+
 @MainActor
 struct ChatStickerPicker: View {
     @ObservedObject var feed: ChatFeed
@@ -79,6 +96,7 @@ private struct RecentStickersSheet: View {
                         }
                     }
                     .disabled(busy)
+                    .modifier(StickerEvidenceTextSize())
                 }
                 if let cursor, !busy {
                     Button(LocalizedStringKey(entries.isEmpty ? "search.retry" : "search.more")) {
@@ -211,6 +229,7 @@ struct StickerImportSection: View {
                     }
                     .disabled(working)
                     .accessibilityIdentifier("sticker-manager-remove")
+                    .modifier(StickerEvidenceTextSize())
                 }
             }
             if let next {

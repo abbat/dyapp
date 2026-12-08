@@ -197,15 +197,25 @@ class IosEvidence(unittest.TestCase):
                 directory = Path(
                     arguments[arguments.index("--output-path") + 1]
                 )
-                directory.mkdir()
+                directory.mkdir(parents=True)
                 language = directory.name.rsplit("-", 1)[1]
+                locale = {"en": "en_US", "ru": "ru_RU"}[language]
                 entries = []
-                for state in ("saved", "picker", "manager"):
-                    if (language, state) == ("ru", "manager"):
+                for state in (
+                    "media-expired",
+                    "pack-waiting",
+                    "pack-saved",
+                    "pack-picker",
+                    "pack-manager",
+                ):
+                    if scenario == "missing" and (language, state) == (
+                        "ru",
+                        "pack-manager",
+                    ):
                         continue
                     name = f"{state}.png"
                     (directory / name).write_bytes(b"\x89PNG\r\n\x1a\n")
-                    exported = f"sticker-pack-{state}-{language}_0_1.png"
+                    exported = f"sticker-{state}-{language}_0_1.png"
                     entries.append(
                         {
                             "exportedFileName": name,
@@ -213,8 +223,16 @@ class IosEvidence(unittest.TestCase):
                         }
                     )
                     geometry = f"{state}.txt"
-                    (directory / geometry).write_text("element=(0, 0, 20, 20)")
-                    stem = f"sticker-pack-{state}-{language}-geometry"
+                    size = (
+                        "requestedTextSize"
+                        if scenario == "unmeasured"
+                        else "actualTextSize"
+                    )
+                    (directory / geometry).write_text(
+                        f"element=(0, 0, 20, 20) viewport=(0, 0, 55, 55) "
+                        f"locale={locale} {size}=accessibility-medium"
+                    )
+                    stem = f"sticker-{state}-{language}-geometry"
                     entries.append(
                         {
                             "exportedFileName": geometry,
@@ -225,14 +243,29 @@ class IosEvidence(unittest.TestCase):
                     json.dumps([{"attachments": entries}])
                 )
 
-            with (
-                patch.object(APPLE, "run", side_effect=export),
-                self.assertRaisesRegex(
+            with patch.object(APPLE, "run", side_effect=export):
+                scenario = "missing"
+                with self.assertRaisesRegex(
                     RuntimeError, "sticker-pack-manager-ru"
-                ),
-            ):
-                APPLE.export_sticker_evidence(
-                    reports, reports, reports / "test.xcresult"
+                ):
+                    APPLE.export_sticker_evidence(
+                        reports / scenario, reports / "test.xcresult"
+                    )
+                scenario = "unmeasured"
+                with self.assertRaisesRegex(
+                    RuntimeError, "Invalid geometry receipt"
+                ):
+                    APPLE.export_sticker_evidence(
+                        reports / scenario, reports / "test.xcresult"
+                    )
+                scenario = "complete"
+                self.assertEqual(
+                    len(
+                        APPLE.export_sticker_evidence(
+                            reports / scenario, reports / "test.xcresult"
+                        )
+                    ),
+                    20,
                 )
 
     def test_shards_preserve_the_isolated_chat_case(self) -> None:

@@ -17,12 +17,8 @@ extension ChatsUITests {
             "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)", "--ui-test-chat-peer",
             "--ui-test-pause-sticker-response", "--ui-test-metered-network",
             "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
+            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
         ]
-        if language == "ru" {
-            app.launchArguments += [
-                "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
-            ]
-        }
         app.launchEnvironment["DYAPP_UI_TEST_STICKER_PACK"] = try Data(contentsOf: fixture)
             .base64EncodedString()
         launchPublishedOwner(app)
@@ -131,16 +127,18 @@ extension ChatsUITests {
     ) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         let language = app.launchArguments.contains("(ru)") ? "ru" : "en"
+        let locale = language == "ru" ? "ru_RU" : "en_US"
         attachment.name = "\(name)-\(language)"
         attachment.lifetime = .keepAlways
         add(attachment)
         let frame = element.frame
         let viewport = revealViewport(try? app.snapshot())
         XCTAssertTrue(!frame.isEmpty && viewport.intersects(frame))
-        let textSize = language == "ru" ? "UICTContentSizeCategoryAccessibilityM" : "default"
+        let textSize = element.value as? String ?? "unknown"
+        XCTAssertEqual(textSize, "accessibility-medium")
         let geometry = XCTAttachment(
             string:
-                "element=\(frame) viewport=\(viewport) locale=\(language) requestedTextSize=\(textSize)"
+                "element=\(frame) viewport=\(viewport) locale=\(locale) actualTextSize=\(textSize)"
         )
         geometry.name = "\(name)-\(language)-geometry"
         geometry.lifetime = .keepAlways

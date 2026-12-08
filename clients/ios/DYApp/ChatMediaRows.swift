@@ -26,6 +26,7 @@ struct ChatStickerRow: View {
                 if failed {
                     Text("stickerImage.failed").font(.caption)
                         .accessibilityIdentifier("msg-sticker-error")
+                        .modifier(StickerEvidenceTextSize())
                 }
                 Button("stickerImage.load") {
                     failed = false
@@ -129,10 +130,12 @@ private struct ReceivedStickerPack: View {
                         format: NSLocalizedString("stickerRequest.saved", comment: ""), packName)
                 )
                 .accessibilityIdentifier("msg-sticker-pack-saved")
+                .modifier(StickerEvidenceTextSize())
 
             case .waiting:
                 Text("stickerRequest.waiting")
                     .accessibilityIdentifier("msg-sticker-pack-waiting")
+                    .modifier(StickerEvidenceTextSize())
                 #if DEBUG
                     if ChatTestPeer.pausesStickerResponse {
                         Button("Resume sticker peer") { ChatTestPeer.stickerResume.signal() }

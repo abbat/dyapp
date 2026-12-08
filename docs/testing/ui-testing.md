@@ -2490,6 +2490,9 @@ Native CI exports these attachments to `ios-screen-evidence-chats`. For each loc
 semantic attachment names in `en/manifest.json` or `ru/manifest.json`. The root
 `provenance.json` records the source commit, simulator destination, executable SHA-256 and
 hashes of the named PNG and geometry files. Confirm the source commit before reviewing the screenshots.
+The same artifact includes sticker media expiry, waiting for the pack, saved confirmation,
+picker and manager in English and Russian. Each screenshot records current geometry and the
+actual Accessibility Medium category from its visible sticker control.
 
 Android's `am instrument` has no retries, so CI reruns up to twice, each time only the tests
 the failed run lists (`-e class`, checked
