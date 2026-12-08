@@ -75,6 +75,19 @@
       new File([new Uint8Array(4)], 'a.png', { type: 'image/png' }),
       'chats.photoUnsupported',
     );
+    const source = document.createElement('canvas');
+    const png = await new Promise((resolve) => source.toBlob(resolve, 'image/png'));
+    if (!png) throw new Error('could not encode the chat photo fixture');
+    const oversized = await png.slice(0, 33).arrayBuffer();
+    const header = new DataView(oversized);
+    header.setUint32(16, 9000);
+    header.setUint32(20, 9000);
+    const before = fixture.photoSends;
+    await refused(
+      new File([oversized], 'oversized.png', { type: 'image/png' }),
+      'chats.photoTooLarge',
+    );
+    if (fixture.photoSends !== before) throw new Error('oversized input reached the send command');
     if (document.getElementById('chat-attach').disabled) throw new Error('Attach stayed off');
     document.getElementById('chat-back').click();
     await appApi.showChats(() => Promise.resolve([]));
