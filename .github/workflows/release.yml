@@ -77,7 +77,14 @@ jobs:
           cp build/dyapp-macos.spdx.json "build/release/dyapp-$version-macos.spdx.json"
           cp build/ios-core.spdx.json "build/release/dyapp-$version-ios.spdx.json"
           jq -e --arg version "$version" --slurpfile gradle build/android-dependencies/release-dependencies.json '
-            if .spdxVersion != "SPDX-2.3" or ($gradle[0] | length) == 0 then error("Invalid Android dependency inventory") else . end
+            def nonempty_string: type == "string" and length > 0;
+            def valid_inventory:
+              type == "array" and length > 0
+              and all(.[]; type == "object" and ([.group, .name, .version] | all(.[]; nonempty_string)))
+              and (length == (unique_by([.group, .name, .version]) | length));
+            if .spdxVersion != "SPDX-2.3" or ($gradle | length) != 1
+              or ($gradle[0] | valid_inventory | not)
+            then error("Invalid Android dependency inventory") else . end
             | .name = "DYApp Android"
             | .packages += [{
                 SPDXID: "SPDXRef-AndroidApp", name: "DYApp Android", versionInfo: $version,

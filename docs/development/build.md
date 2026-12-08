@@ -250,6 +250,8 @@ the build system retains control of optimization levels. The nightly reproducibi
 this same runner and compares complete unsigned packages without normalization.
 The Gradle release dependency inventory lists each resolved module once and sorts
 entries by group, module name and version before generating the SPDX SBOM.
+The release workflow rejects an empty inventory, missing or non-string coordinates, and duplicate
+coordinates before generating or attesting the Android SPDX file.
 
 The `dyapp:android-test` image carries the source and a writable Gradle cache, so
 the runner works in a throwaway container without network:
