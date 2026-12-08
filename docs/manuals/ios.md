@@ -175,12 +175,14 @@ to pass for the same tag.
 No release has been published yet. Once v0.0.1 is available, download the IPA and `SHA256SUMS` from
 the same release on the [release page](https://github.com/abbat/dyapp/releases). Run these commands
 in the download folder. Compare the digest from the first command with the IPA entry in
-`SHA256SUMS`. The second command verifies build provenance.
+`SHA256SUMS`. The second command checks the attestation against the release workflow and the v0.0.1 tag.
 
 ```sh
 ipa=dyapp-0.0.1-arm64-ios-unsigned.ipa
 shasum -a 256 "$ipa"
-gh attestation verify "$ipa" --repo abbat/dyapp
+gh attestation verify "$ipa" --repo abbat/dyapp \
+    --signer-workflow abbat/dyapp/.github/workflows/release.yml \
+    --source-ref refs/tags/v0.0.1
 ```
 
 Release CI checks the packaged IPA for the declared DYApp app icon and its bundled resources.
@@ -195,7 +197,9 @@ Download the SPDX inventory of the IPA's Rust dependencies for the same tag and 
 
 ```bash
 gh release download v0.0.1 --repo abbat/dyapp --pattern 'dyapp-0.0.1-ios.spdx.json'
-gh attestation verify dyapp-0.0.1-ios.spdx.json --repo abbat/dyapp
+gh attestation verify dyapp-0.0.1-ios.spdx.json --repo abbat/dyapp \
+    --signer-workflow abbat/dyapp/.github/workflows/release.yml \
+    --source-ref refs/tags/v0.0.1
 ```
 
 ## Build from source
@@ -243,5 +247,6 @@ xcodebuild -exportArchive -archivePath build/DYApp.xcarchive -exportPath build/e
     -exportOptionsPlist build/ExportOptions.plist -allowProvisioningUpdates
 ```
 
-Install the resulting `build/export/DYApp.ipa` with Finder or Apple Configurator, then
-check that the app starts and closes on each device.
+Install `build/export/DYApp.ipa` on each registered device using
+[Apple Configurator](https://support.apple.com/guide/apple-configurator-mac/cad4cd08c03/mac).
+Check that the app starts and closes on each device.
