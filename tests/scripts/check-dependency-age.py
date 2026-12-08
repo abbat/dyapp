@@ -37,10 +37,6 @@ EXCEPTIONS: dict[tuple[str, str], tuple[str, str]] = {
         "2026-12-01",
         "required by snow 0.10.3 security fix; remove after 2026-12-13",
     ),
-    ("cookie", "0.18.3"): (
-        "2026-11-23",
-        "RUSTSEC-2026-0594 security fix; remove after 2026-12-07",
-    ),
 }
 
 
