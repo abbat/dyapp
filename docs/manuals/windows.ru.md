@@ -88,15 +88,20 @@
 ## Загрузка
 
 Релиз по тегу собирает такой же ZIP и публикует его на
-[странице релизов](https://github.com/abbat/dyapp/releases) вместе с `SHA256SUMS` и подтверждением
-сборки (build provenance). Релизов пока нет. Скачайте `dyapp-<version>-x86_64-windows.zip` и
-`SHA256SUMS` в одну папку и проверьте их в PowerShell:
+[странице релиза](https://github.com/abbat/dyapp/releases/tag/v0.0.1) вместе с `SHA256SUMS`
+и аттестацией сборки. Когда выйдет v0.0.1, скачайте ZIP и `SHA256SUMS` в одну папку.
+Перед распаковкой проверьте контрольную сумму и аттестацию в PowerShell.
 
 ```powershell
 $zip = 'dyapp-0.0.1-x86_64-windows.zip'
-$want = (Select-String -Path SHA256SUMS -Pattern " $zip$").Line.Split(' ')[0]
-(Get-FileHash $zip -Algorithm SHA256).Hash.ToLower() -eq $want
-gh attestation verify $zip --repo abbat/dyapp
+$entry = @(Get-Content SHA256SUMS | Where-Object { $_ -match "^[0-9a-f]{64}  $([regex]::Escape($zip))$" })
+if ($entry.Count -ne 1) { throw 'Expected exactly one checksum for the ZIP' }
+if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $entry[0].Substring(0, 64)) {
+    throw 'The ZIP checksum does not match'
+}
+gh attestation verify $zip --repo abbat/dyapp `
+    --signer-workflow abbat/dyapp/.github/workflows/release.yml `
+    --source-ref refs/tags/v0.0.1
 ```
 
 Скачайте SPDX-список зависимостей Cargo для Windows из того же релиза и проверьте его происхождение.
@@ -106,9 +111,9 @@ gh release download v0.0.1 --repo abbat/dyapp --pattern 'dyapp-0.0.1-windows.spd
 gh attestation verify dyapp-0.0.1-windows.spdx.json --repo abbat/dyapp
 ```
 
-Третья строка должна вывести `True`, а `gh attestation verify` должен сообщить, что файл собран
-workflow `release` этого репозитория. [GitHub CLI](https://cli.github.com/) нужен только для этой
-последней проверки.
+Продолжайте, только если проверка контрольной суммы прошла без ошибок и команда
+`gh attestation verify` завершилась успешно. Для проверки аттестации нужен
+[GitHub CLI](https://cli.github.com/).
 
 ## Запуск
 

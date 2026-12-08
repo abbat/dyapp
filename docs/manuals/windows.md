@@ -90,15 +90,20 @@ ASLR and DEP, and keeps its relocations; Control Flow Guard is off, as Rust leav
 ## Download
 
 A tagged release builds the same ZIP and publishes it on the
-[release page](https://github.com/abbat/dyapp/releases) with `SHA256SUMS` and build provenance.
-No release has been published yet. Download `dyapp-<version>-x86_64-windows.zip` and
-`SHA256SUMS` into one folder and check them in PowerShell:
+[release page](https://github.com/abbat/dyapp/releases/tag/v0.0.1) with `SHA256SUMS` and build
+provenance. Once v0.0.1 is published, download the ZIP and `SHA256SUMS` into one folder.
+In PowerShell, verify both the checksum and the attestation before extracting the ZIP.
 
 ```powershell
 $zip = 'dyapp-0.0.1-x86_64-windows.zip'
-$want = (Select-String -Path SHA256SUMS -Pattern " $zip$").Line.Split(' ')[0]
-(Get-FileHash $zip -Algorithm SHA256).Hash.ToLower() -eq $want
-gh attestation verify $zip --repo abbat/dyapp
+$entry = @(Get-Content SHA256SUMS | Where-Object { $_ -match "^[0-9a-f]{64}  $([regex]::Escape($zip))$" })
+if ($entry.Count -ne 1) { throw 'Expected exactly one checksum for the ZIP' }
+if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $entry[0].Substring(0, 64)) {
+    throw 'The ZIP checksum does not match'
+}
+gh attestation verify $zip --repo abbat/dyapp `
+    --signer-workflow abbat/dyapp/.github/workflows/release.yml `
+    --source-ref refs/tags/v0.0.1
 ```
 
 Download the Windows Cargo dependency SBOM for the same tag and verify its provenance.
@@ -108,9 +113,8 @@ gh release download v0.0.1 --repo abbat/dyapp --pattern 'dyapp-0.0.1-windows.spd
 gh attestation verify dyapp-0.0.1-windows.spdx.json --repo abbat/dyapp
 ```
 
-The third line must print `True`, and `gh attestation verify` must report that the file was built
-by this repository's `release` workflow. The [GitHub CLI](https://cli.github.com/) is only needed
-for that last check.
+Continue only if the checksum check completes without error and `gh attestation verify`
+succeeds. The attestation check requires the [GitHub CLI](https://cli.github.com/).
 
 ## Run
 
