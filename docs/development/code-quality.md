@@ -205,7 +205,9 @@ list fires `checks` itself.
 `.pre-commit-config.yaml` defines fast local hooks:
 
 - `pre-commit` stage: `check-fast-precommit.py` checks staged whitespace, Python syntax/complexity and that Rust integration-test subprocesses using `.env_clear()` forward `LLVM_PROFILE_FILE` for coverage. All checks read index versions, preserving partial commits.
-- `commit-msg` stage: `check-repository.py --message-file` checks the proposed message, and `check-batches.py --staged --message-file` checks the staged line count and any `Large-Change` reason before a commit exists.
+- The `commit-msg` hook checks the proposed message with `check-repository.py --message-file`,
+  staged size and any `Large-Change` reason with `check-batches.py --staged --message-file`,
+  and required ADR trailers with `check-adr.py --message-file`.
 
 Staged `.py` and `.pyi` blobs are copied under ignored `build/pre-commit/` and checked in one
 Docker invocation with McCabe limit 10 and syntax checks. Suppressions and directory exclusions

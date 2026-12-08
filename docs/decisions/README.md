@@ -47,7 +47,8 @@ rules) carries `ADR: none — <reason>` instead, with a reason of at least ten c
 `ADR: none - <reason>` is also accepted.
 `tests/scripts/check-adr.py` checks the commits after `ADR_BASE` (the push or PR base in CI,
 `origin/main` locally) in the quality step (`make quality`, CI job quality) and lists each trigger
-with its commit. History is not rewritten and pushed commits are not listed: a missed trailer
+with its commit. The `commit-msg` hook also checks the proposed trailer against the staged files
+before recording a commit. History is not rewritten and pushed commits are not listed: a missed trailer
 fails only the push that carries it.
 
 ## Index

@@ -16,8 +16,9 @@ that records no decision says why instead: `ADR: none — <reason>`.
 
 from __future__ import annotations
 
+import argparse
 import os
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import tomllib
@@ -119,20 +120,39 @@ def commit_errors(sha: "str") -> "list[str]":
         + ["diff-tree", "--root", "--no-commit-id", "-r", "--name-only", sha],
         text=True,
     ).split()
+    return change_errors(message, sha, f"{sha}^", paths, [f"{sha}^!"])
+
+
+def staged_errors(message: str) -> list[str]:
+    diff_args = ["--cached", "HEAD"]
+    paths = subprocess.check_output(
+        GIT + ["diff", "--name-only", *diff_args], text=True
+    ).split()
+    return change_errors(message, "", "HEAD", paths, diff_args)
+
+
+def change_errors(
+    message: str,
+    target: str,
+    parent: str,
+    paths: list[str],
+    diff_args: list[str],
+) -> list[str]:
     found = []
     for path in paths:
         if not path.endswith(WATCHED):
             continue
         diff = (
             subprocess.check_output(
-                GIT + ["diff", "-U0", f"{sha}^!", "--", path], text=True
+                GIT + ["diff", "-U0", *diff_args, "--", path], text=True
             )
             if path.endswith(".rs")
             else ""
         )
-        found += triggers(path, show(f"{sha}^", path), show(sha, path), diff)
-    reason = trailer_error(message, sha) if found else None
-    return [f"{sha[:12]} {reason}: " + "; ".join(found)] if reason else []
+        found += triggers(path, show(parent, path), show(target, path), diff)
+    reason = trailer_error(message, target) if found else None
+    label = target[:12] or "staged change"
+    return [f"{label} {reason}: " + "; ".join(found)] if reason else []
 
 
 def trailer_error(message: str, sha: str) -> str | None:
@@ -174,12 +194,20 @@ if __name__ == "__main__":
     from check_wrapper import wrap
 
     wrap("adr")
-    shas = subprocess.check_output(
-        GIT + ["rev-list", "--no-merges", "--reverse", base() + "..HEAD"],
-        text=True,
-    ).split()
-    errors = [error for sha in shas for error in commit_errors(sha)]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--message-file", type=Path)
+    args = parser.parse_args()
+    if args.message_file:
+        errors = staged_errors(args.message_file.read_text())
+        scope = "staged change"
+    else:
+        shas = subprocess.check_output(
+            GIT + ["rev-list", "--no-merges", "--reverse", base() + "..HEAD"],
+            text=True,
+        ).split()
+        errors = [error for sha in shas for error in commit_errors(sha)]
+        scope = f"{len(shas)} commits"
     if errors:
         errors.insert(0, "ADR triggers (docs/decisions/README.md#triggers):")
         raise ValueError("\n".join(errors))
-    print(f"{len(shas)} commits: every ADR trigger names an ADR")
+    print(f"{scope}: every ADR trigger names an ADR")

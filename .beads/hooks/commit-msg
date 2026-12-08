@@ -8,3 +8,4 @@ if ! python3 -B "$_repo_root/tests/scripts/check-repository.py" --message-file "
   echo >&2 "Commit message policy: https://github.com/abbat/dyapp/blob/main/docs/development/code-quality.md#git-hooks"
   exit 1
 fi
+python3 -B "$_repo_root/tests/scripts/check-adr.py" --raw --message-file "$1" || exit $?
