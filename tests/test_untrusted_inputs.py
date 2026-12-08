@@ -85,16 +85,26 @@ mod tests {
             },
         )
 
-    def test_desktop_settings_reader_callers_are_inventoried(self) -> None:
+    def test_desktop_file_reader_callers_are_inventoried(self) -> None:
         path = "clients/desktop/node.rs"
         sources = {
-            path: "fn load() { crate::file_store::read_settings(path); }\n",
+            path: (
+                "fn settings() { crate::file_store::read_settings(path); }\n"
+                "fn key() { crate::file_store::load(path); }\n"
+            ),
             CHECK.COMMANDS: commands(),
         }
-        functions = {path: [entry("load", 1, 1)], CHECK.COMMANDS: []}
-        self.assertIn(
-            ("desktop-settings", f"{path}#load"),
+        functions = {
+            path: [entry("settings", 1, 1), entry("key", 2, 2)],
+            CHECK.COMMANDS: [],
+        }
+        self.assertEqual(
             CHECK.scan_sources(sources, functions),
+            {
+                ("desktop-settings", f"{path}#settings"),
+                ("desktop-key", f"{path}#key"),
+                ("tauri", f"{CHECK.COMMANDS}#identity_state"),
+            },
         )
 
     def test_return_only_string_and_external_tests_are_not_inputs(

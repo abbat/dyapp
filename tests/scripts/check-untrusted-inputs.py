@@ -48,6 +48,7 @@ IMAGE_CALL = re.compile(
 ARCHIVE_CALL = re.compile(
     r"\b(?:sticker_tar::read|(?:tar::)?Archive::new)\s*\("
 )
+DESKTOP_KEY = re.compile(r"\bfile_store::load\s*\(")
 DESKTOP_SETTINGS = re.compile(r"\bfile_store::read_settings\s*\(")
 EXPORT = re.compile(r"#\s*\[\s*uniffi::export(?:\s*\([^]]*\))?\s*\]")
 FFI_INPUT = re.compile(
@@ -110,6 +111,7 @@ def function_hits(path: str, text: str, entry: FunctionEntry) -> set[Hit]:
         ("image", IMAGE_CALL),
         ("archive", ARCHIVE_CALL),
         ("desktop-settings", DESKTOP_SETTINGS),
+        ("desktop-key", DESKTOP_KEY),
     ):
         if pattern.search(source):
             result.add((kind, location))
