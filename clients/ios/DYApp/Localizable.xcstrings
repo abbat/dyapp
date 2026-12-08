@@ -3382,13 +3382,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The active network could not be read. Retry after fixing its file."
+            "value": "Could not read the active network settings. Select Retry to check them again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось прочитать активную сеть. Исправьте файл и повторите попытку."
+            "value": "Не удалось прочитать настройки активной сети. Нажмите «Повторить», чтобы проверить их снова."
           }
         }
       }

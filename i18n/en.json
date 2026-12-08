@@ -362,7 +362,7 @@
   "apple.lock.use.passcode": "Use device passcode",
   "apple.network.activateFailed": "Could not activate this connection. The previous active settings were kept. Select Continue to retry.",
   "apple.network.activating": "Activating connection…",
-  "apple.network.activeReadFailed": "The active network could not be read. Retry after fixing its file.",
+  "apple.network.activeReadFailed": "Could not read the active network settings. Select Retry to check them again.",
   "apple.network.bootstrap": "Bootstrap nodes",
   "apple.network.bootstrapHelp": "One host:port per line, in connection order. IPv6 addresses use brackets; an optional /peer ID pins a node.",
   "apple.network.cancelled": "Check cancelled. Draft and active connection were kept.",
