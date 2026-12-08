@@ -117,6 +117,8 @@ gh attestation verify $zip --repo abbat/dyapp `
 ```
 
 Скачайте SPDX-список зависимостей Cargo для Windows из того же релиза и проверьте его происхождение.
+Чтобы сверить контрольную сумму, подставьте `dyapp-0.0.1-windows.spdx.json`
+вместо имени ZIP в команды PowerShell выше.
 
 ```powershell
 gh release download v0.0.1 --repo abbat/dyapp --pattern 'dyapp-0.0.1-windows.spdx.json'

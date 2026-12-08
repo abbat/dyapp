@@ -107,6 +107,8 @@ gh attestation verify $zip --repo abbat/dyapp `
 ```
 
 Download the Windows Cargo dependency SBOM for the same tag and verify its provenance.
+To check its checksum, substitute `dyapp-0.0.1-windows.spdx.json` for the ZIP filename in
+the PowerShell commands above.
 
 ```powershell
 gh release download v0.0.1 --repo abbat/dyapp --pattern 'dyapp-0.0.1-windows.spdx.json'

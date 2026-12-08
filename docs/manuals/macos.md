@@ -115,6 +115,8 @@ gh attestation verify "$archive" --repo abbat/dyapp \
 CI has not tried the file on a fresh Mac.
 
 Fetch and verify the macOS Cargo dependency SBOM for the same tag.
+Run `shasum -a 256 dyapp-0.0.1-macos.spdx.json` after downloading it and compare
+the digest with the entry for that filename in `SHA256SUMS`.
 
 ```bash
 gh release download v0.0.1 --repo abbat/dyapp --pattern 'dyapp-0.0.1-macos.spdx.json'

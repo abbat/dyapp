@@ -193,6 +193,8 @@ library. The verifier allows embedded-framework search paths and does not infer
 stack canary or fortify coverage from individual C imports.
 
 Download the SPDX inventory of the IPA's Rust dependencies for the same tag and verify its provenance.
+Run `shasum -a 256 dyapp-0.0.1-ios.spdx.json` after downloading it and compare
+the digest with the entry for that filename in `SHA256SUMS`.
 
 ```bash
 gh release download v0.0.1 --repo abbat/dyapp --pattern 'dyapp-0.0.1-ios.spdx.json'

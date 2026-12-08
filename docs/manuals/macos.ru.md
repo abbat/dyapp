@@ -132,6 +132,8 @@ gh attestation verify "$archive" --repo abbat/dyapp \
 ```
 
 Скачайте SPDX-список зависимостей Cargo для macOS из того же релиза и проверьте его происхождение.
+После скачивания выполните `shasum -a 256 dyapp-0.0.1-macos.spdx.json`
+и сравните контрольную сумму с записью для этого файла в `SHA256SUMS`.
 
 ```bash
 gh release download v0.0.1 --repo abbat/dyapp --pattern 'dyapp-0.0.1-macos.spdx.json'
