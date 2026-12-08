@@ -69,10 +69,27 @@
 контрольные суммы и подтверждение происхождения сборки SLSA с подписью Sigstore
 ([цепочка поставки](../security/threat-model.md#supply-chain)).
 
+Скачайте `SHA256SUMS` из того же выпуска. Укажите в `version` номер версии без начальной
+буквы `v`. Пример проверяет пакет Debian. Для проверки архива или списка компонентов
+подставьте в `file` имя `dyappd-X.Y.Z-x86_64-linux-gnu.tar.gz` или `dyappd-X.Y.Z.spdx.json`
+с тем же номером версии. Для образа проверьте аттестацию с теми же условиями по
+сценарию выпуска и тегу.
+
 ```bash
-sha256sum -c SHA256SUMS
-gh attestation verify dyappd_X.Y.Z_amd64.deb --repo abbat/dyapp
-gh attestation verify oci://ghcr.io/abbat/dyappd:X.Y.Z --repo abbat/dyapp
+version=X.Y.Z
+file="dyappd_${version}_amd64.deb"
+awk -v file="$file" '$2 == file { print; count++ } END { exit (count != 1) }' SHA256SUMS > "$file.sha256" &&
+    sha256sum -c "$file.sha256" &&
+    gh attestation verify "$file" --repo abbat/dyapp \
+        --signer-workflow abbat/dyapp/.github/workflows/release.yml \
+        --source-ref "refs/tags/v$version"
+```
+
+```bash
+version=X.Y.Z
+gh attestation verify "oci://ghcr.io/abbat/dyappd:$version" --repo abbat/dyapp \
+    --signer-workflow abbat/dyapp/.github/workflows/release.yml \
+    --source-ref "refs/tags/v$version"
 ```
 
 Выпусков пока нет. До тех пор, или чтобы проверить выпуск, соберите пакет или образ сами из

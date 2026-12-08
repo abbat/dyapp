@@ -68,10 +68,27 @@ Releases of `abbat/dyapp`, and the image as `ghcr.io/abbat/dyappd:X.Y.Z`
 Sigstore-signed SLSA build provenance attestation; check it before installing
 ([supply chain](../security/threat-model.md#supply-chain)):
 
+For a downloaded file, use `SHA256SUMS` from the same release. Set `version` to the release
+version without the leading `v`. The example checks the Debian package. To check the
+tarball or SBOM, set `file` to `dyappd-X.Y.Z-x86_64-linux-gnu.tar.gz` or
+`dyappd-X.Y.Z.spdx.json`, with the same version. For the image, verify its attestation
+with the same workflow and tag filters.
+
 ```bash
-sha256sum -c SHA256SUMS
-gh attestation verify dyappd_X.Y.Z_amd64.deb --repo abbat/dyapp
-gh attestation verify oci://ghcr.io/abbat/dyappd:X.Y.Z --repo abbat/dyapp
+version=X.Y.Z
+file="dyappd_${version}_amd64.deb"
+awk -v file="$file" '$2 == file { print; count++ } END { exit (count != 1) }' SHA256SUMS > "$file.sha256" &&
+    sha256sum -c "$file.sha256" &&
+    gh attestation verify "$file" --repo abbat/dyapp \
+        --signer-workflow abbat/dyapp/.github/workflows/release.yml \
+        --source-ref "refs/tags/v$version"
+```
+
+```bash
+version=X.Y.Z
+gh attestation verify "oci://ghcr.io/abbat/dyappd:$version" --repo abbat/dyapp \
+    --signer-workflow abbat/dyapp/.github/workflows/release.yml \
+    --source-ref "refs/tags/v$version"
 ```
 
 No release is published yet. Until then, or to check a release, build the package or the image
