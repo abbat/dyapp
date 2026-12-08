@@ -137,7 +137,9 @@ def sticker_exchange(
             [*file, f"--ui-test-step=peer:sticker-answer:{sender[1]}"],
             sender[0],
             timeout=180,
-            launcher=["dbus-run-session", "--"],
+            launcher=["dbus-run-session", "--"]
+            if sys.platform == "linux"
+            else (),
         )
         case(
             "peers-sticker-save-reply",

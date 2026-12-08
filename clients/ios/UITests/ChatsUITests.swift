@@ -322,8 +322,12 @@ extension ChatsUITests {
     }
 
     func publishProfile(_ app: XCUIApplication) {
-        if !app.descendants(matching: .any)["profile-field-gender"].waitForExistence(timeout: 10) {
-            reveal(app.buttons["profile-edit"], in: app, timeout: 30).tap()
+        // First-run network setup opens the profile itself. Its first control appears
+        // ahead of the lazy field rows, which may be outside the initial viewport.
+        let profile = app.buttons["profile-photo-add"]
+        guard profile.waitForExistence(timeout: 30) else {
+            XCTFail("Network setup did not open the profile editor: \(app.debugDescription)")
+            return
         }
         let month = app.textFields["profile-birth-month"]
         revealEditable(month, in: app)

@@ -424,7 +424,7 @@ newer node does not stop an older one. Changes take effect on restart
 
 At startup the node refuses to run as root, checks addresses, roles and limits against the
 ranges below, creates missing directories and checks that each is writable. Commands other
-than `keygen` must run as the owner of `storage.dir` (`sudo -u dyappd dyappd ...`).
+than `keygen` must run on Unix as the owner of `storage.dir` (`sudo -u dyappd dyappd ...`).
 
 ### Addresses and roles
 

@@ -292,10 +292,15 @@ class IosEvidence(unittest.TestCase):
     def test_shards_preserve_the_isolated_chat_case(self) -> None:
         chats = "DYAppUITests/ChatsUITests"
         incoming = APPLE.IOS_ISOLATED_TESTS["incoming-profile-view"]
+        altered = (
+            "DYAppUITests/LaunchTests/"
+            "testLinkOwnerRejectsAlteredInvitationBeforeConfirmation"
+        )
         with patch.dict(APPLE.os.environ, {"DYAPP_IOS_TEST_DEADLINE": "5000"}):
             with patch.dict(APPLE.os.environ, {"DYAPP_IOS_SHARD": "main"}):
                 selection, _ = APPLE.test_selection("ios", None)
                 self.assertIn(f"-skip-testing:{chats}", selection)
+                self.assertIn(f"-skip-testing:{altered}", selection)
                 self.assertIn(
                     "-skip-testing:DYAppUITests/ProfileUITests", selection
                 )
@@ -320,8 +325,11 @@ class IosEvidence(unittest.TestCase):
                 self.assertEqual(
                     selection,
                     [
-                        f"-only-testing:{chats}/{name}"
-                        for name in APPLE.IOS_CONVERSATION_TESTS
+                        *(
+                            f"-only-testing:{chats}/{name}"
+                            for name in APPLE.IOS_CONVERSATION_TESTS
+                        ),
+                        f"-only-testing:{altered}",
                     ],
                 )
             with patch.dict(APPLE.os.environ, {"DYAPP_IOS_SHARD": "chats"}):

@@ -331,6 +331,12 @@ fn forwarded_test_action(app: &AppHandle, args: &[String]) -> bool {
 #[cfg(not(target_os = "linux"))]
 #[expect(unreachable_pub, reason = "Retained module API visibility")]
 pub fn one_instance() -> tauri::plugin::TauriPlugin<tauri::Wry> {
+    #[cfg(feature = "ui-smoke")]
+    if std::env::args().any(|arg| arg == "--ui-test")
+        && crate::ui_test_step().starts_with("peer:sticker-answer:")
+    {
+        return tauri::plugin::Builder::<tauri::Wry>::new("isolated-sticker-sender").build();
+    }
     tauri_plugin_single_instance::init(|app, args, _| {
         #[cfg(all(feature = "ui-smoke", target_os = "macos"))]
         if forwarded_test_action(app, &args) {

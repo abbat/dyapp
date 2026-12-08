@@ -260,20 +260,6 @@ enum RustBridge {
         return PublishedProfileSnapshot(result)
     }
 
-    /// Call on the identity IO worker with the installed slot and peer from its receipt.
-    static func prepareLinkReview(for location: IdentityLocation, peerId: String) throws
-        -> ProfileAdoptionReview
-    {
-        let registry = try identityStore().registry
-        let credentials = keyStore(for: location).requiringExistingKey()
-        // Installation stores the device key. Initialize its local session and release
-        // the chat lease before the review reacquires it for existing-state admission.
-        _ = try registry.openChats(id: location.marker, expectedPeer: peerId, store: credentials)
-        return try MobileLinkRecovery(
-            registry: registry, id: location.marker, expectedPeer: peerId, store: credentials
-        ).prepare()
-    }
-
     static func searchRecovery(for candidate: IdentityCandidate, peerId: String) throws
         -> MobileSearchRecovery
     {
@@ -387,6 +373,27 @@ enum RustBridge {
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         try directory.setResourceValues(values)
+    }
+}
+
+extension RustBridge {
+    /// Call on the identity IO worker with the installed slot and peer from its receipt.
+    static func prepareLinkReview(for location: IdentityLocation, peerId: String) throws
+        -> ProfileAdoptionReview
+    {
+        try linkRecovery(for: location, peerId: peerId).prepare()
+    }
+
+    static func linkRecovery(for location: IdentityLocation, peerId: String) throws
+        -> MobileLinkRecovery
+    {
+        let registry = try identityStore().registry
+        let credentials = keyStore(for: location).requiringExistingKey()
+        // Installation stores the device key. Initialize its local session and release
+        // the chat lease before the review reacquires it for existing-state admission.
+        _ = try registry.openChats(id: location.marker, expectedPeer: peerId, store: credentials)
+        return MobileLinkRecovery(
+            registry: registry, id: location.marker, expectedPeer: peerId, store: credentials)
     }
 }
 

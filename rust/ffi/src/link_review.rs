@@ -106,6 +106,28 @@ impl MobileLinkRecovery {
     }
 }
 
+#[cfg(feature = "ios-ui-fixtures")]
+#[uniffi::export]
+impl MobileLinkRecovery {
+    /// Stage a late profile conflict after the receiver has joined through the real node.
+    ///
+    /// # Errors
+    /// Returns an error if the original link is unavailable, cannot finish, or cannot be restaged.
+    pub fn stage_ios_review_retry(&self) -> Result<(), LinkReviewError> {
+        let review = self.prepare()?;
+        let original = review.review.pending_link_state();
+        if !review.resume_link()? {
+            return Err(LinkReviewError::ReviewRequired);
+        }
+        let admitted = self.owner.open()?;
+        admitted
+            .session
+            .store()
+            .set_link_pending(original)
+            .map_err(failed)
+    }
+}
+
 /// Opaque original review, independent of the current UI selection and free of held credentials.
 #[derive(uniffi::Object)]
 pub struct ProfileAdoptionReview {

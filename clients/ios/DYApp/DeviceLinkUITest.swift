@@ -36,6 +36,8 @@
         guard ProcessInfo.processInfo.arguments.contains("--ui-test-link-divergent-draft"),
             case let .ready(candidate, peerId) = update.resolution
         else { return }
+        let recovery = try RustBridge.linkRecovery(for: candidate.location, peerId: peerId)
+        try recovery.stageIosReviewRetry()
         let store = try RustBridge.identityStore()
         try store.withIdentity(candidate.location, peerId: peerId) { dir, key in
             try saveProfileDraft(

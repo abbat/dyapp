@@ -657,6 +657,11 @@ option before selecting it.
 The paired-device approval fixture runs the other device's registry and node operations on a
 blocking worker. It releases the publication review's chat lease before reopening the session
 to publish. XCTest waits for the receiver's Check button to become ready after approval.
+The divergent-profile fixture completes enrollment through the node, then restages the
+original pending link and edits the local draft. The receiver is already on the published
+device list when the test exercises the private save and explicit resume. Release builds
+omit the fixture. The conversations shard runs the altered-invitation scenario to keep
+the main shard within its test budget.
 
 The iOS incoming-like peer fixture publishes a public name so the chat header and list can
 exercise the contact trust label attached to a public name.
@@ -1801,7 +1806,7 @@ stop acknowledgement fails without issuing another node command. PNG node acknow
 Cache-file baselines are captured before host submission so an early native consumer cannot erase
 the observation window. Actual JNI/offline execution of this retained path remains pending CI.
 
-## Linux sticker exchange
+## Native desktop sticker exchange
 
 The loopback two-client desktop scenario now includes real File/TAR import, selection in the
 saved-pack picker, typed received history and emoji/name fallback after individual-media expiry.
@@ -1812,12 +1817,13 @@ blob files to model completed expiry, without waiting for node maintenance or ch
 messages. The other client clicks Add pack while the sender process is stopped, verifies durable
 waiting, then saves the answer after the sender relaunches and sends from that pack. Both clients
 stay running during this exchange: the sender completes only after receiving the saved-pack reply,
-so a deferred response can retry through completed native mailbox passes. The sender uses a separate
-D-Bus session to avoid single-instance forwarding. Another restart verifies the reply and hidden
+so a deferred response can retry through completed native mailbox passes. Linux launches the sender
+in a separate D-Bus session. On macOS and Windows the UI-smoke sender bypasses single-instance
+registration so the recipient can launch alongside it. Another restart verifies the reply and hidden
 control-packet projection. Request/image controllers are
 awaited through DOM changes and deadlines; native node passes complete before the next check.
 The post-restart recovery deadline covers the selection circuit's 60-second cooldown.
-No fixed sleep or pixel coordinates are added. These native steps execute in Linux CI; prepared
+These steps execute in the native desktop CI suites; prepared
 WebKit runs with mocked IPC establish controller behavior only. Release size comes from CI
 artifacts, not a local native build.
 

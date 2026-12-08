@@ -29,6 +29,7 @@ use dyapp_p2p_net::proto;
 use prost::Message;
 use rusqlite::{Connection, OpenFlags};
 use std::io::IsTerminal;
+#[cfg(unix)]
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
@@ -183,6 +184,8 @@ fn parse_args() -> anyhow::Result<Option<Arguments>> {
 }
 
 fn configure_node(config: &mut NodeConfig, command: &[&str]) -> anyhow::Result<()> {
+    #[cfg(not(unix))]
+    let _ = command;
     config.resolve_secrets()?;
     config.validate()?;
     // Keeps the node key out of core dumps and away from ptrace by the user's other processes.
@@ -193,6 +196,7 @@ fn configure_node(config: &mut NodeConfig, command: &[&str]) -> anyhow::Result<(
     }
     dyapp_p2p_net::set_id_pow_bits(config.network.id_pow_bits);
     dyapp_p2p_net::set_distinct_groups(config.network.distinct_outbound_groups);
+    #[cfg(unix)]
     if command.first().is_some_and(|&c| c != "keygen") {
         let owner = std::fs::metadata(&config.storage.dir)?.uid();
         // SAFETY: geteuid has no preconditions.

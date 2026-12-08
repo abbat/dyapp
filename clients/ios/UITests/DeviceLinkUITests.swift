@@ -90,7 +90,21 @@ final class DeviceLinkUITests: XCTestCase {
         XCTAssertTrue(intro.label.contains(expectedIntro), app.debugDescription)
         if divergentDraft { guard acceptPublishedName(app, language: language) else { return } }
         let resumeReady = app.staticTexts["link-review-resume-ready"]
-        XCTAssertTrue(resumeReady.waitForExistence(timeout: 30), app.debugDescription)
+        let refused = app.staticTexts["link-review-refused"]
+        let error = app.staticTexts["link-review-error"]
+        let refresh = app.buttons["link-review-refresh"]
+        let reviewFinished = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in
+                resumeReady.exists || refused.exists || error.exists || refresh.exists
+            }, object: app)
+        guard XCTWaiter.wait(for: [reviewFinished], timeout: 30) == .completed,
+            resumeReady.exists
+        else {
+            XCTFail(
+                "The profile review did not allow resuming the original link: \(app.debugDescription)"
+            )
+            return
+        }
         let resume = reveal(app.buttons["link-review-resume"], in: app, fullyVisible: true)
         guard ready(resume) else { return }
         if divergentDraft {

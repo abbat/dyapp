@@ -292,14 +292,24 @@ extension ChatsUITests {
                 "\(language)-sending", app: app, element: status, locale: locale)
             status.tap()
             let russian =
-                "\u{421}\u{43E}\u{43E}\u{431}\u{449}\u{435}"
-                + "\u{43D}\u{438}\u{435} \u{43D}\u{435} "
-                + "\u{43E}\u{442}\u{43F}\u{440}\u{430}\u{432}\u{43B}\u{435}\u{43D}\u{43E}."
-            let label = language == "ru" ? russian : "Message was not sent."
+                "\u{41D}\u{435} \u{443}\u{434}\u{430}\u{43B}\u{43E}\u{441}\u{44C} "
+                + "\u{43E}\u{442}\u{43F}\u{440}\u{430}\u{432}\u{438}\u{442}\u{44C} "
+                + "\u{441}\u{43E}\u{43E}\u{431}\u{449}\u{435}\u{43D}\u{438}\u{435}. "
+                + "\u{41F}\u{440}\u{43E}\u{432}\u{435}\u{440}\u{44C}\u{442}\u{435} "
+                + "\u{43F}\u{43E}\u{434}\u{43A}\u{43B}\u{44E}\u{447}\u{435}\u{43D}\u{438}\u{435} "
+                + "\u{438} \u{43F}\u{43E}\u{43F}\u{440}\u{43E}\u{431}\u{443}\u{439}\u{442}\u{435} "
+                + "\u{435}\u{449}\u{451} \u{440}\u{430}\u{437}."
+            let label =
+                language == "ru"
+                ? russian
+                : "Could not send your message. Check your connection and try again."
             let failed = app.staticTexts.matching(identifier: "view-status").matching(
                 NSPredicate(format: "label == %@", label)
             ).firstMatch
-            XCTAssertTrue(failed.waitForExistence(timeout: 30))
+            guard failed.waitForExistence(timeout: 30) else {
+                XCTFail("Expected localized share failure: \(app.debugDescription)")
+                return
+            }
             reveal(failed, in: app, fullyVisible: true)
             attachShareState(
                 "\(language)-failed", app: app, element: failed, locale: locale)

@@ -221,7 +221,7 @@ extension LaunchTests {
     func verifyLanguageAfterRelaunch(
         _ app: XCUIApplication, pin: String, lockLabel: String, appearanceTitle: String
     ) {
-        assertLanguageLock(app, label: lockLabel)
+        guard assertLanguageLock(app, label: lockLabel) else { return }
         enterAppLockPIN(app, "lock-pin", pin)
         let unlock = reveal(app.buttons["lock-unlock"], in: app)
         guard ready(unlock) else { return }

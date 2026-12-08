@@ -4,8 +4,17 @@ extension ChatsUITests {
     func testSafetyCopyAndDeniedCameraKeepTheCurrentContactSheet() {
         let app = openLikedPeer(
             network: "--ui-test-unmetered-network", extra: ["--ui-test-camera-denied"])
-        reveal(app.buttons["view-like"], in: app).tap()
-        reveal(app.buttons["view-message-match"], in: app, timeout: 60).tap()
+        let like = reveal(app.buttons["view-like"], in: app, fullyVisible: true)
+        guard ready(like) else { return }
+        like.tap()
+        let message = app.buttons["view-message-match"]
+        guard message.waitForExistence(timeout: 60) else {
+            XCTFail("Liking back did not open a matched contact action: \(app.debugDescription)")
+            return
+        }
+        reveal(message, in: app, above: true, fullyVisible: true)
+        guard ready(message) else { return }
+        message.tap()
         menuItem(
             "chat-safety", label: "Compare safety number", opener: "chat-more", in: app
         ).tap()

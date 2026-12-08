@@ -239,12 +239,16 @@ let russianAppLocked =
     + "\u{437}\u{430}\u{431}\u{43b}\u{43e}\u{43a}\u{438}\u{440}\u{43e}\u{432}\u{430}\u{43d}\u{43e}"
 
 @MainActor
-func assertLanguageLock(_ app: XCUIApplication, label: String) {
+func assertLanguageLock(_ app: XCUIApplication, label: String) -> Bool {
     let lock = app.staticTexts["app-locked"]
     let localized = XCTNSPredicateExpectation(
         predicate: NSPredicate(format: "exists == true AND label == %@", label), object: lock)
-    XCTAssertEqual(XCTWaiter.wait(for: [localized], timeout: 30), .completed, app.debugDescription)
+    guard XCTWaiter.wait(for: [localized], timeout: 30) == .completed else {
+        XCTFail("Expected localized lock screen: \(app.debugDescription)")
+        return false
+    }
     XCTAssertFalse(app.buttons["settings-open"].exists)
+    return true
 }
 
 @MainActor

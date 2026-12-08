@@ -629,6 +629,11 @@ IOS_CONVERSATION_TESTS = (
     "testPeerRequestRepliesEditsClearsAndBlocks",
 )
 
+IOS_ALTERED_LINK_TEST = (
+    "DYAppUITests/LaunchTests/"
+    "testLinkOwnerRejectsAlteredInvitationBeforeConfirmation"
+)
+
 IOS_ISOLATED_TESTS = {
     "first-run-receive": (
         "DYAppUITests/LaunchTests/testFirstRunReceiveOpensNetworkSetup"
@@ -660,7 +665,10 @@ def test_selection(
         return [f"-only-testing:{search}"], deadline
     conversations = [f"{chats}/{name}" for name in IOS_CONVERSATION_TESTS]
     if shard == "conversations":
-        return [f"-only-testing:{name}" for name in conversations], deadline
+        return [
+            f"-only-testing:{name}"
+            for name in (*conversations, IOS_ALTERED_LINK_TEST)
+        ], deadline
     if shard == "chats":
         return [
             f"-only-testing:{chats}",
@@ -672,6 +680,7 @@ def test_selection(
     deadline = str(int(deadline) - 16 * 60)
     skipped = [f"-skip-testing:{test}" for test in IOS_ISOLATED_TESTS.values()]
     if shard == "main":
+        skipped.append(f"-skip-testing:{IOS_ALTERED_LINK_TEST}")
         skipped.extend(
             f"-skip-testing:{suite}"
             for suite in (chats, profile, search, "DYAppTests")
