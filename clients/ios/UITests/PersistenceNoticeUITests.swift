@@ -76,9 +76,30 @@
             guard ready(back) else { return false }
             back.tap()
             waitGone(back, in: app)
+            guard captureAppearanceSettings(app, language: language, locale: locale) else {
+                return false
+            }
             let rootBack = app.navigationBars.buttons.firstMatch
             guard ready(rootBack) else { return false }
             rootBack.tap()
+            return true
+        }
+
+        private func captureAppearanceSettings(
+            _ app: XCUIApplication, language: String, locale: String
+        ) -> Bool {
+            openSettingsCategory("settings-appearance", in: app)
+            let languageButton = reveal(
+                app.buttons["settings-language"], in: app, fullyVisible: true)
+            guard ready(languageButton) else { return false }
+            XCTAssertEqual(
+                languageButton.label, language == "ru" ? "\u{42f}\u{437}\u{44b}\u{43a}" : "Language"
+            )
+            let back = app.buttons["settings-category-back"]
+            guard ready(back) else { return false }
+            capture("settings-appearance-\(language)", control: back, app: app, locale: locale)
+            back.tap()
+            waitGone(back, in: app)
             return true
         }
 

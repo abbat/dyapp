@@ -103,6 +103,7 @@ class IosEvidence(unittest.TestCase):
                 "network-invalid-address",
                 "settings-hub",
                 "settings-account",
+                "settings-identities",
             ):
                 stem = f"{state}-en"
                 for kind, suffix, content in (
@@ -128,7 +129,7 @@ class IosEvidence(unittest.TestCase):
             )
             with (
                 patch.object(APPLE, "run"),
-                self.assertRaisesRegex(RuntimeError, "settings-identities-en"),
+                self.assertRaisesRegex(RuntimeError, "settings-appearance-en"),
             ):
                 APPLE.export_persistence_evidence(
                     reports, reports / "test.xcresult"

@@ -3257,9 +3257,9 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   on the Photos pane and measures each control again at capture, including the native Cancel
   button. The chats exporter requires all three PNG and geometry pairs per locale.
   The initial-setup journey opens Settings before entering the invalid address. Its EN/RU
-  attachments show the Settings hub, Account and the local identity inventory at the Dynamic
-  Type size reported by the app. The main exporter includes the three screenshot and geometry
-  pairs per locale in its provenance.
+  attachments show the Settings hub, Account, local identity inventory and Appearance with the
+  localized Language control. The main exporter requires all four screenshot and geometry pairs
+  per locale, with the Dynamic Type size reported by the app.
   The Profile shard exports its search recovery screenshots to `ios-screen-evidence-profile`.
   The search suite runs in its own shard under the same test deadline. The chats and
   conversations shards install the app on their booted simulator before XCTest.
