@@ -129,20 +129,42 @@ func connectLoopbackEditor(_ app: XCUIApplication) {
     guard ready(check) else { return }
     check.tap()
     let status = reveal(app.staticTexts["network-check-status"], in: app, readOnly: true)
-    let answered =
-        app.launchArguments.contains("(ru)")
-        ? "\u{421}\u{43E}\u{432}\u{43C}\u{435}\u{441}\u{442}\u{438}\u{43C}\u{44B}\u{439} \u{443}\u{437}\u{435}\u{43B} \u{43E}\u{442}\u{432}\u{435}\u{442}\u{438}\u{43B}."
-        : "A compatible node answered."
-
-    let completed = XCTNSPredicateExpectation(
-        predicate: NSPredicate(format: "label BEGINSWITH %@", answered), object: status)
-    guard XCTWaiter.wait(for: [completed], timeout: 30) == .completed else {
+    guard waitForLoopbackAnswer(app, status: status, check: check) else {
         XCTFail("Bootstrap check did not report a compatible node: \(app.debugDescription)")
         return
     }
     let next = reveal(app.buttons["network-continue"], in: app, fullyVisible: true)
     guard ready(next) else { return }
     next.tap()
+}
+
+@MainActor
+private func waitForLoopbackAnswer(
+    _ app: XCUIApplication, status: XCUIElement, check: XCUIElement
+) -> Bool {
+    let answered =
+        app.launchArguments.contains("(ru)")
+        ? "\u{421}\u{43E}\u{432}\u{43C}\u{435}\u{441}\u{442}\u{438}\u{43C}\u{44B}\u{439} \u{443}\u{437}\u{435}\u{43B} \u{43E}\u{442}\u{432}\u{435}\u{442}\u{438}\u{43B}."
+        : "A compatible node answered."
+    let unanswered =
+        app.launchArguments.contains("(ru)")
+        ? "\u{41D}\u{438} \u{43E}\u{434}\u{438}\u{43D} \u{441}\u{43E}\u{432}\u{43C}\u{435}\u{441}\u{442}\u{438}\u{43C}\u{44B}\u{439} \u{443}\u{437}\u{435}\u{43B} \u{43D}\u{435} \u{43E}\u{442}\u{432}\u{435}\u{442}\u{438}\u{43B}."
+        : "No compatible node answered."
+    let deadline = Date().addingTimeInterval(30)
+    for _ in 0..<6 {
+        let remaining = deadline.timeIntervalSinceNow
+        if remaining <= 0 { return false }
+        let completed = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in
+                status.label.hasPrefix(answered) || status.label.hasPrefix(unanswered)
+            }, object: status)
+        guard XCTWaiter.wait(for: [completed], timeout: remaining) == .completed else {
+            return false
+        }
+        if status.label.hasPrefix(answered) { return true }
+        check.tap()
+    }
+    return false
 }
 
 @MainActor

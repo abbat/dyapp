@@ -1838,8 +1838,11 @@ waiting, then saves the answer after the sender relaunches and sends from that p
 stay running during this exchange: the sender completes only after receiving the saved-pack reply,
 so a deferred response can retry through completed native mailbox passes. Linux launches the sender
 in a separate D-Bus session. On macOS and Windows the UI-smoke sticker answer and link-wait
-processes bypass single-instance registration so a second client can launch alongside them. Another restart verifies the reply and hidden
-control-packet projection. Request/image controllers are
+processes bypass single-instance registration so a second client can launch alongside them. On
+Windows both processes also receive test-only WebView2 switches that disable background timer,
+occluded-window and renderer throttling, keeping their deadlines active while the windows overlap.
+Another
+restart verifies the reply and hidden control-packet projection. Request/image controllers are
 awaited through DOM changes and deadlines; native node passes complete before the next check.
 The post-restart recovery deadline covers the selection circuit's 60-second cooldown.
 The desktop accessibility width audit uses the configured minimum height so a narrow
@@ -2400,8 +2403,10 @@ mark in the row and the open chat, that a pass with no new mail removes it from 
 sends presence and that a hidden window does not; the two-client steps make a match, check the
 hourly throttle and wait for the mark on the other client. A later pair of steps sends 102 texts
 to the stopped client in four runs of up to 60 seconds each. It verifies all 102 texts in the
-sender's history before starting the recipient, then checks the recipient's history after each
-mail pass. The recipient's failure deadline resets whenever more texts arrive. Store tests cover
+sender's history before starting the recipient. The final sender run first completes a mail pass
+to retry any queued writes without drafting duplicates, then checks the recipient's history
+after each mail pass. The recipient's failure deadline resets whenever more texts arrive. Store
+tests cover
 persistence
 across restart
 and ignore receipts for a superseded message generation. The forwarded-text smoke checks a
@@ -3272,7 +3277,9 @@ failure messages in the CI log.
   Shared native unit tests first discover the local node's Peer ID, then check a pinned address:
   the active file must be absent before Activate and contain that address afterward. iOS
   UI tests show Continue disabled before Check, enabled after the local node answers, and
-  open the profile editor after explicit activation.
+  open the profile editor after explicit activation. The shared loopback editor retries an
+  explicitly completed unreachable check within the original 30-second deadline instead of
+  waiting idle after the native attempt has already failed.
   The failure cases use `127.0.0.1:33446` as a closed loopback endpoint, alongside malformed,
   repeated and invalid-pin rows. They assert the row order and keep Continue disabled when no
   compatible node answered.

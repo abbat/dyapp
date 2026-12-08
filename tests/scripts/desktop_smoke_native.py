@@ -127,6 +127,19 @@ def isolated_peer_launcher() -> Sequence[str]:
     return ["dbus-run-session", "--"] if sys.platform == "linux" else ()
 
 
+def sticker_peer_environment() -> Mapping[str, str]:
+    """Keep overlapping WebView2 renderers and test deadlines active."""
+    if sys.platform != "win32":
+        return {}
+    return {
+        "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS": (
+            "--disable-background-timer-throttling "
+            "--disable-backgrounding-occluded-windows "
+            "--disable-renderer-backgrounding"
+        )
+    }
+
+
 def sticker_exchange(
     case: dc.CaseRunner,
     sender: tuple[str | Path, str],
@@ -142,12 +155,14 @@ def sticker_exchange(
             sender[0],
             timeout=180,
             launcher=isolated_peer_launcher(),
+            extra_env=sticker_peer_environment(),
         )
         case(
             "peers-sticker-save-reply",
             [*file, f"--ui-test-step=peer:sticker-save-reply:{recipient[1]}"],
             recipient[0],
             timeout=180,
+            extra_env=sticker_peer_environment(),
         )
         answer.result()
 

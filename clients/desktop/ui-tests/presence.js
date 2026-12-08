@@ -186,6 +186,7 @@ const presenceSteps = {
     }
   },
   'flood-sent': async (peer) => {
+    await appBindings.invoke('receive_mail');
     const missing = await missingFloodTexts(peer);
     if (missing.length) {
       throw new Error(
