@@ -116,9 +116,10 @@ impl MobileLinkRecovery {
     pub fn stage_ios_review_retry(&self) -> Result<(), LinkReviewError> {
         let review = self.prepare()?;
         let original = review.review.pending_link_state();
-        if !review.resume_link()? {
-            return Err(LinkReviewError::ReviewRequired);
-        }
+        review
+            .resume_link()?
+            .then_some(())
+            .ok_or(LinkReviewError::ReviewRequired)?;
         let admitted = self.owner.open()?;
         admitted
             .session

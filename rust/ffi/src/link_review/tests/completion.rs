@@ -83,6 +83,17 @@ fn common_resume_completes_the_original_slot_and_idle_retry_does_not_connect() {
     }
 }
 
+#[cfg(feature = "ios-ui-fixtures")]
+#[test]
+fn ios_retry_fixture_completes_then_restages_the_exact_link() {
+    let f = Fixture::new(MobileSlotLayout::Ios);
+    let review = confirmed(&f, LinkReviewSource::Remote);
+    let pending = f.store().link_pending().unwrap();
+    f.worker.stage_ios_review_retry().unwrap();
+    assert_eq!(f.store().link_pending().unwrap(), pending);
+    check_original_packages(&f, &review);
+}
+
 #[test]
 fn refused_fallback_retains_pending_and_retries_the_exact_saved_record() {
     let f = Fixture::new(MobileSlotLayout::Android);

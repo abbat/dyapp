@@ -64,6 +64,10 @@ class NativeSmoke(Protocol):
         """Verify forwarding between two open conversations."""
         ...
 
+    def isolated_peer_launcher(self) -> Sequence[str]:
+        """Use a separate session bus on Linux."""
+        ...
+
     def sticker_exchange(
         self,
         case: CaseRunner,

@@ -203,7 +203,7 @@ class DesktopSmoke:
                     [*file, f"--ui-test-step=link-wait:{seed}"],
                     fresh,
                     timeout=180,
-                    launcher=["dbus-run-session", "--"],
+                    launcher=native.isolated_peer_launcher(),
                 )
                 code = ""
                 while not code and not joined.done():

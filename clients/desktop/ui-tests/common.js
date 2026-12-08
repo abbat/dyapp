@@ -210,8 +210,12 @@ const audit = (() => {
   };
   const auditViewport = async (problems, scrollLeft, scrollTop) => {
     const root = document.documentElement;
-    const [window0] = await invokeTest('ui_test_window', { set: null });
-    await smoke.resizeWindow({ ...window0, width: Math.round(440 * devicePixelRatio) });
+    const [window0, , { minSize }] = await invokeTest('ui_test_window', { set: null });
+    await smoke.resizeWindow({
+      ...window0,
+      width: Math.round(440 * devicePixelRatio),
+      height: minSize[1],
+    });
     await frames();
     const overflow = root.scrollWidth - root.clientWidth;
     const wide = [...document.querySelectorAll('body *')]

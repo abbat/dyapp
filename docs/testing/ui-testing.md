@@ -1834,11 +1834,14 @@ messages. The other client clicks Add pack while the sender process is stopped, 
 waiting, then saves the answer after the sender relaunches and sends from that pack. Both clients
 stay running during this exchange: the sender completes only after receiving the saved-pack reply,
 so a deferred response can retry through completed native mailbox passes. Linux launches the sender
-in a separate D-Bus session. On macOS and Windows the UI-smoke sender bypasses single-instance
-registration so the recipient can launch alongside it. Another restart verifies the reply and hidden
+in a separate D-Bus session. On macOS and Windows the UI-smoke sticker answer and link-wait
+processes bypass single-instance registration so a second client can launch alongside them. Another restart verifies the reply and hidden
 control-packet projection. Request/image controllers are
 awaited through DOM changes and deadlines; native node passes complete before the next check.
 The post-restart recovery deadline covers the selection circuit's 60-second cooldown.
+The desktop accessibility width audit uses the configured minimum height so a narrow
+window can fit the current display. The Android signed readback assertion waits for the
+activity keyboard to close before scrolling the result into view.
 These steps execute in the native desktop CI suites; prepared
 WebKit runs with mocked IPC establish controller behavior only. Release size comes from CI
 artifacts, not a local native build.

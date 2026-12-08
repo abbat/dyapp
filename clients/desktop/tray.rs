@@ -333,9 +333,11 @@ fn forwarded_test_action(app: &AppHandle, args: &[String]) -> bool {
 pub fn one_instance() -> tauri::plugin::TauriPlugin<tauri::Wry> {
     #[cfg(feature = "ui-smoke")]
     if std::env::args().any(|arg| arg == "--ui-test")
-        && crate::ui_test_step().starts_with("peer:sticker-answer:")
+        && ["peer:sticker-answer:", "link-wait:"]
+            .iter()
+            .any(|prefix| crate::ui_test_step().starts_with(prefix))
     {
-        return tauri::plugin::Builder::<tauri::Wry>::new("isolated-sticker-sender").build();
+        return tauri::plugin::Builder::<tauri::Wry>::new("isolated-smoke-peer").build();
     }
     tauri_plugin_single_instance::init(|app, args, _| {
         #[cfg(all(feature = "ui-smoke", target_os = "macos"))]

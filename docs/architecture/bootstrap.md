@@ -719,11 +719,13 @@ each file, so scheduled checkpoints and incremental vacuum share a bounded I/O b
 - One SQLite file per data type: `profiles.db`, `profiles-idx.db` (disposable, rebuilt),
   `messages.db` (messages and signals), `deny.db` for the operator's deny list. No transaction spans two stores.
 - Media blobs are files, never database rows: `<media dir>/aa/bb/<hash>`, written to a temporary
-  file, fsync'd and renamed; the name is the SHA-256 of the data. After rename, the parent and any
-  newly created ancestors through the nearest existing directory are fsync'd before blob metadata
-  commits. On Unix a missing file found during reopen has its `size`/`cost` cleared so usage drops
-  and the next keep requests reupload; non-Unix media writes fail closed because directory sync is
-  not implemented ([Storage](#storage)).
+  file, flushed and renamed. The name is the SHA-256 of the data. On Unix, the write flushes
+  the containing directory and newly created ancestors through the nearest existing directory
+  before the blob metadata commits. On Windows, the same-directory replacement uses
+  [MoveFileExW with write-through](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw)
+  after flushing and closing the file. The Windows operation does not guarantee persistence
+  of all newly created ancestors after power loss. On reopen, missing files have their
+  `size`/`cost` cleared so usage drops and the next keep requests reupload ([Storage](#storage)).
 - No routine full `VACUUM`: stores use `auto_vacuum = INCREMENTAL` with `incremental_vacuum(N)`,
   a bounded WAL (`journal_size_limit`, regular checkpoints) and `PRAGMA optimize`, on one
   schedule for all stores with a page budget per run (implemented, [Storage](#storage)). There

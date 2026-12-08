@@ -123,6 +123,10 @@ def forward_exchange(
         )
 
 
+def isolated_peer_launcher() -> Sequence[str]:
+    return ["dbus-run-session", "--"] if sys.platform == "linux" else ()
+
+
 def sticker_exchange(
     case: dc.CaseRunner,
     sender: tuple[str | Path, str],
@@ -137,9 +141,7 @@ def sticker_exchange(
             [*file, f"--ui-test-step=peer:sticker-answer:{sender[1]}"],
             sender[0],
             timeout=180,
-            launcher=["dbus-run-session", "--"]
-            if sys.platform == "linux"
-            else (),
+            launcher=isolated_peer_launcher(),
         )
         case(
             "peers-sticker-save-reply",
@@ -453,7 +455,7 @@ def check_profile_readback(
     database = storage / "profiles" / slot / "client.db"
     if not database.is_file():
         raise RuntimeError("published profile database missing locally")
-    with sqlite3.connect(database) as db:
+    with contextlib.closing(sqlite3.connect(database)) as db:
         draft = db.execute(
             "SELECT `value` FROM `settings` WHERE `key` = ?",
             ("profile_draft",),
@@ -491,7 +493,7 @@ def forge_search_signature(node_storage: Path) -> None:
     indexes = sorted(node_storage.glob("profiles-idx*.db"))
     if len(indexes) != 1:
         raise RuntimeError(f"expected one search index, found {indexes}")
-    with sqlite3.connect(indexes[0], timeout=30) as db:
+    with contextlib.closing(sqlite3.connect(indexes[0], timeout=30)) as db, db:
         rows = db.execute("SELECT `key`, `record` FROM `record`").fetchall()
         if len(rows) != 1:
             raise RuntimeError(f"expected one indexed record, got {len(rows)}")

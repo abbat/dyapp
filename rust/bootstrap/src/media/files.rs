@@ -26,11 +26,57 @@ pub(super) fn sync_directory(path: &Path) -> Result<()> {
             .map_err(storage_error)?;
         Ok(())
     }
-    #[cfg(not(unix))]
+    #[cfg(windows)]
+    {
+        // The publish step uses a write-through rename. Reopen reconciles missing files.
+        let _ = path;
+        Ok(())
+    }
+    #[cfg(not(any(unix, windows)))]
     {
         let _ = path;
         Err(storage_error("media directory sync is unsupported"))
     }
+}
+
+#[cfg(windows)]
+fn publish_file(temp: &Path, path: &Path) -> io::Result<()> {
+    use std::os::windows::ffi::OsStrExt as _;
+    use windows_sys::Win32::Storage::FileSystem::{
+        MoveFileExW, MOVEFILE_REPLACE_EXISTING, MOVEFILE_WRITE_THROUGH,
+    };
+    let parent = path
+        .parent()
+        .ok_or(io::ErrorKind::InvalidInput)?
+        .canonicalize()?;
+    let wide = |name: &Path| -> io::Result<Vec<u16>> {
+        let name = name.file_name().ok_or(io::ErrorKind::InvalidInput)?;
+        Ok(parent
+            .join(name)
+            .as_os_str()
+            .encode_wide()
+            .chain([0])
+            .collect())
+    };
+    let temp = wide(temp)?;
+    let path = wide(path)?;
+    // SAFETY: Both UTF-16 paths are terminated and held through the synchronous call.
+    if unsafe {
+        MoveFileExW(
+            temp.as_ptr(),
+            path.as_ptr(),
+            MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH,
+        )
+    } == 0
+    {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(())
+}
+
+#[cfg(not(windows))]
+fn publish_file(temp: &Path, path: &Path) -> io::Result<()> {
+    fs::rename(temp, path)
 }
 
 fn sync_created_directories(
@@ -66,9 +112,10 @@ pub(super) fn write_aside_with(
     fs::create_dir_all(dir).map_err(storage_error)?;
     let temp = dir.join(format!(".{}", uuid::Uuid::new_v4()));
     let mut file = fs::File::create(&temp).map_err(storage_error)?;
-    file.write_all(data)
-        .and_then(|()| file.sync_all())
-        .and_then(|()| fs::rename(&temp, path))
+    let written = file.write_all(data).and_then(|()| file.sync_all());
+    drop(file);
+    written
+        .and_then(|()| publish_file(&temp, path))
         .map_err(|error| {
             let _ = fs::remove_file(&temp);
             storage_error(error)
