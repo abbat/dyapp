@@ -164,7 +164,8 @@ attested packages and protected by the separate Pages trust boundary described b
 
 The manual dry-run builds and smoke-tests the release without production signing or publishing.
 It uploads the six SPDX files and their checksum list as `release-rehearsal-sboms`. A separate
-job verifies the checksums and publishes attestations for the SPDX files, their checksum list,
+job recomputes the checksum list from every downloaded SPDX file before it publishes
+attestations for the SPDX files, their checksum list,
 the Linux client packages and the Windows ZIP. It verifies those attestations against the release workflow,
 source ref and commit. The final human gate is the protected
 environment approval after all release checks.
