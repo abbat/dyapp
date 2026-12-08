@@ -438,6 +438,8 @@ def preflight(
         ).strip()
         if commit != tagged:
             raise ValueError("checkout does not match the release tag")
+    if run(["git", "status", "--porcelain=v1", "--untracked-files=no"]):
+        raise ValueError("release checkout has uncommitted tracked changes")
     versions = check_versions(root, tag)
     response = run(
         [

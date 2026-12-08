@@ -280,12 +280,13 @@ messaging,disclosure-of-information,accepted,Metadata is visible
             ]
 
             def run(args: Sequence[str]) -> bytes:
-                if args[0] == "git" and args[1] == "rev-parse":
-                    return COMMIT.encode()
-                if args[0] == "git" and args[1] == "tag":
-                    return TAG.encode()
-                if args[0] == "git" and args[1] == "log":
-                    return b"Large-Change: release fixture\n"
+                if args[0] == "git":
+                    return {
+                        "rev-parse": COMMIT.encode(),
+                        "status": b"",
+                        "tag": TAG.encode(),
+                        "log": b"Large-Change: release fixture\n",
+                    }[args[1]]
                 if args[:2] == ["gh", "api"]:
                     if "/runs/42/artifacts?name=" in args[2]:
                         name = args[2].rsplit("=", 1)[1]
@@ -361,6 +362,19 @@ messaging,disclosure-of-information,accepted,Metadata is visible
                 ValueError, "tag has not been created"
             ):
                 CHECKLIST.preflight(TAG, root, untagged)
+
+    def test_candidate_rejects_uncommitted_manifest_before_remote_checks(
+        self,
+    ) -> None:
+        def run(args: Sequence[str]) -> bytes:
+            if args[:2] == ["git", "rev-parse"]:
+                return COMMIT.encode()
+            if args[:2] == ["git", "status"]:
+                return b" M Cargo.toml\n"
+            raise AssertionError(args)
+
+        with self.assertRaisesRegex(ValueError, "uncommitted tracked changes"):
+            CHECKLIST.preflight(TAG, run=run, candidate=True)
 
     def test_report_names_the_approval_items(self) -> None:
         report = {

@@ -119,7 +119,8 @@ requires a published tag and matching checkout.
 
 ### Release candidate and tag checks
 
-Before creating the release tag, check out the candidate commit and run
+Before creating the release tag, check out the candidate commit with no staged or unstaged
+changes to tracked files and run
 `python3 tools/scripts/release-checklist.py candidate v0.0.1` with GitHub CLI authentication.
 It checks the required CI results and a successful manual `release.yml` run on that commit,
 and writes `build/release-candidate.json` and `.md`. Use the reported rehearsal's retained
