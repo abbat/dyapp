@@ -2404,9 +2404,9 @@ mark in the row and the open chat, that a pass with no new mail removes it from 
 sends presence and that a hidden window does not; the two-client steps make a match, check the
 hourly throttle and wait for the mark on the other client. A later pair of steps sends 102 texts
 to the stopped client in four runs of up to 60 seconds each. It verifies all 102 texts in the
-sender's history before starting the recipient. The final sender run first completes a mail pass
-to retry any queued writes without drafting duplicates, then checks the recipient's history
-after each mail pass. The recipient's failure deadline resets whenever more texts arrive. Store
+sender's history and requires node acceptance or a device receipt for each before starting the
+recipient. Mail passes retry queued writes without drafting duplicates. Sender and recipient each
+refresh the deadline when more texts reach the required state. Store
 tests cover
 persistence
 across restart

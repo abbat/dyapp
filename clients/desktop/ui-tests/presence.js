@@ -186,11 +186,30 @@ const presenceSteps = {
     }
   },
   'flood-sent': async (peer) => {
-    await appBindings.invoke('receive_mail');
-    const missing = await missingFloodTexts(peer);
-    if (missing.length) {
+    const undelivered = async () => {
+      const { messages } = await appBindings.invoke('chat_history', { peerId: peer });
+      const accepted = new Set(
+        messages
+          .filter(({ delivery }) => delivery === 'nodeAccepted' || delivery === 'deviceReceived')
+          .map(({ text }) => text),
+      );
+      return floodSeries.filter((text) => !accepted.has(text));
+    };
+    let pending = await undelivered();
+    let deadline = performance.now() + 30_000;
+    while (pending.length && performance.now() < deadline) {
+      try {
+        await appBindings.invoke('receive_mail');
+      } catch (error) {
+        if (String(error) !== 'node replied NotFound') throw error;
+      }
+      const current = await undelivered();
+      if (current.length < pending.length) deadline = performance.now() + 30_000;
+      pending = current;
+    }
+    if (pending.length) {
       throw new Error(
-        `sender history is missing ${missing.length} texts, starting with ${missing[0]}`,
+        `node acceptance pending for ${pending.length} texts, starting with ${pending[0]}`,
       );
     }
   },
