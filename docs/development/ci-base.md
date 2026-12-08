@@ -37,7 +37,8 @@ manifest. Put that copy outside another Cargo workspace (for example `/build/`),
 and ensure the image's Cargo registry sources are readable by the build user.
 The Apple matrix builds the same commit on two fresh macos-15 runners per platform with the
 native release producer and no compiler cache. It compares SHA-256 for the macOS universal ZIP,
-iOS unsigned IPA, and iOS Rust static archive. A changed ZIP or IPA report lists the members
+iOS unsigned IPA, and iOS Rust static archive. Both replicas must provide nonempty artifacts.
+A changed ZIP or IPA report lists the members
 whose contents differ. The packager sorts members and fixes ZIP timestamps, and macOS ad-hoc
 signing disables the signing timestamp. Build logs and Xcode versions are retained per runner.
 The Apple workflows also retain `core-build.log` if iOS Rust or Swift binding preparation fails

@@ -9,6 +9,9 @@ from pathlib import Path
 
 def digest(path: Path) -> str:
     with path.open("rb") as stream:
+        if not stream.read(1):
+            raise ValueError(f"Empty release artifact: {path}")
+        stream.seek(0)
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
@@ -59,7 +62,7 @@ def main() -> int:
     )
     try:
         report = {name: compare(first / name, second / name) for name in files}
-    except (OSError, zipfile.BadZipFile) as error:
+    except (OSError, ValueError, zipfile.BadZipFile) as error:
         print(json.dumps({"error": str(error)}))
         return 1
     print(json.dumps(report, indent=2))

@@ -144,6 +144,10 @@ class ApplePackages(unittest.TestCase):
             report = release.compare(first, second)
             self.assertFalse(report["identical"])
             self.assertIn(entry, report["changed_members"])
+            for path in (first, second):
+                path.write_bytes(b"")
+            with self.assertRaisesRegex(ValueError, "Empty release artifact"):
+                release.compare(first, second)
 
     def test_ios_ipa_hardening(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
