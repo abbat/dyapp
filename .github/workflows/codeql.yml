@@ -78,7 +78,9 @@ jobs:
 
           import android.util.Log
 
+          /** Fixture for the isolated CodeQL validation run. */
           class CodeQLSeeded {
+              /** Supplies a logging sample to the sensitive-log query. */
               fun record() {
                   val password = "seeded-not-a-real-secret"
                   Log.d("DYApp", "Password changed to $password")

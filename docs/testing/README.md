@@ -341,6 +341,7 @@ pipeline). In short:
 - codeql, security (cargo audit + SBOM) and python lint are separate workflows. A manual CodeQL
   dispatch with `seeded=true` validates Kotlin and Swift findings against isolated uncommitted
   vulnerable inputs, then checks their query IDs and paths in the generated SARIF.
+  The Kotlin fixture follows the normal Detekt rules during the traced build.
 - `release.yml` builds and tests `dyappd` with `make deb image`; a `vX.Y.Z` tag also publishes it
   with build provenance ([ADR 0020](../decisions/0020-dyappd-release-channels.md)).
 
