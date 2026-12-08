@@ -5,6 +5,8 @@ import unittest
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import yaml
+
 if TYPE_CHECKING:
     from ci_contracts import Job, JobPage, RunPage
 
@@ -50,6 +52,24 @@ def native_run(*changes: "Job") -> "list[Job]":
 
 
 class Verdict(unittest.TestCase):
+    def test_tag_gate_covers_the_workflow_matrix(self) -> None:
+        workflow = SCRIPT.parents[2] / ".github/workflows/ci.yml"
+        jobs = yaml.safe_load(workflow.read_text())["jobs"]
+        expected = {jobs["ios-build"]["name"], jobs["apple-macos"]["name"]}
+        apple = jobs["apple"]
+        for entry in apple["strategy"]["matrix"]["include"]:
+            expected.add(
+                apple["name"].replace(
+                    "${{ matrix.suffix }}", entry.get("suffix", "")
+                )
+            )
+        android = jobs["docker-emulators"]
+        for entry in android["strategy"]["matrix"]["include"]:
+            expected.add(
+                android["name"].replace("${{ matrix.lane }}", entry["lane"])
+            )
+        self.assertEqual(WAIT.REQUIRED, expected)
+
     def test_all_native_jobs_green_pass_whatever_else_failed(self) -> None:
         run = native_run() + [job("core / mutants", "failure")]
         self.assertEqual(WAIT.verdict([("completed", run)]), "passed")
