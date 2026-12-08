@@ -1390,7 +1390,7 @@
   "shared.view.message": "Message",
   "shared.view.notFound": "No node returned this profile: it may be hidden or withdrawn.",
   "shared.view.pass": "Pass",
-  "shared.view.passFailed": "The pass was not saved.",
+  "shared.view.passFailed": "Could not save your choice. You can try again from this profile.",
   "shared.view.passed": "Passed. They are hidden from your search and Liked you, and they are not told.",
   "shared.view.photoFailed": "Could not load the full photo. Try again.",
   "shared.view.photoLoad": "Load full photo",

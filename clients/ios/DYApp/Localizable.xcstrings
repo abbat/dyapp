@@ -10134,13 +10134,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The pass was not saved."
+            "value": "Could not save your choice. You can try again from this profile."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пропуск не сохранён."
+            "value": "Не удалось сохранить ваш выбор. Попробуйте ещё раз на этой странице."
           }
         }
       }
