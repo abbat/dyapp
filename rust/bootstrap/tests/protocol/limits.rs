@@ -203,32 +203,9 @@ async fn linked_device_publications_share_the_owner_search_window() {
         _stopped: stopped,
     };
     let (address, running) = quota_node(config, Keypair::generate_ed25519(), clock).await;
-    let owner = Identity::try_generate().unwrap();
     let deadline = Duration::from_secs(10);
-    let mut first = tokio::time::timeout(
-        deadline,
-        chat::Person::device(&address, Identity::from_secret(&owner.secret()), 1),
-    )
-    .await
-    .expect("first device did not connect");
-    let mut second = tokio::time::timeout(deadline, chat::Person::device(&address, owner, 2))
-        .await
-        .expect("second device did not connect");
-    let mut devices = [
-        (first.mailbox(), first.device.certificate().clone()),
-        (second.mailbox(), second.device.certificate().clone()),
-    ];
-    devices.sort_by_key(|(mailbox, _)| *mailbox);
-    let profile = Profile {
-        version: 1,
-        devices: devices
-            .into_iter()
-            .map(|(_, certificate)| certificate)
-            .collect(),
-        pow_bits: 2,
-        pow_nonce: dyapp_profile::solve(&first.identity.public_key(), 2, 0, 100_000).unwrap(),
-        ..Profile::default()
-    };
+    let (mut first, mut second, profile) =
+        Box::pin(linked_search_devices(&address, deadline)).await;
     tokio::time::timeout(
         deadline,
         first.node.search_publish(profile.sign(&first.identity)),
@@ -258,6 +235,38 @@ async fn linked_device_publications_share_the_owner_search_window() {
         .unwrap();
 
     stop_quota_node(running, shutdown).await;
+}
+
+async fn linked_search_devices(
+    address: &Multiaddr,
+    deadline: Duration,
+) -> (chat::Person, chat::Person, Profile) {
+    let owner = Identity::try_generate().unwrap();
+    let first = tokio::time::timeout(
+        deadline,
+        chat::Person::device(address, Identity::from_secret(&owner.secret()), 1),
+    )
+    .await
+    .expect("first device did not connect");
+    let second = tokio::time::timeout(deadline, chat::Person::device(address, owner, 2))
+        .await
+        .expect("second device did not connect");
+    let mut devices = [
+        (first.mailbox(), first.device.certificate().clone()),
+        (second.mailbox(), second.device.certificate().clone()),
+    ];
+    devices.sort_by_key(|(mailbox, _)| *mailbox);
+    let profile = Profile {
+        version: 1,
+        devices: devices
+            .into_iter()
+            .map(|(_, certificate)| certificate)
+            .collect(),
+        pow_bits: 2,
+        pow_nonce: dyapp_profile::solve(&first.identity.public_key(), 2, 0, 100_000).unwrap(),
+        ..Profile::default()
+    };
+    (first, second, profile)
 }
 
 #[tokio::test]
