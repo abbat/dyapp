@@ -24,6 +24,13 @@ def executable(app: Path, target: str) -> Path:
     metadata = plistlib.loads((content / "Info.plist").read_bytes())
     if metadata.get("DTPlatformName") != PLATFORMS[target][0]:
         raise ValueError(f"{target}: wrong or missing build platform")
+    if target == "ios" and (
+        "UIFileSharingEnabled" in metadata
+        or "LSSupportsOpeningDocumentsInPlace" in metadata
+    ):
+        raise ValueError(
+            "iOS release bundles must omit the Debug Files-sharing keys"
+        )
     name = metadata.get("CFBundleExecutable")
     if not isinstance(name, str) or not name or name in {".", ".."}:
         raise ValueError("Missing executable basename")

@@ -82,6 +82,27 @@ class ApplePackages(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, cause):
                     CHECK.executable(app, "ios")
 
+    def test_ios_package_rejects_debug_file_sharing_keys(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            app, _ = app_fixture(root, "ios")
+            plist = app / "Info.plist"
+            metadata = plistlib.loads(plist.read_bytes())
+            output = root / "app.ipa"
+            for key in (
+                "UIFileSharingEnabled",
+                "LSSupportsOpeningDocumentsInPlace",
+            ):
+                with self.subTest(key=key):
+                    plist.write_bytes(
+                        plistlib.dumps(dict(metadata, **{key: True}))
+                    )
+                    with self.assertRaisesRegex(
+                        ValueError, "Debug Files-sharing"
+                    ):
+                        CHECK.package(app, "ios", output, {"arm64"})
+                    self.assertFalse(output.exists())
+
     def test_wrong_architecture_missing_binary_and_symlink_escape(
         self,
     ) -> None:

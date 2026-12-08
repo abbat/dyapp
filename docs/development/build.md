@@ -315,7 +315,8 @@ for v0.0.1.
 
 The conversations UI test stages its TAR fixtures in the app's `Documents` directory and
 selects them through the system document picker. The iOS app preprocesses its `Info.plist`
-to emit the two Boolean Files-sharing keys in Debug builds only.
+to emit the two Boolean Files-sharing keys in Debug builds only. The release packager
+rejects an iOS bundle if either key is present in its built `Info.plist`.
 
 ### Why
 
