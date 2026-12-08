@@ -9,7 +9,7 @@ struct ChatStickerRow: View {
     let sticker: ChatSticker
     @State private var frame: Image?
     @State private var manual = false
-    @State private var failed = false
+    @State private var loadNotice: LocalizedStringKey?
     @State private var confirming = false
     @State private var deleting = false
     @State private var deleteStatus: ChatStatus?
@@ -23,13 +23,13 @@ struct ChatStickerRow: View {
             Text(verbatim: "\(sticker.emoji) \(sticker.packName)")
                 .accessibilityIdentifier("msg-sticker")
             if frame == nil {
-                if failed {
-                    Text("stickerImage.failed").font(.caption)
+                if let loadNotice {
+                    Text(loadNotice).font(.caption)
                         .accessibilityIdentifier("msg-sticker-error")
                         .modifier(StickerEvidenceTextSize())
                 }
                 Button("stickerImage.load") {
-                    failed = false
+                    loadNotice = nil
                     manual = true
                 }
                 .disabled(manual)
@@ -93,11 +93,11 @@ struct ChatStickerRow: View {
                 width: pixels.width, height: pixels.height, pixels: pixels.pixels)
         {
             frame = image
-            failed = false
-        } else if manually {
-            failed = true
+            loadNotice = nil
         } else if case .success(.unavailable) = result {
-            failed = true
+            loadNotice = "stickerImage.unavailable"
+        } else if manually {
+            loadNotice = "stickerImage.failed"
         }
     }
 }

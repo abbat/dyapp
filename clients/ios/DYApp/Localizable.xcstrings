@@ -9569,6 +9569,22 @@
         }
       }
     },
+    "stickerImage.unavailable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This image is unavailable. Its emoji and pack name remain in the history."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Картинка недоступна. Emoji и название набора остаются в истории."
+          }
+        }
+      }
+    },
     "stickerPicker.noRecent": {
       "localizations": {
         "en": {

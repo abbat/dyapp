@@ -790,7 +790,7 @@
     "desktop.stickerImage.load": {"arguments": {}, "bindings": {"desktop": {"stickerImage.load": {}}, "apple": {"stickerImage.load": {}}}, "context": "Platform wording/context: desktop:stickerImage.load"},
     "desktop.stickerImage.loading": {"arguments": {}, "bindings": {"desktop": {"stickerImage.loading": {}}}, "context": "Platform wording/context: desktop:stickerImage.loading"},
     "desktop.stickerImage.tap": {"arguments": {}, "bindings": {"desktop": {"stickerImage.tap": {}}}, "context": "Platform wording/context: desktop:stickerImage.tap"},
-    "desktop.stickerImage.unavailable": {"arguments": {}, "bindings": {"desktop": {"stickerImage.unavailable": {}}}, "context": "Platform wording/context: desktop:stickerImage.unavailable"},
+    "desktop.stickerImage.unavailable": {"arguments": {}, "bindings": {"desktop": {"stickerImage.unavailable": {}}, "apple": {"stickerImage.unavailable": {}}}, "context": "Platform wording/context: desktop:stickerImage.unavailable"},
     "desktop.stickerPicker.empty": {"arguments": {}, "bindings": {"desktop": {"stickerPicker.empty": {}}}, "context": "Platform wording/context: desktop:stickerPicker.empty"},
     "desktop.stickerPicker.error": {"arguments": {}, "bindings": {"desktop": {"stickerPicker.error": {}}}, "context": "Platform wording/context: desktop:stickerPicker.error"},
     "desktop.stickerPicker.loading": {"arguments": {}, "bindings": {"desktop": {"stickerPicker.loading": {}}}, "context": "Platform wording/context: desktop:stickerPicker.loading"},
