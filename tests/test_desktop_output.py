@@ -51,12 +51,12 @@ class DesktopOutput(unittest.TestCase):
                         DYAPP_FIXTURE_BROKEN=broken,
                     ),
                 )
+                data = json.loads(
+                    (reports / "desktop-ui-results.json").read_text()
+                )
                 if broken == "0":
                     self.assertEqual(result.returncode, 0, result.stdout)
                     self.assertEqual(result.stdout, "OK desktop-smoke\n")
-                    data = json.loads(
-                        (reports / "desktop-ui-results.json").read_text()
-                    )
                     self.assertEqual(len(data), 10)
                     self.assertIn(
                         "unknown-step-rejected",
@@ -65,6 +65,10 @@ class DesktopOutput(unittest.TestCase):
                     self.assertTrue(all(case["passed"] for case in data))
                 else:
                     self.assertEqual(result.returncode, 1)
+                    self.assertEqual(data[-1]["case"], "hidden-ready-rejected")
+                    self.assertFalse(data[-1]["passed"])
+                    self.assertTrue(data[:-1])
+                    self.assertTrue(all(case["passed"] for case in data[:-1]))
                     self.assertIn("FAIL desktop-smoke:", result.stdout)
                     self.assertIn("failed-case-detail", result.stdout)
                     self.assertNotIn("passing-case-noise", result.stdout)

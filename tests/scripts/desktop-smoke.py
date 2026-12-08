@@ -112,6 +112,12 @@ class DesktopSmoke:
         found = match is not None and (match[1] is not None or not peer)
         marker_found = "UI_SMOKE_FAIL" in process.stdout if broken else found
         passed = process.returncode == int(broken) and marker_found
+        result: dc.CaseResult = {
+            "case": name,
+            "exit": process.returncode,
+            "passed": passed,
+        }
+        self.results.append(result)
         if not passed:
             raise RuntimeError(
                 f"UI suite failed: {arguments}, exit={process.returncode}\n"
@@ -119,11 +125,6 @@ class DesktopSmoke:
             )
         print(process.stdout, end="")
         print(process.stderr, end="", file=sys.stderr)
-        result: dc.CaseResult = {
-            "case": name,
-            "exit": process.returncode,
-            "passed": True,
-        }
         if name.startswith("video-"):
             metrics = re.search(
                 r"^UI_SMOKE_METRICS:video:(?:360p|720p):(\{[^\n]{1,500}\})$",
@@ -131,9 +132,9 @@ class DesktopSmoke:
                 re.M,
             )
             if not metrics:
+                result["passed"] = False
                 raise RuntimeError(f"{name} did not report bounded metrics")
             result["metrics"] = json.loads(metrics[1])
-        self.results.append(result)
         return match.group(1) if match else None
 
     def remove(
@@ -970,20 +971,21 @@ class DesktopSmoke:
                 self.window(profile)
             with tempfile.TemporaryDirectory(dir=self.reports) as profile:
                 self.single(profile)
-        if flows:
             with tempfile.TemporaryDirectory(dir=self.reports) as profile:
                 self.tray(profile)
-        (self.reports / "desktop-ui-results.json").write_text(
-            json.dumps(self.results, indent=2)
-        )
         if flows and "DYAPP_SMOKE_NODE" in os.environ:
             native.require_release_journeys(self.results)
         print(f"{len(self.results)} desktop UI cases passed")
 
 
 def smoke(executable: "str", flows: bool = True) -> None:
-    """Only fixture apps skip stateful identity/network flows."""
-    DesktopSmoke(executable).exercise(flows)
+    suite = DesktopSmoke(executable)
+    try:
+        suite.exercise(flows)
+    finally:
+        (suite.reports / "desktop-ui-results.json").write_text(
+            json.dumps(suite.results, indent=2)
+        )
 
 
 if __name__ == "__main__":

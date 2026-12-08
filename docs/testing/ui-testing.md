@@ -1311,7 +1311,9 @@ profile, including lanes without a separate node binary. A local own-profile car
 real safety UI, native QR and clipboard commands; it does not establish online search or peer
 authentication coverage. Geometry checks cover hidden status, visible status and QR preview.
 Unknown non-empty smoke steps fail explicitly; the runner checks that rejection separately.
-Linux, Windows and macOS CI retain `desktop-ui-results.json` with named case results alongside
+Linux, Windows and macOS CI retain `desktop-ui-results.json` with named case results
+even when the suite fails. It records completed cases and an unexpected exit or
+missing marker for the case that stopped the suite. CI uploads the report alongside
 the captured diagnostic output; a green job alone does not establish coverage of a named case.
 Native keyboard checks request native focus when inactive, then wait for actual document focus
 through the window focus event and a deadline;
