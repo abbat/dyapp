@@ -168,6 +168,10 @@ class NativeSmoke(Protocol):
         """Audit received views and retain source-bound native frames."""
         ...
 
+    def require_release_journeys(self, results: Sequence[CaseResult]) -> None:
+        """Require passing results for the desktop release journey map."""
+        ...
+
     def smoke_node(self, executable: Path) -> Path | None:
         """Resolve the required or adjacent smoke node."""
         ...

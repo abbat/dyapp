@@ -13,6 +13,29 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class DesktopNetworkFixtureTests(unittest.TestCase):
+    def test_native_results_must_include_the_required_peer_steps(self) -> None:
+        from desktop_smoke_native import require_release_journeys
+
+        document = (
+            "## Release journey test map\n\n"
+            "| Journey | Android | iOS | Desktop |\n"
+            "| --- | --- | --- | --- |\n"
+            "| Sample | | | `network-check` and `chat-open` |\n"
+            "| PIN | | | Excluded. Mobile only. |\n"
+        )
+        with self.assertRaisesRegex(RuntimeError, "chat-open"):
+            require_release_journeys(
+                [{"case": "network-check", "passed": True, "exit": 0}],
+                document,
+            )
+        require_release_journeys(
+            [
+                {"case": "network-check", "passed": True, "exit": 0},
+                {"case": "peers-chat-open", "passed": True, "exit": 0},
+            ],
+            document,
+        )
+
     def test_required_smoke_node_cannot_fall_back_to_offline(self) -> None:
         from desktop_smoke_native import smoke_node
 

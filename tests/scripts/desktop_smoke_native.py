@@ -634,6 +634,38 @@ def received_views(
     )
 
 
+def require_release_journeys(
+    results: Sequence[dc.CaseResult], document: str | None = None
+) -> None:
+    if document is None:
+        root = Path(__file__).resolve().parents[2]
+        document = (root / "docs/testing/ui-testing.md").read_text(
+            encoding="utf-8"
+        )
+    table = document.split("## Release journey test map\n\n", 1)[1]
+    desktop = (
+        row.rsplit("|", 2)[1]
+        for row in table.split("\n\n", 1)[0].splitlines()[2:]
+    )
+    required = {
+        step
+        for cell in desktop
+        for step in re.findall(r"`([a-z][a-z-]+)`", cell)
+    }
+    passed = {
+        row["case"] for row in results if row["passed"] and row["exit"] == 0
+    }
+    missing = sorted(
+        step
+        for step in required
+        if step not in passed and f"peers-{step}" not in passed
+    )
+    if missing:
+        raise RuntimeError(
+            f"Missing passed desktop release journeys: {', '.join(missing)}"
+        )
+
+
 def smoke_node(executable: Path) -> Path | None:
     configured = os.environ.get("DYAPP_SMOKE_NODE")
     if configured is not None:

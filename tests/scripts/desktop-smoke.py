@@ -976,6 +976,8 @@ class DesktopSmoke:
         (self.reports / "desktop-ui-results.json").write_text(
             json.dumps(self.results, indent=2)
         )
+        if flows and "DYAPP_SMOKE_NODE" in os.environ:
+            native.require_release_journeys(self.results)
         print(f"{len(self.results)} desktop UI cases passed")
 
 

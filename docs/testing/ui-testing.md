@@ -3027,7 +3027,7 @@ chat to report the change.
 | Forward a received message into a separate conversation | `NativeForwardUiTests.realShellForwardsReceivedTextAndNativeReceiverUsesTheForwarderAsSender` | `ChatsUITests.testForwardedTextAndPhotoReachAnIndependentChat` | `forward_exchange` runs `forward-send` and `forward-received` with three live identities |
 | Open a viewer’s profile from received views | `NativeReceivedViewsUiTests.incomingViewOpensTheExactPeerWhileSendingIsDisabled` | `ChatsUITests.testReceivedViewFromDistinctPeerWhileSendingDisabled` | `desktop-smoke.py` runs `profile-view-send` and `profile-view-receive` |
 | Open a profile shared in chat | `TwoPeerChatTests.aRequestOpensFromItsRowAndTheReplyReachesThePeer` | `ChatsUITests.testSharedProfileOpensFromItsCardAndSharesToAChat` | `desktop-smoke.py` runs `share-profile-send` and `share-profile-open` |
-| Save a received sticker pack and send a sticker back | `NativeStickerPackUiTests.receivedPackCanBeSavedAndResentFromThePicker` | `ChatsUITests.testReceivedStickerPackCanBeSavedAndSentBack` | `desktop-smoke.py` runs `sticker-send`, `sticker-request`, `sticker-answer` and `sticker-reply-seen` |
+| Save a received sticker pack and send a sticker back | `NativeStickerPackUiTests.receivedPackCanBeSavedAndResentFromThePicker` | `ChatsUITests.testReceivedStickerPackCanBeSavedAndSentBack` | `desktop-smoke.py` runs `sticker-send`, `sticker-request`, `sticker-answer`, `peers-sticker-save-reply` and `sticker-reply-seen` |
 
 `make quality` checks for missing or duplicate required journeys and verifies references to
 test methods and desktop smoke steps. Mobile-only journeys state a desktop exclusion. Use the [native suite reports](#native-ci-suites-ios-macos-windows)
@@ -3035,7 +3035,8 @@ to verify execution. macOS and Windows native CI build a test-only node from the
 set `DYAPP_SMOKE_NODE` to its executable. Linux sets the same variable to its adjacent node.
 The macOS test step has a 60-minute deadline, including its fixture build. The job leaves time
 for setup and diagnostic uploads outside that step.
-The harness waits for the node's TCP listening event for the configured loopback address, with a
+With a configured node, the runner fails after writing its result manifest if any required
+desktop step lacks a passing case. The harness waits for the node's TCP listening event for the configured loopback address, with a
 fresh deadline for each launch. It retains the process output for diagnosis.
 A missing configured node fails the run. The publication restart fixture waits for the
 committed cursor signal on all three platforms.
@@ -3098,7 +3099,7 @@ exclusion; desktop-only scenarios do not require reciprocal mobile rows.
 | Compare contact safety and change the verified mark | Missing | `ChatsUITests.testVerifiedMarkUpdatesChatListAndCanBeRemoved` | `safety-number` |
 | Show and acknowledge a verified contact's new device | Missing | `ChatsUITests.testRealDevicePublicationRaisesOneNoticeAndClearsTheMark` | Missing |
 | Link, list and revoke an additional signed device | `NativeLinkJourneyTests.confirmedOwnerTransfersPrivateStateAndReceiverCompletesEnrollment` | `DeviceLinkUITests.testReceiveInstallListsAndRevokesTheOtherDevice` | `link-send`; `link-disconnect` |
-| Save a received sticker pack and send a sticker back | `NativeStickerPackUiTests.receivedPackCanBeSavedAndResentFromThePicker` | `ChatsUITests.testReceivedStickerPackCanBeSavedAndSentBack` | `sticker-send`; `sticker-request`; `sticker-answer`; `sticker-reply-seen` |
+| Save a received sticker pack and send a sticker back | `NativeStickerPackUiTests.receivedPackCanBeSavedAndResentFromThePicker` | `ChatsUITests.testReceivedStickerPackCanBeSavedAndSentBack` | `sticker-send`; `sticker-request`; `sticker-answer`; `peers-sticker-save-reply`; `sticker-reply-seen` |
 | Browse and manage the saved sticker collection | `NativeSavedStickerCollectionTests.freshIdentityCanReadLocalPacksAndRejectedInputPreservesTheCollection` | Missing | `import`; `restart` |
 | Persist and clear the media cache budget | `NativeMediaCacheTests.actualClearRequiresConfirmationAndKeepsUnrelatedPrivateState` | `NativeMediaCacheTests.testConfirmedClearPreservesBudgetPrivateNoteAndFavorite` | Missing |
 | Navigate all settings categories independently of identity data | `SettingsHubTests.categoriesHideCollectionsAndRestoreShellOnBack` | `LaunchTests.testSettingsHubSeparatesEveryCategoryFromIdentityData` | `settings-english` |
