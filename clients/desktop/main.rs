@@ -757,7 +757,6 @@ async fn set_tray(
 ) -> tray::State {
     tray::set(&app, config_dir(&app).ok().as_deref(), prefs, labels)
 }
-
 const GENERATED_COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::generate_handler![
     identity_state,
     storage_options,
@@ -783,6 +782,7 @@ const GENERATED_COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = ta
     peer_photos::peer_photo_auto,
     photo_prepare::photo_picked_byte_limit,
     photo_prepare::photo_decode_plan,
+    photo_prepare::check_picked_image,
     profile_photos::add_profile_photo,
     profile_photos::remove_profile_photo,
     profile_photos::move_profile_photo,

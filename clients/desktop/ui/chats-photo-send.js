@@ -3,6 +3,7 @@ import { chatState } from './chat-state.js';
 import { chatSending, sendInChat } from './chats-ui.js';
 import { invoke } from './ipc.js';
 import { strings } from './locale.js';
+import { pickedBitmap } from './picked-bitmap.js';
 const controller = {};
 /** @type {Promise<void> | undefined} */
 controller.chatPhotoSent = undefined;
@@ -19,9 +20,7 @@ const chatPhotoInput = domById('chat-photo-input', HTMLInputElement);
  * @param {import('./ipc.js').Invoke} call
  */
 const photoPixels = async (file, purpose, call) => {
-  if (file.size > (await call('photo_picked_byte_limit'))) return Promise.reject('tooLarge');
-  const bitmap = await createImageBitmap(file).catch(() => null);
-  if (!bitmap) return Promise.reject('unsupported');
+  const bitmap = await pickedBitmap(file, call, 'photo');
   try {
     const { width, height } = await call('photo_decode_plan', {
       mime: file.type,

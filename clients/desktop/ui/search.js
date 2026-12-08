@@ -10,6 +10,7 @@ import { failureText, mergeSearchRows, summaryText } from './search-result-displ
 import { shortPeerId } from './peer-labels.js';
 import { loadPeerNames, controller as peerNamesController } from './peer-names.js';
 import { controller as peerPhotosController } from './peer-photos.js';
+import { pickedBitmap } from './picked-bitmap.js';
 import { placePicker, controller as placesController } from './places.js';
 import * as profileFieldsModule from './profile-fields.js';
 import { controller as savedProfilesController } from './saved-profiles.js';
@@ -639,11 +640,10 @@ controller.scanQrFile = async (file) => {
   if (!file || !found) return;
   if (!['image/png', 'image/jpeg'].includes(file.type)) return report('unsupported');
   if (file.size > 2 * 1024 * 1024) return report('tooLarge');
-  report('checking');
   let bitmap;
   try {
-    // A File source needs no blob: URL; the desktop CSP allows only self images.
-    bitmap = await createImageBitmap(file);
+    report('checking');
+    bitmap = await pickedBitmap(file, invoke, 'qr');
     if (!current()) return;
     if (!bitmap.width || !bitmap.height || bitmap.width * bitmap.height > 16_000_000) {
       return report('tooLarge');
@@ -651,8 +651,8 @@ controller.scanQrFile = async (file) => {
     const frame = qrFrame(bitmap, bitmap.width, bitmap.height);
     const result = await invoke('scan_contact_qr', { peerId: found.peerId, ...frame });
     report(result);
-  } catch (_) {
-    report(bitmap ? 'failed' : 'loadFailed');
+  } catch (error) {
+    report(error === 'tooLarge' ? 'tooLarge' : bitmap ? 'failed' : 'loadFailed');
   } finally {
     bitmap?.close();
   }

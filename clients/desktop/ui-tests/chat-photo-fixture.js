@@ -52,6 +52,7 @@
         return Promise.resolve(fixture.autoAllowed);
       },
       photo_picked_byte_limit: () => Promise.resolve(64 << 20),
+      check_picked_image: () => Promise.resolve(null),
       photo_decode_plan: ({ mime, width, height }) =>
         ['image/jpeg', 'image/png'].includes(mime)
           ? Promise.resolve({ width, height })

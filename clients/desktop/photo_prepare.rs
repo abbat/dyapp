@@ -53,6 +53,56 @@ pub(crate) fn photo_decode_plan(
     })
 }
 
+/// Admit the encoded frame before the WebView allocates decoded pixels.
+#[tauri::command]
+pub(crate) fn check_picked_image(request: tauri::ipc::Request<'_>) -> Result<(), String> {
+    let InvokeBody::Raw(bytes) = request.body() else {
+        return Err("unsupported".into());
+    };
+    let mime = header(request.headers(), "dyapp-image-type")?;
+    let purpose = header(request.headers(), "dyapp-image-use")?;
+    validate_picked_image(bytes, mime, purpose).map_err(|error| error.to_string())
+}
+
+fn validate_picked_image(
+    bytes: &[u8],
+    mime: &str,
+    purpose: &str,
+) -> Result<(), prepare::PrepareError> {
+    use prepare::PrepareError::{TooLarge, Unsupported};
+    let (max_bytes, max_pixels) = match purpose {
+        "qr" => (2 * 1024 * 1024, 16_000_000),
+        "photo" => (prepare::MAX_PICKED_BYTES, prepare::MAX_SOURCE_PIXELS),
+        _ => return Err(Unsupported),
+    };
+    if bytes.len() as u64 > max_bytes {
+        return Err(TooLarge);
+    }
+    let dimensions = match mime {
+        "image/png" => png_size(bytes),
+        "image/jpeg" => dyapp_client::photo::frame_size(bytes).ok(),
+        _ => None,
+    };
+    let (width, height) = dimensions.ok_or(Unsupported)?;
+    if width == 0 || height == 0 {
+        return Err(Unsupported);
+    }
+    if u64::from(width) * u64::from(height) > max_pixels {
+        return Err(TooLarge);
+    }
+    Ok(())
+}
+
+fn png_size(bytes: &[u8]) -> Option<(u32, u32)> {
+    let header = bytes.get(..33)?;
+    if !header.starts_with(b"\x89PNG\r\n\x1a\n\0\0\0\x0dIHDR") {
+        return None;
+    }
+    let width = u32::from_be_bytes(header[16..20].try_into().ok()?);
+    let height = u32::from_be_bytes(header[20..24].try_into().ok()?);
+    Some((width, height))
+}
+
 /// A header the page sets on a raw photo request; a missing one is `unsupported`.
 pub(crate) fn header<'a>(headers: &'a HeaderMap, name: &str) -> Result<&'a str, String> {
     headers
@@ -97,6 +147,29 @@ pub(crate) fn prepared(
 mod tests {
     use super::{photo_decode_plan, pixels, prepared, HeaderMap, InvokeBody, PhotoPurpose, Plan};
     use dyapp_client::photo::prepare::Purpose;
+
+    #[test]
+    fn picked_images_check_geometry_before_decode() {
+        use super::{prepare::PrepareError, validate_picked_image};
+
+        let mut png = [0; 33];
+        png[..16].copy_from_slice(b"\x89PNG\r\n\x1a\n\0\0\0\x0dIHDR");
+        png[16..20].copy_from_slice(&5000_u32.to_be_bytes());
+        png[20..24].copy_from_slice(&5000_u32.to_be_bytes());
+        assert_eq!(validate_picked_image(&png, "image/png", "photo"), Ok(()));
+        assert_eq!(
+            validate_picked_image(&png, "image/png", "qr"),
+            Err(PrepareError::TooLarge)
+        );
+        assert_eq!(
+            validate_picked_image(&png, "image/jpeg", "photo"),
+            Err(PrepareError::Unsupported)
+        );
+        assert_eq!(
+            validate_picked_image(&png[..24], "image/png", "photo"),
+            Err(PrepareError::Unsupported)
+        );
+    }
 
     #[test]
     fn the_core_picks_each_purpose_decode_size() {

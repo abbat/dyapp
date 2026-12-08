@@ -384,7 +384,9 @@ it is not a semantic data-flow analysis of every possible Rust input.
 
 The inventory checker tracks callers of the bounded desktop shell settings reader. Node, window
 and tray JSON each have a 64 KiB read limit before decoding.
-Profile and chat photo commands check the raw RGBA length and purpose-specific dimensions before
+The desktop profile, chat and safety QR pickers check encoded PNG/JPEG frame dimensions in Rust
+before creating a WebView bitmap. Profile and chat photo commands check the raw RGBA length and
+purpose-specific dimensions before
 copying the IPC body for background preparation. The shared encoder applies the same checks.
 
 #### Android platform boundaries

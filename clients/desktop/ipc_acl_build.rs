@@ -29,6 +29,7 @@ const WEBVIEW_COMMANDS: &[&str] = &[
     "peer_photo_auto",
     "photo_picked_byte_limit",
     "photo_decode_plan",
+    "check_picked_image",
     "add_profile_photo",
     "remove_profile_photo",
     "move_profile_photo",

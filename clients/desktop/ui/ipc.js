@@ -211,6 +211,7 @@ import { invoke as invokeNative } from './vendor/tauri-2.12.0/core.js';
  *   forward_chat_text: Command<[{ sourcePeerId: string, sourceGroupId: number[], sourceAuthor: string, sourceMessageId: number[], targetPeerId: string }], { id: number[], queued: string | null }>,
  *   announce_presence: Command<[], boolean>,
  *   photo_picked_byte_limit: Command<[], number>,
+ *   check_picked_image: Command<[ArrayBuffer, { headers: Record<string, string> }], null>,
  *   photo_decode_plan: Command<[{ mime: string, width: number, height: number, bytes: number, purpose: 'profile' | 'chat' }], { width: number, height: number }>,
  *   send_chat_photo: Command<[Uint8Array, { headers: PhotoHeaders & { 'dyapp-peer-id': string } }], Submitted>,
  *   add_profile_photo: Command<[Uint8Array, { headers: PhotoHeaders }], import('./profile-fields.js').ProfileView>,

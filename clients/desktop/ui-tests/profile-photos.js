@@ -15,6 +15,7 @@
     const fixture = { refusal: null, revision: 0 };
     const preparation = {
       photo_picked_byte_limit: () => Promise.resolve(64 << 20),
+      check_picked_image: () => Promise.resolve(null),
       photo_decode_plan: ({ mime, width, height }) =>
         mime === 'image/jpeg' ? Promise.resolve({ width, height }) : Promise.reject('unsupported'),
     };
