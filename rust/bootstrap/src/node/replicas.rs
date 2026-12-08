@@ -613,28 +613,27 @@ impl Replicas {
                 Err(error) => tracing::error!(%error, "local shard read failed"),
             }
         }
-        let hash = read.manifest.hash.clone();
-        let count = read.manifest.shard_hashes.len();
-        let required = read.manifest.data_shards().unwrap_or(0);
-        let stored = read.shards.len();
-        self.media_reads.insert(id, read);
-        if stored < required {
-            for index in 0..count {
-                if self
-                    .media_reads
-                    .get(&id)
-                    .is_some_and(|read| read.shards.contains_key(&index))
-                {
-                    continue;
-                }
-                let query = swarm
-                    .behaviour_mut()
-                    .kad
-                    .get_closest_peers(replica_key(&hash, index as u8));
-                self.lookups.insert(query, Lookup::ShardGet(id, index));
-            }
+        for index in Self::missing_read_shards(&read.manifest, &read.shards) {
+            let query = swarm
+                .behaviour_mut()
+                .kad
+                .get_closest_peers(replica_key(&read.manifest.hash, index as u8));
+            self.lookups.insert(query, Lookup::ShardGet(id, index));
         }
+        self.media_reads.insert(id, read);
         self.finish_puts(swarm, service, service.clock.instant());
+    }
+
+    pub(super) fn missing_read_shards<'a>(
+        manifest: &proto::MediaManifest,
+        stored: &'a HashMap<usize, Vec<u8>>,
+    ) -> impl Iterator<Item = usize> + 'a {
+        let count = if stored.len() < manifest.data_shards().unwrap_or(0) {
+            manifest.shard_hashes.len()
+        } else {
+            0
+        };
+        (0..count).filter(move |index| !stored.contains_key(index))
     }
 
     fn read_response(

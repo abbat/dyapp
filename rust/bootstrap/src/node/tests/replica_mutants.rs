@@ -679,6 +679,15 @@ async fn read_looks_up_every_missing_or_corrupt_shard() {
 async fn exact_data_shard_count_completes_and_charges_only_the_reply_envelope() {
     let (_test_dir, service, mut sender, mut receiver, reply) = Box::pin(media_channel()).await;
     let manifest = stored_manifest(&service, &[0, 1], &[]);
+    let media = service.media.as_ref().unwrap();
+    let stored = HashMap::from([
+        (0, media.shard(&manifest.hash, 0).unwrap().unwrap()),
+        (1, media.shard(&manifest.hash, 1).unwrap().unwrap()),
+    ]);
+    assert_eq!(
+        Replicas::missing_read_shards(&manifest, &stored).collect::<Vec<_>>(),
+        Vec::<usize>::new()
+    );
     let get = read_get(&manifest);
     let mut replicas = Replicas::default();
     let before = service.traffic.charged_bytes();
