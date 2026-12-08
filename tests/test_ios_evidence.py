@@ -34,6 +34,27 @@ class IosEvidence(unittest.TestCase):
             APPLE.localized_geometry(receipt.split(b" ", 1)[0], "en_US")
         )
 
+    def test_localized_geometry_requires_a_visible_rectangle(self) -> None:
+        for element in (
+            "(10.25, 16, 5, 6)",
+            "(12, 16, 21, 6)",
+            "(12, 16, 0, 6)",
+            "(12, NaN, 5, 6)",
+            "(12, 16, 5)",
+            "unmeasured",
+        ):
+            with self.subTest(element=element):
+                receipt = (
+                    f"element={element} viewport=(11, 15, 20, 20) "
+                    "locale=en_US actualTextSize=accessibility-medium"
+                ).encode()
+                self.assertFalse(APPLE.localized_geometry(receipt, "en_US"))
+        visible = (
+            b"element=(11.5, 16, 19.5, 19) viewport=(11, 15, 20, 20) "
+            b"locale=en_US actualTextSize=accessibility-medium"
+        )
+        self.assertTrue(APPLE.localized_geometry(visible, "en_US"))
+
     def test_media_cache_export_requires_geometry_for_every_state(
         self,
     ) -> None:
@@ -114,8 +135,8 @@ class IosEvidence(unittest.TestCase):
                     (
                         "-geometry",
                         "txt",
-                        b"element=20x20 viewport=30x30 locale=en_US "
-                        b"actualTextSize=accessibility-medium",
+                        b"element=(0, 0, 20, 20) viewport=(0, 0, 30, 30) "
+                        b"locale=en_US actualTextSize=accessibility-medium",
                     ),
                 ):
                     name = f"{stem}{kind}.{suffix}"
@@ -139,7 +160,7 @@ class IosEvidence(unittest.TestCase):
                 )
 
             (directory / "network-setup-en-geometry.txt").write_text(
-                "element=20x20 viewport=30x30 locale=ru_RU "
+                "element=(0, 0, 20, 20) viewport=(0, 0, 30, 30) locale=ru_RU "
                 "actualTextSize=accessibility-medium"
             )
             with (

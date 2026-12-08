@@ -7,6 +7,7 @@ import typing
 from contextlib import contextmanager, nullcontext
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -196,13 +197,26 @@ def evidence_file(
 
 
 def localized_geometry(receipt: bytes, locale: str) -> bool:
-    suffix = f" locale={locale}".encode()
+    suffix = f" locale={locale} actualTextSize=accessibility-medium".encode()
+    match = re.fullmatch(
+        rb"element=\(([^()]+)\) viewport=\(([^()]+)\)" + re.escape(suffix),
+        receipt.rstrip(),
+    )
+    if match is None:
+        return False
+    try:
+        x, y, width, height = map(float, match[1].split(b","))
+        left, top, view_width, view_height = map(float, match[2].split(b","))
+    except ValueError:
+        return False
+    right, bottom = left + view_width, top + view_height
+    coordinates = (x, y, width, height, left, top, right, bottom)
     return (
-        receipt.startswith(b"element=")
-        and b" viewport=" in receipt
-        and receipt.rstrip().endswith(
-            suffix + b" actualTextSize=accessibility-medium"
-        )
+        all(map(math.isfinite, coordinates))
+        and 0 < width
+        and 0 < height
+        and left <= x <= x + width <= right
+        and top <= y <= y + height <= bottom
     )
 
 
