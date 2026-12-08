@@ -222,8 +222,8 @@ messaging,disclosure-of-information,accepted,Metadata is visible
                 CHECKLIST.attest(TAG, directory, IMAGE, empty)
             self.assertEqual(len(calls), 3)
 
-    def test_rehearsal_requires_current_nonempty_apple_artifacts(self) -> None:
-        name = "apple-ios-unsigned"
+    def test_rehearsal_requires_current_nonempty_artifacts(self) -> None:
+        name = "release-rehearsal-sboms"
         artifact: dict[str, object] = {
             "name": name,
             "id": 21,
@@ -241,15 +241,17 @@ messaging,disclosure-of-information,accepted,Metadata is visible
             with self.subTest(artifacts=artifacts):
 
                 def run(args: Sequence[str]) -> bytes:
-                    self.assertTrue(
-                        args[-1].endswith(f"/42/artifacts?name={name}")
-                    )
+                    endpoint, artifact_name = args[-1].split("?name=")
+                    self.assertTrue(endpoint.endswith("/42/artifacts"))
+                    rows = artifacts
+                    if artifact_name != name:
+                        rows = [dict(artifact, name=artifact_name)]
                     return json.dumps(
-                        {"total_count": len(artifacts), "artifacts": artifacts}
+                        {"total_count": len(rows), "artifacts": rows}
                     ).encode()
 
                 with self.assertRaisesRegex(ValueError, name):
-                    CHECKLIST.apple_rehearsal_artifacts(42, run)
+                    CHECKLIST.rehearsal_artifacts(42, run)
 
     def test_preflight_builds_the_complete_approval_report(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -290,6 +292,7 @@ messaging,disclosure-of-information,accepted,Metadata is visible
                         ids = {
                             "apple-ios-unsigned": 21,
                             "apple-macos-unsigned": 22,
+                            "release-rehearsal-sboms": 23,
                         }
                         return json.dumps(
                             {
@@ -327,8 +330,12 @@ messaging,disclosure-of-information,accepted,Metadata is visible
             self.assertIsNone(report["previous"])
             self.assertEqual(report["rehearsal_run"], 42)
             self.assertEqual(
-                report["apple_rehearsal_artifacts"],
-                {"apple-ios-unsigned": 21, "apple-macos-unsigned": 22},
+                report["rehearsal_artifacts"],
+                {
+                    "apple-ios-unsigned": 21,
+                    "apple-macos-unsigned": 22,
+                    "release-rehearsal-sboms": 23,
+                },
             )
             self.assertEqual(
                 report["escape_hatches"], ["Large-Change: release fixture"]
@@ -344,7 +351,10 @@ messaging,disclosure-of-information,accepted,Metadata is visible
             "commit": COMMIT,
             "previous": None,
             "rehearsal_run": 42,
-            "apple_rehearsal_artifacts": {"apple-ios-unsigned": 21},
+            "rehearsal_artifacts": {
+                "apple-ios-unsigned": 21,
+                "release-rehearsal-sboms": 23,
+            },
             "checks": {"required": "success"},
             "escape_hatches": ["Large-Change: fixture"],
             "accepted_risks": ["C1 example"],
@@ -353,6 +363,7 @@ messaging,disclosure-of-information,accepted,Metadata is visible
         self.assertIn("Large-Change: fixture", rendered)
         self.assertIn("C1 example", rendered)
         self.assertIn("/actions/runs/42/artifacts/21", rendered)
+        self.assertIn("/actions/runs/42/artifacts/23", rendered)
         self.assertIn(str(COMMIT), rendered)
 
 
