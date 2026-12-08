@@ -138,15 +138,7 @@ private struct ReceivedStickerPack: View {
                 .modifier(StickerEvidenceTextSize())
 
             case .waiting:
-                Text("stickerRequest.waiting")
-                    .accessibilityIdentifier("msg-sticker-pack-waiting")
-                    .modifier(StickerEvidenceTextSize())
-                #if DEBUG
-                    if ChatTestPeer.pausesStickerResponse {
-                        Button("Resume sticker peer") { ChatTestPeer.stickerResume.signal() }
-                            .accessibilityIdentifier("ui-test-resume-sticker-peer")
-                    }
-                #endif
+                waitingStatus
 
             case .downloading:
                 Text("stickerRequest.downloading")
@@ -178,6 +170,27 @@ private struct ReceivedStickerPack: View {
         if failed || status?.controls.contains(.refresh) == true {
             Button("search.retry") { update(nil) }.disabled(busy)
         }
+    }
+
+    @ViewBuilder private var waitingStatus: some View {
+        #if DEBUG
+            if ChatTestPeer.pausesStickerResponse {
+                Button {
+                    ChatTestPeer.stickerResume.signal()
+                } label: {
+                    Text("stickerRequest.waiting")
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("msg-sticker-pack-waiting")
+                .modifier(StickerEvidenceTextSize())
+            } else {
+                Text("stickerRequest.waiting")
+                    .accessibilityIdentifier("msg-sticker-pack-waiting")
+            }
+        #else
+            Text("stickerRequest.waiting")
+                .accessibilityIdentifier("msg-sticker-pack-waiting")
+        #endif
     }
 
     private func read(background: Bool = false) async {

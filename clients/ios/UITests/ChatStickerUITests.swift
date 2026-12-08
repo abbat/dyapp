@@ -63,16 +63,16 @@ extension ChatsUITests {
         XCTAssertTrue(request.waitForExistence(timeout: 30), "Pack request action did not appear")
         reveal(request, in: app).tap()
         let saved = app.staticTexts["msg-sticker-pack-saved"]
-        let waiting = app.staticTexts["msg-sticker-pack-waiting"]
+        let waiting = app.buttons["msg-sticker-pack-waiting"]
         guard waiting.waitForExistence(timeout: 30) else {
             XCTFail("Pack request never reached waiting")
             return
         }
         reveal(waiting, in: app, fullyVisible: true)
+        guard ready(waiting) else { return }
         XCTAssertFalse(saved.exists, "The paused sender has not processed the request")
         attachStickerState("sticker-pack-waiting", in: app, element: waiting)
-        let resume = app.buttons["ui-test-resume-sticker-peer"]
-        reveal(resume, in: app).tap()
+        waiting.tap()
         XCTAssertTrue(saved.waitForExistence(timeout: 150), "Requested pack did not become saved")
         reveal(saved, in: app, fullyVisible: true)
         attachStickerState("sticker-pack-saved", in: app, element: saved)
