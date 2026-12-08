@@ -2796,9 +2796,10 @@ read-only root, `cap_drop: ALL`, the host user's UID/GID (`DYAPP_UID`/`DYAPP_GID
   two-client confirmation remains pending.
   A fake-clock clipboard case copies the grouped number, runs the 60-second
   expiry through the native clipboard command, preserves a later different
-  safety number, and leaves an ordinary Peer ID copy alone. It tests the
-  plugin in CI's desktop session; clipboard-history exclusion still needs a
-  real desktop-session check.
+  safety number, and leaves an ordinary Peer ID copy alone. The safety-number operations use
+  the native plugin. The ordinary copy uses a WebView clipboard stub to verify the exact Peer ID
+  and exercise expiry invalidation without a user-permission prompt. Clipboard-history
+  exclusion still needs a real desktop-session check.
 - **Screenshots.** Smoke scripts live in `clients/desktop/ui-tests/`, outside the shipped
   `ui/` assets; `ui-tests/mod.rs` defines their evaluation order. The debug shell concatenates
   the registered helpers into one WebView script, with `main.js` last to dispatch named cases.

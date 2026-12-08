@@ -487,8 +487,11 @@ smoke.shot = async (name, beforeCapture = () => {}) => {
         throw new Error('expiry erased a later clipboard value');
       copy.click();
       await smoke.waitForSignal('copy safety number before Peer ID', appApi.safetyCopied);
-      document.getElementById('copy-view-peer').click();
-      await smoke.waitForSignal('copy ordinary Peer ID', appApi.copied);
+      // WebView2 can leave a scripted clipboard write waiting for user permission.
+      await smoke.waitForSignal(
+        'copy ordinary Peer ID',
+        checkCopy('copy-view-peer', document.getElementById('view-peer')),
+      );
       expiries.shift()();
       if (
         (await smoke.waitForSignal('preserve ordinary Peer ID', appApi.safetyClearDone)) !== false
