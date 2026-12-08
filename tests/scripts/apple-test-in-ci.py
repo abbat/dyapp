@@ -439,6 +439,8 @@ def export_media_cache_evidence(
             "media-cache-settings",
             "media-cache-confirmation",
             "photo-download-policy",
+            "settings-privacy",
+            "settings-notifications",
         ):
             name = f"{state}-{language}"
             png = evidence_file(directory, manifest, name, ".png")

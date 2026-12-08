@@ -3263,7 +3263,9 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   The Photos journey attaches PNG screenshots and control geometry for the download policy, cache budget
   and clear confirmation in English and Russian. The receipt uses the Dynamic Type size observed
   on the Photos pane and measures each control again at capture, including the native Cancel
-  button. The chats exporter requires all three PNG and geometry pairs per locale.
+  button. After reopening the saved budget, the journey also captures the connected Privacy and
+  Notifications panes at their enabled switches. The chats exporter requires all five PNG and
+  geometry pairs per locale.
   The initial-setup journey opens Settings before entering the invalid address. Its EN/RU
   attachments show the Settings hub, Account, local identity inventory, Appearance with the
   localized Language control, and About with the localized release version. The main exporter

@@ -155,6 +155,27 @@ extension ChatsUITests {
         let reopened = reveal(app.textFields["media-cache-budget"], in: app, fullyVisible: true)
         guard ready(reopened) else { return }
         XCTAssertEqual(reopened.value as? String, target)
+        captureConnectedSettings(app, language: language, locale: locale)
+    }
+
+    private func captureConnectedSettings(
+        _ app: XCUIApplication, language: String, locale: String
+    ) {
+        let back = app.buttons["settings-category-back"]
+        for (pane, setting) in [
+            ("settings-privacy", "send-read-receipts"),
+            ("settings-notifications", "message-notifications"),
+        ] {
+            guard ready(back) else { return }
+            back.tap()
+            waitGone(back, in: app)
+            openSettingsCategory(pane, in: app)
+            let control = reveal(app.switches[setting].firstMatch, in: app, fullyVisible: true)
+            guard ready(control) else { return }
+            captureCacheState(
+                "\(pane)-\(language)", app: app, control: control, locale: locale,
+                textSize: back.value as? String ?? "")
+        }
     }
 
     private func checkBudgetSaved(_ app: XCUIApplication, target: String, confirm: String) {
