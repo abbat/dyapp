@@ -198,7 +198,7 @@ async fn linked_device_publications_share_the_owner_search_window() {
     let (stopped, shutdown) = oneshot::channel();
     let clock = QuotaClock {
         start: Instant::now(),
-        wall: Duration::from_secs(1_800_000_000),
+        wall: Duration::from_hours(500_000),
         millis: millis.clone(),
         _stopped: stopped,
     };
