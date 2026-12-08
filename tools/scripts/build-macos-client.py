@@ -113,6 +113,13 @@ def bundle(binary: Path, destination: Path, config: Settings) -> None:
         )
 
 
+def reproducible_arm64_link(profile: str, target: str) -> bool:
+    arm64 = target == "aarch64-apple-darwin" or (
+        target == "host" and platform.machine() == "arm64"
+    )
+    return profile == "release" and arm64
+
+
 def compile_app(
     profile: str, universal: bool, features: str, logs: Path
 ) -> Path:
@@ -135,6 +142,15 @@ def compile_app(
             command += ["--features", features]
         if target != "host":
             command += ["--target", target]
+        if reproducible_arm64_link(profile, target):
+            command[1] = "rustc"
+            command += [
+                "--bin",
+                BINARY,
+                "--",
+                "-C",
+                "link-arg=-Wl,-reproducible",
+            ]
         run(command, logs / f"cargo-{target}.log", config.minimum)
         directory = ROOT / "build"
         if target != "host":

@@ -51,6 +51,35 @@ class MacBundleTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "output exists"):
                 BUILD.bundle(binary, destination, config)
 
+    def test_reproducible_link_is_scoped_to_arm64_release(self) -> None:
+        with (
+            tempfile.TemporaryDirectory(dir=ROOT / "build") as directory,
+            patch.object(BUILD, "run") as run,
+            patch.object(BUILD.platform, "machine", return_value="arm64"),
+        ):
+            logs = Path(directory)
+            BUILD.compile_app("release", True, "", logs)
+            BUILD.compile_app("release", False, "", logs)
+            BUILD.compile_app("debug", False, "ui-smoke", logs)
+        arm, intel, _, host, debug = [
+            call.args[0] for call in run.call_args_list
+        ]
+        for command in (arm, host):
+            self.assertEqual(command[1], "rustc")
+            self.assertEqual(
+                command[-5:],
+                [
+                    "--bin",
+                    "dyapp-macos",
+                    "--",
+                    "-C",
+                    "link-arg=-Wl,-reproducible",
+                ],
+            )
+        for command in (intel, debug):
+            self.assertEqual(command[1], "build")
+            self.assertNotIn("link-arg=-Wl,-reproducible", command)
+
     def test_build_rejects_incomplete_universal_binary(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

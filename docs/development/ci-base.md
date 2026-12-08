@@ -73,7 +73,10 @@ same-environment scope. Nightly runner results remain independently observable.
 Tests cover changed bytes, empty/missing files, a successful Cargo exit without
 the second executable, and a failed build with host-supplied Git metadata. The
 iOS, macOS and Windows comparison reports list missing replica inputs before
-checking archive or executable hashes.
+checking archive or executable hashes. The macOS Release builder requests Xcode's
+`-reproducible` linker mode for the final arm64 executable. In run 47646706357
+the Intel slice matched and the arm64 linker stubs differed before signing.
+The nightly comparison still requires identical bytes from both clean builds.
 
 The Android target runs on the host with the prepared `dyapp:android-test`
 image. It exports the committed Git tree, pins the image by immutable ID, and
