@@ -51,7 +51,10 @@ REQUIRED_CHECKS = {
 REHEARSAL_ARTIFACTS = (
     "apple-ios-unsigned",
     "apple-macos-unsigned",
+    "linux-client-release",
     "release-rehearsal-sboms",
+    "windows-rehearsal-checksums",
+    "windows-release-zip",
 )
 Runner = Callable[[Sequence[str]], bytes]
 

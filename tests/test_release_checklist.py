@@ -294,6 +294,9 @@ messaging,disclosure-of-information,accepted,Metadata is visible
                             "apple-ios-unsigned": 21,
                             "apple-macos-unsigned": 22,
                             "release-rehearsal-sboms": 23,
+                            "linux-client-release": 24,
+                            "windows-rehearsal-checksums": 25,
+                            "windows-release-zip": 26,
                         }
                         return json.dumps(
                             {
@@ -336,6 +339,9 @@ messaging,disclosure-of-information,accepted,Metadata is visible
                     "apple-ios-unsigned": 21,
                     "apple-macos-unsigned": 22,
                     "release-rehearsal-sboms": 23,
+                    "linux-client-release": 24,
+                    "windows-rehearsal-checksums": 25,
+                    "windows-release-zip": 26,
                 },
             )
             self.assertEqual(

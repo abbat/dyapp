@@ -131,8 +131,9 @@ native acceptance again and verifies the files and image it will publish.
 
 `python3 tools/scripts/release-checklist.py preflight TAG` is the tagged release admission gate.
 It checks the strict version/changelog contract, required CI checks and a same-commit manual
-release dry-run. The rehearsal must retain the unsigned iOS and macOS packages and the SPDX
-bundle with its checksum manifest. The gate writes the artifact IDs, escape hatches and accepted
+release dry-run. The rehearsal must retain the unsigned iOS and macOS packages, the SPDX
+bundle and its checksum manifest, the Linux packages and their checksum manifest, and the
+Windows ZIP and its checksum manifest. The gate writes the artifact IDs, escape hatches and accepted
 risks to `build/release-preflight.json`
 and `.md` for the protected `release` environment. `release-checklist.py attest TAG
 build/release ghcr.io/abbat/dyappd@sha256:DIGEST` verifies every local Release file and the image
