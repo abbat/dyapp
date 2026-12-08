@@ -292,6 +292,8 @@ available. Requirements can change by region and Android version, so check the c
 before distributing a release. Future updates must be signed with the same key.
 
 Download the SPDX inventory of the Rust core and Gradle release dependencies for the same tag.
+To check its checksum, use `dyapp-0.0.1-android.spdx.json` in place of the APK filename in
+the `SHA256SUMS` check above.
 
 ```bash
 gh release download v0.0.1 --repo abbat/dyapp --pattern 'dyapp-0.0.1-android.spdx.json'
