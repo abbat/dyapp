@@ -43,10 +43,19 @@ elif tool == "xcodebuild":
 """
 
 
+TARGETS = {
+    "ios-device": ["aarch64-apple-ios"],
+    "ios-simulator-arm64": ["aarch64-apple-ios-sim"],
+    "ios": ["aarch64-apple-ios", "aarch64-apple-ios-sim", "x86_64-apple-ios"],
+}
+TARGETS["all"] = TARGETS["ios"]
+
+
 class AppleCoreProfiles(unittest.TestCase):
     def test_release_device_and_default_simulator_command_plans(self) -> None:
         cases = [
             ("ios-device", "release", 1, False),
+            ("ios-simulator-arm64", "debug", 1, False),
             ("ios", "debug", 3, False),
             ("ios", "debug", 3, True),
             ("all", "release", 3, False),
@@ -93,6 +102,10 @@ class AppleCoreProfiles(unittest.TestCase):
                         row for row in calls if row[:2] == ["cargo", "rustc"]
                     ]
                     self.assertEqual(len(builds), count)
+                    self.assertEqual(
+                        [row[row.index("--target") + 1] for row in builds],
+                        TARGETS[scope],
+                    )
                     for row in builds:
                         self.assertEqual(
                             "--release" in row, profile == "release"

@@ -129,9 +129,10 @@ signed-release hardening remains its own gate.
 
 ## Apple
 
-`tools/scripts/build-apple-core.sh [ios|ios-device|all] [debug|release]` runs
+`tools/scripts/build-apple-core.sh [ios|ios-device|ios-simulator-arm64|all] [debug|release]` runs
 on macOS with Xcode. The defaults remain `all debug`; `ios-device` builds only
-the device slice. The host library used for binding generation and the target
+the device slice. Swift CodeQL uses `ios-simulator-arm64` to build the full app
+for one simulator architecture. The host library used for binding generation and the target
 static libraries use the selected profile and the same feature flags. This keeps
 conditional exports consistent across Swift bindings and native slices. Outputs
 land in `build/apple`:

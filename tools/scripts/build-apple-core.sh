@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds rust/ffi into build/apple/DyappFFI.xcframework and generates its Swift bindings into
 # build/apple/swift; both are build outputs. Needs macOS with Xcode and the Rust targets below.
-# ios includes simulators; ios-device omits them. Optional second argument: debug|release.
+# ios includes simulators; ios-device omits them. ios-simulator-arm64 builds one simulator slice.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 if [[ ${1:-} != --raw ]]; then
@@ -16,8 +16,9 @@ export CARGO_PROFILE_DEV_DEBUG=0 IPHONEOS_DEPLOYMENT_TARGET=15.0 MACOSX_DEPLOYME
 case ${1:-all} in
     ios) slices=(ios ios-simulator) ;;
     ios-device) slices=(ios) ;;
+    ios-simulator-arm64) slices=(ios-simulator-arm64) ;;
     all) slices=(ios ios-simulator) ;;
-    *) echo "usage: $0 [ios|ios-device|all] [debug|release]" >&2; exit 2 ;;
+    *) echo "usage: $0 [ios|ios-device|ios-simulator-arm64|all] [debug|release]" >&2; exit 2 ;;
 esac
 profile=${2:-debug}
 case $profile in
@@ -39,6 +40,7 @@ targets() {
     case $1 in
         ios) echo aarch64-apple-ios ;;
         ios-simulator) echo aarch64-apple-ios-sim x86_64-apple-ios ;;
+        ios-simulator-arm64) echo aarch64-apple-ios-sim ;;
     esac
 }
 

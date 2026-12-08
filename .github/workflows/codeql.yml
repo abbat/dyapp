@@ -188,14 +188,14 @@ jobs:
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
         with:
           toolchain: '1.99.0'
-          targets: aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios
+          targets: aarch64-apple-ios-sim
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: ". -> build"
           key: codeql-swift
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: build core
-        run: bash tools/scripts/build-apple-core.sh ios
+        run: bash tools/scripts/build-apple-core.sh ios-simulator-arm64
       - name: prepare xcode
         run: |
           curl -fL --retry 3 --retry-all-errors --retry-max-time 60 https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip -o "$RUNNER_TEMP/xcodegen.zip"
@@ -212,7 +212,7 @@ jobs:
         run: |
           python3 tools/scripts/run-check.py --log-dir build/check-output apple-build -- \
             xcodebuild build -project clients/ios/DYApp.xcodeproj -scheme DYApp \
-            -destination generic/platform=iOS\ Simulator -configuration Debug CODE_SIGNING_ALLOWED=NO
+            -destination generic/platform=iOS\ Simulator -configuration Debug ARCHS=arm64 CODE_SIGNING_ALLOWED=NO
       - name: analyze
         uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:
