@@ -132,6 +132,8 @@ same run. The rehearsal attests both archives and the checksum manifest. When ve
 with `gh attestation verify`, use the rehearsal's source ref (for main, `refs/heads/main`)
 and exact commit with `--source-ref` and `--source-digest`. After tagging that commit, the tagged workflow checks
 native acceptance again and verifies the files and image it will publish.
+The candidate report also links the retained `android-release-unsigned` APK for rehearsing
+the Android manual's checksum procedure. The tag workflow signs and verifies the release APK.
 
 `python3 tools/scripts/release-checklist.py preflight TAG` is the tagged release admission gate.
 It checks the strict version/changelog contract, required CI checks and a same-commit manual

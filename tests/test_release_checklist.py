@@ -291,6 +291,7 @@ messaging,disclosure-of-information,accepted,Metadata is visible
                     if "/runs/42/artifacts?name=" in args[2]:
                         name = args[2].rsplit("=", 1)[1]
                         ids = {
+                            "android-release-unsigned": 28,
                             "apple-ios-unsigned": 21,
                             "apple-macos-unsigned": 22,
                             "apple-rehearsal-checksums": 27,
@@ -337,6 +338,7 @@ messaging,disclosure-of-information,accepted,Metadata is visible
             self.assertEqual(
                 report["rehearsal_artifacts"],
                 {
+                    "android-release-unsigned": 28,
                     "apple-ios-unsigned": 21,
                     "apple-macos-unsigned": 22,
                     "apple-rehearsal-checksums": 27,

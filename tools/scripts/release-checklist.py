@@ -49,6 +49,7 @@ REQUIRED_CHECKS = {
     "commit-batches",
 }
 REHEARSAL_ARTIFACTS = (
+    "android-release-unsigned",
     "apple-ios-unsigned",
     "apple-macos-unsigned",
     "apple-rehearsal-checksums",
