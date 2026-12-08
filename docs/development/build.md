@@ -117,6 +117,12 @@ from the same tag/commit, stages the feed after publishing assets, and uploads
 first live publication remains unverified. Running the verifier locally
 requires a published tag and matching checkout.
 
+Before creating the release tag, collect the required native CI results and a successful manual
+`release.yml` run on the same candidate commit. Use its retained unsigned Apple packages and
+SPDX checksum and provenance evidence to close the corresponding pre-release blockers. After
+tagging that commit, the tagged workflow checks native acceptance again and verifies the files
+and image it will publish.
+
 `python3 tools/scripts/release-checklist.py preflight TAG` is the tagged release admission gate.
 It checks the strict version/changelog contract, required CI checks and a same-commit manual
 release dry-run. The rehearsal must retain the unsigned iOS and macOS package artifacts. The
