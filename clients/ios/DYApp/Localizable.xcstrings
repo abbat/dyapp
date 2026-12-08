@@ -4614,13 +4614,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No received profile views yet."
+            "value": "When someone shares that they viewed your profile, you’ll see it here."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Полученных просмотров анкет пока нет."
+            "value": "Здесь появятся люди, которые сообщили, что смотрели вашу анкету."
           }
         }
       }

@@ -64,6 +64,8 @@ new hand-written feature catalogues are refused rather than silently omitted or 
 Edit canonical language sources and their explicit native bindings, then generate the affected
 platforms in Docker. Shared messages use one semantic entry; platform wording/context is
 marked in `context` and scoped keys. Preserve native resource names and argument contracts.
+For a passive inbox, explain what will appear and how it gets there. For example, the empty
+profile-view list explains that it shows people who share their views.
 Use a separate key when recovery differs. The Apple photo-download preference retries a read
 of the saved choice, while the profile editor lets the person repeat a photo edit.
 For mobile chat actions, name the failed action and where to retry when that depends on a menu.

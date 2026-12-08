@@ -575,7 +575,7 @@
     <string name="profile_value_zodiac_Taurus">"Телец"</string>
     <string name="profile_value_zodiac_Virgo">"Дева"</string>
     <string name="profile_views_date">"Дата просмотра: %1$s (UTC)"</string>
-    <string name="profile_views_empty">"Полученных просмотров анкет пока нет."</string>
+    <string name="profile_views_empty">"Здесь появятся люди, которые сообщили, что смотрели вашу анкету."</string>
     <string name="profile_views_failed">"Не удалось прочитать просмотры. Обновите список, чтобы повторить попытку."</string>
     <string name="profile_views_hint">"Не чаще раза в день на профиль. Кто смотрел ваш, вы видите в любом случае."</string>
     <string name="profile_views_loading">"Загрузка полученных просмотров…"</string>

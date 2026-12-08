@@ -837,7 +837,7 @@
   "view.unpass": "Undo pass",
   "view.unpassed": "Pass undone. They can appear in your search and Liked you again.",
   "views.date": "Viewed on {date} (UTC)",
-  "views.empty": "No received profile views yet.",
+  "views.empty": "When someone shares that they viewed your profile, you’ll see it here.",
   "views.hint": "Latest received viewing day (UTC). This local list does not send views.",
   "views.loading": "Reading received profile views…",
   "views.open": "Open profile",

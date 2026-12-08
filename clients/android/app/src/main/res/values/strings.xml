@@ -575,7 +575,7 @@
     <string name="profile_value_zodiac_Taurus">"Taurus"</string>
     <string name="profile_value_zodiac_Virgo">"Virgo"</string>
     <string name="profile_views_date">"Viewed on %1$s (UTC)"</string>
-    <string name="profile_views_empty">"No received profile views yet."</string>
+    <string name="profile_views_empty">"When someone shares that they viewed your profile, you’ll see it here."</string>
     <string name="profile_views_failed">"Could not read received views. Refresh to try again."</string>
     <string name="profile_views_hint">"At most once a day per profile. You still see who viewed yours."</string>
     <string name="profile_views_loading">"Loading received views…"</string>
