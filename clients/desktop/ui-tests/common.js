@@ -490,7 +490,7 @@ smoke.shot = async (name, beforeCapture = () => {}) => {
       // WebView2 can leave a scripted clipboard write waiting for user permission.
       await smoke.waitForSignal(
         'copy ordinary Peer ID',
-        checkCopy('copy-view-peer', document.getElementById('view-peer')),
+        checkCopy('copy-view-peer', document.getElementById('view-peer').dataset.peerId),
       );
       expiries.shift()();
       if (

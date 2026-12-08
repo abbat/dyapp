@@ -71,8 +71,10 @@ import XCTest
             guard ready(importButton) else { return false }
             importButton.tap()
 
-            let file = app.staticTexts.matching(
-                NSPredicate(format: "label == %@ OR label == %@", stem, "\(stem).tar")
+            let file = app.cells.matching(
+                NSPredicate(
+                    format: "identifier == %@ OR label BEGINSWITH %@",
+                    "\(stem).tar, tar", "\(stem).tar,")
             ).firstMatch
             let local = app.staticTexts["On My iPhone"].firstMatch
             let folder = app.staticTexts["DYApp"].firstMatch
@@ -105,7 +107,13 @@ import XCTest
                 return false
             }
             file.tap()
-            return true
+            let dismissed = XCTNSPredicateExpectation(
+                predicate: NSPredicate(format: "exists == false"), object: file)
+            guard XCTWaiter.wait(for: [dismissed], timeout: 15) == .completed else {
+                XCTFail("The document picker did not accept \(stem).tar: \(app.debugDescription)")
+                return false
+            }
+            return ready(importButton, timeout: 30)
         }
 
         private func waitForFilePickerElement(_ elements: [XCUIElement]) -> XCUIElement? {

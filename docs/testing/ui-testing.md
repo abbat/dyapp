@@ -992,7 +992,8 @@ A hosted XCTest delivers stale import and removal callbacks after an owner switc
 then reopens the original owner and checks that neither collection changed.
 `ChatsUITests.testSavedStickerFileImportSurvivesRelaunch` selects valid and invalid
 TAR files from the system picker, checks that rejection preserves the saved pack,
-and reopens its sticker after an app relaunch. The conversations shard runs this
+and reopens its sticker after an app relaunch. XCTest selects the file cell and waits
+for the picker to dismiss before checking the import result. The conversations shard runs this
 scenario. Debug uses the app's local Files folder to supply both input files.
 On an unconfirmed read, import or removal, Retry reloads the collection.
 
@@ -2798,7 +2799,7 @@ read-only root, `cap_drop: ALL`, the host user's UID/GID (`DYAPP_UID`/`DYAPP_GID
   A fake-clock clipboard case copies the grouped number, runs the 60-second
   expiry through the native clipboard command, preserves a later different
   safety number, and leaves an ordinary Peer ID copy alone. The safety-number operations use
-  the native plugin. The ordinary copy uses a WebView clipboard stub to verify the exact Peer ID
+  the native plugin. The ordinary copy uses a WebView clipboard stub to verify the full Peer ID
   and exercise expiry invalidation without a user-permission prompt. Clipboard-history
   exclusion still needs a real desktop-session check.
 - **Screenshots.** Smoke scripts live in `clients/desktop/ui-tests/`, outside the shipped

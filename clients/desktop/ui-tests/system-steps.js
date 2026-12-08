@@ -30,7 +30,7 @@
     }
     await smoke.shot('recovery');
     more.open = true;
-    await checkCopy('copy-recovery-details', details);
+    await checkCopy('copy-recovery-details', details.textContent);
     await smoke.shot('recovery-details');
     return invokeTest('ui_test_result', { passed: true, peerId: '', reason: '' });
   };

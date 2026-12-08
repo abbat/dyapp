@@ -121,7 +121,7 @@ const chooseStorage = async (mode, seed) => {
     throw new Error('wizard network step incomplete');
   const rendered2 = hiddenRendered();
   if (rendered2.length) throw new Error(`hidden but rendered: ${rendered2}`);
-  await checkCopy('copy-peer-id', peerCode);
+  await checkCopy('copy-peer-id', peerCode.textContent);
   await smoke.shot('wizard-network');
   if (seed) await connectNetwork(seed);
   else document.getElementById('skip-network').click();
@@ -132,8 +132,8 @@ const chooseStorage = async (mode, seed) => {
   )
     throw new Error('wizard did not hand back');
 };
-// Copy puts the text of `source` on the clipboard and says so on the button.
-const checkCopy = async (id, source) => {
+// Copy writes the expected value and confirms it on the button.
+const checkCopy = async (id, expected) => {
   if (!navigator.clipboard) throw new Error('no clipboard API');
   const copied = [];
   navigator.clipboard.writeText = (text) => {
@@ -148,7 +148,8 @@ const checkCopy = async (id, source) => {
     delete navigator.clipboard.writeText;
   }
   if (
-    copied.join() !== source.textContent ||
+    copied.length !== 1 ||
+    copied[0] !== expected ||
     button.textContent !== appApi.strings['action.copied']
   )
     throw new Error(`${id} did not copy`);
