@@ -88,11 +88,14 @@ final class DeviceLinkUITests: XCTestCase {
             return
         }
         XCTAssertTrue(intro.label.contains(expectedIntro), app.debugDescription)
-        if divergentDraft { guard acceptPublishedName(app) else { return } }
+        if divergentDraft { guard acceptPublishedName(app, language: language) else { return } }
         let resumeReady = app.staticTexts["link-review-resume-ready"]
         XCTAssertTrue(resumeReady.waitForExistence(timeout: 30), app.debugDescription)
         let resume = reveal(app.buttons["link-review-resume"], in: app, fullyVisible: true)
         guard ready(resume) else { return }
+        if divergentDraft {
+            captureEvidence(app, control: resume, language: language, state: "link-review-saved")
+        }
         resume.tap()
         let activePeer = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "exists == true AND label == %@", linkedPeer),
@@ -120,7 +123,8 @@ final class DeviceLinkUITests: XCTestCase {
         guard ready(disconnect) else { return }
         let back = app.buttons["settings-devices-back"]
         if capture {
-            captureDevices(app, control: back, language: language, state: "linked")
+            captureEvidence(
+                app, control: back, language: language, state: "settings-devices-linked")
         }
         disconnect.tap()
         let confirm = app.buttons["device-disconnect-confirm"]
@@ -132,7 +136,8 @@ final class DeviceLinkUITests: XCTestCase {
             let current = app.staticTexts["device-current"]
             XCTAssertTrue(current.waitForExistence(timeout: 10), app.debugDescription)
             reveal(current, in: app, fullyVisible: true, readOnly: true)
-            captureDevices(app, control: back, language: language, state: "revoked")
+            captureEvidence(
+                app, control: back, language: language, state: "settings-devices-revoked")
         }
         guard ready(back) else { return }
         back.tap()
@@ -140,14 +145,14 @@ final class DeviceLinkUITests: XCTestCase {
         app.terminate()
     }
 
-    private func captureDevices(
+    private func captureEvidence(
         _ app: XCUIApplication, control: XCUIElement, language: String, state: String
     ) {
         guard ready(control) else { return }
         let size = control.value as? String
         XCTAssertEqual(size, "accessibility-medium")
         XCTAssertTrue(!control.frame.isEmpty && app.frame.contains(control.frame))
-        let stem = "settings-devices-\(state)-\(language)"
+        let stem = "\(state)-\(language)"
         let image = XCTAttachment(screenshot: app.screenshot())
         image.name = stem
         image.lifetime = .keepAlways
@@ -161,13 +166,14 @@ final class DeviceLinkUITests: XCTestCase {
         add(geometry)
     }
 
-    private func acceptPublishedName(_ app: XCUIApplication) -> Bool {
+    private func acceptPublishedName(_ app: XCUIApplication, language: String) -> Bool {
         XCTAssertFalse(app.buttons["link-review-resume"].exists)
         let local = reveal(app.buttons["link-review-name-local"], in: app, fullyVisible: true)
         XCTAssertTrue(local.label.contains("Local draft"), app.debugDescription)
         let remote = reveal(app.buttons["link-review-name-remote"], in: app, fullyVisible: true)
         guard ready(remote) else { return false }
         XCTAssertTrue(remote.label.contains("Published owner"), app.debugDescription)
+        captureEvidence(app, control: remote, language: language, state: "link-review-compare")
         remote.tap()
         let preview = reveal(app.buttons["link-review-preview"], in: app, fullyVisible: true)
         guard ready(preview) else { return false }
@@ -177,6 +183,7 @@ final class DeviceLinkUITests: XCTestCase {
         XCTAssertFalse(app.buttons["link-review-resume"].exists)
         let save = reveal(app.buttons["link-review-save"], in: app, fullyVisible: true)
         guard ready(save) else { return false }
+        captureEvidence(app, control: save, language: language, state: "link-review-preview")
         save.tap()
         return true
     }

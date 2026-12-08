@@ -134,7 +134,7 @@ extension IdentitySettingsView {
 #endif
 
 #if os(iOS) && DEBUG && IOS_UI_FIXTURES
-    private struct SettingsTextSizeEvidence: ViewModifier {
+    struct SettingsTextSizeEvidence: ViewModifier {
         @Environment(\.sizeCategory) private var size
 
         func body(content: Content) -> some View {

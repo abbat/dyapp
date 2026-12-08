@@ -488,7 +488,13 @@ def export_ios_evidence(
                         "DeviceLinkUITests/testReceiveReviewInEnglish()",
                         "DeviceLinkUITests/testReceiveReviewInRussian()",
                     ),
-                    ("settings-devices-linked", "settings-devices-revoked"),
+                    (
+                        "link-review-compare",
+                        "link-review-preview",
+                        "link-review-saved",
+                        "settings-devices-linked",
+                        "settings-devices-revoked",
+                    ),
                 )
             )
     binaries = [

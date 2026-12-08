@@ -158,6 +158,9 @@ struct LinkAdoptionControls: View {
                     Button("linkReview.save") { save(fields) }
                         .disabled(busy)
                         .accessibilityIdentifier("link-review-save")
+                        #if os(iOS) && DEBUG && IOS_UI_FIXTURES
+                            .modifier(SettingsTextSizeEvidence())
+                        #endif
                 }
             } else {
                 if fields.isEmpty && !saved { Text("linkReview.equal") }
@@ -166,6 +169,9 @@ struct LinkAdoptionControls: View {
                 Button("linkReview.resume", action: resume)
                     .disabled(busy)
                     .accessibilityIdentifier("link-review-resume")
+                    #if os(iOS) && DEBUG && IOS_UI_FIXTURES
+                        .modifier(SettingsTextSizeEvidence())
+                    #endif
             }
             if busy { ProgressView() }
             if failed {
@@ -219,6 +225,9 @@ struct LinkAdoptionControls: View {
         .disabled(busy)
         .accessibilityIdentifier("link-review-\(field)-\(source)")
         .accessibilityAddTraits(choices[field] == source ? .isSelected : [])
+        #if os(iOS) && DEBUG && IOS_UI_FIXTURES
+            .modifier(SettingsTextSizeEvidence())
+        #endif
     }
 
     private func decisions(_ fields: [LinkReviewField]) -> [LinkReviewChoice] {
