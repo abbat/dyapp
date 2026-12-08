@@ -40,15 +40,10 @@ of the Peer ID, the possible age and the country. Opening a result shows its ful
 fields with the same actions, and **Back to results** returns to the same sample without a new query. When some nodes fail,
 the matches found stay and each node problem is listed.
 
-After creating or reopening an identity without an active network, the connection form opens
-automatically. An identity with an active network reaches Ready; **Network connection** opens
-the form again. If the active file cannot be read, the app shows an error with Retry and keeps
-the identity intact. The form accepts bootstrap nodes
-(one address per line) and an optional network name. **Save draft** keeps edits for this
-identity across restarts without changing the active connection.
-**Check connection** saves the draft and shows an outcome beside each address; it does not
-activate the network until you click **Continue** after a compatible result. Cancel stops a running
-check; Retry reuses the draft. Continue opens the profile editor after activation succeeds.
+Open **Network connection** to enter the addresses of your bootstrap nodes and an optional network
+name. **Check and connect** tests each address and activates the settings once a compatible node
+answers. A failed or cancelled check keeps your previous connection settings. See
+[Connect to a network](linux.md#connect-to-a-network) for address formats and status messages.
 
 The public profile draft editor has optional pickers; **Not published** leaves each one
 unset. Name, height, about, who you are looking for (genders and partner age) and the **Not
@@ -73,29 +68,20 @@ in the menu-bar icon brings the window back. **Quit** in that menu, the app menu
 A status bar under the window shows the data received and sent since the app started and the size
 of this identity's messages, or says they are unavailable until the app connects or has messages.
 
-**Settings** lists the device's identities, marks the current one, and opens its network form.
-Its **Window** section has **Show icon in menu bar** (on by default) and **Close window to menu bar**
-(off by default, needs the icon), which also takes the app out of the Dock while the window is hidden.
-Its **Storage** section shows the identity folder, the size and path of this identity's messages
-(**Unavailable** until the network is set up) and the free space on the disk, every 10 seconds.
-Once the network is set up it also holds **Notifications**: while the app runs, also with the window
-hidden, new messages and likes from people you did not mute post one notice unless the window has the
-focus, and a click shows the window. The section turns it off for this identity or adds the sender's
-name and the message, and says when macOS blocks notices, with **Allow** to ask or to open System
-Settings. It then holds **Send read receipts** and the **Blocked people** and
-**Passed people** lists: each row undoes the block or the pass, and a blocked row can retry a
-pending token revocation.
-**Updates** shows the check interval, the last check and that updates for this platform are not
-published yet; its controls stay disabled and it sends no request.
-**Create another identity** makes a separate Peer ID only after you click it. **Switch to this
-identity** reopens an existing key before selecting it; an unreadable identity stays unavailable.
-A failed Create or Switch shows an error and keeps your current selection. For a selected UUID
-identity, **Remove this identity** shows its Peer ID and a backup warning; **Keep identity**
-cancels. **Remove permanently** erases that local key and returns to setup or the identity picker.
-A published profile is withdrawn from search first; if no node takes the withdrawal, choose **Retry**,
-**Keep identity** or **Remove anyway**, and the profile then disappears from search within 30 days.
-Legacy identities cannot be removed here. In the picker, select a surviving Peer ID or create
-another identity explicitly; an unreadable or deleting entry cannot be selected.
+**Settings** opens the same categories as the [Linux client](linux.md#settings). On macOS,
+look in **Appearance → Window** for **Show icon in tray** (on by default) and **Close window to
+tray** (off by default). The icon appears in the menu bar. If both switches are on, hiding the
+window also hides the Dock icon.
+
+Find read receipts and the blocked, passed and profile-view lists in **Privacy**. A blocked row can
+retry a pending token revocation. In **Notifications**, choose whether notifications include the
+sender and message text. While the app runs, new messages and likes from people you have not
+muted can show a notification when the window is out of focus. Click it to reopen the window.
+
+Use **Account → Identities on this device** to add, switch or remove an identity. Removal shows
+the selected Peer ID and a backup warning, then asks for a separate confirmation. The **Storage**
+card in **Help the network** shows the identity folder, the message database and available disk
+space. **About** shows the installed version.
 
 This project has no Apple Developer ID. The published
 `dyapp-<version>-universal-macos-unsigned.zip` contains an **ad-hoc signed** bundle without Developer ID or notarization. It is the exact
