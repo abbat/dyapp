@@ -71,7 +71,8 @@ of the saved choice, while the profile editor lets the person repeat a photo edi
 For mobile chat actions, name the failed action and where to retry when that depends on a menu.
 Only promise that data was kept when every caller can establish that outcome.
 On Apple sticker rows, the typed unavailable result explains that the emoji and pack name remain.
-A failed manual load uses the retry message.
+A failed manual load uses the retry message. An iOS unit test checks the message selection from
+the typed result without fetching media.
 An empty mobile search describes the current sample and points to changing a filter and searching again.
 An Android search or liked-profile card without an age or country summary points to opening the profile.
 Similar-looking text alone does not establish equivalent meaning: enum values, object-specific

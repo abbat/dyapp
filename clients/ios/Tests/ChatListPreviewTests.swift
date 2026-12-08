@@ -56,6 +56,19 @@ final class ChatListPreviewTests: XCTestCase {
         return host.sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude)).height
     }
 
+    func testUnavailableStickerUsesDifferentCopyFromManualLoadFailure() {
+        let missing: Result<ChatStickerImage, Error> = .success(.unavailable)
+        let failure: Result<ChatStickerImage, Error> = .failure(URLError(.notConnectedToInternet))
+        XCTAssertEqual(
+            ChatStickerRow.loadFailureNotice(missing, manually: false), "stickerImage.unavailable")
+        XCTAssertEqual(
+            ChatStickerRow.loadFailureNotice(missing, manually: true), "stickerImage.unavailable")
+        XCTAssertEqual(
+            ChatStickerRow.loadFailureNotice(failure, manually: true), "stickerImage.failed")
+        XCTAssertNil(ChatStickerRow.loadFailureNotice(failure, manually: false))
+        XCTAssertNil(ChatStickerRow.loadFailureNotice(.success(.onTap), manually: false))
+    }
+
     func testCoreBoundedTextIsRenderedVerbatim() {
         let text = "First line\nSecond line\u{2026}"
         let preview = ChatListPreview(body: .text(text: text), forwarded: false, sentAtMs: nil)

@@ -60,6 +60,13 @@ struct ChatStickerRow: View {
         .task(id: manual) { if manual { await load(manually: true) } }
     }
 
+    nonisolated static func loadFailureNotice(
+        _ result: Result<ChatStickerImage, Error>, manually: Bool
+    ) -> LocalizedStringKey? {
+        if case .success(.unavailable) = result { return "stickerImage.unavailable" }
+        return manually ? "stickerImage.failed" : nil
+    }
+
     private func deleteSticker() {
         guard !deleting, feed.isCurrent(context) else { return }
         deleting = true
@@ -94,10 +101,8 @@ struct ChatStickerRow: View {
         {
             frame = image
             loadNotice = nil
-        } else if case .success(.unavailable) = result {
-            loadNotice = "stickerImage.unavailable"
-        } else if manually {
-            loadNotice = "stickerImage.failed"
+        } else if let notice = Self.loadFailureNotice(result, manually: manually) {
+            loadNotice = notice
         }
     }
 }
