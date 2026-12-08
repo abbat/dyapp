@@ -12,9 +12,9 @@ COPY proto proto
 COPY rust rust
 COPY tools/scripts/check-auditable.py tools/scripts/check-hardening.py tools/scripts/
 # The library paths split on purpose and hold no spaces; if ldd fails, cp gets no source and fails.
-# Debian's hardening flags reach the bundled C code as in tools/scripts/build-deb.sh.
+# Preserve Debian's hardening flags and let AWS-LC use -O0 for jitterentropy, as in build-deb.sh.
 # hadolint ignore=SC2046
-RUN CFLAGS="$(dpkg-buildflags --get CFLAGS) $(dpkg-buildflags --get CPPFLAGS)" \
+RUN CFLAGS="$(DEB_CFLAGS_MAINT_STRIP=-O2 dpkg-buildflags --get CFLAGS) $(dpkg-buildflags --get CPPFLAGS)" \
     cargo auditable build --release --locked --offline --package dyapp-bootstrap --bin dyappd \
     && install -D -s -m 0755 build/release/dyappd /out/usr/bin/dyappd \
     && python3 -B tools/scripts/check-auditable.py /out/usr/bin/dyappd Cargo.lock \
