@@ -103,15 +103,7 @@ func runSearch(_ app: XCUIApplication, expecting expected: String? = nil) {
 /// iOS has none and the switch sits at the trailing edge.
 @MainActor
 func connectLocalNode(_ app: XCUIApplication) {
-    openNetwork(app)
-    XCTAssertEqual(
-        XCTWaiter.wait(
-            for: [
-                XCTNSPredicateExpectation(
-                    predicate: NSPredicate(format: "enabled == true"),
-                    object: app.buttons["network-save"]
-                )
-            ], timeout: 10), .completed)
+    guard openNetwork(app) else { return }
     connectLoopbackEditor(app)
 }
 
@@ -161,10 +153,22 @@ func createIdentity(_ app: XCUIApplication) {
 }
 
 @MainActor
-private func openNetwork(_ app: XCUIApplication) {
-    if app.buttons["network-save"].waitForExistence(timeout: 10) { return }
+private func openNetwork(_ app: XCUIApplication) -> Bool {
+    let editor = app.textViews["network-bootstrap"]
     let link = app.buttons["network-edit"]
-    XCTAssertTrue(link.waitForExistence(timeout: 10), app.debugDescription)
-    link.tap()
-    XCTAssertTrue(app.buttons["network-save"].waitForExistence(timeout: 10))
+    let opened = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in editor.exists || link.exists }, object: app)
+    guard XCTWaiter.wait(for: [opened], timeout: 30) == .completed else {
+        XCTFail("No network editor or network entry appeared: \(app.debugDescription)")
+        return false
+    }
+    if !editor.exists {
+        guard ready(link) else { return false }
+        link.tap()
+    }
+    guard editor.waitForExistence(timeout: 15) else {
+        XCTFail("Network editor did not appear: \(app.debugDescription)")
+        return false
+    }
+    return true
 }

@@ -193,7 +193,7 @@ final class ProfileUITests: XCTestCase {
         place.tap()
         place.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "Nowhere".count))
         typeSlowly("Berl", into: place)
-        reveal(app.buttons["place-2950159"], in: app).tap()
+        guard selectProfilePlace("place-2950159", field: place, in: app) else { return }
         waitForProfileKeyboardDismissal(app)
         guard saveDraftBeforePublication(app) else { return }
         let preview = reveal(

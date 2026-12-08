@@ -283,10 +283,13 @@ extension ChatsUITests {
         private func captureShareRejection(
             _ app: XCUIApplication, language: String, configuration: [String]
         ) {
-            // The test gesture can change the accessibility element type.
-            let status = app.descendants(matching: .any)["view-status"]
-            XCTAssertTrue(status.waitForExistence(timeout: 30), "Sending status did not appear")
+            let status = app.buttons["view-fixture-reject-share"]
+            guard status.waitForExistence(timeout: 30) else {
+                XCTFail("Sending fixture did not appear")
+                return
+            }
             reveal(status, in: app, above: true, fullyVisible: true)
+            guard ready(status) else { return }
             attachShareState(
                 "\(language)-sending", app: app, element: status, configuration: configuration)
             status.tap()

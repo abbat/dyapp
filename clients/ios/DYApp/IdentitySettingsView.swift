@@ -7,9 +7,9 @@ private enum InventoryLoad: Sendable {
 /// Inventory and explicit identity actions for the selected Apple key slot.
 struct IdentitySettingsView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.sizeCategory) private var contentSize
     let candidate: IdentityCandidate
     let peerId: String
-    /// The chat store of the active identity, once its network is set up.
     let feed: ChatFeed?
     @ObservedObject var identities: IdentitySession
     /// Replaces the network link where the start screen owns that navigation.
@@ -61,7 +61,7 @@ struct IdentitySettingsView: View {
                     .navigationBarBackButtonHidden(true)
                     .toolbar {
                         ToolbarItem(placement: .navigationBarLeading) {
-                            settingsBack { self.selectedCategory = nil }
+                            settingsBack(contentSize: contentSize) { self.selectedCategory = nil }
                         }
                     }
             } else {

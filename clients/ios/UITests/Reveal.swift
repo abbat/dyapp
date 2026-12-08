@@ -9,6 +9,15 @@ func openSettingsCategory(_ id: String, in app: XCUIApplication) {
 }
 
 @MainActor
+func returnToSettingsHub(_ app: XCUIApplication) -> Bool {
+    let back = app.buttons["settings-category-back"]
+    guard ready(back) else { return false }
+    back.tap()
+    waitGone(back, in: app)
+    return true
+}
+
+@MainActor
 func openAccountIdentities(in app: XCUIApplication) {
     openSettingsCategory("settings-account", in: app)
     openSettingsCategory("settings-identities", in: app)
@@ -169,12 +178,8 @@ private func setSwitch(
     // A hittable row label does not establish that its native switch is exposed.
     reveal(control, in: app, above: above, fullyVisible: true)
     guard ready(control) else { return false }
-    // Resolve the native switch's center at tap time, after any form relayout.
-    if control == nested {
-        control.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-    } else {
-        control.tap()
-    }
+    // Use XCTest's hit point on the live native control.
+    control.tap()
     let result = XCTWaiter.wait(
         for: [
             XCTNSPredicateExpectation(
@@ -228,6 +233,19 @@ func publish(_ app: XCUIApplication) {
 @MainActor
 func typeSlowly(_ text: String, into element: XCUIElement) {
     for character in text { element.typeText(String(character)) }
+}
+
+@MainActor
+func selectProfilePlace(_ id: String, field: XCUIElement, in app: XCUIApplication) -> Bool {
+    let place = reveal(app.buttons[id], in: app, fullyVisible: true)
+    guard ready(place) else { return false }
+    let label = place.label
+    place.tap()
+    let picked = XCTNSPredicateExpectation(
+        predicate: NSPredicate(format: "value == %@", label), object: field)
+    let result = XCTWaiter.wait(for: [picked], timeout: 15)
+    XCTAssertEqual(result, .completed, "Place \(id) was not selected: \(app.debugDescription)")
+    return result == .completed
 }
 
 @MainActor

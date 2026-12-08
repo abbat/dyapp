@@ -83,16 +83,20 @@ struct ProfileActionStatus: View {
 
     @ViewBuilder var body: some View {
         if page.sending {
-            Text("view.sending").font(.caption)
-                .accessibilityIdentifier("view-status")
-                #if DEBUG
+            #if DEBUG && IOS_UI_FIXTURES
+                if page.canRejectShareFixture {
+                    Button(action: page.rejectShareFixture) {
+                        Text("view.sending").font(.caption)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("view-fixture-reject-share")
                     .modifier(ProfileShareTextSize())
-                #endif
-                #if DEBUG && IOS_UI_FIXTURES
-                    .gesture(
-                        TapGesture().onEnded { _ in page.rejectShareFixture() },
-                        including: page.canRejectShareFixture ? .all : .none)
-                #endif
+                } else {
+                    sendingStatus
+                }
+            #else
+                sendingStatus
+            #endif
         } else if let status = page.status ?? page.likesFailure {
             Text(LocalizedStringKey(status.key)).font(.caption)
                 .accessibilityIdentifier("view-status")
@@ -104,6 +108,14 @@ struct ProfileActionStatus: View {
                 DiagnosticDetails(text: details, identifier: "view-details")
             }
         }
+    }
+
+    private var sendingStatus: some View {
+        Text("view.sending").font(.caption)
+            .accessibilityIdentifier("view-status")
+            #if DEBUG
+                .modifier(ProfileShareTextSize())
+            #endif
     }
 }
 

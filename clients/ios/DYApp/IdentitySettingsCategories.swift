@@ -94,13 +94,15 @@ extension IdentitySettingsView {
     }
 
     #if os(iOS)
-        func settingsBack(_ back: @escaping () -> Void) -> some View {
+        func settingsBack(
+            contentSize: ContentSizeCategory, _ back: @escaping () -> Void
+        ) -> some View {
             Button(action: back) {
                 Label("settings.title", systemImage: "chevron.backward")
             }
             .accessibilityIdentifier("settings-category-back")
             #if DEBUG && IOS_UI_FIXTURES
-                .modifier(SettingsTextSizeEvidence())
+                .modifier(SettingsTextSizeEvidence(contentSize: contentSize))
             #endif
         }
     #endif
@@ -136,14 +138,16 @@ extension IdentitySettingsView {
 #if os(iOS) && DEBUG && IOS_UI_FIXTURES
     struct SettingsTextSizeEvidence: ViewModifier {
         @Environment(\.sizeCategory) private var size
+        var contentSize: ContentSizeCategory?
 
         func body(content: Content) -> some View {
             let arguments = ProcessInfo.processInfo.arguments
             if arguments.contains("--ui-test-persistence-notice")
                 || arguments.contains("--ui-test-device-list-evidence")
+                || arguments.contains("--ui-test-photo-policy-evidence")
             {
                 content.accessibilityValue(
-                    size == .accessibilityMedium ? "accessibility-medium" : "")
+                    (contentSize ?? size) == .accessibilityMedium ? "accessibility-medium" : "")
             } else {
                 content
             }
@@ -153,6 +157,7 @@ extension IdentitySettingsView {
 
 #if os(iOS)
     struct SettingsCollectionSheet<Content: View>: View {
+        @Environment(\.sizeCategory) private var contentSize
         let title: LocalizedStringKey
         let backIdentifier: String
         @Binding var isPresented: Bool
@@ -170,7 +175,7 @@ extension IdentitySettingsView {
                                 .disabled(busy)
                                 .accessibilityIdentifier(backIdentifier)
                                 #if DEBUG && IOS_UI_FIXTURES
-                                    .modifier(SettingsTextSizeEvidence())
+                                    .modifier(SettingsTextSizeEvidence(contentSize: contentSize))
                                 #endif
                         }
                     }

@@ -71,8 +71,8 @@ extension LaunchTests {
         selectSystemLanguage(
             "\u{0420}\u{0443}\u{0441}\u{0441}\u{043A}\u{0438}\u{0439}", in: systemSettings)
 
-        app.activate()
-        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
+        // The system can terminate the app on a language change. Never activate it with
+        // the enrollment arguments, which would clear the saved PIN on a relaunch.
         app.terminate()
         app.launchArguments = persistentArguments
         app.launch()

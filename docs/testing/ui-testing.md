@@ -1981,6 +1981,10 @@ and Unicode forms of the target.
 The iOS profile publication tests submit the birth-month field through the native keyboard and
 await its dismissal before scrolling to Save.
 
+Settings evidence reads the actual SwiftUI text size from the settings content and exposes it
+through the fixture's navigation control. The profile-sharing rejection fixture exposes an
+accessible, plain-styled sending control so XCTest can trigger failure before a real send retry.
+
 The iOS identity persistence tests create a real slot, then inject a synthetic durability
 detail at the successful storage boundary in a debug fixture build. They capture the actual
 notice and acknowledgement geometry in English and Russian at accessibility text size, and
