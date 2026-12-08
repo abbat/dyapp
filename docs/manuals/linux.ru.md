@@ -283,6 +283,17 @@ awk -v file="$file" '$2 == file { print; count++ } END { exit (count != 1) }' SH
         --source-ref refs/tags/v0.0.1
 ```
 
+В том же релизе есть `dyapp-0.0.1.spdx.json` — список зависимостей Rust для клиента Linux.
+Чтобы сверить контрольную сумму, укажите это имя файла при проверке по `SHA256SUMS`
+выше. Скачайте список и проверьте происхождение сборки через GitHub CLI.
+
+```sh
+gh release download v0.0.1 --repo abbat/dyapp --pattern 'dyapp-0.0.1.spdx.json'
+gh attestation verify dyapp-0.0.1.spdx.json --repo abbat/dyapp \
+    --signer-workflow abbat/dyapp/.github/workflows/release.yml \
+    --source-ref refs/tags/v0.0.1
+```
+
 ## Установка пакета
 
 ```sh

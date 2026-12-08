@@ -269,6 +269,17 @@ awk -v file="$file" '$2 == file { print; count++ } END { exit (count != 1) }' SH
         --source-ref refs/tags/v0.0.1
 ```
 
+The same release provides `dyapp-0.0.1.spdx.json`, the SPDX inventory of the Linux
+client's Rust dependencies. To check its checksum, use that filename in the
+`SHA256SUMS` check above. Download it and verify its build provenance with GitHub CLI.
+
+```sh
+gh release download v0.0.1 --repo abbat/dyapp --pattern 'dyapp-0.0.1.spdx.json'
+gh attestation verify dyapp-0.0.1.spdx.json --repo abbat/dyapp \
+    --signer-workflow abbat/dyapp/.github/workflows/release.yml \
+    --source-ref refs/tags/v0.0.1
+```
+
 ## Install the package
 
 ```sh
