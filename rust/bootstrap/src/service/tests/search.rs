@@ -66,7 +66,8 @@ fn beat(identity: &Identity, version: u64, time: u64) -> SignedRecord {
 
 #[test]
 fn search_publish_query_get() {
-    let (_s_test_dir, s) = search_service();
+    let manual = crate::clock::Manual::at(1_800_000_000);
+    let (_s_test_dir, s) = search_service_with_clock(manual.clock());
     let id = Identity::try_generate().unwrap();
     let record = proven(
         &id,
@@ -92,7 +93,7 @@ fn search_publish_query_get() {
     );
     let r = search(&s, search_request::Request::Publish(newer));
     assert_eq!(search_status(&r), Status::RateLimited);
-    assert!(r.retry_after > 0 && r.retry_after <= 600);
+    assert_eq!(r.retry_after, crate::search::UPDATE_SECONDS.unsigned_abs());
     check_search_queries(&s);
     check_search_get_and_heartbeat(&s, &id, record);
     check_search_info(&s);
@@ -175,7 +176,7 @@ fn check_search_get_and_heartbeat(s: &Service, id: &Identity, record: SignedReco
         search_status(&search(s, get(vec![key; 51]))),
         Status::Invalid
     );
-    let now = crate::clock::Clock::system().timestamp().unsigned_abs();
+    let now = s.clock.unix_secs();
     let r = search(s, search_request::Request::Heartbeat(beat(id, 1, now)));
     assert_eq!(search_status(&r), Status::Ok);
     let r = search(
