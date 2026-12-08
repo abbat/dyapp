@@ -48,6 +48,7 @@ IMAGE_CALL = re.compile(
 ARCHIVE_CALL = re.compile(
     r"\b(?:sticker_tar::read|(?:tar::)?Archive::new)\s*\("
 )
+DESKTOP_SETTINGS = re.compile(r"\bfile_store::read_settings\s*\(")
 EXPORT = re.compile(r"#\s*\[\s*uniffi::export(?:\s*\([^]]*\))?\s*\]")
 FFI_INPUT = re.compile(
     r"\b(?:String|str)\b|\bVec\s*<\s*u8\s*>|&\s*\[\s*u8\s*\]"
@@ -104,12 +105,14 @@ def function_hits(path: str, text: str, entry: FunctionEntry) -> set[Hit]:
     name = entry_name(entry)
     location = f"{path}#{name}"
     result: set[Hit] = set()
-    if ASSOCIATED_DECODE.search(source):
-        result.add(("prost", location))
-    if IMAGE_CALL.search(source):
-        result.add(("image", location))
-    if ARCHIVE_CALL.search(source):
-        result.add(("archive", location))
+    for kind, pattern in (
+        ("prost", ASSOCIATED_DECODE),
+        ("image", IMAGE_CALL),
+        ("archive", ARCHIVE_CALL),
+        ("desktop-settings", DESKTOP_SETTINGS),
+    ):
+        if pattern.search(source):
+            result.add((kind, location))
     if found := METHOD_DECODE.search(source):
         prefix = source[: found.start()]
         if "quircs" in source or ".identify(" in source:

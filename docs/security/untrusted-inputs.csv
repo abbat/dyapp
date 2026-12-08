@@ -5,6 +5,9 @@ decode,rust/bootstrap/src/replication.rs#media_decode,allow-list,rust/bootstrap/
 decode,rust/client/src/photo.rs#decode_pixels,fuzz,tests/fuzz/fuzz_targets/preview.rs
 decode,rust/client/src/store/chat_list.rs#chat_rows,allow-list,rust/client/src/store/chat_list.rs#chat_rows
 decode,rust/client/src/store/chat_list.rs#decode,allow-list,rust/client/src/store/chat_list.rs#decode
+desktop-settings,clients/desktop/node.rs#load,limit,clients/desktop/file_store.rs#SETTINGS_LIMIT
+desktop-settings,clients/desktop/tray.rs#set,limit,clients/desktop/file_store.rs#SETTINGS_LIMIT
+desktop-settings,clients/desktop/window.rs#restore,limit,clients/desktop/file_store.rs#SETTINGS_LIMIT
 image,rust/client/examples/sticker_webp_measurement.rs#metadata,allow-list,rust/client/examples/sticker_webp_measurement.rs#metadata
 image,rust/client/src/sticker_webp/decode.rs#decode,fuzz,tests/fuzz/fuzz_targets/sticker_webp.rs
 image,rust/ffi/src/strip.rs#upright_jpeg,fuzz,tests/fuzz/fuzz_targets/strip.rs

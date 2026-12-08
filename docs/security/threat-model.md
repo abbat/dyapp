@@ -382,7 +382,8 @@ commit as the input or guard. Separate multiple same-kind guard references with 
 target or behavioral test for a new parser. The scanner recognizes the documented decoder families;
 it is not a semantic data-flow analysis of every possible Rust input.
 
-Desktop shell JSON for the node, window and tray is read with a 64 KiB limit before decoding.
+The inventory checker tracks callers of the bounded desktop shell settings reader. Node, window
+and tray JSON each have a 64 KiB read limit before decoding.
 Profile and chat photo commands check the raw RGBA length and purpose-specific dimensions before
 copying the IPC body for background preparation. The shared encoder applies the same checks.
 

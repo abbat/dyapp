@@ -85,6 +85,18 @@ mod tests {
             },
         )
 
+    def test_desktop_settings_reader_callers_are_inventoried(self) -> None:
+        path = "clients/desktop/node.rs"
+        sources = {
+            path: "fn load() { crate::file_store::read_settings(path); }\n",
+            CHECK.COMMANDS: commands(),
+        }
+        functions = {path: [entry("load", 1, 1)], CHECK.COMMANDS: []}
+        self.assertIn(
+            ("desktop-settings", f"{path}#load"),
+            CHECK.scan_sources(sources, functions),
+        )
+
     def test_return_only_string_and_external_tests_are_not_inputs(
         self,
     ) -> None:
