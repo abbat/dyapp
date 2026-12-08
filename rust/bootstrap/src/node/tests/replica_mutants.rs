@@ -25,18 +25,25 @@ fn service_with_clock(clock: crate::clock::Clock) -> (dyapp_test_support::TestDi
 }
 
 async fn connect(sender: &Service, receiver: &Service) -> (Swarm<Behaviour>, Swarm<Behaviour>) {
-    let mut sender_swarm = swarm(
+    let sender_swarm = swarm(
         Keypair::generate_ed25519(),
         &sender.config.limits,
         &sender.config.roles,
     )
     .unwrap();
-    let mut receiver_swarm = swarm(
+    let receiver_swarm = swarm(
         Keypair::generate_ed25519(),
         &receiver.config.limits,
         &receiver.config.roles,
     )
     .unwrap();
+    Box::pin(connect_swarms(sender_swarm, receiver_swarm)).await
+}
+
+async fn connect_swarms(
+    mut sender_swarm: Swarm<Behaviour>,
+    mut receiver_swarm: Swarm<Behaviour>,
+) -> (Swarm<Behaviour>, Swarm<Behaviour>) {
     receiver_swarm
         .listen_on("/ip4/127.0.0.1/tcp/0".parse().unwrap())
         .unwrap();
@@ -67,6 +74,72 @@ async fn connect(sender: &Service, receiver: &Service) -> (Swarm<Behaviour>, Swa
     .await
     .expect("loopback connection was not established");
     (sender_swarm, receiver_swarm)
+}
+
+#[tokio::test]
+async fn stored_local_mailbox_replica_pushes_to_its_watcher() {
+    let (_test_dir, service) = service();
+    let node = swarm(
+        Keypair::generate_ed25519(),
+        &service.config.limits,
+        &service.config.roles,
+    )
+    .unwrap();
+    let watcher =
+        dyapp_p2p_net::build_swarm(Keypair::generate_ed25519(), dyapp_p2p_net::Mode::Client)
+            .unwrap();
+    let (mut node, mut watcher) = Box::pin(connect_swarms(node, watcher)).await;
+    let mailbox = vec![1; 32];
+    let id = vec![2; 16];
+    let record = dyapp_identity::Identity::from_secret(&[3; 32]).sign(
+        dyapp_identity::Domain::Envelope,
+        proto::Envelope {
+            id: id.clone(),
+            mailbox: mailbox.clone(),
+            ciphertext: vec![4],
+            ..Default::default()
+        }
+        .encode_to_vec(),
+    );
+    let mut replicas = Replicas::default();
+    let local = *node.local_peer_id();
+    let watchers = Watchers::from([(
+        mailbox.clone(),
+        vec![(*watcher.local_peer_id(), ConnectionId::new_unchecked(1))],
+    )]);
+    replicas
+        .puts
+        .insert(0, pending(PutRecord::Mailbox(record.clone(), Vec::new())));
+    replicas.put_holder(&mut node, &service, &watchers, 0, local);
+    assert!(replicas.puts[&0].stored.contains(&local));
+    assert_eq!(service.held_ids(&mailbox).unwrap(), [id]);
+    assert_eq!(
+        watcher_push(&mut node, &mut watcher).await.envelopes,
+        [record]
+    );
+}
+
+async fn watcher_push(
+    node: &mut Swarm<Behaviour>,
+    watcher: &mut Swarm<Behaviour>,
+) -> proto::MailboxPush {
+    tokio::time::timeout(WAIT, async {
+        loop {
+            tokio::select! {
+                _ = node.select_next_some() => {}
+                event = watcher.select_next_some() => {
+                    if let SwarmEvent::Behaviour(BehaviourEvent::Push(Event::Message {
+                        message: Message::Request { request, .. },
+                        ..
+                    })) = event {
+                        break request;
+                    }
+                }
+            }
+        }
+    })
+    .await
+    .expect("watcher did not receive the stored replica")
 }
 
 async fn media_channel() -> (

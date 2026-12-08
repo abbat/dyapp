@@ -173,6 +173,8 @@ on an identity's data carries a signature by a key of that identity:
 An ack is signed by the device, so a node forwards it verbatim and the other replicas verify it
 themselves; no node trusts another node. Requests other than fetch and ack are idempotent (the
 same id or hash stores once), so replays need no nonce.
+The node pushes a locally stored mailbox replica to connected watchers after storage succeeds.
+The loopback replica test checks that the watcher receives the same signed envelope held by the node.
 
 ### Replication and repair
 
