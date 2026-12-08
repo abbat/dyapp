@@ -133,7 +133,23 @@ const peerSteps = {
   unlike: async (peer) => {
     await liveFound(peer);
     await liveUnlikeShown();
-    document.getElementById('view-unlike').click();
+    const unlike = document.getElementById('view-unlike');
+    const dialog = document.getElementById('unlike-dialog');
+    unlike.click();
+    if (!dialog.open || !dialog.textContent.includes(appApi.strings['unlike.text'])) {
+      throw new Error('Unlike did not show its confirmation and warning');
+    }
+    document.getElementById('unlike-cancel').click();
+    if (dialog.open) throw new Error('Unlike cancel left the confirmation open');
+    await liveLikes(peer, true);
+    unlike.click();
+    appBindings.closeFound();
+    if (dialog.open) throw new Error('Retiring the profile left an active confirmation');
+    await liveFound(peer);
+    await liveUnlikeShown();
+    document.getElementById('unlike-confirm').click();
+    await liveLikes(peer, true);
+    unlike.click();
     document.getElementById('unlike-confirm').click();
     await appApi.likeDone;
     if (document.getElementById('view-like').hidden) throw new Error('Unlike kept the like');

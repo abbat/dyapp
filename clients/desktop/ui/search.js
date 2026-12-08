@@ -202,7 +202,11 @@ const showLikes = (likes) => {
  * disclosure?: ReturnType<typeof profileViewOpening>, returnTo?: () => void }} ProfileOpening */
 /** @type {ProfileOpening | null} */
 let viewed = null;
-const retireProfileView = () => viewed?.disclosure?.retire() ?? Promise.resolve();
+const unlikeDialog = domById('unlike-dialog', HTMLDialogElement);
+const retireProfileView = () => {
+  unlikeDialog.close();
+  return viewed?.disclosure?.retire() ?? Promise.resolve();
+};
 let safetyScanToken = 0;
 
 /** @type {number | null} */
@@ -403,17 +407,17 @@ const sendLike = async (liked, call = invoke) => {
 domById('view-like', HTMLButtonElement).addEventListener('click', () => {
   controller.likeDone = sendLike(true);
 });
-const unlikeDialog = domById('unlike-dialog', HTMLDialogElement);
 domById('view-unlike', HTMLButtonElement).addEventListener('click', () => {
   unlikeDialog.hidden = false;
   unlikeDialog.showModal();
   domById('unlike-cancel', HTMLButtonElement).focus();
 });
 unlikeDialog.addEventListener('close', () => {
-  unlikeDialog.hidden = true;
+  if (!unlikeDialog.open) unlikeDialog.hidden = true;
 });
 domById('unlike-cancel', HTMLButtonElement).addEventListener('click', () => unlikeDialog.close());
 domById('unlike-confirm', HTMLButtonElement).addEventListener('click', () => {
+  if (!unlikeDialog.open) return;
   unlikeDialog.close();
   controller.likeDone = sendLike(false);
 });
