@@ -960,6 +960,7 @@ node first.
 | `node.id`, `network` | Yes: the node does not start on its stores without them. |
 | `profiles.db`, `messages.db`, `media.db` and `data/` | Yes before an update (the only way back across a store-format change); otherwise optional, since replicas are repaired from other nodes. |
 | `deny.db` | Yes: your deny list. |
+| `abuse.db` | A full stopped-directory copy includes it. The verified snapshot omits it, so restoring that snapshot into a fresh directory starts with empty rate-limit and reputation state. |
 | `profiles-idx.db` or `profiles-idx-vN.db`, `search.lock` | No: the search index is disposable and refilled by catch-up. |
 | `peers`, `anchors` | No: the peer cache, rebuilt from the network. |
 | `dyappd.lock` | No: the running node holds it so that a second node or an offline backup cannot use the directory at the same time. |
