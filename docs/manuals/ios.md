@@ -225,18 +225,23 @@ Settings", set it to `Yes` for the `DYApp` target. Connect the iPhone, enable De
 
 ## Sign for several devices
 
-A paid Apple Developer Program member can archive the app and export it for the devices
-registered in their account ([Apple: distributing to registered devices](https://developer.apple.com/documentation/xcode/distributing-your-app-to-registered-devices)):
+A paid Apple Developer Program member can archive the app and export it for devices registered
+to their team. Replace the example team ID and bundle identifier with your own before running
+these commands. See [Apple's development-device distribution guide](https://developer.apple.com/documentation/xcode/distributing-apps-to-your-development-devices).
 
 ```sh
+team_id=ABCDE12345
+bundle_id=com.example.dyapp
 xcodebuild -project clients/ios/DYApp.xcodeproj -scheme DYApp -configuration Release \
     -destination generic/platform=iOS -archivePath build/DYApp.xcarchive \
     -allowProvisioningUpdates CODE_SIGNING_ALLOWED=YES CODE_SIGN_STYLE=Automatic \
-    DEVELOPMENT_TEAM=<TEAMID> PRODUCT_BUNDLE_IDENTIFIER=com.<you>.dyapp archive
+    DEVELOPMENT_TEAM="$team_id" PRODUCT_BUNDLE_IDENTIFIER="$bundle_id" archive
+plutil -create xml1 build/ExportOptions.plist
+plutil -insert method -string release-testing build/ExportOptions.plist
+plutil -insert teamID -string "$team_id" build/ExportOptions.plist
 xcodebuild -exportArchive -archivePath build/DYApp.xcarchive -exportPath build/export \
-    -exportOptionsPlist options.plist -allowProvisioningUpdates
+    -exportOptionsPlist build/ExportOptions.plist -allowProvisioningUpdates
 ```
 
-Here `options.plist` is a property list with `method` set to `release-testing` and `teamID` set to
-your team. Install the resulting `build/export/DYApp.ipa` with Finder or Apple Configurator, then
+Install the resulting `build/export/DYApp.ipa` with Finder or Apple Configurator, then
 check that the app starts and closes on each device.

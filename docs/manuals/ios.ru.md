@@ -191,19 +191,23 @@ Settings» поставьте `Yes` для цели `DYApp`. Подключит�
 
 ## Подпись для нескольких устройств
 
-Участник платной Apple Developer Program может заархивировать приложение и экспортировать его для
-устройств, зарегистрированных в своей учётной записи
-([Apple: раздача на зарегистрированные устройства](https://developer.apple.com/documentation/xcode/distributing-your-app-to-registered-devices)):
+Участник платной программы Apple Developer Program может собрать архив приложения и экспортировать
+его для устройств, зарегистрированных в его команде. Перед запуском команд подставьте свои
+идентификаторы команды и приложения. См. [инструкцию Apple по установке на устройства для разработки](https://developer.apple.com/documentation/xcode/distributing-apps-to-your-development-devices).
 
 ```sh
+team_id=ABCDE12345
+bundle_id=com.example.dyapp
 xcodebuild -project clients/ios/DYApp.xcodeproj -scheme DYApp -configuration Release \
     -destination generic/platform=iOS -archivePath build/DYApp.xcarchive \
     -allowProvisioningUpdates CODE_SIGNING_ALLOWED=YES CODE_SIGN_STYLE=Automatic \
-    DEVELOPMENT_TEAM=<TEAMID> PRODUCT_BUNDLE_IDENTIFIER=com.<you>.dyapp archive
+    DEVELOPMENT_TEAM="$team_id" PRODUCT_BUNDLE_IDENTIFIER="$bundle_id" archive
+plutil -create xml1 build/ExportOptions.plist
+plutil -insert method -string release-testing build/ExportOptions.plist
+plutil -insert teamID -string "$team_id" build/ExportOptions.plist
 xcodebuild -exportArchive -archivePath build/DYApp.xcarchive -exportPath build/export \
-    -exportOptionsPlist options.plist -allowProvisioningUpdates
+    -exportOptionsPlist build/ExportOptions.plist -allowProvisioningUpdates
 ```
 
-Здесь `options.plist` — property list с `method` = `release-testing` и `teamID` = вашей
-командой. Установите полученный `build/export/DYApp.ipa` через Finder или Apple Configurator и
+Установите полученный `build/export/DYApp.ipa` через Finder или Apple Configurator и
 проверьте запуск и закрытие на каждом устройстве.
