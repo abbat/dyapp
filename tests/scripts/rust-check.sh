@@ -206,8 +206,15 @@ step() {
             # Tracked files but .beads: ignored and beads files may be private to the host user.
             git -c safe.directory="$PWD" ls-files -z -- ':!.beads' |
                 tar --null --ignore-failed-read -T - -cf - | tar -xf - -C "$src"
+            local cfg
+            local -a platform_filter=()
+            cfg=$(rustc --print cfg ${CARGO_BUILD_TARGET:+--target="$CARGO_BUILD_TARGET"})
+            if [[ $cfg == *'target_os="linux"'* ]]; then
+                # cargo-mutants 27.1.0 enumerates this Windows-only implementation on Linux.
+                platform_filter=(--exclude-re '^rust/bootstrap/src/media/files\.rs(:[0-9]+:[0-9]+)?: replace (publish_file_windows -> io::Result<\(\)> with Ok\(\(\)\)|(== with !=|\| with [&^]) in publish_file_windows)$')
+            fi
             TMPDIR=$PWD/build/mutants-tmp cargo mutants --dir "$src" --output build \
-                --in-diff build/mutants.diff
+                --in-diff build/mutants.diff "${platform_filter[@]}"
             ;;
         fuzz)
             # Practice B4: each target (FUZZ_TARGETS, default all) for FUZZ_SECONDS on tests/fuzz/corpus.

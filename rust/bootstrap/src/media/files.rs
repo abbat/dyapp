@@ -40,7 +40,10 @@ pub(super) fn sync_directory(path: &Path) -> Result<()> {
 }
 
 #[cfg(windows)]
-fn publish_file(temp: &Path, path: &Path) -> io::Result<()> {
+use publish_file_windows as publish_file;
+
+#[cfg(windows)]
+fn publish_file_windows(temp: &Path, path: &Path) -> io::Result<()> {
     use std::os::windows::ffi::OsStrExt as _;
     use windows_sys::Win32::Storage::FileSystem::{
         MoveFileExW, MOVEFILE_REPLACE_EXISTING, MOVEFILE_WRITE_THROUGH,

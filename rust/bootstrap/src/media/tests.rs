@@ -340,6 +340,13 @@ fn directory_sync_covers_new_ancestors_before_metadata_commit() {
     assert_eq!(media.usage().unwrap().0, 100);
 }
 
+#[cfg(unix)]
+#[test]
+fn directory_sync_reports_missing_directory() {
+    let test_dir = dyapp_test_support::test_dir().unwrap();
+    assert!(sync_directory(&test_dir.path().join("missing")).is_err());
+}
+
 #[test]
 fn directory_sync_failure_leaves_no_durable_metadata_and_retry_succeeds() {
     let test_dir = dyapp_test_support::test_dir().unwrap();
