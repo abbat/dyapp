@@ -231,7 +231,7 @@ extension ChatsUITests {
 
         let cards = app.buttons.matching(identifier: "msg-profile")
         XCTAssertTrue(cards.firstMatch.waitForExistence(timeout: 150), app.debugDescription)
-        captureEmptyShare(app, language: language, configuration: configuration)
+        captureEmptyShare(app, language: language, locale: locale)
         XCTAssertTrue(cards.firstMatch.waitForExistence(timeout: 30))
         reveal(cards.firstMatch, in: app, fullyVisible: true).tap()
         XCTAssertTrue(app.buttons["view-back"].waitForExistence(timeout: 30), app.debugDescription)
@@ -240,10 +240,10 @@ extension ChatsUITests {
         let target = reveal(app.buttons["share-1"], in: app, fullyVisible: true)
         guard ready(target) else { return }
         attachShareState(
-            "\(language)-eligible-target", app: app, element: target, configuration: configuration)
+            "\(language)-eligible-target", app: app, element: target, locale: locale)
         target.tap()
         #if DEBUG && IOS_UI_FIXTURES
-            captureShareRejection(app, language: language, configuration: configuration)
+            captureShareRejection(app, language: language, locale: locale)
             reveal(target, in: app, fullyVisible: true)
             guard ready(target) else { return }
             target.tap()
@@ -253,7 +253,7 @@ extension ChatsUITests {
         ).firstMatch
         XCTAssertTrue(sent.waitForExistence(timeout: 60), "Share confirmation did not arrive")
         reveal(sent, in: app, above: true, fullyVisible: true)
-        attachShareState("\(language)-sent", app: app, element: sent, configuration: configuration)
+        attachShareState("\(language)-sent", app: app, element: sent, locale: locale)
         reveal(app.buttons["view-back"], in: app, above: true).tap()
         XCTAssertTrue(cards.element(boundBy: 1).waitForExistence(timeout: 30), app.debugDescription)
         XCTAssertTrue(
@@ -261,9 +261,7 @@ extension ChatsUITests {
             "The distinct peer must receive the exact owner link once")
     }
 
-    private func captureEmptyShare(
-        _ app: XCUIApplication, language: String, configuration: [String]
-    ) {
+    private func captureEmptyShare(_ app: XCUIApplication, language: String, locale: String) {
         let profile = app.buttons["chat-profile"]
         guard ready(profile, timeout: 30) else { return }
         profile.tap()
@@ -275,13 +273,13 @@ extension ChatsUITests {
         XCTAssertTrue(empty.waitForExistence(timeout: 30), "The sole chat belongs to this profile")
         reveal(empty, in: app, fullyVisible: true)
         attachShareState(
-            "\(language)-empty", app: app, element: empty, configuration: configuration)
+            "\(language)-empty", app: app, element: empty, locale: locale)
         reveal(app.buttons["view-back"], in: app, above: true).tap()
     }
 
     #if DEBUG && IOS_UI_FIXTURES
         private func captureShareRejection(
-            _ app: XCUIApplication, language: String, configuration: [String]
+            _ app: XCUIApplication, language: String, locale: String
         ) {
             let status = app.buttons["view-fixture-reject-share"]
             guard status.waitForExistence(timeout: 30) else {
@@ -291,7 +289,7 @@ extension ChatsUITests {
             reveal(status, in: app, above: true, fullyVisible: true)
             guard ready(status) else { return }
             attachShareState(
-                "\(language)-sending", app: app, element: status, configuration: configuration)
+                "\(language)-sending", app: app, element: status, locale: locale)
             status.tap()
             let russian =
                 "\u{421}\u{43E}\u{43E}\u{431}\u{449}\u{435}"
@@ -304,12 +302,12 @@ extension ChatsUITests {
             XCTAssertTrue(failed.waitForExistence(timeout: 30))
             reveal(failed, in: app, fullyVisible: true)
             attachShareState(
-                "\(language)-failed", app: app, element: failed, configuration: configuration)
+                "\(language)-failed", app: app, element: failed, locale: locale)
         }
     #endif
 
     private func attachShareState(
-        _ state: String, app: XCUIApplication, element: XCUIElement, configuration: [String]
+        _ state: String, app: XCUIApplication, element: XCUIElement, locale: String
     ) {
         XCTAssertTrue(element.exists && element.isHittable)
         let textSize = element.value as? String
@@ -321,8 +319,7 @@ extension ChatsUITests {
         screenshot.name = "ios-profile-share-\(state)"
         screenshot.lifetime = .keepAlways
         add(screenshot)
-        let requested = configuration.joined(separator: " ")
-        let receipt = "element=\(frame) viewport=\(viewport) requested: \(requested)"
+        let receipt = "element=\(frame) viewport=\(viewport) locale=\(locale)"
         let geometry = XCTAttachment(
             string: "\(receipt) actualTextSize=\(textSize ?? "unknown")")
         geometry.name = "ios-profile-share-\(state)-geometry"

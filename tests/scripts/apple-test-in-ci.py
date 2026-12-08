@@ -152,6 +152,7 @@ def validate_ios_attachments(directory: Path, language: str) -> dict[str, str]:
     states: tuple[str, ...] = ("empty", "eligible-target", "sent")
     if os.environ.get("DYAPP_IOS_UI_FIXTURES") == "1":
         states += ("sending", "failed")
+    locale = {"en": "en_US", "ru": "ru_RU"}[language]
     for state in states:
         name = f"ios-profile-share-{language}-{state}"
         png = evidence_file(directory, manifest, name, ".png")
@@ -160,12 +161,7 @@ def validate_ios_attachments(directory: Path, language: str) -> dict[str, str]:
         geometry = evidence_file(
             directory, manifest, f"{name}-geometry", ".txt"
         )
-        receipt = geometry.read_text().rstrip()
-        if (
-            not receipt.startswith("element=")
-            or " viewport=" not in receipt
-            or not receipt.endswith(" actualTextSize=accessibility-medium")
-        ):
+        if not localized_geometry(geometry.read_bytes(), locale):
             raise RuntimeError(f"Invalid geometry attachment: {name}")
         for attachment in (png, geometry):
             digests[attachment.name] = hashlib.sha256(

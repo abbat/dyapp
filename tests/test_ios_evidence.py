@@ -567,8 +567,8 @@ class IosEvidence(unittest.TestCase):
                     (
                         f"{stem}-geometry",
                         ".txt",
-                        b"element=20x20 viewport=30x30 "
-                        b"actualTextSize=accessibility-medium",
+                        b"element=(0, 0, 20, 20) viewport=(0, 0, 30, 30) "
+                        b"locale=en_US actualTextSize=accessibility-medium",
                     ),
                 ):
                     exported = f"{index}{suffix}"
@@ -594,7 +594,10 @@ class IosEvidence(unittest.TestCase):
             receipt = geometry.read_bytes()
             for invalid in (
                 receipt.replace(b"actualTextSize=", b"requested="),
-                receipt.replace(b" viewport=30x30", b""),
+                receipt.replace(
+                    b"viewport=(0, 0, 30, 30)", b"viewport=(0, 0, 5, 5)"
+                ),
+                receipt.replace(b"locale=en_US", b"locale=ru_RU"),
             ):
                 geometry.write_bytes(invalid)
                 with self.assertRaisesRegex(RuntimeError, "Invalid geometry"):

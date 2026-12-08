@@ -2006,7 +2006,8 @@ management row. The iOS chats job exports these six named images and their measu
 viewport geometry with the checkout and binary
 provenance used for the other screen evidence. The localized evidence exporter requires a
 nonempty element rectangle inside the measured viewport, with the expected locale and
-observed Accessibility Medium text size.
+observed Accessibility Medium text size. Profile-sharing evidence uses the same receipt checks
+for all captured states.
 The iOS photo checks reopen Settings after relaunch to verify the saved download policy and
 check the seven-day retention explanation. The metered chat journey observes the inline preview,
 requests the original, and waits for the viewer to render it. The peer gallery checks original
