@@ -31,9 +31,7 @@ const addRealPhoto = async () => {
   header.setUint32(16, 9000);
   header.setUint32(20, 9000);
   await openArea('profile-area');
-  await appBindings.addProfilePhoto(
-    new File([oversized], 'oversized.png', { type: 'image/png' }),
-  );
+  await appBindings.addProfilePhoto(new File([oversized], 'oversized.png', { type: 'image/png' }));
   if (byId('profile-status').textContent !== appApi.strings['profile.photoTooLarge']) {
     throw new Error('oversized profile photo geometry was not rejected before bitmap decoding');
   }
