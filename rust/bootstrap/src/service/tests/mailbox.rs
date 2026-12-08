@@ -611,10 +611,14 @@ fn check_byte_rate_and_memory_refusals(put: mailbox_request::Request) {
 
 #[test]
 fn group_and_sender_quotas_and_bans() {
-    let (_service_test_dir, service) = service_with(|l| {
-        (l.ip_group_requests_per_second, l.strikes_to_ban) = (2, 2);
-        l.sender_puts_per_second = 1;
-    });
+    let clock = crate::clock::Manual::new();
+    let (_service_test_dir, service) = service_with_clock(
+        |l| {
+            (l.ip_group_requests_per_second, l.strikes_to_ban) = (2, 2);
+            l.sender_puts_per_second = 1;
+        },
+        clock.clock(),
+    );
     let id = || get(vec![0; 32]);
     // Two peer IDs in one IP group share its quota; another group is unaffected.
     assert_eq!(
@@ -641,32 +645,41 @@ fn group_and_sender_quotas_and_bans() {
 }
 
 fn check_sender_quotas_and_bans() {
-    let sender = Identity::try_generate().unwrap();
-    let put = |id: u8| {
+    let sender = Identity::from_secret(&[1; 32]);
+    let independent = Identity::from_secret(&[2; 32]);
+    let clock = crate::clock::Manual::new();
+    let (_service_test_dir, service) = service_with_clock(
+        |l| {
+            l.sender_puts_per_second = 1;
+            l.strikes_to_ban = 2;
+        },
+        clock.clock(),
+    );
+    let put = |peer: &Peer, signer: &Identity, id: u8| {
         let envelope = proto::Envelope {
             id: vec![id; 16],
             mailbox: vec![1; 32],
             ciphertext: vec![1],
             ..Default::default()
         };
-        mailbox_request::Request::Put(sender.sign(Domain::Envelope, envelope.encode_to_vec()))
+        let request = MailboxRequest {
+            request: Some(mailbox_request::Request::Put(
+                signer.sign(Domain::Envelope, envelope.encode_to_vec()),
+            )),
+        };
+        mailbox_status(&service.mailbox(peer, &mut None, request).unwrap())
     };
-    let (_service_test_dir, service) = service_with(|l| {
-        l.sender_puts_per_second = 1;
-        l.strikes_to_ban = 2;
-    });
-    let sender_peer = Peer {
-        id: "e".into(),
+    let first = peer("e");
+    let second = Peer {
+        id: "second-device".into(),
         group: "i".into(),
         coarse: "i".into(),
     };
-    let put = |id| {
-        let request = MailboxRequest {
-            request: Some(put(id)),
-        };
-        mailbox_status(&service.mailbox(&sender_peer, &mut None, request).unwrap())
-    };
-    assert_eq!((put(1), put(2)), (Status::Ok, Status::RateLimited));
+    assert_eq!(put(&first, &sender, 1), Status::Ok);
+    assert_eq!(put(&second, &sender, 2), Status::RateLimited);
+    assert_eq!(put(&second, &independent, 3), Status::Ok);
+    clock.advance(std::time::Duration::from_secs(1));
+    assert_eq!(put(&second, &sender, 2), Status::Ok);
 
     // A second forged record bans the peer: even a valid request is refused.
     let mut forged = Profile::default().sign(&sender);
