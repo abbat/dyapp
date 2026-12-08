@@ -21,7 +21,6 @@ import time
 
 from sticker_media_fixture import expire_sticker_media
 
-
 if TYPE_CHECKING:
     import desktop_contracts as dc
 
@@ -108,8 +107,14 @@ class DesktopSmoke:
         if env.get("DYAPP_SMOKE_RU") == "1":
             arguments.append("--ui-test-ru")
         process = native.run_case(
-            run, None if launcher else unlock_keyring, self.reports,
-            self.results, result, arguments, timeout, env,
+            run,
+            None if launcher else unlock_keyring,
+            self.reports,
+            self.results,
+            result,
+            arguments,
+            timeout,
+            env,
         )
         match = re.search(r"UI_SMOKE_PASS:([0-9a-f]{64})?", process.stdout)
         found = match is not None and (match[1] is not None or not peer)
