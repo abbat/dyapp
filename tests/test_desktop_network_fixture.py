@@ -1,12 +1,13 @@
 """The native network fixture has the same wire bytes on every platform."""
 
 import importlib.util
+from io import BytesIO
 import os
 from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -37,6 +38,41 @@ class DesktopNetworkFixtureTests(unittest.TestCase):
                 adjacent = executable.with_name("dyappd.exe")
                 adjacent.touch()
                 self.assertEqual(smoke_node(executable), adjacent.resolve())
+
+    def test_node_start_requires_its_tcp_listening_event(self) -> None:
+        from desktop_smoke_native import start_smoke_node
+
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=build) as directory:
+            log = Path(directory) / "node.log"
+            prefix = b"INFO runtime: listening address=/ip4/127.0.0.1"
+            udp = prefix + b"/udp/44041/quic-v1\n"
+            tcp = prefix + b"/tcp/44041\n"
+            process = Mock(stdout=BytesIO(udp), poll=Mock(return_value=4))
+            with (
+                patch(
+                    "desktop_smoke_native.subprocess.Popen",
+                    return_value=process,
+                ),
+                self.assertRaisesRegex(
+                    RuntimeError, "exited before its TCP listener"
+                ),
+            ):
+                start_smoke_node(Path("dyappd"), {}, "127.0.0.1:44041", log)
+            self.assertEqual(log.read_bytes(), udp)
+
+            process.stdout = BytesIO(udp + tcp)
+            with patch(
+                "desktop_smoke_native.subprocess.Popen", return_value=process
+            ):
+                self.assertIs(
+                    start_smoke_node(
+                        Path("dyappd"), {}, "127.0.0.1:44041", log
+                    ),
+                    process,
+                )
+            self.assertTrue(log.read_bytes().endswith(udp + tcp))
 
     def test_proof_checkpoint_requires_the_emitted_signal(self) -> None:
         from desktop_smoke_native import _wait_profile_checkpoint

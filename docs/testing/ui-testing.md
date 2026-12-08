@@ -3030,6 +3030,8 @@ chat to report the change.
 test methods and desktop smoke steps. Mobile-only journeys state a desktop exclusion. Use the [native suite reports](#native-ci-suites-ios-macos-windows)
 to verify execution. macOS and Windows native CI build a test-only node from the same checkout and
 set `DYAPP_SMOKE_NODE` to its executable. Linux sets the same variable to its adjacent node.
+The harness waits for the node's TCP listening event for the configured loopback address, with a
+fresh deadline for each launch. It retains the process output for diagnosis.
 A missing configured node fails the run. The publication restart fixture waits for the
 committed cursor signal on all three platforms.
 Android and iOS parity and the desktop redesign use the same product journeys where the

@@ -15,13 +15,11 @@ from pathlib import Path
 import re
 from queue import Empty, Queue
 import signal
-import socket
 import sqlite3
 import subprocess
 import sys
 import tempfile
 from threading import Thread
-import time
 
 
 if TYPE_CHECKING:
@@ -653,16 +651,42 @@ def smoke_node(executable: Path) -> Path | None:
 def start_smoke_node(
     node: Path, env: Mapping[str, str], seed: str, log: Path
 ) -> subprocess.Popen[bytes]:
-    with log.open("a") as out:
-        started = subprocess.Popen(
-            [node], env=env, stdout=out, stderr=subprocess.STDOUT
-        )
+    started = subprocess.Popen(
+        [node],
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+    )
+    pipe = started.stdout
+    assert pipe is not None
     host, port = seed.split(":")
-    for _ in range(60):
-        try:
-            socket.create_connection((host, int(port)), 1).close()
+    address = f"listening address=/ip4/{host}/tcp/{port}".encode()
+    ready: Queue[bool] = Queue()
+
+    def record_output() -> None:
+        listening = False
+        with pipe, log.open("ab") as out:
+            for line in pipe:
+                out.write(line)
+                out.flush()
+                plain = re.sub(rb"\x1b\[[0-9;]*m", b"", line).rstrip()
+                if not listening and plain.endswith(address):
+                    listening = True
+                    ready.put(True)
+        if not listening:
+            ready.put(False)
+
+    output = Thread(target=record_output, daemon=True)
+    output.start()
+    try:
+        if ready.get(timeout=60):
             return started
-        except OSError:
-            time.sleep(1)
-    started.terminate()
-    raise RuntimeError(f"dyappd did not start:\n{log.read_text()[-4096:]}")
+        reason = "exited before its TCP listener was ready"
+    except Empty:
+        reason = "timed out waiting for its TCP listener"
+    if started.poll() is None:
+        started.kill()
+    started.wait(timeout=10)
+    output.join(timeout=10)
+    details = log.read_text(errors="replace")[-4096:] if log.exists() else ""
+    raise RuntimeError(f"dyappd {reason}:\n{details}")

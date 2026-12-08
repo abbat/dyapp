@@ -38,7 +38,7 @@ pub(super) fn handle(mut context: Context<'_>, event: SwarmEvent<BehaviourEvent>
     context.service.metrics.observe(context.swarm, &event);
     match event {
         SwarmEvent::Behaviour(event) => behaviour(&mut context, event),
-        SwarmEvent::NewListenAddr { .. } => tracing::info!("listening"),
+        SwarmEvent::NewListenAddr { address, .. } => tracing::info!(%address, "listening"),
         SwarmEvent::ExternalAddrConfirmed { address } => external_addr(&address),
         SwarmEvent::ConnectionEstablished {
             peer_id,
