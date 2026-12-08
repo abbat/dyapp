@@ -89,6 +89,8 @@ final class DeviceLinkUITests: XCTestCase {
         }
         XCTAssertTrue(intro.label.contains(expectedIntro), app.debugDescription)
         if divergentDraft { guard acceptPublishedName(app) else { return } }
+        let resumeReady = app.staticTexts["link-review-resume-ready"]
+        XCTAssertTrue(resumeReady.waitForExistence(timeout: 30), app.debugDescription)
         let resume = reveal(app.buttons["link-review-resume"], in: app, fullyVisible: true)
         guard ready(resume) else { return }
         resume.tap()
@@ -160,6 +162,7 @@ final class DeviceLinkUITests: XCTestCase {
     }
 
     private func acceptPublishedName(_ app: XCUIApplication) -> Bool {
+        XCTAssertFalse(app.buttons["link-review-resume"].exists)
         let local = reveal(app.buttons["link-review-name-local"], in: app, fullyVisible: true)
         XCTAssertTrue(local.label.contains("Local draft"), app.debugDescription)
         let remote = reveal(app.buttons["link-review-name-remote"], in: app, fullyVisible: true)
@@ -169,6 +172,9 @@ final class DeviceLinkUITests: XCTestCase {
         let preview = reveal(app.buttons["link-review-preview"], in: app, fullyVisible: true)
         guard ready(preview) else { return false }
         preview.tap()
+        let previewReady = app.staticTexts["link-review-preview-ready"]
+        XCTAssertTrue(previewReady.waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertFalse(app.buttons["link-review-resume"].exists)
         let save = reveal(app.buttons["link-review-save"], in: app, fullyVisible: true)
         guard ready(save) else { return false }
         save.tap()
