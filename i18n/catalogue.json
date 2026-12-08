@@ -363,6 +363,7 @@
     "apple.identity.picker": {"arguments": {}, "bindings": {"apple": {"identity.picker": {}}}, "context": "Platform wording/context: apple:identity.picker"},
     "apple.identity.recovery": {"arguments": {}, "bindings": {"apple": {"identity.recovery": {}}}, "context": "Platform wording/context: apple:identity.recovery"},
     "apple.sticker.manager.unconfirmed": {"arguments": {}, "bindings": {"apple": {"sticker.manager.unconfirmed": {}}}, "context": "Saved pack manager read or mutation failed; Retry reloads the list."},
+    "apple.sticker.picker.backToRecent": {"arguments": {}, "bindings": {"apple": {"sticker.picker.backToRecent": {}}}, "context": "Return from a saved pack to the recent stickers and pack list."},
     "apple.lock.device.credential": {"arguments": {}, "bindings": {"apple": {"lock.device.credential": {}}}, "context": "Platform wording/context: apple:lock.device.credential"},
     "apple.lock.no.passcode": {"arguments": {}, "bindings": {"apple": {"lock.no.passcode": {}}}, "context": "Platform wording/context: apple:lock.no.passcode"},
     "apple.lock.recovery.unavailable": {"arguments": {}, "bindings": {"apple": {"lock.recovery.unavailable": {}}}, "context": "Platform wording/context: apple:lock.recovery.unavailable"},

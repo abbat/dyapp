@@ -64,6 +64,8 @@ private struct RecentStickersSheet: View {
     var body: some View {
         ScrollingForm {
             Text("sticker.picker.title").font(.headline)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("chat-sticker-title")
             if busy { ProgressView() }
             if let status {
                 Text(LocalizedStringKey(status.key))
@@ -72,7 +74,9 @@ private struct RecentStickersSheet: View {
             }
             if !committed {
                 if selectedPack != nil {
-                    Button("sticker.picker.title") { selectPack(nil) }.disabled(busy)
+                    Button("sticker.picker.backToRecent") { selectPack(nil) }
+                        .disabled(busy)
+                        .accessibilityIdentifier("chat-sticker-back-to-recent")
                 } else {
                     ForEach(packs, id: \.packId) { pack in
                         if case let .ready(name, _) = pack.state {

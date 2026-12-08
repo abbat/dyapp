@@ -9521,6 +9521,22 @@
         }
       }
     },
+    "sticker.picker.backToRecent": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to recent stickers"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "К недавним стикерам"
+          }
+        }
+      }
+    },
     "sticker.picker.title": {
       "localizations": {
         "en": {

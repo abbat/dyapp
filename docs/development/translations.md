@@ -72,7 +72,8 @@ For mobile chat actions, name the failed action and where to retry when that dep
 Only promise that data was kept when every caller can establish that outcome.
 On Apple sticker rows, the typed unavailable result explains that the emoji and pack name remain.
 A failed manual load uses the retry message. An iOS unit test checks the message selection from
-the typed result without fetching media.
+the typed result without fetching media. The open pack has a separate action that names its
+destination, the recent stickers list.
 An empty mobile search describes the current sample and points to changing a filter and searching again.
 An Android search or liked-profile card without an age or country summary points to opening the profile.
 Similar-looking text alone does not establish equivalent meaning: enum values, object-specific
