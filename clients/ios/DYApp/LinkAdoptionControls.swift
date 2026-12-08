@@ -143,9 +143,13 @@ struct LinkAdoptionControls: View {
                 ForEach(fields, id: \.self) { field in
                     comparison(field, snapshot: snapshot)
                 }
-                Button("linkReview.preview") { showPreview(fields) }
-                    .disabled(busy || choices.count != fields.count)
-                    .accessibilityIdentifier("link-review-preview")
+                Button {
+                    showPreview(fields)
+                } label: {
+                    Text("linkReview.preview").fixedSize(horizontal: false, vertical: true)
+                }
+                .disabled(busy || choices.count != fields.count)
+                .accessibilityIdentifier("link-review-preview")
                 if let preview {
                     Text("linkReview.previewTitle").font(.headline)
                         .accessibilityAddTraits(.isHeader)
@@ -157,12 +161,16 @@ struct LinkAdoptionControls: View {
                         }
                         .accessibilityElement(children: .combine)
                     }
-                    Button("linkReview.save") { save(fields) }
-                        .disabled(busy)
-                        .accessibilityIdentifier("link-review-save")
-                        #if os(iOS) && DEBUG && IOS_UI_FIXTURES
-                            .modifier(SettingsTextSizeEvidence())
-                        #endif
+                    Button {
+                        save(fields)
+                    } label: {
+                        Text("linkReview.save").fixedSize(horizontal: false, vertical: true)
+                    }
+                    .disabled(busy)
+                    .accessibilityIdentifier("link-review-save")
+                    #if os(iOS) && DEBUG && IOS_UI_FIXTURES
+                        .modifier(SettingsTextSizeEvidence())
+                    #endif
                 }
             } else {
                 if fields.isEmpty && !saved { Text("linkReview.equal") }
