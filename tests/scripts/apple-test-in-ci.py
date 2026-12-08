@@ -366,6 +366,7 @@ def export_persistence_evidence(
             "settings-account",
             "settings-identities",
             "settings-appearance",
+            "settings-about",
         ),
     )
 

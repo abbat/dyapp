@@ -79,6 +79,9 @@
             guard captureAppearanceSettings(app, language: language, locale: locale) else {
                 return false
             }
+            guard captureAboutSettings(app, language: language, locale: locale) else {
+                return false
+            }
             let rootBack = app.navigationBars.buttons.firstMatch
             guard ready(rootBack) else { return false }
             rootBack.tap()
@@ -98,6 +101,29 @@
             let back = app.buttons["settings-category-back"]
             guard ready(back) else { return false }
             capture("settings-appearance-\(language)", control: back, app: app, locale: locale)
+            back.tap()
+            waitGone(back, in: app)
+            return true
+        }
+
+        private func captureAboutSettings(
+            _ app: XCUIApplication, language: String, locale: String
+        ) -> Bool {
+            openSettingsCategory("settings-about", in: app)
+            let version = app.staticTexts["settings-version"]
+            reveal(version, in: app, fullyVisible: true, readOnly: true)
+            guard version.exists else {
+                XCTFail("The About release version did not render")
+                return false
+            }
+            let russianVersion = "\u{412}\u{435}\u{440}\u{441}\u{438}\u{44f}"
+            XCTAssertEqual(
+                version.label, language == "ru" ? "\(russianVersion) 0.0.1" : "Version 0.0.1")
+            let back = app.buttons["settings-category-back"]
+            guard ready(back) else { return false }
+            capture(
+                "settings-about-\(language)", control: version, app: app, locale: locale,
+                textSizeControl: back)
             back.tap()
             waitGone(back, in: app)
             return true
@@ -136,9 +162,10 @@
         }
 
         private func capture(
-            _ stem: String, control: XCUIElement, app: XCUIApplication, locale: String
+            _ stem: String, control: XCUIElement, app: XCUIApplication, locale: String,
+            textSizeControl: XCUIElement? = nil
         ) {
-            let renderedTextSize = control.value as? String
+            let renderedTextSize = (textSizeControl ?? control).value as? String
             XCTAssertEqual(renderedTextSize, "accessibility-medium")
             let frame = control.frame
             XCTAssertTrue(!frame.isEmpty && app.frame.contains(frame))

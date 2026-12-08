@@ -104,6 +104,7 @@ class IosEvidence(unittest.TestCase):
                 "settings-hub",
                 "settings-account",
                 "settings-identities",
+                "settings-appearance",
             ):
                 stem = f"{state}-en"
                 for kind, suffix, content in (
@@ -129,7 +130,7 @@ class IosEvidence(unittest.TestCase):
             )
             with (
                 patch.object(APPLE, "run"),
-                self.assertRaisesRegex(RuntimeError, "settings-appearance-en"),
+                self.assertRaisesRegex(RuntimeError, "settings-about-en"),
             ):
                 APPLE.export_persistence_evidence(
                     reports, reports / "test.xcresult"
