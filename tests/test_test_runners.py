@@ -758,10 +758,20 @@ class Runners(unittest.TestCase):
             ):
                 desktop.smoke("client")
             report = Path(directory) / "desktop-ui-results.json"
+            data = json.loads(report.read_text())
             self.assertEqual(
-                json.loads(report.read_text()),
-                [{"case": "native-timeout", "exit": None, "passed": False}],
+                data,
+                [
+                    {
+                        "case": "native-timeout",
+                        "exit": None,
+                        "passed": False,
+                        "duration_ms": data[0]["duration_ms"],
+                    }
+                ],
             )
+            self.assertIsInstance(data[0]["duration_ms"], int)
+            self.assertGreaterEqual(data[0]["duration_ms"], 0)
 
     def test_unknown_command_is_failure(self) -> None:
         for script in (

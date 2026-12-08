@@ -68,6 +68,13 @@ class DesktopOutput(unittest.TestCase):
                         {case["case"] for case in data},
                     )
                     self.assertTrue(all(case["passed"] for case in data))
+                    self.assertTrue(
+                        all(
+                            isinstance(case["duration_ms"], int)
+                            and case["duration_ms"] >= 0
+                            for case in data
+                        )
+                    )
                 else:
                     self.assertEqual(result.returncode, 1)
                     self.assertEqual(data[-1]["case"], "hidden-ready-rejected")

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import TYPE_CHECKING
 
 import contextlib
@@ -20,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 from threading import Thread
+import time
 
 
 if TYPE_CHECKING:
@@ -321,6 +322,28 @@ def run(
     return subprocess.CompletedProcess(
         arguments, process.returncode, stdout, stderr
     )
+
+
+def run_case(
+    runner: Callable[..., subprocess.CompletedProcess[str]],
+    unlock: Callable[[], None] | None,
+    directory: Path,
+    results: list[dc.CaseResult],
+    result: dc.CaseResult,
+    arguments: Sequence[str | Path],
+    timeout: int,
+    env: Mapping[str, str],
+) -> subprocess.CompletedProcess[str]:
+    started = time.monotonic()
+    try:
+        if unlock:
+            unlock()
+        return runner(arguments, timeout=timeout, env=env)
+    finally:
+        result["duration_ms"] = max(
+            0, round((time.monotonic() - started) * 1000)
+        )
+        write_case_report(directory, results)
 
 
 def read_varint(data: "bytes", offset: "int") -> tuple[int, int]:

@@ -1,6 +1,7 @@
 """Quiet check output preserves failures and full raw evidence."""
 
 from collections.abc import Sequence
+import json
 from pathlib import Path
 import signal
 import subprocess
@@ -42,6 +43,34 @@ class CheckOutput(unittest.TestCase):
             self.assertEqual(result.returncode, 0)
             self.assertEqual(result.stdout, "OK flake8\n")
             self.assertEqual(result.stderr, "")
+
+    def test_run_report_has_duration_and_exit_without_arguments(self) -> None:
+        for code in (0, 7):
+            with (
+                self.subTest(code=code),
+                tempfile.TemporaryDirectory() as directory,
+            ):
+                result = self.run_check(
+                    directory,
+                    "flake8",
+                    [sys.executable, "-c", f"raise SystemExit({code})"],
+                )
+                self.assertEqual(result.returncode, code)
+                reports = list(Path(directory).glob("flake8-*.json"))
+                self.assertEqual(len(reports), 1)
+                payload = json.loads(reports[0].read_text())
+                self.assertEqual(
+                    payload,
+                    {
+                        "schema_version": 1,
+                        "check": "flake8",
+                        "exit_code": code,
+                        "duration_ms": payload["duration_ms"],
+                    },
+                )
+                self.assertIsInstance(payload["duration_ms"], int)
+                self.assertGreaterEqual(payload["duration_ms"], 0)
+                self.assertNotIn("command", payload)
 
     def test_actual_python_check_and_third_party_failures(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

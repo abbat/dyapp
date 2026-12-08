@@ -103,13 +103,14 @@ class DesktopSmoke:
         result: dc.CaseResult = {"case": name, "exit": None, "passed": False}
         self.results.append(result)
         arguments = [*launcher, self.executable, "--ui-test", *extra]
-        if not launcher:
-            unlock_keyring()
         env = dict(os.environ, DYAPP_TEST_CONFIG_DIR=str(profile))
         env.update(extra_env or {})
         if env.get("DYAPP_SMOKE_RU") == "1":
             arguments.append("--ui-test-ru")
-        process = run(arguments, timeout=timeout, env=env)
+        process = native.run_case(
+            run, None if launcher else unlock_keyring, self.reports,
+            self.results, result, arguments, timeout, env,
+        )
         match = re.search(r"UI_SMOKE_PASS:([0-9a-f]{64})?", process.stdout)
         found = match is not None and (match[1] is not None or not peer)
         marker_found = "UI_SMOKE_FAIL" in process.stdout if broken else found

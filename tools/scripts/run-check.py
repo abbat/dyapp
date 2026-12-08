@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
 import uuid
 
 from check_dispatch import CheckPolicy, DiagnosticPolicy
@@ -207,6 +208,20 @@ def failure(
     return 128 - status if status < 0 else status
 
 
+def write_run_report(
+    log: Path, name: str, status: int, started: float
+) -> None:
+    report = {
+        "schema_version": 1,
+        "check": name,
+        "exit_code": status,
+        "duration_ms": max(0, round((time.monotonic() - started) * 1000)),
+    }
+    log.with_suffix(".json").write_text(
+        json.dumps(report, sort_keys=True) + "\n", encoding="utf-8"
+    )
+
+
 def run(
     name: str,
     command: Sequence[str],
@@ -215,6 +230,7 @@ def run(
 ) -> int:
     directory.mkdir(parents=True, exist_ok=True)
     log = directory / f"{name}-{uuid.uuid4().hex}.log"
+    started = time.monotonic()
     captured = Capture(log_file=log)
     descriptor, drain = captured.pipe()
     status = 0
@@ -235,6 +251,7 @@ def run(
         os.close(descriptor)
         drain.join(timeout=10)
         captured.close()
+        write_run_report(log, name, status, started)
     if status == 0:
         print(f"OK {name}")
         return 0

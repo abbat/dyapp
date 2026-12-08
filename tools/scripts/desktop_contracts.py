@@ -1,6 +1,6 @@
 """Concrete native smoke helper and case-runner interfaces."""
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 import subprocess
 from typing import NotRequired, Protocol, TypedDict
@@ -10,6 +10,7 @@ class CaseResult(TypedDict):
     case: str
     exit: int | None
     passed: bool
+    duration_ms: NotRequired[int]
     metrics: NotRequired[object]
 
 
@@ -37,6 +38,20 @@ class CaseRunner(Protocol):
 
 
 class NativeSmoke(Protocol):
+    def run_case(
+        self,
+        runner: Callable[..., subprocess.CompletedProcess[str]],
+        unlock: Callable[[], None] | None,
+        directory: Path,
+        results: list[CaseResult],
+        result: CaseResult,
+        arguments: Sequence[str | Path],
+        timeout: int,
+        env: Mapping[str, str],
+    ) -> subprocess.CompletedProcess[str]:
+        """Run and time one case, preserving its report on failure."""
+        ...
+
     def sticker_packs(
         self,
         case: CaseRunner,

@@ -77,9 +77,12 @@ Shell aggregate raw mode uses the first argument.
 | `check-ci-results.py` | required-job results; missing, cancelled and skipped jobs fail |
 | `search-model.py --self-check` | finite model assertions; default capacity report is separate data mode |
 
-`run-check.py` is the shared runner. `check_dispatch.py`, `capture.py`,
-`memory_report.py` and `flow_metrics.py` are libraries, not additional public
-check commands. Existing import users remain quiet.
+`run-check.py` is the shared runner. Every handled invocation also writes a sibling JSON report
+with `schema_version: 1`, `check`, `exit_code` and non-negative `duration_ms`. The report contains
+no command arguments and uses the raw log's UUID basename with a `.json` suffix, so existing raw
+logs and artifact collection stay unchanged. A hard runner kill can leave only the raw log.
+`check_dispatch.py`, `capture.py`, `memory_report.py` and `flow_metrics.py` are libraries, not
+additional public check commands. Existing import users remain quiet.
 
 ## Data and operator exceptions
 
