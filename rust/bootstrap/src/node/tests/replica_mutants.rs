@@ -447,10 +447,12 @@ fn profile_repair_prefers_only_a_strictly_newer_held_record() {
     ] {
         replicas.lookups.clear();
         replicas.profile_repaired.clear();
-        replicas.repair_profile(&mut swarm, &service, incoming, Instant::now());
-        assert!(repaired_versions(&replicas)
-            .iter()
-            .all(|entry| entry == &expected));
+        let queries = replicas.repair_profile(&mut swarm, &service, incoming, Instant::now());
+        assert_eq!(queries.len(), usize::from(REPLICAS));
+        assert_eq!(
+            repaired_versions(&replicas),
+            vec![expected; REPLICAS.into()]
+        );
     }
 }
 
