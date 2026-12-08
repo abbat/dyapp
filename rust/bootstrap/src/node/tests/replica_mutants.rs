@@ -695,6 +695,22 @@ async fn exact_data_shard_count_completes_and_charges_only_the_reply_envelope() 
 }
 
 #[tokio::test]
+async fn completed_shard_read_reports_not_found_when_blob_storage_fails() {
+    let (_test_dir, service, mut sender, mut receiver, reply) = Box::pin(media_channel()).await;
+    let manifest = stored_manifest(&service, &[0, 1], &[]);
+    let media = service.media.as_ref().unwrap();
+    // A directory at the whole-blob path causes a read error even with enough valid shards.
+    std::fs::create_dir_all(media.path(&manifest.hash)).unwrap();
+    assert!(media.get(&manifest.hash).is_err());
+    let get = read_get(&manifest);
+    let mut replicas = Replicas::default();
+    replicas.start_read(&mut receiver, &service, manifest, get, reply);
+    let response = media_response(&mut sender, &mut receiver).await;
+    assert_eq!(response.status, i32::from(Status::NotFound));
+    assert_eq!(response.data, Vec::<u8>::new());
+}
+
+#[tokio::test]
 async fn incomplete_read_times_out_at_the_deadline_and_cancels_lookups() {
     let (_test_dir, service, mut sender, mut receiver, reply) = Box::pin(media_channel()).await;
     let manifest = stored_manifest(&service, &[], &[]);

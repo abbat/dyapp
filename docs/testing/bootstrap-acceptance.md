@@ -160,6 +160,7 @@ assertion changes.
 |-----------|-------|------|--------|
 | Keep, put, get; whole copy and Reed–Solomon shards on all holders | Unit, E2E | `service/tests/media.rs::media_*`, `network_checks.py::media_spread` | exists |
 | 3 MiB sharded blob readable after losing a node with ≤ 4 shards | E2E | `network-test.py::network` (churn) | exists |
+| A storage error during a complete shard read returns NotFound with no payload | Unit | `node/tests/replica_mutants.rs::completed_shard_read_reports_not_found_when_blob_storage_fails` | exists |
 | Deleted copy or shard restored by repair | E2E | `network-test.py::media_repair` | exists |
 | Queued repair inventory drops deny-listed parts and skips a batch when none remain | Unit | `node/replicas/queue.rs::repair_inventory_filters_listed_parts_and_refuses_an_empty_batch` | exists |
 | Queued whole and sharded writes keep their own put IDs active; queued reads do not | Unit | `node/replicas/finish.rs::active_puts_keeps_the_ids_of_queued_writes_only` | exists |
