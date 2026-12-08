@@ -77,7 +77,8 @@ async fn media_channel() -> (
     ResponseChannel<proto::MediaResponse>,
 ) {
     let (_sender_service_test_dir, sender_service) = service();
-    let (receiver_service_test_dir, receiver_service) = service();
+    let clock = crate::clock::Manual::new();
+    let (receiver_service_test_dir, receiver_service) = service_with_clock(clock.clock());
     let (mut sender, mut receiver) = Box::pin(connect(&sender_service, &receiver_service)).await;
     let to = *receiver.local_peer_id();
     sender.behaviour_mut().media.send_request(
@@ -581,9 +582,10 @@ async fn read_looks_up_every_missing_or_corrupt_shard() {
         reply,
     );
     let read = &replicas.media_reads[&0];
+    assert_eq!(replicas.next_put, 1);
     assert_eq!(read.shards.len(), 1);
     assert!(read.shards.contains_key(&0));
-    assert!(read.deadline > now);
+    assert_eq!(read.deadline, now.checked_add(PUT_TIMEOUT).unwrap());
     let mut missing: Vec<_> = replicas
         .lookups
         .values()
