@@ -46,6 +46,7 @@ REQUIRED_CHECKS = {
     "flake8",
     "commit-batches",
 }
+APPLE_REHEARSAL_ARTIFACTS = ("apple-ios-unsigned", "apple-macos-unsigned")
 Runner = Callable[[Sequence[str]], bytes]
 
 
@@ -206,6 +207,38 @@ def rehearsal(payload: object, commit: str) -> int:
         ):
             return typing.cast(int, item["id"])
     raise ValueError("no successful release dry-run on the tagged commit")
+
+
+def apple_rehearsal_artifacts(run_id: int, run: Runner) -> dict[str, int]:
+    endpoint = f"repos/{REPO}/actions/runs/{run_id}/artifacts"
+    artifacts = {}
+    for name in APPLE_REHEARSAL_ARTIFACTS:
+        response = json.loads(run(["gh", "api", f"{endpoint}?name={name}"]))
+        if not isinstance(response, dict):
+            raise TypeError("invalid rehearsal artifact response")
+        rows = response.get("artifacts")
+        if (
+            not isinstance(rows, list)
+            or response.get("total_count") != 1
+            or len(rows) != 1
+        ):
+            raise ValueError(
+                f"release dry-run {run_id} must have one {name} artifact"
+            )
+        artifact = rows[0]
+        if (
+            not isinstance(artifact, dict)
+            or artifact.get("name") != name
+            or artifact.get("expired") is not False
+            or type(artifact.get("id")) is not int
+            or type(artifact.get("size_in_bytes")) is not int
+            or artifact["size_in_bytes"] <= 0
+        ):
+            raise ValueError(
+                f"release dry-run {run_id} has an unusable {name} artifact"
+            )
+        artifacts[name] = artifact["id"]
+    return artifacts
 
 
 def previous_tag(tag: str, run: Runner) -> str | None:
@@ -408,6 +441,7 @@ def preflight(
         "&per_page=100"
     )
     rehearsal_id = rehearsal(json.loads(run(["gh", "api", endpoint])), commit)
+    apple_artifacts = apple_rehearsal_artifacts(rehearsal_id, run)
     previous = previous_tag(tag, run)
     revision = f"{previous}..{tag}" if previous else tag
     history = text(
@@ -435,6 +469,7 @@ def preflight(
         "versions": versions,
         "checks": {name: checks[name] for name in sorted(REQUIRED_CHECKS)},
         "rehearsal_run": rehearsal_id,
+        "apple_rehearsal_artifacts": apple_artifacts,
         "escape_hatches": escape_hatches(history),
         "accepted_risks": risks,
     }
@@ -448,9 +483,17 @@ def markdown(report: Mapping[str, object]) -> str:
         f"Previous release: `{report['previous'] or 'none'}`",
         f"Successful dry-run: `{report['rehearsal_run']}`",
         "",
-        "## Required checks",
+        "## Unsigned Apple rehearsal artifacts",
         "",
     ]
+    apple = typing.cast(Mapping[str, int], report["apple_rehearsal_artifacts"])
+    rehearsal_url = (
+        f"https://github.com/{REPO}/actions/runs/{report['rehearsal_run']}"
+    )
+    for name, artifact_id in apple.items():
+        url = f"{rehearsal_url}/artifacts/{artifact_id}"
+        lines.append(f"- [{name}]({url})")
+    lines.extend(["", "## Required checks", ""])
     checks = typing.cast(Mapping[str, str], report["checks"])
     lines.extend(f"- {name}: {verdict}" for name, verdict in checks.items())
     for title, key in (

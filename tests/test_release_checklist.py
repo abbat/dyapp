@@ -222,6 +222,35 @@ messaging,disclosure-of-information,accepted,Metadata is visible
                 CHECKLIST.attest(TAG, directory, IMAGE, empty)
             self.assertEqual(len(calls), 3)
 
+    def test_rehearsal_requires_current_nonempty_apple_artifacts(self) -> None:
+        name = "apple-ios-unsigned"
+        artifact: dict[str, object] = {
+            "name": name,
+            "id": 21,
+            "expired": False,
+            "size_in_bytes": 100,
+        }
+        invalid: tuple[list[dict[str, object]], ...] = (
+            [],
+            [artifact, artifact],
+            [dict(artifact, expired=True)],
+            [dict(artifact, size_in_bytes=0)],
+            [dict(artifact, name="apple-macos-unsigned")],
+        )
+        for artifacts in invalid:
+            with self.subTest(artifacts=artifacts):
+
+                def run(args: Sequence[str]) -> bytes:
+                    self.assertTrue(
+                        args[-1].endswith(f"/42/artifacts?name={name}")
+                    )
+                    return json.dumps(
+                        {"total_count": len(artifacts), "artifacts": artifacts}
+                    ).encode()
+
+                with self.assertRaisesRegex(ValueError, name):
+                    CHECKLIST.apple_rehearsal_artifacts(42, run)
+
     def test_preflight_builds_the_complete_approval_report(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -256,6 +285,25 @@ messaging,disclosure-of-information,accepted,Metadata is visible
                 if args[0] == "git" and args[1] == "log":
                     return b"Large-Change: release fixture\n"
                 if args[:2] == ["gh", "api"]:
+                    if "/runs/42/artifacts?name=" in args[2]:
+                        name = args[2].rsplit("=", 1)[1]
+                        ids = {
+                            "apple-ios-unsigned": 21,
+                            "apple-macos-unsigned": 22,
+                        }
+                        return json.dumps(
+                            {
+                                "total_count": 1,
+                                "artifacts": [
+                                    {
+                                        "name": name,
+                                        "id": ids[name],
+                                        "expired": False,
+                                        "size_in_bytes": 100,
+                                    }
+                                ],
+                            }
+                        ).encode()
                     payload = (
                         {
                             "workflow_runs": [
@@ -279,6 +327,10 @@ messaging,disclosure-of-information,accepted,Metadata is visible
             self.assertIsNone(report["previous"])
             self.assertEqual(report["rehearsal_run"], 42)
             self.assertEqual(
+                report["apple_rehearsal_artifacts"],
+                {"apple-ios-unsigned": 21, "apple-macos-unsigned": 22},
+            )
+            self.assertEqual(
                 report["escape_hatches"], ["Large-Change: release fixture"]
             )
             self.assertEqual(
@@ -292,6 +344,7 @@ messaging,disclosure-of-information,accepted,Metadata is visible
             "commit": COMMIT,
             "previous": None,
             "rehearsal_run": 42,
+            "apple_rehearsal_artifacts": {"apple-ios-unsigned": 21},
             "checks": {"required": "success"},
             "escape_hatches": ["Large-Change: fixture"],
             "accepted_risks": ["C1 example"],
@@ -299,6 +352,7 @@ messaging,disclosure-of-information,accepted,Metadata is visible
         rendered = CHECKLIST.markdown(report)
         self.assertIn("Large-Change: fixture", rendered)
         self.assertIn("C1 example", rendered)
+        self.assertIn("/actions/runs/42/artifacts/21", rendered)
         self.assertIn(str(COMMIT), rendered)
 
 
