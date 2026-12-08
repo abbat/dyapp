@@ -99,6 +99,43 @@ fn search_publish_query_get() {
     check_search_info(&s);
 }
 
+#[test]
+fn publication_retry_window_follows_the_owner_across_transport_peers() {
+    let manual = crate::clock::Manual::at(1_800_000_000);
+    let (_test_dir, service) = search_service_with_clock(manual.clock());
+    let owner = Identity::try_generate().unwrap();
+    let publish_as = |peer, version| {
+        let profile = Profile {
+            version,
+            ..Profile::default()
+        };
+        search_as(
+            &service,
+            peer,
+            search_request::Request::Publish(proven(&owner, profile, 2)),
+        )
+    };
+    let first = Peer {
+        id: "first".into(),
+        group: "group-a".into(),
+        coarse: "coarse-a".into(),
+    };
+    let second = Peer {
+        id: "second".into(),
+        group: "group-b".into(),
+        coarse: "coarse-b".into(),
+    };
+    assert_eq!(search_status(&publish_as(&first, 1)), Status::Ok);
+
+    let window = crate::search::UPDATE_SECONDS.unsigned_abs();
+    manual.advance(std::time::Duration::from_secs(window - 1));
+    let refused = publish_as(&second, 2);
+    assert_eq!(search_status(&refused), Status::RateLimited);
+    assert_eq!(refused.retry_after, 1);
+    manual.advance(std::time::Duration::from_secs(1));
+    assert_eq!(search_status(&publish_as(&second, 2)), Status::Ok);
+}
+
 fn check_search_queries(s: &Service) {
     let q = proto::SearchQuery {
         conditions: vec![proto::Condition {
