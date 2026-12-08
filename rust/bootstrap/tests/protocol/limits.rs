@@ -78,7 +78,12 @@ async fn quota_node(
     let peer = key.public().to_peer_id();
     let store = BootstrapStore::new(config.storage.dir.to_str().unwrap()).unwrap();
     let clock = dyapp_bootstrap::clock::Clock::new(Arc::new(clock));
-    let service = Service::with_clock(store, config, clock).unwrap();
+    let mut service = Service::with_clock(store, config, clock).unwrap();
+    if service.config.roles.contains(&Role::Search) {
+        let path = service.config.storage.search_path();
+        let index = SearchIndex::open(&path, &service.config.search).unwrap();
+        service.search = Some(Arc::new(index));
+    }
     let mut swarm = Box::new(
         node::swarm_with_wire(
             key,
@@ -176,6 +181,81 @@ async fn request_limit_survives_node_restart_until_its_original_deadline() {
     );
     millis.store(first_refill_ms, Relaxed);
     assert_eq!(status(client.profile(get()).await.status), Status::NotFound);
+
+    stop_quota_node(running, shutdown).await;
+}
+
+#[tokio::test]
+async fn linked_device_publications_share_the_owner_search_window() {
+    let dir = protocol_build_path("linked-search-quota");
+    let mut config = NodeConfig::default();
+    config.storage.dir = dir.to_path_buf();
+    config.network.id_pow_bits = 0;
+    config.roles = vec![Role::Store, Role::Search];
+    config.search.min_profile_pow_bits = 2;
+
+    let millis = Arc::new(AtomicU64::new(0));
+    let (stopped, shutdown) = oneshot::channel();
+    let clock = QuotaClock {
+        start: Instant::now(),
+        wall: Duration::from_secs(1_800_000_000),
+        millis: millis.clone(),
+        _stopped: stopped,
+    };
+    let (address, running) = quota_node(config, Keypair::generate_ed25519(), clock).await;
+    let owner = Identity::try_generate().unwrap();
+    let deadline = Duration::from_secs(10);
+    let mut first = tokio::time::timeout(
+        deadline,
+        chat::Person::device(&address, Identity::from_secret(&owner.secret()), 1),
+    )
+    .await
+    .expect("first device did not connect");
+    let mut second = tokio::time::timeout(deadline, chat::Person::device(&address, owner, 2))
+        .await
+        .expect("second device did not connect");
+    let mut devices = [
+        (first.mailbox(), first.device.certificate().clone()),
+        (second.mailbox(), second.device.certificate().clone()),
+    ];
+    devices.sort_by_key(|(mailbox, _)| *mailbox);
+    let profile = Profile {
+        version: 1,
+        devices: devices
+            .into_iter()
+            .map(|(_, certificate)| certificate)
+            .collect(),
+        pow_bits: 2,
+        pow_nonce: dyapp_profile::solve(&first.identity.public_key(), 2, 0, 100_000).unwrap(),
+        ..Profile::default()
+    };
+    tokio::time::timeout(
+        deadline,
+        first.node.search_publish(profile.sign(&first.identity)),
+    )
+    .await
+    .expect("first publication did not complete")
+    .unwrap();
+
+    let update = Profile {
+        version: 2,
+        ..profile
+    }
+    .sign(&second.identity);
+    let window = dyapp_bootstrap::search::UPDATE_SECONDS.unsigned_abs();
+    millis.store((window - 1) * 1_000, Relaxed);
+    let refused = tokio::time::timeout(deadline, second.node.search_publish(update.clone()))
+        .await
+        .expect("limited publication did not return");
+    assert!(matches!(
+        refused,
+        Err(dyapp_client::Error::RateLimited(after)) if after == Duration::from_secs(1)
+    ));
+    millis.store(window * 1_000, Relaxed);
+    tokio::time::timeout(deadline, second.node.search_publish(update))
+        .await
+        .expect("publication after refill did not complete")
+        .unwrap();
 
     stop_quota_node(running, shutdown).await;
 }
