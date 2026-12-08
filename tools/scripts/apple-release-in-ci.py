@@ -75,6 +75,14 @@ def build_app(target: str, reports: Path) -> tuple[Path, str, str]:
         reports / "build.log",
     )
     app = derived / "Build/Products/Release-iphoneos/DYApp.app"
+    run(
+        [
+            sys.executable,
+            str(ROOT / "tools/scripts/check-no-ui-smoke.py"),
+            str(app / "DYApp"),
+        ],
+        reports / "instrumentation.log",
+    )
     return app, "ipa", "ios-macos15-arm64-release-unsigned-ipa"
 
 

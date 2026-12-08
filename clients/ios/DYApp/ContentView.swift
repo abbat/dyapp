@@ -217,9 +217,13 @@ struct ContentView: View {
                     EmptyView()
 
                 case .ready:
-                    if !ProcessInfo.processInfo.arguments.contains("--break-ui") {
+                    #if DEBUG
+                        if !ProcessInfo.processInfo.arguments.contains("--break-ui") {
+                            Text("status.ready").accessibilityIdentifier("app-ready")
+                        }
+                    #else
                         Text("status.ready").accessibilityIdentifier("app-ready")
-                    }
+                    #endif
                     startEntry(.network, "network.title", candidate, peerId)
                         .accessibilityIdentifier("network-edit")
                     startEntry(.profile, "profile.title", candidate, peerId)

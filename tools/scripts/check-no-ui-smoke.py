@@ -3,7 +3,18 @@
 from pathlib import Path
 import sys
 
-MARKERS = (b"ui_test_result", b"UI_SMOKE_PASS:", b"UI_SMOKE_FAIL:")
+MARKERS = (
+    b"ui_test_result",
+    b"UI_SMOKE_PASS:",
+    b"UI_SMOKE_FAIL:",
+    b"--ui-test-",
+    b"--break-ui",
+    b"--app-lock-off",
+    b"--app-lock-new",
+    b"--device-passcode",
+    b"--no-device-passcode",
+    b"--device-biometrics",
+)
 
 
 def check(path: Path) -> None:

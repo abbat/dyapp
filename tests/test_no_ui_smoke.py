@@ -23,6 +23,10 @@ class NoUiSmokeTest(unittest.TestCase):
             (b"before ui_test_result after", False),
             (b"before UI_SMOKE_PASS: after", False),
             (b"before UI_SMOKE_FAIL: after", False),
+            (b"before --ui-test-slot-root= after", False),
+            (b"before --break-ui after", False),
+            (b"before --app-lock-off after", False),
+            (b"before --device-passcode after", False),
         )
         for index, (data, succeeds) in enumerate(cases):
             path = directory / str(index)

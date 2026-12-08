@@ -2599,7 +2599,10 @@ The full profile proof of 11 bits took from 5 s to over 3 minutes on the iOS run
 nonces a second, and a slow one failed chat tests on their readback wait. So the UI suites of every
 client lower it to 4 bits, a second or two, while still running the real proof. Both ends must agree:
 the test node gets `DYAPPD_SEARCH_MIN_PROFILE_POW_BITS=4`, and a client gets
-`set_test_profile_pow_bits(4)` from its test code (Android), its `--ui-test-slot-root` launch (iOS), or `--ui-test` with `DYAPP_TEST_CONFIG_DIR` (desktop). Clients do not read the node's hint for this
+`set_test_profile_pow_bits(4)` from its test code (Android), its `--ui-test-slot-root` launch (iOS), or `--ui-test` with `DYAPP_TEST_CONFIG_DIR` (desktop).
+The iOS slot-root and Ready-screen failure fixtures are compiled into Debug builds only.
+The Apple release producer rejects
+an iOS executable containing UI-test launch arguments before packaging the IPA. Clients do not read the node's hint for this
 value yet, so the node setting alone changes nothing. The value also sets the minimum a search accepts, so
 a test process that reads a lowered profile needs it as well. Production clients and nodes keep 11.
 

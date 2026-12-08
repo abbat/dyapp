@@ -24,12 +24,17 @@ enum RustBridge {
     private static let identityStores = IdentityStoreCache()
 
     private static var uiTestSlotID: UUID? {
-        guard
-            let argument = ProcessInfo.processInfo.arguments.first(where: {
-                $0.hasPrefix("--ui-test-slot-root=")
-            })
-        else { return nil }
-        return UUID(uuidString: String(argument.dropFirst("--ui-test-slot-root=".count)))
+        #if DEBUG
+            let prefix = "--ui-test-slot-root="
+            guard
+                let argument = ProcessInfo.processInfo.arguments.first(where: {
+                    $0.hasPrefix(prefix)
+                })
+            else { return nil }
+            return UUID(uuidString: String(argument.dropFirst(prefix.count)))
+        #else
+            nil
+        #endif
     }
 
     #if DEBUG && IOS_UI_FIXTURES
