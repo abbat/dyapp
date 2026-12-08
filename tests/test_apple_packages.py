@@ -12,6 +12,8 @@ import unittest
 import zipfile
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
     "apple_package", ROOT / "tools/scripts/package-apple-release.py"
@@ -44,6 +46,35 @@ def app_fixture(root: "Path", target: "str") -> "tuple[Path, Path]":
 
 
 class ApplePackages(unittest.TestCase):
+    def test_release_artifact_upload_includes_only_its_archive(self) -> None:
+        workflow = yaml.safe_load(
+            (ROOT / ".github/workflows/release.yml").read_text()
+        )
+        apple = workflow["jobs"]["apple"]
+        upload = next(
+            step["with"]
+            for step in apple["steps"]
+            if step.get("with", {}).get("name")
+            == "apple-${{ matrix.platform }}-unsigned"
+        )
+        with tempfile.TemporaryDirectory(dir=ROOT / "build") as directory:
+            for target in apple["strategy"]["matrix"]["include"]:
+                platform, suffix = target["platform"], target["suffix"]
+                output = Path(directory) / f"release-{platform}"
+                output.mkdir()
+                archive = output / f"dyapp-0.0.1-{suffix}"
+                archive.touch()
+                (output / "dyapp-macos-universal").touch()
+                pattern = (
+                    upload["path"]
+                    .replace("${{ runner.temp }}/", "")
+                    .replace("${{ matrix.platform }}", platform)
+                    .replace("${{ matrix.suffix }}", suffix)
+                )
+                self.assertEqual(
+                    list(Path(directory).glob(pattern)), [archive]
+                )
+
     def test_layout_modes_and_internal_links(self) -> None:
         for target in CHECK.PLATFORMS:
             with tempfile.TemporaryDirectory() as directory:
