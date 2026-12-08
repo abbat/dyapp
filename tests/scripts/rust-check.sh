@@ -40,6 +40,16 @@ compiler_stack() (
     export RUST_MIN_STACK=134217728
     "$@"
 )
+cargo_mutants() {
+    local cfg
+    local -a platform_filter=()
+    cfg=$(rustc --print cfg ${CARGO_BUILD_TARGET:+--target="$CARGO_BUILD_TARGET"}) || return
+    if [[ $cfg == *'target_os="linux"'* ]]; then
+        # cargo-mutants 27.1.0 enumerates this Windows-only implementation on Linux.
+        platform_filter=(--exclude-re '^rust/bootstrap/src/media/files\.rs(:[0-9]+:[0-9]+)?: replace (publish_file_windows -> io::Result<\(\)> with Ok\(\(\)\)|(== with !=|\| with [&^]) in publish_file_windows)$')
+    fi
+    cargo mutants "$@" "${platform_filter[@]}"
+}
 step() {
     case "$1" in
         quality)
@@ -206,15 +216,12 @@ step() {
             # Tracked files but .beads: ignored and beads files may be private to the host user.
             git -c safe.directory="$PWD" ls-files -z -- ':!.beads' |
                 tar --null --ignore-failed-read -T - -cf - | tar -xf - -C "$src"
-            local cfg
-            local -a platform_filter=()
-            cfg=$(rustc --print cfg ${CARGO_BUILD_TARGET:+--target="$CARGO_BUILD_TARGET"})
-            if [[ $cfg == *'target_os="linux"'* ]]; then
-                # cargo-mutants 27.1.0 enumerates this Windows-only implementation on Linux.
-                platform_filter=(--exclude-re '^rust/bootstrap/src/media/files\.rs(:[0-9]+:[0-9]+)?: replace (publish_file_windows -> io::Result<\(\)> with Ok\(\(\)\)|(== with !=|\| with [&^]) in publish_file_windows)$')
-            fi
-            TMPDIR=$PWD/build/mutants-tmp cargo mutants --dir "$src" --output build \
-                --in-diff build/mutants.diff "${platform_filter[@]}"
+            TMPDIR=$PWD/build/mutants-tmp cargo_mutants --dir "$src" --output build \
+                --in-diff build/mutants.diff
+            ;;
+        mutants-full)
+            cargo_mutants --workspace --shard "${SHARD:?shard required}/32" \
+                --sharding round-robin -j 2 --output build
             ;;
         fuzz)
             # Practice B4: each target (FUZZ_TARGETS, default all) for FUZZ_SECONDS on tests/fuzz/corpus.
@@ -310,13 +317,13 @@ step() {
     esac
 }
 if [[ ${1:-} != --raw ]]; then
-    stage=${1:?step required: quality|android-lint|build|test|coverage|cov-build|cov-test|cov-report|mutants|fuzz|network|memory|rehearsal|security|audit|unused-dependencies}
+    stage=${1:?step required: quality|android-lint|build|test|coverage|cov-build|cov-test|cov-report|mutants|mutants-full|fuzz|network|memory|rehearsal|security|audit|unused-dependencies}
     case "$stage" in
         quality|fmt|fmt-write|web-check|web-format|swift-check|python-check|python-format|kotlin-format|unused-public|unused-dependencies|rustdoc|android-lint|security|audit) exec bash "$0" --raw "$@" ;;
         build) policy=rust-build ;;
         test|cov-build|cov-test) policy=rust-test ;;
         coverage|cov-report) policy=rust-coverage ;;
-        mutants) policy=rust-mutants ;;
+        mutants|mutants-full) policy=rust-mutants ;;
         fuzz) policy=rust-fuzz ;;
         network|memory|rehearsal) policy=rust-network ;;
         *) policy=rust-build ;;

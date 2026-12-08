@@ -14,7 +14,7 @@ env:
   CARGO_INCREMENTAL: "0"
   CARGO_PROFILE_DEV_DEBUG: "0"
   CXXFLAGS: "-g0"
-  DYAPP_CHECK_LOG_DIR: /tmp/ai/rust-check-output
+  DYAPP_CHECK_LOG_DIR: build/rust-check-output
 
 jobs:
   shard:
@@ -43,7 +43,7 @@ jobs:
           SHARD: ${{ matrix.shard }}
         run: |
           status=0
-          cargo mutants --workspace --shard "$SHARD/32" --sharding round-robin -j 2 --output build || status=$?
+          bash tests/scripts/rust-check.sh mutants-full || status=$?
           [[ $status == 0 || $status == 2 || $status == 3 ]]
       - name: outcomes
         if: always()
@@ -55,6 +55,7 @@ jobs:
             build/mutants.out/log/baseline.log
             build/mutants.out/missed.txt
             build/mutants.out/timeout.txt
+            build/rust-check-output/rust-mutants-*.log
           if-no-files-found: error
 
   score:

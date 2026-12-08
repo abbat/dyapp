@@ -407,7 +407,7 @@ mutant is a small change to the code, such as
 forced push) and runs
 `cargo mutants --in-diff` on a copy of the tracked files. Every mutant in a changed region must be
 caught: a missed one fails the step with its location and mutation. On Linux the changed-code
-step filters four mutations in the Windows-only media rename because cargo-mutants enumerates
+and full runs filter four mutations in the Windows-only media rename because cargo-mutants enumerates
 that code even though the Linux test processes cannot execute it. The Unix directory sync with
 its error propagation remains covered. A typical failure looks like this:
 
