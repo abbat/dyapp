@@ -170,8 +170,8 @@ signal failures, missing/invalid inventories, cleanup precedence, invalid CLI
 arguments, nested frames, large raw logs and non-UTF-8 terminal display.
 SDK-free fixtures execute the actual CodeQL workflow build commands with noisy fixture tools:
 both streams are captured, exit status is preserved, and Clippy JSON remains byte-for-byte data.
-Guards check every workflow for direct raw-mode bypasses and every declared Python frontend
-for a mapped diagnostic policy. These fixtures verify dispatch and
+Guards check every workflow for direct raw-mode bypasses and require mapped diagnostic policies
+for literal workflow check labels and declared Python frontends. These fixtures verify dispatch and
 file consumers; they do not stand in for
 native builds. Existing native CI supplies platform proof. Changes to this
 inventory require checking every Make target, script entry point and workflow

@@ -415,6 +415,23 @@ class CiOutputTests(unittest.TestCase):
                 checked += 1
         self.assertGreater(checked, 0)
 
+    def test_workflow_check_labels_have_a_diagnostic_policy(self) -> None:
+        policies = json.loads(
+            (ROOT / "tools/scripts/check-output.json").read_text()
+        )
+        invocation = re.compile(
+            r"\brun-check\.py\s+--log-dir\s+\S+\s+([\w-]+)\s+--\s"
+        )
+        for path in sorted(WORKFLOWS.glob("*.yml")):
+            workflow = yaml.safe_load(path.read_text())
+            for name, job in workflow["jobs"].items():
+                for step in job.get("steps", []):
+                    command = step.get("run") or ""
+                    script = command.replace("\\\n", " ")
+                    for label in invocation.findall(script):
+                        with self.subTest(workflow=path.name, job=name):
+                            self.assertIn(label, policies)
+
     def test_no_workflow_bypasses_capture_with_raw_mode(self) -> None:
         paths = sorted(WORKFLOWS.glob("*.yml"))
         self.assertTrue(paths)
