@@ -117,7 +117,9 @@ but does not invent outcomes or automatically perform the review.
 ## Postmortems (A8)
 
 Practice A8. A trigger needs a blameless postmortem within 48 hours: an `analyse`
-review of what happened, with each action item filed as its own bead. The review
+review of what happened, with each action item filed as its own bead. User-reported defects
+follow the full [triage process](../agents/error-triage.md), including the quality-gap and
+cross-client audits. The review
 stays in the bead's notes, with evidence paths and confidence levels; it names
 causes and gaps, never people. Triggers, counted from the A8 adoption date:
 
