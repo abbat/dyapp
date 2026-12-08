@@ -318,13 +318,33 @@ plain text, but anyone with a copy of the whole disk can open it. Use a passphra
 encrypted volume (below) if that matters. A TPM reset or a move to another VM makes the sealed
 key unreadable: keep the encrypted backup copy from the next paragraph.
 
-**Keeping a copy.** A sealed key cannot move to another host. To keep a backup, encrypt a copy
-for yourself while generating, e.g. with `age`:
+**Keeping a copy.** A sealed key cannot move to another host. When generating a node key for
+the first time, use the following Bash command in a directory without a `node.key.age` file.
+When `read` waits for input, paste your public [age recipient](https://manpages.debian.org/bookworm/age/age.1.en.html)
+(an `age1…` key) and press Enter. Keep the matching private key off the node.
 
 ```bash
-sudo -u dyappd dyappd keygen - | tee >(age -r <your age key> >node.key.age) |
-  sudo systemd-creds encrypt --with-key=auto --name=node.key - /etc/credstore.encrypted/node.key
+(
+  set -o pipefail -o noclobber
+  if [[ -e node.key.age || -L node.key.age ]]; then
+    printf '%s\n' 'node.key.age already exists' >&2
+    exit 1
+  fi
+  read -r age_recipient && test -n "$age_recipient" || exit 1
+  exec 3> >(age -r "$age_recipient" >node.key.age)
+  backup_pid=$!
+  seal_status=0
+  sudo -u dyappd dyappd keygen - | tee /dev/fd/3 |
+    sudo systemd-creds encrypt --with-key=auto --name=node.key - /etc/credstore.encrypted/node.key ||
+    seal_status=$?
+  exec 3>&-
+  wait "$backup_pid" && test "$seal_status" -eq 0
+)
 ```
+
+Continue only if the command succeeds. Keep `node.key.age` off the node with your backups
+and check that you can decrypt it on a trusted machine. If one branch fails, the other may
+have written a file. Inspect both results before retrying key generation.
 
 **Sealing an older plain key.** Stop the node, run
 `sudo systemd-creds encrypt --with-key=auto --name=node.key /var/lib/dyappd/node.key /etc/credstore.encrypted/node.key`,
