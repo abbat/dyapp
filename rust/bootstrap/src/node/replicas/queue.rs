@@ -296,6 +296,43 @@ mod tests {
     }
 
     #[test]
+    fn repair_inventory_filters_listed_parts_and_refuses_an_empty_batch() {
+        let (_service_test_dir, service) = service();
+        let listed = proto::MediaPart {
+            hash: dyapp_identity::sha256(b"listed repair part").to_vec(),
+            index: None,
+        };
+        let allowed = proto::MediaPart {
+            hash: dyapp_identity::sha256(b"allowed repair part").to_vec(),
+            index: Some(0),
+        };
+        service
+            .deny
+            .write()
+            .unwrap()
+            .insert(dyapp_identity::hex(&listed.hash));
+        let mut mixed = proto::MediaRequest {
+            request: Some(proto::media_request::Request::Have(proto::MediaHave {
+                items: vec![listed.clone(), allowed.clone()],
+            })),
+        };
+        assert!(clean_repair(&service, &mut mixed));
+        assert_eq!(
+            mixed.request,
+            Some(proto::media_request::Request::Have(proto::MediaHave {
+                items: vec![allowed],
+            }))
+        );
+
+        let mut all_listed = proto::MediaRequest {
+            request: Some(proto::media_request::Request::Have(proto::MediaHave {
+                items: vec![listed],
+            })),
+        };
+        assert!(!clean_repair(&service, &mut all_listed));
+    }
+
+    #[test]
     fn local_repair_dispatches_inventory_and_both_write_variants() {
         let (_service_test_dir, service) = service();
         for request in [
