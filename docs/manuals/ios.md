@@ -25,7 +25,7 @@ Settings opens six categories: **Appearance**, **Privacy**, **Notifications**, *
 and open searchable lists. Create, select or remove an identity in its list. Open **Devices**
 to refresh the list or disconnect a device. Network and link setup also open from Account.
 Blocked and passed profiles open from Privacy. Manage sticker packs in the chat picker.
-**Diagnostics** in the active identity's settings shows received and sent payload bytes for this
+**Diagnostics** under **About** shows received and sent payload bytes for this
 app process and the current message-store size. **Refresh** updates the measurements.
 
 In an active identity's settings, **Media cache** shows the local usage and the saved budget
@@ -107,13 +107,13 @@ The chat list shows a bounded preview of the newest item, including photos and s
 the shared core projection. A text message's menu offers **Forward**. Choose another chat from the list supplied by the
 core. If delivery is queued, the app retains that submission and shows its queued status.
 
-**Settings** lists the device's identities, marks the current one, and opens its network form.
-Once the network is set up it also holds **Notifications**: when iOS lets the closed app receive, new
+**Account** lists the device's identities, marks the current one, and opens its network form.
+Once the network is set up, open **Notifications** in Settings. When iOS lets the closed app receive, new
 messages and likes admitted by the common native mail pass post one replacing notice, and a tap opens the app behind its
 lock. iOS decides when that happens, at the earliest every 15 minutes and not while Background App
 Refresh is off, so a notice can come late. The section turns it off for this identity or adds the
 sender's name and the message, which show only while Show Previews in iOS Settings is not Always, and
-says when iOS blocks notices, with **Allow** to ask or to open iOS Settings. It then holds
+says when iOS blocks notices, with **Allow** to ask or to open iOS Settings. **Privacy** holds
 **Send read receipts** and the **Blocked people** and
 **Passed people** lists: each row undoes the block or the pass, and a blocked row can retry a
 pending token revocation. Identity, device, blocked/passed and saved-profile lists search complete
