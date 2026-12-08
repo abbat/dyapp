@@ -165,8 +165,8 @@ tauri,clients/desktop/main.rs#check_connection,allow-list,clients/desktop/main.r
 tauri,clients/desktop/main.rs#clipboard::clear_safety_clipboard,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#clipboard::copy_safety_number,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#connect_network,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#contact_notes::contact_note,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#contact_notes::set_contact_note,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#contact_notes::contact_note,test,clients/desktop/contact_notes.rs#offline_notes_are_private_bounded_and_identity_scoped
+tauri,clients/desktop/main.rs#contact_notes::set_contact_note,test,clients/desktop/contact_notes.rs#offline_notes_are_private_bounded_and_identity_scoped
 tauri,clients/desktop/main.rs#create_identity,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#favorites::favorite_peers,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#favorites::favorite_state,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
