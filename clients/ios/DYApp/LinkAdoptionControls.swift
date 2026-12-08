@@ -130,7 +130,9 @@ struct LinkAdoptionControls: View {
     var body: some View {
         let fields = snapshot.differences
         VStack(alignment: .leading, spacing: 12) {
-            Text("linkReview.intro").accessibilityIdentifier("link-review-intro")
+            Text("linkReview.intro")
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("link-review-intro")
             if needsRefresh {
                 Button("linkReview.refresh", action: refresh)
                     .accessibilityIdentifier("link-review-refresh")
@@ -220,6 +222,8 @@ struct LinkAdoptionControls: View {
                     Text(source == .local ? "linkReview.local" : "linkReview.remote")
                     Text(verbatim: field.displayValue(profile))
                 }
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
         .disabled(busy)

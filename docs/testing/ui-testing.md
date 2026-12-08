@@ -658,8 +658,9 @@ The paired-device approval fixture runs the other device's registry and node ope
 blocking worker. It releases the publication review's chat lease before reopening the session
 to publish. XCTest waits for the receiver's Check button to become ready after approval.
 The divergent-profile fixture completes enrollment through the node, then restages the
-original pending link and edits the local draft. The receiver is already on the published
-device list when the test exercises the private save and explicit resume. Release builds
+original pending link and edits the local draft. The comparison's source labels and values
+wrap at the current width to keep their full text readable at enlarged sizes. The receiver
+is already on the published device list when the test exercises the private save and explicit resume. Release builds
 omit the fixture. The conversations shard runs the altered-invitation scenario to keep
 the main shard within its test budget.
 
