@@ -171,6 +171,7 @@ struct ProfileShareBlock: View {
                 .accessibilityIdentifier("share-open-chat")
             } else if targets.isEmpty {
                 Text("view.shareNone").font(.caption)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("view-share-none")
                     #if DEBUG
                         .modifier(ProfileShareTextSize())

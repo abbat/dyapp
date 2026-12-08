@@ -2517,7 +2517,8 @@ retry is [flaky](README.md#flaky-tests): `xcodebuild test` retries a failed test
 `xcresulttool get test-results tests` tree. The iOS profile-share UI test attaches native PNG files
 and viewport/element frames for the empty list, eligible target and sent confirmation to its
 xcresult. The English and Russian scenarios request Accessibility Medium text and record the
-actual SwiftUI category at each capture.
+actual SwiftUI category at each capture. The empty-list hint wraps at the current width
+and keeps its full text height in both languages.
 The fixture-enabled run also captures sending and failure. Its first submission waits for the
 test to reject it locally by tapping the sending status, then the retry uses the real peer
 and verifies receipt.
