@@ -310,6 +310,18 @@ closed until the maintainer provisions the signing key and secrets; see the
 [Android release manual](../manuals/android.md). Store distribution is not planned
 for v0.0.1.
 
+## iOS sticker import fixtures
+
+The conversations UI test stages its TAR fixtures in the app's `Documents` directory and
+selects them through the system document picker. The iOS app preprocesses its `Info.plist`
+to emit the two Boolean Files-sharing keys in Debug builds only.
+
+### Why
+
+Files uses both `UIFileSharingEnabled` and `LSSupportsOpeningDocumentsInPlace` to show the
+app's folder. Declaring the keys in the plist ensures they reach the bundle even when Xcode
+ignores a user-defined `INFOPLIST_KEY_*` setting.
+
 ## Unsigned Apple Release packages
 
 `build-apple-core.sh` uses the shared concise check frontend; its `--raw` first

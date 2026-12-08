@@ -91,22 +91,31 @@ import XCTest
             {
                 location.tap()
             }
-            if entry != file, let directory = waitForFilePickerElement([file, folder]),
-                directory == folder
-            {
-                directory.tap()
+            if entry != file {
+                guard let directory = waitForFilePickerElement([file, folder]) else {
+                    XCTFail(
+                        "The document picker did not show DYApp or \(stem).tar: \(app.debugDescription)"
+                    )
+                    return false
+                }
+                if directory == folder { directory.tap() }
             }
-            guard ready(file, timeout: 30) else { return false }
+            guard waitForFilePickerElement([file]) != nil else {
+                XCTFail("The document picker did not show \(stem).tar: \(app.debugDescription)")
+                return false
+            }
             file.tap()
             return true
         }
 
         private func waitForFilePickerElement(_ elements: [XCUIElement]) -> XCUIElement? {
+            let ready = { (element: XCUIElement) in
+                element.exists && element.isEnabled && element.isHittable
+            }
             let visible = XCTNSPredicateExpectation(
-                predicate: NSPredicate { _, _ in elements.contains { $0.exists && $0.isHittable } },
-                object: nil)
+                predicate: NSPredicate { _, _ in elements.contains(where: ready) }, object: nil)
             guard XCTWaiter.wait(for: [visible], timeout: 15) == .completed else { return nil }
-            return elements.first { $0.exists && $0.isHittable }
+            return elements.first(where: ready)
         }
     }
 #endif

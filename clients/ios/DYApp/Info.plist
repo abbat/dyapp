@@ -12,5 +12,11 @@
 	<array>
 		<string>fetch</string>
 	</array>
+#if defined(DYAPP_STICKER_IMPORT_FILE_SHARING)
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
+#endif
 </dict>
 </plist>
