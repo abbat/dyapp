@@ -24,6 +24,10 @@
             createIdentity(app)
             let acknowledge = app.buttons["identity-persistence-ack"]
             guard ready(acknowledge) else { return }
+            let message = app.staticTexts["identity-persistence-message"]
+            XCTAssertTrue(message.waitForExistence(timeout: 10))
+            XCTAssertFalse(
+                app.staticTexts["Fixture: selection durability could not be confirmed"].exists)
             let peer = shownPeerId(app)
             capture(
                 "identity-persistence-\(language)", control: acknowledge, app: app, locale: locale)

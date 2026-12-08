@@ -2013,9 +2013,10 @@ through the fixture's navigation control. The profile-sharing rejection fixture 
 accessible, plain-styled sending control so XCTest can trigger failure before a real send retry.
 
 The iOS identity persistence tests create a real slot, then inject a synthetic durability
-detail at the successful storage boundary in a debug fixture build. They capture the actual
-notice and acknowledgement geometry in English and Russian at accessibility text size, and
-verify acknowledgement leaves the selected identity visible.
+detail at the successful storage boundary in a debug fixture build. They check that the localized
+message appears and the synthetic detail stays out of the interface. They capture the notice and
+acknowledgement geometry in English and Russian at accessibility text size, and verify
+acknowledgement leaves the selected identity visible.
 
 The Apple two-peer test (`ChatsUITests`) cannot reach the FFI from the XCUITest process, so the DEBUG
 launch argument `--ui-test-chat-peer` hosts the second identity inside the app under test

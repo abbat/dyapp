@@ -25,6 +25,8 @@ Android acknowledges committed identity persistence uncertainty in a scrollable,
 on the resulting route. Its only action continues without repeating or rolling back the change;
 a fresh result owns a fresh acknowledgement. `identity-durability-dialog` mirrors this state in the
 static prototype over the selected profile. Native storage decisions stay in the common core.
+Apple clients show the localized warning and acknowledgement above navigation. The storage detail
+signals that the warning is needed, while the message tells people what to check after restarting.
 
 iOS identity settings read the shared originals-cache retention, exact MiB budget and measured
 usage. The core decides when a change needs confirmation. An uncertain write disables the controls

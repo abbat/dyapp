@@ -154,14 +154,15 @@ struct ContentView: View {
     }
 
     @ViewBuilder private var persistenceNotice: some View {
-        if let persistenceDetail = identities.persistenceDetail {
+        if identities.persistenceDetail != nil {
             #if os(iOS) && DEBUG && IOS_UI_FIXTURES
                 let capturesWarning = ProcessInfo.processInfo.arguments.contains(
                     "--ui-test-persistence-notice")
             #endif
             VStack(alignment: .leading, spacing: 8) {
-                Text("identity.persistence.notice").font(.caption)
-                Text(verbatim: persistenceDetail).font(.caption).textSelection(.enabled)
+                Text("identity.persistence.notice")
+                    .font(.caption)
+                    .accessibilityIdentifier("identity-persistence-message")
                 Button("identity.persistence.ack", action: identities.acknowledgePersistence)
                     .accessibilityIdentifier("identity-persistence-ack")
                     #if os(iOS) && DEBUG && IOS_UI_FIXTURES
