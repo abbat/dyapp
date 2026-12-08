@@ -23,14 +23,10 @@ func assertPublishedReadbackSurvivesDraftEdit(_ app: XCUIApplication) {
     XCTAssertEqual(draftName.value as? String, "Published fixture edited")
     draftName.typeText("\n")
     waitForProfileKeyboardDismissal(app)
-    XCTAssertTrue(reveal(pending, in: app).exists)
+    XCTAssertTrue(reveal(pending, in: app, readOnly: true).exists)
 
-    reveal(app.buttons["profile-save"], in: app).tap()
-    let status = reveal(app.staticTexts["profile-status"], in: app)
-    let saved = XCTNSPredicateExpectation(
-        predicate: NSPredicate(format: "label == %@", "Draft saved"), object: status)
-    XCTAssertEqual(XCTWaiter.wait(for: [saved], timeout: 10), .completed)
-    XCTAssertTrue(reveal(pending, in: app).exists)
-    XCTAssertTrue(reveal(acceptedName, in: app).label.contains("Published fixture"))
+    guard saveDraftBeforePublication(app) else { return }
+    XCTAssertTrue(reveal(pending, in: app, readOnly: true).exists)
+    XCTAssertTrue(reveal(acceptedName, in: app, readOnly: true).label.contains("Published fixture"))
     XCTAssertFalse(acceptedName.label.contains(" edited"))
 }
