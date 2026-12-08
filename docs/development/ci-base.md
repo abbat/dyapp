@@ -71,7 +71,9 @@ release comparison on an unrelated quality-tool download; hash and size checks a
 locally in the existing prepared images; this establishes C10 for the stated
 same-environment scope. Nightly runner results remain independently observable.
 Tests cover changed bytes, empty/missing files, a successful Cargo exit without
-the second executable, and a failed build with host-supplied Git metadata.
+the second executable, and a failed build with host-supplied Git metadata. The
+iOS, macOS and Windows comparison reports list missing replica inputs before
+checking archive or executable hashes.
 
 The Android target runs on the host with the prepared `dyapp:android-test`
 image. It exports the committed Git tree, pins the image by immutable ID, and

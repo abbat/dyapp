@@ -60,6 +60,22 @@ def main() -> int:
         args.artifacts / f"reproducible-{args.platform}-{replica}"
         for replica in (1, 2)
     )
+    missing = [
+        f"{replica.name}/{name}"
+        for replica in (first, second)
+        for name in files
+        if not (replica / name).is_file()
+    ]
+    if missing:
+        print(
+            json.dumps(
+                {
+                    "error": "Native release inputs are missing",
+                    "missing": missing,
+                }
+            )
+        )
+        return 1
     try:
         report = {name: compare(first / name, second / name) for name in files}
     except (OSError, ValueError, zipfile.BadZipFile) as error:

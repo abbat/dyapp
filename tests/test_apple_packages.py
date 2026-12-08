@@ -1,9 +1,12 @@
 """Apple package structure is checked without native SDKs in Docker."""
 
 import importlib.util
+import json
 import plistlib
 import stat
 import struct
+import subprocess
+import sys
 import tempfile
 import unittest
 import zipfile
@@ -148,6 +151,34 @@ class ApplePackages(unittest.TestCase):
                 path.write_bytes(b"")
             with self.assertRaisesRegex(ValueError, "Empty release artifact"):
                 release.compare(first, second)
+
+    def test_reproducibility_reports_every_missing_replica_input(self) -> None:
+        with tempfile.TemporaryDirectory(dir=ROOT / "build") as directory:
+            first = Path(directory) / "reproducible-ios-1"
+            first.mkdir()
+            (first / "DYApp-unsigned.ipa").write_bytes(b"fixture")
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    str(ROOT / "tests/scripts/compare-native-release.py"),
+                    "ios",
+                    directory,
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=10,
+            )
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(
+            json.loads(result.stdout)["missing"],
+            [
+                "reproducible-ios-1/libdyapp_ffi.a",
+                "reproducible-ios-2/DYApp-unsigned.ipa",
+                "reproducible-ios-2/libdyapp_ffi.a",
+            ],
+        )
 
     def test_ios_ipa_hardening(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
