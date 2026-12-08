@@ -1,5 +1,24 @@
 import SwiftUI
 
+#if DEBUG && IOS_UI_FIXTURES
+    private func stageStickerImportDocuments() {
+        let environment = ProcessInfo.processInfo.environment
+        guard let input = environment["DYAPP_UI_TEST_IMPORT_STICKER_TAR"],
+            let archive = Data(base64Encoded: input)
+        else { return }
+        do {
+            let folder = try FileManager.default.url(
+                for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+            try archive.write(
+                to: folder.appendingPathComponent("CollectionValid.tar"), options: .atomic)
+            try Data([1, 2, 3]).write(
+                to: folder.appendingPathComponent("CollectionInvalid.tar"), options: .atomic)
+        } catch {
+            NSLog("Could not stage sticker import documents: \(error)")
+        }
+    }
+#endif
+
 enum AppAppearance: String, CaseIterable {
     case system
     case light
@@ -67,6 +86,9 @@ struct DYAppApp: App {
     #endif
 
     init() {
+        #if DEBUG && IOS_UI_FIXTURES
+            stageStickerImportDocuments()
+        #endif
         MailJob.register()
         NetworkType.startReporting()
     }

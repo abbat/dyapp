@@ -627,8 +627,8 @@ IOS_CONVERSATION_TESTS = (
     "testLinkDestinationsInEnglish",
     "testLinkDestinationsInRussian",
     "testPeerRequestRepliesEditsClearsAndBlocks",
+    "testSavedStickerFileImportSurvivesRelaunch",
 )
-
 IOS_ALTERED_LINK_TEST = (
     "DYAppUITests/LaunchTests/"
     "testLinkOwnerRejectsAlteredInvitationBeforeConfirmation"

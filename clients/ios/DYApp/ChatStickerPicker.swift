@@ -225,7 +225,7 @@ struct StickerImportSection: View {
             ForEach(packs, id: \.packId) { pack in
                 HStack {
                     if case let .ready(name, _) = pack.state {
-                        Text(verbatim: name)
+                        Text(verbatim: name).accessibilityIdentifier("sticker-manager-pack-name")
                     } else {
                         Text("chat.loadFailed")
                     }
@@ -243,7 +243,7 @@ struct StickerImportSection: View {
             }
             if working { ProgressView() }
             if failed {
-                Text("stickers.importFailed")
+                Text("stickers.importFailed").accessibilityIdentifier("sticker-import-failed")
                 Button("search.retry") { reload() }.disabled(working)
             }
             if saved { Image(systemName: "checkmark").accessibilityLabel(Text("stickers.import")) }

@@ -988,6 +988,10 @@ that cancelling removal leaves the received pack available before confirmation.
 The picker binds file selection, list reads and removal to the opening's identity.
 A hosted XCTest delivers stale import and removal callbacks after an owner switch,
 then reopens the original owner and checks that neither collection changed.
+`ChatsUITests.testSavedStickerFileImportSurvivesRelaunch` selects valid and invalid
+TAR files from the system picker, checks that rejection preserves the saved pack,
+and reopens its sticker after an app relaunch. The conversations shard runs this
+scenario. Debug uses the app's local Files folder to supply both input files.
 
 Android `ChatStickerImageTests` checks actual Bitmap alpha/channel conversion, rendered aspect and
 localized accessibility labels. Controlled native-like completion gates cover duplicate manual
