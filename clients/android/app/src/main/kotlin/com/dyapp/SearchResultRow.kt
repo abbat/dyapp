@@ -26,7 +26,7 @@ internal fun SearchResultRow(found: FoundProfile, tag: String, open: () -> Unit)
     val summary = listOfNotNull(
         possibleAgeOnUtcToday(draft.values),
         draft.country.takeIf { it.isNotEmpty() }?.let { countryName(it, locale) },
-    ).joinToString(", ").ifEmpty { stringResource(R.string.profile_preview_empty) }
+    ).joinToString(", ").ifEmpty { stringResource(R.string.search_result_open_profile) }
     Surface(
         onClick = open,
         modifier = Modifier.fillMaxWidth().testTag(tag),

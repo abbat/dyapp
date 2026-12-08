@@ -124,6 +124,8 @@ class ChatsScreenTests {
         compose.onNodeWithTag("chats-liked").performClick()
         compose.onNodeWithText(string(R.string.view_loading)).assertExists()
         lists.likedProfiles = Result.success(listOf(found("peer-a")))
+        compose.onNodeWithText(string(R.string.search_result_open_profile)).assertExists()
+        compose.onNodeWithText(string(R.string.profile_preview_empty)).assertDoesNotExist()
         compose.onNodeWithTag("liked-1").performClick()
         assertEquals(listOf("peer-a"), profiles)
     }

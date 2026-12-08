@@ -258,6 +258,7 @@
   "android.search.recovery.review.required": "The profile visibility needs review. Check the draft before publishing or hiding it again.",
   "android.search.recovery.sent": "Delivery of the hiding request is confirmed. Other nodes may still hold an older search entry.",
   "android.search.recovery.stale": "This review has changed. Read the current state before confirming again.",
+  "android.search.result.open.profile": "Open the profile for more.",
   "android.settings.account.title": "Account",
   "android.settings.active.key": "Active · Android Keystore",
   "android.settings.identities": "Identities on this device",

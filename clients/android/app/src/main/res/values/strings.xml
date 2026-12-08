@@ -670,6 +670,7 @@
     <string name="search_recovery_title">"Restore search hiding"</string>
     <string name="search_recovery_version_exhausted">"Recovery cannot advance this profile version. Saved data is retained."</string>
     <string name="search_recovery_wrong_owner">"The profile credentials changed. Reopen the intended profile before reviewing this request."</string>
+    <string name="search_result_open_profile">"Open the profile for more."</string>
     <string name="search_results">"Verified profiles in this sample: %1$d"</string>
     <string name="search_retry">"Retry"</string>
     <string name="search_run">"Search"</string>

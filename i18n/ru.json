@@ -258,6 +258,7 @@
   "android.search.recovery.review.required": "Видимость анкеты требует проверки. Проверьте черновик перед повторной публикацией или скрытием.",
   "android.search.recovery.sent": "Доставка запроса скрытия подтверждена. На других узлах ещё может оставаться старая запись поиска.",
   "android.search.recovery.stale": "Состояние изменилось. Прочитайте его заново перед новым подтверждением.",
+  "android.search.result.open.profile": "Откройте анкету, чтобы узнать больше.",
   "android.settings.account.title": "Аккаунт",
   "android.settings.active.key": "Активная · Хранилище ключей Android",
   "android.settings.identities": "Личности на устройстве",

@@ -265,6 +265,7 @@
     "android.search.recovery.review.required": {"arguments": {}, "bindings": {"apple": {"searchRecovery.reviewRequired": {}}, "android": {"search_recovery_review_required": {}}}, "context": "Platform wording/context: android:search_recovery_review_required"},
     "android.search.recovery.sent": {"arguments": {}, "bindings": {"apple": {"searchRecovery.sent": {}}, "android": {"search_recovery_sent": {}}}, "context": "Platform wording/context: android:search_recovery_sent"},
     "android.search.recovery.stale": {"arguments": {}, "bindings": {"apple": {"searchRecovery.stale": {}}, "android": {"search_recovery_stale": {}}}, "context": "Platform wording/context: android:search_recovery_stale"},
+    "android.search.result.open.profile": {"arguments": {}, "bindings": {"android": {"search_result_open_profile": {}}}, "context": "Open a verified profile from a search or liked-profile card when it has no age or country summary."},
     "android.settings.account.title": {"arguments": {}, "bindings": {"android": {"settings_account_title": {}}, "apple": {"account.title": {}}}, "context": "Platform wording/context: android:settings_account_title"},
     "android.settings.active.key": {"arguments": {}, "bindings": {"android": {"settings_active_key": {}}}, "context": "Platform wording/context: android:settings_active_key"},
     "android.settings.identities": {"arguments": {}, "bindings": {"android": {"settings_identities": {}}}, "context": "Platform wording/context: android:settings_identities"},
