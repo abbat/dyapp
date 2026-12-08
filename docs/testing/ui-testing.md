@@ -2418,7 +2418,9 @@ states and that a request offers no Attach photo.
 The same case reopens a peer card and checks that old
 likes and block responses cannot change the new card or its controls. It also delays the old
 safety panel, camera capture and sensitive copy across a switch; an already active camera stream
-stops synchronously when the switch begins. The old copy still schedules
+stops synchronously when the switch begins. The safety-number smoke waits for the confirmation
+dialog's close event before reopening it. It reports separate failure deadlines for capture,
+confirmation, camera completion and clipboard operations. The old copy still schedules
 its expiry. Paused profile load, place-name lookup and save results cannot repaint the newer
 editor. An old Save or Publish preview cannot unlock the newer form or open its dialog; old
 publish and hide results cannot change the newer progress, dialog or busy controls. It checks

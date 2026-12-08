@@ -380,8 +380,12 @@ smoke.shot = async (name, beforeCapture = () => {}) => {
     if (!dialog.open || document.activeElement.id !== 'verify-cancel') {
       throw new Error('verification did not ask first with Cancel focused');
     }
-    await smoke.shot('search-safety-confirm');
+    await smoke.waitForSignal('safety confirmation capture', smoke.shot('search-safety-confirm'));
+    const cancelled = new Promise((resolve) => {
+      dialog.addEventListener('close', resolve, { once: true });
+    });
     document.getElementById('verify-cancel').click();
+    await smoke.waitForSignal('safety confirmation close after Cancel', cancelled);
     if (
       dialog.open ||
       confirm.disabled ||
@@ -391,7 +395,7 @@ smoke.shot = async (name, beforeCapture = () => {}) => {
     }
     confirm.click();
     document.getElementById('verify-confirm').click();
-    await appApi.confirmDone;
+    await smoke.waitForSignal('own-profile verification response', appApi.confirmDone);
     if (
       scan.textContent !== appApi.strings['view.safety.confirm.ownPeer'] ||
       !mark.hidden ||
@@ -415,7 +419,7 @@ smoke.shot = async (name, beforeCapture = () => {}) => {
           throw error;
         });
         camera.click();
-        await appApi.cameraDone;
+        await smoke.waitForSignal(`safety camera ${expected}`, appApi.cameraDone);
         if (scan.textContent !== appApi.strings[`view.safety.camera.${expected}`]) {
           throw new Error(`camera ${name} was not reported`);
         }
@@ -439,7 +443,7 @@ smoke.shot = async (name, beforeCapture = () => {}) => {
           },
         ],
       });
-      await appApi.cameraDone;
+      await smoke.waitForSignal('cancelled safety camera', appApi.cameraDone);
       if (!stopped || scan.textContent !== appApi.strings['view.safety.camera.stopped']) {
         throw new Error('cancelled camera capture was not stopped');
       }
@@ -461,25 +465,34 @@ smoke.shot = async (name, beforeCapture = () => {}) => {
     try {
       const copy = document.getElementById('copy-safety-number');
       copy.click();
-      await appApi.safetyCopied;
+      await smoke.waitForSignal('copy safety number for expiry', appApi.safetyCopied);
       if (copy.textContent !== appApi.strings['action.copied'] || expiries.length !== 1) {
         throw new Error('safety copy was not scheduled');
       }
       expiries.shift()();
-      if ((await appApi.safetyClearDone) !== true) throw new Error('safety copy did not expire');
+      if ((await smoke.waitForSignal('expire safety copy', appApi.safetyClearDone)) !== true) {
+        throw new Error('safety copy did not expire');
+      }
       copy.click();
-      await appApi.safetyCopied;
-      const other = await appBindings.invoke('copy_safety_number', { peerId: '00'.repeat(32) });
+      await smoke.waitForSignal('copy safety number for replacement', appApi.safetyCopied);
+      const other = await smoke.waitForSignal(
+        'copy a different safety number',
+        appBindings.invoke('copy_safety_number', { peerId: '00'.repeat(32) }),
+      );
       if (other === number) throw new Error('second safety number was not different');
       expiries.shift()();
-      if ((await appApi.safetyClearDone) !== false)
+      if (
+        (await smoke.waitForSignal('preserve newer safety copy', appApi.safetyClearDone)) !== false
+      )
         throw new Error('expiry erased a later clipboard value');
       copy.click();
-      await appApi.safetyCopied;
+      await smoke.waitForSignal('copy safety number before Peer ID', appApi.safetyCopied);
       document.getElementById('copy-view-peer').click();
-      await appApi.copied;
+      await smoke.waitForSignal('copy ordinary Peer ID', appApi.copied);
       expiries.shift()();
-      if ((await appApi.safetyClearDone) !== false)
+      if (
+        (await smoke.waitForSignal('preserve ordinary Peer ID', appApi.safetyClearDone)) !== false
+      )
         throw new Error('safety expiry erased an ordinary Peer ID copy');
     } finally {
       globalThis.setTimeout = originalTimeout;
