@@ -52,6 +52,7 @@ jobs:
           name: mutants-${{ matrix.shard }}
           path: |
             build/mutants.out/outcomes.json
+            build/mutants.out/log/baseline.log
             build/mutants.out/missed.txt
             build/mutants.out/timeout.txt
           if-no-files-found: error

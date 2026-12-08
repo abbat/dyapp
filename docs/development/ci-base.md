@@ -248,7 +248,9 @@ The local dev image uses its offline snapshot. See the
 ### `mutants` → **mutants**
 
 The runner installs the pinned `cargo-nextest` alongside `cargo-mutants` because
-`.cargo/mutants.toml` selects nextest for the baseline and mutant test runs.
+`.cargo/mutants.toml` selects nextest for the baseline and mutant test runs. Each full-campaign
+shard retains `outcomes.json` and the unmutated `log/baseline.log` in its artifact, including when
+the baseline fails before any mutant is tested.
 
 The push and PR gate covers changed Rust code. The weekly campaign distributes the full suite
 across a bounded number of runners so ordinary CI retains capacity. See the
