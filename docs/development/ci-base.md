@@ -40,6 +40,8 @@ native release producer and no compiler cache. It compares SHA-256 for the macOS
 iOS unsigned IPA, and iOS Rust static archive. A changed ZIP or IPA report lists the members
 whose contents differ. The packager sorts members and fixes ZIP timestamps, and macOS ad-hoc
 signing disables the signing timestamp. Build logs and Xcode versions are retained per runner.
+The Apple workflows also retain `core-build.log` if iOS Rust or Swift binding preparation fails
+before packaging starts.
 
 Windows release builds and the Rust core linked into the iOS Release app optimize for size.
 Windows also strips symbols from the executable. Verify the effect against the existing

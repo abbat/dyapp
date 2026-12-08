@@ -200,7 +200,10 @@ jobs:
           key: release-${{ matrix.platform }}
       - name: release core
         if: matrix.platform == 'ios'
-        run: bash tools/scripts/build-apple-core.sh "${{ matrix.core }}" release
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/release-ios"
+          bash tools/scripts/build-apple-core.sh "${{ matrix.core }}" release 2>&1 | tee "$RUNNER_TEMP/release-ios/core-build.log"
       - name: prepare xcode
         if: matrix.platform == 'ios'
         run: |

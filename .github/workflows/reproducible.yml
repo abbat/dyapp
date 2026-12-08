@@ -104,8 +104,10 @@ jobs:
           targets: ${{ matrix.platform == 'ios' && 'aarch64-apple-ios' || 'aarch64-apple-darwin,x86_64-apple-darwin' }}
       - name: prepare iOS release
         if: matrix.platform == 'ios'
+        shell: bash
         run: |
-          bash tools/scripts/build-apple-core.sh ios-device release
+          mkdir -p "$RUNNER_TEMP/release-ios"
+          bash tools/scripts/build-apple-core.sh ios-device release 2>&1 | tee "$RUNNER_TEMP/release-ios/core-build.log"
           curl -fL --retry 3 --retry-all-errors --retry-max-time 60 https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip -o "$RUNNER_TEMP/xcodegen.zip"
           echo "4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c
           unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen"
