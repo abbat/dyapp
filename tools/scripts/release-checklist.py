@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Validate a tagged release before approval and verify every publication.
+"""Validate release readiness and verify every publication.
 
 Usage:
+  release-checklist.py candidate TAG [--json PATH] [--markdown PATH]
   release-checklist.py preflight TAG [--json PATH] [--markdown PATH]
   release-checklist.py attest TAG RELEASE_DIRECTORY IMAGE_DIGEST
 
-The preflight command requires the checked-out tag, full Git history and gh
-authentication. The attest command checks local release files and an OCI image
+Candidate checks HEAD before tagging. Preflight also requires HEAD to match the
+tag. Both require full Git history and gh authentication. Attest checks local
+release files and an OCI image
 before the GitHub Release is created.
 """
 
@@ -210,7 +212,7 @@ def rehearsal(payload: object, commit: str) -> int:
             and type(item.get("id")) is int
         ):
             return typing.cast(int, item["id"])
-    raise ValueError("no successful release dry-run on the tagged commit")
+    raise ValueError("no successful release dry-run on the selected commit")
 
 
 def rehearsal_artifacts(run_id: int, run: Runner) -> dict[str, int]:
@@ -245,7 +247,7 @@ def rehearsal_artifacts(run_id: int, run: Runner) -> dict[str, int]:
     return artifacts
 
 
-def previous_tag(tag: str, run: Runner) -> str | None:
+def previous_tag(tag: str, commit: str, run: Runner) -> str | None:
     stable_tag(tag)
     listed = text(
         run(
@@ -253,7 +255,7 @@ def previous_tag(tag: str, run: Runner) -> str | None:
                 "git",
                 "tag",
                 "--merged",
-                tag,
+                commit,
                 "--sort=-version:refname",
                 "--list",
                 "v*.*.*",
@@ -420,15 +422,22 @@ def attest(
 
 
 def preflight(
-    tag: str, root: Path = ROOT, run: Runner = command
+    tag: str,
+    root: Path = ROOT,
+    run: Runner = command,
+    *,
+    candidate: bool = False,
 ) -> dict[str, object]:
     stable_tag(tag)
     commit = text(run(["git", "rev-parse", "HEAD"])).strip()
-    tagged = text(
-        run(["git", "rev-parse", f"refs/tags/{tag}^{{commit}}"])
-    ).strip()
-    if not CANDIDATES.SHA.fullmatch(commit) or commit != tagged:
-        raise ValueError("checkout does not match the release tag")
+    if not CANDIDATES.SHA.fullmatch(commit):
+        raise ValueError("invalid checkout commit")
+    if not candidate:
+        tagged = text(
+            run(["git", "rev-parse", f"refs/tags/{tag}^{{commit}}"])
+        ).strip()
+        if commit != tagged:
+            raise ValueError("checkout does not match the release tag")
     versions = check_versions(root, tag)
     response = run(
         [
@@ -446,8 +455,8 @@ def preflight(
     )
     rehearsal_id = rehearsal(json.loads(run(["gh", "api", endpoint])), commit)
     artifacts = rehearsal_artifacts(rehearsal_id, run)
-    previous = previous_tag(tag, run)
-    revision = f"{previous}..{tag}" if previous else tag
+    previous = previous_tag(tag, commit, run)
+    revision = f"{previous}..{commit}" if previous else commit
     history = text(
         run(
             [
@@ -516,29 +525,30 @@ def markdown(report: Mapping[str, object]) -> str:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    before = commands.add_parser("preflight")
-    before.add_argument("tag")
-    before.add_argument(
-        "--json", type=Path, default=Path("build/release-preflight.json")
-    )
-    before.add_argument(
-        "--markdown", type=Path, default=Path("build/release-preflight.md")
-    )
+    for stage in ("candidate", "preflight"):
+        before = commands.add_parser(stage)
+        before.add_argument("tag")
+        before.add_argument(
+            "--json", type=Path, default=Path(f"build/release-{stage}.json")
+        )
+        before.add_argument(
+            "--markdown", type=Path, default=Path(f"build/release-{stage}.md")
+        )
     after = commands.add_parser("attest")
     after.add_argument("tag")
     after.add_argument("directory", type=Path)
     after.add_argument("image")
     args = parser.parse_args(argv)
     try:
-        if args.command == "preflight":
-            report = preflight(args.tag)
+        if args.command in {"candidate", "preflight"}:
+            report = preflight(args.tag, candidate=args.command == "candidate")
             args.json.parent.mkdir(parents=True, exist_ok=True)
             args.markdown.parent.mkdir(parents=True, exist_ok=True)
             args.json.write_text(
                 json.dumps(report, indent=2, sort_keys=True) + "\n"
             )
             args.markdown.write_text(markdown(report))
-            print(f"Release preflight passed: {args.markdown}")
+            print(f"Release {args.command} passed: {args.markdown}")
         else:
             names = attest(args.tag, args.directory, args.image)
             print(f"Verified {len(names)} release files and {args.image}")

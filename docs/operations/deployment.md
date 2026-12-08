@@ -148,6 +148,10 @@ gh attestation verify oci://ghcr.io/abbat/dyappd:X.Y.Z --repo abbat/dyapp
 
 ### Release approval and checklist
 
+Run the [candidate checklist](../development/build.md#release-candidate-and-tag-checks) on the candidate
+commit before creating the tag. It checks the required CI results and the retained release
+rehearsal for that commit.
+
 A tag does not publish immediately. The `release - checklist` job requires a strict SemVer tag,
 the same version in every shipped package manifest, a changelog entry, green required CI checks
 on the tagged commit, and a successful manual dry-run of `release.yml` on that same commit. It

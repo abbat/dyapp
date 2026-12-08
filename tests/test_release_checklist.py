@@ -345,6 +345,23 @@ messaging,disclosure-of-information,accepted,Metadata is visible
                 ["C1 release repudiation: No legal non-repudiation"],
             )
 
+            def untagged(args: Sequence[str]) -> bytes:
+                if args[:2] == ["git", "rev-parse"] and args[-1] != "HEAD":
+                    raise ValueError("tag has not been created")
+                if args[:2] in (["git", "tag"], ["git", "log"]):
+                    self.assertIn(COMMIT, args)
+                    self.assertNotIn(TAG, args)
+                return run(args)
+
+            self.assertEqual(
+                CHECKLIST.preflight(TAG, root, untagged, candidate=True),
+                report,
+            )
+            with self.assertRaisesRegex(
+                ValueError, "tag has not been created"
+            ):
+                CHECKLIST.preflight(TAG, root, untagged)
+
     def test_report_names_the_approval_items(self) -> None:
         report = {
             "tag": TAG,

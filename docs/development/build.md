@@ -117,9 +117,14 @@ from the same tag/commit, stages the feed after publishing assets, and uploads
 first live publication remains unverified. Running the verifier locally
 requires a published tag and matching checkout.
 
-Before creating the release tag, collect the required native CI results and a successful manual
-`release.yml` run on the same candidate commit. Use its retained unsigned Apple packages and
-SPDX checksum and provenance evidence to close the corresponding pre-release blockers. After
+### Release candidate and tag checks
+
+Before creating the release tag, check out the candidate commit and run
+`python3 tools/scripts/release-checklist.py candidate v0.0.1` with GitHub CLI authentication.
+It checks the required CI results and a successful manual `release.yml` run on that commit,
+and writes `build/release-candidate.json` and `.md`. Use the reported rehearsal's retained
+unsigned Apple packages and SPDX checksum and provenance evidence to close the
+corresponding pre-release blockers. After
 tagging that commit, the tagged workflow checks native acceptance again and verifies the files
 and image it will publish.
 
@@ -132,6 +137,8 @@ and `.md` for the protected `release` environment. `release-checklist.py attest 
 build/release ghcr.io/abbat/dyappd@sha256:DIGEST` verifies every local Release file and the image
 against the tag, commit, repository and release workflow before the Release is created. The
 update-feed verifier below reuses that attestation boundary for downloaded client packages.
+
+### Offline feed generation
 
 `python3 tools/scripts/build-update-feed.py INVENTORY.json [PREVIOUS.json]`
 prints a deterministic schema 1 stable feed. The inventory is trusted release-CI
