@@ -359,6 +359,15 @@ smoke.shot = async (name, beforeCapture = () => {}) => {
     }
     const png = await new Promise((resolve) => qr.toBlob(resolve, 'image/png'));
     if (!png) throw new Error('could not make the QR fixture PNG');
+    // Only the header is needed to exercise pre-decode geometry rejection.
+    const oversized = await png.slice(0, 33).arrayBuffer();
+    const header = new DataView(oversized);
+    header.setUint32(16, 5000);
+    header.setUint32(20, 5000);
+    await appApi.scanQrFile(new File([oversized], 'oversized.png', { type: 'image/png' }));
+    if (scan.textContent !== appApi.strings['view.safety.scan.tooLarge']) {
+      throw new Error('oversized PNG geometry was not rejected before bitmap decoding');
+    }
     // This search fixture opens our own profile, so both QR directions are identical.
     // Direction rejection for two distinct peers is covered by the Rust safety tests.
     await appApi.scanQrFile(new File([png], 'loopback.png', { type: 'image/png' }));
