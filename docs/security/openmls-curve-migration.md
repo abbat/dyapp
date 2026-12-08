@@ -4,6 +4,9 @@ OpenMLS 0.9.2 uses `sew-mls-crypto` 0.11.7 for both the MLS provider and device
 signature keys. The five affected lockfiles no longer contain `crypto-bigint` 0.5.5.
 The [RUSTSEC-2026-0387](https://rustsec.org/advisories/RUSTSEC-2026-0387.html)
 exception was removed from cargo-audit, cargo-deny and OSV.
+The same migration removed `proc-macro-error2` and `libcrux-kem` from every tracked lock.
+Their exceptions (`RUSTSEC-2026-0173`, `RUSTSEC-2026-0330` and `RUSTSEC-2026-0331`)
+were also removed.
 
 ## Why
 

@@ -350,11 +350,7 @@ each check; `security.yml` similarly runs `cargo audit --file` for every tracked
 - **advisories**: any RustSec advisory fails (no CVSS threshold); a yanked crate fails. Ignored: RUSTSEC-2024-0436
   (`paste` unmaintained, a proc-macro reached only through libp2p's `if-watch`, no upgrade yet),
   RUSTSEC-2026-0374 (`basic-toml` unmaintained, a build-time parser reached only through uniffi's
-  `askama`, no upgrade yet) and RUSTSEC-2026-0173 (`proc-macro-error2` unmaintained, a proc-macro
-  of `hax-lib` reached only through openmls -> hpke-rs -> libcrux, no upgrade yet), and
-  RUSTSEC-2026-0330 and RUSTSEC-2026-0331 (a panic on a short hybrid seed or key in
-  `libcrux-kem` 0.0.9, pinned by hpke-rs 0.7, which openmls needs; only hybrid KEMs are hit and
-  dyapp accepts ciphersuite 0x0001 only). Desktop-only exceptions cover unmaintained
+  `askama`, no upgrade yet). Desktop-only exceptions cover unmaintained
   `proc-macro-error` in Tauri's compile-time GTK stack and the zbus 5 companion crates selected by
   Linux-only plugin edges but not compiled on macOS or Windows. `cargo audit` in `security.yml`
   ignores the same advisories through `.cargo/audit.toml`, and the Scorecard Vulnerabilities check
