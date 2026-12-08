@@ -73,6 +73,27 @@ HMAC-SHA256 keyed identifiers under a separate random key, never raw client IP a
 buckets expire after one second, strikes after `limits.ban_minutes`, and byte windows at the next
 wall-clock second. Writes do not run on the swarm loop; an unclean exit can lose the latest window.
 
+### Monitoring and tuning
+
+Enable the [loopback metrics endpoint](../manuals/bootstrap.md#metrics) and compare rates for the
+same node and time range. Use `rate()` or `increase()` for process counters, which reset when
+`dyappd` restarts. The request budgets restored from disk have their own expiry.
+
+- Compare `dyapp_requests_total{protocol="search"}` and
+  `dyapp_requests_total{protocol="mailbox"}` with their usual rates.
+- Check `dyapp_refused_total{guard="memory_rate_limited"}` and
+  `dyapp_refused_total{guard="traffic_bytes_per_second"}` for pressure. An
+  `outcome="answered"` in `dyapp_request_outcomes_total` also counts replies with errors,
+  and `outcome="omitted"` can have several causes. These counters do not count every
+  per-peer, IP-group or sender-key refusal separately.
+- Compare `dyapp_pow_forged_total` with `dyapp_pow_checks_total` before changing the cost of
+  first publication. Inspect a client's `RateLimited` response and its `retry_after` to
+  distinguish a protocol refusal from a transport failure.
+
+Change one setting from the table at a time and compare the same counters and normal client
+requests before and after the change. Raising request and byte budgets admits more concurrent
+work per node. Raising `search.min_profile_pow_bits` increases work on legitimate devices too.
+
 ## Checking a report before acting
 
 Abuse reports can be forged to make you cut off a user. Before you add an entry:
