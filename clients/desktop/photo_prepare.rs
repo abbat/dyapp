@@ -172,6 +172,23 @@ mod tests {
     }
 
     #[test]
+    fn picked_jpeg_accepts_the_encoded_photo_and_rejects_truncation() {
+        use super::{prepare::PrepareError, validate_picked_image};
+
+        let photo = prepared(&[200; 8 * 6 * 4], 8, 6, Purpose::Chat).unwrap();
+        for purpose in ["photo", "qr"] {
+            assert_eq!(
+                validate_picked_image(&photo.full, "image/jpeg", purpose),
+                Ok(())
+            );
+            assert_eq!(
+                validate_picked_image(&photo.full[..photo.full.len() - 2], "image/jpeg", purpose),
+                Err(PrepareError::Unsupported)
+            );
+        }
+    }
+
+    #[test]
     fn the_core_picks_each_purpose_decode_size() {
         let plan = |purpose| photo_decode_plan("image/jpeg", 4000, 3000, 1, purpose);
         let profile = Plan {
