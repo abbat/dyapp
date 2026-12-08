@@ -1,4 +1,58 @@
 use super::*;
+use tracing::instrument::WithSubscriber as _;
+
+#[tokio::test]
+async fn node_run_reports_the_bound_listen_address() {
+    let test_dir = dyapp_test_support::test_dir().unwrap();
+    let dir = test_dir.path().to_string_lossy();
+    let mut config = crate::NodeConfig::default();
+    config.storage.dir = test_dir.path().to_path_buf();
+    let service =
+        Arc::new(Service::new(crate::BootstrapStore::new(&dir).unwrap(), config).unwrap());
+    let mut swarm = swarm(
+        Keypair::generate_ed25519(),
+        &service.config.limits,
+        &service.config.roles,
+    )
+    .unwrap();
+    swarm
+        .listen_on("/ip4/127.0.0.1/tcp/0".parse().unwrap())
+        .unwrap();
+
+    let (ready, mut addresses) = tokio::sync::mpsc::unbounded_channel();
+    let subscriber = tracing_subscriber::fmt()
+        .without_time()
+        .with_ansi(false)
+        .with_target(false)
+        .with_writer(move || ListenReport(ready.clone()))
+        .finish();
+    let running = Box::pin(run(swarm, service).with_subscriber(subscriber));
+    tokio::select! {
+        address = tokio::time::timeout(std::time::Duration::from_secs(5), addresses.recv()) => {
+            let address = address.expect("node did not report readiness").unwrap();
+            let addr: Multiaddr = address.parse().unwrap();
+            assert!(matches!(addr.iter().last(), Some(libp2p::multiaddr::Protocol::Tcp(port)) if port != 0));
+        }
+        () = running => panic!("node exited before reporting readiness"),
+    }
+}
+
+struct ListenReport(tokio::sync::mpsc::UnboundedSender<String>);
+
+impl std::io::Write for ListenReport {
+    fn write(&mut self, data: &[u8]) -> std::io::Result<usize> {
+        if let Ok(line) = std::str::from_utf8(data) {
+            if let Some(address) = line.trim_end().split_once("listening address=") {
+                let _ = self.0.send(address.1.to_owned());
+            }
+        }
+        Ok(data.len())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
 
 fn capture(path: &Path, events: impl FnOnce()) -> String {
     let writer_path = path.to_path_buf();

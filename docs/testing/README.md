@@ -201,6 +201,8 @@ Located in `#[cfg(test)]` modules within each crate.
   cover signed-time skew, profile TTL and tombstone retention, and hourly repair schedules
 - Seed transport tests wait for the native listener callback on an ephemeral port, with a
   five-second readiness deadline and a fresh five-second deadline for each pinned-key handshake.
+- A node-run regression waits for the production `listening` trace and checks that it reports
+  the bound TCP port. Desktop smoke reads that same trace to detect fixture-node readiness.
 - Media billing checks payload and framing charges in separate upload and reply windows, so
   test assertions do not depend on a wall-clock second boundary. Its per-peer quota assertions
   use a test-only fixed clock, so a loaded CI host cannot refill the quota between calls.
