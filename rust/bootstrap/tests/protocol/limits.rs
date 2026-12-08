@@ -1,4 +1,8 @@
 use super::*;
+use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
+use std::sync::Arc;
+use std::time::Instant;
+use tokio::sync::oneshot;
 
 #[tokio::test]
 async fn challenge_is_bound_to_its_connection() {
@@ -40,24 +44,140 @@ async fn bad_input_fails_only_its_request() {
     assert_eq!(status(client.info().await.status), Status::Ok);
 }
 
+struct QuotaClock {
+    start: Instant,
+    wall: Duration,
+    millis: Arc<AtomicU64>,
+    // The last clock handle is released after the service's quota snapshots are written,
+    // including when a blocking worker outlives the swarm task.
+    _stopped: oneshot::Sender<()>,
+}
+
+impl dyapp_bootstrap::clock::Source for QuotaClock {
+    fn instant(&self) -> Instant {
+        self.start + self.elapsed()
+    }
+
+    fn unix(&self) -> Duration {
+        self.wall + self.elapsed()
+    }
+}
+
+impl QuotaClock {
+    fn elapsed(&self) -> Duration {
+        Duration::from_millis(self.millis.load(Relaxed))
+    }
+}
+
+async fn quota_node(
+    config: NodeConfig,
+    key: Keypair,
+    clock: QuotaClock,
+) -> (Multiaddr, tokio::task::JoinHandle<()>) {
+    let deadline = Duration::from_secs(10);
+    let peer = key.public().to_peer_id();
+    let store = BootstrapStore::new(config.storage.dir.to_str().unwrap()).unwrap();
+    let clock = dyapp_bootstrap::clock::Clock::new(Arc::new(clock));
+    let service = Service::with_clock(store, config, clock).unwrap();
+    let mut swarm = Box::new(
+        node::swarm_with_wire(
+            key,
+            &service.config.limits,
+            &service.config.roles,
+            service.wire.clone(),
+        )
+        .unwrap(),
+    );
+    swarm
+        .listen_on("/ip4/127.0.0.1/tcp/0".parse().unwrap())
+        .unwrap();
+    let address = tokio::time::timeout(deadline, async {
+        loop {
+            if let SwarmEvent::NewListenAddr { address, .. } = swarm.select_next_some().await {
+                break address.with(Protocol::P2p(peer));
+            }
+        }
+    })
+    .await
+    .expect("quota node did not start listening");
+    let running = tokio::spawn(Box::pin(node::run(*swarm, Arc::new(service))));
+    (address, running)
+}
+
+async fn stop_quota_node(running: tokio::task::JoinHandle<()>, shutdown: oneshot::Receiver<()>) {
+    running.abort();
+    tokio::time::timeout(Duration::from_secs(10), async {
+        assert!(running.await.unwrap_err().is_cancelled());
+        shutdown
+            .await
+            .expect_err("shutdown is signaled by dropping the last clock handle");
+    })
+    .await
+    .expect("quota node did not stop and release its snapshots");
+}
+
+async fn connect_quota_client(address: &Multiaddr, key: Keypair) -> Client {
+    tokio::time::timeout(
+        Duration::from_secs(10),
+        Client::connect_with_key(address, key),
+    )
+    .await
+    .expect("quota client did not connect")
+}
+
 #[tokio::test]
-async fn requests_over_the_limit_are_refused() {
-    let addr = start(2).await;
-    let mut client = Client::connect(&addr).await;
+async fn request_limit_survives_node_restart_until_its_original_deadline() {
+    let dir = protocol_build_path("quota-restart");
+    let mut config = NodeConfig::default();
+    config.storage.dir = dir.to_path_buf();
+    config.network.id_pow_bits = 0;
+    config.roles = vec![Role::Store];
+    config.limits.requests_per_second = 2;
+    let first_refill_ms = 1_000 / u64::from(config.limits.requests_per_second);
+
+    let millis = Arc::new(AtomicU64::new(0));
+    let wall = dyapp_bootstrap::clock::Clock::system().unix();
+    let clock = |stopped| QuotaClock {
+        start: Instant::now(),
+        wall,
+        millis: millis.clone(),
+        _stopped: stopped,
+    };
+    let node_key = Keypair::generate_ed25519();
+    let client_key = Keypair::generate_ed25519();
     let get = || {
         profile_request::Request::Get(proto::GetProfile {
             peer_id: vec![0; 32],
         })
     };
-    for _ in 0..2 {
+
+    let (stopped, shutdown) = tokio::sync::oneshot::channel();
+    let (address, running) = quota_node(config.clone(), node_key.clone(), clock(stopped)).await;
+    let mut client = connect_quota_client(&address, client_key.clone()).await;
+    for _ in 0..config.limits.requests_per_second {
         assert_eq!(status(client.profile(get()).await.status), Status::NotFound);
     }
     assert_eq!(
         status(client.profile(get()).await.status),
         Status::RateLimited
     );
-    // Node info is not limited.
     assert_eq!(status(client.info().await.status), Status::Ok);
+
+    drop(client);
+    stop_quota_node(running, shutdown).await;
+
+    millis.store(first_refill_ms - 1, Relaxed);
+    let (stopped, shutdown) = tokio::sync::oneshot::channel();
+    let (address, running) = quota_node(config, node_key, clock(stopped)).await;
+    let mut client = connect_quota_client(&address, client_key).await;
+    assert_eq!(
+        status(client.profile(get()).await.status),
+        Status::RateLimited
+    );
+    millis.store(first_refill_ms, Relaxed);
+    assert_eq!(status(client.profile(get()).await.status), Status::NotFound);
+
+    stop_quota_node(running, shutdown).await;
 }
 
 #[tokio::test]

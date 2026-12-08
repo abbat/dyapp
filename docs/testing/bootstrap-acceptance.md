@@ -188,7 +188,7 @@ assertion changes.
 
 | Behaviour | Layer | Test | Status |
 |-----------|-------|------|--------|
-| Per-peer rate limit: burst passes, rest `RATE_LIMITED`, nothing dropped | Unit, Functional, E2E | `rate_limit.rs`, `protocol.rs::requests_over_the_limit_are_refused`, `network-test.py::network` (flood) | exists |
+| Per-peer rate limit: burst passes, rest `RATE_LIMITED`, and a clean restart preserves the refill deadline | Unit, Functional, E2E | `rate_limit.rs`, `protocol/limits.rs::request_limit_survives_node_restart_until_its_original_deadline`, `network-test.py::network` (flood) | exists |
 | Strikes ban until quiet; group and sender quotas | Unit | `rate_limit.rs::strikes_ban_until_quiet`, `service/tests/mailbox.rs::group_and_sender_quotas_and_bans` | exists |
 | On a manual clock: a bucket refills at the quota rate (denied 1 ms before, allowed at the edge), the ban ends exactly at its length, the byte rate resets at the wall second, and wall-clock jumps of hours either way neither refill buckets nor lift bans | Unit | `rate_limit.rs::bucket_refills_at_the_quota_rate_on_monotonic_time`, `::strikes_ban_until_quiet`, `::traffic_window_is_the_wall_second` | exists |
 | Production code reads time only through `clock.rs`; files not yet migrated keep a shrinking budget of direct reads | Lint | `tests/scripts/check-clock.py` | exists; migration in progress |

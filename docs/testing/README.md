@@ -195,7 +195,8 @@ Located in `#[cfg(test)]` modules within each crate.
 - Replication: encode/decode, zero-parity factor 1, malformed shard lengths, single+multiple
   shard failures, fault tolerance
 - RateLimiter: per-peer limits, active peer tracking; manual clocks cover wall-second windows,
-  monotonic quota refill and ban boundaries without sleeps
+  monotonic quota refill and ban boundaries without sleeps. The loopback protocol test reopens
+  the same store and confirms that a client's spent request quota refills at its original deadline.
 - Bootstrap production code reads wall and monotonic time through `clock.rs`; manual-clock tests
   cover signed-time skew, profile TTL and tombstone retention, and hourly repair schedules
 - Seed transport tests wait for the native listener callback on an ephemeral port, with a
