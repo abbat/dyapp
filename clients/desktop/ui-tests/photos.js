@@ -24,7 +24,19 @@ const addRealPhoto = async () => {
   const jpeg = await new Promise((resolve) => {
     source.toBlob(resolve, 'image/jpeg');
   });
+  const png = await new Promise((resolve) => source.toBlob(resolve, 'image/png'));
+  if (!png || !jpeg) throw new Error('could not encode the profile photo fixtures');
+  const oversized = await png.slice(0, 33).arrayBuffer();
+  const header = new DataView(oversized);
+  header.setUint32(16, 9000);
+  header.setUint32(20, 9000);
   await openArea('profile-area');
+  await appBindings.addProfilePhoto(
+    new File([oversized], 'oversized.png', { type: 'image/png' }),
+  );
+  if (byId('profile-status').textContent !== appApi.strings['profile.photoTooLarge']) {
+    throw new Error('oversized profile photo geometry was not rejected before bitmap decoding');
+  }
   await appBindings.addProfilePhoto(new File([jpeg], 'photo.jpg', { type: 'image/jpeg' }));
   if (byId('profile-photos').children.length !== 1) {
     throw new Error(`the photo was not added: ${byId('profile-status').textContent}`);
