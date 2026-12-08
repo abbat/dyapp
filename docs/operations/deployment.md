@@ -164,8 +164,9 @@ attested packages and protected by the separate Pages trust boundary described b
 
 The manual dry-run builds and smoke-tests the release without production signing or publishing.
 It uploads the six SPDX files and their checksum list as `release-rehearsal-sboms`. A separate
-job verifies the checksums and attests those files as workflow evidence. The final human gate
-is the protected environment approval after all release checks.
+job verifies the checksums, publishes attestations, then verifies each SPDX file and the checksum
+list against the release workflow, source ref and commit. The final human gate is the protected
+environment approval after all release checks.
 C9 covers downloadable Release files and the GHCR image; signing the Pages feed for clients would
 require a separate key-management and trust design and is not part of this release.
 
