@@ -20,19 +20,28 @@ struct StickerEvidenceTextSize: ViewModifier {
 
 @MainActor
 struct ChatStickerPicker: View {
+    private struct Opening: Identifiable {
+        let id = UUID()
+        let context: ChatFeed.Context
+        let peer: String
+    }
+
     @ObservedObject var feed: ChatFeed
     let context: ChatFeed.Context
     let peer: String
     let disabled: Bool
-    @State private var showing = false
+    @State private var opening: Opening?
 
     var body: some View {
-        Button("sticker.picker.title") { showing = true }
-            .disabled(disabled)
-            .accessibilityIdentifier("chat-sticker-picker")
-            .sheet(isPresented: $showing) {
-                RecentStickersSheet(feed: feed, context: context, peer: peer)
-            }
+        Button("sticker.picker.title") {
+            guard feed.isCurrent(context) else { return }
+            opening = Opening(context: context, peer: peer)
+        }
+        .disabled(disabled)
+        .accessibilityIdentifier("chat-sticker-picker")
+        .sheet(item: $opening) { captured in
+            RecentStickersSheet(feed: feed, context: captured.context, peer: captured.peer)
+        }
     }
 }
 
@@ -107,7 +116,7 @@ private struct RecentStickersSheet: View {
                         .accessibilityIdentifier("chat-sticker-empty")
                 }
             }
-            StickerImportSection(feed: feed)
+            StickerImportSection(feed: feed, context: context)
             Button("search.cancel") { dismiss() }.disabled(busy)
                 .accessibilityIdentifier("chat-sticker-cancel")
         }
@@ -199,8 +208,8 @@ private struct RecentStickersSheet: View {
 @MainActor
 struct StickerImportSection: View {
     @ObservedObject var feed: ChatFeed
+    let context: ChatFeed.Context
     @State private var choosing = false
-    @State private var importContext: ChatFeed.Context?
     @State private var working = false
     @State private var failed = false
     @State private var saved = false
@@ -210,12 +219,9 @@ struct StickerImportSection: View {
     @State private var confirmRemoval = false
     var body: some View {
         Section {
-            Button("stickers.import") {
-                importContext = feed.context
-                choosing = importContext != nil
-            }
-            .disabled(working || feed.context == nil)
-            .accessibilityIdentifier("sticker-import")
+            Button("stickers.import") { choosing = true }
+                .disabled(working || !feed.isCurrent(context))
+                .accessibilityIdentifier("sticker-import")
             ForEach(packs, id: \.packId) { pack in
                 HStack {
                     if case let .ready(name, _) = pack.state {
@@ -246,25 +252,21 @@ struct StickerImportSection: View {
             isPresented: $choosing,
             allowedContentTypes: [UTType(filenameExtension: "tar") ?? .archive]
         ) { result in
-            guard let context = importContext, feed.isCurrent(context), !working else { return }
-            importContext = nil
-            guard case let .success(url) = result else { return }
+            guard !working, feed.isCurrent(context), case let .success(url) = result else { return }
             failed = false
             saved = false
             working = true
             Task {
-                let outcome = await feed.call(context) { chats in
-                    let archive = try PhotoPrep.read(url, limit: stickerImportByteLimit())
-                    return try chats.importStickerPack(archive: archive)
+                defer { working = false }
+                guard let outcome = await importArchive(url), feed.isCurrent(context) else {
+                    return
                 }
-                guard feed.isCurrent(context) else { working = false; return }
                 await refresh()
-                working = false
                 guard feed.isCurrent(context) else { return }
                 if case .success = outcome { saved = true } else { failed = true }
             }
         }
-        .task(id: feed.owner) { await refresh() }
+        .task(id: context.owner) { await refresh() }
         .confirmationDialog("sticker.manager.confirm", isPresented: $confirmRemoval) {
             Button("sticker.manager.confirm", role: .destructive) { remove() }
             Button("search.cancel", role: .cancel) { removing = nil }
@@ -275,7 +277,6 @@ struct StickerImportSection: View {
             removing = nil
             confirmRemoval = false
             choosing = false
-            importContext = nil
             saved = false
             failed = false
         }
@@ -291,7 +292,7 @@ struct StickerImportSection: View {
     }
 
     private func refresh(after: Data? = nil) async {
-        guard let context = feed.context else { return }
+        guard feed.isCurrent(context) else { return }
         let result = await feed.call(context) { try $0.savedStickerPacks(after: after) }
         guard !Task.isCancelled, feed.isCurrent(context) else { return }
         switch result {
@@ -305,25 +306,37 @@ struct StickerImportSection: View {
         }
     }
 
+    func importArchive(_ url: URL) async -> Result<SavedStickerPackImport, Error>? {
+        guard feed.isCurrent(context) else { return nil }
+        return await feed.call(context) { chats in
+            let archive = try PhotoPrep.read(url, limit: stickerImportByteLimit())
+            return try chats.importStickerPack(archive: archive)
+        }
+    }
+
     private func remove() {
-        guard !working, let pack = removing, let context = feed.context else { return }
+        guard !working, let pack = removing, feed.isCurrent(context) else { return }
         removing = nil
         working = true
-        let identity = context.identity
         Task {
-            let result = await IdentityIO.performBlocking {
-                Result {
-                    let registry = try RustBridge.identityStore().registry
-                    let operation = try registry.operation(
-                        id: identity.candidate.location.marker, expectedPeer: identity.peerId)
-                    return try operation.removeSavedStickerPack(packId: pack)
-                }
-            }
-            guard feed.isCurrent(context) else { working = false; return }
+            defer { working = false }
+            guard let result = await removePack(pack), feed.isCurrent(context) else { return }
             await refresh()
-            working = false
             guard feed.isCurrent(context) else { return }
             if case .failure = result { failed = true }
+        }
+    }
+
+    func removePack(_ pack: Data) async -> Result<Bool, Error>? {
+        guard feed.isCurrent(context) else { return nil }
+        let identity = context.identity
+        return await IdentityIO.performBlocking {
+            Result {
+                let registry = try RustBridge.identityStore().registry
+                let operation = try registry.operation(
+                    id: identity.candidate.location.marker, expectedPeer: identity.peerId)
+                return try operation.removeSavedStickerPack(packId: pack)
+            }
         }
     }
 }

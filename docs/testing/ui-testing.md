@@ -985,6 +985,9 @@ reads both native cursor pages, and checks persistence after reopening the regis
 It checks that rejected input preserves the collection and that removal affects only
 its full pack ID in the owning slot. The two-language sticker exchange also checks
 that cancelling removal leaves the received pack available before confirmation.
+The picker binds file selection, list reads and removal to the opening's identity.
+A hosted XCTest delivers stale import and removal callbacks after an owner switch,
+then reopens the original owner and checks that neither collection changed.
 
 Android `ChatStickerImageTests` checks actual Bitmap alpha/channel conversion, rendered aspect and
 localized accessibility labels. Controlled native-like completion gates cover duplicate manual

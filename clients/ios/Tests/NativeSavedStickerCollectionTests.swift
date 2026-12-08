@@ -46,6 +46,42 @@ final class NativeSavedStickerCollectionTests: XCTestCase {
         XCTAssertTrue(try other.savedStickerPacks(after: nil).entries.isEmpty)
     }
 
+    @MainActor
+    func testRetiredStickerPickerRefusesImportAndRemoveAfterOwnerChanges() async throws {
+        let root = try identitySlotTestRoot()
+        let store = IdentitySlotStore(root: root, legacyStore: .forSlot(UUID()))
+        let first = try store.create()
+        let second = try store.create()
+        let oldIdentity = ChatIdentity(
+            candidate: IdentityCandidate(location: .slot(first.slot.id), state: .ready),
+            peerId: first.peerId)
+        let successor = ChatIdentity(
+            candidate: IdentityCandidate(location: .slot(second.slot.id), state: .ready),
+            peerId: second.peerId)
+        let url = try XCTUnwrap(
+            Bundle(for: Self.self).url(forResource: "sticker-pack", withExtension: "tar"))
+        let pack = try open(store, second.slot.id, second.peerId)
+            .importStickerPack(archive: Data(contentsOf: url)).packId
+        let feed = ChatFeed()
+        let picker = StickerImportSection(feed: feed, context: feed.activate(oldIdentity))
+        feed.activate(successor)
+
+        let importResult = await picker.importArchive(url)
+        let removeResult = await picker.removePack(pack)
+        XCTAssertNil(importResult)
+        XCTAssertNil(removeResult)
+        feed.activate(oldIdentity)
+        let reopenedResult = await picker.importArchive(url)
+        XCTAssertNil(
+            reopenedResult, "A new opening of the same identity cannot revive an old picker")
+        XCTAssertTrue(
+            try open(store, first.slot.id, first.peerId)
+                .savedStickerPacks(after: nil).entries.isEmpty)
+        let successorPage = try open(store, second.slot.id, second.peerId).savedStickerPacks(
+            after: nil)
+        XCTAssertEqual(successorPage.entries.map(\.packId), [pack])
+    }
+
     private func open(_ store: IdentitySlotStore, _ id: UUID, _ peer: String) throws -> ChatSession
     {
         try store.registry.openChats(
