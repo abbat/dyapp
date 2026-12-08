@@ -550,7 +550,7 @@
   "search.employer.same": "Same company as typed below",
   "search.employerNotice": "This filter only hides results on your device, after they are verified. It cannot hide your profile from colleagues: the only way to stay out of employer searches is to leave your company field empty.",
   "search.empty": "This sample contained no verified matches. That does not mean none exist.",
-  "search.empty.text": "Widen the age range or drop the town, then search again.",
+  "search.empty.text": "Change a filter, then search again.",
   "search.empty.title": "Nobody matches yet",
   "search.error": "Search didn’t finish. Try again.",
   "search.failed": "Search didn’t finish. Try again.",

@@ -718,7 +718,7 @@
   "desktop.search.blocked.pending": "Blocked on your devices. Network token revocation is unconfirmed; retry in Settings.",
   "desktop.search.country": "Country code (two letters)",
   "desktop.search.empty": "This sample contained no verified matches. That does not mean none exist.",
-  "desktop.search.empty.text": "Widen the age range or drop the town, then search again.",
+  "desktop.search.empty.text": "Change a filter, then search again.",
   "desktop.search.empty.title": "Nobody matches yet",
   "desktop.search.error": "Search didn’t finish. Try again.",
   "desktop.search.failed": "Search didn’t finish. Try again.",
