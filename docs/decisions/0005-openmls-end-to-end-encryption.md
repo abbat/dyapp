@@ -1,7 +1,7 @@
 # 0005. End-to-end encryption with MLS (openmls)
 
 - **Status:** Accepted
-- **Date:** 2026-10-07
+- **Date:** 2026-12-08
 
 ## Context
 
@@ -18,6 +18,9 @@ licence. SRLabs audited it in 2025–2026; the one high-severity finding was fix
 
 Encrypt everything private with **MLS via the `openmls` crate**:
 
+- Use stable OpenMLS 0.9 and pin `sew-mls-crypto` 0.11.7 for the crypto provider and
+  device signature key pairs. The provider uses RustCrypto and the `hpke` crate.
+  This removes the old helpers' dependency on vulnerable `crypto-bigint` 0.5.5.
 - Each conversation is an MLS group; a one-to-one chat is a group of the two users' devices.
 - Ciphersuite `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519` (0x0001, mandatory to implement).
   It is the only suite accepted: a KeyPackage or Welcome with another is rejected, and nothing is
@@ -29,12 +32,12 @@ Encrypt everything private with **MLS via the `openmls` crate**:
   bootstrap network ([ADR 0007](0007-open-bootstrap-network.md)); a first message starts the group
   from one of them.
 - **Attachments** are not MLS messages: each blob is encrypted under its own random key with
-  AES-256-GCM (`aes-gcm` 0.10, the copy openmls' crypto provider already uses), and the key and
+  AES-256-GCM (`aes-gcm` 0.10), and the key and
   hashes travel inside an MLS message.
 - **Video** takes its per-call frame key from the MLS exporter of the chat's group
   ([ADR 0013](0013-video-calls-one-to-one.md)): SFrame (RFC 9605) with cipher suite
   `AES_128_GCM_SHA256_128`, the same AES-128-GCM and SHA-256 as MLS suite 0x0001, through
-  `aes-gcm` 0.10, `hkdf` 0.13 and `sha2` 0.11, the copies openmls' crypto provider already uses.
+  `aes-gcm` 0.10, `hkdf` 0.13 and `sha2` 0.11.
 
 ## Consequences
 

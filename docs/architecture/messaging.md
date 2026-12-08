@@ -424,15 +424,16 @@ settings and the record's state in a `link_pending` setting. The mailbox no long
 then, so `Session::finish_link` repeats `adopt`, the relist and the KeyPackages from that row on
 every catch-up pass, skipping a relist that reached the node, and clears the row last.
 
-openmls keeps its state in memory. `Device::seal(key)` returns all of it (the signature key, unused
+OpenMLS uses `sew-mls-crypto` for suite `0x0001` and keeps its working state in memory.
+`Device::seal(key)` returns all of it (the signature key, unused
 KeyPackages and every group) as nonce ‖ ChaCha20-Poly1305 ciphertext under a 32-byte key the client
 keeps wrapped by the platform KeyStore; `Device::open(sealed, key)` restores the device and
 `Group::load(device, id)` each group. The client must store a fresh seal after every call that
 changes state and before sending its output, since an older state would reuse message keys. The
 client and its store are planned.
-The checked-in [old-provider state fixture](../security/openmls-curve-migration.md#current-provider-fixture)
-tests that a future crypto-provider change can still read a saved signer, group and
-unused KeyPackage. A replacement provider has not yet passed that test.
+The checked-in [old-provider state fixture](../security/openmls-curve-migration.md#compatibility-fixture)
+checks that the new provider recovers the saved signer, group and unused KeyPackage and can
+exchange messages after reopening the group.
 
 ## Hybrid Logical Clock Ordering
 

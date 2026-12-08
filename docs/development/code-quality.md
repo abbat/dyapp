@@ -415,6 +415,8 @@ RUSTSEC-2026-0626. Their entries can be removed after publication maturity on 20
 and 2026-12-13, respectively.
 The exact `serde_json 1.0.157` patches RUSTSEC-2026-0649. Remove its age exception on
 2026-12-21 after 03:08:15 UTC.
+The exact `sew-mls-crypto 0.11.7` removes the dependency affected by RUSTSEC-2026-0387.
+Remove its age exception on 2026-12-12 after 03:13:02 UTC.
 
 ## Source debt markers
 

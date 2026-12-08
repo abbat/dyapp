@@ -2,13 +2,13 @@
 //! ([ADR 0040](../../../docs/decisions/0040-device-linking.md)).
 
 use crate::mls::{mls, Error};
-use openmls_rust_crypto::OpenMlsRustCrypto;
 use openmls_traits::crypto::OpenMlsCrypto;
 use openmls_traits::random::OpenMlsRand;
 use openmls_traits::types::{
     HpkeAeadType, HpkeCiphertext, HpkeConfig, HpkeKdfType, HpkeKemType, HpkePrivateKey,
 };
 use openmls_traits::OpenMlsProvider;
+use sew_mls_crypto::MlsProvider;
 
 const CONFIG: HpkeConfig = HpkeConfig(
     HpkeKemType::DhKem25519,
@@ -31,7 +31,7 @@ impl LinkKey {
     /// # Errors
     /// Returns [`Error::Mls`] if random seed generation or HPKE key derivation fails.
     pub fn generate() -> Result<Self, Error> {
-        let provider = OpenMlsRustCrypto::default();
+        let provider = MlsProvider::default();
         let seed: HpkePrivateKey = provider.rand().random_vec(KEY_LEN).map_err(mls)?.into();
         let pair = provider
             .crypto()
@@ -66,7 +66,7 @@ impl LinkKey {
             kem_output: kem_output.to_vec().into(),
             ciphertext: ciphertext.to_vec().into(),
         };
-        let record = OpenMlsRustCrypto::default()
+        let record = MlsProvider::default()
             .crypto()
             .hpke_open(CONFIG, &input, private, INFO, &[])
             .map_err(|_| Error::State)?;
@@ -80,7 +80,7 @@ impl LinkKey {
 /// # Errors
 /// Returns [`Error::Mls`] if HPKE sealing fails, including an invalid public key.
 pub fn seal(public: &[u8], record: &[u8]) -> Result<Vec<u8>, Error> {
-    let sealed = OpenMlsRustCrypto::default()
+    let sealed = MlsProvider::default()
         .crypto()
         .hpke_seal(CONFIG, public, INFO, &[], record)
         .map_err(mls)?;

@@ -11,10 +11,9 @@ use dyapp_profile::{DeviceCertificate, VerifiedProfile};
 use openmls::framing::errors::{MessageDecryptionError, SecretTreeError};
 use openmls::prelude::tls_codec::{Deserialize as _, Serialize as _};
 use openmls::prelude::*;
-use openmls_basic_credential::SignatureKeyPair;
-use openmls_rust_crypto::OpenMlsRustCrypto;
 use openmls_traits::storage::StorageProvider as _;
 use prost::Message as _;
+use sew_mls_crypto::{MlsProvider, SignatureKeyPair};
 use zeroize::Zeroizing;
 
 /// The only suite accepted, `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519` (0x0001).
@@ -152,7 +151,7 @@ pub fn epoch_of(message: &[u8]) -> Result<Option<(u64, bool)>, Error> {
 /// One device's MLS signature key and the private keys of its `KeyPackages` and groups, kept in
 /// memory; [`Device::seal`] and [`Device::open`] carry them across restarts.
 pub struct Device {
-    provider: OpenMlsRustCrypto,
+    provider: MlsProvider,
     signer: SignatureKeyPair,
     credential: CredentialWithKey,
     certificate: SignedRecord,
@@ -175,13 +174,13 @@ impl Device {
             }
             .encode_to_vec(),
         );
-        let provider = OpenMlsRustCrypto::default();
+        let provider = MlsProvider::default();
         signer.store(provider.storage()).map_err(mls)?;
         Ok(Self::from_parts(provider, signer, certificate))
     }
 
     fn from_parts(
-        provider: OpenMlsRustCrypto,
+        provider: MlsProvider,
         signer: SignatureKeyPair,
         certificate: SignedRecord,
     ) -> Self {
@@ -246,10 +245,7 @@ impl Device {
     /// # Errors
     /// Returns [`Error::Mls`] if the random source cannot generate the key.
     pub fn state_key() -> Result<[u8; 32], Error> {
-        OpenMlsRustCrypto::default()
-            .rand()
-            .random_array()
-            .map_err(mls)
+        MlsProvider::default().rand().random_array().map_err(mls)
     }
 
     /// The device that [`Device::seal`] wrote to `sealed` under `key`.
@@ -262,7 +258,7 @@ impl Device {
         let (nonce, ciphertext) = sealed
             .split_at_checked(STATE_NONCE_LEN)
             .ok_or(Error::State)?;
-        let provider = OpenMlsRustCrypto::default();
+        let provider = MlsProvider::default();
         let state = Zeroizing::new(
             provider
                 .crypto()

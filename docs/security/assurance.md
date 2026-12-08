@@ -124,15 +124,10 @@ scored 7.0 with four findings: `RUSTSEC-2026-0387` is the
 (`RUSTSEC-2026-0370`, `-0371`, `-0372`) mark the separate `zvariant`,
 `zbus_names` and `zvariant_derive` crates as unmaintained; the Linux client
 dropped them with `zbus 5`, see
-[desktop identity storage](../development/desktop-identity-storage.md#why-the-app-probes-each-credential-provider). A fixed
-`crypto-bigint` requires the `0.7.6` series, while the current OpenMLS crypto
-and credential crates still require `p256 0.13`. The maintainer accepted a
-temporary, advisory-specific exception for `RUSTSEC-2026-0387` on 2026-10-24;
-[issue #25](https://github.com/abbat/dyapp/issues/25) schedules its review by
-2026-12-24. The [OpenMLS curve migration investigation](openmls-curve-migration.md)
-records the dependency paths, rejected alternatives and compatibility gates.
-A fresh CI/Scorecard run must confirm the exception is applied; its earlier red
-result is not evidence of the new configuration's status.
+[desktop identity storage](../development/desktop-identity-storage.md#why-the-app-probes-each-credential-provider).
+The [OpenMLS provider migration](openmls-curve-migration.md) replaced the dependency chain
+containing `crypto-bigint` 0.5.5 and removed the temporary exception for
+`RUSTSEC-2026-0387` tracked in [issue #25](https://github.com/abbat/dyapp/issues/25).
 
 **Best Practices badge.** The project's entry on [bestpractices.dev](https://www.bestpractices.dev)
 is registered and currently at InProgress level. The maintainer keeps its answers current at
