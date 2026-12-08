@@ -2396,8 +2396,9 @@ setting on, its mark after a restart and silence at the default. The presence sm
 mark in the row and the open chat, that a pass with no new mail removes it from both, that focus
 sends presence and that a hidden window does not; the two-client steps make a match, check the
 hourly throttle and wait for the mark on the other client. A later pair of steps sends 102 texts
-to the stopped client, in up to four 60-second runs, and checks that all of them arrive through
-the mail pass once it returns, which only works past the old limit of 100. Store tests cover
+to the stopped client in four runs of up to 60 seconds each. It verifies all 102 texts in the
+sender's history before starting the recipient, then checks the recipient's history after each
+mail pass. The recipient's failure deadline resets whenever more texts arrive. Store tests cover
 persistence
 across restart
 and ignore receipts for a superseded message generation. The forwarded-text smoke checks a

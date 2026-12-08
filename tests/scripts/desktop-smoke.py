@@ -699,6 +699,7 @@ class DesktopSmoke:
             (alice, "match-send"),
             (bob, "match-received"),
             *[(alice, "flood-send")] * 4,
+            (alice, "flood-sent"),
             (bob, "flood-received"),
             (alice, "notice-send"),
             (bob, "notice-click"),
