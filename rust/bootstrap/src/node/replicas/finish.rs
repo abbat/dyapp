@@ -104,6 +104,20 @@ mod tests {
     use std::sync::Arc;
 
     #[test]
+    fn active_puts_keeps_the_ids_of_queued_writes_only() {
+        let mut replicas = Replicas::default();
+        assert!(replicas.active_puts().is_empty());
+
+        let peer = super::super::PeerId::random();
+        replicas.media_queue.extend([
+            (peer, MediaJob::Put(7)),
+            (peer, MediaJob::ShardPut(11, 0)),
+            (peer, MediaJob::ShardGet(13, 0)),
+        ]);
+        assert_eq!(replicas.active_puts(), HashSet::from([7, 11]));
+    }
+
+    #[test]
     fn written_collects_media_digests_and_the_newest_profile() {
         let data = b"whole media".to_vec();
         let whole = PendingPut::new(
