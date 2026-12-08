@@ -731,6 +731,38 @@ class Runners(unittest.TestCase):
                 desktop.run(hang, timeout=1)
         self.assertLess(time.monotonic() - started, 15)
 
+    def test_desktop_report_includes_the_case_that_times_out(self) -> None:
+        spec = importlib.util.spec_from_file_location(
+            "desktop_smoke", ROOT / "tests/scripts/desktop-smoke.py"
+        )
+        assert spec is not None and spec.loader is not None
+        desktop = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(desktop)
+
+        with tempfile.TemporaryDirectory(dir=ROOT / "build") as directory:
+            with (
+                patch.dict(os.environ, {"RUNNER_TEMP": directory}),
+                patch.object(desktop, "unlock_keyring"),
+                patch.object(
+                    desktop.DesktopSmoke,
+                    "exercise",
+                    autospec=True,
+                    side_effect=lambda suite, _flows: suite.case(
+                        "native-timeout", [], "profile"
+                    ),
+                ),
+                patch.object(
+                    desktop, "run", side_effect=RuntimeError("timed out")
+                ),
+                self.assertRaisesRegex(RuntimeError, "timed out"),
+            ):
+                desktop.smoke("client")
+            report = Path(directory) / "desktop-ui-results.json"
+            self.assertEqual(
+                json.loads(report.read_text()),
+                [{"case": "native-timeout", "exit": None, "passed": False}],
+            )
+
     def test_unknown_command_is_failure(self) -> None:
         for script in (
             "ui-test.sh",

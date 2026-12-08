@@ -8,7 +8,7 @@ from typing import NotRequired, Protocol, TypedDict
 
 class CaseResult(TypedDict):
     case: str
-    exit: int
+    exit: int | None
     passed: bool
     metrics: NotRequired[object]
 

@@ -3293,6 +3293,9 @@ failure messages in the CI log.
   `python tests/scripts/desktop-smoke.py build/debug/dyapp-windows.exe` (report goes to
   `%RUNNER_TEMP%` or `/reports/%HOSTNAME%`, so set `RUNNER_TEMP`).
 
+Desktop smoke reports a case as failed with a null exit code if its launcher raises
+before returning a result, including when the per-case deadline expires.
+
 ### Writing Apple clients without a Mac
 
 Swift compiles and lints only in CI, so these save a round trip of about 30 minutes:

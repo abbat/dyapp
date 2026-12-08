@@ -100,6 +100,8 @@ class DesktopSmoke:
         launcher: Sequence[str] = (),
         extra_env: Mapping[str, str] | None = None,
     ) -> str | None:
+        result: dc.CaseResult = {"case": name, "exit": None, "passed": False}
+        self.results.append(result)
         arguments = [*launcher, self.executable, "--ui-test", *extra]
         if not launcher:
             unlock_keyring()
@@ -112,12 +114,8 @@ class DesktopSmoke:
         found = match is not None and (match[1] is not None or not peer)
         marker_found = "UI_SMOKE_FAIL" in process.stdout if broken else found
         passed = process.returncode == int(broken) and marker_found
-        result: dc.CaseResult = {
-            "case": name,
-            "exit": process.returncode,
-            "passed": passed,
-        }
-        self.results.append(result)
+        result["exit"] = process.returncode
+        result["passed"] = passed
         if not passed:
             raise RuntimeError(
                 f"UI suite failed: {arguments}, exit={process.returncode}\n"
