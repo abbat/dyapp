@@ -561,9 +561,11 @@ size report identifies its source revision and baseline.
 | macOS universal unsigned Release ZIP | 33,947,433 B | +3.07% | [release-sizes 48007421353](https://github.com/abbat/dyapp/actions/runs/48007421353) |
 | iOS arm64 unsigned Release IPA | 11,078,999 B | −10.76% | [release-sizes 48007421353](https://github.com/abbat/dyapp/actions/runs/48007421353) |
 
-The three reports from release-sizes 48007421353 measured revision `e57c82298`. Android
-APK/AAB measurements after the dependency update and size checks for the final source revision
-remain required.
+The three reports from release-sizes 48007421353 measured revision `e57c82298`. The Android
+[release-sizes job](https://github.com/abbat/dyapp/actions/runs/48096032837/job/147582265779)
+measured revision `25d524362`: the unsigned APK was 78,688,459 B (+4.11%) and the unsigned AAB
+was 32,833,774 B (+2.43%). Both reports passed their baseline checks. Size checks for the final
+source revision remain required.
 
 The WebP fixtures measure decoder time, compressed input size and process peak RSS. The 16 MiB
 decoder limit and shared chat-media storage limits are enforced separately. The loopback
