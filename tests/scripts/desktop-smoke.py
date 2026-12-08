@@ -135,6 +135,7 @@ class DesktopSmoke:
                 result["passed"] = False
                 raise RuntimeError(f"{name} did not report bounded metrics")
             result["metrics"] = json.loads(metrics[1])
+        native.write_case_report(self.reports, self.results)
         return match.group(1) if match else None
 
     def remove(
@@ -983,9 +984,7 @@ def smoke(executable: "str", flows: bool = True) -> None:
     try:
         suite.exercise(flows)
     finally:
-        (suite.reports / "desktop-ui-results.json").write_text(
-            json.dumps(suite.results, indent=2)
-        )
+        native.write_case_report(suite.reports, suite.results)
 
 
 if __name__ == "__main__":

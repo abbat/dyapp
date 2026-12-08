@@ -3076,8 +3076,9 @@ to verify execution. macOS and Windows native CI build a test-only node from the
 set `DYAPP_SMOKE_NODE` to its executable. Linux sets the same variable to its adjacent node.
 The macOS test step has a 60-minute deadline, including its fixture build. The job leaves time
 for setup and diagnostic uploads outside that step.
-With a configured node, the runner fails after writing its result manifest if any required
-desktop step lacks a passing case. The harness waits for the node's TCP listening event for the configured loopback address, with a
+The desktop runner checkpoints completed cases in its result manifest so a runner stop can
+retain earlier results. With a configured node, the runner fails if any required desktop step
+lacks a passing case. The harness waits for the node's TCP listening event for the configured loopback address, with a
 fresh deadline for each launch. It retains the process output for diagnosis.
 A missing configured node fails the run. The publication restart fixture waits for the
 committed cursor signal on all three platforms.

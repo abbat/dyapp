@@ -172,6 +172,12 @@ class NativeSmoke(Protocol):
         """Audit received views and retain source-bound native frames."""
         ...
 
+    def write_case_report(
+        self, directory: Path, results: Sequence[CaseResult]
+    ) -> None:
+        """Replace the case report with a complete snapshot."""
+        ...
+
     def require_release_journeys(self, results: Sequence[CaseResult]) -> None:
         """Require passing results for the desktop release journey map."""
         ...

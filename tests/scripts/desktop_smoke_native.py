@@ -638,6 +638,15 @@ def received_views(
     )
 
 
+def write_case_report(
+    directory: Path, results: Sequence[dc.CaseResult]
+) -> None:
+    report = directory / "desktop-ui-results.json"
+    pending = report.with_suffix(".pending")
+    pending.write_text(json.dumps(results, indent=2), encoding="utf-8")
+    pending.replace(report)
+
+
 def require_release_journeys(
     results: Sequence[dc.CaseResult], document: str | None = None
 ) -> None:
