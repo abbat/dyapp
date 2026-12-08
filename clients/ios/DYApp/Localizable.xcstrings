@@ -1078,13 +1078,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Blocked on this device. Revoking their network tokens is pending."
+            "value": "Blocked on this device. To revoke their network tokens, connect to the network and retry in Settings."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Заблокирован на этом устройстве. Отзыв его токенов в сети ожидается."
+            "value": "Человек заблокирован на этом устройстве. Чтобы отозвать его токены, подключитесь к сети и повторите отзыв в настройках."
           }
         }
       }

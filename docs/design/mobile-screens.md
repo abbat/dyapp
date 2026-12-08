@@ -563,8 +563,8 @@ both explicit appearance choices across relaunch and return the preference to Sy
   `chat-rename-cancel` closes, and a line in the dialog says why a name was refused. A request hides
   `chat-block` and offers `request-block` on its notice instead. Unlike the desktop, a block asks
   first in a confirmation dialog, because the chat closes and Unblock sits in Settings; after a
-  block the chat closes and a note on Chats says the outcome, with the details when the revocation
-  is still pending. Opening a chat
+  block the chat closes and a note on Chats says the outcome. When revocation is pending, the note
+  directs the user to reconnect and retry in Settings. Opening a chat
   marks its texts read and, with `send-read-receipts` on in an accepted chat, sends the read receipts it owes while it stays on screen. A long press on an own message that is not
   deleted opens `msg-menu` with Edit, while the chat takes text, and `msg-delete`. Edit loads the
   text into `chat-input` under a line that says an edit is open, with a cancel that gives back

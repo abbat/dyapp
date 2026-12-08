@@ -82,7 +82,7 @@
     <string name="chat_unpublished">"Для начала переписки у вас обоих должны быть опубликованные профили."</string>
     <string name="chats_blocked_confirmed">"Заблокирован на этом устройстве. Узел подтвердил отзыв токенов."</string>
     <string name="chats_blocked_not_needed">"Заблокирован на этом устройстве. Выданных токенов для отзыва нет."</string>
-    <string name="chats_blocked_pending">"Заблокирован на этом устройстве. Отзыв его токенов в сети ожидается."</string>
+    <string name="chats_blocked_pending">"Человек заблокирован на этом устройстве. Чтобы отозвать его токены, подключитесь к сети и повторите отзыв в настройках."</string>
     <string name="chats_conversations">"Переписки"</string>
     <string name="chats_deleted">"Сообщение удалено"</string>
     <string name="chats_empty">"Пока нет переписок. Найдите профиль в поиске и напишите первым."</string>

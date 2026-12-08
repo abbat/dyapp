@@ -974,7 +974,7 @@
   "shared.chat.unpublished": "Both of you need a published profile to start a chat.",
   "shared.chats.blockedConfirmed": "Blocked on this device. A node accepted the token revocation.",
   "shared.chats.blockedNotNeeded": "Blocked on this device. No issued tokens needed revocation.",
-  "shared.chats.blockedPending": "Blocked on this device. Revoking their network tokens is pending.",
+  "shared.chats.blockedPending": "Blocked on this device. To revoke their network tokens, connect to the network and retry in Settings.",
   "shared.chats.conversations": "Conversations",
   "shared.chats.deleted": "Message deleted",
   "shared.chats.empty": "No conversations yet. Find a profile in Search and say hello.",

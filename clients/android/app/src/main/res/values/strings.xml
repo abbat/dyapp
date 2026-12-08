@@ -82,7 +82,7 @@
     <string name="chat_unpublished">"Both of you need a published profile to start a chat."</string>
     <string name="chats_blocked_confirmed">"Blocked on this device. A node accepted the token revocation."</string>
     <string name="chats_blocked_not_needed">"Blocked on this device. No issued tokens needed revocation."</string>
-    <string name="chats_blocked_pending">"Blocked on this device. Revoking their network tokens is pending."</string>
+    <string name="chats_blocked_pending">"Blocked on this device. To revoke their network tokens, connect to the network and retry in Settings."</string>
     <string name="chats_conversations">"Conversations"</string>
     <string name="chats_deleted">"Message deleted"</string>
     <string name="chats_empty">"No conversations yet. Find a profile in Search and say hello."</string>
