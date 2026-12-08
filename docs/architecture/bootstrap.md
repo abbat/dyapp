@@ -327,7 +327,9 @@ resent from the sender's retry queue.
   request reupload of readable source bytes. The old holder keeps its copy until the TTL. Restarts reset the
   fingerprints, so the first scan after a restart inventories every held key once.
 - **Budget.** One inventory per mailbox per hour on a node; profile repair uses a rolling
-  one-hour limit. Repair traffic counts towards `bytes_per_second` and stops at 75 % of it,
+  one-hour limit. Profile inventories go only to trusted remote peers. The repair test checks
+  that both the local node and an untrusted remote peer are skipped before any request is queued.
+  Repair traffic counts towards `bytes_per_second` and stops at 75 % of it,
   together with media. Profile inventory requests and gap transfers reserve their encoded
   bytes before sending, so a large record cannot overshoot the remaining repair budget.
   Skipped work waits for the owner's next eligible visit.

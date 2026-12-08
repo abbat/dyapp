@@ -74,6 +74,34 @@ fn check_repair_budget(
     );
 }
 
+fn check_inventory_targets(
+    replicas: &mut Replicas,
+    swarm: &mut Swarm<Behaviour>,
+    service: &Service,
+    record: &SignedRecord,
+    remote: PeerId,
+) {
+    let local = *swarm.local_peer_id();
+    let untrusted = PeerId::random();
+    replicas.trust.add(untrusted, -1);
+    assert!(replicas.trust.trusted(&local));
+    for rejected in [local, untrusted] {
+        assert!(replicas
+            .profile_inventory(swarm, service, rejected, Arc::new(record.clone()))
+            .unwrap()
+            .is_none());
+    }
+    assert!(replicas.profile_inventories.is_empty());
+    for _ in 0..REPLICAS {
+        let _ = replicas.profile_inventory(swarm, service, remote, Arc::new(record.clone()));
+    }
+    assert_eq!(
+        replicas.profile_inventories.len(),
+        1,
+        "co-located replicas are inventoried once"
+    );
+}
+
 #[tokio::test]
 async fn profile_repair_only_fills_gaps_once_an_hour_within_budget() {
     let test_dir = dyapp_test_support::test_dir().unwrap();
@@ -116,14 +144,7 @@ async fn profile_repair_only_fills_gaps_once_an_hour_within_budget() {
     replicas.repair_profile(&mut swarm, &service, record.clone(), now);
     assert_eq!(replicas.lookups.len(), usize::from(REPLICAS));
     repair_after_interval(&mut replicas, &mut swarm, &service, &record, &key, now);
-    for _ in 0..REPLICAS {
-        let _ = replicas.profile_inventory(&mut swarm, &service, remote, Arc::new(record.clone()));
-    }
-    assert_eq!(
-        replicas.profile_inventories.len(),
-        1,
-        "co-located replicas are inventoried once"
-    );
+    check_inventory_targets(&mut replicas, &mut swarm, &service, &record, remote);
     check_gap_statuses(&mut replicas, &mut swarm, &service, remote, &record);
     check_repair_budget(&mut replicas, &mut swarm, &service, remote, record);
 }
