@@ -113,13 +113,57 @@ fn deliver(app: &AppHandle, name: &str, body: Preview) {
     }
     if let Some((open, fixed, sticker)) = crate::tray::notice_labels(app) {
         let body = body.render(&sticker);
-        send(
-            app,
-            if name.is_empty() { &fixed } else { name },
-            &body,
-            &open,
-        );
+        let summary = if name.is_empty() { &fixed } else { name };
+        #[cfg(all(feature = "ui-smoke", not(target_os = "linux")))]
+        if notice_smoke() {
+            if let Ok(mut notice) = SMOKE_NOTICE.lock() {
+                *notice = Some((summary.to_owned(), plain_body(&body), open));
+                SMOKE_NOTICE_READY.notify_one();
+            }
+            return;
+        }
+        send(app, summary, &body, &open);
     }
+}
+
+#[cfg(all(feature = "ui-smoke", not(target_os = "linux")))]
+type SmokeNotice = (String, String, String);
+#[cfg(all(feature = "ui-smoke", not(target_os = "linux")))]
+static SMOKE_NOTICE: std::sync::Mutex<Option<SmokeNotice>> = std::sync::Mutex::new(None);
+#[cfg(all(feature = "ui-smoke", not(target_os = "linux")))]
+static SMOKE_NOTICE_READY: tokio::sync::Notify = tokio::sync::Notify::const_new();
+
+#[cfg(all(feature = "ui-smoke", not(target_os = "linux")))]
+fn notice_smoke() -> bool {
+    std::env::var_os("DYAPP_TEST_CONFIG_DIR").is_some()
+        && std::env::args().any(|arg| arg == "--ui-test")
+        && crate::ui_test_step().starts_with("peer:notice-click:")
+}
+
+/// The runner supplies notification activation when the OS notification center is unavailable.
+#[cfg(all(feature = "ui-smoke", not(target_os = "linux")))]
+#[tauri::command]
+pub(crate) async fn ui_test_click_notice(app: AppHandle) -> Result<SmokeNotice, String> {
+    if !notice_smoke() {
+        return Err("notice smoke only".into());
+    }
+    tokio::time::timeout(
+        std::time::Duration::from_secs(20),
+        SMOKE_NOTICE_READY.notified(),
+    )
+    .await
+    .map_err(|_| "mail notification was not delivered")?;
+    let notice = SMOKE_NOTICE
+        .lock()
+        .map_err(|error| error.to_string())?
+        .take()
+        .ok_or("mail notification was already consumed")?;
+    activate(&app);
+    Ok(notice)
+}
+
+fn activate(app: &AppHandle) {
+    crate::tray::show(app);
 }
 
 #[cfg(target_os = "linux")]
@@ -158,7 +202,7 @@ pub fn watch(app: AppHandle) {
                 continue;
             };
             if id != 0 && id == LAST.load(Ordering::SeqCst) {
-                crate::tray::show(&app);
+                activate(&app);
             }
         }
     });
@@ -196,7 +240,7 @@ pub fn watch(app: AppHandle) {
     let restore = app.clone();
     let _ = app.notification().on_action(move |action| {
         if matches!(action.action_id(), "tap" | "open") {
-            crate::tray::show(&restore);
+            activate(&restore);
         }
     });
 }
@@ -251,7 +295,7 @@ fn send(_app: &AppHandle, summary: &str, body: &str, open: &str) {
 fn send(app: &AppHandle, summary: &str, body: &str, open: &str) {
     let app = app.clone();
     let _ = toast(summary, &plain_body(body), open, "mail", move || {
-        crate::tray::show(&app);
+        activate(&app);
     });
 }
 

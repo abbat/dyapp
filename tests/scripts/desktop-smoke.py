@@ -715,25 +715,21 @@ class DesktopSmoke:
                 )
             with (
                 self.fake_tray("click", root, "fake-notify.py")
-                if step == "notice-click"
+                if step == "notice-click" and sys.platform == "linux"
                 else contextlib.nullcontext()
             ):
-                self.case(
+                completed_peer = self.case(
                     f"peers-{step}",
                     [*file, f"--ui-test-step=peer:{step}:{peer}"],
                     root,
                     timeout=180,
                 )
+            if step == "notice-click":
+                native.check_notice_click(
+                    peer_root, other_peer, completed_peer
+                )
             if step == "sticker-send":
                 expire_sticker_media(storage / "fixture-node", peer_id)
-        kept = Path(peer_root) / "notices.json"
-        notice = json.loads(kept.read_text())[-1]
-        body = "&lt;b&gt;notice&lt;/b&gt; text"
-        if not notice["summary"] or (notice["body"], notice["actions"][0]) != (
-            body,
-            "default",
-        ):
-            raise RuntimeError(f"unexpected notice: {notice}")
         return peer_root, other_peer
 
     def connect(self, profile: str, node: Path) -> None:

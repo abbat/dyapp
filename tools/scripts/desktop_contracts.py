@@ -82,6 +82,12 @@ class NativeSmoke(Protocol):
         """Select the platform tray automation command."""
         ...
 
+    def check_notice_click(
+        self, root: Path, expected: str, completed: str
+    ) -> None:
+        """Check the recipient and the Linux notification record."""
+        ...
+
     def display_diagnostics(self) -> str:
         """Describe bounded display state."""
         ...

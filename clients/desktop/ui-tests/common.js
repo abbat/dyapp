@@ -210,19 +210,37 @@ const audit = (() => {
   };
   const auditViewport = async (problems, scrollLeft, scrollTop) => {
     const root = document.documentElement;
-    const [window0, , { minSize }] = await invokeTest('ui_test_window', { set: null });
-    await smoke.resizeWindow({
-      ...window0,
-      width: Math.round(440 * devicePixelRatio),
-      height: minSize[1],
-    });
+    const [window0, , { minSize, workArea, frameInsets }] = await invokeTest('ui_test_window');
+    const fit = (size) => {
+      if (!workArea) return size;
+      const [frameWidth, frameHeight] = frameInsets;
+      const width = Math.min(size.width, workArea.width - frameWidth);
+      const height = Math.min(size.height, workArea.height - frameHeight);
+      if (width < minSize[0] || height < minSize[1])
+        throw new Error(`display work area too small for audit: ${JSON.stringify(workArea)}`);
+      return {
+        x: Math.max(workArea.x, Math.min(size.x, workArea.x + workArea.width - width - frameWidth)),
+        y: Math.max(
+          workArea.y,
+          Math.min(size.y, workArea.y + workArea.height - height - frameHeight),
+        ),
+        width,
+        height,
+      };
+    };
+    // AppKit can leave the initial frame outside its work area, then constrain it on resize.
+    const restore = fit(window0);
+    const narrow = Math.round(440 * devicePixelRatio);
+    const target = fit({ ...restore, width: narrow, height: minSize[1] });
+    if (target.width !== narrow) throw new Error('display work area cannot fit the 440px audit');
+    await smoke.resizeWindow(target);
     await frames();
     const overflow = root.scrollWidth - root.clientWidth;
     const wide = [...document.querySelectorAll('body *')]
       .filter((element) => element.scrollWidth > element.clientWidth + 1 && visible(element))
       .slice(-3)
       .map((element) => element.id || element.className || element.tagName);
-    await smoke.resizeWindow(window0);
+    await smoke.resizeWindow(restore);
     await frames();
     // Focusing and the narrow window scroll the page; the checks after the audit expect it as it was.
     window.scrollTo(scrollLeft, scrollTop);

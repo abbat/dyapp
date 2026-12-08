@@ -96,6 +96,8 @@ def shows_icons() -> "bool":
 
 
 mode, trigger = sys.argv[1], Path(sys.argv[2]) / "hidden"
+if mode not in {"open", "quit"}:
+    raise ValueError(f"unsupported Windows tray mode: {mode}")
 item = 0 if mode == "open" else 1  # the menu is Open, Quit
 print("ready", flush=True)
 state = None

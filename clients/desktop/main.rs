@@ -903,6 +903,8 @@ const GENERATED_COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = ta
     ui_smoke::window::ui_test_hide,
     #[cfg(feature = "ui-smoke")]
     ui_smoke::window::ui_test_restored,
+    #[cfg(all(feature = "ui-smoke", not(target_os = "linux")))]
+    notify::ui_test_click_notice,
     #[cfg(feature = "ui-smoke")]
     ui_smoke::window::ui_test_focus,
     #[cfg(all(feature = "ui-smoke", target_os = "linux"))]
@@ -931,7 +933,6 @@ fn command_handler(invoke: tauri::ipc::Invoke<tauri::Wry>) -> bool {
 const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = command_handler;
 
 fn main() {
-    // A second launch shows the running window and exits.
     let builder = tauri::Builder::default()
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tray::one_instance());

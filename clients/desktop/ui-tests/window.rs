@@ -204,6 +204,10 @@ struct Expected {
 pub(crate) struct Environment {
     min_size: [u32; 2],
     expected: Option<Rect>,
+    #[cfg(target_os = "macos")]
+    work_area: Rect,
+    #[cfg(target_os = "macos")]
+    frame_insets: [u32; 2],
 }
 
 pub(crate) fn marker(app: &tauri::AppHandle, name: &str) -> Result<(), String> {
@@ -266,9 +270,35 @@ fn environment(window: &tauri::Window) -> Result<Environment, String> {
         configured.min_height.unwrap_or(1.0),
     )
     .to_physical(scale);
+    #[cfg(target_os = "macos")]
+    let (work_area, frame_insets) = {
+        let monitor = window
+            .current_monitor()
+            .map_err(|error| error.to_string())?
+            .ok_or("no current display")?;
+        let area = monitor.work_area();
+        let inner = window.inner_size().map_err(|error| error.to_string())?;
+        let outer = window.outer_size().map_err(|error| error.to_string())?;
+        (
+            Rect {
+                x: area.position.x,
+                y: area.position.y,
+                width: area.size.width,
+                height: area.size.height,
+            },
+            [
+                outer.width.saturating_sub(inner.width),
+                outer.height.saturating_sub(inner.height),
+            ],
+        )
+    };
     Ok(Environment {
         min_size: [minimum.width, minimum.height],
         expected: expected(window)?.map(|value| value.normal),
+        #[cfg(target_os = "macos")]
+        work_area,
+        #[cfg(target_os = "macos")]
+        frame_insets,
     })
 }
 
@@ -287,7 +317,13 @@ async fn resize(window: &tauri::Window, at: Rect) -> Result<(), String> {
         },
         "resize",
     )
-    .await?;
+    .await
+    .map_err(|error| {
+        format!(
+            "{error}; requested {at:?}, native bounds {:?}",
+            bounds(window)
+        )
+    })?;
     window
         .set_position(tauri::PhysicalPosition::new(at.x, at.y))
         .map_err(|error| error.to_string())?;

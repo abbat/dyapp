@@ -9,10 +9,15 @@
     reason = "Tauri extracts command state and request values by value"
 )]
 pub(crate) fn quit(app: tauri::AppHandle) {
-    // The UI smoke ends its window steps here, so this exit is its pass.
     #[cfg(feature = "ui-smoke")]
     if std::env::args().any(|arg| arg == "--ui-test") {
-        println!("UI_SMOKE_PASS:");
+        if matches!(crate::ui_test_step().as_str(), "window:save" | "tray:quit") {
+            println!("UI_SMOKE_PASS:");
+        } else {
+            println!("UI_SMOKE_FAIL: unexpected Quit");
+            app.exit(1);
+            return;
+        }
     }
     app.exit(0);
 }

@@ -192,8 +192,7 @@ const presenceSteps = {
   },
   'notice-send': (peer) =>
     appBindings.invoke('send_chat_text', { peerId: peer, text: '<b>notice</b> text' }),
-  // desktop-smoke.py runs fake-notify.py here and reads the notice it kept. The window comes back
-  // only through the click, or ui_test_hide fails.
+  // Linux uses the D-Bus notification fixture; macOS and Windows inject activation at delivery.
   'notice-click': async () => {
     await openArea('settings', 'notifications');
     await appApi.showPrivacy();
@@ -202,6 +201,11 @@ const presenceSteps = {
     // Hidden native readiness permits notices even when GTK retains its active-window flag.
     await invokeTest('ui_test_hide', { close: false, restore: false });
     await appBindings.invoke('receive_mail');
+    if (!navigator.platform.startsWith('Linux')) {
+      const [summary, body, open] = await invokeTest('ui_test_click_notice');
+      if (!summary || body !== '<b>notice</b> text' || open !== appApi.strings['tray.open'])
+        throw new Error(`unexpected notification: ${JSON.stringify({ summary, body, open })}`);
+    }
     await invokeTest('ui_test_restored');
   },
 };

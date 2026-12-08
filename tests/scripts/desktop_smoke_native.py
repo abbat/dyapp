@@ -162,6 +162,19 @@ def tray_driver(executable: str, script: str) -> list[str]:
     return ["/usr/bin/python3", str(root / script)]
 
 
+def check_notice_click(root: Path, expected: str, completed: str) -> None:
+    """Check the recipient and the Linux notification record."""
+    if completed != expected:
+        raise RuntimeError("notice restored the wrong recipient")
+    if sys.platform == "linux":
+        notice = json.loads((root / "notices.json").read_text())[-1]
+        if not notice["summary"] or (
+            notice["body"],
+            notice["actions"][0],
+        ) != ("&lt;b&gt;notice&lt;/b&gt; text", "default"):
+            raise RuntimeError(f"unexpected notice: {notice}")
+
+
 def display_diagnostics() -> "str":
     """Bounded, allowlisted state while xvfb-run still owns the server."""
     display = os.environ.get("DISPLAY", "")

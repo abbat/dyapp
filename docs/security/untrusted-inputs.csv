@@ -245,6 +245,7 @@ tauri,clients/desktop/main.rs#stickers::requests::chat_sticker_pack_status,allow
 tauri,clients/desktop/main.rs#stickers::saved_sticker_packs,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#stickers::send::send_saved_sticker,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#storage_options,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#notify::ui_test_click_notice,allow-list,clients/desktop/notify.rs#notice_smoke
 tauri,clients/desktop/main.rs#tray::quit,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#ui_smoke::window::ui_test_focus,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#ui_smoke::window::ui_test_key,allow-list,clients/desktop/ui-tests/window.rs#ui_test_key

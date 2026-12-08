@@ -3076,13 +3076,17 @@ test methods and desktop smoke steps. Mobile-only journeys state a desktop exclu
 to verify execution. macOS and Windows native CI build a test-only node from the same checkout and
 set `DYAPP_SMOKE_NODE` to its executable. Linux sets the same variable to its adjacent node.
 The macOS test step has a 60-minute deadline, including its fixture build. The job leaves time
-for setup and diagnostic uploads outside that step.
+for setup and diagnostic uploads outside that step. The macOS accessibility audit fits the saved
+window to the current monitor work area using native frame insets before restoring it, and still
+checks the 440-pixel layout against actual window and WebView readiness.
 The desktop runner checkpoints completed cases in its result manifest so a runner stop can
 retain earlier results. With a configured node, the runner fails if any required desktop step
 lacks a passing case. The harness waits for the node's TCP listening event for the configured loopback address, with a
 fresh deadline for each launch. It retains the process output for diagnosis.
 A missing configured node fails the run. The publication restart fixture waits for the
-committed cursor signal on all three platforms.
+committed cursor signal on all three platforms. Linux tests the notification action through a
+D-Bus fixture. The Windows and macOS smoke fixtures capture the delivered notice and invoke its
+shared activation handler, then wait for the window to become visible.
 Android and iOS parity and the desktop redesign use the same product journeys where the
 feature exists on each platform. The Android and iOS sticker journeys simulate a metered network to
 exercise explicit loading after the peer’s blob expires. The Android test opens the picker from
