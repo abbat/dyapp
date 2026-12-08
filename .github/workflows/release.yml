@@ -115,7 +115,7 @@ jobs:
           mkdir -p build/linux-client-evidence
           cp "build/release/dyapp_${version}_amd64.deb" \
             "build/release/dyapp-${version}-x86_64-linux-gnu.tar.gz" build/linux-client-evidence/
-          (cd build/linux-client-evidence && sha256sum -- *.deb *.tar.gz > SHA256SUMS)
+          (cd build/linux-client-evidence && export LC_ALL=C && sha256sum -- *.deb *.tar.gz > SHA256SUMS)
           docker save dyappd:latest | gzip -n > build/dyappd-image.tar.gz
       - name: stage rehearsal SBOM evidence
         if: github.event_name == 'workflow_dispatch'
@@ -174,8 +174,11 @@ jobs:
           name: linux-client-release
           path: build/rehearsal-linux
       - name: verify Linux package checksums
+        shell: bash
         working-directory: build/rehearsal-linux
-        run: sha256sum --strict -c SHA256SUMS
+        run: |
+          export LC_ALL=C
+          sha256sum -- *.deb *.tar.gz | cmp SHA256SUMS -
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: windows-release-zip
@@ -185,8 +188,11 @@ jobs:
           name: windows-rehearsal-checksums
           path: build/rehearsal-windows
       - name: verify Windows package checksum
+        shell: bash
         working-directory: build/rehearsal-windows
-        run: sha256sum --strict -c SHA256SUMS
+        run: |
+          export LC_ALL=C
+          sha256sum -- *.zip | cmp <(sed 's/\r$//' SHA256SUMS) -
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |

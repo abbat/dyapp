@@ -123,11 +123,11 @@ Before creating the release tag, check out the candidate commit with no staged o
 changes to tracked files and run
 `python3 tools/scripts/release-checklist.py candidate v0.0.1` with GitHub CLI authentication.
 It checks the required CI results and a successful manual `release.yml` run on that commit,
-and writes `build/release-candidate.json` and `.md`. Use the reported rehearsal's retained
-unsigned Apple packages and SPDX checksum and provenance evidence to close the
-corresponding pre-release blockers. After
-tagging that commit, the tagged workflow checks native acceptance again and verifies the files
-and image it will publish.
+and writes `build/release-candidate.json` and `.md`. The rehearsal checks that its checksum
+manifests cover every Linux package and Windows ZIP it attests. Use the reported rehearsal's
+retained unsigned Apple packages and SPDX checksum and provenance evidence to close the
+corresponding pre-release blockers. After tagging that commit, the tagged workflow checks
+native acceptance again and verifies the files and image it will publish.
 
 `python3 tools/scripts/release-checklist.py preflight TAG` is the tagged release admission gate.
 It checks the strict version/changelog contract, required CI checks and a same-commit manual
