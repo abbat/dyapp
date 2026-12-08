@@ -557,11 +557,13 @@ size report identifies its source revision and baseline.
 | Artifact | Size | Growth against baseline | CI |
 |----------|-----:|------------------------:|----|
 | Linux x86-64 Release executable | 62,903,104 B | +3.57% | [reproducible 47832077086](https://github.com/abbat/dyapp/actions/runs/47832077086) |
-| Windows x86-64 unsigned Release EXE | 22,889,984 B | −42.88% | [release-sizes 47856306109](https://github.com/abbat/dyapp/actions/runs/47856306109) |
-| macOS universal unsigned Release ZIP | 34,229,943 B | +3.93% | [release-sizes 47856306109](https://github.com/abbat/dyapp/actions/runs/47856306109) |
+| Windows x86-64 unsigned Release EXE | 22,860,800 B | −42.95% | [release-sizes 48007421353](https://github.com/abbat/dyapp/actions/runs/48007421353) |
+| macOS universal unsigned Release ZIP | 33,947,433 B | +3.07% | [release-sizes 48007421353](https://github.com/abbat/dyapp/actions/runs/48007421353) |
+| iOS arm64 unsigned Release IPA | 11,078,999 B | −10.76% | [release-sizes 48007421353](https://github.com/abbat/dyapp/actions/runs/48007421353) |
 
-The same release-size run failed before producing Android APK/AAB size reports and cancelled the
-iOS IPA job. Release acceptance still needs passing size checks for the final source revision.
+The three reports from release-sizes 48007421353 measured revision `e57c82298`. Android
+APK/AAB measurements after the dependency update and size checks for the final source revision
+remain required.
 
 The WebP fixtures measure decoder time, compressed input size and process peak RSS. The 16 MiB
 decoder limit and shared chat-media storage limits are enforced separately. The loopback
