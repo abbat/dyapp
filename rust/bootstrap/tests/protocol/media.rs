@@ -225,6 +225,118 @@ async fn client_keeps_attaches_reads_and_releases_media() {
     ));
 }
 
+fn near_limit_sticker_pack() -> dyapp_client::sticker_pack::Pack {
+    use dyapp_bootstrap::replication::MEDIA_MAX_BYTES;
+    use dyapp_client::sticker_manifest::MAX_STICKER_BYTES;
+
+    #[derive(prost::Message)]
+    struct PeerPack {
+        #[prost(bytes = "vec", tag = "1")]
+        manifest: Vec<u8>,
+        #[prost(bytes = "vec", repeated, tag = "2")]
+        files: Vec<Vec<u8>>,
+    }
+
+    // Use a standard RIFF padding chunk so the fixture carries real decodable pixels.
+    let mut image =
+        include_bytes!("../../../../tests/fuzz/corpus/sticker_webp/lossy.webp").to_vec();
+    let image_bytes = MAX_STICKER_BYTES - 512;
+    let padding = u32::try_from(image_bytes - image.len() - 8).unwrap();
+    image[4..8].copy_from_slice(&u32::try_from(image_bytes - 8).unwrap().to_le_bytes());
+    image.extend_from_slice(b"JUNK");
+    image.extend_from_slice(&padding.to_le_bytes());
+    image.resize(image_bytes, 0);
+
+    let count = MEDIA_MAX_BYTES / MAX_STICKER_BYTES;
+    let hash = dyapp_identity::hex(&dyapp_identity::sha256(&image));
+    let stickers: Vec<_> = (0..count)
+        .map(|index| {
+            serde_json::json!({
+                "file": format!("{index}.webp"),
+                "sha256": hash,
+                "emoji": "🐱",
+            })
+        })
+        .collect();
+    let manifest = serde_json::to_vec(
+        &serde_json::json!({"format": 1, "name": "Transport fixture", "stickers": stickers}),
+    )
+    .unwrap();
+    let id = dyapp_identity::sha256(&manifest);
+    let bytes = PeerPack {
+        manifest,
+        files: vec![image; count],
+    }
+    .encode_to_vec();
+    dyapp_client::sticker_pack::from_peer(&bytes, &id).unwrap()
+}
+
+fn attachment_owner_charge(storage: &std::path::Path, owner: &str, hash: &[u8]) -> usize {
+    let db = rusqlite::Connection::open_with_flags(
+        storage.join("media.db"),
+        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+    )
+    .unwrap();
+    let cost: i64 = db
+        .query_row(
+            "SELECT `blobs`.`cost` FROM `blobs` JOIN `attachments` ON `blobs`.`owner` = `attachments`.`slot` WHERE `attachments`.`owner` = ?1 AND `blobs`.`hash` = ?2",
+            rusqlite::params![owner, hash],
+            |row| row.get(0),
+        )
+        .unwrap();
+    usize::try_from(cost).unwrap()
+}
+
+#[tokio::test]
+async fn near_limit_sticker_pack_upload_records_the_sharded_owner_charge() {
+    use dyapp_bootstrap::replication::{MEDIA_MAX_BYTES, MEDIA_OBJECT_BYTES};
+
+    let (address, _, service) = start_config_with_service(|config| {
+        config.roles = vec![Role::Store, Role::Media];
+        config.limits.min_free_mb = 0;
+    })
+    .await;
+    let mut node = dyapp_client::Node::connect(
+        address,
+        std::sync::Arc::new(dyapp_p2p_net::Protocols::public()),
+    )
+    .await
+    .unwrap();
+    let owner = Identity::try_generate().unwrap();
+    let pack = near_limit_sticker_pack();
+    let plaintext = pack.encode();
+    let (descriptor, blob) = attachment::seal(&plaintext).unwrap();
+    let blob_bytes = blob.len();
+    assert!((MEDIA_MAX_BYTES - 16 * 1024..=MEDIA_MAX_BYTES).contains(&blob_bytes));
+
+    node.attach_media(&owner, &descriptor, dyapp_client::now())
+        .await
+        .unwrap();
+    node.put_media(&owner.peer_id(), blob).await.unwrap();
+
+    let manifest = service
+        .media
+        .as_ref()
+        .unwrap()
+        .manifest(&descriptor.blob_sha256)
+        .unwrap()
+        .expect("near-limit upload must be sharded");
+    assert_eq!(manifest.length, u64::try_from(blob_bytes).unwrap());
+    assert_eq!(manifest.shard_hashes.len(), 10); // Six data and four parity shards.
+    let cost = attachment_owner_charge(
+        &service.config.storage.dir,
+        &owner.peer_id(),
+        &descriptor.blob_sha256,
+    );
+    assert_eq!(cost, (blob_bytes * 10).div_ceil(6));
+    assert!((10 * MEDIA_OBJECT_BYTES - 32 * 1024..=10 * MEDIA_OBJECT_BYTES).contains(&cost));
+    eprintln!("sticker pack ciphertext: {blob_bytes} bytes, node owner charge: {cost} bytes");
+    let received = node.get_media(&descriptor.blob_sha256).await.unwrap();
+    let opened = attachment::open(&descriptor, &received).unwrap();
+    let restored = dyapp_client::sticker_pack::from_peer(&opened, pack.id()).unwrap();
+    assert_eq!(restored.encode(), plaintext);
+}
+
 #[tokio::test]
 async fn an_attachment_reaches_the_member_while_the_node_holds_only_ciphertext() {
     let address = media_node().await;

@@ -564,5 +564,9 @@ The same release-size run failed before producing Android APK/AAB size reports a
 iOS IPA job. Release acceptance still needs passing size checks for the final source revision.
 
 The WebP fixtures measure decoder time, compressed input size and process peak RSS. The 16 MiB
-decoder limit and shared chat-media storage limits are enforced separately. A measured upload
-charge for a near-limit sealed sticker pack through the client transport is still pending.
+decoder limit and shared chat-media storage limits are enforced separately. The loopback
+`near_limit_sticker_pack_upload_records_the_sharded_owner_charge` test validates and seals a
+near-limit pack, uploads it through the client's signed attach and put operations, and reads it
+back. The node records a charge of 10,472,475 bytes for 6,283,485 bytes of ciphertext. The test
+checks `ceil(ciphertext bytes × 10 / 6)` for six data and four parity shards. At the 6 MiB
+ciphertext limit that formula charges 10 MiB.
