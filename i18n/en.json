@@ -277,7 +277,7 @@
   "android.sticker.image.loading": "Loading sticker image…",
   "android.sticker.image.tap": "Tap to load the sticker image.",
   "android.sticker.image.unavailable": "The sticker image is unavailable.",
-  "android.sticker.manager.action.failed": "Could not confirm the change. Refresh before retrying; check the TAR file and saved-pack space.",
+  "android.sticker.manager.action.failed": "Could not confirm the change. Select Refresh from first page and check the list before trying again.",
   "android.sticker.manager.added": "Pack saved.",
   "android.sticker.manager.already": "This pack was already saved.",
   "android.sticker.manager.bytes": "Bytes: {bytes}",
