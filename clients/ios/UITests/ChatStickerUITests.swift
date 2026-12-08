@@ -90,6 +90,11 @@ extension ChatsUITests {
         let title = app.staticTexts["chat-sticker-title"]
         XCTAssertTrue(title.exists)
         XCTAssertNotEqual(back.label, title.label)
+        back.tap()
+        waitGone(back, in: app)
+        guard ready(pack, timeout: 30) else { return }
+        pack.tap()
+        guard ready(back) else { return }
         let sticker = app.buttons["\u{1F63A} Android native cats"]
         XCTAssertTrue(sticker.waitForExistence(timeout: 30), "Sticker missing from saved pack")
         reveal(sticker, in: app)
