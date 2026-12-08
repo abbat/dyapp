@@ -992,6 +992,7 @@ then reopens the original owner and checks that neither collection changed.
 TAR files from the system picker, checks that rejection preserves the saved pack,
 and reopens its sticker after an app relaunch. The conversations shard runs this
 scenario. Debug uses the app's local Files folder to supply both input files.
+On an unconfirmed read, import or removal, Retry reloads the collection.
 
 Android `ChatStickerImageTests` checks actual Bitmap alpha/channel conversion, rendered aspect and
 localized accessibility labels. Controlled native-like completion gates cover duplicate manual

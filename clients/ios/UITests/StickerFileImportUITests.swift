@@ -26,7 +26,7 @@ import XCTest
 
             guard pickStickerFile("CollectionInvalid", in: app) else { return }
             XCTAssertTrue(
-                app.staticTexts["sticker-import-failed"].waitForExistence(timeout: 30),
+                app.staticTexts["sticker-manager-unconfirmed"].waitForExistence(timeout: 30),
                 app.debugDescription)
             XCTAssertEqual(saved.label, "Android native cats")
 

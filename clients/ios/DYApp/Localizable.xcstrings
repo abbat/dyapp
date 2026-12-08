@@ -9489,6 +9489,22 @@
         }
       }
     },
+    "sticker.manager.unconfirmed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not confirm the saved packs. Tap Retry to reload the list."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось проверить сохранённые наборы. Нажмите «Повторить», чтобы обновить список."
+          }
+        }
+      }
+    },
     "sticker.pack.request": {
       "localizations": {
         "en": {
@@ -9661,22 +9677,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Импортировать TAR…"
-          }
-        }
-      }
-    },
-    "stickers.importFailed": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Could not import this pack. Check Details, correct the TAR file and try again. Saved packs have been kept."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не удалось импортировать набор. Откройте подробности, исправьте TAR-файл и повторите. Сохранённые наборы не изменились."
           }
         }
       }

@@ -354,6 +354,7 @@
   "apple.identity.lossWarning": "Losing every copy of this key loses this identity. Create a new one only if this is a new install or you accept that loss.",
   "apple.identity.picker": "Choose an identity to continue.",
   "apple.identity.recovery": "The saved identity cannot be opened. Restore its key or retry; a new key will not be created.",
+  "apple.sticker.manager.unconfirmed": "Could not confirm the saved packs. Tap Retry to reload the list.",
   "apple.lock.device.credential": "Too many wrong PINs. Unlock with the device passcode.",
   "apple.lock.no.passcode": "Set a device passcode in Settings to use a PIN.",
   "apple.lock.recovery.unavailable": "The device passcode is off. Turn it on in Settings to recover a forgotten PIN.",

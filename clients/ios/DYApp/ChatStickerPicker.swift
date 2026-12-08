@@ -243,7 +243,8 @@ struct StickerImportSection: View {
             }
             if working { ProgressView() }
             if failed {
-                Text("stickers.importFailed").accessibilityIdentifier("sticker-import-failed")
+                Text("sticker.manager.unconfirmed").accessibilityIdentifier(
+                    "sticker-manager-unconfirmed")
                 Button("search.retry") { reload() }.disabled(working)
             }
             if saved { Image(systemName: "checkmark").accessibilityLabel(Text("stickers.import")) }
