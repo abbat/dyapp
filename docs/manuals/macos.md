@@ -116,12 +116,14 @@ publishes the ZIP on the [release page](https://github.com/abbat/dyapp/releases)
 `SHA256SUMS` and build provenance. No release has been published yet. Once v0.0.1 is available,
 download the ZIP and `SHA256SUMS` from the same release. Run these commands in the download
 folder. Compare the digest from the first command with the archive entry in `SHA256SUMS`.
-The second command verifies build provenance.
+The second command checks the attestation against the release workflow and the v0.0.1 tag.
 
 ```sh
 archive=dyapp-0.0.1-universal-macos-unsigned.zip
 shasum -a 256 "$archive"
-gh attestation verify "$archive" --repo abbat/dyapp
+gh attestation verify "$archive" --repo abbat/dyapp \
+    --signer-workflow abbat/dyapp/.github/workflows/release.yml \
+    --source-ref refs/tags/v0.0.1
 ```
 
 CI has not tried the file on a fresh Mac.
@@ -130,7 +132,9 @@ Fetch and verify the macOS Cargo dependency SBOM for the same tag.
 
 ```bash
 gh release download v0.0.1 --repo abbat/dyapp --pattern 'dyapp-0.0.1-macos.spdx.json'
-gh attestation verify dyapp-0.0.1-macos.spdx.json --repo abbat/dyapp
+gh attestation verify dyapp-0.0.1-macos.spdx.json --repo abbat/dyapp \
+    --signer-workflow abbat/dyapp/.github/workflows/release.yml \
+    --source-ref refs/tags/v0.0.1
 ```
 
 ## Build from source
@@ -174,8 +178,9 @@ xcrun notarytool store-credentials dyapp --apple-id "<id>" --team-id "<TEAMID>" 
 xcrun notarytool submit DYApp.zip --keychain-profile dyapp --wait
 xcrun stapler staple "$app"
 spctl --assess --type execute --verbose "$app"  # accepted, source=Notarized Developer ID
-ditto -c -k --keepParent "$app" DYApp.zip       # the stapled copy to distribute
+ditto -c -k --keepParent "$app" DYApp-notarized.zip
 ```
 
-Then copy the ZIP to a Mac that has never seen the app, open it, and check that it starts and
-quits. Publish that copy under your own name: its signature is yours.
+Copy `DYApp-notarized.zip` to a Mac where the app has never been installed. Extract it and check
+that the app opens and quits. Distribute this archive under your own name because it contains
+your signature.

@@ -64,7 +64,7 @@
 Повторная публикация вернёт профиль в поиск. Профиль по-прежнему смогут открыть те, кто знает ваш
 Peer ID. Уже полученные копии у других сохранятся.
 
-После создания или повторного открытия личности без активной сети форма подключения открывается
+После создания или повторного открытия идентичности без активной сети форма подключения открывается
 автоматически. Если сеть уже активна, открывается экран готовности, откуда **Подключение к сети**
 снова открывает форму. Если файл активного подключения не удаётся прочитать, можно повторить попытку. Идентичность
 при этом сохраняется.
@@ -109,35 +109,42 @@ Peer ID. Уже полученные копии у других сохранят
 
 У проекта нет Apple Developer ID. Опубликованный `dyapp-<версия>-universal-macos-unsigned.zip`
 будет содержать пакет приложения с **подписью ad hoc**. Она не включает Developer ID и нотаризацию.
-Архив содержит результат сборки macOS в CI. Для выпуска должны пройти модульные тесты и тесты интерфейса
-на том же теге. После скачивания macOS по умолчанию блокирует запуск приложения. Участник Apple Developer
-Program может собрать копию из того же тега, подписать своим Developer ID и распространять от своего имени.
+В архив попадёт сборка macOS из CI. Для выпуска на том же теге должны пройти модульные тесты и тесты
+интерфейса. После скачивания macOS по умолчанию блокирует запуск приложения. Участник Apple Developer
+Program может собрать приложение из того же тега, подписать своим Developer ID и распространять от
+своего имени.
 
 ## Откуда берётся ZIP
 
 Workflow `release` для тега собирает Release на `macos-15` с `CODE_SIGNING_ALLOWED=NO` и проверяет
 бандл (`tools/scripts/package-apple-release.py`: обе архитектуры, исполняемый файл, структура).
-Затем `tools/scripts/check-hardening.py` проверяет, что каждый срез исполняемого файла — PIE без
-исполняемого стека и без `LC_RPATH`, а встроенный код на C импортирует защиту стека;
+Затем `tools/scripts/check-hardening.py` проверяет исполняемый файл для обеих архитектур.
+Он должен быть позиционно-независимым (PIE), без исполняемого стека и `LC_RPATH`.
+Встроенный код на C должен использовать защиту стека.
 `tests/scripts/check-macos-icon.py` проверяет, что `CFBundleIconFile` в ZIP — иконка приложения.
 Подпись ad-hoc не включает hardened runtime. CI распаковывает ZIP, проверяет бандл командой
 `codesign --verify --deep --strict` и убеждается, что изменение бандла нарушает проверку. После этого ZIP
 публикуется на [странице релизов](https://github.com/abbat/dyapp/releases) с `SHA256SUMS` и
 подтверждением происхождения сборки. Релизов пока не было. Когда появится v0.0.1, скачайте архив и `SHA256SUMS` из одного релиза.
 Выполните команды в папке со скачанными файлами. Сравните контрольную сумму из первой команды
-с записью для архива в `SHA256SUMS`. Вторая команда проверяет происхождение сборки.
+с записью для архива в `SHA256SUMS`. Вторая команда проверяет, что сборку подтвердил
+релизный workflow для тега v0.0.1.
 
 ```sh
 archive=dyapp-0.0.1-universal-macos-unsigned.zip
 shasum -a 256 "$archive"
-gh attestation verify "$archive" --repo abbat/dyapp
+gh attestation verify "$archive" --repo abbat/dyapp \
+    --signer-workflow abbat/dyapp/.github/workflows/release.yml \
+    --source-ref refs/tags/v0.0.1
 ```
 
 Скачайте SPDX-список зависимостей Cargo для macOS из того же релиза и проверьте его происхождение.
 
 ```bash
 gh release download v0.0.1 --repo abbat/dyapp --pattern 'dyapp-0.0.1-macos.spdx.json'
-gh attestation verify dyapp-0.0.1-macos.spdx.json --repo abbat/dyapp
+gh attestation verify dyapp-0.0.1-macos.spdx.json --repo abbat/dyapp \
+    --signer-workflow abbat/dyapp/.github/workflows/release.yml \
+    --source-ref refs/tags/v0.0.1
 ```
 
 На чистом Mac файл в CI не проверялся.
@@ -152,8 +159,9 @@ rustup target add aarch64-apple-darwin x86_64-apple-darwin
 python3 tools/scripts/build-macos-client.py --profile release --universal
 ```
 
-Приложение — `build/macos/release/DYApp.app`. Ядро на Rust слинковано статически,
-вложенных фреймворков нет, поэтому одна подпись покрывает весь бандл.
+Сборка создаст `build/macos/release/DYApp.app`. Ядро на Rust включено в исполняемый файл
+при статической компоновке. Вложенных фреймворков нет, поэтому достаточно одной подписи
+для всего пакета приложения.
 
 ## Запуск своей сборки
 
@@ -185,8 +193,9 @@ xcrun notarytool store-credentials dyapp --apple-id "<id>" --team-id "<TEAMID>" 
 xcrun notarytool submit DYApp.zip --keychain-profile dyapp --wait
 xcrun stapler staple "$app"
 spctl --assess --type execute --verbose "$app"  # accepted, source=Notarized Developer ID
-ditto -c -k --keepParent "$app" DYApp.zip       # копия со скрепкой для раздачи
+ditto -c -k --keepParent "$app" DYApp-notarized.zip
 ```
 
-Затем скопируйте ZIP на Mac, где приложения ещё не было, откройте его и проверьте запуск и
-завершение. Публикуйте эту копию под своим именем: подпись на ней ваша.
+Скопируйте `DYApp-notarized.zip` на Mac, где приложение ещё не устанавливали. Распакуйте архив
+и проверьте, что приложение запускается и закрывается. Распространяйте этот архив от своего
+имени, поскольку приложение подписано вашим сертификатом.
