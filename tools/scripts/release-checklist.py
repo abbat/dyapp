@@ -51,6 +51,7 @@ REQUIRED_CHECKS = {
 REHEARSAL_ARTIFACTS = (
     "apple-ios-unsigned",
     "apple-macos-unsigned",
+    "apple-rehearsal-checksums",
     "linux-client-release",
     "release-rehearsal-sboms",
     "windows-rehearsal-checksums",

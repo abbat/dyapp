@@ -149,9 +149,9 @@ jobs:
           if-no-files-found: ignore
 
   rehearsal-sboms:
-    name: release - attest rehearsal SBOMs and desktop packages
+    name: release - attest rehearsal SBOMs and client packages
     if: github.event_name == 'workflow_dispatch'
-    needs: [build, windows]
+    needs: [build, windows, apple]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -193,6 +193,24 @@ jobs:
         run: |
           export LC_ALL=C
           sha256sum -- *.zip | cmp <(sed 's/\r$//' SHA256SUMS) -
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apple-ios-unsigned
+          path: build/rehearsal-apple
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apple-macos-unsigned
+          path: build/rehearsal-apple
+      - name: record Apple package checksums
+        working-directory: build/rehearsal-apple
+        run: |
+          export LC_ALL=C
+          shopt -s nullglob
+          ios=(dyapp-*-arm64-ios-unsigned.ipa)
+          macos=(dyapp-*-universal-macos-unsigned.zip)
+          test "${#ios[@]}" -eq 1
+          test "${#macos[@]}" -eq 1
+          sha256sum -- "${ios[0]}" "${macos[0]}" > SHA256SUMS
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
@@ -200,17 +218,25 @@ jobs:
             build/rehearsal-linux/dyapp_*.deb
             build/rehearsal-linux/dyapp-*-linux-gnu.tar.gz
             build/rehearsal-windows/dyapp-*-x86_64-windows.zip
+            build/rehearsal-apple/dyapp-*-arm64-ios-unsigned.ipa
+            build/rehearsal-apple/dyapp-*-universal-macos-unsigned.zip
+            build/rehearsal-apple/SHA256SUMS
       - name: verify rehearsal attestations
         working-directory: build/rehearsal-sboms
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for artifact in *.spdx.json SHA256SUMS ../rehearsal-linux/{*.deb,*-linux-gnu.tar.gz} ../rehearsal-windows/*.zip; do
+          for artifact in *.spdx.json SHA256SUMS ../rehearsal-linux/{*.deb,*-linux-gnu.tar.gz} ../rehearsal-windows/*.zip ../rehearsal-apple/{*.ipa,*.zip,SHA256SUMS}; do
             gh attestation verify "$artifact" --repo "$GITHUB_REPOSITORY" \
               --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
               --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA" \
               --deny-self-hosted-runners
           done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apple-rehearsal-checksums
+          path: build/rehearsal-apple/SHA256SUMS
+          if-no-files-found: error
 
   linux-ubuntu:
     name: release - linux Ubuntu 24.04

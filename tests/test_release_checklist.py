@@ -293,6 +293,7 @@ messaging,disclosure-of-information,accepted,Metadata is visible
                         ids = {
                             "apple-ios-unsigned": 21,
                             "apple-macos-unsigned": 22,
+                            "apple-rehearsal-checksums": 27,
                             "release-rehearsal-sboms": 23,
                             "linux-client-release": 24,
                             "windows-rehearsal-checksums": 25,
@@ -338,6 +339,7 @@ messaging,disclosure-of-information,accepted,Metadata is visible
                 {
                     "apple-ios-unsigned": 21,
                     "apple-macos-unsigned": 22,
+                    "apple-rehearsal-checksums": 27,
                     "release-rehearsal-sboms": 23,
                     "linux-client-release": 24,
                     "windows-rehearsal-checksums": 25,

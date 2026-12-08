@@ -127,7 +127,10 @@ and writes `build/release-candidate.json` and `.md`. The rehearsal checks that i
 manifests cover every Linux package and Windows ZIP it attests. Use the reported rehearsal's
 retained unsigned Apple packages and SPDX checksum and provenance evidence to close the
 corresponding pre-release blockers. Each Apple artifact contains only the named iOS IPA or
-macOS ZIP. After tagging that commit, the tagged workflow checks
+macOS ZIP. For pre-tag verification, use `SHA256SUMS` from `apple-rehearsal-checksums` in the
+same run. The rehearsal attests both archives and the checksum manifest. When verifying them
+with `gh attestation verify`, use the rehearsal's source ref (for main, `refs/heads/main`)
+and exact commit with `--source-ref` and `--source-digest`. After tagging that commit, the tagged workflow checks
 native acceptance again and verifies the files and image it will publish.
 
 `python3 tools/scripts/release-checklist.py preflight TAG` is the tagged release admission gate.
