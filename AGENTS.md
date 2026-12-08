@@ -46,6 +46,8 @@ for the rules that apply to the area you are changing.
 - SQLite: quote identifiers with backticks and bind runtime values as parameters, e.g.
   ``"DELETE FROM `deny` WHERE `entry` = ?"``; `format!` only in-code constant identifiers. Details:
   [code-quality.md](docs/development/code-quality.md#sql).
+- **Design challenge.** For new features and material design trade-offs, get maintainer approval
+  of an [analyse design review](docs/agents/project.md#design-challenge) before editing.
 - **User-reported defects.** Follow [the triage process](docs/agents/error-triage.md): prove
   the cause, add a regression, close the concrete quality gap and audit every applicable client.
 - **Deterministic tests.** Every new or modified test follows the

@@ -19,12 +19,28 @@ See [project test and quality commands](../testing/docker.md#project-test-and-qu
 ## Local check output
 
 See [check output and cleanup](../development/check-output.md#local-output-and-cleanup-details),
+including the per-check JSON report with `exit_code` and `duration_ms`, plus
 [Docker log retention](../testing/docker.md#using-the-helper-script) and
 [recovery after a Docker observer timeout](../testing/docker.md#recover-a-live-check-after-an-observer-timeout).
 
 ## Limits to keep in mind
 
 See [local quality and compatibility checks](../development/code-quality.md#local-quality-and-compatibility-checks).
+
+## Design challenge
+
+Before a new feature or a change with material design trade-offs (architecture, protocol,
+storage, security, CI, dependencies or multiple clients), use `analyse` in design mode and get
+the maintainer's approval before editing. Present the goal, status quo, smallest option,
+alternatives with trade-offs, assumptions, failure modes and acceptance checks. Ask only
+consequential questions. Routine fixes and already approved plans need no new review. This gate
+does not replace A6 quorum or CI.
+
+### Why
+
+A short challenge catches wrong assumptions and unnecessary work without a lengthy interview.
+It deliberately has no separate skill, required report or `bead-ready` field; the maintainer's
+decision can be "implement", "revise" or "reject".
 
 ## Rules for agents
 
