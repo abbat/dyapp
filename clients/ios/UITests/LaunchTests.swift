@@ -197,7 +197,7 @@ final class LaunchTests: XCTestCase {
 }
 
 extension LaunchTests {
-    func restoreEnglishAfterLanguageTest(launchArguments: [String]) {
+    func restoreEnglishAfterLanguageTest(launchArguments: [String], pin: String) {
         let restore: @Sendable () async throws -> Void = { @MainActor in
             let app = XCUIApplication()
             app.terminate()
@@ -211,9 +211,27 @@ extension LaunchTests {
             app.launchArguments = launchArguments
             app.launch()
             defer { app.terminate() }
-            assertLanguageLock(app, label: "App is locked")
+            self.verifyLanguageAfterRelaunch(
+                app, pin: pin, lockLabel: "App is locked", appearanceTitle: "Appearance")
         }
         addTeardownBlock(restore)
+    }
+
+    func verifyLanguageAfterRelaunch(
+        _ app: XCUIApplication, pin: String, lockLabel: String, appearanceTitle: String
+    ) {
+        assertLanguageLock(app, label: lockLabel)
+        enterAppLockPIN(app, "lock-pin", pin)
+        let unlock = reveal(app.buttons["lock-unlock"], in: app)
+        guard ready(unlock) else { return }
+        unlock.tap()
+        let settings = app.buttons["settings-open"]
+        guard ready(settings, timeout: 30) else { return }
+        settings.tap()
+        openSettingsCategory("settings-appearance", in: app)
+        XCTAssertTrue(
+            app.navigationBars[appearanceTitle].waitForExistence(timeout: 15),
+            app.debugDescription)
     }
 
     func selectSystemLanguage(_ choice: String, in settings: XCUIApplication) {

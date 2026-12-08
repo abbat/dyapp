@@ -3141,9 +3141,9 @@ epic without updating this inventory.
 
 `LaunchTests.testLanguageOpensSystemSettings` hands off to iOS Settings, selects Russian in the
 real system picker and relaunches DYApp with the PIN it set before opening Settings.
-The test checks the Russian lock screen, unlocks and checks the Russian Settings title.
+The test checks the Russian lock screen, unlocks and checks the Russian Appearance title.
 An XCTest teardown block restores English in the system picker even after a failed assertion
-and verifies the English lock screen after relaunch.
+and verifies the English lock screen and Appearance title after reopening and unlocking.
 
 Profile UI tests scroll to the recovery owner row at enlarged text and use the readback element’s
 visible geometry for text assertions, since a static label may have no activation point. The network

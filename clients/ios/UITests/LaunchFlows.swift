@@ -67,7 +67,7 @@ extension LaunchTests {
 
         let systemSettings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
         XCTAssertTrue(systemSettings.wait(for: .runningForeground, timeout: 15))
-        restoreEnglishAfterLanguageTest(launchArguments: persistentArguments)
+        restoreEnglishAfterLanguageTest(launchArguments: persistentArguments, pin: pin)
         selectSystemLanguage(
             "\u{0420}\u{0443}\u{0441}\u{0441}\u{043A}\u{0438}\u{0439}", in: systemSettings)
 
@@ -76,18 +76,10 @@ extension LaunchTests {
         app.terminate()
         app.launchArguments = persistentArguments
         app.launch()
-        assertLanguageLock(app, label: russianAppLocked)
-        enterAppLockPIN(app, "lock-pin", pin)
-        let unlock = reveal(app.buttons["lock-unlock"], in: app)
-        guard ready(unlock) else { return }
-        unlock.tap()
-        XCTAssertTrue(app.buttons["settings-open"].waitForExistence(timeout: 30))
-        app.buttons["settings-open"].tap()
-        openSettingsCategory("settings-appearance", in: app)
         let russianTitle =
             "\u{0412}\u{043D}\u{0435}\u{0448}\u{043D}\u{0438}\u{0439} \u{0432}\u{0438}\u{0434}"
-        XCTAssertTrue(
-            app.navigationBars[russianTitle].waitForExistence(timeout: 15), app.debugDescription)
+        verifyLanguageAfterRelaunch(
+            app, pin: pin, lockLabel: russianAppLocked, appearanceTitle: russianTitle)
     }
 
     func testAppearancePersistsAcrossRelaunchInEnglish() {
