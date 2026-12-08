@@ -138,7 +138,10 @@ extension IdentitySettingsView {
         @Environment(\.sizeCategory) private var size
 
         func body(content: Content) -> some View {
-            if ProcessInfo.processInfo.arguments.contains("--ui-test-persistence-notice") {
+            let arguments = ProcessInfo.processInfo.arguments
+            if arguments.contains("--ui-test-persistence-notice")
+                || arguments.contains("--ui-test-device-list-evidence")
+            {
                 content.accessibilityValue(
                     size == .accessibilityMedium ? "accessibility-medium" : "")
             } else {

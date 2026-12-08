@@ -209,46 +209,18 @@ def localized_geometry(receipt: bytes, locale: str) -> bool:
 def export_search_hide_evidence(
     attachments: Path, result_bundle: Path
 ) -> dict[str, str]:
-    digests = {}
-    for language, test in (
-        ("en", "testLegacySearchHideRequiresConfirmationAfterDismissal"),
-        ("ru", "testLegacySearchHideAtRussianAccessibilityTextSize"),
-    ):
-        directory = attachments / f"search-hide-{language}"
-        run(
-            [
-                "xcrun",
-                "xcresulttool",
-                "export",
-                "attachments",
-                "--path",
-                str(result_bundle),
-                "--output-path",
-                str(directory),
-                "--test-id",
-                f"ProfileUITests/{test}()",
-            ],
-            attachments.parent / f"attachments-search-hide-{language}.log",
-        )
-        manifest = json.loads((directory / "manifest.json").read_text())
-        for state in ("confirmation", "queued"):
-            name = f"search-hide-{state}-{language}"
-            png = evidence_file(directory, manifest, name, ".png")
-            data = png.read_bytes()
-            if not data.startswith(b"\x89PNG\r\n\x1a\n"):
-                raise RuntimeError(f"Invalid PNG attachment: {name}")
-            geometry = evidence_file(
-                directory, manifest, f"{name}-geometry", ".txt"
-            )
-            receipt = geometry.read_bytes()
-            locale = "ru_RU" if language == "ru" else "en_US"
-            if not localized_geometry(receipt, locale):
-                raise RuntimeError(f"Invalid geometry receipt: {name}")
-            for attachment, contents in ((png, data), (geometry, receipt)):
-                digests[f"{directory.name}/{attachment.name}"] = (
-                    hashlib.sha256(contents).hexdigest()
-                )
-    return digests
+    return export_localized_evidence(
+        attachments,
+        result_bundle,
+        "search-hide",
+        (
+            "ProfileUITests/"
+            "testLegacySearchHideRequiresConfirmationAfterDismissal()",
+            "ProfileUITests/"
+            "testLegacySearchHideAtRussianAccessibilityTextSize()",
+        ),
+        ("search-hide-confirmation", "search-hide-queued"),
+    )
 
 
 def export_chat_evidence(
@@ -327,13 +299,17 @@ def export_sticker_evidence(
     return digests
 
 
-def export_persistence_evidence(
-    attachments: Path, result_bundle: Path
+def export_localized_evidence(
+    attachments: Path,
+    result_bundle: Path,
+    scope: str,
+    tests: tuple[str, str],
+    states: tuple[str, ...],
 ) -> dict[str, str]:
     digests = {}
-    for language, label in (("en", "English"), ("ru", "Russian")):
+    for language, test in zip(("en", "ru"), tests, strict=True):
         locale = {"en": "en_US", "ru": "ru_RU"}[language]
-        stem = f"identity-persistence-{language}"
+        stem = f"{scope}-{language}"
         directory = attachments / stem
         run(
             [
@@ -346,20 +322,12 @@ def export_persistence_evidence(
                 "--output-path",
                 str(directory),
                 "--test-id",
-                f"LaunchTests/testIdentityPersistenceNoticeIn{label}()",
+                test,
             ],
             attachments.parent / f"attachments-{stem}.log",
         )
         manifest = json.loads((directory / "manifest.json").read_text())
-        identity = ("identity-persistence", "identity-setup")
-        network = ("network-setup", "network-invalid-address")
-        settings = (
-            "settings-hub",
-            "settings-account",
-            "settings-identities",
-            "settings-appearance",
-        )
-        for prefix in identity + network + settings:
+        for prefix in states:
             state = f"{prefix}-{language}"
             png = evidence_file(directory, manifest, state, ".png")
             geometry = evidence_file(
@@ -376,6 +344,30 @@ def export_persistence_evidence(
                 receipt
             ).hexdigest()
     return digests
+
+
+def export_persistence_evidence(
+    attachments: Path, result_bundle: Path
+) -> dict[str, str]:
+    return export_localized_evidence(
+        attachments,
+        result_bundle,
+        "identity-persistence",
+        (
+            "LaunchTests/testIdentityPersistenceNoticeInEnglish()",
+            "LaunchTests/testIdentityPersistenceNoticeInRussian()",
+        ),
+        (
+            "identity-persistence",
+            "identity-setup",
+            "network-setup",
+            "network-invalid-address",
+            "settings-hub",
+            "settings-account",
+            "settings-identities",
+            "settings-appearance",
+        ),
+    )
 
 
 def export_received_view_evidence(
@@ -507,6 +499,18 @@ def export_ios_evidence(
         if shard != "profile":
             digests.update(
                 export_persistence_evidence(attachments, result_bundle)
+            )
+            digests.update(
+                export_localized_evidence(
+                    attachments,
+                    result_bundle,
+                    "settings-devices",
+                    (
+                        "DeviceLinkUITests/testReceiveReviewInEnglish()",
+                        "DeviceLinkUITests/testReceiveReviewInRussian()",
+                    ),
+                    ("settings-devices-linked", "settings-devices-revoked"),
+                )
             )
     binaries = [
         app / "DYApp"

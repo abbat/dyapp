@@ -32,13 +32,20 @@ final class DeviceLinkUITests: XCTestCase {
             "--ui-test-link-auto-approve", "-AppleLanguages", "(\(language))",
             "-AppleLocale", language == "ru" ? "ru_RU" : "en_US",
         ]
-        if divergentDraft { app.launchArguments.append("--ui-test-link-divergent-draft") }
+        if divergentDraft {
+            app.launchArguments += [
+                "--ui-test-link-divergent-draft",
+                "--ui-test-device-list-evidence", "-UIPreferredContentSizeCategoryName",
+                "UICTContentSizeCategoryAccessibilityM",
+            ]
+        }
         app.launch()
         createIdentity(app)
         connectLocalNode(app)
         app.navigationBars.buttons.element(boundBy: 0).tap()
         guard openApprovedInvitation(app) else { return }
-        verifyAdoptionAndRevoke(app, expectedIntro: expectedIntro, divergentDraft: divergentDraft)
+        verifyAdoptionAndRevoke(
+            app, expectedIntro: expectedIntro, divergentDraft: divergentDraft, language: language)
     }
 
     private func openApprovedInvitation(_ app: XCUIApplication) -> Bool {
@@ -67,7 +74,7 @@ final class DeviceLinkUITests: XCTestCase {
     }
 
     private func verifyAdoptionAndRevoke(
-        _ app: XCUIApplication, expectedIntro: String, divergentDraft: Bool
+        _ app: XCUIApplication, expectedIntro: String, divergentDraft: Bool, language: String
     ) {
         let installed = app.staticTexts["link-receive-peer"]
         XCTAssertTrue(installed.waitForExistence(timeout: 30), app.debugDescription)
@@ -92,6 +99,12 @@ final class DeviceLinkUITests: XCTestCase {
             XCTFail("Setup did not return to the linked identity: \(app.debugDescription)")
             return
         }
+        verifyDeviceListRevocation(app, capture: divergentDraft, language: language)
+    }
+
+    private func verifyDeviceListRevocation(
+        _ app: XCUIApplication, capture: Bool, language: String
+    ) {
         let settings = app.buttons["settings-open"]
         guard ready(settings, timeout: 30) else { return }
         settings.tap()
@@ -103,15 +116,47 @@ final class DeviceLinkUITests: XCTestCase {
         let disconnect = reveal(
             app.buttons["device-disconnect"], in: app, fullyVisible: true)
         guard ready(disconnect) else { return }
+        let back = app.buttons["settings-devices-back"]
+        if capture {
+            captureDevices(app, control: back, language: language, state: "linked")
+        }
         disconnect.tap()
         let confirm = app.buttons["device-disconnect-confirm"]
         guard ready(confirm) else { return }
         confirm.tap()
         waitGone(other, in: app)
         XCTAssertFalse(app.buttons["device-disconnect"].exists)
-        app.buttons["settings-devices-back"].tap()
+        if capture {
+            let current = app.staticTexts["device-current"]
+            XCTAssertTrue(current.waitForExistence(timeout: 10), app.debugDescription)
+            reveal(current, in: app, fullyVisible: true, readOnly: true)
+            captureDevices(app, control: back, language: language, state: "revoked")
+        }
+        guard ready(back) else { return }
+        back.tap()
         assertSettingsCollectionCount("settings-devices", count: 1, in: app)
         app.terminate()
+    }
+
+    private func captureDevices(
+        _ app: XCUIApplication, control: XCUIElement, language: String, state: String
+    ) {
+        guard ready(control) else { return }
+        let size = control.value as? String
+        XCTAssertEqual(size, "accessibility-medium")
+        XCTAssertTrue(!control.frame.isEmpty && app.frame.contains(control.frame))
+        let stem = "settings-devices-\(state)-\(language)"
+        let image = XCTAttachment(screenshot: app.screenshot())
+        image.name = stem
+        image.lifetime = .keepAlways
+        add(image)
+        let locale = language == "ru" ? "ru_RU" : "en_US"
+        let geometry = XCTAttachment(
+            string: "element=\(control.frame) viewport=\(app.frame) locale=\(locale) "
+                + "actualTextSize=\(size ?? "unknown")")
+        geometry.name = "\(stem)-geometry"
+        geometry.lifetime = .keepAlways
+        add(geometry)
     }
 
     private func acceptPublishedName(_ app: XCUIApplication) -> Bool {
