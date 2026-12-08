@@ -58,7 +58,8 @@ pub(crate) async fn add_profile_photo(
     state: tauri::State<'_, crate::IdentityState>,
     request: tauri::ipc::Request<'_>,
 ) -> Result<View, String> {
-    let (rgba, width, height) = crate::photo_prepare::pixels(request.headers(), request.body())?;
+    let (rgba, width, height) =
+        crate::photo_prepare::pixels(request.headers(), request.body(), Purpose::Profile)?;
     on_identity(&state, move |dir, identity| {
         let photo = crate::photo_prepare::prepared(&rgba, width, height, Purpose::Profile)?;
         add(dir, identity, &photo.full, &photo.thumbnail)

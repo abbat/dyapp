@@ -99,6 +99,34 @@ pub struct PreparedPhoto {
     pub height: u32,
 }
 
+/// Check a decoded RGBA frame before copying or processing its bytes.
+///
+/// # Errors
+/// Rejects oversized dimensions and byte counts that do not match the frame.
+pub fn validate_frame(
+    bytes: usize,
+    width: u32,
+    height: u32,
+    purpose: Purpose,
+) -> Result<(), PrepareError> {
+    let (sides, _, _) = purpose.policy();
+    let Some(&max_side) = sides.first() else {
+        return Err(PrepareError::Unsupported);
+    };
+    if width.max(height) > max_side {
+        return Err(PrepareError::TooLarge);
+    }
+    let expected = u64::from(width)
+        .checked_mul(u64::from(height))
+        .and_then(|pixels| pixels.checked_mul(4))
+        .filter(|&bytes| bytes != 0)
+        .ok_or(PrepareError::Unsupported)?;
+    if u64::try_from(bytes).ok() != Some(expected) {
+        return Err(PrepareError::Unsupported);
+    }
+    Ok(())
+}
+
 /// Prepare upright straight RGBA already decoded within the core's purpose target.
 ///
 /// # Errors
@@ -109,13 +137,8 @@ pub fn prepare_photo(
     height: u32,
     purpose: Purpose,
 ) -> Result<PreparedPhoto, PrepareError> {
+    validate_frame(rgba.len(), width, height, purpose)?;
     let (sides, qualities, limit) = purpose.policy();
-    let Some(&max_side) = sides.first() else {
-        return Err(PrepareError::Unsupported);
-    };
-    if width.max(height) > max_side {
-        return Err(PrepareError::TooLarge);
-    }
     let flat = flatten(rgba, width, height).map_err(|_| PrepareError::Unsupported)?;
     let (full, width, height) = fitted(&flat, sides, qualities, limit)?;
     let thumbnail = preview_rgb(&flat, MAX_BYTES).map_err(|error| match error {

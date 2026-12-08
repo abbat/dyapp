@@ -383,6 +383,8 @@ target or behavioral test for a new parser. The scanner recognizes the documente
 it is not a semantic data-flow analysis of every possible Rust input.
 
 Desktop shell JSON for the node, window and tray is read with a 64 KiB limit before decoding.
+Profile and chat photo commands check the raw RGBA length and purpose-specific dimensions before
+copying the IPC body for background preparation. The shared encoder applies the same checks.
 
 #### Android platform boundaries
 

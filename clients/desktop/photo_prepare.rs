@@ -65,6 +65,7 @@ pub(crate) fn header<'a>(headers: &'a HeaderMap, name: &str) -> Result<&'a str, 
 pub(crate) fn pixels(
     headers: &HeaderMap,
     body: &InvokeBody,
+    purpose: Purpose,
 ) -> Result<(Vec<u8>, u32, u32), String> {
     let side = |name| {
         header(headers, name)?
@@ -73,7 +74,11 @@ pub(crate) fn pixels(
     };
     let (width, height) = (side("dyapp-width")?, side("dyapp-height")?);
     match body {
-        InvokeBody::Raw(rgba) => Ok((rgba.clone(), width, height)),
+        InvokeBody::Raw(rgba) => {
+            prepare::validate_frame(rgba.len(), width, height, purpose)
+                .map_err(|error| error.to_string())?;
+            Ok((rgba.clone(), width, height))
+        }
         InvokeBody::Json(_) => Err("unsupported".into()),
     }
 }
@@ -130,13 +135,34 @@ mod tests {
     fn a_raw_body_needs_its_size_headers() {
         let mut headers = HeaderMap::new();
         let body = InvokeBody::Raw(vec![1, 2, 3, 4]);
-        assert_eq!(pixels(&headers, &body).unwrap_err(), "unsupported");
+        assert_eq!(
+            pixels(&headers, &body, Purpose::Profile).unwrap_err(),
+            "unsupported"
+        );
         headers.insert("dyapp-width", "1".parse().unwrap());
         headers.insert("dyapp-height", "1".parse().unwrap());
-        assert_eq!(pixels(&headers, &body).unwrap(), (vec![1, 2, 3, 4], 1, 1));
+        assert_eq!(
+            pixels(&headers, &body, Purpose::Profile).unwrap(),
+            (vec![1, 2, 3, 4], 1, 1)
+        );
         let json = InvokeBody::Json(serde_json::Value::Null);
-        assert_eq!(pixels(&headers, &json).unwrap_err(), "unsupported");
+        assert_eq!(
+            pixels(&headers, &json, Purpose::Profile).unwrap_err(),
+            "unsupported"
+        );
         headers.insert("dyapp-width", "wide".parse().unwrap());
-        assert_eq!(pixels(&headers, &body).unwrap_err(), "unsupported");
+        assert_eq!(
+            pixels(&headers, &body, Purpose::Profile).unwrap_err(),
+            "unsupported"
+        );
+        headers.insert("dyapp-width", "2049".parse().unwrap());
+        assert_eq!(
+            pixels(&headers, &body, Purpose::Profile).unwrap_err(),
+            "tooLarge"
+        );
+        assert_eq!(
+            pixels(&headers, &body, Purpose::Chat).unwrap_err(),
+            "unsupported"
+        );
     }
 }

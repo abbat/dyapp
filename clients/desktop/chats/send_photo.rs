@@ -77,7 +77,8 @@ pub(crate) async fn send_chat_photo(
     request: tauri::ipc::Request<'_>,
 ) -> Result<super::submission::Submitted, String> {
     let peer_id = crate::photo_prepare::header(request.headers(), "dyapp-peer-id")?.to_owned();
-    let (rgba, width, height) = crate::photo_prepare::pixels(request.headers(), request.body())?;
+    let (rgba, width, height) =
+        crate::photo_prepare::pixels(request.headers(), request.body(), Purpose::Chat)?;
     let lease = state.lease()?;
     let (identity, dir) = lease.active().clone();
     let root = crate::config_dir(&app)?;
