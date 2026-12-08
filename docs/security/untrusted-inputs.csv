@@ -227,7 +227,7 @@ tauri,clients/desktop/main.rs#safety::contact_new_device,allow-list,clients/desk
 tauri,clients/desktop/main.rs#safety::contact_safety_number,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#safety::contact_safety_qr,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#safety::contact_verified,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#safety::scan_contact_qr,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#safety::scan_contact_qr,test,clients/desktop/safety.rs#qr_scan_rejects_wrong_pair_bad_version_and_multiple_codes
 tauri,clients/desktop/main.rs#safety::unverify_contact,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#save_network_draft,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#save_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
@@ -241,14 +241,14 @@ tauri,clients/desktop/main.rs#send_search_profile,allow-list,clients/desktop/mai
 tauri,clients/desktop/main.rs#set_tray,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#solve_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#stickers::chat::chat_sticker_frame,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#stickers::import_sticker_pack,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#stickers::import_sticker_pack,test,clients/desktop/stickers.rs#invalid_import_does_not_create_local_state_and_owner_is_checked
 tauri,clients/desktop/main.rs#stickers::picker::recents::recent_sticker_page,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#stickers::picker::saved_sticker_page,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#stickers::remove_saved_sticker_pack,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#stickers::requests::actions::change_sticker_pack_request,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#stickers::requests::chat_sticker_pack_status,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#stickers::saved_sticker_packs,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#stickers::send::send_saved_sticker,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#stickers::send::send_saved_sticker,test,clients/desktop/stickers/send/tests.rs#invalid_saved_entry_or_closed_chat_never_opens_mls_or_stages_a_message
 tauri,clients/desktop/main.rs#storage_options,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#notify::ui_test_click_notice,allow-list,clients/desktop/notify.rs#notice_smoke
 tauri,clients/desktop/main.rs#tray::quit,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
