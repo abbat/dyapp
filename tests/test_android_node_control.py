@@ -141,7 +141,14 @@ class AndroidNodeControl(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 1)
         self.assertIn("Unexpected node acknowledgement", result.stderr)
-        # A failed exchange is terminal; the remaining reply cannot be reused.
+        # Drain the in-flight status reply before signaling the supervisor.
+        fd = os.open(self.root / "reply", os.O_RDONLY | os.O_NONBLOCK)
+        with os.fdopen(fd, "rb") as reply:
+            ready, _, _ = select.select([reply], [], [], 5)
+            self.assertEqual(ready, [reply], "node did not reply")
+            self.assertEqual(
+                reply.readline(), f"status running {pid}\n".encode()
+            )
         self.server.terminate()
         self.assertEqual(self.server.wait(timeout=5), 128 + signal.SIGTERM)
         self.assert_exited(descriptor)
