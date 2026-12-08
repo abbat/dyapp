@@ -121,16 +121,16 @@ gh attestation verify dyapp-0.0.1-windows.spdx.json --repo abbat/dyapp
 2. Распакуйте его в любое место, например в `%LOCALAPPDATA%\Programs\`.
 3. Запустите `dyapp.exe`.
 
-Окно использует Microsoft Edge WebView2 Runtime. В Windows 11 он есть, Windows 10 получает его с
-обновлениями. Если окно не открывается и WebView2 нет (его нет в «Приложениях»), установите
-Evergreen Runtime со [страницы WebView2](https://developer.microsoft.com/microsoft-edge/webview2/)
-Microsoft.
+Для окна приложения нужна среда Microsoft Edge WebView2 Runtime. Она входит в Windows 11,
+а в Windows 10 устанавливается с обновлениями. Если окно не открывается, проверьте наличие
+WebView2 в списке установленных приложений. При необходимости скачайте Evergreen Runtime
+со [страницы Microsoft WebView2](https://developer.microsoft.com/microsoft-edge/webview2/).
 
-EXE не подписан, поскольку сертификат SignPath для этого релиза недоступен, поэтому при первом
-запуске SmartScreen может показать «Система Windows защитила ваш компьютер». Выбирайте «Подробнее»,
-затем «Выполнить в любом случае», только для архива, контрольная сумма и build provenance которого
-проверены `gh attestation verify`, как описано в разделе [Загрузка](#загрузка). Подписи Authenticode
-в v0.0.1 нет.
+У EXE версии v0.0.1 нет подписи Authenticode: сертификат SignPath для этого релиза недоступен.
+Поэтому при первом запуске SmartScreen может показать сообщение «Система Windows защитила ваш
+компьютер». Нажимайте «Подробнее», затем «Выполнить в любом случае», только если успешно
+сверили контрольную сумму ZIP и проверили аттестацию сборки по инструкции в разделе
+[Загрузка](#загрузка).
 
 ## Уведомления
 
