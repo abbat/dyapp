@@ -239,14 +239,29 @@ make deb      # → build/deb/dyapp_<version>_<arch>.deb и dyapp-<version>-<mac
 выше. `make deb` устанавливает каждый в чистый Debian 12 и открывает и закрывает окно под Xvfb.
 Перед публикацией тега release workflow также распаковывает и запускает готовый архив в Ubuntu 24.04.
 
-При выпуске тега workflow добавляет оба файла Linux-клиента в релиз вместе с
-`SHA256SUMS` и подтверждением происхождения сборки. Файлы v0.0.1 появятся после
-выпуска соответствующего тега.
+## Скачивание и проверка
+
+Когда выйдет v0.0.1, скачайте пакет Debian или архив и файл `SHA256SUMS` из того же
+[релиза на GitHub](https://github.com/abbat/dyapp/releases/tag/v0.0.1). Пакет и архив
+предназначены для x86-64. В каталоге загрузок укажите имя выбранного файла в
+`file` и выполните обе проверки перед установкой. Первая должна вывести `OK`
+для этого файла. Вторая использует GitHub CLI и проверяет, каким процессом сборки
+и из какого тега получен файл.
+
+```sh
+file=dyapp_0.0.1_amd64.deb
+# Для архива: file=dyapp-0.0.1-x86_64-linux-gnu.tar.gz
+awk -v file="$file" '$2 == file { print; count++ } END { exit (count != 1) }' SHA256SUMS > "$file.sha256" &&
+    sha256sum --strict -c "$file.sha256" &&
+    gh attestation verify "$file" --repo abbat/dyapp \
+        --signer-workflow abbat/dyapp/.github/workflows/release.yml \
+        --source-ref refs/tags/v0.0.1
+```
 
 ## Установка пакета
 
 ```sh
-sudo apt install ./dyapp_<version>_<arch>.deb
+sudo apt install ./dyapp_0.0.1_amd64.deb
 ```
 
 `apt` ставит зависимости: WebKitGTK 4.1 (`libwebkit2gtk-4.1-0`) и GTK 3. Пакет устанавливает
@@ -261,8 +276,8 @@ AppStream (`/usr/share/metainfo/io.github.abbat.dyapp.metainfo.xml`). Назва
 Ubuntu: `sudo apt install libwebkit2gtk-4.1-0 libayatana-appindicator3-1`), затем:
 
 ```sh
-tar -xzf dyapp-<version>-<machine>-linux-gnu.tar.gz
-./dyapp-<version>-<machine>-linux-gnu/dyapp
+tar -xzf dyapp-0.0.1-x86_64-linux-gnu.tar.gz
+./dyapp-0.0.1-x86_64-linux-gnu/dyapp
 ```
 
 Для пункта меню скопируйте `dyapp` в `~/.local/bin/`, `dyapp.desktop` в

@@ -251,14 +251,28 @@ Both are built in Debian 12, so they run on Debian 12 and newer systems with gli
 The release workflow also extracts and launches the built tarball on Ubuntu 24.04 before
 publishing a tag.
 
-The tagged release workflow is configured to publish both Linux client files with
-`SHA256SUMS` and build provenance. The v0.0.1 downloads are not available until that
-tag is released.
+## Download and verify
+
+When v0.0.1 is published, download the Debian package or tarball and `SHA256SUMS`
+from the same [GitHub release](https://github.com/abbat/dyapp/releases/tag/v0.0.1).
+The release packages are for x86-64. In the download directory, set `file` to the
+one you chose and run both checks before installing. The first must print `OK` for
+that file. The second requires GitHub CLI and verifies the build workflow and tag.
+
+```sh
+file=dyapp_0.0.1_amd64.deb
+# For the tarball: file=dyapp-0.0.1-x86_64-linux-gnu.tar.gz
+awk -v file="$file" '$2 == file { print; count++ } END { exit (count != 1) }' SHA256SUMS > "$file.sha256" &&
+    sha256sum --strict -c "$file.sha256" &&
+    gh attestation verify "$file" --repo abbat/dyapp \
+        --signer-workflow abbat/dyapp/.github/workflows/release.yml \
+        --source-ref refs/tags/v0.0.1
+```
 
 ## Install the package
 
 ```sh
-sudo apt install ./dyapp_<version>_<arch>.deb
+sudo apt install ./dyapp_0.0.1_amd64.deb
 ```
 
 `apt` pulls the dependencies: WebKitGTK 4.1 (`libwebkit2gtk-4.1-0`) and GTK 3. The package installs
@@ -273,8 +287,8 @@ The tarball holds `dyapp`, `dyapp.desktop`, `dyapp.png` and `LICENSE`. Install t
 (Debian and Ubuntu: `sudo apt install libwebkit2gtk-4.1-0 libayatana-appindicator3-1`), then:
 
 ```sh
-tar -xzf dyapp-<version>-<machine>-linux-gnu.tar.gz
-./dyapp-<version>-<machine>-linux-gnu/dyapp
+tar -xzf dyapp-0.0.1-x86_64-linux-gnu.tar.gz
+./dyapp-0.0.1-x86_64-linux-gnu/dyapp
 ```
 
 For a menu entry, copy `dyapp` to `~/.local/bin/`, `dyapp.desktop` to
