@@ -316,5 +316,9 @@ tar -xzf dyapp-0.0.1-x86_64-linux-gnu.tar.gz
 ./dyapp-0.0.1-x86_64-linux-gnu/dyapp
 ```
 
-Для пункта меню скопируйте `dyapp` в `~/.local/bin/`, `dyapp.desktop` в
-`~/.local/share/applications/` и `dyapp.png` в `~/.local/share/icons/hicolor/32x32/apps/`.
+Чтобы приложение появилось в меню, скопируйте `dyapp` в `~/.local/bin/`,
+`dyapp.desktop` в `~/.local/share/applications/`, а `dyapp.png` в
+`~/.local/share/icons/hicolor/32x32/apps/`. В пункте меню указано `Exec=dyapp`,
+поэтому в `PATH` графического сеанса должен быть каталог `~/.local/bin`. Если
+приложение не запускается из меню, укажите абсолютный путь к `dyapp` в строке
+`Exec=` скопированного файла `dyapp.desktop`.

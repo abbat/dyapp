@@ -304,3 +304,6 @@ tar -xzf dyapp-0.0.1-x86_64-linux-gnu.tar.gz
 
 For a menu entry, copy `dyapp` to `~/.local/bin/`, `dyapp.desktop` to
 `~/.local/share/applications/` and `dyapp.png` to `~/.local/share/icons/hicolor/32x32/apps/`.
+The menu entry uses `Exec=dyapp`, so the desktop session must have `~/.local/bin`
+in its `PATH`. If the menu entry cannot find the executable, use its absolute path
+in the `Exec=` line of your copied `dyapp.desktop`.
