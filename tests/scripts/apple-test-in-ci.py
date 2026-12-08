@@ -18,6 +18,10 @@ import sys
 import threading
 import time
 
+from apple_simulator_bundle import (
+    install_simulator_app,
+    verify_sticker_fixture_bundle,
+)
 from apple_test_logs import (
     keep_launch_failure_log,
     keep_log,
@@ -745,6 +749,8 @@ def prepare_ios(
             ],
             reports / "simulator-build.log",
         )
+        if os.environ.get("DYAPP_IOS_UI_FIXTURES") == "1":
+            verify_sticker_fixture_bundle(products)
         build_local_node(reports)
         shutil.copy2("build/debug/dyappd", products)
         return None
@@ -783,17 +789,6 @@ def configure_simulator_languages(simulator: str, reports: Path) -> None:
         raise RuntimeError(
             f"Simulator preferred languages did not persist: {languages}"
         )
-
-
-def install_simulator_app(
-    products: Path, reports: Path, simulator: str
-) -> None:
-    (app,) = products.glob("*-iphonesimulator/DYApp.app")
-    run(
-        ["xcrun", "simctl", "install", simulator, str(app)],
-        reports / "warm-install.log",
-        timeout=180,
-    )
 
 
 def main() -> None:

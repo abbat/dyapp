@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import plistlib
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import TextIO
@@ -23,6 +24,24 @@ SPEC.loader.exec_module(APPLE)
 
 
 class IosEvidence(unittest.TestCase):
+    def test_built_sticker_fixture_requires_boolean_file_sharing(self) -> None:
+        with TemporaryDirectory() as directory:
+            products = Path(directory)
+            app = products / "Debug-iphonesimulator" / "DYApp.app"
+            app.mkdir(parents=True)
+            plist = app / "Info.plist"
+            metadata = {
+                "UIFileSharingEnabled": True,
+                "LSSupportsOpeningDocumentsInPlace": True,
+            }
+            plist.write_bytes(plistlib.dumps(metadata))
+            APPLE.verify_sticker_fixture_bundle(products)
+            for key in metadata:
+                with self.subTest(key=key):
+                    plist.write_bytes(plistlib.dumps({**metadata, key: "YES"}))
+                    with self.assertRaisesRegex(RuntimeError, key):
+                        APPLE.verify_sticker_fixture_bundle(products)
+
     def test_localized_geometry_requires_the_expected_locale(self) -> None:
         receipt = (
             b"element=(0, 0, 20, 20) viewport=(0, 0, 30, 30) "
