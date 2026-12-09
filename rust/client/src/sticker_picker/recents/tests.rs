@@ -77,6 +77,14 @@ fn filtering_preserves_cursor_offsets_over_original_records() {
     assert_eq!(last.entries.len(), 1);
     assert_eq!(last.entries[0].sticker.index, 8);
     assert_eq!(last.next, None);
+
+    let end = resolve(&recent, recent.len(), load, || false).unwrap();
+    assert!(end.entries.is_empty());
+    assert_eq!(end.next, None);
+    assert!(matches!(
+        resolve(&recent, recent.len() + 1, load, || false),
+        Err(Error::Picker(super::super::Error::InvalidIndex))
+    ));
 }
 
 #[test]
