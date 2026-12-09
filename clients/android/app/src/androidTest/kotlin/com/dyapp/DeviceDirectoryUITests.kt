@@ -113,6 +113,8 @@ class DeviceDirectoryUITests {
             compose.onNodeWithTag("collection-refresh").performScrollTo().performClick()
             compose.awaitNode(status and hasText(text(R.string.devices_read_empty)))
                 .assertTextEquals(text(R.string.devices_read_empty))
+            compose.awaitNode(hasTestTag("collection-refresh") and isEnabled())
+                .assertTextEquals(text(R.string.collection_refresh))
             compose.onNodeWithTag("devices-completion").assertDoesNotExist()
             assertEquals(0, fixture.writeCount.get())
         } finally {
