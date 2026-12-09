@@ -136,16 +136,14 @@
         private func captureInvalidAddress(
             _ app: XCUIApplication, language: String, locale: String
         ) {
-            let editor = app.textViews["network-bootstrap"]
-            revealEditable(editor, in: app, above: true)
-            guard ready(editor) else { return }
-            editor.tap()
-            typeSlowly("not-an-address", into: editor)
-            let check = reveal(app.buttons["network-check"], in: app)
+            guard enterBootstrapRows("not-an-address", in: app, above: true) else { return }
+            let check = reveal(app.buttons["network-check"], in: app, fullyVisible: true)
             guard ready(check) else { return }
             check.tap()
+            guard waitForFailedNetworkCheck(in: app, language: language) else { return }
             let result = app.descendants(matching: .any)["network-row-0"]
-            guard result.waitForExistence(timeout: 10) else {
+            reveal(result, in: app, fullyVisible: true, readOnly: true)
+            guard result.exists else {
                 XCTFail("Invalid address result did not appear")
                 return
             }
@@ -156,7 +154,6 @@
                 : "Invalid address"
             XCTAssertTrue(result.label.contains("not-an-address"), result.label)
             XCTAssertTrue(result.label.contains(expected), result.label)
-            reveal(result, in: app, fullyVisible: true)
             capture(
                 "network-invalid-address-\(language)", control: result, app: app, locale: locale)
             let next = app.buttons["network-continue"]

@@ -307,21 +307,17 @@ extension LaunchTests {
                         predicate: NSPredicate(format: "enabled == true"), object: save
                     )
                 ], timeout: 10), .completed)
-        let rows = app.textViews["network-bootstrap"]
-        rows.tap()
-        typeSlowly(
-            "not-an-address\n127.0.0.1:33446\n127.0.0.1:33446\n127.0.0.1:33445/bad", into: rows)
-        reveal(app.buttons["network-check"], in: app).tap()
-        let status = app.staticTexts["network-check-status"]
-        let completed = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "label BEGINSWITH %@", "No compatible node answered."),
-            object: status)
-        XCTAssertEqual(XCTWaiter.wait(for: [completed], timeout: 30), .completed, status.label)
+        let addresses = "not-an-address\n127.0.0.1:33446\n127.0.0.1:33446\n127.0.0.1:33445/bad"
+        guard enterBootstrapRows(addresses, in: app) else { return }
+        let check = reveal(app.buttons["network-check"], in: app, fullyVisible: true)
+        guard ready(check) else { return }
+        check.tap()
+        guard waitForFailedNetworkCheck(in: app) else { return }
         let expected = ["Invalid address", "Unreachable", "Duplicate address", "Invalid peer ID"]
         for (index, word) in expected.enumerated() {
             let result = app.descendants(matching: .any)["network-row-\(index)"]
-            XCTAssertTrue(reveal(result, in: app, timeout: 15).exists)
-            XCTAssertTrue(result.label.contains(word), result.label)
+            reveal(result, in: app, timeout: 15, fullyVisible: true, readOnly: true)
+            XCTAssertTrue(result.exists && result.label.contains(word), result.debugDescription)
         }
         XCTAssertFalse(reveal(app.buttons["network-continue"], in: app).isEnabled)
         app.terminate()

@@ -3092,7 +3092,8 @@ relaunch. When a SwiftUI switch exposes a nested native control, the UI test tap
 for the exposed value to change.
 The form reveal helper starts a fresh deadline after XCUITest completes a drag and confirms
 that the viewport, its contents or the target moved. A repeated layout still fails the reveal.
-The shared iOS loopback setup waits for the check response and keyboard dismissal. It reveals
+iOS bootstrap editor tests wait for keyboard focus and the exact entered address list before
+starting a check. The shared loopback setup waits for the check response and keyboard dismissal. It reveals
 Continue and taps the measured center of the enabled row inside the current viewport, avoiding
 XCTest activation-point resolution for the newly materialized SwiftUI row.
 The iOS matched-chat fixture waits for the conversation to open before beginning the peer

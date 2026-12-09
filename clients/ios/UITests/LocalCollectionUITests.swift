@@ -108,23 +108,29 @@ func connectLocalNode(_ app: XCUIApplication) {
 }
 
 @MainActor
-func connectLoopbackEditor(_ app: XCUIApplication) {
-    let rows = revealEditable(app.textViews["network-bootstrap"], in: app)
+func enterBootstrapRows(_ text: String, in app: XCUIApplication, above: Bool = false) -> Bool {
+    let rows = revealEditable(app.textViews["network-bootstrap"], in: app, above: above)
+    guard ready(rows) else { return false }
     rows.tap()
     let focused = XCTNSPredicateExpectation(
         predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: rows)
     guard XCTWaiter.wait(for: [focused], timeout: 15) == .completed else {
         XCTFail("Bootstrap editor did not receive focus: \(app.debugDescription)")
-        return
+        return false
     }
-    let seed = "127.0.0.1:33445"
-    typeSlowly(seed, into: rows)
+    typeSlowly(text, into: rows)
     let entered = XCTNSPredicateExpectation(
-        predicate: NSPredicate(format: "value == %@", seed), object: rows)
+        predicate: NSPredicate(format: "value == %@", text), object: rows)
     guard XCTWaiter.wait(for: [entered], timeout: 15) == .completed else {
-        XCTFail("The native editor did not contain the full seed: \(app.debugDescription)")
-        return
+        XCTFail("The native editor did not contain the requested rows: \(app.debugDescription)")
+        return false
     }
+    return true
+}
+
+@MainActor
+func connectLoopbackEditor(_ app: XCUIApplication) {
+    guard enterBootstrapRows("127.0.0.1:33445", in: app) else { return }
     let check = reveal(app.buttons["network-check"], in: app, fullyVisible: true)
     guard ready(check) else { return }
     check.tap()
@@ -158,6 +164,27 @@ private func tapNetworkContinue(in app: XCUIApplication) {
     ).tap()
 }
 
+private func noCompatibleNodeMessage(language: String) -> String {
+    if language == "ru" {
+        return "\u{41d}\u{435} \u{443}\u{434}\u{430}\u{43b}\u{43e}\u{441}\u{44c} "
+            + "\u{43f}\u{43e}\u{434}\u{43a}\u{43b}\u{44e}\u{447}\u{438}\u{442}\u{44c}\u{441}\u{44f} \u{43f}\u{43e} "
+            + "\u{44d}\u{442}\u{438}\u{43c} \u{430}\u{434}\u{440}\u{435}\u{441}\u{430}\u{43c}."
+    }
+    return "The check couldn\u{2019}t connect using these addresses."
+}
+
+@MainActor
+func waitForFailedNetworkCheck(in app: XCUIApplication, language: String = "en") -> Bool {
+    let status = reveal(app.staticTexts["network-check-status"], in: app, readOnly: true)
+    let completed = XCTNSPredicateExpectation(
+        predicate: NSPredicate(
+            format: "label BEGINSWITH %@", noCompatibleNodeMessage(language: language)),
+        object: status)
+    let result = XCTWaiter.wait(for: [completed], timeout: 30)
+    XCTAssertEqual(result, .completed, status.debugDescription)
+    return result == .completed
+}
+
 @MainActor
 private func waitForLoopbackAnswer(
     _ app: XCUIApplication, status: XCUIElement, check: XCUIElement
@@ -166,10 +193,8 @@ private func waitForLoopbackAnswer(
         app.launchArguments.contains("(ru)")
         ? "\u{421}\u{43E}\u{432}\u{43C}\u{435}\u{441}\u{442}\u{438}\u{43C}\u{44B}\u{439} \u{443}\u{437}\u{435}\u{43B} \u{43E}\u{442}\u{432}\u{435}\u{442}\u{438}\u{43B}."
         : "A compatible node answered."
-    let unanswered =
-        app.launchArguments.contains("(ru)")
-        ? "\u{41D}\u{438} \u{43E}\u{434}\u{438}\u{43D} \u{441}\u{43E}\u{432}\u{43C}\u{435}\u{441}\u{442}\u{438}\u{43C}\u{44B}\u{439} \u{443}\u{437}\u{435}\u{43B} \u{43D}\u{435} \u{43E}\u{442}\u{432}\u{435}\u{442}\u{438}\u{43B}."
-        : "No compatible node answered."
+    let unanswered = noCompatibleNodeMessage(
+        language: app.launchArguments.contains("(ru)") ? "ru" : "en")
     let deadline = Date().addingTimeInterval(30)
     for _ in 0..<6 {
         let remaining = deadline.timeIntervalSinceNow
