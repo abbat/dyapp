@@ -382,6 +382,8 @@ commit as the input or guard. Separate multiple same-kind guard references with 
 target or behavioral test for a new parser. The scanner recognizes the documented decoder families;
 it is not a semantic data-flow analysis of every possible Rust input.
 
+Desktop network commands cap a webview-requested wait at 15 seconds, the longest wait the UI
+requests. This bounds how long a single connection attempt or network check can wait for a reply.
 The inventory checker tracks callers of the bounded desktop shell settings reader. Node, window
 and tray JSON each have a 64 KiB read limit before decoding. The file-backed identity-key loader
 accepts exactly 32 bytes from a regular file and requires private permissions on Unix.

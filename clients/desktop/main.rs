@@ -2,7 +2,6 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::Duration;
 
 use dyapp_identity::Identity;
 use network::{Draft, NetworkState};
@@ -376,13 +375,9 @@ async fn check_connection(
 ) -> Result<Vec<HashMap<&'static str, String>>, String> {
     let lease = state.lease()?;
     let dir = lease.active().1.clone();
-    network::check(
-        &checks,
-        dir,
-        draft,
-        Duration::from_millis(wait_ms.into()),
-        || lease.transitioning().map_err(|error| format!("{error:?}")),
-    )
+    network::check(&checks, dir, draft, network::ipc_wait(wait_ms), || {
+        lease.transitioning().map_err(|error| format!("{error:?}"))
+    })
     .await
 }
 
@@ -403,7 +398,7 @@ async fn connect_network(
 ) -> Result<bool, String> {
     let lease = state.lease()?;
     let dir = lease.active().1.clone();
-    network::connect(&dir, Duration::from_millis(wait_ms.into())).await
+    network::connect(&dir, network::ipc_wait(wait_ms)).await
 }
 
 #[tauri::command]

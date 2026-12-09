@@ -53,6 +53,11 @@ impl From<Network> for Draft {
     }
 }
 
+pub(crate) fn ipc_wait(wait_ms: u32) -> Duration {
+    // The desktop UI requests at most 15 seconds for each network check.
+    Duration::from_millis(u64::from(wait_ms.min(15_000)))
+}
+
 /// The page's view of one row: `status` names the variant, the UI words it.
 #[expect(unreachable_pub, reason = "Retained module API visibility")]
 pub fn describe(row: Row) -> HashMap<&'static str, String> {
@@ -140,6 +145,15 @@ pub fn activate(state: &NetworkState, dir: &Path) -> Result<Draft, String> {
 mod tests {
     use super::*;
     use std::net::TcpListener;
+
+    #[test]
+    fn ipc_wait_preserves_shorter_requests_and_caps_the_deadline() {
+        assert_eq!(ipc_wait(0), Duration::ZERO);
+        assert_eq!(ipc_wait(14_999), Duration::from_millis(14_999));
+        assert_eq!(ipc_wait(15_000), Duration::from_secs(15));
+        assert_eq!(ipc_wait(15_001), Duration::from_secs(15));
+        assert_eq!(ipc_wait(u32::MAX), Duration::from_secs(15));
+    }
 
     fn temp_dir(tag: &str) -> PathBuf {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR"))

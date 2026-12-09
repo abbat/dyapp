@@ -161,10 +161,10 @@ tauri,clients/desktop/main.rs#chats::profile_view_list::received_profile_views,a
 tauri,clients/desktop/main.rs#chats::send_photo::send_chat_photo,test,clients/desktop/photo_prepare.rs#a_raw_body_needs_its_size_headers
 tauri,clients/desktop/main.rs#chats::share::share_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::share::shared_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#check_connection,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#check_connection,test,clients/desktop/network.rs#ipc_wait_preserves_shorter_requests_and_caps_the_deadline
 tauri,clients/desktop/main.rs#clipboard::clear_safety_clipboard,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#clipboard::copy_safety_number,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#connect_network,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#connect_network,test,clients/desktop/network.rs#ipc_wait_preserves_shorter_requests_and_caps_the_deadline
 tauri,clients/desktop/main.rs#contact_notes::contact_note,test,clients/desktop/contact_notes.rs#offline_notes_are_private_bounded_and_identity_scoped
 tauri,clients/desktop/main.rs#contact_notes::set_contact_note,test,clients/desktop/contact_notes.rs#offline_notes_are_private_bounded_and_identity_scoped
 tauri,clients/desktop/main.rs#create_identity,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
@@ -186,7 +186,7 @@ tauri,clients/desktop/main.rs#link_review::prepare_link_review,allow-list,client
 tauri,clients/desktop/main.rs#link_review::preview_link_review,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#link_review::resume_link_review,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#list_identities,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#load_network,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#load_network,test,clients/desktop/network.rs#failed_checks_keep_drafts_without_allowing_activation
 tauri,clients/desktop/main.rs#load_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#locale_options,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#node_usage_commands::apply_node,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
