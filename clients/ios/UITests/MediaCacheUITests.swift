@@ -90,7 +90,8 @@ extension ChatsUITests {
 
     func testMediaCacheBudgetAndClearInEnglish() {
         assertMediaCacheSettings(
-            language: "en", locale: "en_US", cancel: "Cancel", confirm: "Apply change"
+            language: "en", locale: "en_US", cancel: "Cancel", confirm: "Apply change",
+            clear: "Clear cached originals"
         )
     }
 
@@ -98,12 +99,15 @@ extension ChatsUITests {
         assertMediaCacheSettings(
             language: "ru", locale: "ru_RU",
             cancel: "\u{41e}\u{442}\u{43c}\u{435}\u{43d}\u{430}",
-            confirm: "\u{41f}\u{440}\u{438}\u{43c}\u{435}\u{43d}\u{438}\u{442}\u{44c}"
+            confirm: "\u{41f}\u{440}\u{438}\u{43c}\u{435}\u{43d}\u{438}\u{442}\u{44c}",
+            clear: "\u{41e}\u{447}\u{438}\u{441}\u{442}\u{438}\u{442}\u{44c} "
+                + "\u{43a}\u{44d}\u{448} "
+                + "\u{43e}\u{440}\u{438}\u{433}\u{438}\u{43d}\u{430}\u{43b}\u{43e}\u{432}"
         )
     }
 
     private func assertMediaCacheSettings(
-        language: String, locale: String, cancel: String, confirm: String
+        language: String, locale: String, cancel: String, confirm: String, clear: String
     ) {
         let app = XCUIApplication()
         app.launchArguments = [
@@ -139,7 +143,7 @@ extension ChatsUITests {
         save.tap()
         checkBudgetSaved(app, target: target, confirm: confirm)
 
-        checkClear(app, cancel: cancel, confirm: confirm) { control in
+        checkClear(app, cancel: cancel, confirm: clear) { control in
             captureCacheState(
                 "media-cache-confirmation-\(language)", app: app, control: control,
                 locale: locale, textSize: textSize)

@@ -77,6 +77,7 @@ addresses and confirms the active connection is unchanged. When Android has no a
 the status points to the address field and Check and connect. A network or Peer ID mismatch
 points to the address rows. Desktop forwarding and profile sharing
 use the same destination picker, which offers a retry or starting a chat if no destination appears.
+The iOS cache-clear confirmation names the action **Clear cached originals**.
 A QR image with no readable code points to another image or manual number comparison. On Desktop,
 opening failures name the accepted PNG and JPEG formats, and size refusals name both file size
 and pixel count limits.

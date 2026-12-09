@@ -117,6 +117,11 @@ struct MediaCacheSettings: View {
         let edit: ChatMediaCacheEdit
         let context: ChatFeed.Context
 
+        var confirmationLabel: LocalizedStringKey {
+            if case .clear = edit { return "cache.clear" }
+            return "cache.confirm"
+        }
+
         @MainActor
         func admittedContext(in feed: ChatFeed) -> ChatFeed.Context? {
             feed.isCurrent(context) ? context : nil
@@ -151,7 +156,7 @@ struct MediaCacheSettings: View {
             if settings == nil && !failed { await load() }
         }
         .alert("cache.confirm.title", isPresented: confirming, presenting: pending) { request in
-            Button("cache.confirm", role: .destructive) {
+            Button(request.confirmationLabel, role: .destructive) {
                 if let context = request.admittedContext(in: feed) {
                     change(request.edit, confirmed: true, context: context)
                 }
