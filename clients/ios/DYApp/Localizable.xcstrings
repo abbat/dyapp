@@ -4673,6 +4673,22 @@
         }
       }
     },
+    "privacy.views.preferenceFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not confirm whether your profile views are shared. Reopen Privacy to check the saved setting."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось проверить, видят ли другие люди ваши просмотры профилей. Заново откройте настройки приватности, чтобы проверить сохранённый выбор."
+          }
+        }
+      }
+    },
     "privacy.views.received.hint": {
       "localizations": {
         "en": {

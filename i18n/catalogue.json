@@ -409,6 +409,7 @@
     "apple.notice.blockedIos": {"arguments": {}, "bindings": {"apple": {"notice.blockedIos": {}}}, "context": "Platform wording/context: apple:notice.blockedIos"},
     "apple.notice.hint": {"arguments": {}, "bindings": {"apple": {"notice.hint": {}}}, "context": "Platform wording/context: apple:notice.hint"},
     "apple.notice.hintIos": {"arguments": {}, "bindings": {"apple": {"notice.hintIos": {}}}, "context": "Platform wording/context: apple:notice.hintIos"},
+    "apple.privacy.viewsPreferenceFailed": {"arguments": {}, "bindings": {"apple": {"privacy.views.preferenceFailed": {}}}, "context": "Failure to read or save the profile view sharing preference"},
     "apple.profile.ageUnknown": {"arguments": {}, "bindings": {"apple": {"profile.ageUnknown": {}}}, "context": "Platform wording/context: apple:profile.ageUnknown"},
     "apple.profile.birthDay": {"arguments": {}, "bindings": {"apple": {"profile.birthDay": {}}}, "context": "Platform wording/context: apple:profile.birthDay"},
     "apple.profile.birthMonth": {"arguments": {}, "bindings": {"apple": {"profile.birthMonth": {}}}, "context": "Platform wording/context: apple:profile.birthMonth"},

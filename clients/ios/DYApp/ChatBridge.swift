@@ -71,7 +71,7 @@ enum ChatPrivacyPreference: Sendable {
     var failure: String {
         switch self {
         case .views:
-            "privacy.views.failed"
+            "privacy.views.preferenceFailed"
 
         case .receipts:
             "receipts.failed"
