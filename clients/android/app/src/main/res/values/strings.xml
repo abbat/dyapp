@@ -754,7 +754,7 @@
     <string name="sticker_pack_missing">"The saved pack does not contain this sticker. Check saved packs."</string>
     <string name="sticker_pack_new">"Pack “%1$s” is not saved."</string>
     <string name="sticker_pack_quota">"Saved-pack storage is full. Manage saved packs before retrying."</string>
-    <string name="sticker_pack_read_failed">"Current status is unknown. Refresh before changing the request."</string>
+    <string name="sticker_pack_read_failed">"Could not confirm the sticker pack status. Select “Refresh status”."</string>
     <string name="sticker_pack_refresh">"Refresh status"</string>
     <string name="sticker_pack_request">"Add pack"</string>
     <string name="sticker_pack_retry">"Retry saving"</string>

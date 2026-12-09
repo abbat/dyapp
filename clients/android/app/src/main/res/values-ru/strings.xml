@@ -754,7 +754,7 @@
     <string name="sticker_pack_missing">"В сохранённом наборе нет этого стикера. Проверьте сохранённые наборы."</string>
     <string name="sticker_pack_new">"Набор «%1$s» не сохранён."</string>
     <string name="sticker_pack_quota">"Хранилище наборов заполнено. Проверьте сохранённые наборы перед повтором."</string>
-    <string name="sticker_pack_read_failed">"Текущий статус неизвестен. Обновите его перед изменением запроса."</string>
+    <string name="sticker_pack_read_failed">"Не удалось подтвердить статус набора стикеров. Нажмите «Обновить статус»."</string>
     <string name="sticker_pack_refresh">"Обновить статус"</string>
     <string name="sticker_pack_request">"Добавить набор"</string>
     <string name="sticker_pack_retry">"Повторить сохранение"</string>

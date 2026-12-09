@@ -323,7 +323,7 @@
   "photos.byNetwork": "Unless the network is metered or unknown",
   "photos.cache.clear": "Clear cache…",
   "photos.cache.clearWarning": "All locally kept photo originals will be erased. Chat history and saved sticker packs stay. Originals may no longer be available from the nodes after 7 days.",
-  "photos.cache.failed": "Cache operation failed. Refresh before changing or clearing it.",
+  "photos.cache.failed": "Could not confirm the media cache status. Select “Refresh cache usage” before making changes.",
   "photos.cache.invalid": "Enter {min}–{max} MiB, resolving to a whole number of bytes.",
   "photos.cache.limit": "Cache budget (MiB, 1–10240)",
   "photos.cache.loading": "Reading cache settings…",
