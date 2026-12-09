@@ -9318,13 +9318,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The app couldn’t finish the checks before removal. Your identity is still on this device."
+            "value": "Couldn’t finish the checks before removal. Your identity is still on this device. Tap Retry to run the checks again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось выполнить проверку перед удалением. Идентичность осталась на устройстве."
+            "value": "Не удалось выполнить проверку перед удалением. Идентичность осталась на устройстве. Нажмите «Повторить», чтобы запустить проверку снова."
           }
         }
       }

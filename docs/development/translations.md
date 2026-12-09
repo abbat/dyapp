@@ -79,6 +79,8 @@ On Desktop, a retryable original-photo download failure names the Download origi
 If the original is gone or cannot be opened, the message suggests using another copy if available.
 Desktop, Android and Apple use the same search empty-state heading and suggest changing a filter.
 The heading describes the verified sample.
+On Apple, a failed identity removal check tells the user that the identity is still on the device
+and names the Retry action that reruns the checks.
 When the desktop session has no system tray, Settings explains that the main window is still available.
 A failed manual load uses the retry message. An iOS unit test checks the message selection from
 the typed result without fetching media. The open pack has a separate action that names its
