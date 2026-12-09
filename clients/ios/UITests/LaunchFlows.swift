@@ -233,21 +233,26 @@ extension LaunchTests {
                         predicate: NSPredicate(format: "enabled == true"), object: save
                     )
                 ], timeout: 10), .completed)
-        let rows = app.textViews["network-bootstrap"]
-        rows.tap()
-        typeSlowly("not-an-address", into: rows)
-        reveal(app.buttons["network-check"], in: app).tap()
-        // The rows below the check exist once it ends. A drag after the keyboard closes sends
-        // the form back to the top, out of the lazy rows, so read them without reveal.
+        guard enterBootstrapRows("not-an-address", in: app) else { return }
+        let check = reveal(app.buttons["network-check"], in: app, fullyVisible: true)
+        guard ready(check) else { return }
+        check.tap()
+        guard waitForFailedNetworkCheck(in: app) else { return }
         let result = app.descendants(matching: .any)["network-row-0"]
-        XCTAssertTrue(result.waitForExistence(timeout: 10))
-        XCTAssertTrue(result.label.contains("Invalid address"), result.label)
-        XCTAssertTrue(app.buttons["network-continue"].waitForExistence(timeout: 10))
-        XCTAssertFalse(app.buttons["network-continue"].isEnabled)
-        let retry = app.buttons["network-check"]
+        reveal(result, in: app, fullyVisible: true, readOnly: true)
+        XCTAssertTrue(
+            result.exists && result.label.contains("Invalid address"), result.debugDescription)
+        let next = reveal(
+            app.buttons["network-continue"], in: app, fullyVisible: true, readOnly: true)
+        XCTAssertTrue(next.exists && !next.isEnabled, next.debugDescription)
+        let retry = reveal(check, in: app, above: true, fullyVisible: true)
+        guard ready(retry) else { return }
         XCTAssertEqual(retry.label, "Retry connection")
         retry.tap()
-        XCTAssertTrue(result.waitForExistence(timeout: 10))
+        guard waitForFailedNetworkCheck(in: app) else { return }
+        reveal(result, in: app, fullyVisible: true, readOnly: true)
+        XCTAssertTrue(
+            result.exists && result.label.contains("Invalid address"), result.debugDescription)
         app.terminate()
     }
 
