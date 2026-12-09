@@ -205,13 +205,16 @@ private func setSwitch(
             XCTNSPredicateExpectation(
                 predicate: NSPredicate(format: "value == %@", value), object: toggle)
         ], timeout: 10)
-    XCTAssertEqual(
-        result, .completed,
-        "Switch \(toggle.identifier) did not reach \(value); "
-            + "row=\(String(describing: toggle.value)), "
-            + "control=\(String(describing: control.value)), tap=\(String(describing: tapPoint))"
-    )
-    return result == .completed
+    guard result == .completed else {
+        failControl(
+            control, in: app,
+            "Switch \(toggle.identifier) did not reach \(value); "
+                + "row=\(String(describing: toggle.value)), "
+                + "control=\(String(describing: control.value)), tap=\(String(describing: tapPoint))"
+        )
+        return false
+    }
+    return true
 }
 
 @MainActor
