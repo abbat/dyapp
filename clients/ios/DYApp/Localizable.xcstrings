@@ -4438,13 +4438,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The activity setting could not be confirmed. Read it again before changing it."
+            "value": "Could not confirm who can see your recent activity. Choose Check again before changing the setting."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось подтвердить настройку активности. Прочитайте её снова перед изменением."
+            "value": "Не удалось проверить, кто видит вашу недавнюю активность. Перед изменением нажмите «Проверить ещё раз»."
           }
         }
       }
@@ -4502,13 +4502,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Read activity setting again"
+            "value": "Check again"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Прочитать настройку активности снова"
+            "value": "Проверить ещё раз"
           }
         }
       }
@@ -4534,13 +4534,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The setting could not be confirmed. Read it again before changing it."
+            "value": "Could not confirm the saved setting. Choose Check again before changing it."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось подтвердить настройку. Прочитайте её снова перед изменением."
+            "value": "Не удалось проверить сохранённую настройку. Перед изменением нажмите «Проверить ещё раз»."
           }
         }
       }
@@ -4550,13 +4550,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Read setting again"
+            "value": "Check again"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Прочитать настройку снова"
+            "value": "Проверить ещё раз"
           }
         }
       }
