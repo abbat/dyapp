@@ -47,6 +47,7 @@
     "android.clear.text": {"arguments": {}, "bindings": {"android": {"clear_text": {}}}, "context": "Platform wording/context: android:clear_text"},
     "android.collection.count": {"arguments": {"count": "integer", "total": "integer"}, "bindings": {"android": {"collection_count": {"count": "%1$d", "total": "%2$d"}}, "apple": {"settings.collection.count": {"count": "%1$d", "total": "%2$d"}}}, "context": "Platform wording/context: android:collection_count"},
     "android.collection.entry.id": {"arguments": {}, "bindings": {"android": {"collection_entry_id": {}}}, "context": "Platform wording/context: android:collection_entry_id"},
+    "android.collection.identities.failed": {"arguments": {}, "bindings": {"android": {"identity_list_read_failed": {}}}, "context": "Android Settings identity inventory failure with a refresh button"},
     "android.collection.no.results": {"arguments": {}, "bindings": {"android": {"collection_no_results": {}}}, "context": "Platform wording/context: android:collection_no_results"},
     "android.collection.page": {"arguments": {"page": "integer", "pages": "integer"}, "bindings": {"android": {"collection_page": {"page": "%1$d", "pages": "%2$d"}}, "apple": {"settings.collection.page": {"page": "%1$d", "pages": "%2$d"}}}, "context": "Platform wording/context: android:collection_page"},
     "android.collection.peer.id": {"arguments": {}, "bindings": {"android": {"collection_peer_id": {}}}, "context": "Platform wording/context: android:collection_peer_id"},

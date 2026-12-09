@@ -40,6 +40,7 @@
   "android.clear.text": "Messages and their kept originals will be removed from this device only. The other person keeps their copy.",
   "android.collection.count": "Shown by search: {count} of {total}",
   "android.collection.entry.id": "Local entry ID",
+  "android.collection.identities.failed": "Could not read the identity list. Tap Refresh list to try again.",
   "android.collection.no.results": "No entries match this search. Try a different query.",
   "android.collection.page": "Page {page} of {pages}",
   "android.collection.peer.id": "Peer ID",

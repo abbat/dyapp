@@ -40,6 +40,7 @@
   "android.clear.text": "Сообщения и сохранённые оригиналы будут удалены только с этого устройства. У собеседника останется его копия.",
   "android.collection.count": "Найдено: {count} из {total}",
   "android.collection.entry.id": "ID локальной записи",
+  "android.collection.identities.failed": "Не удалось прочитать список личностей. Нажмите «Обновить список», чтобы повторить попытку.",
   "android.collection.no.results": "По этому запросу ничего не найдено. Попробуйте изменить запрос.",
   "android.collection.page": "Страница {page} из {pages}",
   "android.collection.peer.id": "Peer ID",

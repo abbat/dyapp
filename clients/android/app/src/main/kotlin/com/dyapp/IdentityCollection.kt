@@ -34,7 +34,7 @@ internal fun IdentityCollection(slots: Slots, active: Opened.Ready, act: (() -> 
     FormCard(Modifier.testTag("settings-identities")) {
         CardTitle(R.string.settings_identities)
         IdentityCollectionRows(state, active, refresh)
-        if (state.failed) Text(stringResource(R.string.storage_error))
+        if (state.failed) Text(stringResource(R.string.identity_list_read_failed))
         Caption(stringResource(R.string.backup_none))
         Button(
             onClick = { if (state.present && !state.busy) act(slots::create) },

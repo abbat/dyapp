@@ -167,6 +167,7 @@
     <string name="favorites_saving">"Saving…"</string>
     <string name="favorites_show">"Show saved profiles"</string>
     <string name="identity_add">"Add identity"</string>
+    <string name="identity_list_read_failed">"Could not read the identity list. Tap Refresh list to try again."</string>
     <string name="identity_persistence_ack">"Continue"</string>
     <string name="identity_persistence_notice">"The identity change completed, but its persistence could not be confirmed. After restarting the app, check which identity is selected."</string>
     <string name="identity_persistence_title">"Result"</string>

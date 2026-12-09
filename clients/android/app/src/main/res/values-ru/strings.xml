@@ -167,6 +167,7 @@
     <string name="favorites_saving">"Сохраняем…"</string>
     <string name="favorites_show">"Показать сохранённые анкеты"</string>
     <string name="identity_add">"Добавить личность"</string>
+    <string name="identity_list_read_failed">"Не удалось прочитать список личностей. Нажмите «Обновить список», чтобы повторить попытку."</string>
     <string name="identity_persistence_ack">"Продолжить"</string>
     <string name="identity_persistence_notice">"Изменение личности выполнено, но не удалось подтвердить его сохранение. После перезапуска приложения проверьте, какая личность выбрана."</string>
     <string name="identity_persistence_title">"Результат"</string>
