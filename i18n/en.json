@@ -717,6 +717,7 @@
   "desktop.remove.confirm": "I understand that this cannot be undone without a backup",
   "desktop.remove.otherCopy": "Another identity on this device holds the same key.",
   "desktop.remove.text": "Its profile is withdrawn from search first. The key is deleted from this computer.",
+  "desktop.remove.readFailed": "The app couldn’t check whether this profile is published. Nothing was removed. Close this dialog and try again.",
   "desktop.remove.title": "Remove an identity",
   "desktop.remove.warning": "Removing deletes the key from this device. Without a backup of the key this Peer ID cannot be restored.",
   "desktop.revoked.ok": "OK",

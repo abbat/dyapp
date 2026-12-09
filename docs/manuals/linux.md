@@ -151,7 +151,8 @@ the open identity. These identity actions live only in Settings, and on the reco
 key that cannot be opened. **Remove this identity…**, in the active identity's row, shows
 the selected Peer ID, storage mode and backup warning, then requires a separate checkbox before
 Remove is enabled. Before removing the last local file key, the dialog tells you how to back up
-the identity folder. Cancel closes the dialog and leaves Settings open without deleting anything.
+the identity folder. If publication status cannot be checked, close the dialog and try again.
+Cancel closes the dialog and leaves Settings open without deleting anything.
 
 **Storage**, in the Node category, shows the identities folder, the open identity's message store
 (`client.db`) and its size, the network-help node store against its disk limit with a bar, and

@@ -724,6 +724,7 @@
     "desktop.remove.confirm": {"arguments": {}, "bindings": {"desktop": {"remove.confirm": {}}}, "context": "Platform wording/context: desktop:remove.confirm"},
     "desktop.remove.otherCopy": {"arguments": {}, "bindings": {"desktop": {"remove.otherCopy": {}}}, "context": "Platform wording/context: desktop:remove.otherCopy"},
     "desktop.remove.text": {"arguments": {}, "bindings": {"desktop": {"remove.text": {}}}, "context": "Platform wording/context: desktop:remove.text"},
+    "desktop.remove.readFailed": {"arguments": {}, "bindings": {"desktop": {"remove.readFailed": {}}}, "context": "Desktop identity removal when publication state cannot be read"},
     "desktop.remove.title": {"arguments": {}, "bindings": {"desktop": {"remove.title": {}}}, "context": "Platform wording/context: desktop:remove.title"},
     "desktop.remove.warning": {"arguments": {}, "bindings": {"desktop": {"remove.warning": {}}}, "context": "Platform wording/context: desktop:remove.warning"},
     "desktop.revoked.ok": {"arguments": {}, "bindings": {"desktop": {"revoked.ok": {}}}, "context": "Platform wording/context: desktop:revoked.ok"},

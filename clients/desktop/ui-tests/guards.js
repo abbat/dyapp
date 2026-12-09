@@ -87,10 +87,26 @@ const checkStaleTray = async () => {
   }
   await appBindings.setTray(null);
 };
+const checkRemovalReadFailure = async (items) => {
+  await appBindings.showRemove((command) =>
+    command === 'list_identities'
+      ? Promise.resolve(items)
+      : Promise.reject(new Error('profile read failed')),
+  );
+  const action = document.getElementById('remove-action');
+  const notice = document.getElementById('remove-read-failed');
+  if (!appBindings.removeDialog.open || notice.hidden || !action.hidden || !action.disabled) {
+    throw new Error('an unreadable profile did not offer cancel-only removal');
+  }
+  const done = closed(appBindings.removeDialog);
+  document.getElementById('remove-cancel').click();
+  await done;
+};
 // Old removal preparation cannot open the dialog after another identity renders.
 const checkStaleRemovePreparation = async () => {
   const readyState = appBindings.current;
   const items = await invokeTest('list_identities');
+  await checkRemovalReadFailure(items);
   let finishList;
   const oldList = appBindings.showRemove(
     () =>
@@ -130,7 +146,9 @@ const checkStaleRemovePreparation = async () => {
   await appBindings.showRemove((command) =>
     Promise.resolve(command === 'list_identities' ? items : null),
   );
-  if (!appBindings.removeDialog.open) throw new Error('current removal dialog did not open');
+  if (!appBindings.removeDialog.open || document.getElementById('remove-action').hidden) {
+    throw new Error('current removal dialog did not offer confirmation');
+  }
   const oldClose = closed(appBindings.removeDialog);
   appBindings.removeDialog.close();
   await appBindings.showRemove((command) =>

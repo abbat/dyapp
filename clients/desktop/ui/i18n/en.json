@@ -528,6 +528,7 @@
   "remove.lastCopy": "This is the only copy of this key on this device.",
   "remove.offline": "Profile withdrawal could not be confirmed. The profile may stay in search until nodes expire it. Another device can keep it published.",
   "remove.otherCopy": "Another identity on this device holds the same key.",
+  "remove.readFailed": "The app couldn’t check whether this profile is published. Nothing was removed. Close this dialog and try again.",
   "remove.text": "Its profile is withdrawn from search first. The key is deleted from this computer.",
   "remove.title": "Remove an identity",
   "remove.warning": "Removing deletes the key from this device. Without a backup of the key this Peer ID cannot be restored.",

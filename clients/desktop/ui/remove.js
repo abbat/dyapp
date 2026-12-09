@@ -45,10 +45,15 @@ const showRemove = async (call = invoke) => {
   domById('remove-backup', HTMLParagraphElement).hidden =
     state.status !== 'ready' || state.mode !== 'file' || copies;
   // A published profile is withdrawn from search before the key goes.
-  const view = state.status === 'ready' ? await call('load_profile').catch(() => null) : null;
+  const view = state.status === 'ready' ? await call('load_profile').catch(() => undefined) : null;
   if (!identityCurrent(generation)) return;
+  const checked = view !== undefined;
   removalState.published = Boolean(view?.published);
   domById('remove-text', HTMLParagraphElement).hidden = !removalState.published;
+  domById('remove-read-failed', HTMLParagraphElement).hidden = checked;
+  domQuery(removeAsk, 'label', HTMLLabelElement).hidden = !checked;
+  removeConfirm.disabled = !checked;
+  removeAction.hidden = !checked;
   removeAsk.hidden = false;
   removeOffline.hidden = true;
   removeConfirm.checked = false;
@@ -77,7 +82,7 @@ for (const id of ['setup-cancel', 'picker-cancel']) {
   );
 }
 removeConfirm.addEventListener('change', () => {
-  removeAction.disabled = !removeConfirm.checked;
+  removeAction.disabled = removeConfirm.disabled || !removeConfirm.checked;
 });
 const removeNow = () => {
   const removed = identityState.current;
