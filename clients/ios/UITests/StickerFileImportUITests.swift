@@ -71,7 +71,7 @@ import XCTest
 
         private func pickStickerFile(_ stem: String, in app: XCUIApplication) -> Bool {
             let importButton = reveal(app.buttons["sticker-import"], in: app, fullyVisible: true)
-            guard ready(importButton) else { return false }
+            guard ready(importButton, stableFrame: true) else { return false }
             importButton.tap()
 
             let file = app.cells.matching(

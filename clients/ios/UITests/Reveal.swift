@@ -122,14 +122,22 @@ private func revealState(_ app: XCUIApplication, row: XCUIElement) -> String {
 }
 
 @MainActor
-func ready(_ control: XCUIElement, timeout: TimeInterval = 10) -> Bool {
+func ready(
+    _ control: XCUIElement, timeout: TimeInterval = 10, stableFrame: Bool = false
+) -> Bool {
+    var previousFrame: CGRect?
+    let readiness = NSPredicate { _, _ in
+        guard control.exists, control.isEnabled, control.isHittable else {
+            previousFrame = nil
+            return false
+        }
+        guard stableFrame else { return true }
+        let frame = control.frame
+        defer { previousFrame = frame }
+        return !frame.isEmpty && previousFrame == frame
+    }
     let result = XCTWaiter.wait(
-        for: [
-            XCTNSPredicateExpectation(
-                predicate: NSPredicate(
-                    format: "exists == true AND enabled == true AND hittable == true"),
-                object: control)
-        ], timeout: timeout)
+        for: [XCTNSPredicateExpectation(predicate: readiness, object: nil)], timeout: timeout)
     if result != .completed {
         let message = "Control not ready: \(control), waiter=\(result)"
         failControl(control, in: XCUIApplication(), message)
@@ -177,7 +185,7 @@ private func setSwitch(
     let control = nested.exists && !nested.frame.isEmpty ? nested : toggle
     // A hittable row label does not establish that its native switch is exposed.
     reveal(control, in: app, above: above, fullyVisible: true)
-    guard ready(control) else { return false }
+    guard ready(control, stableFrame: true) else { return false }
     if control == nested {
         // The nested switch's accessibility activation point can resolve to its enclosing row.
         control.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
