@@ -107,11 +107,14 @@ class KeyboardAudit:
             None,
             None,
             None,
-            self.received,
+            lambda view, result: self.received(view, result, expression),
         )
 
     def received(
-        self, _view: WebKit2.WebView, result: Gio.AsyncResult
+        self,
+        _view: WebKit2.WebView,
+        result: Gio.AsyncResult,
+        expression: str,
     ) -> None:
         if self.closed:
             return
@@ -123,7 +126,12 @@ class KeyboardAudit:
             )
             self.pending(value)
         except (GLib.Error, ValueError, KeyError, TypeError) as error:
-            self.finish([f"keyboard {self.current}: {error}"])
+            self.finish(
+                [
+                    f"keyboard {self.phase} at {self.current or 'BODY'}, "
+                    f"evaluating {expression}: {error}"
+                ]
+            )
 
     def finish(self, errors: list[str]) -> None:
         if self.closed:

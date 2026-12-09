@@ -2937,6 +2937,7 @@ from their completion callbacks. Each phase gets a fresh 120-second failure dead
 it never advances a test. Completion cancels the prior deadline. The raw log names the
 current shot and phase. The chat edit dialog restores focus to Edit, the photo retention
 confirmation to its switch, and the linked-profile review to the Account heading when it closes.
+Keyboard JavaScript errors name the current phase, control and expression.
 A failed page load or terminated WebKit process stops the run on the
 current shot. WebKit also signals load completion after a failed load, so that callback must
 leave capture stopped. An incomplete screenshot inventory is an error.
