@@ -338,7 +338,7 @@
     <string name="network_seeds">"Адреса начальных узлов"</string>
     <string name="network_seeds_hint">"По одному в строке, хост:порт. Их даёт тот, кто ведёт сеть."</string>
     <string name="network_unreachable">"Ни один узел не ответил. Проверьте адреса и повторите."</string>
-    <string name="network_wrong">"Узел не прошёл проверку Peer ID или сети."</string>
+    <string name="network_wrong">"Узел относится к другой сети или имеет другой Peer ID. Проверьте адреса ниже и повторите проверку."</string>
     <string name="notes_clear">"Очистить заметку"</string>
     <string name="notes_cleared">"Приватная заметка очищена."</string>
     <string name="notes_hint">"Заметка передаётся только вашим устройствам. Она не попадает в публичную анкету, поиск, симпатии или сообщения."</string>

@@ -338,7 +338,7 @@
     <string name="network_seeds">"Bootstrap node addresses"</string>
     <string name="network_seeds_hint">"One per line, host:port. Ask the network operator for them."</string>
     <string name="network_unreachable">"No node answered. Check the addresses and retry."</string>
-    <string name="network_wrong">"A node failed the Peer ID or network check."</string>
+    <string name="network_wrong">"A node belongs to a different network or has a different Peer ID. Check the addresses below and try again."</string>
     <string name="notes_clear">"Clear private note"</string>
     <string name="notes_cleared">"Private note cleared."</string>
     <string name="notes_hint">"Only your devices share this note. It never appears in your public profile, search, likes or messages."</string>

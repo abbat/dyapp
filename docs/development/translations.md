@@ -72,7 +72,8 @@ For mobile chat actions, name the failed action and where to retry when that dep
 If the chat cannot open, suggest going back and reopening it from the previous screen.
 Only promise that data was kept when every caller can establish that outcome.
 When an Apple network check connects to none of the addresses, the message points back to the
-addresses and confirms the active connection is unchanged. Desktop forwarding and profile sharing
+addresses and confirms the active connection is unchanged. On Android a network or Peer ID mismatch
+points to the address rows. Desktop forwarding and profile sharing
 use the same destination picker, which offers a retry or starting a chat if no destination appears.
 A QR image with no readable code points to image or number comparison.
 On Android and Apple sticker rows, an unavailable image leaves the emoji and pack name visible.

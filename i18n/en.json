@@ -165,7 +165,7 @@
   "android.network.seeds": "Bootstrap node addresses",
   "android.network.seeds.hint": "One per line, host:port. Ask the network operator for them.",
   "android.network.unreachable": "No node answered. Check the addresses and retry.",
-  "android.network.wrong": "A node failed the Peer ID or network check.",
+  "android.network.wrong": "A node belongs to a different network or has a different Peer ID. Check the addresses below and try again.",
   "android.notes.clear": "Clear private note",
   "android.notes.cleared": "Private note cleared.",
   "android.notes.hint": "Only your devices share this note. It never appears in your public profile, search, likes or messages.",
