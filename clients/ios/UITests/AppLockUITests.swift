@@ -206,6 +206,63 @@ final class AppLockUITests: XCTestCase {
         app.terminate()
     }
 
+    #if DEBUG && IOS_UI_FIXTURES
+        func testLockedScreenInEnglish() {
+            captureLockedScreen(language: "en", locale: "en_US", title: "App is locked")
+        }
+
+        func testLockedScreenInRussian() {
+            captureLockedScreen(language: "ru", locale: "ru_RU", title: russianAppLocked)
+        }
+
+        private func captureLockedScreen(language: String, locale: String, title: String) {
+            let app = launch(["--app-lock-new"])
+            enter(app, "lock-pin", pin)
+            enter(app, "lock-pin-repeat", pin)
+            app.buttons["lock-set"].tap()
+            createIdentity(app)
+            XCTAssertTrue(app.staticTexts["peer-id"].waitForExistence(timeout: 30))
+            app.terminate()
+            app.launchArguments = [
+                slotRoot, "--device-passcode", "--ui-test-lock-evidence",
+                "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
+                "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
+            ]
+            app.launch()
+            defer { app.terminate() }
+            guard assertLanguageLock(app, label: title) else { return }
+            XCTAssertFalse(app.staticTexts["peer-id"].exists)
+            attachLockedScreen(app, language: language, locale: locale)
+        }
+
+        private func attachLockedScreen(_ app: XCUIApplication, language: String, locale: String) {
+            let recovery = app.buttons["lock-device-unlock"]
+            guard ready(recovery) else { return }
+            let size = recovery.value as? String ?? "unknown"
+            XCTAssertEqual(size, "accessibility-medium")
+            let viewport = revealViewport(try? app.snapshot())
+            let controls = [
+                app.staticTexts["app-locked"], app.secureTextFields["lock-pin"],
+                app.buttons["lock-unlock"], recovery,
+            ]
+            let frames = controls.map(\.frame)
+            XCTAssertTrue(frames.allSatisfy { !$0.isEmpty && viewport.contains($0) })
+            let bounds = frames.reduce(CGRect.null) { $0.union($1) }
+            let name = "app-locked-\(language)"
+            let geometry = XCTAttachment(
+                string:
+                    "element=\(bounds) viewport=\(viewport) locale=\(locale) actualTextSize=\(size)"
+            )
+            geometry.name = "\(name)-geometry"
+            geometry.lifetime = .keepAlways
+            add(geometry)
+            let screenshot = XCTAttachment(screenshot: app.screenshot())
+            screenshot.name = name
+            screenshot.lifetime = .keepAlways
+            add(screenshot)
+        }
+    #endif
+
     private func launch(_ arguments: [String]) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = arguments + ["--device-passcode", slotRoot]

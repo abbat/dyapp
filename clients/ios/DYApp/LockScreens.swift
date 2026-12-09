@@ -153,6 +153,9 @@ struct SettingsView: View {
 /// The only screen of a locked app: the PIN, or the OS check, which also recovers a forgotten PIN
 /// and is the only way in under biometrics.
 struct UnlockView: View {
+    #if DEBUG && IOS_UI_FIXTURES
+        @Environment(\.sizeCategory) private var sizeCategory
+    #endif
     @ObservedObject var lock: LockModel
     @State private var pin = ""
 
@@ -176,6 +179,11 @@ struct UnlockView: View {
                 lock.deviceUnlock()
             }
             .accessibilityIdentifier("lock-device-unlock")
+            #if DEBUG && IOS_UI_FIXTURES
+                .accessibilityValue(
+                    ProcessInfo.processInfo.arguments.contains("--ui-test-lock-evidence")
+                        && sizeCategory == .accessibilityMedium ? "accessibility-medium" : "")
+            #endif
             .disabled(!lock.deviceSecure)
             if !lock.deviceSecure {
                 Text("lock.recovery.unavailable").accessibilityIdentifier(

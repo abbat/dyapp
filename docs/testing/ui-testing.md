@@ -3392,6 +3392,9 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   geometry pairs per locale, with the Dynamic Type size reported by the app. The linked-device
   journey adds EN/RU evidence of the device list before and after revocation, using the same
   Dynamic Type check.
+  The Main shard also requires EN/RU PIN lock screenshots and geometry at Accessibility Medium.
+  The tests wait for the localized lock screen after relaunch with a saved PIN,
+  verify the Peer ID is hidden, and measure the title, PIN field, unlock and recovery controls.
   The linked-profile comparison allows the preview and save labels to wrap at accessibility
   text sizes, including the longer Russian labels.
   The Profile shard exports its search recovery screenshots to `ios-screen-evidence-profile`.

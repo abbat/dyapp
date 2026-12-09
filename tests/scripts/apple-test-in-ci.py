@@ -514,6 +514,18 @@ def export_ios_evidence(
                 export_localized_evidence(
                     attachments,
                     result_bundle,
+                    "app-locked",
+                    (
+                        "AppLockUITests/testLockedScreenInEnglish()",
+                        "AppLockUITests/testLockedScreenInRussian()",
+                    ),
+                    ("app-locked",),
+                )
+            )
+            digests.update(
+                export_localized_evidence(
+                    attachments,
+                    result_bundle,
                     "settings-devices",
                     (
                         "DeviceLinkUITests/testReceiveReviewInEnglish()",
