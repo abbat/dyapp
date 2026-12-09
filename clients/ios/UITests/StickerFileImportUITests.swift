@@ -76,8 +76,8 @@ import XCTest
 
             let file = app.cells.matching(
                 NSPredicate(
-                    format: "identifier == %@ OR label BEGINSWITH %@",
-                    "\(stem).tar, tar", "\(stem).tar,")
+                    format: "identifier == %@ OR label == %@ OR label BEGINSWITH %@",
+                    "\(stem).tar, tar", "\(stem).tar", "\(stem).tar,")
             ).firstMatch
             let local = app.staticTexts["On My iPhone"].firstMatch
             let folder = app.staticTexts["DYApp"].firstMatch
@@ -86,7 +86,7 @@ import XCTest
             let locations = app.buttons["Locations"].firstMatch
             guard
                 let entry = waitForFilePickerElement([
-                    browseTab, locations, file, folder, local, browseButton,
+                    file, folder, local, locations, browseTab, browseButton,
                 ])
             else {
                 XCTFail("No ready document-picker entry: \(app.debugDescription)")
@@ -114,7 +114,8 @@ import XCTest
                 return false
             }
             file.tap()
-            // The caller waits for the app's import result for this archive.
+            // Files and the import result belong to separate transitions.
+            waitGone(file, in: app)
             return true
         }
 
