@@ -552,7 +552,7 @@
   "search.employerNotice": "This filter only hides results on your device, after they are verified. It cannot hide your profile from colleagues: the only way to stay out of employer searches is to leave your company field empty.",
   "search.empty": "This sample contained no verified matches. That does not mean none exist.",
   "search.empty.text": "Change a filter, then search again.",
-  "search.empty.title": "Nobody matches yet",
+  "search.empty.title": "No verified matches in this sample",
   "search.error": "Search didn’t finish. Try again.",
   "search.failed": "Search didn’t finish. Try again.",
   "search.failure.invalid": "Some results couldn’t be verified and were left out. You can try searching again.",
