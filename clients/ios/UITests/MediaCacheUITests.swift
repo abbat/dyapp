@@ -172,6 +172,23 @@ extension ChatsUITests {
             captureCacheState(
                 "\(pane)-\(language)", app: app, control: control, locale: locale,
                 textSize: back.value as? String ?? "")
+            if pane == "settings-privacy" {
+                captureAudienceOptions(app, language: language, locale: locale, back: back)
+            }
+        }
+    }
+
+    private func captureAudienceOptions(
+        _ app: XCUIApplication, language: String, locale: String, back: XCUIElement
+    ) {
+        for option in ["matches", "nobody"] {
+            let id = "presence-\(option)"
+            let control = reveal(app.buttons[id], in: app, fullyVisible: true)
+            guard ready(control) else { return }
+            XCTAssertEqual(control.isSelected, option == "matches")
+            captureCacheState(
+                "\(id)-\(language)", app: app, control: control, locale: locale,
+                textSize: back.value as? String ?? "")
         }
     }
 

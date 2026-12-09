@@ -3381,6 +3381,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   changes. Existing settings journeys open their production category first. Blocked and passed
   people open their count-bearing Privacy controls into scrolling detail forms.
   On iOS Privacy owns the collection sheet so recycling a form row leaves it open.
+  The Chats shard's bilingual settings journey captures both activity audience choices at
+  Accessibility Medium. The export requires a PNG and measured geometry for each choice.
   Sticker removal runs in the chat picker. The saved-profile collection test uses a signed
   sample from the local node so the Peer ID passes the same validation as an ordinary result.
 - iOS identity settings show the registry inventory when the selected key is unreadable, provided

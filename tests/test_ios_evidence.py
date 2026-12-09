@@ -104,6 +104,8 @@ class IosEvidence(unittest.TestCase):
                 "media-cache-confirmation",
                 "photo-download-policy",
                 "settings-privacy",
+                "presence-matches",
+                "presence-nobody",
                 "settings-notifications",
             )
             for language, locale in (("en", "en_US"), ("ru", "ru_RU")):
@@ -135,7 +137,7 @@ class IosEvidence(unittest.TestCase):
                 digests = APPLE.export_media_cache_evidence(
                     reports, reports, bundle
                 )
-                self.assertEqual(len(digests), 20)
+                self.assertEqual(len(digests), 4 * len(prefixes))
                 geometry = (
                     reports
                     / "media-cache-ru/media-cache-confirmation-ru-geometry.txt"

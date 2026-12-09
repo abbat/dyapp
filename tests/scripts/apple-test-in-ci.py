@@ -435,6 +435,8 @@ def export_media_cache_evidence(
             "media-cache-confirmation",
             "photo-download-policy",
             "settings-privacy",
+            "presence-matches",
+            "presence-nobody",
             "settings-notifications",
         ):
             name = f"{state}-{language}"
