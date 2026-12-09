@@ -70,6 +70,10 @@ Use a separate key when recovery differs. The Apple photo-download preference re
 of the saved choice, while the profile editor lets the person repeat a photo edit.
 For mobile chat actions, name the failed action and where to retry when that depends on a menu.
 Only promise that data was kept when every caller can establish that outcome.
+When an Apple network check connects to none of the addresses, the message points back to the
+addresses and confirms the active connection is unchanged. Desktop forwarding and profile sharing
+use the same destination picker, which offers a retry or starting a chat if no destination appears.
+A QR image with no readable code points to image or number comparison.
 On Apple sticker rows, the typed unavailable result explains that the emoji and pack name remain.
 A failed manual load uses the retry message. An iOS unit test checks the message selection from
 the typed result without fetching media. The open pack has a separate action that names its

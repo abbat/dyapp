@@ -3862,13 +3862,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No compatible node answered. The active connection is unchanged."
+            "value": "The check couldn’t connect using these addresses. Your active connection is unchanged. Review the addresses and try again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ни один совместимый узел не ответил. Активное подключение не изменилось."
+            "value": "Не удалось подключиться по этим адресам. Текущее подключение не изменилось. Проверьте адреса и попробуйте ещё раз."
           }
         }
       }
