@@ -53,8 +53,12 @@ pub(crate) fn photo_decode_plan(
     })
 }
 
-/// Admit the encoded frame before the WebView allocates decoded pixels.
+/// Admit the encoded frame before the `WebView` allocates decoded pixels.
 #[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri extracts IPC requests by value"
+)]
 pub(crate) fn check_picked_image(request: tauri::ipc::Request<'_>) -> Result<(), String> {
     let InvokeBody::Raw(bytes) = request.body() else {
         return Err("unsupported".into());
