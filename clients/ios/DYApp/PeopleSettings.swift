@@ -79,14 +79,9 @@ struct PresenceAudienceSection: View {
     var body: some View {
         Section {
             if let enabled {
-                Picker("presence.title", selection: Binding(get: { enabled }, set: { save($0) })) {
-                    Text("presence.matches").tag(true)
-                    Text("presence.nobody").tag(false)
-                }
-                .pickerStyle(.menu)
-                .disabled(busy)
-                .accessibilityValue(Text(enabled ? "presence.matches" : "presence.nobody"))
-                .accessibilityIdentifier("presence-audience")
+                Text("presence.title").accessibilityAddTraits(.isHeader)
+                audienceOption("presence.matches", value: true, selected: enabled)
+                audienceOption("presence.nobody", value: false, selected: !enabled)
             } else if busy {
                 ProgressView()
             } else {
@@ -96,6 +91,21 @@ struct PresenceAudienceSection: View {
             Text("presence.hint").font(.caption)
         }
         .task { await load() }
+    }
+
+    private func audienceOption(
+        _ title: LocalizedStringKey, value: Bool, selected: Bool
+    ) -> some View {
+        Button {
+            if !selected { save(value) }
+        } label: {
+            Label(title, systemImage: selected ? "largecircle.fill.circle" : "circle")
+                .labelStyle(.titleAndIcon)
+                .accessibilityLabel(Text(title))
+        }
+        .disabled(busy)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier(value ? "presence-matches" : "presence-nobody")
     }
 
     private func load() async {

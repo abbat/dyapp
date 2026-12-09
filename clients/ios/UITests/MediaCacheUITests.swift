@@ -12,22 +12,18 @@ extension ChatsUITests {
         connectLocalNode(app)
         app.navigationBars.buttons.firstMatch.tap()
         openMediaCacheSettings(app, category: "settings-privacy")
-        let audience = app.buttons["presence-audience"]
-        reveal(audience, in: app, fullyVisible: true)
-        guard ready(audience) else { return }
-        XCTAssertEqual(audience.value as? String, "Matches")
-        audience.tap()
-        // SwiftUI can expose a native menu choice as a menu item instead of a button.
-        let nobody = app.descendants(matching: .any).matching(
-            NSPredicate(format: "label == %@", "Nobody")
-        ).firstMatch
+        let matches = reveal(app.buttons["presence-matches"], in: app, fullyVisible: true)
+        guard ready(matches) else { return }
+        XCTAssertEqual(matches.label, "Matches")
+        XCTAssertTrue(matches.isSelected)
+        let nobody = reveal(app.buttons["presence-nobody"], in: app, fullyVisible: true)
         guard ready(nobody) else { return }
+        XCTAssertEqual(nobody.label, "Nobody")
+        XCTAssertFalse(nobody.isSelected)
         nobody.tap()
         let saved = XCTNSPredicateExpectation(
-            predicate: NSPredicate { _, _ in
-                audience.isEnabled && audience.value as? String == "Nobody"
-            },
-            object: audience
+            predicate: NSPredicate { _, _ in nobody.isEnabled && nobody.isSelected },
+            object: nobody
         )
         guard XCTWaiter.wait(for: [saved], timeout: 15) == .completed else {
             XCTFail("The activity audience did not change")
@@ -37,9 +33,10 @@ extension ChatsUITests {
         app.launch()
         defer { app.terminate() }
         openMediaCacheSettings(app, category: "settings-privacy")
-        reveal(audience, in: app, fullyVisible: true)
-        guard ready(audience) else { return }
-        XCTAssertEqual(audience.value as? String, "Nobody")
+        reveal(nobody, in: app, fullyVisible: true)
+        guard ready(nobody) else { return }
+        XCTAssertTrue(nobody.isSelected)
+        XCTAssertFalse(matches.isSelected)
     }
 
     func testClientDiagnosticsInEnglish() {

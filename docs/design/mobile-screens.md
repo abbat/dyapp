@@ -323,8 +323,9 @@ The IDs inside each section are the desktop ones; only the frame differs.
   Cancel/Escape preserve the locale code and restore focus; this static demonstration does
   not change the page locale or persist the choice.
 - Privacy contains immediate switches `send-views`, `send-read-receipts`, `send-typing`
-  and the `presence-audience` radios. Its hint scopes these preferences to this identity on
-  this device. Native Android persists views/read-receipts/typing through independent common-core
+  and the `presence-audience` radios. Native iOS displays both audience options as separate rows
+  and marks the saved selection visually and for VoiceOver. Its hint scopes these preferences to
+  this identity on this device. Native Android persists views/read-receipts/typing through independent common-core
   preferences, with disabled unknown/busy switches, confirmed readback and read-only retry.
   The presence audience also uses common-core foreground send policy. Its native activity visual
   suite covers active/unknown list and chat marks plus matches/nobody/loading/failed audience reads;

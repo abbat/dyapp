@@ -1067,7 +1067,8 @@ static lint alone does not establish rendered acceptance.
 The iOS `MediaCacheUITests` use the active identity's settings in EN/RU. They exercise a saved
 budget across relaunch, cancellation and confirmed Clear, and collect the current settings and
 confirmation geometry. `ChatOwnerTests` checks that Clear confirmation expires on identity switch,
-including a switch away and back to the original slot.
+including a switch away and back to the original slot. The iOS activity-audience journey checks
+both choice rows in Privacy, waits for the updated selection and verifies it after relaunch.
 
 The iOS AppLock PIN-entry helper fully reveals the target secure field, taps once and waits for both
 keyboard presentation and keyboard focus on that field before synchronous `typeText`. The existing
