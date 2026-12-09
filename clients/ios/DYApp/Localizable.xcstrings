@@ -7494,13 +7494,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The read receipt setting could not be read or saved. Try again."
+            "value": "Could not confirm your read receipt setting. Reopen Privacy to check the saved choice."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось прочитать или сохранить настройку отметок о прочтении. Попробуйте ещё раз."
+            "value": "Не удалось проверить настройку отметок о прочтении. Заново откройте настройки приватности, чтобы проверить сохранённый выбор."
           }
         }
       }

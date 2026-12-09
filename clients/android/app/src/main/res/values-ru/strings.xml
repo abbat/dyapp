@@ -591,7 +591,7 @@
     <string name="publish_intro">"Публичными станут ровно эти поля:"</string>
     <string name="publish_title">"Опубликовать профиль?"</string>
     <string name="publish_working">"Готовим публикацию. Это займёт около минуты."</string>
-    <string name="receipts_failed">"Не удалось прочитать или сохранить настройку отметок о прочтении. Попробуйте ещё раз."</string>
+    <string name="receipts_failed">"Не удалось проверить настройку отметок о прочтении. Перед изменением нажмите «Проверить ещё раз»."</string>
     <string name="receipts_hint">"Показывает, что вы прочитали сообщение. Выключение скрывает только ваши."</string>
     <string name="receipts_toggle">"Отправлять отметки о прочтении"</string>
     <string name="recovery_damaged">"Её локальные файлы не читаются или были изменены."</string>
