@@ -248,8 +248,8 @@ make deb      # → build/deb/dyapp_<version>_<arch>.deb and dyapp-<version>-<ma
 
 Both are built in Debian 12, so they run on Debian 12 and newer systems with glibc 2.36 or later.
 `make deb` installs each on a clean Debian 12 and opens and closes the window under Xvfb.
-The release workflow also extracts and launches the built tarball on Ubuntu 24.04 before
-publishing a tag.
+The release workflow also extracts and launches the built tarball on Ubuntu 24.04 during
+rehearsals and before publishing the artifacts for a release tag.
 
 ## Download and verify
 
