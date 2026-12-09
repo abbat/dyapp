@@ -722,7 +722,7 @@
     <string name="sticker_image_load">"Загрузить изображение стикера"</string>
     <string name="sticker_image_loading">"Загрузка изображения стикера…"</string>
     <string name="sticker_image_tap">"Нажмите, чтобы загрузить изображение стикера."</string>
-    <string name="sticker_image_unavailable">"Изображение стикера недоступно."</string>
+    <string name="sticker_image_unavailable">"Изображение стикера недоступно. Эмодзи и название набора по-прежнему видны."</string>
     <string name="sticker_manager_action_failed">"Не удалось подтвердить изменение. Нажмите «Обновить с первой страницы» и проверьте список, прежде чем повторить действие."</string>
     <string name="sticker_manager_added">"Набор сохранён."</string>
     <string name="sticker_manager_already">"Этот набор уже сохранён."</string>

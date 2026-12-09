@@ -72,7 +72,7 @@
   "chats.photoDownloading": "Downloading…",
   "chats.photoExpired": "original expired",
   "chats.photoExpires": "original expires in {hours} h",
-  "chats.photoFailed": "Could not download. Try again.",
+  "chats.photoFailed": "Could not download the original photo. Select Download original to try again.",
   "chats.photoFull": "Too many photos are waiting for delivery. Try again once they arrive.",
   "chats.photoGone": "No longer available",
   "chats.photoShow": "Show photo",
