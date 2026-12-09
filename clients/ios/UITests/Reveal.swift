@@ -187,9 +187,15 @@ private func setSwitch(
     if toggle.value as? String == value { return true }
     let nested = toggle.switches.firstMatch
     let control = nested.exists && !nested.frame.isEmpty ? nested : toggle
+    var tapPoint: CGPoint?
     if control == nested {
         reveal(control, in: app, above: above, fullyVisible: true, readOnly: true)
-        guard tapVisibleNestedSwitch(control, in: toggle, app: app) else { return false }
+        guard
+            let point = tapVisibleNestedSwitch(
+                control, in: toggle, app: app
+            )
+        else { return false }
+        tapPoint = point
     } else {
         guard ready(control, stableFrame: true) else { return false }
         control.tap()
@@ -201,7 +207,9 @@ private func setSwitch(
         ], timeout: 10)
     XCTAssertEqual(
         result, .completed,
-        "Switch \(toggle.identifier) did not reach \(value); row=\(String(describing: toggle.value)), control=\(String(describing: control.value))"
+        "Switch \(toggle.identifier) did not reach \(value); "
+            + "row=\(String(describing: toggle.value)), "
+            + "control=\(String(describing: control.value)), tap=\(String(describing: tapPoint))"
     )
     return result == .completed
 }
@@ -209,7 +217,7 @@ private func setSwitch(
 @MainActor
 private func tapVisibleNestedSwitch(
     _ control: XCUIElement, in toggle: XCUIElement, app: XCUIApplication
-) -> Bool {
+) -> CGPoint? {
     var previousFrame = CGRect.null
     let visible = NSPredicate { _, _ in
         let frame = control.frame
@@ -221,14 +229,15 @@ private func tapVisibleNestedSwitch(
     let expectation = XCTNSPredicateExpectation(predicate: visible, object: nil)
     guard XCTWaiter.wait(for: [expectation], timeout: 10) == .completed else {
         failControl(control, in: app, "Nested switch never reached a stable, visible frame")
-        return false
+        return nil
     }
     // Tap the stable frame measured above, not the accessibility activation point.
+    let point = CGPoint(x: previousFrame.midX, y: previousFrame.midY)
     let origin = app.frame.origin
     app.coordinate(withNormalizedOffset: .zero).withOffset(
-        CGVector(dx: previousFrame.midX - origin.x, dy: previousFrame.midY - origin.y)
+        CGVector(dx: point.x - origin.x, dy: point.y - origin.y)
     ).tap()
-    return true
+    return point
 }
 
 @MainActor
