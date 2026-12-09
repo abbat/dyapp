@@ -47,8 +47,6 @@ fn profile_pixel_and_editor_bounds_are_distinct_and_inclusive() {
     assert!(profile_acceptable(&frame(8_000, 8_000), Original));
     assert!(!profile_acceptable(&frame(8_001, 8_000), Original));
     assert!(!profile_acceptable(&frame(u16::MAX, u16::MAX), Original));
-    assert!(profile_acceptable(&frame(32, 65_528), Original));
-    assert!(!profile_acceptable(&frame(32, 65_529), Original));
     for kind in [Original, PreparedOriginal, Thumbnail] {
         assert!(!profile_acceptable(&frame(0, 2), kind));
         assert!(!profile_acceptable(&frame(2, 0), kind));
@@ -64,6 +62,14 @@ fn profile_pixel_and_editor_bounds_are_distinct_and_inclusive() {
     assert!(profile_acceptable(&frame(2_048, 2), PreparedOriginal));
     assert!(!profile_acceptable(&frame(2_049, 2), PreparedOriginal));
     assert!(profile_acceptable(&frame(2_049, 2), Original));
+}
+
+#[test]
+fn profile_originals_respect_the_decoder_height_limit() {
+    // A tall valid header must fit the decoder's row counter before decoding begins.
+    let results = [65_528, 65_529]
+        .map(|height| profile_acceptable(&frame(32, height), ProfileImage::Original));
+    assert_eq!(results, [true, false]);
 }
 
 #[test]
