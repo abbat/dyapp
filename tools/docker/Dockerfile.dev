@@ -45,16 +45,16 @@ COPY --from=zricethezav/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c6
 # tools/scripts/ci-setup.sh.
 RUN curl -fsSL --retry 5 --retry-max-time 120 -o /usr/local/bin/biome https://github.com/biomejs/biome/releases/download/%40biomejs%2Fbiome%402.6.3/biome-linux-x64-musl && \
     curl -fsSL --retry 5 --retry-max-time 120 -o /tmp/rumdl.tgz https://github.com/rvben/rumdl/releases/download/v0.3.1/rumdl-v0.3.1-x86_64-unknown-linux-musl.tar.gz && \
-    curl -fsSL -o /usr/local/bin/hadolint https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-linux-x86_64 && \
-    curl -fsSL -o /usr/local/bin/buf https://github.com/bufbuild/buf/releases/download/v1.75.0/buf-Linux-x86_64 && \
-    curl -fsSL -o /tmp/typos.tgz https://github.com/crate-ci/typos/releases/download/v1.50.3/typos-v1.50.3-x86_64-unknown-linux-musl.tar.gz && \
-    curl -fsSL -o /tmp/taplo.gz https://github.com/tamasfe/taplo/releases/download/0.10.0/taplo-linux-x86_64.gz && \
-    curl -fsSL -o /tmp/shear.tgz https://github.com/Boshen/cargo-shear/releases/download/v1.14.0/cargo-shear-x86_64-unknown-linux-musl.tar.gz && \
-    curl -fsSL -o /tmp/swiftlint.zip https://github.com/realm/SwiftLint/releases/download/0.65.1/swiftlint_linux_amd64.zip && \
-    curl -fsSL -o /tmp/zizmor.tgz https://github.com/zizmorcore/zizmor/releases/download/v1.30.1/zizmor-x86_64-unknown-linux-gnu.tar.gz && \
-    curl -fsSL -o /usr/local/lib/detekt-cli.jar https://repo.maven.apache.org/maven2/io/gitlab/arturbosch/detekt/detekt-cli/1.23.8/detekt-cli-1.23.8-all.jar && \
-    curl -fsSL -o /usr/local/lib/detekt-formatting.jar https://repo.maven.apache.org/maven2/io/gitlab/arturbosch/detekt/detekt-formatting/1.23.8/detekt-formatting-1.23.8.jar && \
-    curl -fsSL -o /tmp/age.tgz https://github.com/FiloSottile/age/releases/download/v1.3.2/age-v1.3.2-linux-amd64.tar.gz && \
+    curl -fsSL --retry 5 --retry-max-time 120 -o /usr/local/bin/hadolint https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-linux-x86_64 && \
+    curl -fsSL --retry 5 --retry-max-time 120 -o /usr/local/bin/buf https://github.com/bufbuild/buf/releases/download/v1.75.0/buf-Linux-x86_64 && \
+    curl -fsSL --retry 5 --retry-max-time 120 -o /tmp/typos.tgz https://github.com/crate-ci/typos/releases/download/v1.50.3/typos-v1.50.3-x86_64-unknown-linux-musl.tar.gz && \
+    curl -fsSL --retry 5 --retry-max-time 120 -o /tmp/taplo.gz https://github.com/tamasfe/taplo/releases/download/0.10.0/taplo-linux-x86_64.gz && \
+    curl -fsSL --retry 5 --retry-max-time 120 -o /tmp/shear.tgz https://github.com/Boshen/cargo-shear/releases/download/v1.14.0/cargo-shear-x86_64-unknown-linux-musl.tar.gz && \
+    curl -fsSL --retry 5 --retry-max-time 120 -o /tmp/swiftlint.zip https://github.com/realm/SwiftLint/releases/download/0.65.1/swiftlint_linux_amd64.zip && \
+    curl -fsSL --retry 5 --retry-max-time 120 -o /tmp/zizmor.tgz https://github.com/zizmorcore/zizmor/releases/download/v1.30.1/zizmor-x86_64-unknown-linux-gnu.tar.gz && \
+    curl -fsSL --retry 5 --retry-max-time 120 -o /usr/local/lib/detekt-cli.jar https://repo.maven.apache.org/maven2/io/gitlab/arturbosch/detekt/detekt-cli/1.23.8/detekt-cli-1.23.8-all.jar && \
+    curl -fsSL --retry 5 --retry-max-time 120 -o /usr/local/lib/detekt-formatting.jar https://repo.maven.apache.org/maven2/io/gitlab/arturbosch/detekt/detekt-formatting/1.23.8/detekt-formatting-1.23.8.jar && \
+    curl -fsSL --retry 5 --retry-max-time 120 -o /tmp/age.tgz https://github.com/FiloSottile/age/releases/download/v1.3.2/age-v1.3.2-linux-amd64.tar.gz && \
     printf '%s\n' 'aca6b5d546307092b8d0a8e0a89dd80f9da51f2f7617c5e45c5607c1684ffbf2  /tmp/typos.tgz' \
         '8fe196b894ccf9072f98d4e1013a180306e17d244830b03986ee5e8eabeb6156  /tmp/taplo.gz' \
         '9004df4eb031a456026c4326ae0d0ce545321527a67be90f4524c1be729dc40e  /tmp/shear.tgz' \
