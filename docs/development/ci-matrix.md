@@ -12,10 +12,12 @@
 Other branch heads need a PR or manual dispatch. All admitted events run the same full jobs;
 check names remain `ci / <job>`, e.g. `ci / native - ios`, `ci / core / quality`.
 The iOS build job compiles the device app and packages signed simulator tests and the
-loopback node once. Four required simulator jobs run the main, profile, chats and
-conversation selections with `test-without-building`. The chats job keeps the share
-evidence in `ios-screen-evidence-chats`. The main job runs the two isolated scenarios
-and exports identity persistence evidence. The profile job exports search recovery
+loopback node once. Seven required simulator jobs run the main, unit, chats, settings, profile,
+conversations and search selections with `test-without-building`. The Chats job exports profile
+sharing, stickers and incoming profile views to `ios-screen-evidence-chats`. If XCTest fails, the
+job attempts each capture group independently and retains any exports for diagnosis. Full evidence
+still requires the provenance manifest from a successful job. The main job runs the two isolated
+scenarios and exports identity persistence evidence. The Profile job exports search recovery
 evidence in `ios-screen-evidence-profile`.
 
 A newer run of the same event and ref cancels the older one, so `ci` and `codeql` spend no runners

@@ -645,6 +645,32 @@ class IosEvidence(unittest.TestCase):
             reports / "attachments", reports, bundle
         )
 
+    def test_failed_chats_inventory_retains_independent_captures(self) -> None:
+        reports = ROOT / "build"
+        bundle = ROOT / "tests"
+        attachments = reports / "attachments"
+        failure = RuntimeError("test inventory failed")
+        env = {"DYAPP_IOS_SHARD": "chats", "DYAPP_IOS_UI_FIXTURES": "1"}
+        with (
+            patch.dict(APPLE.os.environ, env),
+            patch.object(APPLE, "verify_results", side_effect=failure),
+            patch.object(Path, "mkdir"),
+            patch.object(
+                APPLE, "export_chat_evidence", side_effect=ValueError
+            ) as export_profile,
+            patch.object(APPLE, "export_sticker_evidence") as export_stickers,
+            patch.object(
+                APPLE, "export_received_view_evidence"
+            ) as export_views,
+            patch.object(APPLE.sys, "stderr"),
+            self.assertRaises(RuntimeError) as caught,
+        ):
+            APPLE.verify_results_with_evidence(reports, bundle, False, "ios")
+        self.assertIs(caught.exception, failure)
+        export_profile.assert_called_once_with(attachments, reports, bundle)
+        export_stickers.assert_called_once_with(attachments, bundle)
+        export_views.assert_called_once_with(attachments, bundle, "ru")
+
     def test_xctest_budget_accounts_for_job_preparation(self) -> None:
         self.assertEqual(LOGS.xctest_timeout(None, 100), 3600)
         self.assertEqual(LOGS.xctest_timeout("6500", 100), 3600)
@@ -665,9 +691,9 @@ class IosEvidence(unittest.TestCase):
                     "xcresulttool", 30
                 ),
             ) as command,
-            patch.object(APPLE, "record_test_inventory") as inventory,
+            patch.object(LOGS, "record_test_inventory") as inventory,
         ):
-            summary = APPLE.failed_test_summary(bundle, reports)
+            summary = LOGS.failed_test_summary(bundle, reports)
         self.assertEqual(command.call_args.kwargs["timeout"], 30)
         self.assertEqual(summary, ["XCTest failure summary timed out"])
         inventory.assert_called_once_with(reports, bundle)

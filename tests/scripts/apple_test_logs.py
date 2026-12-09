@@ -1,5 +1,6 @@
 """Collect simulator logs for Apple CI failures."""
 
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -50,6 +51,50 @@ def record_test_inventory(reports: Path, bundle: Path) -> None:
         timeout=30,
     )
     (reports / "tests.json").write_text(tests)
+
+
+def failed_test_summary(bundle: Path, reports: Path) -> list[str]:
+    if not bundle.is_dir():
+        return []
+    try:
+        failures = read_failed_test_summary(bundle, reports)
+    except subprocess.TimeoutExpired:
+        failures = ["XCTest failure summary timed out"]
+    try:
+        record_test_inventory(reports, bundle)
+    except (OSError, subprocess.SubprocessError) as error:
+        failures.append(f"XCTest inventory unavailable: {error}")
+    return failures
+
+
+def read_failed_test_summary(bundle: Path, reports: Path) -> list[str]:
+    result = subprocess.run(
+        [
+            "xcrun",
+            "xcresulttool",
+            "get",
+            "test-results",
+            "summary",
+            "--path",
+            str(bundle),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=30,
+    )
+    if result.returncode:
+        return []
+    (reports / "summary.json").write_text(result.stdout)
+    try:
+        issues = json.loads(result.stdout).get("testFailures", [])
+    except json.JSONDecodeError:
+        return []
+    return [
+        f"XCTest failure: {issue.get('testName')}: "
+        f"{str(issue.get('failureText'))[:600]}"
+        for issue in issues[:10]
+    ]
 
 
 def log_tail(log: Path) -> str:

@@ -24,6 +24,7 @@ from apple_simulator_bundle import (
     verify_sticker_fixture_bundle,
 )
 from apple_test_logs import (
+    failed_test_summary,
     keep_launch_failure_log,
     keep_log,
     record_test_inventory,
@@ -530,50 +531,6 @@ def export_ios_evidence(
     record_simulator_provenance(attachments, apps, destination, digests)
 
 
-def failed_test_summary(bundle: Path, reports: Path) -> list[str]:
-    if not bundle.is_dir():
-        return []
-    try:
-        failures = read_failed_test_summary(bundle, reports)
-    except subprocess.TimeoutExpired:
-        failures = ["XCTest failure summary timed out"]
-    try:
-        record_test_inventory(reports, bundle)
-    except (OSError, subprocess.SubprocessError) as error:
-        failures.append(f"XCTest inventory unavailable: {error}")
-    return failures
-
-
-def read_failed_test_summary(bundle: Path, reports: Path) -> list[str]:
-    result = subprocess.run(
-        [
-            "xcrun",
-            "xcresulttool",
-            "get",
-            "test-results",
-            "summary",
-            "--path",
-            str(bundle),
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=30,
-    )
-    if result.returncode:
-        return []
-    (reports / "summary.json").write_text(result.stdout)
-    try:
-        issues = json.loads(result.stdout).get("testFailures", [])
-    except json.JSONDecodeError:
-        return []
-    return [
-        f"XCTest failure: {issue.get('testName')}: "
-        f"{str(issue.get('failureText'))[:600]}"
-        for issue in issues[:10]
-    ]
-
-
 def verify_results(reports: Path, result_bundle: Path, isolated: bool) -> None:
     record_test_inventory(reports, result_bundle)
     summary = subprocess.check_output(
@@ -971,7 +928,7 @@ def export_partial_ios_evidence(
     if (
         platform != "ios"
         or isolated
-        or shard in ("main", "chats", "conversations", "search", "unit")
+        or shard in ("main", "conversations", "search", "unit")
         or os.environ.get("DYAPP_IOS_UI_FIXTURES") != "1"
         or not result_bundle.is_dir()
     ):
@@ -979,10 +936,37 @@ def export_partial_ios_evidence(
     try:
         attachments = reports / "attachments"
         attachments.mkdir(exist_ok=True)
-        if shard == "settings":
-            export_media_cache_evidence(attachments, reports, result_bundle)
-        else:
-            export_search_hide_evidence(attachments, result_bundle)
+    except OSError as error:
+        print(
+            f"Partial iOS evidence directory unavailable: {error}",
+            file=sys.stderr,
+        )
+        return
+    if shard == "settings":
+        retain_ios_diagnostic(
+            export_media_cache_evidence, attachments, reports, result_bundle
+        )
+    elif shard == "chats":
+        retain_ios_diagnostic(
+            export_chat_evidence, attachments, reports, result_bundle
+        )
+        retain_ios_diagnostic(
+            export_sticker_evidence, attachments, result_bundle
+        )
+        retain_ios_diagnostic(
+            export_received_view_evidence, attachments, result_bundle, "ru"
+        )
+    else:
+        retain_ios_diagnostic(
+            export_search_hide_evidence, attachments, result_bundle
+        )
+
+
+def retain_ios_diagnostic(
+    export: typing.Callable[..., object], *args: object
+) -> None:
+    try:
+        export(*args)
     except (
         OSError,
         RuntimeError,
