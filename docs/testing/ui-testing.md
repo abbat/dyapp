@@ -3398,7 +3398,9 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   The linked-profile comparison allows the preview and save labels to wrap at accessibility
   text sizes, including the longer Russian labels.
   The Profile shard exports its search recovery screenshots to `ios-screen-evidence-profile`.
-  The search suite runs in its own shard under the same test deadline. The chats and
+  The Search shard requires original EN/RU search form and result-row screenshots at
+  Accessibility Medium. It records current geometry, source and binary hashes in
+  `ios-screen-evidence-search`. The chats and
   conversations shards install the app on their booted simulator before XCTest.
   Each install has a three-minute deadline. If the first install times out, the shard preserves
   its log, reboots, waits for boot readiness and installs once more. XCTest owns the app launch.

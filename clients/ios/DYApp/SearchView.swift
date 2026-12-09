@@ -3,6 +3,9 @@ import SwiftUI
 /// Verified sample search over the active network: the nodes pick the sample, filters appear for the
 /// fields they offer, and only profiles the shared core verified are listed.
 struct SearchView: View {
+    #if os(iOS) && DEBUG && IOS_UI_FIXTURES
+        @Environment(\.sizeCategory) private var sizeCategory
+    #endif
     @ObservedObject var session: SearchSession
     let candidate: IdentityCandidate
     let peerId: String
@@ -60,6 +63,12 @@ struct SearchView: View {
                     }
                     .disabled(session.state.isLoading)
                     .accessibilityIdentifier("run-search")
+                    #if os(iOS) && DEBUG && IOS_UI_FIXTURES
+                        .accessibilityValue(
+                            ProcessInfo.processInfo.arguments.contains("--ui-test-search-evidence")
+                                && sizeCategory == .accessibilityMedium
+                                ? "accessibility-medium" : "")
+                    #endif
                     status
                     #if DEBUG
                         if session.heldUITestRun != nil, !session.state.isLoading {

@@ -464,6 +464,22 @@ def export_media_cache_evidence(
     return digests
 
 
+def export_main_search_evidence(
+    attachments: Path, result_bundle: Path, search: bool
+) -> dict[str, str]:
+    scope = "search" if search else "app-locked"
+    test = (
+        "SearchUITests/testSearchScreens"
+        if search
+        else "AppLockUITests/testLockedScreen"
+    )
+    states = ("search-form", "search-results") if search else (scope,)
+    names = (f"{test}InEnglish()", f"{test}InRussian()")
+    return export_localized_evidence(
+        attachments, result_bundle, scope, names, states
+    )
+
+
 def export_ios_evidence(
     reports: Path,
     result_bundle: Path,
@@ -483,7 +499,7 @@ def export_ios_evidence(
         digests.update(
             export_media_cache_evidence(attachments, reports, result_bundle)
         )
-    elif shard not in ("main", "profile"):
+    elif shard not in ("main", "profile", "search"):
         digests.update(
             export_chat_evidence(attachments, reports, result_bundle)
         )
@@ -497,30 +513,20 @@ def export_ios_evidence(
         digests.update(
             export_received_view_evidence(attachments, result_bundle, "ru")
         )
-    if (
-        not isolated
-        and shard not in ("chats", "settings")
-        and os.environ.get("DYAPP_IOS_UI_FIXTURES") == "1"
-    ):
-        if shard != "main":
+    if not isolated and os.environ.get("DYAPP_IOS_UI_FIXTURES") == "1":
+        if shard in (None, "profile"):
             digests.update(
                 export_search_hide_evidence(attachments, result_bundle)
             )
-        if shard != "profile":
+        if shard in (None, "main", "search"):
+            digests.update(
+                export_main_search_evidence(
+                    attachments, result_bundle, shard == "search"
+                )
+            )
+        if shard in (None, "main"):
             digests.update(
                 export_persistence_evidence(attachments, result_bundle)
-            )
-            digests.update(
-                export_localized_evidence(
-                    attachments,
-                    result_bundle,
-                    "app-locked",
-                    (
-                        "AppLockUITests/testLockedScreenInEnglish()",
-                        "AppLockUITests/testLockedScreenInRussian()",
-                    ),
-                    ("app-locked",),
-                )
             )
             digests.update(
                 export_localized_evidence(
@@ -909,7 +915,6 @@ def record_products(
     )
     evidence_shard = os.environ.get("DYAPP_IOS_SHARD") not in (
         "conversations",
-        "search",
         "unit",
     )
     if (

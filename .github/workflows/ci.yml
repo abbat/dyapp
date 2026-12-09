@@ -380,11 +380,11 @@ jobs:
           DYAPP_IOS_ISOLATED_TEST: incoming-profile-view
         run: bash tests/scripts/apple-test-in-ci.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ always() && !contains(fromJSON('["conversations","search","unit"]'), matrix.shard) }}
+        if: ${{ always() && !contains(fromJSON('["conversations","unit"]'), matrix.shard) }}
         with:
           name: ios-screen-evidence${{ matrix.shard != 'main' && format('-{0}', matrix.shard) || '' }}
           path: ${{ runner.temp }}/apple-results/attachments/
-          if-no-files-found: ${{ matrix.shard == 'settings' && 'error' || 'warn' }}
+          if-no-files-found: ${{ contains(fromJSON('["search","settings"]'), matrix.shard) && 'error' || 'warn' }}
       - name: upload isolated ios screen evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ always() && matrix.shard == 'main' }}
