@@ -1,9 +1,11 @@
 package com.dyapp
 
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -30,7 +32,9 @@ class RemovalReadTests {
             val corrupt = ByteArray(4096) { 0x5a }
             database.writeBytes(corrupt)
             show(fixture, opened)
-            compose.awaitNode(hasTestTag("remove-read-failed")).assertExists()
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            compose.awaitNode(hasTestTag("remove-read-failed"))
+                .assertTextEquals(context.getString(R.string.remove_read_failed))
             compose.onNodeWithTag("remove-confirm").assertDoesNotExist()
             compose.onNodeWithTag("remove-action").assertDoesNotExist()
             compose.onNodeWithTag("remove-cancel").assertExists()

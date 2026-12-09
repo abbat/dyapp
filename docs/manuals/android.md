@@ -73,7 +73,8 @@ searching; a filter hidden by a later sample does not constrain that query. **Lo
 continues the current search when a node has more pages, keeping verified profiles already shown.
 Tap **Search** to apply changed filters to a new query.
 
-Removing a published identity first tries to withdraw its profile. If withdrawal cannot be
+If the app cannot complete the checks before removing an identity, nothing is removed. Close the
+dialog and try again. Removing a published identity first tries to withdraw its profile. If withdrawal cannot be
 confirmed, you can retry, cancel or explicitly remove it anyway. Local removal does not guarantee
 immediate disappearance from search or a fixed expiry date: nodes expire records under their
 retention policy and another device can keep the profile published.

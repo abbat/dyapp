@@ -246,6 +246,7 @@
   "android.remove.confirm": "I understand this key cannot be recovered",
   "android.remove.loses": "Its chats, matches and likes on this device are deleted with it. Other identities stay.",
   "android.remove.other.copy": "Another identity on this device holds the same key.",
+  "android.remove.read.failed": "The app couldn’t check whether this identity can be removed. Nothing was removed. Close this dialog and try again.",
   "android.remove.title": "Remove this identity?",
   "android.remove.warning": "The key is deleted from this device, and without a backup this Peer ID cannot be restored.",
   "android.search.interest.hint": "Match one complete interest, up to {length} characters. Leave blank for any interest.",

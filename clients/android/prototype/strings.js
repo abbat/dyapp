@@ -2,6 +2,8 @@
 // app/src/main/res. Only keys that differ on Android or exist only here.
 Object.assign(STRINGS.en, {
   'remove.loading': 'Loading the profile…',
+  'remove.readFailed':
+    'The app couldn’t check whether this identity can be removed. Nothing was removed. Close this dialog and try again.',
   'startup.networkLoading': 'Loading network settings…',
   'startup.errorTitle': 'Couldn’t open your account',
   'startup.errorBody': 'Restart the app. Your identity was not replaced.',
@@ -136,6 +138,8 @@ Object.assign(STRINGS.en, {
 });
 Object.assign(STRINGS.ru, {
   'remove.loading': 'Загрузка профиля…',
+  'remove.readFailed':
+    'Не удалось проверить, можно ли удалить эту личность. Ничего не удалено. Закройте окно и попробуйте снова.',
   'startup.networkLoading': 'Загружаем настройки сети…',
   'startup.errorTitle': 'Не удалось открыть аккаунт',
   'startup.errorBody': 'Перезапустите приложение. Ваш ключ не был заменён.',

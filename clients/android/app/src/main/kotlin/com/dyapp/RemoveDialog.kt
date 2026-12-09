@@ -151,7 +151,7 @@ private fun RemovalWaiting(failed: Boolean, onDismiss: () -> Unit) {
 @Composable
 @PrototypeKey("remove-read-failed")
 private fun RemovalReadFailure() {
-    Text(stringResource(R.string.storage_error), Modifier.testTag("remove-read-failed"))
+    Text(stringResource(R.string.remove_read_failed), Modifier.testTag("remove-read-failed"))
 }
 
 @Composable

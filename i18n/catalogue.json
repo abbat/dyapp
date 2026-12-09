@@ -253,6 +253,7 @@
     "android.remove.confirm": {"arguments": {}, "bindings": {"android": {"remove_confirm": {}}}, "context": "Platform wording/context: android:remove_confirm"},
     "android.remove.loses": {"arguments": {}, "bindings": {"android": {"remove_loses": {}}}, "context": "Platform wording/context: android:remove_loses"},
     "android.remove.other.copy": {"arguments": {}, "bindings": {"android": {"remove_other_copy": {}}}, "context": "Platform wording/context: android:remove_other_copy"},
+    "android.remove.read.failed": {"arguments": {}, "bindings": {"android": {"remove_read_failed": {}}}, "context": "Android identity removal dialog when pre-removal checks fail"},
     "android.remove.title": {"arguments": {}, "bindings": {"android": {"remove_title": {}}}, "context": "Platform wording/context: android:remove_title"},
     "android.remove.warning": {"arguments": {}, "bindings": {"android": {"remove_warning": {}}}, "context": "Platform wording/context: android:remove_warning"},
     "android.search.interest.hint": {"arguments": {"length": "string"}, "bindings": {"android": {"search_interest_hint": {"length": "%1$s"}}}, "context": "Platform wording/context: android:search_interest_hint"},
