@@ -453,6 +453,7 @@
     "apple.settings.removeConfirm": {"arguments": {}, "bindings": {"apple": {"settings.removeConfirm": {}}}, "context": "Platform wording/context: apple:settings.removeConfirm"},
     "apple.settings.removeLastWarning": {"arguments": {}, "bindings": {"apple": {"settings.removeLastWarning": {}}}, "context": "Platform wording/context: apple:settings.removeLastWarning"},
     "apple.settings.removeOffline": {"arguments": {}, "bindings": {"apple": {"settings.removeOffline": {}}}, "context": "Platform wording/context: apple:settings.removeOffline"},
+    "apple.settings.removeReviewFailed": {"arguments": {}, "bindings": {"apple": {"settings.removeReviewFailed": {}}}, "context": "Apple identity settings when pre-removal checks fail"},
     "apple.settings.removeTitle": {"arguments": {}, "bindings": {"apple": {"settings.removeTitle": {}}}, "context": "Platform wording/context: apple:settings.removeTitle"},
     "apple.settings.removeWarning": {"arguments": {}, "bindings": {"apple": {"settings.removeWarning": {}}}, "context": "Platform wording/context: apple:settings.removeWarning"},
     "apple.settings.select": {"arguments": {}, "bindings": {"apple": {"settings.select": {}}}, "context": "Platform wording/context: apple:settings.select"},

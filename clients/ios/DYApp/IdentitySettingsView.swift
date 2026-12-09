@@ -1,7 +1,7 @@
 import SwiftUI
 
 private enum InventoryLoad: Sendable {
-    case loaded([IdentityInventoryRow], published: Bool, allowed: Bool, otherCopy: Bool), failed
+    case loaded([IdentityInventoryRow], published: Bool, allowed: Bool?, otherCopy: Bool), failed
 }
 
 /// Inventory and explicit identity actions for the selected Apple key slot.
@@ -27,26 +27,14 @@ struct IdentitySettingsView: View {
     @State private var peopleCollection: PeopleCollection?
     /// This identity has published, so removal withdraws its profile first.
     @State private var hasPublished = false
-    @State private var removalAllowed = false
+    @State private var removalAllowed: Bool?
     @State private var hasOtherCopy = false
     @State private var withdrawFailed = false
     @State private var withdrawalRevision = 0
     @State private var opening = UUID()
 
-    private var removalWarning: LocalizedStringKey {
-        hasOtherCopy ? "settings.removeWarning" : "settings.removeLastWarning"
-    }
-
-    private var removalMessage: Text {
-        let warning = Text(peerId) + Text(verbatim: "\n") + Text(removalWarning)
-        guard hasPublished else { return warning }
-        let next: LocalizedStringKey =
-            withdrawFailed ? "settings.removeOffline" : "settings.removeWithdraws"
-        return warning + Text(verbatim: "\n") + Text(next)
-    }
-
     private var removableSlot: UUID? {
-        guard removalAllowed, case .slot(let id) = candidate.location
+        guard removalAllowed == true, case .slot(let id) = candidate.location
         else {
             return nil
         }
@@ -262,7 +250,14 @@ struct IdentitySettingsView: View {
             }
         }
 
-        if let id = removableSlot {
+        if !isLoading, !readFailed, removalAllowed == nil, case .slot = candidate.location {
+            Section {
+                Text("settings.removeReviewFailed")
+                    .accessibilityIdentifier("settings-remove-review-failed")
+                Button("identity.retry") { Task { await load() } }
+                    .disabled(isWorking || identities.busy)
+            }
+        } else if let id = removableSlot {
             Section {
                 if withdrawFailed {
                     removalRecovery(id, opening: currentOpening)
@@ -329,6 +324,18 @@ struct IdentitySettingsView: View {
 }
 
 extension IdentitySettingsView {
+    private var removalWarning: LocalizedStringKey {
+        hasOtherCopy ? "settings.removeWarning" : "settings.removeLastWarning"
+    }
+
+    private var removalMessage: Text {
+        let warning = Text(peerId) + Text(verbatim: "\n") + Text(removalWarning)
+        guard hasPublished else { return warning }
+        let next: LocalizedStringKey =
+            withdrawFailed ? "settings.removeOffline" : "settings.removeWithdraws"
+        return warning + Text(verbatim: "\n") + Text(next)
+    }
+
     private func removalRecovery(_ id: UUID, opening currentOpening: UUID) -> some View {
         VStack(alignment: .leading) {
             removalMessage.accessibilityIdentifier("settings-remove-offline")
@@ -362,7 +369,7 @@ extension IdentitySettingsView {
     private func load() async {
         isLoading = true
         readFailed = false
-        removalAllowed = false
+        removalAllowed = nil
         let (current, currentPeerID) = (candidate, peerId)
         let currentOpening = opening
         let result = await IdentityIO.performBlocking { () -> InventoryLoad in
@@ -374,7 +381,7 @@ extension IdentitySettingsView {
                 guard let review,
                     let visibility = try? RustBridge.visibility(for: current, peerId: currentPeerID)
                 else {
-                    return .loaded(items, published: false, allowed: false, otherCopy: false)
+                    return .loaded(items, published: false, allowed: nil, otherCopy: false)
                 }
                 return .loaded(
                     items, published: visibility.version > 0,

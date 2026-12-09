@@ -22,7 +22,8 @@ confirmation before dispatch.
 it there and reopen DYApp. iOS controls the preferred language and its fallback.
 Settings opens six categories: **Appearance**, **Privacy**, **Notifications**, **Photos**,
 **Account** and **About**. In Account, **Identities on this device** and **Devices** show counts
-and open searchable lists. Create, select or remove an identity in its list. Open **Devices**
+and open searchable lists. Create, select or remove an identity in its list. If the checks before
+removal fail, the identity stays on the device. Tap **Retry** to check again. Open **Devices**
 to refresh the list or disconnect a device. Network and link setup also open from Account.
 Blocked and passed profiles open from Privacy. Manage sticker packs in the chat picker.
 If the picker cannot load its sticker page or saved packs, use **Retry** next to that list.

@@ -415,7 +415,12 @@ extension LaunchTests {
                 "\u{41a}\u{43b}\u{44e}\u{447} "
                     + "\u{43d}\u{435}\u{434}\u{43e}\u{441}\u{442}\u{443}\u{43f}\u{435}\u{43d}"))
         // Rows are made only near the screen, so the absence means something only down there.
-        reveal(app.buttons["settings-create"], in: app)
+        let reviewFailure = reveal(
+            app.staticTexts["settings-remove-review-failed"], in: app, readOnly: true)
+        XCTAssertTrue(reviewFailure.exists)
+        XCTAssertTrue(
+            reviewFailure.label.hasPrefix(
+                "\u{41d}\u{435} \u{443}\u{434}\u{430}\u{43b}\u{43e}\u{441}\u{44c}"))
         XCTAssertFalse(app.buttons["settings-remove"].exists)
         app.terminate()
 
