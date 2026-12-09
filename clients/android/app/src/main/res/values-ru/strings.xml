@@ -108,6 +108,7 @@
     <string name="collection_next">"Следующая страница"</string>
     <string name="collection_no_results">"По этому запросу ничего не найдено. Попробуйте изменить запрос."</string>
     <string name="collection_page">"Страница %1$d из %2$d"</string>
+    <string name="collection_page_failed">"Не удалось показать список. Вернитесь назад и откройте его снова."</string>
     <string name="collection_peer_id">"Peer ID"</string>
     <string name="collection_previous">"Предыдущая страница"</string>
     <string name="collection_refresh">"Обновить список"</string>

@@ -43,6 +43,7 @@
   "android.collection.identities.failed": "Could not read the identity list. Tap Refresh list to try again.",
   "android.collection.no.results": "No entries match this search. Try a different query.",
   "android.collection.page": "Page {page} of {pages}",
+  "android.collection.page.failed": "Could not show this list. Go back and open it again.",
   "android.collection.peer.id": "Peer ID",
   "android.collection.search": "Search this list",
   "android.details": "Details",

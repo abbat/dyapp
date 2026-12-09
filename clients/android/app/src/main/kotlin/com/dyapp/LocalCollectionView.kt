@@ -62,7 +62,7 @@ internal fun LocalCollectionView(
             Caption(stringResource(R.string.view_loading))
         }
         loaded?.isFailure == true -> {
-            Text(stringResource(R.string.storage_error))
+            Text(stringResource(R.string.collection_page_failed))
         }
         page != null -> {
             CollectionNavigation(state, page)

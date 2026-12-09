@@ -43,6 +43,7 @@
   "android.collection.identities.failed": "Не удалось прочитать список личностей. Нажмите «Обновить список», чтобы повторить попытку.",
   "android.collection.no.results": "По этому запросу ничего не найдено. Попробуйте изменить запрос.",
   "android.collection.page": "Страница {page} из {pages}",
+  "android.collection.page.failed": "Не удалось показать список. Вернитесь назад и откройте его снова.",
   "android.collection.peer.id": "Peer ID",
   "android.collection.search": "Поиск в этом списке",
   "android.details": "Подробнее",

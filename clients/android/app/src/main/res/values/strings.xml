@@ -108,6 +108,7 @@
     <string name="collection_next">"Next page"</string>
     <string name="collection_no_results">"No entries match this search. Try a different query."</string>
     <string name="collection_page">"Page %1$d of %2$d"</string>
+    <string name="collection_page_failed">"Could not show this list. Go back and open it again."</string>
     <string name="collection_peer_id">"Peer ID"</string>
     <string name="collection_previous">"Previous page"</string>
     <string name="collection_refresh">"Refresh list"</string>

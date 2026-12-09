@@ -50,6 +50,7 @@
     "android.collection.identities.failed": {"arguments": {}, "bindings": {"android": {"identity_list_read_failed": {}}}, "context": "Android Settings identity inventory failure with a refresh button"},
     "android.collection.no.results": {"arguments": {}, "bindings": {"android": {"collection_no_results": {}}}, "context": "Platform wording/context: android:collection_no_results"},
     "android.collection.page": {"arguments": {"page": "integer", "pages": "integer"}, "bindings": {"android": {"collection_page": {"page": "%1$d", "pages": "%2$d"}}, "apple": {"settings.collection.page": {"page": "%1$d", "pages": "%2$d"}}}, "context": "Platform wording/context: android:collection_page"},
+    "android.collection.page.failed": {"arguments": {}, "bindings": {"android": {"collection_page_failed": {}}}, "context": "Android could not display a page of a local list"},
     "android.collection.peer.id": {"arguments": {}, "bindings": {"android": {"collection_peer_id": {}}}, "context": "Platform wording/context: android:collection_peer_id"},
     "android.collection.search": {"arguments": {}, "bindings": {"android": {"collection_search": {}}, "apple": {"settings.collection.search": {}}}, "context": "Platform wording/context: android:collection_search"},
     "android.details": {"arguments": {}, "bindings": {"android": {"details": {}}}, "context": "Platform wording/context: android:details"},
