@@ -94,6 +94,44 @@ const missingFloodTexts = async (peer) => {
   const history = new Set(await liveHistory(peer));
   return floodSeries.filter((text) => !history.has(text));
 };
+const waitForFloodAcceptance = async (peer, texts, initialError) => {
+  const undelivered = async () => {
+    const { messages } = await appBindings.invoke('chat_history', { peerId: peer });
+    const deliveryByText = new Map(messages.map(({ text, delivery }) => [text, delivery]));
+    return texts.flatMap((text) => {
+      if (!deliveryByText.has(text)) return [{ text, delivery: 'missing' }];
+      const delivery = deliveryByText.get(text);
+      return delivery === 'nodeAccepted' || delivery === 'deviceReceived'
+        ? []
+        : [{ text, delivery: delivery ?? 'unknown' }];
+    });
+  };
+  let pending = await undelivered();
+  let lastReceive = 'not run';
+  let deadline = performance.now() + 30_000;
+  while (pending.length && performance.now() < deadline) {
+    try {
+      await appBindings.invoke('receive_mail');
+      lastReceive = 'completed';
+    } catch (error) {
+      if (String(error) !== 'node replied NotFound') throw error;
+      lastReceive = String(error);
+    }
+    const current = await undelivered();
+    if (current.length < pending.length) deadline = performance.now() + 30_000;
+    pending = current;
+  }
+  if (pending.length) {
+    const counts = new Map();
+    for (const { delivery } of pending) counts.set(delivery, (counts.get(delivery) ?? 0) + 1);
+    const states = [...counts].map(([delivery, count]) => `${delivery}: ${count}`).join(', ');
+    throw new Error(
+      `node acceptance pending for ${pending.length} texts, starting with ${pending[0].text}; ` +
+        `delivery states: ${states}; last receive: ${lastReceive}` +
+        (initialError ? `; initial write: ${initialError}` : ''),
+    );
+  }
+};
 const presenceSteps = {
   'presence-like': async (peer) => {
     await liveFound(peer);
@@ -182,46 +220,11 @@ const presenceSteps = {
     const stop = performance.now() + FLOOD_STEP_MS;
     for (const text of await missingFloodTexts(peer)) {
       if (performance.now() >= stop) break;
-      await appBindings.invoke('send_chat_text', { peerId: peer, text });
+      const { queued } = await appBindings.invoke('send_chat_text', { peerId: peer, text });
+      if (queued) await waitForFloodAcceptance(peer, [text], queued);
     }
   },
-  'flood-sent': async (peer) => {
-    const undelivered = async () => {
-      const { messages } = await appBindings.invoke('chat_history', { peerId: peer });
-      const deliveryByText = new Map(messages.map(({ text, delivery }) => [text, delivery]));
-      return floodSeries.flatMap((text) => {
-        if (!deliveryByText.has(text)) return [{ text, delivery: 'missing' }];
-        const delivery = deliveryByText.get(text);
-        return delivery === 'nodeAccepted' || delivery === 'deviceReceived'
-          ? []
-          : [{ text, delivery: delivery ?? 'unknown' }];
-      });
-    };
-    let pending = await undelivered();
-    let lastReceive = 'not run';
-    let deadline = performance.now() + 30_000;
-    while (pending.length && performance.now() < deadline) {
-      try {
-        await appBindings.invoke('receive_mail');
-        lastReceive = 'completed';
-      } catch (error) {
-        if (String(error) !== 'node replied NotFound') throw error;
-        lastReceive = String(error);
-      }
-      const current = await undelivered();
-      if (current.length < pending.length) deadline = performance.now() + 30_000;
-      pending = current;
-    }
-    if (pending.length) {
-      const counts = new Map();
-      for (const { delivery } of pending) counts.set(delivery, (counts.get(delivery) ?? 0) + 1);
-      const states = [...counts].map(([delivery, count]) => `${delivery}: ${count}`).join(', ');
-      throw new Error(
-        `node acceptance pending for ${pending.length} texts, starting with ${pending[0].text}; ` +
-          `delivery states: ${states}; last receive: ${lastReceive}`,
-      );
-    }
-  },
+  'flood-sent': (peer) => waitForFloodAcceptance(peer, floodSeries),
   'flood-received': async (peer) => {
     await openArea('chats-area');
     await appApi.chatsDone;
