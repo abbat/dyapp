@@ -752,7 +752,7 @@ search providers asked: 0 of 3</pre>
     <p class="caption" data-t="linkReview.authority"></p>
     <p class="caption" data-t="linkReview.noPublish"></p>
     <div class="actions">
-      <button type="button" class="btn" data-go="settings-account" data-t="action.cancel"></button>
+      <button type="button" class="btn focus" id="link-review-cancel" data-t="action.cancel"></button>
       <button type="button" class="btn" data-t="linkReview.refresh"></button>
       <button type="button" class="btn" disabled data-t="linkReview.preview"></button>
       <button type="button" class="btn primary" disabled data-t="linkReview.save"></button>
@@ -765,7 +765,7 @@ search providers asked: 0 of 3</pre>
     <h2 id="photo-keep-title" data-t="photos.keepEraseTitle"></h2>
     <p data-t="photos.keepEraseWarning"></p>
     <div class="actions">
-      <button type="button" class="btn" data-go="settings-photos" data-t="action.cancel"></button>
+      <button type="button" class="btn focus" id="photo-keep-cancel" data-default data-t="action.cancel"></button>
       <button type="button" class="btn danger" data-go="settings-photos" data-t="photos.keepErase"></button>
     </div>
   </div>
@@ -775,9 +775,9 @@ search providers asked: 0 of 3</pre>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="edit-title" data-initial-focus="chat-edit-input">
     <h2 id="edit-title" data-t="chats.editTitle"></h2>
     <label class="field"><span data-t="chats.message"></span>
-      <textarea id="chat-edit-input" rows="4" maxlength="65536" data-tv="chat.m1"></textarea></label>
+      <textarea id="chat-edit-input" class="focus" rows="4" maxlength="65536" data-tv="chat.m1"></textarea></label>
     <div class="actions">
-      <button type="button" class="btn" data-go="chat" data-t="action.cancel"></button>
+      <button type="button" class="btn" id="chat-edit-cancel" data-t="action.cancel"></button>
       <button type="button" class="btn primary" data-go="chat" data-t="chats.saveEdit"></button>
     </div>
   </div>
