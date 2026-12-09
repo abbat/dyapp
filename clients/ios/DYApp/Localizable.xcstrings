@@ -6166,13 +6166,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The saved birth date may indicate an age below 18."
+            "value": "Your saved birth date must show that you’re at least 18 to publish. If the date is incorrect, correct it in your draft and save."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сохранённая дата рождения может означать возраст меньше 18 лет."
+            "value": "Для публикации сохранённая дата рождения должна подтверждать, что вам уже есть 18 лет. Если в дате ошибка, исправьте её и сохраните черновик."
           }
         }
       }

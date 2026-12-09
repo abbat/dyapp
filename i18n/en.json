@@ -1195,7 +1195,7 @@
   "shared.profile.publishError.notAttested": "Confirm you are 18 or older and retry.",
   "shared.profile.publishError.notConnected": "The active network is unavailable. Check the connection and retry.",
   "shared.profile.publishError.readback": "Could not verify the published profile. Retry.",
-  "shared.profile.publishError.underage": "The saved birth date may indicate an age below 18.",
+  "shared.profile.publishError.underage": "Your saved birth date must show that you’re at least 18 to publish. If the date is incorrect, correct it in your draft and save.",
   "shared.profile.publishError.unsolved": "Preparation is incomplete. Retry publication.",
   "shared.profile.published": "Published profile verified",
   "shared.profile.publishing": "Publishing and verifying the result…",

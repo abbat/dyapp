@@ -495,7 +495,7 @@
     <string name="profile_publish_error_not_attested">"Подтвердите возраст от 18 лет и повторите попытку."</string>
     <string name="profile_publish_error_not_connected">"Активная сеть недоступна. Проверьте подключение и повторите попытку."</string>
     <string name="profile_publish_error_readback">"Не удалось проверить опубликованный профиль. Повторите попытку."</string>
-    <string name="profile_publish_error_underage">"Сохранённая дата рождения может означать возраст меньше 18 лет."</string>
+    <string name="profile_publish_error_underage">"Для публикации сохранённая дата рождения должна подтверждать, что вам уже есть 18 лет. Если в дате ошибка, исправьте её и сохраните черновик."</string>
     <string name="profile_publish_error_unsolved">"Подготовка не завершена. Повторите публикацию."</string>
     <string name="profile_published">"Опубликованный профиль проверен"</string>
     <string name="profile_published_version">"Версия: %1$s"</string>
