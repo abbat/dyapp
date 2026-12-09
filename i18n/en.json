@@ -717,6 +717,7 @@
   "desktop.recovery.unavailable": "Its key could not be read from storage. Check that the storage is unlocked and the key file is intact, then retry.",
   "desktop.remove.action": "Remove",
   "desktop.remove.confirm": "I understand that this cannot be undone without a backup",
+  "desktop.remove.localData": "This removes the identity’s saved data on this computer, including its chats, matches and likes. Other identities stay.",
   "desktop.remove.otherCopy": "Another identity on this device holds the same key.",
   "desktop.remove.text": "Its profile is withdrawn from search first. The key is deleted from this computer.",
   "desktop.remove.readFailed": "The app couldn’t check whether this profile is published. Nothing was removed. Close this dialog and try again.",

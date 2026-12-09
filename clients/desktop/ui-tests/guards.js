@@ -291,6 +291,16 @@ const checkRemovalBackup = (state, strings) => {
     throw new Error('file backup instructions do not match the removal target');
   }
 };
+const checkRemovalDataWarning = (strings) => {
+  const warning = document.getElementById('remove-local-data');
+  if (
+    !warning?.getClientRects().length ||
+    warning.textContent !== strings['remove.localData'] ||
+    appBindings.removeDialog.getAttribute('aria-describedby') !== warning.id
+  ) {
+    throw new Error('removal dialog lacks its local data warning');
+  }
+};
 // Removes the opened identity through both confirmations, then opens the one left.
 const removeOpened = async (state, mode) => {
   const { strings } = appApi;
@@ -335,6 +345,7 @@ const removeOpened = async (state, mode) => {
   if (document.getElementById('remove-warning').hidden === Boolean(state.peerId)) {
     throw new Error('loss warning shown when no key is lost, or missing for the last copy');
   }
+  checkRemovalDataWarning(strings);
   checkRemovalBackup(state, strings);
   if (!action.disabled) throw new Error('remove enabled before confirmation');
   document.getElementById('remove-confirm').click();

@@ -149,7 +149,8 @@ characters, longer when another local identity ends the same way; hover a row fo
 warning; **Switch or add an identity** opens the existing picker. On both, **Cancel** returns to
 the open identity. These identity actions live only in Settings, and on the recovery screen for a
 key that cannot be opened. **Remove this identity…**, in the active identity's row, shows
-the selected Peer ID, storage mode and backup warning, then requires a separate checkbox before
+the selected Peer ID and storage mode and explains the loss of local chats, matches and likes.
+It shows a backup warning when applicable and requires a separate checkbox before
 Remove is enabled. Before removing the last local file key, the dialog tells you how to back up
 the identity folder. If publication status cannot be checked, close the dialog and try again.
 Cancel closes the dialog and leaves Settings open without deleting anything.

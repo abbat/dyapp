@@ -13,9 +13,10 @@ In an open identity, **Settings** lists local identities. If the list cannot be 
 list** before removing an identity. **Add a new identity** opens the
 key-storage choice, and **Switch or add an identity** opens the identity picker. Creating an
 identity still requires an explicit storage choice and shows the file-key backup warning.
-**Remove this identity** opens the confirmation screen. Before removing the last local file key,
-it tells you how to back up the identity folder. If publication status cannot be checked, close the
-dialog and try again. **Cancel** returns to Settings.
+**Remove this identity** opens the confirmation screen and warns that local chats, matches and likes
+for that identity will be deleted. Before removing the last local file key, it tells you how to back
+up the identity folder. If publication status cannot be checked, close the dialog and try again.
+**Cancel** returns to Settings.
 Settings also displays the current identity's bootstrap-address editor and connection status;
 Back returns the same editor to Ready with its edits intact.
 

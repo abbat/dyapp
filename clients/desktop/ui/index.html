@@ -764,7 +764,8 @@
         </div>
     <div class="actions"><button id="sticker-manager-cancel" class="btn" type="button" data-i18n="page.cancel"></button></div>
   </dialog>
-  <dialog id="remove" data-prototype-key="remove-dialog" class="modal" aria-labelledby="remove-title" hidden>
+  <dialog id="remove" data-prototype-key="remove-dialog" class="modal" aria-labelledby="remove-title"
+    aria-describedby="remove-local-data" hidden>
     <h2 id="remove-title" data-i18n="remove.title"></h2>
     <p id="remove-who" class="who"></p>
     <p class="caption"><code id="remove-peer" class="full-id"></code></p>
@@ -773,6 +774,7 @@
     <p id="remove-warning" class="notice warn" data-i18n="remove.warning"></p>
     <p id="remove-backup" class="caption" data-i18n="storage.file.backup" hidden></p>
     <p id="remove-text" data-i18n="remove.text" hidden></p>
+    <p id="remove-local-data" data-i18n="remove.localData"></p>
     <p id="remove-read-failed" class="notice error" role="alert" data-i18n="remove.readFailed" hidden></p>
     <div id="remove-ask">
       <label class="choice"><input id="remove-confirm" type="checkbox">

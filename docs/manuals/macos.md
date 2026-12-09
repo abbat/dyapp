@@ -79,7 +79,8 @@ sender and message text. While the app runs, new messages and likes from people 
 muted can show a notification when the window is out of focus. Click it to reopen the window.
 
 Use **Account → Identities on this device** to add, switch or remove an identity. Removal shows
-the selected Peer ID and a backup warning, then asks for a separate confirmation. Before removing
+the selected Peer ID and warns that local chats, matches and likes for that identity will be
+deleted. It shows a backup warning when applicable and asks for a separate confirmation. Before removing
 the last local file key, the dialog explains how to back up the identity folder. If the app cannot
 check whether the profile is published, close the dialog and try again. The **Storage** card in
 **Help the network** shows the identity folder, the message database and available disk space.
