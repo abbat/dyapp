@@ -77,6 +77,9 @@
             XCTAssertEqual(inventoryBack.label, language == "ru" ? russianClose : "Close")
             capture(
                 "settings-identities-\(language)", control: inventoryBack, app: app, locale: locale)
+            captureRemovalConfirmation(
+                app, language: language, locale: locale, sizeControl: inventoryBack)
+            guard ready(inventoryBack) else { return false }
             inventoryBack.tap()
             waitGone(inventoryBack, in: app)
             guard ready(back) else { return false }
@@ -92,6 +95,29 @@
             guard ready(rootBack) else { return false }
             rootBack.tap()
             return true
+        }
+
+        private func captureRemovalConfirmation(
+            _ app: XCUIApplication, language: String, locale: String, sizeControl: XCUIElement
+        ) {
+            let size = sizeControl.value as? String
+            let remove = reveal(app.buttons["settings-remove"], in: app, fullyVisible: true)
+            guard ready(remove) else { return }
+            remove.tap()
+            let alert = app.alerts.firstMatch
+            guard alert.waitForExistence(timeout: 10) else {
+                return XCTFail("Identity removal confirmation did not appear")
+            }
+            let cancel = alert.buttons[
+                language == "ru"
+                    ? "\u{41E}\u{441}\u{442}\u{430}\u{432}\u{438}\u{442}\u{44C} \u{438}\u{434}\u{435}\u{43D}\u{442}\u{438}\u{447}\u{43D}\u{43E}\u{441}\u{442}\u{44C}"
+                    : "Keep identity"]
+            guard ready(cancel, stableFrame: true) else { return }
+            capture(
+                "settings-identity-removal-\(language)", control: alert, app: app, locale: locale,
+                observedSize: size)
+            cancel.tap()
+            waitGone(alert, in: app)
         }
 
         private func captureAppearanceSettings(
@@ -166,9 +192,9 @@
 
         private func capture(
             _ stem: String, control: XCUIElement, app: XCUIApplication, locale: String,
-            textSizeControl: XCUIElement? = nil
+            textSizeControl: XCUIElement? = nil, observedSize: String? = nil
         ) {
-            let renderedTextSize = (textSizeControl ?? control).value as? String
+            let renderedTextSize = observedSize ?? (textSizeControl ?? control).value as? String
             XCTAssertEqual(renderedTextSize, "accessibility-medium")
             let frame = control.frame
             XCTAssertTrue(!frame.isEmpty && app.frame.contains(frame))

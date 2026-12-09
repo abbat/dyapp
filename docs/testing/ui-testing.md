@@ -3388,8 +3388,9 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   attachments show the Settings hub, Account, local identity inventory, Appearance with the
   localized Language control, and About with the localized release version. At accessibility
   text sizes the iOS identity inventory uses its wrapping form heading and About displays
-  the fixed update interval on its own line. The main exporter requires all five screenshot and
-  geometry pairs per locale, with the Dynamic Type size reported by the app. The linked-device
+  the fixed update interval on its own line. The Main exporter also requires the localized
+  identity-removal confirmation and its geometry. The test dismisses it with Keep identity.
+  Receipts use the Dynamic Type size reported by the app. The linked-device
   journey adds EN/RU evidence of the device list before and after revocation, using the same
   Dynamic Type check.
   The Main shard also requires EN/RU PIN lock screenshots and geometry at Accessibility Medium.

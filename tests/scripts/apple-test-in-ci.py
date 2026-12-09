@@ -365,6 +365,7 @@ def export_persistence_evidence(
             "settings-identities",
             "settings-appearance",
             "settings-about",
+            "settings-identity-removal",
         ),
     )
 
