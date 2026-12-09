@@ -558,11 +558,10 @@ size report identifies its source revision and baseline.
 |----------|-----:|------------------------:|----|
 | Linux x86-64 Release executable | 62,903,104 B | +3.57% | [reproducible 47832077086](https://github.com/abbat/dyapp/actions/runs/47832077086) |
 | Windows x86-64 unsigned Release EXE | 22,864,384 B | −42.94% | [release-sizes 48193688538](https://github.com/abbat/dyapp/actions/runs/48193688538) |
-| macOS universal unsigned Release ZIP | 33,947,433 B | +3.07% | [release-sizes 48007421353](https://github.com/abbat/dyapp/actions/runs/48007421353) |
+| macOS universal unsigned Release ZIP | 33,983,101 B | +3.18% | [release-sizes 48193688538](https://github.com/abbat/dyapp/actions/runs/48193688538) |
 | iOS arm64 unsigned Release IPA | 11,090,339 B | −10.67% | [release-sizes 48193688538](https://github.com/abbat/dyapp/actions/runs/48193688538) |
 
-The Windows and iOS reports measured revision `3f4053ae6`. The macOS report measured
-`e57c82298`. The Android
+The Windows, macOS and iOS reports measured revision `3f4053ae6`. The Android
 [release-sizes job](https://github.com/abbat/dyapp/actions/runs/48096032837/job/147582265779)
 measured revision `25d524362`: the unsigned APK was 78,688,459 B (+4.11%) and the unsigned AAB
 was 32,833,774 B (+2.43%). Both reports passed their baseline checks. Size checks for the final
