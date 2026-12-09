@@ -5,6 +5,8 @@ Run code quality checks and tests in isolated Docker containers.
 The lightweight `dyapp:prototype` image runs WebKitGTK under Xvfb. It installs `ca-certificates`
 explicitly for the pinned axe-core HTTPS download: `--no-install-recommends` does not supply CA
 roots with curl. TLS verification and the archive checksum remain mandatory.
+The prepared dev image retries transient Biome and rumdl download failures, including HTTP 429,
+within curl's retry budget. It verifies the pinned checksums before using either tool.
 
 ## Executable scratch space
 
