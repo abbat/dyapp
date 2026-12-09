@@ -150,7 +150,7 @@
     <string name="diagnostics_unavailable">"Unavailable"</string>
     <string name="favorites_add">"Save privately"</string>
     <string name="favorites_blocked">"This profile is blocked. Unblock it in Settings before saving."</string>
-    <string name="favorites_change_failed">"The saved state could not be changed. Try again."</string>
+    <string name="favorites_change_failed">"Could not update your saved profiles. Try again."</string>
     <string name="favorites_empty">"No saved profiles yet. Save one from its profile page."</string>
     <string name="favorites_hide">"Hide saved profiles"</string>
     <string name="favorites_hint">"Only your devices share this saved state. No like or notification is sent to the profile owner."</string>

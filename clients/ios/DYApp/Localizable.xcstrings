@@ -1878,13 +1878,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The saved state could not be changed. Try again."
+            "value": "Could not update your saved profiles. Try again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось изменить отметку сохранения. Попробуйте ещё раз."
+            "value": "Не удалось обновить сохранённые анкеты. Попробуйте ещё раз."
           }
         }
       }

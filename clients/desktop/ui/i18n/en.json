@@ -139,7 +139,7 @@
   "disconnect.title": "Disconnect this device?",
   "favorites.add": "Save privately",
   "favorites.blocked": "This profile is blocked. Unblock it in Settings before saving.",
-  "favorites.changeFailed": "The saved state could not be changed. Try again.",
+  "favorites.changeFailed": "Could not update your saved profiles. Try again.",
   "favorites.empty": "No saved profiles yet. Save one from its profile page.",
   "favorites.hint": "Only your devices share this saved state. No like or notification is sent to the profile owner.",
   "favorites.listFailed": "Saved profiles could not be loaded. Refresh to retry.",

@@ -150,7 +150,7 @@
     <string name="diagnostics_unavailable">"Недоступно"</string>
     <string name="favorites_add">"Сохранить приватно"</string>
     <string name="favorites_blocked">"Анкета заблокирована. Разблокируйте её в настройках перед сохранением."</string>
-    <string name="favorites_change_failed">"Не удалось изменить отметку сохранения. Попробуйте ещё раз."</string>
+    <string name="favorites_change_failed">"Не удалось обновить сохранённые анкеты. Попробуйте ещё раз."</string>
     <string name="favorites_empty">"Сохранённых анкет пока нет. Сохраните анкету на её странице."</string>
     <string name="favorites_hide">"Скрыть сохранённые анкеты"</string>
     <string name="favorites_hint">"Отметка доступна только вашим устройствам. Владелец анкеты не получит ни симпатию, ни уведомление."</string>
