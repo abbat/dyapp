@@ -21,7 +21,10 @@ import XCTest
 
             guard pickStickerFile("CollectionValid", in: app) else { return }
             let saved = app.staticTexts["sticker-manager-pack-name"]
-            XCTAssertTrue(saved.waitForExistence(timeout: 30), app.debugDescription)
+            guard saved.waitForExistence(timeout: 30) else {
+                XCTFail("Valid TAR did not appear in saved packs: \(app.debugDescription)")
+                return
+            }
             XCTAssertEqual(saved.label, "Android native cats")
 
             guard pickStickerFile("CollectionInvalid", in: app) else { return }
@@ -111,13 +114,8 @@ import XCTest
                 return false
             }
             file.tap()
-            let dismissed = XCTNSPredicateExpectation(
-                predicate: NSPredicate(format: "exists == false"), object: file)
-            guard XCTWaiter.wait(for: [dismissed], timeout: 15) == .completed else {
-                XCTFail("The document picker did not accept \(stem).tar: \(app.debugDescription)")
-                return false
-            }
-            return ready(importButton, timeout: 30)
+            // The caller waits for the app's import result for this archive.
+            return true
         }
 
         private func unselectedBrowseTab(in app: XCUIApplication) -> XCUIElement {
