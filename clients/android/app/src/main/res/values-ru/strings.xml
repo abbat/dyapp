@@ -421,7 +421,7 @@
     <string name="profile_confirm_public">"Я понимаю, что публичные поля могут скопировать и они останутся доступны после удаления"</string>
     <string name="profile_confirm_public_required">"Подтвердите, что опубликованные данные могут сохраниться в копиях."</string>
     <string name="profile_country">"Страна"</string>
-    <string name="profile_eligibility_failed">"Не удалось проверить возможность публикации."</string>
+    <string name="profile_eligibility_failed">"Не удалось проверить, можно ли опубликовать профиль. Откройте черновик профиля заново и попробуйте ещё раз."</string>
     <string name="profile_eligible">"Сохранённый черновик проходит проверку для публикации."</string>
     <string name="profile_field_career_ambition">"Карьерные амбиции"</string>
     <string name="profile_field_drinking">"Алкоголь"</string>

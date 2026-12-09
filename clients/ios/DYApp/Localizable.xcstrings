@@ -4950,13 +4950,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not check publication eligibility."
+            "value": "Could not check whether you can publish. Reopen your profile draft and try again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось проверить возможность публикации."
+            "value": "Не удалось проверить, можно ли опубликовать профиль. Откройте черновик профиля заново и попробуйте ещё раз."
           }
         }
       }

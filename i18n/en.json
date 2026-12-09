@@ -1122,7 +1122,7 @@
   "shared.profile.confirm.public": "I understand public fields may be copied and stay available after I remove them",
   "shared.profile.confirmPublicRequired": "Acknowledge that published data may remain copied.",
   "shared.profile.country": "Country",
-  "shared.profile.eligibilityFailed": "Could not check publication eligibility.",
+  "shared.profile.eligibilityFailed": "Could not check whether you can publish. Reopen your profile draft and try again.",
   "shared.profile.eligible": "This saved draft meets publication checks.",
   "shared.profile.field.career.ambition": "Career ambition",
   "shared.profile.field.drinking": "Drinking",

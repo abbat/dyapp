@@ -1122,7 +1122,7 @@
   "shared.profile.confirm.public": "Я понимаю, что публичные поля могут скопировать и они останутся доступны после удаления",
   "shared.profile.confirmPublicRequired": "Подтвердите, что опубликованные данные могут сохраниться в копиях.",
   "shared.profile.country": "Страна",
-  "shared.profile.eligibilityFailed": "Не удалось проверить возможность публикации.",
+  "shared.profile.eligibilityFailed": "Не удалось проверить, можно ли опубликовать профиль. Откройте черновик профиля заново и попробуйте ещё раз.",
   "shared.profile.eligible": "Сохранённый черновик проходит проверку для публикации.",
   "shared.profile.field.career.ambition": "Карьерные амбиции",
   "shared.profile.field.drinking": "Алкоголь",

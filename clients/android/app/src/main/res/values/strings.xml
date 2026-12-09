@@ -421,7 +421,7 @@
     <string name="profile_confirm_public">"I understand public fields may be copied and stay available after I remove them"</string>
     <string name="profile_confirm_public_required">"Acknowledge that published data may remain copied."</string>
     <string name="profile_country">"Country"</string>
-    <string name="profile_eligibility_failed">"Could not check publication eligibility."</string>
+    <string name="profile_eligibility_failed">"Could not check whether you can publish. Reopen your profile draft and try again."</string>
     <string name="profile_eligible">"This saved draft meets publication checks."</string>
     <string name="profile_field_career_ambition">"Career ambition"</string>
     <string name="profile_field_drinking">"Drinking"</string>
