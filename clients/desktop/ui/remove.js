@@ -42,6 +42,8 @@ const showRemove = async (call = invoke) => {
     : strings[copies ? 'remove.otherCopy' : 'remove.lastCopy'];
   // A missing key or another copy means nothing irreplaceable is lost.
   domById('remove-warning', HTMLParagraphElement).hidden = !state.peerId || copies;
+  domById('remove-backup', HTMLParagraphElement).hidden =
+    state.status !== 'ready' || state.mode !== 'file' || copies;
   // A published profile is withdrawn from search before the key goes.
   const view = state.status === 'ready' ? await call('load_profile').catch(() => null) : null;
   if (!identityCurrent(generation)) return;

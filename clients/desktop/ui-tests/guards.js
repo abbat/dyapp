@@ -266,6 +266,13 @@ const checkStalePlaceSuggestions = async () => {
     throw new Error('old place suggestion replaced new identity');
   }
 };
+const checkRemovalBackup = (state, strings) => {
+  const hint = document.getElementById('remove-backup');
+  const expected = state.status === 'ready' && state.mode === 'file';
+  if (hint.hidden === expected || hint.textContent !== strings['storage.file.backup']) {
+    throw new Error('file backup instructions do not match the removal target');
+  }
+};
 // Removes the opened identity through both confirmations, then opens the one left.
 const removeOpened = async (state, mode) => {
   const { strings } = appApi;
@@ -310,6 +317,7 @@ const removeOpened = async (state, mode) => {
   if (document.getElementById('remove-warning').hidden === Boolean(state.peerId)) {
     throw new Error('loss warning shown when no key is lost, or missing for the last copy');
   }
+  checkRemovalBackup(state, strings);
   if (!action.disabled) throw new Error('remove enabled before confirmation');
   document.getElementById('remove-confirm').click();
   if (action.disabled) throw new Error('confirmation did not enable remove');

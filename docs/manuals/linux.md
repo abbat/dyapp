@@ -150,7 +150,8 @@ warning; **Switch or add an identity** opens the existing picker. On both, **Can
 the open identity. These identity actions live only in Settings, and on the recovery screen for a
 key that cannot be opened. **Remove this identity…**, in the active identity's row, shows
 the selected Peer ID, storage mode and backup warning, then requires a separate checkbox before
-Remove is enabled. Cancel closes the dialog and leaves Settings open without deleting anything.
+Remove is enabled. Before removing the last local file key, the dialog tells you how to back up
+the identity folder. Cancel closes the dialog and leaves Settings open without deleting anything.
 
 **Storage**, in the Node category, shows the identities folder, the open identity's message store
 (`client.db`) and its size, the network-help node store against its disk limit with a bar, and
