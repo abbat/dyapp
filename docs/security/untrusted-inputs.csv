@@ -125,7 +125,7 @@ tauri,clients/desktop/main.rs#app_version,allow-list,clients/desktop/main.rs#GEN
 tauri,clients/desktop/main.rs#cancel_connection_check,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#cancel_profile_solve,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chat_photos::auto_download_mode,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#chat_photos::cache::change_media_cache,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#chat_photos::cache::change_media_cache,test,rust/client/src/store/originals/input/tests.rs#decimal_mib_preserves_exact_bytes_and_rejects_rounding_or_overflow
 tauri,clients/desktop/main.rs#chat_photos::cache::media_cache,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chat_photos::chat_photo_auto,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chat_photos::chat_photo_original,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
