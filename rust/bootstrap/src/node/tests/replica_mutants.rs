@@ -720,6 +720,41 @@ async fn completed_shard_read_reports_not_found_when_blob_storage_fails() {
 }
 
 #[tokio::test]
+async fn pending_read_returns_at_its_exact_shard_threshold_before_deadline() {
+    let (_test_dir, service, mut sender, mut receiver, reply) = Box::pin(media_channel()).await;
+    let manifest = stored_manifest(&service, &[0, 1], &[]);
+    let media = service.media.as_ref().unwrap();
+    let shards = HashMap::from([
+        (0, media.shard(&manifest.hash, 0).unwrap().unwrap()),
+        (1, media.shard(&manifest.hash, 1).unwrap().unwrap()),
+    ]);
+    let now = service.clock.instant();
+    let mut replicas = Replicas::default();
+    replicas.media_reads.insert(
+        0,
+        MediaRead {
+            get: read_get(&manifest),
+            manifest,
+            reply,
+            deadline: now + PUT_TIMEOUT,
+            shards,
+        },
+    );
+
+    let before = service.traffic.charged_bytes();
+    replicas.finish_reads(&mut receiver, &service, now);
+
+    assert!(replicas.media_reads.is_empty());
+    let response = media_response(&mut sender, &mut receiver).await;
+    assert_eq!(response.status, i32::from(Status::Ok));
+    assert_eq!(response.data, vec![5; 32]);
+    assert_eq!(
+        service.traffic.charged_bytes() - before,
+        (response.encoded_len() - response.data.len()) as u64
+    );
+}
+
+#[tokio::test]
 async fn incomplete_read_times_out_at_the_deadline_and_cancels_lookups() {
     let (_test_dir, service, mut sender, mut receiver, reply) = Box::pin(media_channel()).await;
     let manifest = stored_manifest(&service, &[], &[]);
