@@ -1411,8 +1411,9 @@ storage operation. The web form passes the original strings and awaits these par
 saving or constructing a public preview; saved-profile responses remain typed. Live field errors
 are bound to the captured input, assessment revision and identity generation, so retired responses
 cannot invalidate a replacement editor. The adapter converts checkbox-code representation only
-after the core's normalized seeking state says hidden values matter; vocabulary, bounds, ordering
-and not-looking behavior remain in `editor_input::parse_seeking`.
+after the core's normalized seeking state says hidden values matter. It checks the core's list-size
+limit before allocating the converted codes. Vocabulary, bounds, ordering and not-looking behavior
+remain in `editor_input::parse_seeking`.
 Tests crossing this adapter run in Android instrumentation or native Swift tests, where the
 native library is available, rather than host JVM-only tests.
 

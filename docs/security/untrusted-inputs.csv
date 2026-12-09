@@ -211,7 +211,7 @@ tauri,clients/desktop/main.rs#privacy::commands::privacy_settings,allow-list,cli
 tauri,clients/desktop/main.rs#privacy::commands::set_muted,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#privacy::commands::set_privacy,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#privacy::commands::unblock_peer,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#profile_editor_input,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#profile_editor_input,test,clients/desktop/profile_input.rs#raw_checkbox_codes_preserve_closed_vocabulary_and_hidden_input_rules
 tauri,clients/desktop/main.rs#profile_photos::add_profile_photo,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#profile_photos::move_profile_photo,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#profile_photos::profile_photo,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER

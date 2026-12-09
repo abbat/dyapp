@@ -46,6 +46,9 @@ fn seeking(input: &Input) -> Option<editor_input::Seeking> {
     if normalized.not_looking {
         return Some(normalized);
     }
+    if input.seeking_genders.len() > dyapp_profile::MAX_SEEKING_GENDERS {
+        return None;
+    }
     let genders = input
         .seeking_genders
         .iter()
@@ -120,6 +123,7 @@ mod tests {
             vec!["-1".into()],
             vec!["999".into()],
             vec!["1".into(), "1".into()],
+            vec!["1".into(); dyapp_profile::MAX_SEEKING_GENDERS + 1],
         ] {
             assert_eq!(
                 parse(&Input {
