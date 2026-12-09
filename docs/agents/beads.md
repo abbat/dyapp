@@ -32,6 +32,29 @@ bd show <id> --json | jq '.[0] | del(.dependencies)'
 The installed CLI includes full dependency records, potentially with a large parent epic's notes.
 Keep those records, or use `bd dep list`, when checking graph relationships or acceptance blockers.
 
+## Feature intake
+
+When creating a feature bead, rewrite the raw request as a short implementation contract rather
+than copying it. Answer these questions in English in the description:
+
+```text
+Problem: The user or system problem and the evidence for it.
+If not done: The concrete consequence of rejecting or deferring the work.
+Outcome: The observable properties and behavior after completion.
+Plan: The smallest implementation approach, affected components and constraints.
+```
+
+Put observable, testable conditions, including important negative and cross-client cases, in the
+acceptance criteria. Keep the existing `Docs:` and `Verify:` lines: acceptance defines what must
+hold, while `Verify:` names the commands, tests or artifacts that prove it.
+
+Draft the answers from the request, code and documentation before asking questions. Mark unknowns
+instead of inventing facts, and ask the maintainer only about answers that change scope, design,
+priority or acceptance. "No immediate harm" is a valid `If not done` answer and informs priority;
+it does not by itself reject the feature. Complete this contract before the bead becomes ready.
+Material design choices still require the [design challenge](project.md#design-challenge); record
+the approved approach in `Plan` and update it when the decision changes.
+
 ## Definition of Ready
 
 Practice A1. Before claiming a task, feature or bug bead, check that it is ready, and claim it
