@@ -89,8 +89,8 @@ scopes exceptions to a scan source's directory; [supported manifests](https://gi
 include Cargo locks and Gradle verification metadata.
 The new `RUSTSEC-2026-0385` for `ctutils 0.4.3` was addressed by updating both affected Cargo
 locks to the fixed `0.4.4`; the main Scorecard run above confirmed zero findings.
-Review dates are recorded with each exception. The separate `crypto-bigint` acceptance is due
-for review on 2026-12-24. The Dalek 4.1.3 exception is due on 2027-01-08. The affected
+Review dates are recorded with each active exception. The Dalek 4.1.3 exception is due on
+2027-01-08. The affected
 AVX-512 backend requires a nightly compiler for that version, and release builds use stable.
 The lockfiles also contain fixed Dalek 5.1.0, while OpenMLS still resolves 4.1.3.
 See the [Dalek advisory](https://rustsec.org/advisories/RUSTSEC-2026-0620.html).
