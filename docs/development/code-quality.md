@@ -417,6 +417,8 @@ The exact `serde_json 1.0.157` patches RUSTSEC-2026-0649. Remove its age excepti
 ordinary dependency-age check.
 The exact `sew-mls-crypto 0.11.7` removes the dependency affected by RUSTSEC-2026-0387.
 Remove its age exception on 2026-12-12 after 03:13:02 UTC.
+The exact `ecdsa 0.17.1` replaces yanked 0.17.0 in the MLS dependency graph.
+Remove its age exception on 2026-12-23 after 20:37:03 UTC.
 
 ## Source debt markers
 
