@@ -296,6 +296,42 @@ mod tests {
     }
 
     #[test]
+    fn repair_stops_scheduling_inventory_at_its_deadline() {
+        let (_service_test_dir, service) = service();
+        let mut swarm = dyapp_p2p_net::build_swarm(
+            libp2p::identity::Keypair::generate_ed25519(),
+            dyapp_p2p_net::Mode::Auto,
+        )
+        .unwrap();
+        let (record, hash) = store_repair_media(&service);
+        let remote = PeerId::random();
+        for expired in [false, true] {
+            let now = service.clock.instant();
+            let mut repair =
+                MediaRepair::new(&service, record.clone(), vec![hash.clone()], now).unwrap();
+            for index in repair.keys(0) {
+                repair.holder(0, index, Some(remote));
+            }
+            let deadline = repair.deadline;
+            let mut replicas = Replicas::default();
+            replicas.media_repairs.insert(1, (repair, None));
+
+            if expired {
+                assert_eq!(
+                    replicas.finish_media_repairs(&mut swarm, &service, deadline),
+                    [(1, false)]
+                );
+                assert!(replicas.media_queue.is_empty());
+            } else {
+                assert_eq!(replicas.finish_media_repairs(&mut swarm, &service, now), []);
+                assert!(replicas.media_queue.iter().any(|(peer, job)| {
+                    *peer == remote && matches!(job, MediaJob::Repair(1, _))
+                }));
+            }
+        }
+    }
+
+    #[test]
     fn repair_inventory_filters_listed_parts_and_refuses_an_empty_batch() {
         let (_service_test_dir, service) = service();
         let listed = proto::MediaPart {
@@ -439,6 +475,47 @@ mod tests {
             [7]
         );
         assert_eq!(replicas.media_outgoing.len(), 1);
+        assert_eq!(service.traffic.charged_bytes() - before, expected as u64);
+    }
+
+    #[test]
+    fn shard_put_charges_only_the_request_envelope() {
+        let (_service_test_dir, service) = service();
+        let mut swarm = dyapp_p2p_net::build_swarm(
+            libp2p::identity::Keypair::generate_ed25519(),
+            dyapp_p2p_net::Mode::Auto,
+        )
+        .unwrap();
+        let replica = proto::MediaReplicaPut::default();
+        let data = vec![3; 64];
+        let put = proto::MediaShardPut {
+            replica: Some(replica.clone()),
+            index: 0,
+            data: data.clone(),
+        };
+        let request = proto::MediaRequest {
+            request: Some(proto::media_request::Request::ShardPut(put)),
+        };
+        let expected = request.encoded_len() - data.len();
+        let mut replicas = Replicas::default();
+        let now = service.clock.instant();
+        replicas.puts.insert(
+            7,
+            PendingPut::new(
+                PutRecord::Sharded(replica, std::sync::Arc::new(vec![data])),
+                None,
+                false,
+                now,
+            ),
+        );
+        let peer = PeerId::random();
+        let before = service.traffic.charged_bytes();
+        replicas.send_media(&mut swarm, &service, peer, MediaJob::ShardPut(7, 0), now);
+
+        assert_eq!(replicas.media_outgoing.len(), 1);
+        let (request_id, target) = replicas.media_outgoing.iter().next().unwrap();
+        assert_eq!(*target, peer);
+        assert_eq!(replicas.shard_puts.get(request_id), Some(&(7, 0)));
         assert_eq!(service.traffic.charged_bytes() - before, expected as u64);
     }
 }
