@@ -21,7 +21,6 @@ struct PhotoDownloadSection: View {
         @Environment(\.sizeCategory) private var sizeCategory
     #endif
     @State private var mode: ChatPhotoDownload?
-    @State private var choosingPolicy = false
     @State private var busy = false
     @State private var failed = false
 
@@ -29,25 +28,9 @@ struct PhotoDownloadSection: View {
         Section {
             Text("photos.mode").font(.caption).accessibilityIdentifier("photo-download-section")
             if let mode {
-                Button {
-                    choosingPolicy.toggle()
-                } label: {
-                    HStack {
-                        Text(policyLabel(mode)).fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 8)
-                        Image(systemName: "chevron.up.chevron.down").accessibilityHidden(true)
-                    }
-                }
-                .disabled(busy)
-                .accessibilityIdentifier("photo-download-policy")
-                #if DEBUG && IOS_UI_FIXTURES
-                    .modifier(PhotoPolicyEvidence(sizeCategory: sizeCategory))
-                #endif
-                if choosingPolicy {
-                    policyAction(.byNetwork, selected: mode, id: "photo-policy-by-network")
-                    policyAction(.always, selected: mode, id: "photo-policy-always")
-                    policyAction(.onTap, selected: mode, id: "photo-policy-on-tap")
-                }
+                policyAction(.byNetwork, selected: mode, id: "photo-policy-by-network")
+                policyAction(.always, selected: mode, id: "photo-policy-always")
+                policyAction(.onTap, selected: mode, id: "photo-policy-on-tap")
                 Text("photos.retention").font(.caption)
             } else if failed {
                 Text("photos.preferenceFailed").font(.caption)
@@ -71,11 +54,7 @@ struct PhotoDownloadSection: View {
         _ choice: ChatPhotoDownload, selected: ChatPhotoDownload, id: String
     ) -> some View {
         Button {
-            if choice == selected {
-                choosingPolicy = false
-            } else {
-                save(choice)
-            }
+            if choice != selected { save(choice) }
         } label: {
             if choice == selected {
                 Label(policyLabel(choice), systemImage: "checkmark")
@@ -85,6 +64,10 @@ struct PhotoDownloadSection: View {
         }
         .disabled(busy)
         .accessibilityIdentifier(id)
+        .accessibilityAddTraits(choice == selected ? .isSelected : [])
+        #if DEBUG && IOS_UI_FIXTURES
+            .modifier(PhotoPolicyEvidence(sizeCategory: sizeCategory))
+        #endif
     }
 
     private func policyLabel(_ mode: ChatPhotoDownload) -> LocalizedStringKey {
@@ -111,7 +94,6 @@ struct PhotoDownloadSection: View {
             busy = false
             guard feed.isCurrent(context) else { return }
             apply(result)
-            choosingPolicy = false
             await feed.read()
         }
     }

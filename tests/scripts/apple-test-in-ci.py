@@ -430,6 +430,8 @@ def export_media_cache_evidence(
             "media-cache-settings",
             "media-cache-confirmation",
             "photo-download-policy",
+            "photo-download-always",
+            "photo-download-on-tap",
             "settings-privacy",
             "presence-matches",
             "presence-nobody",

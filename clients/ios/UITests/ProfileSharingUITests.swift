@@ -78,47 +78,36 @@ extension ChatsUITests {
         createIdentity(app)
         connectLocalNode(app)
         app.navigationBars.buttons.firstMatch.tap()
-        let policy = openPhotoDownloadPolicy(app)
-        guard ready(policy) else { return }
+        openPhotoDownloadPolicy(app)
         let retention = app.staticTexts.matching(
             NSPredicate(format: "label CONTAINS %@", "usually keep originals for 7 days")
         ).firstMatch
         reveal(retention, in: app, fullyVisible: true)
         XCTAssertTrue(retention.exists)
-        reveal(policy, in: app, above: true, fullyVisible: true)
-        policy.tap()
-        let choice = app.buttons["photo-policy-on-tap"].firstMatch
-        let onTap = reveal(choice, in: app, fullyVisible: true)
+        let onTap = reveal(
+            app.buttons["photo-policy-on-tap"], in: app, above: true, fullyVisible: true)
         guard ready(onTap) else { return }
         onTap.tap()
-        waitGone(choice, in: app)
+        guard waitForOnTapPhotoPolicy(onTap) else { return }
         app.terminate()
         XCTAssertTrue(app.wait(for: .notRunning, timeout: 10))
         app.launch()
-        waitForOnTapPhotoPolicy(openPhotoDownloadPolicy(app))
+        openPhotoDownloadPolicy(app)
+        let reopened = reveal(app.buttons["photo-policy-on-tap"], in: app, fullyVisible: true)
+        _ = waitForOnTapPhotoPolicy(reopened)
     }
 
-    private func openPhotoDownloadPolicy(_ app: XCUIApplication) -> XCUIElement {
+    private func openPhotoDownloadPolicy(_ app: XCUIApplication) {
         openActiveIdentitySettings(app)
         openSettingsCategory("settings-photos", in: app)
-        return revealPhotoDownloadPolicy(in: app)
     }
 
-    private func revealPhotoDownloadPolicy(in app: XCUIApplication) -> XCUIElement {
-        let picker = app.buttons["photo-download-policy"].firstMatch
-        let photoSection = app.descendants(matching: .any)["photo-download-section"].firstMatch
-        reveal(photoSection, in: app, fullyVisible: true, readOnly: true)
-        return reveal(picker, in: app, fullyVisible: true)
-    }
-
-    private func waitForOnTapPhotoPolicy(_ policy: XCUIElement) {
+    private func waitForOnTapPhotoPolicy(_ policy: XCUIElement) -> Bool {
         let saved = XCTNSPredicateExpectation(
-            predicate: NSPredicate(
-                format: "enabled == true AND (value == %@ OR label CONTAINS %@)",
-                "Only when I ask", "Only when I ask"),
-            object: policy)
-        XCTAssertEqual(
-            XCTWaiter.wait(for: [saved], timeout: 30), .completed, policy.debugDescription)
+            predicate: NSPredicate(format: "enabled == true AND selected == true"), object: policy)
+        let result = XCTWaiter.wait(for: [saved], timeout: 30)
+        XCTAssertEqual(result, .completed, policy.debugDescription)
+        return result == .completed
     }
 
     func testReceivedViewFromDistinctPeerInRussian() {

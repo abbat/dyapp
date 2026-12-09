@@ -223,10 +223,10 @@ extension ChatsUITests {
         _ app: XCUIApplication, language: String, locale: String
     ) -> String {
         let section = app.descendants(matching: .any)["photo-download-section"].firstMatch
-        reveal(section, in: app)
+        reveal(section, in: app, fullyVisible: true, readOnly: true)
         let loading = app.descendants(matching: .any)["photo-download-loading"].firstMatch
         waitGone(loading, in: app)
-        let policy = app.buttons["photo-download-policy"].firstMatch
+        let policy = app.buttons["photo-policy-by-network"].firstMatch
         reveal(policy, in: app, fullyVisible: true)
         guard ready(policy) else { return "unknown" }
         let expected =
@@ -236,10 +236,20 @@ extension ChatsUITests {
                 + " \u{441}\u{435}\u{442}\u{438}"
             : "Unless the network is metered or unknown"
         XCTAssertTrue(policy.label.contains(expected), policy.label)
+        XCTAssertTrue(policy.isSelected)
         let size = policy.value as? String ?? "unknown"
         captureCacheState(
             "photo-download-policy-\(language)", app: app, control: policy,
             locale: locale, textSize: size)
+        for choice in ["always", "on-tap"] {
+            let option = reveal(
+                app.buttons["photo-policy-\(choice)"], in: app, fullyVisible: true)
+            guard ready(option) else { return "unknown" }
+            XCTAssertFalse(option.isSelected)
+            captureCacheState(
+                "photo-download-\(choice)-\(language)", app: app, control: option,
+                locale: locale, textSize: option.value as? String ?? "unknown")
+        }
         return size
     }
 

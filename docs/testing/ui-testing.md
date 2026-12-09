@@ -3087,8 +3087,8 @@ The iOS sticker import journey checks the document picker's own Browse tab first
 on Recents, then waits for the current folder or TAR entry. After selecting a file it waits for
 the app's saved-pack or import-error state. The cache budget journey waits for saved-limit
 readback or a budget confirmation. The clear control follows Save in Photos.
-The photo policy choices close after the write finishes and the test checks the value after
-relaunch. When a SwiftUI switch exposes a nested native control, the UI test taps its measured center and waits
+The Photos pane shows all three download policies. The test waits for the selected row to
+reflect the saved setting, then checks it again after relaunch. When a SwiftUI switch exposes a nested native control, the UI test taps its measured center and waits
 for the exposed value to change.
 The form reveal helper starts a fresh deadline after XCUITest completes a drag and confirms
 that the viewport, its contents or the target moved. A repeated layout still fails the reveal.
@@ -3366,7 +3366,7 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   scrolling its rows does not retire the current opening. The history uses a scroll view with
   materialized bordered buttons whose accessibility labels include the peer and date. Settings
   presents history in a sheet attached to the screen, keeping it open when form rows recycle.
-  The Photos journey attaches PNG screenshots and control geometry for the download policy, cache budget
+  The Photos journey attaches PNG screenshots and control geometry for all three download policies, cache budget
   and clear confirmation in English and Russian. The receipt uses the Dynamic Type size observed
   on the Photos pane and measures each control again at capture, including the native Cancel
   button. After reopening the saved budget, the journey also captures the connected Privacy and

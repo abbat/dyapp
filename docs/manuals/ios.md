@@ -33,6 +33,9 @@ open the sticker picker to remove a saved pack and make room.
 **Diagnostics** under **About** shows received and sent payload bytes for this
 app process and the current message-store size. **Refresh** updates the measurements.
 
+In **Settings → Photos**, choose when to download originals from accepted contacts. All three
+options are listed on the screen. The checkmark shows the saved setting.
+
 In an active identity's settings, **Media cache** shows the local usage and the saved budget
 (1–10,240 MiB). You can change whether originals are kept, adjust the budget, or clear cached
 originals after confirmation. Clearing the cache preserves chat history and saved sticker packs.
