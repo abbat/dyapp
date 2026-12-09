@@ -32,8 +32,9 @@ final class NativeSavedStickerCollectionTests: XCTestCase {
         }
 
         let reopened = IdentitySlotStore(root: root, legacyStore: .forSlot(UUID()))
-        try assertCollection(try open(reopened, id, owner.peerId), expected: expected)
-        let removeID = try XCTUnwrap(expected.keys.max { $0.lexicographicallyPrecedes($1) })
+        let removeID = try assertReopenedSecondPage(
+            reopened, ownerID: id, peer: owner.peerId,
+            expected: expected)
         do {
             let operation = try reopened.registry.operation(
                 id: id.uuidString.lowercased(), expectedPeer: owner.peerId)
@@ -87,6 +88,22 @@ final class NativeSavedStickerCollectionTests: XCTestCase {
         try store.registry.openChats(
             id: id.uuidString.lowercased(), expectedPeer: peer,
             store: PlatformKeyStore.forSlot(id).requiringExistingKey())
+    }
+
+    private func assertReopenedSecondPage(
+        _ store: IdentitySlotStore, ownerID: UUID, peer: String, expected: [Data: String]
+    ) throws -> Data {
+        let session = try open(store, ownerID, peer)
+        try assertCollection(session, expected: expected)
+        let first = try session.savedStickerPacks(after: nil)
+        let second = try session.savedStickerPacks(after: XCTUnwrap(first.next))
+        XCTAssertEqual(second.entries.count, 1)
+        let entry = try XCTUnwrap(second.entries.first)
+        let opened = try session.savedStickerPage(packId: entry.packId, after: 0)
+        XCTAssertEqual(opened.name, expected[entry.packId])
+        XCTAssertEqual(opened.entries.map(\.emoji), ["\u{1F63A}"])
+        XCTAssertNil(opened.next)
+        return entry.packId
     }
 
     private func assertCollection(_ session: ChatSession, expected: [Data: String]) throws {

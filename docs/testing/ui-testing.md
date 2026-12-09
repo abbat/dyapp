@@ -986,9 +986,10 @@ proves backend pack authentication, send, recents and hidden controls.
 
 iOS `NativeSavedStickerCollectionTests` imports 33 valid TAR variants into a real slot,
 reads both native cursor pages, and checks persistence after reopening the registry.
-It checks that rejected input preserves the collection and that removal affects only
-its full pack ID in the owning slot. The two-language sticker exchange also checks
-that cancelling removal leaves the received pack available before confirmation.
+It opens the sole pack from the second page and checks its name and sticker, then removes
+that exact Pack ID in the owning slot. Rejected input preserves the collection.
+The two-language sticker exchange also checks that cancelling removal leaves the received
+pack available before confirmation.
 The picker binds file selection, list reads and removal to the opening's identity.
 A hosted XCTest delivers stale import and removal callbacks after an owner switch,
 then reopens the original owner and checks that neither collection changed.
