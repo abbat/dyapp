@@ -482,7 +482,7 @@
     <string name="profile_preview_empty">"No profile field is selected for publication."</string>
     <string name="profile_preview_row">"%1$s: %2$s"</string>
     <string name="profile_proof_cancelled">"Preparation cancelled; saved progress is kept."</string>
-    <string name="profile_proof_failed">"Preparation failed. You can retry."</string>
+    <string name="profile_proof_failed">"Could not prepare your profile for publication. Select “Retry preparation”."</string>
     <string name="profile_proof_nonce">"Preparation progress: %1$s"</string>
     <string name="profile_public_disclosure">"Published data can be copied by others and may remain available after deletion."</string>
     <string name="profile_publish">"Preview and publish"</string>
@@ -494,7 +494,7 @@
     <string name="profile_publish_error_invalid_birth_date">"Correct the saved birth date and retry."</string>
     <string name="profile_publish_error_not_attested">"Confirm you are 18 or older and retry."</string>
     <string name="profile_publish_error_not_connected">"The active network is unavailable. Check the connection and retry."</string>
-    <string name="profile_publish_error_readback">"Could not verify the published profile. Retry."</string>
+    <string name="profile_publish_error_readback">"Could not verify the published profile. Select “Retry publication”."</string>
     <string name="profile_publish_error_underage">"Your saved birth date must show that you’re at least 18 to publish. If the date is incorrect, correct it in your draft and save."</string>
     <string name="profile_publish_error_unsolved">"Preparation is incomplete. Retry publication."</string>
     <string name="profile_published">"Published profile verified"</string>

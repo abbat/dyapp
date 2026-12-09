@@ -5942,13 +5942,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preparation failed. You can retry."
+            "value": "Could not prepare your profile for publication. Select “Retry preparation”."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Подготовка не удалась. Можно повторить."
+            "value": "Не удалось подготовить анкету к публикации. Нажмите «Повторить подготовку»."
           }
         }
       }
@@ -6150,13 +6150,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not verify the published profile. Retry."
+            "value": "Could not verify the published profile. Select “Retry publication”."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось проверить опубликованный профиль. Повторите попытку."
+            "value": "Не удалось проверить опубликованный профиль. Нажмите «Повторить публикацию»."
           }
         }
       }
