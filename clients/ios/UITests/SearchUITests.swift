@@ -88,61 +88,6 @@ final class SearchUITests: XCTestCase {
     }
 
     #if IOS_UI_FIXTURES
-        func testSearchScreensInEnglish() {
-            captureSearchScreens(language: "en", locale: "en_US", button: "Search")
-        }
-
-        func testSearchScreensInRussian() {
-            captureSearchScreens(
-                language: "ru", locale: "ru_RU", button: "\u{41D}\u{430}\u{439}\u{442}\u{438}")
-        }
-
-        private func captureSearchScreens(language: String, locale: String, button: String) {
-            let app = XCUIApplication()
-            app.launchArguments = [
-                "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
-                "--ui-test-place-sample", "--ui-test-search-evidence",
-                "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
-                "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
-            ]
-            app.launch()
-            defer { app.terminate() }
-            createIdentity(app)
-            connectLocalNode(app)
-            openSearch(app)
-            let search = reveal(app.buttons["run-search"], in: app, fullyVisible: true)
-            guard ready(search, stableFrame: true) else { return }
-            XCTAssertEqual(search.label, button)
-            let size = search.value as? String ?? "unknown"
-            XCTAssertEqual(size, "accessibility-medium")
-            attachSearchScreen(
-                app, control: search, name: "search-form-\(language)", locale: locale, size: size)
-            search.tap()
-            let result = reveal(app.buttons["result-1"], in: app, timeout: 60, fullyVisible: true)
-            guard ready(result, stableFrame: true) else { return }
-            attachSearchScreen(
-                app, control: result, name: "search-results-\(language)", locale: locale, size: size
-            )
-        }
-
-        private func attachSearchScreen(
-            _ app: XCUIApplication, control: XCUIElement, name: String, locale: String, size: String
-        ) {
-            let frame = control.frame
-            let viewport = revealViewport(try? app.snapshot())
-            XCTAssertTrue(!frame.isEmpty && viewport.contains(frame))
-            let geometry = XCTAttachment(
-                string:
-                    "element=\(frame) viewport=\(viewport) locale=\(locale) actualTextSize=\(size)")
-            geometry.name = "\(name)-geometry"
-            geometry.lifetime = .keepAlways
-            add(geometry)
-            let screenshot = XCTAttachment(screenshot: app.screenshot())
-            screenshot.name = name
-            screenshot.lifetime = .keepAlways
-            add(screenshot)
-        }
-
         func testPassedProfileCanBeRestoredFromSettings() {
             let app = XCUIApplication()
             app.launchArguments = [
@@ -377,3 +322,64 @@ final class SearchUITests: XCTestCase {
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count) + text)
     }
 }
+
+#if IOS_UI_FIXTURES
+    extension SearchUITests {
+        @objc
+        func testSearchScreensInEnglish() {
+            captureSearchScreens(language: "en", locale: "en_US", button: "Search")
+        }
+
+        @objc
+        func testSearchScreensInRussian() {
+            captureSearchScreens(
+                language: "ru", locale: "ru_RU", button: "\u{41D}\u{430}\u{439}\u{442}\u{438}")
+        }
+
+        private func captureSearchScreens(language: String, locale: String, button: String) {
+            let app = XCUIApplication()
+            app.launchArguments = [
+                "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
+                "--ui-test-place-sample", "--ui-test-search-evidence",
+                "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
+                "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
+            ]
+            app.launch()
+            defer { app.terminate() }
+            createIdentity(app)
+            connectLocalNode(app)
+            openSearch(app)
+            let search = reveal(app.buttons["run-search"], in: app, fullyVisible: true)
+            guard ready(search, stableFrame: true) else { return }
+            XCTAssertEqual(search.label, button)
+            let size = search.value as? String ?? "unknown"
+            XCTAssertEqual(size, "accessibility-medium")
+            attachSearchScreen(
+                app, control: search, name: "search-form-\(language)", locale: locale, size: size)
+            search.tap()
+            let result = reveal(app.buttons["result-1"], in: app, timeout: 60, fullyVisible: true)
+            guard ready(result, stableFrame: true) else { return }
+            attachSearchScreen(
+                app, control: result, name: "search-results-\(language)", locale: locale, size: size
+            )
+        }
+
+        private func attachSearchScreen(
+            _ app: XCUIApplication, control: XCUIElement, name: String, locale: String, size: String
+        ) {
+            let frame = control.frame
+            let viewport = revealViewport(try? app.snapshot())
+            XCTAssertTrue(!frame.isEmpty && viewport.contains(frame))
+            let geometry = XCTAttachment(
+                string:
+                    "element=\(frame) viewport=\(viewport) locale=\(locale) actualTextSize=\(size)")
+            geometry.name = "\(name)-geometry"
+            geometry.lifetime = .keepAlways
+            add(geometry)
+            let screenshot = XCTAttachment(screenshot: app.screenshot())
+            screenshot.name = name
+            screenshot.lifetime = .keepAlways
+            add(screenshot)
+        }
+    }
+#endif
