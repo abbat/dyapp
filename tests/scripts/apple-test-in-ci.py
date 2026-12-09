@@ -25,6 +25,7 @@ from apple_simulator_bundle import (
 from apple_test_logs import (
     keep_launch_failure_log,
     keep_log,
+    record_test_inventory,
     run,
     run_apple_tests,
 )
@@ -546,9 +547,14 @@ def failed_test_summary(bundle: Path, reports: Path) -> list[str]:
     if not bundle.is_dir():
         return []
     try:
-        return read_failed_test_summary(bundle, reports)
+        failures = read_failed_test_summary(bundle, reports)
     except subprocess.TimeoutExpired:
-        return ["XCTest failure summary timed out"]
+        failures = ["XCTest failure summary timed out"]
+    try:
+        record_test_inventory(reports, bundle)
+    except (OSError, subprocess.SubprocessError) as error:
+        failures.append(f"XCTest inventory unavailable: {error}")
+    return failures
 
 
 def read_failed_test_summary(bundle: Path, reports: Path) -> list[str]:
@@ -582,6 +588,7 @@ def read_failed_test_summary(bundle: Path, reports: Path) -> list[str]:
 
 
 def verify_results(reports: Path, result_bundle: Path, isolated: bool) -> None:
+    record_test_inventory(reports, result_bundle)
     summary = subprocess.check_output(
         [
             "xcrun",
@@ -604,19 +611,6 @@ def verify_results(reports: Path, result_bundle: Path, isolated: bool) -> None:
         ],
         reports / "inventory.log",
     )
-    tests = subprocess.check_output(
-        [
-            "xcrun",
-            "xcresulttool",
-            "get",
-            "test-results",
-            "tests",
-            "--path",
-            str(result_bundle),
-        ],
-        text=True,
-    )
-    (reports / "tests.json").write_text(tests)
     run(
         [
             "python3",

@@ -3418,7 +3418,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
 - iOS invitation completion updates only the opening that admitted it. Leaving the screen or
   changing the owner retires that opening and clears its busy state.
   On failure, download `ios-failure-summary` or `ios-failure-summary-chats` for the XCTest
-  summary, available Swift assertion locations and up to 30 events per failed attempt, including
+  summary, available per-test outcomes in `tests.json`, Swift assertion locations and up to 30
+  events per failed attempt, including
   launch errors without a Swift source location and reports from isolated test subdirectories.
   Failed UI control waits and scrolls attach the screen and accessibility hierarchy to
   the XCTest result. A failed positive Safety QR assertion reports Vision observation counts

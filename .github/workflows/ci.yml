@@ -409,6 +409,8 @@ jobs:
           name: ios-failure-summary${{ matrix.shard != 'main' && format('-{0}', matrix.shard) || '' }}
           path: |
             ${{ runner.temp }}/apple-results/summary.json
+            ${{ runner.temp }}/apple-results/tests.json
+            ${{ runner.temp }}/apple-results/*/tests.json
             ${{ runner.temp }}/apple-results/failure-locations.txt
             ${{ runner.temp }}/apple-results/last-xctest-events.txt
             ${{ runner.temp }}/apple-results/*/summary.json

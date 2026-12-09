@@ -35,6 +35,23 @@ def run(
         )
 
 
+def record_test_inventory(reports: Path, bundle: Path) -> None:
+    tests = subprocess.check_output(
+        [
+            "xcrun",
+            "xcresulttool",
+            "get",
+            "test-results",
+            "tests",
+            "--path",
+            str(bundle),
+        ],
+        text=True,
+        timeout=30,
+    )
+    (reports / "tests.json").write_text(tests)
+
+
 def log_tail(log: Path) -> str:
     with log.open("rb") as output:
         output.seek(max(0, log.stat().st_size - 4096))

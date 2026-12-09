@@ -595,14 +595,22 @@ class IosEvidence(unittest.TestCase):
             LOGS.xctest_timeout("5000", 5000)
 
     def test_failure_summary_timeout_returns_a_diagnostic(self) -> None:
-        with patch.object(
-            APPLE.subprocess,
-            "run",
-            side_effect=APPLE.subprocess.TimeoutExpired("xcresulttool", 30),
-        ) as command:
-            summary = APPLE.failed_test_summary(ROOT / "tests", ROOT / "build")
+        reports = ROOT / "build"
+        bundle = ROOT / "tests"
+        with (
+            patch.object(
+                APPLE.subprocess,
+                "run",
+                side_effect=APPLE.subprocess.TimeoutExpired(
+                    "xcresulttool", 30
+                ),
+            ) as command,
+            patch.object(APPLE, "record_test_inventory") as inventory,
+        ):
+            summary = APPLE.failed_test_summary(bundle, reports)
         self.assertEqual(command.call_args.kwargs["timeout"], 30)
         self.assertEqual(summary, ["XCTest failure summary timed out"])
+        inventory.assert_called_once_with(reports, bundle)
 
     def test_timeout_reports_only_the_captured_tail(self) -> None:
         build = ROOT / "build"
