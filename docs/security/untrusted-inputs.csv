@@ -190,9 +190,9 @@ tauri,clients/desktop/main.rs#load_network,test,clients/desktop/network.rs#faile
 tauri,clients/desktop/main.rs#load_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#locale_options,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#node_usage_commands::apply_node,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#node_usage_commands::load_node_settings,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#node_usage_commands::load_node_settings,test,clients/desktop/file_store.rs#shell_settings_reject_a_file_one_byte_over_the_limit
 tauri,clients/desktop/main.rs#node_usage_commands::node_status,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#node_usage_commands::save_node_settings,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#node_usage_commands::save_node_settings,test,clients/desktop/node.rs#settings_default_off_and_derive_the_node_config;clients/desktop/node.rs#search_disk_quota_saturates_instead_of_wrapping
 tauri,clients/desktop/main.rs#node_usage_commands::status,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#node_usage_commands::storage_usage,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#peer_photos::fetch_peer_photos,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER

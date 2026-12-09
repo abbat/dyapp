@@ -91,7 +91,7 @@ pub fn config(dir: &Path, settings: &Settings, network: &network::Network) -> No
     config.limits.max_connections = settings.max_connections;
     config.limits.profiles_max_mb = settings.disk_mb / 4;
     config.limits.messages_max_mb = settings.disk_mb / 2;
-    config.search.max_bytes = (settings.disk_mb / 4) << 20;
+    config.search.max_bytes = (settings.disk_mb / 4).saturating_mul(1 << 20);
     config
 }
 
@@ -229,6 +229,22 @@ mod tests {
         assert_eq!(config.limits.profiles_max_mb, 512);
         assert_eq!(config.limits.messages_max_mb, 1024);
         assert_eq!(config.search.max_bytes, 512 << 20);
+    }
+
+    #[test]
+    fn search_disk_quota_saturates_instead_of_wrapping() {
+        let settings = Settings {
+            disk_mb: 1 << 46,
+            ..Settings::default()
+        };
+        let network = network::Network {
+            seeds: vec![],
+            name: String::new(),
+        };
+        assert_eq!(
+            config(Path::new("config"), &settings, &network).search.max_bytes,
+            u64::MAX
+        );
     }
 
     async fn check_profile_changes(

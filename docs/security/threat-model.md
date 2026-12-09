@@ -387,7 +387,9 @@ requests. This bounds how long a single connection attempt or network check can 
 The shared per-identity network settings apply the same 64 KiB limit when reading and saving.
 An oversized draft is rejected before it can replace the last saved settings.
 The inventory checker tracks callers of the bounded desktop shell settings reader. Node, window
-and tray JSON each have a 64 KiB read limit before decoding. The file-backed identity-key loader
+and tray JSON each have a 64 KiB read limit before decoding. The embedded node converts its
+search disk quota from MiB to bytes with saturation at the largest representable value.
+The file-backed identity-key loader
 accepts exactly 32 bytes from a regular file and requires private permissions on Unix.
 The desktop profile, chat and safety QR pickers check encoded PNG/JPEG frame dimensions in Rust
 before creating a WebView bitmap. Profile and chat photo commands check the raw RGBA length and
