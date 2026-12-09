@@ -3599,8 +3599,10 @@ than treating the paste command's return as success.
 ## Troubleshooting
 
 Linux unit/smoke stages, the standalone desktop smoke CLI, the Ubuntu release-tarball
-smoke and Windows Cargo checks use mapped concise output. Native Linux/Windows CI archives full
-logs from `build/platform-check-output`; JSON unit manifests and desktop result
+smoke and Windows Cargo checks use mapped concise output. The Ubuntu tarball job explicitly installs
+AT-SPI, the AT-SPI and WebKit GTK typelibs, and `xdotool` for the shared native accessibility
+fixture and production launch check. Native Linux/Windows CI archives full logs from
+`build/platform-check-output`; JSON unit manifests and desktop result
 files keep their existing roles. If the Linux test binary fails to compile, the script prints up
 to eight compiler errors from its JSON manifest into the mapped failure output. Linux CI also
 archives native Clippy JSON, stderr and its complexity report. Desktop smoke failure markers
