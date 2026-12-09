@@ -4,8 +4,7 @@ from pathlib import Path
 import runpy
 import sys
 from threading import Event
-import unittest
-from unittest import mock
+import unittest.mock
 
 ROOT = Path(__file__).resolve().parents[1]
 EXCHANGE = runpy.run_path(str(ROOT / "tests/scripts/desktop_smoke_native.py"))[
@@ -64,7 +63,7 @@ class DesktopStickerExchangeTest(unittest.TestCase):
         self.exchange()
 
     def test_windows_peer_renderers_are_not_backgrounded(self) -> None:
-        with mock.patch.object(sys, "platform", "win32"):
+        with unittest.mock.patch.object(sys, "platform", "win32"):
             self.exchange()
 
     def test_failure_in_either_client_is_preserved(self) -> None:
