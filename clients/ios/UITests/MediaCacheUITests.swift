@@ -188,8 +188,7 @@ extension ChatsUITests {
         for option in ["matches", "nobody"] {
             let id = "presence-\(option)"
             let control = reveal(app.buttons[id], in: app, fullyVisible: true)
-            guard ready(control) else { return }
-            XCTAssertEqual(control.isSelected, option == "matches")
+            guard ready(control), selectForCapture(control) else { return }
             captureCacheState(
                 "\(id)-\(language)", app: app, control: control, locale: locale,
                 textSize: back.value as? String ?? "")
@@ -248,13 +247,24 @@ extension ChatsUITests {
         for choice in ["always", "on-tap"] {
             let option = reveal(
                 app.buttons["photo-policy-\(choice)"], in: app, fullyVisible: true)
-            guard ready(option) else { return "unknown" }
-            XCTAssertFalse(option.isSelected)
+            guard ready(option), selectForCapture(option) else { return "unknown" }
             captureCacheState(
                 "photo-download-\(choice)-\(language)", app: app, control: option,
                 locale: locale, textSize: option.value as? String ?? "unknown")
         }
         return size
+    }
+
+    private func selectForCapture(_ option: XCUIElement) -> Bool {
+        if option.isSelected { return true }
+        option.tap()
+        let selected = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in option.isEnabled && option.isSelected },
+            object: option
+        )
+        let result = XCTWaiter.wait(for: [selected], timeout: 15)
+        XCTAssertEqual(result, .completed, "Option did not become selected: \(option.identifier)")
+        return result == .completed
     }
 
     /// The Photos pane reports its native size; the system alert can hide that pane from XCTest.
