@@ -70,6 +70,19 @@ def xctest_timeout(deadline: str | None, now: float) -> float:
     return remaining
 
 
+def reboot_simulator(simulator: str, reports: Path) -> None:
+    run(
+        ["xcrun", "simctl", "shutdown", simulator],
+        reports / "shutdown.log",
+        timeout=30,
+    )
+    run(
+        ["xcrun", "simctl", "bootstatus", simulator, "-b"],
+        reports / "boot.log",
+        timeout=180,
+    )
+
+
 def run_apple_tests(
     command: typing.Sequence[str],
     reports: Path,
@@ -98,16 +111,7 @@ def run_apple_tests(
         ):
             if path.exists():
                 shutil.move(str(path), str(first / path.name))
-        run(
-            ["xcrun", "simctl", "shutdown", simulator],
-            first / "shutdown.log",
-            timeout=30,
-        )
-        run(
-            ["xcrun", "simctl", "bootstatus", simulator, "-b"],
-            first / "boot.log",
-            timeout=180,
-        )
+        reboot_simulator(simulator, first)
         run(command, test_log, timeout=xctest_timeout(deadline, time.time()))
 
 

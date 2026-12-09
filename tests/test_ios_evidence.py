@@ -3,12 +3,14 @@
 import importlib.util
 import json
 import plistlib
+import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import TextIO
 import unittest
 from unittest.mock import patch
 from uuid import NAMESPACE_OID, uuid5
+import apple_simulator_bundle as SIMULATOR
 import apple_test_logs as LOGS
 
 
@@ -59,6 +61,46 @@ class IosEvidence(unittest.TestCase):
                     plist.write_bytes(plistlib.dumps({**metadata, key: "YES"}))
                     with self.assertRaisesRegex(RuntimeError, key):
                         APPLE.verify_sticker_fixture_bundle(products)
+
+    def test_warm_install_reboots_once_only_on_timeout(self) -> None:
+        timeout = RuntimeError("installation timed out")
+        timeout.__cause__ = subprocess.TimeoutExpired("simctl", 180)
+        rejected = RuntimeError("invalid bundle")
+        with TemporaryDirectory() as directory:
+            products = Path(directory)
+            (products / "Debug-iphonesimulator" / "DYApp.app").mkdir(
+                parents=True
+            )
+            for name, failures, attempts, reboots in (
+                ("recovered", [timeout, None], 2, 1),
+                ("timed-out-again", [timeout, timeout], 2, 1),
+                ("invalid-bundle", [rejected], 1, 0),
+            ):
+                with (
+                    self.subTest(name=name),
+                    patch.object(
+                        SIMULATOR, "run", side_effect=failures
+                    ) as install,
+                    patch.object(SIMULATOR, "reboot_simulator") as reboot,
+                ):
+                    reports = products / name
+                    reports.mkdir()
+                    if failures[-1] is None:
+                        SIMULATOR.install_simulator_app(
+                            products, reports, "fixture"
+                        )
+                    else:
+                        with self.assertRaises(RuntimeError) as failure:
+                            SIMULATOR.install_simulator_app(
+                                products, reports, "fixture"
+                            )
+                        self.assertIs(failure.exception, failures[-1])
+                    self.assertEqual(install.call_count, attempts)
+                    self.assertEqual(reboot.call_count, reboots)
+                    if reboots:
+                        reboot.assert_called_once_with(
+                            "fixture", reports / "warm-install-recovery"
+                        )
 
     def test_localized_geometry_requires_the_expected_locale(self) -> None:
         receipt = (
