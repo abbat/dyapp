@@ -76,7 +76,9 @@ When an Apple network check connects to none of the addresses, the message point
 addresses and confirms the active connection is unchanged. On Android a network or Peer ID mismatch
 points to the address rows. Desktop forwarding and profile sharing
 use the same destination picker, which offers a retry or starting a chat if no destination appears.
-A QR image with no readable code points to image or number comparison.
+A QR image with no readable code points to another image or manual number comparison. On Desktop,
+opening failures name the accepted PNG and JPEG formats, and size refusals name both file size
+and pixel count limits.
 On Android and Apple sticker rows, an unavailable image leaves the emoji and pack name visible.
 On Desktop, a retryable original-photo download failure names the Download original action.
 If the original is gone or cannot be opened, the message suggests using another copy if available.

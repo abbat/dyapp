@@ -223,8 +223,11 @@ private func tapVisibleNestedSwitch(
         failControl(control, in: app, "Nested switch never reached a stable, visible frame")
         return false
     }
-    // XCTest can resolve the switch's accessibility activation point to the label.
-    control.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    // Tap the stable frame measured above, not the accessibility activation point.
+    let origin = app.frame.origin
+    app.coordinate(withNormalizedOffset: .zero).withOffset(
+        CGVector(dx: previousFrame.midX - origin.x, dy: previousFrame.midY - origin.y)
+    ).tap()
     return true
 }
 
