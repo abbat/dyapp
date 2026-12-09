@@ -991,6 +991,8 @@ that exact Pack ID in the owning slot. Rejected input preserves the collection.
 The two-language sticker exchange also checks that cancelling removal leaves the received
 pack available before confirmation.
 The picker binds file selection, list reads and removal to the opening's identity.
+The initial collection read uses the same admission as manual reloads, so it cannot overlap
+an import and replace its updated results.
 A hosted XCTest delivers stale import and removal callbacks after an owner switch,
 then reopens the original owner and checks that neither collection changed.
 `ChatsUITests.testSavedStickerFileImportSurvivesRelaunch` selects valid and invalid

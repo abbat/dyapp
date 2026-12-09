@@ -226,6 +226,7 @@ struct StickerImportSection: View {
     @ObservedObject var feed: ChatFeed
     let context: ChatFeed.Context
     @State private var choosing = false
+    @State private var initialReadComplete = false
     @State private var working = false
     @State private var failed = false
     @State private var saved = false
@@ -235,9 +236,12 @@ struct StickerImportSection: View {
     @State private var confirmRemoval = false
     var body: some View {
         Section {
-            Button("stickers.import") { choosing = true }
-                .disabled(working || !feed.isCurrent(context))
-                .accessibilityIdentifier("sticker-import")
+            Button("stickers.import") {
+                guard canChooseFile else { return }
+                choosing = true
+            }
+            .disabled(!canChooseFile)
+            .accessibilityIdentifier("sticker-import")
             ForEach(packs, id: \.packId) { pack in
                 HStack {
                     if case let .ready(name, _) = pack.state {
@@ -283,7 +287,10 @@ struct StickerImportSection: View {
                 if case .success = outcome { saved = true } else { failed = true }
             }
         }
-        .task(id: context.owner) { await refresh() }
+        .task(id: context.owner) {
+            await reloadPage()
+            if !Task.isCancelled { initialReadComplete = true }
+        }
         .confirmationDialog("sticker.manager.confirm", isPresented: $confirmRemoval) {
             Button("sticker.manager.confirm", role: .destructive) { remove() }
             Button("search.cancel", role: .cancel) { removing = nil }
@@ -304,13 +311,19 @@ struct StickerImportSection: View {
         }
     }
 
+    private var canChooseFile: Bool {
+        initialReadComplete && !working && !choosing && feed.isCurrent(context)
+    }
+
     private func reload(after: Data? = nil) {
-        guard !working else { return }
+        Task { await reloadPage(after: after) }
+    }
+
+    private func reloadPage(after: Data? = nil) async {
+        guard !working, !choosing, feed.isCurrent(context) else { return }
         working = true
-        Task {
-            await refresh(after: after)
-            working = false
-        }
+        defer { working = false }
+        await refresh(after: after)
     }
 
     private func refresh(after: Data? = nil) async {
