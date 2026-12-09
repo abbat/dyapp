@@ -34,8 +34,8 @@ storage, security, CI, dependencies or multiple clients), use `analyse` in desig
 the maintainer's approval before editing. Present the goal, status quo, smallest option,
 alternatives with trade-offs, assumptions, failure modes and acceptance checks. Ask only
 consequential questions. Routine fixes and already approved plans need no new review. This gate
-does not replace A6 quorum or CI. For the feature bead template and intake questions, see
-[Feature intake](beads.md#feature-intake).
+does not replace A6 quorum or CI. For the feature request template and intake questions for both
+beads and GitHub Issues, see [Feature intake](beads.md#feature-intake).
 
 ### Why
 
