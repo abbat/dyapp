@@ -960,11 +960,11 @@ def verify_results_with_evidence(
 def export_partial_ios_evidence(
     reports: Path, result_bundle: Path, isolated: bool, platform: str
 ) -> None:
+    shard = os.environ.get("DYAPP_IOS_SHARD")
     if (
         platform != "ios"
         or isolated
-        or os.environ.get("DYAPP_IOS_SHARD")
-        in ("main", "chats", "conversations", "search", "settings")
+        or shard in ("main", "chats", "conversations", "search", "unit")
         or os.environ.get("DYAPP_IOS_UI_FIXTURES") != "1"
         or not result_bundle.is_dir()
     ):
@@ -972,8 +972,16 @@ def export_partial_ios_evidence(
     try:
         attachments = reports / "attachments"
         attachments.mkdir(exist_ok=True)
-        export_search_hide_evidence(attachments, result_bundle)
-    except (OSError, RuntimeError, ValueError) as error:
+        if shard == "settings":
+            export_media_cache_evidence(attachments, reports, result_bundle)
+        else:
+            export_search_hide_evidence(attachments, result_bundle)
+    except (
+        OSError,
+        RuntimeError,
+        ValueError,
+        subprocess.SubprocessError,
+    ) as error:
         message = f"Partial iOS evidence export failed: {error}"
         print(message, file=sys.stderr)
 

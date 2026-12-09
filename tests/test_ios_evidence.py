@@ -603,6 +603,24 @@ class IosEvidence(unittest.TestCase):
         self.assertIs(caught.exception, failure)
         export.assert_called_once_with(reports / "attachments", bundle)
 
+    def test_failed_settings_inventory_still_exports_captures(self) -> None:
+        reports = ROOT / "build"
+        bundle = ROOT / "tests"
+        failure = subprocess.CalledProcessError(1, ["check-apple-results"])
+        env = {"DYAPP_IOS_SHARD": "settings", "DYAPP_IOS_UI_FIXTURES": "1"}
+        with (
+            patch.dict(APPLE.os.environ, env),
+            patch.object(APPLE, "verify_results", side_effect=failure),
+            patch.object(Path, "mkdir"),
+            patch.object(APPLE, "export_media_cache_evidence") as export,
+            self.assertRaises(subprocess.CalledProcessError) as caught,
+        ):
+            APPLE.verify_results_with_evidence(reports, bundle, False, "ios")
+        self.assertIs(caught.exception, failure)
+        export.assert_called_once_with(
+            reports / "attachments", reports, bundle
+        )
+
     def test_xctest_budget_accounts_for_job_preparation(self) -> None:
         self.assertEqual(LOGS.xctest_timeout(None, 100), 3600)
         self.assertEqual(LOGS.xctest_timeout("6500", 100), 3600)
