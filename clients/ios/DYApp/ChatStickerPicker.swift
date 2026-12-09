@@ -55,8 +55,10 @@ private struct RecentStickersSheet: View {
     @State private var packs: [SavedStickerPackEntry] = []
     @State private var packCursor: Data?
     @State private var packsLoaded = false
+    @State private var packLoadFailed = false
     @State private var selectedPack: Data?
     @State private var cursor: UInt32? = 0
+    @State private var pageLoadFailed = false
     @State private var busy = false
     @State private var committed = false
     @State private var status: ChatStatus?
@@ -73,6 +75,7 @@ private struct RecentStickersSheet: View {
                         committed ? "chat-sticker-queued" : "chat-sticker-failed")
             }
             if !committed {
+                if pageLoadFailed { Text("sticker.picker.pageFailed") }
                 if selectedPack != nil {
                     Button("sticker.picker.backToRecent") { selectPack(nil) }
                         .disabled(busy)
@@ -88,8 +91,15 @@ private struct RecentStickersSheet: View {
                             .disabled(busy)
                         }
                     }
+                    if packLoadFailed {
+                        Text("sticker.manager.unconfirmed")
+                    }
                     if !packsLoaded || packCursor != nil {
-                        Button("search.more") { Task { await loadPacks() } }.disabled(busy)
+                        Button(LocalizedStringKey(packLoadFailed ? "search.retry" : "search.more"))
+                        {
+                            Task { await loadPacks() }
+                        }
+                        .disabled(busy)
                     }
                 }
                 ForEach(entries.indices, id: \.self) { index in
@@ -112,7 +122,7 @@ private struct RecentStickersSheet: View {
                     .modifier(StickerEvidenceTextSize())
                 }
                 if let cursor, !busy {
-                    Button(LocalizedStringKey(entries.isEmpty ? "search.retry" : "search.more")) {
+                    Button(LocalizedStringKey(pageLoadFailed ? "search.retry" : "search.more")) {
                         Task { await load(cursor) }
                     }
                 } else if entries.isEmpty, !busy, selectedPack == nil {
@@ -137,6 +147,7 @@ private struct RecentStickersSheet: View {
     private func selectPack(_ pack: Data?) {
         selectedPack = pack
         cursor = 0
+        pageLoadFailed = false
         entries = []
         status = nil
         Task { await load(0) }
@@ -154,9 +165,10 @@ private struct RecentStickersSheet: View {
             packs.append(contentsOf: page.entries)
             packCursor = page.next
             packsLoaded = true
+            packLoadFailed = false
 
         case .failure:
-            status = ChatStatus(key: "chat.loadFailed", details: nil)
+            packLoadFailed = true
         }
     }
 
@@ -179,10 +191,10 @@ private struct RecentStickersSheet: View {
         case let .success(page):
             entries.append(contentsOf: page.entries)
             cursor = page.next
-            status = nil
+            pageLoadFailed = false
 
         case .failure:
-            status = ChatStatus(key: "chat.loadFailed", details: nil)
+            pageLoadFailed = true
         }
     }
 
@@ -231,7 +243,7 @@ struct StickerImportSection: View {
                     if case let .ready(name, _) = pack.state {
                         Text(verbatim: name).accessibilityIdentifier("sticker-manager-pack-name")
                     } else {
-                        Text("chat.loadFailed")
+                        Text("stickers.unreadable")
                     }
                     Button("sticker.manager.confirm", role: .destructive) {
                         removing = pack.packId

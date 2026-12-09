@@ -9553,6 +9553,22 @@
         }
       }
     },
+    "sticker.picker.pageFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t load the stickers on this page. Tap Retry to check again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось загрузить стикеры на этой странице. Нажмите «Повторить», чтобы попробовать снова."
+          }
+        }
+      }
+    },
     "sticker.picker.title": {
       "localizations": {
         "en": {
@@ -9725,6 +9741,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Импортировать TAR…"
+          }
+        }
+      }
+    },
+    "stickers.unreadable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unreadable pack"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось открыть набор"
           }
         }
       }

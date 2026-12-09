@@ -25,6 +25,7 @@ Settings opens six categories: **Appearance**, **Privacy**, **Notifications**, *
 and open searchable lists. Create, select or remove an identity in its list. Open **Devices**
 to refresh the list or disconnect a device. Network and link setup also open from Account.
 Blocked and passed profiles open from Privacy. Manage sticker packs in the chat picker.
+If the picker cannot load its sticker page or saved packs, use **Retry** next to that list.
 **Diagnostics** under **About** shows received and sent payload bytes for this
 app process and the current message-store size. **Refresh** updates the measurements.
 
