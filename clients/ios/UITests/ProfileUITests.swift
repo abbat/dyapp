@@ -199,10 +199,7 @@ final class ProfileUITests: XCTestCase {
             app.buttons["profile-preview"], in: app, above: true, fullyVisible: true)
         guard ready(preview) else { return }
         preview.tap()
-        let row = app.descendants(matching: .any)["preview-place"]
-        reveal(row, in: app, readOnly: true)
-        XCTAssertTrue(row.label.contains("Berlin"), row.label)
-        XCTAssertTrue(app.descendants(matching: .any)["preview-country"].exists)
+        assertSavedPlacePreview("Berlin", in: app)
         app.terminate()
     }
 

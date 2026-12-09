@@ -233,6 +233,20 @@ func publish(_ app: XCUIApplication) {
     button.tap()
 }
 
+/// The country row is available when the preview finishes loading the saved draft.
+@MainActor
+func assertSavedPlacePreview(_ name: String, in app: XCUIApplication) {
+    let rows = app.descendants(matching: .any)
+    guard rows["preview-country"].firstMatch.waitForExistence(timeout: 30) else {
+        return XCTFail("Saved country did not load in the preview: \(app.debugDescription)")
+    }
+    let place = rows["preview-place"].firstMatch
+    guard place.waitForExistence(timeout: 10) else {
+        return XCTFail("Saved place did not load in the preview: \(app.debugDescription)")
+    }
+    XCTAssertTrue(place.label.contains(name), place.label)
+}
+
 /// Per-character native calls await app idleness; fast TextEditor typing can reorder input.
 @MainActor
 func typeSlowly(_ text: String, into element: XCUIElement) {
