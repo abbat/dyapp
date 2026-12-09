@@ -8054,13 +8054,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No search node was found on the network."
+            "value": "Search is unavailable on this network. Check your network settings and try again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В сети не найден ни один узел поиска."
+            "value": "Поиск в этой сети недоступен. Проверьте настройки сети и попробуйте ещё раз."
           }
         }
       }
@@ -8102,13 +8102,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A search node did not answer in time."
+            "value": "Part of the search took too long. You can try searching again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Узел поиска не ответил вовремя."
+            "value": "Часть поиска заняла слишком много времени. Вы можете повторить поиск."
           }
         }
       }
@@ -8118,13 +8118,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A search node could not be reached or would not serve the search."
+            "value": "A search server couldn’t complete the request. You can try searching again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Узел поиска недоступен или отказался выполнять поиск."
+            "value": "Один из серверов поиска не смог обработать запрос. Вы можете повторить поиск."
           }
         }
       }
@@ -10294,13 +10294,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No node returned this profile: it may be hidden or withdrawn."
+            "value": "This profile is unavailable. It may have been hidden or taken down. You can try loading it again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ни один узел не вернул этот профиль: возможно, его скрыли или сняли с публикации."
+            "value": "Профиль недоступен. Возможно, его скрыли или сняли с публикации. Вы можете попробовать загрузить его снова."
           }
         }
       }

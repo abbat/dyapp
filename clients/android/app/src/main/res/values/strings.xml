@@ -637,11 +637,11 @@
     <string name="search_empty_text">"Change a filter, then search again."</string>
     <string name="search_failed">"Search failed. Retry when ready."</string>
     <string name="search_failure_invalid">"A search node sent a malformed or forged reply; it was dropped."</string>
-    <string name="search_failure_no_nodes">"No search node was found on the network."</string>
+    <string name="search_failure_no_nodes">"Search is unavailable on this network. Check your network settings and try again."</string>
     <string name="search_failure_puzzle">"A search node asked for proof of work the app does not solve."</string>
     <string name="search_failure_rate_limited">"A search node is busy. Seconds to wait: %1$s"</string>
-    <string name="search_failure_timeout">"A search node did not answer in time."</string>
-    <string name="search_failure_unavailable">"A search node could not be reached or would not serve the search."</string>
+    <string name="search_failure_timeout">"Part of the search took too long. You can try searching again."</string>
+    <string name="search_failure_unavailable">"A search server couldn’t complete the request. You can try searching again."</string>
     <string name="search_height_invalid">"Enter a height range within 50 to 272 cm, the lower value first."</string>
     <string name="search_height_max">"Height to, cm"</string>
     <string name="search_height_min">"Height from, cm"</string>
@@ -823,7 +823,7 @@
     <string name="view_match">"You like each other."</string>
     <string name="view_match_text">"Write as much as you like."</string>
     <string name="view_message">"Message"</string>
-    <string name="view_not_found">"No node returned this profile: it may be hidden or withdrawn."</string>
+    <string name="view_not_found">"This profile is unavailable. It may have been hidden or taken down. You can try loading it again."</string>
     <string name="view_pass">"Pass"</string>
     <string name="view_pass_failed">"Could not save your choice. You can try again from this profile."</string>
     <string name="view_passed">"Passed. They are hidden from your search and Liked you, and they are not told."</string>

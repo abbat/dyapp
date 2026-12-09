@@ -637,11 +637,11 @@
     <string name="search_empty_text">"Измените один из фильтров и повторите поиск."</string>
     <string name="search_failed">"Поиск не удался. Повторите, когда будете готовы."</string>
     <string name="search_failure_invalid">"Узел поиска прислал искажённый или поддельный ответ; он отброшен."</string>
-    <string name="search_failure_no_nodes">"В сети не найден ни один узел поиска."</string>
+    <string name="search_failure_no_nodes">"Поиск в этой сети недоступен. Проверьте настройки сети и попробуйте ещё раз."</string>
     <string name="search_failure_puzzle">"Узел поиска запросил доказательство работы, которое приложение не решает."</string>
     <string name="search_failure_rate_limited">"Узел поиска занят. Подождите, секунд: %1$s"</string>
-    <string name="search_failure_timeout">"Узел поиска не ответил вовремя."</string>
-    <string name="search_failure_unavailable">"Узел поиска недоступен или отказался выполнять поиск."</string>
+    <string name="search_failure_timeout">"Часть поиска заняла слишком много времени. Вы можете повторить поиск."</string>
+    <string name="search_failure_unavailable">"Один из серверов поиска не смог обработать запрос. Вы можете повторить поиск."</string>
     <string name="search_height_invalid">"Введите диапазон роста от 50 до 272 см, меньшее значение первым."</string>
     <string name="search_height_max">"Рост до, см"</string>
     <string name="search_height_min">"Рост от, см"</string>
@@ -823,7 +823,7 @@
     <string name="view_match">"Симпатия взаимна."</string>
     <string name="view_match_text">"Пишите сколько хотите."</string>
     <string name="view_message">"Написать"</string>
-    <string name="view_not_found">"Ни один узел не вернул этот профиль: возможно, его скрыли или сняли с публикации."</string>
+    <string name="view_not_found">"Профиль недоступен. Возможно, его скрыли или сняли с публикации. Вы можете попробовать загрузить его снова."</string>
     <string name="view_pass">"Пропустить"</string>
     <string name="view_pass_failed">"Не удалось сохранить ваш выбор. Попробуйте ещё раз на этой странице."</string>
     <string name="view_passed">"Пропущено. Человек скрыт из вашего поиска и списка «Вы понравились» и об этом не узнает."</string>
