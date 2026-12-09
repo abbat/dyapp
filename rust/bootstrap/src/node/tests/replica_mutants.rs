@@ -5,6 +5,27 @@ use libp2p::request_response::ResponseChannel;
 
 const WAIT: Duration = Duration::from_secs(5);
 
+#[tokio::test]
+async fn newer_profile_write_preserves_the_media_holder_count() {
+    let (_test_dir, service) = service();
+    let mut swarm = dyapp_p2p_net::build_swarm(Keypair::generate_ed25519(), Mode::Auto).unwrap();
+    let mut replicas = Replicas {
+        media_holders: (2, 1),
+        ..Default::default()
+    };
+    let owner = dyapp_identity::Identity::try_generate().unwrap();
+    let profile = dyapp_profile::Profile::default().sign(&owner);
+    let now = service.clock.instant();
+    replicas.puts.insert(
+        3,
+        PendingPut::new(PutRecord::Profile(profile), None, false, now),
+    );
+
+    replicas.finish_puts(&mut swarm, &service, now);
+
+    assert_eq!(replicas.media_holders, (2, 1));
+}
+
 fn service() -> (dyapp_test_support::TestDir, Service) {
     service_with_clock(crate::clock::Clock::system())
 }
