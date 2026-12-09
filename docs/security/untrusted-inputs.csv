@@ -158,7 +158,7 @@ tauri,clients/desktop/main.rs#chats::profile_view::prepare_profile_view,allow-li
 tauri,clients/desktop/main.rs#chats::profile_view::retire_profile_view,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::profile_view::submit_profile_view,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::profile_view_list::received_profile_views,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#chats::send_photo::send_chat_photo,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#chats::send_photo::send_chat_photo,test,clients/desktop/photo_prepare.rs#a_raw_body_needs_its_size_headers
 tauri,clients/desktop/main.rs#chats::share::share_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::share::shared_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#check_connection,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
