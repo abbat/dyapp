@@ -913,13 +913,10 @@ def record_products(
     (reports / "artifacts.json").write_text(
         json.dumps([str(path) for path in apps])
     )
-    evidence_shard = os.environ.get("DYAPP_IOS_SHARD") not in (
-        "conversations",
-        "unit",
-    )
+    shard = os.environ.get("DYAPP_IOS_SHARD")
     if (
         platform == "ios"
-        and evidence_shard
+        and shard not in ("conversations", "unit")
         and isolated in (None, "incoming-profile-view")
     ):
         export_ios_evidence(

@@ -93,7 +93,8 @@ final class SearchUITests: XCTestCase {
         }
 
         func testSearchScreensInRussian() {
-            captureSearchScreens(language: "ru", locale: "ru_RU", button: "Найти")
+            captureSearchScreens(
+                language: "ru", locale: "ru_RU", button: "\u{41D}\u{430}\u{439}\u{442}\u{438}")
         }
 
         private func captureSearchScreens(language: String, locale: String, button: String) {
