@@ -9,7 +9,8 @@ Use **Cancel pending publication** in the profile editor while the request can s
 The `dyapp` client for Windows is a portable ZIP with one EXE and no installer. This first version
 uses the shared desktop interface for identities, profiles, search and chats.
 
-In an open identity, **Settings** lists local identities. **Add a new identity** opens the
+In an open identity, **Settings** lists local identities. If the list cannot be read, use **Refresh
+list** before removing an identity. **Add a new identity** opens the
 key-storage choice, and **Switch or add an identity** opens the identity picker. Creating an
 identity still requires an explicit storage choice and shows the file-key backup warning.
 **Remove this identity** opens the same second-confirmation screen; Cancel returns to Settings.

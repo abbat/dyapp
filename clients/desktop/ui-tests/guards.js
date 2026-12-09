@@ -3,14 +3,16 @@
 const checkStaleSettingsInventory = async () => {
   const readyState = appBindings.current;
   const list = document.getElementById('settings-identities');
-  const error = document.getElementById('settings-error');
+  const peers = () => [...list.children].map((row) => row.dataset.peerId).join();
+  const status = () => document.getElementById('settings-identities-status').textContent;
+  const failed = appApi.strings['settings.collection.failed'];
   const switchAndLoad = async () => {
     await appBindings.act(Promise.resolve({ status: 'picker' }));
     await appBindings.act(Promise.resolve(readyState));
     await openArea('settings', 'identities');
     const items = await invokeTest('list_identities');
     await appBindings.showSettingsIdentities(() => Promise.resolve(items));
-    return [...list.children].map((row) => row.dataset.peerId).join();
+    return peers();
   };
   await openArea('settings', 'identities');
   let finishLoad;
@@ -24,7 +26,7 @@ const checkStaleSettingsInventory = async () => {
   if (!rows) throw new Error('new Settings inventory is empty');
   finishLoad([]);
   await oldLoad;
-  if ([...list.children].map((row) => row.dataset.peerId).join() !== rows || !error.hidden) {
+  if (peers() !== rows || status() === failed) {
     throw new Error('old inventory load changed new settings');
   }
 
@@ -38,8 +40,18 @@ const checkStaleSettingsInventory = async () => {
   const newerRows = await switchAndLoad();
   failLoad(new Error('old inventory'));
   await oldFailure;
-  if ([...list.children].map((row) => row.dataset.peerId).join() !== newerRows || !error.hidden)
+  if (peers() !== newerRows || status() === failed)
     throw new Error('old inventory error changed new settings');
+
+  await appBindings.showSettingsIdentities(() => Promise.reject(new Error('current inventory')));
+  const refresh = document.getElementById('settings-identities-refresh');
+  if (status() !== failed || refresh.disabled || !document.getElementById('settings-remove').hidden)
+    throw new Error('failed inventory must offer refresh and keep removal unavailable');
+  refresh.click();
+  await appApi.settingsCollectionRefreshed;
+  if (status() === failed || peers() !== newerRows) {
+    throw new Error('refresh did not recover the identity inventory');
+  }
 };
 // A tray result from an old Settings view cannot replace the new controls.
 const checkStaleTray = async () => {

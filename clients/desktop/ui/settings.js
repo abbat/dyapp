@@ -116,12 +116,10 @@ const showSettingsIdentities = async (call = invoke) => {
   const generation = identityState.generation;
   const read = ++identitiesRead;
   const list = domById('settings-identities', HTMLTableSectionElement);
-  const error = domById('settings-error', HTMLParagraphElement);
-  // Remove waits under the error until a row for the open identity takes it.
+  // Park Remove outside the table until a row for the open identity takes it.
   settingsRemove.hidden = true;
-  error.after(settingsRemove);
+  list.closest('table')?.after(settingsRemove);
   list.replaceChildren();
-  error.hidden = true;
   try {
     const items = await call('list_identities');
     if (!identityCurrent(generation) || read !== identitiesRead) return;
@@ -140,7 +138,6 @@ const showSettingsIdentities = async (call = invoke) => {
           .join(' '),
       () => showSettingsIdentities(),
     );
-    error.hidden = true;
   } catch (_) {
     if (!identityCurrent(generation) || read !== identitiesRead) return;
     settingsCollectionsController.renderSettingsRows(
@@ -150,8 +147,6 @@ const showSettingsIdentities = async (call = invoke) => {
       () => '',
       () => showSettingsIdentities(),
     );
-    error.textContent = strings['storage.error'];
-    error.hidden = false;
   }
 };
 controller.showSettings = () => {
