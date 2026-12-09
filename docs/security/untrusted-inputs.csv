@@ -220,7 +220,7 @@ tauri,clients/desktop/main.rs#profile_scales,allow-list,clients/desktop/main.rs#
 tauri,clients/desktop/main.rs#cancel_pending_publication,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#publish_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#profile::resume_profile_publication,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#remove_identity,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#remove_identity,test,rust/client/src/identity_slots/tests/removal/safety.rs#all_layouts_remove_only_confirmed_identity_data_and_preserve_installation_node
 tauri,clients/desktop/main.rs#safety::acknowledge_new_device,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#safety::confirm_contact,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#safety::contact_new_device,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
@@ -236,7 +236,7 @@ tauri,clients/desktop/main.rs#search_recovery::confirm_search_recovery,allow-lis
 tauri,clients/desktop/main.rs#search_recovery::dismiss_search_recovery,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#search_recovery::prepare_search_recovery,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#search_recovery::retry_search_recovery,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#select_identity,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#select_identity,test,rust/client/src/identity_slots/tests/create.rs#selection_reopens_the_named_identity_and_rejects_missing_or_incomplete_slots
 tauri,clients/desktop/main.rs#send_search_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#set_tray,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#solve_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
