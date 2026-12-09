@@ -322,8 +322,8 @@ extension LaunchTests {
     private func assertLastCopyWarning(in alert: XCUIElement, peerId: String) {
         let warning = alert.staticTexts.matching(
             NSPredicate(
-                format: "label CONTAINS %@ AND label CONTAINS %@", peerId,
-                "cannot be recovered without a backup."
+                format: "label CONTAINS %@ AND label CONTAINS %@ AND label CONTAINS %@", peerId,
+                "cannot be recovered without a backup.", "Other identities stay."
             )
         ).firstMatch
         XCTAssertTrue(warning.exists)

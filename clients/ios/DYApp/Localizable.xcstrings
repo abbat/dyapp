@@ -9265,6 +9265,22 @@
         }
       }
     },
+    "settings.removeData": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its chats, matches and likes on this device are deleted with it. Other identities stay."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вместе с ней с этого устройства удаляются её чаты, взаимные симпатии и отметки. Другие личности остаются."
+          }
+        }
+      }
+    },
     "settings.removeLastWarning": {
       "localizations": {
         "en": {

@@ -254,7 +254,7 @@
     "android.recovery.unavailable": {"arguments": {}, "bindings": {"android": {"recovery_unavailable": {}}}, "context": "Platform wording/context: android:recovery_unavailable"},
     "android.remove.action": {"arguments": {}, "bindings": {"android": {"remove_action": {}}}, "context": "Platform wording/context: android:remove_action"},
     "android.remove.confirm": {"arguments": {}, "bindings": {"android": {"remove_confirm": {}}}, "context": "Platform wording/context: android:remove_confirm"},
-    "android.remove.loses": {"arguments": {}, "bindings": {"android": {"remove_loses": {}}}, "context": "Platform wording/context: android:remove_loses"},
+    "android.remove.loses": {"arguments": {}, "bindings": {"android": {"remove_loses": {}}, "apple": {"settings.removeData": {}}}, "context": "Local data erased when removing one mobile identity"},
     "android.remove.other.copy": {"arguments": {}, "bindings": {"android": {"remove_other_copy": {}}}, "context": "Platform wording/context: android:remove_other_copy"},
     "android.remove.read.failed": {"arguments": {}, "bindings": {"android": {"remove_read_failed": {}}}, "context": "Android identity removal dialog when pre-removal checks fail"},
     "android.remove.title": {"arguments": {}, "bindings": {"android": {"remove_title": {}}}, "context": "Platform wording/context: android:remove_title"},

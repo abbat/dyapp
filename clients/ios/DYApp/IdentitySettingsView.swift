@@ -329,7 +329,9 @@ extension IdentitySettingsView {
     }
 
     private var removalMessage: Text {
-        let warning = Text(peerId) + Text(verbatim: "\n") + Text(removalWarning)
+        let warning =
+            Text(peerId) + Text(verbatim: "\n") + Text(removalWarning)
+            + Text(verbatim: "\n") + Text("settings.removeData")
         guard hasPublished else { return warning }
         let next: LocalizedStringKey =
             withdrawFailed ? "settings.removeOffline" : "settings.removeWithdraws"

@@ -132,7 +132,8 @@ identity** reopens an existing key before selecting it; an unreadable identity s
 A failed Create or Switch shows an error and keeps your current selection. For a selected UUID
 identity, **Remove this identity** shows its Peer ID and whether another local entry holds the same
 key. If this is the last local copy, the confirmation explains the need for a backup. **Keep identity**
-cancels. **Remove permanently** erases that local copy and returns to setup or the identity picker.
+cancels. **Remove permanently** erases that local copy and its chats, matches and likes from this
+device, then returns to setup or the identity picker.
 A published profile is withdrawn from search first; if no node takes the withdrawal, Settings shows
 an inline warning with **Retry**, **Keep identity** and **Remove anyway**. Only the last action
 removes the key without a confirmed withdrawal. The profile can remain searchable until nodes
