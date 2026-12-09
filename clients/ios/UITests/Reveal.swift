@@ -81,7 +81,7 @@ func reveal(
         performRevealDrag(from: drag.start, to: drag.end, in: app)
         if revealState(app, row: row) != state {
             deadline = ProcessInfo.processInfo.systemUptime + timeout
-        } else if !row.exists, awaitRevealTarget(row, until: deadline) {
+        } else if !row.exists, awaitRevealProgress(app, row: row, after: state, until: deadline) {
             deadline = ProcessInfo.processInfo.systemUptime + timeout
         } else {
             failControl(
@@ -105,12 +105,17 @@ private func performRevealDrag(from start: CGPoint, to end: CGPoint, in app: XCU
 }
 
 @MainActor
-private func awaitRevealTarget(_ row: XCUIElement, until deadline: TimeInterval) -> Bool {
+private func awaitRevealProgress(
+    _ app: XCUIApplication, row: XCUIElement, after state: String, until deadline: TimeInterval
+) -> Bool {
     let remaining = deadline - ProcessInfo.processInfo.systemUptime
     guard remaining > 0 else { return false }
-    let appeared = XCTNSPredicateExpectation(
-        predicate: NSPredicate(format: "exists == true"), object: row)
-    return XCTWaiter.wait(for: [appeared], timeout: remaining) == .completed
+    // A loading row can expand below the fold before the target enters the hierarchy.
+    let progressed = NSPredicate { _, _ in
+        row.exists || revealState(app, row: row) != state
+    }
+    let expectation = XCTNSPredicateExpectation(predicate: progressed, object: nil)
+    return XCTWaiter.wait(for: [expectation], timeout: remaining) == .completed
 }
 
 @MainActor
