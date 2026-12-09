@@ -181,7 +181,7 @@ final class ProfileUITests: XCTestCase {
         let place = app.textFields["profile-place"]
         revealEditable(place, in: app)
         place.tap()
-        typeSlowly("Nowhere", into: place)
+        guard enterPlaceQuery("Nowhere", replacing: "", in: place) else { return }
         reveal(app.buttons["profile-save"], in: app).tap()
         let status = app.staticTexts["profile-status"]
         XCTAssertTrue(reveal(status, in: app).waitForExistence(timeout: 10), app.debugDescription)
@@ -191,8 +191,7 @@ final class ProfileUITests: XCTestCase {
         reveal(place, in: app, above: true, fullyVisible: true)
         guard ready(place) else { return }
         place.tap()
-        place.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "Nowhere".count))
-        typeSlowly("Berl", into: place)
+        guard enterPlaceQuery("Berl", replacing: "Nowhere", in: place) else { return }
         guard selectProfilePlace("place-2950159", field: place, in: app) else { return }
         waitForProfileKeyboardDismissal(app)
         guard saveDraftBeforePublication(app) else { return }

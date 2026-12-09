@@ -236,6 +236,17 @@ func typeSlowly(_ text: String, into element: XCUIElement) {
 }
 
 @MainActor
+func enterPlaceQuery(_ query: String, replacing previous: String, in field: XCUIElement) -> Bool {
+    let erase = String(repeating: XCUIKeyboardKey.delete.rawValue, count: previous.count)
+    field.typeText(erase + query)
+    let entered = XCTNSPredicateExpectation(
+        predicate: NSPredicate(format: "value == %@", query), object: field)
+    let result = XCTWaiter.wait(for: [entered], timeout: 15)
+    XCTAssertEqual(result, .completed, "Place query did not reach \(query): \(field)")
+    return result == .completed
+}
+
+@MainActor
 func selectProfilePlace(_ id: String, field: XCUIElement, in app: XCUIApplication) -> Bool {
     let place = reveal(app.buttons[id], in: app, fullyVisible: true)
     guard ready(place) else { return false }
