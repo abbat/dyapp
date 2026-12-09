@@ -113,7 +113,8 @@ jobs:
     name: docker - ${{ matrix.lane }}
     needs: docker
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    # The primary job also needs time for emulator setup and report upload.
+    timeout-minutes: ${{ matrix.phase == 'primary' && 55 || 45 }}
     env:
       DYAPP_BUILD_CACHE: gha
     strategy:

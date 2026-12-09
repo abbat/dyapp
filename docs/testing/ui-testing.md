@@ -2758,8 +2758,10 @@ read-only root, `cap_drop: ALL`, the host user's UID/GID (`DYAPP_UID`/`DYAPP_GID
   `build/android-permission-reports`, uploaded in `android-permission-check-output`.
   Locally `docker-local.py` stops dependencies after each suite, so the two emulator lanes run
   sequentially. CI publishes the APKs and `dyappd` from one 45-minute build/unit job, then runs the
-  two lanes in parallel on separate 45-minute runners with `fail-fast: false`. Their test budgets
-  are 37 minutes for API 31 primary, 30 minutes for API 31 lifecycle and 15 minutes for API 37.
+  emulator jobs in parallel on separate runners with `fail-fast: false`. The primary job has 55
+  minutes for setup, tests and report upload. The lifecycle and permissions jobs each have 45.
+  Their test budgets are 37 minutes for API 31 primary, 30 minutes for API 31 lifecycle and 15
+  minutes for API 37.
   The lanes retain host processes, container
   state/processes and one-off Compose logs on a stall; the main lane keeps the
   `android-check-output` artifact name.
