@@ -229,7 +229,7 @@ tauri,clients/desktop/main.rs#safety::contact_safety_qr,allow-list,clients/deskt
 tauri,clients/desktop/main.rs#safety::contact_verified,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#safety::scan_contact_qr,test,clients/desktop/safety.rs#qr_scan_rejects_wrong_pair_bad_version_and_multiple_codes
 tauri,clients/desktop/main.rs#safety::unverify_contact,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#save_network_draft,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#save_network_draft,test,rust/identity/src/network.rs#oversized_network_draft_preserves_the_last_readable_draft
 tauri,clients/desktop/main.rs#save_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#search_profiles,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#search_recovery::confirm_search_recovery,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER

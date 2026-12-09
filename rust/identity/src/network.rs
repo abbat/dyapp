@@ -11,6 +11,7 @@ use std::io::{self, ErrorKind, Read, Write};
 use std::path::Path;
 
 const HEADER: &str = "dyapp-network 1";
+const HEADER_BYTES: usize = HEADER.len() + "\nname \n".len();
 // Far above any real list; a larger file is not ours.
 const MAX_BYTES: u64 = 64 * 1024;
 
@@ -70,6 +71,16 @@ fn encode(network: &Network) -> io::Result<String> {
     if fields().any(|field| field.contains(['\n', '\r'])) {
         return Err(invalid("network settings: a field holds a line break"));
     }
+    let size = network.seeds.iter().fold(
+        HEADER_BYTES.saturating_add(network.name.len()),
+        |size, seed| {
+            size.saturating_add("seed \n".len())
+                .saturating_add(seed.len())
+        },
+    );
+    if size as u64 > MAX_BYTES {
+        return Err(invalid("network settings: file too large"));
+    }
     let mut text = format!("{HEADER}\nname {}\n", network.name);
     for seed in &network.seeds {
         // Formatting into a String cannot fail.
@@ -120,9 +131,9 @@ pub fn load(dir: &Path, which: Settings) -> io::Result<Option<Network>> {
 /// Replaces one settings file of `dir` atomically: a crash leaves the old or the new content.
 ///
 /// # Errors
-/// Returns an error if a field contains a line break, or if creating, writing,
-/// syncing or renaming the temporary file fails. On Unix, syncing the directory
-/// may fail after the new settings have already replaced the old file.
+/// Returns an error if a field contains a line break, the encoded settings exceed the read
+/// limit, or an operation on the temporary file fails. On Unix, syncing the directory may
+/// fail after the new settings have already replaced the old file.
 pub fn save(dir: &Path, which: Settings, network: &Network) -> io::Result<()> {
     let text = encode(network)?;
     let path = dir.join(which.file_name());
@@ -229,6 +240,26 @@ mod tests {
         fs::write(&path, vec![b'x'; usize::try_from(MAX_BYTES).unwrap() + 1]).unwrap();
         assert!(load(&dir, Settings::Active).is_err());
         fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn oversized_network_draft_preserves_the_last_readable_draft() {
+        let test_dir = dyapp_test_support::test_dir().unwrap();
+        let dir = test_dir.path();
+        let overhead = format!("{HEADER}\nname \nseed \n").len();
+        let mut draft = Network {
+            name: String::new(),
+            seeds: vec!["x".repeat(usize::try_from(MAX_BYTES).unwrap() - overhead)],
+        };
+        save(dir, Settings::Draft, &draft).unwrap();
+        assert_eq!(load(dir, Settings::Draft).unwrap(), Some(draft.clone()));
+        draft.seeds[0].push('x');
+        assert_eq!(
+            save(dir, Settings::Draft, &draft).unwrap_err().kind(),
+            ErrorKind::InvalidData
+        );
+        draft.seeds[0].pop();
+        assert_eq!(load(dir, Settings::Draft).unwrap(), Some(draft));
     }
 
     #[test]
