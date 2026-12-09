@@ -209,8 +209,12 @@ func saveDraftBeforePublication(_ app: XCUIApplication) -> Bool {
     guard ready(save) else { return false }
     save.tap()
     let status = reveal(app.staticTexts["profile-status"], in: app, readOnly: true)
+    let russianSaved =
+        "\u{427}\u{435}\u{440}\u{43D}\u{43E}\u{432}\u{438}\u{43A} "
+        + "\u{441}\u{43E}\u{445}\u{440}\u{430}\u{43D}\u{451}\u{43D}"
     let saved = XCTNSPredicateExpectation(
-        predicate: NSPredicate(format: "exists == true AND label == %@", "Draft saved"),
+        predicate: NSPredicate(
+            format: "exists == true AND label IN %@", ["Draft saved", russianSaved]),
         object: status)
     let result = XCTWaiter.wait(for: [saved], timeout: 30)
     XCTAssertEqual(result, .completed, "Draft save did not complete before publication consent")

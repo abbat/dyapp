@@ -604,6 +604,8 @@ published version nor a hidden profile.
 
 The Rust loopback test drives the generated publication API through an immutable review,
 refused consent, a changed draft, saved proof, and a signed version-one readback after reopening.
+The shared iOS publication fixture waits for the exact saved-draft status in English or Russian
+before touching consent switches.
 It checks that an old, foreign or already accepted review cannot publish another version.
 
 The Android draft journeys wait for the public-disclosure row before reading the reviewed
