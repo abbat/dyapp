@@ -3154,6 +3154,9 @@ A reference in backticks claims that the test or step exists and is checked by
 identical assertion depth or that native CI has passed. Add newly discovered scenarios here without
 making their absence a release gate. Mobile user scenarios need desktop evidence or an explicit
 exclusion; desktop-only scenarios do not require reciprocal mobile rows.
+The iOS identity removal tests check the local chat-data and backup warnings in English
+(`LaunchTests.testSettingsRemoveCancelThenSelectSurvivorAfterConfirm`) and Russian
+(`LaunchTests.testRemovalConfirmationRussianAndPseudoLanguage`).
 
 | User scenario | Android native evidence | iOS native evidence | Desktop native evidence |
 | --- | --- | --- | --- |

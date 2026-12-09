@@ -323,10 +323,11 @@ extension LaunchTests {
         let warning = alert.staticTexts.matching(
             NSPredicate(
                 format: "label CONTAINS %@ AND label CONTAINS %@ AND label CONTAINS %@", peerId,
-                "cannot be recovered without a backup.", "Other identities stay."
+                "cannot be recovered without a backup.",
+                "Its chats, matches and likes on this device are deleted with it. Other identities stay."
             )
         ).firstMatch
-        XCTAssertTrue(warning.exists)
+        XCTAssertTrue(warning.waitForExistence(timeout: 10))
     }
 
     @objc
@@ -352,9 +353,14 @@ extension LaunchTests {
         let backupWarning =
             "\u{411}\u{435}\u{437} \u{440}\u{435}\u{437}\u{435}\u{440}\u{432}\u{43d}\u{43e}\u{439} \u{43a}\u{43e}\u{43f}\u{438}\u{438} "
             + "\u{43a}\u{43b}\u{44e}\u{447} \u{43d}\u{435}\u{43b}\u{44c}\u{437}\u{44f} \u{432}\u{43e}\u{441}\u{441}\u{442}\u{430}\u{43d}\u{43e}\u{432}\u{438}\u{442}\u{44c}."
-        XCTAssertTrue(
-            alert.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", backupWarning))
-                .firstMatch.exists)
+        let localDataWarning =
+            "\u{447}\u{430}\u{442}\u{44b}, \u{432}\u{437}\u{430}\u{438}\u{43c}\u{43d}\u{44b}\u{435} "
+            + "\u{441}\u{438}\u{43c}\u{43f}\u{430}\u{442}\u{438}\u{438} \u{438} \u{43e}\u{442}\u{43c}\u{435}\u{442}\u{43a}\u{438}."
+        let warning = alert.staticTexts.matching(
+            NSPredicate(
+                format: "label CONTAINS %@ AND label CONTAINS %@", backupWarning, localDataWarning)
+        ).firstMatch
+        XCTAssertTrue(warning.waitForExistence(timeout: 10))
         XCTAssertTrue(
             alert.buttons[
                 "\u{423}\u{434}\u{430}\u{43b}\u{438}\u{442}\u{44c} \u{43d}\u{430}\u{432}\u{441}\u{435}\u{433}\u{434}\u{430}"
