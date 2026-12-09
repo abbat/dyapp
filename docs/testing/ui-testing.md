@@ -3368,11 +3368,11 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   The Profile shard exports its search recovery screenshots to `ios-screen-evidence-profile`.
   The search suite runs in its own shard under the same test deadline. The chats and
   conversations shards install the app on their booted simulator before XCTest.
-  Installation has a three-minute deadline. XCTest owns the app launch. If every test failure is
-  XCTest's `Timed out while acquiring background assertion` launch error, the iOS shard or isolated test reboots the
-  simulator with bounded commands and repeats the same selection once. The first log, result bundle
-  and RunningBoard diagnostics remain in `launch-recovery/`; any other test failure disables this
-  infrastructure recovery.
+  Installation has a three-minute deadline. XCTest owns the app launch. The iOS shard or isolated
+  test reboots the simulator and repeats the same selection once if every failure is XCTest's
+  background assertion timeout, or if XCTest reports that the UI runner was killed during
+  bootstrapping before any test case executed. The repeat shares the original deadline. The first
+  log, result bundle and any RunningBoard diagnostics remain in `launch-recovery/`.
 - `testSettingsHubSeparatesEveryCategoryFromIdentityData` checks all six native category links
   against the measured viewport and rejects identity and destructive controls in the root.
   It opens a characteristic control in each detail pane and checks that Account shows

@@ -41,16 +41,24 @@ def log_tail(log: Path) -> str:
         return output.read().decode(errors="replace")
 
 
-def only_launch_assertion_failures(test_log: Path) -> bool:
+def only_launch_failures(test_log: Path) -> bool:
     try:
         lines = test_log.read_text(errors="replace").splitlines()
     except FileNotFoundError:
         return False
     failures = [line for line in lines if ": error: -[" in line]
-    return bool(failures) and all(
-        "Failed to get background assertion for target app" in line
-        and "Timed out while acquiring background assertion" in line
-        for line in failures
+    if failures:
+        return all(
+            "Failed to get background assertion for target app" in line
+            and "Timed out while acquiring background assertion" in line
+            for line in failures
+        )
+    return not any(line.startswith("Test Case ") for line in lines) and any(
+        "DYAppUITests-Runner" in line
+        and "Early unexpected exit, operation never finished bootstrapping"
+        in line
+        and "signal kill before starting test execution" in line
+        for line in lines
     )
 
 
@@ -77,7 +85,7 @@ def run_apple_tests(
         if (
             not recover
             or simulator is None
-            or not only_launch_assertion_failures(test_log)
+            or not only_launch_failures(test_log)
         ):
             raise
         keep_launch_failure_log(reports, simulator)

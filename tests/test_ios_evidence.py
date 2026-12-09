@@ -435,6 +435,24 @@ class IosEvidence(unittest.TestCase):
             self.assertTrue((first / "tests.log").is_file())
             self.assertTrue((first / "ios.xcresult").is_dir())
 
+    def test_runner_boot_recovery_requires_no_test_execution(self) -> None:
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        with TemporaryDirectory(dir=build) as temporary:
+            log = Path(temporary) / "tests.log"
+            runner_exit = (
+                "DYAppUITests-Runner (4868) encountered an error "
+                "(Early unexpected exit, operation never finished "
+                "bootstrapping - no restart will be attempted. "
+                "(Underlying Error: Test crashed with signal kill "
+                "before starting test execution.))\n"
+            )
+            log.write_text(runner_exit)
+            self.assertTrue(LOGS.only_launch_failures(log))
+            started = "Test Case '-[LaunchTests testSettings]' started.\n"
+            log.write_text(started + runner_exit)
+            self.assertFalse(LOGS.only_launch_failures(log))
+
     def test_launch_assertion_recovery_rejects_a_real_test_failure(
         self,
     ) -> None:
