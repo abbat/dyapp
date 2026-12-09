@@ -721,6 +721,46 @@ class IosEvidence(unittest.TestCase):
             self.assertNotIn("Earlier output", str(caught.exception))
             self.assertTrue(log.read_text().startswith("Earlier output"))
 
+    def test_search_shard_exports_only_its_required_states(self) -> None:
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        with (
+            TemporaryDirectory(dir=build) as temporary,
+            patch.dict(
+                APPLE.os.environ,
+                {"DYAPP_IOS_SHARD": "search", "DYAPP_IOS_UI_FIXTURES": "1"},
+            ),
+            patch.object(
+                APPLE,
+                "export_localized_evidence",
+                return_value={"search": "digest"},
+            ) as export,
+            patch.object(APPLE, "record_simulator_provenance") as provenance,
+        ):
+            reports = Path(temporary)
+            bundle = reports / "test.xcresult"
+            app = reports / "Debug-iphonesimulator" / "DYApp.app"
+            app.mkdir(parents=True)
+            APPLE.record_products(
+                reports, reports, bundle, "simulator", None, "ios"
+            )
+            export.assert_called_once_with(
+                reports / "attachments",
+                bundle,
+                "search",
+                (
+                    "SearchUITests/testSearchScreensInEnglish()",
+                    "SearchUITests/testSearchScreensInRussian()",
+                ),
+                ("search-form", "search-results"),
+            )
+            provenance.assert_called_once_with(
+                reports / "attachments",
+                [app],
+                "simulator",
+                {"search": "digest"},
+            )
+
     def test_export_rejects_a_different_checkout(self) -> None:
         build = ROOT / "build"
         build.mkdir(exist_ok=True)
