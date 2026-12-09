@@ -3372,6 +3372,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   scrolling its rows does not retire the current opening. The history uses a scroll view with
   materialized bordered buttons whose accessibility labels include the peer and date. Settings
   presents history in a sheet attached to the screen, keeping it open when form rows recycle.
+  The iOS Settings shard runs the EN/RU Photos journeys and download-policy restart test.
+  It exports the original PNG files and geometry with source and binary hashes in `ios-screen-evidence-settings`.
   The Photos journey attaches PNG screenshots and control geometry for all three download policies, cache budget
   and clear confirmation in English and Russian. The receipt uses the Dynamic Type size observed
   on the Photos pane and measures each control again at capture, including the native Cancel

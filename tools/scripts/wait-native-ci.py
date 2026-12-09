@@ -29,6 +29,7 @@ REQUIRED = {
     "native - ios conversations",
     "native - ios profile",
     "native - ios search",
+    "native - ios settings",
     "native - ios unit",
     "docker - android-emulator",
     "docker - android-lifecycle",

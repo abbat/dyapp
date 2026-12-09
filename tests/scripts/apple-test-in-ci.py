@@ -20,6 +20,7 @@ import time
 
 from apple_simulator_bundle import (
     install_simulator_app,
+    record_simulator_provenance,
     verify_sticker_fixture_bundle,
 )
 from apple_test_logs import (
@@ -470,12 +471,16 @@ def export_ios_evidence(
         digests.update(
             export_received_view_evidence(attachments, result_bundle, "en")
         )
+    elif shard == "settings":
+        digests.update(
+            export_media_cache_evidence(attachments, reports, result_bundle)
+        )
     elif shard not in ("main", "profile"):
         digests.update(
             export_chat_evidence(attachments, reports, result_bundle)
         )
         digests.update(export_sticker_evidence(attachments, result_bundle))
-        if not isolated:
+        if not isolated and shard is None:
             digests.update(
                 export_media_cache_evidence(
                     attachments, reports, result_bundle
@@ -486,7 +491,7 @@ def export_ios_evidence(
         )
     if (
         not isolated
-        and shard != "chats"
+        and shard not in ("chats", "settings")
         and os.environ.get("DYAPP_IOS_UI_FIXTURES") == "1"
     ):
         if shard != "main":
@@ -515,32 +520,7 @@ def export_ios_evidence(
                     ),
                 )
             )
-    binaries = [
-        app / "DYApp"
-        for app in apps
-        if app.parent.name.endswith("-iphonesimulator")
-    ]
-    if len(binaries) != 1:
-        raise RuntimeError("Expected one tested iOS simulator application")
-    with binaries[0].open("rb") as binary:
-        binary_sha256 = hashlib.file_digest(binary, "sha256").hexdigest()
-    source = subprocess.check_output(
-        ["git", "rev-parse", "HEAD"], text=True
-    ).strip()
-    if source != os.environ["GITHUB_SHA"]:
-        raise RuntimeError(
-            "Tested iOS checkout differs from the CI source commit"
-        )
-    (attachments / "provenance.json").write_text(
-        json.dumps(
-            {
-                "source": source,
-                "binary_sha256": binary_sha256,
-                "destination": destination,
-                "attachment_sha256": digests,
-            }
-        )
-    )
+    record_simulator_provenance(attachments, apps, destination, digests)
 
 
 def failed_test_summary(bundle: Path, reports: Path) -> list[str]:
@@ -658,12 +638,24 @@ def test_selection(
     chats = "DYAppUITests/ChatsUITests"
     profile = "DYAppUITests/ProfileUITests"
     search = "DYAppUITests/SearchUITests"
-    if shard == "unit":
-        return ["-only-testing:DYAppTests"], deadline
-    if shard == "profile":
-        return [f"-only-testing:{profile}"], deadline
-    if shard == "search":
-        return [f"-only-testing:{search}"], deadline
+    settings = [
+        f"{chats}/testMediaCacheBudgetAndClearIn{language}"
+        for language in ("English", "Russian")
+    ]
+    persistence = (
+        "DYAppUITests/ProfileSharingUITests/"
+        "testPhotoDownloadPolicySurvivesRelaunch"
+    )
+    selections = {
+        "settings": (*settings, persistence),
+        "unit": ("DYAppTests",),
+        "profile": (profile,),
+        "search": (search,),
+    }
+    if shard in selections:
+        return [
+            f"-only-testing:{name}" for name in selections[shard]
+        ], deadline
     conversations = [f"{chats}/{name}" for name in IOS_CONVERSATION_TESTS]
     if shard == "conversations":
         return [
@@ -674,6 +666,7 @@ def test_selection(
         return [
             f"-only-testing:{chats}",
             f"-skip-testing:{IOS_ISOLATED_TESTS['incoming-profile-view']}",
+            *(f"-skip-testing:{name}" for name in settings),
             *(f"-skip-testing:{name}" for name in conversations),
         ], deadline
     if not deadline:
@@ -681,7 +674,10 @@ def test_selection(
     deadline = str(int(deadline) - 16 * 60)
     skipped = [f"-skip-testing:{test}" for test in IOS_ISOLATED_TESTS.values()]
     if shard == "main":
-        skipped.append(f"-skip-testing:{IOS_ALTERED_LINK_TEST}")
+        skipped.extend(
+            f"-skip-testing:{name}"
+            for name in (IOS_ALTERED_LINK_TEST, persistence)
+        )
         skipped.extend(
             f"-skip-testing:{suite}"
             for suite in (chats, profile, search, "DYAppTests")
@@ -765,7 +761,7 @@ def prepare_ios(
     shard = os.environ.get("DYAPP_IOS_SHARD")
     if shared and shard == "main":
         configure_simulator_languages(simulator, reports)
-    if shared and shard in ("chats", "conversations"):
+    if shared and shard in ("chats", "conversations", "settings"):
         install_simulator_app(products, reports, simulator)
     return test, simulator, destination
 
@@ -971,7 +967,7 @@ def export_partial_ios_evidence(
         platform != "ios"
         or isolated
         or os.environ.get("DYAPP_IOS_SHARD")
-        in ("main", "chats", "conversations", "search")
+        in ("main", "chats", "conversations", "search", "settings")
         or os.environ.get("DYAPP_IOS_UI_FIXTURES") != "1"
         or not result_bundle.is_dir()
     ):

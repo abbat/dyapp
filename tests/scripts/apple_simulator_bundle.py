@@ -1,10 +1,47 @@
 """Check and install the iOS simulator app used by native CI."""
 
+import hashlib
+import json
+import os
 import plistlib
 from pathlib import Path
 import subprocess
 
 from apple_test_logs import reboot_simulator, run
+
+
+def record_simulator_provenance(
+    attachments: Path,
+    apps: list[Path],
+    destination: str,
+    digests: dict[str, str],
+) -> None:
+    binaries = [
+        app / "DYApp"
+        for app in apps
+        if app.parent.name.endswith("-iphonesimulator")
+    ]
+    if len(binaries) != 1:
+        raise RuntimeError("Expected one tested iOS simulator application")
+    with binaries[0].open("rb") as binary:
+        binary_sha256 = hashlib.file_digest(binary, "sha256").hexdigest()
+    source = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], text=True
+    ).strip()
+    if source != os.environ["GITHUB_SHA"]:
+        raise RuntimeError(
+            "Tested iOS checkout differs from the CI source commit"
+        )
+    (attachments / "provenance.json").write_text(
+        json.dumps(
+            {
+                "source": source,
+                "binary_sha256": binary_sha256,
+                "destination": destination,
+                "attachment_sha256": digests,
+            }
+        )
+    )
 
 
 def verify_sticker_fixture_bundle(products: Path) -> None:
