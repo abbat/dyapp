@@ -479,7 +479,7 @@
     <string name="profile_place">"Town or city"</string>
     <string name="profile_place_title">"Where you live"</string>
     <string name="profile_place_unknown">"Pick a place from the suggestions for the chosen country."</string>
-    <string name="profile_preview_empty">"No profile field is selected for publication."</string>
+    <string name="profile_preview_empty">"There are no profile details to show here."</string>
     <string name="profile_preview_row">"%1$s: %2$s"</string>
     <string name="profile_proof_cancelled">"Preparation cancelled; saved progress is kept."</string>
     <string name="profile_proof_failed">"Could not prepare your profile for publication. Select “Retry preparation”."</string>

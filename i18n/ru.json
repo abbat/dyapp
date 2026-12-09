@@ -224,7 +224,7 @@
   "android.profile.photo.left": "Сдвинуть фото {number} влево",
   "android.profile.photo.right": "Сдвинуть фото {number} вправо",
   "android.profile.place": "Город",
-  "android.profile.preview.empty": "Для публикации не выбрано ни одного поля профиля.",
+  "android.profile.preview.empty": "Здесь нет сведений из анкеты.",
   "android.profile.preview.row": "{label}: {value}",
   "android.profile.proof.nonce": "Ход подготовки: {progress}",
   "android.profile.published.version": "Версия: {version}",

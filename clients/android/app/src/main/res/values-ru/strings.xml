@@ -479,7 +479,7 @@
     <string name="profile_place">"Город"</string>
     <string name="profile_place_title">"Где вы живёте"</string>
     <string name="profile_place_unknown">"Выберите населённый пункт из подсказок для выбранной страны."</string>
-    <string name="profile_preview_empty">"Для публикации не выбрано ни одного поля профиля."</string>
+    <string name="profile_preview_empty">"Здесь нет сведений из анкеты."</string>
     <string name="profile_preview_row">"%1$s: %2$s"</string>
     <string name="profile_proof_cancelled">"Подготовка отменена; сохранённый прогресс не потерян."</string>
     <string name="profile_proof_failed">"Не удалось подготовить анкету к публикации. Нажмите «Повторить подготовку»."</string>

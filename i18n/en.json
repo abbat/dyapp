@@ -224,7 +224,7 @@
   "android.profile.photo.left": "Move photo left (position {number})",
   "android.profile.photo.right": "Move photo right (position {number})",
   "android.profile.place": "Town or city",
-  "android.profile.preview.empty": "No profile field is selected for publication.",
+  "android.profile.preview.empty": "There are no profile details to show here.",
   "android.profile.preview.row": "{label}: {value}",
   "android.profile.proof.nonce": "Preparation progress: {progress}",
   "android.profile.published.version": "Version: {version}",
