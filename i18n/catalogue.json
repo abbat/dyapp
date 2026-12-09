@@ -87,6 +87,7 @@
     "android.identity.persistence.title": {"arguments": {}, "bindings": {"android": {"identity_persistence_title": {}}}, "context": "Platform wording/context: android:identity_persistence_title"},
     "android.identity.remove": {"arguments": {}, "bindings": {"android": {"identity_remove": {}}}, "context": "Platform wording/context: android:identity_remove"},
     "android.identity.switch": {"arguments": {}, "bindings": {"android": {"identity_switch": {}}}, "context": "Platform wording/context: android:identity_switch"},
+    "android.identity.switch.list.failed": {"arguments": {}, "bindings": {"android": {"identity_switch_list_failed": {}}}, "context": "Android identity switcher could not read local identities"},
     "android.link.receive.admission": {"arguments": {}, "bindings": {"android": {"link_receive_admission": {}}}, "context": "Platform wording/context: android:link_receive_admission"},
     "android.link.receive.cancelled": {"arguments": {}, "bindings": {"android": {"link_receive_cancelled": {}}}, "context": "Platform wording/context: android:link_receive_cancelled"},
     "android.link.receive.code.label": {"arguments": {}, "bindings": {"android": {"link_receive_code_label": {}}}, "context": "Platform wording/context: android:link_receive_code_label"},

@@ -52,7 +52,7 @@ internal fun IdentityMenu(slots: Slots, active: Opened.Ready, act: (() -> Opened
         Text(stringResource(R.string.settings_identities), style = MaterialTheme.typography.titleMedium)
         if (loaded == null) Caption(stringResource(R.string.view_loading))
         if (loaded != null && listed?.opened == null) {
-            Text(stringResource(R.string.storage_error))
+            Text(stringResource(R.string.identity_switch_list_failed))
         }
         listed?.entries.orEmpty().forEachIndexed { index, entry ->
             IdentityMenuEntry(entry, active.slot.id, index + 1) { id -> act { slots.choose(id) } }

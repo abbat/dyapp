@@ -173,6 +173,7 @@
     <string name="identity_persistence_title">"Результат"</string>
     <string name="identity_remove">"Удалить"</string>
     <string name="identity_switch">"Выбрать другую личность"</string>
+    <string name="identity_switch_list_failed">"Не удалось прочитать список личностей. Закройте меню и откройте его снова."</string>
     <string name="language_cancel">"Отмена"</string>
     <string name="link_receive_admission">"Установка отклонена до резервирования места для профиля."</string>
     <string name="link_receive_cancel">"Прекратить ожидание"</string>

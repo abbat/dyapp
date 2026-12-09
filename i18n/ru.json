@@ -80,6 +80,7 @@
   "android.identity.persistence.title": "Результат",
   "android.identity.remove": "Удалить",
   "android.identity.switch": "Выбрать другую личность",
+  "android.identity.switch.list.failed": "Не удалось прочитать список личностей. Закройте меню и откройте его снова.",
   "android.link.receive.admission": "Установка отклонена до резервирования места для профиля.",
   "android.link.receive.cancelled": "Ожидание прекращено. Сохранённые профили не удаляются.",
   "android.link.receive.code.label": "Код привязки",

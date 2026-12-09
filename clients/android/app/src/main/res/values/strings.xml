@@ -173,6 +173,7 @@
     <string name="identity_persistence_title">"Result"</string>
     <string name="identity_remove">"Remove"</string>
     <string name="identity_switch">"Use another identity"</string>
+    <string name="identity_switch_list_failed">"Could not read the identity list. Close and reopen this menu to try again."</string>
     <string name="language_cancel">"Cancel"</string>
     <string name="link_receive_admission">"Installation was refused before reserving a destination."</string>
     <string name="link_receive_cancel">"Stop waiting"</string>

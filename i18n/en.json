@@ -80,6 +80,7 @@
   "android.identity.persistence.title": "Result",
   "android.identity.remove": "Remove",
   "android.identity.switch": "Use another identity",
+  "android.identity.switch.list.failed": "Could not read the identity list. Close and reopen this menu to try again.",
   "android.link.receive.admission": "Installation was refused before reserving a destination.",
   "android.link.receive.cancelled": "Waiting stopped. This does not remove any stored profile.",
   "android.link.receive.code.label": "Link code",
