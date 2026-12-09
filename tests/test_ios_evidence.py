@@ -177,22 +177,28 @@ class IosEvidence(unittest.TestCase):
                     json.dumps([{"attachments": entries}])
                 )
             bundle = reports / "test.xcresult"
-            with patch.object(APPLE, "run"):
+            with patch.object(APPLE, "run") as export:
                 digests = APPLE.export_media_cache_evidence(
                     reports, reports, bundle
                 )
                 self.assertEqual(len(digests), 4 * len(prefixes))
                 geometry = (
                     reports
-                    / "media-cache-ru/media-cache-confirmation-ru-geometry.txt"
+                    / "media-cache-en/media-cache-confirmation-en-geometry.txt"
                 )
                 geometry.write_bytes(
-                    geometry.read_bytes().replace(b"ru_RU", b"en_US")
+                    geometry.read_bytes().replace(b"en_US", b"ru_RU")
                 )
+                export.reset_mock()
                 with self.assertRaisesRegex(
-                    RuntimeError, "media-cache-confirmation-ru"
+                    RuntimeError, "media-cache-confirmation-en"
                 ):
                     APPLE.export_media_cache_evidence(reports, reports, bundle)
+                self.assertEqual(export.call_count, 2)
+                self.assertIn(
+                    "ChatsUITests/testMediaCacheBudgetAndClearInRussian()",
+                    export.call_args.args[0],
+                )
 
     def test_identity_export_requires_localized_evidence(self) -> None:
         build = ROOT / "build"

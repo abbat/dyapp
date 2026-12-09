@@ -426,8 +426,10 @@ def export_media_cache_evidence(
             command + ["--test-id", test_id],
             reports / f"attachments-media-cache-{language}.log",
         )
+    # Keep both XCTest exports before validating individual attachments.
+    for language, locale in (("en", "en_US"), ("ru", "ru_RU")):
+        directory = attachments / f"media-cache-{language}"
         manifest = json.loads((directory / "manifest.json").read_text())
-        locale = {"en": "en_US", "ru": "ru_RU"}[language]
         for state in (
             "media-cache-settings",
             "media-cache-confirmation",
