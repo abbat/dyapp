@@ -53,7 +53,7 @@
     <string name="chat_forward_load_failed">"The source message or destination chats could not be verified. Review the open chats and try again."</string>
     <string name="chat_forward_title">"Forward message"</string>
     <string name="chat_link_hosts">"Link host: %1$s"</string>
-    <string name="chat_load_failed">"This chat could not be opened."</string>
+    <string name="chat_load_failed">"Could not open this chat. Go back and try opening it again."</string>
     <string name="chat_more">"More"</string>
     <string name="chat_mute">"Mute notifications"</string>
     <string name="chat_mute_failed">"Could not change notifications for this person. Try again from the chat menu."</string>

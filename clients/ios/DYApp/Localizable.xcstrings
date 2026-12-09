@@ -774,13 +774,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This chat could not be opened."
+            "value": "Could not open this chat. Go back and try opening it again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось открыть чат."
+            "value": "Не удалось открыть чат. Вернитесь назад и попробуйте открыть его снова."
           }
         }
       }

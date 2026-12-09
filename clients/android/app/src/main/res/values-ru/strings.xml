@@ -53,7 +53,7 @@
     <string name="chat_forward_load_failed">"Не удалось проверить исходное сообщение или переписки для пересылки. Проверьте открытые переписки и попробуйте ещё раз."</string>
     <string name="chat_forward_title">"Переслать сообщение"</string>
     <string name="chat_link_hosts">"Хост ссылки: %1$s"</string>
-    <string name="chat_load_failed">"Не удалось открыть чат."</string>
+    <string name="chat_load_failed">"Не удалось открыть чат. Вернитесь назад и попробуйте открыть его снова."</string>
     <string name="chat_more">"Ещё"</string>
     <string name="chat_mute">"Отключить уведомления"</string>
     <string name="chat_mute_failed">"Не удалось изменить уведомления для этого человека. Повторите попытку через меню чата."</string>

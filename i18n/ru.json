@@ -962,7 +962,7 @@
   "shared.chat.firstWait": "Ждём ответа. Взаимная симпатия тоже откроет переписку.",
   "shared.chat.forward": "Переслать",
   "shared.chat.forward.title": "Переслать сообщение",
-  "shared.chat.loadFailed": "Не удалось открыть чат.",
+  "shared.chat.loadFailed": "Не удалось открыть чат. Вернитесь назад и попробуйте открыть его снова.",
   "shared.chat.more": "Ещё",
   "shared.chat.mute": "Отключить уведомления",
   "shared.chat.muteFailed": "Не удалось изменить уведомления для этого человека. Повторите попытку через меню чата.",

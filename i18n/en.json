@@ -962,7 +962,7 @@
   "shared.chat.firstWait": "Waiting for a reply. A like from them also opens the chat.",
   "shared.chat.forward": "Forward",
   "shared.chat.forward.title": "Forward message",
-  "shared.chat.loadFailed": "This chat could not be opened.",
+  "shared.chat.loadFailed": "Could not open this chat. Go back and try opening it again.",
   "shared.chat.more": "More",
   "shared.chat.mute": "Mute notifications",
   "shared.chat.muteFailed": "Could not change notifications for this person. Try again from the chat menu.",
