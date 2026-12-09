@@ -3375,18 +3375,15 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   presents history in a sheet attached to the screen, keeping it open when form rows recycle.
   Native iOS jobs retry a failed shared simulator product download once. A second failure
   stops the job before XCTest.
-  The iOS Settings shard runs the EN/RU Photos journeys and download-policy restart test.
-  It exports the original PNG files and geometry with source and binary hashes in `ios-screen-evidence-settings`.
-If XCTest validation fails, the job still attempts to export the captured files for diagnosis.
-Each locale export is attempted even if the other fails.
-The attachment inventory is validated after both exports succeed.
-Acceptance requires a passed job and the complete source-bound set.
-  The Photos journey attaches PNG screenshots and control geometry for all three download policies, cache budget
-  and clear confirmation in English and Russian. The receipt uses the Dynamic Type size observed
-  on the Photos pane and measures each control again at capture, including the native Cancel
-  button. After reopening the saved budget, the journey also captures the connected Privacy and
-  Notifications panes at their enabled switches. The chats exporter requires all five PNG and
-  geometry pairs per locale.
+  The iOS Settings shard runs the EN/RU Photos journeys and the download-policy restart test.
+  Its `ios-screen-evidence-settings` artifact requires nine original PNG and geometry pairs per
+  locale: the cache budget and clear confirmation, three download policies, the Privacy pane,
+  both activity-audience selections, and the Notifications pane. The geometry receipts record
+  the observed Accessibility Medium text size and current control frames, including the native
+  Cancel action. The artifact records source, simulator binary and attachment hashes.
+  If XCTest validation fails, the job still attempts to export captured files for diagnosis.
+  It attempts both locale exports before validating the inventory. Acceptance requires a passed
+  Settings job and the complete source-bound set.
   The initial-setup journey opens Settings before entering the invalid address. Its EN/RU
   attachments show the Settings hub, Account, local identity inventory, Appearance with the
   localized Language control, and About with the localized release version. At accessibility
