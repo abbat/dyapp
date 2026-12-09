@@ -2932,7 +2932,9 @@ select a matrix slice; each defaults to `all`. The English slice includes `en-XA
 Loading, font/layout readiness, criteria, snapshots and keyboard checks advance only
 from their completion callbacks. Each phase gets a fresh 120-second failure deadline;
 it never advances a test. Completion cancels the prior deadline. The raw log names the
-current shot and phase, and a terminated WebKit process fails immediately.
+current shot and phase. A failed page load or terminated WebKit process stops the run on the
+current shot. WebKit also signals load completion after a failed load, so that callback must
+leave capture stopped. An incomplete screenshot inventory is an error.
 Startup markers distinguish the launcher, Xvfb, GTK and WebKit initialization. A native
 Python watchdog also covers blocked initialization or a blocked GTK event loop; only
 verified phase progress resets it. It emits thread stacks and exits on failure, and is

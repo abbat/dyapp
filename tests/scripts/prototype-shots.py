@@ -396,6 +396,7 @@ if len(all_jobs) != len({job_name(job) for job in all_jobs}):
 total = len(jobs)
 failed: list[str] = []
 saved_count = 0
+load_aborted = False
 self_checked = False
 keyboard_checked = False
 layout: dict[str, object] = {}
@@ -663,7 +664,8 @@ def keyboard_done(errors: list[str]) -> None:
 
 
 def loaded(_view: WebKit2.WebView, event: WebKit2.LoadEvent) -> None:
-    if event == WebKit2.LoadEvent.FINISHED:
+    # WebKit emits FINISHED even after load-failed has aborted the run.
+    if event == WebKit2.LoadEvent.FINISHED and not load_aborted:
         phase("layout")
         window.present()
         view.grab_focus()
@@ -683,10 +685,11 @@ def load_failed(
     uri: str,
     error: GLib.Error,
 ) -> bool:
-    failed.append(f"{uri}: {error.message}")
+    global load_aborted
+    load_aborted = True
+    failed.append(f"{shot_name()} load {uri}: {error.message}")
     progress.close()
-    jobs.pop(0)
-    GLib.idle_add(advance)
+    Gtk.main_quit()
     return True
 
 
@@ -718,6 +721,10 @@ if CRITERIA:
             indent=1,
             sort_keys=True,
         )
+if saved_count != total:
+    failed.append(
+        f"Incomplete screenshot inventory: saved {saved_count} of {total}"
+    )
 for line in failed:
     print(line, file=sys.stderr)
 print(f"{saved_count}/{total} screenshots in {OUT}")
