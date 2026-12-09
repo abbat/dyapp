@@ -199,7 +199,7 @@ tauri,clients/desktop/main.rs#peer_photos::fetch_peer_photos,allow-list,clients/
 tauri,clients/desktop/main.rs#peer_photos::peer_photo,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#peer_photos::peer_photo_auto,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#photo_prepare::check_picked_image,test,clients/desktop/photo_prepare.rs#picked_images_check_geometry_before_decode
-tauri,clients/desktop/main.rs#photo_prepare::photo_decode_plan,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#photo_prepare::photo_decode_plan,test,clients/desktop/photo_prepare.rs#the_core_picks_each_purpose_decode_size
 tauri,clients/desktop/main.rs#photo_prepare::photo_picked_byte_limit,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#places::place_countries,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#places::place_name,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
