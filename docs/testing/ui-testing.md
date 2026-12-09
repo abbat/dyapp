@@ -3378,7 +3378,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   The iOS Settings shard runs the EN/RU Photos journeys and download-policy restart test.
   It exports the original PNG files and geometry with source and binary hashes in `ios-screen-evidence-settings`.
 If XCTest validation fails, the job still attempts to export the captured files for diagnosis.
-Both locale exports run before the attachment inventory is validated.
+Each locale export is attempted even if the other fails.
+The attachment inventory is validated after both exports succeed.
 Acceptance requires a passed job and the complete source-bound set.
   The Photos journey attaches PNG screenshots and control geometry for all three download policies, cache budget
   and clear confirmation in English and Russian. The receipt uses the Dynamic Type size observed

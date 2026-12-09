@@ -200,6 +200,24 @@ class IosEvidence(unittest.TestCase):
                     export.call_args.args[0],
                 )
 
+    def test_failed_english_extraction_still_attempts_russian(self) -> None:
+        reports = ROOT / "build"
+        bundle = reports / "test.xcresult"
+        with (
+            patch.object(
+                APPLE,
+                "run",
+                side_effect=[RuntimeError("English export"), None],
+            ) as export,
+            self.assertRaisesRegex(RuntimeError, "English export"),
+        ):
+            APPLE.export_media_cache_evidence(reports, reports, bundle)
+        self.assertEqual(export.call_count, 2)
+        self.assertEqual(
+            export.call_args.args[0][-1],
+            "ChatsUITests/testMediaCacheBudgetAndClearInRussian()",
+        )
+
     def test_identity_export_requires_localized_evidence(self) -> None:
         build = ROOT / "build"
         build.mkdir(exist_ok=True)

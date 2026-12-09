@@ -415,18 +415,23 @@ def export_received_view_evidence(
 def export_media_cache_evidence(
     attachments: Path, reports: Path, result_bundle: Path
 ) -> dict[str, str]:
-    digests = {}
+    errors = []
     for language, suffix in (("en", "English"), ("ru", "Russian")):
         directory = attachments / f"media-cache-{language}"
         test_id = f"ChatsUITests/testMediaCacheBudgetAndClearIn{suffix}()"
         command = ["xcrun", "xcresulttool", "export", "attachments"]
         command += ["--path", str(result_bundle)]
         command += ["--output-path", str(directory)]
-        run(
-            command + ["--test-id", test_id],
-            reports / f"attachments-media-cache-{language}.log",
-        )
-    # Keep both XCTest exports before validating individual attachments.
+        try:
+            run(
+                command + ["--test-id", test_id],
+                reports / f"attachments-media-cache-{language}.log",
+            )
+        except (OSError, RuntimeError) as error:
+            errors.append(str(error))
+    if errors:
+        raise RuntimeError("\n".join(errors))
+    digests = {}
     for language, locale in (("en", "en_US"), ("ru", "ru_RU")):
         directory = attachments / f"media-cache-{language}"
         manifest = json.loads((directory / "manifest.json").read_text())
