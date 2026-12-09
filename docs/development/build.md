@@ -359,7 +359,9 @@ library built with the same Cargo profile and feature flags as the iOS library.
 This keeps Debug-only exports out of Release bindings. macOS uses
 `build-macos-client.py --profile release --universal` over the shared Tauri crate.
 The macOS release executable uses Apple's `-reproducible` linker mode before ad-hoc
-signing. The reproducibility workflow compares the complete packaged ZIP bytes.
+signing. The reproducibility workflow compares the complete packaged ZIP bytes. On native
+platforms it downloads each build into its own replica directory so the comparison report can
+identify the missing replica when only one build uploads a package.
 `tools/scripts/apple-release-in-ci.py <ios|macos>` packages the app, checks the
 macOS executable with `check-hardening.py` and the ZIP icon with
 `tests/scripts/check-macos-icon.py`, and records
