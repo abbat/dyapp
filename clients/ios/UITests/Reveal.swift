@@ -184,7 +184,6 @@ private func setSwitch(
     _ toggle: XCUIElement, value: String, in app: XCUIApplication, above: Bool = false
 ) -> Bool {
     reveal(toggle, in: app, above: above, fullyVisible: true)
-    guard ready(toggle) else { return false }
     if toggle.value as? String == value { return true }
     let nested = toggle.switches.firstMatch
     let control = nested.exists && !nested.frame.isEmpty ? nested : toggle
