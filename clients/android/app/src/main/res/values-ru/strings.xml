@@ -234,7 +234,7 @@
     <string name="link_review_photo_references">"Ссылки на фотографии"</string>
     <string name="link_review_photo_retry">"Загрузить миниатюру"</string>
     <string name="link_review_photo_thumbnail_hash">"Хеш миниатюры"</string>
-    <string name="link_review_photo_unavailable">"Миниатюра недоступна. Ссылки на фото и ваш выбор источника не изменились."</string>
+    <string name="link_review_photo_unavailable">"Не удалось загрузить миниатюру. Нажмите «Загрузить миниатюру», чтобы повторить попытку. Выбор источника и ссылки на фото сохранены."</string>
     <string name="link_review_preview">"Показать выбранные значения"</string>
     <string name="link_review_preview_error">"Не удалось показать выбранные значения. Проверьте выбор перед повторной попыткой."</string>
     <string name="link_review_preview_title">"Выбранные значения"</string>

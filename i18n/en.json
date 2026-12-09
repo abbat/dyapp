@@ -1044,7 +1044,7 @@
   "shared.linkReview.photoNumber": "Photo {number}",
   "shared.linkReview.photoReferences": "Photo references",
   "shared.linkReview.photoRetry": "Load thumbnail",
-  "shared.linkReview.photoUnavailable": "Thumbnail unavailable. The photo references and your source choice are unchanged.",
+  "shared.linkReview.photoUnavailable": "Couldn’t load the thumbnail. Select Load thumbnail to try again. Your source choice and the photo references are still available.",
   "shared.linkReview.preview": "Preview chosen values",
   "shared.linkReview.previewTitle": "Chosen values",
   "shared.linkReview.refresh": "Load a fresh comparison",

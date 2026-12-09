@@ -234,7 +234,7 @@
     <string name="link_review_photo_references">"Photo references"</string>
     <string name="link_review_photo_retry">"Load thumbnail"</string>
     <string name="link_review_photo_thumbnail_hash">"Thumbnail hash"</string>
-    <string name="link_review_photo_unavailable">"Thumbnail unavailable. The photo references and your source choice are unchanged."</string>
+    <string name="link_review_photo_unavailable">"Couldn’t load the thumbnail. Select Load thumbnail to try again. Your source choice and the photo references are still available."</string>
     <string name="link_review_preview">"Preview chosen values"</string>
     <string name="link_review_preview_error">"Could not preview these choices. Check them before trying again."</string>
     <string name="link_review_preview_title">"Chosen values"</string>

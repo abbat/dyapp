@@ -231,7 +231,7 @@
   "linkReview.photoNumber": "Фотография {number}",
   "linkReview.photoReferences": "Ссылки на фотографии",
   "linkReview.photoRetry": "Загрузить миниатюру",
-  "linkReview.photoUnavailable": "Миниатюра недоступна. Ссылки на фото и ваш выбор источника не изменились.",
+  "linkReview.photoUnavailable": "Не удалось загрузить миниатюру. Нажмите «Загрузить миниатюру», чтобы повторить попытку. Выбор источника и ссылки на фото сохранены.",
   "linkReview.preview": "Показать выбранные значения",
   "linkReview.previewTitle": "Выбранные значения",
   "linkReview.privateState": "Личные данные требуют отдельного явного восстановления. Здесь ничего не выбрано и не импортировано.",

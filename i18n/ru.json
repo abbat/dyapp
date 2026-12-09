@@ -1044,7 +1044,7 @@
   "shared.linkReview.photoNumber": "Фотография {number}",
   "shared.linkReview.photoReferences": "Ссылки на фотографии",
   "shared.linkReview.photoRetry": "Загрузить миниатюру",
-  "shared.linkReview.photoUnavailable": "Миниатюра недоступна. Ссылки на фото и ваш выбор источника не изменились.",
+  "shared.linkReview.photoUnavailable": "Не удалось загрузить миниатюру. Нажмите «Загрузить миниатюру», чтобы повторить попытку. Выбор источника и ссылки на фото сохранены.",
   "shared.linkReview.preview": "Показать выбранные значения",
   "shared.linkReview.previewTitle": "Выбранные значения",
   "shared.linkReview.refresh": "Загрузить новое сравнение",

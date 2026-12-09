@@ -231,7 +231,7 @@
   "linkReview.photoNumber": "Photo {number}",
   "linkReview.photoReferences": "Photo references",
   "linkReview.photoRetry": "Load thumbnail",
-  "linkReview.photoUnavailable": "Thumbnail unavailable. The photo references and your source choice are unchanged.",
+  "linkReview.photoUnavailable": "Couldn’t load the thumbnail. Select Load thumbnail to try again. Your source choice and the photo references are still available.",
   "linkReview.preview": "Preview chosen values",
   "linkReview.previewTitle": "Chosen values",
   "linkReview.privateState": "Private state needs a separate explicit recovery. Nothing was selected or imported here.",
