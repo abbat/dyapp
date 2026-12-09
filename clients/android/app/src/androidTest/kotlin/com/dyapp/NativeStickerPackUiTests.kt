@@ -1,15 +1,15 @@
 package com.dyapp
 
-import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertArrayEquals
 import org.junit.Rule
@@ -119,20 +119,8 @@ class NativeStickerPackUiTests {
 
     private fun requestCurrentPack() {
         val request = hasTestTag("sticker-pack-REQUEST") and isEnabled()
-        compose.waitUntil(CHECK_WAIT_MS) {
-            val root = compose.onRoot().fetchSemanticsNode()
-            // Refresh can replace the control. Read and activate it in the same UI turn.
-            compose.runOnUiThread {
-                val control = descendants(root).singleOrNull(request::matches)
-                    ?: return@runOnUiThread false
-                control.config[applicationClickKey]()
-                true
-            }
-        }
+        compose.awaitNode(request).performSemanticsAction(SemanticsActions.OnClick)
     }
-
-    private fun descendants(node: SemanticsNode): Sequence<SemanticsNode> =
-        node.children.asSequence().flatMap { sequenceOf(it) + descendants(it) }
 
     private fun resend(pack: ByteArray) {
         val id = stickerPackIdText(pack)
