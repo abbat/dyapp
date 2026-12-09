@@ -104,9 +104,10 @@ These are separate workflows, not part of `ci.yml`.
 | `nightly-health.yml` (nightly-health) | `workflow_run` completed for codeql, fuzz, mutants, release-sizes, reproducible, scorecard and security, acting only on scheduled runs; manual `workflow_dispatch` with input `run_id` | **nightly-health** | `tools/scripts/nightly-health.py`: a failed scheduled run opens the issue `nightly: <workflow> failing` (label `nightly-failure`) with a reproduction checklist, or comments on the open one with the failed jobs and steps and the count of failures in a row; a green scheduled run closes it. The only workflow with `issues: write`. |
 
 A manual `codeql` dispatch with `seeded=true` creates uncommitted known-vulnerable Kotlin and Swift
-sources, builds them, publishes SARIF and requires `java-sensitive-log` and `swift/cleartext-logging`
-results at those paths. The seeded mobile runs keep SARIF on their runners and skip Code
-Scanning upload. Ordinary mobile runs upload their SARIF to Code Scanning.
+sources, builds them and requires `java/sensitive-log` and `swift/cleartext-logging` SARIF results
+at those paths. Seeded mobile runs keep SARIF on their runners. The Kotlin check prints counts for
+the fixture path, expected rule and their intersection. Ordinary mobile runs upload their SARIF
+to Code Scanning.
 
 ## Required checks
 

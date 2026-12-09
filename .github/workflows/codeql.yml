@@ -148,7 +148,16 @@ jobs:
       - name: require the seeded finding
         if: ${{ inputs.seeded }}
         run: |
-          jq -e '[.runs[].results[] | select(.ruleId == "java/sensitive-log" and (.locations[].physicalLocation.artifactLocation.uri | contains("CodeQLSeeded.kt")))] | length > 0' build/codeql-results/*.sarif
+          jq -se '
+            [.[].runs[].results[]?] as $results |
+            [$results[] | select(any(.locations[]?;
+              (.physicalLocation.artifactLocation.uri // "") | endswith("/CodeQLSeeded.kt")
+              or . == "CodeQLSeeded.kt"))] as $fixture |
+            [$results[] | select(.ruleId == "java/sensitive-log")] as $rule |
+            [$fixture[] | select(.ruleId == "java/sensitive-log")] as $matched |
+            "Kotlin SARIF: fixture results=\($fixture | length), expected rule results=\($rule | length), matches=\($matched | length)",
+            ($matched | length > 0)
+          ' build/codeql-results/*.sarif
       - name: check logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
