@@ -86,7 +86,8 @@ save or preview. Unsaved edits disable confirmation until saved. After both conf
 eligibility check, **Publish profile** runs the shared proof in short saved steps, then publishes
 through the active network. **Cancel preparation** keeps the draft and progress. On success the
 screen shows the verified version and exact public fields; after failure, repeat both confirmations
-and retry. After a publication, **Hide from search** takes the profile out of search and keeps the
+and retry. If the app cannot confirm cancellation of a pending publication, it warns that sending
+may already have started. After a publication, **Hide from search** takes the profile out of search and keeps the
 draft; publishing again shows it. Anyone with your Peer ID can still open it, and fetched copies remain.
 
 Another person's profile has a private save/remove action, independent of Like. It reads and writes

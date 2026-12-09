@@ -406,7 +406,7 @@
     "apple.profile.birthMonth": {"arguments": {}, "bindings": {"apple": {"profile.birthMonth": {}}}, "context": "Platform wording/context: apple:profile.birthMonth"},
     "apple.profile.birthYear": {"arguments": {}, "bindings": {"apple": {"profile.birthYear": {}}}, "context": "Platform wording/context: apple:profile.birthYear"},
     "android.profile.cancelPendingPublication": {"arguments": {}, "bindings": {"android": {"profile_cancel_pending_publication": {}}, "desktop": {"profile.cancelPendingPublication": {}}}, "context": "Cancel an unsent profile publication"},
-    "android.profile.cancelPendingPublicationFailed": {"arguments": {}, "bindings": {"android": {"profile_cancel_pending_publication_failed": {}}, "desktop": {"profile.cancelPendingPublicationFailed": {}}}, "context": "An unsent publication could not be cancelled"},
+    "android.profile.cancelPendingPublicationFailed": {"arguments": {}, "bindings": {"android": {"profile_cancel_pending_publication_failed": {}}, "apple": {"profile.cancelPendingPublicationFailed": {}}, "desktop": {"profile.cancelPendingPublicationFailed": {}}}, "context": "An unsent publication could not be cancelled"},
     "apple.profile.cancelPublication": {"arguments": {}, "bindings": {"apple": {"profile.cancelPublication": {}}}, "context": "Cancel an unsent profile publication"},
     "apple.profile.cancelProof": {"arguments": {}, "bindings": {"apple": {"profile.cancelProof": {}}}, "context": "Platform wording/context: apple:profile.cancelProof"},
     "apple.profile.confirmAdult": {"arguments": {}, "bindings": {"apple": {"profile.confirmAdult": {}}}, "context": "Platform wording/context: apple:profile.confirmAdult"},

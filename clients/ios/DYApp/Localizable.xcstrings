@@ -4833,6 +4833,22 @@
         }
       }
     },
+    "profile.cancelPendingPublicationFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not cancel publication. Sending may have already started."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось отменить публикацию. Возможно, отправка уже началась."
+          }
+        }
+      }
+    },
     "profile.cancelProof": {
       "localizations": {
         "en": {

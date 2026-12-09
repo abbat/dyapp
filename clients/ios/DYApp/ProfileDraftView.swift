@@ -83,6 +83,7 @@ struct ProfileDraftView: View {
     @State private var saveTicket: UUID?
     @State private var isSaving = false
     @State private var pendingPublicationID: Data?
+    @State private var isCancellingPublication = false
     @State private var savedDraft: ProfileDraft?
     @State private var confirmedAdult = false
     @State private var confirmedPublic = false
@@ -178,7 +179,7 @@ struct ProfileDraftView: View {
                     Button("profile.cancelPublication", role: .destructive) {
                         Task { await cancelPublication(id) }
                     }
-                    .disabled(isSolving)
+                    .disabled(isSolving || isCancellingPublication)
                     .accessibilityIdentifier("profile-cancel-pending")
                 }
                 Toggle("profile.confirmAdult", isOn: $confirmedAdult)
@@ -265,13 +266,22 @@ extension ProfileDraftView {
 
     @MainActor
     private func cancelPublication(_ id: Data) async {
-        guard loadedIdentity == editorIdentity, pendingPublicationID == id else { return }
+        guard !isCancellingPublication, loadedIdentity == editorIdentity,
+            pendingPublicationID == id
+        else { return }
+        isCancellingPublication = true
+        defer { isCancellingPublication = false }
         let identity = ChatIdentity(candidate: candidate, peerId: peerId)
         let cancelled = await ForegroundChatIO.perform {
             (try? RustBridge.cancelPendingPublication(for: identity, id: id)) ?? false
         }
         guard !Task.isCancelled, loadedIdentity == editorIdentity else { return }
-        if cancelled { pendingPublicationID = nil }
+        if cancelled {
+            pendingPublicationID = nil
+            if status == "profile.cancelPendingPublicationFailed" { status = "" }
+        } else {
+            status = "profile.cancelPendingPublicationFailed"
+        }
         await readPendingPublication()
     }
 
