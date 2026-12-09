@@ -268,7 +268,7 @@
   "android.settings.identities": "Identities on this device",
   "android.settings.key.store": "Android Keystore",
   "android.settings.network.active": "Active network: {network}",
-  "android.settings.network.none": "No active network yet.",
+  "android.settings.network.none": "No active network yet. Enter a node address and tap Check and connect.",
   "android.settings.network.public": "public",
   "android.settings.photos.title": "Photos",
   "android.shared.profile.card": "Profile {peer}",

@@ -268,7 +268,7 @@
   "android.settings.identities": "Личности на устройстве",
   "android.settings.key.store": "Хранилище ключей Android",
   "android.settings.network.active": "Активная сеть: {network}",
-  "android.settings.network.none": "Активной сети пока нет.",
+  "android.settings.network.none": "Активной сети пока нет. Введите адрес узла и нажмите «Проверить и подключиться».",
   "android.settings.network.public": "публичная",
   "android.settings.photos.title": "Фото",
   "android.shared.profile.card": "Анкета {peer}",

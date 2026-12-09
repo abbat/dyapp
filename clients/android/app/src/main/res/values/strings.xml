@@ -695,7 +695,7 @@
     <string name="settings_key_store">"Android Keystore"</string>
     <string name="settings_language">"Language"</string>
     <string name="settings_network_active">"Active network: %1$s"</string>
-    <string name="settings_network_none">"No active network yet."</string>
+    <string name="settings_network_none">"No active network yet. Enter a node address and tap Check and connect."</string>
     <string name="settings_network_public">"public"</string>
     <string name="settings_notifications_title">"Notifications"</string>
     <string name="settings_passed">"Passed people"</string>

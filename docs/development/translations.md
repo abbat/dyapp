@@ -73,7 +73,8 @@ If the chat cannot open, suggest going back and reopening it from the previous s
 Name the affected collection. A failed save or removal refers to saved profiles.
 Only promise that data was kept when every caller can establish that outcome.
 When an Apple network check connects to none of the addresses, the message points back to the
-addresses and confirms the active connection is unchanged. On Android a network or Peer ID mismatch
+addresses and confirms the active connection is unchanged. When Android has no active network,
+the status points to the address field and Check and connect. A network or Peer ID mismatch
 points to the address rows. Desktop forwarding and profile sharing
 use the same destination picker, which offers a retry or starting a chat if no destination appears.
 A QR image with no readable code points to another image or manual number comparison. On Desktop,
