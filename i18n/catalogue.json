@@ -302,7 +302,7 @@
     "android.sticker.manager.read.failed": {"arguments": {}, "bindings": {"android": {"sticker_manager_read_failed": {}}}, "context": "Platform wording/context: android:sticker_manager_read_failed"},
     "android.sticker.manager.refresh": {"arguments": {}, "bindings": {"android": {"sticker_manager_refresh": {}}}, "context": "Platform wording/context: android:sticker_manager_refresh"},
     "android.sticker.manager.remove": {"arguments": {"name": "string", "pack": "string"}, "bindings": {"android": {"sticker_manager_remove": {"name": "%1$s", "pack": "%2$s"}}}, "context": "Platform wording/context: android:sticker_manager_remove"},
-    "android.sticker.manager.remove.body": {"arguments": {}, "bindings": {"android": {"sticker_manager_remove_body": {}}}, "context": "Platform wording/context: android:sticker_manager_remove_body"},
+    "android.sticker.manager.remove.body": {"arguments": {}, "bindings": {"android": {"sticker_manager_remove_body": {}}, "apple": {"sticker.manager.removeBody": {}}}, "context": "Mobile saved sticker removal consequences"},
     "android.sticker.manager.remove.title": {"arguments": {}, "bindings": {"android": {"sticker_manager_remove_title": {}}}, "context": "Platform wording/context: android:sticker_manager_remove_title"},
     "android.sticker.manager.title": {"arguments": {}, "bindings": {"android": {"sticker_manager_title": {}}}, "context": "Platform wording/context: android:sticker_manager_title"},
     "android.sticker.manager.unreadable": {"arguments": {}, "bindings": {"android": {"sticker_manager_unreadable": {}}}, "context": "Platform wording/context: android:sticker_manager_unreadable"},

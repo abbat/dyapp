@@ -287,6 +287,11 @@ struct StickerImportSection: View {
         .confirmationDialog("sticker.manager.confirm", isPresented: $confirmRemoval) {
             Button("sticker.manager.confirm", role: .destructive) { remove() }
             Button("search.cancel", role: .cancel) { removing = nil }
+        } message: {
+            if let removing {
+                let packID = removing.map { String(format: "%02x", $0) }.joined()
+                Text("sticker.manager.removeBody") + Text(verbatim: "\n\n" + packID)
+            }
         }
         .onChange(of: feed.owner) { _ in
             packs = []

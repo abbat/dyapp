@@ -26,6 +26,7 @@ and open searchable lists. Create, select or remove an identity in its list. If 
 removal fail, the identity stays on the device. Tap **Retry** to check again. Open **Devices**
 to refresh the list or disconnect a device. Network and link setup also open from Account.
 Blocked and passed profiles open from Privacy. Manage sticker packs in the chat picker.
+Check the full Pack ID before confirming removal. Chat history and copies on other devices stay.
 If the picker cannot load its sticker page or saved packs, use **Retry** next to that list.
 A failed received pack shows the reason in the chat. If the saved-pack storage is full,
 open the sticker picker to remove a saved pack and make room.

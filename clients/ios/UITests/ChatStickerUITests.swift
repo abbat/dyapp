@@ -134,11 +134,17 @@ extension ChatsUITests {
                 format: "label == %@ AND identifier != %@", cancelLabel, "chat-sticker-cancel")
         ).firstMatch
         guard ready(confirm), ready(cancel) else { return }
+        // SHA-256 of manifest.json in the shared cat TAR fixture.
+        let packID = "e3ddeae709adbcd3ac05f10b62e1fcaf2a49efcc5ccf4d1bba133aa3ab32e76a"
+        let identity = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", packID))
+            .firstMatch
+        XCTAssertTrue(identity.waitForExistence(timeout: 15), "Removal must show the full Pack ID")
         cancel.tap()
         waitGone(confirm, in: app)
         guard ready(remove) else { return }
         remove.tap()
         guard ready(confirm) else { return }
+        XCTAssertTrue(identity.waitForExistence(timeout: 15))
         confirm.tap()
         waitGone(remove, in: app)
         XCTAssertTrue(app.buttons["sticker-import"].exists)

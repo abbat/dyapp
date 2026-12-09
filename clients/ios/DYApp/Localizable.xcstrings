@@ -9521,6 +9521,22 @@
         }
       }
     },
+    "sticker.manager.removeBody": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove this pack from this device? Chat history and copies on other devices remain. To restore the pack, import or request it again if available. Check the full Pack ID below."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить набор с этого устройства? История чата и копии на других устройствах останутся. Для восстановления импортируйте или запросите набор снова, если он доступен. Проверьте полный Pack ID ниже."
+          }
+        }
+      }
+    },
     "sticker.manager.unconfirmed": {
       "localizations": {
         "en": {
