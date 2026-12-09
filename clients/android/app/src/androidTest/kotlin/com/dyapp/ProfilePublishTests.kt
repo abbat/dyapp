@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -62,7 +63,10 @@ internal fun ComposeTestRule.publishToReadback() {
     val shown = { tag: String -> onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
     // A failed publish waits in the dialog, so stop there and say which step never ended.
     runCatching {
-        waitUntil(READBACK_WAIT_MS) { shown("profile-published-readback") || shown("profile-publish-error") }
+        waitUntil(READBACK_WAIT_MS) {
+            val finished = !shown("profile-publish-confirm") && shown("profile-published-readback")
+            finished || shown("profile-publish-error")
+        }
     }.onFailure {
         val state = "publishing step: ${shown("profile-publish-status")}, " +
             "dialog: ${shown("profile-publish-confirm")}, proof: ${texts("profile-proof-progress")}"
@@ -227,7 +231,12 @@ class ProfilePublishTests {
             compose.publishToReadback()
             compose.onNodeWithTag("profile-publish-error").assertDoesNotExist()
             compose.hideActivityIme(compose.activity)
-            compose.onNodeWithTag("profile-published-readback").performScrollTo().assertIsDisplayed()
+            val readback = compose.onNodeWithTag("profile-published-readback")
+            compose.waitUntil(PUBLISH_WAIT_MS) {
+                readback.performScrollTo()
+                readback.isDisplayed()
+            }
+            readback.assertIsDisplayed()
             compose.onNodeWithTag("profile-publish-confirm").assertDoesNotExist()
             compose.openPublish()
             compose.onNodeWithTag("profile-attested").performScrollTo().assertIsOff()
