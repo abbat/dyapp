@@ -17,7 +17,7 @@ const QUALITIES: [u8; 5] = [80, 70, 60, 50, 40];
 // A bounded RGB decode needs 300 KiB; a lying header gets no more than this.
 const MAX_ALLOC: usize = 1024 * 1024;
 // The JPEG decoder rounds row counts to blocks of eight using 16-bit arithmetic.
-const JPEG_MAX_BLOCK_ALIGNED_HEIGHT: u32 = (u16::MAX & !7) as u32;
+const JPEG_MAX_BLOCK_ALIGNED_HEIGHT: u32 = (u16::MAX / 8 * 8) as u32;
 
 /// Why an image failed validation, encoding or bounded decoding.
 #[derive(Debug, thiserror::Error)]
