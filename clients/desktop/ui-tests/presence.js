@@ -188,28 +188,37 @@ const presenceSteps = {
   'flood-sent': async (peer) => {
     const undelivered = async () => {
       const { messages } = await appBindings.invoke('chat_history', { peerId: peer });
-      const accepted = new Set(
-        messages
-          .filter(({ delivery }) => delivery === 'nodeAccepted' || delivery === 'deviceReceived')
-          .map(({ text }) => text),
-      );
-      return floodSeries.filter((text) => !accepted.has(text));
+      const deliveryByText = new Map(messages.map(({ text, delivery }) => [text, delivery]));
+      return floodSeries.flatMap((text) => {
+        if (!deliveryByText.has(text)) return [{ text, delivery: 'missing' }];
+        const delivery = deliveryByText.get(text);
+        return delivery === 'nodeAccepted' || delivery === 'deviceReceived'
+          ? []
+          : [{ text, delivery: delivery ?? 'unknown' }];
+      });
     };
     let pending = await undelivered();
+    let lastReceive = 'not run';
     let deadline = performance.now() + 30_000;
     while (pending.length && performance.now() < deadline) {
       try {
         await appBindings.invoke('receive_mail');
+        lastReceive = 'completed';
       } catch (error) {
         if (String(error) !== 'node replied NotFound') throw error;
+        lastReceive = String(error);
       }
       const current = await undelivered();
       if (current.length < pending.length) deadline = performance.now() + 30_000;
       pending = current;
     }
     if (pending.length) {
+      const counts = new Map();
+      for (const { delivery } of pending) counts.set(delivery, (counts.get(delivery) ?? 0) + 1);
+      const states = [...counts].map(([delivery, count]) => `${delivery}: ${count}`).join(', ');
       throw new Error(
-        `node acceptance pending for ${pending.length} texts, starting with ${pending[0]}`,
+        `node acceptance pending for ${pending.length} texts, starting with ${pending[0].text}; ` +
+          `delivery states: ${states}; last receive: ${lastReceive}`,
       );
     }
   },

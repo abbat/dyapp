@@ -2406,7 +2406,8 @@ hourly throttle and wait for the mark on the other client. A later pair of steps
 to the stopped client in four runs of up to 60 seconds each. It verifies all 102 texts in the
 sender's history and requires node acceptance or a device receipt for each before starting the
 recipient. Mail passes retry queued writes without drafting duplicates. Sender and recipient each
-refresh the deadline when more texts reach the required state. Store
+refresh the deadline when more texts reach the required state. A sender timeout lists missing
+rows separately from recorded delivery states and reports the last mail pass outcome. Store
 tests cover
 persistence
 across restart
