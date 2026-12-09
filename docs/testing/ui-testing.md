@@ -3057,7 +3057,9 @@ in `android-check-output`, including evidence collected after a test failure.
 
 The iOS place-picker journey sends each query in one native typing call and waits for exact field
 readback before checking refusal or selecting a suggestion. It waits for the full-width preview
-link to be hittable, then checks the saved place as read-only accessibility content. The cache budget journey waits
+link to be hittable, then checks the saved place as read-only accessibility content.
+The iOS sticker import journey checks the document picker's own Browse tab first when it opens
+on Recents, then waits for the current folder or TAR entry. The cache budget journey waits
 for saved-limit readback or a budget confirmation. The clear control follows Save in Photos.
 The photo policy choices close after the write finishes and the test checks the value after
 relaunch. When a SwiftUI switch exposes a nested native control, the UI test taps its measured center and waits
