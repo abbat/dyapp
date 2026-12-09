@@ -65,6 +65,7 @@ internal fun ComposeTestRule.checkNetwork(retryUnreachable: Boolean = false, but
                     R.string.network_activation_failed,
                     R.string.network_unreachable,
                     R.string.network_check_failed,
+                    R.string.network_empty,
                     R.string.network_invalid_address,
                     R.string.network_wrong
                 )
@@ -200,7 +201,12 @@ class NetworkDraftTests {
     fun retryAndContinueActivateTheNodeAndKeepTheIdentity() {
         val peerId = formPeerId()
         try {
-            // Nothing listens on port 1, so the first check fails and the retry finds the node.
+            compose.awaitNode(hasTestTag("seeds") and isEnabled()).performScrollTo().performTextClearance()
+            compose.checkNetwork()
+            compose.waitForText("network-check-status", R.string.network_empty)
+            compose.onNodeWithTag("network-continue").assertDoesNotExist()
+
+            // Nothing listens on port 1, so the check fails until the address is corrected.
             enter("10.0.2.2:1", "")
             compose.checkNetwork()
             compose.waitForText("network-check-status", R.string.network_unreachable)
