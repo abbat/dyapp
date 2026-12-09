@@ -336,15 +336,23 @@ extension LaunchTests {
                         predicate: NSPredicate(format: "enabled == true"), object: save
                     )
                 ], timeout: 10), .completed)
-        let rows = app.textViews["network-bootstrap"]
-        rows.tap()
-        typeSlowly("127.0.0.1:33445", into: rows)
-        let name = app.textFields["network-name"]
-        reveal(name, in: app).tap()
+        guard enterBootstrapRows("127.0.0.1:33445", in: app) else { return }
+        let name = revealEditable(app.textFields["network-name"], in: app)
+        guard ready(name) else { return }
+        name.tap()
         name.typeText("city")
-        reveal(app.buttons["network-check"], in: app).tap()
+        let entered = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value == %@", "city"), object: name)
+        guard XCTWaiter.wait(for: [entered], timeout: 15) == .completed else {
+            return XCTFail("The network editor did not contain the wrong-network name")
+        }
+        let check = reveal(app.buttons["network-check"], in: app, fullyVisible: true)
+        guard ready(check) else { return }
+        check.tap()
+        guard waitForFailedNetworkCheck(in: app) else { return }
         let result = app.descendants(matching: .any)["network-row-0"]
-        XCTAssertTrue(reveal(result, in: app, timeout: 15).exists)
+        reveal(result, in: app, fullyVisible: true, readOnly: true)
+        guard result.exists else { return XCTFail("Wrong-network result did not appear") }
         XCTAssertTrue(result.label.contains("Wrong network"), result.label)
         XCTAssertFalse(reveal(app.buttons["network-continue"], in: app).isEnabled)
         app.terminate()
