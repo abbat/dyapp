@@ -16,6 +16,8 @@ const FALLBACK_SIDE: u32 = 160;
 const QUALITIES: [u8; 5] = [80, 70, 60, 50, 40];
 // A bounded RGB decode needs 300 KiB; a lying header gets no more than this.
 const MAX_ALLOC: usize = 1024 * 1024;
+// The JPEG decoder rounds row counts to blocks of eight using 16-bit arithmetic.
+const JPEG_MAX_BLOCK_ALIGNED_HEIGHT: u32 = (u16::MAX & !7) as u32;
 
 /// Why an image failed validation, encoding or bounded decoding.
 #[derive(Debug, thiserror::Error)]
@@ -164,9 +166,12 @@ pub fn profile_acceptable(bytes: &[u8], kind: ProfileImage) -> bool {
         return false;
     }
     match kind {
-        ProfileImage::Original => u64::from(width)
-            .checked_mul(u64::from(height))
-            .is_some_and(|pixels| pixels <= prepare::MAX_SOURCE_PIXELS),
+        ProfileImage::Original => {
+            height <= JPEG_MAX_BLOCK_ALIGNED_HEIGHT
+                && u64::from(width)
+                    .checked_mul(u64::from(height))
+                    .is_some_and(|pixels| pixels <= prepare::MAX_SOURCE_PIXELS)
+        }
         ProfileImage::Thumbnail => width.max(height) <= MAX_SIDE,
         ProfileImage::PreparedOriginal => prepare::decode_plan(
             "image/jpeg",

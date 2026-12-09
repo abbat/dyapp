@@ -394,7 +394,8 @@ accepts exactly 32 bytes from a regular file and requires private permissions on
 The desktop profile, chat and safety QR pickers check encoded PNG/JPEG frame dimensions in Rust
 before creating a WebView bitmap. Profile and chat photo commands check the raw RGBA length and
 purpose-specific dimensions before
-copying the IPC body for background preparation. The shared encoder applies the same checks.
+copying the IPC body for background preparation. The shared encoder applies the same checks. Received profile JPEGs also have a source-height
+limit that keeps the decoder's row calculations within its integer range.
 
 #### Android platform boundaries
 
