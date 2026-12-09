@@ -242,7 +242,9 @@ mod tests {
             name: String::new(),
         };
         assert_eq!(
-            config(Path::new("config"), &settings, &network).search.max_bytes,
+            config(Path::new("config"), &settings, &network)
+                .search
+                .max_bytes,
             u64::MAX
         );
     }
