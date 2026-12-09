@@ -69,13 +69,20 @@ class IdentitySettingsTests {
         click("settings-remove")
         compose.awaitNode(hasTestTag("remove-action")).assertIsNotEnabled()
         compose.onNodeWithTag("remove-cancel").performClick()
+        compose.waitUntil(60_000) {
+            compose.onAllNodes(hasTestTag("remove-title")).fetchSemanticsNodes().isEmpty()
+        }
         compose.onNodeWithTag("settings-create").assertExists()
         check(active().peerId == peer) { "Cancel changed the active identity" }
     }
 
     private fun confirmActiveRemoval() {
         click("settings-remove")
-        click("remove-confirm")
+        val confirm = hasTestTag("remove-confirm") and isEnabled()
+        val readFailure = hasTestTag("remove-read-failed")
+        compose.awaitNode(confirm or readFailure)
+        compose.onNode(readFailure).assertDoesNotExist()
+        compose.onNode(confirm).performScrollTo().performClick()
         compose.identityAction { compose.onNodeWithTag("remove-action").performClick() }
     }
 

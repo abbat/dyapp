@@ -3065,6 +3065,8 @@ in `android-check-output`, including evidence collected after a test failure.
 The iOS place-picker journey sends each query in one native typing call and waits for exact field
 readback before checking refusal or selecting a suggestion. It waits for the full-width preview
 link to be hittable, then checks the saved place as read-only accessibility content.
+The Android identity-removal journey waits for the cancelled dialog to close before reopening.
+It checks the removal read result before interacting with the confirmation checkbox.
 The iOS sticker import journey checks the document picker's own Browse tab first when it opens
 on Recents, then waits for the current folder or TAR entry. After selecting a file it waits for
 the app's saved-pack or import-error state. The cache budget journey waits for saved-limit
