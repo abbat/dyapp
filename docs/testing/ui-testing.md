@@ -2792,7 +2792,10 @@ read-only root, `cap_drop: ALL`, the host user's UID/GID (`DYAPP_UID`/`DYAPP_GID
   anyway and Cancel keeps it; with the node restarted the tombstone goes first and the identity is
   removed. Settings → Privacy starts at its defaults and keeps changes across a restart. This
   isolated fixture uses an 8-bit node-ID puzzle in both the node and test-mode client; production
-  keeps 22 bits. The profile test saves a valid draft and checks its fields after a normal app
+  keeps 22 bits. The Desktop smoke loopback node also uses fixture quotas sized for the
+  102-message backlog and routine mailbox traffic. The sender still waits for node acceptance
+  and the receiver must see every text. The network suite checks rate limiting separately.
+  The profile test saves a valid draft and checks its fields after a normal app
   restart; cancellation of the publish dialog keeps that saved draft. Unsaved crash recovery is
   outside this test and is described in the [UI state contract](../architecture/ui-state-contract.md).
   The contact safety check opens a verified search result, asserts the grouped 60-digit number

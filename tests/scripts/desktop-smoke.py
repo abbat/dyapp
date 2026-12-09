@@ -751,6 +751,9 @@ class DesktopSmoke:
             DYAPPD_ROLES='["store", "search", "media"]',
             DYAPPD_NETWORK_ID_POW_BITS="8",
             DYAPPD_SEARCH_MIN_PROFILE_POW_BITS="4",
+            # Fit the full backlog and routine mailbox traffic in one burst.
+            DYAPPD_LIMITS_SENDER_PUTS_PER_SECOND="256",
+            DYAPPD_LIMITS_REQUESTS_PER_SECOND="2048",
         )
         subprocess.run(
             [node, "keygen"],
@@ -969,12 +972,9 @@ class DesktopSmoke:
             with tempfile.TemporaryDirectory(dir=self.reports) as profile:
                 self.case(name, [*file, *extra], profile, broken=True)
         if flows:
-            with tempfile.TemporaryDirectory(dir=self.reports) as profile:
-                self.window(profile)
-            with tempfile.TemporaryDirectory(dir=self.reports) as profile:
-                self.single(profile)
-            with tempfile.TemporaryDirectory(dir=self.reports) as profile:
-                self.tray(profile)
+            for check in (self.window, self.single, self.tray):
+                with tempfile.TemporaryDirectory(dir=self.reports) as profile:
+                    check(profile)
         if flows and "DYAPP_SMOKE_NODE" in os.environ:
             native.require_release_journeys(self.results)
         print(f"{len(self.results)} desktop UI cases passed")
