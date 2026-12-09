@@ -13,7 +13,8 @@ Configuration seed parsing and real pinned-key negotiation tests live in
 Search/incoming-group/general configuration boundaries are covered in
 `src/config/validation.rs`, including literal network-name validation; shared temporary
 fixtures remain test-only. Server clock-hint tests of node info, heartbeats and media live in
-`src/service/clock.rs`.
+`src/service/clock.rs`. Media repair tests distinguish the final whole-copy lookup key from the
+first shard-only key and check the inventory requested for each.
 
 Search filter/place/scan-budget and invalid-condition unit tests live in
 `src/search/query.rs`, using the existing SQLite fixtures in `search.rs`.

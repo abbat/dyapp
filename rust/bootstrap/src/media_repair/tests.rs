@@ -264,6 +264,35 @@ fn whole_copy_repair_batches_by_holder_and_only_writes_the_gap() {
 }
 
 #[test]
+fn first_shard_only_key_does_not_request_whole_copy_inventory() {
+    let (_test_dir, origin) = service();
+    let hash = vec![7; 32];
+    let record = proof(hash.clone());
+    keep(&origin, &record);
+    let mut repair = Repair::new(&origin, record, vec![hash.clone()], Instant::now()).unwrap();
+    let both = PeerId::random();
+    let shard_only = PeerId::random();
+
+    repair.holder(0, REPLICAS - 1, Some(both));
+    repair.holder(0, REPLICAS, Some(shard_only));
+
+    assert_eq!(
+        repair.groups[&both]
+            .iter()
+            .map(|part| part.index)
+            .collect::<Vec<_>>(),
+        vec![None, Some(u32::from(REPLICAS - 1))]
+    );
+    assert_eq!(
+        repair.groups[&shard_only],
+        vec![proto::MediaPart {
+            hash,
+            index: Some(u32::from(REPLICAS)),
+        }]
+    );
+}
+
+#[test]
 fn unknown_layout_is_discovered_and_only_the_missing_shard_is_rebuilt() {
     let (_origin_test_dir, origin) = service();
     let (_source_test_dir, source) = service();
