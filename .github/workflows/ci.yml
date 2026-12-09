@@ -384,6 +384,7 @@ jobs:
         with:
           name: ios-screen-evidence${{ matrix.shard != 'main' && format('-{0}', matrix.shard) || '' }}
           path: ${{ runner.temp }}/apple-results/attachments/
+          if-no-files-found: ${{ matrix.shard == 'settings' && 'error' || 'warn' }}
       - name: upload isolated ios screen evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ always() && matrix.shard == 'main' }}
