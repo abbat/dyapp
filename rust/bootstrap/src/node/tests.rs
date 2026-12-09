@@ -747,6 +747,20 @@ async fn media_holder_status_counts_distinct_confirmations_for_the_latest_write(
         (2, 1),
         "older writes cannot inflate the latest count"
     );
+
+    replicas.puts.clear();
+    let owner = dyapp_identity::Identity::try_generate().unwrap();
+    let profile = dyapp_profile::Profile::default().sign(&owner);
+    replicas.puts.insert(
+        3,
+        PendingPut::new(PutRecord::Profile(profile), None, false, Instant::now()),
+    );
+    replicas.finish_puts(&mut swarm, &service, Instant::now());
+    assert_eq!(
+        replicas.media_holders,
+        (2, 1),
+        "a newer profile write cannot reset the media holder count"
+    );
 }
 
 #[test]
