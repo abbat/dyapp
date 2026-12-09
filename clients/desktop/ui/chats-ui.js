@@ -824,7 +824,7 @@ domById('chat-forward-form', HTMLFormElement).addEventListener('submit', (event)
 /** @param {string | null} receiveError @param {number} foundCount @param {number} rowCount */
 const showChatsStatus = (receiveError, foundCount, rowCount) => {
   if (receiveError === 'notConnected') return chatsMessage('chats.notConnected');
-  if (receiveError) return chatsMessage('chats.receiveFailed', receiveError);
+  if (receiveError) return chatsMessage('chats.receiveFailed');
   if (foundCount) return chatsMessage('chats.count', String(foundCount));
   if (rowCount) return chatsMessage('chats.ready');
   chatsMessage('chats.none');

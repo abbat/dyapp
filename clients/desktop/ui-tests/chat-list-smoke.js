@@ -237,6 +237,22 @@
     await checkSubmittedDraft(peer, message, rows);
     await checkChatProjectionWriteGuards(peer, message, reply, rows);
   };
+  const checkMailboxFailure = async (rows) => {
+    await appApi.showChats((command) => {
+      if (command === 'receive_mail') return Promise.reject('fixture mailbox error');
+      if (command === 'chat_rows') return Promise.resolve(rows);
+      if (command === 'liked_you') return Promise.resolve([]);
+      throw new Error(`unexpected Chats command: ${command}`);
+    });
+    if (
+      document.getElementById('chats-status').textContent !==
+        appApi.strings['chats.receiveFailed'] ||
+      !document.querySelector('#chats-requests button') ||
+      !document.querySelector('#chat-list button')
+    ) {
+      throw new Error('mailbox failure did not keep saved chats with the retry message');
+    }
+  };
   const checkChatProjection = async () => {
     await openArea('chats-area');
     await appApi.chatsDone;
@@ -274,9 +290,11 @@
       if (command === 'liked_you') return Promise.reject('notConnected');
       throw new Error(`unexpected Chats command: ${command}`);
     });
-    const request = document.querySelector('#chats-requests button');
-    const conversation = document.querySelector('#chat-list button');
-    assertChatProjectionLocalChatsRowsDisappearedWhenTheNode(request, conversation);
+    assertChatProjectionLocalChatsRowsDisappearedWhenTheNode(
+      document.querySelector('#chats-requests button'),
+      document.querySelector('#chat-list button'),
+    );
+    await checkMailboxFailure(rows);
     let marked = false;
     await appBindings.openChat(peer, (command) => {
       if (command === 'chat_history')

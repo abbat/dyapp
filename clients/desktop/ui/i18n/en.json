@@ -82,7 +82,7 @@
   "chats.profileFailed": "Could not open the profile. Try again.",
   "chats.queued": "Saved on this computer. Network delivery is pending.",
   "chats.ready": "Conversations on this computer.",
-  "chats.receiveFailed": "New messages could not be checked; this list may be outdated:",
+  "chats.receiveFailed": "Couldn’t check for new messages. Saved chats are still here. Reopen Chats to try again.",
   "chats.rename": "Name this contact",
   "chats.renameFailed": "Could not save the name. Your draft remains. Try again.",
   "chats.renameHint": "Only you see this name. It is shared with your linked devices when they synchronize. Leave it empty to remove it.",

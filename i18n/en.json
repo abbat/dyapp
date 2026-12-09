@@ -508,7 +508,7 @@
   "desktop.chats.profileFailed": "Could not open the profile. Try again.",
   "desktop.chats.queued": "Saved on this computer. Network delivery is pending.",
   "desktop.chats.ready": "Conversations on this computer.",
-  "desktop.chats.receiveFailed": "New messages could not be checked; this list may be outdated:",
+  "desktop.chats.receiveFailed": "Couldn’t check for new messages. Saved chats are still here. Reopen Chats to try again.",
   "desktop.chats.renameFailed": "Could not save the name. Your draft remains. Try again.",
   "desktop.chats.requestNotice": "Replying opens the conversation.",
   "desktop.chats.rowsFailed": "Local conversations could not be loaded. Try again.",

@@ -2377,8 +2377,10 @@ pauses old Search and Chats requests, starts current requests after returning to
 checks that late old results cannot change current status or busy controls. A Chats refresh after a background pass that is paused
 across an identity change does not render its rows. The two-client scenario waits for a runtime
 catch-up pass with Chats closed and checks that the mail reached the local history. The Chats smoke also renders local request and conversation
-rows through mocked commands while the node is unavailable, marks request rows until a reply,
-opens history and marks incoming text read locally, and checks Back returns to the list. Mocked
+rows through mocked commands while the node is unavailable. A failed mailbox check keeps those
+rows and shows the localized retry message without exposing the internal error. The smoke marks
+request rows until a reply, opens history and marks incoming text read locally, and checks Back
+returns to the list. Mocked
 send checks the reply transition,
 disabled composer for an unanswered request, retention of an unstaged draft on failure, and a
 locally staged text shown as pending after node failure. The Found profile smoke opens a
