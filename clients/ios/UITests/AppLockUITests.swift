@@ -161,13 +161,16 @@ final class AppLockUITests: XCTestCase {
         enter(app, "lock-pin", "654321")
         enter(app, "lock-pin-repeat", "654321")
         app.buttons["lock-set"].tap()
-        let done = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "isEnabled == true"), object: app.buttons["lock-back"])
-        XCTAssertEqual(XCTWaiter().wait(for: [done], timeout: 30), .completed)
-        // Once replaced, the next change asks for the new PIN again.
-        XCTAssertTrue(app.secureTextFields["lock-pin-current"].exists)
-        app.buttons["lock-back"].tap()
-        XCTAssertTrue(label(app.staticTexts["peer-id"], peer))
+        // The current-PIN field returns after the recovery authorization is consumed.
+        let current = app.secureTextFields["lock-pin-current"]
+        guard current.waitForExistence(timeout: 30) else {
+            return XCTFail("PIN recovery did not complete: \(app.debugDescription)")
+        }
+        let back = app.buttons["lock-back"]
+        guard ready(back, timeout: 30, stableFrame: true) else { return }
+        back.tap()
+        waitGone(back, in: app)
+        XCTAssertTrue(label(app.staticTexts["peer-id"], peer), app.debugDescription)
         app.terminate()
         app.launchArguments = [slotRoot]
         app.launch()
