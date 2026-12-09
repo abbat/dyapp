@@ -420,14 +420,14 @@ class IosEvidence(unittest.TestCase):
                 f"{chats}/testMediaCacheBudgetAndClearIn{language}"
                 for language in ("English", "Russian")
             ]
+            persistence = f"{chats}/testPhotoDownloadPolicySurvivesRelaunch"
             with patch.dict(APPLE.os.environ, {"DYAPP_IOS_SHARD": "settings"}):
                 selection, _ = APPLE.test_selection("ios", None)
                 self.assertEqual(
                     selection,
                     [
                         *(f"-only-testing:{name}" for name in settings),
-                        "-only-testing:DYAppUITests/ProfileSharingUITests/"
-                        "testPhotoDownloadPolicySurvivesRelaunch",
+                        f"-only-testing:{persistence}",
                     ],
                 )
             with patch.dict(APPLE.os.environ, {"DYAPP_IOS_SHARD": "chats"}):
@@ -437,7 +437,10 @@ class IosEvidence(unittest.TestCase):
                     [
                         f"-only-testing:{chats}",
                         f"-skip-testing:{incoming}",
-                        *(f"-skip-testing:{name}" for name in settings),
+                        *(
+                            f"-skip-testing:{name}"
+                            for name in (*settings, persistence)
+                        ),
                         *(
                             f"-skip-testing:{chats}/{name}"
                             for name in APPLE.IOS_CONVERSATION_TESTS

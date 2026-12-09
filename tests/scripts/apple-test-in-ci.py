@@ -642,10 +642,7 @@ def test_selection(
         f"{chats}/testMediaCacheBudgetAndClearIn{language}"
         for language in ("English", "Russian")
     ]
-    persistence = (
-        "DYAppUITests/ProfileSharingUITests/"
-        "testPhotoDownloadPolicySurvivesRelaunch"
-    )
+    persistence = f"{chats}/testPhotoDownloadPolicySurvivesRelaunch"
     selections = {
         "settings": (*settings, persistence),
         "unit": ("DYAppTests",),
@@ -666,7 +663,7 @@ def test_selection(
         return [
             f"-only-testing:{chats}",
             f"-skip-testing:{IOS_ISOLATED_TESTS['incoming-profile-view']}",
-            *(f"-skip-testing:{name}" for name in settings),
+            *(f"-skip-testing:{name}" for name in (*settings, persistence)),
             *(f"-skip-testing:{name}" for name in conversations),
         ], deadline
     if not deadline:

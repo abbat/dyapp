@@ -88,6 +88,49 @@ final class SearchUITests: XCTestCase {
     }
 
     #if IOS_UI_FIXTURES
+        func testPassedProfileCanBeRestoredFromSettings() {
+            let app = XCUIApplication()
+            app.launchArguments = [
+                "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
+                "--ui-test-place-sample", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+            ]
+            app.launch()
+            defer { app.terminate() }
+            createIdentity(app)
+            connectLocalNode(app)
+            openSearch(app)
+            runSearch(app)
+
+            let result = reveal(app.buttons["result-1"], in: app, fullyVisible: true)
+            guard ready(result) else { return }
+            result.tap()
+            let pass = reveal(app.buttons["view-pass"], in: app, fullyVisible: true)
+            guard ready(pass) else { return }
+            pass.tap()
+            guard ready(app.buttons["view-unpass"], timeout: 30) else { return }
+
+            app.terminate()
+            guard app.wait(for: .notRunning, timeout: 10) else {
+                return XCTFail("The app did not terminate")
+            }
+            app.launch()
+            let home = app.staticTexts["app-ready"]
+            guard home.waitForExistence(timeout: 60) else {
+                return XCTFail("The identity did not reopen: \(app.debugDescription)")
+            }
+            openSettingsCategory("settings-open", in: app)
+            openSettingsCategory("settings-privacy", in: app)
+            openSettingsCategory("settings-passed", in: app)
+            let undo = reveal(app.buttons["unpass-1"], in: app, fullyVisible: true)
+            guard ready(undo) else { return }
+            undo.tap()
+            let empty = app.staticTexts["passed-none"]
+            guard empty.waitForExistence(timeout: 30) else {
+                return XCTFail("The passed list did not clear: \(app.debugDescription)")
+            }
+            XCTAssertFalse(undo.exists)
+        }
+
         func testPlaceNarrowsTheNodeSampleAndResolvesTheFoundProfileName() {
             let app = XCUIApplication()
             app.launchArguments = [
