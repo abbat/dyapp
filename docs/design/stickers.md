@@ -560,12 +560,10 @@ size report identifies its source revision and baseline.
 | Windows x86-64 unsigned Release EXE | 22,864,384 B | −42.94% | [release-sizes 48193688538](https://github.com/abbat/dyapp/actions/runs/48193688538) |
 | macOS universal unsigned Release ZIP | 33,983,101 B | +3.18% | [release-sizes 48193688538](https://github.com/abbat/dyapp/actions/runs/48193688538) |
 | iOS arm64 unsigned Release IPA | 11,090,339 B | −10.67% | [release-sizes 48193688538](https://github.com/abbat/dyapp/actions/runs/48193688538) |
+| Android unsigned Release APK | 78,688,587 B | +4.11% | [release-sizes 48193688538](https://github.com/abbat/dyapp/actions/runs/48193688538/job/147927793390) |
+| Android unsigned Release AAB | 32,833,803 B | +2.43% | [release-sizes 48193688538](https://github.com/abbat/dyapp/actions/runs/48193688538/job/147927793390) |
 
-The Linux, Windows, macOS and iOS reports measured revision `3f4053ae6`. The Android
-[release-sizes job](https://github.com/abbat/dyapp/actions/runs/48096032837/job/147582265779)
-measured revision `25d524362`: the unsigned APK was 78,688,459 B (+4.11%) and the unsigned AAB
-was 32,833,774 B (+2.43%). Both reports passed their baseline checks. Size checks for the final
-source revision remain required.
+All listed size checks passed on revision `3f4053ae6`.
 
 The WebP fixtures measure decoder time, compressed input size and process peak RSS. On
 `3f4053ae6`, the static 512 × 512 fixture (660 B) decoded in a median 0.270 ms and the
