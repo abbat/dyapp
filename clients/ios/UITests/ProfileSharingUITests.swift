@@ -164,7 +164,7 @@ extension ChatsUITests {
             return
         }
         let peer = String(identifier.dropFirst("received-view-".count))
-        attachReceivedViewState("\(language)-history", app: app, element: row)
+        attachReceivedViewState("\(language)-history", app: app, element: row, locale: locale)
         row.tap()
         let profilePeer = app.descendants(matching: .any)["view-peer"].firstMatch
         guard profilePeer.waitForExistence(timeout: 30) else {
@@ -175,11 +175,11 @@ extension ChatsUITests {
         let profile = reveal(profilePeer, in: app, above: true, fullyVisible: true)
         XCTAssertFalse(peer.isEmpty)
         XCTAssertEqual(profile.label, "Peer ID: \(peer)")
-        attachReceivedViewState("\(language)-profile", app: app, element: profile)
+        attachReceivedViewState("\(language)-profile", app: app, element: profile, locale: locale)
     }
 
     private func attachReceivedViewState(
-        _ state: String, app: XCUIApplication, element: XCUIElement
+        _ state: String, app: XCUIApplication, element: XCUIElement, locale: String
     ) {
         let viewport = revealViewport(try? app.snapshot())
         let frame = element.frame
@@ -192,7 +192,8 @@ extension ChatsUITests {
         screenshot.lifetime = .keepAlways
         add(screenshot)
         let geometry = XCTAttachment(
-            string: "element=\(frame) viewport=\(viewport) actualTextSize=\(textSize ?? "unknown")")
+            string: "element=\(frame) viewport=\(viewport) locale=\(locale) "
+                + "actualTextSize=\(textSize ?? "unknown")")
         geometry.name = "\(name)-geometry"
         geometry.lifetime = .keepAlways
         add(geometry)

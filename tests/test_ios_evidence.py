@@ -264,7 +264,8 @@ class IosEvidence(unittest.TestCase):
             stem = "incoming-profile-view-ru-history"
             (directory / "history.png").write_bytes(b"\x89PNG\r\n\x1a\n")
             (directory / "history.txt").write_text(
-                "element=20x20 viewport=30x30 "
+                "element=(1.0, 1.0, 20.0, 20.0) "
+                "viewport=(0.0, 0.0, 30.0, 30.0) locale=ru_RU "
                 "actualTextSize=accessibility-medium"
             )
             entries = [

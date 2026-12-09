@@ -400,12 +400,8 @@ def export_received_view_evidence(
         )
         if not png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
             raise RuntimeError(f"Invalid PNG attachment: {stem}")
-        receipt = geometry.read_text().rstrip()
-        if (
-            not receipt.startswith("element=")
-            or " viewport=" not in receipt
-            or not receipt.endswith(" actualTextSize=accessibility-medium")
-        ):
+        locale = {"en": "en_US", "ru": "ru_RU"}[language]
+        if not localized_geometry(geometry.read_bytes(), locale):
             raise RuntimeError(f"Invalid geometry attachment: {stem}")
         for path in (png, geometry):
             digests[f"{directory.name}/{path.name}"] = hashlib.sha256(

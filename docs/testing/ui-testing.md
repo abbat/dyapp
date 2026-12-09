@@ -3359,7 +3359,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   Their reports are under `apple-results/first-run-receive` and
   `apple-results/incoming-profile-view`. CI exports English history and profile screenshots
   to `ios-screen-evidence-incoming-profile-view` and the Russian pair to
-  `ios-screen-evidence-chats`, with source and binary hashes.
+  `ios-screen-evidence-chats`, with source and binary hashes. The exporter requires nonempty
+  measured rectangles inside the viewport, the matching locale and observed Accessibility Medium.
   The incoming-profile-view screen ties refresh and navigation to its outer form lifetime so
   scrolling its rows does not retire the current opening. The history uses a scroll view with
   materialized bordered buttons whose accessibility labels include the peer and date. Settings
