@@ -412,7 +412,9 @@ The exact `snow 0.10.3` and its required `curve25519-dalek 5.1.0` use this polic
 RUSTSEC-2026-0626. Their entries can be removed after publication maturity on 2026-12-15
 and 2026-12-13, respectively.
 The exact `serde_json 1.0.157` patches RUSTSEC-2026-0649. Remove its age exception on
-2026-12-21 after 03:08:15 UTC.
+2026-12-21 after 03:08:15 UTC. The lockfiles use `serde`, `serde_core` and `serde_derive`
+1.0.228 after 1.0.229 was yanked. This keeps the patched `serde_json` and satisfies the
+ordinary dependency-age check.
 The exact `sew-mls-crypto 0.11.7` removes the dependency affected by RUSTSEC-2026-0387.
 Remove its age exception on 2026-12-12 after 03:13:02 UTC.
 
