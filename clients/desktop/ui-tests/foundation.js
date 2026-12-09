@@ -49,11 +49,16 @@
     let closed = 0;
     let rejected = false;
     try {
-      window.createImageBitmap = async () => ({
-        close: () => {
-          closed += 1;
-        },
-      });
+      window.createImageBitmap = async (source) => {
+        if (!(source instanceof Blob) || source.type !== 'image/png') {
+          throw new Error('Photo fixture did not pass a PNG blob to the decoder');
+        }
+        return {
+          close: () => {
+            closed += 1;
+          },
+        };
+      };
       canvas.getContext = () => null;
       await draw(canvas, [], 'image/png');
     } catch (error) {
