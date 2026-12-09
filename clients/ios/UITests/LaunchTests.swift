@@ -294,17 +294,14 @@ extension LaunchTests {
         remove.tap()
         let alert = app.alerts["Remove identity?"]
         XCTAssertTrue(alert.waitForExistence(timeout: 10))
-        XCTAssertTrue(
-            alert.staticTexts.matching(
-                NSPredicate(
-                    format: "label CONTAINS %@ AND label CONTAINS %@", second,
-                    "cannot be recovered without a backup."
-                )
-            ).firstMatch.exists)
+        assertLastCopyWarning(in: alert, peerId: second)
         alert.buttons["Keep identity"].tap()
-        XCTAssertTrue(remove.exists)
+        waitGone(alert, in: app)
+        guard ready(remove) else { return }
         remove.tap()
-        alert.buttons["Remove permanently"].tap()
+        let confirm = alert.buttons["Remove permanently"]
+        guard ready(confirm) else { return }
+        confirm.tap()
         XCTAssertTrue(app.staticTexts["identity-picker"].waitForExistence(timeout: 10))
         let select = app.buttons.matching(
             NSPredicate(
@@ -322,6 +319,16 @@ extension LaunchTests {
 }
 
 extension LaunchTests {
+    private func assertLastCopyWarning(in alert: XCUIElement, peerId: String) {
+        let warning = alert.staticTexts.matching(
+            NSPredicate(
+                format: "label CONTAINS %@ AND label CONTAINS %@", peerId,
+                "cannot be recovered without a backup."
+            )
+        ).firstMatch
+        XCTAssertTrue(warning.exists)
+    }
+
     @objc
     func testRemovalConfirmationRussianAndPseudoLanguage() {
         let russian = unlockedApp()

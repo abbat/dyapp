@@ -9318,13 +9318,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This key cannot be recovered without a backup. Other identities will remain on this device."
+            "value": "Another identity entry on this device holds the same key. Check that you can open that entry before removing this one."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Без резервной копии этот ключ нельзя восстановить. Другие идентичности останутся на устройстве."
+            "value": "Тот же ключ хранится в другой записи на этом устройстве. Перед удалением убедитесь, что можете открыть ту запись."
           }
         }
       }
