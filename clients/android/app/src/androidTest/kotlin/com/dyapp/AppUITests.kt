@@ -106,6 +106,7 @@ class AppUITests {
         compose.onNodeWithTag("remove-peer").assertTextEquals(second)
         compose.onNodeWithText(string(R.string.remove_last_copy)).assertIsDisplayed()
         compose.onNodeWithTag("remove-warning").assertIsDisplayed()
+        compose.awaitNode(hasText(string(R.string.remove_loses))).performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("remove-action").assertIsNotEnabled()
         compose.onNodeWithTag("remove-confirm").performScrollTo().performClick()
         compose.identityAction { compose.onNodeWithTag("remove-action").performClick() }
