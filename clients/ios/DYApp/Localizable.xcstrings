@@ -4198,13 +4198,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The notification setting could not be read or saved. Try again."
+            "value": "Could not confirm your notification setting. Reopen Notifications to check what’s saved."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось прочитать или сохранить настройку уведомлений. Попробуйте ещё раз."
+            "value": "Не удалось подтвердить настройку уведомлений. Снова откройте «Уведомления», чтобы проверить, что сохранено."
           }
         }
       }

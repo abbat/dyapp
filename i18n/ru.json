@@ -1102,7 +1102,7 @@
   "shared.notice.contentFixed": "Только «Новое сообщение»",
   "shared.notice.contentName": "Имя отправителя",
   "shared.notice.contentText": "Имя и текст сообщения",
-  "shared.notice.failed": "Не удалось прочитать или сохранить настройку уведомлений. Попробуйте ещё раз.",
+  "shared.notice.failed": "Не удалось подтвердить настройку уведомлений. Снова откройте «Уведомления», чтобы проверить, что сохранено.",
   "shared.notice.newMessage": "Новое сообщение",
   "shared.notice.sticker": "Стикер",
   "shared.notice.toggle": "Новые сообщения и лайки",

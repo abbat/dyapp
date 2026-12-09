@@ -1102,7 +1102,7 @@
   "shared.notice.contentFixed": "Only \"New message\"",
   "shared.notice.contentName": "The sender's name",
   "shared.notice.contentText": "The name and the message",
-  "shared.notice.failed": "The notification setting could not be read or saved. Try again.",
+  "shared.notice.failed": "Could not confirm your notification setting. Reopen Notifications to check what’s saved.",
   "shared.notice.newMessage": "New message",
   "shared.notice.sticker": "Sticker",
   "shared.notice.toggle": "New messages and likes",
