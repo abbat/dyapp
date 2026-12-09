@@ -77,6 +77,7 @@ A QR image with no readable code points to image or number comparison.
 On Android and Apple sticker rows, an unavailable image leaves the emoji and pack name visible.
 On Desktop, a retryable original-photo download failure names the Download original action.
 If the original is gone or cannot be opened, the message suggests using another copy if available.
+When the desktop session has no system tray, Settings explains that the main window is still available.
 A failed manual load uses the retry message. An iOS unit test checks the message selection from
 the typed result without fetching media. The open pack has a separate action that names its
 destination, the recent stickers list.

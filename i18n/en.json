@@ -864,7 +864,7 @@
   "desktop.tray.quit": "Quit",
   "desktop.tray.show": "Show icon in tray",
   "desktop.tray.title": "Window",
-  "desktop.tray.unavailable": "No system tray is running in this desktop session.",
+  "desktop.tray.unavailable": "This desktop session has no system tray. Use the main window to open or quit DYApp.",
   "desktop.usage.free": "Free on disk",
   "desktop.usage.identityDir": "Identity folder",
   "desktop.usage.messages": "Messages",

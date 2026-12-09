@@ -753,7 +753,7 @@
   "tray.quit": "Quit",
   "tray.show": "Show icon in tray",
   "tray.title": "Window",
-  "tray.unavailable": "No system tray is running in this desktop session.",
+  "tray.unavailable": "This desktop session has no system tray. Use the main window to open or quit DYApp.",
   "unlike.action": "Take back",
   "unlike.text": "If you match, the chat closes for both of you and your copy is erased; theirs stays with them. You can like again later.",
   "unlike.title": "Take the like back?",

@@ -864,7 +864,7 @@
   "desktop.tray.quit": "Выйти",
   "desktop.tray.show": "Показывать значок в трее",
   "desktop.tray.title": "Окно",
-  "desktop.tray.unavailable": "В этом сеансе рабочего стола нет системного трея.",
+  "desktop.tray.unavailable": "В этом сеансе нет системного трея. Открывайте и закрывайте DYApp через главное окно.",
   "desktop.usage.free": "Свободно на диске",
   "desktop.usage.identityDir": "Папка идентичностей",
   "desktop.usage.messages": "Сообщения",
