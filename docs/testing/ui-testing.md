@@ -3385,6 +3385,9 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   Accessibility Medium. The export requires a PNG and measured geometry for each choice.
   Sticker removal runs in the chat picker. The saved-profile collection test uses a signed
   sample from the local node so the Peer ID passes the same validation as an ordinary result.
+- The iOS chat link destination tests start with the published-owner fixture on the local node
+  in CI, then reply to a real chat request and check the rendered ASCII and Unicode host names.
+  The dedicated publication tests exercise draft save and both consent controls.
 - iOS identity settings show the registry inventory when the selected key is unreadable, provided
   the inventory itself loads. If the removal review or visibility read fails, removal stays disabled.
 - iOS invitation completion updates only the opening that admitted it. Leaving the screen or

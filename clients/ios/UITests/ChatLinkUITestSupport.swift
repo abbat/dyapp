@@ -7,12 +7,10 @@ extension ChatsUITests {
             "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)", "--ui-test-chat-peer",
             "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
         ]
-        app.launch()
-        createIdentity(app)
-        connectLocalNode(app)
-        publishProfile(app)
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        reveal(app.buttons["chats-open"], in: app, timeout: 30).tap()
+        launchPublishedOwner(app)
+        let chats = app.buttons["chats-open"]
+        guard ready(chats, timeout: 60) else { return }
+        chats.tap()
         replyToTheRequest(app)
         XCTAssertTrue(shownText("Got your reply", in: app).waitForExistence(timeout: 150))
 
