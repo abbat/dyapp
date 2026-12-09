@@ -69,6 +69,20 @@ final class ChatListPreviewTests: XCTestCase {
         XCTAssertNil(ChatStickerRow.loadFailureNotice(.success(.onTap), manually: false))
     }
 
+    func testReceivedStickerPackUsesTheTypedFailureNotice() {
+        let cases: [(StickerPackSaveFailure?, LocalizedStringKey)] = [
+            (.fetch, "sticker.pack.fetch"),
+            (.invalid, "sticker.pack.invalid"),
+            (.quota, "sticker.pack.quota"),
+            (.storage, "sticker.pack.storage"),
+            (.stickerMissing, "sticker.pack.missing"),
+            (nil, "sticker.pack.unknown"),
+        ]
+        for (failure, expected) in cases {
+            XCTAssertEqual(receivedStickerPackFailureNotice(failure), expected)
+        }
+    }
+
     func testCoreBoundedTextIsRenderedVerbatim() {
         let text = "First line\nSecond line\u{2026}"
         let preview = ChatListPreview(body: .text(text: text), forwarded: false, sentAtMs: nil)

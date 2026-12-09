@@ -107,6 +107,28 @@ struct ChatStickerRow: View {
     }
 }
 
+func receivedStickerPackFailureNotice(_ failure: StickerPackSaveFailure?) -> LocalizedStringKey {
+    switch failure {
+    case .fetch:
+        "sticker.pack.fetch"
+
+    case .invalid:
+        "sticker.pack.invalid"
+
+    case .quota:
+        "sticker.pack.quota"
+
+    case .storage:
+        "sticker.pack.storage"
+
+    case .stickerMissing:
+        "sticker.pack.missing"
+
+    case nil:
+        "sticker.pack.unknown"
+    }
+}
+
 @MainActor
 private struct ReceivedStickerPack: View {
     @ObservedObject var feed: ChatFeed
@@ -144,7 +166,7 @@ private struct ReceivedStickerPack: View {
                 Text("stickerRequest.downloading")
 
             case .failed:
-                Text("chat.loadFailed")
+                Text(receivedStickerPackFailureNotice(status.failure))
 
             case .new:
                 EmptyView()

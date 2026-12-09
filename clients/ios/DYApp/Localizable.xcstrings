@@ -9521,6 +9521,70 @@
         }
       }
     },
+    "sticker.pack.fetch": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not download the pack. Retry or check its status."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось загрузить набор. Повторите попытку или проверьте статус."
+          }
+        }
+      }
+    },
+    "sticker.pack.invalid": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The received pack is invalid. Retry or request a fresh copy."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Получен некорректный набор. Повторите попытку или запросите новую копию."
+          }
+        }
+      }
+    },
+    "sticker.pack.missing": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The saved pack does not contain this sticker. Check saved packs."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В сохранённом наборе нет этого стикера. Проверьте сохранённые наборы."
+          }
+        }
+      }
+    },
+    "sticker.pack.quota": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The saved sticker storage is full. Open the sticker picker and remove a saved pack to make room."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хранилище стикеров заполнено. Откройте окно выбора стикеров и удалите один из сохранённых наборов, чтобы освободить место."
+          }
+        }
+      }
+    },
     "sticker.pack.request": {
       "localizations": {
         "en": {
@@ -9533,6 +9597,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Добавить набор"
+          }
+        }
+      }
+    },
+    "sticker.pack.storage": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t read or save this pack. Check your saved packs in the sticker picker."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось прочитать или сохранить набор. Проверьте сохранённые наборы в окне выбора стикеров."
+          }
+        }
+      }
+    },
+    "sticker.pack.unknown": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t check this sticker pack. Check your saved packs in the sticker picker."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось проверить набор. Проверьте сохранённые наборы в окне выбора стикеров."
           }
         }
       }
