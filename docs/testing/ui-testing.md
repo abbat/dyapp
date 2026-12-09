@@ -2330,8 +2330,10 @@ Peer ID on Ready; the form is then available through Network connection. Shared 
 two UUID slot folders and check that each retains its own draft and active settings.
 The Android network draft tests save an invalid row, a closed port (`10.0.2.2:1`) and the local
 node pinned to a foreign Peer ID under the name `city`, recreate the activity and expect the same
-Peer ID and draft on the automatic form. The check marks the three rows invalid, unreachable and
-wrong Peer ID, and the local node under `city` belongs to another network; Continue stays off. A
+Peer ID and draft on the automatic form. The test waits for both edited fields and the Save
+result before recreating the activity. The check marks the three rows invalid, unreachable and
+wrong Peer ID, and the local node under `city` belongs to another network. Continue stays off.
+The test retries only if the expected live node's row reports it could not connect. A
 second test checks the closed port, retries with the local node, continues to the active state and
 recreates the activity onto Ready with the same Peer ID. Both delete the network files afterwards.
 Apple UI tests also open read-only Settings after creation, find the selected inventory row by

@@ -54,7 +54,9 @@ internal fun ComposeTestRule.checkNetwork(retryUnreachable: Boolean = false, but
     // The first dial of a cold, software-emulated app can outlast the 5 s check.
     repeat(if (retryUnreachable) CHECK_TRIES else 1) {
         if (checkShows(R.string.network_connected, R.string.network_active)) return@repeat
-        onNodeWithTag(button).performScrollTo().performClick()
+        awaitNode(hasTestTag(button) and isEnabled()).performSemanticsAction(SemanticsActions.OnClick) { click ->
+            check(click()) { "Could not start the network check with $button" }
+        }
         runCatching {
             waitUntil(CHECK_WAIT_MS) {
                 checkShows(
@@ -135,31 +137,46 @@ class NetworkDraftTests {
         compose.onNode(hasTestTag("network-name") and hasText(name)).assertExists()
     }
 
-    // A live node's row can read unreachable when its dial outlasts the check, so retry as a user would.
-    private fun checkUntilRows(vararg expected: String) {
-        var rows = emptyList<String?>()
+    // The local node is the last row. Only a timed-out dial of that node can justify a retry.
+    private fun checkUntilRows(liveSeed: String, vararg expected: String) {
+        val expectedRows = expected.toList()
+        val unreachable = "$liveSeed: ${string(R.string.network_row_unreachable)}"
+        val retryableRows = expectedRows.dropLast(1) + unreachable
         repeat(CHECK_TRIES) {
-            if (rows == expected.toList()) return@repeat
             compose.checkNetwork()
-            rows = compose.textsIn("seed-rows")
+            val rows = compose.textsIn("seed-rows")
+            if (rows == expectedRows) return
+            check(rows == retryableRows) { "Expected $expectedRows, got $rows" }
         }
-        check(rows == expected.toList()) { "Unexpected rows $rows" }
+        error("Local node stayed unreachable: expected $expectedRows, got $retryableRows")
+    }
+
+    private fun save(seeds: String, name: String) {
+        enter(seeds, name)
+        compose.awaitNode(hasTestTag("seeds") and hasText(seeds))
+        compose.awaitNode(hasTestTag("network-name") and hasText(name))
+        compose.awaitNode(hasTestTag("network-save") and isEnabled())
+            .performSemanticsAction(SemanticsActions.OnClick) { click ->
+                check(click()) { "Could not start saving the network draft" }
+            }
+        val saved = string(R.string.network_saved)
+        val failed = string(R.string.network_save_failed)
+        compose.awaitNode(hasTestTag("network-status") and (hasText(saved) or hasText(failed)))
+            .assertTextEquals(saved)
     }
 
     @Test
     fun savedDraftSurvivesRestartAndFailedRowsBlockContinue() {
         val peerId = formPeerId()
         val seeds = listOf("not an address", "10.0.2.2:1", "$LOCAL_NODE/$OTHER_PEER")
+        val seedText = seeds.joinToString("\n")
         try {
-            enter(seeds.joinToString("\n"), "city")
-            compose.awaitNode(hasTestTag("network-save") and isEnabled())
-                .performSemanticsAction(SemanticsActions.OnClick)
-            compose.waitForText("network-status", R.string.network_saved)
-
-            reopensDraft(peerId, seeds.joinToString("\n"), "city")
+            save(seedText, "city")
+            reopensDraft(peerId, seedText, "city")
 
             // An invalid row, a closed port and a wrong pin: nothing connects, Continue stays off.
             checkUntilRows(
+                seeds[2],
                 "${seeds[0]}: ${string(R.string.network_row_invalid_address)}",
                 "${seeds[1]}: ${string(R.string.network_row_unreachable)}",
                 "${seeds[2]}: ${string(R.string.network_row_wrong_peer)}",
@@ -171,7 +188,7 @@ class NetworkDraftTests {
             // The live node under another network name.
             enter(LOCAL_NODE, "city")
             compose.onNodeWithTag("check-connection").assertTextEquals(string(R.string.network_check))
-            checkUntilRows("$LOCAL_NODE: ${string(R.string.network_row_wrong_network)}")
+            checkUntilRows(LOCAL_NODE, "$LOCAL_NODE: ${string(R.string.network_row_wrong_network)}")
             compose.waitForText("network-check-status", R.string.network_wrong)
             compose.onNodeWithTag("network-continue").assertDoesNotExist()
         } finally {
