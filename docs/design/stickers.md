@@ -557,17 +557,21 @@ size report identifies its source revision and baseline.
 | Artifact | Size | Growth against baseline | CI |
 |----------|-----:|------------------------:|----|
 | Linux x86-64 Release executable | 62,903,104 B | +3.57% | [reproducible 47832077086](https://github.com/abbat/dyapp/actions/runs/47832077086) |
-| Windows x86-64 unsigned Release EXE | 22,860,800 B | −42.95% | [release-sizes 48007421353](https://github.com/abbat/dyapp/actions/runs/48007421353) |
+| Windows x86-64 unsigned Release EXE | 22,864,384 B | −42.94% | [release-sizes 48193688538](https://github.com/abbat/dyapp/actions/runs/48193688538) |
 | macOS universal unsigned Release ZIP | 33,947,433 B | +3.07% | [release-sizes 48007421353](https://github.com/abbat/dyapp/actions/runs/48007421353) |
-| iOS arm64 unsigned Release IPA | 11,078,999 B | −10.76% | [release-sizes 48007421353](https://github.com/abbat/dyapp/actions/runs/48007421353) |
+| iOS arm64 unsigned Release IPA | 11,090,339 B | −10.67% | [release-sizes 48193688538](https://github.com/abbat/dyapp/actions/runs/48193688538) |
 
-The three reports from release-sizes 48007421353 measured revision `e57c82298`. The Android
+The Windows and iOS reports measured revision `3f4053ae6`. The macOS report measured
+`e57c82298`. The Android
 [release-sizes job](https://github.com/abbat/dyapp/actions/runs/48096032837/job/147582265779)
 measured revision `25d524362`: the unsigned APK was 78,688,459 B (+4.11%) and the unsigned AAB
 was 32,833,774 B (+2.43%). Both reports passed their baseline checks. Size checks for the final
 source revision remain required.
 
-The WebP fixtures measure decoder time, compressed input size and process peak RSS. The 16 MiB
+The WebP fixtures measure decoder time, compressed input size and process peak RSS. On
+`3f4053ae6`, the static 512 × 512 fixture (660 B) decoded in a median 0.270 ms and the
+30-frame 512 × 512 fixture (24,300 B) decoded in 0.351 ms per iteration. Median process peak
+RSS was 15,675,392 B for both, with no measured increase during decoding. The 16 MiB
 decoder limit and shared chat-media storage limits are enforced separately. The loopback
 `near_limit_sticker_pack_upload_records_the_sharded_owner_charge` test validates and seals a
 near-limit pack, uploads it through the client's signed attach and put operations, and reads it
