@@ -1990,13 +1990,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saved status could not be read. Retry before changing it."
+            "value": "Could not check whether this profile is saved. Select “Retry saved status”."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось прочитать отметку. Повторите чтение перед изменением."
+            "value": "Не удалось проверить, сохранена ли анкета. Нажмите «Проверить ещё раз»."
           }
         }
       }
@@ -2092,7 +2092,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Повторить чтение отметки"
+            "value": "Проверить ещё раз"
           }
         }
       }

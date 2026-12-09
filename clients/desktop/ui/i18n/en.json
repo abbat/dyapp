@@ -145,7 +145,7 @@
   "favorites.listFailed": "Saved profiles could not be loaded. Refresh to retry.",
   "favorites.listHint": "This private list loads from your device. A profile is fetched only when you open its row.",
   "favorites.listLoading": "Loading saved profiles…",
-  "favorites.loadFailed": "Saved status could not be read. Retry before changing it.",
+  "favorites.loadFailed": "Could not check whether this profile is saved. Select “Retry saved status”.",
   "favorites.loading": "Loading saved status…",
   "favorites.openFailed": "This profile could not be opened. Retry its row, or remove it from saved.",
   "favorites.opening": "Opening profile…",
