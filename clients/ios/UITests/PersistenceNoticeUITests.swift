@@ -73,6 +73,8 @@
             reveal(active, in: app, fullyVisible: true, readOnly: true)
             let inventoryBack = app.buttons["settings-identities-back"]
             guard ready(inventoryBack) else { return false }
+            let russianClose = "\u{417}\u{430}\u{43a}\u{440}\u{44b}\u{442}\u{44c}"
+            XCTAssertEqual(inventoryBack.label, language == "ru" ? russianClose : "Close")
             capture(
                 "settings-identities-\(language)", control: inventoryBack, app: app, locale: locale)
             inventoryBack.tap()

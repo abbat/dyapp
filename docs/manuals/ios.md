@@ -24,7 +24,8 @@ Settings opens six categories: **Appearance**, **Privacy**, **Notifications**, *
 **Account** and **About**. In Account, **Identities on this device** and **Devices** show counts
 and open searchable lists. Create, select or remove an identity in its list. If the checks before
 removal fail, the identity stays on the device. Tap **Retry** to check again. Open **Devices**
-to refresh the list or disconnect a device. Network and link setup also open from Account.
+to refresh the list or disconnect a device. Tap **Close** in either list to return to Account.
+Network and link setup also open from Account.
 Blocked and passed profiles open from Privacy. Manage sticker packs in the chat picker.
 Check the full Pack ID before confirming removal. Chat history and copies on other devices stay.
 If the picker cannot load its sticker page or saved packs, use **Retry** next to that list.

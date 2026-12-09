@@ -8897,6 +8897,22 @@
         }
       }
     },
+    "settings.collection.close": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрыть"
+          }
+        }
+      }
+    },
     "settings.collection.count": {
       "localizations": {
         "en": {

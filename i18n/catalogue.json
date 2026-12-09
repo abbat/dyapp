@@ -445,6 +445,7 @@
   "apple.safety.camera.unavailable": {"arguments": {}, "bindings": {"apple": {"safety.camera.unavailable": {}}}, "context": "Platform wording/context: apple:safety.camera.unavailable"},
   "apple.safety.done": {"arguments": {}, "bindings": {"apple": {"safety.done": {}}}, "context": "Platform wording/context: apple:safety.done"},
     "apple.settings.actionFailed": {"arguments": {}, "bindings": {"apple": {"settings.actionFailed": {}}}, "context": "Platform wording/context: apple:settings.actionFailed"},
+    "apple.settings.collection.close": {"arguments": {}, "bindings": {"apple": {"settings.collection.close": {}}}, "context": "Dismiss the identity or device list and return to Account"},
     "apple.settings.create": {"arguments": {}, "bindings": {"apple": {"settings.create": {}}}, "context": "Platform wording/context: apple:settings.create"},
     "apple.settings.createWarning": {"arguments": {}, "bindings": {"apple": {"settings.createWarning": {}}}, "context": "Platform wording/context: apple:settings.createWarning"},
     "apple.settings.damaged": {"arguments": {}, "bindings": {"apple": {"settings.damaged": {}}}, "context": "Platform wording/context: apple:settings.damaged"},

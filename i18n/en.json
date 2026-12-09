@@ -438,6 +438,7 @@
   "apple.safety.camera.unavailable": "Camera unavailable. Check camera access in Settings or choose a photo.",
   "apple.safety.done": "Done",
   "apple.settings.actionFailed": "The identity action failed. Check device storage and retry; your current key was not replaced.",
+  "apple.settings.collection.close": "Close",
   "apple.settings.create": "Create another identity",
   "apple.settings.createWarning": "A new identity has a separate Peer ID and local key. A missing key cannot be replaced by creating another identity.",
   "apple.settings.damaged": "Slot damaged",

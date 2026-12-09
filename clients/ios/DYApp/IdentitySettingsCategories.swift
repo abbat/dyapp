@@ -189,7 +189,7 @@ extension IdentitySettingsView {
                     .navigationTitle(title)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button("view.back") { isPresented = false }
+                            Button("settings.collection.close") { isPresented = false }
                                 .disabled(busy)
                                 .accessibilityIdentifier(backIdentifier)
                                 #if DEBUG && IOS_UI_FIXTURES
