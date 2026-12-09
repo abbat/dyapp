@@ -89,7 +89,7 @@
     <string name="chats_forwarded">"Переслано · %1$s"</string>
     <string name="chats_identity">"Показаны только чаты этой личности."</string>
     <string name="chats_liked">"Вы понравились"</string>
-    <string name="chats_liked_missing">"Часть этих профилей не вернул ни один узел."</string>
+    <string name="chats_liked_missing">"Некоторые профили не загрузились. Закройте и снова откройте список, чтобы повторить попытку."</string>
     <string name="chats_liked_text">"Ответьте взаимностью, чтобы симпатия стала взаимной."</string>
     <string name="chats_muted">"Без уведомлений"</string>
     <string name="chats_no_messages">"Пока нет сообщений."</string>
@@ -636,10 +636,10 @@
     <string name="search_empty">"В этой выборке нет проверенных совпадений"</string>
     <string name="search_empty_text">"Измените один из фильтров и повторите поиск."</string>
     <string name="search_failed">"Поиск не удался. Повторите, когда будете готовы."</string>
-    <string name="search_failure_invalid">"Узел поиска прислал искажённый или поддельный ответ; он отброшен."</string>
+    <string name="search_failure_invalid">"Некоторые результаты не удалось проверить, поэтому они не показаны. Вы можете повторить поиск."</string>
     <string name="search_failure_no_nodes">"Поиск в этой сети недоступен. Проверьте настройки сети и попробуйте ещё раз."</string>
-    <string name="search_failure_puzzle">"Узел поиска запросил доказательство работы, которое приложение не решает."</string>
-    <string name="search_failure_rate_limited">"Узел поиска занят. Подождите, секунд: %1$s"</string>
+    <string name="search_failure_puzzle">"Эта версия приложения не может пройти проверку на одном из серверов поиска. Попробуйте другую сеть."</string>
+    <string name="search_failure_rate_limited">"Сервер поиска занят. Подождите %1$s сек. и попробуйте снова."</string>
     <string name="search_failure_timeout">"Часть поиска заняла слишком много времени. Вы можете повторить поиск."</string>
     <string name="search_failure_unavailable">"Один из серверов поиска не смог обработать запрос. Вы можете повторить поиск."</string>
     <string name="search_height_invalid">"Введите диапазон роста от 50 до 272 см, меньшее значение первым."</string>

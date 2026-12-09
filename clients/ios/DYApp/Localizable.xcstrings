@@ -1190,13 +1190,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No node returned some of these profiles."
+            "value": "Some profiles couldn’t be loaded. Close and reopen this list to try again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Часть этих профилей не вернул ни один узел."
+            "value": "Некоторые профили не загрузились. Закройте и снова откройте список, чтобы повторить попытку."
           }
         }
       }
@@ -8038,13 +8038,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A search node sent a malformed or forged reply; it was dropped."
+            "value": "Some results couldn’t be verified and were left out. You can try searching again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Узел поиска прислал искажённый или поддельный ответ; он отброшен."
+            "value": "Некоторые результаты не удалось проверить, поэтому они не показаны. Вы можете повторить поиск."
           }
         }
       }
@@ -8070,13 +8070,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A search node asked for proof of work the app does not solve."
+            "value": "This version of the app can’t complete a check required by one of the search servers. You can try another network."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Узел поиска запросил доказательство работы, которое приложение не решает."
+            "value": "Эта версия приложения не может пройти проверку на одном из серверов поиска. Попробуйте другую сеть."
           }
         }
       }
@@ -8086,13 +8086,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A search node is busy. Seconds to wait: %1$@"
+            "value": "A search server is busy. Wait %1$@ sec before trying again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Узел поиска занят. Подождите, секунд: %1$@"
+            "value": "Сервер поиска занят. Подождите %1$@ сек. и попробуйте снова."
           }
         }
       }

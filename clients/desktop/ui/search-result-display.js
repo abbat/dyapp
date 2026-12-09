@@ -6,7 +6,7 @@ import { scaleFields } from './profile-fields.js';
 export const failureText = (failure) => {
   const text = strings[`search.failure.${failure.kind}`];
   return failure.kind === 'rateLimited'
-    ? `${text} ${Math.ceil(failure.retryAfterMs / 1000)}`
+    ? text.replace('{seconds}', String(Math.ceil(failure.retryAfterMs / 1000)))
     : text;
 };
 // The core's possible age today, a range while the birthday may be ahead.

@@ -76,8 +76,10 @@ the typed result without fetching media. The open pack has a separate action tha
 destination, the recent stickers list.
 An empty mobile search describes the current sample and points to changing a filter and searching again.
 Search errors distinguish a network with no search service from a partial failure and give the
-corresponding recovery step. An unavailable mobile profile offers to retry without asserting why
-it could not be loaded.
+corresponding recovery step. A busy search server uses a shared template with its wait time in
+seconds. Unverified results explain why they were excluded. An unavailable mobile profile offers
+to retry without asserting why it could not be loaded. An incomplete Liked you list explains
+how to fetch the profiles again.
 An Android search or liked-profile card without an age or country summary points to opening the profile.
 Similar-looking text alone does not establish equivalent meaning: enum values, object-specific
 actions and status referents can need separate entries even when their current text matches.

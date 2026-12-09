@@ -89,7 +89,7 @@
     <string name="chats_forwarded">"Forwarded · %1$s"</string>
     <string name="chats_identity">"Only the chats of this identity are shown."</string>
     <string name="chats_liked">"Liked you"</string>
-    <string name="chats_liked_missing">"No node returned some of these profiles."</string>
+    <string name="chats_liked_missing">"Some profiles couldn’t be loaded. Close and reopen this list to try again."</string>
     <string name="chats_liked_text">"Like back to match."</string>
     <string name="chats_muted">"Muted"</string>
     <string name="chats_no_messages">"No messages yet."</string>
@@ -636,10 +636,10 @@
     <string name="search_empty">"No verified matches in this sample"</string>
     <string name="search_empty_text">"Change a filter, then search again."</string>
     <string name="search_failed">"Search failed. Retry when ready."</string>
-    <string name="search_failure_invalid">"A search node sent a malformed or forged reply; it was dropped."</string>
+    <string name="search_failure_invalid">"Some results couldn’t be verified and were left out. You can try searching again."</string>
     <string name="search_failure_no_nodes">"Search is unavailable on this network. Check your network settings and try again."</string>
-    <string name="search_failure_puzzle">"A search node asked for proof of work the app does not solve."</string>
-    <string name="search_failure_rate_limited">"A search node is busy. Seconds to wait: %1$s"</string>
+    <string name="search_failure_puzzle">"This version of the app can’t complete a check required by one of the search servers. You can try another network."</string>
+    <string name="search_failure_rate_limited">"A search server is busy. Wait %1$s sec before trying again."</string>
     <string name="search_failure_timeout">"Part of the search took too long. You can try searching again."</string>
     <string name="search_failure_unavailable">"A search server couldn’t complete the request. You can try searching again."</string>
     <string name="search_height_invalid">"Enter a height range within 50 to 272 cm, the lower value first."</string>
