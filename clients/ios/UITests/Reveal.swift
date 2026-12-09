@@ -188,13 +188,11 @@ private func setSwitch(
     if toggle.value as? String == value { return true }
     let nested = toggle.switches.firstMatch
     let control = nested.exists && !nested.frame.isEmpty ? nested : toggle
-    // A hittable row label does not establish that its native switch is exposed.
-    reveal(control, in: app, above: above, fullyVisible: true)
-    guard ready(control, stableFrame: true) else { return false }
     if control == nested {
-        // The nested switch's accessibility activation point can resolve to its enclosing row.
-        control.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        reveal(control, in: app, above: above, fullyVisible: true, readOnly: true)
+        guard tapVisibleNestedSwitch(control, in: toggle, app: app) else { return false }
     } else {
+        guard ready(control, stableFrame: true) else { return false }
         control.tap()
     }
     let result = XCTWaiter.wait(
@@ -207,6 +205,28 @@ private func setSwitch(
         "Switch \(toggle.identifier) did not reach \(value); row=\(String(describing: toggle.value)), control=\(String(describing: control.value))"
     )
     return result == .completed
+}
+
+@MainActor
+private func tapVisibleNestedSwitch(
+    _ control: XCUIElement, in toggle: XCUIElement, app: XCUIApplication
+) -> Bool {
+    var previousFrame = CGRect.null
+    let visible = NSPredicate { _, _ in
+        let frame = control.frame
+        defer { previousFrame = frame }
+        return toggle.exists && toggle.isEnabled && control.exists && control.isEnabled
+            && frame == previousFrame
+            && revealFits(frame, in: revealViewport(try? app.snapshot()))
+    }
+    let expectation = XCTNSPredicateExpectation(predicate: visible, object: nil)
+    guard XCTWaiter.wait(for: [expectation], timeout: 10) == .completed else {
+        failControl(control, in: app, "Nested switch never reached a stable, visible frame")
+        return false
+    }
+    // XCTest can resolve the switch's accessibility activation point to the label.
+    control.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    return true
 }
 
 @MainActor
