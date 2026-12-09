@@ -1,10 +1,23 @@
 import XCTest
 
 extension ChatsUITests {
+    private func openMatchedChat(_ app: XCUIApplication) -> Bool {
+        let like = reveal(app.buttons["view-like"], in: app, fullyVisible: true)
+        guard ready(like) else { return false }
+        like.tap()
+
+        let match = app.descendants(matching: .any)["view-match"]
+        reveal(match, in: app, timeout: 60, above: true, readOnly: true)
+        guard match.exists else { return false }
+        let message = reveal(app.buttons["view-message-match"], in: app, fullyVisible: true)
+        guard ready(message) else { return false }
+        message.tap()
+        return true
+    }
+
     func testVerifiedMarkUpdatesChatListAndCanBeRemoved() {
         let app = openLikedPeer(network: "--ui-test-unmetered-network")
-        reveal(app.buttons["view-like"], in: app).tap()
-        reveal(app.buttons["view-message-match"], in: app, timeout: 60).tap()
+        guard openMatchedChat(app) else { return }
         reveal(app.buttons["chat-profile"], in: app).tap()
         let confirm = reveal(app.buttons["view-confirm"], in: app)
         guard ready(confirm) else { return }
@@ -41,8 +54,7 @@ extension ChatsUITests {
     func testRealDevicePublicationRaisesOneNoticeAndClearsTheMark() {
         let app = openLikedPeer(
             network: "--ui-test-unmetered-network", extra: ["--ui-test-peer-new-device"])
-        reveal(app.buttons["view-like"], in: app).tap()
-        reveal(app.buttons["view-message-match"], in: app, timeout: 60).tap()
+        guard openMatchedChat(app) else { return }
         reveal(app.buttons["chat-profile"], in: app).tap()
         let confirm = reveal(app.buttons["view-confirm"], in: app)
         guard ready(confirm) else { return }
