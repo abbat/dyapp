@@ -242,7 +242,7 @@ tauri,clients/desktop/main.rs#set_tray,allow-list,clients/desktop/main.rs#GENERA
 tauri,clients/desktop/main.rs#solve_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#stickers::chat::chat_sticker_frame,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#stickers::import_sticker_pack,test,clients/desktop/stickers.rs#invalid_import_does_not_create_local_state_and_owner_is_checked
-tauri,clients/desktop/main.rs#stickers::picker::recents::recent_sticker_page,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#stickers::picker::recents::recent_sticker_page,test,rust/client/src/sticker_picker/recents/tests.rs#filtering_preserves_cursor_offsets_over_original_records
 tauri,clients/desktop/main.rs#stickers::picker::saved_sticker_page,test,clients/desktop/stickers/picker/tests.rs#picker_pages_are_bounded_and_contain_only_labels_and_resized_pixels
 tauri,clients/desktop/main.rs#stickers::remove_saved_sticker_pack,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#stickers::requests::actions::change_sticker_pack_request,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
