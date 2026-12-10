@@ -793,6 +793,20 @@ async fn pending_read_returns_at_its_exact_shard_threshold_before_deadline() {
         },
     );
     let holder = *sender.local_peer_id();
+    let failed = receiver
+        .behaviour_mut()
+        .media
+        .send_request(&holder, proto::MediaRequest::default());
+    replicas.shard_gets.insert(failed, (0, 1));
+    let refused = proto::MediaResponse {
+        status: i32::from(Status::NotFound),
+        data: second.clone(),
+        ..Default::default()
+    };
+    replicas.media_response_at(&mut receiver, &service, holder, failed, refused, now);
+    assert!(!replicas.shard_gets.contains_key(&failed));
+    assert_eq!(replicas.media_reads[&0].shards.len(), 1);
+
     let request = receiver
         .behaviour_mut()
         .media
