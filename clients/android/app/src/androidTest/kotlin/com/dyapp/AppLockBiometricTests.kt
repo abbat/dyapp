@@ -125,7 +125,8 @@ class AppLockBiometricTests {
             assertEquals(0, probe.pinAttempts.get())
             assertEquals(0, probe.skipAttempts.get())
             probe.finished.complete(false)
-            compose.awaitNode(hasTestTag("lock-error")).assertTextEquals(context.getString(R.string.lock_failed))
+            val failure = context.getString(R.string.lock_enable_biometric_failed)
+            compose.awaitNode(hasTestTag("lock-error")).assertTextEquals(failure)
             assertEquals(1, probe.attempts.get())
         } finally {
             probe.finished.complete(false)

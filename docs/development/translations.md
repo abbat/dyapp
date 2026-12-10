@@ -80,6 +80,7 @@ Apple device linking names the failed step. In an unconfirmed send or installati
 points to checking the existing result before trying again. An unreadable identity key points to
 checking storage and reloading the identity list, including in the startup picker.
 Only promise that data was kept when every caller can establish that outcome.
+Android app-lock setup names the failed action, either setting a PIN or turning on biometrics.
 When an Apple network check connects to none of the addresses, the message points back to the
 addresses and confirms the active connection is unchanged. When Android has no active network,
 the status points to the address field and Check and connect. A network or Peer ID mismatch

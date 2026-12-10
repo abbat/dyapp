@@ -138,6 +138,8 @@
   "android.lock.recovery.unavailable": "The device screen lock is off. Turn it on in the device settings to recover a forgotten PIN.",
   "android.lock.reset": "Device screen lock confirmed. Set a new PIN or turn the PIN off.",
   "android.lock.setup.body": "A PIN of 6 to 64 digits hides your identities and chats until you enter it.",
+  "android.lock.enable.biometric.failed": "Could not turn on biometrics. Select Use device biometrics to try again.",
+  "android.lock.enroll.failed": "Could not set the PIN. Enter and confirm it again, then select Set PIN.",
   "android.lock.skip.failed": "The lock choice could not be saved. Try again.",
   "android.lock.unlock.title": "Enter your PIN",
   "android.lock.use.device.credential": "Use device screen lock",

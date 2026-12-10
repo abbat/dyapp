@@ -46,7 +46,7 @@ fun SetupScreen(device: DeviceLock, onSkip: suspend () -> Boolean, onEnroll: sus
             submission.error = pinRejection(chosen, repeatState.value)
             pin = ""
             repeatState.value = ""
-            if (submission.error == null) submission.start(R.string.lock_failed) { onEnroll(chosen) }
+            if (submission.error == null) submission.start(R.string.lock_enroll_failed) { onEnroll(chosen) }
         }
     }
     val skip = { submission.start(R.string.lock_skip_failed, onSkip) }
@@ -67,7 +67,9 @@ private fun SetupActions(
     onSkip: () -> Unit,
 ) {
     SetPinButton("lock-set", R.string.lock_set, onSet)
-    BiometricOption(device, !submission.busy) { submission.start(R.string.lock_failed, device.onBiometric) }
+    BiometricOption(device, !submission.busy) {
+        submission.start(R.string.lock_enable_biometric_failed, device.onBiometric)
+    }
     TextButton(
         onClick = onSkip,
         Modifier.fillMaxWidth().testTag("lock-skip").applicationClick(onSkip),

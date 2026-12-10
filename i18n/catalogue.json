@@ -145,6 +145,8 @@
     "android.lock.recovery.unavailable": {"arguments": {}, "bindings": {"android": {"lock_recovery_unavailable": {}}}, "context": "Platform wording/context: android:lock_recovery_unavailable"},
     "android.lock.reset": {"arguments": {}, "bindings": {"android": {"lock_reset": {}}}, "context": "Platform wording/context: android:lock_reset"},
     "android.lock.setup.body": {"arguments": {}, "bindings": {"android": {"lock_setup_body": {}}}, "context": "Platform wording/context: android:lock_setup_body"},
+    "android.lock.enable.biometric.failed": {"arguments":{},"bindings":{"android":{"lock_enable_biometric_failed":{}}},"context":"Failure enabling device biometrics for app lock"},
+    "android.lock.enroll.failed": {"arguments":{},"bindings":{"android":{"lock_enroll_failed":{}}},"context":"Failure setting the first app-lock PIN"},
     "android.lock.skip.failed": {"arguments": {}, "bindings": {"android": {"lock_skip_failed": {}}}, "context": "Platform wording/context: android:lock_skip_failed"},
     "android.lock.unlock.title": {"arguments": {}, "bindings": {"android": {"lock_unlock_title": {}}}, "context": "Platform wording/context: android:lock_unlock_title"},
     "android.lock.use.device.credential": {"arguments": {}, "bindings": {"android": {"lock_use_device_credential": {}}}, "context": "Platform wording/context: android:lock_use_device_credential"},

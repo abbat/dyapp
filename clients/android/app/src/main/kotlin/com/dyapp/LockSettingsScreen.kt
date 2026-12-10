@@ -54,7 +54,7 @@ private class PinForm {
         listOf(current, pin, repeat).forEach { it.value = "" }
         scope.launch {
             try {
-                if (!device.onBiometric()) error = R.string.lock_failed
+                if (!device.onBiometric()) error = R.string.lock_enable_biometric_failed
             } finally {
                 busy = false
             }

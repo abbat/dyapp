@@ -268,6 +268,8 @@
     <string name="lock_change">"Сменить PIN"</string>
     <string name="lock_device_credential">"Слишком много неверных PIN. Разблокируйте блокировкой экрана устройства."</string>
     <string name="lock_device_credential_title">"Разблокировка приложения"</string>
+    <string name="lock_enable_biometric_failed">"Не удалось включить биометрию. Нажмите «Использовать биометрию устройства», чтобы попробовать ещё раз."</string>
+    <string name="lock_enroll_failed">"Не удалось установить PIN. Введите и подтвердите его ещё раз, затем нажмите «Установить PIN»."</string>
     <string name="lock_failed">"Не удалось проверить PIN. Попробуйте ещё раз."</string>
     <string name="lock_mode_biometric">"Блокировка приложения: биометрия"</string>
     <string name="lock_mode_off">"Блокировка приложения: выключена"</string>
