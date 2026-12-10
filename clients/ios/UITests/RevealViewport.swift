@@ -53,6 +53,7 @@ func nestedSwitchFrame(_ identifier: String, in screen: any XCUIElementSnapshot)
     return nil
 }
 
+@MainActor
 private func switchSnapshot(
     in node: any XCUIElementSnapshot, identifier: String?
 ) -> (any XCUIElementSnapshot)? {
