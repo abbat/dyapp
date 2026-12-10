@@ -9638,13 +9638,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Key unavailable. Reopen settings and try again."
+            "value": "Could not open this identity’s key. Check that device storage is available, then reload the list."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ключ недоступен. Откройте настройки заново и попробуйте ещё раз."
+            "value": "Не удалось открыть ключ этой идентичности. Проверьте, доступно ли хранилище устройства, и обновите список."
           }
         }
       }

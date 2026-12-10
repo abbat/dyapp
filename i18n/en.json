@@ -457,7 +457,7 @@
   "apple.settings.removeTitle": "Remove identity?",
   "apple.settings.removeWarning": "Another identity entry on this device holds the same key. Check that you can open that entry before removing this one.",
   "apple.settings.select": "Switch to this identity",
-  "apple.settings.unavailable": "Key unavailable. Reopen settings and try again.",
+  "apple.settings.unavailable": "Could not open this identity’s key. Check that device storage is available, then reload the list.",
   "apple.settings.working": "Updating identity…",
   "apple.view.likePending": "Saved on this device. It goes out when a node answers.",
   "apple.view.shareNone": "No other chats are open. Start a chat, then share this profile.",
