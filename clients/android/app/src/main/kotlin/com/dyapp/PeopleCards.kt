@@ -17,7 +17,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -38,7 +37,7 @@ private class PeopleState {
     var peers by mutableStateOf<List<String>?>(null)
     var failed by mutableStateOf(false)
     var busy by mutableStateOf(false)
-    var status by mutableStateOf<String?>(null)
+    var status by mutableStateOf<ChatStatus?>(null)
 }
 
 // Runs [change] when given, then reads the list with [list]; a failure keeps the last list.
@@ -64,7 +63,7 @@ private suspend fun PeopleState.refresh(
 }
 
 // Blocks [peer] again to repeat the token revocation and says what it came to, with the reason when it failed.
-private suspend fun PeopleState.retry(active: Opened.Ready, peer: String, text: (Int) -> String) {
+private suspend fun PeopleState.retry(active: Opened.Ready, peer: String) {
     if (busy) return
     busy = true
     status = null
@@ -72,8 +71,11 @@ private suspend fun PeopleState.retry(active: Opened.Ready, peer: String, text: 
     currentCoroutineContext().ensureActive()
     busy = false
     status = result.fold(
-        { listOfNotNull(text(revocationText(it.revocation)), it.detail).joinToString(" ") },
-        { "${text(R.string.settings_blocked_retry_failed)} $it" }
+        { block ->
+            val details = if (block.revocation == ChatRevocation.PENDING) block.detail else null
+            ChatStatus(revocationText(block.revocation), details)
+        },
+        { ChatStatus(R.string.settings_blocked_retry_failed, it.toString()) }
     )
 }
 
@@ -90,14 +92,12 @@ internal fun BlockedCard(active: Opened.Ready) = key(active) {
         R.string.settings_blocked_failed,
         R.string.settings_blocked_hint
     )
-    val resources = LocalResources.current
-    val text = { id: Int -> resources.getString(id) }
     LaunchedEffect(state) { state.refresh(active, list) }
     PeopleCard(state, texts, { scope.launch { state.refresh(active, list) } }) { peer, number ->
         BlockedActions(
             number,
             state.busy,
-            { scope.launch { state.retry(active, peer, text) } },
+            { scope.launch { state.retry(active, peer) } },
             { scope.launch { state.refresh(active, list) { it.unblock(peer) } } }
         )
     }
@@ -206,8 +206,14 @@ private fun PeopleStatus(tag: String, state: PeopleState, texts: PeopleTexts) {
             Modifier.testTag("$tag-error").semantics { liveRegion = LiveRegionMode.Polite }
         )
     }
-    state.status?.let {
-        Caption(it, Modifier.testTag("$tag-revoke-status").semantics { liveRegion = LiveRegionMode.Polite })
+    state.status?.let { status ->
+        val text = stringResource(status.text)
+        val statusTag = "$tag-revoke-status"
+        if (status.details == null) {
+            Caption(text, Modifier.testTag(statusTag).semantics { liveRegion = LiveRegionMode.Polite })
+        } else {
+            ErrorNotice(text, statusTag, status.details, "$tag-revoke-details", "copy-$tag-revoke-details")
+        }
     }
     Caption(stringResource(texts.hint))
 }

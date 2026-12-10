@@ -72,6 +72,8 @@ of the saved choice, while the profile editor lets the person repeat a photo edi
 For mobile chat actions, name the failed action and where to retry when that depends on a menu.
 If the chat cannot open, suggest going back and reopening it from the previous screen.
 Name the affected collection. A failed save or removal refers to saved profiles.
+Android’s blocked-people list shows the localized revocation result and keeps raw revocation details
+behind the Details button.
 Only promise that data was kept when every caller can establish that outcome.
 When an Apple network check connects to none of the addresses, the message points back to the
 addresses and confirms the active connection is unchanged. When Android has no active network,
