@@ -292,6 +292,7 @@ struct ProfileProofControls: View {
         let key = pending ? "profile.publishedPending" : "profile.published"
         return VStack(alignment: .leading) {
             Text(LocalizedStringKey(key)).accessibilityIdentifier(key)
+                .modifier(ProfileTextSizeEvidence())
             HStack {
                 if !pending { Text("profile.publishedVersion") }
                 Text(verbatim: String(snapshot.version))

@@ -2,6 +2,23 @@ import SwiftUI
 
 enum ProfileBirthError: Error { case invalid }
 
+struct ProfileTextSizeEvidence: ViewModifier {
+    @Environment(\.sizeCategory) private var size
+
+    func body(content: Content) -> some View {
+        #if os(iOS) && DEBUG && IOS_UI_FIXTURES
+            if ProcessInfo.processInfo.arguments.contains("--ui-test-profile-evidence") {
+                content.accessibilityValue(
+                    size == .accessibilityMedium ? "accessibility-medium" : "")
+            } else {
+                content
+            }
+        #else
+            content
+        #endif
+    }
+}
+
 /// Absent text remains absent in the saved draft; the shared Rust profile core checks the parts.
 struct ProfileBirthParts: Equatable {
     static let keys: Set<String> = ["birthYear", "birthMonth", "birthDay"]
@@ -62,6 +79,8 @@ struct ProfilePreviewView: View {
             if let preview {
                 ProfilePublicRows(preview: preview, draft: draft)
                 Text("profile.publicDisclosure")
+                    .accessibilityIdentifier("profile-preview-disclosure")
+                    .modifier(ProfileTextSizeEvidence())
                 if preview.birth.year != nil && preview.birth.month != nil
                     && preview.birth.day != nil
                 {

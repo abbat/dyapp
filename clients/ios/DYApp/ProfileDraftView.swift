@@ -165,6 +165,7 @@ struct ProfileDraftView: View {
             Button("profile.save") { Task { await save() } }
                 .disabled(isLoading || readFailed || isSaving || isSolving)
                 .accessibilityIdentifier("profile-save")
+                .modifier(ProfileTextSizeEvidence())
             previewEntry
                 .disabled(isLoading || isSaving || isSolving)
                 .accessibilityIdentifier("profile-preview")

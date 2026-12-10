@@ -243,6 +243,21 @@ def export_search_hide_evidence(
     )
 
 
+def export_profile_evidence(
+    attachments: Path, result_bundle: Path
+) -> dict[str, str]:
+    return export_localized_evidence(
+        attachments,
+        result_bundle,
+        "profile",
+        (
+            "ProfileUITests/testPublishedProfileEvidenceInEnglish()",
+            "ProfileUITests/testPublishedProfileEvidenceInRussian()",
+        ),
+        ("profile-editor", "profile-preview", "profile-published"),
+    )
+
+
 def export_chat_evidence(
     attachments: Path, reports: Path, result_bundle: Path
 ) -> dict[str, str]:
@@ -520,6 +535,7 @@ def export_ios_evidence(
             digests.update(
                 export_search_hide_evidence(attachments, result_bundle)
             )
+            digests.update(export_profile_evidence(attachments, result_bundle))
         if shard in (None, "main", "search"):
             digests.update(
                 export_main_search_evidence(
@@ -976,6 +992,7 @@ def export_partial_ios_evidence(
         retain_ios_diagnostic(
             export_search_hide_evidence, attachments, result_bundle
         )
+        retain_ios_diagnostic(export_profile_evidence, attachments, result_bundle)
 
 
 def retain_ios_diagnostic(
