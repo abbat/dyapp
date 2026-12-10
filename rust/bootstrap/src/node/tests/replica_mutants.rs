@@ -819,6 +819,25 @@ async fn pending_read_returns_at_its_exact_shard_threshold_before_deadline() {
 }
 
 #[tokio::test]
+async fn failed_media_request_retires_pending_replica_work() {
+    let (_test_dir, service) = service();
+    let mut swarm = dyapp_p2p_net::build_swarm(Keypair::generate_ed25519(), Mode::Auto).unwrap();
+    let mut replicas = Replicas::default();
+    let peer = PeerId::random();
+    let request = swarm
+        .behaviour_mut()
+        .media
+        .send_request(&peer, proto::MediaRequest::default());
+    replicas.shard_gets.insert(request, (7, 0));
+    replicas.media_outgoing.insert(request, peer);
+
+    replicas.media_failure(&mut swarm, &service, peer, request, &OutboundFailure::Timeout);
+
+    assert!(!replicas.shard_gets.contains_key(&request));
+    assert!(!replicas.media_outgoing.contains_key(&request));
+}
+
+#[tokio::test]
 async fn incomplete_read_times_out_at_the_deadline_and_cancels_lookups() {
     let (_test_dir, service, mut sender, mut receiver, reply) = Box::pin(media_channel()).await;
     let manifest = stored_manifest(&service, &[], &[]);
