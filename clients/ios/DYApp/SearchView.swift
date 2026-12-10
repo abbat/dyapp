@@ -234,6 +234,7 @@ func searchFailureText(_ failure: ProfileSearchFailure) -> String {
 
 /// Filters the last sample offered, the optional scales behind a switch, and the local employer filter.
 private struct SearchFilterFields: View {
+    @Environment(\.sizeCategory) private var sizeCategory
     @Binding var inputs: SearchFilterInputs
     @FocusState private var editingCompany: Bool
 
@@ -269,12 +270,17 @@ private struct SearchFilterFields: View {
             Toggle("search.more", isOn: $inputs.moreOpen).accessibilityIdentifier("search-more")
             if inputs.moreOpen { scales }
         }
-        Picker("search.employer", selection: $inputs.employerKind) {
-            Text("search.employerAny").tag(SearchEmployerKind.any)
-            Text("search.employerSame").tag(SearchEmployerKind.same)
-            Text("search.employerExclude").tag(SearchEmployerKind.exclude)
+        if sizeCategory.isAccessibilityCategory {
+            VStack(alignment: .leading) {
+                Text("search.employer").accessibilityHidden(true)
+                employerPicker
+                    .pickerStyle(.menu)
+                    .labelsHidden()
+                    .accessibilityLabel(Text("search.employer"))
+            }
+        } else {
+            employerPicker
         }
-        .accessibilityIdentifier("search-employer")
         TextField("search.company", text: $inputs.company)
             .focused($editingCompany)
             .submitLabel(.done)
@@ -282,6 +288,15 @@ private struct SearchFilterFields: View {
             .accessibilityIdentifier("search-company")
         Text("search.employerNotice").font(.caption).accessibilityIdentifier(
             "search-employer-notice")
+    }
+
+    private var employerPicker: some View {
+        Picker("search.employer", selection: $inputs.employerKind) {
+            Text("search.employerAny").tag(SearchEmployerKind.any)
+            Text("search.employerSame").tag(SearchEmployerKind.same)
+            Text("search.employerExclude").tag(SearchEmployerKind.exclude)
+        }
+        .accessibilityIdentifier("search-employer")
     }
 
     private var scales: some View {
