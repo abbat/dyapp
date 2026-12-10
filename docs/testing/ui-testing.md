@@ -3398,10 +3398,11 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   Native iOS jobs retry a failed shared simulator product download once. A second failure
   stops the job before XCTest.
   The iOS Settings shard runs the EN/RU Photos journeys and the download-policy restart test.
-  Its `ios-screen-evidence-settings` artifact requires nine original PNG and geometry pairs per
+  Its `ios-screen-evidence-settings` artifact requires ten original PNG and geometry pairs per
   locale: the cache budget and clear confirmation, three download policies, the Privacy pane,
-  both activity-audience selections, and the Notifications pane. The geometry receipts record
-  the observed Accessibility Medium text size and current control frames, including the native
+  both activity-audience selections, and two views of Notifications showing the switch and the
+  OS permission warning with its Allow action. The geometry receipts record the observed
+  Accessibility Medium text size and current control frames, including the native
   Cancel action. The artifact records source, simulator binary and attachment hashes.
   If XCTest validation fails, the job still attempts to export captured files for diagnosis.
   It attempts both locale exports before validating the inventory. Acceptance requires a passed
