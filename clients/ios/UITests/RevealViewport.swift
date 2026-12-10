@@ -40,6 +40,31 @@ func revealViewport(_ snapshot: (any XCUIElementSnapshot)?) -> CGRect {
     return area
 }
 
+@MainActor
+func nestedSwitchFrame(_ identifier: String, in screen: any XCUIElementSnapshot) -> CGRect? {
+    guard let row = switchSnapshot(in: screen, identifier: identifier), row.isEnabled else {
+        return nil
+    }
+    for child in row.children {
+        if let control = switchSnapshot(in: child, identifier: nil), control.isEnabled {
+            return control.frame
+        }
+    }
+    return nil
+}
+
+private func switchSnapshot(
+    in node: any XCUIElementSnapshot, identifier: String?
+) -> (any XCUIElementSnapshot)? {
+    if node.elementType == .switch, identifier == nil || node.identifier == identifier {
+        return node
+    }
+    for child in node.children {
+        if let match = switchSnapshot(in: child, identifier: identifier) { return match }
+    }
+    return nil
+}
+
 /// Read one accessibility snapshot; labels and buttons are safe outside editable subtrees.
 @MainActor
 func revealAnchors(_ snapshot: (any XCUIElementSnapshot)?, visible: CGRect) -> [RevealAnchor] {

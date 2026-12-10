@@ -86,7 +86,7 @@ import XCTest
             let locations = app.buttons["Locations"].firstMatch
             guard
                 let entry = waitForFilePickerElement([
-                    file, folder, local, locations, browseTab, browseButton,
+                    browseTab, file, folder, local, locations, browseButton,
                 ])
             else {
                 XCTFail("No ready document-picker entry: \(app.debugDescription)")
@@ -129,10 +129,14 @@ import XCTest
             let ready = { (element: XCUIElement) in
                 element.exists && element.isEnabled && element.isHittable
             }
+            var entry: XCUIElement?
             let visible = XCTNSPredicateExpectation(
-                predicate: NSPredicate { _, _ in elements.contains(where: ready) }, object: nil)
+                predicate: NSPredicate { _, _ in
+                    entry = elements.first(where: ready)
+                    return entry != nil
+                }, object: nil)
             guard XCTWaiter.wait(for: [visible], timeout: 15) == .completed else { return nil }
-            return elements.first(where: ready)
+            return entry
         }
     }
 #endif

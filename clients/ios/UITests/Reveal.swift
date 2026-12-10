@@ -221,13 +221,18 @@ private func setSwitch(
 private func tapVisibleNestedSwitch(
     _ control: XCUIElement, in toggle: XCUIElement, app: XCUIApplication
 ) -> CGPoint? {
+    let identifier = toggle.identifier
     var previousFrame = CGRect.null
     let visible = NSPredicate { _, _ in
-        let frame = control.frame
+        guard let screen = try? app.snapshot(),
+            let frame = nestedSwitchFrame(identifier, in: screen),
+            revealFits(frame, in: revealViewport(screen))
+        else {
+            previousFrame = .null
+            return false
+        }
         defer { previousFrame = frame }
-        return toggle.exists && toggle.isEnabled && control.exists && control.isEnabled
-            && frame == previousFrame
-            && revealFits(frame, in: revealViewport(try? app.snapshot()))
+        return frame == previousFrame
     }
     let expectation = XCTNSPredicateExpectation(predicate: visible, object: nil)
     guard XCTWaiter.wait(for: [expectation], timeout: 10) == .completed else {

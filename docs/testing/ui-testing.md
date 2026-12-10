@@ -3412,6 +3412,9 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   conversations shards install the app on their booted simulator before XCTest.
   Each install has a three-minute deadline. If the first install times out, the shard preserves
   its log, reboots, waits for boot readiness and installs once more. XCTest owns the app launch.
+  Profile confirmation reads the nested switch and viewport from the same accessibility snapshot
+  before tapping its measured center. The sticker document picker checks the Browse tab first
+  when it opens in Recents and retains the ready entry from that poll.
   The iOS shard or isolated
   test reboots the simulator and repeats the same selection once if every failure is XCTest's
   background assertion timeout, or if XCTest reports that the UI runner was killed during
