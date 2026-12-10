@@ -25,7 +25,7 @@ extension ChatsUITests {
         let chats = app.buttons["chats-open"]
         guard ready(chats, timeout: 60) else { return }
         chats.tap()
-        replyToTheRequest(app) { attachComposerDraft(app, language: language, locale: locale) }
+        replyToTheRequest(app) { self.attachComposerDraft(app, language: language, locale: locale) }
 
         // Reopen the accepted chat so the reply keyboard cannot clip the sticker controls.
         let back = app.buttons["chat-back"]
