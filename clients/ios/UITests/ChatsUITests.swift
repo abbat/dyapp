@@ -209,7 +209,7 @@ final class ChatsUITests: XCTestCase {
 
 extension ChatsUITests {
     /// From Chats: opens the peer's first message and answers it.
-    func replyToTheRequest(_ app: XCUIApplication) {
+    func replyToTheRequest(_ app: XCUIApplication, beforeSending: (() -> Void)? = nil) {
         let requests = app.buttons["chats-requests"]
         XCTAssertTrue(requests.waitForExistence(timeout: 10), app.debugDescription)
         requests.tap()
@@ -224,9 +224,18 @@ extension ChatsUITests {
             app.debugDescription)
 
         let input = app.textFields["chat-input"]
+        guard ready(input) else { return }
         input.tap()
+        let keyboard = app.keyboards.firstMatch
+        guard keyboard.waitForExistence(timeout: 15) else {
+            return XCTFail("Chat keyboard did not open: \(app.debugDescription)")
+        }
         typeSlowly("Hello back", into: input)
-        app.buttons["chat-send"].tap()
+        let send = app.buttons["chat-send"]
+        guard ready(send, timeout: 15, stableFrame: true) else { return }
+        XCTAssertEqual(input.value as? String, "Hello back")
+        beforeSending?()
+        send.tap()
         XCTAssertTrue(
             shownText("Hello back", in: app).waitForExistence(timeout: 30), app.debugDescription)
     }

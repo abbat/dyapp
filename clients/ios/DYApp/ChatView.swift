@@ -236,6 +236,7 @@ struct ChatView: View {
             Button("chat.send", action: send)
                 .disabled(busy || sending || !chatSendable(history?.state, composer.draft))
                 .accessibilityIdentifier("chat-send")
+                .modifier(StickerEvidenceTextSize())
         }
     }
 

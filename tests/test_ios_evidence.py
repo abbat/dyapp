@@ -331,20 +331,21 @@ class IosEvidence(unittest.TestCase):
                 locale = {"en": "en_US", "ru": "ru_RU"}[language]
                 entries = []
                 for state in (
-                    "media-expired",
-                    "pack-waiting",
-                    "pack-saved",
-                    "pack-picker",
-                    "pack-manager",
+                    "sticker-media-expired",
+                    "sticker-pack-waiting",
+                    "sticker-pack-saved",
+                    "sticker-pack-picker",
+                    "sticker-pack-manager",
+                    "chat-composer-draft",
                 ):
                     if scenario == "missing" and (language, state) == (
                         "ru",
-                        "pack-manager",
+                        "chat-composer-draft",
                     ):
                         continue
                     name = f"{state}.png"
                     (directory / name).write_bytes(b"\x89PNG\r\n\x1a\n")
-                    exported = f"sticker-{state}-{language}_0_1.png"
+                    exported = f"{state}-{language}_0_1.png"
                     entries.append(
                         {
                             "exportedFileName": name,
@@ -361,7 +362,7 @@ class IosEvidence(unittest.TestCase):
                         f"element=(0, 0, 20, 20) viewport=(0, 0, 55, 55) "
                         f"locale={locale} {size}=accessibility-medium"
                     )
-                    stem = f"sticker-{state}-{language}-geometry"
+                    stem = f"{state}-{language}-geometry"
                     entries.append(
                         {
                             "exportedFileName": geometry,
@@ -375,7 +376,7 @@ class IosEvidence(unittest.TestCase):
             with patch.object(APPLE, "run", side_effect=export):
                 scenario = "missing"
                 with self.assertRaisesRegex(
-                    RuntimeError, "sticker-pack-manager-ru"
+                    RuntimeError, "chat-composer-draft-ru"
                 ):
                     APPLE.export_sticker_evidence(
                         reports / scenario, reports / "test.xcresult"
@@ -394,7 +395,7 @@ class IosEvidence(unittest.TestCase):
                             reports / scenario, reports / "test.xcresult"
                         )
                     ),
-                    20,
+                    24,
                 )
 
     def test_shards_preserve_the_isolated_chat_case(self) -> None:

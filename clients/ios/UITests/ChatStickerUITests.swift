@@ -25,7 +25,7 @@ extension ChatsUITests {
         let chats = app.buttons["chats-open"]
         guard ready(chats, timeout: 60) else { return }
         chats.tap()
-        replyToTheRequest(app)
+        replyToTheRequest(app) { attachComposerDraft(app, language: language, locale: locale) }
 
         // Reopen the accepted chat so the reply keyboard cannot clip the sticker controls.
         let back = app.buttons["chat-back"]
@@ -46,6 +46,34 @@ extension ChatsUITests {
             shownText("Sticker received by peer", in: app).waitForExistence(timeout: 150),
             "Peer did not acknowledge the returned sticker")
         removeSavedPack(app)
+    }
+
+    private func attachComposerDraft(_ app: XCUIApplication, language: String, locale: String) {
+        let input = app.textFields["chat-input"].frame
+        let send = app.buttons["chat-send"]
+        let sendFrame = send.frame
+        let keyboard = app.keyboards.firstMatch.frame
+        let screen = app.frame
+        let composer = input.union(sendFrame)
+        let viewport = screen.intersection(
+            CGRect(
+                x: screen.minX, y: screen.minY, width: screen.width,
+                height: keyboard.minY - screen.minY))
+        XCTAssertTrue(!keyboard.isEmpty && screen.intersects(keyboard))
+        XCTAssertTrue(!input.isEmpty && !sendFrame.isEmpty && viewport.contains(composer))
+        let size = send.value as? String ?? "unknown"
+        XCTAssertEqual(size, "accessibility-medium")
+        let name = "chat-composer-draft-\(language)"
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = name
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+        let geometry = XCTAttachment(
+            string: "element=\(composer) viewport=\(viewport) input=\(input) send=\(sendFrame) "
+                + "keyboard=\(keyboard) locale=\(locale) actualTextSize=\(size)")
+        geometry.name = "\(name)-geometry"
+        geometry.lifetime = .keepAlways
+        add(geometry)
     }
 
     private func verifyExpiredSticker(_ app: XCUIApplication) {

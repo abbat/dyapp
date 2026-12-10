@@ -2560,7 +2560,10 @@ semantic attachment names in `en/manifest.json` or `ru/manifest.json`. The root
 hashes of the named PNG and geometry files. Confirm the source commit before reviewing the screenshots.
 The same artifact includes sticker media expiry, waiting for the pack, saved confirmation,
 picker and manager in English and Russian. Each screenshot records current geometry and the
-actual Accessibility Medium category from its visible sticker control.
+actual Accessibility Medium category from its visible sticker control. The same journey captures
+`chat-composer-draft` in both locales after the reply appears in the field and Send is enabled.
+The receipt records the input, Send and keyboard frames and verifies the keyboard leaves both
+composer controls visible.
 
 Android's `am instrument` has no retries, so CI reruns up to twice, each time only the tests
 the failed run lists (`-e class`, checked
