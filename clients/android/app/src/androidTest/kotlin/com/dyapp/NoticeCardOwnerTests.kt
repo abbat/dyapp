@@ -7,11 +7,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -76,6 +78,30 @@ class NoticeCardOwnerTests {
     private fun close() {
         compose.runOnIdle { owner = null }
         compose.onNodeWithTag("notice-owner-closed").assertExists()
+    }
+
+    @Test
+    fun blockedMessageNoticesOfferTheSameActionNamedInBothLocales() {
+        NativeSlotFixture().use { fixture ->
+            val active = fixture.slots.create()
+            var language by mutableStateOf("en")
+            compose.setContent {
+                val context = ownerVisualContext(language, 1f)
+                LocalizedTestContext(context, 1f) {
+                    NoticeCard(active, read = { true to ChatNotice.FIXED }, readPermission = { false })
+                }
+            }
+            assertBlockedNotice("en", "Allow")
+            compose.runOnIdle { language = "ru" }
+            assertBlockedNotice("ru", "\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044c")
+        }
+    }
+
+    private fun assertBlockedNotice(language: String, action: String) {
+        val message = ownerVisualContext(language, 1f).getString(R.string.notice_blocked)
+        check(action in message) { "The $language notice does not name its recovery action" }
+        compose.awaitNode(hasTestTag("notice-blocked") and hasText(message))
+        compose.awaitNode(hasTestTag("notice-allow") and hasText(action)).assertIsEnabled()
     }
 
     @Test

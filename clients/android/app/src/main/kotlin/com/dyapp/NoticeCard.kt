@@ -89,14 +89,14 @@ private suspend fun saveNotice(active: Opened.Ready, notice: ChatNotice) = withC
 
 // Asks for notices: the permission dialog while it fits, otherwise the app's notification settings.
 @Composable
-private fun rememberAllow(state: NoticeState): () -> Unit {
+private fun rememberAllow(state: NoticeState, readPermission: (Context) -> Boolean): () -> Unit {
     val context = LocalContext.current
     val settings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        state.allowed = noticesAllowed(context)
+        state.allowed = readPermission(context)
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         state.asked = true
-        state.allowed = noticesAllowed(context)
+        state.allowed = readPermission(context)
     }
     return {
         if (permissionDialogFits(context, state.asked)) {
@@ -123,11 +123,12 @@ internal fun NoticeCard(
     active: Opened.Ready,
     read: suspend (Opened.Ready) -> Pair<Boolean, ChatNotice>? = ::loadNotice,
     write: suspend (Opened.Ready, ChatNotice) -> Boolean = ::saveNotice,
+    readPermission: (Context) -> Boolean = ::noticesAllowed,
 ) = key(active.slot.id) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val state = remember(active.slot.id) { NoticeState(noticesAllowed(context)) }
-    val allow = rememberAllow(state)
+    val state = remember(active.slot.id) { NoticeState(readPermission(context)) }
+    val allow = rememberAllow(state, readPermission)
     LaunchedEffect(active.slot.id) {
         state.completeLoad(read(active))
     }
