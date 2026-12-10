@@ -3110,6 +3110,8 @@ starting a check. The shared loopback setup waits for the check response and key
 Continue and taps the measured center of the enabled row inside the current viewport, avoiding
 XCTest activation-point resolution for the newly materialized SwiftUI row. The linked-device revocation
 journey uses the same measured-center activation for Disconnect before awaiting its confirmation dialog.
+Photo forwarding activates the photo menu by its measured center and selects Forward from the already-open
+menu without tapping the opener again.
 The iOS matched-chat fixture waits for the conversation to open before beginning the peer
 presence exchange. The test observes the incoming status before backgrounding and reopening
 the app, then waits for the peer to acknowledge the foreground announcement.
