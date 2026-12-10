@@ -3096,13 +3096,13 @@ readback before checking refusal or selecting a suggestion. It waits for the ful
 link to be hittable, then checks the saved place as read-only accessibility content.
 The Android identity-removal journey waits for the cancelled dialog to close before reopening.
 It checks the removal read result before interacting with the confirmation checkbox.
-The iOS sticker import journey checks the document picker's own Browse tab first when it opens
-on Recents, then waits for an enabled entry with nonempty geometry and activates its stable measured
+The iOS sticker import journey uses a visible file or location first and opens Browse when the picker
+opens on empty Recents. It waits for an enabled entry with nonempty geometry and activates its stable measured
 center instead of querying XCTest hittability. After selecting a file it waits for
 the app's saved-pack or import-error state. The cache budget journey waits for saved-limit
 readback or a budget confirmation. The clear control follows Save in Photos.
 The Photos pane shows all three download policies. The test waits for the selected row to
-reflect the saved setting, then checks it again after relaunch. When a SwiftUI switch exposes a nested native control, the UI test taps its measured center and waits
+reflect the saved setting, then checks it again after relaunch. When a SwiftUI switch exposes a nested native control, the UI test waits for its stable geometry, activates the identified switch once, and waits
 for the exposed value to change.
 The form reveal helper starts a fresh deadline after XCUITest completes a drag and confirms
 that the viewport, its contents or the target moved. A repeated layout still fails the reveal.
@@ -3112,7 +3112,8 @@ Continue, waits for an enabled row with a stable frame inside the current viewpo
 measured center, and waits for Continue to disappear. The linked-device revocation
 journey uses the same measured-center activation for Disconnect before awaiting its confirmation dialog.
 Photo forwarding activates the photo menu by its measured center and selects Forward from the already-open
-menu. Safety-number opening likewise activates the chat menu and its item by their measured centers.
+menu. Safety-number opening likewise activates the chat menu and its item by their measured centers in
+the application frame, including fixed header controls outside the scroll viewport.
 Profile setup, draft saving and place preview use the same measured tap, then wait for the connection screen
 to close or for the saved preview rows to appear. The publication restart test waits for the draft save
 to complete before granting consent. After relaunch, the profile opener waits for either the restored editor
@@ -3461,7 +3462,10 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   events per failed attempt, including
   launch errors without a Swift source location and reports from isolated test subdirectories.
   Failed UI control waits and scrolls attach the screen and accessibility hierarchy to
-  the XCTest result. A failed positive Safety QR assertion reports Vision observation counts
+  the XCTest result. Every iOS inventory exports only failure-associated PNG/TXT attachments to
+  `attachments/failures/` with a test-ID manifest. This best-effort export runs on success and failure,
+  never replaces the test result, and is uploaded as `ios-screen-evidence-<shard>` for every UI shard.
+  A failed positive Safety QR assertion reports Vision observation counts
   and binary payload matches for both the generated code and the prepared PNG. The generated
   image uses the shared binary QR encoder and includes an opaque white quiet zone. `SafetyQRTests`
   compares the rendered pixels against the shared matrix and checks the four-module border. On the iOS

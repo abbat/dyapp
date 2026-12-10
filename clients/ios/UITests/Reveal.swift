@@ -150,7 +150,7 @@ func ready(
     return result == .completed
 }
 
-/// Tap SwiftUI controls whose activation point XCTest cannot reliably resolve.
+/// Tap SwiftUI controls by stable app-frame geometry; fixed headers are outside the form viewport.
 @MainActor
 func tapVisibleControl(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
     let control = element.firstMatch
@@ -158,7 +158,7 @@ func tapVisibleControl(_ element: XCUIElement, in app: XCUIApplication) -> Bool 
     let visible = NSPredicate { _, _ in
         guard let screen = try? app.snapshot(), control.exists,
             let snapshot = try? control.snapshot(), snapshot.isEnabled, !snapshot.frame.isEmpty,
-            revealViewport(screen).contains(snapshot.frame)
+            screen.frame.contains(snapshot.frame)
         else {
             previousFrame = nil
             return false
@@ -181,7 +181,7 @@ func tapVisibleControl(_ element: XCUIElement, in app: XCUIApplication) -> Bool 
 }
 
 @MainActor
-private func failControl(
+func failControl(
     _ control: XCUIElement, in app: XCUIApplication, _ message: String,
     file: StaticString = #filePath, line: UInt = #line
 ) {
@@ -208,7 +208,7 @@ func revealEditable(_ field: XCUIElement, in app: XCUIApplication, above: Bool =
     return reveal(field, in: app, above: above, fullyVisible: true)
 }
 
-/// Tap the actual native switch once; never retry a toggle that might hide a real state reset.
+/// Activate the identified SwiftUI switch once after its native child reaches stable geometry.
 @MainActor
 private func setSwitch(
     _ toggle: XCUIElement, value: String, in app: XCUIApplication, above: Bool = false
@@ -217,15 +217,9 @@ private func setSwitch(
     if toggle.value as? String == value { return true }
     let nested = toggle.switches.firstMatch
     let control = nested.exists && !nested.frame.isEmpty ? nested : toggle
-    var tapPoint: CGPoint?
     if control == nested {
         reveal(control, in: app, above: above, fullyVisible: true, readOnly: true)
-        guard
-            let point = tapVisibleNestedSwitch(
-                control, in: toggle, app: app
-            )
-        else { return false }
-        tapPoint = point
+        guard tapVisibleNestedSwitch(control, in: toggle, app: app) else { return false }
     } else {
         guard ready(control, stableFrame: true) else { return false }
         control.tap()
@@ -240,7 +234,7 @@ private func setSwitch(
             control, in: app,
             "Switch \(toggle.identifier) did not reach \(value); "
                 + "row=\(String(describing: toggle.value)), "
-                + "control=\(String(describing: control.value)), tap=\(String(describing: tapPoint))"
+                + "control=\(String(describing: control.value))"
         )
         return false
     }
@@ -250,7 +244,7 @@ private func setSwitch(
 @MainActor
 private func tapVisibleNestedSwitch(
     _ control: XCUIElement, in toggle: XCUIElement, app: XCUIApplication
-) -> CGPoint? {
+) -> Bool {
     let identifier = toggle.identifier
     var previousFrame = CGRect.null
     let visible = NSPredicate { _, _ in
@@ -267,15 +261,10 @@ private func tapVisibleNestedSwitch(
     let expectation = XCTNSPredicateExpectation(predicate: visible, object: nil)
     guard XCTWaiter.wait(for: [expectation], timeout: 10) == .completed else {
         failControl(control, in: app, "Nested switch never reached a stable, visible frame")
-        return nil
+        return false
     }
-    // Tap the stable frame measured above, not the accessibility activation point.
-    let point = CGPoint(x: previousFrame.midX, y: previousFrame.midY)
-    let origin = app.frame.origin
-    app.coordinate(withNormalizedOffset: .zero).withOffset(
-        CGVector(dx: point.x - origin.x, dy: point.y - origin.y)
-    ).tap()
-    return point
+    toggle.tap()
+    return true
 }
 
 @MainActor

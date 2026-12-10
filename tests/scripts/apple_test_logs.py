@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import time
 import typing
 
@@ -36,6 +37,66 @@ def run(
         )
 
 
+def has_failed_result(value: object) -> bool:
+    if isinstance(value, dict):
+        return value.get("result") == "Failed" or any(
+            has_failed_result(item) for item in value.values()
+        )
+    if isinstance(value, list):
+        return any(has_failed_result(item) for item in value)
+    return False
+
+
+def export_failure_attachments(reports: Path, bundle: Path) -> None:
+    destination = reports / "attachments" / "failures"
+    manifest_path = destination / "manifest.json"
+    if manifest_path.exists() or not has_failed_result(
+        json.loads((reports / "tests.json").read_text())
+    ):
+        return
+    exported = reports / "failure-attachments"
+    run(
+        [
+            "xcrun",
+            "xcresulttool",
+            "export",
+            "attachments",
+            "--path",
+            str(bundle),
+            "--output-path",
+            str(exported),
+        ],
+        reports / "failure-attachments.log",
+    )
+    manifest = json.loads((exported / "manifest.json").read_text())
+    destination.mkdir(parents=True, exist_ok=True)
+    selected = []
+    for test in manifest:
+        items = []
+        for item in test["attachments"]:
+            suggested = item.get("suggestedHumanReadableName", "")
+            if (
+                not item.get("isAssociatedWithFailure", False)
+                and "control failure" not in suggested
+            ):
+                continue
+            name = Path(item["exportedFileName"])
+            if name.name != str(name):
+                raise ValueError("Unsafe exported attachment name")
+            if name.suffix not in (".png", ".txt"):
+                continue
+            shutil.copy2(exported / name, destination / name)
+            items.append(item)
+        if items:
+            selected.append(
+                {
+                    "testIdentifier": test.get("testIdentifier", ""),
+                    "attachments": items,
+                }
+            )
+    manifest_path.write_text(json.dumps(selected, indent=2))
+
+
 def record_test_inventory(reports: Path, bundle: Path) -> None:
     tests = subprocess.check_output(
         [
@@ -51,6 +112,17 @@ def record_test_inventory(reports: Path, bundle: Path) -> None:
         timeout=30,
     )
     (reports / "tests.json").write_text(tests)
+    try:
+        export_failure_attachments(reports, bundle)
+    except (
+        OSError,
+        ValueError,
+        RuntimeError,
+        subprocess.SubprocessError,
+    ) as error:
+        print(
+            f"Failure attachment export unavailable: {error}", file=sys.stderr
+        )
 
 
 def failed_test_summary(bundle: Path, reports: Path) -> list[str]:

@@ -81,15 +81,15 @@ import XCTest
             ).firstMatch
             let local = app.staticTexts["On My iPhone"].firstMatch
             let folder = app.staticTexts["DYApp"].firstMatch
-            let browseTab = unselectedBrowseTab(in: app)
+            let browseTab = browseTab(in: app)
             let browseButton = app.buttons["Browse"].firstMatch
             let locations = app.buttons["Locations"].firstMatch
             guard
                 let entry = waitForFilePickerElement([
-                    browseTab, file, folder, local, locations, browseButton,
+                    file, folder, local, browseTab, locations, browseButton,
                 ])
             else {
-                XCTFail("No ready document-picker entry: \(app.debugDescription)")
+                failControl(app, in: app, "No ready document-picker entry")
                 return false
             }
             guard
@@ -138,9 +138,9 @@ import XCTest
             return true
         }
 
-        private func unselectedBrowseTab(in app: XCUIApplication) -> XCUIElement {
+        private func browseTab(in app: XCUIApplication) -> XCUIElement {
             app.tabBars["DOC.browsingModeTabBar"].buttons.matching(
-                NSPredicate(format: "label == %@ AND selected == false", "Browse")
+                NSPredicate(format: "label == %@", "Browse")
             ).firstMatch
         }
 

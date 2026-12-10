@@ -917,3 +917,70 @@ class IosEvidence(unittest.TestCase):
                 RuntimeError, "ios-profile-share-en-sent"
             ):
                 APPLE.validate_ios_attachments(directory, "en")
+
+    def test_failure_attachments_are_compact_and_exported_once(self) -> None:
+        with TemporaryDirectory() as temporary:
+            reports = Path(temporary)
+            bundle = reports / "ios.xcresult"
+            bundle.mkdir()
+            (reports / "tests.json").write_text(
+                json.dumps({"children": [{"result": "Failed"}]})
+            )
+
+            def export(arguments: list[str], log: Path) -> None:
+                output = Path(arguments[arguments.index("--output-path") + 1])
+                output.mkdir()
+                entries = []
+                for name, failed in (
+                    ("failure.png", True),
+                    ("failure.txt", True),
+                    ("manual.png", False),
+                    ("ordinary.png", False),
+                ):
+                    (output / name).write_text(name)
+                    entries.append(
+                        {
+                            "exportedFileName": name,
+                            "isAssociatedWithFailure": failed,
+                            "suggestedHumanReadableName": (
+                                "Screen at control failure.png"
+                                if name == "manual.png"
+                                else name
+                            ),
+                        }
+                    )
+                (output / "manifest.json").write_text(
+                    json.dumps(
+                        [
+                            {
+                                "testIdentifier": "Suite/test",
+                                "attachments": entries,
+                            }
+                        ]
+                    )
+                )
+
+            with patch.object(LOGS, "run", side_effect=export) as exporter:
+                LOGS.export_failure_attachments(reports, bundle)
+                LOGS.export_failure_attachments(reports, bundle)
+            self.assertEqual(exporter.call_count, 1)
+            directory = reports / "attachments" / "failures"
+            self.assertEqual(
+                sorted(path.name for path in directory.iterdir()),
+                ["failure.png", "failure.txt", "manifest.json", "manual.png"],
+            )
+            manifest = json.loads((directory / "manifest.json").read_text())
+            self.assertEqual(manifest[0]["testIdentifier"], "Suite/test")
+            self.assertEqual(len(manifest[0]["attachments"]), 3)
+
+    def test_failure_attachments_skip_a_fully_passed_inventory(self) -> None:
+        with TemporaryDirectory() as temporary:
+            reports = Path(temporary)
+            (reports / "tests.json").write_text(
+                json.dumps({"children": [{"result": "Passed"}]})
+            )
+            with patch.object(LOGS, "run") as exporter:
+                LOGS.export_failure_attachments(
+                    reports, reports / "ios.xcresult"
+                )
+            exporter.assert_not_called()
