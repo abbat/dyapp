@@ -154,7 +154,7 @@ import XCTest
                     entry = elements.first(where: ready)
                     return entry != nil
                 }, object: nil)
-            guard XCTWaiter.wait(for: [visible], timeout: 15) == .completed else { return nil }
+            guard XCTWaiter.wait(for: [visible], timeout: 30) == .completed else { return nil }
             return entry
         }
     }

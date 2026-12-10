@@ -1003,9 +1003,10 @@ A hosted XCTest delivers stale import and removal callbacks after an owner switc
 then reopens the original owner and checks that neither collection changed.
 `ChatsUITests.testSavedStickerFileImportSurvivesRelaunch` selects valid and invalid
 TAR files from the system picker, checks that rejection preserves the saved pack,
-and reopens its sticker after an app relaunch. XCTest selects the file cell and waits
-for the picker to dismiss before checking the import result. The conversations shard runs this
-scenario. Debug uses the app's local Files folder to supply both input files.
+and reopens its sticker after an app relaunch. XCTest waits up to 30 seconds for observable
+system-picker controls, selects the file cell and waits for the picker to dismiss before checking
+the import result. The conversations shard runs this scenario. Debug uses the app's local Files
+folder to supply both input files.
 On an unconfirmed read, import or removal, Retry reloads the collection.
 
 Android `ChatStickerImageTests` checks actual Bitmap alpha/channel conversion, rendered aspect and
