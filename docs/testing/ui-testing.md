@@ -3471,8 +3471,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   <run> apple-ios build/ai/DIR tests.log flaky.log`, which sends HTTP range requests through
   `gh api`; `DIR/names.txt` then lists every member.
   The isolated first-run receive test verifies the entered bootstrap address and waits for a
-  compatible-node result before activating the network. It captures the last ten minutes of
-  simulator fixture logs.
+  compatible-node result before activating the network. Simulator launch recovery shares the
+  main shard's XCTest deadline. The step captures the last ten minutes of simulator fixture logs.
 Legacy Search Hide confirmation and queued captures pair each PNG with measured geometry
 and the effective accessibility-medium Dynamic Type value. When the main iOS suite fails,
 CI attempts to export the legacy Hide screenshots that

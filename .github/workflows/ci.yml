@@ -365,7 +365,7 @@ jobs:
         run: bash tests/scripts/apple-test-in-ci.sh
       - name: first-run receive test
         if: ${{ !cancelled() && matrix.shard == 'main' && steps.apple-test.outcome != 'skipped' }}
-        timeout-minutes: 8
+        # Simulator launch recovery shares the XCTest deadline reserved above.
         env:
           APP_PLATFORM: ios
           DYAPP_IOS_UI_FIXTURES: '1'
