@@ -156,6 +156,7 @@ final class DeviceLinkUITests: XCTestCase {
         if capture {
             let current = app.staticTexts["device-current"]
             XCTAssertTrue(current.waitForExistence(timeout: 10), app.debugDescription)
+            verifyDevicePagerLayout(app)
             reveal(current, in: app, fullyVisible: true, readOnly: true)
             captureEvidence(
                 app, control: back, language: language, state: "settings-devices-revoked")
@@ -164,6 +165,16 @@ final class DeviceLinkUITests: XCTestCase {
         back.tap()
         assertSettingsCollectionCount("settings-devices", count: 1, in: app)
         app.terminate()
+    }
+
+    private func verifyDevicePagerLayout(_ app: XCUIApplication) {
+        let previous = app.buttons["devices-previous"]
+        let next = app.buttons["devices-next"]
+        reveal(next, in: app, fullyVisible: true, readOnly: true)
+        guard previous.exists, next.exists, !previous.frame.isEmpty, !next.frame.isEmpty else {
+            return XCTFail("The Devices page controls are missing")
+        }
+        XCTAssertLessThanOrEqual(previous.frame.maxY, next.frame.minY)
     }
 
     private func captureEvidence(

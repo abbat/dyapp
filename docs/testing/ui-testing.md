@@ -3415,7 +3415,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   identity-removal confirmation and its geometry. The test dismisses it with Keep identity.
   Receipts use the Dynamic Type size reported by the app. The linked-device
   journey adds EN/RU evidence of the device list before and after revocation, using the same
-  Dynamic Type check.
+  Dynamic Type check. At accessibility sizes the iOS collection pager stacks its actions, and
+  the linked-device journey checks their live vertical order in both locales.
   The Main shard also requires EN/RU PIN lock screenshots and geometry at Accessibility Medium.
   The tests wait for the localized lock screen after relaunch with a saved PIN,
   verify the Peer ID is hidden, and measure the title, PIN field, unlock and recovery controls.

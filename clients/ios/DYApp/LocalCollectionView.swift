@@ -9,6 +9,7 @@ struct LocalCollectionView<Item, Row: View>: View {
     let entry: (Item) -> LocalCollectionEntry
     let refresh: (() -> Void)?
     let row: (Item, Int) -> Row
+    @Environment(\.dynamicTypeSize) private var textSize
     @State private var query = ""
     @State private var cursor: LocalCollectionCursor?
 
@@ -37,13 +38,10 @@ struct LocalCollectionView<Item, Row: View>: View {
                         Int(page.number), Int(page.pages))
                 )
                 .accessibilityIdentifier("\(tag)-page")
-                HStack {
-                    Button("settings.collection.previous") { cursor = page.previous }
-                        .disabled(page.previous == nil)
-                        .accessibilityIdentifier("\(tag)-previous")
-                    Button("settings.collection.next") { cursor = page.next }
-                        .disabled(page.next == nil)
-                        .accessibilityIdentifier("\(tag)-next")
+                if textSize.isAccessibilitySize {
+                    VStack(alignment: .leading) { pageButtons(page) }
+                } else {
+                    HStack { pageButtons(page) }
                 }
                 ForEach(Array(page.entries.enumerated()), id: \.element.target) { index, current in
                     if let item = indexed[current.target] {
@@ -64,5 +62,14 @@ struct LocalCollectionView<Item, Row: View>: View {
             set: {
                 query = $0; cursor = nil
             })
+    }
+
+    @ViewBuilder private func pageButtons(_ page: LocalCollectionPage) -> some View {
+        Button("settings.collection.previous") { cursor = page.previous }
+            .disabled(page.previous == nil)
+            .accessibilityIdentifier("\(tag)-previous")
+        Button("settings.collection.next") { cursor = page.next }
+            .disabled(page.next == nil)
+            .accessibilityIdentifier("\(tag)-next")
     }
 }
