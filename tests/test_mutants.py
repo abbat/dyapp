@@ -166,7 +166,7 @@ class Mutants(unittest.TestCase):
             result.stdout + result.stderr,
         )
 
-    def test_cli_rejects_an_incomplete_shard_with_a_successful_baseline(self) -> None:
+    def test_cli_rejects_incomplete_shard_after_baseline(self) -> None:
         build = ROOT / "build"
         build.mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=build) as directory:
