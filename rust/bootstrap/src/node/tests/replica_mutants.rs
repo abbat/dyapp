@@ -831,7 +831,13 @@ async fn failed_media_request_retires_pending_replica_work() {
     replicas.shard_gets.insert(request, (7, 0));
     replicas.media_outgoing.insert(request, peer);
 
-    replicas.media_failure(&mut swarm, &service, peer, request, &OutboundFailure::Timeout);
+    replicas.media_failure(
+        &mut swarm,
+        &service,
+        peer,
+        request,
+        &OutboundFailure::Timeout,
+    );
 
     assert!(!replicas.shard_gets.contains_key(&request));
     assert!(!replicas.media_outgoing.contains_key(&request));
