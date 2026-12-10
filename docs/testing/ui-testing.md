@@ -3108,7 +3108,8 @@ that the viewport, its contents or the target moved. A repeated layout still fai
 iOS bootstrap editor tests wait for keyboard focus and the exact entered address list before
 starting a check. The shared loopback setup waits for the check response and keyboard dismissal. It reveals
 Continue and taps the measured center of the enabled row inside the current viewport, avoiding
-XCTest activation-point resolution for the newly materialized SwiftUI row.
+XCTest activation-point resolution for the newly materialized SwiftUI row. The linked-device revocation
+journey uses the same measured-center activation for Disconnect before awaiting its confirmation dialog.
 The iOS matched-chat fixture waits for the conversation to open before beginning the peer
 presence exchange. The test observes the incoming status before backgrounding and reopening
 the app, then waits for the peer to acknowledge the foreground announcement.

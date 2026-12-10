@@ -142,7 +142,12 @@ final class DeviceLinkUITests: XCTestCase {
         // Recheck the live row after capturing the sheet before tapping the destructive action.
         reveal(disconnect, in: app, fullyVisible: true)
         guard ready(disconnect, stableFrame: true) else { return }
-        disconnect.tap()
+        // XCTest can resolve a newly materialized SwiftUI row to an invalid activation point.
+        let frame = disconnect.frame
+        let origin = app.frame.origin
+        app.coordinate(withNormalizedOffset: .zero).withOffset(
+            CGVector(dx: frame.midX - origin.x, dy: frame.midY - origin.y)
+        ).tap()
         let confirm = app.buttons["device-disconnect-confirm"]
         guard ready(confirm, stableFrame: true) else { return }
         confirm.tap()
