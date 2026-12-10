@@ -72,7 +72,7 @@ struct ProfileProofControls: View {
                 Text("profile.publishing")
                     .accessibilityIdentifier("profile-publish-status")
             }
-            if nextNonce > 0 {
+            if nextNonce > 0 && !proofReady {
                 HStack {
                     Text("profile.proofNonce")
                     Spacer()

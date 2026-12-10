@@ -72,6 +72,7 @@ import XCTest
                 .matching(NSPredicate(format: "label CONTAINS %@", verified)).firstMatch
             reveal(signed, in: app, timeout: 180, fullyVisible: true, readOnly: true)
             guard signed.exists else { return }
+            XCTAssertFalse(app.descendants(matching: .any)["profile-proof-progress"].exists)
             attachProfileState(
                 app, name: "profile-published-\(language)", control: signed, textSize: textSize)
         }

@@ -3424,7 +3424,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   text sizes, including the longer Russian labels.
   The Profile shard exports EN/RU search recovery, draft editor, public preview and signed
   publication and populated profile photos screenshots to `ios-screen-evidence-profile`.
-  Each receipt records current geometry
+  The signed publication test checks that the preparation counter is gone when the verified
+  profile appears. Each receipt records current geometry
   and the Accessibility Medium setting observed by the app.
   The Search shard requires original EN/RU search form and result-row screenshots at
   Accessibility Medium. The employer filter stacks its label and selection at accessibility sizes
