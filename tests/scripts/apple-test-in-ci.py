@@ -7,7 +7,6 @@ import typing
 from contextlib import contextmanager, nullcontext
 import hashlib
 import json
-import math
 import os
 from pathlib import Path
 import re
@@ -20,6 +19,7 @@ import time
 
 from apple_simulator_bundle import (
     install_simulator_app,
+    localized_geometry,
     record_simulator_provenance,
     verify_sticker_fixture_bundle,
 )
@@ -202,30 +202,6 @@ def evidence_file(
     return directory / filename
 
 
-def localized_geometry(receipt: bytes, locale: str) -> bool:
-    suffix = f" locale={locale} actualTextSize=accessibility-medium".encode()
-    match = re.fullmatch(
-        rb"element=\(([^()]+)\) viewport=\(([^()]+)\)" + re.escape(suffix),
-        receipt.rstrip(),
-    )
-    if match is None:
-        return False
-    try:
-        x, y, width, height = map(float, match[1].split(b","))
-        left, top, view_width, view_height = map(float, match[2].split(b","))
-    except ValueError:
-        return False
-    right, bottom = left + view_width, top + view_height
-    coordinates = (x, y, width, height, left, top, right, bottom)
-    return (
-        all(map(math.isfinite, coordinates))
-        and 0 < width
-        and 0 < height
-        and left <= x <= x + width <= right
-        and top <= y <= y + height <= bottom
-    )
-
-
 def export_search_hide_evidence(
     attachments: Path, result_bundle: Path
 ) -> dict[str, str]:
@@ -351,7 +327,9 @@ def export_localized_evidence(
             if not image.startswith(b"\x89PNG\r\n\x1a\n"):
                 raise RuntimeError(f"Invalid PNG attachment: {state}")
             receipt = geometry.read_bytes()
-            if not localized_geometry(receipt, locale):
+            if not localized_geometry(
+                receipt, locale, composer=prefix == "chat-composer-draft"
+            ):
                 raise RuntimeError(f"Invalid geometry receipt: {state}")
             digests[f"{stem}/{png.name}"] = hashlib.sha256(image).hexdigest()
             digests[f"{stem}/{geometry.name}"] = hashlib.sha256(
@@ -992,7 +970,9 @@ def export_partial_ios_evidence(
         retain_ios_diagnostic(
             export_search_hide_evidence, attachments, result_bundle
         )
-        retain_ios_diagnostic(export_profile_evidence, attachments, result_bundle)
+        retain_ios_diagnostic(
+            export_profile_evidence, attachments, result_bundle
+        )
 
 
 def retain_ios_diagnostic(

@@ -358,9 +358,14 @@ class IosEvidence(unittest.TestCase):
                         if scenario == "unmeasured"
                         else "actualTextSize"
                     )
+                    details = (
+                        "input=(0, 0, 10, 20) send=(10, 0, 10, 20) keyboard=(0, 55, 55, 30) "
+                        if state == "chat-composer-draft"
+                        else ""
+                    )
                     (directory / geometry).write_text(
-                        f"element=(0, 0, 20, 20) viewport=(0, 0, 55, 55) "
-                        f"locale={locale} {size}=accessibility-medium"
+                        "element=(0, 0, 20, 20) viewport=(0, 0, 55, 55) "
+                        f"{details}locale={locale} {size}=accessibility-medium"
                     )
                     stem = f"{state}-{language}-geometry"
                     entries.append(

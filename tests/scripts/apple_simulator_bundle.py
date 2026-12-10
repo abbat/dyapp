@@ -2,12 +2,58 @@
 
 import hashlib
 import json
+import math
 import os
 import plistlib
 from pathlib import Path
+import re
 import subprocess
 
 from apple_test_logs import reboot_simulator, run
+
+
+def valid_rect(value: bytes) -> bool:
+    x, y, width, height = map(float, value.split(b","))
+    return (
+        all(map(math.isfinite, (x, y, width, height)))
+        and width > 0
+        and height > 0
+    )
+
+
+def localized_geometry(
+    receipt: bytes, locale: str, *, composer: bool = False
+) -> bool:
+    suffix = f" locale={locale} actualTextSize=accessibility-medium".encode()
+    fields = rb"element=\(([^()]+)\) viewport=\(([^()]+)\)"
+    if composer:
+        fields += (
+            rb" input=\(([^()]+)\) send=\(([^()]+)\) keyboard=\(([^()]+)\)"
+        )
+    match = re.fullmatch(
+        fields + re.escape(suffix),
+        receipt.rstrip(),
+    )
+    if match is None:
+        return False
+    try:
+        x, y, width, height = map(float, match[1].split(b","))
+        left, top, view_width, view_height = map(float, match[2].split(b","))
+        if composer and not all(
+            valid_rect(match[group]) for group in (3, 4, 5)
+        ):
+            return False
+    except ValueError:
+        return False
+    right, bottom = left + view_width, top + view_height
+    coordinates = (x, y, width, height, left, top, right, bottom)
+    return (
+        all(map(math.isfinite, coordinates))
+        and 0 < width
+        and 0 < height
+        and left <= x <= x + width <= right
+        and top <= y <= y + height <= bottom
+    )
 
 
 def record_simulator_provenance(
