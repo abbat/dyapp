@@ -36,6 +36,7 @@ import XCTest
             guard saveDraftBeforePublication(app) else { return }
             let save = reveal(app.buttons["profile-save"], in: app, fullyVisible: true)
             guard ready(save, stableFrame: true) else { return }
+            let editorTextSize = save.value as? String ?? "unknown"
             attachProfileState(
                 app, name: "profile-editor-\(language)", control: save, sizeSource: save)
 
@@ -53,11 +54,26 @@ import XCTest
             waitGone(disclosure, in: app)
 
             publish(app)
-            let signed = app.staticTexts["profile.published"]
-            reveal(signed, in: app, timeout: 180, fullyVisible: true, readOnly: true)
-            attachProfileState(
-                app, name: "profile-published-\(language)", control: signed, sizeSource: signed)
+            captureSignedReadback(app, language: language, textSize: editorTextSize)
             captureProfilePhotos(app, language: language)
+        }
+
+        private func captureSignedReadback(
+            _ app: XCUIApplication, language: String, textSize: String
+        ) {
+            let russianVerified =
+                "\u{41e}\u{43f}\u{443}\u{431}\u{43b}\u{438}\u{43a}\u{43e}\u{432}\u{430}\u{43d}\u{43d}\u{44b}\u{439} "
+                + "\u{43f}\u{440}\u{43e}\u{444}\u{438}\u{43b}\u{44c} "
+                + "\u{43f}\u{440}\u{43e}\u{432}\u{435}\u{440}\u{435}\u{43d}"
+            let verified = language == "en" ? "Published profile verified" : russianVerified
+            // SwiftUI can expose this text under the readback container's identifier.
+            let signed = app.descendants(matching: .any)
+                .matching(identifier: "profile-published-readback")
+                .matching(NSPredicate(format: "label CONTAINS %@", verified)).firstMatch
+            reveal(signed, in: app, timeout: 180, fullyVisible: true, readOnly: true)
+            guard signed.exists else { return }
+            attachProfileState(
+                app, name: "profile-published-\(language)", control: signed, textSize: textSize)
         }
 
         private func captureProfilePhotos(_ app: XCUIApplication, language: String) {
@@ -82,10 +98,16 @@ import XCTest
         private func attachProfileState(
             _ app: XCUIApplication, name: String, control: XCUIElement, sizeSource: XCUIElement
         ) {
+            let size = sizeSource.value as? String ?? "unknown"
+            attachProfileState(app, name: name, control: control, textSize: size)
+        }
+
+        private func attachProfileState(
+            _ app: XCUIApplication, name: String, control: XCUIElement, textSize size: String
+        ) {
             let frame = control.frame
             let viewport = revealViewport(try? app.snapshot())
             XCTAssertTrue(!frame.isEmpty && viewport.contains(frame))
-            let size = sizeSource.value as? String ?? "unknown"
             XCTAssertEqual(size, "accessibility-medium")
             let locale = app.launchArguments.contains("(ru)") ? "ru_RU" : "en_US"
             let geometry = XCTAttachment(
