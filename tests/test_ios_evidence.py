@@ -621,12 +621,14 @@ class IosEvidence(unittest.TestCase):
             patch.object(
                 APPLE, "export_search_hide_evidence", side_effect=OSError
             ) as export,
+            patch.object(APPLE, "export_profile_evidence") as export_profile,
             patch.object(APPLE.sys, "stderr"),
             self.assertRaises(RuntimeError) as caught,
         ):
             APPLE.verify_results_with_evidence(reports, bundle, False, "ios")
         self.assertIs(caught.exception, failure)
         export.assert_called_once_with(reports / "attachments", bundle)
+        export_profile.assert_called_once_with(reports / "attachments", bundle)
 
     def test_failed_settings_inventory_still_exports_captures(self) -> None:
         reports = ROOT / "build"
@@ -761,6 +763,22 @@ class IosEvidence(unittest.TestCase):
                 "simulator",
                 {"search": "digest"},
             )
+
+    def test_profile_export_requires_each_publication_screen(self) -> None:
+        reports = ROOT / "build"
+        bundle = reports / "test.xcresult"
+        with patch.object(APPLE, "export_localized_evidence") as export:
+            APPLE.export_profile_evidence(reports, bundle)
+        export.assert_called_once_with(
+            reports,
+            bundle,
+            "profile",
+            (
+                "ProfileUITests/testPublishedProfileEvidenceInEnglish()",
+                "ProfileUITests/testPublishedProfileEvidenceInRussian()",
+            ),
+            ("profile-editor", "profile-preview", "profile-published"),
+        )
 
     def test_export_rejects_a_different_checkout(self) -> None:
         build = ROOT / "build"
