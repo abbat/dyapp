@@ -694,7 +694,7 @@
   "desktop.profile.ageUnknown": "Age unknown",
   "desktop.profile.cancelled": "Puzzle work stopped. Draft and progress were kept.",
   "desktop.profile.changed": "This profile changed on another device. Review the reloaded draft before publishing again.",
-  "desktop.profile.empty": "No profile fields selected",
+  "desktop.profile.empty": "No details are selected in this draft. To add details, choose Cancel and edit the draft.",
   "desktop.profile.failed": "Could not save the profile draft. Your entries remain in the form. Try again.",
   "desktop.profile.fullDateWarning": "A full birth date reveals more than a partial one.",
   "desktop.profile.interestsHint": "One interest per line, up to 32 interests and 64 characters each. These are public. Saving removes surrounding spaces and uses lowercase. Clear all lines to remove them.",

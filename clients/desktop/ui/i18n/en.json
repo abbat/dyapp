@@ -376,7 +376,7 @@
   "profile.country": "Country",
   "profile.disclosure": "I understand public fields may be copied and stay available after I remove them",
   "profile.draft": "Draft has unpublished changes.",
-  "profile.empty": "No profile fields selected",
+  "profile.empty": "No details are selected in this draft. To add details, choose Cancel and edit the draft.",
   "profile.failed": "Could not save the profile draft. Your entries remain in the form. Try again.",
   "profile.field.career_ambition": "Career ambition",
   "profile.field.drinking": "Drinking",

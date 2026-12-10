@@ -87,6 +87,7 @@ On Desktop, a retryable original-photo download failure names the Download origi
 If the original is gone or cannot be opened, the message suggests using another copy if available.
 Desktop, Android and Apple use the same search empty-state heading and suggest changing a filter.
 The heading describes the verified sample.
+An empty Desktop publication preview points to Cancel and editing the draft to add details.
 When Android or Apple blocks message notifications, name the system setting and the visible Allow
 button that opens the permission prompt or system settings.
 On Apple, a failed identity removal check tells the user that the identity is still on the device
