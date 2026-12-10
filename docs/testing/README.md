@@ -447,7 +447,10 @@ mutants were missed, most of them in `node.rs`, `service.rs` and the client now 
 The check also fails when every mutant of a package is unviable. cargo-mutants builds each package
 alone (`cargo test --package <name> --all-features`), so a crate's `proptest` feature must forward
 the `proptest` feature of each workspace crate whose types it derives `Arbitrary` over. Until
-2026-10-24 `dyapp-profile` did not, so its 76 mutants never ran.
+2026-10-24 `dyapp-profile` did not, so its 76 mutants never ran. The mutation configuration
+excludes four generated returns in the test-directory helper that Rust rejects with E0277 because
+`Path` and `TestDir` have no `Default` implementation. The package check still applies to any other
+mutation in that helper.
 
 **Security invariants.** The weekly check also fails on any missed mutant in the functions listed
 under `[mutants.invariants]` in `tests/scripts/baselines.toml`: identity signing and verification,

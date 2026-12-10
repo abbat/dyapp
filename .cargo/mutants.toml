@@ -4,6 +4,9 @@ test_tool = "nextest"
 # Session methods that need a live node are tested only by rust/bootstrap/tests/protocol, which
 # cargo-mutants does not run for dyapp-client mutants. Review by 2026-12-25: issue #26.
 exclude_re = [
+    # These synthetic returns fail to compile (E0277): neither Path nor TestDir implements Default.
+    '^rust/test-support/src/lib\.rs:\d+:\d+: replace .* with Box::leak\(Box::new\(Default::default\(\)\)\)$',
+    '^rust/test-support/src/lib\.rs:\d+:\d+: replace test_dir .* with Ok\(Default::default\(\)\)$',
     "Session::(finish_link|block|send_message|send_text_to|send_attachment|interact|interact_with|send_body|retry_due|deliver|refill|request_tokens|control|receive|key_packages|publish_key_packages|own_group|own_groups|is_own_group|misplaced|join_own_devices|remove_dropped_devices|stage_commit|change_peer|revoke_tokens|revoke_after_own_block|revoked_or)\\b",
     # Fetches and sends on a live node; the device_link protocol test covers it.
     "replace Session::stage_add\\b",
