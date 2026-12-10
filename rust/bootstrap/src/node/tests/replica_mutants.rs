@@ -793,11 +793,7 @@ async fn pending_read_returns_at_its_exact_shard_threshold_before_deadline() {
         },
     );
     let holder = *sender.local_peer_id();
-    let failed = receiver
-        .behaviour_mut()
-        .media
-        .send_request(&holder, proto::MediaRequest::default());
-    replicas.shard_gets.insert(failed, (0, 1));
+    let failed = queue_test_shard_reply(&mut replicas, &mut receiver, holder);
     let refused = proto::MediaResponse {
         status: i32::from(Status::NotFound),
         data: second.clone(),
@@ -807,11 +803,7 @@ async fn pending_read_returns_at_its_exact_shard_threshold_before_deadline() {
     assert!(!replicas.shard_gets.contains_key(&failed));
     assert_eq!(replicas.media_reads[&0].shards.len(), 1);
 
-    let request = receiver
-        .behaviour_mut()
-        .media
-        .send_request(&holder, proto::MediaRequest::default());
-    replicas.shard_gets.insert(request, (0, 1));
+    let request = queue_test_shard_reply(&mut replicas, &mut receiver, holder);
     let remote = proto::MediaResponse {
         status: i32::from(Status::Ok),
         data: second,
@@ -830,6 +822,19 @@ async fn pending_read_returns_at_its_exact_shard_threshold_before_deadline() {
         service.traffic.charged_bytes() - before,
         (remote_overhead + response.encoded_len() - response.data.len()) as u64
     );
+}
+
+fn queue_test_shard_reply(
+    replicas: &mut Replicas,
+    receiver: &mut Swarm<Behaviour>,
+    holder: PeerId,
+) -> OutboundRequestId {
+    let request = receiver
+        .behaviour_mut()
+        .media
+        .send_request(&holder, proto::MediaRequest::default());
+    replicas.shard_gets.insert(request, (0, 1));
+    request
 }
 
 #[tokio::test]
