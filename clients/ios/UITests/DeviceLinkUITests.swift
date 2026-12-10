@@ -132,17 +132,19 @@ final class DeviceLinkUITests: XCTestCase {
         openSettingsCategory("settings-devices", in: app)
         let other = app.staticTexts["device-other"]
         reveal(other, in: app, readOnly: true)
-        let disconnect = reveal(
-            app.buttons["device-disconnect"], in: app, fullyVisible: true)
-        guard ready(disconnect) else { return }
+        let disconnect = app.buttons["device-disconnect"]
         let back = app.buttons["settings-devices-back"]
         if capture {
+            reveal(disconnect, in: app, fullyVisible: true)
             captureEvidence(
                 app, control: back, language: language, state: "settings-devices-linked")
         }
+        // Recheck the live row after capturing the sheet before tapping the destructive action.
+        reveal(disconnect, in: app, fullyVisible: true)
+        guard ready(disconnect, stableFrame: true) else { return }
         disconnect.tap()
         let confirm = app.buttons["device-disconnect-confirm"]
-        guard ready(confirm) else { return }
+        guard ready(confirm, stableFrame: true) else { return }
         confirm.tap()
         waitGone(other, in: app)
         XCTAssertFalse(app.buttons["device-disconnect"].exists)
