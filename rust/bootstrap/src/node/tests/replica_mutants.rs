@@ -778,10 +778,8 @@ async fn pending_read_returns_at_its_exact_shard_threshold_before_deadline() {
     let (_test_dir, service, mut sender, mut receiver, reply) = Box::pin(media_channel()).await;
     let manifest = stored_manifest(&service, &[0, 1], &[]);
     let media = service.media.as_ref().unwrap();
-    let shards = HashMap::from([
-        (0, media.shard(&manifest.hash, 0).unwrap().unwrap()),
-        (1, media.shard(&manifest.hash, 1).unwrap().unwrap()),
-    ]);
+    let first = media.shard(&manifest.hash, 0).unwrap().unwrap();
+    let second = media.shard(&manifest.hash, 1).unwrap().unwrap();
     let now = service.clock.instant();
     let mut replicas = Replicas::default();
     replicas.media_reads.insert(
@@ -791,9 +789,28 @@ async fn pending_read_returns_at_its_exact_shard_threshold_before_deadline() {
             manifest,
             reply,
             deadline: now + PUT_TIMEOUT,
-            shards,
+            shards: HashMap::from([(0, first)]),
         },
     );
+    let holder = *sender.local_peer_id();
+    let request = receiver
+        .behaviour_mut()
+        .media
+        .send_request(&holder, proto::MediaRequest::default());
+    replicas.shard_gets.insert(request, (0, 1));
+    replicas.media_response_at(
+        &mut receiver,
+        &service,
+        holder,
+        request,
+        proto::MediaResponse {
+            status: i32::from(Status::Ok),
+            data: second,
+            ..Default::default()
+        },
+        now,
+    );
+    assert!(!replicas.shard_gets.contains_key(&request));
 
     let before = service.traffic.charged_bytes();
     replicas.finish_reads(&mut receiver, &service, now);
