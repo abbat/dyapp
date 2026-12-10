@@ -141,7 +141,7 @@ struct LinkedDevicesSection: View {
     @State private var revoking: (key: Data, context: ChatFeed.Context)?
     @State private var confirming = false
     @State private var busy = false
-    @State private var failed = false
+    @State private var failure: LocalizedStringKey?
 
     var body: some View {
         Group {
@@ -170,7 +170,7 @@ struct LinkedDevicesSection: View {
             revoking = nil
             confirming = false
             busy = false
-            failed = false
+            failure = nil
             refresh()
         }
     }
@@ -185,7 +185,7 @@ struct LinkedDevicesSection: View {
                 },
                 refresh: refresh, row: deviceRow)
             if busy { ProgressView().accessibilityIdentifier("devices-loading") }
-            if failed { Text("devices.uncertain").font(.caption) }
+            if let failure { Text(failure).font(.caption) }
         }
         .confirmationDialog("devices.disconnect", isPresented: $confirming) {
             Button("devices.disconnect", role: .destructive, action: revoke)
@@ -245,7 +245,7 @@ extension LinkedDevicesSection {
             if feed.isCurrent(context) {
                 await load(context)
                 guard feed.isCurrent(context) else { return }
-                if case .failure = result { failed = true }
+                if case .failure = result { failure = "devices.uncertain" }
                 busy = false
             }
         }
@@ -254,7 +254,7 @@ extension LinkedDevicesSection {
 
     private func load(_ context: ChatFeed.Context) async {
         guard feed.isCurrent(context) else { return }
-        failed = false
+        failure = nil
         let identity = context.identity
         let result = await IdentityIO.performBlocking {
             Result {
@@ -265,10 +265,10 @@ extension LinkedDevicesSection {
         switch result {
         case let .success(snapshot):
             rows = snapshot.devices
-            failed = snapshot.state != .verified
+            if snapshot.state != .verified { failure = "devices.readFailed" }
 
         case .failure:
-            failed = true
+            failure = "devices.readFailed"
         }
     }
 }

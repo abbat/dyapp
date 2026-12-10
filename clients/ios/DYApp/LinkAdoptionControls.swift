@@ -122,7 +122,7 @@ struct LinkAdoptionControls: View {
     @State private var preview: LinkReviewProfile?
     @State private var saved = false
     @State private var busy = false
-    @State private var failed = false
+    @State private var failure: LocalizedStringKey?
     @State private var needsRefresh = false
     @State private var refused = false
     @State private var opening = UUID()
@@ -184,8 +184,8 @@ struct LinkAdoptionControls: View {
                     #endif
             }
             if busy { ProgressView() }
-            if failed {
-                Text("devices.uncertain").accessibilityIdentifier("link-review-error")
+            if let failure {
+                Text(failure).accessibilityIdentifier("link-review-error")
             }
             Button("search.cancel", action: dismiss)
                 .disabled(busy)
@@ -221,7 +221,7 @@ struct LinkAdoptionControls: View {
         Button {
             choices[field] = source
             preview = nil
-            failed = false
+            failure = nil
         } label: {
             HStack(alignment: .top) {
                 Image(systemName: choices[field] == source ? "largecircle.fill.circle" : "circle")
@@ -251,10 +251,10 @@ struct LinkAdoptionControls: View {
     private func showPreview(_ fields: [LinkReviewField]) {
         do {
             preview = try review.preview(choices: decisions(fields))
-            failed = false
+            failure = nil
         } catch {
             preview = nil
-            failed = true
+            failure = "linkReview.previewFailed"
         }
     }
 
@@ -262,21 +262,25 @@ struct LinkAdoptionControls: View {
         guard preview != nil else { return }
         let submitted = decisions(fields)
         let handle = review
-        perform({ _ = try handle.confirm(choices: submitted) }, success: { saved = true })
+        perform(
+            { _ = try handle.confirm(choices: submitted) }, success: { saved = true },
+            failureKey: "linkReview.saveFailed")
     }
 
     private func resume() {
         let handle = review
-        perform({ _ = try handle.resumeLink() }, success: completed)
+        perform(
+            { _ = try handle.resumeLink() }, success: completed, failureKey: "linkReview.resumeFailed")
     }
 
     private func perform(
-        _ work: @escaping @Sendable () throws -> Void, success: @escaping () -> Void
+        _ work: @escaping @Sendable () throws -> Void, success: @escaping () -> Void,
+        failureKey: LocalizedStringKey
     ) {
         guard !busy else { return }
         let ticket = opening
         busy = true
-        failed = false
+        failure = nil
         Task {
             let result = await IdentityIO.performBlocking { Result { try work() } }
             guard opening == ticket else { return }
@@ -295,7 +299,7 @@ struct LinkAdoptionControls: View {
                     refused = true
 
                 default:
-                    failed = true
+                    failure = failureKey
                 }
             }
         }

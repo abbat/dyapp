@@ -1553,6 +1553,38 @@
         }
       }
     },
+    "devices.approval.prepareFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not prepare the confirmation. No profile data was sent. Choose Continue to try again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось подготовить подтверждение. Данные профиля не отправлены. Нажмите «Продолжить», чтобы попробовать ещё раз."
+          }
+        }
+      }
+    },
+    "devices.approval.sendFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not confirm that the profile was sent. Check the receiving device before trying again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось подтвердить отправку профиля. Проверьте принимающее устройство, прежде чем повторять отправку."
+          }
+        }
+      }
+    },
     "devices.code.bad": {
       "localizations": {
         "en": {
@@ -1633,6 +1665,22 @@
         }
       }
     },
+    "devices.code.photoFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not read a link code from this image. Choose a different QR image or paste the code."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось прочитать код привязки на этом изображении. Выберите другое изображение QR-кода или вставьте код."
+          }
+        }
+      }
+    },
     "devices.confirm.action": {
       "localizations": {
         "en": {
@@ -1677,6 +1725,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Отключить…"
+          }
+        }
+      }
+    },
+    "devices.readFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not verify the device list. Choose Refresh devices to check again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось проверить список устройств. Нажмите «Обновить список устройств», чтобы проверить его ещё раз."
           }
         }
       }
@@ -2273,6 +2337,22 @@
         }
       }
     },
+    "link.receive.checkFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not check the transfer. Choose Check for transfer to try again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось проверить получение профиля. Нажмите «Проверить получение профиля», чтобы попробовать ещё раз."
+          }
+        }
+      }
+    },
     "link.receive.intro": {
       "localizations": {
         "en": {
@@ -2305,6 +2385,22 @@
         }
       }
     },
+    "link.receive.resultFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not confirm the linked profile. Check the current account and device list before creating a new code."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось подтвердить получение профиля. Проверьте текущий аккаунт и список устройств, прежде чем создавать новый код."
+          }
+        }
+      }
+    },
     "link.receive.review": {
       "localizations": {
         "en": {
@@ -2321,6 +2417,22 @@
         }
       }
     },
+    "link.receive.reviewFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not open the profile comparison. Choose Review stored profiles to try again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось открыть сравнение профилей. Нажмите «Проверить сохранённые профили», чтобы попробовать ещё раз."
+          }
+        }
+      }
+    },
     "link.receive.start": {
       "localizations": {
         "en": {
@@ -2333,6 +2445,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Создать код привязки"
+          }
+        }
+      }
+    },
+    "link.receive.startFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not create a link code. Choose Create link code to try again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось создать код привязки. Нажмите «Создать код привязки», чтобы попробовать ещё раз."
           }
         }
       }
@@ -2769,6 +2897,22 @@
         }
       }
     },
+    "linkReview.previewFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not preview the chosen values. Check your choices and preview them again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось показать выбранные значения. Проверьте свой выбор и откройте предпросмотр ещё раз."
+          }
+        }
+      }
+    },
     "linkReview.previewTitle": {
       "localizations": {
         "en": {
@@ -2833,6 +2977,22 @@
         }
       }
     },
+    "linkReview.resumeFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not confirm that device setup finished. Check the device list before trying again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось подтвердить завершение настройки устройства. Проверьте список устройств, прежде чем повторять настройку."
+          }
+        }
+      }
+    },
     "linkReview.save": {
       "localizations": {
         "en": {
@@ -2845,6 +3005,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сохранить выбранные поля"
+          }
+        }
+      }
+    },
+    "linkReview.saveFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not confirm that the chosen fields were saved. Review your choices before saving again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось подтвердить сохранение выбранных полей. Проверьте свой выбор, прежде чем сохранять ещё раз."
           }
         }
       }

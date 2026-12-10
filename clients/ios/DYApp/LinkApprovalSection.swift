@@ -84,7 +84,7 @@ struct LinkApprovalSection: View {
     @State private var scanning = false
     @State private var busy = false
     @State private var confirming = false
-    @State private var failed = false
+    @State private var failure: LocalizedStringKey?
     @State private var codeError: String?
     @State private var approved = false
     @State private var pending: Approval?
@@ -115,7 +115,7 @@ struct LinkApprovalSection: View {
                     .font(.caption)
                     .accessibilityIdentifier("link-owner-code-error")
             }
-            if failed { Text("devices.uncertain").font(.caption) }
+            if let failure { Text(failure).font(.caption) }
             if approved { Image(systemName: "checkmark").accessibilityLabel(Text("devices.title")) }
         }
         .sheet(isPresented: $picking) {
@@ -143,7 +143,7 @@ struct LinkApprovalSection: View {
                 } unavailable: {
                     guard scanning, let context, feed.isCurrent(context) else { return }
                     scanning = false
-                    failed = true
+                    failure = "safety.camera.unavailable"
                 }
             }
         }
@@ -169,7 +169,7 @@ struct LinkApprovalSection: View {
             scanning = false
             confirming = false
             code = ""
-            failed = false
+            failure = nil
             approved = false
         }
     }
@@ -192,26 +192,26 @@ struct LinkApprovalSection: View {
         guard !busy, let context = feed.context else { return }
         let ticket = opening
         busy = true
-        failed = false
+        failure = nil
         Task {
             let granted = await AVCaptureDevice.requestAccess(for: .video)
             busy = false
             guard opening == ticket, feed.isCurrent(context) else { return }
             scanning = granted
-            failed = !granted
+            failure = granted ? nil : "safety.camera.unavailable"
         }
     }
 
     private func scan(_ data: Data, context: ChatFeed.Context) {
         let ticket = opening
         busy = true
-        failed = false
+        failure = nil
         approved = false
         Task {
             let scanned = await IdentityIO.performBlocking { Self.linkCode(in: data) }
             busy = false
             guard opening == ticket, feed.isCurrent(context) else { return }
-            if let scanned { code = scanned } else { failed = true }
+            if let scanned { code = scanned } else { failure = "devices.code.photoFailed" }
         }
     }
 
@@ -219,7 +219,7 @@ struct LinkApprovalSection: View {
         guard !busy, let context = feed.context else { return }
         let input = code
         let ticket = opening
-        failed = false
+        failure = nil
         approved = false
         switch deviceLinkCodeStatus(text: input) {
         case .malformed:
@@ -254,7 +254,7 @@ struct LinkApprovalSection: View {
                 confirming = true
 
             case .failure:
-                failed = true
+                failure = "devices.approval.prepareFailed"
             }
         }
     }
@@ -273,7 +273,7 @@ struct LinkApprovalSection: View {
                 approved = true
                 code = ""
             } else {
-                failed = true
+                failure = "devices.approval.sendFailed"
             }
         }
     }

@@ -73,7 +73,10 @@ For mobile chat actions, name the failed action and where to retry when that dep
 If the chat cannot open, suggest going back and reopening it from the previous screen.
 Name the affected collection. A failed save or removal refers to saved profiles.
 Android’s blocked-people list shows the localized revocation result and keeps raw revocation details
-behind the Details button.
+behind the Details button. On Apple, an unverified device list points to Refresh devices. A
+failed disconnect request retains its own warning about changes that may already have taken effect.
+Apple device linking names the failed step. In an unconfirmed send or installation, the message
+points to checking the existing result before trying again.
 Only promise that data was kept when every caller can establish that outcome.
 When an Apple network check connects to none of the addresses, the message points back to the
 addresses and confirms the active connection is unchanged. When Android has no active network,

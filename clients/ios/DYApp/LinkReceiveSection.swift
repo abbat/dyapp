@@ -22,7 +22,7 @@ struct LinkReceiveSection: View {
     @State private var invitation: Invitation?
     @State private var opening = UUID()
     @State private var busy = false
-    @State private var failed = false
+    @State private var failure: LocalizedStringKey?
     @State private var expired = false
     @State private var destination: IdentityUpdate?
     @State private var review: Comparison?
@@ -39,7 +39,7 @@ struct LinkReceiveSection: View {
                     invitation = nil
                     destination = nil
                     review = nil
-                    failed = false
+                    failure = nil
                     expired = false
                 }
                 .onDisappear {
@@ -69,7 +69,7 @@ struct LinkReceiveSection: View {
                 Button("search.cancel") {
                     if invitation.receiver.cancel() == .cancelled {
                         self.invitation = nil
-                        failed = false
+                        failure = nil
                         expired = false
                     }
                 }
@@ -83,8 +83,8 @@ struct LinkReceiveSection: View {
             if busy { ProgressView() }
             if expired {
                 Text("devices.code.expired").font(.caption)
-            } else if failed {
-                Text("devices.uncertain").font(.caption)
+            } else if let failure {
+                Text(failure).font(.caption)
             }
         }
     }
@@ -144,7 +144,7 @@ struct LinkReceiveSection: View {
         else { return }
         let ticket = opening
         busy = true
-        failed = false
+        failure = nil
         Task {
             let result = await IdentityIO.performBlocking {
                 Result { try RustBridge.prepareLinkReview(for: candidate.location, peerId: peerId) }
@@ -157,7 +157,7 @@ struct LinkReceiveSection: View {
                 review = Comparison(handle: prepared, snapshot: prepared.snapshot())
 
             case .failure:
-                failed = true
+                failure = "link.receive.reviewFailed"
             }
         }
     }
@@ -200,7 +200,7 @@ struct LinkReceiveSection: View {
         let wizard = wizard
         expired = false
         busy = true
-        failed = false
+        failure = nil
         Task {
             let result = await IdentityIO.performBlocking {
                 Result {
@@ -232,11 +232,13 @@ struct LinkReceiveSection: View {
                         }
                         guard opening == ticket, feed.isCurrent(context) else { return }
                         busy = false
-                        if invitation?.code == value.code { failed = !approved }
+                        if invitation?.code == value.code, !approved {
+                            failure = "link.receive.checkFailed"
+                        }
                     }
                 #endif
             } else {
-                failed = true
+                failure = "link.receive.startFailed"
             }
         }
     }
@@ -245,7 +247,7 @@ struct LinkReceiveSection: View {
         guard !busy, feed.isCurrent(value.context) else { return }
         let ticket = opening
         busy = true
-        failed = false
+        failure = nil
         Task {
             let (result, phase, update) = await IdentityIO.performBlocking {
                 let result = Result { try value.receiver.poll() }
@@ -260,7 +262,7 @@ struct LinkReceiveSection: View {
                 if let update {
                     destination = update
                 } else {
-                    failed = true
+                    failure = "link.receive.resultFailed"
                 }
             } else if feed.isCurrent(value.context), invitation != nil {
                 expired = deviceLinkCodeStatus(text: value.code) == .expired
@@ -268,14 +270,13 @@ struct LinkReceiveSection: View {
                 case .waiting where expired:
                     _ = value.receiver.cancel()
                     invitation = nil
-                    failed = true
 
                 case .waiting, .receiving, .installing:
-                    if case .failure = result { failed = true }
+                    if case .failure = result { failure = "link.receive.checkFailed" }
 
                 case .cancelled, .completed, .failed, .interrupted, .invalidated:
                     invitation = nil
-                    failed = true
+                    failure = "link.receive.resultFailed"
                 }
             }
         }
