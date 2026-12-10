@@ -783,7 +783,12 @@ class IosEvidence(unittest.TestCase):
                 "ProfileUITests/testPublishedProfileEvidenceInEnglish()",
                 "ProfileUITests/testPublishedProfileEvidenceInRussian()",
             ),
-            ("profile-editor", "profile-preview", "profile-published"),
+            (
+                "profile-editor",
+                "profile-preview",
+                "profile-published",
+                "profile-photos",
+            ),
         )
 
     def test_export_rejects_a_different_checkout(self) -> None:

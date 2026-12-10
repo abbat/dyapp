@@ -3402,7 +3402,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   The linked-profile comparison allows the preview and save labels to wrap at accessibility
   text sizes, including the longer Russian labels.
   The Profile shard exports EN/RU search recovery, draft editor, public preview and signed
-  publication screenshots to `ios-screen-evidence-profile`. Each receipt records current geometry
+  publication and populated profile photos screenshots to `ios-screen-evidence-profile`.
+  Each receipt records current geometry
   and the Accessibility Medium setting observed by the app.
   The Search shard requires original EN/RU search form and result-row screenshots at
   Accessibility Medium. It records current geometry, source and binary hashes in

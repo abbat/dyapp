@@ -193,6 +193,7 @@ struct ProfilePhotosSection: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(text("profile.photoLabel", index + 1, rows.hashes.count))
             .accessibilityIdentifier("profile-photo-\(index)")
+            .modifier(ProfileTextSizeEvidence())
             if index == 0 { Text("profile.photoMain").font(.caption) }
             HStack {
                 control(

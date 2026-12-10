@@ -222,6 +222,7 @@ def export_search_hide_evidence(
 def export_profile_evidence(
     attachments: Path, result_bundle: Path
 ) -> dict[str, str]:
+    draft = ("profile-editor", "profile-preview")
     return export_localized_evidence(
         attachments,
         result_bundle,
@@ -230,7 +231,7 @@ def export_profile_evidence(
             "ProfileUITests/testPublishedProfileEvidenceInEnglish()",
             "ProfileUITests/testPublishedProfileEvidenceInRussian()",
         ),
-        ("profile-editor", "profile-preview", "profile-published"),
+        (*draft, "profile-published", "profile-photos"),
     )
 
 

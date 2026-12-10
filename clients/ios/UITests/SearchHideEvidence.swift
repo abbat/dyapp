@@ -20,7 +20,8 @@ import XCTest
             app.terminate()
             app.launchArguments =
                 base + [
-                    "--ui-test-profile-evidence", "-AppleLanguages", "(\(language))",
+                    "--ui-test-profile-evidence", "--ui-test-pick-photo",
+                    "-AppleLanguages", "(\(language))",
                     "-AppleLocale",
                     locale, "-UIPreferredContentSizeCategoryName",
                     "UICTContentSizeCategoryAccessibilityM",
@@ -56,6 +57,17 @@ import XCTest
             reveal(signed, in: app, timeout: 180, fullyVisible: true, readOnly: true)
             attachProfileState(
                 app, name: "profile-published-\(language)", control: signed, sizeSource: signed)
+            captureProfilePhotos(app, language: language)
+        }
+
+        private func captureProfilePhotos(_ app: XCUIApplication, language: String) {
+            let add = reveal(app.buttons["profile-photo-add"], in: app, above: true)
+            guard ready(add) else { return }
+            add.tap()
+            let photo = app.descendants(matching: .any)["profile-photo-0"]
+            reveal(photo, in: app, above: true, fullyVisible: true, readOnly: true)
+            attachProfileState(
+                app, name: "profile-photos-\(language)", control: photo, sizeSource: photo)
         }
 
         func attachSearchHideState(
