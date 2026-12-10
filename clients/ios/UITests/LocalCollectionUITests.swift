@@ -144,24 +144,10 @@ func connectLoopbackEditor(_ app: XCUIApplication) {
         XCTFail("Bootstrap keyboard did not dismiss: \(app.debugDescription)")
         return
     }
-    tapNetworkContinue(in: app)
-}
-
-@MainActor
-private func tapNetworkContinue(in app: XCUIApplication) {
-    // XCTest can reject SwiftUI's activation point for a newly materialized form row.
     let next = app.buttons["network-continue"]
     reveal(next, in: app, fullyVisible: true, readOnly: true)
-    guard next.exists, next.isEnabled, let frame = (try? next.snapshot())?.frame,
-        revealFits(frame, in: revealViewport(try? app.snapshot()))
-    else {
-        XCTFail("Bootstrap Continue did not expose an enabled row: \(app.debugDescription)")
-        return
-    }
-    let origin = app.frame.origin
-    app.coordinate(withNormalizedOffset: .zero).withOffset(
-        CGVector(dx: frame.midX - origin.x, dy: frame.midY - origin.y)
-    ).tap()
+    guard tapVisibleControl(next, in: app) else { return }
+    waitGone(next, in: app)
 }
 
 private func noCompatibleNodeMessage(language: String) -> String {

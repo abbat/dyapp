@@ -3107,8 +3107,8 @@ The form reveal helper starts a fresh deadline after XCUITest completes a drag a
 that the viewport, its contents or the target moved. A repeated layout still fails the reveal.
 iOS bootstrap editor tests wait for keyboard focus and the exact entered address list before
 starting a check. The shared loopback setup waits for the check response and keyboard dismissal. It reveals
-Continue and taps the measured center of the enabled row inside the current viewport, avoiding
-XCTest activation-point resolution for the newly materialized SwiftUI row. The linked-device revocation
+Continue, waits for an enabled row with a stable frame inside the current viewport, taps its
+measured center, and waits for Continue to disappear. The linked-device revocation
 journey uses the same measured-center activation for Disconnect before awaiting its confirmation dialog.
 Photo forwarding activates the photo menu by its measured center and selects Forward from the already-open
 menu. Profile setup and place preview use the same measured tap, then wait for the connection screen
