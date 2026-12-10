@@ -77,7 +77,7 @@ jobs:
         run: |
           reports=()
           for ((shard = 0; shard < 64; shard++)); do
-            report="build/mutants/mutants-$shard/outcomes.json"
+            report="build/mutants/mutants-$shard/mutants.out/outcomes.json"
             if [[ ! -s "$report" ]]; then
               echo "::error::Missing mutation outcomes for shard $shard: $report"
               exit 1
