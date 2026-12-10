@@ -783,6 +783,7 @@
   "view.like.pending": "Saved on this computer. It goes out when a node answers.",
   "view.like.unpublished": "Publish your profile first, so the other person sees who likes them.",
   "view.liked": "Liked",
+  "view.loadFailed": "Could not load this profile. Try opening it again.",
   "view.match": "You like each other.",
   "view.message": "Message",
   "view.pass": "Pass",

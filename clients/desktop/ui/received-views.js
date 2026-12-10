@@ -77,7 +77,7 @@ const row = (entry, page, original) => {
         controller.viewsReturned = returnToViews(owner, entry.target);
       });
     } catch {
-      if (current(opening)) status.textContent = strings['favorites.openFailed'];
+      if (current(opening)) status.textContent = strings['view.loadFailed'];
     } finally {
       if (current(opening)) button.disabled = false;
     }

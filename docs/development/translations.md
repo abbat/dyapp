@@ -71,7 +71,8 @@ Use a separate key when recovery differs. The Apple photo-download preference re
 of the saved choice, while the profile editor lets the person repeat a photo edit.
 For mobile chat actions, name the failed action and where to retry when that depends on a menu.
 If the chat cannot open, suggest going back and reopening it from the previous screen.
-Name the affected collection. A failed save or removal refers to saved profiles.
+Name the affected collection. A failed save or removal refers to saved profiles. A failed opening
+from Desktop’s received views offers reopening that profile from its row.
 Android’s blocked-people list shows the localized revocation result and keeps raw revocation details
 behind the Details button. On Apple, an unverified device list points to Refresh devices. A
 failed disconnect request retains its own warning about changes that may already have taken effect.

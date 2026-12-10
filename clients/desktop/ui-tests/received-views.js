@@ -26,11 +26,11 @@
       next: cursor,
     };
     let read = () => Promise.resolve(reply);
+    let loadProfile = (peerId) => Promise.resolve({ peerId, draft: { attributes: {} } });
     const call = (command, args) => {
       calls.push([command, args]);
       if (command === 'received_profile_views') return read();
-      if (command === 'shared_profile')
-        return Promise.resolve({ peerId: args.peerId, draft: { attributes: {} } });
+      if (command === 'shared_profile') return loadProfile(args.peerId);
       if (command === 'prepare_profile_view') return Promise.resolve('received-opening');
       if (command === 'peer_likes')
         return Promise.resolve({ ours: false, matched: false, passed: false });
@@ -45,6 +45,9 @@
       call,
       setRead: (value) => {
         read = value;
+      },
+      setLoadProfile: (value) => {
+        loadProfile = value;
       },
     };
   };
@@ -74,6 +77,7 @@
       test.calls.at(-1)[1].query === 'exact-target-query' && test.calls.at(-1)[1].cursor === null,
       'search did not reset the core cursor',
     );
+    await checkFailedOpening(test);
     test.setRead(() => Promise.reject(new Error('controlled read failure')));
     byId('received-views-refresh').click();
     await appApi.receivedViews.viewsShown;
@@ -99,6 +103,17 @@
     byId('received-views-refresh').click();
     await appApi.receivedViews.viewsShown;
     check(!byId('received-views-rows').children.length, 'explicit empty retry retained stale rows');
+  };
+  const checkFailedOpening = async (test) => {
+    test.setLoadProfile(() => Promise.reject(new Error('controlled profile failure')));
+    const row = byId('received-views-rows').querySelector('button');
+    row.click();
+    await appApi.receivedViews.viewOpened;
+    check(
+      !row.disabled &&
+        byId('received-views-status').textContent === appApi.strings['view.loadFailed'],
+      'failed opening must offer retry from the received-view row',
+    );
   };
   const checkReceivedViewOpening = async (afterReturn = async () => {}, nativeKeys = false) => {
     await openArea('settings', 'views');
