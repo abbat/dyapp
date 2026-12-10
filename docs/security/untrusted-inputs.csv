@@ -238,7 +238,7 @@ tauri,clients/desktop/main.rs#search_recovery::prepare_search_recovery,allow-lis
 tauri,clients/desktop/main.rs#search_recovery::retry_search_recovery,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#select_identity,test,rust/client/src/identity_slots/tests/create.rs#selection_reopens_the_named_identity_and_rejects_missing_or_incomplete_slots
 tauri,clients/desktop/main.rs#send_search_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#set_tray,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#set_tray,test,clients/desktop/tray.rs#tray_labels_are_bounded_by_utf8_bytes
 tauri,clients/desktop/main.rs#solve_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#stickers::chat::chat_sticker_frame,test,clients/desktop/stickers/chat/tests.rs#message_selection_projects_the_full_native_key
 tauri,clients/desktop/main.rs#stickers::import_sticker_pack,test,clients/desktop/stickers.rs#invalid_import_does_not_create_local_state_and_owner_is_checked

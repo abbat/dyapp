@@ -742,15 +742,17 @@ fn ui_test_denied() -> bool {
     true
 }
 
-/// Settings → Window: the tray icon and close-to-tray, stored when `prefs` is given; `labels` are
-/// Open and Quit in the UI language. Async: building the icon must not hold the main thread.
+/// Settings → Window: the tray icon and close-to-tray, stored when `prefs` is given.
+/// The localized labels cover menu actions and notifications.
 #[tauri::command]
 async fn set_tray(
     app: tauri::AppHandle,
     prefs: Option<tray::Prefs>,
     labels: [String; 4],
-) -> tray::State {
-    tray::set(&app, config_dir(&app).ok().as_deref(), prefs, labels)
+) -> Result<tray::State, &'static str> {
+    tray::validate_labels(&labels)?;
+    let config = config_dir(&app).ok();
+    Ok(tray::set(&app, config.as_deref(), prefs, labels))
 }
 const GENERATED_COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::generate_handler![
     identity_state,

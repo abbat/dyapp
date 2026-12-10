@@ -185,6 +185,16 @@ fn build(app: &AppHandle, open: &str, quit: &str) -> tauri::Result<()> {
     builder.build(app).map(drop)
 }
 
+const MAX_LABEL_BYTES: usize = 256;
+
+/// Reject oversized menu and notice labels before updating tray preferences or native UI.
+pub(crate) fn validate_labels(labels: &[String; 4]) -> Result<(), &'static str> {
+    if labels.iter().any(|label| label.len() > MAX_LABEL_BYTES) {
+        return Err("Tray label is too long");
+    }
+    Ok(())
+}
+
 /// Open, fixed notice and Sticker labels, once the page has given them.
 #[expect(unreachable_pub, reason = "Retained module API visibility")]
 pub fn notice_labels(app: &AppHandle) -> Option<(String, String, String)> {
@@ -358,4 +368,26 @@ pub fn one_instance() -> tauri::plugin::TauriPlugin<tauri::Wry> {
 #[expect(unreachable_pub, reason = "Retained module API visibility")]
 pub fn watch(app: AppHandle) {
     available(&app, true);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{validate_labels, MAX_LABEL_BYTES};
+
+    #[test]
+    fn tray_labels_are_bounded_by_utf8_bytes() {
+        let labels = [
+            "Open".into(),
+            "Quit".into(),
+            "New message".into(),
+            "Ж".repeat(MAX_LABEL_BYTES / 2),
+        ];
+        assert!(validate_labels(&labels).is_ok());
+        for index in 0..labels.len() {
+            let mut oversized = labels.clone();
+            oversized[index] = "Ж".repeat(MAX_LABEL_BYTES / 2);
+            oversized[index].push('x');
+            assert!(validate_labels(&oversized).is_err());
+        }
+    }
 }
