@@ -3113,7 +3113,9 @@ journey uses the same measured-center activation for Disconnect before awaiting 
 Photo forwarding activates the photo menu by its measured center and selects Forward from the already-open
 menu. Profile setup and place preview use the same measured tap, then wait for the connection screen
 to close or for the saved preview rows to appear. The publication restart test waits for the draft save
-to complete before granting consent. The one-line interest fixture clears through native keyboard
+to complete before granting consent. After relaunch, the profile opener waits for either the restored editor
+or the ready start link instead of assuming that identity and network loading have already completed.
+The one-line interest fixture clears through native keyboard
 deletion and asserts the resulting field value before saving.
 The iOS matched-chat fixture waits for the conversation to open before beginning the peer
 presence exchange. The test observes the incoming status before backgrounding and reopening

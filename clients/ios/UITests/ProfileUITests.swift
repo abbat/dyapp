@@ -432,15 +432,17 @@ extension ProfileUITests {
     }
 
     func openProfile(_ app: XCUIApplication) {
-        // The form creates rows lazily: the save button is off screen, the first field is not.
-        if app.descendants(matching: .any)["profile-field-gender"].waitForExistence(timeout: 5) {
-            return
-        }
+        // Relaunch starts with identity/network loading; either the editor or its start link can win.
+        let field = app.descendants(matching: .any)["profile-field-gender"]
         let link = app.buttons["profile-edit"]
-        XCTAssertTrue(link.waitForExistence(timeout: 10), app.debugDescription)
+        let available = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in field.exists || link.exists }, object: nil)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [available], timeout: 30), .completed, app.debugDescription)
+        if field.exists { return }
+        guard ready(link) else { return }
         link.tap()
-        XCTAssertTrue(
-            app.descendants(matching: .any)["profile-field-gender"].waitForExistence(timeout: 10))
+        XCTAssertTrue(field.waitForExistence(timeout: 30), app.debugDescription)
     }
 
     // Every launch starts with the app lock skipped, so the start screen renders.
