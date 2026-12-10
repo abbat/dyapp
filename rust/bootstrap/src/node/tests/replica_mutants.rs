@@ -26,6 +26,39 @@ async fn newer_profile_write_preserves_the_media_holder_count() {
     assert_eq!(replicas.media_holders, (2, 1));
 }
 
+#[tokio::test]
+async fn first_mailbox_watch_schedules_repair_for_every_replica() {
+    let clock = crate::clock::Manual::new();
+    let (_test_dir, service) = service_with_clock(clock.clock());
+    let mut swarm = dyapp_p2p_net::build_swarm(Keypair::generate_ed25519(), Mode::Auto).unwrap();
+    let owner = dyapp_identity::Identity::from_secret(&[3; 32]);
+    let fetch = proto::Fetch {
+        watch: true,
+        ..Default::default()
+    };
+    let record = owner.sign(dyapp_identity::Domain::MailboxFetch, fetch.encode_to_vec());
+    let mailbox = dyapp_identity::key_hash(&owner.public_key()).to_vec();
+    let mut watchers = Watchers::default();
+    let mut replicas = Replicas::default();
+    let connection = (PeerId::random(), ConnectionId::new_unchecked(1));
+
+    after_mailbox(
+        &mut swarm,
+        &service,
+        &mut watchers,
+        &mut replicas,
+        connection,
+        Some(mailbox_request::Request::Fetch(record)),
+    );
+
+    assert_eq!(watchers[&mailbox], [connection]);
+    assert_eq!(replicas.lookups.len(), usize::from(REPLICAS));
+    assert!(replicas
+        .lookups
+        .values()
+        .all(|lookup| matches!(lookup, Lookup::Repair(target) if target == &mailbox)));
+}
+
 fn service() -> (dyapp_test_support::TestDir, Service) {
     service_with_clock(crate::clock::Clock::system())
 }
