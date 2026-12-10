@@ -426,6 +426,7 @@
     "apple.profile.noPublicFields": {"arguments": {}, "bindings": {"apple": {"profile.noPublicFields": {}}}, "context": "Platform wording/context: apple:profile.noPublicFields"},
     "apple.profile.noSavedDraft": {"arguments": {}, "bindings": {"apple": {"profile.noSavedDraft": {}}}, "context": "Platform wording/context: apple:profile.noSavedDraft"},
     "apple.profile.preview": {"arguments": {}, "bindings": {"apple": {"profile.preview": {}}}, "context": "Platform wording/context: apple:profile.preview"},
+    "apple.profile.preview.title": {"arguments": {}, "bindings": {"apple": {"profile.previewTitle": {}}}, "context": "Short navigation title for the public profile preview"},
     "apple.profile.proofNonce": {"arguments": {}, "bindings": {"apple": {"profile.proofNonce": {}}}, "context": "Platform wording/context: apple:profile.proofNonce"},
     "apple.profile.proofReady": {"arguments": {}, "bindings": {"apple": {"profile.proofReady": {}}}, "context": "Platform wording/context: apple:profile.proofReady"},
     "apple.profile.proofWorking": {"arguments": {}, "bindings": {"apple": {"profile.proofWorking": {}}}, "context": "Platform wording/context: apple:profile.proofWorking"},

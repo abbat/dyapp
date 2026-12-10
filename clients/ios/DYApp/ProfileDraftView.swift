@@ -59,6 +59,7 @@ struct ProfilePublicPreview {
 
 /// A local draft editor. The shared Rust core supplies every numeric choice.
 struct ProfileDraftView: View {
+    @Environment(\.sizeCategory) private var sizeCategory
     let candidate: IdentityCandidate
     let peerId: String
     var resumedPublication: PublishedProfileSnapshot?
@@ -125,24 +126,7 @@ struct ProfileDraftView: View {
             ) {
                 invalidateConsent()
             }.id(editorIdentity)
-            ForEach(profileScales(), id: \.field) { scale in
-                // An interpolated key would look up "profile.field.%@"; concatenate instead.
-                Picker(
-                    LocalizedStringKey("profile.field." + scale.key),
-                    selection: Binding(
-                        get: { values[scale.key] ?? 0 },
-                        set: { values[scale.key] = $0 }
-                    )
-                ) {
-                    Text("profile.unset").tag(UInt32(0))
-                    ForEach(scale.choices, id: \.code) { choice in
-                        Text(LocalizedStringKey("profile.value." + scale.key + "." + choice.key))
-                            .tag(choice.code)
-                    }
-                }
-                .disabled(isLoading || readFailed || isSaving || isSolving)
-                .accessibilityIdentifier("profile-field-" + scale.key)
-            }
+            ForEach(profileScales(), id: \.field) { scale in scaleField(scale) }
             ProfileExtraFields(
                 inputs: $extras, disabled: isLoading || readFailed || isSaving || isSolving)
             PlacePicker(
@@ -476,4 +460,29 @@ extension ProfileDraftView {
             }
         #endif
     }
+
+    @ViewBuilder private func scaleField(_ scale: ProfileScale) -> some View {
+        let label = LocalizedStringKey("profile.field." + scale.key)
+        let picker = Picker(
+            label,
+            selection: Binding(get: { values[scale.key] ?? 0 }, set: { values[scale.key] = $0 })
+        ) {
+            Text("profile.unset").tag(UInt32(0))
+            ForEach(scale.choices, id: \.code) { choice in
+                Text(LocalizedStringKey("profile.value." + scale.key + "." + choice.key))
+                    .tag(choice.code)
+            }
+        }
+        .disabled(isLoading || readFailed || isSaving || isSolving)
+        .accessibilityIdentifier("profile-field-" + scale.key)
+        if sizeCategory.isAccessibilityCategory {
+            VStack(alignment: .leading) {
+                Text(label).accessibilityHidden(true)
+                picker.pickerStyle(.menu).labelsHidden().accessibilityLabel(Text(label))
+            }
+        } else {
+            picker
+        }
+    }
+
 }

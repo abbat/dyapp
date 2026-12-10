@@ -419,6 +419,7 @@
   "apple.profile.noPublicFields": "Для публикации не выбрано ни одного поля профиля.",
   "apple.profile.noSavedDraft": "Сохраните черновик для предпросмотра.",
   "apple.profile.preview": "Предпросмотр публичного профиля",
+  "apple.profile.preview.title": "Предпросмотр профиля",
   "apple.profile.proofNonce": "Ход подготовки",
   "apple.profile.proofReady": "Подготовка завершена.",
   "apple.profile.proofWorking": "Подготовка подтверждения профиля…",

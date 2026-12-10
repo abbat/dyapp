@@ -419,6 +419,7 @@
   "apple.profile.noPublicFields": "No profile fields are selected for publication.",
   "apple.profile.noSavedDraft": "Save a draft to preview it.",
   "apple.profile.preview": "Preview public profile",
+  "apple.profile.preview.title": "Profile preview",
   "apple.profile.proofNonce": "Preparation progress",
   "apple.profile.proofReady": "Preparation complete.",
   "apple.profile.proofWorking": "Preparing profile proof…",

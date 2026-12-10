@@ -94,7 +94,7 @@ struct ProfilePreviewView: View {
                 Text("profile.noSavedDraft")
             }
         }
-        .navigationTitle("profile.preview")
+        .navigationTitle("profile.previewTitle")
         .task(id: candidate.location.marker + ":" + peerId) { await load() }
     }
 

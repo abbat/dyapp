@@ -5937,6 +5937,22 @@
         }
       }
     },
+    "profile.previewTitle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile preview"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предпросмотр профиля"
+          }
+        }
+      }
+    },
     "profile.proofCancelled": {
       "localizations": {
         "en": {

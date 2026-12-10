@@ -682,6 +682,10 @@ Accessibility Medium and attach the original policy screenshot and geometry.
 Those journeys also capture the blocked message-notifications state. They wait for the recovery
 action and check that the localized message and its enabled button are fully in view together.
 
+At accessibility text sizes, the Apple profile editor places each scale label above its picker
+so the selected value has the full row width. On iOS the public profile preview uses a short
+navigation title while the editor keeps the explicit preview action label.
+
 The identity persistence warning is displayed above navigation so the acknowledgement remains
 reachable while the selected identity's screen loads. The iOS evidence captures EN and RU after
 checking the rendered button's
