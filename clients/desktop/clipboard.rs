@@ -42,15 +42,7 @@ pub async fn clear_safety_clipboard(
     app: tauri::AppHandle,
     expected: String,
 ) -> Result<bool, String> {
-    if expected.len() != 71
-        || expected.bytes().enumerate().any(|(i, byte)| {
-            if (i + 1) % 6 == 0 {
-                byte != b' '
-            } else {
-                !byte.is_ascii_digit()
-            }
-        })
-    {
+    if !valid_safety_number(&expected) {
         return Err("invalid safety number".to_owned());
     }
     tauri::async_runtime::spawn_blocking(move || {
@@ -65,9 +57,30 @@ pub async fn clear_safety_clipboard(
     .map_err(|e| e.to_string())?
 }
 
+fn valid_safety_number(expected: &str) -> bool {
+    expected.len() == 71
+        && expected.bytes().enumerate().all(|(i, byte)| {
+            if (i + 1) % 6 == 0 {
+                byte == b' '
+            } else {
+                byte.is_ascii_digit()
+            }
+        })
+}
+
 #[cfg(test)]
 mod tests {
-    use super::grouped_number;
+    use super::{grouped_number, valid_safety_number};
+
+    #[test]
+    fn clipboard_clear_admits_only_grouped_ascii_safety_numbers() {
+        let grouped = grouped_number(&"00".repeat(32), &"11".repeat(32)).unwrap();
+        assert!(valid_safety_number(&grouped));
+        assert!(!valid_safety_number(&grouped[..70]));
+        assert!(!valid_safety_number(&format!("{grouped}0")));
+        assert!(!valid_safety_number(&grouped.replacen(' ', "\t", 1)));
+        assert!(!valid_safety_number(&format!("x{}", &grouped[1..])));
+    }
 
     #[test]
     fn group_copy_value_matches_displayed_number() {

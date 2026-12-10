@@ -162,8 +162,8 @@ tauri,clients/desktop/main.rs#chats::send_photo::send_chat_photo,test,clients/de
 tauri,clients/desktop/main.rs#chats::share::share_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::share::shared_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#check_connection,test,clients/desktop/network.rs#ipc_wait_preserves_shorter_requests_and_caps_the_deadline
-tauri,clients/desktop/main.rs#clipboard::clear_safety_clipboard,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#clipboard::copy_safety_number,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#clipboard::clear_safety_clipboard,test,clients/desktop/clipboard.rs#clipboard_clear_admits_only_grouped_ascii_safety_numbers
+tauri,clients/desktop/main.rs#clipboard::copy_safety_number,test,clients/desktop/clipboard.rs#group_copy_value_matches_displayed_number
 tauri,clients/desktop/main.rs#connect_network,test,clients/desktop/network.rs#ipc_wait_preserves_shorter_requests_and_caps_the_deadline
 tauri,clients/desktop/main.rs#contact_notes::contact_note,test,clients/desktop/contact_notes.rs#offline_notes_are_private_bounded_and_identity_scoped
 tauri,clients/desktop/main.rs#contact_notes::set_contact_note,test,clients/desktop/contact_notes.rs#offline_notes_are_private_bounded_and_identity_scoped

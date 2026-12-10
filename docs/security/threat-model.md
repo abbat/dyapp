@@ -396,6 +396,9 @@ before creating a WebView bitmap. Profile and chat photo commands check the raw 
 purpose-specific dimensions before
 copying the IPC body for background preparation. The shared encoder applies the same checks. Received profile JPEGs also have a source-height
 limit that keeps the decoder's row calculations within its integer range.
+The desktop safety-number copy resolves its Peer ID through the shared parser. Clipboard clearing
+accepts only the 71-byte grouped ASCII representation and compares it with the current clipboard
+before clearing. A native unit test checks refusal of malformed input before the clipboard call.
 
 #### Android platform boundaries
 
