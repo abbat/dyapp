@@ -12,13 +12,21 @@ import subprocess
 from apple_test_logs import reboot_simulator, run
 
 
-def valid_rect(value: bytes) -> bool:
+def rect_bounds(value: bytes) -> tuple[float, float, float, float]:
     x, y, width, height = map(float, value.split(b","))
-    return (
-        all(map(math.isfinite, (x, y, width, height)))
-        and width > 0
-        and height > 0
-    )
+    bounds = (x, y, x + width, y + height)
+    if not all(map(math.isfinite, bounds)) or width <= 0 or height <= 0:
+        raise ValueError("Invalid rectangle")
+    return bounds
+
+
+def contains(
+    area: tuple[float, float, float, float],
+    item: tuple[float, float, float, float],
+) -> bool:
+    left, top, right, bottom = area
+    x, y, end_x, end_y = item
+    return left <= x <= end_x <= right and top <= y <= end_y <= bottom
 
 
 def localized_geometry(
@@ -37,23 +45,21 @@ def localized_geometry(
     if match is None:
         return False
     try:
-        x, y, width, height = map(float, match[1].split(b","))
-        left, top, view_width, view_height = map(float, match[2].split(b","))
-        if composer and not all(
-            valid_rect(match[group]) for group in (3, 4, 5)
-        ):
+        element, viewport = (rect_bounds(match[index]) for index in (1, 2))
+        if not contains(viewport, element):
             return False
+        if not composer:
+            return True
+        field, send, keyboard = (
+            rect_bounds(match[index]) for index in (3, 4, 5)
+        )
+        return (
+            contains(element, field)
+            and contains(element, send)
+            and viewport[3] <= keyboard[1]
+        )
     except ValueError:
         return False
-    right, bottom = left + view_width, top + view_height
-    coordinates = (x, y, width, height, left, top, right, bottom)
-    return (
-        all(map(math.isfinite, coordinates))
-        and 0 < width
-        and 0 < height
-        and left <= x <= x + width <= right
-        and top <= y <= y + height <= bottom
-    )
 
 
 def record_simulator_provenance(

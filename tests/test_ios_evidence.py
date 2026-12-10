@@ -770,6 +770,28 @@ class IosEvidence(unittest.TestCase):
                 {"search": "digest"},
             )
 
+    def test_composer_geometry_rejects_occlusion_and_outside_controls(
+        self,
+    ) -> None:
+        receipt = (
+            b"element=(0, 0, 20, 20) viewport=(0, 0, 55, 55) "
+            b"input=(0, 0, 10, 20) send=(10, 0, 10, 20) "
+            b"keyboard=(0, 55, 55, 30) locale=en_US "
+            b"actualTextSize=accessibility-medium"
+        )
+        self.assertTrue(
+            SIMULATOR.localized_geometry(receipt, "en_US", composer=True)
+        )
+        for before, after in (
+            (b"send=(10,", b"send=(15,"),
+            (b"keyboard=(0, 55,", b"keyboard=(0, 15,"),
+        ):
+            self.assertFalse(
+                SIMULATOR.localized_geometry(
+                    receipt.replace(before, after), "en_US", composer=True
+                )
+            )
+
     def test_profile_export_requires_each_publication_screen(self) -> None:
         reports = ROOT / "build"
         bundle = reports / "test.xcresult"
