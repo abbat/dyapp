@@ -9,7 +9,7 @@ extension ProfileUITests {
         createIdentity(app)
         connectLocalNode(app)
         openProfile(app)
-        reveal(app.buttons["profile-save"], in: app).tap()
+        guard saveDraftBeforePublication(app) else { return }
         publish(app)
         let progress = app.descendants(matching: .any)["profile-proof-progress"]
         XCTAssertTrue(reveal(progress, in: app, timeout: 60).exists, app.debugDescription)

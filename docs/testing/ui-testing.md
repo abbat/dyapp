@@ -3111,7 +3111,10 @@ Continue and taps the measured center of the enabled row inside the current view
 XCTest activation-point resolution for the newly materialized SwiftUI row. The linked-device revocation
 journey uses the same measured-center activation for Disconnect before awaiting its confirmation dialog.
 Photo forwarding activates the photo menu by its measured center and selects Forward from the already-open
-menu without tapping the opener again.
+menu. Profile setup and place preview use the same measured tap, then wait for the connection screen
+to close or for the saved preview rows to appear. The publication restart test waits for the draft save
+to complete before granting consent. The one-line interest fixture clears through native keyboard
+deletion and asserts the resulting field value before saving.
 The iOS matched-chat fixture waits for the conversation to open before beginning the peer
 presence exchange. The test observes the incoming status before backgrounding and reopening
 the app, then waits for the peer to acknowledge the foreground announcement.

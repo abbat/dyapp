@@ -195,10 +195,9 @@ final class ProfileUITests: XCTestCase {
         guard selectProfilePlace("place-2950159", field: place, in: app) else { return }
         waitForProfileKeyboardDismissal(app)
         guard saveDraftBeforePublication(app) else { return }
-        let preview = reveal(
-            app.buttons["profile-preview"], in: app, above: true, fullyVisible: true)
-        guard ready(preview) else { return }
-        preview.tap()
+        let preview = app.buttons["profile-preview"]
+        reveal(preview, in: app, above: true, fullyVisible: true, readOnly: true)
+        guard tapVisibleControl(preview, in: app) else { return }
         assertSavedPlacePreview("Berlin", in: app)
         app.terminate()
     }
@@ -426,9 +425,10 @@ extension ProfileUITests {
                         object: status
                     )
                 ], timeout: 30), .completed)
-        let next = reveal(app.buttons["network-continue"], in: app, fullyVisible: true)
-        guard ready(next) else { return }
-        next.tap()
+        let next = app.buttons["network-continue"]
+        reveal(next, in: app, fullyVisible: true, readOnly: true)
+        guard tapVisibleControl(next, in: app) else { return }
+        waitGone(next, in: app)
     }
 
     func openProfile(_ app: XCUIApplication) {

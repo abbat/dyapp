@@ -42,15 +42,23 @@ extension ProfileUITests {
 
     private func replaceInterest(_ text: String, in app: XCUIApplication) {
         let field = revealEditable(app.textViews["profile-interests"], in: app)
-        field.tap()
         if text.isEmpty {
-            field.press(forDuration: 1)
-            let selectAll = app.descendants(matching: .any)["Select All"].firstMatch
-            guard ready(selectAll) else { return }
-            selectAll.tap()
-            field.typeText(XCUIKeyboardKey.delete.rawValue)
+            guard let value = field.value as? String, !value.isEmpty else {
+                return XCTFail("Expected the saved interest before clearing it")
+            }
+            // This fixture contains one short line. Tapping the empty space below it
+            // puts the insertion point at the end of the document.
+            let frame = field.frame
+            let origin = app.frame.origin
+            app.coordinate(withNormalizedOffset: .zero).withOffset(
+                CGVector(dx: frame.midX - origin.x, dy: (frame.midY + frame.maxY) / 2 - origin.y)
+            ).tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+            let deletion = String(repeating: XCUIKeyboardKey.delete.rawValue, count: value.count)
+            typeSlowly(deletion, into: field)
             XCTAssertEqual(field.value as? String ?? "", "")
         } else {
+            field.tap()
             typeSlowly(text, into: field)
         }
     }
