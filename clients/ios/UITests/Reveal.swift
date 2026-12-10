@@ -291,9 +291,9 @@ func flip(_ toggle: XCUIElement, in app: XCUIApplication, above: Bool = false) {
 /// Draft save clears consent, so wait for the successful save status before tapping switches.
 @MainActor
 func saveDraftBeforePublication(_ app: XCUIApplication) -> Bool {
-    let save = reveal(app.buttons["profile-save"], in: app, fullyVisible: true)
-    guard ready(save) else { return false }
-    save.tap()
+    let save = app.buttons["profile-save"]
+    reveal(save, in: app, fullyVisible: true, readOnly: true)
+    guard tapVisibleControl(save, in: app) else { return false }
     let status = reveal(app.staticTexts["profile-status"], in: app, readOnly: true)
     let russianSaved =
         "\u{427}\u{435}\u{440}\u{43D}\u{43E}\u{432}\u{438}\u{43A} "

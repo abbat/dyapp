@@ -3097,7 +3097,8 @@ link to be hittable, then checks the saved place as read-only accessibility cont
 The Android identity-removal journey waits for the cancelled dialog to close before reopening.
 It checks the removal read result before interacting with the confirmation checkbox.
 The iOS sticker import journey checks the document picker's own Browse tab first when it opens
-on Recents, then waits for the current folder or TAR entry. After selecting a file it waits for
+on Recents, then waits for an enabled entry with nonempty geometry and activates its stable measured
+center instead of querying XCTest hittability. After selecting a file it waits for
 the app's saved-pack or import-error state. The cache budget journey waits for saved-limit
 readback or a budget confirmation. The clear control follows Save in Photos.
 The Photos pane shows all three download policies. The test waits for the selected row to
@@ -3111,7 +3112,8 @@ Continue, waits for an enabled row with a stable frame inside the current viewpo
 measured center, and waits for Continue to disappear. The linked-device revocation
 journey uses the same measured-center activation for Disconnect before awaiting its confirmation dialog.
 Photo forwarding activates the photo menu by its measured center and selects Forward from the already-open
-menu. Profile setup and place preview use the same measured tap, then wait for the connection screen
+menu. Safety-number opening likewise activates the chat menu and its item by their measured centers.
+Profile setup, draft saving and place preview use the same measured tap, then wait for the connection screen
 to close or for the saved preview rows to appear. The publication restart test waits for the draft save
 to complete before granting consent. After relaunch, the profile opener waits for either the restored editor
 or the ready start link instead of assuming that identity and network loading have already completed.

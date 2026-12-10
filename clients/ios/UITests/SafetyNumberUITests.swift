@@ -15,9 +15,10 @@ extension ChatsUITests {
         reveal(message, in: app, above: true, fullyVisible: true)
         guard ready(message) else { return }
         message.tap()
-        menuItem(
-            "chat-safety", label: "Compare safety number", opener: "chat-more", in: app
-        ).tap()
+        let more = app.buttons["chat-more"]
+        guard tapVisibleControl(more, in: app) else { return }
+        let safety = openMenuItem("chat-safety", label: "Compare safety number", in: app)
+        guard tapVisibleControl(safety, in: app) else { return }
         let number = app.staticTexts["safety-number"]
         XCTAssertTrue(number.waitForExistence(timeout: 10), app.debugDescription)
 

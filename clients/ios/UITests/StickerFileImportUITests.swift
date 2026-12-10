@@ -92,14 +92,12 @@ import XCTest
                 XCTFail("No ready document-picker entry: \(app.debugDescription)")
                 return false
             }
-            if entry == browseTab || entry == browseButton || entry == locations {
-                entry.tap()
-            }
-            if entry != file, entry != folder,
-                let location = waitForFilePickerElement([local, folder, file]), location == local
-            {
-                location.tap()
-            }
+            guard
+                tapFilePickerLocation(
+                    entry, navigation: [browseTab, browseButton, locations],
+                    targets: (file: file, folder: folder, local: local), in: app
+                )
+            else { return false }
             if entry != file {
                 guard let directory = waitForFilePickerElement([file, folder]) else {
                     XCTFail(
@@ -107,15 +105,36 @@ import XCTest
                     )
                     return false
                 }
-                if directory == folder { directory.tap() }
+                if directory == folder {
+                    guard tapVisibleControl(directory, in: app) else { return false }
+                }
             }
             guard waitForFilePickerElement([file]) != nil else {
                 XCTFail("The document picker did not show \(stem).tar: \(app.debugDescription)")
                 return false
             }
-            file.tap()
+            guard tapVisibleControl(file, in: app) else { return false }
             // Files and the import result belong to separate transitions.
             waitGone(file, in: app)
+            return true
+        }
+
+        private func tapFilePickerLocation(
+            _ entry: XCUIElement, navigation: [XCUIElement],
+            targets: (file: XCUIElement, folder: XCUIElement, local: XCUIElement),
+            in app: XCUIApplication
+        ) -> Bool {
+            if navigation.contains(entry) {
+                guard tapVisibleControl(entry, in: app) else { return false }
+            }
+            if entry != targets.file, entry != targets.folder,
+                let location = waitForFilePickerElement([
+                    targets.local, targets.folder, targets.file,
+                ]),
+                location == targets.local
+            {
+                guard tapVisibleControl(location, in: app) else { return false }
+            }
             return true
         }
 
@@ -127,7 +146,7 @@ import XCTest
 
         private func waitForFilePickerElement(_ elements: [XCUIElement]) -> XCUIElement? {
             let ready = { (element: XCUIElement) in
-                element.exists && element.isEnabled && element.isHittable
+                element.exists && element.isEnabled && !element.frame.isEmpty
             }
             var entry: XCUIElement?
             let visible = XCTNSPredicateExpectation(
