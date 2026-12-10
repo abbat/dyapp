@@ -9,6 +9,21 @@ import time
 import typing
 
 
+def retain_ios_diagnostic(
+    export: typing.Callable[..., object], *args: object
+) -> None:
+    try:
+        export(*args)
+    except (
+        OSError,
+        RuntimeError,
+        ValueError,
+        subprocess.SubprocessError,
+    ) as error:
+        message = f"Partial iOS evidence export failed: {error}"
+        print(message, file=sys.stderr)
+
+
 def run(
     arguments: "typing.Sequence[str]",
     log: "Path",
@@ -35,6 +50,34 @@ def run(
             f"Command failed ({result.returncode}): {arguments}\n"
             f"{log_tail(log)}"
         )
+
+
+def export_localized_attachments(
+    attachments: Path, bundle: Path, scope: str, tests: tuple[str, str]
+) -> None:
+    errors = []
+    for language, test in zip(("en", "ru"), tests, strict=True):
+        stem = f"{scope}-{language}"
+        try:
+            run(
+                [
+                    "xcrun",
+                    "xcresulttool",
+                    "export",
+                    "attachments",
+                    "--path",
+                    str(bundle),
+                    "--output-path",
+                    str(attachments / stem),
+                    "--test-id",
+                    test,
+                ],
+                attachments.parent / f"attachments-{stem}.log",
+            )
+        except (OSError, RuntimeError) as error:
+            errors.append(str(error))
+    if errors:
+        raise RuntimeError("\n".join(errors))
 
 
 def has_failed_result(value: object) -> bool:

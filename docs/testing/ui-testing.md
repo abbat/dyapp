@@ -3467,6 +3467,10 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   the XCTest result. Every iOS inventory exports only failure-associated PNG/TXT attachments to
   `attachments/failures/` with a test-ID manifest. This best-effort export runs on success and failure,
   never replaces the test result, and is uploaded as `ios-screen-evidence-<shard>` for every UI shard.
+  After a Main or Search XCTest failure, CI also attempts the shard’s regular screenshot exports.
+  Main attempts the setup, linked-device and app-lock exports independently so one missing group
+  does not prevent the others from being retained for diagnosis. Bilingual exporters attempt
+  both locales before validating either set of captures.
   A failed positive Safety QR assertion reports Vision observation counts
   and binary payload matches for both the generated code and the prepared PNG. The generated
   image uses the shared binary QR encoder and includes an opaque white quiet zone. `SafetyQRTests`

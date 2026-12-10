@@ -260,19 +260,20 @@ class IosEvidence(unittest.TestCase):
                 json.dumps([{"attachments": entries}])
             )
             with (
-                patch.object(APPLE, "run"),
+                patch.object(LOGS, "run") as export,
                 self.assertRaisesRegex(RuntimeError, "settings-about-en"),
             ):
                 APPLE.export_persistence_evidence(
                     reports, reports / "test.xcresult"
                 )
+            self.assertEqual(export.call_count, 2)
 
             (directory / "network-setup-en-geometry.txt").write_text(
                 "element=(0, 0, 20, 20) viewport=(0, 0, 30, 30) locale=ru_RU "
                 "actualTextSize=accessibility-medium"
             )
             with (
-                patch.object(APPLE, "run"),
+                patch.object(LOGS, "run"),
                 self.assertRaisesRegex(
                     RuntimeError, "Invalid geometry receipt: network-setup-en"
                 ),
@@ -380,7 +381,7 @@ class IosEvidence(unittest.TestCase):
                     json.dumps([{"attachments": entries}])
                 )
 
-            with patch.object(APPLE, "run", side_effect=export):
+            with patch.object(LOGS, "run", side_effect=export):
                 scenario = "missing"
                 with self.assertRaisesRegex(
                     RuntimeError, "chat-composer-draft-ru"
@@ -680,6 +681,19 @@ class IosEvidence(unittest.TestCase):
         export_profile.assert_called_once_with(attachments, reports, bundle)
         export_stickers.assert_called_once_with(attachments, bundle)
         export_views.assert_called_once_with(attachments, bundle, "ru")
+
+    def test_failed_main_retains_all_evidence_groups(self) -> None:
+        env = {"DYAPP_IOS_SHARD": "main", "DYAPP_IOS_UI_FIXTURES": "1"}
+        self.enterContext(patch.dict(APPLE.os.environ, env))
+        self.enterContext(patch.object(Path, "mkdir"))
+        diagnostic = patch.object(APPLE, "retain_ios_diagnostic")
+        retain = self.enterContext(diagnostic)
+        APPLE.export_partial_ios_evidence(ROOT, ROOT, False, "ios")
+        exports = tuple(call.args[0] for call in retain.call_args_list)
+        persistence, devices, lock = exports
+        self.assertIs(persistence, APPLE.export_persistence_evidence)
+        self.assertIs(devices, APPLE.export_linked_devices_evidence)
+        self.assertIs(lock, APPLE.export_main_search_evidence)
 
     def test_xctest_budget_accounts_for_job_preparation(self) -> None:
         self.assertEqual(LOGS.xctest_timeout(None, 100), 3600)

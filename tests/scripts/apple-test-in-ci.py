@@ -24,10 +24,12 @@ from apple_simulator_bundle import (
     verify_sticker_fixture_bundle,
 )
 from apple_test_logs import (
+    export_localized_attachments,
     failed_test_summary,
     keep_launch_failure_log,
     keep_log,
     record_test_inventory,
+    retain_ios_diagnostic,
     run,
     run_apple_tests,
 )
@@ -297,26 +299,11 @@ def export_localized_evidence(
     tests: tuple[str, str],
     states: tuple[str, ...],
 ) -> dict[str, str]:
+    export_localized_attachments(attachments, result_bundle, scope, tests)
     digests = {}
-    for language, test in zip(("en", "ru"), tests, strict=True):
-        locale = {"en": "en_US", "ru": "ru_RU"}[language]
+    for language, locale in (("en", "en_US"), ("ru", "ru_RU")):
         stem = f"{scope}-{language}"
         directory = attachments / stem
-        run(
-            [
-                "xcrun",
-                "xcresulttool",
-                "export",
-                "attachments",
-                "--path",
-                str(result_bundle),
-                "--output-path",
-                str(directory),
-                "--test-id",
-                test,
-            ],
-            attachments.parent / f"attachments-{stem}.log",
-        )
         manifest = json.loads((directory / "manifest.json").read_text())
         for prefix in states:
             state = f"{prefix}-{language}"
@@ -477,6 +464,25 @@ def export_main_search_evidence(
     )
 
 
+def export_linked_devices_evidence(
+    attachments: Path, result_bundle: Path
+) -> dict[str, str]:
+    test = "DeviceLinkUITests/testReceiveReview"
+    return export_localized_evidence(
+        attachments,
+        result_bundle,
+        "settings-devices",
+        (f"{test}InEnglish()", f"{test}InRussian()"),
+        (
+            "link-review-compare",
+            "link-review-preview",
+            "link-review-saved",
+            "settings-devices-linked",
+            "settings-devices-revoked",
+        ),
+    )
+
+
 def export_ios_evidence(
     reports: Path,
     result_bundle: Path,
@@ -527,22 +533,7 @@ def export_ios_evidence(
                 export_persistence_evidence(attachments, result_bundle)
             )
             digests.update(
-                export_localized_evidence(
-                    attachments,
-                    result_bundle,
-                    "settings-devices",
-                    (
-                        "DeviceLinkUITests/testReceiveReviewInEnglish()",
-                        "DeviceLinkUITests/testReceiveReviewInRussian()",
-                    ),
-                    (
-                        "link-review-compare",
-                        "link-review-preview",
-                        "link-review-saved",
-                        "settings-devices-linked",
-                        "settings-devices-revoked",
-                    ),
-                )
+                export_linked_devices_evidence(attachments, result_bundle)
             )
     record_simulator_provenance(attachments, apps, destination, digests)
 
@@ -940,7 +931,7 @@ def export_partial_ios_evidence(
     if (
         platform != "ios"
         or isolated
-        or shard in ("main", "conversations", "search", "unit")
+        or shard in ("conversations", "unit")
         or os.environ.get("DYAPP_IOS_UI_FIXTURES") != "1"
         or not result_bundle.is_dir()
     ):
@@ -954,7 +945,20 @@ def export_partial_ios_evidence(
             file=sys.stderr,
         )
         return
-    if shard == "settings":
+    if shard == "main":
+        for export in (
+            export_persistence_evidence,
+            export_linked_devices_evidence,
+        ):
+            retain_ios_diagnostic(export, attachments, result_bundle)
+    if shard in ("main", "search"):
+        retain_ios_diagnostic(
+            export_main_search_evidence,
+            attachments,
+            result_bundle,
+            shard == "search",
+        )
+    elif shard == "settings":
         retain_ios_diagnostic(
             export_media_cache_evidence, attachments, reports, result_bundle
         )
@@ -975,21 +979,6 @@ def export_partial_ios_evidence(
         retain_ios_diagnostic(
             export_profile_evidence, attachments, result_bundle
         )
-
-
-def retain_ios_diagnostic(
-    export: typing.Callable[..., object], *args: object
-) -> None:
-    try:
-        export(*args)
-    except (
-        OSError,
-        RuntimeError,
-        ValueError,
-        subprocess.SubprocessError,
-    ) as error:
-        message = f"Partial iOS evidence export failed: {error}"
-        print(message, file=sys.stderr)
 
 
 if __name__ == "__main__":
