@@ -323,6 +323,10 @@ extension ChatsUITests {
                     )
                 ], timeout: 30), .completed, app.debugDescription)
         menu.tap()
+        return openMenuItem(id, label: label, in: app)
+    }
+
+    func openMenuItem(_ id: String, label: String, in app: XCUIApplication) -> XCUIElement {
         let item = app.buttons.matching(
             NSPredicate(format: "identifier == %@ OR label == %@", id, label)
         ).firstMatch

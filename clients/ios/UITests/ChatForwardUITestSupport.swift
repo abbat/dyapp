@@ -80,8 +80,9 @@ extension ChatsUITests {
         menuItem("msg-forward", label: "Forward", opener: "msg-received-menu", in: app).tap()
         selectForwardTarget(app)
         let photoMenu = app.buttons["msg-photo-menu"]
-        guard ready(reveal(photoMenu, in: app, timeout: 150)) else { return }
-        menuItem("msg-forward", label: "Forward", opener: "msg-photo-menu", in: app).tap()
+        reveal(photoMenu, in: app, timeout: 150, fullyVisible: true, readOnly: true)
+        guard tapVisibleControl(photoMenu, in: app) else { return }
+        openMenuItem("msg-forward", label: "Forward", in: app).tap()
         selectForwardTarget(app)
 
         returnToChatList(app)

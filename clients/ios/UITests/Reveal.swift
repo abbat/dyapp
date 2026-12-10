@@ -150,6 +150,36 @@ func ready(
     return result == .completed
 }
 
+/// Tap SwiftUI controls whose activation point XCTest cannot reliably resolve.
+@MainActor
+func tapVisibleControl(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+    let control = element.firstMatch
+    var previousFrame: CGRect?
+    let visible = NSPredicate { _, _ in
+        guard let screen = try? app.snapshot(), control.exists,
+            let snapshot = try? control.snapshot(), snapshot.isEnabled, !snapshot.frame.isEmpty,
+            revealViewport(screen).contains(snapshot.frame)
+        else {
+            previousFrame = nil
+            return false
+        }
+        defer { previousFrame = snapshot.frame }
+        return previousFrame == snapshot.frame
+    }
+    let expectation = XCTNSPredicateExpectation(predicate: visible, object: nil)
+    guard XCTWaiter.wait(for: [expectation], timeout: 10) == .completed,
+        let frame = previousFrame
+    else {
+        failControl(control, in: app, "Control never reached a stable, visible, enabled frame")
+        return false
+    }
+    let origin = app.frame.origin
+    app.coordinate(withNormalizedOffset: .zero).withOffset(
+        CGVector(dx: frame.midX - origin.x, dy: frame.midY - origin.y)
+    ).tap()
+    return true
+}
+
 @MainActor
 private func failControl(
     _ control: XCUIElement, in app: XCUIApplication, _ message: String,
