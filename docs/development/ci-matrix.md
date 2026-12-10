@@ -84,7 +84,9 @@ separate obligations; a debug APK or native smoke result cannot satisfy them. Se
 
 Kotlin CodeQL resolves dependencies before compiler tracing. That preflight keeps Gradle `--info`
 and `--stacktrace` in its captured raw log so cold repository, metadata and plugin-resolution
-failures retain their causes; the existing quiet wrapper still emits concise console output.
+failures retain their causes. On Maven Central HTTP 429, the preflight retries with the same
+Google Cloud mirror as Android CI and carries that repository setting into traced compilation.
+Both failure logs are available as workflow artifacts.
 The pinned Java setup caches Gradle dependencies across jobs using build-script, wrapper and
 verification-metadata inputs. Traced compilation disables build-cache reuse and reruns tasks; cache
 restoration cannot replace real compiler extraction or bypass strict dependency verification.
