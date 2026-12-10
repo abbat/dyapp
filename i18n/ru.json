@@ -409,7 +409,7 @@
   "apple.profile.birthMonth": "Месяц рождения (необязательно)",
   "apple.profile.birthYear": "Год рождения (необязательно)",
   "android.profile.cancelPendingPublication": "Отменить отложенную публикацию",
-  "android.profile.cancelPendingPublicationFailed": "Не удалось отменить публикацию. Возможно, отправка уже началась.",
+  "android.profile.cancelPendingPublicationFailed": "Не удалось отменить публикацию. Возможно, отправка уже началась. Если в редакторе ещё доступна отмена, попробуйте снова.",
   "apple.profile.cancelPublication": "Отменить публикацию",
   "apple.profile.cancelProof": "Отменить подготовку",
   "apple.profile.confirmAdult": "Подтверждаю, что мне не меньше 18 лет",

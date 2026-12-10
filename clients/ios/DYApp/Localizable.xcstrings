@@ -4854,13 +4854,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not cancel publication. Sending may have already started."
+            "value": "Could not cancel publication. Sending may have started. If you can still cancel from the editor, try again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось отменить публикацию. Возможно, отправка уже началась."
+            "value": "Не удалось отменить публикацию. Возможно, отправка уже началась. Если в редакторе ещё доступна отмена, попробуйте снова."
           }
         }
       }

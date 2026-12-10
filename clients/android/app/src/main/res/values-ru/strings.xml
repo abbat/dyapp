@@ -418,7 +418,7 @@
     <string name="profile_birth_part_year">"Год"</string>
     <string name="profile_birth_year">"Год рождения"</string>
     <string name="profile_cancel_pending_publication">"Отменить отложенную публикацию"</string>
-    <string name="profile_cancel_pending_publication_failed">"Не удалось отменить публикацию. Возможно, отправка уже началась."</string>
+    <string name="profile_cancel_pending_publication_failed">"Не удалось отменить публикацию. Возможно, отправка уже началась. Если в редакторе ещё доступна отмена, попробуйте снова."</string>
     <string name="profile_checking_eligibility">"Проверка возможности публикации…"</string>
     <string name="profile_confirm_adult">"Мне есть 18 лет"</string>
     <string name="profile_confirm_public">"Я понимаю, что публичные поля могут скопировать и они останутся доступны после удаления"</string>

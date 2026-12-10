@@ -92,7 +92,8 @@ button that opens the permission prompt or system settings.
 On Apple, a failed identity removal check tells the user that the identity is still on the device
 and names the Retry action that reruns the checks.
 On mobile, a publication refusal based on the saved birth date explains the age requirement and
-points to correcting an inaccurate draft.
+points to correcting an inaccurate draft. If cancellation of a queued publication cannot be
+confirmed, all clients offer a retry only if the cancellation action is still available.
 In Android and Desktop device-link review, a failed thumbnail load names the Load thumbnail action
 and explains that the source choice and photo references are still available.
 When the desktop session has no system tray, Settings explains that the main window is still available.

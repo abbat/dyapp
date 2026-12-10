@@ -409,7 +409,7 @@
   "apple.profile.birthMonth": "Birth month (optional)",
   "apple.profile.birthYear": "Birth year (optional)",
   "android.profile.cancelPendingPublication": "Cancel pending publication",
-  "android.profile.cancelPendingPublicationFailed": "Could not cancel publication. Sending may have already started.",
+  "android.profile.cancelPendingPublicationFailed": "Could not cancel publication. Sending may have started. If you can still cancel from the editor, try again.",
   "apple.profile.cancelPublication": "Cancel publication",
   "apple.profile.cancelProof": "Cancel preparation",
   "apple.profile.confirmAdult": "I confirm I am 18 or older",

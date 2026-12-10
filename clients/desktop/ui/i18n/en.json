@@ -369,7 +369,7 @@
   "profile.birthYear": "Birth year",
   "profile.cancel": "Cancel",
   "profile.cancelPendingPublication": "Cancel pending publication",
-  "profile.cancelPendingPublicationFailed": "Could not cancel publication. Sending may have already started.",
+  "profile.cancelPendingPublicationFailed": "Could not cancel publication. Sending may have started. If you can still cancel from the editor, try again.",
   "profile.cancelled": "Puzzle work stopped. Draft and progress were kept.",
   "profile.changed": "This profile changed on another device. Review the reloaded draft before publishing again.",
   "profile.checkClock": "The node rejected the request time. Check the device date and clock, then retry.",
