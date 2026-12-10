@@ -39,6 +39,7 @@ class Shard(TypedDict):
     timeout: int
     missed: int
     outcomes: NotRequired[list[Outcome]]
+    end_time: NotRequired[str | None]
 
 
 BASELINES = Path(__file__).with_name("baselines.toml")
@@ -150,6 +151,8 @@ if __name__ == "__main__":
             raise ValueError(
                 f"{name}: expected one successful mutation baseline"
             )
+        if not report.get("end_time"):
+            raise ValueError(f"{name}: mutation shard did not finish")
         outcomes.append(report)
     mutants = tomllib.loads(BASELINES.read_text())["mutants"]
     print(check(outcomes, mutants["score"], mutants.get("invariants")))

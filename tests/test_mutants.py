@@ -123,6 +123,7 @@ class Mutants(unittest.TestCase):
             report = Path(directory) / "outcomes.json"
             data: "fc.Shard" = {
                 **shard(1, 0, 0),
+                "end_time": "2026-12-09T22:09:01Z",
                 "outcomes": [{"scenario": "Baseline", "summary": "Success"}],
             }
             report.write_text(json.dumps(data))
@@ -162,6 +163,34 @@ class Mutants(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(
             f"{report}: expected one successful mutation baseline",
+            result.stdout + result.stderr,
+        )
+
+    def test_cli_rejects_an_incomplete_shard_with_a_successful_baseline(self) -> None:
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=build) as directory:
+            report = Path(directory) / "outcomes.json"
+            report.write_text(
+                json.dumps(
+                    {
+                        **shard(1, 0, 0),
+                        "end_time": None,
+                        "outcomes": [
+                            {"scenario": "Baseline", "summary": "Success"},
+                        ],
+                    }
+                )
+            )
+            result = subprocess.run(
+                [sys.executable, "-B", str(SCRIPT), "--raw", str(report)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(
+            f"{report}: mutation shard did not finish",
             result.stdout + result.stderr,
         )
 

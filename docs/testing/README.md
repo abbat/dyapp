@@ -437,7 +437,8 @@ mutant with its own package's tests. The exclusion is reviewed by 2026-12-25
 **Full run, weekly.** `.github/workflows/mutants.yml` (Sundays 05:23 UTC, or manually) tests all
 mutants in 64 shards with at most four shards running concurrently and two workers per shard.
 The smaller shards give each runner time to finish within GitHub's six-hour job limit.
-Each `outcomes.json` must record a successful unmutated baseline. The score is caught and
+Each `outcomes.json` must record a successful unmutated baseline and a terminal `end_time`.
+The score is caught and
 timed-out mutants over all viable ones. It must not drop
 below `[mutants] score` in `tests/scripts/baselines.toml`, and the job asks to raise the value when the
 score is 0.5 points above it. The first full run (2026-10-19) scored 72.2%: 614 of 2205 viable
