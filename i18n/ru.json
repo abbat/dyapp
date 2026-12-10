@@ -441,7 +441,7 @@
   "apple.settings.collection.close": "Закрыть",
   "apple.settings.create": "Создать другую идентичность",
   "apple.settings.createWarning": "Новая идентичность получит отдельный Peer ID и локальный ключ. Создание другой идентичности не восстановит потерянный ключ.",
-  "apple.settings.damaged": "Хранилище повреждено",
+  "apple.settings.damaged": "Не удалось открыть сохранённую идентичность.",
   "apple.settings.deleting": "Удаление не завершено",
   "apple.settings.keychain": "Связка ключей устройства + локальный файл ключа",
   "apple.settings.loading": "Загрузка идентичностей…",

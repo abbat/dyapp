@@ -441,7 +441,7 @@
   "apple.settings.collection.close": "Close",
   "apple.settings.create": "Create another identity",
   "apple.settings.createWarning": "A new identity has a separate Peer ID and local key. A missing key cannot be replaced by creating another identity.",
-  "apple.settings.damaged": "Slot damaged",
+  "apple.settings.damaged": "Could not open this saved identity.",
   "apple.settings.deleting": "Removal incomplete",
   "apple.settings.keychain": "Device Keychain + local key file",
   "apple.settings.loading": "Loading identities…",

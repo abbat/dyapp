@@ -9046,13 +9046,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Slot damaged"
+            "value": "Could not open this saved identity."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Хранилище повреждено"
+            "value": "Не удалось открыть сохранённую идентичность."
           }
         }
       }
