@@ -355,6 +355,23 @@ fn deny_list_refuses_replica_and_shard_restoration() {
 }
 
 #[test]
+fn upload_refuses_an_individually_listed_owner_or_blob() {
+    let (_s_test_dir, mut service) = media_service(|_| {});
+    let put = proto::MediaPut {
+        owner: vec![7; 32],
+        data: vec![8; 20],
+    };
+    let blob = dyapp_identity::sha256(&put.data);
+    for denied in [&put.owner[..], &blob[..]] {
+        *service.deny.get_mut().unwrap() = [hex(denied)].into();
+        assert_eq!(
+            service.prepare_media(&peer("uploader"), &put).unwrap(),
+            Err(Status::Refused)
+        );
+    }
+}
+
+#[test]
 fn media_bills_whole_copy_puts_five_times_and_gets_by_reply_bytes() {
     let (_s_test_dir, mut s) = media_service(|l| l.bytes_per_second = 10_000);
     let owner = Identity::try_generate().unwrap();
