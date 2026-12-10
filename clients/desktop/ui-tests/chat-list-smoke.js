@@ -237,20 +237,21 @@
     await checkSubmittedDraft(peer, message, rows);
     await checkChatProjectionWriteGuards(peer, message, reply, rows);
   };
-  const checkMailboxFailure = async (rows) => {
+  const checkOverviewFailure = async (rows, failingCommand, messageKey) => {
     await appApi.showChats((command) => {
-      if (command === 'receive_mail') return Promise.reject('fixture mailbox error');
+      if (command === failingCommand)
+        return Promise.reject(new Error('controlled overview failure'));
+      if (command === 'receive_mail') return Promise.resolve(0);
       if (command === 'chat_rows') return Promise.resolve(rows);
       if (command === 'liked_you') return Promise.resolve([]);
       throw new Error(`unexpected Chats command: ${command}`);
     });
     if (
-      document.getElementById('chats-status').textContent !==
-        appApi.strings['chats.receiveFailed'] ||
+      document.getElementById('chats-status').textContent !== appApi.strings[messageKey] ||
       !document.querySelector('#chats-requests button') ||
       !document.querySelector('#chat-list button')
     ) {
-      throw new Error('mailbox failure did not keep saved chats with the retry message');
+      throw new Error(`${failingCommand} failure did not keep saved chats with the retry message`);
     }
   };
   const checkChatProjection = async () => {
@@ -294,7 +295,8 @@
       document.querySelector('#chats-requests button'),
       document.querySelector('#chat-list button'),
     );
-    await checkMailboxFailure(rows);
+    await checkOverviewFailure(rows, 'receive_mail', 'chats.receiveFailed');
+    await checkOverviewFailure(rows, 'liked_you', 'chats.likedLoadFailed');
     let marked = false;
     await appBindings.openChat(peer, (command) => {
       if (command === 'chat_history')

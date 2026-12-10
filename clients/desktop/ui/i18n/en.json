@@ -50,6 +50,7 @@
   "chats.forwarded": "Forwarded",
   "chats.liked": "Liked you",
   "chats.liked.text": "Like back to match.",
+  "chats.likedLoadFailed": "Could not load Liked you. Reopen Chats to try again.",
   "chats.linkHost": "Link host",
   "chats.linked": "This device reads this chat from the moment it joined. Earlier messages stay on your other devices.",
   "chats.loading": "Loading…",

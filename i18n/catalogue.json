@@ -533,6 +533,7 @@
     "desktop.chats.receiveFailed": {"arguments": {}, "bindings": {"desktop": {"chats.receiveFailed": {}}}, "context": "Platform wording/context: desktop:chats.receiveFailed"},
     "desktop.chats.renameFailed": {"arguments": {}, "bindings": {"desktop": {"chats.renameFailed": {}}}, "context": "Platform wording/context: desktop:chats.renameFailed"},
     "desktop.chats.requestNotice": {"arguments": {}, "bindings": {"desktop": {"chats.requestNotice": {}}}, "context": "Platform wording/context: desktop:chats.requestNotice"},
+    "desktop.chats.likedLoadFailed": {"arguments": {}, "bindings": {"desktop": {"chats.likedLoadFailed": {}}}, "context": "Failure reading the Liked you collection in Desktop Chats"},
     "desktop.chats.rowsFailed": {"arguments": {}, "bindings": {"desktop": {"chats.rowsFailed": {}}}, "context": "Platform wording/context: desktop:chats.rowsFailed"},
     "desktop.chats.saveEdit": {"arguments": {}, "bindings": {"desktop": {"chats.saveEdit": {}}}, "context": "Platform wording/context: desktop:chats.saveEdit"},
     "desktop.chats.sendFailed": {"arguments": {}, "bindings": {"desktop": {"chats.sendFailed": {}}}, "context": "Platform wording/context: desktop:chats.sendFailed"},

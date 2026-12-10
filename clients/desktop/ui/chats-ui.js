@@ -871,7 +871,7 @@ controller.showChats = async (call = invoke) => {
     if (!currentChats()) return;
     const code = String(error);
     if (code === 'notConnected') chatsMessage('chats.notConnected');
-    else chatsMessage('chats.failed');
+    else chatsMessage('chats.likedLoadFailed');
   }
 };
 // The runtime reports each background pass: its changed-event count, or null after a failure,
