@@ -352,7 +352,7 @@
     <string name="notes_saving">"Saving private note…"</string>
     <string name="notes_title">"Private note"</string>
     <string name="notice_allow">"Allow"</string>
-    <string name="notice_blocked">"Android does not let DYApp show notifications."</string>
+    <string name="notice_blocked">"Message notifications are off in Android. Select Allow to enable them."</string>
     <string name="notice_channel">"New messages"</string>
     <string name="notice_content">"What a notice shows"</string>
     <string name="notice_content_fixed">"Only \"New message\""</string>

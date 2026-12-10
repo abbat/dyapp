@@ -352,7 +352,7 @@
     <string name="notes_saving">"Сохраняем приватную заметку…"</string>
     <string name="notes_title">"Приватная заметка"</string>
     <string name="notice_allow">"Разрешить"</string>
-    <string name="notice_blocked">"Android не разрешает DYApp показывать уведомления."</string>
+    <string name="notice_blocked">"Уведомления о сообщениях отключены в Android. Чтобы включить их, выберите «Разрешить»."</string>
     <string name="notice_channel">"Новые сообщения"</string>
     <string name="notice_content">"Что показывать в уведомлении"</string>
     <string name="notice_content_fixed">"Только «Новое сообщение»"</string>

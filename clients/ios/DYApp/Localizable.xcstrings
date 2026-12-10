@@ -4102,13 +4102,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS does not let DYApp show notifications."
+            "value": "Message notifications are off in macOS. Select Allow to enable them."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS не разрешает DYApp показывать уведомления."
+            "value": "Уведомления о сообщениях отключены в macOS. Чтобы включить их, выберите «Разрешить»."
           }
         }
       }
@@ -4118,13 +4118,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS does not let DYApp show notifications."
+            "value": "Message notifications are off in iOS. Select Allow to enable them."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS не разрешает DYApp показывать уведомления."
+            "value": "Уведомления о сообщениях отключены в iOS. Чтобы включить их, выберите «Разрешить»."
           }
         }
       }
