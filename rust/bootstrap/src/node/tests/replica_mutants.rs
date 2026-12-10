@@ -798,30 +798,23 @@ async fn pending_read_returns_at_its_exact_shard_threshold_before_deadline() {
         .media
         .send_request(&holder, proto::MediaRequest::default());
     replicas.shard_gets.insert(request, (0, 1));
-    replicas.media_response_at(
-        &mut receiver,
-        &service,
-        holder,
-        request,
-        proto::MediaResponse {
-            status: i32::from(Status::Ok),
-            data: second,
-            ..Default::default()
-        },
-        now,
-    );
-    assert!(!replicas.shard_gets.contains_key(&request));
-
+    let remote = proto::MediaResponse {
+        status: i32::from(Status::Ok),
+        data: second,
+        ..Default::default()
+    };
+    let remote_overhead = remote.encoded_len() - remote.data.len();
     let before = service.traffic.charged_bytes();
-    replicas.finish_reads(&mut receiver, &service, now);
+    replicas.media_response_at(&mut receiver, &service, holder, request, remote, now);
 
+    assert!(!replicas.shard_gets.contains_key(&request));
     assert!(replicas.media_reads.is_empty());
     let response = media_response(&mut sender, &mut receiver).await;
     assert_eq!(response.status, i32::from(Status::Ok));
     assert_eq!(response.data, vec![5; 32]);
     assert_eq!(
         service.traffic.charged_bytes() - before,
-        (response.encoded_len() - response.data.len()) as u64
+        (remote_overhead + response.encoded_len() - response.data.len()) as u64
     );
 }
 
