@@ -151,6 +151,7 @@ class IosEvidence(unittest.TestCase):
                 "presence-matches",
                 "presence-nobody",
                 "settings-notifications",
+                "settings-notifications-blocked",
             )
             for language, locale in (("en", "en_US"), ("ru", "ru_RU")):
                 directory = reports / f"media-cache-{language}"

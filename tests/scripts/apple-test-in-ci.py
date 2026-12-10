@@ -442,6 +442,7 @@ def export_media_cache_evidence(
             "presence-matches",
             "presence-nobody",
             "settings-notifications",
+            "settings-notifications-blocked",
         ):
             name = f"{state}-{language}"
             png = evidence_file(directory, manifest, name, ".png")

@@ -679,6 +679,8 @@ CI requires the original screenshots and measured geometry with the matching loc
 The Apple chat photo download menu gives the selected policy its own wrapping row below the
 section label. The EN/RU media-cache journeys assert the full selected text at observed
 Accessibility Medium and attach the original policy screenshot and geometry.
+Those journeys also capture the blocked message-notifications state. They wait for the recovery
+action and check that the localized message and its enabled button are fully in view together.
 
 The identity persistence warning is displayed above navigation so the acknowledgement remains
 reachable while the selected identity's screen loads. The iOS evidence captures EN and RU after

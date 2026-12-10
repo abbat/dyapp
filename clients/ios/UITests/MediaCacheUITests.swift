@@ -114,7 +114,7 @@ extension ChatsUITests {
             "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
             "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
             "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
-            "--ui-test-photo-policy-evidence",
+            "--ui-test-photo-policy-evidence", "--ui-test-notifications-blocked",
         ]
         app.launch()
         createIdentity(app)
@@ -178,8 +178,29 @@ extension ChatsUITests {
                 textSize: back.value as? String ?? "")
             if pane == "settings-privacy" {
                 captureAudienceOptions(app, language: language, locale: locale, back: back)
+            } else {
+                captureBlockedNotices(app, language: language, locale: locale, back: back)
             }
         }
+    }
+
+    private func captureBlockedNotices(
+        _ app: XCUIApplication, language: String, locale: String, back: XCUIElement
+    ) {
+        let allow = reveal(app.buttons["notice-allow"], in: app, fullyVisible: true)
+        guard ready(allow) else { return }
+        let message = app.staticTexts["notice-blocked"]
+        let viewport = revealViewport(try? app.snapshot())
+        guard message.exists, revealFits(message.frame, in: viewport),
+            revealFits(allow.frame, in: viewport)
+        else { return XCTFail("The instructions and Allow must be visible together") }
+        let russianAllow = "\u{420}\u{430}\u{437}\u{440}\u{435}\u{448}\u{438}\u{442}\u{44c}"
+        let label = language == "en" ? "Allow" : russianAllow
+        XCTAssertEqual(allow.label, label)
+        XCTAssertTrue(message.label.contains(label))
+        captureCacheState(
+            "settings-notifications-blocked-\(language)", app: app, control: allow, locale: locale,
+            textSize: back.value as? String ?? "")
     }
 
     private func captureAudienceOptions(

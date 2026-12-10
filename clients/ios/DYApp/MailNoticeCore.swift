@@ -119,6 +119,12 @@ struct MailNoticeSection: View {
     }
 
     private func refreshAllowed() async {
+        #if DEBUG && os(iOS)
+            if ProcessInfo.processInfo.arguments.contains("--ui-test-notifications-blocked") {
+                allowed = false
+                return
+            }
+        #endif
         allowed = await MailNotice.status() == .authorized
     }
 
