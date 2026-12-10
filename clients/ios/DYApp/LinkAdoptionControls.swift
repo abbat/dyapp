@@ -270,7 +270,8 @@ struct LinkAdoptionControls: View {
     private func resume() {
         let handle = review
         perform(
-            { _ = try handle.resumeLink() }, success: completed, failureKey: "linkReview.resumeFailed")
+            { _ = try handle.resumeLink() }, success: completed,
+            failureKey: "linkReview.resumeFailed")
     }
 
     private func perform(
