@@ -860,6 +860,7 @@ async fn failed_media_request_retires_pending_replica_work() {
 
     assert!(!replicas.shard_gets.contains_key(&request));
     assert!(!replicas.media_outgoing.contains_key(&request));
+    assert_eq!(replicas.trust.score[&peer], -1);
 }
 
 #[tokio::test]
