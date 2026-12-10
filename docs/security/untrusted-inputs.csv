@@ -222,10 +222,10 @@ tauri,clients/desktop/main.rs#publish_profile,allow-list,clients/desktop/main.rs
 tauri,clients/desktop/main.rs#profile::resume_profile_publication,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#remove_identity,test,rust/client/src/identity_slots/tests/removal/safety.rs#all_layouts_remove_only_confirmed_identity_data_and_preserve_installation_node
 tauri,clients/desktop/main.rs#safety::acknowledge_new_device,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#safety::confirm_contact,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#safety::confirm_contact,test,clients/desktop/safety.rs#confirmation_needs_a_reachable_seed_and_another_valid_peer
 tauri,clients/desktop/main.rs#safety::contact_new_device,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#safety::contact_safety_number,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#safety::contact_safety_qr,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#safety::contact_safety_qr,test,clients/desktop/safety.rs#qr_matrix_binds_both_ordered_peer_ids
 tauri,clients/desktop/main.rs#safety::contact_verified,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#safety::scan_contact_qr,test,clients/desktop/safety.rs#qr_scan_rejects_wrong_pair_bad_version_and_multiple_codes
 tauri,clients/desktop/main.rs#safety::unverify_contact,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
