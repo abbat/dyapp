@@ -359,7 +359,8 @@ class IosEvidence(unittest.TestCase):
                         else "actualTextSize"
                     )
                     details = (
-                        "input=(0, 0, 10, 20) send=(10, 0, 10, 20) keyboard=(0, 55, 55, 30) "
+                        "input=(0, 0, 10, 20) send=(10, 0, 10, 20) "
+                        "keyboard=(0, 55, 55, 30) "
                         if state == "chat-composer-draft"
                         else ""
                     )
