@@ -156,25 +156,6 @@ struct ChatView: View {
         .accessibilityIdentifier("chat-more")
     }
 
-    @ViewBuilder private var notice: some View {
-        switch history?.state {
-        case ChatState.none?, .requestSent?:
-            Text("chat.firstNotice").font(.caption).accessibilityIdentifier("chat-first-notice")
-
-        case .requestReceived?:
-            Text("chat.requestNotice").font(.caption).accessibilityIdentifier("chat-request-notice")
-            Button("chat.block", role: .destructive) { confirmBlock = true }
-                .disabled(busy)
-                .accessibilityIdentifier("request-block")
-
-        case .closed?:
-            Text("chat.closedNotice").font(.caption).accessibilityIdentifier("chat-closed-notice")
-
-        case .open?, nil:
-            EmptyView()
-        }
-    }
-
     private var thread: some View {
         ScrollViewReader { proxy in
             ScrollView {
@@ -343,6 +324,28 @@ struct ChatView: View {
 }
 
 extension ChatView {
+    @ViewBuilder private var notice: some View {
+        switch history?.state {
+        case ChatState.none?, .requestSent?:
+            Text("chat.firstNotice").font(.caption).accessibilityIdentifier("chat-first-notice")
+
+        case .requestReceived?:
+            Text("chat.requestNotice")
+                .font(.caption)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("chat-request-notice")
+            Button("chat.block", role: .destructive) { confirmBlock = true }
+                .disabled(busy)
+                .accessibilityIdentifier("request-block")
+
+        case .closed?:
+            Text("chat.closedNotice").font(.caption).accessibilityIdentifier("chat-closed-notice")
+
+        case .open?, nil:
+            EmptyView()
+        }
+    }
+
     private func textBubble(_ message: ChatMessage) -> some View {
         ChatBubble(
             message: message, own: message.author == feed.me,

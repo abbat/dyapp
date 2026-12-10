@@ -2563,7 +2563,8 @@ picker and manager in English and Russian. Each screenshot records current geome
 actual Accessibility Medium category from its visible sticker control. The same journey captures
 `chat-composer-draft` in both locales after the reply appears in the field and Send is enabled.
 The receipt records the input, Send and keyboard frames and verifies the keyboard leaves both
-composer controls visible.
+composer controls visible. The incoming request notice keeps its full height so the reply
+instruction can wrap above the composer.
 
 Android's `am instrument` has no retries, so CI reruns up to twice, each time only the tests
 the failed run lists (`-e class`, checked
