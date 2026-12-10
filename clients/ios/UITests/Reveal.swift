@@ -263,7 +263,7 @@ private func tapVisibleNestedSwitch(
         failControl(control, in: app, "Nested switch never reached a stable, visible frame")
         return false
     }
-    toggle.tap()
+    control.tap()
     return true
 }
 
