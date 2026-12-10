@@ -94,7 +94,7 @@
     <string name="chats_muted">"Без уведомлений"</string>
     <string name="chats_no_messages">"Пока нет сообщений."</string>
     <string name="chats_no_requests">"Нет запросов на переписку."</string>
-    <string name="chats_none">"Пока вы никому не понравились."</string>
+    <string name="chats_none">"Пока нет отметок «Нравится». Здесь появятся профили тех, кто поставил такую отметку вашему профилю."</string>
     <string name="chats_requests">"Запросы на переписку"</string>
     <string name="chats_requests_text">"От тех, с кем нет взаимности. Они не узнают, что вы прочитали."</string>
     <string name="chats_unread">"Непрочитанных сообщений: %1$s"</string>

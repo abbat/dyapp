@@ -1318,13 +1318,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nobody has liked you yet."
+            "value": "No likes to show yet. When someone likes your profile, you can open theirs here."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пока вы никому не понравились."
+            "value": "Пока нет отметок «Нравится». Здесь появятся профили тех, кто поставил такую отметку вашему профилю."
           }
         }
       }

@@ -65,7 +65,8 @@ Edit canonical language sources and their explicit native bindings, then generat
 platforms in Docker. Shared messages use one semantic entry; platform wording/context is
 marked in `context` and scoped keys. Preserve native resource names and argument contracts.
 For a passive inbox, explain what will appear and how it gets there. For example, the empty
-profile-view list explains that it shows people who share their views.
+profile-view list explains that it shows people who share their views. The empty Liked you list
+explains whose profiles will appear there.
 Use a separate key when recovery differs. The Apple photo-download preference retries a read
 of the saved choice, while the profile editor lets the person repeat a photo edit.
 For mobile chat actions, name the failed action and where to retry when that depends on a menu.

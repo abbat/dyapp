@@ -997,7 +997,7 @@
   "shared.chats.muted": "Без уведомлений",
   "shared.chats.noMessages": "Пока нет сообщений.",
   "shared.chats.noRequests": "Нет запросов на переписку.",
-  "shared.chats.none": "Пока вы никому не понравились.",
+  "shared.chats.none": "Пока нет отметок «Нравится». Здесь появятся профили тех, кто поставил такую отметку вашему профилю.",
   "shared.chats.requests": "Запросы на переписку",
   "shared.chats.requestsText": "От тех, с кем нет взаимности. Они не узнают, что вы прочитали.",
   "shared.chats.unread": "Непрочитанных сообщений: {count}",

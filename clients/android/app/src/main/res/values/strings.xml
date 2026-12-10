@@ -94,7 +94,7 @@
     <string name="chats_muted">"Muted"</string>
     <string name="chats_no_messages">"No messages yet."</string>
     <string name="chats_no_requests">"No message requests."</string>
-    <string name="chats_none">"Nobody has liked you yet."</string>
+    <string name="chats_none">"No likes to show yet. When someone likes your profile, you can open theirs here."</string>
     <string name="chats_requests">"Message requests"</string>
     <string name="chats_requests_text">"From people you have not matched. They do not know you read them."</string>
     <string name="chats_unread">"Unread messages: %1$s"</string>

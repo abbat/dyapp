@@ -997,7 +997,7 @@
   "shared.chats.muted": "Muted",
   "shared.chats.noMessages": "No messages yet.",
   "shared.chats.noRequests": "No message requests.",
-  "shared.chats.none": "Nobody has liked you yet.",
+  "shared.chats.none": "No likes to show yet. When someone likes your profile, you can open theirs here.",
   "shared.chats.requests": "Message requests",
   "shared.chats.requestsText": "From people you have not matched. They do not know you read them.",
   "shared.chats.unread": "Unread messages: {count}",

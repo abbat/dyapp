@@ -63,7 +63,7 @@
   "chats.noConversations": "No conversations yet. Find a profile in Search and say hello.",
   "chats.noMessages": "No messages yet.",
   "chats.noRequests": "No message requests.",
-  "chats.none": "Nobody has liked you yet.",
+  "chats.none": "No likes to show yet. When someone likes your profile, you can open theirs here.",
   "chats.notConnected": "No active network node answered. Check the connection, then retry.",
   "chats.peerUnavailable": "This person cannot get new chats right now. Your message is kept here; try again later.",
   "chats.photo": "Photo",
