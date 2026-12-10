@@ -119,9 +119,11 @@ class Mutants(unittest.TestCase):
             CHECK.check([report], 50, scope | {"d.rs": ""})
 
     def test_cli_reads_shards_and_the_repository_baseline(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=build) as directory:
             report = Path(directory) / "outcomes.json"
-            data: "fc.Shard" = {
+            data = {
                 **shard(1, 0, 0),
                 "end_time": "2026-12-09T22:09:01Z",
                 "outcomes": [{"scenario": "Baseline", "summary": "Success"}],
