@@ -33,7 +33,10 @@ fn invalid_and_own_targets_preserve_the_current_capture() {
         .prepare(Arc::clone(&context), &owner, dir, peer.clone())
         .unwrap();
 
-    for (target, error) in [("invalid".into(), "invalidPeer"), (owner.peer_id(), "ownPeer")] {
+    for (target, error) in [
+        ("invalid".into(), "invalidPeer"),
+        (owner.peer_id(), "ownPeer"),
+    ] {
         assert_eq!(
             state.prepare(Arc::clone(&context), &owner, dir, target),
             Err(error.to_owned())
