@@ -193,6 +193,33 @@ mod tests {
         assert_eq!(civil_date_at(out_of_range).unwrap(), None);
     }
 
+    #[test]
+    fn clock_response_adapters_preserve_status_and_server_time() {
+        use dyapp_p2p_net::proto::{MediaResponse, ProfileResponse, SearchResponse};
+
+        let status = i32::from(Status::Invalid);
+        let server_time = 3_700;
+        let profile = ProfileResponse {
+            status,
+            server_time,
+            ..Default::default()
+        };
+        let media = MediaResponse {
+            status,
+            server_time,
+            ..Default::default()
+        };
+        let search = SearchResponse {
+            status,
+            server_time,
+            ..Default::default()
+        };
+        for response in [&profile as &dyn ClockResponse, &media, &search] {
+            assert_eq!(response.status(), status);
+            assert_eq!(response.server_time(), server_time);
+        }
+    }
+
     fn peer() -> PeerId {
         Keypair::generate_ed25519().public().to_peer_id()
     }
