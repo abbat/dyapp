@@ -90,6 +90,11 @@ fn noise() -> RgbImage {
 }
 
 #[test]
+fn thumbnail_budget_exhaustion_is_a_size_error() {
+    assert_eq!(thumbnail(&noise(), 1), Err(PrepareError::TooLarge));
+}
+
+#[test]
 fn real_encoder_fallback_uses_the_first_fitting_quality_then_side() {
     let image = noise();
     let high = jpeg(&image, 85).unwrap();

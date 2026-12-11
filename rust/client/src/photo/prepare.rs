@@ -141,15 +141,19 @@ pub fn prepare_photo(
     let (sides, qualities, limit) = purpose.policy();
     let flat = flatten(rgba, width, height).map_err(|_| PrepareError::Unsupported)?;
     let (full, width, height) = fitted(&flat, sides, qualities, limit)?;
-    let thumbnail = preview_rgb(&flat, MAX_BYTES).map_err(|error| match error {
-        PhotoError::ByteLimit => PrepareError::TooLarge,
-        _ => PrepareError::Unsupported,
-    })?;
+    let thumbnail = thumbnail(&flat, MAX_BYTES)?;
     Ok(PreparedPhoto {
         full,
         thumbnail,
         width,
         height,
+    })
+}
+
+fn thumbnail(image: &RgbImage, limit: u32) -> Result<Vec<u8>, PrepareError> {
+    preview_rgb(image, limit).map_err(|error| match error {
+        PhotoError::ByteLimit => PrepareError::TooLarge,
+        _ => PrepareError::Unsupported,
     })
 }
 
