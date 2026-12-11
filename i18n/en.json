@@ -161,7 +161,7 @@
   "android.network.row.checking": "Checking…",
   "android.network.row.connected": "connected to node",
   "android.network.row.invalid.peer": "the Peer ID after / is invalid",
-  "android.network.save.failed": "Could not save the network draft. Your entries remain. Try again.",
+  "android.network.save.failed": "Could not save the network draft. Your entries remain. Tap Save draft again.",
   "android.network.saved": "Network draft saved.",
   "android.network.saving": "Saving draft…",
   "android.network.seeds": "Bootstrap node addresses",

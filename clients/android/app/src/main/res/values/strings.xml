@@ -334,7 +334,7 @@
     <string name="network_row_wrong_network">"belongs to another network"</string>
     <string name="network_row_wrong_peer">"answered with a different Peer ID"</string>
     <string name="network_save">"Save draft"</string>
-    <string name="network_save_failed">"Could not save the network draft. Your entries remain. Try again."</string>
+    <string name="network_save_failed">"Could not save the network draft. Your entries remain. Tap Save draft again."</string>
     <string name="network_saved">"Network draft saved."</string>
     <string name="network_saving">"Saving draft…"</string>
     <string name="network_seeds">"Bootstrap node addresses"</string>

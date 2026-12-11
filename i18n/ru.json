@@ -161,7 +161,7 @@
   "android.network.row.checking": "Проверка…",
   "android.network.row.connected": "подключено к узлу",
   "android.network.row.invalid.peer": "Peer ID после / недопустим",
-  "android.network.save.failed": "Не удалось сохранить черновик сети. Введённые данные остались в полях. Попробуйте ещё раз.",
+  "android.network.save.failed": "Не удалось сохранить черновик сети. Введённые данные остались в полях. Снова нажмите «Сохранить черновик».",
   "android.network.saved": "Черновик сети сохранён.",
   "android.network.saving": "Сохраняем черновик…",
   "android.network.seeds": "Адреса начальных узлов",

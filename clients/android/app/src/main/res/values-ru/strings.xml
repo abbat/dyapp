@@ -334,7 +334,7 @@
     <string name="network_row_wrong_network">"относится к другой сети"</string>
     <string name="network_row_wrong_peer">"ответил с другим Peer ID"</string>
     <string name="network_save">"Сохранить черновик"</string>
-    <string name="network_save_failed">"Не удалось сохранить черновик сети. Введённые данные остались в полях. Попробуйте ещё раз."</string>
+    <string name="network_save_failed">"Не удалось сохранить черновик сети. Введённые данные остались в полях. Снова нажмите «Сохранить черновик»."</string>
     <string name="network_saved">"Черновик сети сохранён."</string>
     <string name="network_saving">"Сохраняем черновик…"</string>
     <string name="network_seeds">"Адреса начальных узлов"</string>
