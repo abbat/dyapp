@@ -34,6 +34,19 @@ fn production_weights_apply_each_health_guard_at_its_boundary() {
 }
 
 #[test]
+fn confident_weights_use_the_pool_median_and_each_node_cost() {
+    let mut policy = Policy::new(0xd17);
+    let pool = [1, 2, 3].map(|id| register(&mut policy, id, "pool"));
+    for (peer, seconds) in pool.iter().zip([1, 2, 4]) {
+        let node = policy.nodes.get_mut(peer).unwrap();
+        node.confidence = 3;
+        node.costs.push_back(Duration::from_secs(seconds));
+    }
+
+    assert_eq!(policy.weights(&pool), vec![4.0, 4.0, 2.0]);
+}
+
+#[test]
 fn exploration_rate_changes_only_below_the_operation_pool_target() {
     let now = Instant::now();
     for (operation, target) in [(Operation::Search, 3_u8), (Operation::Media, 2)] {

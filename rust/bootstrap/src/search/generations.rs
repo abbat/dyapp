@@ -304,13 +304,12 @@ async fn three_disk_aborts_drop_the_index_for_a_refill() {
     // Refilling outlives a restart and only an answered round can end it.
     let index = std::sync::Arc::new(reopen(&base, NEXT).unwrap());
     assert!(index.refilling());
+    let mut config = crate::NodeConfig::default();
+    config.storage.dir = test_dir.path().to_owned();
     let store = crate::BootstrapStore::new(test_dir.path().to_str().unwrap()).unwrap();
-    let mut service = crate::service::Service::with_clock(
-        store,
-        crate::NodeConfig::default(),
-        crate::clock::Manual::new().clock(),
-    )
-    .unwrap();
+    let mut service =
+        crate::service::Service::with_clock(store, config, crate::clock::Manual::new().clock())
+            .unwrap();
     service.search = Some(std::sync::Arc::clone(&index));
     let mut round = crate::node::RefillRound::default();
     round.start(&service);
