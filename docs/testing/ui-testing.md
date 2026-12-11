@@ -3442,8 +3442,10 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   The iOS shard or isolated
   test reboots the simulator and repeats the same selection once if every failure is XCTest's
   background assertion timeout, or if XCTest reports that the UI runner was killed during
-  bootstrapping before any test case executed. The repeat shares the original deadline. The first
-  log, result bundle and any RunningBoard diagnostics remain in `launch-recovery/`.
+  bootstrapping before any test case executed. This also applies when XCTest's internal retries
+  return success after launch timeouts. The repeat shares the original deadline and goes through the
+  usual flaky-test gate. The first log, result bundle and any RunningBoard diagnostics remain in
+  `launch-recovery/`.
 - `testSettingsHubSeparatesEveryCategoryFromIdentityData` checks all six native category links
   against the measured viewport and rejects identity and destructive controls in the root.
   It opens a characteristic control in each detail pane and checks that Account shows

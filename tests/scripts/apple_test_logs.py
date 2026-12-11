@@ -269,27 +269,24 @@ def run_apple_tests(
     recover: bool,
 ) -> None:
     test_log = reports / "tests.log"
+    launch_error = None
     try:
         run(command, test_log, timeout=xctest_timeout(deadline, time.time()))
-    except RuntimeError:
-        if (
-            not recover
-            or simulator is None
-            or not only_launch_failures(test_log)
-        ):
-            raise
-        keep_launch_failure_log(reports, simulator)
-        first = reports / "launch-recovery"
-        first.mkdir()
-        for path in (
-            test_log,
-            result_bundle,
-            reports / "launch-assertion.log",
-        ):
-            if path.exists():
-                shutil.move(str(path), str(first / path.name))
-        reboot_simulator(simulator, first)
-        run(command, test_log, timeout=xctest_timeout(deadline, time.time()))
+    except RuntimeError as error:
+        launch_error = error
+    if not recover or simulator is None or not only_launch_failures(test_log):
+        if launch_error is not None:
+            raise launch_error
+        return
+
+    keep_launch_failure_log(reports, simulator)
+    first = reports / "launch-recovery"
+    first.mkdir()
+    for path in (test_log, result_bundle, reports / "launch-assertion.log"):
+        if path.exists():
+            shutil.move(str(path), str(first / path.name))
+    reboot_simulator(simulator, first)
+    run(command, test_log, timeout=xctest_timeout(deadline, time.time()))
 
 
 def keep_log(
