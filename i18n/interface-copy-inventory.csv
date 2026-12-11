@@ -102,12 +102,14 @@ android.settings.network.none,android,Network settings,Enter a node address and 
 android.status.no.network,android,Startup,Read the adjacent network recovery action,compliant
 android.status.recovery,android,Identity recovery,Follow the recovery controls below the heading,compliant
 android.sticker.image.failed,android,Sticker in chat,Retry loading the image,compliant
+android.sticker.image.tap,android,Sticker in chat,Load the sticker image manually,compliant
 android.sticker.image.unavailable,android,Sticker in chat,Read the emoji and pack name,compliant
 android.sticker.manager.action.failed,android,Saved sticker packs,Refresh from first page and check the list,compliant
 android.sticker.manager.empty,android,Saved sticker packs,Import a TAR pack or choose another page,compliant
 android.sticker.manager.read.failed,android,Saved sticker packs,Refresh before changing packs,compliant
 android.sticker.manager.unreadable,android,Saved sticker packs,Identify the unreadable pack,compliant
 android.sticker.pack.action.failed,android,Sticker request,Check the current status,compliant
+android.sticker.pack.downloading,android,Sticker request,Wait for the pending download,compliant
 android.sticker.pack.fetch,android ios,Sticker request,Retry or check the current status,compliant
 android.sticker.pack.invalid,android ios,Sticker request,Retry or request a fresh copy,compliant
 android.sticker.pack.missing,android ios,Sticker request,Check saved packs,compliant
@@ -115,6 +117,7 @@ android.sticker.pack.new,android,Sticker request,Request the pack to save it,com
 android.sticker.pack.quota,android,Sticker request,Manage saved packs before retrying,compliant
 android.sticker.pack.read.failed,android,Sticker request,Refresh status,compliant
 android.sticker.pack.storage,android,Sticker request,Manage packs or refresh before retrying,compliant
+android.sticker.pack.waiting,android,Sticker request,Wait for a connection or stop waiting,compliant
 android.sticker.picker.empty,android,Sticker picker,Import a pack or choose another page,compliant
 android.sticker.picker.no.packs,android,Sticker picker,Import a pack in Manage packs,compliant
 android.sticker.picker.read.failed,android,Sticker picker,Refresh the page,compliant
@@ -307,15 +310,20 @@ desktop.stickerImage.unavailable,ios desktop,Sticker in chat,Read the emoji and 
 desktop.stickerPicker.empty,desktop,Sticker picker,Import a TAR pack in Manage packs,compliant
 desktop.stickerPicker.error,desktop,Sticker picker,Retry or check the pack in Manage packs,compliant
 desktop.stickerPicker.noRecent,ios desktop,Sticker picker,Choose a saved pack or import one,compliant
+desktop.stickerPicker.queued,desktop,Sticker picker,Check delivery in the chat,compliant
 desktop.stickerPicker.sendError,desktop,Sticker picker,Retry or check the connection,compliant
 desktop.stickerRequest.actionFailed,desktop,Sticker request,Check the current status before another action,compliant
+desktop.stickerRequest.downloading,ios desktop,Sticker request,Wait for the pending download,compliant
 desktop.stickerRequest.fetch,desktop,Sticker request,Wait for automatic retry or select Retry,compliant
 desktop.stickerRequest.invalid,desktop,Sticker request,Retry or request a fresh copy,compliant
 desktop.stickerRequest.limit,desktop,Sticker request,Stop waiting on another pending request and retry,compliant
+desktop.stickerRequest.new,desktop,Sticker request,Request the pack to save it,compliant
 desktop.stickerRequest.quota,desktop,Sticker request,Remove a saved pack in Manage packs and retry,compliant
 desktop.stickerRequest.readFailed,desktop,Sticker request,Refresh before choosing an action,compliant
 desktop.stickerRequest.stickerMissing,desktop,Sticker request,No action can add this sticker from this message,compliant
 desktop.stickerRequest.storage,desktop,Sticker request,Check Manage packs and retry,compliant
+desktop.stickerRequest.unpublished,desktop,Sticker request,Publish the profile before requesting the pack,compliant
+desktop.stickerRequest.waiting,ios desktop,Sticker request,Wait for a connection or stop waiting,compliant
 desktop.stickers.empty,desktop,Saved sticker packs,Import a TAR file,compliant
 desktop.stickers.error,desktop,Saved sticker packs,Refresh the collection,compliant
 desktop.stickers.importFailed,desktop,Saved sticker packs,Open Details and correct the TAR file before retrying,compliant
