@@ -1003,7 +1003,9 @@ A hosted XCTest delivers stale import and removal callbacks after an owner switc
 then reopens the original owner and checks that neither collection changed.
 `ChatsUITests.testSavedStickerFileImportSurvivesRelaunch` selects valid and invalid
 TAR files from the system picker, checks that rejection preserves the saved pack,
-and reopens its sticker after an app relaunch. XCTest waits up to 30 seconds for observable
+and reopens its sticker after an app relaunch. It cancels removal once, then confirms removal
+for the same full pack ID and waits for the collection to drop the pack. XCTest waits up to 30
+seconds for observable
 system-picker controls, selects the file cell and waits for the picker to dismiss before checking
 the import result. The conversations shard runs this scenario. Debug uses the app's local Files
 folder to supply both input files.
@@ -3231,7 +3233,7 @@ The iOS identity removal tests check the local chat-data and backup warnings in 
 | Show and acknowledge a verified contact's new device | Missing | `ChatsUITests.testRealDevicePublicationRaisesOneNoticeAndClearsTheMark` | Missing |
 | Link, list and revoke an additional signed device | `NativeLinkJourneyTests.confirmedOwnerTransfersPrivateStateAndReceiverCompletesEnrollment` | `DeviceLinkUITests.testReceiveInstallListsAndRevokesTheOtherDevice` | `link-send`; `link-disconnect` |
 | Save a received sticker pack and send a sticker back | `NativeStickerPackUiTests.receivedPackCanBeSavedAndResentFromThePicker` | `ChatsUITests.testReceivedStickerPackCanBeSavedAndSentBack` | `sticker-send`; `sticker-request`; `sticker-answer`; `peers-sticker-save-reply`; `sticker-reply-seen` |
-| Browse and manage the saved sticker collection | `NativeSavedStickerCollectionTests.freshIdentityCanReadLocalPacksAndRejectedInputPreservesTheCollection` | `ChatsUITests.testSavedStickerFileImportSurvivesRelaunch` covers import, rejection, restart and removal confirmation | `import`; `restart` |
+| Browse and manage the saved sticker collection | `NativeSavedStickerCollectionTests.freshIdentityCanReadLocalPacksAndRejectedInputPreservesTheCollection` | `ChatsUITests.testSavedStickerFileImportSurvivesRelaunch` | `import`; `restart` |
 | Persist and clear the media cache budget | `NativeMediaCacheTests.actualClearRequiresConfirmationAndKeepsUnrelatedPrivateState` | `NativeMediaCacheTests.testConfirmedClearPreservesBudgetPrivateNoteAndFavorite` | Missing |
 | Navigate all settings categories independently of identity data | `SettingsHubTests.categoriesHideCollectionsAndRestoreShellOnBack` | `LaunchTests.testSettingsHubSeparatesEveryCategoryFromIdentityData` | `settings-english` |
 | Refresh diagnostics for the selected identity | `NativeClientDiagnosticsTests.refreshShowsMeasuredTrafficForOnlyTheSelectedIdentity` | `NativeMediaCacheTests.testDiagnosticReadsUseTheOpenedIdentity` | `search` |
