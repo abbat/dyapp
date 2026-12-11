@@ -92,22 +92,24 @@ struct SafetyNumberSheet: View {
                     if #available(iOS 17.0, *) {
                         scanControls(mine: me)
                     }
-                    Button { confirmingCopy = true } label: {
+                    Button {
+                        confirmingCopy = true
+                    } label: {
                         Text("safety.copy").fixedSize(horizontal: false, vertical: true)
                     }
-                        .accessibilityIdentifier("safety-copy")
-                        .confirmationDialog("safety.copy", isPresented: $confirmingCopy) {
-                            Button("safety.copy") {
-                                guard isCurrent() else { return }
-                                UIPasteboard.general.setItems(
-                                    [[UTType.plainText.identifier: number]],
-                                    options: safetyCopyOptions(now: Date()))
-                            }
-                            .accessibilityIdentifier("safety-copy-confirm")
-                            Button("search.cancel", role: .cancel) {}
-                        } message: {
-                            Text("safety.copy.warning")
+                    .accessibilityIdentifier("safety-copy")
+                    .confirmationDialog("safety.copy", isPresented: $confirmingCopy) {
+                        Button("safety.copy") {
+                            guard isCurrent() else { return }
+                            UIPasteboard.general.setItems(
+                                [[UTType.plainText.identifier: number]],
+                                options: safetyCopyOptions(now: Date()))
                         }
+                        .accessibilityIdentifier("safety-copy-confirm")
+                        Button("search.cancel", role: .cancel) {}
+                    } message: {
+                        Text("safety.copy.warning")
+                    }
                 #endif
             } else {
                 Text("safety.failed").font(.caption).accessibilityIdentifier("safety-error")
