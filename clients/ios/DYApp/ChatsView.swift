@@ -98,7 +98,7 @@ struct ChatsView: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("\(prefix)-\(index + 1)")
-            .modifier(StickerEvidenceTextSize(fixture: "--ui-test-chat-actions-evidence"))
+            .modifier(StickerEvidenceTextSize(fixture: .chatActions))
         }
     }
 }
@@ -133,7 +133,7 @@ private struct BlockedNote: View {
         Text(LocalizedStringKey(block.revocationKey)).font(.caption).accessibilityIdentifier(
             "chats-blocked-note"
         )
-        .modifier(StickerEvidenceTextSize(fixture: "--ui-test-chat-actions-evidence"))
+        .modifier(StickerEvidenceTextSize(fixture: .chatActions))
         if block.revocation == .pending, let detail = block.detail {
             DiagnosticDetails(text: detail, identifier: "chats-blocked-details")
         }

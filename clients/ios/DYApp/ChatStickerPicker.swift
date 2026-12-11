@@ -2,12 +2,47 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct StickerEvidenceTextSize: ViewModifier {
-    @Environment(\.sizeCategory) private var size
-    var fixture: String?
+    enum Fixture {
+        case chatActions, forwarding, linkHost, privateProfile, stickerImport
+
+        #if DEBUG
+            var launchArgument: String {
+                switch self {
+                case .chatActions:
+                    "--ui-test-chat-actions-evidence"
+
+                case .forwarding:
+                    "--ui-test-forwarding-evidence"
+
+                case .linkHost:
+                    "--ui-test-link-host-evidence"
+
+                case .privateProfile:
+                    "--ui-test-private-profile-evidence"
+
+                case .stickerImport:
+                    "--ui-test-sticker-import-evidence"
+                }
+            }
+        #endif
+    }
+
+    #if DEBUG
+        @Environment(\.sizeCategory) private var size
+        private let fixture: Fixture?
+    #endif
+
+    init(fixture: Fixture? = nil) {
+        #if DEBUG
+            self.fixture = fixture
+        #endif
+    }
 
     func body(content: Content) -> some View {
         #if DEBUG
-            let captures = fixture.map { ProcessInfo.processInfo.arguments.contains($0) } ?? false
+            let captures =
+                fixture.map { ProcessInfo.processInfo.arguments.contains($0.launchArgument) }
+                ?? false
             if ChatTestPeer.pausesStickerResponse || captures {
                 content.accessibilityValue(
                     size == .accessibilityMedium ? "accessibility-medium" : "")
@@ -250,7 +285,7 @@ struct StickerImportSection: View {
                         Text(verbatim: name).accessibilityIdentifier("sticker-manager-pack-name")
                             .modifier(
                                 StickerEvidenceTextSize(
-                                    fixture: "--ui-test-sticker-import-evidence"))
+                                    fixture: .stickerImport))
                     } else {
                         Text("stickers.unreadable")
                     }
@@ -271,7 +306,7 @@ struct StickerImportSection: View {
                 Text("sticker.manager.unconfirmed").accessibilityIdentifier(
                     "sticker-manager-unconfirmed"
                 )
-                .modifier(StickerEvidenceTextSize(fixture: "--ui-test-sticker-import-evidence"))
+                .modifier(StickerEvidenceTextSize(fixture: .stickerImport))
                 Button("search.retry") { reload() }.disabled(working)
             }
             if saved { Image(systemName: "checkmark").accessibilityLabel(Text("stickers.import")) }

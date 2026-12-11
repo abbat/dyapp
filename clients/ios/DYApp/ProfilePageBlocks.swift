@@ -51,7 +51,7 @@ struct ProfileLikesBlock: View {
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("view-match")
-            .modifier(StickerEvidenceTextSize(fixture: "--ui-test-private-profile-evidence"))
+            .modifier(StickerEvidenceTextSize(fixture: .privateProfile))
         }
         if likes?.ours == true {
             Button("view.liked") { confirmUnlike = true }

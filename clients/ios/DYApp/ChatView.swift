@@ -217,7 +217,7 @@ struct ChatView: View {
             Button("chat.send", action: send)
                 .disabled(busy || sending || !chatSendable(history?.state, composer.draft))
                 .accessibilityIdentifier("chat-send")
-                .modifier(StickerEvidenceTextSize(fixture: "--ui-test-chat-actions-evidence"))
+                .modifier(StickerEvidenceTextSize(fixture: .chatActions))
         }
     }
 
@@ -374,7 +374,7 @@ extension ChatView {
                 )
                 .font(.caption)
                 .accessibilityIdentifier("msg-photo-forwarded")
-                .modifier(StickerEvidenceTextSize(fixture: "--ui-test-forwarding-evidence"))
+                .modifier(StickerEvidenceTextSize(fixture: .forwarding))
             } else {
                 Text("chat.photo").accessibilityIdentifier("msg-photo")
             }

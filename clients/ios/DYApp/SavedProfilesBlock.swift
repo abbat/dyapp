@@ -34,7 +34,7 @@ struct SavedProfilesBlock: View {
                 Text("favorites.empty").font(.caption).accessibilityIdentifier(
                     "saved-profiles-empty"
                 )
-                .modifier(StickerEvidenceTextSize(fixture: "--ui-test-private-profile-evidence"))
+                .modifier(StickerEvidenceTextSize(fixture: .privateProfile))
             }
             LocalCollectionView(
                 owner: model.owner, tag: "saved-profiles", refreshTitle: "favorites.refresh",
@@ -55,7 +55,7 @@ struct SavedProfilesBlock: View {
                         }
                         .accessibilityIdentifier("saved-open-\(peer)")
                         .modifier(
-                            StickerEvidenceTextSize(fixture: "--ui-test-private-profile-evidence"))
+                            StickerEvidenceTextSize(fixture: .privateProfile))
                         Button("favorites.remove") {
                             Task { await model.refresh(owner: expected, removing: peer) }
                         }
