@@ -7,6 +7,42 @@ extension ChatsUITests {
             .matching(content).firstMatch
     }
 
+    func editAndDeleteTheReply(
+        _ app: XCUIApplication, input: XCUIElement, russian: Bool = false,
+        capture: ((String, XCUIElement) -> Void)? = nil
+    ) {
+        let editLabel =
+            russian ? "\u{418}\u{437}\u{43c}\u{435}\u{43d}\u{438}\u{442}\u{44c}" : "Edit"
+        let deleteLabel = russian ? "\u{423}\u{434}\u{430}\u{43b}\u{438}\u{442}\u{44c}" : "Delete"
+        menuItem("msg-edit", label: editLabel, in: app).tap()
+        XCTAssertTrue(
+            app.staticTexts["chat-editing"].waitForExistence(timeout: 10), app.debugDescription)
+        input.tap()
+        typeSlowly(" again", into: input)
+        let send = app.buttons["chat-send"]
+        guard ready(send, timeout: 15, stableFrame: true) else { return }
+        send.tap()
+        let edited = chatMessageText("Hello back again", in: app)
+        XCTAssertTrue(edited.waitForExistence(timeout: 30), app.debugDescription)
+        capture?("chat-reply-edited", edited)
+        menuItem("msg-delete", label: deleteLabel, in: app).tap()
+        let confirm = app.buttons[deleteLabel].firstMatch
+        guard ready(confirm) else { return }
+        confirm.tap()
+        let deleted = chatMessageText(removedMessage(russian: russian), in: app)
+        XCTAssertTrue(deleted.waitForExistence(timeout: 30), app.debugDescription)
+        XCTAssertFalse(edited.exists)
+        capture?("chat-reply-deleted", deleted)
+    }
+
+    private func removedMessage(russian: Bool) -> String {
+        if russian {
+            return "\u{421}\u{43e}\u{43e}\u{431}\u{449}\u{435}\u{43d}\u{438}\u{435} "
+                + "\u{443}\u{434}\u{430}\u{43b}\u{435}\u{43d}\u{43e}"
+        }
+        return "Message deleted"
+    }
+
     func testChatListPreviewAtAccessibilityTextSize() {
         let app = XCUIApplication()
         app.launchArguments = [

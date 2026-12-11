@@ -53,6 +53,14 @@ extension ChatsUITests {
         XCTAssertTrue(
             shownText("Sticker received by peer", in: app).waitForExistence(timeout: 150),
             "Peer did not acknowledge the returned sticker")
+        reveal(
+            chatMessageText("Hello back", in: app), in: app, above: true, fullyVisible: true,
+            readOnly: true)
+        editAndDeleteTheReply(app, input: app.textFields["chat-input"], russian: language == "ru") {
+            name, message in
+            reveal(message, in: app, fullyVisible: true, readOnly: true)
+            self.attachStickerState(name, in: app, element: message)
+        }
         removeSavedPack(app)
     }
 

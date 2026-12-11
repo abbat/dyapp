@@ -243,25 +243,6 @@ extension ChatsUITests {
             shownText("Hello back", in: app).waitForExistence(timeout: 30), app.debugDescription)
     }
 
-    private func editAndDeleteTheReply(_ app: XCUIApplication, input: XCUIElement) {
-        menuItem("msg-edit", label: "Edit", in: app).tap()
-        XCTAssertTrue(
-            app.staticTexts["chat-editing"].waitForExistence(timeout: 10), app.debugDescription)
-        input.tap()
-        typeSlowly(" again", into: input)
-        let send = app.buttons["chat-send"]
-        guard ready(send, timeout: 15, stableFrame: true) else { return }
-        send.tap()
-        let edited = chatMessageText("Hello back again", in: app)
-        XCTAssertTrue(edited.waitForExistence(timeout: 30), app.debugDescription)
-        menuItem("msg-delete", label: "Delete", in: app).tap()
-        let confirm = app.buttons["Delete"].firstMatch
-        guard ready(confirm) else { return }
-        confirm.tap()
-        XCTAssertTrue(chatMessageText("Message deleted", in: app).waitForExistence(timeout: 30))
-        XCTAssertFalse(edited.exists)
-    }
-
     /// A local name shows in the chat's head and on its row.
     private func nameThePeer(_ app: XCUIApplication) {
         menuItem("chat-rename", label: "Name this contact", opener: "chat-more", in: app).tap()

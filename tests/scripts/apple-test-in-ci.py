@@ -289,6 +289,8 @@ def export_sticker_evidence(
             "sticker-pack-manager",
             "chat-composer-draft",
             "chat-incoming-request",
+            "chat-reply-edited",
+            "chat-reply-deleted",
         ),
     )
 
