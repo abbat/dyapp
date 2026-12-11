@@ -160,11 +160,13 @@ pub(crate) async fn list_devices(
     .map_err(|e| e.to_string())?
 }
 
+type RevocationKey = [u8; 32];
+
 /// Revokes the owner's device with the mailbox key `device_key`; see `profile::revoke_device`.
 #[tauri::command]
 pub(crate) async fn revoke_device(
     state: tauri::State<'_, IdentityState>,
-    device_key: Vec<u8>,
+    device_key: RevocationKey,
 ) -> Result<crate::profile::View, String> {
     let lease = state.lease()?;
     let (identity, dir) = lease.active().clone();
@@ -264,6 +266,19 @@ pub(crate) async fn command(
 mod tests {
     use super::super::tests::temp_dir;
     use super::*;
+
+    #[test]
+    fn revocation_key_requires_exactly_32_bytes() {
+        let valid = serde_json::to_value(vec![7_u8; 32]).unwrap();
+        assert_eq!(
+            serde_json::from_value::<RevocationKey>(valid).unwrap(),
+            [7; 32]
+        );
+        for len in [31, 33] {
+            let invalid = serde_json::to_value(vec![7_u8; len]).unwrap();
+            assert!(serde_json::from_value::<RevocationKey>(invalid).is_err());
+        }
+    }
 
     #[test]
     fn owner_approval_is_single_use_and_rejects_an_earlier_selection() {
