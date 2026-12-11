@@ -37,6 +37,7 @@ android.network.invalid.address.settings,android,Network settings,Correct marked
 android.network.invalid.name,android,Network wizard,Correct network name and select Check connection,compliant
 android.network.invalid.name.settings,android,Network settings,Correct network name and select Check and connect,compliant
 android.network.read.failed,android,Network wizard and settings,Reopen network settings,compliant
+android.network.row.invalid.peer,android,Network address row,Correct the Peer ID after the slash,compliant
 android.network.save.failed,android,Network wizard,Save draft,compliant
 android.network.unreachable,android,Network wizard,Retry connection,compliant
 android.network.unreachable.settings,android,Network settings,Check and connect,compliant
@@ -46,8 +47,16 @@ android.notes.invalid,android ios,Private note,Shorten the note or remove unsupp
 android.notes.load.failed,android ios,Private note,Retry private note,compliant
 android.notes.save.failed,android ios,Private note,Save private note or Clear private note,compliant
 android.notice.blocked,android,Notifications settings,Allow notifications,compliant
+android.owner.prepare.error,android,Link a new device,Retry preparing confirmation,compliant
+android.owner.unavailable,android,Link a new device,Check the current result before starting again,compliant
 android.photos.download.failed,android,Photos settings,Retry reading the saved choice before changing it,compliant
+android.presence.failed,android ios,Privacy settings,Check again before changing recent activity visibility,compliant
+android.privacy.preference.failed,android ios,Privacy settings,Check the saved choice again before changing it,compliant
+android.profile.birth.invalid,android,Public profile draft,Enter a possible date or leave a part empty,compliant
+android.profile.cancelPendingPublicationFailed,android ios desktop,Public profile draft,Retry from the editor if cancellation is still offered,compliant
+android.profile.interests.invalid,android,Public profile draft,Enter one interest per line within the shown limits,compliant
 android.profile.preview.empty,android,Public profile and draft preview,Empty public details indicator,compliant
+android.profile.share.empty,android,Share profile,Start a conversation and return to share,compliant
 android.profile.views.empty,android ios,Received profile views,Wait for someone to share a view,compliant
 android.profile.views.failed,android ios,Received profile views,Refresh the list,compliant
 android.recovery.deleting,android,Identity recovery,Retry or use the removal action if offered,compliant
@@ -56,6 +65,7 @@ android.recovery.missing,android,Identity recovery,Retry after restoring the loc
 android.recovery.selection,android,Identity picker,Choose an identity,compliant
 android.recovery.unavailable,android,Identity recovery,Unlock storage and retry,compliant
 android.remove.read.failed,android,Identity removal,Close the dialog and retry,compliant
+android.search.interest.invalid,android ios,Search filters,Enter one complete tag within the limit,compliant
 android.settings.network.none,android,Network settings,Enter a node address and select Check and connect,compliant
 android.status.recovery,android,Identity recovery,Follow the recovery controls below the heading,compliant
 android.sticker.manager.action.failed,android,Saved sticker packs,Refresh from first page and check the list,compliant
@@ -63,6 +73,7 @@ android.sticker.manager.empty,android,Saved sticker packs,Import a TAR pack or c
 android.sticker.pack.read.failed,android,Sticker request,Refresh status,compliant
 android.sticker.picker.empty,android,Sticker picker,Import a pack or choose another page,compliant
 android.sticker.picker.send.failed,android,Sticker picker,Choose the sticker again,compliant
+android.storage.error,android,Startup,Restart the app,compliant
 android.update.metadata.failed,android,About and update status,Reopen the page,compliant
 android.update.notice.failed,android,Update notice,Select Later again,compliant
 android.update.notice.permission.failed,android,Update notifications,Retry reading or managing notification settings,compliant
@@ -87,14 +98,22 @@ apple.network.activateFailed,ios,Network draft,Continue,compliant
 apple.network.activeReadFailed,ios,Network settings,Retry,compliant
 apple.network.checkFailed,ios,Network draft,Retry connection,compliant
 apple.network.readFailed,ios,Network draft,Repair the saved file before editing,compliant
+apple.network.row.invalidAddress,ios,Network address row,Correct the address,compliant
+apple.network.row.invalidPeerID,ios,Network address row,Correct the Peer ID,compliant
 apple.network.saveFailed,ios,Network draft,Save draft,compliant
 apple.network.unreachable,ios,Network draft,Retry connection,compliant
 apple.notice.blocked,macos,Notifications settings,Allow notifications,compliant
 apple.notice.blockedIos,ios,Notifications settings,Allow notifications,compliant
 apple.photos.preferenceFailed,ios,Photos settings,Retry reading the saved choice,compliant
+apple.privacy.receiptsPreferenceFailed,ios,Privacy settings,Reopen Privacy and check the saved choice,compliant
+apple.privacy.viewsPreferenceFailed,ios,Privacy settings,Reopen Privacy and check the saved choice,compliant
 apple.profile.emptyDraftPreview,ios,Public profile draft preview,Go back and edit and save the draft,compliant
 apple.safety.camera.unavailable,ios,Contact comparison and device linking,Check camera access in Settings or choose a photo,compliant
 apple.safety.scan.failed,ios,Contact comparison,Choose another image or compare numbers manually,compliant
+apple.settings.actionFailed,ios,Identities on this device,Check device storage and retry,compliant
+apple.settings.readFailed,ios,Identity picker and settings,Check device storage and retry reading the list,compliant
+apple.settings.removeReviewFailed,ios,Identity removal,Retry the checks before removal,compliant
+apple.settings.unavailable,ios,Identities on this device,Check device storage and reload the list,compliant
 apple.sticker.picker.pageFailed,ios,Sticker picker,Retry,compliant
 desktop.chats.blockFailed,desktop,Chat or message request,Retry blocking the person,compliant
 desktop.chats.clearFailed,desktop,Clear chat confirmation,Reopen the chat and check its history before retrying,compliant
@@ -131,6 +150,7 @@ desktop.network.idle,desktop,Network wizard and settings,Enter a node address an
 desktop.network.invalidAddress,desktop,Network wizard and settings,Correct marked rows and select Check and connect,compliant
 desktop.network.invalidNetwork,desktop,Network wizard and settings,Correct network name and select Check and connect,compliant
 desktop.network.readFailed,desktop,Network wizard and settings,Reopen Network,compliant
+desktop.network.row.invalidPeerId,desktop,Network address row,Correct the Peer ID after the slash,compliant
 desktop.network.saveFailed,desktop,Network wizard and settings,Edit a field to retry saving,compliant
 desktop.network.unreachable,desktop,Network wizard and settings,Check and connect,compliant
 desktop.network.wrong,desktop,Network wizard and settings,Correct the marked row and select Check and connect,compliant
@@ -188,10 +208,17 @@ shared.chats.empty,android ios desktop,Chats,Find a profile in Search and start 
 shared.chats.likedMissing,android ios,Liked you,Close and reopen the list,compliant
 shared.linkReview.photoUnavailable,android desktop,Compare stored profiles,Load thumbnail while keeping the selected source,compliant
 shared.lock.failed,android ios,App lock,Try checking the PIN again,compliant
+shared.network.row.invalidAddress,android desktop,Network address row,Enter a host and port,compliant
 shared.notice.failed,android ios,Notifications settings,Reopen Notifications,compliant
+shared.owner.code.expired,android ios desktop,Link a new device,Show a fresh code on the receiving device,compliant
+shared.profile.aboutInvalid,android ios desktop,Public profile draft,Correct About using the shown length and character limits,compliant
+shared.profile.heightInvalid,android ios desktop,Public profile draft,Enter a height from 50 to 272 cm or leave it empty,compliant
+shared.profile.invalidBirthDate,ios desktop,Public profile draft,Correct the birth date,compliant
+shared.profile.nameInvalid,android ios desktop,Public profile draft,Correct the public name within the shown limits,compliant
 shared.profile.photoFailed,android ios,Public profile draft,Repeat the failed photo edit,compliant
 shared.profile.photoTooLarge,android ios desktop,Public profile draft,Choose a smaller photo,compliant
 shared.profile.photoUnsupported,android ios desktop,Public profile draft,Choose a JPEG or PNG photo,compliant
+shared.profile.proofFailed,android ios,Public profile draft,Retry preparation,compliant
 shared.profile.publish.error.full,android desktop,Public profile draft,Remove a photo and retry,compliant
 shared.profile.publishBlocked.invalidBirthDate,android ios,Public profile draft,Correct the saved birth date before publishing,compliant
 shared.profile.publishError.generic,android ios,Public profile draft,Retry the saved draft when ready,compliant
@@ -201,6 +228,10 @@ shared.profile.publishError.notConnected,android ios,Public profile draft,Check 
 shared.profile.publishError.readback,android ios,Public profile draft,Retry publication,compliant
 shared.profile.publishError.underage,android ios,Public profile draft,Correct and save an incorrect birth date,compliant
 shared.profile.publishError.unsolved,android ios,Public profile draft,Retry publication,compliant
+shared.profile.readFailed,android ios,Public profile draft,Go back and reopen the draft,compliant
+shared.profile.saveFailed,android ios,Public profile draft,Save the retained edits again,compliant
+shared.profile.seeking.invalid,android ios,Public profile draft,Correct the partner age range or leave it empty,compliant
+shared.receipts.failed,android,Privacy settings,Check the saved read receipt choice before changing it,compliant
 shared.recovery.damaged,android desktop,Identity recovery,Retry or use the removal action if offered,compliant
 shared.safety.failed,ios desktop,Contact comparison,Reopen the safety number,compliant
 shared.search.empty,android ios desktop,Search results,Change a filter and search again,compliant
