@@ -169,8 +169,8 @@ tauri,clients/desktop/main.rs#contact_notes::contact_note,test,clients/desktop/c
 tauri,clients/desktop/main.rs#contact_notes::set_contact_note,test,clients/desktop/contact_notes.rs#offline_notes_are_private_bounded_and_identity_scoped
 tauri,clients/desktop/main.rs#create_identity,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#favorites::favorite_peers,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#favorites::favorite_state,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#favorites::set_favorite,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#favorites::favorite_state,test,clients/desktop/favorites.rs#local_reads_and_synchronized_changes_respect_identity_and_blocks
+tauri,clients/desktop/main.rs#favorites::set_favorite,test,clients/desktop/favorites.rs#local_reads_and_synchronized_changes_respect_identity_and_blocks;rust/client/src/chat/tests.rs#peer_changes_are_strict
 tauri,clients/desktop/main.rs#hide_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#identity_state,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#link::cancel_link,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
