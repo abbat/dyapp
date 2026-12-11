@@ -11,9 +11,11 @@ struct ChatVerificationNotice: View {
         if feed.verification[peer]?.newDevice == true {
             Text("chats.newDevice").font(.caption)
                 .accessibilityIdentifier("chat-new-device-notice")
+                .modifier(ProfileTextSizeEvidence())
             Button("chats.newDevice.ack", action: acknowledge)
                 .disabled(busy)
                 .accessibilityIdentifier("chat-new-device-ack")
+                .modifier(ProfileTextSizeEvidence())
         }
         if failed {
             Text("chats.newDevice.failed").font(.caption)

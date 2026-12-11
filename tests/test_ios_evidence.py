@@ -682,6 +682,7 @@ class IosEvidence(unittest.TestCase):
         export_stickers.assert_called_once_with(attachments, bundle)
         args = (attachments, bundle)
         export_group.assert_any_call(*args, "contact-verification")
+        export_group.assert_any_call(*args, "contact-new-device")
         export_group.assert_any_call(*args, "client-diagnostics")
         export_views.assert_called_once_with(attachments, bundle, "ru")
 

@@ -144,8 +144,24 @@ extension ChatsUITests {
     }
 
     func testRealDevicePublicationRaisesOneNoticeAndClearsTheMark() {
+        assertNewDeviceEvidence(russian: false)
+    }
+
+    func testRealDevicePublicationRaisesOneNoticeAndClearsTheMarkInRussian() {
+        assertNewDeviceEvidence(russian: true)
+    }
+
+    private func assertNewDeviceEvidence(russian: Bool) {
+        let language = russian ? "ru" : "en"
+        let locale = russian ? "ru_RU" : "en_US"
         let app = openLikedPeer(
-            network: "--ui-test-unmetered-network", extra: ["--ui-test-peer-new-device"])
+            network: "--ui-test-unmetered-network",
+            extra: [
+                "--ui-test-peer-new-device", "--ui-test-profile-evidence",
+                "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
+                "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
+            ])
+        defer { app.terminate() }
         guard openMatchedChat(app) else { return }
         reveal(app.buttons["chat-profile"], in: app).tap()
         let confirm = reveal(app.buttons["view-confirm"], in: app)
@@ -161,11 +177,18 @@ extension ChatsUITests {
             return
         }
         let heading = app.buttons["chat-profile"]
+        let verifiedLabel =
+            russian ? "\u{41f}\u{440}\u{43e}\u{432}\u{435}\u{440}\u{435}\u{43d}" : "Verified"
         let unmarked = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "NOT (label CONTAINS %@)", "Verified"), object: heading)
+            predicate: NSPredicate(format: "exists == true AND NOT (label CONTAINS %@)", verifiedLabel),
+            object: heading)
         XCTAssertEqual(XCTWaiter.wait(for: [unmarked], timeout: 30), .completed)
 
-        reveal(app.buttons["chat-new-device-ack"], in: app).tap()
+        captureVerification("contact-new-device-notice", target: notice, app: app, russian: russian)
+        let acknowledge = app.buttons["chat-new-device-ack"]
+        captureVerification("contact-new-device-ack", target: acknowledge, app: app, russian: russian)
+        guard ready(acknowledge) else { return }
+        acknowledge.tap()
         waitGone(notice, in: app)
         reveal(app.buttons["chat-back"], in: app).tap()
         reveal(app.buttons["chat-1"], in: app).tap()
@@ -174,6 +197,5 @@ extension ChatsUITests {
         XCTAssertEqual(
             XCTWaiter.wait(for: [silent], timeout: 30), .completed,
             "an acknowledged device change reappeared")
-        app.terminate()
     }
 }

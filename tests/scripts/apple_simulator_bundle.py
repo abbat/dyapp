@@ -14,7 +14,13 @@ from apple_test_logs import reboot_simulator, run
 
 CONTACT_TEST = "ChatsUITests/testVerifiedMarkUpdatesChatListAndCanBeRemoved"
 
+DEVICE_NOTICE_TEST = "ChatsUITests/testRealDevicePublicationRaisesOneNoticeAndClearsTheMark"
+
 CHAT_CAPTURE_GROUPS = {
+    "contact-new-device": (
+        (f"{DEVICE_NOTICE_TEST}()", f"{DEVICE_NOTICE_TEST}InRussian()"),
+        ("contact-new-device-notice", "contact-new-device-ack"),
+    ),
     "contact-verification": (
         (f"{CONTACT_TEST}()", f"{CONTACT_TEST}InRussian()"),
         ("contact-comparison", "contact-verified", "contact-unverified"),
