@@ -251,6 +251,10 @@ struct ContentView: View {
                 Text("identity.recovery").accessibilityIdentifier("identity-recovery")
                 Button("identity.retry") { refreshIdentity() }
                     .accessibilityIdentifier("identity-retry")
+                    #if os(iOS) && DEBUG && IOS_UI_FIXTURES
+                        .accessibilityValue(
+                            sizeCategory == .accessibilityMedium ? "accessibility-medium" : "")
+                    #endif
 
             case .some(.picker):
                 Text("identity.picker").accessibilityIdentifier("identity-picker")

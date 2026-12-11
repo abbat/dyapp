@@ -19,6 +19,7 @@ import time
 
 from apple_simulator_bundle import (
     CHAT_CAPTURE_GROUPS,
+    IDENTITY_CAPTURE_STATES,
     install_simulator_app,
     localized_geometry,
     record_simulator_provenance,
@@ -356,18 +357,7 @@ def export_persistence_evidence(
             "LaunchTests/testIdentityPersistenceNoticeInEnglish()",
             "LaunchTests/testIdentityPersistenceNoticeInRussian()",
         ),
-        (
-            "identity-persistence",
-            "identity-setup",
-            "network-setup",
-            "network-invalid-address",
-            "settings-hub",
-            "settings-account",
-            "settings-identities",
-            "settings-appearance",
-            "settings-about",
-            "settings-identity-removal",
-        ),
+        IDENTITY_CAPTURE_STATES,
     )
 
 

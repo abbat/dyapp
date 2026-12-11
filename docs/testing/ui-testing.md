@@ -569,6 +569,11 @@ Desktop identity smoke injects `storageStatus = unconfirmed` through the existin
 boundary. It proves that the committed-persistence notice appears only for the current response,
 contains one acknowledgement and no retry, and cannot render over a later identity transition.
 
+The iOS Main `ios-screen-evidence` artifact includes the missing-slot-key recovery
+screen in the English and Russian identity persistence manifests. Each capture
+requires the recovery message, a visible Retry control, the absence of Create and
+a geometry receipt at observed Accessibility Medium.
+
 Received-message prototype actions use the existing spacing token separately from compact message
 metadata. Empty received-menu holders are hidden; the normal/enlarged layout validator checks the
 actual control separation without allowances.

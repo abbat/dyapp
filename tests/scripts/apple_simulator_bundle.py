@@ -12,6 +12,20 @@ import subprocess
 from apple_test_logs import reboot_simulator, run
 
 
+IDENTITY_CAPTURE_STATES = (
+    "identity-persistence",
+    "identity-setup",
+    "network-setup",
+    "network-invalid-address",
+    "settings-hub",
+    "settings-account",
+    "settings-identities",
+    "settings-appearance",
+    "settings-about",
+    "settings-identity-removal",
+    "identity-recovery",
+)
+
 CONTACT_TEST = "ChatsUITests/testVerifiedMarkUpdatesChatListAndCanBeRemoved"
 
 DEVICE_NOTICE_TEST = (

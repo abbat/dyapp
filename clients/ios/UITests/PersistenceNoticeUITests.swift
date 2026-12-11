@@ -44,6 +44,29 @@
             capture("network-setup-\(language)", control: save, app: app, locale: locale)
             guard captureIdentitySettings(app, language: language, locale: locale) else { return }
             captureInvalidAddress(app, language: language, locale: locale)
+            app.terminate()
+            captureMissingKeyRecovery(language: language, locale: locale, textSize: textSize)
+        }
+
+        private func captureMissingKeyRecovery(language: String, locale: String, textSize: String) {
+            let app = XCUIApplication()
+            app.launchArguments = [
+                "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
+                "--ui-test-identity-fixture=missing-slot-key", "-AppleLanguages", "(\(language))",
+                "-AppleLocale", locale, "-UIPreferredContentSizeCategoryName", textSize,
+            ]
+            app.launch()
+            let recovery = app.staticTexts["identity-recovery"]
+            XCTAssertTrue(recovery.waitForExistence(timeout: 10), app.debugDescription)
+            XCTAssertTrue(app.frame.contains(recovery.frame) && !recovery.frame.isEmpty)
+            XCTAssertFalse(app.buttons["identity-create"].exists)
+            let retry = app.buttons["identity-retry"]
+            guard ready(retry) else { return }
+            let retryTitle =
+                language == "ru"
+                ? "\u{41f}\u{43e}\u{432}\u{442}\u{43e}\u{440}\u{438}\u{442}\u{44c}" : "Retry"
+            XCTAssertEqual(retry.label, retryTitle)
+            capture("identity-recovery-\(language)", control: retry, app: app, locale: locale)
         }
 
         private func captureIdentitySettings(

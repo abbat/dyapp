@@ -228,16 +228,10 @@ class IosEvidence(unittest.TestCase):
             directory = reports / "identity-persistence-en"
             directory.mkdir()
             entries = []
-            for state in (
-                "identity-persistence",
-                "identity-setup",
-                "network-setup",
-                "network-invalid-address",
-                "settings-hub",
-                "settings-account",
-                "settings-identities",
-                "settings-appearance",
-            ):
+            missing = "identity-recovery"
+            for state in SIMULATOR.IDENTITY_CAPTURE_STATES:
+                if state == missing:
+                    continue
                 stem = f"{state}-en"
                 for kind, suffix, content in (
                     ("", "png", b"\x89PNG\r\n\x1a\n"),
@@ -262,7 +256,7 @@ class IosEvidence(unittest.TestCase):
             )
             with (
                 patch.object(LOGS, "run") as export,
-                self.assertRaisesRegex(RuntimeError, "settings-about-en"),
+                self.assertRaisesRegex(RuntimeError, "identity-recovery-en"),
             ):
                 APPLE.export_persistence_evidence(
                     reports, reports / "test.xcresult"
