@@ -1,4 +1,7 @@
 key,client,screen,recovery_action,disposition
+android.favorites.empty,android ios,Saved profiles,Save a profile from its page,compliant
+android.favorites.list.failed,android ios,Saved profiles,Refresh saved profiles,compliant
+android.favorites.load.failed,android ios,Profile page,Retry saved status,compliant
 android.network.activation.failed,android,Network wizard,Retry connection,compliant
 android.network.activation.failed.settings,android,Network settings,Check and connect,compliant
 android.network.check.failed,android,Network wizard,Retry connection,compliant
@@ -14,13 +17,21 @@ android.network.unreachable,android,Network wizard,Retry connection,compliant
 android.network.unreachable.settings,android,Network settings,Check and connect,compliant
 android.network.wrong,android,Network wizard,Correct network settings and select Check connection,compliant
 android.network.wrong.settings,android,Network settings,Correct network settings and select Check and connect,compliant
+android.profile.views.empty,android ios,Received profile views,Wait for someone to share a view,compliant
+android.profile.views.failed,android ios,Received profile views,Refresh the list,compliant
 android.settings.network.none,android,Network settings,Enter a node address and select Check and connect,compliant
+apple.chats.likedLoadFailed,ios,Liked you,Close and reopen the section,compliant
 apple.network.activateFailed,ios,Network draft,Continue,compliant
 apple.network.activeReadFailed,ios,Network settings,Retry,compliant
 apple.network.checkFailed,ios,Network draft,Retry connection,compliant
 apple.network.readFailed,ios,Network draft,Repair the saved file before editing,compliant
 apple.network.saveFailed,ios,Network draft,Save draft,compliant
 apple.network.unreachable,ios,Network draft,Retry connection,compliant
+desktop.chats.likedLoadFailed,desktop,Liked you,Reopen Chats,compliant
+desktop.favorites.empty,desktop,Saved profiles,Save a profile from its page,compliant
+desktop.favorites.listFailed,desktop,Saved profiles,Refresh saved profiles,compliant
+desktop.favorites.loadFailed,desktop,Profile page,Retry saved status,compliant
+desktop.favorites.openFailed,desktop,Saved profiles,Retry the row or remove the saved profile,compliant
 desktop.network.empty,desktop,Network wizard and settings,Add at least one node address,compliant
 desktop.network.error,desktop,Network wizard and settings,Follow the outcome-specific status and optional details,compliant
 desktop.network.failed,desktop,Network wizard and settings,Check and connect,compliant
@@ -34,6 +45,8 @@ desktop.network.wrong,desktop,Network wizard and settings,Correct the marked row
 desktop.search.empty,desktop,Search results,Change a filter and search again,compliant
 desktop.search.partial,desktop,Search results,Read the specific failure details,compliant
 desktop.search.partialError,desktop,Search results,Search again later,compliant
+desktop.views.empty,desktop,Received profile views,Wait for someone to share a view,compliant
+shared.chats.likedMissing,android ios,Liked you,Close and reopen the list,compliant
 shared.search.empty,android ios desktop,Search results,Change a filter and search again,compliant
 shared.search.emptyText,android ios desktop,Search results,Change a filter and search again,compliant
 shared.search.failure.invalid,android ios desktop,Search results,Search again,compliant
