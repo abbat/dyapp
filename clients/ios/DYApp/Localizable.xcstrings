@@ -4006,13 +4006,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not save the draft. Your edits are still here; try again."
+            "value": "Could not save the network draft. Your entries remain. Tap Save draft again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось сохранить черновик. Изменения остались на экране; попробуйте снова."
+            "value": "Не удалось сохранить черновик сети. Введённые данные остались в полях. Снова нажмите «Сохранить черновик»."
           }
         }
       }

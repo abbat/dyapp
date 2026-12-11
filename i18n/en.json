@@ -396,7 +396,7 @@
   "apple.network.row.unreachable": "Unreachable",
   "apple.network.row.wrongNetwork": "Wrong network",
   "apple.network.row.wrongPeer": "Wrong pinned peer",
-  "apple.network.saveFailed": "Could not save the draft. Your edits are still here; try again.",
+  "apple.network.saveFailed": "Could not save the network draft. Your entries remain. Tap Save draft again.",
   "apple.network.saved": "Draft saved. The active connection has not changed.",
   "apple.network.saving": "Saving draft…",
   "apple.network.unreachable": "The check couldn’t connect using these addresses. Your active connection is unchanged. Review the addresses and try again.",
