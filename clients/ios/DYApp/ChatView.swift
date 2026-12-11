@@ -333,7 +333,7 @@ extension ChatView {
             Text("chat.requestNotice")
                 .font(.caption)
                 .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("chat-request-notice")
+                .accessibilityIdentifier("chat-request-notice").modifier(StickerEvidenceTextSize())
             Button("chat.block", role: .destructive) { confirmBlock = true }
                 .disabled(busy)
                 .accessibilityIdentifier("request-block")

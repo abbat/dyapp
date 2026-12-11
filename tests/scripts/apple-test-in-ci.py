@@ -288,6 +288,7 @@ def export_sticker_evidence(
             "sticker-pack-picker",
             "sticker-pack-manager",
             "chat-composer-draft",
+            "chat-incoming-request",
         ),
     )
 

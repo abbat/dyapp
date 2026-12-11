@@ -2568,7 +2568,8 @@ hashes of the named PNG and geometry files. Confirm the source commit before rev
 The same artifact includes sticker media expiry, waiting for the pack, saved confirmation,
 picker and manager in English and Russian. Each screenshot records current geometry and the
 actual Accessibility Medium category from its visible sticker control. The same journey captures
-`chat-composer-draft` in both locales after the reply appears in the field and Send is enabled.
+`chat-incoming-request` in both locales after the received message and request notice appear.
+It captures `chat-composer-draft` after the reply appears in the field and Send is enabled.
 The receipt records the input, Send and keyboard frames and verifies the keyboard leaves both
 composer controls visible. The incoming request notice keeps its full height so the reply
 instruction can wrap above the composer.

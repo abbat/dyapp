@@ -25,7 +25,15 @@ extension ChatsUITests {
         let chats = app.buttons["chats-open"]
         guard ready(chats, timeout: 60) else { return }
         chats.tap()
-        replyToTheRequest(app) { self.attachComposerDraft(app, language: language, locale: locale) }
+        replyToTheRequest(
+            app,
+            beforeTyping: {
+                self.attachStickerState(
+                    "chat-incoming-request", in: app,
+                    element: app.staticTexts["chat-request-notice"],
+                    viewport: app.frame)
+            },
+            beforeSending: { self.attachComposerDraft(app, language: language, locale: locale) })
 
         // Reopen the accepted chat so the reply keyboard cannot clip the sticker controls.
         let back = app.buttons["chat-back"]
@@ -179,7 +187,7 @@ extension ChatsUITests {
     }
 
     private func attachStickerState(
-        _ name: String, in app: XCUIApplication, element: XCUIElement
+        _ name: String, in app: XCUIApplication, element: XCUIElement, viewport: CGRect? = nil
     ) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         let language = app.launchArguments.contains("(ru)") ? "ru" : "en"
@@ -188,7 +196,7 @@ extension ChatsUITests {
         attachment.lifetime = .keepAlways
         add(attachment)
         let frame = element.frame
-        let viewport = revealViewport(try? app.snapshot())
+        let viewport = viewport ?? revealViewport(try? app.snapshot())
         XCTAssertTrue(!frame.isEmpty && viewport.intersects(frame))
         let textSize = element.value as? String ?? "unknown"
         XCTAssertEqual(textSize, "accessibility-medium")

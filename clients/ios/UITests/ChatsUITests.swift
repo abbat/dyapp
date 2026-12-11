@@ -168,7 +168,6 @@ final class ChatsUITests: XCTestCase {
         return ready(pass, timeout: 30)
     }
 
-
     func testSharedProfileOpensFromItsCardAndSharesToAChat() {
         assertProfileShare(language: "en", locale: "en_US", sentLabel: "Profile sent.")
     }
@@ -209,7 +208,10 @@ final class ChatsUITests: XCTestCase {
 
 extension ChatsUITests {
     /// From Chats: opens the peer's first message and answers it.
-    func replyToTheRequest(_ app: XCUIApplication, beforeSending: (() -> Void)? = nil) {
+    func replyToTheRequest(
+        _ app: XCUIApplication, beforeTyping: (() -> Void)? = nil,
+        beforeSending: (() -> Void)? = nil
+    ) {
         let requests = app.buttons["chats-requests"]
         XCTAssertTrue(requests.waitForExistence(timeout: 10), app.debugDescription)
         requests.tap()
@@ -222,6 +224,7 @@ extension ChatsUITests {
         XCTAssertTrue(
             shownText("Hello from the peer", in: app).waitForExistence(timeout: 30),
             app.debugDescription)
+        beforeTyping?()
 
         let input = app.textFields["chat-input"]
         guard ready(input) else { return }

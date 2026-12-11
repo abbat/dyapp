@@ -339,10 +339,11 @@ class IosEvidence(unittest.TestCase):
                     "sticker-pack-picker",
                     "sticker-pack-manager",
                     "chat-composer-draft",
+                    "chat-incoming-request",
                 ):
                     if scenario == "missing" and (language, state) == (
                         "ru",
-                        "chat-composer-draft",
+                        "chat-incoming-request",
                     ):
                         continue
                     name = f"{state}.png"
@@ -383,9 +384,8 @@ class IosEvidence(unittest.TestCase):
 
             with patch.object(LOGS, "run", side_effect=export):
                 scenario = "missing"
-                with self.assertRaisesRegex(
-                    RuntimeError, "chat-composer-draft-ru"
-                ):
+                missing = "chat-incoming-request-ru"
+                with self.assertRaisesRegex(RuntimeError, missing):
                     APPLE.export_sticker_evidence(
                         reports / scenario, reports / "test.xcresult"
                     )
@@ -403,7 +403,7 @@ class IosEvidence(unittest.TestCase):
                             reports / scenario, reports / "test.xcresult"
                         )
                     ),
-                    24,
+                    28,
                 )
 
     def test_shards_preserve_the_isolated_chat_case(self) -> None:
