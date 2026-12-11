@@ -307,7 +307,17 @@ extension ChatFeed {
         if isCurrent(context) { await read() }
         switch result {
         case let .success(block):
-            if isCurrent(context) { blocked = block }
+            if isCurrent(context) {
+                #if DEBUG && IOS_UI_FIXTURES
+                    if ProcessInfo.processInfo.arguments.contains("--ui-test-chat-actions-evidence")
+                    {
+                        blocked = ChatBlock(
+                            revocation: .pending, detail: "Fixture: revocation not acknowledged")
+                        return nil
+                    }
+                #endif
+                blocked = block
+            }
             return nil
 
         case let .failure(error):

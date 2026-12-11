@@ -36,6 +36,16 @@ extension ChatsUITests {
                 ? "\u{417}\u{430}\u{431}\u{43b}\u{43e}\u{43a}\u{438}\u{440}\u{43e}\u{432}\u{430}\u{442}\u{44c}"
                 : "Block"
         }
+        var pending: String {
+            russian
+                ? "\u{427}\u{435}\u{43b}\u{43e}\u{432}\u{435}\u{43a} \u{437}\u{430}\u{431}\u{43b}\u{43e}\u{43a}\u{438}\u{440}\u{43e}\u{432}\u{430}\u{43d} \u{43d}\u{430} \u{44d}\u{442}\u{43e}\u{43c} \u{443}\u{441}\u{442}\u{440}\u{43e}\u{439}\u{441}\u{442}\u{432}\u{435}. \u{427}\u{442}\u{43e}\u{431}\u{44b} \u{43e}\u{442}\u{43e}\u{437}\u{432}\u{430}\u{442}\u{44c} \u{435}\u{433}\u{43e} \u{442}\u{43e}\u{43a}\u{435}\u{43d}\u{44b}, \u{43f}\u{43e}\u{434}\u{43a}\u{43b}\u{44e}\u{447}\u{438}\u{442}\u{435}\u{441}\u{44c} \u{43a} \u{441}\u{435}\u{442}\u{438} \u{438} \u{43f}\u{43e}\u{432}\u{442}\u{43e}\u{440}\u{438}\u{442}\u{435} \u{43e}\u{442}\u{437}\u{44b}\u{432} \u{432} \u{43d}\u{430}\u{441}\u{442}\u{440}\u{43e}\u{439}\u{43a}\u{430}\u{445}."
+                : "Blocked on this device. To revoke their network tokens, connect to the network and retry in Settings."
+        }
+        var details: String {
+            russian
+                ? "\u{41f}\u{43e}\u{434}\u{440}\u{43e}\u{431}\u{43d}\u{43e}\u{441}\u{442}\u{438}"
+                : "Details"
+        }
     }
 
     func testChatActionsEvidenceInEnglish() {
@@ -118,6 +128,13 @@ extension ChatsUITests {
             return XCTFail("The block outcome did not appear: \(app.debugDescription)")
         }
         reveal(note, in: app, fullyVisible: true, readOnly: true)
+        XCTAssertEqual(note.label, labels.pending)
         attachStickerState("chat-actions-blocked", in: app, element: note)
+        let diagnostic = app.staticTexts["chats-blocked-details"]
+        XCTAssertFalse(diagnostic.exists)
+        let disclosure = app.buttons[labels.details].firstMatch
+        reveal(disclosure, in: app).tap()
+        XCTAssertTrue(diagnostic.waitForExistence(timeout: 10))
+        XCTAssertEqual(diagnostic.label, "Fixture: revocation not acknowledged")
     }
 }

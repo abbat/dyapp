@@ -63,7 +63,9 @@ On iOS, a device-link comparison explains the specific refusal. A stale
 comparison offers Load a fresh comparison. For private-data recovery, missing
 owner authorization, revocation and absence from the verified device list,
 Cancel is the only action within the comparison. The blocked-chat notice
-keeps pending token revocation diagnostics under Details.
+keeps pending token revocation diagnostics under Details. The English and
+Russian chat-action tests check that the guidance is visible before opening
+Details and the diagnostic appears only after opening it.
 Android and iOS settings explain that blocking hides the person immediately
 and offer Retry token revocation for a pending network result.
 
