@@ -368,6 +368,7 @@
     "android.wizard.identity.title": {"arguments": {}, "bindings": {"android": {"wizard_identity_title": {}}}, "context": "Platform wording/context: android:wizard_identity_title"},
     "android.wizard.receive": {"arguments": {}, "bindings": {"android": {"wizard_receive": {}}}, "context": "Platform wording/context: android:wizard_receive"},
     "android.wizard.skip": {"arguments": {}, "bindings": {"android": {"wizard_skip": {}}}, "context": "Platform wording/context: android:wizard_skip"},
+    "apple.cache.refreshFailed": {"arguments": {}, "bindings": {"apple": {"cache.refreshFailed": {}}}, "context": "Media cache failure when an existing snapshot can be refreshed."},
     "apple.chats.likedLoadFailed": {"arguments": {}, "bindings": {"apple": {"chats.likedLoadFailed": {}}}, "context": "Failure loading profiles in Liked you. Closing and reopening the section retries."},
     "apple.chats.profileLink": {"arguments": {"peer": "string"}, "bindings": {"apple": {"chats.profileLink": {"peer": "%1$@"}}}, "context": "Platform wording/context: apple:chats.profileLink"},
     "apple.clear.later": {"arguments": {}, "bindings": {"apple": {"clear.later": {}}}, "context": "Platform wording/context: apple:clear.later"},

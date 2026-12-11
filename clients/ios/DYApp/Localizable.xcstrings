@@ -214,13 +214,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cache state could not be confirmed. Your limit draft remains. Refresh before another change."
+            "value": "Cache state could not be confirmed. Your limit draft remains. Select Retry reading cache state."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось подтвердить состояние кэша. Черновик лимита сохранён. Обновите данные перед изменением."
+            "value": "Не удалось подтвердить состояние кэша. Черновик лимита сохранён. Нажмите «Повторить чтение кэша»."
           }
         }
       }
@@ -317,6 +317,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Обновить данные кэша"
+          }
+        }
+      }
+    },
+    "cache.refreshFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cache state could not be confirmed. Your limit draft remains. Select Refresh cache state before making another change."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось подтвердить состояние кэша. Черновик лимита сохранён. Перед изменением нажмите «Обновить данные кэша»."
           }
         }
       }

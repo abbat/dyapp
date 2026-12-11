@@ -68,7 +68,9 @@ For a passive inbox, explain what will appear and how it gets there. For example
 profile-view list explains that it shows people who share their views. The empty Liked you list
 explains whose profiles will appear there. Desktop explains who can send a message request in the
 empty list. Mobile shows that explanation beside the section heading.
-Use a separate key when recovery differs. The Apple photo-download preference retries a read
+Use a separate key when recovery differs. Media-cache failures point to Retry reading cache
+state on Android and on iOS before the first successful read. iOS points to Refresh cache state
+when a previous snapshot exists. The Apple photo-download preference retries a read
 of the saved choice, while the profile editor lets the person repeat a photo edit.
 After an Android network activation failure, check failure or check with no reachable node, the
 wizard directs the user to Retry connection and Network settings to Check and connect.

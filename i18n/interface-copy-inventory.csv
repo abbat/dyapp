@@ -1,4 +1,6 @@
 key,client,screen,recovery_action,disposition
+android.cache.failed,android ios,Photos settings,Retry reading cache state,compliant
+android.cache.invalid,android ios,Photos settings,Enter a valid budget within the shown range,compliant
 android.favorites.empty,android ios,Saved profiles,Save a profile from its page,compliant
 android.favorites.list.failed,android ios,Saved profiles,Refresh saved profiles,compliant
 android.favorites.load.failed,android ios,Profile page,Retry saved status,compliant
@@ -17,9 +19,11 @@ android.network.unreachable,android,Network wizard,Retry connection,compliant
 android.network.unreachable.settings,android,Network settings,Check and connect,compliant
 android.network.wrong,android,Network wizard,Correct network settings and select Check connection,compliant
 android.network.wrong.settings,android,Network settings,Correct network settings and select Check and connect,compliant
+android.notice.blocked,android,Notifications settings,Allow notifications,compliant
 android.profile.views.empty,android ios,Received profile views,Wait for someone to share a view,compliant
 android.profile.views.failed,android ios,Received profile views,Refresh the list,compliant
 android.settings.network.none,android,Network settings,Enter a node address and select Check and connect,compliant
+apple.cache.refreshFailed,ios,Photos settings,Refresh cache state,compliant
 apple.chats.likedLoadFailed,ios,Liked you,Close and reopen the section,compliant
 apple.network.activateFailed,ios,Network draft,Continue,compliant
 apple.network.activeReadFailed,ios,Network settings,Retry,compliant
@@ -42,11 +46,14 @@ desktop.network.readFailed,desktop,Network wizard and settings,Reopen Network,co
 desktop.network.saveFailed,desktop,Network wizard and settings,Edit a field to retry saving,compliant
 desktop.network.unreachable,desktop,Network wizard and settings,Check and connect,compliant
 desktop.network.wrong,desktop,Network wizard and settings,Correct the marked row and select Check and connect,compliant
+desktop.photos.cache.failed,desktop,Photos settings,Refresh cache usage,compliant
+desktop.photos.cache.invalid,desktop,Photos settings,Enter a budget within the shown range,compliant
 desktop.search.empty,desktop,Search results,Change a filter and search again,compliant
 desktop.search.partial,desktop,Search results,Read the specific failure details,compliant
 desktop.search.partialError,desktop,Search results,Search again later,compliant
 desktop.views.empty,desktop,Received profile views,Wait for someone to share a view,compliant
 shared.chats.likedMissing,android ios,Liked you,Close and reopen the list,compliant
+shared.notice.failed,android ios,Notifications settings,Reopen Notifications,compliant
 shared.search.empty,android ios desktop,Search results,Change a filter and search again,compliant
 shared.search.emptyText,android ios desktop,Search results,Change a filter and search again,compliant
 shared.search.failure.invalid,android ios desktop,Search results,Search again,compliant

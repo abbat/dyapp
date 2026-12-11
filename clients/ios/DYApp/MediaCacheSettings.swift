@@ -144,10 +144,11 @@ struct MediaCacheSettings: View {
             }
             if busy { ProgressView("cache.loading") }
             if failed {
-                Text("cache.failed")
                 if settings == nil {
+                    Text("cache.failed")
                     Button("cache.retry") { Task { await load() } }.disabled(busy)
                 } else {
+                    Text("cache.refreshFailed")
                     Button("cache.refresh") { Task { await load() } }.disabled(busy)
                 }
             }

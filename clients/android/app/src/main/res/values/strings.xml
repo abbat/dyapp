@@ -15,7 +15,7 @@
     <string name="cache_confirm_title">"Remove cached originals?"</string>
     <string name="cache_disable_request">"Turn off retention"</string>
     <string name="cache_enable_request">"Turn on retention"</string>
-    <string name="cache_failed">"Cache state could not be confirmed. Your limit draft remains. Refresh before another change."</string>
+    <string name="cache_failed">"Cache state could not be confirmed. Your limit draft remains. Select Retry reading cache state."</string>
     <string name="cache_hint">"The limit is remembered while retention is off. History and saved sticker packs are separate."</string>
     <string name="cache_invalid">"Enter a valid MiB quantity within the shown range, with no fraction of a byte."</string>
     <string name="cache_keep">"Keep opened originals"</string>

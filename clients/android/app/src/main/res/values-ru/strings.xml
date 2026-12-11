@@ -15,7 +15,7 @@
     <string name="cache_confirm_title">"Удалить оригиналы из кэша?"</string>
     <string name="cache_disable_request">"Выключить сохранение оригиналов"</string>
     <string name="cache_enable_request">"Включить сохранение оригиналов"</string>
-    <string name="cache_failed">"Не удалось подтвердить состояние кэша. Черновик лимита сохранён. Обновите данные перед изменением."</string>
+    <string name="cache_failed">"Не удалось подтвердить состояние кэша. Черновик лимита сохранён. Нажмите «Повторить чтение кэша»."</string>
     <string name="cache_hint">"При выключении сохранения лимит остаётся. История и сохранённые наборы стикеров хранятся отдельно."</string>
     <string name="cache_invalid">"Введите значение MiB в указанном диапазоне без дробной части байта."</string>
     <string name="cache_keep">"Сохранять открытые оригиналы"</string>
