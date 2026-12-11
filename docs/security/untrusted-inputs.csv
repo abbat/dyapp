@@ -232,10 +232,10 @@ tauri,clients/desktop/main.rs#safety::unverify_contact,test,rust/client/src/cont
 tauri,clients/desktop/main.rs#save_network_draft,test,rust/identity/src/network.rs#oversized_network_draft_preserves_the_last_readable_draft
 tauri,clients/desktop/main.rs#save_profile,test,clients/desktop/profile_tests.rs#impossible_birth_input_never_replaces_the_saved_draft_or_creates_a_store;clients/desktop/profile_tests.rs#interest_limits_apply_after_normalization;clients/desktop/profile_tests.rs#habits_and_about_are_saved_cleared_and_refused_when_invalid
 tauri,clients/desktop/main.rs#search_profiles,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#search_recovery::confirm_search_recovery,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#search_recovery::dismiss_search_recovery,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#search_recovery::prepare_search_recovery,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#search_recovery::retry_search_recovery,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#search_recovery::confirm_search_recovery,test,clients/desktop/search_recovery_state_tests.rs#wrong_owner_directory_and_generation_never_mutate_or_open_a_successor
+tauri,clients/desktop/main.rs#search_recovery::dismiss_search_recovery,test,clients/desktop/search_recovery_state_tests.rs#prepare_and_unconfirmed_retry_do_not_sign_or_send_and_old_dismiss_is_scoped
+tauri,clients/desktop/main.rs#search_recovery::prepare_search_recovery,test,clients/desktop/search_recovery_state_tests.rs#fresh_profile_has_no_recovery_and_creates_no_database
+tauri,clients/desktop/main.rs#search_recovery::retry_search_recovery,test,clients/desktop/search_recovery_state_tests.rs#confirmed_delivery_failure_retains_bytes_and_retry_never_advances_the_draft
 tauri,clients/desktop/main.rs#select_identity,test,rust/client/src/identity_slots/tests/create.rs#selection_reopens_the_named_identity_and_rejects_missing_or_incomplete_slots
 tauri,clients/desktop/main.rs#send_search_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#set_tray,test,clients/desktop/tray.rs#tray_labels_are_bounded_by_utf8_bytes
