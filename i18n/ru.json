@@ -1332,7 +1332,7 @@
   "shared.search.ageInvalid": "Введите диапазон возраста от 18, которому может соответствовать дата рождения.",
   "shared.search.ageMax": "Возраст до",
   "shared.search.ageMin": "Возраст от",
-  "shared.search.any": "Любое",
+  "shared.search.any": "Неважно",
   "shared.search.company": "Названия компаний (несколько через ;)",
   "shared.search.employer": "Работодатель",
   "shared.search.employer.any": "Любой работодатель",

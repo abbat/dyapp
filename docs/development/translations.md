@@ -73,6 +73,8 @@ Edit canonical language sources and their explicit native bindings, then generat
 platforms in Docker. Shared messages use one semantic entry; platform wording/context is
 marked in `context` and scoped keys. Preserve native resource names and argument contracts.
 In Russian, use «идентичность» for the key-backed identity and «профиль» for the editable profile.
+Use «Неважно» for the unset search choice shared by country and scale filters, whose
+labels have different grammatical genders.
 For a passive inbox, explain what will appear and how it gets there. For example, the empty
 profile-view list explains that it shows people who share their views. The empty Liked you list
 explains whose profiles will appear there. Desktop explains who can send a message request in the

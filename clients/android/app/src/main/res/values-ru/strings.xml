@@ -633,7 +633,7 @@
     <string name="search_age_invalid">"Введите диапазон возраста от 18, которому может соответствовать дата рождения."</string>
     <string name="search_age_max">"Возраст до"</string>
     <string name="search_age_min">"Возраст от"</string>
-    <string name="search_any">"Любое"</string>
+    <string name="search_any">"Неважно"</string>
     <string name="search_cancel">"Отмена"</string>
     <string name="search_company">"Названия компаний (несколько через ;)"</string>
     <string name="search_employer">"Работодатель"</string>
