@@ -6,6 +6,7 @@ import SwiftUI
 struct FoundProfileView: View {
     @ObservedObject var feed: ChatFeed
     @StateObject private var page: ProfilePage
+    let backTitle: LocalizedStringKey
     let back: () -> Void
     let message: () -> Void
     let openChat: (String) -> Void
@@ -15,7 +16,7 @@ struct FoundProfileView: View {
 
     var body: some View {
         ScrollingForm {
-            Button("view.back", action: back).accessibilityIdentifier("view-back")
+            Button(backTitle, action: back).accessibilityIdentifier("view-back")
             Text(verbatim: "@\(page.peer.suffix(6))").font(.headline)
             Text(verbatim: String(format: NSLocalizedString("search.peer", comment: ""), page.peer))
                 .font(.caption)
@@ -96,11 +97,13 @@ struct FoundProfileView: View {
 
     init(
         peer: String, known: FoundProfile?, feed: ChatFeed,
+        backTitle: LocalizedStringKey = "view.back",
         back: @escaping () -> Void, message: @escaping () -> Void,
         openChat: @escaping (String) -> Void, blocked: @escaping () -> Void
     ) {
         self.feed = feed
         _page = StateObject(wrappedValue: ProfilePage(peer: peer, known: known, feed: feed))
+        self.backTitle = backTitle
         self.back = back
         self.message = message
         self.openChat = openChat

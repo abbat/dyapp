@@ -71,6 +71,9 @@ empty list. Mobile shows that explanation beside the section heading.
 Use a separate key when recovery differs. The Apple photo-download preference retries a read
 of the saved choice, while the profile editor lets the person repeat a photo edit.
 For mobile chat actions, name the failed action and where to retry when that depends on a menu.
+When Apple cannot load Liked you, close and reopen that section to retry.
+Label navigation by its destination. On Apple, the profile-view history closes to Privacy,
+while a profile opened from history or Chats goes back to the previous screen.
 If the chat cannot open, suggest going back and reopening it from the previous screen.
 When Desktop cannot load Liked you or saved conversations, name the affected list and point to
 reopening Chats. An empty first conversation explains the one-message limit using the same text

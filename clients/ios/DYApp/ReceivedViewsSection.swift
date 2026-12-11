@@ -11,6 +11,7 @@ struct ReceivedViewsScreen: View {
             if let profile {
                 FoundProfileView(
                     peer: profile, known: nil, feed: feed,
+                    backTitle: "profile.navigation.back",
                     back: { self.profile = nil },
                     message: { showChat(profile) },
                     openChat: showChat, blocked: clearRoute
@@ -27,7 +28,8 @@ struct ReceivedViewsScreen: View {
                 .id(chat)
             } else {
                 VStack {
-                    Button("view.back") { dismiss() }
+                    Button("receivedViews.close") { dismiss() }
+                        .accessibilityIdentifier("received-views-close")
                     Text("privacy.views.received.title").font(.headline)
                     ReceivedViewsSection(feed: feed) { self.profile = $0 }
                 }

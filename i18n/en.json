@@ -355,6 +355,7 @@
   "android.wizard.identity.title": "Create your identity",
   "android.wizard.receive": "Receive my existing profile",
   "android.wizard.skip": "Skip for now",
+  "apple.chats.likedLoadFailed": "Could not load Liked you. Close and reopen this section to try again.",
   "apple.chats.profileLink": "Profile {peer}",
   "apple.clear.later": "Cleared messages do not come back, even if delivered again. Unsent messages are cancelled. The match stays.",
   "apple.clear.text": "All messages in this chat are deleted from this device. The other person keeps their copy.",

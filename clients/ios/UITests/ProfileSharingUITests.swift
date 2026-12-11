@@ -134,6 +134,12 @@ extension ChatsUITests {
             object: preference)
         XCTAssertEqual(
             XCTWaiter.wait(for: [disabled], timeout: 30), .completed, app.debugDescription)
+        assertReceivedViewHistory(app, language: language, locale: locale)
+    }
+
+    private func assertReceivedViewHistory(
+        _ app: XCUIApplication, language: String, locale: String
+    ) {
         let receivedViews = reveal(
             app.buttons["settings-received-views"], in: app, fullyVisible: true)
         guard ready(receivedViews) else { return }
@@ -153,6 +159,9 @@ extension ChatsUITests {
             return
         }
         let peer = String(identifier.dropFirst("received-view-".count))
+        XCTAssertEqual(
+            app.buttons["received-views-close"].label,
+            language == "ru" ? "\u{417}\u{430}\u{43A}\u{440}\u{44B}\u{442}\u{44C}" : "Close")
         attachReceivedViewState("\(language)-history", app: app, element: row, locale: locale)
         row.tap()
         let profilePeer = app.descendants(matching: .any)["view-peer"].firstMatch
@@ -165,6 +174,12 @@ extension ChatsUITests {
         XCTAssertFalse(peer.isEmpty)
         XCTAssertEqual(profile.label, "Peer ID: \(peer)")
         attachReceivedViewState("\(language)-profile", app: app, element: profile, locale: locale)
+        let back = reveal(app.buttons["view-back"], in: app, above: true, fullyVisible: true)
+        guard ready(back) else { return }
+        XCTAssertEqual(
+            back.label, language == "ru" ? "\u{41D}\u{430}\u{437}\u{430}\u{434}" : "Back")
+        back.tap()
+        XCTAssertTrue(row.waitForExistence(timeout: 30))
     }
 
     private func attachReceivedViewState(

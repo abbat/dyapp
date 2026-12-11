@@ -16,6 +16,7 @@ struct ChatsView: View {
             if let opened {
                 FoundProfileView(
                     peer: opened.peer, known: opened.known, feed: feed,
+                    backTitle: "profile.navigation.back",
                     back: { self.opened = nil },
                     message: {
                         chat = opened.peer
@@ -182,8 +183,7 @@ private struct LikedList: View {
                 profiles(found)
 
             case let .failure(error):
-                Text(LocalizedStringKey(profileLoadKey(error))).accessibilityIdentifier(
-                    "chats-liked-status")
+                Text("chats.likedLoadFailed").accessibilityIdentifier("chats-liked-status")
                 DiagnosticDetails(
                     text: String(describing: error), identifier: "chats-liked-details")
             }

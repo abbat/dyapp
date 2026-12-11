@@ -1185,6 +1185,22 @@
         }
       }
     },
+    "chats.likedLoadFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load Liked you. Close and reopen this section to try again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось загрузить список «Вы понравились». Сверните и снова откройте этот раздел."
+          }
+        }
+      }
+    },
     "chats.likedMissing": {
       "localizations": {
         "en": {
@@ -5713,6 +5729,22 @@
         }
       }
     },
+    "profile.navigation.back": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назад"
+          }
+        }
+      }
+    },
     "profile.noPublicFields": {
       "localizations": {
         "en": {
@@ -7757,6 +7789,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Отправлять отметки о прочтении"
+          }
+        }
+      }
+    },
+    "receivedViews.close": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрыть"
           }
         }
       }
