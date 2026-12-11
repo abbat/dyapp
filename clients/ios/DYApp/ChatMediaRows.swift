@@ -339,6 +339,7 @@ struct ChatPhotoViewer: View {
                 image.resizable().scaledToFit()
                     .accessibilityLabel(Text("chat.photo"))
                     .accessibilityIdentifier("msg-photo-original")
+                    .modifier(StickerEvidenceTextSize(fixture: "--ui-test-forwarding-evidence"))
             } else if failed {
                 Text("view.photoFailed").accessibilityIdentifier("msg-photo-error")
                 Button("search.retry") {

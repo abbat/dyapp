@@ -141,6 +141,7 @@ CONVERSATION_CAPTURE_GROUPS = {
             f"ChatsUITests/{FORWARD_TESTS[1]}()",
         ),
         (
+            "chat-photo-original",
             "chat-forwarding-picker",
             "chat-forwarding-destination",
             "chat-forwarding-destination-photo",

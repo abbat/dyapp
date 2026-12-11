@@ -577,8 +577,8 @@ a geometry receipt at observed Accessibility Medium.
 The iOS Conversations artifact `ios-screen-evidence-conversations` contains
 English and Russian `chat-forwarding` manifests. Each requires original PNG files
 and geometry receipts at observed Accessibility Medium for the populated
-destination picker, forwarded text and forwarded photo in the destination
-conversation. The same artifact requires the rendered web-link destination
+original photo opened on request, destination picker, forwarded text and
+forwarded photo in the destination conversation. The same artifact requires the rendered web-link destination
 domains in both `chat-link-hosts` manifests at observed Accessibility Medium.
 The `sticker-import` manifests record the saved pack and the unconfirmed
 import of a rejected file in both languages at the same text size.
