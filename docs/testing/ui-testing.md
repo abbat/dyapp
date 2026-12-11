@@ -3398,6 +3398,9 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   scrolling its rows does not retire the current opening. The history uses a scroll view with
   materialized bordered buttons whose accessibility labels include the peer and date. Settings
   presents history in a sheet attached to the screen, keeping it open when form rows recycle.
+  The Chats artifact also requires EN/RU Accessibility Medium originals for the safety number,
+  verified mark and removal confirmation. The native test checks the mark in the chat header
+  and list before removing it, then verifies that it disappears from the header.
   Native iOS jobs retry a failed shared simulator product download once. A second failure
   stops the job before XCTest.
   The iOS Settings shard runs the EN/RU Photos journeys and the download-policy restart test.

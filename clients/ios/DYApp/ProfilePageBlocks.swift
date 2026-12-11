@@ -10,6 +10,7 @@ struct ProfileVerificationBlock: View {
         VStack(alignment: .leading) {
             if state?.verified == true {
                 Text("peer.verified").accessibilityIdentifier("view-verified")
+                    .modifier(ProfileTextSizeEvidence())
                 Button("view.safety.unverify") { Task { await page.verify(false) } }
                     .accessibilityIdentifier("view-unverify")
             } else {
@@ -20,6 +21,7 @@ struct ProfileVerificationBlock: View {
             if let status = page.verificationStatus {
                 Text(LocalizedStringKey(status)).font(.caption)
                     .accessibilityIdentifier("view-verification-status")
+                    .modifier(ProfileTextSizeEvidence())
             }
             if page.verificationFailed {
                 Text("view.safety.confirm.failed").font(.caption)

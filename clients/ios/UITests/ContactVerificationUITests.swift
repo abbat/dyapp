@@ -16,47 +16,131 @@ extension ChatsUITests {
     }
 
     func testVerifiedMarkUpdatesChatListAndCanBeRemoved() {
-        let app = openLikedPeer(network: "--ui-test-unmetered-network")
-        guard openMatchedChat(app) else { return }
+        assertVerificationEvidence(russian: false)
+    }
+
+    func testVerifiedMarkUpdatesChatListAndCanBeRemovedInRussian() {
+        assertVerificationEvidence(russian: true)
+    }
+
+    private func assertVerificationEvidence(russian: Bool) {
+        let language = russian ? "ru" : "en"
+        let locale = russian ? "ru_RU" : "en_US"
+        let app = openLikedPeer(
+            network: "--ui-test-unmetered-network",
+            extra: [
+                "--ui-test-profile-evidence", "-AppleLanguages", "(\(language))",
+                "-AppleLocale", locale, "-UIPreferredContentSizeCategoryName",
+                "UICTContentSizeCategoryAccessibilityM",
+            ])
+        defer { app.terminate() }
+        guard openMatchedChat(app), captureComparison(app, russian: russian) else { return }
+        let verifiedLabel =
+            russian ? "\u{41f}\u{440}\u{43e}\u{432}\u{435}\u{440}\u{435}\u{43d}" : "Verified"
+        guard verifyAndCheckChatList(app, label: verifiedLabel, russian: russian) else { return }
+        removeMark(app, label: verifiedLabel, russian: russian)
+    }
+
+    private func verifyAndCheckChatList(
+        _ app: XCUIApplication, label: String, russian: Bool
+    ) -> Bool {
         reveal(app.buttons["chat-profile"], in: app).tap()
         let confirm = reveal(app.buttons["view-confirm"], in: app)
-        guard ready(confirm) else { return }
+        guard ready(confirm) else { return false }
         confirm.tap()
-        XCTAssertTrue(app.staticTexts["view-verified"].waitForExistence(timeout: 60))
+        let verified = app.staticTexts["view-verified"]
+        guard verified.waitForExistence(timeout: 60) else {
+            XCTFail("The verified mark did not appear")
+            return false
+        }
+        captureVerification("contact-verified", target: verified, app: app, russian: russian)
 
         reveal(app.buttons["view-back"], in: app, above: true).tap()
         let heading = app.buttons["chat-profile"]
         XCTAssertTrue(heading.waitForExistence(timeout: 10))
         let marked = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "label CONTAINS %@", "Verified"), object: heading)
+            predicate: NSPredicate(format: "label CONTAINS %@", label), object: heading)
         XCTAssertEqual(XCTWaiter.wait(for: [marked], timeout: 30), .completed)
         reveal(app.buttons["chat-back"], in: app).tap()
         let row = app.buttons["chat-1"]
         XCTAssertTrue(row.waitForExistence(timeout: 10))
         let listed = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "label CONTAINS %@", "Verified"), object: row)
-        XCTAssertEqual(XCTWaiter.wait(for: [listed], timeout: 30), .completed)
-
+            predicate: NSPredicate(format: "label CONTAINS %@", label), object: row)
+        guard XCTWaiter.wait(for: [listed], timeout: 30) == .completed else {
+            XCTFail("The chat list did not show the verified mark")
+            return false
+        }
         row.tap()
+        return true
+    }
+
+    private func removeMark(_ app: XCUIApplication, label: String, russian: Bool) {
         reveal(app.buttons["chat-profile"], in: app).tap()
         let remove = reveal(app.buttons["view-unverify"], in: app, fullyVisible: true)
         guard ready(remove) else { return }
         remove.tap()
+        let status = app.staticTexts["view-verification-status"]
+        let removedLabel =
+            russian
+            ? "\u{41e}\u{442}\u{43c}\u{435}\u{442}\u{43a}\u{430} \u{43e} \u{43f}\u{440}\u{43e}\u{432}\u{435}\u{440}\u{43a}\u{435} \u{441}\u{43d}\u{44f}\u{442}\u{430}."
+            : "Verified mark removed."
         let removed = XCTNSPredicateExpectation(
-            predicate: NSPredicate(
-                format: "exists == true AND label == %@", "Verified mark removed."),
-            object: app.staticTexts["view-verification-status"])
+            predicate: NSPredicate(format: "exists == true AND label == %@", removedLabel),
+            object: status)
         guard XCTWaiter.wait(for: [removed], timeout: 30) == .completed else {
             XCTFail("Removing the verified mark did not complete: \(app.debugDescription)")
             return
         }
+        captureVerification("contact-unverified", target: status, app: app, russian: russian)
         reveal(app.buttons["view-back"], in: app, above: true).tap()
         let unmarked = XCTNSPredicateExpectation(
-            predicate: NSPredicate(
-                format: "exists == true AND NOT (label CONTAINS %@)", "Verified"),
-            object: heading)
+            predicate: NSPredicate(format: "exists == true AND NOT (label CONTAINS %@)", label),
+            object: app.buttons["chat-profile"])
         XCTAssertEqual(XCTWaiter.wait(for: [unmarked], timeout: 30), .completed)
-        app.terminate()
+    }
+
+    private func captureComparison(_ app: XCUIApplication, russian: Bool) -> Bool {
+        guard tapVisibleControl(app.buttons["chat-more"], in: app) else { return false }
+        let title =
+            russian
+            ? "\u{421}\u{440}\u{430}\u{432}\u{43d}\u{438}\u{442}\u{44c} \u{43d}\u{43e}\u{43c}\u{435}\u{440} \u{431}\u{435}\u{437}\u{43e}\u{43f}\u{430}\u{441}\u{43d}\u{43e}\u{441}\u{442}\u{438}"
+            : "Compare safety number"
+        let item = openMenuItem("chat-safety", label: title, in: app)
+        guard tapVisibleControl(item, in: app) else { return false }
+        let number = app.staticTexts["safety-number"]
+        guard number.waitForExistence(timeout: 30) else {
+            XCTFail("The safety number did not appear")
+            return false
+        }
+        captureVerification(
+            "contact-comparison", target: number, app: app, russian: russian, sheet: true)
+        guard tapVisibleControl(app.buttons["safety-done"], in: app) else { return false }
+        waitGone(number, in: app)
+        return true
+    }
+
+    private func captureVerification(
+        _ state: String, target: XCUIElement, app: XCUIApplication, russian: Bool,
+        sheet: Bool = false
+    ) {
+        if !sheet { reveal(target, in: app, fullyVisible: true, readOnly: true) }
+        let viewport = sheet ? app.frame : revealViewport(try? app.snapshot())
+        let frame = target.frame
+        let textSize = target.value as? String ?? ""
+        XCTAssertTrue(revealFits(frame, in: viewport))
+        XCTAssertEqual(textSize, "accessibility-medium")
+        let name = "\(state)-\(russian ? "ru" : "en")"
+        let locale = russian ? "ru_RU" : "en_US"
+        let geometry = XCTAttachment(
+            string:
+                "element=\(frame) viewport=\(viewport) locale=\(locale) actualTextSize=\(textSize)")
+        geometry.name = "\(name)-geometry"
+        geometry.lifetime = .keepAlways
+        add(geometry)
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = name
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
     }
 
     func testRealDevicePublicationRaisesOneNoticeAndClearsTheMark() {

@@ -295,6 +295,19 @@ def export_sticker_evidence(
     )
 
 
+def export_contact_evidence(
+    attachments: Path, result_bundle: Path
+) -> dict[str, str]:
+    test = "ChatsUITests/testVerifiedMarkUpdatesChatListAndCanBeRemoved"
+    return export_localized_evidence(
+        attachments,
+        result_bundle,
+        "contact-verification",
+        (f"{test}()", f"{test}InRussian()"),
+        ("contact-comparison", "contact-verified", "contact-unverified"),
+    )
+
+
 def export_localized_evidence(
     attachments: Path,
     result_bundle: Path,
@@ -303,6 +316,12 @@ def export_localized_evidence(
     states: tuple[str, ...],
 ) -> dict[str, str]:
     export_localized_attachments(attachments, result_bundle, scope, tests)
+    return localized_attachment_digests(attachments, scope, states)
+
+
+def localized_attachment_digests(
+    attachments: Path, scope: str, states: tuple[str, ...]
+) -> dict[str, str]:
     digests = {}
     for language, locale in (("en", "en_US"), ("ru", "ru_RU")):
         stem = f"{scope}-{language}"
@@ -418,11 +437,10 @@ def export_media_cache_evidence(
             errors.append(str(error))
     if errors:
         raise RuntimeError("\n".join(errors))
-    digests = {}
-    for language, locale in (("en", "en_US"), ("ru", "ru_RU")):
-        directory = attachments / f"media-cache-{language}"
-        manifest = json.loads((directory / "manifest.json").read_text())
-        for state in (
+    return localized_attachment_digests(
+        attachments,
+        "media-cache",
+        (
             "media-cache-settings",
             "media-cache-confirmation",
             "photo-download-policy",
@@ -434,22 +452,8 @@ def export_media_cache_evidence(
             "presence-hint",
             "settings-notifications",
             "settings-notifications-blocked",
-        ):
-            name = f"{state}-{language}"
-            png = evidence_file(directory, manifest, name, ".png")
-            geometry = evidence_file(
-                directory, manifest, f"{name}-geometry", ".txt"
-            )
-            if not png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
-                raise RuntimeError(f"Invalid PNG attachment: {name}")
-            if not localized_geometry(geometry.read_bytes(), locale):
-                raise RuntimeError(f"Invalid geometry receipt: {name}")
-            for attachment in (png, geometry):
-                key = f"{directory.name}/{attachment.name}"
-                digests[key] = hashlib.sha256(
-                    attachment.read_bytes()
-                ).hexdigest()
-    return digests
+        ),
+    )
 
 
 def export_main_search_evidence(
@@ -511,6 +515,7 @@ def export_ios_evidence(
             export_chat_evidence(attachments, reports, result_bundle)
         )
         digests.update(export_sticker_evidence(attachments, result_bundle))
+        digests.update(export_contact_evidence(attachments, result_bundle))
         if not isolated and shard is None:
             digests.update(
                 export_media_cache_evidence(
@@ -970,9 +975,8 @@ def export_partial_ios_evidence(
         retain_ios_diagnostic(
             export_chat_evidence, attachments, reports, result_bundle
         )
-        retain_ios_diagnostic(
-            export_sticker_evidence, attachments, result_bundle
-        )
+        for export in (export_sticker_evidence, export_contact_evidence):
+            retain_ios_diagnostic(export, attachments, result_bundle)
         retain_ios_diagnostic(
             export_received_view_evidence, attachments, result_bundle, "ru"
         )

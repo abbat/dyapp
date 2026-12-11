@@ -51,6 +51,7 @@ struct SafetyNumberSheet: View {
                     .font(.system(.body, design: .monospaced))
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("safety-number")
+                    .modifier(ProfileTextSizeEvidence())
                 if let payload = safetyQrPayload(mine: me, theirs: peer),
                     let code = safetyQRImage(payload)
                 {

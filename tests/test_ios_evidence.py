@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import TextIO
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from uuid import NAMESPACE_OID, uuid5
 import apple_simulator_bundle as SIMULATOR
 import apple_test_logs as LOGS
@@ -669,6 +669,7 @@ class IosEvidence(unittest.TestCase):
                 APPLE, "export_chat_evidence", side_effect=ValueError
             ) as export_profile,
             patch.object(APPLE, "export_sticker_evidence") as export_stickers,
+            patch.object(APPLE, "export_contact_evidence") as export_contact,
             patch.object(
                 APPLE, "export_received_view_evidence"
             ) as export_views,
@@ -679,6 +680,7 @@ class IosEvidence(unittest.TestCase):
         self.assertIs(caught.exception, failure)
         export_profile.assert_called_once_with(attachments, reports, bundle)
         export_stickers.assert_called_once_with(attachments, bundle)
+        export_contact.assert_called_once_with(attachments, bundle)
         export_views.assert_called_once_with(attachments, bundle, "ru")
 
     def test_failed_main_retains_all_evidence_groups(self) -> None:
@@ -835,18 +837,17 @@ class IosEvidence(unittest.TestCase):
             app = reports / "Debug-iphonesimulator" / "DYApp.app"
             app.mkdir(parents=True)
             (app / "DYApp").write_bytes(b"test executable")
-            (reports / "attachments").mkdir()
+            attachments = reports / "attachments"
+            attachments.mkdir()
             with (
                 patch.object(APPLE, "run"),
                 patch.object(APPLE, "validate_ios_attachments"),
-                patch.object(
-                    APPLE, "export_received_view_evidence", return_value={}
-                ),
-                patch.object(
-                    APPLE, "export_sticker_evidence", return_value={}
-                ),
-                patch.object(
-                    APPLE, "export_media_cache_evidence", return_value={}
+                patch.multiple(
+                    APPLE,
+                    export_received_view_evidence=Mock(return_value={}),
+                    export_sticker_evidence=Mock(return_value={}),
+                    export_contact_evidence=Mock(return_value={}),
+                    export_media_cache_evidence=Mock(return_value={}),
                 ),
                 patch.object(
                     APPLE.subprocess, "check_output", return_value="checkout\n"
@@ -859,9 +860,7 @@ class IosEvidence(unittest.TestCase):
                 APPLE.export_ios_evidence(
                     reports, reports / "test.xcresult", [app], "simulator"
                 )
-            self.assertFalse(
-                (reports / "attachments" / "provenance.json").exists()
-            )
+            self.assertFalse((attachments / "provenance.json").exists())
 
     def test_unrelated_png_cannot_replace_the_missing_state(self) -> None:
         build = ROOT / "build"
