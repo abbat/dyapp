@@ -126,6 +126,7 @@ android.update.notice.failed,android,Update notice,Select Later again,compliant
 android.update.notice.permission.failed,android,Update notifications,Retry reading or managing notification settings,compliant
 android.update.open.failed,android,Update notice,Try opening the release page again or choose Later,compliant
 android.update.time.unavailable,android,About,Date unavailable,compliant
+android.view.like.pending,android,Profile like,Wait for a node to accept delivery,compliant
 android.view.like.state.unavailable,android,Profile page,Reopen the profile,compliant
 apple.cache.refreshFailed,ios,Photos settings,Refresh cache state,compliant
 apple.chats.likedLoadFailed,ios,Liked you,Close and reopen the section,compliant
@@ -183,17 +184,21 @@ apple.sticker.pack.quota,ios,Sticker request,Open the sticker picker and remove 
 apple.sticker.pack.storage,ios,Sticker request,Check saved packs in the picker,compliant
 apple.sticker.pack.unknown,ios,Sticker request,Check saved packs in the picker,compliant
 apple.sticker.picker.pageFailed,ios,Sticker picker,Retry,compliant
+apple.view.likePending,ios,Profile like,Wait for a node to accept delivery,compliant
 apple.view.shareNone,ios,Share profile,Start a chat and return to share,compliant
 desktop.chats.blockFailed,desktop,Chat or message request,Retry blocking the person,compliant
 desktop.chats.blocked.pending,desktop,Chat or message request,Retry token revocation in Settings when connected,compliant
 desktop.chats.clearFailed,desktop,Clear chat confirmation,Reopen the chat and check its history before retrying,compliant
 desktop.chats.deleteFailed,desktop,Delete message confirmation,Retry deleting the message,compliant
 desktop.chats.deleteQueued,desktop,Chat composer,Wait for the pending deletion request to be delivered,compliant
+desktop.chats.delivery.pending,desktop,Chat message,Wait for network delivery,compliant
 desktop.chats.editFailed,desktop,Chat editor,Retry saving the edit in the field,compliant
+desktop.chats.editQueued,desktop,Chat editor,Wait for the saved edit to be delivered,compliant
 desktop.chats.failed,desktop,Chat opening,Try opening the conversation again,compliant
 desktop.chats.firstNotice,desktop,Chat composer,Wait for a reply or a match to send again,compliant
 desktop.chats.forwardFailed,desktop,Forward destination picker,Retry forwarding the message,compliant
 desktop.chats.forwardNoTargets,desktop,Destination picker,Retry if a chat is open or start a chat first,compliant
+desktop.chats.forwardQueued,desktop,Forward destination picker,Wait for the saved forward to be delivered,compliant
 desktop.chats.likedLoadFailed,desktop,Liked you,Reopen Chats,compliant
 desktop.chats.linked,desktop,Chat history,Use another linked device to read earlier messages,compliant
 desktop.chats.muteFailed,desktop,Chat notifications,Retry changing the notification setting,compliant
@@ -209,12 +214,14 @@ desktop.chats.photoGone,desktop,Chat photo,Use another copy if available,complia
 desktop.chats.photoTooLarge,desktop,Chat composer,Choose a smaller photo,compliant
 desktop.chats.photoUnsupported,desktop,Chat composer,Choose JPEG or PNG,compliant
 desktop.chats.profileFailed,desktop,Shared profile card,Try opening the profile again,compliant
+desktop.chats.queued,desktop,Chat composer,Wait for the saved message to be delivered,compliant
 desktop.chats.receiveFailed,desktop,Chats,Reopen Chats to check for new messages,compliant
 desktop.chats.renameFailed,desktop,Contact name editor,Retry saving the retained draft,compliant
 desktop.chats.rowsFailed,desktop,Chats,Reopen Chats to load saved conversations,compliant
 desktop.chats.sendFailed,desktop,Chat composer,Retry sending the retained draft,compliant
 desktop.chats.shareFailed,desktop,Share profile destination picker,Try sharing the profile again,compliant
 desktop.chats.state.none,desktop,Chat history,Send the first message to start a conversation,compliant
+desktop.chats.state.requestSent,desktop,Chat history,Wait for a reply,compliant
 desktop.connection.offline,desktop,Connection status,Open Network from the status control and check connectivity,compliant
 desktop.favorites.blocked,desktop,Profile page,Unblock the person in Settings before saving,compliant
 desktop.favorites.changeFailed,desktop,Profile page,Retry the saved-profile change,compliant
@@ -266,6 +273,7 @@ desktop.profile.problem.notAttested,desktop,Public profile draft,Confirm the age
 desktop.profile.problem.underage,desktop,Public profile draft,Publication is restricted to adults,compliant
 desktop.profile.publishFailed,desktop,Public profile draft,Retry publishing the retained draft,compliant
 desktop.profile.scaleInvalid,desktop,Public profile draft,Choose values or select Not published,compliant
+desktop.profile.status.hidePending,desktop,Public profile draft,Keep the saved draft while awaiting node acknowledgement,compliant
 desktop.recovery.deleting,desktop,Identity recovery,Retry or use the removal action if offered,compliant
 desktop.recovery.incomplete,desktop,Identity recovery,Retry or use the removal action if offered,compliant
 desktop.recovery.missing,desktop,Identity recovery,Restore the key in the selected storage and retry,compliant
@@ -328,6 +336,7 @@ desktop.storage.system.unavailable,desktop,Identity storage,Choose file storage 
 desktop.tray.unavailable,desktop,Desktop system tray,Use the main window,compliant
 desktop.usage.unavailable,desktop,Usage display,Unavailable metric indicator,compliant
 desktop.view.like.failed,desktop,Profile page,Check the connection and retry the like,compliant
+desktop.view.like.pending,desktop,Profile like,Wait for a node to accept delivery,compliant
 desktop.view.pass.failed,desktop,Profile page,Check the profile state before trying again,compliant
 desktop.view.safety.camera.denied,desktop,Contact comparison,Scan a PNG or JPEG,compliant
 desktop.view.safety.camera.failed,desktop,Contact comparison,Scan an image,compliant
@@ -358,10 +367,13 @@ shared.chat.closedNotice,android ios desktop,Closed conversation,A new match reo
 shared.chat.deleteFailed,android ios,Chat message,Retry deleting the message,compliant
 shared.chat.deleteQueued,android ios,Chat message,Wait for the pending deletion request to be delivered,compliant
 shared.chat.editFailed,android ios,Chat message,Try editing the message again,compliant
+shared.chat.editQueued,android ios,Chat editor,Wait for the saved edit to be delivered,compliant
 shared.chat.firstNotice,android ios desktop,Chat composer,Send one message and wait for a reply or match,compliant
 shared.chat.firstWait,android ios,Chat composer,Wait for a reply or a match to open the chat,compliant
 shared.chat.loadFailed,android ios,Chat opening,Go back and reopen the conversation,compliant
 shared.chat.muteFailed,android ios,Chat menu,Retry changing notifications from the menu,compliant
+shared.chat.pending,android ios,Chat message,Wait for network delivery,compliant
+shared.chat.queued,android ios,Chat composer,Wait for the saved message to be delivered,compliant
 shared.chat.requestNotice,android ios,Message request,Reply to start a conversation,compliant
 shared.chat.sendFailed,android ios,Chat composer,Check the connection and try sending again,compliant
 shared.chat.tooLong,android ios desktop,Chat composer and Desktop editor,Shorten the message to the 64 KiB limit,compliant
@@ -399,6 +411,7 @@ shared.profile.invalidBirthDate,ios desktop,Public profile draft,Correct the bir
 shared.profile.nameInvalid,android ios desktop,Public profile draft,Correct the public name within the shown limits,compliant
 shared.profile.photo.conflict,android ios desktop,Public profile draft,Review the current photo list before retrying,compliant
 shared.profile.photoFailed,android ios,Public profile draft,Repeat the failed photo edit,compliant
+shared.profile.photoLimit,android ios desktop,Public profile draft,Remove a photo before adding another,compliant
 shared.profile.photoRefused,android ios desktop,Public profile draft,Keep the photo list within the six-photo limit,compliant
 shared.profile.photoTooLarge,android ios desktop,Public profile draft,Choose a smaller photo,compliant
 shared.profile.photoUnsupported,android ios desktop,Public profile draft,Choose a JPEG or PNG photo,compliant
