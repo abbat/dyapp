@@ -32,7 +32,9 @@ struct SavedProfilesBlock: View {
             }
             if model.peers?.isEmpty == true {
                 Text("favorites.empty").font(.caption).accessibilityIdentifier(
-                    "saved-profiles-empty")
+                    "saved-profiles-empty"
+                )
+                .modifier(StickerEvidenceTextSize(fixture: "--ui-test-private-profile-evidence"))
             }
             LocalCollectionView(
                 owner: model.owner, tag: "saved-profiles", refreshTitle: "favorites.refresh",
@@ -52,6 +54,8 @@ struct SavedProfilesBlock: View {
                             Text(verbatim: label).frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .accessibilityIdentifier("saved-open-\(peer)")
+                        .modifier(
+                            StickerEvidenceTextSize(fixture: "--ui-test-private-profile-evidence"))
                         Button("favorites.remove") {
                             Task { await model.refresh(owner: expected, removing: peer) }
                         }

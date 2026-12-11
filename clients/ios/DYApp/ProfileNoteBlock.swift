@@ -22,6 +22,7 @@ struct ProfileNoteBlock: View {
         if let status = page.note.status {
             Text(LocalizedStringKey(status)).font(.caption)
                 .accessibilityIdentifier("view-note-status")
+                .modifier(StickerEvidenceTextSize(fixture: "--ui-test-private-profile-evidence"))
         }
         if page.note.saved == nil {
             Button("notes.retry") {

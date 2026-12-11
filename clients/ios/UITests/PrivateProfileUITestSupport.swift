@@ -1,0 +1,146 @@
+import XCTest
+
+extension ChatsUITests {
+    func testPrivateProfileEvidenceInEnglish() {
+        checkPrivateProfileEvidence(language: "en", locale: "en_US")
+    }
+
+    func testPrivateProfileEvidenceInRussian() {
+        checkPrivateProfileEvidence(language: "ru", locale: "ru_RU")
+    }
+
+    private func checkPrivateProfileEvidence(language: String, locale: String) {
+        let app = openLikedPeer(
+            network: "--ui-test-metered-network",
+            extra: [
+                "--ui-test-private-profile-evidence",
+                "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
+                "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
+            ], publishedOwnerFixture: true)
+        let capture: (String, XCUIElement) -> Void = { name, element in
+            reveal(element, in: app, fullyVisible: true, readOnly: true)
+            self.attachStickerState(name, in: app, element: element)
+        }
+        assertPrivateFavoriteRoundTrip(app, russian: language == "ru", capture: capture)
+        assertPrivateNoteRoundTrip(app, russian: language == "ru", capture: capture)
+    }
+
+    func assertPrivateFavoriteRoundTrip(
+        _ app: XCUIApplication, russian: Bool = false,
+        capture: ((String, XCUIElement) -> Void)? = nil
+    ) {
+        let add =
+            russian
+            ? "\u{421}\u{43e}\u{445}\u{440}\u{430}\u{43d}\u{438}\u{442}\u{44c} \u{43f}\u{440}\u{438}\u{432}\u{430}\u{442}\u{43d}\u{43e}"
+            : "Save privately"
+        let removeSaved =
+            russian
+            ? "\u{423}\u{431}\u{440}\u{430}\u{442}\u{44c} \u{438}\u{437} \u{441}\u{43e}\u{445}\u{440}\u{430}\u{43d}\u{451}\u{43d}\u{43d}\u{44b}\u{445}"
+            : "Remove from saved"
+        let peer = app.staticTexts["view-peer"].label
+        favoriteButton(app, label: add).tap()
+        _ = favoriteButton(app, label: removeSaved)
+        XCTAssertTrue(reveal(app.buttons["view-like"], in: app, above: true).isEnabled)
+        reveal(app.buttons["view-back"], in: app, above: true).tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        openSavedCollection(app)
+        let saved = app.buttons.matching(
+            NSPredicate(
+                format: "identifier BEGINSWITH %@", "saved-open-")
+        ).firstMatch
+        XCTAssertTrue(saved.waitForExistence(timeout: 30))
+        capture?("private-profile-saved", saved)
+        saved.tap()
+        XCTAssertTrue(app.staticTexts["view-peer"].waitForExistence(timeout: 30))
+        XCTAssertEqual(app.staticTexts["view-peer"].label, peer)
+        favoriteButton(app, label: removeSaved).tap()
+        favoriteButton(app, label: add).tap()
+        _ = favoriteButton(app, label: removeSaved)
+        reveal(app.buttons["view-back"], in: app, above: true).tap()
+        reveal(app.buttons["saved-profiles-toggle"], in: app, above: true).tap()
+        let remove = app.buttons.matching(
+            NSPredicate(
+                format: "identifier BEGINSWITH %@", "saved-remove-")
+        ).firstMatch
+        XCTAssertTrue(remove.waitForExistence(timeout: 30))
+        remove.tap()
+        let empty = app.staticTexts["saved-profiles-empty"]
+        XCTAssertTrue(empty.waitForExistence(timeout: 30))
+        capture?("private-profile-empty", empty)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        reveal(app.buttons["chats-open"], in: app).tap()
+        reveal(app.buttons["liked-1"], in: app).tap()
+        XCTAssertTrue(app.staticTexts["view-peer"].waitForExistence(timeout: 30))
+        XCTAssertEqual(app.staticTexts["view-peer"].label, peer)
+    }
+
+    func assertPrivateNoteRoundTrip(
+        _ app: XCUIApplication, russian: Bool = false,
+        capture: ((String, XCUIElement) -> Void)? = nil
+    ) {
+        let text = "Private Case\nLine two"
+        let editor = app.textViews["view-note-text"]
+        revealEditable(editor, in: app)
+        guard ready(editor) else { return }
+        editor.tap()
+        typeSlowly(text, into: editor)
+        awaitNoteValue(text, editor: editor)
+        let save = reveal(app.buttons["view-note-save"], in: app)
+        guard ready(save) else { return }
+        save.tap()
+        let saved =
+            russian
+            ? "\u{41f}\u{440}\u{438}\u{432}\u{430}\u{442}\u{43d}\u{430}\u{44f} \u{437}\u{430}\u{43c}\u{435}\u{442}\u{43a}\u{430} \u{441}\u{43e}\u{445}\u{440}\u{430}\u{43d}\u{435}\u{43d}\u{430}."
+            : "Private note saved."
+        awaitNoteStatus(saved, in: app)
+        capture?("private-profile-note", app.staticTexts["view-note-status"])
+        reveal(app.buttons["view-back"], in: app, above: true).tap()
+        reveal(app.buttons["liked-1"], in: app).tap()
+        revealEditable(editor, in: app)
+        guard ready(editor) else { return }
+        awaitNoteValue(text, editor: editor)
+        let clear = reveal(app.buttons["view-note-clear"], in: app)
+        guard ready(clear) else { return }
+        clear.tap()
+        let cleared =
+            russian
+            ? "\u{41f}\u{440}\u{438}\u{432}\u{430}\u{442}\u{43d}\u{430}\u{44f} \u{437}\u{430}\u{43c}\u{435}\u{442}\u{43a}\u{430} \u{43e}\u{447}\u{438}\u{449}\u{435}\u{43d}\u{430}."
+            : "Private note cleared."
+        awaitNoteStatus(cleared, in: app)
+        awaitNoteValue("", editor: editor)
+    }
+
+    private func awaitNoteValue(_ text: String, editor: XCUIElement) {
+        let predicate =
+            text.isEmpty
+            ? NSPredicate(format: "enabled == true AND (value == '' OR value == nil)")
+            : NSPredicate(format: "enabled == true AND value == %@", text)
+        let completed = XCTNSPredicateExpectation(predicate: predicate, object: editor)
+        XCTAssertEqual(XCTWaiter.wait(for: [completed], timeout: 10), .completed)
+    }
+
+    private func awaitNoteStatus(_ label: String, in app: XCUIApplication) {
+        let status = reveal(app.staticTexts["view-note-status"], in: app)
+        let completed = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label == %@", label), object: status)
+        XCTAssertEqual(XCTWaiter.wait(for: [completed], timeout: 30), .completed)
+    }
+
+    private func favoriteButton(_ app: XCUIApplication, label: String) -> XCUIElement {
+        let button = reveal(app.buttons["view-favorite-toggle"], in: app)
+        let completed = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label == %@ AND enabled == true", label), object: button
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [completed], timeout: 30), .completed)
+        return button
+    }
+
+    private func openSavedCollection(_ app: XCUIApplication) {
+        let search = app.buttons["search-open"]
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap()
+        let toggle = reveal(app.buttons["saved-profiles-toggle"], in: app)
+        XCTAssertTrue(toggle.waitForExistence(timeout: 10))
+        toggle.tap()
+    }
+}

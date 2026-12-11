@@ -43,6 +43,8 @@ IOS_CONVERSATION_TESTS = (
     "testLinkDestinationsInEnglish",
     "testLinkDestinationsInRussian",
     "testPeerRequestRepliesEditsClearsAndBlocks",
+    "testPrivateProfileEvidenceInEnglish",
+    "testPrivateProfileEvidenceInRussian",
     STICKER_IMPORT_TEST,
     f"{STICKER_IMPORT_TEST}InRussian",
 )
@@ -87,6 +89,17 @@ CHAT_CAPTURE_GROUPS = {
 
 
 CONVERSATION_CAPTURE_GROUPS = {
+    "private-profile": (
+        (
+            "ChatsUITests/testPrivateProfileEvidenceInEnglish()",
+            "ChatsUITests/testPrivateProfileEvidenceInRussian()",
+        ),
+        (
+            "private-profile-saved",
+            "private-profile-empty",
+            "private-profile-note",
+        ),
+    ),
     "sticker-import": (
         (
             f"ChatsUITests/{STICKER_IMPORT_TEST}()",

@@ -582,6 +582,8 @@ conversation. The same artifact requires the rendered web-link destination
 domains in both `chat-link-hosts` manifests at observed Accessibility Medium.
 The `sticker-import` manifests record the saved pack and the unconfirmed
 import of a rejected file in both languages at the same text size.
+The `private-profile` manifests cover a saved profile, the empty saved
+collection and the saved private note in both languages.
 
 Received-message prototype actions use the existing spacing token separately from compact message
 metadata. Empty received-menu holders are hidden; the normal/enlarged layout validator checks the
