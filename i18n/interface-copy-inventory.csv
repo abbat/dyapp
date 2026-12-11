@@ -87,6 +87,8 @@ android.recovery.selection,android,Identity picker,Choose an identity,compliant
 android.recovery.unavailable,android,Identity recovery,Unlock storage and retry,compliant
 android.remove.read.failed,android,Identity removal,Close the dialog and retry,compliant
 android.search.interest.invalid,android ios,Search filters,Enter one complete tag within the limit,compliant
+android.search.recovery.link.pending,android ios,Restore search hiding,Complete setup on this linked device first,compliant
+android.search.recovery.review.required,android ios,Restore search hiding,Review the draft before publishing or hiding again,compliant
 android.search.recovery.stale,android ios,Restore search hiding,Read the current state before confirming again,compliant
 android.settings.network.none,android,Network settings,Enter a node address and select Check and connect,compliant
 android.status.no.network,android,Startup,Read the adjacent network recovery action,compliant
@@ -284,11 +286,13 @@ desktop.stickers.error,desktop,Saved sticker packs,Refresh the collection,compli
 desktop.stickers.importFailed,desktop,Saved sticker packs,Open Details and correct the TAR file before retrying,compliant
 desktop.stickers.quota,desktop,Saved sticker packs,Choose a smaller pack,compliant
 desktop.stickers.removeError,desktop,Saved sticker packs,Refresh before repeating removal,compliant
+desktop.stickers.tooLarge,desktop,Sticker pack import,Choose a TAR file no larger than 8 MiB,compliant
 desktop.stickers.unknown,desktop,Saved sticker packs,Read the notice that unrecognized files were retained,compliant
 desktop.stickers.unreadable,ios desktop,Saved sticker packs,Identify the unreadable pack,compliant
 desktop.stickers.unreadableHint,desktop,Saved sticker packs,Refresh the collection,compliant
 desktop.storage.error,desktop,Identity storage,Check selected storage before trying again,compliant
 desktop.storage.system.denied,desktop,Identity storage,Unlock the credential store and retry,compliant
+desktop.storage.system.locked,desktop,Identity storage,Unlock the system credential collection and retry,compliant
 desktop.storage.system.noCollection,desktop,Identity storage,Read the system storage availability status,compliant
 desktop.storage.system.noKeychain,desktop,Identity storage,Read the system storage availability status,compliant
 desktop.storage.system.noService,desktop,Identity storage,Read the system storage availability status,compliant
