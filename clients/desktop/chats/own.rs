@@ -262,23 +262,74 @@ pub(crate) async fn command_with_readback<T: Send + 'static>(
     readback: fn(&Path, &Identity, &str) -> Result<T, String>,
 ) -> Result<T, String> {
     let lease = state.lease()?;
-    let (identity, dir) = lease.active().clone();
     let root = crate::config_dir(app)?;
     let sessions = Arc::clone(&sessions.0);
     tauri::async_runtime::spawn_blocking(move || {
-        let _lease = lease;
         let _session = sessions.lock().map_err(|e| e.to_string())?;
-        tauri::async_runtime::block_on(change_peer(&root, &dir, &identity, &peer_id, change))?;
-        readback(&dir, &identity, &peer_id)
+        tauri::async_runtime::block_on(change_and_readback(
+            &root, lease, &peer_id, change, readback,
+        ))
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+async fn change_and_readback<T>(
+    root: &Path,
+    lease: crate::identity_gate::Lease<ActiveIdentity>,
+    peer_id: &str,
+    change: PeerChange,
+    readback: impl FnOnce(&Path, &Identity, &str) -> Result<T, String>,
+) -> Result<T, String> {
+    let (identity, dir) = lease.active();
+    change_peer(root, dir, identity, peer_id, change).await?;
+    readback(dir, identity, peer_id)
 }
 
 #[cfg(test)]
 mod tests {
     use super::super::tests::temp_dir;
     use super::*;
+
+    #[tokio::test]
+    async fn pass_reads_back_the_writing_identity_during_a_switch() {
+        let root = temp_dir();
+        let state = IdentityState::new();
+        let owner = Arc::new(Identity::try_generate().unwrap());
+        let next = Arc::new(Identity::try_generate().unwrap());
+        let peer = Identity::try_generate().unwrap().peer_id();
+        let next_dir = temp_dir();
+        state
+            .start_transition()
+            .unwrap()
+            .commit(Some((Arc::clone(&owner), root.clone())))
+            .unwrap();
+        let result = change_and_readback(
+            &root,
+            state.lease().unwrap(),
+            &peer,
+            PeerChange::Passed(true),
+            |dir, identity, peer| {
+                let transition = state.start_transition().unwrap();
+                assert!(state.lease().is_err());
+                assert_eq!(
+                    transition.commit(Some((Arc::clone(&next), next_dir.clone()))),
+                    Err(crate::identity_gate::GateError::NotDrained)
+                );
+                assert_eq!(identity.peer_id(), owner.peer_id());
+                super::super::likes(dir, identity, peer)
+            },
+        )
+        .await
+        .unwrap();
+        assert!(result.passed);
+        state
+            .start_transition()
+            .unwrap()
+            .commit(Some((Arc::clone(&next), next_dir.clone())))
+            .unwrap();
+        assert!(!super::super::likes(&next_dir, &next, &peer).unwrap().passed);
+    }
 
     #[test]
     fn revocation_key_requires_exactly_32_bytes() {

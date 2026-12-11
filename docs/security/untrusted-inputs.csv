@@ -205,7 +205,7 @@ tauri,clients/desktop/main.rs#places::place_countries,allow-list,clients/desktop
 tauri,clients/desktop/main.rs#places::place_name,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#places::search_places,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#privacy::commands::blocked_peers,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#privacy::commands::pass_peer,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#privacy::commands::pass_peer,test,clients/desktop/chats/own.rs#pass_reads_back_the_writing_identity_during_a_switch
 tauri,clients/desktop/main.rs#privacy::commands::passed_peers,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#privacy::commands::privacy_settings,test,clients/desktop/privacy.rs#defaults_then_saved_settings_stay_with_their_identity
 tauri,clients/desktop/main.rs#privacy::commands::set_muted,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
