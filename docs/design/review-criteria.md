@@ -55,6 +55,11 @@ in Russian, use «аккаунт» for the account and «профиль» for th
 - Keep raw diagnostics in details. Check the surrounding screen before editing
   copy so the message matches the actual buttons and recovery options.
 
+On iOS, a device-link comparison explains the specific refusal. A stale
+comparison offers Load a fresh comparison. For private-data recovery, missing
+owner authorization, revocation and absence from the verified device list,
+Cancel is the only action within the comparison.
+
 ## Settings (S1-S8)
 
 The criteria apply to every settings screen and to each pane of a settings

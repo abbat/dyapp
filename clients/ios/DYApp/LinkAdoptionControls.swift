@@ -1,5 +1,37 @@
 import SwiftUI
 
+enum LinkAdoptionRefusal: String {
+    case refresh = "linkReview.reviewRequired"
+    case privateState = "linkReview.privateState"
+    case enrollment = "linkReview.enrollment"
+    case revoked = "linkReview.revoked"
+    case deviceNotListed = "linkReview.deviceNotListed"
+
+    var allowsRefresh: Bool { self == .refresh }
+
+    init?(_ error: Error) {
+        switch error as? LinkReviewError {
+        case .ReviewRequired:
+            self = .refresh
+
+        case .PrivateStateReviewRequired:
+            self = .privateState
+
+        case .EnrollmentAuthorizationRequired:
+            self = .enrollment
+
+        case .Revoked:
+            self = .revoked
+
+        case .DeviceNotListed:
+            self = .deviceNotListed
+
+        default:
+            return nil
+        }
+    }
+}
+
 private extension LinkReviewField {
     var title: LocalizedStringKey {
         let labels: [LinkReviewField: LocalizedStringKey] = [
@@ -123,8 +155,7 @@ struct LinkAdoptionControls: View {
     @State private var saved = false
     @State private var busy = false
     @State private var failure: LocalizedStringKey?
-    @State private var needsRefresh = false
-    @State private var refused = false
+    @State private var refusal: LinkAdoptionRefusal?
     @State private var opening = UUID()
 
     var body: some View {
@@ -133,12 +164,14 @@ struct LinkAdoptionControls: View {
             Text("linkReview.intro")
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("link-review-intro")
-            if needsRefresh {
-                Button("linkReview.refresh", action: refresh)
-                    .accessibilityIdentifier("link-review-refresh")
-            } else if refused {
-                Text("linkReview.authority")
+            if let refusal {
+                Text(LocalizedStringKey(refusal.rawValue))
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("link-review-refused")
+                if refusal.allowsRefresh {
+                    Button("linkReview.refresh", action: refresh)
+                        .accessibilityIdentifier("link-review-refresh")
+                }
             } else if !saved && !fields.isEmpty {
                 ForEach(fields, id: \.self) { field in
                     comparison(field, snapshot: snapshot)
@@ -295,15 +328,9 @@ struct LinkAdoptionControls: View {
                 success()
 
             case .failure(let error):
-                switch error as? LinkReviewError {
-                case .ReviewRequired:
-                    needsRefresh = true
-
-                case .PrivateStateReviewRequired, .EnrollmentAuthorizationRequired,
-                    .Revoked, .DeviceNotListed:
-                    refused = true
-
-                default:
+                if let reason = LinkAdoptionRefusal(error) {
+                    refusal = reason
+                } else {
                     failure = failureKey
                 }
             }

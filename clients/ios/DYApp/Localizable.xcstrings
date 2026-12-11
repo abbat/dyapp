@@ -2545,18 +2545,34 @@
         }
       }
     },
-    "linkReview.authority": {
+    "linkReview.deviceNotListed": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "These choices cannot approve a device or restore a revoked device."
+            "value": "The verified profile does not list this device. Its authorization cannot be restored by choosing fields."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Этим выбором нельзя подтвердить устройство или вернуть доступ отозванному устройству."
+            "value": "Проверенная анкета не содержит это устройство. Выбор полей не восстанавливает его доступ."
+          }
+        }
+      }
+    },
+    "linkReview.enrollment": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device needs new owner authorization. Do not repeat the old link request."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этому устройству нужно новое разрешение владельца. Не повторяйте прежний запрос привязки."
           }
         }
       }
@@ -2977,6 +2993,22 @@
         }
       }
     },
+    "linkReview.privateState": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Private state needs a separate explicit recovery. Nothing was selected or imported here."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Личные данные требуют отдельного явного восстановления. Здесь ничего не выбрано и не импортировано."
+          }
+        }
+      }
+    },
     "linkReview.refresh": {
       "localizations": {
         "en": {
@@ -3037,6 +3069,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не удалось подтвердить завершение настройки устройства. Проверьте список устройств, прежде чем повторять настройку."
+          }
+        }
+      }
+    },
+    "linkReview.reviewRequired": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The profile, device or link changed. Load a fresh comparison before continuing."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Анкета, устройство или привязка изменились. Загрузите новое сравнение перед продолжением."
+          }
+        }
+      }
+    },
+    "linkReview.revoked": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The original device was revoked. These choices cannot restore it."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Исходное устройство отозвано. Выбор полей не может его восстановить."
           }
         }
       }

@@ -3,6 +3,34 @@ import Foundation
 import XCTest
 
 final class DeviceLinkTests: XCTestCase {
+    func testComparisonRefusalsHaveDistinctLocalizedMessages() throws {
+        let cases: [(LinkReviewError, String, Bool)] = [
+            (.ReviewRequired, "linkReview.reviewRequired", true),
+            (.PrivateStateReviewRequired, "linkReview.privateState", false),
+            (.EnrollmentAuthorizationRequired, "linkReview.enrollment", false),
+            (.Revoked, "linkReview.revoked", false),
+            (.DeviceNotListed, "linkReview.deviceNotListed", false),
+        ]
+        for (error, key, refresh) in cases {
+            let refusal = try XCTUnwrap(LinkAdoptionRefusal(error))
+            XCTAssertEqual(refusal.rawValue, key)
+            XCTAssertEqual(refusal.allowsRefresh, refresh)
+        }
+        XCTAssertNil(LinkAdoptionRefusal(URLError(.notConnectedToInternet)))
+        for language in ["en", "ru"] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))
+            let bundle = try XCTUnwrap(Bundle(path: path))
+            let messages = cases.map {
+                bundle.localizedString(forKey: $0.1, value: nil, table: nil)
+            }
+            XCTAssertEqual(Set(messages).count, cases.count)
+            for (message, entry) in zip(messages, cases) {
+                XCTAssertFalse(message.isEmpty)
+                XCTAssertNotEqual(message, entry.1)
+            }
+        }
+    }
+
     func testDeviceLinkTransfersAndRevokesTheOwnerThroughTheLocalNode() throws {
         setTestNodeIdPowBits(bits: 8)
         setTestProfilePowBits(bits: 4)

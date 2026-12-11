@@ -186,15 +186,15 @@ desktop.favorites.openFailed,desktop,Saved profiles,Retry the row or remove the 
 desktop.identity.persistence.notice,desktop,Identity selection,Restart the app and check that the identity opens,compliant
 desktop.link.expired,desktop,Link a device,Show a new code,compliant
 desktop.link.offline,desktop,Link a device,Wait for the connection attempt or check the network,compliant
-desktop.linkReview.deviceNotListed,desktop,Compare stored profiles,Owner authorization is separate from selecting fields,compliant
-desktop.linkReview.enrollment,desktop,Compare stored profiles,Get new owner authorization without repeating the old link request,compliant
+desktop.linkReview.deviceNotListed,desktop ios,Compare stored profiles,Owner authorization is separate from selecting fields,compliant
+desktop.linkReview.enrollment,desktop ios,Compare stored profiles,Get new owner authorization without repeating the old link request,compliant
 desktop.linkReview.failed,desktop,Compare stored profiles,Go back and reopen the comparison,compliant
 desktop.linkReview.invalidProfile,desktop,Compare stored profiles,Review the values before saving,compliant
 desktop.linkReview.invalidSelection,desktop,Compare stored profiles,Review choices and reload the comparison if needed,compliant
 desktop.linkReview.offline,desktop,Compare stored profiles,Check the network and load a fresh comparison,compliant
-desktop.linkReview.privateState,desktop,Compare stored profiles,Use a separate explicit private-data recovery,compliant
-desktop.linkReview.reviewRequired,desktop,Compare stored profiles,Load a fresh comparison before continuing,compliant
-desktop.linkReview.revoked,desktop,Compare stored profiles,Field choices cannot restore a revoked device,compliant
+desktop.linkReview.privateState,desktop ios,Compare stored profiles,Use a separate explicit private-data recovery,compliant
+desktop.linkReview.reviewRequired,desktop ios,Compare stored profiles,Load a fresh comparison before continuing,compliant
+desktop.linkReview.revoked,desktop ios,Compare stored profiles,Field choices cannot restore a revoked device,compliant
 desktop.linkReview.uncertain,desktop,Compare stored profiles,Load a fresh comparison before continuing,compliant
 desktop.network.empty,desktop,Network wizard and settings,Add at least one node address,compliant
 desktop.network.error,desktop,Network wizard and settings,Follow the outcome-specific status and optional details,compliant
