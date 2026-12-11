@@ -143,7 +143,8 @@ class I18n(unittest.TestCase):
         wording = re.compile(
             r"(^|[.!?] )(Cannot|Can.t|No |Nothing |Not enough|Unable|Failed|"
             r"Unavailable)|could not|couldn.t|not available|"
-            r"try again|try later|there (?:are|is) no ",
+            r"try again|try later|there (?:are|is) no |"
+            r"\b(?:count|messages:|traffic:) unavailable\b",
             re.IGNORECASE,
         )
         # These matches are instructions, progress, success, or option labels.

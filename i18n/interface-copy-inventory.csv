@@ -11,6 +11,7 @@ android.chat.photo.gone,android,Chat photo bubble,Original unavailable,compliant
 android.collection.identities.failed,android,Identities on this device,Refresh list,compliant
 android.collection.no.results,android,Local collection,Try a different query,compliant
 android.collection.page.failed,android,Local collection,Go back and reopen the collection,compliant
+android.devices.count.unknown,android,Devices menu,Open Devices to inspect the list,compliant
 android.devices.read.empty,android,Devices,Refresh list to check again,compliant
 android.devices.read.error,android,Devices,Refresh list,compliant
 android.devices.read.no.profile,android,Devices,Refresh list while retaining saved rows,compliant
@@ -31,6 +32,7 @@ android.link.receive.invalidated,android,Receive a profile,Review the current pr
 android.link.receive.reconcile,android,Receive a profile,Review the installation outcome,compliant
 android.link.receive.reservation,android,Receive a profile,Review the unconfirmed destination,compliant
 android.link.receive.unconfirmed,android,Receive a profile,Review stored profiles before trying again,compliant
+android.link.review.photo.not.loaded,android,Compare stored profiles,Load thumbnail on request,compliant
 android.link.review.preview.error,android,Compare stored profiles,Check the selected values and try the preview again,compliant
 android.link.review.uncertain,android,Compare stored profiles,Load a fresh comparison before continuing,compliant
 android.link.setup.authorization,android,Device setup,Get new approval from an authorized device,compliant
@@ -85,6 +87,7 @@ android.recovery.selection,android,Identity picker,Choose an identity,compliant
 android.recovery.unavailable,android,Identity recovery,Unlock storage and retry,compliant
 android.remove.read.failed,android,Identity removal,Close the dialog and retry,compliant
 android.search.interest.invalid,android ios,Search filters,Enter one complete tag within the limit,compliant
+android.search.recovery.stale,android ios,Restore search hiding,Read the current state before confirming again,compliant
 android.settings.network.none,android,Network settings,Enter a node address and select Check and connect,compliant
 android.status.no.network,android,Startup,Read the adjacent network recovery action,compliant
 android.status.recovery,android,Identity recovery,Follow the recovery controls below the heading,compliant
@@ -192,6 +195,7 @@ desktop.chats.renameFailed,desktop,Contact name editor,Retry saving the retained
 desktop.chats.rowsFailed,desktop,Chats,Reopen Chats to load saved conversations,compliant
 desktop.chats.sendFailed,desktop,Chat composer,Retry sending the retained draft,compliant
 desktop.chats.shareFailed,desktop,Share profile destination picker,Try sharing the profile again,compliant
+desktop.chats.state.none,desktop,Chat history,Send the first message to start a conversation,compliant
 desktop.connection.offline,desktop,Connection status,Open Network from the status control and check connectivity,compliant
 desktop.favorites.blocked,desktop,Profile page,Unblock the person in Settings before saving,compliant
 desktop.favorites.changeFailed,desktop,Profile page,Retry the saved-profile change,compliant
@@ -226,6 +230,7 @@ desktop.network.unreachable,desktop,Network wizard and settings,Check and connec
 desktop.network.wrong,desktop,Network wizard and settings,Correct the marked row and select Check and connect,compliant
 desktop.node.error,desktop,Node settings,Check network settings and try again,compliant
 desktop.node.invalidLimits,desktop,Node settings,Enter whole numbers within the shown limits,compliant
+desktop.node.noNetwork,desktop,Node settings,Connect to a network to start the node,compliant
 desktop.notes.invalid,desktop,Private note,Enter valid plain text within the limit,compliant
 desktop.notes.loadFailed,desktop,Private note,Retry loading note,compliant
 desktop.notes.saveFailed,desktop,Private note,Save note or Clear saved note,compliant
@@ -234,6 +239,8 @@ desktop.photos.cache.invalid,desktop,Photos settings,Enter a budget within the s
 desktop.profile.empty,desktop,Public profile draft preview,Cancel and edit the draft,compliant
 desktop.profile.failed,desktop,Public profile draft,Retry saving the retained entries,compliant
 desktop.profile.interestsInvalid,ios desktop,Public profile draft,Correct the interests within the shown limits,compliant
+desktop.profile.problem.notAttested,desktop,Public profile draft,Confirm the age requirement before publishing,compliant
+desktop.profile.problem.underage,desktop,Public profile draft,Publication is restricted to adults,compliant
 desktop.profile.publishFailed,desktop,Public profile draft,Retry publishing the retained draft,compliant
 desktop.profile.scaleInvalid,desktop,Public profile draft,Choose values or select Not published,compliant
 desktop.recovery.deleting,desktop,Identity recovery,Retry or use the removal action if offered,compliant
@@ -256,6 +263,8 @@ desktop.settings.blocked.pending,desktop,Blocked people,Retry token revocation w
 desktop.settings.collection.empty,ios desktop,Local collection,Try a different search,compliant
 desktop.settings.collection.failed,desktop,Local collection,Refresh the list,compliant
 desktop.status.recovery,desktop,Identity recovery,Follow the recovery controls below the heading,compliant
+desktop.statusbar.noMessages,desktop,Status bar,Unavailable message count indicator,compliant
+desktop.statusbar.noTraffic,desktop,Status bar,Connect to a network before expecting traffic metrics,compliant
 desktop.stickerImage.failed,ios desktop,Sticker in chat,Retry loading the sticker when connected,compliant
 desktop.stickerImage.unavailable,ios desktop,Sticker in chat,Read the emoji and pack name,compliant
 desktop.stickerPicker.empty,desktop,Sticker picker,Import a TAR pack in Manage packs,compliant
@@ -275,10 +284,13 @@ desktop.stickers.error,desktop,Saved sticker packs,Refresh the collection,compli
 desktop.stickers.importFailed,desktop,Saved sticker packs,Open Details and correct the TAR file before retrying,compliant
 desktop.stickers.quota,desktop,Saved sticker packs,Choose a smaller pack,compliant
 desktop.stickers.removeError,desktop,Saved sticker packs,Refresh before repeating removal,compliant
+desktop.stickers.unknown,desktop,Saved sticker packs,Read the notice that unrecognized files were retained,compliant
 desktop.stickers.unreadable,ios desktop,Saved sticker packs,Identify the unreadable pack,compliant
 desktop.stickers.unreadableHint,desktop,Saved sticker packs,Refresh the collection,compliant
 desktop.storage.error,desktop,Identity storage,Check selected storage before trying again,compliant
 desktop.storage.system.denied,desktop,Identity storage,Unlock the credential store and retry,compliant
+desktop.storage.system.noCollection,desktop,Identity storage,Read the system storage availability status,compliant
+desktop.storage.system.noKeychain,desktop,Identity storage,Read the system storage availability status,compliant
 desktop.storage.system.noService,desktop,Identity storage,Read the system storage availability status,compliant
 desktop.storage.system.noSessionBus,desktop,Identity storage,Read the system storage availability status,compliant
 desktop.storage.system.unavailable,desktop,Identity storage,Choose file storage or restart the Windows session,compliant
@@ -394,6 +406,7 @@ shared.searchRecovery.failure.changed,desktop,Restore search hiding,Read the cur
 shared.settings.blocked.none,android ios desktop,Blocked people,Shows that no one is currently blocked,compliant
 shared.settings.blockedFailed,android ios,Blocked people,Retry the list read or change,compliant
 shared.settings.blockedRetryFailed,android ios desktop,Blocked people,Retry the block without removing it,compliant
+shared.settings.passed.none,android ios desktop,Passed people,Empty passed profiles indicator,compliant
 shared.settings.passedFailed,android ios,Passed people,Retry the list read or change,compliant
 shared.status.error,android desktop,Startup,Read the adjacent startup recovery instructions,compliant
 shared.update.notPublished,android ios,Update availability,Updates for this platform are not published yet,compliant
