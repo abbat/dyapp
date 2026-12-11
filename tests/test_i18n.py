@@ -1,5 +1,6 @@
 """D1: visible UI strings come from the platform catalogues."""
 
+import csv
 import importlib.util
 import json
 from pathlib import Path
@@ -72,6 +73,36 @@ class I18n(unittest.TestCase):
         )
         errors = CHECK.translation_errors(texts)
         self.assertIn("status.ready", " ".join(errors))
+
+    def test_interface_copy_inventory_matches_canonical_bindings(self) -> None:
+        directory = ROOT / "i18n"
+        messages = json.loads(
+            (directory / "catalogue.json").read_text(encoding="utf-8")
+        )["messages"]
+        with (directory / "interface-copy-inventory.csv").open(
+            encoding="utf-8", newline=""
+        ) as inventory:
+            reader = csv.DictReader(inventory)
+            self.assertEqual(
+                reader.fieldnames,
+                ["key", "client", "screen", "recovery_action", "disposition"],
+            )
+            rows = list(reader)
+        keys = [row["key"] for row in rows]
+        self.assertTrue(keys, "No interface copy has been inventoried")
+        self.assertEqual(keys, sorted(set(keys)))
+        for row in rows:
+            key = row["key"]
+            with self.subTest(key=key):
+                self.assertNotIn(None, row)
+                self.assertTrue(all(value and value.strip() for value in row.values()))
+                self.assertIn(row["disposition"], {"compliant", "needs-fix"})
+                self.assertIn(key, messages)
+                platforms = {
+                    "apple" if client == "ios" else client
+                    for client in row["client"].split()
+                }
+                self.assertEqual(platforms, set(messages[key]["bindings"]))
 
     def test_repository_ui_strings_come_from_catalogues(self) -> None:
         names = [
