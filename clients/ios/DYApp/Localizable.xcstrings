@@ -3702,13 +3702,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t check the connection. Review the network settings and try again."
+            "value": "Couldn’t check the connection. Review the network settings, then tap Retry connection."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось проверить подключение. Проверьте настройки сети и попробуйте ещё раз."
+            "value": "Не удалось проверить подключение. Проверьте настройки сети и нажмите «Повторить подключение»."
           }
         }
       }
@@ -4070,13 +4070,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The check couldn’t connect using these addresses. Your active connection is unchanged. Review the addresses and try again."
+            "value": "The check couldn’t connect using these addresses. Your active connection is unchanged. Review the addresses, then tap Retry connection."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось подключиться по этим адресам. Текущее подключение не изменилось. Проверьте адреса и попробуйте ещё раз."
+            "value": "Не удалось подключиться по этим адресам. Текущее подключение не изменилось. Проверьте адреса и нажмите «Повторить подключение»."
           }
         }
       }
