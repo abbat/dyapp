@@ -254,9 +254,21 @@
       throw new Error(`${failingCommand} failure did not keep saved chats with the retry message`);
     }
   };
+  const checkEmptyRequests = async () => {
+    await appApi.showChats((command) => {
+      if (command === 'receive_mail') return Promise.resolve(0);
+      if (command === 'chat_rows' || command === 'liked_you') return Promise.resolve([]);
+      throw new Error(`unexpected empty Chats command: ${command}`);
+    });
+    const requests = document.getElementById('chats-requests');
+    if (requests.textContent !== appApi.strings['chats.noRequests']) {
+      throw new Error('Empty message requests did not show the localized explanation');
+    }
+  };
   const checkChatProjection = async () => {
     await openArea('chats-area');
     await appApi.chatsDone;
+    await checkEmptyRequests();
     const peer = 'd'.repeat(64);
     const other = 'e'.repeat(64);
     const message = {
