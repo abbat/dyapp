@@ -8,9 +8,11 @@ android.chat.forward.load.failed,android ios,Forward destination picker,Review o
 android.chat.photo.failed,android,Chat photo bubble,Download original,compliant
 android.chat.photo.gone,android,Chat photo bubble,Original unavailable,compliant
 android.collection.identities.failed,android,Identities on this device,Refresh list,compliant
+android.collection.page.failed,android,Local collection,Go back and reopen the collection,compliant
 android.devices.read.empty,android,Devices,Refresh list to check again,compliant
 android.devices.read.error,android,Devices,Refresh list,compliant
 android.devices.read.unavailable,android,Devices,Refresh list while retaining saved rows,compliant
+android.favorites.change.failed,android ios,Profile page,Retry the saved-profile change,compliant
 android.favorites.empty,android ios,Saved profiles,Save a profile from its page,compliant
 android.favorites.list.failed,android ios,Saved profiles,Refresh saved profiles,compliant
 android.favorites.load.failed,android ios,Profile page,Retry saved status,compliant
@@ -21,7 +23,10 @@ android.link.receive.expired,android,Receive a profile,Close the result before c
 android.link.receive.invalidated,android,Receive a profile,Review the current profiles before starting again,compliant
 android.link.review.preview.error,android,Compare stored profiles,Check the selected values and try the preview again,compliant
 android.link.setup.error,android,Device setup,Check the current device list before trying again,compliant
+android.lock.enable.biometric.failed,android,App lock setup,Use device biometrics,compliant
+android.lock.enroll.failed,android,App lock setup,Enter and confirm the PIN again and select Set PIN,compliant
 android.lock.recovery.unavailable,android,App lock,Turn on the device screen lock in Settings,compliant
+android.lock.skip.failed,android,App lock setup,Repeat the lock choice,compliant
 android.network.activation.failed,android,Network wizard,Retry connection,compliant
 android.network.activation.failed.settings,android,Network settings,Check and connect,compliant
 android.network.check.failed,android,Network wizard,Retry connection,compliant
@@ -57,6 +62,11 @@ android.sticker.manager.empty,android,Saved sticker packs,Import a TAR pack or c
 android.sticker.pack.read.failed,android,Sticker request,Refresh status,compliant
 android.sticker.picker.empty,android,Sticker picker,Import a pack or choose another page,compliant
 android.sticker.picker.send.failed,android,Sticker picker,Choose the sticker again,compliant
+android.update.metadata.failed,android,About and update status,Reopen the page,compliant
+android.update.notice.failed,android,Update notice,Select Later again,compliant
+android.update.notice.permission.failed,android,Update notifications,Retry reading or managing notification settings,compliant
+android.update.open.failed,android,Update notice,Try opening the release page again or choose Later,compliant
+android.update.time.unavailable,android,About,Date unavailable,compliant
 apple.cache.refreshFailed,ios,Photos settings,Refresh cache state,compliant
 apple.chats.likedLoadFailed,ios,Liked you,Close and reopen the section,compliant
 apple.devices.approval.prepareFailed,ios,Link a new device,Continue to prepare confirmation again,compliant
@@ -102,6 +112,7 @@ desktop.chats.renameFailed,desktop,Contact name editor,Retry saving the retained
 desktop.chats.rowsFailed,desktop,Chats,Reopen Chats to load saved conversations,compliant
 desktop.chats.sendFailed,desktop,Chat composer,Retry sending the retained draft,compliant
 desktop.chats.shareFailed,desktop,Share profile destination picker,Try sharing the profile again,compliant
+desktop.favorites.changeFailed,desktop,Profile page,Retry the saved-profile change,compliant
 desktop.favorites.empty,desktop,Saved profiles,Save a profile from its page,compliant
 desktop.favorites.listFailed,desktop,Saved profiles,Refresh saved profiles,compliant
 desktop.favorites.loadFailed,desktop,Profile page,Retry saved status,compliant
@@ -131,6 +142,8 @@ desktop.remove.readFailed,desktop,Identity removal,Close the dialog and retry,co
 desktop.search.empty,desktop,Search results,Change a filter and search again,compliant
 desktop.search.partial,desktop,Search results,Read the specific failure details,compliant
 desktop.search.partialError,desktop,Search results,Search again later,compliant
+desktop.settings.collection.empty,ios desktop,Local collection,Try a different search,compliant
+desktop.settings.collection.failed,desktop,Local collection,Refresh the list,compliant
 desktop.status.recovery,desktop,Identity recovery,Follow the recovery controls below the heading,compliant
 desktop.stickerPicker.empty,desktop,Sticker picker,Import a TAR pack in Manage packs,compliant
 desktop.stickerRequest.stickerMissing,desktop,Sticker request,No action can add this sticker from this message,compliant
@@ -147,6 +160,7 @@ shared.chat.sendFailed,android ios,Chat composer,Check the connection and try se
 shared.chats.empty,android ios desktop,Chats,Find a profile in Search and start a conversation,compliant
 shared.chats.likedMissing,android ios,Liked you,Close and reopen the list,compliant
 shared.linkReview.photoUnavailable,android desktop,Compare stored profiles,Load thumbnail while keeping the selected source,compliant
+shared.lock.failed,android ios,App lock,Try checking the PIN again,compliant
 shared.notice.failed,android ios,Notifications settings,Reopen Notifications,compliant
 shared.profile.photoFailed,android ios,Public profile draft,Repeat the failed photo edit,compliant
 shared.profile.photoTooLarge,android ios desktop,Public profile draft,Choose a smaller photo,compliant
@@ -161,4 +175,6 @@ shared.search.failure.timeout,android ios desktop,Search results,Search again,co
 shared.search.failure.unavailable,android ios desktop,Search results,Search again,compliant
 shared.search.failureRateLimited,android ios desktop,Search results,Wait the displayed time and search again,compliant
 shared.search.partial,android ios,Search results,Read the specific failure details,compliant
+shared.settings.blockedFailed,android ios,Blocked people,Retry the list read or change,compliant
+shared.settings.blockedRetryFailed,android ios desktop,Blocked people,Retry the block without removing it,compliant
 shared.view.photoFailed,android ios desktop,Profile and iOS chat photo viewer,Retry or use the photo's load control,compliant
