@@ -25,6 +25,8 @@ macro_rules! fields {
         #[serde(rename_all = "camelCase")]
         pub enum Field { $($name),+ }
 
+        const MAX_CHOICES: usize = [$(Field::$name),+].len();
+
         impl From<AdoptionField> for Field {
             fn from(field: AdoptionField) -> Self {
                 match field { $(AdoptionField::$name => Self::$name),+ }
@@ -376,11 +378,14 @@ fn check_current(admitted: &Admitted, review: &Review) -> Result<(), String> {
     Ok(())
 }
 
-fn choices(choices: Vec<Choice>) -> Vec<(AdoptionField, AdoptionSource)> {
-    choices
+fn choices(choices: Vec<Choice>) -> Result<Vec<(AdoptionField, AdoptionSource)>, String> {
+    if choices.len() > MAX_CHOICES {
+        return Err("invalidSelection".into());
+    }
+    Ok(choices
         .into_iter()
         .map(|choice| (choice.field.into(), choice.source.into()))
-        .collect()
+        .collect())
 }
 
 #[tauri::command]
@@ -438,7 +443,7 @@ pub fn preview_link_review(
     let review = reviews.0.get(&review_id)?;
     review
         .adoption
-        .select_fields(&choices(selected))
+        .select_fields(&choices(selected)?)
         .map(|profile| ReviewProfile::from(&profile))
         .map_err(|_| "invalidSelection".into())
 }
@@ -453,7 +458,7 @@ pub async fn confirm_link_review(
     selected: Vec<Choice>,
 ) -> Result<Saved, String> {
     let review = reviews.0.get(&review_id)?;
-    let selected = choices(selected);
+    let selected = choices(selected)?;
     let lease = state.lease()?;
     let (identity, dir) = lease.active().clone();
     let root = crate::config_dir(&app)?;

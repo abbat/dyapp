@@ -388,6 +388,8 @@ The shared per-identity network settings apply the same 64 KiB limit when readin
 An oversized draft is rejected before it can replace the last saved settings.
 Desktop contact-name lookups process at most 256 Peer IDs per native request. The WebView reads
 larger collections in batches and stops applying results when the active identity changes.
+Desktop link review rejects a choice list longer than the editable field inventory before
+converting choices or opening a connection for confirmation.
 The inventory checker tracks callers of the bounded desktop shell settings reader. Node, window
 and tray JSON each have a 64 KiB read limit before decoding. The reader checks the path's target
 and the opened file for regular-file type. The embedded node converts its

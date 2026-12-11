@@ -1,4 +1,20 @@
 use super::*;
+
+#[test]
+fn link_review_choice_conversion_bounds_the_batch() {
+    let choice = Choice {
+        field: Field::Name,
+        source: Source::Remote,
+    };
+    assert_eq!(
+        choices(vec![choice; MAX_CHOICES]).unwrap().len(),
+        MAX_CHOICES
+    );
+    assert_eq!(
+        choices(vec![choice; MAX_CHOICES + 1]).unwrap_err(),
+        "invalidSelection"
+    );
+}
 use std::fs;
 
 fn temp_root(name: &str) -> PathBuf {
