@@ -144,91 +144,50 @@ import XCTest
                     format: "identifier == %@ OR label == %@ OR label BEGINSWITH %@",
                     "\(stem).tar, tar", "\(stem).tar", "\(stem).tar,")
             ).firstMatch
-            let (local, navigation) = filePickerNavigation(in: app)
-            let folder = app.staticTexts["DYApp"].firstMatch
+            let (local, browse) = filePickerNavigation(in: app)
+            let folder = app.cells.containing(.staticText, identifier: "DYApp").firstMatch
             guard
-                let entry = waitForFilePickerElement(
-                    [
-                        file, folder, local,
-                    ] + navigation)
+                let entry = waitForFilePickerElement([file, folder, local, browse])
             else {
                 failControl(app, in: app, "No ready document-picker entry")
                 return false
             }
-            guard
-                tapFilePickerLocation(
-                    entry, navigation: navigation,
-                    targets: (file: file, folder: folder, local: local), in: app
-                )
-            else { return false }
-            if entry != file {
-                guard let directory = waitForFilePickerElement([file, folder]) else {
-                    XCTFail(
-                        "The document picker did not show DYApp or \(stem).tar: \(app.debugDescription)"
-                    )
+            let route = [browse, local, folder, file]
+            var current = entry
+            for position in route.indices where current == route[position] {
+                current.tap()
+                if current == file { return true }
+                guard let next = waitForFilePickerElement(Array(route.dropFirst(position + 1)))
+                else {
+                    failControl(app, in: app, "No document-picker route to \(stem).tar")
                     return false
                 }
-                if directory == folder {
-                    guard tapVisibleControl(directory, in: app) else { return false }
-                }
+                current = next
             }
-            guard waitForFilePickerElement([file]) != nil else {
-                XCTFail("The document picker did not show \(stem).tar: \(app.debugDescription)")
-                return false
-            }
-            guard tapVisibleControl(file, in: app) else { return false }
-            // Files and the import result belong to separate transitions.
-            waitGone(file, in: app)
-            return true
-        }
-
-        private func tapFilePickerLocation(
-            _ entry: XCUIElement, navigation: [XCUIElement],
-            targets: (file: XCUIElement, folder: XCUIElement, local: XCUIElement),
-            in app: XCUIApplication
-        ) -> Bool {
-            if navigation.contains(entry) {
-                guard tapVisibleControl(entry, in: app) else { return false }
-            }
-            if entry != targets.file, entry != targets.folder,
-                let location = waitForFilePickerElement([
-                    targets.local, targets.folder, targets.file,
-                ]),
-                location == targets.local
-            {
-                guard tapVisibleControl(location, in: app) else { return false }
-            }
-            return true
+            return false
         }
 
         private func filePickerNavigation(
             in app: XCUIApplication
-        ) -> (XCUIElement, [XCUIElement]) {
+        ) -> (XCUIElement, XCUIElement) {
             let browse = NSPredicate(
                 format: "label IN %@", ["Browse", "\u{41e}\u{431}\u{437}\u{43e}\u{440}"])
-            let local = app.staticTexts.matching(
+            let local = app.cells.matching(
                 NSPredicate(
-                    format: "label IN %@",
+                    format: "identifier IN %@",
                     [
-                        "On My iPhone", "\u{41d}\u{430} iPhone",
-                        "\u{41d}\u{430} \u{43c}\u{43e}\u{451}\u{43c} iPhone",
+                        "DOC.sidebar.item.On My iPhone",
+                        "DOC.sidebar.item.\u{41d}\u{430}\u{00a0}iPhone",
                     ]
                 )
             ).firstMatch
             let tab = app.tabBars["DOC.browsingModeTabBar"].buttons.matching(browse).firstMatch
-            let button = app.buttons.matching(browse).firstMatch
-            let locations = app.buttons.matching(
-                NSPredicate(
-                    format: "label IN %@",
-                    ["Locations", "\u{41c}\u{435}\u{441}\u{442}\u{430}"]
-                )
-            ).firstMatch
-            return (local, [tab, locations, button])
+            return (local, tab)
         }
 
         private func waitForFilePickerElement(_ elements: [XCUIElement]) -> XCUIElement? {
             let ready = { (element: XCUIElement) in
-                element.exists && element.isEnabled && !element.frame.isEmpty
+                element.exists && element.isEnabled && element.isHittable
             }
             var entry: XCUIElement?
             let visible = XCTNSPredicateExpectation(

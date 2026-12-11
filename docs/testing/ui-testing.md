@@ -3128,10 +3128,9 @@ readback before checking refusal or selecting a suggestion. It waits for the ful
 link to be hittable, then checks the saved place as read-only accessibility content.
 The Android identity-removal journey waits for the cancelled dialog to close before reopening.
 It checks the removal read result before interacting with the confirmation checkbox.
-The iOS sticker import journey uses a visible file or location first and opens Browse when the picker
-opens on empty Recents. It waits for an enabled entry with nonempty geometry and activates its stable measured
-center instead of querying XCTest hittability. After selecting a file it waits for
-the app's saved-pack or import-error state. The cache budget journey waits for saved-limit
+The iOS sticker import journey waits for each hittable Files entry along the route from the
+picker's current location to the archive. The app's saved-pack or import-error state confirms
+the selection completed. The cache budget journey waits for saved-limit
 readback or a budget confirmation. The clear control follows Save in Photos.
 The Photos pane shows all three download policies. The test waits for the selected row to
 reflect the saved setting, then checks it again after relaunch. When a SwiftUI switch exposes a nested native control, the UI test waits for its stable geometry, activates the identified switch once, and waits
@@ -3478,8 +3477,9 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   Each install has a three-minute deadline. If the first install times out, the shard preserves
   its log, reboots, waits for boot readiness and installs once more. XCTest owns the app launch.
   Profile confirmation reads the nested switch and viewport from the same accessibility snapshot
-  before tapping its measured center. The sticker document picker checks the Browse tab first
-  when it opens in Recents and retains the ready entry from that poll.
+  before tapping its measured center. Sticker import follows the hittable native Browse tab,
+  local-storage row, app folder and TAR file as needed. Each transition waits for its next
+  entry. The saved-pack row or unconfirmed status witnesses completion after file selection.
   The iOS shard or isolated
   test reboots the simulator and repeats the same selection once if every failure is XCTest's
   background assertion timeout, or if XCTest reports that the UI runner was killed during
@@ -3501,6 +3501,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   sample from the local node so the Peer ID passes the same validation as an ordinary result.
 - The iOS chat link destination tests start with the published-owner fixture on the local node
   in CI, then reply to a real chat request and check the rendered ASCII and Unicode host names.
+  They reopen the thread and wait for the keyboard to disappear and the host label to return
+  before measuring and capturing it.
   The dedicated publication tests exercise draft save and both consent controls.
 - iOS identity settings show the registry inventory when the selected key is unreadable, provided
   the inventory itself loads. If the removal review or visibility read fails, removal stays disabled.

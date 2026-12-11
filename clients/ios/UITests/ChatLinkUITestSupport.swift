@@ -33,6 +33,18 @@ extension ChatsUITests {
         guard hosts.waitForExistence(timeout: 30) else {
             return XCTFail("The sent message did not show its destination: \(app.debugDescription)")
         }
+        let back = app.buttons["chat-back"]
+        guard ready(back) else { return }
+        back.tap()
+        waitGone(input, in: app)
+        let chat = app.buttons["chat-1"]
+        guard ready(chat, timeout: 30) else { return }
+        chat.tap()
+        waitGone(keyboard, in: app)
+        guard hosts.waitForExistence(timeout: 30) else {
+            return XCTFail(
+                "The reopened chat did not show its destination: \(app.debugDescription)")
+        }
         let visible = reveal(hosts, in: app, fullyVisible: true, readOnly: true)
         attachStickerState("chat-link-hosts", in: app, element: visible)
     }
