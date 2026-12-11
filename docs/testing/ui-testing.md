@@ -3432,8 +3432,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   independently from the result row before capturing each state. The employer filter stacks its label
   and selection at accessibility sizes to make the full selection readable. The shard records current
   geometry, source and binary hashes in
-  `ios-screen-evidence-search`. The chats and
-  conversations shards install the app on their booted simulator before XCTest.
+  `ios-screen-evidence-search`. The Chats, Conversations, Search and Settings shards
+  install the app on their booted simulator before XCTest.
   Each install has a three-minute deadline. If the first install times out, the shard preserves
   its log, reboots, waits for boot readiness and installs once more. XCTest owns the app launch.
   Profile confirmation reads the nested switch and viewport from the same accessibility snapshot
