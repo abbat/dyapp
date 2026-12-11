@@ -77,6 +77,8 @@ while a profile opened from history or Chats goes back to the previous screen.
 If the chat cannot open, suggest going back and reopening it from the previous screen.
 Apple search results and viewed profiles describe which details the screen can show.
 The owner’s empty draft preview gives separate instructions for editing and saving.
+Desktop’s partial-search summary describes the incomplete results. The localized details explain
+whether the server timed out, rejected the request or returned results that could not be verified.
 Desktop network read failures point to reopening Network. Draft save failures explain that the
 form still holds the edits and that another edit retries saving.
 When Desktop cannot load Liked you or saved conversations, name the affected list and point to
