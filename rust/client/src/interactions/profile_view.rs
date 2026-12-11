@@ -44,6 +44,17 @@ impl Opening {
         Self::from_generation(context.generation(), owner, peer)
     }
 
+    /// Validate a target before replacing a prepared opening.
+    ///
+    /// # Errors
+    /// Rejects noncanonical identifiers and the owner's own identifier.
+    pub fn validate_target(owner: &str, peer: &str) -> Result<(), Error> {
+        crate::private_peer::check_target(owner, peer).map_err(|error| match error {
+            crate::private_peer::TargetError::Invalid => Error::InvalidPeer,
+            crate::private_peer::TargetError::Own => Error::OwnPeer,
+        })
+    }
+
     /// Bind a generation captured by a memory-only observer before scheduling backend work.
     #[must_use]
     pub fn from_generation(generation: Generation, owner: String, peer: String) -> Self {
@@ -81,10 +92,7 @@ impl Opening {
         if !context.is_current(&self.generation) || store.owner_peer_id() != self.owner {
             return Err(Error::ContextChanged);
         }
-        crate::private_peer::check(store, &self.peer).map_err(|error| match error {
-            crate::private_peer::TargetError::Invalid => Error::InvalidPeer,
-            crate::private_peer::TargetError::Own => Error::OwnPeer,
-        })?;
+        Self::validate_target(&self.owner, &self.peer)?;
         if self
             .state
             .compare_exchange(PENDING, ADMITTED, Ordering::AcqRel, Ordering::Acquire)

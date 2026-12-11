@@ -32,9 +32,11 @@ impl ViewState {
         dir: &Path,
         peer: String,
     ) -> Result<String, String> {
+        let owner = identity.peer_id();
+        Opening::validate_target(&owner, &peer).map_err(|error| error.to_string())?;
         let opening = {
             let held = context.lock().map_err(|error| error.to_string())?;
-            Opening::new(&held, identity.peer_id(), peer)
+            Opening::new(&held, owner, peer)
         };
         let mut handles = self.0.lock().map_err(|error| error.to_string())?;
         let next = handles

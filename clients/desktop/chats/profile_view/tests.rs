@@ -23,6 +23,26 @@ fn replacing_and_retiring_handles_cannot_name_a_new_opening() {
 }
 
 #[test]
+fn invalid_and_own_targets_preserve_the_current_capture() {
+    let state = ViewState::default();
+    let context = Arc::new(Mutex::new(Context::default()));
+    let owner = Identity::try_generate().unwrap();
+    let peer = Identity::try_generate().unwrap().peer_id();
+    let dir = Path::new("original");
+    let token = state
+        .prepare(Arc::clone(&context), &owner, dir, peer.clone())
+        .unwrap();
+
+    for (target, error) in [("invalid".into(), "invalidPeer"), (owner.peer_id(), "ownPeer")] {
+        assert_eq!(
+            state.prepare(Arc::clone(&context), &owner, dir, target),
+            Err(error.to_owned())
+        );
+    }
+    assert_eq!(state.capture(&token, dir).unwrap().opening.peer(), peer);
+}
+
+#[test]
 fn exhausted_handles_refuse_without_replacing_the_current_capture() {
     let state = ViewState::default();
     let context = Arc::new(Mutex::new(Context::default()));
