@@ -195,8 +195,8 @@ tauri,clients/desktop/main.rs#node_usage_commands::node_status,allow-list,client
 tauri,clients/desktop/main.rs#node_usage_commands::save_node_settings,test,clients/desktop/node.rs#settings_default_off_and_derive_the_node_config;clients/desktop/node.rs#search_disk_quota_saturates_instead_of_wrapping
 tauri,clients/desktop/main.rs#node_usage_commands::status,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#node_usage_commands::storage_usage,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#peer_photos::fetch_peer_photos,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#peer_photos::peer_photo,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#peer_photos::fetch_peer_photos,test,clients/desktop/peer_photos.rs#only_a_missing_well_formed_hash_needs_the_network_and_context_clears_the_cache
+tauri,clients/desktop/main.rs#peer_photos::peer_photo,test,clients/desktop/peer_photos.rs#only_a_missing_well_formed_hash_needs_the_network_and_context_clears_the_cache
 tauri,clients/desktop/main.rs#peer_photos::peer_photo_auto,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#photo_prepare::check_picked_image,test,clients/desktop/photo_prepare.rs#picked_images_check_geometry_before_decode
 tauri,clients/desktop/main.rs#photo_prepare::photo_decode_plan,test,clients/desktop/photo_prepare.rs#the_core_picks_each_purpose_decode_size
