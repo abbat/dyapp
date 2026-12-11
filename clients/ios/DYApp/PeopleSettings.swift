@@ -185,7 +185,11 @@ struct LinkedDevicesSection: View {
                 },
                 refresh: refresh, row: deviceRow)
             if busy { ProgressView().accessibilityIdentifier("devices-loading") }
-            if let failure { Text(failure).font(.caption) }
+            if let failure {
+                Text(failure).font(.caption)
+            } else if !busy && rows?.isEmpty == true {
+                Text("devices.empty").font(.caption)
+            }
         }
         .confirmationDialog("devices.disconnect", isPresented: $confirming) {
             Button("devices.disconnect", role: .destructive, action: revoke)

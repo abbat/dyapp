@@ -691,6 +691,7 @@
     "apple.linkReview.previewFailed": {"arguments":{},"bindings":{"apple":{"linkReview.previewFailed":{}}},"context":"Linked profile comparison preview"},
     "apple.linkReview.resumeFailed": {"arguments":{},"bindings":{"apple":{"linkReview.resumeFailed":{}}},"context":"Linked profile comparison setup completion"},
     "apple.linkReview.saveFailed": {"arguments":{},"bindings":{"apple":{"linkReview.saveFailed":{}}},"context":"Linked profile comparison save"},
+    "apple.devices.empty": {"arguments": {}, "bindings": {"apple": {"devices.empty": {}}}, "context": "Empty linked device rows after a verified read. Rows can come from saved data."},
     "apple.devices.readFailed": {"arguments": {}, "bindings": {"apple": {"devices.readFailed": {}}}, "context": "Failure to read a verified linked device list"},
     "apple.devices.refresh": {"arguments": {}, "bindings": {"apple": {"devices.refresh": {}}}, "context": "Refresh linked device list"},
     "apple.devices.code.camera": {"arguments": {}, "bindings": {"apple": {"devices.code.camera": {}}}, "context": "Scan a link QR with the camera"},

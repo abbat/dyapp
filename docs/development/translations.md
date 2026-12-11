@@ -78,6 +78,8 @@ from Desktop’s received views offers reopening that profile from its row.
 Android’s blocked-people list shows the localized revocation result and keeps raw revocation details
 behind the Details button. On Apple, an unverified device list points to Refresh devices. A
 failed disconnect request retains its own warning about changes that may already have taken effect.
+After a verified read, an empty Apple device list offers Refresh devices. The rows can come from
+saved data when the network returns an older profile.
 Apple device linking names the failed step. In an unconfirmed send or installation, the message
 points to checking the existing result before trying again. An unreadable identity key points to
 checking storage and reloading the identity list, including in the startup picker.

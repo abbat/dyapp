@@ -1729,6 +1729,22 @@
         }
       }
     },
+    "devices.empty": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No devices are listed. Choose Refresh devices to check again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Список устройств пуст. Нажмите «Обновить список устройств», чтобы проверить ещё раз."
+          }
+        }
+      }
+    },
     "devices.readFailed": {
       "localizations": {
         "en": {

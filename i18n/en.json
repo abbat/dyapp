@@ -684,6 +684,7 @@
   "apple.linkReview.previewFailed": "Could not preview the chosen values. Check your choices and preview them again.",
   "apple.linkReview.resumeFailed": "Could not confirm that device setup finished. Check the device list before trying again.",
   "apple.linkReview.saveFailed": "Could not confirm that the chosen fields were saved. Review your choices before saving again.",
+  "apple.devices.empty": "No devices are listed. Choose Refresh devices to check again.",
   "apple.devices.readFailed": "Could not verify the device list. Choose Refresh devices to check again.",
   "apple.devices.refresh": "Refresh devices",
   "apple.devices.code.camera": "Scan QR with camera",
