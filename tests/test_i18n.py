@@ -163,13 +163,16 @@ class I18n(unittest.TestCase):
         # Runtime states whose keys and wording do not match the patterns.
         candidates = {
             "android.devices.read.saved",
+            "android.link.receive.cancelled",
             "android.lock.no.screen.lock",
             "android.network.cancelled",
             "android.search.recovery.pending",
             "android.search.recovery.review",
             "android.sticker.pack.new",
             "apple.network.cancelled",
+            "desktop.chats.deleteQueued",
             "desktop.chats.firstNotice",
+            "desktop.chats.linked",
             "desktop.network.cancelled",
             "desktop.node.off",
             "desktop.revoked.text",
@@ -179,6 +182,9 @@ class I18n(unittest.TestCase):
             "desktop.searchRecovery.review",
             "desktop.stickerImage.tap",
             "shared.app.locked",
+            "shared.chat.deleteQueued",
+            "shared.chat.firstNotice",
+            "shared.chats.deleted",
             "shared.linkReview.unpublished",
             "shared.search.idle",
         }

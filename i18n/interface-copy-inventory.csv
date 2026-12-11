@@ -25,6 +25,7 @@ android.favorites.load.failed,android ios,Profile page,Retry saved status,compli
 android.identity.persistence.notice,android ios,Identity selection,Restart the app and check which identity is selected,compliant
 android.identity.switch.list.failed,android,Identity switch menu,Close and reopen the menu,compliant
 android.link.receive.admission,android,Receive a profile,Review stored profiles or close the result using the adjacent controls,compliant
+android.link.receive.cancelled,android,Receive a profile,Close the result with stored profiles still present,compliant
 android.link.receive.destination,android,Receive a profile,Check the state of the identified destination,compliant
 android.link.receive.disposition,android,Receive a profile,Review stored profiles after an unconfirmed installation,compliant
 android.link.receive.error,android,Receive a profile,Check the current result before starting again,compliant
@@ -186,12 +187,14 @@ desktop.chats.blockFailed,desktop,Chat or message request,Retry blocking the per
 desktop.chats.blocked.pending,desktop,Chat or message request,Retry token revocation in Settings when connected,compliant
 desktop.chats.clearFailed,desktop,Clear chat confirmation,Reopen the chat and check its history before retrying,compliant
 desktop.chats.deleteFailed,desktop,Delete message confirmation,Retry deleting the message,compliant
+desktop.chats.deleteQueued,desktop,Chat composer,Wait for the pending deletion request to be delivered,compliant
 desktop.chats.editFailed,desktop,Chat editor,Retry saving the edit in the field,compliant
 desktop.chats.failed,desktop,Chat opening,Try opening the conversation again,compliant
 desktop.chats.firstNotice,desktop,Chat composer,Wait for a reply or a match to send again,compliant
 desktop.chats.forwardFailed,desktop,Forward destination picker,Retry forwarding the message,compliant
 desktop.chats.forwardNoTargets,desktop,Destination picker,Retry if a chat is open or start a chat first,compliant
 desktop.chats.likedLoadFailed,desktop,Liked you,Reopen Chats,compliant
+desktop.chats.linked,desktop,Chat history,Use another linked device to read earlier messages,compliant
 desktop.chats.muteFailed,desktop,Chat notifications,Retry changing the notification setting,compliant
 desktop.chats.newDevice.failed,ios desktop,Chat device notice,Retry dismissing the notice,compliant
 desktop.chats.noRequests,desktop,Message requests,Incoming messages from people without a match appear here,compliant
@@ -350,12 +353,15 @@ shared.chat.blockFailed,android ios,Chat or message request,Retry blocking the p
 shared.chat.clearFailed,android ios,Chat menu,Retry clearing the chat from the menu,compliant
 shared.chat.closedNotice,android ios desktop,Closed conversation,A new match reopens the chat,compliant
 shared.chat.deleteFailed,android ios,Chat message,Retry deleting the message,compliant
+shared.chat.deleteQueued,android ios,Chat message,Wait for the pending deletion request to be delivered,compliant
 shared.chat.editFailed,android ios,Chat message,Try editing the message again,compliant
+shared.chat.firstNotice,android ios desktop,Chat composer,Send one message and wait for a reply or match,compliant
 shared.chat.loadFailed,android ios,Chat opening,Go back and reopen the conversation,compliant
 shared.chat.muteFailed,android ios,Chat menu,Retry changing notifications from the menu,compliant
 shared.chat.sendFailed,android ios,Chat composer,Check the connection and try sending again,compliant
 shared.chat.tooLong,android ios desktop,Chat composer and Desktop editor,Shorten the message to the 64 KiB limit,compliant
 shared.chats.blockedPending,android ios,Blocked people,Connect to the network and retry token revocation in Settings,compliant
+shared.chats.deleted,android ios desktop,Chat history or preview,Deleted message placeholder,compliant
 shared.chats.empty,android ios desktop,Chats,Find a profile in Search and start a conversation,compliant
 shared.chats.likedMissing,android ios,Liked you,Close and reopen the list,compliant
 shared.chats.noMessages,android ios desktop,Chat preview,Empty message history indicator,compliant
