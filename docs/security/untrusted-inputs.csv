@@ -155,9 +155,9 @@ tauri,clients/desktop/main.rs#chats::own::revoke_device,test,clients/desktop/cha
 tauri,clients/desktop/main.rs#chats::own::send_link,test,clients/desktop/chats/own.rs#owner_approval_is_single_use_and_rejects_an_earlier_selection;rust/client/src/identity_slots/tests/link/sender.rs#expiry_and_external_selection_change_refuse_transfer_before_snapshot_or_network
 tauri,clients/desktop/main.rs#chats::presence::announce_presence,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::profile_view::prepare_profile_view,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#chats::profile_view::retire_profile_view,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#chats::profile_view::submit_profile_view,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#chats::profile_view_list::received_profile_views,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#chats::profile_view::retire_profile_view,test,clients/desktop/chats/profile_view/tests.rs#replacing_and_retiring_handles_cannot_name_a_new_opening;clients/desktop/chats/profile_view/tests.rs#disabled_and_retired_views_stop_before_network_or_device_creation
+tauri,clients/desktop/main.rs#chats::profile_view::submit_profile_view,test,clients/desktop/chats/profile_view/tests.rs#replacing_and_retiring_handles_cannot_name_a_new_opening;clients/desktop/chats/profile_view/tests.rs#disabled_and_retired_views_stop_before_network_or_device_creation
+tauri,clients/desktop/main.rs#chats::profile_view_list::received_profile_views,test,clients/desktop/chats/profile_view_list/tests.rs#received_pages_preserve_core_order_dates_targets_and_query_bound_navigation
 tauri,clients/desktop/main.rs#chats::send_photo::send_chat_photo,test,clients/desktop/photo_prepare.rs#a_raw_body_needs_its_size_headers
 tauri,clients/desktop/main.rs#chats::share::share_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::share::shared_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
