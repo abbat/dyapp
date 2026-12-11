@@ -579,7 +579,7 @@
   "search.mutualUnavailable": "Mutual search needs your gender and a birth date that gives your exact age. Add them to your saved profile.",
   "search.nextPage": "Load more results",
   "search.notConnected": "No active network node answered. Check the connection, then retry.",
-  "search.offline": "Search needs a connection, and no network node answered.",
+  "search.offline": "No network node answered. Open Network and check the connection before searching again.",
   "search.partial": "This sample is incomplete. Verified profiles shown:",
   "search.partialError": "Some results may be missing. You can try searching again later.",
   "search.rangeReversed": "The upper value must not be below the lower one.",

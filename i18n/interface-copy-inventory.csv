@@ -244,7 +244,7 @@ desktop.search.empty,desktop,Search results,Change a filter and search again,com
 desktop.search.error,desktop,Search results,Run the search again,compliant
 desktop.search.failed,desktop,Search results,Run the search again,compliant
 desktop.search.interestInvalid,desktop,Search filters,Enter one interest within the shown limits,compliant
-desktop.search.offline,desktop,Search results,Check the active network before running another search,compliant
+desktop.search.offline,desktop,Search results,Open Network and check the connection before searching again,compliant
 desktop.search.partial,desktop,Search results,Read the specific failure details,compliant
 desktop.search.partialError,desktop,Search results,Search again later,compliant
 desktop.searchRecovery.failure.linkPending,desktop,Restore search hiding,Complete linked-device setup first,compliant

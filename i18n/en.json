@@ -768,7 +768,7 @@
   "desktop.search.interestHint": "One interest, up to 64 characters. Case and surrounding spaces do not matter. Leave empty for any interest.",
   "desktop.search.interestInvalid": "Use one interest up to 64 characters, with no hidden symbols.",
   "desktop.search.loading": "Searching…",
-  "desktop.search.offline": "Search needs a connection, and no network node answered.",
+  "desktop.search.offline": "No network node answered. Open Network and check the connection before searching again.",
   "desktop.search.partial": "This sample is incomplete. Verified profiles shown:",
   "desktop.search.partialError": "Some results may be missing. You can try searching again later.",
   "desktop.search.rangeReversed": "The upper value must not be below the lower one.",
