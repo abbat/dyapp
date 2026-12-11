@@ -63,11 +63,18 @@ internal fun ComposeTestRule.checkNetwork(retryUnreachable: Boolean = false, but
                     R.string.network_connected,
                     R.string.network_active,
                     R.string.network_activation_failed,
+                    R.string.network_activation_failed_settings,
                     R.string.network_unreachable,
+                    R.string.network_unreachable_settings,
                     R.string.network_check_failed,
+                    R.string.network_check_failed_settings,
                     R.string.network_empty,
                     R.string.network_invalid_address,
-                    R.string.network_wrong
+                    R.string.network_invalid_address_settings,
+                    R.string.network_invalid_name,
+                    R.string.network_invalid_name_settings,
+                    R.string.network_wrong,
+                    R.string.network_wrong_settings
                 )
             }
         }.onFailure {

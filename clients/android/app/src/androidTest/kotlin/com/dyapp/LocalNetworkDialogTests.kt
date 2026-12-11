@@ -124,7 +124,7 @@ class LocalNetworkDialogTests {
     private fun checkWith(seed: String, answer: () -> Unit) {
         request(seed)
         answer()
-        val invalid = context.getString(R.string.network_invalid_address)
+        val invalid = context.getString(R.string.network_invalid_address_settings)
         compose.awaitNode(hasTestTag("seed-rows") and hasAnyDescendant(hasText(seed)))
         compose.awaitNode(hasTestTag("network-check-status") and hasText(invalid))
     }
