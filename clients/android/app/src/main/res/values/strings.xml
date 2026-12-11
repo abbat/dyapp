@@ -318,8 +318,10 @@
     <string name="network_continue">"Continue"</string>
     <string name="network_draft_only">"You can save these settings as a draft and check them later."</string>
     <string name="network_empty">"Add at least one node address (host:port) to check the connection."</string>
-    <string name="network_invalid_address">"Correct the marked rows and retry."</string>
-    <string name="network_invalid_name">"The network name is invalid. Correct it and try again."</string>
+    <string name="network_invalid_address">"Correct the marked rows, then tap Check connection."</string>
+    <string name="network_invalid_address_settings">"Correct the marked rows, then tap Check and connect."</string>
+    <string name="network_invalid_name">"Enter a valid network name, then tap Check connection."</string>
+    <string name="network_invalid_name_settings">"Enter a valid network name, then tap Check and connect."</string>
     <string name="network_keep">"A failed or cancelled check keeps the previous network."</string>
     <string name="network_loading">"Loading network settings…"</string>
     <string name="network_name">"Network name"</string>
@@ -343,7 +345,8 @@
     <string name="network_seeds_hint">"One per line, host:port. Ask the network operator for them."</string>
     <string name="network_unreachable">"No node answered. Review the addresses, then tap Retry connection."</string>
     <string name="network_unreachable_settings">"No node answered. Review the addresses, then tap Check and connect."</string>
-    <string name="network_wrong">"A node belongs to a different network or has a different Peer ID. Check the addresses below and try again."</string>
+    <string name="network_wrong">"A node belongs to a different network or has a different Peer ID. Correct the settings, then tap Check connection."</string>
+    <string name="network_wrong_settings">"A node belongs to a different network or has a different Peer ID. Correct the settings, then tap Check and connect."</string>
     <string name="notes_clear">"Clear private note"</string>
     <string name="notes_cleared">"Private note cleared."</string>
     <string name="notes_hint">"Only your devices share this note. It never appears in your public profile, search, likes or messages."</string>

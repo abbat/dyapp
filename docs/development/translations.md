@@ -72,6 +72,8 @@ Use a separate key when recovery differs. The Apple photo-download preference re
 of the saved choice, while the profile editor lets the person repeat a photo edit.
 After an Android network activation failure, check failure or check with no reachable node, the
 wizard directs the user to Retry connection and Network settings to Check and connect.
+When validation requires an edit, the wizard names Check connection because editing clears the
+previous check result and restores that label. Network settings still names Check and connect.
 For mobile chat actions, name the failed action and where to retry when that depends on a menu.
 When Apple cannot load Liked you, close and reopen that section to retry.
 Label navigation by its destination. On Apple, the profile-view history closes to Privacy,
