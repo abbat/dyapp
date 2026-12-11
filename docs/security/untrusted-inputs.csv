@@ -120,7 +120,7 @@ prost,rust/profile/src/lib.rs#validate_devices,fuzz,tests/fuzz/fuzz_targets/prof
 prost,rust/profile/src/lib.rs#verify_historical,fuzz,tests/fuzz/fuzz_targets/profile.rs
 prost,rust/profile/src/search_withdrawal.rs#verify_search,allow-list,rust/profile/src/search_withdrawal.rs#verify_search
 qr,clients/desktop/safety.rs#scan_frame,fuzz,tests/fuzz/fuzz_targets/safety_qr.rs
-tauri,clients/desktop/main.rs#activate_connection,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#activate_connection,test,clients/desktop/network.rs#failed_checks_keep_drafts_without_allowing_activation
 tauri,clients/desktop/main.rs#app_version,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#cancel_connection_check,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#cancel_profile_solve,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
@@ -138,7 +138,7 @@ tauri,clients/desktop/main.rs#chats::commands::chat_history,test,clients/desktop
 tauri,clients/desktop/main.rs#chats::commands::chat_rows,test,clients/desktop/chats.rs#chat_reads_are_identity_bound_and_hide_blocked_peers;clients/desktop/chats.rs#profile_share_targets_exclude_the_shared_peer_and_blocked_chats
 tauri,clients/desktop/main.rs#chats::commands::clear_chat,test,clients/desktop/chats.rs#chat_reads_are_identity_bound_and_hide_blocked_peers
 tauri,clients/desktop/main.rs#chats::commands::like_peer,test,clients/desktop/chats.rs#only_a_returned_peer_can_be_liked_and_no_like_needs_no_network
-tauri,clients/desktop/main.rs#chats::commands::liked_you,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#chats::commands::liked_you,test,rust/client/src/store/likes.rs#liked_you_lists_unanswered_likes_of_unblocked_peers
 tauri,clients/desktop/main.rs#chats::commands::mark_chat_read,test,clients/desktop/chats.rs#chat_reads_are_identity_bound_and_hide_blocked_peers
 tauri,clients/desktop/main.rs#chats::commands::peer_likes,test,clients/desktop/chats.rs#only_a_returned_peer_can_be_liked_and_no_like_needs_no_network
 tauri,clients/desktop/main.rs#chats::commands::receive_mail,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
@@ -153,13 +153,13 @@ tauri,clients/desktop/main.rs#chats::own::check_link_code,test,rust/client/src/l
 tauri,clients/desktop/main.rs#chats::own::list_devices,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::own::revoke_device,test,clients/desktop/chats/own.rs#revocation_key_requires_exactly_32_bytes
 tauri,clients/desktop/main.rs#chats::own::send_link,test,clients/desktop/chats/own.rs#owner_approval_is_single_use_and_rejects_an_earlier_selection;rust/client/src/identity_slots/tests/link/sender.rs#expiry_and_external_selection_change_refuse_transfer_before_snapshot_or_network
-tauri,clients/desktop/main.rs#chats::presence::announce_presence,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#chats::presence::announce_presence,test,clients/desktop/chats/presence.rs#nothing_due_never_reaches_the_network;rust/client/src/store/presence.rs#presence_goes_only_to_unblocked_matches_hourly_and_survives_restart
 tauri,clients/desktop/main.rs#chats::profile_view::prepare_profile_view,test,clients/desktop/chats/profile_view/tests.rs#invalid_and_own_targets_preserve_the_current_capture
 tauri,clients/desktop/main.rs#chats::profile_view::retire_profile_view,test,clients/desktop/chats/profile_view/tests.rs#replacing_and_retiring_handles_cannot_name_a_new_opening;clients/desktop/chats/profile_view/tests.rs#disabled_and_retired_views_stop_before_network_or_device_creation
 tauri,clients/desktop/main.rs#chats::profile_view::submit_profile_view,test,clients/desktop/chats/profile_view/tests.rs#replacing_and_retiring_handles_cannot_name_a_new_opening;clients/desktop/chats/profile_view/tests.rs#disabled_and_retired_views_stop_before_network_or_device_creation
 tauri,clients/desktop/main.rs#chats::profile_view_list::received_profile_views,test,clients/desktop/chats/profile_view_list/tests.rs#received_pages_preserve_core_order_dates_targets_and_query_bound_navigation
 tauri,clients/desktop/main.rs#chats::send_photo::send_chat_photo,test,clients/desktop/photo_prepare.rs#a_raw_body_needs_its_size_headers
-tauri,clients/desktop/main.rs#chats::share::share_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#chats::share::share_profile,test,rust/client/src/session/submission/tests/profile_share.rs#invalid_links_and_same_own_or_missing_targets_never_stage_a_share;rust/client/src/session/submission/tests/profile_share.rs#a_previously_open_target_is_rechecked_by_both_submission_paths
 tauri,clients/desktop/main.rs#chats::share::shared_profile,test,clients/desktop/chats/share.rs#blocked_profile_is_refused_before_network_or_cache_access;clients/desktop/chats/share.rs#previous_network_result_is_not_returned_but_reopening_is_allowed
 tauri,clients/desktop/main.rs#check_connection,test,clients/desktop/network.rs#ipc_wait_preserves_shorter_requests_and_caps_the_deadline
 tauri,clients/desktop/main.rs#clipboard::clear_safety_clipboard,test,clients/desktop/clipboard.rs#clipboard_clear_admits_only_grouped_ascii_safety_numbers
