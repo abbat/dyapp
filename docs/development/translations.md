@@ -6,6 +6,12 @@ Android XML, desktop JSON and the Apple String Catalog are generated from these 
 `rust-check.sh web-check` checks all committed outputs without changing them.
 Native builds consume these committed resources and do not need Python.
 
+The interface copy inventory in `i18n/interface-copy-inventory.csv` records client,
+screen, recovery action and review disposition for error and empty-state messages.
+`tests/test_i18n.py` checks its canonical bindings and flags unreviewed candidates
+using canonical and native key names and English wording. Review runtime call sites
+as well to catch messages with neutral identifiers and wording.
+
 The implemented projection helper is `tools/scripts/translation_templates.py`.
 It accepts canonical text with named arguments, explicit string/integer argument types,
 a target platform and native tokens for every argument. It emits a format template,

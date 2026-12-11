@@ -130,6 +130,50 @@ class I18n(unittest.TestCase):
         keys = [row["key"] for row in rows]
         self.assertTrue(keys, "No interface copy has been inventoried")
         self.assertEqual(keys, sorted(set(keys)))
+
+        english = json.loads(
+            (directory / "en.json").read_text(encoding="utf-8")
+        )
+        identifier = re.compile(
+            r"fail|error|empty|unavailable|invalid|missing|"
+            r"unreadable|unsupported|expired|noResults|noMatch",
+            re.IGNORECASE,
+        )
+        wording = re.compile(
+            r"(^|[.!?] )(Cannot|Can.t|No |Nothing |Not enough|Unable|Failed|"
+            r"Unavailable)|could not|couldn.t|not available|"
+            r"try again|try later",
+            re.IGNORECASE,
+        )
+        # These matches are instructions, progress, success, or option labels.
+        reviewed = {
+            "android.favorites.hint",
+            "android.owner.preparing",
+            "desktop.chats.blocked.notNeeded",
+            "desktop.favorites.hint",
+            "desktop.linkReview.privateState",
+            "desktop.search.blocked.notNeeded",
+            "desktop.settings.blocked.notNeeded",
+            "shared.chats.blockedNotNeeded",
+            "shared.linkReview.intro",
+            "shared.profile.value.relationship.goal.Casual",
+        }
+        candidates = set()
+        for key, message in messages.items():
+            bindings = message["bindings"].values()
+            native_keys = [name for platform in bindings for name in platform]
+            if any(identifier.search(name) for name in [key, *native_keys]):
+                candidates.add(key)
+            elif wording.search(english[key]):
+                candidates.add(key)
+        self.assertEqual(
+            reviewed - candidates, set(), "Stale copy audit exemptions"
+        )
+        self.assertEqual(
+            candidates - reviewed - set(keys),
+            set(),
+            "Unreviewed copy candidates",
+        )
         for row in rows:
             key = row["key"]
             with self.subTest(key=key):
