@@ -82,7 +82,9 @@ The owner’s empty draft preview gives separate instructions for editing and sa
 Desktop’s partial-search summary describes the incomplete results. The localized details explain
 whether the server timed out, rejected the request or returned results that could not be verified.
 Desktop network read failures point to reopening Network. Draft save failures explain that the
-form still holds the edits and that another edit retries saving.
+form still holds the edits and that another edit retries saving. Check outcomes name Check and
+connect after explaining what to correct. The shared details notice applies even when a node
+answered but did not pass the check.
 When Desktop cannot load Liked you or saved conversations, name the affected list and point to
 reopening Chats. An empty first conversation explains the one-message limit using the same text
 as Android and Apple.
