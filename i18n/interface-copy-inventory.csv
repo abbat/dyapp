@@ -125,6 +125,8 @@ apple.link.receive.startFailed,ios,Receive a profile,Create link code,compliant
 apple.linkReview.previewFailed,ios,Compare stored profiles,Check the selections and preview again,compliant
 apple.linkReview.resumeFailed,ios,Device setup,Check the device list before trying again,compliant
 apple.linkReview.saveFailed,ios,Compare stored profiles,Review choices before saving again,compliant
+apple.lock.device.credential,ios,App lock,Unlock with the device passcode after too many wrong PIN attempts,compliant
+apple.lock.no.passcode,ios,App lock,Set a device passcode in system settings before using a PIN,compliant
 apple.lock.recovery.unavailable,ios,App lock,Turn on the device passcode in Settings,compliant
 apple.network.activateFailed,ios,Network draft,Continue,compliant
 apple.network.activeReadFailed,ios,Network settings,Retry,compliant
@@ -303,9 +305,14 @@ shared.chats.noRequests,android ios,Message requests,Empty incoming requests ind
 shared.chats.none,android ios desktop,Liked you,Profiles of people who liked yours appear here,compliant
 shared.devices.uncertain,android ios desktop,Devices,Check the network and retry for the affected device,compliant
 shared.linkReview.photoUnavailable,android desktop,Compare stored profiles,Load thumbnail while keeping the selected source,compliant
+shared.lock.biometric.none,android ios,App lock,Enroll a fingerprint or face in system settings,compliant
 shared.lock.failed,android ios,App lock,Try checking the PIN again,compliant
+shared.lock.pin.mismatch,android ios,App lock,Enter the same PIN in both fields,compliant
+shared.lock.pin.short,android ios,App lock,Enter at least six digits,compliant
+shared.lock.pin.wrong,android ios,App lock,Enter the PIN again,compliant
 shared.network.row.invalidAddress,android desktop,Network address row,Enter a host and port,compliant
 shared.notice.failed,android ios,Notifications settings,Reopen Notifications,compliant
+shared.owner.code.bad,android ios desktop,Link a new device,Copy the complete link code from the new device,compliant
 shared.owner.code.expired,android ios desktop,Link a new device,Show a fresh code on the receiving device,compliant
 shared.owner.uncertain,android desktop,Link a new device,Check the receiving device before trying again,compliant
 shared.profile.aboutInvalid,android ios desktop,Public profile draft,Correct About using the shown length and character limits,compliant
