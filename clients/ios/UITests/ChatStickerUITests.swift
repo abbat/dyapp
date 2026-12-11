@@ -195,7 +195,8 @@ extension ChatsUITests {
     }
 
     func attachStickerState(
-        _ name: String, in app: XCUIApplication, element: XCUIElement, viewport: CGRect? = nil
+        _ name: String, in app: XCUIApplication, element: XCUIElement, viewport: CGRect? = nil,
+        textSizeControl: XCUIElement? = nil
     ) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         let language = app.launchArguments.contains("(ru)") ? "ru" : "en"
@@ -206,7 +207,7 @@ extension ChatsUITests {
         let frame = element.frame
         let viewport = viewport ?? revealViewport(try? app.snapshot())
         XCTAssertTrue(!frame.isEmpty && viewport.intersects(frame))
-        let textSize = element.value as? String ?? "unknown"
+        let textSize = (textSizeControl ?? element).value as? String ?? "unknown"
         XCTAssertEqual(textSize, "accessibility-medium")
         let geometry = XCTAttachment(
             string:

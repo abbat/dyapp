@@ -98,6 +98,7 @@ struct ChatsView: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("\(prefix)-\(index + 1)")
+            .modifier(StickerEvidenceTextSize(fixture: "--ui-test-chat-actions-evidence"))
         }
     }
 }
@@ -130,7 +131,9 @@ private struct BlockedNote: View {
 
     var body: some View {
         Text(LocalizedStringKey(block.revocationKey)).font(.caption).accessibilityIdentifier(
-            "chats-blocked-note")
+            "chats-blocked-note"
+        )
+        .modifier(StickerEvidenceTextSize(fixture: "--ui-test-chat-actions-evidence"))
         if block.revocation == .pending, let detail = block.detail {
             Text(verbatim: detail).font(.caption).textSelection(.enabled)
                 .accessibilityIdentifier("chats-blocked-details")
