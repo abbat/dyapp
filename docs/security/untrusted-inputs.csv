@@ -149,10 +149,10 @@ tauri,clients/desktop/main.rs#chats::names::contact_names,test,clients/desktop/c
 tauri,clients/desktop/main.rs#chats::names::set_contact_name,test,rust/client/src/chat/tests.rs#peer_changes_are_strict
 tauri,clients/desktop/main.rs#chats::operations::delete_chat_text,test,clients/desktop/chats/operations.rs#stickers_are_delete_only_and_require_the_exact_own_key;rust/client/src/message_actions/tests.rs#stored_full_key_and_required_kind_do_not_rebind_foreign_colliding_ids
 tauri,clients/desktop/main.rs#chats::operations::edit_chat_text,test,clients/desktop/chats/operations.rs#edit_target_is_a_live_own_text_in_the_selected_group;rust/client/src/chat_text.rs#a_submission_requires_visible_text_and_retains_the_byte_limit
-tauri,clients/desktop/main.rs#chats::own::check_link_code,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#chats::own::check_link_code,test,rust/client/src/link/input.rs#malformed_and_expired_inputs_keep_the_existing_desktop_distinction;clients/desktop/chats/own.rs#owner_approval_is_single_use_and_rejects_an_earlier_selection
 tauri,clients/desktop/main.rs#chats::own::list_devices,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::own::revoke_device,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#chats::own::send_link,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#chats::own::send_link,test,clients/desktop/chats/own.rs#owner_approval_is_single_use_and_rejects_an_earlier_selection;rust/client/src/identity_slots/tests/link/sender.rs#expiry_and_external_selection_change_refuse_transfer_before_snapshot_or_network
 tauri,clients/desktop/main.rs#chats::presence::announce_presence,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::profile_view::prepare_profile_view,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::profile_view::retire_profile_view,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
