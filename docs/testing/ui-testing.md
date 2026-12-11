@@ -3506,6 +3506,9 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   They reopen the thread and wait for the keyboard to disappear and the host label to return
   before measuring and capturing it.
   The dedicated publication tests exercise draft save and both consent controls.
+- The iOS chat notice about a contact's new device wraps at the available width. Review both
+  Accessibility Medium originals through the instruction to compare the safety number and
+  check that the acknowledgement action is still visible.
 - iOS identity settings show the registry inventory when the selected key is unreadable, provided
   the inventory itself loads. If the removal review or visibility read fails, removal stays disabled.
 - iOS invitation completion updates only the opening that admitted it. Leaving the screen or

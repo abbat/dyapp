@@ -10,6 +10,7 @@ struct ChatVerificationNotice: View {
     var body: some View {
         if feed.verification[peer]?.newDevice == true {
             Text("chats.newDevice").font(.caption)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("chat-new-device-notice")
                 .modifier(ProfileTextSizeEvidence())
             Button("chats.newDevice.ack", action: acknowledge)
