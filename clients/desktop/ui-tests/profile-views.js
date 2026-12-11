@@ -128,8 +128,11 @@
     try {
       await card.prepare();
       const action = root.querySelector('#search-recovery-smoke-action');
+      const status = root.querySelector('#search-recovery-smoke-status');
       checkRecovery(
-        calls.length === 1 && action.textContent === appApi.strings['searchRecovery.confirm'],
+        calls.length === 1 &&
+          action.textContent === appApi.strings['searchRecovery.confirm'] &&
+          status.textContent === appApi.strings['searchRecovery.review'],
         'Recovery signed without consent or lost its localized confirmation',
       );
       action.click();

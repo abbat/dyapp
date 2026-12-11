@@ -783,7 +783,7 @@
   "desktop.searchRecovery.owner": "Profile",
   "desktop.searchRecovery.pending": "Search hiding is saved and waiting for delivery. This does not prove removal from every search node.",
   "desktop.searchRecovery.reading": "Reading the current search hiding request…",
-  "desktop.searchRecovery.review": "Reauthorize the saved request to hide this profile from search. Local data stays.",
+  "desktop.searchRecovery.review": "Confirm the saved request to hide this profile from search. Your local data is kept.",
   "desktop.searchRecovery.saving": "Saving search hiding…",
   "desktop.searchRecovery.sending": "Delivering search hiding…",
   "desktop.searchRecovery.sent": "Search hiding was delivered. Other nodes may still retain an older entry.",

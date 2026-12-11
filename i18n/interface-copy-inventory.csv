@@ -89,6 +89,8 @@ android.recovery.unavailable,android,Identity recovery,Unlock storage and retry,
 android.remove.read.failed,android,Identity removal,Close the dialog and retry,compliant
 android.search.interest.invalid,android ios,Search filters,Enter one complete tag within the limit,compliant
 android.search.recovery.link.pending,android ios,Restore search hiding,Complete setup on this linked device first,compliant
+android.search.recovery.pending,android ios,Restore search hiding,Retry delivery of the saved request,compliant
+android.search.recovery.review,android ios,Restore search hiding,Confirm the saved request to hide this profile,compliant
 android.search.recovery.review.required,android ios,Restore search hiding,Review the draft before publishing or hiding again,compliant
 android.search.recovery.stale,android ios,Restore search hiding,Read the current state before confirming again,compliant
 android.settings.network.none,android,Network settings,Enter a node address and select Check and connect,compliant
@@ -272,6 +274,7 @@ desktop.searchRecovery.failure.linkPending,desktop,Restore search hiding,Complet
 desktop.searchRecovery.failure.reviewRequired,desktop,Restore search hiding,Review the draft before publishing or hiding again,compliant
 desktop.searchRecovery.none,desktop,Restore search hiding,No pending request to recover,compliant
 desktop.searchRecovery.pending,desktop,Restore search hiding,Retry delivery without assuming search removal,compliant
+desktop.searchRecovery.review,desktop,Restore search hiding,Confirm the saved request to hide this profile,compliant
 desktop.settings.blocked.pending,desktop,Blocked people,Retry token revocation when connected,compliant
 desktop.settings.collection.empty,ios desktop,Local collection,Try a different search,compliant
 desktop.settings.collection.failed,desktop,Local collection,Refresh the list,compliant

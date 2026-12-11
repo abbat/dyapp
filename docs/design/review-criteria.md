@@ -55,6 +55,10 @@ in Russian, use «аккаунт» for the account and «профиль» for th
 - Keep raw diagnostics in details. Check the surrounding screen before editing
   copy so the message matches the actual buttons and recovery options.
 
+Desktop search hiding asks the person to confirm the saved request and explains
+that local data is kept. The recovery card offers delivery retry after saving
+when the request is still pending.
+
 On iOS, a device-link comparison explains the specific refusal. A stale
 comparison offers Load a fresh comparison. For private-data recovery, missing
 owner authorization, revocation and absence from the verified device list,

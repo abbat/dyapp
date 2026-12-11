@@ -162,12 +162,15 @@ class I18n(unittest.TestCase):
         }
         # Runtime states whose keys and wording do not match the patterns.
         candidates = {
+            "android.search.recovery.pending",
+            "android.search.recovery.review",
             "android.sticker.pack.new",
             "desktop.chats.firstNotice",
             "desktop.node.off",
             "desktop.revoked.text",
             "desktop.revoked.title",
             "desktop.searchRecovery.pending",
+            "desktop.searchRecovery.review",
             "desktop.stickerImage.tap",
             "shared.app.locked",
             "shared.linkReview.unpublished",

@@ -603,7 +603,7 @@
   "searchRecovery.reading": "Reading the current search hiding request…",
   "searchRecovery.refresh": "Read current state",
   "searchRecovery.retry": "Retry delivery",
-  "searchRecovery.review": "Reauthorize the saved request to hide this profile from search. Local data stays.",
+  "searchRecovery.review": "Confirm the saved request to hide this profile from search. Your local data is kept.",
   "searchRecovery.saving": "Saving search hiding…",
   "searchRecovery.sending": "Delivering search hiding…",
   "searchRecovery.sent": "Search hiding was delivered. Other nodes may still retain an older entry.",
