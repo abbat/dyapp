@@ -177,12 +177,15 @@ struct LinkAdoptionControls: View {
                 Text("linkReview.noPublish")
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("link-review-resume-ready")
-                Button("linkReview.resume", action: resume)
-                    .disabled(busy)
-                    .accessibilityIdentifier("link-review-resume")
-                    #if os(iOS) && DEBUG && IOS_UI_FIXTURES
-                        .modifier(SettingsTextSizeEvidence())
-                    #endif
+                Button(action: resume) {
+                    Text("linkReview.resume")
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .disabled(busy)
+                .accessibilityIdentifier("link-review-resume")
+                #if os(iOS) && DEBUG && IOS_UI_FIXTURES
+                    .modifier(SettingsTextSizeEvidence())
+                #endif
             }
             if busy { ProgressView() }
             if let failure {
