@@ -175,6 +175,7 @@ struct LinkAdoptionControls: View {
             } else {
                 if fields.isEmpty && !saved { Text("linkReview.equal") }
                 Text("linkReview.noPublish")
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("link-review-resume-ready")
                 Button("linkReview.resume", action: resume)
                     .disabled(busy)
