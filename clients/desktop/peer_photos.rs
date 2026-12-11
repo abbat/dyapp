@@ -16,6 +16,9 @@ use crate::chat_photos::metered;
 use crate::profile;
 use crate::search::{ProfileCache, SearchState};
 
+// Match the card batch size in ui/peer-photos.js and the thumbnail cache capacity.
+const PEER_PHOTO_BATCH: usize = 256;
+
 fn display_jpeg(bytes: &[u8], full: bool) -> Option<Vec<u8>> {
     if full {
         let frame = photo::decode_profile_original(bytes).ok()?;
@@ -34,6 +37,18 @@ fn display_jpeg(bytes: &[u8], full: bool) -> Option<Vec<u8>> {
 
 /// Fetches what the cache lacks over one set of connections, so a page of cards costs one connect.
 /// Errors are `notConnected` or a storage message; a single blob's failure is not one.
+async fn fetch_batch(
+    cache: &Mutex<ProfileCache>,
+    dir: &Path,
+    hashes: &[Vec<u8>],
+    full: bool,
+) -> Result<(), String> {
+    if hashes.len() > PEER_PHOTO_BATCH {
+        return Err("too many peer photos in one request".into());
+    }
+    fetch(cache, dir, hashes, full).await
+}
+
 async fn fetch(
     cache: &Mutex<ProfileCache>,
     dir: &Path,
@@ -95,7 +110,7 @@ pub(crate) async fn fetch_peer_photos(
     let cache = Arc::clone(&searching.0);
     tauri::async_runtime::spawn_blocking(move || {
         let _lease = lease;
-        tauri::async_runtime::block_on(fetch(&cache, &dir, &hashes, full))
+        tauri::async_runtime::block_on(fetch_batch(&cache, &dir, &hashes, full))
     })
     .await
     .map_err(|e| e.to_string())?
@@ -215,6 +230,17 @@ mod tests {
                 ))
                 .unwrap(),
             Some((None, None))
+        );
+    }
+
+    #[tokio::test]
+    async fn peer_photo_fetch_bounds_the_batch_before_cache_work() {
+        let cache = Mutex::<ProfileCache>::default();
+        let directory = Path::new("unused");
+        let oversized = vec![vec![7; 32]; PEER_PHOTO_BATCH + 1];
+        assert_eq!(
+            fetch_batch(&cache, directory, &oversized, false).await,
+            Err("too many peer photos in one request".into())
         );
     }
 

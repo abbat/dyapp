@@ -1,6 +1,7 @@
 import { byId as domById, query as domQuery } from './dom.js';
 import { drawPhoto, setAvatarPhoto } from './chat-photos.js';
 import { invoke } from './ipc.js';
+import { identityCurrent, identityState } from './identity-state.js';
 import { strings } from './locale.js';
 import { shortPeerId } from './peer-labels.js';
 import { viewStatus } from './search.js';
@@ -13,6 +14,7 @@ controller.peerPhotoLoaded = undefined;
 // Other people's photos. Lists ask for thumbnails and the profile view for full images, through a
 // memory cache in the desktop core. Whatever fails leaves the letters, and the next view retries.
 const PEER_PHOTO_SIDE = 1600;
+const PEER_PHOTO_BATCH = 256;
 const viewMain = domQuery(document, '#view-photos .main', HTMLElement);
 const viewThumbs = domQuery(document, '#view-photos .thumbs', HTMLElement);
 const viewLoad = domById('view-photo-load', HTMLButtonElement);
@@ -57,18 +59,21 @@ controller.showCardPhotos = async (found, cards, call = invoke) => {
   const wanted = found
     .map((item, index) => ({ hash: item.draft.photos?.[0] ?? [], card: cards[index] }))
     .filter(({ hash }) => hash.length);
-  if (!wanted.length) return;
-  await fetchPeerPhotos(
-    wanted.map(({ hash }) => hash),
-    false,
-    call,
-  );
-  await Promise.all(
-    wanted.map(async ({ hash, card }) => {
-      const canvas = await peerCanvas(hash, call);
-      setAvatarPhoto(domQuery(card, '.avatar', HTMLElement), canvas);
-    }),
-  );
+  const generation = identityState.generation;
+  for (let start = 0; start < wanted.length; start += PEER_PHOTO_BATCH) {
+    const batch = wanted.slice(start, start + PEER_PHOTO_BATCH);
+    await fetchPeerPhotos(batch.map(({ hash }) => hash), false, call);
+    if (!identityCurrent(generation)) return;
+    await Promise.all(
+      batch.map(async ({ hash, card }) => {
+        const canvas = await peerCanvas(hash, call);
+        if (identityCurrent(generation)) {
+          setAvatarPhoto(domQuery(card, '.avatar', HTMLElement), canvas);
+        }
+      }),
+    );
+    if (!identityCurrent(generation)) return;
+  }
 };
 
 /**

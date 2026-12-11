@@ -88,6 +88,35 @@
       throw new Error('a list asked for more than the first thumbnail');
     }
   };
+  const checkCardPhotoBatches = async ({ person, bytes }) => {
+    const found = Array.from({ length: 257 }, () => person('ab', [[1]], []));
+    const cards = found.map((entry) => appBindings.resultCard(entry, 'peer-photo-card'));
+    const batches = [];
+    let reads = 0;
+    const call = (command, args) => {
+      if (command === 'fetch_peer_photos') {
+        batches.push([args.hashes.length, reads]);
+        return Promise.resolve();
+      }
+      reads += 1;
+      return reads === 257 ? Promise.resolve(bytes) : Promise.reject('notFound');
+    };
+    await appApi.showCardPhotos(found, cards, call);
+    if (JSON.stringify(batches) !== '[[256,0],[1,256]]' || !cards[256].querySelector('canvas')) {
+      throw new Error('card photos did not finish drawing each batch before fetching the next');
+    }
+    const generation = appApi.identityGeneration;
+    try {
+      await appApi.showCardPhotos(found, cards, () => {
+        appApi.identityGeneration += 1;
+        batches.push('retired');
+        return Promise.resolve();
+      });
+      if (batches.length !== 3) throw new Error('a retired card batch issued more requests');
+    } finally {
+      appApi.identityGeneration = generation;
+    }
+  };
   const checkChatPhotos = async (fixture) => {
     const { call, chatRows } = fixture;
     await openArea('chats-area');
@@ -223,6 +252,7 @@
   smoke.uiSmokePeerPhotos = async () => {
     const fixture = await createFixture();
     await checkCardPhotos(fixture);
+    await checkCardPhotoBatches(fixture);
     await checkChatPhotos(fixture);
     await checkMeteredPhotos(fixture);
     await checkFullPhotoRetry(fixture);

@@ -10,6 +10,8 @@ The bundled page imports `invoke` from the pinned Tauri core ES module. The nati
 
 Desktop Pass and Undo pass complete the write and readback under one identity lease so an
 identity switch cannot change the owner of the returned like state.
+Desktop peer photo fetches accept up to 256 hashes per request. The card list draws one batch
+before fetching the next and stops when the selected identity changes.
 
 The shared client measures identity store size from `client.db` and its SQLite WAL and
 shared-memory files. The size is unavailable if the database is absent or a present component
