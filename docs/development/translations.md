@@ -8,7 +8,8 @@ Native builds consume these committed resources and do not need Python.
 
 The interface copy inventory in `i18n/interface-copy-inventory.csv` records client,
 screen, recovery action and review disposition for error and empty-state messages.
-`tests/test_i18n.py` checks its canonical bindings and flags unreviewed candidates
+`tests/test_i18n.py` checks its canonical bindings and requires the inventory
+to match the reviewed candidate set in both directions. It detects candidates
 using canonical and native key names and English wording. Keep the explicit set
 of runtime-only candidates in that test when call-site review finds neutral
 identifiers and wording, such as a composer waiting for a reply.
