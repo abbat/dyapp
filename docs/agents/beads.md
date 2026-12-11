@@ -59,6 +59,28 @@ becomes ready or work from an Issue begins. Material design choices still requir
 [design challenge](project.md#design-challenge); record the approved approach in `Plan` and update
 it when the decision changes.
 
+## Single-outcome leaf beads
+
+An actionable leaf bead has one finite deliverable and one terminal acceptance result. Epics and
+container beads may span several outcomes, but are not implementation work items themselves.
+
+- Start the acceptance with `Done when:`. Name one observable result: a named test command passing,
+  a named CI job passing on a specified SHA or descendant, or a named artifact containing an
+  explicitly listed inventory. Important negative and cross-client cases remain part of that
+  result; one terminal result does not mean one assertion.
+- Replace "all", "every", "full" and "remaining" with a finite list, a checked-in inventory, or a
+  checker with a fixed expected result. If no finite inventory exists, creating it is a separate
+  audit bead that blocks the implementation beads.
+- Split independent behaviours, screens, platforms, mutant groups and artifact reviews into child
+  beads. Children may be completed in one local pass and accepted by one CI run; do not insert CI
+  waits between them unnecessarily.
+- An implementation change and its focused regression tests are one atomic deliverable. Do not push
+  known-untested implementation merely to split code and tests into separate CI cycles.
+- Before claiming an existing broad bead, split its unfinished outcomes and record evidence for
+  completed parts once. Do not repeatedly re-audit accepted parts.
+- Check a new implementation leaf with `bd ready --exclude-label wait-ci`. A verification leaf
+  remains blocked until its named inputs close.
+
 ## Definition of Ready
 
 Practice A1. Before claiming a task, feature or bug bead, check that it is ready, and claim it
@@ -112,7 +134,9 @@ inherited by every bead under the quorum epic.
 ### Awaiting CI
 
 Use `wait-ci` only when implementation and local verification are complete, the commit is
-pushed, and no development remains. Keep the bead open and record the exact commit SHA, completed
+pushed, and no development remains. A verification-only bead does not absorb repairs: if its named
+check fails, create or reopen a linked implementation bead and keep this bead waiting on a passing
+run that contains the repair. Keep the bead open and record the exact commit SHA, completed
 local checks and the name of the required CI check in its notes. A particular run URL is optional
 transient evidence: a later run on a descendant commit can satisfy the same check. Exclude these
 beads from the development queue:
@@ -189,6 +213,11 @@ this filter and can silently return an empty list. Include `--all` when closed c
 Hierarchical IDs survive reparenting. After changing a parent, inspect `bd dep list <id> --json`
 or the typed dependencies in `bd show`; do not infer current blocking links from an ID prefix or
 `bd list --parent` alone, which can still list a former hierarchical descendant.
+
+`parent` is hierarchy, not a substitute for a release-blocking edge. Do not add an explicit
+child-to-parent `blocks` edge: `bd` rejects it as a cycle. If an open container keeps its children
+out of `bd ready`, remove the implementation leaf's parent and use
+`bd dep add <container> <leaf>` instead, so the container explicitly depends on the standalone leaf.
 
 ## Everyday commands
 
