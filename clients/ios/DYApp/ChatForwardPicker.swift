@@ -31,7 +31,7 @@ struct ChatForwardPicker: View {
                         Text(verbatim: contactLabel(target, feed.names[target]))
                     }
                     .accessibilityIdentifier("forward-target-\(target)")
-                    .modifier(StickerEvidenceTextSize(forwarding: true))
+                    .modifier(StickerEvidenceTextSize(fixture: "--ui-test-forwarding-evidence"))
                     .disabled(busy)
                 }
             }

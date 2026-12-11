@@ -85,6 +85,13 @@ CHAT_CAPTURE_GROUPS = {
 
 
 CONVERSATION_CAPTURE_GROUPS = {
+    "chat-link-hosts": (
+        (
+            "ChatsUITests/testLinkDestinationsInEnglish()",
+            "ChatsUITests/testLinkDestinationsInRussian()",
+        ),
+        ("chat-link-hosts",),
+    ),
     FORWARD_CAPTURE_GROUP: (
         (
             f"ChatsUITests/{FORWARD_TESTS[0]}()",

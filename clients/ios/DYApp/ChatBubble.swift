@@ -26,7 +26,7 @@ struct ChatBubble: View {
                 } else {
                     Text(verbatim: chatPreview(message)).textSelection(.enabled)
                         .accessibilityIdentifier("msg-text").modifier(
-                            StickerEvidenceTextSize(forwarding: true))
+                            StickerEvidenceTextSize(fixture: "--ui-test-forwarding-evidence"))
                     if !message.deleted, let text = message.text {
                         let hosts = chatLinkHosts(text: text).map { host in
                             host.unicode.map { "\(host.ascii) (\($0))" } ?? host.ascii
@@ -36,6 +36,9 @@ struct ChatBubble: View {
                                 .font(.caption)
                                 .textSelection(.enabled)
                                 .accessibilityIdentifier("chat-link-hosts")
+                                .modifier(
+                                    StickerEvidenceTextSize(fixture: "--ui-test-link-host-evidence")
+                                )
                         }
                     }
                 }

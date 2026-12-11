@@ -6,6 +6,8 @@ extension ChatsUITests {
         app.launchArguments = [
             "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)", "--ui-test-chat-peer",
             "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
+            "--ui-test-link-host-evidence",
+            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
         ]
         launchPublishedOwner(app)
         let chats = app.buttons["chats-open"]
@@ -15,15 +17,23 @@ extension ChatsUITests {
         XCTAssertTrue(shownText("Got your reply", in: app).waitForExistence(timeout: 150))
 
         let input = app.textFields["chat-input"]
-        XCTAssertTrue(input.waitForExistence(timeout: 30))
+        guard ready(input, timeout: 30) else { return }
         input.tap()
+        let keyboard = app.keyboards.firstMatch
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 15))
         input.typeText("[shown.example](https://xn--bcher-kva.example/)")
-        app.buttons["chat-send"].tap()
+        let send = app.buttons["chat-send"]
+        guard ready(send, timeout: 15, stableFrame: true) else { return }
+        send.tap()
 
         let expected = "xn--bcher-kva.example (b\u{FC}cher.example)"
         let hosts = app.staticTexts.matching(identifier: "chat-link-hosts")
             .matching(NSPredicate(format: "label == %@", expected))
             .firstMatch
-        XCTAssertTrue(hosts.waitForExistence(timeout: 30))
+        guard hosts.waitForExistence(timeout: 30) else {
+            return XCTFail("The sent message did not show its destination: \(app.debugDescription)")
+        }
+        let visible = reveal(hosts, in: app, fullyVisible: true, readOnly: true)
+        attachStickerState("chat-link-hosts", in: app, element: visible)
     }
 }

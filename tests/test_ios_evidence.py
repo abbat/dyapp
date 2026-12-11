@@ -443,11 +443,10 @@ class IosEvidence(unittest.TestCase):
                     ],
                 )
                 groups = SIMULATOR.CONVERSATION_CAPTURE_GROUPS
-                carriers, _ = groups["chat-forwarding"]
-                for carrier in carriers:
-                    self.assertIn(
-                        f"-only-testing:DYAppUITests/{carrier[:-2]}", selection
-                    )
+                for carriers, _ in groups.values():
+                    for carrier in carriers:
+                        selected = f"-only-testing:DYAppUITests/{carrier[:-2]}"
+                        self.assertIn(selected, selection)
             settings = [
                 f"{chats}/testMediaCacheBudgetAndClearIn{language}"
                 for language in ("English", "Russian")

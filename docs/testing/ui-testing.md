@@ -578,7 +578,8 @@ The iOS Conversations artifact `ios-screen-evidence-conversations` contains
 English and Russian `chat-forwarding` manifests. Each requires original PNG files
 and geometry receipts at observed Accessibility Medium for the populated
 destination picker, forwarded text and forwarded photo in the destination
-conversation.
+conversation. The same artifact requires the rendered web-link destination
+domains in both `chat-link-hosts` manifests at observed Accessibility Medium.
 
 Received-message prototype actions use the existing spacing token separately from compact message
 metadata. Empty received-menu holders are hidden; the normal/enlarged layout validator checks the

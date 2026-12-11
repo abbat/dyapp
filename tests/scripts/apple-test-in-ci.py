@@ -20,7 +20,6 @@ import time
 from apple_simulator_bundle import (
     CHAT_CAPTURE_GROUPS,
     CONVERSATION_CAPTURE_GROUPS,
-    FORWARD_CAPTURE_GROUP,
     IDENTITY_CAPTURE_STATES,
     IOS_ALTERED_LINK_TEST,
     IOS_CONVERSATION_TESTS,
@@ -503,11 +502,10 @@ def export_ios_evidence(
             export_media_cache_evidence(attachments, reports, result_bundle)
         )
     elif shard == "conversations":
-        digests.update(
-            export_chat_group(
-                attachments, result_bundle, FORWARD_CAPTURE_GROUP
+        for scope in CONVERSATION_CAPTURE_GROUPS:
+            digests.update(
+                export_chat_group(attachments, result_bundle, scope)
             )
-        )
     elif shard not in ("main", "profile", "search"):
         digests.update(
             export_chat_evidence(attachments, reports, result_bundle)
@@ -959,12 +957,10 @@ def retain_ios_shard_evidence(
             export_media_cache_evidence, attachments, reports, result_bundle
         )
     elif shard == "conversations":
-        retain_ios_diagnostic(
-            export_chat_group,
-            attachments,
-            result_bundle,
-            FORWARD_CAPTURE_GROUP,
-        )
+        for scope in CONVERSATION_CAPTURE_GROUPS:
+            retain_ios_diagnostic(
+                export_chat_group, attachments, result_bundle, scope
+            )
     elif shard == "chats":
         retain_ios_diagnostic(
             export_chat_evidence, attachments, reports, result_bundle

@@ -374,7 +374,7 @@ extension ChatView {
                 )
                 .font(.caption)
                 .accessibilityIdentifier("msg-photo-forwarded")
-                .modifier(StickerEvidenceTextSize(forwarding: true))
+                .modifier(StickerEvidenceTextSize(fixture: "--ui-test-forwarding-evidence"))
             } else {
                 Text("chat.photo").accessibilityIdentifier("msg-photo")
             }
