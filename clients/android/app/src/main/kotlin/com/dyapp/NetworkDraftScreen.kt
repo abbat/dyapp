@@ -156,10 +156,11 @@ private fun SectionCheckStatus(state: NetworkDraftState) {
             Modifier.testTag(CHECK_STATUS_TAG).semantics { liveRegion = LiveRegionMode.Polite }
         )
     } else {
-        val message = if (status == R.string.network_activation_failed) {
-            R.string.network_activation_failed_settings
-        } else {
-            status
+        val message = when (status) {
+            R.string.network_activation_failed -> R.string.network_activation_failed_settings
+            R.string.network_check_failed -> R.string.network_check_failed_settings
+            R.string.network_unreachable -> R.string.network_unreachable_settings
+            else -> status
         }
         ErrorNotice(
             stringResource(message),

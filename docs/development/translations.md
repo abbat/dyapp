@@ -70,8 +70,8 @@ explains whose profiles will appear there. Desktop explains who can send a messa
 empty list. Mobile shows that explanation beside the section heading.
 Use a separate key when recovery differs. The Apple photo-download preference retries a read
 of the saved choice, while the profile editor lets the person repeat a photo edit.
-After Android network activation fails, the wizard directs the user to Retry connection and
-Network settings directs them to Check and connect.
+After an Android network activation failure, check failure or check with no reachable node, the
+wizard directs the user to Retry connection and Network settings to Check and connect.
 For mobile chat actions, name the failed action and where to retry when that depends on a menu.
 When Apple cannot load Liked you, close and reopen that section to retry.
 Label navigation by its destination. On Apple, the profile-view history closes to Privacy,
