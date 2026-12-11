@@ -230,7 +230,7 @@ tauri,clients/desktop/main.rs#safety::contact_verified,allow-list,clients/deskto
 tauri,clients/desktop/main.rs#safety::scan_contact_qr,test,clients/desktop/safety.rs#qr_scan_rejects_wrong_pair_bad_version_and_multiple_codes
 tauri,clients/desktop/main.rs#safety::unverify_contact,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#save_network_draft,test,rust/identity/src/network.rs#oversized_network_draft_preserves_the_last_readable_draft
-tauri,clients/desktop/main.rs#save_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#save_profile,test,clients/desktop/profile_tests.rs#impossible_birth_input_never_replaces_the_saved_draft_or_creates_a_store;clients/desktop/profile_tests.rs#interest_limits_apply_after_normalization;clients/desktop/profile_tests.rs#habits_and_about_are_saved_cleared_and_refused_when_invalid
 tauri,clients/desktop/main.rs#search_profiles,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#search_recovery::confirm_search_recovery,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#search_recovery::dismiss_search_recovery,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
