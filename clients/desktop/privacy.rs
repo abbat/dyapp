@@ -181,10 +181,7 @@ pub mod commands {
         passed: bool,
     ) -> Result<Likes, String> {
         let change = PeerChange::Passed(passed);
-        own::command(&app, &state, &sessions, peer_id.clone(), change).await?;
-        let lease = state.lease()?;
-        let (identity, dir) = lease.active();
-        chats::likes(dir, identity, &peer_id)
+        own::command_with_readback(&app, &state, &sessions, peer_id, change, chats::likes).await
     }
 }
 

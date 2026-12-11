@@ -249,6 +249,18 @@ pub(crate) async fn command(
     peer_id: String,
     change: PeerChange,
 ) -> Result<(), String> {
+    command_with_readback(app, state, sessions, peer_id, change, |_, _, _| Ok(())).await
+}
+
+/// Run the change and its readback under the same identity lease.
+pub(crate) async fn command_with_readback<T: Send + 'static>(
+    app: &tauri::AppHandle,
+    state: &tauri::State<'_, IdentityState>,
+    sessions: &tauri::State<'_, Sessions>,
+    peer_id: String,
+    change: PeerChange,
+    readback: fn(&Path, &Identity, &str) -> Result<T, String>,
+) -> Result<T, String> {
     let lease = state.lease()?;
     let (identity, dir) = lease.active().clone();
     let root = crate::config_dir(app)?;
@@ -256,7 +268,8 @@ pub(crate) async fn command(
     tauri::async_runtime::spawn_blocking(move || {
         let _lease = lease;
         let _session = sessions.lock().map_err(|e| e.to_string())?;
-        tauri::async_runtime::block_on(change_peer(&root, &dir, &identity, &peer_id, change))
+        tauri::async_runtime::block_on(change_peer(&root, &dir, &identity, &peer_id, change))?;
+        readback(&dir, &identity, &peer_id)
     })
     .await
     .map_err(|e| e.to_string())?

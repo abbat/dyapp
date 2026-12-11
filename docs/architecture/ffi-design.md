@@ -8,6 +8,9 @@ The bundled page imports `invoke` from the pinned Tauri core ES module. The nati
 `freezePrototype`. Shipped UI JavaScript contains no `innerHTML`/`outerHTML` assignment,
 `insertAdjacentHTML` or `document.write` call; the repository check rejects a new sink.
 
+Desktop Pass and Undo pass complete the write and readback under one identity lease so an
+identity switch cannot change the owner of the returned like state.
+
 The shared client measures identity store size from `client.db` and its SQLite WAL and
 shared-memory files. The size is unavailable if the database is absent or a present component
 cannot be measured. Desktop storage diagnostics and mobile `ChatSession.message_store_bytes()`
