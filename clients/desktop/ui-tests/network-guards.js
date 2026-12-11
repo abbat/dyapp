@@ -43,20 +43,13 @@
   };
   const checkOldDraft = async (fixture) => {
     const { switchAndShow, checkNew } = fixture;
-    let finishDraft;
+    const draft = smoke.pendingSmokeCall();
     const oldDraft = appBindings.showNetwork((_, args) =>
-      args.file === 'active'
-        ? Promise.resolve({ seeds: ['old'], name: 'old' })
-        : new Promise((resolve) => {
-            finishDraft = resolve;
-          }),
+      args.file === 'active' ? Promise.resolve({ seeds: ['old'], name: 'old' }) : draft.call(),
     );
-    await new Promise((resolve) => {
-      setTimeout(resolve, 0);
-    });
-    if (!finishDraft) throw new Error('old draft load did not start');
+    await smoke.waitForSignal('old network draft read started', draft.started);
     await switchAndShow();
-    finishDraft({ seeds: ['old-draft'], name: 'old draft' });
+    draft.resolve({ seeds: ['old-draft'], name: 'old draft' });
     await oldDraft;
     checkNew('old draft load changed new network form');
   };
@@ -172,6 +165,15 @@
     await checkOldActive(fixture);
     await checkOldDraft(fixture);
     await checkOldDraftSave(fixture);
+    const failed = () => Promise.reject(new Error('fixture network storage error'));
+    const status = document.getElementById('network-status');
+    await appBindings.showNetwork(failed);
+    if (status.textContent !== appApi.strings['network.readFailed'])
+      throw new Error('network read failure did not point to reopening settings');
+    await appBindings.saveNetworkDraft(failed);
+    if (status.textContent !== appApi.strings['network.saveFailed'])
+      throw new Error('network save failure did not explain how to retry');
+    await fixture.switchAndShow();
   };
   const requests = async () => {
     const readyState = appBindings.current;

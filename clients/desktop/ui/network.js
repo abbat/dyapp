@@ -89,7 +89,7 @@ const showNetwork = async (call = invoke) => {
     networkName.value = saved ? saved.name : '';
     networkStatus(active ? 'network.active' : 'network.idle');
   } catch {
-    if (identityCurrent(generation)) networkStatus('network.failed');
+    if (identityCurrent(generation)) networkStatus('network.readFailed');
   }
 };
 controller.showNetwork = showNetwork;
@@ -209,7 +209,7 @@ network.addEventListener('submit', (event) => {
 const saveNetworkDraft = (call = invoke) => {
   const generation = identityState.generation;
   return call('save_network_draft', { draft: draft() }).catch(() => {
-    if (identityCurrent(generation)) networkStatus('network.failed');
+    if (identityCurrent(generation)) networkStatus('network.saveFailed');
   });
 };
 network.addEventListener('change', () => {

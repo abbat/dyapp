@@ -75,6 +75,8 @@ When Apple cannot load Liked you, close and reopen that section to retry.
 Label navigation by its destination. On Apple, the profile-view history closes to Privacy,
 while a profile opened from history or Chats goes back to the previous screen.
 If the chat cannot open, suggest going back and reopening it from the previous screen.
+Desktop network read failures point to reopening Network. Draft save failures explain that the
+form still holds the edits and that another edit retries saving.
 When Desktop cannot load Liked you or saved conversations, name the affected list and point to
 reopening Chats. An empty first conversation explains the one-message limit using the same text
 as Android and Apple.

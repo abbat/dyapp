@@ -624,6 +624,8 @@
     "desktop.network.empty": {"arguments": {}, "bindings": {"desktop": {"network.empty": {}}}, "context": "Platform wording/context: desktop:network.empty"},
     "desktop.network.error": {"arguments": {}, "bindings": {"desktop": {"network.error": {}}}, "context": "Platform wording/context: desktop:network.error"},
     "desktop.network.failed": {"arguments": {}, "bindings": {"desktop": {"network.failed": {}}}, "context": "Platform wording/context: desktop:network.failed"},
+    "desktop.network.readFailed": {"arguments": {}, "bindings": {"desktop": {"network.readFailed": {}}}, "context": "Platform wording/context: desktop:network.readFailed"},
+    "desktop.network.saveFailed": {"arguments": {}, "bindings": {"desktop": {"network.saveFailed": {}}}, "context": "Platform wording/context: desktop:network.saveFailed"},
     "desktop.network.idle": {"arguments": {}, "bindings": {"desktop": {"network.idle": {}}}, "context": "Platform wording/context: desktop:network.idle"},
     "desktop.network.invalidAddress": {"arguments": {}, "bindings": {"desktop": {"network.invalidAddress": {}}}, "context": "Platform wording/context: desktop:network.invalidAddress"},
     "desktop.network.invalidNetwork": {"arguments": {}, "bindings": {"desktop": {"network.invalidNetwork": {}}}, "context": "Platform wording/context: desktop:network.invalidNetwork"},
