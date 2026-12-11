@@ -99,7 +99,7 @@ class I18n(unittest.TestCase):
                 self.assertIn(row["disposition"], {"compliant", "needs-fix"})
                 self.assertIn(key, messages)
                 platforms = {
-                    "apple" if client == "ios" else client
+                    "apple" if client in {"ios", "macos"} else client
                     for client in row["client"].split()
                 }
                 self.assertEqual(platforms, set(messages[key]["bindings"]))

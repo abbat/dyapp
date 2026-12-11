@@ -33,12 +33,15 @@ android.sticker.picker.empty,android,Sticker picker,Import a pack or choose anot
 android.sticker.picker.send.failed,android,Sticker picker,Choose the sticker again,compliant
 apple.cache.refreshFailed,ios,Photos settings,Refresh cache state,compliant
 apple.chats.likedLoadFailed,ios,Liked you,Close and reopen the section,compliant
+apple.diagnostics.unavailable,android ios,Client diagnostics,Refresh to read the metrics again,compliant
 apple.network.activateFailed,ios,Network draft,Continue,compliant
 apple.network.activeReadFailed,ios,Network settings,Retry,compliant
 apple.network.checkFailed,ios,Network draft,Retry connection,compliant
 apple.network.readFailed,ios,Network draft,Repair the saved file before editing,compliant
 apple.network.saveFailed,ios,Network draft,Save draft,compliant
 apple.network.unreachable,ios,Network draft,Retry connection,compliant
+apple.notice.blocked,macos,Notifications settings,Allow notifications,compliant
+apple.notice.blockedIos,ios,Notifications settings,Allow notifications,compliant
 apple.sticker.picker.pageFailed,ios,Sticker picker,Retry,compliant
 desktop.chats.likedLoadFailed,desktop,Liked you,Reopen Chats,compliant
 desktop.favorites.empty,desktop,Saved profiles,Save a profile from its page,compliant
