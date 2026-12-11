@@ -203,7 +203,6 @@ final class AppLockUITests: XCTestCase {
         app.launchArguments = [slotRoot]
         app.launch()
         XCTAssertTrue(app.staticTexts["peer-id"].waitForExistence(timeout: 10))
-        app.terminate()
     }
 
     #if DEBUG && IOS_UI_FIXTURES

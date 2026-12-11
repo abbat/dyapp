@@ -414,12 +414,12 @@ extension LaunchTests {
         openSettingsCategory("settings-account", in: app)
         openSettingsCategory("settings-identities", in: app)
         let selected = app.descendants(matching: .any)["settings-active"].firstMatch
-        // The selected row is in the first section and appears after the registry read.
         XCTAssertTrue(selected.waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertTrue(
             selected.label.contains(
-                "\u{41a}\u{43b}\u{44e}\u{447} "
-                    + "\u{43d}\u{435}\u{434}\u{43e}\u{441}\u{442}\u{443}\u{43f}\u{435}\u{43d}"))
+                "\u{41d}\u{435} \u{443}\u{434}\u{430}\u{43b}\u{43e}\u{441}\u{44c} "
+                    + "\u{43e}\u{442}\u{43a}\u{440}\u{44b}\u{442}\u{44c} "
+                    + "\u{43a}\u{43b}\u{44e}\u{447}"), selected.label)
         // Rows are made only near the screen, so the absence means something only down there.
         let reviewFailure = reveal(
             app.staticTexts["settings-remove-review-failed"], in: app, readOnly: true)
