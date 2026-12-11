@@ -580,7 +580,7 @@
   "search.nextPage": "Load more results",
   "search.notConnected": "No active network node answered. Check the connection, then retry.",
   "search.offline": "Search needs a connection, and no network node answered.",
-  "search.partial": "Some nodes did not answer fully, so this sample may miss matches. Verified profiles shown:",
+  "search.partial": "This sample is incomplete. Verified profiles shown:",
   "search.partialError": "Some results may be missing. You can try searching again later.",
   "search.rangeReversed": "The upper value must not be below the lower one.",
   "search.results": "Verified profiles in this sample:",

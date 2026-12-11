@@ -665,7 +665,7 @@
     <string name="search_next_page">"Load more results"</string>
     <string name="search_not_connected">"No active network node answered. Check the connection, then retry."</string>
     <string name="search_open_network">"Open Network"</string>
-    <string name="search_partial">"Some nodes did not answer fully, so this sample may miss matches. Verified profiles shown: %1$d"</string>
+    <string name="search_partial">"This sample is incomplete. Verified profiles shown: %1$d"</string>
     <string name="search_peer">"Peer ID: %1$s"</string>
     <string name="search_recovery_busy">"Processing the hiding request…"</string>
     <string name="search_recovery_close">"Close"</string>

@@ -665,7 +665,7 @@
     <string name="search_next_page">"Загрузить ещё результаты"</string>
     <string name="search_not_connected">"Нет ответа от узла действующей сети. Проверьте подключение и повторите."</string>
     <string name="search_open_network">"Открыть «Сеть»"</string>
-    <string name="search_partial">"Часть узлов ответила не полностью, поэтому выборка может пропускать совпадения. Показано проверенных анкет: %1$d"</string>
+    <string name="search_partial">"Выборка неполная. Показано проверенных анкет: %1$d"</string>
     <string name="search_peer">"Peer ID: %1$s"</string>
     <string name="search_recovery_busy">"Обработка запроса скрытия…"</string>
     <string name="search_recovery_close">"Закрыть"</string>

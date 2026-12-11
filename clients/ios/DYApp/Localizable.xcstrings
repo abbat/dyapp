@@ -8646,13 +8646,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Some nodes did not answer fully, so this sample may miss matches. Verified profiles shown: %1$lld"
+            "value": "This sample is incomplete. Verified profiles shown: %1$lld"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Часть узлов ответила не полностью, поэтому выборка может пропускать совпадения. Показано проверенных анкет: %1$lld"
+            "value": "Выборка неполная. Показано проверенных анкет: %1$lld"
           }
         }
       }
