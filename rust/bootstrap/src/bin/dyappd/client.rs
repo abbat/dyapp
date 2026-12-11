@@ -841,8 +841,18 @@ fn unhex(text: &str) -> anyhow::Result<Vec<u8>> {
 
 #[cfg(test)]
 mod tests {
-    use super::{address, set_field, unhex};
+    use super::{address, profile_command, set_field, unhex};
     use serde_json::{json, Value};
+
+    #[tokio::test]
+    async fn profile_get_routes_to_peer_id_validation() {
+        let result = profile_command(&["get", "node.example.org:7070", "xyz"]).await;
+        assert!(result.is_err());
+        assert!(profile_command(&["get", "node.example.org:7070"])
+            .await
+            .unwrap()
+            .is_none());
+    }
 
     #[test]
     fn hex_rejects_partial_characters() {
