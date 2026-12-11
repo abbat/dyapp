@@ -15,6 +15,7 @@ android.devices.count.unknown,android,Devices menu,Open Devices to inspect the l
 android.devices.read.empty,android,Devices,Refresh list to check again,compliant
 android.devices.read.error,android,Devices,Refresh list,compliant
 android.devices.read.no.profile,android,Devices,Refresh list while retaining saved rows,compliant
+android.devices.read.saved,android,Devices,Refresh list to verify the current network state,compliant
 android.devices.read.unavailable,android,Devices,Refresh list while retaining saved rows,compliant
 android.favorites.blocked,android ios,Profile page,Unblock the person in Settings before saving,compliant
 android.favorites.change.failed,android ios,Profile page,Retry the saved-profile change,compliant
@@ -46,10 +47,12 @@ android.link.setup.unlisted,android,Device setup,Get approval from an authorized
 android.lock.device.credential,android,App lock,Unlock with the device screen lock after too many wrong PIN attempts,compliant
 android.lock.enable.biometric.failed,android,App lock setup,Use device biometrics,compliant
 android.lock.enroll.failed,android,App lock setup,Enter and confirm the PIN again and select Set PIN,compliant
+android.lock.no.screen.lock,android,App lock setup,Set a screen lock in device settings before choosing a PIN,compliant
 android.lock.recovery.unavailable,android,App lock,Turn on the device screen lock in Settings,compliant
 android.lock.skip.failed,android,App lock setup,Repeat the lock choice,compliant
 android.network.activation.failed,android,Network wizard,Retry connection,compliant
 android.network.activation.failed.settings,android,Network settings,Check and connect,compliant
+android.network.cancelled,android,Network wizard and settings,Check again using the kept draft,compliant
 android.network.check.failed,android,Network wizard,Retry connection,compliant
 android.network.check.failed.settings,android,Network settings,Check and connect,compliant
 android.network.empty,android,Network wizard and settings,Add at least one node address,compliant
@@ -143,6 +146,7 @@ apple.lock.no.passcode,ios,App lock,Set a device passcode in system settings bef
 apple.lock.recovery.unavailable,ios,App lock,Turn on the device passcode in Settings,compliant
 apple.network.activateFailed,ios,Network draft,Continue,compliant
 apple.network.activeReadFailed,ios,Network settings,Retry,compliant
+apple.network.cancelled,ios,Network draft,Check again using the kept draft,compliant
 apple.network.checkFailed,ios,Network draft,Retry connection,compliant
 apple.network.readFailed,ios,Network draft,Repair the saved file before editing,compliant
 apple.network.row.duplicate,ios,Network address row,Keep one entry for the address,compliant
@@ -227,6 +231,7 @@ desktop.linkReview.privateState,desktop ios,Compare stored profiles,Use a separa
 desktop.linkReview.reviewRequired,desktop ios,Compare stored profiles,Load a fresh comparison before continuing,compliant
 desktop.linkReview.revoked,desktop ios,Compare stored profiles,Field choices cannot restore a revoked device,compliant
 desktop.linkReview.uncertain,desktop,Compare stored profiles,Load a fresh comparison before continuing,compliant
+desktop.network.cancelled,desktop,Network wizard and settings,Check and connect using the kept rows,compliant
 desktop.network.empty,desktop,Network wizard and settings,Add at least one node address,compliant
 desktop.network.error,desktop,Network wizard and settings,Follow the outcome-specific status and optional details,compliant
 desktop.network.failed,desktop,Network wizard and settings,Check and connect,compliant
@@ -270,6 +275,7 @@ desktop.search.interestInvalid,desktop,Search filters,Enter one interest within 
 desktop.search.offline,desktop,Search results,Open Network and check the connection before searching again,compliant
 desktop.search.partial,desktop,Search results,Read the specific failure details,compliant
 desktop.search.partialError,desktop,Search results,Search again later,compliant
+desktop.search.rangeReversed,desktop,Search filters and profile editor,Correct the lower or upper value before resubmitting,compliant
 desktop.searchRecovery.failure.linkPending,desktop,Restore search hiding,Complete linked-device setup first,compliant
 desktop.searchRecovery.failure.reviewRequired,desktop,Restore search hiding,Review the draft before publishing or hiding again,compliant
 desktop.searchRecovery.none,desktop,Restore search hiding,No pending request to recover,compliant
@@ -419,6 +425,7 @@ shared.search.failure.timeout,android ios desktop,Search results,Search again,co
 shared.search.failure.unavailable,android ios desktop,Search results,Search again,compliant
 shared.search.failureRateLimited,android ios desktop,Search results,Wait the displayed time and search again,compliant
 shared.search.heightInvalid,android ios,Search filters,Enter a valid height range,compliant
+shared.search.idle,android ios desktop,Search before results,Run a search to see a sample of published profiles,compliant
 shared.search.mutualUnavailable,android ios desktop,Search filters,Save the required gender and birth date,compliant
 shared.search.notConnected,android ios desktop,Search results,Check the active network and retry,compliant
 shared.search.partial,android ios,Search results,Read the specific failure details,compliant

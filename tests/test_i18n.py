@@ -162,18 +162,25 @@ class I18n(unittest.TestCase):
         }
         # Runtime states whose keys and wording do not match the patterns.
         candidates = {
+            "android.devices.read.saved",
+            "android.lock.no.screen.lock",
+            "android.network.cancelled",
             "android.search.recovery.pending",
             "android.search.recovery.review",
             "android.sticker.pack.new",
+            "apple.network.cancelled",
             "desktop.chats.firstNotice",
+            "desktop.network.cancelled",
             "desktop.node.off",
             "desktop.revoked.text",
             "desktop.revoked.title",
+            "desktop.search.rangeReversed",
             "desktop.searchRecovery.pending",
             "desktop.searchRecovery.review",
             "desktop.stickerImage.tap",
             "shared.app.locked",
             "shared.linkReview.unpublished",
+            "shared.search.idle",
         }
         for key, message in messages.items():
             bindings = message["bindings"].values()
