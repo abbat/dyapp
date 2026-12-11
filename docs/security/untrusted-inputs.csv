@@ -133,7 +133,7 @@ tauri,clients/desktop/main.rs#chat_photos::kept_originals_mib,allow-list,clients
 tauri,clients/desktop/main.rs#chat_photos::set_auto_download_mode,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chat_photos::set_kept_originals_mib,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::commands::block_peer,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#chats::commands::chat_composer,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#chats::commands::chat_composer,test,clients/desktop/chats/view.rs#composer_reads_ui_states_and_follows_core_policy;rust/client/src/chat_composer/tests.rs#text_limit_is_inclusive_utf8_bytes_for_every_phase
 tauri,clients/desktop/main.rs#chats::commands::chat_history,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::commands::chat_rows,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::commands::clear_chat,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
@@ -142,13 +142,13 @@ tauri,clients/desktop/main.rs#chats::commands::liked_you,allow-list,clients/desk
 tauri,clients/desktop/main.rs#chats::commands::mark_chat_read,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::commands::peer_likes,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::commands::receive_mail,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#chats::commands::send_chat_text,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#chats::commands::send_chat_text,test,rust/client/src/chat_text.rs#a_submission_requires_visible_text_and_retains_the_byte_limit
 tauri,clients/desktop/main.rs#chats::commands::send_read_receipts,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::forward::forward_chat_text,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::names::contact_names,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::names::set_contact_name,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#chats::operations::delete_chat_text,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#chats::operations::edit_chat_text,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#chats::operations::delete_chat_text,test,clients/desktop/chats/operations.rs#stickers_are_delete_only_and_require_the_exact_own_key;rust/client/src/message_actions/tests.rs#stored_full_key_and_required_kind_do_not_rebind_foreign_colliding_ids
+tauri,clients/desktop/main.rs#chats::operations::edit_chat_text,test,clients/desktop/chats/operations.rs#edit_target_is_a_live_own_text_in_the_selected_group;rust/client/src/chat_text.rs#a_submission_requires_visible_text_and_retains_the_byte_limit
 tauri,clients/desktop/main.rs#chats::own::check_link_code,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::own::list_devices,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::own::revoke_device,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
