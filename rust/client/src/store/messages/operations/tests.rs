@@ -19,6 +19,35 @@ fn delete(target: [u8; 16], operation: u8, wall_ms: u64) -> Body {
 }
 
 #[test]
+fn edit_accepts_exactly_the_text_byte_limit() {
+    let dir = dyapp_test_support::test_dir().unwrap();
+    let owner = Identity::try_generate().unwrap();
+    let key = MessageKey {
+        group: vec![3],
+        author: owner.peer_id(),
+        id: [4; 16],
+    };
+    let mut store = Store::open(&dir.path().join("edit-limit.db"), &owner).unwrap();
+    assert!(store.record_chat_text(&key, b"original").unwrap());
+
+    let limit = super::MAX_TEXT_BYTES;
+    let text = vec![b'a'; limit];
+    let accepted = edit(key.id, 1, 200, &text);
+    assert!(store
+        .apply_chat_operation(&key, &[2; 32], &accepted, 1_000)
+        .unwrap());
+    let refused = edit(key.id, 2, 201, &vec![b'b'; limit + 1]);
+    assert!(matches!(
+        store.apply_chat_operation(&key, &[2; 32], &refused, 1_000),
+        Err(Error::InboxConflict)
+    ));
+    assert_eq!(
+        store.chat_message(&key).unwrap().unwrap().text.as_deref(),
+        Some(text.as_slice())
+    );
+}
+
+#[test]
 fn ordered_operations_replay_and_terminal_delete_survive_restart() {
     let test_dir = dyapp_test_support::test_dir().unwrap();
     let mut random = [0; 16];
