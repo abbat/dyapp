@@ -1,6 +1,6 @@
 package com.dyapp
 
-import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -9,7 +9,6 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertArrayEquals
 import org.junit.Rule
@@ -106,9 +105,8 @@ class NativeStickerPackUiTests {
             "Android native cats"
         )
         compose.awaitNode(hasText(fallback))
-        requestCurrentPack()
         val waiting = compose.activity.getString(R.string.sticker_pack_waiting, "Android native cats")
-        compose.awaitNode(hasTestTag("sticker-pack-caption") and hasText(waiting))
+        requestCurrentPack(hasTestTag("sticker-pack-caption") and hasText(waiting))
         val saved = compose.activity.getString(R.string.sticker_pack_saved, "Android native cats")
         val caption = hasTestTag("sticker-pack-caption") and hasText(saved)
         PeerTransition("sticker pack saved by the app", RECEIVE_WAIT_MS).await(
@@ -117,9 +115,21 @@ class NativeStickerPackUiTests {
         )
     }
 
-    private fun requestCurrentPack() {
+    private fun requestCurrentPack(waiting: SemanticsMatcher) {
         val request = hasTestTag("sticker-pack-REQUEST") and isEnabled()
-        compose.awaitNode(request).performSemanticsAction(SemanticsActions.OnClick)
+        var lastAction: (() -> Unit)? = null
+        compose.waitUntil(60_000) {
+            if (compose.shown(waiting)) return@waitUntil true
+            val action = compose.onAllNodes(request).fetchSemanticsNodes().singleOrNull()
+                ?.config
+                ?.get(applicationClickKey)
+            // Core admission retires stale callbacks and disables the live control before suspending.
+            if (action != null && action !== lastAction) {
+                lastAction = action
+                compose.runOnIdle { action() }
+            }
+            compose.shown(waiting)
+        }
     }
 
     private fun resend(pack: ByteArray) {
