@@ -128,9 +128,9 @@ tauri,clients/desktop/main.rs#chat_photos::auto_download_mode,allow-list,clients
 tauri,clients/desktop/main.rs#chat_photos::cache::change_media_cache,test,rust/client/src/store/originals/input/tests.rs#decimal_mib_preserves_exact_bytes_and_rejects_rounding_or_overflow
 tauri,clients/desktop/main.rs#chat_photos::cache::media_cache,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chat_photos::chat_photo_auto,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#chat_photos::chat_photo_original,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#chat_photos::chat_photo_original,test,rust/client/src/attachment/original/tests.rs#partial_stale_or_other_peer_selectors_do_not_fall_back_to_the_first_photo;rust/client/src/attachment/original/tests.rs#block_precedes_malformed_selection_and_clear_keeps_the_other_group
 tauri,clients/desktop/main.rs#chat_photos::kept_originals_mib,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#chat_photos::set_auto_download_mode,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#chat_photos::set_auto_download_mode,test,clients/desktop/chat_photos.rs#every_mode_keeps_its_name_for_the_page
 tauri,clients/desktop/main.rs#chat_photos::set_kept_originals_mib,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::commands::block_peer,test,clients/desktop/chats.rs#offline_revocation_remains_retryable_without_undoing_the_block
 tauri,clients/desktop/main.rs#chats::commands::chat_composer,test,clients/desktop/chats/view.rs#composer_reads_ui_states_and_follows_core_policy;rust/client/src/chat_composer/tests.rs#text_limit_is_inclusive_utf8_bytes_for_every_phase
