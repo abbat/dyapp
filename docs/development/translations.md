@@ -92,6 +92,8 @@ answered but did not pass the check.
 When Desktop cannot load Liked you or saved conversations, name the affected list and point to
 reopening Chats. An empty first conversation explains the one-message limit using the same text
 as Android and Apple.
+Private note errors name the local editor’s read retry or save and clear controls. An
+unconfirmed change leaves the draft in the editor.
 Name the affected collection. A failed save or removal refers to saved profiles. A failed opening
 from Desktop’s received views offers reopening that profile from its row.
 Android’s blocked-people list shows the localized revocation result and keeps raw revocation details

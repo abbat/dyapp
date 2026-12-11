@@ -19,6 +19,9 @@ android.network.unreachable,android,Network wizard,Retry connection,compliant
 android.network.unreachable.settings,android,Network settings,Check and connect,compliant
 android.network.wrong,android,Network wizard,Correct network settings and select Check connection,compliant
 android.network.wrong.settings,android,Network settings,Correct network settings and select Check and connect,compliant
+android.notes.invalid,android ios,Private note,Shorten the note or remove unsupported characters,compliant
+android.notes.load.failed,android ios,Private note,Retry private note,compliant
+android.notes.save.failed,android ios,Private note,Save private note or Clear private note,compliant
 android.notice.blocked,android,Notifications settings,Allow notifications,compliant
 android.profile.views.empty,android ios,Received profile views,Wait for someone to share a view,compliant
 android.profile.views.failed,android ios,Received profile views,Refresh the list,compliant
@@ -46,6 +49,9 @@ desktop.network.readFailed,desktop,Network wizard and settings,Reopen Network,co
 desktop.network.saveFailed,desktop,Network wizard and settings,Edit a field to retry saving,compliant
 desktop.network.unreachable,desktop,Network wizard and settings,Check and connect,compliant
 desktop.network.wrong,desktop,Network wizard and settings,Correct the marked row and select Check and connect,compliant
+desktop.notes.invalid,desktop,Private note,Enter valid plain text within the limit,compliant
+desktop.notes.loadFailed,desktop,Private note,Retry loading note,compliant
+desktop.notes.saveFailed,desktop,Private note,Save note or Clear saved note,compliant
 desktop.photos.cache.failed,desktop,Photos settings,Refresh cache usage,compliant
 desktop.photos.cache.invalid,desktop,Photos settings,Enter a budget within the shown range,compliant
 desktop.search.empty,desktop,Search results,Change a filter and search again,compliant

@@ -4182,13 +4182,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The note could not be read. Retry before editing it."
+            "value": "Could not read the private note. Select Retry private note before editing."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось прочитать заметку. Повторите чтение перед редактированием."
+            "value": "Не удалось прочитать заметку. Перед редактированием нажмите «Повторить чтение заметки»."
           }
         }
       }
@@ -4246,13 +4246,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The saved note could not be confirmed. Your draft remains; try again."
+            "value": "Could not confirm the change to your private note. Your draft is still here. Select Save private note or Clear private note again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось подтвердить сохранение заметки. Черновик остался; попробуйте ещё раз."
+            "value": "Не удалось подтвердить изменение заметки. Черновик остался в редакторе. Снова нажмите «Сохранить заметку» или «Очистить заметку»."
           }
         }
       }
