@@ -163,6 +163,7 @@ class I18n(unittest.TestCase):
         # Runtime states whose keys and wording do not match the patterns.
         candidates = {
             "android.devices.read.saved",
+            "android.devices.read.verified.saved",
             "android.link.receive.cancelled",
             "android.lock.no.screen.lock",
             "android.network.cancelled",
@@ -173,8 +174,10 @@ class I18n(unittest.TestCase):
             "desktop.chats.deleteQueued",
             "desktop.chats.firstNotice",
             "desktop.chats.linked",
+            "desktop.chats.newDevice",
             "desktop.network.cancelled",
             "desktop.node.off",
+            "desktop.profile.cancelled",
             "desktop.revoked.text",
             "desktop.revoked.title",
             "desktop.search.rangeReversed",
@@ -184,8 +187,11 @@ class I18n(unittest.TestCase):
             "shared.app.locked",
             "shared.chat.deleteQueued",
             "shared.chat.firstNotice",
+            "shared.chat.firstWait",
+            "shared.chat.requestNotice",
             "shared.chats.deleted",
             "shared.linkReview.unpublished",
+            "shared.profile.proofCancelled",
             "shared.search.idle",
         }
         for key, message in messages.items():

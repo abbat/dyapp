@@ -17,6 +17,7 @@ android.devices.read.error,android,Devices,Refresh list,compliant
 android.devices.read.no.profile,android,Devices,Refresh list while retaining saved rows,compliant
 android.devices.read.saved,android,Devices,Refresh list to verify the current network state,compliant
 android.devices.read.unavailable,android,Devices,Refresh list while retaining saved rows,compliant
+android.devices.read.verified.saved,android,Devices,Continue with the saved list or refresh for a later version,compliant
 android.favorites.blocked,android ios,Profile page,Unblock the person in Settings before saving,compliant
 android.favorites.change.failed,android ios,Profile page,Retry the saved-profile change,compliant
 android.favorites.empty,android ios,Saved profiles,Save a profile from its page,compliant
@@ -196,6 +197,7 @@ desktop.chats.forwardNoTargets,desktop,Destination picker,Retry if a chat is ope
 desktop.chats.likedLoadFailed,desktop,Liked you,Reopen Chats,compliant
 desktop.chats.linked,desktop,Chat history,Use another linked device to read earlier messages,compliant
 desktop.chats.muteFailed,desktop,Chat notifications,Retry changing the notification setting,compliant
+desktop.chats.newDevice,ios desktop,Chat device notice,Compare the safety number if the new device was unexpected,compliant
 desktop.chats.newDevice.failed,ios desktop,Chat device notice,Retry dismissing the notice,compliant
 desktop.chats.noRequests,desktop,Message requests,Incoming messages from people without a match appear here,compliant
 desktop.chats.peerUnavailable,desktop,Chat composer,Keep the draft and try again later,compliant
@@ -255,6 +257,7 @@ desktop.notes.loadFailed,desktop,Private note,Retry loading note,compliant
 desktop.notes.saveFailed,desktop,Private note,Save note or Clear saved note,compliant
 desktop.photos.cache.failed,desktop,Photos settings,Refresh cache usage,compliant
 desktop.photos.cache.invalid,desktop,Photos settings,Enter a budget within the shown range,compliant
+desktop.profile.cancelled,desktop,Public profile draft,Resume preparation from the kept draft and progress,compliant
 desktop.profile.changed,desktop,Public profile draft,Review the reloaded draft before publishing again,compliant
 desktop.profile.empty,desktop,Public profile draft preview,Cancel and edit the draft,compliant
 desktop.profile.failed,desktop,Public profile draft,Retry saving the retained entries,compliant
@@ -356,8 +359,10 @@ shared.chat.deleteFailed,android ios,Chat message,Retry deleting the message,com
 shared.chat.deleteQueued,android ios,Chat message,Wait for the pending deletion request to be delivered,compliant
 shared.chat.editFailed,android ios,Chat message,Try editing the message again,compliant
 shared.chat.firstNotice,android ios desktop,Chat composer,Send one message and wait for a reply or match,compliant
+shared.chat.firstWait,android ios,Chat composer,Wait for a reply or a match to open the chat,compliant
 shared.chat.loadFailed,android ios,Chat opening,Go back and reopen the conversation,compliant
 shared.chat.muteFailed,android ios,Chat menu,Retry changing notifications from the menu,compliant
+shared.chat.requestNotice,android ios,Message request,Reply to start a conversation,compliant
 shared.chat.sendFailed,android ios,Chat composer,Check the connection and try sending again,compliant
 shared.chat.tooLong,android ios desktop,Chat composer and Desktop editor,Shorten the message to the 64 KiB limit,compliant
 shared.chats.blockedPending,android ios,Blocked people,Connect to the network and retry token revocation in Settings,compliant
@@ -398,6 +403,7 @@ shared.profile.photoRefused,android ios desktop,Public profile draft,Keep the ph
 shared.profile.photoTooLarge,android ios desktop,Public profile draft,Choose a smaller photo,compliant
 shared.profile.photoUnsupported,android ios desktop,Public profile draft,Choose a JPEG or PNG photo,compliant
 shared.profile.placeUnknown,android ios desktop,Public profile draft,Choose a place from the suggestions for the selected country,compliant
+shared.profile.proofCancelled,android ios,Public profile draft,Retry preparation using the saved progress,compliant
 shared.profile.proofFailed,android ios,Public profile draft,Retry preparation,compliant
 shared.profile.publish.error.full,android desktop,Public profile draft,Remove a photo and retry,compliant
 shared.profile.publishBlocked.invalidBirthDate,android ios,Public profile draft,Correct the saved birth date before publishing,compliant
