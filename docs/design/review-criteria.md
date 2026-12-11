@@ -58,7 +58,8 @@ in Russian, use «аккаунт» for the account and «профиль» for th
 On iOS, a device-link comparison explains the specific refusal. A stale
 comparison offers Load a fresh comparison. For private-data recovery, missing
 owner authorization, revocation and absence from the verified device list,
-Cancel is the only action within the comparison.
+Cancel is the only action within the comparison. The blocked-chat notice
+keeps pending token revocation diagnostics under Details.
 
 ## Settings (S1-S8)
 

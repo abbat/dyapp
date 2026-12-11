@@ -135,8 +135,7 @@ private struct BlockedNote: View {
         )
         .modifier(StickerEvidenceTextSize(fixture: "--ui-test-chat-actions-evidence"))
         if block.revocation == .pending, let detail = block.detail {
-            Text(verbatim: detail).font(.caption).textSelection(.enabled)
-                .accessibilityIdentifier("chats-blocked-details")
+            DiagnosticDetails(text: detail, identifier: "chats-blocked-details")
         }
     }
 }
