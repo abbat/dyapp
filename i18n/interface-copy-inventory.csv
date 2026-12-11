@@ -163,6 +163,8 @@ apple.safety.camera.unavailable,ios,Contact comparison and device linking,Check 
 apple.safety.scan.failed,ios,Contact comparison,Choose another image or compare numbers manually,compliant
 apple.settings.actionFailed,ios,Identities on this device,Check device storage and retry,compliant
 apple.settings.damaged,ios,Identities on this device,Read the saved identity status,compliant
+apple.settings.deleting,ios,Identity picker and settings,Identify the entry whose removal did not finish,compliant
+apple.settings.pending,ios,Identity picker and settings,Identify the entry whose creation did not finish,compliant
 apple.settings.readFailed,ios,Identity picker and settings,Check device storage and retry reading the list,compliant
 apple.settings.removeOffline,ios,Identity removal,Review the withdrawal warning before deciding whether to remove,compliant
 apple.settings.removeReviewFailed,ios,Identity removal,Retry the checks before removal,compliant
