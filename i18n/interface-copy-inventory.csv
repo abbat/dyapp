@@ -79,6 +79,7 @@ android.photos.download.failed,android,Photos settings,Retry reading the saved c
 android.presence.failed,android ios,Privacy settings,Check again before changing recent activity visibility,compliant
 android.privacy.preference.failed,android ios,Privacy settings,Check the saved choice again before changing it,compliant
 android.privacy.preference.unknown,android,Privacy switch accessibility state,Use the adjacent retry after a failed read,compliant
+android.profile.age.unknown,android,Public profile preview,Add a birth date if an age should be shown,compliant
 android.profile.birth.invalid,android,Public profile draft,Enter a possible date or leave a part empty,compliant
 android.profile.cancelPendingPublicationFailed,android ios desktop,Public profile draft,Retry from the editor if cancellation is still offered,compliant
 android.profile.interests.invalid,android,Public profile draft,Enter one interest per line within the shown limits,compliant
@@ -101,6 +102,7 @@ android.search.recovery.stale,android ios,Restore search hiding,Read the current
 android.settings.network.none,android,Network settings,Enter a node address and select Check and connect,compliant
 android.status.no.network,android,Startup,Read the adjacent network recovery action,compliant
 android.status.recovery,android,Identity recovery,Follow the recovery controls below the heading,compliant
+android.sticker.delete.pending,android,Delete sticker confirmation,Wait for the submitted deletion outcome,compliant
 android.sticker.image.failed,android,Sticker in chat,Retry loading the image,compliant
 android.sticker.image.tap,android,Sticker in chat,Load the sticker image manually,compliant
 android.sticker.image.unavailable,android,Sticker in chat,Read the emoji and pack name,compliant
@@ -168,7 +170,9 @@ apple.notice.blockedIos,ios,Notifications settings,Allow notifications,compliant
 apple.photos.preferenceFailed,ios,Photos settings,Retry reading the saved choice,compliant
 apple.privacy.receiptsPreferenceFailed,ios,Privacy settings,Reopen Privacy and check the saved choice,compliant
 apple.privacy.viewsPreferenceFailed,ios,Privacy settings,Reopen Privacy and check the saved choice,compliant
+apple.profile.ageUnknown,ios,Public profile preview,Add a birth date if an age should be shown,compliant
 apple.profile.emptyDraftPreview,ios,Public profile draft preview,Go back and edit and save the draft,compliant
+apple.profile.hiddenNotice,ios,Profile visibility,Turn off the hiding switch to publish the saved draft again,compliant
 apple.profile.noPublicFields,ios,Public profile,Empty public details indicator,compliant
 apple.profile.noSavedDraft,ios,Public profile draft preview,Save a draft before opening its preview,compliant
 apple.profile.saveBeforePublish,ios,Public profile draft,Save a draft before publishing,compliant
@@ -267,6 +271,7 @@ desktop.notes.loadFailed,desktop,Private note,Retry loading note,compliant
 desktop.notes.saveFailed,desktop,Private note,Save note or Clear saved note,compliant
 desktop.photos.cache.failed,desktop,Photos settings,Refresh cache usage,compliant
 desktop.photos.cache.invalid,desktop,Photos settings,Enter a budget within the shown range,compliant
+desktop.profile.ageUnknown,desktop,Public profile preview,Add a birth date if an age should be shown,compliant
 desktop.profile.cancelled,desktop,Public profile draft,Resume preparation from the kept draft and progress,compliant
 desktop.profile.changed,desktop,Public profile draft,Review the reloaded draft before publishing again,compliant
 desktop.profile.empty,desktop,Public profile draft preview,Cancel and edit the draft,compliant
@@ -275,6 +280,7 @@ desktop.profile.interestsInvalid,ios desktop,Public profile draft,Correct the in
 desktop.profile.problem.notAttested,desktop,Public profile draft,Confirm the age requirement before publishing,compliant
 desktop.profile.problem.underage,desktop,Public profile draft,Publication is restricted to adults,compliant
 desktop.profile.publishFailed,desktop,Public profile draft,Retry publishing the retained draft,compliant
+desktop.profile.publishedPending,ios desktop,Publication readback,Keep newer local edits and check the accepted version,compliant
 desktop.profile.scaleInvalid,desktop,Public profile draft,Choose values or select Not published,compliant
 desktop.profile.status.hidePending,desktop,Public profile draft,Keep the saved draft while awaiting node acknowledgement,compliant
 desktop.recovery.deleting,desktop,Identity recovery,Retry or use the removal action if offered,compliant
@@ -415,6 +421,7 @@ shared.profile.aboutInvalid,android ios desktop,Public profile draft,Correct Abo
 shared.profile.confirmPublicRequired,android ios,Public profile draft,Acknowledge that published data may remain copied,compliant
 shared.profile.eligibilityFailed,android ios,Public profile draft,Reopen the draft and retry,compliant
 shared.profile.heightInvalid,android ios desktop,Public profile draft,Enter a height from 50 to 272 cm or leave it empty,compliant
+shared.profile.hiddenNotice,android desktop,Profile visibility,Turn off the hiding switch to publish the saved draft again,compliant
 shared.profile.invalidBirthDate,ios desktop,Public profile draft,Correct the birth date,compliant
 shared.profile.nameInvalid,android ios desktop,Public profile draft,Correct the public name within the shown limits,compliant
 shared.profile.photo.conflict,android ios desktop,Public profile draft,Review the current photo list before retrying,compliant
