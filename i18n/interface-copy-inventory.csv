@@ -1,6 +1,10 @@
 key,client,screen,recovery_action,disposition
 android.cache.failed,android ios,Photos settings,Retry reading cache state,compliant
 android.cache.invalid,android ios,Photos settings,Enter a valid budget within the shown range,compliant
+android.chat.clear.target.failed,android,Clear chat confirmation,Repeat verification before clearing,compliant
+android.chat.forward.empty,android ios,Forward destination picker,Close the picker and open the destination chat,compliant
+android.chat.forward.failed,android ios,Forward destination picker,Retry forwarding the message,compliant
+android.chat.forward.load.failed,android ios,Forward destination picker,Review open chats before trying again,compliant
 android.chat.photo.failed,android,Chat photo bubble,Download original,compliant
 android.chat.photo.gone,android,Chat photo bubble,Original unavailable,compliant
 android.collection.identities.failed,android,Identities on this device,Refresh list,compliant
@@ -77,12 +81,27 @@ apple.notice.blocked,macos,Notifications settings,Allow notifications,compliant
 apple.notice.blockedIos,ios,Notifications settings,Allow notifications,compliant
 apple.photos.preferenceFailed,ios,Photos settings,Retry reading the saved choice,compliant
 apple.sticker.picker.pageFailed,ios,Sticker picker,Retry,compliant
+desktop.chats.blockFailed,desktop,Chat or message request,Retry blocking the person,compliant
+desktop.chats.clearFailed,desktop,Clear chat confirmation,Reopen the chat and check its history before retrying,compliant
+desktop.chats.deleteFailed,desktop,Delete message confirmation,Retry deleting the message,compliant
+desktop.chats.editFailed,desktop,Chat editor,Retry saving the edit in the field,compliant
+desktop.chats.failed,desktop,Chat opening,Try opening the conversation again,compliant
+desktop.chats.forwardFailed,desktop,Forward destination picker,Retry forwarding the message,compliant
 desktop.chats.likedLoadFailed,desktop,Liked you,Reopen Chats,compliant
+desktop.chats.muteFailed,desktop,Chat notifications,Retry changing the notification setting,compliant
+desktop.chats.newDevice.failed,ios desktop,Chat device notice,Retry dismissing the notice,compliant
+desktop.chats.peerUnavailable,desktop,Chat composer,Keep the draft and try again later,compliant
 desktop.chats.photoBroken,desktop,Chat photo,Use another copy if available,compliant
 desktop.chats.photoExpired,desktop,Chat photo,No download action for an expired original,compliant
 desktop.chats.photoFailed,desktop,Chat photo,Download original,compliant
 desktop.chats.photoGone,desktop,Chat photo,Use another copy if available,compliant
 desktop.chats.photoTooLarge,desktop,Chat composer,Choose a smaller photo,compliant
+desktop.chats.profileFailed,desktop,Shared profile card,Try opening the profile again,compliant
+desktop.chats.receiveFailed,desktop,Chats,Reopen Chats to check for new messages,compliant
+desktop.chats.renameFailed,desktop,Contact name editor,Retry saving the retained draft,compliant
+desktop.chats.rowsFailed,desktop,Chats,Reopen Chats to load saved conversations,compliant
+desktop.chats.sendFailed,desktop,Chat composer,Retry sending the retained draft,compliant
+desktop.chats.shareFailed,desktop,Share profile destination picker,Try sharing the profile again,compliant
 desktop.favorites.empty,desktop,Saved profiles,Save a profile from its page,compliant
 desktop.favorites.listFailed,desktop,Saved profiles,Refresh saved profiles,compliant
 desktop.favorites.loadFailed,desktop,Profile page,Retry saved status,compliant
@@ -118,6 +137,14 @@ desktop.stickerRequest.stickerMissing,desktop,Sticker request,No action can add 
 desktop.stickers.empty,desktop,Saved sticker packs,Import a TAR file,compliant
 desktop.stickers.importFailed,desktop,Saved sticker packs,Open Details and correct the TAR file before retrying,compliant
 desktop.views.empty,desktop,Received profile views,Wait for someone to share a view,compliant
+shared.chat.blockFailed,android ios,Chat or message request,Retry blocking the person,compliant
+shared.chat.clearFailed,android ios,Chat menu,Retry clearing the chat from the menu,compliant
+shared.chat.deleteFailed,android ios,Chat message,Retry deleting the message,compliant
+shared.chat.editFailed,android ios,Chat message,Try editing the message again,compliant
+shared.chat.loadFailed,android ios,Chat opening,Go back and reopen the conversation,compliant
+shared.chat.muteFailed,android ios,Chat menu,Retry changing notifications from the menu,compliant
+shared.chat.sendFailed,android ios,Chat composer,Check the connection and try sending again,compliant
+shared.chats.empty,android ios desktop,Chats,Find a profile in Search and start a conversation,compliant
 shared.chats.likedMissing,android ios,Liked you,Close and reopen the list,compliant
 shared.linkReview.photoUnavailable,android desktop,Compare stored profiles,Load thumbnail while keeping the selected source,compliant
 shared.notice.failed,android ios,Notifications settings,Reopen Notifications,compliant

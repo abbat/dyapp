@@ -13,7 +13,7 @@
   "chats.blocked.pending": "Blocked on this computer. Network token revocation is pending; retry in Settings when connected.",
   "chats.checkClock": "The node rejected the request time. Check the device date and clock, then retry.",
   "chats.clear": "Clear chat",
-  "chats.clearFailed": "Could not clear the chat. Nothing has been cleared. Try again.",
+  "chats.clearFailed": "Could not confirm that the chat was cleared. Reopen the chat and check its history before trying again.",
   "chats.clearPendingWarning": "Unsent messages and pending sticker-pack requests are cancelled. Saved packs stay.",
   "chats.clearTitle": "Clear this chat?",
   "chats.clearWarning": "Messages and their kept originals will be removed from this computer only. The other person keeps their copy.",

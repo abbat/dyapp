@@ -483,7 +483,7 @@
   "desktop.chats.blocked.notNeeded": "Blocked on this computer. No issued tokens needed revocation.",
   "desktop.chats.blocked.pending": "Blocked on this computer. Network token revocation is pending; retry in Settings when connected.",
   "desktop.chats.clear": "Clear chat",
-  "desktop.chats.clearFailed": "Could not clear the chat. Nothing has been cleared. Try again.",
+  "desktop.chats.clearFailed": "Could not confirm that the chat was cleared. Reopen the chat and check its history before trying again.",
   "desktop.chats.clearPendingWarning": "Unsent messages and pending sticker-pack requests are cancelled. Saved packs stay.",
   "desktop.chats.clearTitle": "Clear this chat?",
   "desktop.chats.clearWarning": "Messages and their kept originals will be removed from this computer only. The other person keeps their copy.",

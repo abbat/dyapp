@@ -93,6 +93,8 @@ answered but did not pass the check.
 When Desktop cannot load Liked you or saved conversations, name the affected list and point to
 reopening Chats. An empty first conversation explains the one-message limit using the same text
 as Android and Apple.
+When Desktop cannot confirm clearing a chat, tell the person to reopen it and check the history
+before retrying. Cleanup of original photos can fail after the history has been cleared.
 Private note errors name the local editor’s read retry or save and clear controls. An
 unconfirmed change leaves the draft in the editor.
 Name the affected collection. A failed save or removal refers to saved profiles. A failed opening

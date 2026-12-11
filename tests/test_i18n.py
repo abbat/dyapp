@@ -91,6 +91,28 @@ class I18n(unittest.TestCase):
                     hits, [], "Use «идентичность» for a key-backed identity"
                 )
 
+    def test_desktop_clear_failure_describes_an_unconfirmed_result(
+        self,
+    ) -> None:
+        expected = {
+            "en": (
+                "Could not confirm that the chat was cleared. "
+                "Reopen the chat and check its history before trying again."
+            ),
+            "ru": (
+                "Не удалось подтвердить очистку переписки. "
+                "Откройте её заново и проверьте историю "
+                "перед повторной попыткой."
+            ),
+        }
+        for language, message in expected.items():
+            with self.subTest(language=language):
+                catalogue = (
+                    ROOT / "clients/desktop/ui/i18n" / f"{language}.json"
+                )
+                strings = json.loads(catalogue.read_text(encoding="utf-8"))
+                self.assertEqual(strings["chats.clearFailed"], message)
+
     def test_interface_copy_inventory_matches_canonical_bindings(self) -> None:
         directory = ROOT / "i18n"
         messages = json.loads(
