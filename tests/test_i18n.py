@@ -137,13 +137,13 @@ class I18n(unittest.TestCase):
         identifier = re.compile(
             r"fail|error|empty|unavailable|invalid|missing|"
             r"unreadable|unsupported|expired|offline|unreachable|"
-            r"noResults|noMatch",
+            r"noResults|noMatch|noPublicFields|noSavedDraft",
             re.IGNORECASE,
         )
         wording = re.compile(
             r"(^|[.!?] )(Cannot|Can.t|No |Nothing |Not enough|Unable|Failed|"
             r"Unavailable)|could not|couldn.t|not available|"
-            r"try again|try later",
+            r"try again|try later|there (?:are|is) no ",
             re.IGNORECASE,
         )
         # These matches are instructions, progress, success, or option labels.

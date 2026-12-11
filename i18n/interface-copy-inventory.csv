@@ -150,6 +150,8 @@ apple.photos.preferenceFailed,ios,Photos settings,Retry reading the saved choice
 apple.privacy.receiptsPreferenceFailed,ios,Privacy settings,Reopen Privacy and check the saved choice,compliant
 apple.privacy.viewsPreferenceFailed,ios,Privacy settings,Reopen Privacy and check the saved choice,compliant
 apple.profile.emptyDraftPreview,ios,Public profile draft preview,Go back and edit and save the draft,compliant
+apple.profile.noPublicFields,ios,Public profile,Empty public details indicator,compliant
+apple.profile.noSavedDraft,ios,Public profile draft preview,Save a draft before opening its preview,compliant
 apple.safety.camera.unavailable,ios,Contact comparison and device linking,Check camera access in Settings or choose a photo,compliant
 apple.safety.scan.failed,ios,Contact comparison,Choose another image or compare numbers manually,compliant
 apple.settings.actionFailed,ios,Identities on this device,Check device storage and retry,compliant
@@ -323,6 +325,7 @@ shared.chats.noRequests,android ios,Message requests,Empty incoming requests ind
 shared.chats.none,android ios desktop,Liked you,Profiles of people who liked yours appear here,compliant
 shared.device.clock.check,android desktop,Chat and profile actions,Check the device date and clock before retrying,compliant
 shared.devices.uncertain,android ios desktop,Devices,Check the network and retry for the affected device,compliant
+shared.linkReview.equal,android ios desktop,Compare stored profiles,Confirm that the editable fields are identical before continuing,compliant
 shared.linkReview.photoUnavailable,android desktop,Compare stored profiles,Load thumbnail while keeping the selected source,compliant
 shared.lock.biometric.none,android ios,App lock,Enroll a fingerprint or face in system settings,compliant
 shared.lock.failed,android ios,App lock,Try checking the PIN again,compliant
