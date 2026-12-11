@@ -28,7 +28,10 @@ Each reveal has one absolute deadline for all gestures and readiness. If a compl
 no progress and the target is absent, the helper waits for `exists` only for the remaining time;
 an existing target on an immobile form still fails immediately.
 Fixed chat controls outside the scroll view wait for native readiness directly. The thread viewport
-is used only to reveal rows inside the thread.
+is used only to reveal rows inside the thread. Contact new-device evidence checks the fixed notice
+and acknowledgement against the visible chat container after the acknowledgement becomes ready.
+The safety-copy and denied-camera journey starts with the published-owner fixture and receives a
+real like from a distinct peer. Publication UI has its own journeys.
 The iOS `ChatComposerTests` deliver typed Accepted/Queued/failure completions directly to the
 presentation owner. The model is `composer`; the distinct `composerInput` view binds its draft.
 They exercise text revisions (including change-and-back), successor edits,

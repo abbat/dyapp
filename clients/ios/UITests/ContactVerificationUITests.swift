@@ -113,12 +113,12 @@ extension ChatsUITests {
             return false
         }
         captureVerification(
-            "contact-comparison", target: number, app: app, russian: russian, sheet: true)
+            "contact-comparison", target: number, app: app, russian: russian, viewport: app.frame)
         let guidance = app.staticTexts["safety-comparison-guidance"]
         reveal(guidance, in: app, fullyVisible: true, readOnly: true)
         let guidanceState = "contact-comparison-guidance"
         captureVerification(
-            guidanceState, target: guidance, app: app, russian: russian, sheet: true)
+            guidanceState, target: guidance, app: app, russian: russian, viewport: app.frame)
         let scan = reveal(app.buttons["safety-scan"], in: app, fullyVisible: true)
         let copy = reveal(app.buttons["safety-copy"], in: app, fullyVisible: true)
         XCTAssertTrue(scan.isEnabled)
@@ -130,19 +130,19 @@ extension ChatsUITests {
 
     private func captureVerification(
         _ state: String, target: XCUIElement, app: XCUIApplication, russian: Bool,
-        sheet: Bool = false
+        viewport: CGRect? = nil
     ) {
-        if !sheet { reveal(target, in: app, fullyVisible: true, readOnly: true) }
-        let viewport = sheet ? app.frame : revealViewport(try? app.snapshot())
+        if viewport == nil { reveal(target, in: app, fullyVisible: true, readOnly: true) }
+        let visible = viewport ?? revealViewport(try? app.snapshot())
         let frame = target.frame
         let textSize = target.value as? String ?? ""
-        XCTAssertTrue(revealFits(frame, in: viewport))
+        XCTAssertTrue(revealFits(frame, in: visible))
         XCTAssertEqual(textSize, "accessibility-medium")
         let name = "\(state)-\(russian ? "ru" : "en")"
         let locale = russian ? "ru_RU" : "en_US"
         let geometry = XCTAttachment(
             string:
-                "element=\(frame) viewport=\(viewport) locale=\(locale) actualTextSize=\(textSize)")
+                "element=\(frame) viewport=\(visible) locale=\(locale) actualTextSize=\(textSize)")
         geometry.name = "\(name)-geometry"
         geometry.lifetime = .keepAlways
         add(geometry)
@@ -194,11 +194,9 @@ extension ChatsUITests {
             object: heading)
         XCTAssertEqual(XCTWaiter.wait(for: [unmarked], timeout: 30), .completed)
 
-        captureVerification("contact-new-device-notice", target: notice, app: app, russian: russian)
         let acknowledge = app.buttons["chat-new-device-ack"]
-        captureVerification(
-            "contact-new-device-ack", target: acknowledge, app: app, russian: russian)
-        guard ready(acknowledge) else { return }
+        guard ready(acknowledge, stableFrame: true) else { return }
+        captureNewDeviceNotice(notice, acknowledge: acknowledge, in: app, russian: russian)
         acknowledge.tap()
         waitGone(notice, in: app)
         reveal(app.buttons["chat-back"], in: app).tap()
@@ -208,5 +206,23 @@ extension ChatsUITests {
         XCTAssertEqual(
             XCTWaiter.wait(for: [silent], timeout: 30), .completed,
             "an acknowledged device change reappeared")
+    }
+
+    private func captureNewDeviceNotice(
+        _ notice: XCUIElement, acknowledge: XCUIElement, in app: XCUIApplication, russian: Bool
+    ) {
+        let chat = app.descendants(matching: .any)["chat"].firstMatch
+        guard chat.exists else {
+            failControl(chat, in: app, "Chat container is missing for the fixed device notice")
+            return
+        }
+        // The notice and its action sit above the thread, outside its scroll viewport.
+        let visible = chat.frame.intersection(app.frame)
+        captureVerification(
+            "contact-new-device-notice", target: notice, app: app, russian: russian,
+            viewport: visible)
+        captureVerification(
+            "contact-new-device-ack", target: acknowledge, app: app, russian: russian,
+            viewport: visible)
     }
 }

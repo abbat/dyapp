@@ -3,7 +3,9 @@ import XCTest
 extension ChatsUITests {
     func testSafetyCopyAndDeniedCameraKeepTheCurrentContactSheet() {
         let app = openLikedPeer(
-            network: "--ui-test-unmetered-network", extra: ["--ui-test-camera-denied"])
+            network: "--ui-test-unmetered-network", extra: ["--ui-test-camera-denied"],
+            publishedOwnerFixture: true)
+        defer { app.terminate() }
         let like = reveal(app.buttons["view-like"], in: app, fullyVisible: true)
         guard ready(like) else { return }
         like.tap()
@@ -39,6 +41,5 @@ extension ChatsUITests {
         XCTAssertTrue(number.exists)
         app.buttons["safety-done"].tap()
         waitGone(number, in: app)
-        app.terminate()
     }
 }

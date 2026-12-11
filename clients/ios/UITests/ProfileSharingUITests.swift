@@ -22,7 +22,8 @@ extension ChatsUITests {
     #endif
 
     func openLikedPeer(
-        network: String, peerPresence: Bool = false, extra: [String] = []
+        network: String, peerPresence: Bool = false, extra: [String] = [],
+        publishedOwnerFixture: Bool = false
     ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments =
@@ -33,11 +34,15 @@ extension ChatsUITests {
         if peerPresence {
             app.launchArguments += ["--ui-test-peer-presence", "-AppleLanguages", "(en)"]
         }
-        app.launch()
-        createIdentity(app)
-        connectLocalNode(app)
-        publishProfile(app)
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        if publishedOwnerFixture {
+            launchPublishedOwner(app)
+        } else {
+            app.launch()
+            createIdentity(app)
+            connectLocalNode(app)
+            publishProfile(app)
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+        }
         reveal(app.buttons["chats-open"], in: app, timeout: 30).tap()
 
         let liked = app.buttons["chats-liked"]
