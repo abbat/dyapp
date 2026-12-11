@@ -23,6 +23,14 @@ extension ChatsUITests {
         }
         assertPrivateFavoriteRoundTrip(app, russian: language == "ru", capture: capture)
         assertPrivateNoteRoundTrip(app, russian: language == "ru", capture: capture)
+        let like = reveal(app.buttons["view-like"], in: app, above: true, fullyVisible: true)
+        guard ready(like, stableFrame: true) else { return }
+        like.tap()
+        let match = app.descendants(matching: .any)["view-match"].firstMatch
+        guard match.waitForExistence(timeout: 60) else {
+            return XCTFail("The reciprocal like did not show a match: \(app.debugDescription)")
+        }
+        capture("private-profile-match", match)
     }
 
     func assertPrivateFavoriteRoundTrip(

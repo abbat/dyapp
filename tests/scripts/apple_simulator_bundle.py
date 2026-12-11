@@ -119,6 +119,7 @@ CONVERSATION_CAPTURE_GROUPS = {
             "private-profile-saved",
             "private-profile-empty",
             "private-profile-note",
+            "private-profile-match",
         ),
     ),
     "sticker-import": (
