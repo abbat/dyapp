@@ -50,6 +50,22 @@ pub(crate) fn pack(name: &str) -> Pack {
     .unwrap()
 }
 
+#[cfg(unix)]
+#[test]
+fn saved_pack_directory_distinguishes_absence_from_an_invalid_parent() {
+    let dir = dyapp_test_support::test_dir().unwrap();
+    let absent = dir.path().join("absent");
+    assert!(!valid_directory(&absent).unwrap());
+
+    let file = dir.path().join("regular-file");
+    fs::write(&file, b"not a directory").unwrap();
+    let result = valid_directory(&file.join("sticker-packs"));
+    assert!(matches!(
+        result,
+        Err(Error::Io(error)) if error.kind() == io::ErrorKind::NotADirectory
+    ));
+}
+
 #[test]
 fn encrypted_roundtrip_restart_and_idempotence() {
     let (_first_test_dir, mut first) = store("alice", None);
