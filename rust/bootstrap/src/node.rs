@@ -7,6 +7,8 @@ mod identified;
 mod jobs;
 mod open;
 mod refill;
+#[cfg(test)]
+pub(crate) use refill::Round as RefillRound;
 mod replicas;
 mod replies;
 mod report;

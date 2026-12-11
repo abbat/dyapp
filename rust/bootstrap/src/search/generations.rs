@@ -289,7 +289,7 @@ async fn activation_commit_failure_keeps_the_serving_generation_after_reopen() {
 
 #[tokio::test]
 async fn three_disk_aborts_drop_the_index_for_a_refill() {
-    let (_test_dir, base, keys) = filled(5);
+    let (test_dir, base, keys) = filled(5);
     let index = reopen(&base, NEXT).unwrap();
     let budget = RebuildBudget::new(64);
     index.rebuild_with(&budget, u64::MAX, NOW).await;
@@ -301,11 +301,28 @@ async fn three_disk_aborts_drop_the_index_for_a_refill() {
     assert!(index.query(&[], 10, 10_000).unwrap().unwrap().partial);
     drop(index);
 
-    // Refilling outlives a restart and ends once.
-    let index = reopen(&base, NEXT).unwrap();
+    // Refilling outlives a restart and only an answered round can end it.
+    let index = std::sync::Arc::new(reopen(&base, NEXT).unwrap());
     assert!(index.refilling());
-    index.refilled().unwrap();
+    let store = crate::BootstrapStore::new(test_dir.path().to_str().unwrap()).unwrap();
+    let mut service = crate::service::Service::with_clock(
+        store,
+        crate::NodeConfig::default(),
+        crate::clock::Manual::new().clock(),
+    )
+    .unwrap();
+    service.search = Some(std::sync::Arc::clone(&index));
+    let mut round = crate::node::RefillRound::default();
+    round.start(&service);
+    round.drained(&service);
+    assert!(index.refilling());
+
+    round.start(&service);
+    round.answered();
+    round.start(&service);
+    round.drained(&service);
     assert!(!index.query(&[], 10, 10_000).unwrap().unwrap().partial);
+    drop(service);
     drop(index);
     assert!(!reopen(&base, NEXT).unwrap().refilling());
 }
