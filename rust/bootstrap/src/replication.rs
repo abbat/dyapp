@@ -396,9 +396,13 @@ mod tests {
 
     #[test]
     fn test_replication_from_factor() {
-        let rep = Replication::new_with_replication_factor(3).unwrap();
-        assert_eq!(rep.data_shards, 2);
-        assert_eq!(rep.parity_shards, 1);
+        for (factor, expected) in [(1, (1, 0)), (2, (1, 1)), (3, (2, 1)), (4, (3, 1))] {
+            let codec = Replication::new_with_replication_factor(factor).unwrap();
+            assert_eq!((codec.data_shards, codec.parity_shards), expected);
+        }
+        for factor in [0, 5] {
+            assert!(Replication::new_with_replication_factor(factor).is_err());
+        }
     }
 
     #[test]
