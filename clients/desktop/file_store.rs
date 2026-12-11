@@ -8,10 +8,21 @@ const SETTINGS_LIMIT: u64 = 64 * 1024;
 
 /// Bound shell settings before handing them to the JSON decoder.
 pub(crate) fn read_settings(path: &Path) -> io::Result<Vec<u8>> {
+    if !fs::metadata(path)?.is_file() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "Settings path is not a regular file",
+        ));
+    }
+    let file = fs::File::open(path)?;
+    if !file.metadata()?.is_file() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "Settings file is not a regular file",
+        ));
+    }
     let mut bytes = Vec::new();
-    fs::File::open(path)?
-        .take(SETTINGS_LIMIT + 1)
-        .read_to_end(&mut bytes)?;
+    file.take(SETTINGS_LIMIT + 1).read_to_end(&mut bytes)?;
     if bytes.len() as u64 > SETTINGS_LIMIT {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
@@ -76,6 +87,10 @@ mod tests {
     #[test]
     fn shell_settings_reject_a_file_one_byte_over_the_limit() {
         let dir = temp_dir();
+        assert_eq!(
+            read_settings(&dir).unwrap_err().kind(),
+            io::ErrorKind::InvalidData
+        );
         let path = dir.join("settings.json");
         assert_eq!(
             read_settings(&path).unwrap_err().kind(),
