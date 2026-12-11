@@ -1,9 +1,46 @@
-use super::{Body, DeliveryState, Error, MessageKey, Store, VerifiedChatSender};
+use super::{
+    Body, DeliveryState, Error, MessageKey, OutboundMessage, Store, VerifiedChatSender,
+    MAX_CLOCK_SKEW_MS,
+};
+
 use crate::attachment::Attachment;
 use crate::chat::AttachmentMessage;
 use crate::{prepare_put, PreparedEnvelope};
 use dyapp_identity::Identity;
 use rusqlite::params;
+
+#[test]
+fn outbound_text_accepts_the_exact_future_clock_boundary() {
+    let dir = dyapp_test_support::test_dir().unwrap();
+    let owner = Identity::try_generate().unwrap();
+    let author = owner.peer_id();
+    let mut store = Store::open(&dir.path().join("clock-boundary.db"), &owner).unwrap();
+    let tx = store.db.transaction().unwrap();
+    let sender = VerifiedChatSender {
+        group: &[3],
+        author: &author,
+        device: &[4; 32],
+    };
+    let wall_ms = 1_000;
+    let limit = wall_ms + MAX_CLOCK_SKEW_MS;
+    let message_at = |time| {
+        OutboundMessage::new(
+            sender,
+            &Body::Text {
+                id: [5; 16],
+                hlc: Some(time << 16),
+                text: b"outgoing text".to_vec(),
+            },
+        )
+        .unwrap()
+    };
+
+    assert!(message_at(limit).validate_timed_text(&tx, wall_ms).is_ok());
+    assert!(matches!(
+        message_at(limit + 1).validate_timed_text(&tx, wall_ms),
+        Err(Error::ClockSkew(_))
+    ));
+}
 
 fn delivery_state(store: &Store, key: &MessageKey) -> i64 {
     store
