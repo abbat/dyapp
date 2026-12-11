@@ -111,14 +111,8 @@ extension ChatsUITests {
                 "--ui-test-forwarding-evidence",
                 "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
             ]
-            launchPublishedOwner(app)
-        } else {
-            app.launch()
-            createIdentity(app)
-            connectLocalNode(app)
-            publishProfile(app)
-            app.navigationBars.buttons.element(boundBy: 0).tap()
         }
+        launchPublishedOwner(app)
         reveal(app.buttons["chats-open"], in: app, timeout: 30).tap()
 
         replyToTheRequest(app)

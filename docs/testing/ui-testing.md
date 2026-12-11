@@ -2094,6 +2094,8 @@ requests the original, and waits for the viewer to render it. The peer gallery c
 rendering after a manual request on a metered network and automatically on an unmetered network.
 The chat and gallery transition tests start on metered networks, inject an unmetered report
 through the app's network observer, and wait for the original to render on the same screen.
+The chat photo and forwarding tests share the published-owner setup. The fixture publishes
+on the local node, leaving the editor consent flow to the dedicated Profile tests.
 With `--ui-test-chat-peer-likes` the peer likes the app's identity instead and stops, so the test
 can like back from Liked you. With `--ui-test-chat-peer-shares` its confirmation is the link to its own
 profile. `--ui-test-metered-network` and `--ui-test-unmetered-network` replace the
