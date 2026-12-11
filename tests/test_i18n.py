@@ -4,6 +4,7 @@ import csv
 import importlib.util
 import json
 from pathlib import Path
+import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -74,6 +75,22 @@ class I18n(unittest.TestCase):
         errors = CHECK.translation_errors(texts)
         self.assertIn("status.ready", " ".join(errors))
 
+    def test_russian_ui_uses_the_canonical_identity_term(self) -> None:
+        obsolete = re.compile(
+            r"\bличност(?:ь|и|ью|ей|ям|ями|ях)\b", re.IGNORECASE
+        )
+        for path in ("i18n/ru.json", "clients/android/prototype/strings.js"):
+            with self.subTest(path=path):
+                lines = (ROOT / path).read_text(encoding="utf-8").splitlines()
+                hits = [
+                    number
+                    for number, line in enumerate(lines, 1)
+                    if obsolete.search(line)
+                ]
+                self.assertEqual(
+                    hits, [], "Use «идентичность» for a key-backed identity"
+                )
+
     def test_interface_copy_inventory_matches_canonical_bindings(self) -> None:
         directory = ROOT / "i18n"
         messages = json.loads(
@@ -95,7 +112,9 @@ class I18n(unittest.TestCase):
             key = row["key"]
             with self.subTest(key=key):
                 self.assertNotIn(None, row)
-                self.assertTrue(all(value and value.strip() for value in row.values()))
+                self.assertTrue(
+                    all(value and value.strip() for value in row.values())
+                )
                 self.assertIn(row["disposition"], {"compliant", "needs-fix"})
                 self.assertIn(key, messages)
                 platforms = {
