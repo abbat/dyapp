@@ -105,16 +105,16 @@
     if (JSON.stringify(batches) !== '[[256,0],[1,256]]' || !cards[256].querySelector('canvas')) {
       throw new Error('card photos did not finish drawing each batch before fetching the next');
     }
-    const generation = appApi.identityGeneration;
+    const generation = appBindings.identityGeneration;
     try {
       await appApi.showCardPhotos(found, cards, () => {
-        appApi.identityGeneration += 1;
+        appBindings.identityGeneration += 1;
         batches.push('retired');
         return Promise.resolve();
       });
       if (batches.length !== 3) throw new Error('a retired card batch issued more requests');
     } finally {
-      appApi.identityGeneration = generation;
+      appBindings.identityGeneration = generation;
     }
   };
   const checkChatPhotos = async (fixture) => {
