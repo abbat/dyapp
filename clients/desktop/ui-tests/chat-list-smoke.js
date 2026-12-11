@@ -309,6 +309,7 @@
     );
     await checkOverviewFailure(rows, 'receive_mail', 'chats.receiveFailed');
     await checkOverviewFailure(rows, 'liked_you', 'chats.likedLoadFailed');
+    await checkOverviewFailure(rows, 'chat_rows', 'chats.rowsFailed');
     let marked = false;
     await appBindings.openChat(peer, (command) => {
       if (command === 'chat_history')

@@ -92,7 +92,7 @@
   "chats.renameSave": "Save name",
   "chats.requestNotice": "Replying opens the conversation.",
   "chats.requests": "Message requests",
-  "chats.rowsFailed": "Local conversations could not be loaded. Try again.",
+  "chats.rowsFailed": "Could not load saved conversations. Reopen Chats to try again.",
   "chats.saveEdit": "Save edit",
   "chats.send": "Send",
   "chats.sendFailed": "The message was not sent. Your draft remains. Try again.",

@@ -529,7 +529,7 @@
   "desktop.chats.renameFailed": "Could not save the name. Your draft remains. Try again.",
   "desktop.chats.requestNotice": "Replying opens the conversation.",
   "desktop.chats.likedLoadFailed": "Could not load Liked you. Reopen Chats to try again.",
-  "desktop.chats.rowsFailed": "Local conversations could not be loaded. Try again.",
+  "desktop.chats.rowsFailed": "Could not load saved conversations. Reopen Chats to try again.",
   "desktop.chats.saveEdit": "Save edit",
   "desktop.chats.sendFailed": "The message was not sent. Your draft remains. Try again.",
   "desktop.chats.sending": "Sending…",
