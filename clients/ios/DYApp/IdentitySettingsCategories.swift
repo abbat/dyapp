@@ -163,6 +163,7 @@ extension IdentitySettingsView {
             if arguments.contains("--ui-test-persistence-notice")
                 || arguments.contains("--ui-test-device-list-evidence")
                 || arguments.contains("--ui-test-photo-policy-evidence")
+                || arguments.contains("--ui-test-fail-withdraw")
             {
                 content.accessibilityValue(
                     (contentSize ?? size) == .accessibilityMedium ? "accessibility-medium" : "")

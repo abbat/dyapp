@@ -827,6 +827,7 @@ class IosEvidence(unittest.TestCase):
                 "profile-preview",
                 "profile-published",
                 "profile-photos",
+                "profile-withdrawal-refused",
             ),
         )
 

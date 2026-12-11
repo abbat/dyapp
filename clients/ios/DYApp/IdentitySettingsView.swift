@@ -354,6 +354,9 @@ extension IdentitySettingsView {
                 }
             }
             .accessibilityIdentifier("settings-remove-retry")
+            #if os(iOS) && DEBUG && IOS_UI_FIXTURES
+                .modifier(SettingsTextSizeEvidence())
+            #endif
             Button("settings.removeAnyway", role: .destructive) {
                 Task {
                     guard isCurrent(currentOpening) else { return }

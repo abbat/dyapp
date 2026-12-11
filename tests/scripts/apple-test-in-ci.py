@@ -24,6 +24,7 @@ from apple_simulator_bundle import (
     IOS_ALTERED_LINK_TEST,
     IOS_CONVERSATION_TESTS,
     IOS_ISOLATED_TESTS,
+    PROFILE_CAPTURE_STATES,
     install_simulator_app,
     localized_geometry,
     record_simulator_provenance,
@@ -230,7 +231,6 @@ def export_search_hide_evidence(
 def export_profile_evidence(
     attachments: Path, result_bundle: Path
 ) -> dict[str, str]:
-    draft = ("profile-editor", "profile-preview")
     return export_localized_evidence(
         attachments,
         result_bundle,
@@ -239,7 +239,7 @@ def export_profile_evidence(
             "ProfileUITests/testPublishedProfileEvidenceInEnglish()",
             "ProfileUITests/testPublishedProfileEvidenceInRussian()",
         ),
-        (*draft, "profile-published", "profile-photos"),
+        PROFILE_CAPTURE_STATES,
     )
 
 

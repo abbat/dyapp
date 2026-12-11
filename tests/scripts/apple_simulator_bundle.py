@@ -12,6 +12,14 @@ import subprocess
 from apple_test_logs import reboot_simulator, run
 
 
+PROFILE_CAPTURE_STATES = (
+    "profile-editor",
+    "profile-preview",
+    "profile-published",
+    "profile-photos",
+    "profile-withdrawal-refused",
+)
+
 IDENTITY_CAPTURE_STATES = (
     "identity-persistence",
     "identity-setup",

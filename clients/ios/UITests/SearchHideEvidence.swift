@@ -60,6 +60,39 @@ import XCTest
             publish(app)
             captureSignedReadback(app, language: language, textSize: editorTextSize)
             captureProfilePhotos(app, language: language)
+            captureWithdrawalRefusal(app, language: language)
+        }
+
+        private func captureWithdrawalRefusal(_ app: XCUIApplication, language: String) {
+            app.terminate()
+            app.launchArguments += ["--ui-test-fail-withdraw"]
+            app.launch()
+            let peer = app.staticTexts["peer-id"]
+            XCTAssertTrue(peer.waitForExistence(timeout: 30), app.debugDescription)
+            let expectedPeer = peer.label
+            let settings = app.buttons["settings-open"]
+            guard ready(settings) else { return }
+            settings.tap()
+            openAccountIdentities(in: app)
+            let remove = reveal(app.buttons["settings-remove"], in: app, fullyVisible: true)
+            guard ready(remove) else { return }
+            remove.tap()
+            let confirmTitle =
+                language == "ru"
+                ? "\u{423}\u{434}\u{430}\u{43b}\u{438}\u{442}\u{44c} \u{43d}\u{430}\u{432}\u{441}\u{435}\u{433}\u{434}\u{430}"
+                : "Remove permanently"
+            let confirm = app.alerts.buttons[confirmTitle]
+            guard ready(confirm) else { return }
+            confirm.tap()
+            let warning = app.staticTexts["settings-remove-offline"]
+            XCTAssertTrue(warning.waitForExistence(timeout: 30), app.debugDescription)
+            XCTAssertTrue(warning.label.contains(expectedPeer))
+            let retry = app.buttons["settings-remove-retry"]
+            reveal(retry, in: app, fullyVisible: true)
+            guard ready(retry) else { return }
+            attachProfileState(
+                app, name: "profile-withdrawal-refused-\(language)", control: retry,
+                sizeSource: retry)
         }
 
         private func captureSignedReadback(
