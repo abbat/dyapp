@@ -1,6 +1,12 @@
 import XCTest
 
 extension ChatsUITests {
+    func chatMessageText(_ text: String, in app: XCUIApplication) -> XCUIElement {
+        let content = NSPredicate(format: "label == %@ OR value == %@", text, text)
+        return app.descendants(matching: .any).matching(identifier: "msg-text")
+            .matching(content).firstMatch
+    }
+
     func testChatListPreviewAtAccessibilityTextSize() {
         let app = XCUIApplication()
         app.launchArguments = [

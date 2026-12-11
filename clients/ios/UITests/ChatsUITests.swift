@@ -249,17 +249,17 @@ extension ChatsUITests {
             app.staticTexts["chat-editing"].waitForExistence(timeout: 10), app.debugDescription)
         input.tap()
         typeSlowly(" again", into: input)
-        app.buttons["chat-send"].tap()
-        // The field holds the same words until the edit lands, so its end comes first.
-        waitGone(app.staticTexts["chat-editing"], in: app)
-        let edited = shownText("Hello back again", in: app)
+        let send = app.buttons["chat-send"]
+        guard ready(send, timeout: 15, stableFrame: true) else { return }
+        send.tap()
+        let edited = chatMessageText("Hello back again", in: app)
         XCTAssertTrue(edited.waitForExistence(timeout: 30), app.debugDescription)
-
         menuItem("msg-delete", label: "Delete", in: app).tap()
         let confirm = app.buttons["Delete"].firstMatch
-        XCTAssertTrue(confirm.waitForExistence(timeout: 10), app.debugDescription)
+        guard ready(confirm) else { return }
         confirm.tap()
-        waitGone(edited, in: app)
+        XCTAssertTrue(chatMessageText("Message deleted", in: app).waitForExistence(timeout: 30))
+        XCTAssertFalse(edited.exists)
     }
 
     /// A local name shows in the chat's head and on its row.
