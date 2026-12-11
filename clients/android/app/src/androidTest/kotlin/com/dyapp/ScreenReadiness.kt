@@ -1,14 +1,17 @@
 package com.dyapp
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import kotlinx.coroutines.flow.StateFlow
 
 /** Drive Compose effects while observing the real session; blocking first() can starve its dispatcher. */
@@ -62,9 +65,14 @@ internal fun ComposeTestRule.openSettingsPane(vararg tags: String) {
     // Entering the tab can restore its detail route after Activity recreation.
     awaitNode(hasTestTag("settings-root") or hasTestTag("settings-back"))
     settingsRoot()
-    tags.forEach {
-        awaitNode(hasTestTag("open-" + it)).performScrollTo().performClick()
-        awaitNode(hasTestTag(it))
+    tags.forEach { destination ->
+        awaitNode(hasTestTag("open-" + destination) and isEnabled())
+            .performSemanticsAction(SemanticsActions.OnClick)
+        try {
+            awaitNode(hasTestTag(destination))
+        } catch (failure: ComposeTimeoutException) {
+            throw AssertionError("Settings did not open $destination", failure)
+        }
     }
 }
 
