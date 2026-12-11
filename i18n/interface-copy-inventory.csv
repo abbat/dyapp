@@ -190,6 +190,7 @@ desktop.chats.renameFailed,desktop,Contact name editor,Retry saving the retained
 desktop.chats.rowsFailed,desktop,Chats,Reopen Chats to load saved conversations,compliant
 desktop.chats.sendFailed,desktop,Chat composer,Retry sending the retained draft,compliant
 desktop.chats.shareFailed,desktop,Share profile destination picker,Try sharing the profile again,compliant
+desktop.favorites.blocked,desktop,Profile page,Unblock the person in Settings before saving,compliant
 desktop.favorites.changeFailed,desktop,Profile page,Retry the saved-profile change,compliant
 desktop.favorites.empty,desktop,Saved profiles,Save a profile from its page,compliant
 desktop.favorites.listFailed,desktop,Saved profiles,Refresh saved profiles,compliant
@@ -311,6 +312,7 @@ shared.chat.editFailed,android ios,Chat message,Try editing the message again,co
 shared.chat.loadFailed,android ios,Chat opening,Go back and reopen the conversation,compliant
 shared.chat.muteFailed,android ios,Chat menu,Retry changing notifications from the menu,compliant
 shared.chat.sendFailed,android ios,Chat composer,Check the connection and try sending again,compliant
+shared.chat.tooLong,android ios desktop,Chat composer and Desktop editor,Shorten the message to the 64 KiB limit,compliant
 shared.chats.blockedPending,android ios,Blocked people,Connect to the network and retry token revocation in Settings,compliant
 shared.chats.empty,android ios desktop,Chats,Find a profile in Search and start a conversation,compliant
 shared.chats.likedMissing,android ios,Liked you,Close and reopen the list,compliant
