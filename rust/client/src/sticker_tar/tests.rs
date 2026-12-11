@@ -47,10 +47,15 @@ fn root_file_bytes_are_borrowed_and_pax_is_skipped() {
     let parsed = read(&file).unwrap();
     assert_eq!(parsed["cat.webp"], b"test");
     assert_eq!(parsed["cat.webp"].as_ptr(), file[BLOCK..].as_ptr());
-    let mut pax = archive("PaxHeaders/cat.webp", b'x', b"ignored");
-    pax.truncate(pax.len() - 2 * BLOCK);
-    pax.extend_from_slice(&file);
-    assert_eq!(read(&pax).unwrap()["cat.webp"], b"test");
+    for kind in [b'x', b'g'] {
+        let metadata = vec![b' '; MAX_MANIFEST];
+        let mut pax = archive("PaxHeaders/cat.webp", kind, &metadata);
+        pax.truncate(pax.len() - 2 * BLOCK);
+        pax.extend_from_slice(&file);
+        let parsed = read(&pax).unwrap();
+        assert_eq!(parsed.len(), 1);
+        assert_eq!(parsed["cat.webp"], b"test");
+    }
 }
 
 #[test]
