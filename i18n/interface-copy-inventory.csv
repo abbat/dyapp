@@ -182,6 +182,7 @@ desktop.chats.clearFailed,desktop,Clear chat confirmation,Reopen the chat and ch
 desktop.chats.deleteFailed,desktop,Delete message confirmation,Retry deleting the message,compliant
 desktop.chats.editFailed,desktop,Chat editor,Retry saving the edit in the field,compliant
 desktop.chats.failed,desktop,Chat opening,Try opening the conversation again,compliant
+desktop.chats.firstNotice,desktop,Chat composer,Wait for a reply or a match to send again,compliant
 desktop.chats.forwardFailed,desktop,Forward destination picker,Retry forwarding the message,compliant
 desktop.chats.forwardNoTargets,desktop,Destination picker,Retry if a chat is open or start a chat first,compliant
 desktop.chats.likedLoadFailed,desktop,Liked you,Reopen Chats,compliant
@@ -238,6 +239,7 @@ desktop.network.wrong,desktop,Network wizard and settings,Correct the marked row
 desktop.node.error,desktop,Node settings,Check network settings and try again,compliant
 desktop.node.invalidLimits,desktop,Node settings,Enter whole numbers within the shown limits,compliant
 desktop.node.noNetwork,desktop,Node settings,Connect to a network to start the node,compliant
+desktop.node.off,desktop,Node settings,Enable the node in its settings,compliant
 desktop.notes.invalid,desktop,Private note,Enter valid plain text within the limit,compliant
 desktop.notes.loadFailed,desktop,Private note,Retry loading note,compliant
 desktop.notes.saveFailed,desktop,Private note,Save note or Clear saved note,compliant
@@ -269,6 +271,7 @@ desktop.search.partialError,desktop,Search results,Search again later,compliant
 desktop.searchRecovery.failure.linkPending,desktop,Restore search hiding,Complete linked-device setup first,compliant
 desktop.searchRecovery.failure.reviewRequired,desktop,Restore search hiding,Review the draft before publishing or hiding again,compliant
 desktop.searchRecovery.none,desktop,Restore search hiding,No pending request to recover,compliant
+desktop.searchRecovery.pending,desktop,Restore search hiding,Retry delivery without assuming search removal,compliant
 desktop.settings.blocked.pending,desktop,Blocked people,Retry token revocation when connected,compliant
 desktop.settings.collection.empty,ios desktop,Local collection,Try a different search,compliant
 desktop.settings.collection.failed,desktop,Local collection,Refresh the list,compliant
@@ -276,6 +279,7 @@ desktop.status.recovery,desktop,Identity recovery,Follow the recovery controls b
 desktop.statusbar.noMessages,desktop,Status bar,Unavailable message count indicator,compliant
 desktop.statusbar.noTraffic,desktop,Status bar,Connect to a network before expecting traffic metrics,compliant
 desktop.stickerImage.failed,ios desktop,Sticker in chat,Retry loading the sticker when connected,compliant
+desktop.stickerImage.tap,desktop,Sticker in chat,Load the sticker manually,compliant
 desktop.stickerImage.unavailable,ios desktop,Sticker in chat,Read the emoji and pack name,compliant
 desktop.stickerPicker.empty,desktop,Sticker picker,Import a TAR pack in Manage packs,compliant
 desktop.stickerPicker.error,desktop,Sticker picker,Retry or check the pack in Manage packs,compliant
@@ -332,6 +336,7 @@ desktop.view.safety.scan.tooLarge,desktop,Contact comparison,Choose an image wit
 desktop.view.safety.scan.unreadable,desktop,Contact comparison,Choose another image or compare numbers manually,compliant
 desktop.view.safety.scan.unsupported,desktop,Contact comparison,Choose a PNG or JPEG,compliant
 desktop.views.empty,desktop,Received profile views,Wait for someone to share a view,compliant
+shared.app.locked,android ios,App lock,Unlock with the configured method,compliant
 shared.chat.blockFailed,android ios,Chat or message request,Retry blocking the person,compliant
 shared.chat.clearFailed,android ios,Chat menu,Retry clearing the chat from the menu,compliant
 shared.chat.closedNotice,android ios desktop,Closed conversation,A new match reopens the chat,compliant

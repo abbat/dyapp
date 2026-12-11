@@ -163,8 +163,13 @@ class I18n(unittest.TestCase):
         # Runtime states whose keys and wording do not match the patterns.
         candidates = {
             "android.sticker.pack.new",
+            "desktop.chats.firstNotice",
+            "desktop.node.off",
             "desktop.revoked.text",
             "desktop.revoked.title",
+            "desktop.searchRecovery.pending",
+            "desktop.stickerImage.tap",
+            "shared.app.locked",
             "shared.linkReview.unpublished",
         }
         for key, message in messages.items():
