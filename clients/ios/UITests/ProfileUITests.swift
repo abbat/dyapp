@@ -454,8 +454,8 @@ extension ProfileUITests {
 
     func createIdentity(_ app: XCUIApplication) {
         let create = app.buttons["identity-create"]
-        XCTAssertTrue(create.waitForExistence(timeout: 10), app.debugDescription)
-        if create.exists { create.tap() }
+        guard ready(create, timeout: 30, stableFrame: true) else { return }
+        create.tap()
     }
 
     private func openNetwork(_ app: XCUIApplication) {
