@@ -131,10 +131,10 @@
     <string name="devices_key">"Device key"</string>
     <string name="devices_other">"Other device"</string>
     <string name="devices_read_empty">"The verified profile lists no devices. Choose Refresh list to check again. An empty list cannot confirm an earlier disconnect request."</string>
-    <string name="devices_read_error">"Could not read the saved device list. Return or try Refresh."</string>
+    <string name="devices_read_error">"Could not read the device list. Choose Refresh list to check again."</string>
     <string name="devices_read_no_profile">"Couldn’t find your profile on the network. Any saved devices are still shown. Choose Refresh list to check again. This result cannot confirm a disconnect."</string>
     <string name="devices_read_saved">"Saved device list. This view does not confirm the current network state."</string>
-    <string name="devices_read_unavailable">"Could not read a verified network profile. The saved device list remains visible. Refresh to retry."</string>
+    <string name="devices_read_unavailable">"Could not read a verified network profile. Any saved devices are still shown. Choose Refresh list to check again."</string>
     <string name="devices_read_verified">"Showing the device list from a verified network profile."</string>
     <string name="devices_read_verified_saved">"The saved device list is shown; the verified reply did not provide a newer version."</string>
     <string name="devices_retry">"Retry"</string>

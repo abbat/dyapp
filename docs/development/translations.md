@@ -76,7 +76,8 @@ When Desktop cannot load Liked you, name that list and point to reopening Chats.
 Name the affected collection. A failed save or removal refers to saved profiles. A failed opening
 from Desktop’s received views offers reopening that profile from its row.
 Android’s blocked-people list shows the localized revocation result and keeps raw revocation details
-behind the Details button. On Apple, an unverified device list points to Refresh devices. A
+behind the Details button. Android device-list read errors point to Refresh list. On Apple, an
+unverified device list points to Refresh devices. A
 failed disconnect request retains its own warning about changes that may already have taken effect.
 After a verified read, an empty Apple device list offers Refresh devices. The rows can come from
 saved data when the network returns an older profile.
