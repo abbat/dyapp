@@ -356,3 +356,21 @@ impl SearchIndex {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{file_len, sibling};
+
+    #[test]
+    fn generation_space_accounts_for_existing_files_and_an_absent_wal() {
+        let dir = dyapp_test_support::test_dir().unwrap();
+        let db = dir.path().join("profiles-idx.db");
+        let wal = sibling(&db, "-wal");
+        std::fs::write(&db, b"generation").unwrap();
+        assert_eq!(file_len(&db), 10);
+        assert_eq!(file_len(&wal), 0);
+
+        std::fs::write(&wal, b"pending rows").unwrap();
+        assert_eq!(file_len(&wal), 12);
+    }
+}
