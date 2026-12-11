@@ -245,8 +245,8 @@ tauri,clients/desktop/main.rs#stickers::import_sticker_pack,test,clients/desktop
 tauri,clients/desktop/main.rs#stickers::picker::recents::recent_sticker_page,test,rust/client/src/sticker_picker/recents/tests.rs#filtering_preserves_cursor_offsets_over_original_records
 tauri,clients/desktop/main.rs#stickers::picker::saved_sticker_page,test,clients/desktop/stickers/picker/tests.rs#picker_pages_are_bounded_and_contain_only_labels_and_resized_pixels
 tauri,clients/desktop/main.rs#stickers::remove_saved_sticker_pack,test,clients/desktop/stickers.rs#invalid_import_does_not_create_local_state_and_owner_is_checked;rust/client/src/store/sticker_packs/tests.rs#explicit_removal_recovers_quota_and_is_identity_local
-tauri,clients/desktop/main.rs#stickers::requests::actions::change_sticker_pack_request,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#stickers::requests::chat_sticker_pack_status,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#stickers::requests::actions::change_sticker_pack_request,test,clients/desktop/stickers/requests/actions/tests.rs#unknown_blocked_and_own_peer_actions_cannot_create_intent_or_mls
+tauri,clients/desktop/main.rs#stickers::requests::chat_sticker_pack_status,test,clients/desktop/stickers/requests/tests.rs#local_status_exposes_only_typed_retry_metadata_and_generation;rust/client/src/sticker_requests/tests.rs#saved_pack_without_clicked_hash_never_reconciles_unrelated_intent
 tauri,clients/desktop/main.rs#stickers::saved_sticker_packs,test,clients/desktop/stickers.rs#invalid_import_does_not_create_local_state_and_owner_is_checked;rust/client/src/store/sticker_packs/tests.rs#collection_pages_are_ordered_bounded_and_keep_unreadable_entries
 tauri,clients/desktop/main.rs#stickers::send::send_saved_sticker,test,clients/desktop/stickers/send/tests.rs#invalid_saved_entry_or_closed_chat_never_opens_mls_or_stages_a_message
 tauri,clients/desktop/main.rs#storage_options,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
