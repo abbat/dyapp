@@ -5750,13 +5750,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No profile fields are selected for publication."
+            "value": "There are no public profile details to show here."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Для публикации не выбрано ни одного поля профиля."
+            "value": "Здесь нет публичных сведений профиля."
           }
         }
       }

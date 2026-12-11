@@ -420,7 +420,7 @@
   "apple.profile.emptyDraftPreview": "This draft has no public details. Go back to edit and save your profile.",
   "apple.profile.hiddenNotice": "Your profile is hidden. Publish the saved draft to show it again.",
   "apple.profile.loading": "Loading profile draft…",
-  "apple.profile.noPublicFields": "No profile fields are selected for publication.",
+  "apple.profile.noPublicFields": "There are no public profile details to show here.",
   "apple.profile.noSavedDraft": "Save a draft to preview it.",
   "apple.profile.preview": "Preview public profile",
   "apple.profile.preview.title": "Profile preview",

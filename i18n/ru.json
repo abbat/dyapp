@@ -420,7 +420,7 @@
   "apple.profile.emptyDraftPreview": "В черновике нет сведений для публикации. Вернитесь в редактор, заполните и сохраните профиль.",
   "apple.profile.hiddenNotice": "Профиль скрыт. Опубликуйте сохранённый черновик, чтобы снова его показать.",
   "apple.profile.loading": "Загрузка черновика профиля…",
-  "apple.profile.noPublicFields": "Для публикации не выбрано ни одного поля профиля.",
+  "apple.profile.noPublicFields": "Здесь нет публичных сведений профиля.",
   "apple.profile.noSavedDraft": "Сохраните черновик для предпросмотра.",
   "apple.profile.preview": "Предпросмотр публичного профиля",
   "apple.profile.preview.title": "Предпросмотр профиля",
