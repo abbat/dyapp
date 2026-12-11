@@ -1,0 +1,30 @@
+key,client,screen,recovery_action,disposition
+android.network.activation.failed,android,Network wizard,Retry connection,compliant
+android.network.activation.failed.settings,android,Network settings,Check and connect,compliant
+android.network.check.failed,android,Network wizard,Retry connection,compliant
+android.network.check.failed.settings,android,Network settings,Check and connect,compliant
+android.network.empty,android,Network wizard and settings,Add at least one node address,compliant
+android.network.invalid.address,android,Network wizard and settings,Correct marked rows and submit again,needs-fix
+android.network.invalid.name,android,Network wizard and settings,Correct network name and submit again,needs-fix
+android.network.read.failed,android,Network wizard and settings,Reopen network settings,compliant
+android.network.save.failed,android,Network wizard,Save draft,compliant
+android.network.unreachable,android,Network wizard,Retry connection,compliant
+android.network.unreachable.settings,android,Network settings,Check and connect,compliant
+android.network.wrong,android,Network wizard and settings,Correct addresses and submit again,needs-fix
+android.settings.network.none,android,Network settings,Enter a node address and select Check and connect,compliant
+apple.network.activateFailed,ios,Network draft,Continue,compliant
+apple.network.activeReadFailed,ios,Network settings,Retry,compliant
+apple.network.checkFailed,ios,Network draft,Retry connection,compliant
+apple.network.readFailed,ios,Network draft,Repair the saved file before editing,compliant
+apple.network.saveFailed,ios,Network draft,Save draft,compliant
+apple.network.unreachable,ios,Network draft,Retry connection,compliant
+desktop.network.empty,desktop,Network wizard and settings,Add at least one node address,compliant
+desktop.network.error,desktop,Network wizard and settings,Follow the outcome-specific status and optional details,compliant
+desktop.network.failed,desktop,Network wizard and settings,Check and connect,compliant
+desktop.network.idle,desktop,Network wizard and settings,Enter a node address and check the connection,compliant
+desktop.network.invalidAddress,desktop,Network wizard and settings,Correct marked rows and select Check and connect,compliant
+desktop.network.invalidNetwork,desktop,Network wizard and settings,Correct network name and select Check and connect,compliant
+desktop.network.readFailed,desktop,Network wizard and settings,Reopen Network,compliant
+desktop.network.saveFailed,desktop,Network wizard and settings,Edit a field to retry saving,compliant
+desktop.network.unreachable,desktop,Network wizard and settings,Check and connect,compliant
+desktop.network.wrong,desktop,Network wizard and settings,Correct the marked row and select Check and connect,compliant
