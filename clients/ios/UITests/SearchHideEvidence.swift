@@ -33,6 +33,10 @@ import XCTest
             month.tap()
             month.typeText("5\n")
             waitForProfileKeyboardDismissal(app)
+            let monthLabel = app.staticTexts["profile-birth-month-label"]
+            reveal(monthLabel, in: app, fullyVisible: true, readOnly: true)
+            XCTAssertTrue(monthLabel.exists)
+            XCTAssertEqual(month.value as? String, "5")
             guard saveDraftBeforePublication(app) else { return }
             let save = reveal(app.buttons["profile-save"], in: app, fullyVisible: true)
             guard ready(save, stableFrame: true) else { return }

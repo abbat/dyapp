@@ -70,7 +70,7 @@ struct ProfileDraftView: View {
     @State private var placeText = ""
     @State private var birthYear = ""
     @State private var birthMonth = ""
-    @FocusState private var birthMonthFocused: Bool
+    @FocusState private var focusedBirthField: String?
     @State private var birthDay = ""
     @State private var savedBirthYear = ""
     @State private var savedBirthMonth = ""
@@ -135,17 +135,9 @@ struct ProfileDraftView: View {
                     get: { values[ProfileDraft.placeKey] },
                     set: { values[ProfileDraft.placeKey] = $0 }
                 ), text: $placeText, disabled: isLoading || readFailed || isSaving || isSolving)
-            TextField("profile.birthYear", text: $birthYear)
-                .disabled(isLoading || readFailed || isSaving || isSolving)
-                .accessibilityIdentifier("profile-birth-year")
-            TextField("profile.birthMonth", text: $birthMonth)
-                .disabled(isLoading || readFailed || isSaving || isSolving)
-                .focused($birthMonthFocused)
-                .onSubmit { birthMonthFocused = false }
-                .accessibilityIdentifier("profile-birth-month")
-            TextField("profile.birthDay", text: $birthDay)
-                .disabled(isLoading || readFailed || isSaving || isSolving)
-                .accessibilityIdentifier("profile-birth-day")
+            birthField("profile.birthYear", id: "profile-birth-year", value: $birthYear)
+            birthField("profile.birthMonth", id: "profile-birth-month", value: $birthMonth)
+            birthField("profile.birthDay", id: "profile-birth-day", value: $birthDay)
             Button("profile.save") { Task { await save() } }
                 .disabled(isLoading || readFailed || isSaving || isSolving)
                 .accessibilityIdentifier("profile-save")
@@ -218,6 +210,20 @@ struct ProfileDraftView: View {
 }
 
 extension ProfileDraftView {
+    private func birthField(
+        _ title: LocalizedStringKey, id: String, value: Binding<String>
+    ) -> some View {
+        VStack(alignment: .leading) {
+            Text(title).font(.caption).accessibilityIdentifier(id + "-label")
+            TextField(title, text: value, prompt: Text(verbatim: ""))
+                .focused($focusedBirthField, equals: id)
+                .onSubmit { focusedBirthField = nil }
+                .accessibilityLabel(Text(title))
+                .accessibilityIdentifier(id)
+        }
+        .disabled(isLoading || readFailed || isSaving || isSolving)
+    }
+
     @MainActor
     private func resetFields() {
         isLoading = true

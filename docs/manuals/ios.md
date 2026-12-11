@@ -145,6 +145,7 @@ expire it, and another device can keep it published. The warning stays until you
 Legacy identities cannot be removed here. In the picker, select a surviving Peer ID or create
 another identity explicitly; an unreadable or deleting entry cannot be selected.
 
+The birth year, month and day fields keep their labels visible after you enter a value.
 The profile editor accepts one public interest per line. The shared core normalizes tags on save.
 Search offers an interest filter when the network supports it.
 
