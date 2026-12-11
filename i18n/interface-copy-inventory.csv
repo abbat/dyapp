@@ -11,6 +11,7 @@ android.collection.identities.failed,android,Identities on this device,Refresh l
 android.collection.page.failed,android,Local collection,Go back and reopen the collection,compliant
 android.devices.read.empty,android,Devices,Refresh list to check again,compliant
 android.devices.read.error,android,Devices,Refresh list,compliant
+android.devices.read.no.profile,android,Devices,Refresh list while retaining saved rows,compliant
 android.devices.read.unavailable,android,Devices,Refresh list while retaining saved rows,compliant
 android.favorites.change.failed,android ios,Profile page,Retry the saved-profile change,compliant
 android.favorites.empty,android ios,Saved profiles,Save a profile from its page,compliant
@@ -22,6 +23,7 @@ android.link.receive.error,android,Receive a profile,Check the current result be
 android.link.receive.expired,android,Receive a profile,Close the result before creating another code,compliant
 android.link.receive.invalidated,android,Receive a profile,Review the current profiles before starting again,compliant
 android.link.review.preview.error,android,Compare stored profiles,Check the selected values and try the preview again,compliant
+android.link.review.uncertain,android,Compare stored profiles,Load a fresh comparison before continuing,compliant
 android.link.setup.error,android,Device setup,Check the current device list before trying again,compliant
 android.lock.enable.biometric.failed,android,App lock setup,Use device biometrics,compliant
 android.lock.enroll.failed,android,App lock setup,Enter and confirm the PIN again and select Set PIN,compliant
@@ -68,10 +70,21 @@ android.remove.read.failed,android,Identity removal,Close the dialog and retry,c
 android.search.interest.invalid,android ios,Search filters,Enter one complete tag within the limit,compliant
 android.settings.network.none,android,Network settings,Enter a node address and select Check and connect,compliant
 android.status.recovery,android,Identity recovery,Follow the recovery controls below the heading,compliant
+android.sticker.image.failed,android,Sticker in chat,Retry loading the image,compliant
+android.sticker.image.unavailable,android,Sticker in chat,Read the emoji and pack name,compliant
 android.sticker.manager.action.failed,android,Saved sticker packs,Refresh from first page and check the list,compliant
 android.sticker.manager.empty,android,Saved sticker packs,Import a TAR pack or choose another page,compliant
+android.sticker.manager.read.failed,android,Saved sticker packs,Refresh before changing packs,compliant
+android.sticker.manager.unreadable,android,Saved sticker packs,Identify the unreadable pack,compliant
+android.sticker.pack.action.failed,android,Sticker request,Check the current status,compliant
+android.sticker.pack.fetch,android ios,Sticker request,Retry or check the current status,compliant
+android.sticker.pack.invalid,android ios,Sticker request,Retry or request a fresh copy,compliant
+android.sticker.pack.missing,android ios,Sticker request,Check saved packs,compliant
 android.sticker.pack.read.failed,android,Sticker request,Refresh status,compliant
+android.sticker.pack.storage,android,Sticker request,Manage packs or refresh before retrying,compliant
 android.sticker.picker.empty,android,Sticker picker,Import a pack or choose another page,compliant
+android.sticker.picker.no.packs,android,Sticker picker,Import a pack in Manage packs,compliant
+android.sticker.picker.read.failed,android,Sticker picker,Refresh the page,compliant
 android.sticker.picker.send.failed,android,Sticker picker,Choose the sticker again,compliant
 android.storage.error,android,Startup,Restart the app,compliant
 android.update.metadata.failed,android,About and update status,Reopen the page,compliant
@@ -79,6 +92,7 @@ android.update.notice.failed,android,Update notice,Select Later again,compliant
 android.update.notice.permission.failed,android,Update notifications,Retry reading or managing notification settings,compliant
 android.update.open.failed,android,Update notice,Try opening the release page again or choose Later,compliant
 android.update.time.unavailable,android,About,Date unavailable,compliant
+android.view.like.state.unavailable,android,Profile page,Reopen the profile,compliant
 apple.cache.refreshFailed,ios,Photos settings,Refresh cache state,compliant
 apple.chats.likedLoadFailed,ios,Liked you,Close and reopen the section,compliant
 apple.devices.approval.prepareFailed,ios,Link a new device,Continue to prepare confirmation again,compliant
@@ -93,6 +107,8 @@ apple.link.receive.resultFailed,ios,Receive a profile,Check the current account 
 apple.link.receive.reviewFailed,ios,Receive a profile,Review stored profiles,compliant
 apple.link.receive.startFailed,ios,Receive a profile,Create link code,compliant
 apple.linkReview.previewFailed,ios,Compare stored profiles,Check the selections and preview again,compliant
+apple.linkReview.resumeFailed,ios,Device setup,Check the device list before trying again,compliant
+apple.linkReview.saveFailed,ios,Compare stored profiles,Review choices before saving again,compliant
 apple.lock.recovery.unavailable,ios,App lock,Turn on the device passcode in Settings,compliant
 apple.network.activateFailed,ios,Network draft,Continue,compliant
 apple.network.activeReadFailed,ios,Network settings,Retry,compliant
@@ -111,9 +127,13 @@ apple.profile.emptyDraftPreview,ios,Public profile draft preview,Go back and edi
 apple.safety.camera.unavailable,ios,Contact comparison and device linking,Check camera access in Settings or choose a photo,compliant
 apple.safety.scan.failed,ios,Contact comparison,Choose another image or compare numbers manually,compliant
 apple.settings.actionFailed,ios,Identities on this device,Check device storage and retry,compliant
+apple.settings.damaged,ios,Identities on this device,Read the saved identity status,compliant
 apple.settings.readFailed,ios,Identity picker and settings,Check device storage and retry reading the list,compliant
 apple.settings.removeReviewFailed,ios,Identity removal,Retry the checks before removal,compliant
 apple.settings.unavailable,ios,Identities on this device,Check device storage and reload the list,compliant
+apple.sticker.manager.unconfirmed,ios,Saved sticker packs,Retry loading the list,compliant
+apple.sticker.pack.storage,ios,Sticker request,Check saved packs in the picker,compliant
+apple.sticker.pack.unknown,ios,Sticker request,Check saved packs in the picker,compliant
 apple.sticker.picker.pageFailed,ios,Sticker picker,Retry,compliant
 desktop.chats.blockFailed,desktop,Chat or message request,Retry blocking the person,compliant
 desktop.chats.clearFailed,desktop,Clear chat confirmation,Reopen the chat and check its history before retrying,compliant
@@ -130,6 +150,7 @@ desktop.chats.photoExpired,desktop,Chat photo,No download action for an expired 
 desktop.chats.photoFailed,desktop,Chat photo,Download original,compliant
 desktop.chats.photoGone,desktop,Chat photo,Use another copy if available,compliant
 desktop.chats.photoTooLarge,desktop,Chat composer,Choose a smaller photo,compliant
+desktop.chats.photoUnsupported,desktop,Chat composer,Choose JPEG or PNG,compliant
 desktop.chats.profileFailed,desktop,Shared profile card,Try opening the profile again,compliant
 desktop.chats.receiveFailed,desktop,Chats,Reopen Chats to check for new messages,compliant
 desktop.chats.renameFailed,desktop,Contact name editor,Retry saving the retained draft,compliant
@@ -143,6 +164,10 @@ desktop.favorites.loadFailed,desktop,Profile page,Retry saved status,compliant
 desktop.favorites.openFailed,desktop,Saved profiles,Retry the row or remove the saved profile,compliant
 desktop.identity.persistence.notice,desktop,Identity selection,Restart the app and check that the identity opens,compliant
 desktop.link.expired,desktop,Link a device,Show a new code,compliant
+desktop.linkReview.failed,desktop,Compare stored profiles,Go back and reopen the comparison,compliant
+desktop.linkReview.invalidProfile,desktop,Compare stored profiles,Review the values before saving,compliant
+desktop.linkReview.invalidSelection,desktop,Compare stored profiles,Review choices and reload the comparison if needed,compliant
+desktop.linkReview.uncertain,desktop,Compare stored profiles,Load a fresh comparison before continuing,compliant
 desktop.network.empty,desktop,Network wizard and settings,Add at least one node address,compliant
 desktop.network.error,desktop,Network wizard and settings,Follow the outcome-specific status and optional details,compliant
 desktop.network.failed,desktop,Network wizard and settings,Check and connect,compliant
@@ -154,27 +179,57 @@ desktop.network.row.invalidPeerId,desktop,Network address row,Correct the Peer I
 desktop.network.saveFailed,desktop,Network wizard and settings,Edit a field to retry saving,compliant
 desktop.network.unreachable,desktop,Network wizard and settings,Check and connect,compliant
 desktop.network.wrong,desktop,Network wizard and settings,Correct the marked row and select Check and connect,compliant
+desktop.node.error,desktop,Node settings,Check network settings and try again,compliant
+desktop.node.invalidLimits,desktop,Node settings,Enter whole numbers within the shown limits,compliant
 desktop.notes.invalid,desktop,Private note,Enter valid plain text within the limit,compliant
 desktop.notes.loadFailed,desktop,Private note,Retry loading note,compliant
 desktop.notes.saveFailed,desktop,Private note,Save note or Clear saved note,compliant
 desktop.photos.cache.failed,desktop,Photos settings,Refresh cache usage,compliant
 desktop.photos.cache.invalid,desktop,Photos settings,Enter a budget within the shown range,compliant
+desktop.profile.empty,desktop,Public profile draft preview,Cancel and edit the draft,compliant
+desktop.profile.failed,desktop,Public profile draft,Retry saving the retained entries,compliant
+desktop.profile.interestsInvalid,ios desktop,Public profile draft,Correct the interests within the shown limits,compliant
 desktop.profile.publishFailed,desktop,Public profile draft,Retry publishing the retained draft,compliant
+desktop.profile.scaleInvalid,desktop,Public profile draft,Choose values or select Not published,compliant
 desktop.recovery.deleting,desktop,Identity recovery,Retry or use the removal action if offered,compliant
 desktop.recovery.incomplete,desktop,Identity recovery,Retry or use the removal action if offered,compliant
 desktop.recovery.missing,desktop,Identity recovery,Restore the key in the selected storage and retry,compliant
 desktop.recovery.unavailable,desktop,Identity recovery,Unlock storage and check the key file before retrying,compliant
 desktop.remove.readFailed,desktop,Identity removal,Close the dialog and retry,compliant
 desktop.search.empty,desktop,Search results,Change a filter and search again,compliant
+desktop.search.error,desktop,Search results,Run the search again,compliant
+desktop.search.failed,desktop,Search results,Run the search again,compliant
+desktop.search.interestInvalid,desktop,Search filters,Enter one interest within the shown limits,compliant
 desktop.search.partial,desktop,Search results,Read the specific failure details,compliant
 desktop.search.partialError,desktop,Search results,Search again later,compliant
+desktop.searchRecovery.failure.linkPending,desktop,Restore search hiding,Complete linked-device setup first,compliant
+desktop.searchRecovery.failure.reviewRequired,desktop,Restore search hiding,Review the draft before publishing or hiding again,compliant
 desktop.settings.collection.empty,ios desktop,Local collection,Try a different search,compliant
 desktop.settings.collection.failed,desktop,Local collection,Refresh the list,compliant
 desktop.status.recovery,desktop,Identity recovery,Follow the recovery controls below the heading,compliant
+desktop.stickerImage.failed,ios desktop,Sticker in chat,Retry loading the sticker when connected,compliant
+desktop.stickerImage.unavailable,ios desktop,Sticker in chat,Read the emoji and pack name,compliant
 desktop.stickerPicker.empty,desktop,Sticker picker,Import a TAR pack in Manage packs,compliant
+desktop.stickerPicker.error,desktop,Sticker picker,Retry or check the pack in Manage packs,compliant
+desktop.stickerPicker.sendError,desktop,Sticker picker,Retry or check the connection,compliant
+desktop.stickerRequest.actionFailed,desktop,Sticker request,Check the current status before another action,compliant
+desktop.stickerRequest.fetch,desktop,Sticker request,Wait for automatic retry or select Retry,compliant
+desktop.stickerRequest.invalid,desktop,Sticker request,Retry or request a fresh copy,compliant
+desktop.stickerRequest.readFailed,desktop,Sticker request,Refresh before choosing an action,compliant
 desktop.stickerRequest.stickerMissing,desktop,Sticker request,No action can add this sticker from this message,compliant
+desktop.stickerRequest.storage,desktop,Sticker request,Check Manage packs and retry,compliant
 desktop.stickers.empty,desktop,Saved sticker packs,Import a TAR file,compliant
+desktop.stickers.error,desktop,Saved sticker packs,Refresh the collection,compliant
 desktop.stickers.importFailed,desktop,Saved sticker packs,Open Details and correct the TAR file before retrying,compliant
+desktop.stickers.removeError,desktop,Saved sticker packs,Refresh before repeating removal,compliant
+desktop.stickers.unreadable,ios desktop,Saved sticker packs,Identify the unreadable pack,compliant
+desktop.stickers.unreadableHint,desktop,Saved sticker packs,Refresh the collection,compliant
+desktop.storage.error,desktop,Identity storage,Check selected storage before trying again,compliant
+desktop.storage.system.unavailable,desktop,Identity storage,Choose file storage or restart the Windows session,compliant
+desktop.tray.unavailable,desktop,Desktop system tray,Use the main window,compliant
+desktop.usage.unavailable,desktop,Usage display,Unavailable metric indicator,compliant
+desktop.view.like.failed,desktop,Profile page,Check the connection and retry the like,compliant
+desktop.view.pass.failed,desktop,Profile page,Check the profile state before trying again,compliant
 desktop.view.safety.camera.denied,desktop,Contact comparison,Scan a PNG or JPEG,compliant
 desktop.view.safety.camera.failed,desktop,Contact comparison,Scan an image,compliant
 desktop.view.safety.camera.unavailable,desktop,Contact comparison,Scan a PNG or JPEG,compliant
@@ -212,6 +267,7 @@ shared.network.row.invalidAddress,android desktop,Network address row,Enter a ho
 shared.notice.failed,android ios,Notifications settings,Reopen Notifications,compliant
 shared.owner.code.expired,android ios desktop,Link a new device,Show a fresh code on the receiving device,compliant
 shared.profile.aboutInvalid,android ios desktop,Public profile draft,Correct About using the shown length and character limits,compliant
+shared.profile.eligibilityFailed,android ios,Public profile draft,Reopen the draft and retry,compliant
 shared.profile.heightInvalid,android ios desktop,Public profile draft,Enter a height from 50 to 272 cm or leave it empty,compliant
 shared.profile.invalidBirthDate,ios desktop,Public profile draft,Correct the birth date,compliant
 shared.profile.nameInvalid,android ios desktop,Public profile draft,Correct the public name within the shown limits,compliant
@@ -233,16 +289,31 @@ shared.profile.saveFailed,android ios,Public profile draft,Save the retained edi
 shared.profile.seeking.invalid,android ios,Public profile draft,Correct the partner age range or leave it empty,compliant
 shared.receipts.failed,android,Privacy settings,Check the saved read receipt choice before changing it,compliant
 shared.recovery.damaged,android desktop,Identity recovery,Retry or use the removal action if offered,compliant
+shared.rename.failed,android ios,Contact name editor,Retry saving the draft,compliant
+shared.rename.invalid,android ios desktop,Contact name editor,Correct the length and characters,compliant
 shared.safety.failed,ios desktop,Contact comparison,Reopen the safety number,compliant
+shared.search.ageInvalid,android ios,Search filters,Enter a valid age range,compliant
 shared.search.empty,android ios desktop,Search results,Change a filter and search again,compliant
 shared.search.emptyText,android ios desktop,Search results,Change a filter and search again,compliant
+shared.search.failed,android ios,Search results,Retry when ready,compliant
 shared.search.failure.invalid,android ios desktop,Search results,Search again,compliant
 shared.search.failure.noNodes,android ios desktop,Search results,Check network settings and search again,compliant
 shared.search.failure.puzzle,android ios desktop,Search results,Try another network,compliant
 shared.search.failure.timeout,android ios desktop,Search results,Search again,compliant
 shared.search.failure.unavailable,android ios desktop,Search results,Search again,compliant
 shared.search.failureRateLimited,android ios desktop,Search results,Wait the displayed time and search again,compliant
+shared.search.heightInvalid,android ios,Search filters,Enter a valid height range,compliant
+shared.search.mutualUnavailable,android ios desktop,Search filters,Save the required gender and birth date,compliant
 shared.search.partial,android ios,Search results,Read the specific failure details,compliant
+shared.search.recovery.error,android ios desktop,Restore search hiding,Review the current state before retrying,compliant
+shared.search.recovery.version.exhausted,android ios desktop,Restore search hiding,Saved data is retained at the version limit,compliant
+shared.search.recovery.wrong.owner,android ios desktop,Restore search hiding,Reopen the intended profile and review the request,compliant
+shared.searchRecovery.failure.changed,desktop,Restore search hiding,Read the current state before confirming again,compliant
 shared.settings.blockedFailed,android ios,Blocked people,Retry the list read or change,compliant
 shared.settings.blockedRetryFailed,android ios desktop,Blocked people,Retry the block without removing it,compliant
+shared.settings.passedFailed,android ios,Passed people,Retry the list read or change,compliant
+shared.status.error,android desktop,Startup,Read the adjacent startup recovery instructions,compliant
+shared.view.likeFailed,android ios,Profile page,Retry the like from the profile,compliant
+shared.view.loadFailed,android ios desktop,Profile opening,Try reopening the profile,compliant
+shared.view.passFailed,android ios,Profile page,Retry from the current profile,compliant
 shared.view.photoFailed,android ios desktop,Profile and iOS chat photo viewer,Retry or use the photo's load control,compliant
