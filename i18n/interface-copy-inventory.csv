@@ -475,6 +475,7 @@ shared.search.recovery.wrong.owner,android ios desktop,Restore search hiding,Reo
 shared.searchRecovery.failure.changed,desktop,Restore search hiding,Read the current state before confirming again,compliant
 shared.settings.blocked.none,android ios desktop,Blocked people,Shows that no one is currently blocked,compliant
 shared.settings.blockedFailed,android ios,Blocked people,Retry the list read or change,compliant
+shared.settings.blockedHint,android ios,Blocked people,Retry token revocation if it is still pending,compliant
 shared.settings.blockedRetryFailed,android ios desktop,Blocked people,Retry the block without removing it,compliant
 shared.settings.passed.none,android ios desktop,Passed people,Empty passed profiles indicator,compliant
 shared.settings.passedFailed,android ios,Passed people,Retry the list read or change,compliant

@@ -694,7 +694,7 @@
     <string name="settings_appearance">"Appearance"</string>
     <string name="settings_blocked">"Blocked people"</string>
     <string name="settings_blocked_failed">"The blocked people could not be read or changed. Try again."</string>
-    <string name="settings_blocked_hint">"A block hides someone from your search and chats and revokes their network tokens. They are not told. Retry the revocation if it is still pending."</string>
+    <string name="settings_blocked_hint">"Blocking hides the person from your search and chats right away. They are not told. If network token revocation is still pending, choose Retry token revocation."</string>
     <string name="settings_blocked_none">"Nobody is blocked."</string>
     <string name="settings_blocked_retry">"Retry token revocation"</string>
     <string name="settings_blocked_retry_failed">"Could not repeat the block. The person remains blocked. Try again."</string>

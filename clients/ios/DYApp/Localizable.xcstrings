@@ -9190,13 +9190,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A block hides someone from your search and chats and revokes their network tokens. They are not told. Retry the revocation if it is still pending."
+            "value": "Blocking hides the person from your search and chats right away. They are not told. If network token revocation is still pending, choose Retry token revocation."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Блокировка скрывает человека из вашего поиска и чатов и отзывает его сетевые токены. Человек об этом не узнает. Если отзыв ещё ожидается, повторите его."
+            "value": "Блокировка сразу скрывает человека из вашего поиска и чатов. Человек об этом не узнает. Если отзыв сетевых токенов ещё не подтверждён, выберите «Повторить отзыв токенов»."
           }
         }
       }

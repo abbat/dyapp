@@ -113,6 +113,23 @@ class I18n(unittest.TestCase):
                 strings = json.loads(catalogue.read_text(encoding="utf-8"))
                 self.assertEqual(strings["chats.clearFailed"], message)
 
+    def test_mobile_block_help_explains_pending_revocation(self) -> None:
+        expected = {
+            "en": ("right away", "network token revocation is still pending"),
+            "ru": ("сразу", "отзыв сетевых токенов ещё не подтверждён"),
+        }
+        for language, (immediate, pending) in expected.items():
+            with self.subTest(language=language):
+                copy = json.loads(
+                    (ROOT / "i18n" / f"{language}.json").read_text(
+                        encoding="utf-8"
+                    )
+                )
+                hint = copy["shared.settings.blockedHint"]
+                self.assertIn(immediate, hint)
+                self.assertIn(pending, hint)
+                self.assertIn(copy["shared.settings.blocked.retry"], hint)
+
     def test_interface_copy_inventory_matches_canonical_bindings(self) -> None:
         directory = ROOT / "i18n"
         messages = json.loads(
@@ -310,6 +327,7 @@ class I18n(unittest.TestCase):
             "shared.search.idle",
             "shared.search.partial",
             "shared.settings.blocked.none",
+            "shared.settings.blockedHint",
             "shared.settings.passed.none",
             "shared.update.notPublished",
             "shared.view.notFound",

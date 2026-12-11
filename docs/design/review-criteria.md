@@ -64,6 +64,8 @@ comparison offers Load a fresh comparison. For private-data recovery, missing
 owner authorization, revocation and absence from the verified device list,
 Cancel is the only action within the comparison. The blocked-chat notice
 keeps pending token revocation diagnostics under Details.
+Android and iOS settings explain that blocking hides the person immediately
+and offer Retry token revocation for a pending network result.
 
 ## Settings (S1-S8)
 

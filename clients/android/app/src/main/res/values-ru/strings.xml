@@ -694,7 +694,7 @@
     <string name="settings_appearance">"Внешний вид"</string>
     <string name="settings_blocked">"Заблокированные"</string>
     <string name="settings_blocked_failed">"Не удалось прочитать или изменить список заблокированных. Повторите."</string>
-    <string name="settings_blocked_hint">"Блокировка скрывает человека из вашего поиска и чатов и отзывает его сетевые токены. Человек об этом не узнает. Если отзыв ещё ожидается, повторите его."</string>
+    <string name="settings_blocked_hint">"Блокировка сразу скрывает человека из вашего поиска и чатов. Человек об этом не узнает. Если отзыв сетевых токенов ещё не подтверждён, выберите «Повторить отзыв токенов»."</string>
     <string name="settings_blocked_none">"Никто не заблокирован."</string>
     <string name="settings_blocked_retry">"Повторить отзыв токенов"</string>
     <string name="settings_blocked_retry_failed">"Не удалось повторить блокировку. Человек остаётся заблокированным. Попробуйте ещё раз."</string>
