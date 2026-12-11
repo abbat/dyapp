@@ -194,7 +194,7 @@ extension ChatsUITests {
         XCTAssertTrue(app.buttons["sticker-import"].exists)
     }
 
-    private func attachStickerState(
+    func attachStickerState(
         _ name: String, in app: XCUIApplication, element: XCUIElement, viewport: CGRect? = nil
     ) {
         let attachment = XCTAttachment(screenshot: app.screenshot())

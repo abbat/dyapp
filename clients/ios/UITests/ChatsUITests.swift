@@ -86,7 +86,11 @@ final class ChatsUITests: XCTestCase {
     }
 
     func testForwardedTextAndPhotoReachAnIndependentChat() {
-        assertForwardedTextAndPhotoReachAnIndependentChat()
+        assertForwardedTextAndPhotoReachAnIndependentChat(russian: false)
+    }
+
+    func testForwardedTextAndPhotoReachAnIndependentChatInRussian() {
+        assertForwardedTextAndPhotoReachAnIndependentChat(russian: true)
     }
 
     func testLinkDestinationsInEnglish() {

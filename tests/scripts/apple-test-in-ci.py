@@ -19,7 +19,12 @@ import time
 
 from apple_simulator_bundle import (
     CHAT_CAPTURE_GROUPS,
+    CONVERSATION_CAPTURE_GROUPS,
+    FORWARD_CAPTURE_GROUP,
     IDENTITY_CAPTURE_STATES,
+    IOS_ALTERED_LINK_TEST,
+    IOS_CONVERSATION_TESTS,
+    IOS_ISOLATED_TESTS,
     install_simulator_app,
     localized_geometry,
     record_simulator_provenance,
@@ -300,7 +305,7 @@ def export_sticker_evidence(
 def export_chat_group(
     attachments: Path, result_bundle: Path, scope: str
 ) -> dict[str, str]:
-    tests, states = CHAT_CAPTURE_GROUPS[scope]
+    tests, states = (CHAT_CAPTURE_GROUPS | CONVERSATION_CAPTURE_GROUPS)[scope]
     return export_localized_evidence(
         attachments, result_bundle, scope, tests, states
     )
@@ -497,6 +502,12 @@ def export_ios_evidence(
         digests.update(
             export_media_cache_evidence(attachments, reports, result_bundle)
         )
+    elif shard == "conversations":
+        digests.update(
+            export_chat_group(
+                attachments, result_bundle, FORWARD_CAPTURE_GROUP
+            )
+        )
     elif shard not in ("main", "profile", "search"):
         digests.update(
             export_chat_evidence(attachments, reports, result_bundle)
@@ -515,25 +526,30 @@ def export_ios_evidence(
             export_received_view_evidence(attachments, result_bundle, "ru")
         )
     if not isolated and os.environ.get("DYAPP_IOS_UI_FIXTURES") == "1":
-        if shard in (None, "profile"):
-            digests.update(
-                export_search_hide_evidence(attachments, result_bundle)
-            )
-            digests.update(export_profile_evidence(attachments, result_bundle))
-        if shard in (None, "main", "search"):
-            digests.update(
-                export_main_search_evidence(
-                    attachments, result_bundle, shard == "search"
-                )
-            )
-        if shard in (None, "main"):
-            digests.update(
-                export_persistence_evidence(attachments, result_bundle)
-            )
-            digests.update(
-                export_linked_devices_evidence(attachments, result_bundle)
-            )
+        export_ios_fixture_evidence(attachments, result_bundle, shard, digests)
     record_simulator_provenance(attachments, apps, destination, digests)
+
+
+def export_ios_fixture_evidence(
+    attachments: Path,
+    result_bundle: Path,
+    shard: str | None,
+    digests: dict[str, str],
+) -> None:
+    if shard in (None, "profile"):
+        digests.update(export_search_hide_evidence(attachments, result_bundle))
+        digests.update(export_profile_evidence(attachments, result_bundle))
+    if shard in (None, "main", "search"):
+        digests.update(
+            export_main_search_evidence(
+                attachments, result_bundle, shard == "search"
+            )
+        )
+    if shard in (None, "main"):
+        digests.update(export_persistence_evidence(attachments, result_bundle))
+        digests.update(
+            export_linked_devices_evidence(attachments, result_bundle)
+        )
 
 
 def verify_results(reports: Path, result_bundle: Path, isolated: bool) -> None:
@@ -569,30 +585,6 @@ def verify_results(reports: Path, result_bundle: Path, isolated: bool) -> None:
         ],
         reports / "flaky.log",
     )
-
-
-IOS_CONVERSATION_TESTS = (
-    "testForwardedTextAndPhotoReachAnIndependentChat",
-    "testLikeBackFromLikedYouMatchesAndMessageOpensTheChat",
-    "testLinkDestinationsInEnglish",
-    "testLinkDestinationsInRussian",
-    "testPeerRequestRepliesEditsClearsAndBlocks",
-    "testSavedStickerFileImportSurvivesRelaunch",
-)
-IOS_ALTERED_LINK_TEST = (
-    "DYAppUITests/LaunchTests/"
-    "testLinkOwnerRejectsAlteredInvitationBeforeConfirmation"
-)
-
-IOS_ISOLATED_TESTS = {
-    "first-run-receive": (
-        "DYAppUITests/LaunchTests/testFirstRunReceiveOpensNetworkSetup"
-    ),
-    "incoming-profile-view": (
-        "DYAppUITests/ChatsUITests/"
-        "testReceivedViewFromDistinctPeerWhileSendingDisabled"
-    ),
-}
 
 
 def test_selection(
@@ -903,7 +895,7 @@ def record_products(
     shard = os.environ.get("DYAPP_IOS_SHARD")
     if (
         platform == "ios"
-        and shard not in ("conversations", "unit")
+        and shard != "unit"
         and isolated in (None, "incoming-profile-view")
     ):
         export_ios_evidence(
@@ -929,7 +921,7 @@ def export_partial_ios_evidence(
     if (
         platform != "ios"
         or isolated
-        or shard in ("conversations", "unit")
+        or shard == "unit"
         or os.environ.get("DYAPP_IOS_UI_FIXTURES") != "1"
         or not result_bundle.is_dir()
     ):
@@ -943,6 +935,12 @@ def export_partial_ios_evidence(
             file=sys.stderr,
         )
         return
+    retain_ios_shard_evidence(attachments, reports, result_bundle, shard)
+
+
+def retain_ios_shard_evidence(
+    attachments: Path, reports: Path, result_bundle: Path, shard: str | None
+) -> None:
     if shard == "main":
         for export in (
             export_persistence_evidence,
@@ -959,6 +957,13 @@ def export_partial_ios_evidence(
     elif shard == "settings":
         retain_ios_diagnostic(
             export_media_cache_evidence, attachments, reports, result_bundle
+        )
+    elif shard == "conversations":
+        retain_ios_diagnostic(
+            export_chat_group,
+            attachments,
+            result_bundle,
+            FORWARD_CAPTURE_GROUP,
         )
     elif shard == "chats":
         retain_ios_diagnostic(

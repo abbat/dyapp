@@ -96,18 +96,29 @@ extension ChatsUITests {
         XCTAssertTrue(shownText(preview, in: app).waitForExistence(timeout: 30))
     }
 
-    private func openIncomingPhoto(network: String) -> XCUIApplication {
+    private func openIncomingPhoto(
+        network: String, evidenceLanguage: String? = nil
+    ) -> XCUIApplication {
         let app = XCUIApplication()
+        let language = evidenceLanguage ?? "en"
+        let locale = language == "ru" ? "ru_RU" : "en_US"
         app.launchArguments = [
             "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)", "--ui-test-chat-forward",
-            "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
-            network,
+            "-AppleLanguages", "(\(language))", "-AppleLocale", locale, network,
         ]
-        app.launch()
-        createIdentity(app)
-        connectLocalNode(app)
-        publishProfile(app)
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        if evidenceLanguage != nil {
+            app.launchArguments += [
+                "--ui-test-forwarding-evidence",
+                "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
+            ]
+            launchPublishedOwner(app)
+        } else {
+            app.launch()
+            createIdentity(app)
+            connectLocalNode(app)
+            publishProfile(app)
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+        }
         reveal(app.buttons["chats-open"], in: app, timeout: 30).tap()
 
         replyToTheRequest(app)
@@ -115,7 +126,8 @@ extension ChatsUITests {
         openForwardDestination(app)
         returnToChatList(app)
 
-        openForwardChat("Photo", in: app)
+        let photo = evidenceLanguage == "ru" ? "\u{424}\u{43e}\u{442}\u{43e}" : "Photo"
+        openForwardChat(photo, in: app)
         return app
     }
 
@@ -138,24 +150,32 @@ extension ChatsUITests {
         }
     #endif
 
-    func assertForwardedTextAndPhotoReachAnIndependentChat() {
-        let app = openIncomingPhoto(network: "--ui-test-metered-network")
+    func assertForwardedTextAndPhotoReachAnIndependentChat(russian: Bool) {
+        let app = openIncomingPhoto(
+            network: "--ui-test-metered-network", evidenceLanguage: russian ? "ru" : "en")
+        let forward =
+            russian ? "\u{41f}\u{435}\u{440}\u{435}\u{441}\u{43b}\u{430}\u{442}\u{44c}" : "Forward"
         verifyOriginalOpensOnRequest(app)
-        menuItem("msg-forward", label: "Forward", opener: "msg-received-menu", in: app).tap()
-        selectForwardTarget(app)
+        menuItem("msg-forward", label: forward, opener: "msg-received-menu", in: app).tap()
+        selectForwardTarget(app, capture: true)
         let photoMenu = app.buttons["msg-photo-menu"]
         reveal(photoMenu, in: app, timeout: 150, fullyVisible: true, readOnly: true)
         guard tapVisibleControl(photoMenu, in: app) else { return }
-        openMenuItem("msg-forward", label: "Forward", in: app).tap()
+        openMenuItem("msg-forward", label: forward, in: app).tap()
         selectForwardTarget(app)
 
         returnToChatList(app)
         openForwardChat("Forwarded photo received", in: app)
-        XCTAssertTrue(
-            shownText("Forwarded \u{00B7} Hello from the peer", in: app).waitForExistence(
-                timeout: 30))
-        XCTAssertTrue(
-            app.staticTexts["msg-photo-forwarded"].waitForExistence(timeout: 30))
+        let prefix =
+            russian
+            ? "\u{41f}\u{435}\u{440}\u{435}\u{441}\u{43b}\u{430}\u{43d}\u{43e}" : "Forwarded"
+        let text = chatMessageText("\(prefix) \u{00B7} Hello from the peer", in: app)
+        let photo = app.staticTexts["msg-photo-forwarded"]
+        for (name, message) in [("destination-photo", photo), ("destination", text)] {
+            let shown = reveal(message, in: app, timeout: 30, fullyVisible: true, readOnly: true)
+            XCTAssertTrue(shown.exists, app.debugDescription)
+            attachStickerState("chat-forwarding-\(name)", in: app, element: shown)
+        }
     }
 
     private func verifyOriginalOpensOnRequest(_ app: XCUIApplication) {
@@ -182,12 +202,16 @@ extension ChatsUITests {
             app.buttons["chats-requests"].waitForExistence(timeout: 10), app.debugDescription)
     }
 
-    private func selectForwardTarget(_ app: XCUIApplication) {
+    private func selectForwardTarget(_ app: XCUIApplication, capture: Bool = false) {
         let target = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "forward-target-")
         )
         .firstMatch
-        guard ready(reveal(target, in: app, timeout: 30)) else { return }
+        guard ready(reveal(target, in: app, timeout: 30, fullyVisible: true)) else { return }
+        if capture {
+            attachStickerState(
+                "chat-forwarding-picker", in: app, element: target, viewport: app.frame)
+        }
         target.tap()
         waitGone(target, in: app)
         let cancel = app.buttons["forward-cancel"]

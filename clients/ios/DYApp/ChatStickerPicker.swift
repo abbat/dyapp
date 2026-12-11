@@ -3,10 +3,15 @@ import UniformTypeIdentifiers
 
 struct StickerEvidenceTextSize: ViewModifier {
     @Environment(\.sizeCategory) private var size
+    var forwarding = false
 
     func body(content: Content) -> some View {
         #if DEBUG
-            if ChatTestPeer.pausesStickerResponse {
+            if ChatTestPeer.pausesStickerResponse
+                || (forwarding
+                    && ProcessInfo.processInfo.arguments.contains(
+                        "--ui-test-forwarding-evidence"))
+            {
                 content.accessibilityValue(
                     size == .accessibilityMedium ? "accessibility-medium" : "")
             } else {

@@ -574,6 +574,12 @@ screen in the English and Russian identity persistence manifests. Each capture
 requires the recovery message, a visible Retry control, the absence of Create and
 a geometry receipt at observed Accessibility Medium.
 
+The iOS Conversations artifact `ios-screen-evidence-conversations` contains
+English and Russian `chat-forwarding` manifests. Each requires original PNG files
+and geometry receipts at observed Accessibility Medium for the populated
+destination picker, forwarded text and forwarded photo in the destination
+conversation.
+
 Received-message prototype actions use the existing spacing token separately from compact message
 metadata. Empty received-menu holders are hidden; the normal/enlarged layout validator checks the
 actual control separation without allowances.

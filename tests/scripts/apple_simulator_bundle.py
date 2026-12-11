@@ -32,6 +32,34 @@ DEVICE_NOTICE_TEST = (
     "ChatsUITests/testRealDevicePublicationRaisesOneNoticeAndClearsTheMark"
 )
 
+FORWARD_TEST = "testForwardedTextAndPhotoReachAnIndependentChat"
+FORWARD_TESTS = (FORWARD_TEST, f"{FORWARD_TEST}InRussian")
+FORWARD_CAPTURE_GROUP = "chat-forwarding"
+
+IOS_CONVERSATION_TESTS = (
+    *FORWARD_TESTS,
+    "testLikeBackFromLikedYouMatchesAndMessageOpensTheChat",
+    "testLinkDestinationsInEnglish",
+    "testLinkDestinationsInRussian",
+    "testPeerRequestRepliesEditsClearsAndBlocks",
+    "testSavedStickerFileImportSurvivesRelaunch",
+)
+IOS_ALTERED_LINK_TEST = (
+    "DYAppUITests/LaunchTests/"
+    "testLinkOwnerRejectsAlteredInvitationBeforeConfirmation"
+)
+
+IOS_ISOLATED_TESTS = {
+    "first-run-receive": (
+        "DYAppUITests/LaunchTests/testFirstRunReceiveOpensNetworkSetup"
+    ),
+    "incoming-profile-view": (
+        "DYAppUITests/ChatsUITests/"
+        "testReceivedViewFromDistinctPeerWhileSendingDisabled"
+    ),
+}
+
+
 CHAT_CAPTURE_GROUPS = {
     "contact-new-device": (
         (f"{DEVICE_NOTICE_TEST}()", f"{DEVICE_NOTICE_TEST}InRussian()"),
@@ -52,6 +80,21 @@ CHAT_CAPTURE_GROUPS = {
             "ChatsUITests/testClientDiagnosticsInRussian()",
         ),
         ("client-diagnostics",),
+    ),
+}
+
+
+CONVERSATION_CAPTURE_GROUPS = {
+    FORWARD_CAPTURE_GROUP: (
+        (
+            f"ChatsUITests/{FORWARD_TESTS[0]}()",
+            f"ChatsUITests/{FORWARD_TESTS[1]}()",
+        ),
+        (
+            "chat-forwarding-picker",
+            "chat-forwarding-destination",
+            "chat-forwarding-destination-photo",
+        ),
     ),
 }
 

@@ -25,7 +25,8 @@ struct ChatBubble: View {
                     .accessibilityIdentifier("msg-profile")
                 } else {
                     Text(verbatim: chatPreview(message)).textSelection(.enabled)
-                        .accessibilityIdentifier("msg-text").modifier(StickerEvidenceTextSize())
+                        .accessibilityIdentifier("msg-text").modifier(
+                            StickerEvidenceTextSize(forwarding: true))
                     if !message.deleted, let text = message.text {
                         let hosts = chatLinkHosts(text: text).map { host in
                             host.unicode.map { "\(host.ascii) (\($0))" } ?? host.ascii
