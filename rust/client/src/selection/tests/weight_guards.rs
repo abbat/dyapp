@@ -63,10 +63,16 @@ fn exploration_rate_changes_only_below_the_operation_pool_target() {
                 policy.pool(operation, None, now).len(),
                 usize::from(incumbents)
             );
-            for _ in 0..10 {
-                policy.select(operation, 1, now);
+            let explores = incumbents < target;
+            for _ in 1..10 {
+                let selected = policy.select(operation, 1, now);
+                assert_eq!(selected.len(), 1);
+                assert!(!selected.contains(&outside));
             }
-            assert_eq!(policy.exploration_count(), u64::from(incumbents < target));
+            let selected = policy.select(operation, 1, now);
+            assert_eq!(selected.len(), 1);
+            assert_eq!(selected.contains(&outside), explores);
+            assert_eq!(policy.exploration_count(), u64::from(explores));
         }
     }
 }
