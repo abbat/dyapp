@@ -21,12 +21,15 @@ android.favorites.list.failed,android ios,Saved profiles,Refresh saved profiles,
 android.favorites.load.failed,android ios,Profile page,Retry saved status,compliant
 android.identity.persistence.notice,android ios,Identity selection,Restart the app and check which identity is selected,compliant
 android.identity.switch.list.failed,android,Identity switch menu,Close and reopen the menu,compliant
+android.link.receive.admission,android,Receive a profile,Review stored profiles or close the result using the adjacent controls,compliant
+android.link.receive.destination,android,Receive a profile,Check the state of the identified destination,compliant
 android.link.receive.disposition,android,Receive a profile,Review stored profiles after an unconfirmed installation,compliant
 android.link.receive.error,android,Receive a profile,Check the current result before starting again,compliant
 android.link.receive.expired,android,Receive a profile,Close the result before creating another code,compliant
 android.link.receive.invalidated,android,Receive a profile,Review the current profiles before starting again,compliant
 android.link.receive.reconcile,android,Receive a profile,Review the installation outcome,compliant
 android.link.receive.reservation,android,Receive a profile,Review the unconfirmed destination,compliant
+android.link.receive.unconfirmed,android,Receive a profile,Review stored profiles before trying again,compliant
 android.link.review.preview.error,android,Compare stored profiles,Check the selected values and try the preview again,compliant
 android.link.review.uncertain,android,Compare stored profiles,Load a fresh comparison before continuing,compliant
 android.link.setup.authorization,android,Device setup,Get new approval from an authorized device,compliant
@@ -183,10 +186,15 @@ desktop.favorites.openFailed,desktop,Saved profiles,Retry the row or remove the 
 desktop.identity.persistence.notice,desktop,Identity selection,Restart the app and check that the identity opens,compliant
 desktop.link.expired,desktop,Link a device,Show a new code,compliant
 desktop.link.offline,desktop,Link a device,Wait for the connection attempt or check the network,compliant
+desktop.linkReview.deviceNotListed,desktop,Compare stored profiles,Owner authorization is separate from selecting fields,compliant
+desktop.linkReview.enrollment,desktop,Compare stored profiles,Get new owner authorization without repeating the old link request,compliant
 desktop.linkReview.failed,desktop,Compare stored profiles,Go back and reopen the comparison,compliant
 desktop.linkReview.invalidProfile,desktop,Compare stored profiles,Review the values before saving,compliant
 desktop.linkReview.invalidSelection,desktop,Compare stored profiles,Review choices and reload the comparison if needed,compliant
 desktop.linkReview.offline,desktop,Compare stored profiles,Check the network and load a fresh comparison,compliant
+desktop.linkReview.privateState,desktop,Compare stored profiles,Use a separate explicit private-data recovery,compliant
+desktop.linkReview.reviewRequired,desktop,Compare stored profiles,Load a fresh comparison before continuing,compliant
+desktop.linkReview.revoked,desktop,Compare stored profiles,Field choices cannot restore a revoked device,compliant
 desktop.linkReview.uncertain,desktop,Compare stored profiles,Load a fresh comparison before continuing,compliant
 desktop.network.empty,desktop,Network wizard and settings,Add at least one node address,compliant
 desktop.network.error,desktop,Network wizard and settings,Follow the outcome-specific status and optional details,compliant

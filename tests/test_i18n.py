@@ -151,7 +151,6 @@ class I18n(unittest.TestCase):
             "android.owner.preparing",
             "desktop.chats.blocked.notNeeded",
             "desktop.favorites.hint",
-            "desktop.linkReview.privateState",
             "desktop.search.blocked.notNeeded",
             "desktop.settings.blocked.notNeeded",
             "shared.chats.blockedNotNeeded",
