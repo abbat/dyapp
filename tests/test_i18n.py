@@ -136,7 +136,8 @@ class I18n(unittest.TestCase):
         )
         identifier = re.compile(
             r"fail|error|empty|unavailable|invalid|missing|"
-            r"unreadable|unsupported|expired|noResults|noMatch",
+            r"unreadable|unsupported|expired|offline|unreachable|"
+            r"noResults|noMatch",
             re.IGNORECASE,
         )
         wording = re.compile(

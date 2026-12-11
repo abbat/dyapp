@@ -190,6 +190,7 @@ desktop.chats.renameFailed,desktop,Contact name editor,Retry saving the retained
 desktop.chats.rowsFailed,desktop,Chats,Reopen Chats to load saved conversations,compliant
 desktop.chats.sendFailed,desktop,Chat composer,Retry sending the retained draft,compliant
 desktop.chats.shareFailed,desktop,Share profile destination picker,Try sharing the profile again,compliant
+desktop.connection.offline,desktop,Connection status,Open Network from the status control and check connectivity,compliant
 desktop.favorites.blocked,desktop,Profile page,Unblock the person in Settings before saving,compliant
 desktop.favorites.changeFailed,desktop,Profile page,Retry the saved-profile change,compliant
 desktop.favorites.empty,desktop,Saved profiles,Save a profile from its page,compliant
@@ -243,6 +244,7 @@ desktop.search.empty,desktop,Search results,Change a filter and search again,com
 desktop.search.error,desktop,Search results,Run the search again,compliant
 desktop.search.failed,desktop,Search results,Run the search again,compliant
 desktop.search.interestInvalid,desktop,Search filters,Enter one interest within the shown limits,compliant
+desktop.search.offline,desktop,Search results,Check the active network before running another search,compliant
 desktop.search.partial,desktop,Search results,Read the specific failure details,compliant
 desktop.search.partialError,desktop,Search results,Search again later,compliant
 desktop.searchRecovery.failure.linkPending,desktop,Restore search hiding,Complete linked-device setup first,compliant
