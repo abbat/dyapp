@@ -15,6 +15,7 @@ android.devices.read.empty,android,Devices,Refresh list to check again,compliant
 android.devices.read.error,android,Devices,Refresh list,compliant
 android.devices.read.no.profile,android,Devices,Refresh list while retaining saved rows,compliant
 android.devices.read.unavailable,android,Devices,Refresh list while retaining saved rows,compliant
+android.favorites.blocked,android ios,Profile page,Unblock the person in Settings before saving,compliant
 android.favorites.change.failed,android ios,Profile page,Retry the saved-profile change,compliant
 android.favorites.empty,android ios,Saved profiles,Save a profile from its page,compliant
 android.favorites.list.failed,android ios,Saved profiles,Refresh saved profiles,compliant
@@ -104,6 +105,7 @@ android.sticker.picker.read.failed,android,Sticker picker,Refresh the page,compl
 android.sticker.picker.send.failed,android,Sticker picker,Choose the sticker again,compliant
 android.storage.error,android,Startup,Restart the app,compliant
 android.update.metadata.failed,android,About and update status,Reopen the page,compliant
+android.update.notice.blocked,android,Update notifications,Use the in-app notice when system notifications are blocked,compliant
 android.update.notice.failed,android,Update notice,Select Later again,compliant
 android.update.notice.permission.failed,android,Update notifications,Retry reading or managing notification settings,compliant
 android.update.open.failed,android,Update notice,Try opening the release page again or choose Later,compliant
@@ -298,6 +300,7 @@ shared.chat.editFailed,android ios,Chat message,Try editing the message again,co
 shared.chat.loadFailed,android ios,Chat opening,Go back and reopen the conversation,compliant
 shared.chat.muteFailed,android ios,Chat menu,Retry changing notifications from the menu,compliant
 shared.chat.sendFailed,android ios,Chat composer,Check the connection and try sending again,compliant
+shared.chats.blockedPending,android ios,Blocked people,Connect to the network and retry token revocation in Settings,compliant
 shared.chats.empty,android ios desktop,Chats,Find a profile in Search and start a conversation,compliant
 shared.chats.likedMissing,android ios,Liked you,Close and reopen the list,compliant
 shared.chats.noMessages,android ios desktop,Chat preview,Empty message history indicator,compliant
@@ -322,11 +325,14 @@ shared.profile.invalidBirthDate,ios desktop,Public profile draft,Correct the bir
 shared.profile.nameInvalid,android ios desktop,Public profile draft,Correct the public name within the shown limits,compliant
 shared.profile.photo.conflict,android ios desktop,Public profile draft,Review the current photo list before retrying,compliant
 shared.profile.photoFailed,android ios,Public profile draft,Repeat the failed photo edit,compliant
+shared.profile.photoRefused,android ios desktop,Public profile draft,Keep the photo list within the six-photo limit,compliant
 shared.profile.photoTooLarge,android ios desktop,Public profile draft,Choose a smaller photo,compliant
 shared.profile.photoUnsupported,android ios desktop,Public profile draft,Choose a JPEG or PNG photo,compliant
 shared.profile.proofFailed,android ios,Public profile draft,Retry preparation,compliant
 shared.profile.publish.error.full,android desktop,Public profile draft,Remove a photo and retry,compliant
 shared.profile.publishBlocked.invalidBirthDate,android ios,Public profile draft,Correct the saved birth date before publishing,compliant
+shared.profile.publishBlocked.notAttested,android ios,Public profile draft,Confirm the age requirement before publishing,compliant
+shared.profile.publishBlocked.underage,android ios,Public profile draft,Publication is unavailable while the possible age is below 18,compliant
 shared.profile.publishError.generic,android ios,Public profile draft,Retry the saved draft when ready,compliant
 shared.profile.publishError.invalidBirthDate,android ios,Public profile draft,Correct and save the birth date before retrying,compliant
 shared.profile.publishError.notAttested,android ios,Public profile draft,Confirm the age requirement and retry,compliant
@@ -361,6 +367,7 @@ shared.search.recovery.error,android ios desktop,Restore search hiding,Review th
 shared.search.recovery.version.exhausted,android ios desktop,Restore search hiding,Saved data is retained at the version limit,compliant
 shared.search.recovery.wrong.owner,android ios desktop,Restore search hiding,Reopen the intended profile and review the request,compliant
 shared.searchRecovery.failure.changed,desktop,Restore search hiding,Read the current state before confirming again,compliant
+shared.settings.blocked.none,android ios desktop,Blocked people,Shows that no one is currently blocked,compliant
 shared.settings.blockedFailed,android ios,Blocked people,Retry the list read or change,compliant
 shared.settings.blockedRetryFailed,android ios desktop,Blocked people,Retry the block without removing it,compliant
 shared.settings.passedFailed,android ios,Passed people,Retry the list read or change,compliant
