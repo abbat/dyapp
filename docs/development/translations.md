@@ -73,7 +73,8 @@ of the saved choice, while the profile editor lets the person repeat a photo edi
 For mobile chat actions, name the failed action and where to retry when that depends on a menu.
 If the chat cannot open, suggest going back and reopening it from the previous screen.
 When Desktop cannot load Liked you or saved conversations, name the affected list and point to
-reopening Chats.
+reopening Chats. An empty first conversation explains the one-message limit using the same text
+as Android and Apple.
 Name the affected collection. A failed save or removal refers to saved profiles. A failed opening
 from Desktop’s received views offers reopening that profile from its row.
 Android’s blocked-people list shows the localized revocation result and keeps raw revocation details

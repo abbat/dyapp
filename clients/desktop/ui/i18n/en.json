@@ -39,6 +39,7 @@
   "chats.editTitle": "Edit message",
   "chats.edited": "Edited",
   "chats.failed": "Chats could not be loaded. Your saved messages remain on this device. Try again.",
+  "chats.firstMessageLimit": "You have not matched yet, so you can send one message until they reply.",
   "chats.firstNotice": "One message is waiting for a reply. You can write again after the peer replies or you match.",
   "chats.forward": "Forward",
   "chats.forwardFailed": "Could not forward the message. Try again.",

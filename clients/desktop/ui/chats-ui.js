@@ -462,7 +462,10 @@ const renderOpenedChat = (peerId, history, previous, generation, call) => {
   chatPhotosController.chatPhotos.fetchAllowed(peerId, call);
   const cleared = clearedPeer === peerId && !history.messages.length;
   domById('chat-cleared', HTMLParagraphElement).hidden = !cleared;
-  if (!history.messages.length && !cleared) chatMessages.textContent = strings['chats.noMessages'];
+  if (!history.messages.length && !cleared) {
+    const emptyKey = history.state === 'none' ? 'chats.firstMessageLimit' : 'chats.noMessages';
+    chatMessages.textContent = strings[emptyKey];
+  }
   const peer = domById('chat-peer', HTMLHeadingElement);
   peer.textContent = peerLabel(peer, peerId);
   domById('chat-state', HTMLParagraphElement).textContent =

@@ -334,6 +334,10 @@
     ) {
       throw new Error('first-message detail did not open');
     }
+    const thread = document.getElementById('chat-messages');
+    if (thread.textContent !== appApi.strings['chats.firstMessageLimit']) {
+      throw new Error('Empty first conversation did not explain the one-message limit');
+    }
   };
   const assertFirstMessageFirstTextDidNotCreateAPending = (sent, found) => {
     if (
