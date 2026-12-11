@@ -39,14 +39,22 @@ extension ChatsUITests {
 
         row.tap()
         reveal(app.buttons["chat-profile"], in: app).tap()
-        let remove = reveal(app.buttons["view-unverify"], in: app)
+        let remove = reveal(app.buttons["view-unverify"], in: app, fullyVisible: true)
         guard ready(remove) else { return }
         remove.tap()
-        guard ready(confirm) else { return }
-        XCTAssertTrue(app.staticTexts["view-verification-status"].exists)
+        let removed = XCTNSPredicateExpectation(
+            predicate: NSPredicate(
+                format: "exists == true AND label == %@", "Verified mark removed."),
+            object: app.staticTexts["view-verification-status"])
+        guard XCTWaiter.wait(for: [removed], timeout: 30) == .completed else {
+            XCTFail("Removing the verified mark did not complete: \(app.debugDescription)")
+            return
+        }
         reveal(app.buttons["view-back"], in: app, above: true).tap()
         let unmarked = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "NOT (label CONTAINS %@)", "Verified"), object: heading)
+            predicate: NSPredicate(
+                format: "exists == true AND NOT (label CONTAINS %@)", "Verified"),
+            object: heading)
         XCTAssertEqual(XCTWaiter.wait(for: [unmarked], timeout: 30), .completed)
         app.terminate()
     }
