@@ -217,7 +217,7 @@ tauri,clients/desktop/main.rs#profile_photos::move_profile_photo,test,rust/clien
 tauri,clients/desktop/main.rs#profile_photos::profile_photo,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#profile_photos::remove_profile_photo,test,rust/client/src/store/profile_photos.rs#photo_count_and_order_limits_are_enforced;clients/desktop/profile_photos.rs#the_editor_lists_thumbnails_in_order_and_refuses_what_is_not_a_jpeg
 tauri,clients/desktop/main.rs#profile_scales,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#cancel_pending_publication,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#cancel_pending_publication,test,rust/client/src/store/profile_publication_tests.rs#pending_publication_keeps_the_reviewed_snapshot_across_reopen
 tauri,clients/desktop/main.rs#publish_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#profile::resume_profile_publication,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#remove_identity,test,rust/client/src/identity_slots/tests/removal/safety.rs#all_layouts_remove_only_confirmed_identity_data_and_preserve_installation_node
