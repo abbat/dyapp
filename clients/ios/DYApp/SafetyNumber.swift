@@ -44,8 +44,33 @@ struct SafetyNumberSheet: View {
     let isCurrent: () -> Bool
 
     var body: some View {
+        #if os(iOS)
+            VStack(spacing: 0) {
+                ScrollView { comparison.padding() }
+                Divider()
+                done.padding()
+            }
+        #else
+            VStack(alignment: .leading, spacing: 12) {
+                comparison
+                done
+            }
+            .padding()
+            .frame(minWidth: 320)
+        #endif
+    }
+
+    private var done: some View {
+        HStack {
+            Spacer()
+            Button("safety.done") { dismiss() }.accessibilityIdentifier("safety-done")
+        }
+    }
+
+    private var comparison: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("safety.action").font(.headline)
+                .fixedSize(horizontal: false, vertical: true)
             if let me, let number = safetyNumberText(mine: me, theirs: peer) {
                 Text(verbatim: number)
                     .font(.system(.body, design: .monospaced))
@@ -60,11 +85,16 @@ struct SafetyNumberSheet: View {
                         .accessibilityIdentifier("safety-qr")
                 }
                 Text("safety.compare").font(.caption)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("safety-comparison-guidance")
+                    .modifier(ProfileTextSizeEvidence())
                 #if os(iOS)
                     if #available(iOS 17.0, *) {
                         scanControls(mine: me)
                     }
-                    Button("safety.copy") { confirmingCopy = true }
+                    Button { confirmingCopy = true } label: {
+                        Text("safety.copy").fixedSize(horizontal: false, vertical: true)
+                    }
                         .accessibilityIdentifier("safety-copy")
                         .confirmationDialog("safety.copy", isPresented: $confirmingCopy) {
                             Button("safety.copy") {
@@ -82,13 +112,8 @@ struct SafetyNumberSheet: View {
             } else {
                 Text("safety.failed").font(.caption).accessibilityIdentifier("safety-error")
             }
-            HStack {
-                Spacer()
-                Button("safety.done") { dismiss() }.accessibilityIdentifier("safety-done")
-            }
         }
-        .padding()
-        .frame(minWidth: 320)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     #if os(iOS)
@@ -148,10 +173,12 @@ struct SafetyNumberSheet: View {
                 Text("safety.camera.unavailable")
                     .accessibilityIdentifier("safety-camera-error")
             }
-            Button("safety.scan") {
+            Button {
                 scanOpening = UUID()
                 scanResult = nil
                 pickingQR = true
+            } label: {
+                Text("safety.scan").fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityIdentifier("safety-scan")
             .sheet(isPresented: $pickingQR) {

@@ -114,6 +114,15 @@ extension ChatsUITests {
         }
         captureVerification(
             "contact-comparison", target: number, app: app, russian: russian, sheet: true)
+        let guidance = app.staticTexts["safety-comparison-guidance"]
+        reveal(guidance, in: app, fullyVisible: true, readOnly: true)
+        let guidanceState = "contact-comparison-guidance"
+        captureVerification(
+            guidanceState, target: guidance, app: app, russian: russian, sheet: true)
+        let scan = reveal(app.buttons["safety-scan"], in: app, fullyVisible: true)
+        let copy = reveal(app.buttons["safety-copy"], in: app, fullyVisible: true)
+        XCTAssertTrue(scan.isEnabled)
+        XCTAssertTrue(copy.isEnabled)
         guard tapVisibleControl(app.buttons["safety-done"], in: app) else { return false }
         waitGone(number, in: app)
         return true

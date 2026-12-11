@@ -25,7 +25,12 @@ CHAT_CAPTURE_GROUPS = {
     ),
     "contact-verification": (
         (f"{CONTACT_TEST}()", f"{CONTACT_TEST}InRussian()"),
-        ("contact-comparison", "contact-verified", "contact-unverified"),
+        (
+            "contact-comparison",
+            "contact-comparison-guidance",
+            "contact-verified",
+            "contact-unverified",
+        ),
     ),
     "client-diagnostics": (
         (

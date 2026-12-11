@@ -3401,7 +3401,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   materialized bordered buttons whose accessibility labels include the peer and date. Settings
   presents history in a sheet attached to the screen, keeping it open when form rows recycle.
   The Chats artifact also requires EN/RU Accessibility Medium originals for the safety number,
-  verified mark and removal confirmation. The native test checks the mark in the chat header
+  comparison guidance, verified mark and removal confirmation. The iOS comparison sheet scrolls
+  at large text sizes while Done stays visible. The native test checks the mark in the chat header
   and list before removing it, then verifies that it disappears from the header. A signed
   device addition also produces localized originals of the notice and its acknowledgement button.
   The native test checks the mark clears and the notice stays gone after acknowledgement. The Chats
