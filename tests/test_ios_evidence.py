@@ -150,6 +150,7 @@ class IosEvidence(unittest.TestCase):
                 "settings-privacy",
                 "presence-matches",
                 "presence-nobody",
+                "presence-hint",
                 "settings-notifications",
                 "settings-notifications-blocked",
             )

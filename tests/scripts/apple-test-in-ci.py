@@ -431,6 +431,7 @@ def export_media_cache_evidence(
             "settings-privacy",
             "presence-matches",
             "presence-nobody",
+            "presence-hint",
             "settings-notifications",
             "settings-notifications-blocked",
         ):

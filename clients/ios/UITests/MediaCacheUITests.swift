@@ -214,6 +214,15 @@ extension ChatsUITests {
                 "\(id)-\(language)", app: app, control: control, locale: locale,
                 textSize: back.value as? String ?? "")
         }
+        let hint = reveal(
+            app.staticTexts["presence-hint"], in: app, fullyVisible: true, readOnly: true)
+        let viewport = revealViewport(try? app.snapshot())
+        guard hint.exists, revealFits(hint.frame, in: viewport) else {
+            return XCTFail("The activity privacy explanation must be fully visible")
+        }
+        captureCacheState(
+            "presence-hint-\(language)", app: app, control: hint, locale: locale,
+            textSize: back.value as? String ?? "", viewport: viewport)
     }
 
     private func checkBudgetSaved(_ app: XCUIApplication, target: String, confirm: String) {
@@ -291,10 +300,10 @@ extension ChatsUITests {
     /// The Photos pane reports its native size; the system alert can hide that pane from XCTest.
     private func captureCacheState(
         _ name: String, app: XCUIApplication, control: XCUIElement,
-        locale: String, textSize: String
+        locale: String, textSize: String, viewport: CGRect? = nil
     ) {
         let frame = control.frame
-        let viewport = app.frame
+        let viewport = viewport ?? app.frame
         XCTAssertEqual(textSize, "accessibility-medium")
         XCTAssertTrue(!frame.isEmpty && viewport.contains(frame))
         let image = XCTAttachment(screenshot: app.screenshot())

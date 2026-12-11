@@ -88,7 +88,7 @@ struct PresenceAudienceSection: View {
                 Text("presence.failed").font(.caption)
                 Button("presence.retry") { Task { await load() } }
             }
-            Text("presence.hint").font(.caption)
+            Text("presence.hint").font(.caption).accessibilityIdentifier("presence-hint")
         }
         .task { await load() }
     }
