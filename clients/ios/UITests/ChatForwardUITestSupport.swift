@@ -18,13 +18,26 @@ extension ChatsUITests {
         XCTAssertTrue(
             app.staticTexts["chat-editing"].waitForExistence(timeout: 10), app.debugDescription)
         input.tap()
-        typeSlowly(" again", into: input)
+        typeSlowly("again", into: input)
+        let entered = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value CONTAINS %@", "again"), object: input)
+        guard XCTWaiter.wait(for: [entered], timeout: 15) == .completed,
+            let draft = input.value as? String
+        else {
+            return XCTFail("The edit did not reach the composer")
+        }
         let send = app.buttons["chat-send"]
         guard ready(send, timeout: 15, stableFrame: true) else { return }
         send.tap()
-        let edited = chatMessageText("Hello back again", in: app)
-        XCTAssertTrue(edited.waitForExistence(timeout: 30), app.debugDescription)
+        let edited = chatMessageText(draft, in: app)
+        guard edited.waitForExistence(timeout: 30) else {
+            return XCTFail(
+                "The committed message did not match the edited draft: \(app.debugDescription)")
+        }
+        if capture != nil, !reopenReplyForCapture(app) { return }
+        reveal(edited, in: app, fullyVisible: true, readOnly: true)
         capture?("chat-reply-edited", edited)
+        reveal(app.buttons["msg-menu"].firstMatch, in: app)
         menuItem("msg-delete", label: deleteLabel, in: app).tap()
         let confirm = app.buttons[deleteLabel].firstMatch
         guard ready(confirm) else { return }
@@ -33,6 +46,15 @@ extension ChatsUITests {
         XCTAssertTrue(deleted.waitForExistence(timeout: 30), app.debugDescription)
         XCTAssertFalse(edited.exists)
         capture?("chat-reply-deleted", deleted)
+    }
+
+    private func reopenReplyForCapture(_ app: XCUIApplication) -> Bool {
+        guard tapVisibleControl(app.buttons["chat-back"], in: app) else { return false }
+        let conversation = app.buttons["chat-1"]
+        guard ready(conversation, timeout: 30) else { return false }
+        conversation.tap()
+        waitGone(app.keyboards.firstMatch, in: app)
+        return true
     }
 
     private func removedMessage(russian: Bool) -> String {
