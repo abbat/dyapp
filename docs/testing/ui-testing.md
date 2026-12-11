@@ -587,6 +587,9 @@ collection and the saved private note in both languages. The `chat-actions`
 manifests cover the renamed and muted row, the local clear status and the block
 outcome in both languages.
 
+The iOS Search artifact requires the initial form, sampled results and the
+country filter offered after sampling, in EN/RU at observed Accessibility Medium.
+
 Received-message prototype actions use the existing spacing token separately from compact message
 metadata. Empty received-menu holders are hidden; the normal/enlarged layout validator checks the
 actual control separation without allowances.

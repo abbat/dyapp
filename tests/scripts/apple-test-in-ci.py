@@ -456,7 +456,11 @@ def export_main_search_evidence(
         if search
         else "AppLockUITests/testLockedScreen"
     )
-    states = ("search-form", "search-results") if search else (scope,)
+    states = (
+        ("search-form", "search-results", "search-filters")
+        if search
+        else (scope,)
+    )
     names = (f"{test}InEnglish()", f"{test}InRussian()")
     return export_localized_evidence(
         attachments, result_bundle, scope, names, states

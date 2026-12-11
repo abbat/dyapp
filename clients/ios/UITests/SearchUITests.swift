@@ -365,6 +365,12 @@ final class SearchUITests: XCTestCase {
                 app, control: result, name: "search-results-\(language)", locale: locale,
                 size: resultSize
             )
+            let country = reveal(
+                app.buttons["search-country"], in: app, above: true, fullyVisible: true)
+            guard ready(country, stableFrame: true) else { return }
+            attachSearchScreen(
+                app, control: country, name: "search-filters-\(language)", locale: locale,
+                size: resultSize)
         }
 
         private func attachSearchScreen(

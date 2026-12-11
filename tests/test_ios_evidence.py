@@ -778,7 +778,7 @@ class IosEvidence(unittest.TestCase):
                     "SearchUITests/testSearchScreensInEnglish()",
                     "SearchUITests/testSearchScreensInRussian()",
                 ),
-                ("search-form", "search-results"),
+                ("search-form", "search-results", "search-filters"),
             )
             provenance.assert_called_once_with(
                 reports / "attachments",
