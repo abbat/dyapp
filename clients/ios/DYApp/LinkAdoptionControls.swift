@@ -299,9 +299,15 @@ struct LinkAdoptionControls: View {
         guard preview != nil else { return }
         let submitted = decisions(fields)
         let handle = review
-        perform(
-            { _ = try handle.confirm(choices: submitted) }, success: { saved = true },
-            failureKey: "linkReview.saveFailed")
+        let confirm: @Sendable () throws -> Void = {
+            #if IOS_UI_FIXTURES
+                if ProcessInfo.processInfo.arguments.contains("--ui-test-link-revoked-review") {
+                    throw LinkReviewError.Revoked
+                }
+            #endif
+            _ = try handle.confirm(choices: submitted)
+        }
+        perform(confirm, success: { saved = true }, failureKey: "linkReview.saveFailed")
     }
 
     private func resume() {

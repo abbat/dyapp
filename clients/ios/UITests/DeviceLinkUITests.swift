@@ -23,8 +23,15 @@ final class DeviceLinkUITests: XCTestCase {
             divergentDraft: true)
     }
 
+    func testRevokedComparisonHidesChoicesAndCannotResumeLink() {
+        verifyReceiveReviewAndRevoke(
+            language: "en", expectedIntro: "Choose a value", divergentDraft: true,
+            revokedReview: true)
+    }
+
     private func verifyReceiveReviewAndRevoke(
-        language: String, expectedIntro: String, divergentDraft: Bool = false
+        language: String, expectedIntro: String, divergentDraft: Bool = false,
+        revokedReview: Bool = false
     ) {
         let app = XCUIApplication()
         app.launchArguments = [
@@ -39,11 +46,16 @@ final class DeviceLinkUITests: XCTestCase {
                 "UICTContentSizeCategoryAccessibilityM",
             ]
         }
+        if revokedReview { app.launchArguments.append("--ui-test-link-revoked-review") }
         app.launch()
         createIdentity(app)
         connectLocalNode(app)
         app.navigationBars.buttons.element(boundBy: 0).tap()
         guard openApprovedInvitation(app) else { return }
+        if revokedReview {
+            verifyRevokedComparison(app)
+            return
+        }
         verifyAdoptionAndRevoke(
             app, expectedIntro: expectedIntro, divergentDraft: divergentDraft, language: language)
     }
@@ -198,14 +210,43 @@ final class DeviceLinkUITests: XCTestCase {
         add(geometry)
     }
 
-    private func acceptPublishedName(_ app: XCUIApplication, language: String) -> Bool {
+    private func verifyRevokedComparison(_ app: XCUIApplication) {
+        guard app.staticTexts["link-receive-peer"].waitForExistence(timeout: 30) else {
+            return XCTFail("The linked identity was not installed: \(app.debugDescription)")
+        }
+        let review = reveal(app.buttons["link-receive-review"], in: app, fullyVisible: true)
+        guard ready(review) else { return }
+        review.tap()
+        let choice = app.buttons["link-review-name-remote"]
+        guard choice.waitForExistence(timeout: 60) else {
+            return XCTFail("The comparison did not show its choices: \(app.debugDescription)")
+        }
+        guard acceptPublishedName(app, language: "en", capture: false) else { return }
+
+        let refusal = app.staticTexts["link-review-refused"]
+        guard refusal.waitForExistence(timeout: 30) else {
+            return XCTFail("The comparison did not show the refusal: \(app.debugDescription)")
+        }
+        XCTAssertTrue(refusal.label.contains("The original device was revoked"))
+        let controls = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "link-review-"))
+        XCTAssertEqual(controls.allElementsBoundByIndex.map(\.identifier), ["link-review-close"])
+        XCTAssertTrue(app.buttons["link-review-close"].isEnabled)
+        XCTAssertFalse(app.buttons["link-receive-continue"].isEnabled)
+    }
+
+    private func acceptPublishedName(
+        _ app: XCUIApplication, language: String, capture: Bool = true
+    ) -> Bool {
         XCTAssertFalse(app.buttons["link-review-resume"].exists)
         let local = reveal(app.buttons["link-review-name-local"], in: app, fullyVisible: true)
         XCTAssertTrue(local.label.contains("Local draft"), app.debugDescription)
         let remote = reveal(app.buttons["link-review-name-remote"], in: app, fullyVisible: true)
         guard ready(remote) else { return false }
         XCTAssertTrue(remote.label.contains("Published owner"), app.debugDescription)
-        captureEvidence(app, control: remote, language: language, state: "link-review-compare")
+        if capture {
+            captureEvidence(app, control: remote, language: language, state: "link-review-compare")
+        }
         remote.tap()
         let preview = reveal(app.buttons["link-review-preview"], in: app, fullyVisible: true)
         guard ready(preview) else { return false }
@@ -215,7 +256,9 @@ final class DeviceLinkUITests: XCTestCase {
         XCTAssertFalse(app.buttons["link-review-resume"].exists)
         let save = reveal(app.buttons["link-review-save"], in: app, fullyVisible: true)
         guard ready(save) else { return false }
-        captureEvidence(app, control: save, language: language, state: "link-review-preview")
+        if capture {
+            captureEvidence(app, control: save, language: language, state: "link-review-preview")
+        }
         save.tap()
         return true
     }
