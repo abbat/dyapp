@@ -134,12 +134,12 @@ tauri,clients/desktop/main.rs#chat_photos::set_auto_download_mode,allow-list,cli
 tauri,clients/desktop/main.rs#chat_photos::set_kept_originals_mib,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::commands::block_peer,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::commands::chat_composer,test,clients/desktop/chats/view.rs#composer_reads_ui_states_and_follows_core_policy;rust/client/src/chat_composer/tests.rs#text_limit_is_inclusive_utf8_bytes_for_every_phase
-tauri,clients/desktop/main.rs#chats::commands::chat_history,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#chats::commands::chat_rows,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#chats::commands::clear_chat,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#chats::commands::chat_history,test,clients/desktop/chats.rs#chat_reads_are_identity_bound_and_hide_blocked_peers
+tauri,clients/desktop/main.rs#chats::commands::chat_rows,test,clients/desktop/chats.rs#chat_reads_are_identity_bound_and_hide_blocked_peers;clients/desktop/chats.rs#profile_share_targets_exclude_the_shared_peer_and_blocked_chats
+tauri,clients/desktop/main.rs#chats::commands::clear_chat,test,clients/desktop/chats.rs#chat_reads_are_identity_bound_and_hide_blocked_peers
 tauri,clients/desktop/main.rs#chats::commands::like_peer,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::commands::liked_you,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#chats::commands::mark_chat_read,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#chats::commands::mark_chat_read,test,clients/desktop/chats.rs#chat_reads_are_identity_bound_and_hide_blocked_peers
 tauri,clients/desktop/main.rs#chats::commands::peer_likes,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::commands::receive_mail,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chats::commands::send_chat_text,test,rust/client/src/chat_text.rs#a_submission_requires_visible_text_and_retains_the_byte_limit
