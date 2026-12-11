@@ -108,11 +108,13 @@ pub(crate) async fn move_profile_photo(
     .await
 }
 
+type ProfilePhotoHash = [u8; 32];
+
 /// One stored blob of the owner's photos, for the editor.
 #[tauri::command]
 pub(crate) async fn profile_photo(
     state: tauri::State<'_, crate::IdentityState>,
-    hash: Vec<u8>,
+    hash: ProfilePhotoHash,
 ) -> Result<tauri::ipc::Response, String> {
     let bytes = on_identity(&state, move |dir, identity| {
         profile::open(dir, identity)?
@@ -126,7 +128,7 @@ pub(crate) async fn profile_photo(
 
 #[cfg(test)]
 mod tests {
-    use super::{add, checked, Identity, PhotoEdit};
+    use super::{add, checked, Identity, PhotoEdit, ProfilePhotoHash};
     use image::{ImageFormat, RgbImage};
     use std::io::Cursor;
 
@@ -136,6 +138,19 @@ mod tests {
             .write_to(&mut bytes, format)
             .unwrap();
         bytes.into_inner()
+    }
+
+    #[test]
+    fn profile_photo_hash_requires_exactly_32_bytes() {
+        let hash = serde_json::to_value([7_u8; 32]).unwrap();
+        assert_eq!(
+            serde_json::from_value::<ProfilePhotoHash>(hash).unwrap(),
+            [7; 32]
+        );
+        for length in [31, 33] {
+            let hash = serde_json::to_value(vec![7_u8; length]).unwrap();
+            assert!(serde_json::from_value::<ProfilePhotoHash>(hash).is_err());
+        }
     }
 
     #[test]

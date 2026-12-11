@@ -214,7 +214,7 @@ tauri,clients/desktop/main.rs#privacy::commands::unblock_peer,allow-list,clients
 tauri,clients/desktop/main.rs#profile_editor_input,test,clients/desktop/profile_input.rs#raw_checkbox_codes_preserve_closed_vocabulary_and_hidden_input_rules
 tauri,clients/desktop/main.rs#profile_photos::add_profile_photo,test,clients/desktop/photo_prepare.rs#a_raw_body_needs_its_size_headers;rust/client/src/store/profile_photos.rs#photo_count_and_order_limits_are_enforced
 tauri,clients/desktop/main.rs#profile_photos::move_profile_photo,test,rust/client/src/store/profile_photos.rs#photo_count_and_order_limits_are_enforced;clients/desktop/profile_photos.rs#the_editor_lists_thumbnails_in_order_and_refuses_what_is_not_a_jpeg
-tauri,clients/desktop/main.rs#profile_photos::profile_photo,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#profile_photos::profile_photo,test,clients/desktop/profile_photos.rs#profile_photo_hash_requires_exactly_32_bytes;rust/client/src/store/profile_photos.rs#maximum_photo_blobs_round_trip
 tauri,clients/desktop/main.rs#profile_photos::remove_profile_photo,test,rust/client/src/store/profile_photos.rs#photo_count_and_order_limits_are_enforced;clients/desktop/profile_photos.rs#the_editor_lists_thumbnails_in_order_and_refuses_what_is_not_a_jpeg
 tauri,clients/desktop/main.rs#profile_scales,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#cancel_pending_publication,test,rust/client/src/store/profile_publication_tests.rs#pending_publication_keeps_the_reviewed_snapshot_across_reopen
