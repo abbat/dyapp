@@ -680,10 +680,9 @@ class IosEvidence(unittest.TestCase):
         self.assertIs(caught.exception, failure)
         export_profile.assert_called_once_with(attachments, reports, bundle)
         export_stickers.assert_called_once_with(attachments, bundle)
-        args = (attachments, bundle)
-        export_group.assert_any_call(*args, "contact-verification")
-        export_group.assert_any_call(*args, "contact-new-device")
-        export_group.assert_any_call(*args, "client-diagnostics")
+        for group in ("contact-verification", "client-diagnostics"):
+            export_group.assert_any_call(attachments, bundle, group)
+        export_group.assert_any_call(attachments, bundle, "contact-new-device")
         export_views.assert_called_once_with(attachments, bundle, "ru")
 
     def test_failed_main_retains_all_evidence_groups(self) -> None:
