@@ -47,9 +47,44 @@ import XCTest
             let pack = app.buttons["Android native cats"]
             guard ready(pack, timeout: 30) else { return }
             pack.tap()
-            XCTAssertTrue(
-                app.buttons["\u{1F63A} Android native cats"].waitForExistence(timeout: 30),
-                app.debugDescription)
+            guard app.buttons["\u{1F63A} Android native cats"].waitForExistence(timeout: 30) else {
+                XCTFail("The reopened pack did not load its sticker: \(app.debugDescription)")
+                return
+            }
+            assertRemovalCanBeCancelledAndConfirmed(in: app)
+        }
+
+        private func assertRemovalCanBeCancelledAndConfirmed(in app: XCUIApplication) {
+            let remove = reveal(
+                app.buttons["sticker-manager-remove"], in: app, fullyVisible: true)
+            let cancel = app.buttons.matching(
+                NSPredicate(
+                    format: "label == %@ AND identifier != %@", "Cancel", "chat-sticker-cancel")
+            ).firstMatch
+            let confirm = app.buttons.matching(
+                NSPredicate(
+                    format: "label == %@ AND identifier != %@", "Remove pack",
+                    "sticker-manager-remove")
+            ).firstMatch
+            let message = app.staticTexts.matching(
+                NSPredicate(format: "label MATCHES %@", "(?s).*\\n\\n[0-9a-f]{64}$")
+            ).firstMatch
+            guard tapVisibleControl(remove, in: app), ready(cancel) else { return }
+            guard message.exists else {
+                XCTFail("The confirmation does not show the full pack ID: \(app.debugDescription)")
+                return
+            }
+            let original = message.label
+            cancel.tap()
+            waitGone(cancel, in: app)
+            let saved = app.staticTexts["sticker-manager-pack-name"]
+            XCTAssertEqual(saved.label, "Android native cats")
+            guard tapVisibleControl(remove, in: app), ready(confirm) else { return }
+            XCTAssertEqual(message.label, original)
+            confirm.tap()
+            waitGone(confirm, in: app)
+            waitGone(saved, in: app)
+            XCTAssertFalse(app.staticTexts["sticker-manager-unconfirmed"].exists)
         }
 
         private func openStickerCollection(_ app: XCUIApplication) -> Bool {
