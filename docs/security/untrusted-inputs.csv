@@ -173,11 +173,11 @@ tauri,clients/desktop/main.rs#favorites::favorite_state,test,clients/desktop/fav
 tauri,clients/desktop/main.rs#favorites::set_favorite,test,clients/desktop/favorites.rs#local_reads_and_synchronized_changes_respect_identity_and_blocks;rust/client/src/chat/tests.rs#peer_changes_are_strict
 tauri,clients/desktop/main.rs#hide_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#identity_state,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#link::cancel_link,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#link::link_pending,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#link::cancel_link,test,rust/client/src/identity_slots/link_admission/tests.rs#cancellation_is_terminal_before_or_during_receiving;rust/client/src/identity_slots/link_admission/tests.rs#cancellation_after_admission_never_claims_rollback_or_changes_the_receipt
+tauri,clients/desktop/main.rs#link::link_pending,test,clients/desktop/link.rs#a_record_makes_a_ready_slot_and_only_an_empty_wizard_slot_goes
 tauri,clients/desktop/main.rs#link::linked_device,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#link::poll_link,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#link::start_link,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#link::poll_link,test,rust/client/src/identity_slots/link_admission/tests.rs#only_one_poll_is_admitted_and_normal_completion_allows_the_next;rust/client/src/identity_slots/link_admission/tests.rs#an_aba_profile_transition_invalidates_write_admission
+tauri,clients/desktop/main.rs#link::start_link,test,rust/client/src/identity_slots/tests/link/invitation.rs#invitation_creation_refuses_wrong_owner_selection_and_overflow_without_writes
 tauri,clients/desktop/main.rs#link::ui_test_link_code,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#link_review::confirm_link_review,test,clients/desktop/link_review_tests.rs#link_review_choice_conversion_bounds_the_batch;rust/client/src/publish/adoption_review/tests.rs#incomplete_duplicate_and_unoffered_decisions_are_rejected_without_defaults
 tauri,clients/desktop/main.rs#link_review::dismiss_link_review,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
