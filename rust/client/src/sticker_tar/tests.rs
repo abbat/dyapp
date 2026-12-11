@@ -47,7 +47,7 @@ fn root_file_bytes_are_borrowed_and_pax_is_skipped() {
     let parsed = read(&file).unwrap();
     assert_eq!(parsed["cat.webp"], b"test");
     assert_eq!(parsed["cat.webp"].as_ptr(), file[BLOCK..].as_ptr());
-    for kind in [b'x', b'g'] {
+    for &kind in b"xg" {
         let metadata = vec![b' '; MAX_MANIFEST];
         let mut pax = archive("PaxHeaders/cat.webp", kind, &metadata);
         pax.truncate(pax.len() - 2 * BLOCK);
