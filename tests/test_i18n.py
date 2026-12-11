@@ -160,7 +160,13 @@ class I18n(unittest.TestCase):
             "shared.linkReview.intro",
             "shared.profile.value.relationship.goal.Casual",
         }
-        candidates = set()
+        # Runtime states whose keys and wording do not match the patterns.
+        candidates = {
+            "android.sticker.pack.new",
+            "desktop.revoked.text",
+            "desktop.revoked.title",
+            "shared.linkReview.unpublished",
+        }
         for key, message in messages.items():
             bindings = message["bindings"].values()
             native_keys = [name for platform in bindings for name in platform]

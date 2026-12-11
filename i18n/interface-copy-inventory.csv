@@ -104,6 +104,7 @@ android.sticker.pack.action.failed,android,Sticker request,Check the current sta
 android.sticker.pack.fetch,android ios,Sticker request,Retry or check the current status,compliant
 android.sticker.pack.invalid,android ios,Sticker request,Retry or request a fresh copy,compliant
 android.sticker.pack.missing,android ios,Sticker request,Check saved packs,compliant
+android.sticker.pack.new,android,Sticker request,Request the pack to save it,compliant
 android.sticker.pack.quota,android,Sticker request,Manage saved packs before retrying,compliant
 android.sticker.pack.read.failed,android,Sticker request,Refresh status,compliant
 android.sticker.pack.storage,android,Sticker request,Manage packs or refresh before retrying,compliant
@@ -255,6 +256,8 @@ desktop.recovery.incomplete,desktop,Identity recovery,Retry or use the removal a
 desktop.recovery.missing,desktop,Identity recovery,Restore the key in the selected storage and retry,compliant
 desktop.recovery.unavailable,desktop,Identity recovery,Unlock storage and check the key file before retrying,compliant
 desktop.remove.readFailed,desktop,Identity removal,Close the dialog and retry,compliant
+desktop.revoked.text,desktop,Device disconnected,Use another device that still holds the identity,compliant
+desktop.revoked.title,desktop,Device disconnected,Acknowledge the notice to return to identity selection,compliant
 desktop.search.blocked.pending,desktop,Profile page,Retry unconfirmed token revocation in Settings,compliant
 desktop.search.empty,desktop,Search results,Change a filter and search again,compliant
 desktop.search.error,desktop,Search results,Run the search again,compliant
@@ -348,6 +351,7 @@ shared.device.clock.check,android desktop,Chat and profile actions,Check the dev
 shared.devices.uncertain,android ios desktop,Devices,Check the network and retry for the affected device,compliant
 shared.linkReview.equal,android ios desktop,Compare stored profiles,Confirm that the editable fields are identical before continuing,compliant
 shared.linkReview.photoUnavailable,android desktop,Compare stored profiles,Load thumbnail while keeping the selected source,compliant
+shared.linkReview.unpublished,android desktop,Compare stored profiles,Compare the absent value before choosing which source to keep,compliant
 shared.lock.biometric.none,android ios,App lock,Enroll a fingerprint or face in system settings,compliant
 shared.lock.failed,android ios,App lock,Try checking the PIN again,compliant
 shared.lock.pin.mismatch,android ios,App lock,Enter the same PIN in both fields,compliant
