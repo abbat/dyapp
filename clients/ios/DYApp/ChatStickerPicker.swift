@@ -248,6 +248,9 @@ struct StickerImportSection: View {
                 HStack {
                     if case let .ready(name, _) = pack.state {
                         Text(verbatim: name).accessibilityIdentifier("sticker-manager-pack-name")
+                            .modifier(
+                                StickerEvidenceTextSize(
+                                    fixture: "--ui-test-sticker-import-evidence"))
                     } else {
                         Text("stickers.unreadable")
                     }
@@ -266,7 +269,9 @@ struct StickerImportSection: View {
             if working { ProgressView() }
             if failed {
                 Text("sticker.manager.unconfirmed").accessibilityIdentifier(
-                    "sticker-manager-unconfirmed")
+                    "sticker-manager-unconfirmed"
+                )
+                .modifier(StickerEvidenceTextSize(fixture: "--ui-test-sticker-import-evidence"))
                 Button("search.retry") { reload() }.disabled(working)
             }
             if saved { Image(systemName: "checkmark").accessibilityLabel(Text("stickers.import")) }

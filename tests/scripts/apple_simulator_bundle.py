@@ -35,6 +35,7 @@ DEVICE_NOTICE_TEST = (
 FORWARD_TEST = "testForwardedTextAndPhotoReachAnIndependentChat"
 FORWARD_TESTS = (FORWARD_TEST, f"{FORWARD_TEST}InRussian")
 FORWARD_CAPTURE_GROUP = "chat-forwarding"
+STICKER_IMPORT_TEST = "testSavedStickerFileImportSurvivesRelaunch"
 
 IOS_CONVERSATION_TESTS = (
     *FORWARD_TESTS,
@@ -42,7 +43,8 @@ IOS_CONVERSATION_TESTS = (
     "testLinkDestinationsInEnglish",
     "testLinkDestinationsInRussian",
     "testPeerRequestRepliesEditsClearsAndBlocks",
-    "testSavedStickerFileImportSurvivesRelaunch",
+    STICKER_IMPORT_TEST,
+    f"{STICKER_IMPORT_TEST}InRussian",
 )
 IOS_ALTERED_LINK_TEST = (
     "DYAppUITests/LaunchTests/"
@@ -85,6 +87,13 @@ CHAT_CAPTURE_GROUPS = {
 
 
 CONVERSATION_CAPTURE_GROUPS = {
+    "sticker-import": (
+        (
+            f"ChatsUITests/{STICKER_IMPORT_TEST}()",
+            f"ChatsUITests/{STICKER_IMPORT_TEST}InRussian()",
+        ),
+        ("sticker-import-saved", "sticker-import-unconfirmed"),
+    ),
     "chat-link-hosts": (
         (
             "ChatsUITests/testLinkDestinationsInEnglish()",

@@ -3,12 +3,22 @@ import XCTest
 #if DEBUG && IOS_UI_FIXTURES
     extension ChatsUITests {
         func testSavedStickerFileImportSurvivesRelaunch() throws {
+            try checkStickerFileImport(language: "en", locale: "en_US")
+        }
+
+        func testSavedStickerFileImportSurvivesRelaunchInRussian() throws {
+            try checkStickerFileImport(language: "ru", locale: "ru_RU")
+        }
+
+        private func checkStickerFileImport(language: String, locale: String) throws {
             let resource = try XCTUnwrap(
                 Bundle(for: Self.self).url(forResource: "sticker-pack", withExtension: "tar"))
             let app = XCUIApplication()
             app.launchArguments = [
                 "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)", "--ui-test-chat-peer",
-                "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+                "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
+                "--ui-test-sticker-import-evidence",
+                "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
             ]
             app.launchEnvironment["DYAPP_UI_TEST_IMPORT_STICKER_TAR"] =
                 try Data(contentsOf: resource).base64EncodedString()
@@ -19,19 +29,7 @@ import XCTest
             replyToTheRequest(app)
             guard openStickerCollection(app) else { return }
 
-            guard pickStickerFile("CollectionValid", in: app) else { return }
-            let saved = app.staticTexts["sticker-manager-pack-name"]
-            guard saved.waitForExistence(timeout: 30) else {
-                XCTFail("Valid TAR did not appear in saved packs: \(app.debugDescription)")
-                return
-            }
-            XCTAssertEqual(saved.label, "Android native cats")
-
-            guard pickStickerFile("CollectionInvalid", in: app) else { return }
-            XCTAssertTrue(
-                app.staticTexts["sticker-manager-unconfirmed"].waitForExistence(timeout: 30),
-                app.debugDescription)
-            XCTAssertEqual(saved.label, "Android native cats")
+            guard checkImportOutcomes(in: app) else { return }
 
             app.terminate()
             app.launchArguments.removeAll { $0 == "--ui-test-published-owner" }
@@ -51,19 +49,51 @@ import XCTest
                 XCTFail("The reopened pack did not load its sticker: \(app.debugDescription)")
                 return
             }
-            assertRemovalCanBeCancelledAndConfirmed(in: app)
+            assertRemovalCanBeCancelledAndConfirmed(in: app, russian: language == "ru")
         }
 
-        private func assertRemovalCanBeCancelledAndConfirmed(in app: XCUIApplication) {
+        private func checkImportOutcomes(in app: XCUIApplication) -> Bool {
+            guard pickStickerFile("CollectionValid", in: app) else { return false }
+            let saved = app.staticTexts["sticker-manager-pack-name"]
+            guard saved.waitForExistence(timeout: 30) else {
+                XCTFail("Valid TAR did not appear in saved packs: \(app.debugDescription)")
+                return false
+            }
+            XCTAssertEqual(saved.label, "Android native cats")
+
+            captureImport("sticker-import-saved", element: saved, in: app)
+            guard pickStickerFile("CollectionInvalid", in: app) else { return false }
+            let unconfirmed = app.staticTexts["sticker-manager-unconfirmed"]
+            guard unconfirmed.waitForExistence(timeout: 30) else {
+                XCTFail("Invalid TAR did not show the import outcome: \(app.debugDescription)")
+                return false
+            }
+            captureImport("sticker-import-unconfirmed", element: unconfirmed, in: app)
+            XCTAssertEqual(saved.label, "Android native cats")
+            return true
+        }
+
+        private func captureImport(_ name: String, element: XCUIElement, in app: XCUIApplication) {
+            reveal(element, in: app, fullyVisible: true, readOnly: true)
+            attachStickerState(name, in: app, element: element)
+        }
+
+        private func assertRemovalCanBeCancelledAndConfirmed(in app: XCUIApplication, russian: Bool)
+        {
+            let cancelTitle = russian ? "\u{41e}\u{442}\u{43c}\u{435}\u{43d}\u{430}" : "Cancel"
+            let removeTitle =
+                russian
+                ? "\u{423}\u{434}\u{430}\u{43b}\u{438}\u{442}\u{44c} \u{43d}\u{430}\u{431}\u{43e}\u{440}"
+                : "Remove pack"
             let remove = reveal(
                 app.buttons["sticker-manager-remove"], in: app, fullyVisible: true)
             let cancel = app.buttons.matching(
                 NSPredicate(
-                    format: "label == %@ AND identifier != %@", "Cancel", "chat-sticker-cancel")
+                    format: "label == %@ AND identifier != %@", cancelTitle, "chat-sticker-cancel")
             ).firstMatch
             let confirm = app.buttons.matching(
                 NSPredicate(
-                    format: "label == %@ AND identifier != %@", "Remove pack",
+                    format: "label == %@ AND identifier != %@", removeTitle,
                     "sticker-manager-remove")
             ).firstMatch
             let message = app.staticTexts.matching(
@@ -114,22 +144,20 @@ import XCTest
                     format: "identifier == %@ OR label == %@ OR label BEGINSWITH %@",
                     "\(stem).tar, tar", "\(stem).tar", "\(stem).tar,")
             ).firstMatch
-            let local = app.staticTexts["On My iPhone"].firstMatch
+            let (local, navigation) = filePickerNavigation(in: app)
             let folder = app.staticTexts["DYApp"].firstMatch
-            let browseTab = browseTab(in: app)
-            let browseButton = app.buttons["Browse"].firstMatch
-            let locations = app.buttons["Locations"].firstMatch
             guard
-                let entry = waitForFilePickerElement([
-                    file, folder, local, browseTab, locations, browseButton,
-                ])
+                let entry = waitForFilePickerElement(
+                    [
+                        file, folder, local,
+                    ] + navigation)
             else {
                 failControl(app, in: app, "No ready document-picker entry")
                 return false
             }
             guard
                 tapFilePickerLocation(
-                    entry, navigation: [browseTab, browseButton, locations],
+                    entry, navigation: navigation,
                     targets: (file: file, folder: folder, local: local), in: app
                 )
             else { return false }
@@ -173,10 +201,29 @@ import XCTest
             return true
         }
 
-        private func browseTab(in app: XCUIApplication) -> XCUIElement {
-            app.tabBars["DOC.browsingModeTabBar"].buttons.matching(
-                NSPredicate(format: "label == %@", "Browse")
+        private func filePickerNavigation(
+            in app: XCUIApplication
+        ) -> (XCUIElement, [XCUIElement]) {
+            let browse = NSPredicate(
+                format: "label IN %@", ["Browse", "\u{41e}\u{431}\u{437}\u{43e}\u{440}"])
+            let local = app.staticTexts.matching(
+                NSPredicate(
+                    format: "label IN %@",
+                    [
+                        "On My iPhone", "\u{41d}\u{430} iPhone",
+                        "\u{41d}\u{430} \u{43c}\u{43e}\u{451}\u{43c} iPhone",
+                    ]
+                )
             ).firstMatch
+            let tab = app.tabBars["DOC.browsingModeTabBar"].buttons.matching(browse).firstMatch
+            let button = app.buttons.matching(browse).firstMatch
+            let locations = app.buttons.matching(
+                NSPredicate(
+                    format: "label IN %@",
+                    ["Locations", "\u{41c}\u{435}\u{441}\u{442}\u{430}"]
+                )
+            ).firstMatch
+            return (local, [tab, locations, button])
         }
 
         private func waitForFilePickerElement(_ elements: [XCUIElement]) -> XCUIElement? {
