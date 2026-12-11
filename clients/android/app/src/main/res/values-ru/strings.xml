@@ -304,7 +304,8 @@
     <string name="nav_search">"Поиск"</string>
     <string name="nav_settings">"Настройки"</string>
     <string name="network_activating">"Применяем проверенные настройки…"</string>
-    <string name="network_activation_failed">"Не удалось применить настройки. Прежние действующие настройки сохранены. Проверьте черновик и попробуйте ещё раз."</string>
+    <string name="network_activation_failed">"Не удалось применить настройки. Прежние действующие настройки сохранены. Нажмите «Повторить подключение», чтобы снова проверить черновик."</string>
+    <string name="network_activation_failed_settings">"Не удалось применить настройки. Прежние действующие настройки сохранены. Нажмите «Проверить и подключиться», чтобы попробовать ещё раз."</string>
     <string name="network_active">"Эти настройки сети действуют."</string>
     <string name="network_cancel">"Отменить проверку"</string>
     <string name="network_cancelled">"Проверка отменена. Черновик и действующие настройки сохранены."</string>

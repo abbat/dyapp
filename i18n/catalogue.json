@@ -152,6 +152,7 @@
     "android.lock.use.device.credential": {"arguments": {}, "bindings": {"android": {"lock_use_device_credential": {}}}, "context": "Platform wording/context: android:lock_use_device_credential"},
     "android.network.activating": {"arguments": {}, "bindings": {"android": {"network_activating": {}}}, "context": "Platform wording/context: android:network_activating"},
     "android.network.activation.failed": {"arguments": {}, "bindings": {"android": {"network_activation_failed": {}}}, "context": "Platform wording/context: android:network_activation_failed"},
+    "android.network.activation.failed.settings": {"arguments": {}, "bindings": {"android": {"network_activation_failed_settings": {}}}, "context": "Activation failure in Android Network settings; names Check and connect."},
     "android.network.active": {"arguments": {}, "bindings": {"android": {"network_active": {}}}, "context": "Platform wording/context: android:network_active"},
     "android.network.cancelled": {"arguments": {}, "bindings": {"android": {"network_cancelled": {}}}, "context": "Platform wording/context: android:network_cancelled"},
     "android.network.check.failed": {"arguments": {}, "bindings": {"android": {"network_check_failed": {}}}, "context": "Platform wording/context: android:network_check_failed"},

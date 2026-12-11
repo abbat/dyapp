@@ -304,7 +304,8 @@
     <string name="nav_search">"Search"</string>
     <string name="nav_settings">"Settings"</string>
     <string name="network_activating">"Activating checked settings…"</string>
-    <string name="network_activation_failed">"Could not activate these settings. Previous active settings were kept. Review the draft and try again."</string>
+    <string name="network_activation_failed">"Could not activate these settings. Previous active settings were kept. Tap Retry connection to check the draft again."</string>
+    <string name="network_activation_failed_settings">"Could not activate these settings. Previous active settings were kept. Tap Check and connect to try again."</string>
     <string name="network_active">"These network settings are active."</string>
     <string name="network_cancel">"Cancel check"</string>
     <string name="network_cancelled">"Check cancelled. Draft and active settings were kept."</string>
