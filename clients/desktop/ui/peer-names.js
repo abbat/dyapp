@@ -24,15 +24,20 @@ controller.peerName = (id) => {
 };
 /** @param {string} id */
 controller.peerPhoto = (id) => peerNames.get(id)?.photo;
+// Match the native contact_names limit in chats/names.rs.
+const CONTACT_NAME_BATCH = 256;
 // A failed read keeps the last names: every peer still shows at least its short Peer ID.
 /** @param {import('./ipc.js').Invoke} call @param {string[]} peerIds */
 const loadPeerNames = async (peerIds, call) => {
-  if (!peerIds.length) return;
   const generation = identityState.generation;
   try {
-    const names = await call('contact_names', { peerIds });
-    if (!identityCurrent(generation) || !Array.isArray(names)) return;
-    for (const entry of names) peerNames.set(entry.peerId, entry);
+    for (let start = 0; start < peerIds.length; start += CONTACT_NAME_BATCH) {
+      const names = await call('contact_names', {
+        peerIds: peerIds.slice(start, start + CONTACT_NAME_BATCH),
+      });
+      if (!identityCurrent(generation) || !Array.isArray(names)) return;
+      for (const entry of names) peerNames.set(entry.peerId, entry);
+    }
   } catch {
     /* the page falls back to the short Peer ID */
   }

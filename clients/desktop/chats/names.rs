@@ -10,6 +10,9 @@ use super::Sessions;
 use crate::search::{ProfileCache, SearchState};
 use crate::IdentityState;
 
+// The WebView batches lookups in ui/peer-names.js.
+const CONTACT_NAME_BATCH: usize = 256;
+
 /// A peer's name for the page. `verified` is absent for a local name and for no name, which carry
 /// no mark; an empty `name` means no name.
 #[derive(Debug, PartialEq, Eq, serde::Serialize)]
@@ -31,6 +34,9 @@ pub(crate) fn names(
     store: &Store,
     peer_ids: Vec<String>,
 ) -> Result<Vec<PeerNameView>, String> {
+    if peer_ids.len() > CONTACT_NAME_BATCH {
+        return Err("too many contact names in one request".into());
+    }
     let (_, profiles) = cache.lock().map_err(|e| e.to_string())?.snapshot()?;
     let mut views = Vec::with_capacity(peer_ids.len());
     for peer_id in peer_ids {
@@ -90,6 +96,26 @@ mod tests {
     use super::*;
     use dyapp_identity::Identity;
     use dyapp_profile::{Photo, Profile};
+
+    #[test]
+    fn contact_names_bound_the_number_of_peers_per_request() {
+        let owner = Identity::try_generate().unwrap();
+        let peer = Identity::try_generate().unwrap().peer_id();
+        let dir = super::super::tests::temp_dir();
+        let store = Store::open(&dir.join("client.db"), &owner).unwrap();
+        let cache = Mutex::<ProfileCache>::default();
+
+        let batch = vec![peer.clone(); CONTACT_NAME_BATCH];
+        assert_eq!(
+            names(&cache, &store, batch).unwrap().len(),
+            CONTACT_NAME_BATCH
+        );
+        let oversized = vec![peer; CONTACT_NAME_BATCH + 1];
+        assert_eq!(
+            names(&cache, &store, oversized).unwrap_err(),
+            "too many contact names in one request"
+        );
+    }
 
     #[test]
     fn a_local_name_wins_and_a_public_name_needs_a_profile_and_carries_its_mark() {

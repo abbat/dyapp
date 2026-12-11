@@ -257,6 +257,25 @@
     await pendingList;
     if (panel.open || rows.children.length) throw new Error('saved list crossed identity change');
   };
+  const checkSavedNameBatches = async (rows) => {
+    const peers = Array.from({ length: 257 }, (_, index) => index.toString(16).padStart(64, '0'));
+    const batches = [];
+    await appApi.showSaved(async (command, args) => {
+      if (command === 'favorite_peers') return peers;
+      if (command !== 'contact_names') throw new Error(`unexpected command: ${command}`);
+      batches.push(args.peerIds);
+      return args.peerIds.map((peerId) => ({ peerId, name: `Saved ${peerId}`, verified: null }));
+    });
+    if (
+      batches.length !== 2 ||
+      batches[0].length !== 256 ||
+      batches[1].length !== 1 ||
+      rows.children.length !== peers.length ||
+      !rows.lastElementChild.textContent.includes(`Saved ${peers.at(-1)}`)
+    ) {
+      throw new Error('saved profile names were not loaded in complete bounded batches');
+    }
+  };
   const checkSavedProfiles = async () => {
     await openArea('search-area');
     const fixture = savedProfileFixture();
@@ -283,6 +302,9 @@
     await appApi.savedRemoved;
     assertSavedEmpty(fixture, rows, status);
     await checkSavedProfileNavigation(fixture, panel, rows, buttons);
+    panel.open = true;
+    await checkSavedNameBatches(rows);
+    document.dispatchEvent(new Event('dyapp:identity-change'));
   };
   const assertContactNotesUnknownNoteWasEditableOrFailedSilently = (text, writes, status) => {
     if (

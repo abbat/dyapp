@@ -386,6 +386,8 @@ Desktop network commands cap a webview-requested wait at 15 seconds, the longest
 requests. This bounds how long a single connection attempt or network check can wait for a reply.
 The shared per-identity network settings apply the same 64 KiB limit when reading and saving.
 An oversized draft is rejected before it can replace the last saved settings.
+Desktop contact-name lookups process at most 256 Peer IDs per native request. The WebView reads
+larger collections in batches and stops applying results when the active identity changes.
 The inventory checker tracks callers of the bounded desktop shell settings reader. Node, window
 and tray JSON each have a 64 KiB read limit before decoding. The reader checks the path's target
 and the opened file for regular-file type. The embedded node converts its
