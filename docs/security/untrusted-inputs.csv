@@ -201,9 +201,9 @@ tauri,clients/desktop/main.rs#peer_photos::peer_photo_auto,allow-list,clients/de
 tauri,clients/desktop/main.rs#photo_prepare::check_picked_image,test,clients/desktop/photo_prepare.rs#picked_images_check_geometry_before_decode
 tauri,clients/desktop/main.rs#photo_prepare::photo_decode_plan,test,clients/desktop/photo_prepare.rs#the_core_picks_each_purpose_decode_size
 tauri,clients/desktop/main.rs#photo_prepare::photo_picked_byte_limit,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#places::place_countries,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#places::place_name,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#places::search_places,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#places::place_countries,test,rust/client/src/places.rs#countries_are_listed_once_in_order
+tauri,clients/desktop/main.rs#places::place_name,test,rust/client/src/places.rs#names_follow_the_language
+tauri,clients/desktop/main.rs#places::search_places,test,rust/client/src/places.rs#search_matches_either_name_largest_first
 tauri,clients/desktop/main.rs#privacy::commands::blocked_peers,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#privacy::commands::pass_peer,test,clients/desktop/chats/own.rs#pass_reads_back_the_writing_identity_during_a_switch
 tauri,clients/desktop/main.rs#privacy::commands::passed_peers,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
