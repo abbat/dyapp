@@ -416,6 +416,7 @@
   "apple.profile.cancelProof": "Отменить подготовку",
   "apple.profile.confirmAdult": "Подтверждаю, что мне не меньше 18 лет",
   "apple.profile.confirmPublic": "Понимаю, что другие могут сохранить копии опубликованных данных",
+  "apple.profile.emptyDraftPreview": "В черновике нет сведений для публикации. Вернитесь в редактор, заполните и сохраните профиль.",
   "apple.profile.hiddenNotice": "Профиль скрыт. Опубликуйте сохранённый черновик, чтобы снова его показать.",
   "apple.profile.loading": "Загрузка черновика профиля…",
   "apple.profile.noPublicFields": "Для публикации не выбрано ни одного поля профиля.",

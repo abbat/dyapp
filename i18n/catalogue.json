@@ -423,6 +423,7 @@
     "apple.profile.cancelProof": {"arguments": {}, "bindings": {"apple": {"profile.cancelProof": {}}}, "context": "Platform wording/context: apple:profile.cancelProof"},
     "apple.profile.confirmAdult": {"arguments": {}, "bindings": {"apple": {"profile.confirmAdult": {}}}, "context": "Platform wording/context: apple:profile.confirmAdult"},
     "apple.profile.confirmPublic": {"arguments": {}, "bindings": {"apple": {"profile.confirmPublic": {}}}, "context": "Platform wording/context: apple:profile.confirmPublic"},
+    "apple.profile.emptyDraftPreview": {"arguments": {}, "bindings": {"apple": {"profile.emptyDraftPreview": {}}}, "context": "Empty saved draft in the owner preview. Go back to the profile editor."},
     "apple.profile.hiddenNotice": {"arguments": {}, "bindings": {"apple": {"profile.hiddenNotice": {}}}, "context": "Platform wording/context: apple:profile.hiddenNotice"},
     "apple.profile.loading": {"arguments": {}, "bindings": {"apple": {"profile.loading": {}}}, "context": "Platform wording/context: apple:profile.loading"},
     "apple.profile.noPublicFields": {"arguments": {}, "bindings": {"apple": {"profile.noPublicFields": {}}}, "context": "Platform wording/context: apple:profile.noPublicFields"},

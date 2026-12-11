@@ -416,6 +416,7 @@
   "apple.profile.cancelProof": "Cancel preparation",
   "apple.profile.confirmAdult": "I confirm I am 18 or older",
   "apple.profile.confirmPublic": "I understand others may keep copies of published data",
+  "apple.profile.emptyDraftPreview": "This draft has no public details. Go back to edit and save your profile.",
   "apple.profile.hiddenNotice": "Your profile is hidden. Publish the saved draft to show it again.",
   "apple.profile.loading": "Loading profile draft…",
   "apple.profile.noPublicFields": "No profile fields are selected for publication.",

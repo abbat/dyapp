@@ -77,7 +77,8 @@ struct ProfilePreviewView: View {
     var body: some View {
         ScrollingForm {
             if let preview {
-                ProfilePublicRows(preview: preview, draft: draft)
+                ProfilePublicRows(
+                    preview: preview, draft: draft, emptyMessage: "profile.emptyDraftPreview")
                 Text("profile.publicDisclosure")
                     .accessibilityIdentifier("profile-preview-disclosure")
                     .modifier(ProfileTextSizeEvidence())
@@ -135,13 +136,14 @@ struct ProfilePreviewView: View {
 struct ProfilePublicRows: View {
     let preview: ProfilePublicPreview
     let draft: ProfileDraft
+    var emptyMessage: LocalizedStringKey = "profile.noPublicFields"
 
     var body: some View {
         if preview.fields.isEmpty && preview.country.isEmpty
             && preview.birth == ProfileBirthParts(year: nil, month: nil, day: nil)
             && ProfileExtraInputs(draft: draft) == ProfileExtraInputs()
         {
-            Text("profile.noPublicFields")
+            Text(emptyMessage)
         }
         ForEach(preview.fields, id: \.scaleKey) { field in
             HStack {

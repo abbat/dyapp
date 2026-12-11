@@ -5185,6 +5185,22 @@
         }
       }
     },
+    "profile.emptyDraftPreview": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This draft has no public details. Go back to edit and save your profile."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В черновике нет сведений для публикации. Вернитесь в редактор, заполните и сохраните профиль."
+          }
+        }
+      }
+    },
     "profile.field.career_ambition": {
       "localizations": {
         "en": {
