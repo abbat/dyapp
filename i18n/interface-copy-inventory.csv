@@ -26,6 +26,11 @@ android.notice.blocked,android,Notifications settings,Allow notifications,compli
 android.profile.views.empty,android ios,Received profile views,Wait for someone to share a view,compliant
 android.profile.views.failed,android ios,Received profile views,Refresh the list,compliant
 android.settings.network.none,android,Network settings,Enter a node address and select Check and connect,compliant
+android.sticker.manager.action.failed,android,Saved sticker packs,Refresh from first page and check the list,compliant
+android.sticker.manager.empty,android,Saved sticker packs,Import a TAR pack or choose another page,compliant
+android.sticker.pack.read.failed,android,Sticker request,Refresh status,compliant
+android.sticker.picker.empty,android,Sticker picker,Import a pack or choose another page,compliant
+android.sticker.picker.send.failed,android,Sticker picker,Choose the sticker again,compliant
 apple.cache.refreshFailed,ios,Photos settings,Refresh cache state,compliant
 apple.chats.likedLoadFailed,ios,Liked you,Close and reopen the section,compliant
 apple.network.activateFailed,ios,Network draft,Continue,compliant
@@ -34,6 +39,7 @@ apple.network.checkFailed,ios,Network draft,Retry connection,compliant
 apple.network.readFailed,ios,Network draft,Repair the saved file before editing,compliant
 apple.network.saveFailed,ios,Network draft,Save draft,compliant
 apple.network.unreachable,ios,Network draft,Retry connection,compliant
+apple.sticker.picker.pageFailed,ios,Sticker picker,Retry,compliant
 desktop.chats.likedLoadFailed,desktop,Liked you,Reopen Chats,compliant
 desktop.favorites.empty,desktop,Saved profiles,Save a profile from its page,compliant
 desktop.favorites.listFailed,desktop,Saved profiles,Refresh saved profiles,compliant
@@ -57,6 +63,10 @@ desktop.photos.cache.invalid,desktop,Photos settings,Enter a budget within the s
 desktop.search.empty,desktop,Search results,Change a filter and search again,compliant
 desktop.search.partial,desktop,Search results,Read the specific failure details,compliant
 desktop.search.partialError,desktop,Search results,Search again later,compliant
+desktop.stickerPicker.empty,desktop,Sticker picker,Import a TAR pack in Manage packs,compliant
+desktop.stickerRequest.stickerMissing,desktop,Sticker request,No action can add this sticker from this message,compliant
+desktop.stickers.empty,desktop,Saved sticker packs,Import a TAR file,compliant
+desktop.stickers.importFailed,desktop,Saved sticker packs,Open Details and correct the TAR file before retrying,compliant
 desktop.views.empty,desktop,Received profile views,Wait for someone to share a view,compliant
 shared.chats.likedMissing,android ios,Liked you,Close and reopen the list,compliant
 shared.notice.failed,android ios,Notifications settings,Reopen Notifications,compliant
