@@ -66,7 +66,8 @@ platforms in Docker. Shared messages use one semantic entry; platform wording/co
 marked in `context` and scoped keys. Preserve native resource names and argument contracts.
 For a passive inbox, explain what will appear and how it gets there. For example, the empty
 profile-view list explains that it shows people who share their views. The empty Liked you list
-explains whose profiles will appear there.
+explains whose profiles will appear there. Desktop explains who can send a message request in the
+empty list. Mobile shows that explanation beside the section heading.
 Use a separate key when recovery differs. The Apple photo-download preference retries a read
 of the saved choice, while the profile editor lets the person repeat a photo edit.
 For mobile chat actions, name the failed action and where to retry when that depends on a menu.

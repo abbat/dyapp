@@ -507,6 +507,7 @@
   "desktop.chats.muteFailed": "Could not change notifications for this chat. Try again.",
   "desktop.chats.newDevice": "This person's profile lists a new device, and they are not marked verified. Unless they told you about it, open their profile from Search and compare the safety number.",
   "desktop.chats.newDevice.failed": "Could not dismiss the notice. Try again.",
+  "desktop.chats.noRequests": "No message requests yet. Messages from people you haven’t matched with appear here.",
   "desktop.chats.peerUnavailable": "This person cannot get new chats right now. Your message is kept here; try again later.",
   "desktop.chats.photoBroken": "The original photo could not be opened. Use another copy if one is available.",
   "desktop.chats.photoDownload": "Download original",

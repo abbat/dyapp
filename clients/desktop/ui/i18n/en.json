@@ -63,7 +63,7 @@
   "chats.newDevice.failed": "Could not dismiss the notice. Try again.",
   "chats.noConversations": "No conversations yet. Find a profile in Search and say hello.",
   "chats.noMessages": "No messages yet.",
-  "chats.noRequests": "No message requests.",
+  "chats.noRequests": "No message requests yet. Messages from people you haven’t matched with appear here.",
   "chats.none": "No likes to show yet. When someone likes your profile, you can open theirs here.",
   "chats.notConnected": "No active network node answered. Check the connection, then retry.",
   "chats.peerUnavailable": "This person cannot get new chats right now. Your message is kept here; try again later.",
