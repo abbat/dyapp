@@ -179,11 +179,11 @@ tauri,clients/desktop/main.rs#link::linked_device,allow-list,clients/desktop/mai
 tauri,clients/desktop/main.rs#link::poll_link,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#link::start_link,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#link::ui_test_link_code,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#link_review::confirm_link_review,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#link_review::confirm_link_review,test,rust/client/src/publish/adoption_review/tests.rs#incomplete_duplicate_and_unoffered_decisions_are_rejected_without_defaults
 tauri,clients/desktop/main.rs#link_review::dismiss_link_review,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#link_review::link_review_photo,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#link_review::link_review_photo,test,rust/client/src/publish/adoption_photos/tests.rs#unavailable_or_invalid_references_never_become_an_empty_photo_group;rust/client/src/publish/adoption_photos/tests.rs#cached_or_downloaded_bytes_need_both_the_exact_hash_and_bounded_decode
 tauri,clients/desktop/main.rs#link_review::prepare_link_review,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#link_review::preview_link_review,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#link_review::preview_link_review,test,rust/client/src/publish/adoption_review/tests.rs#incomplete_duplicate_and_unoffered_decisions_are_rejected_without_defaults
 tauri,clients/desktop/main.rs#link_review::resume_link_review,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#list_identities,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#load_network,test,clients/desktop/network.rs#failed_checks_keep_drafts_without_allowing_activation
