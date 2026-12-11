@@ -29,6 +29,7 @@ android.link.receive.disposition,android,Receive a profile,Review stored profile
 android.link.receive.error,android,Receive a profile,Check the current result before starting again,compliant
 android.link.receive.expired,android,Receive a profile,Close the result before creating another code,compliant
 android.link.receive.invalidated,android,Receive a profile,Review the current profiles before starting again,compliant
+android.link.receive.pending,android,Receive a profile,Review the enrollment and private-data follow-up shown below the receipt,compliant
 android.link.receive.reconcile,android,Receive a profile,Review the installation outcome,compliant
 android.link.receive.reservation,android,Receive a profile,Review the unconfirmed destination,compliant
 android.link.receive.unconfirmed,android,Receive a profile,Review stored profiles before trying again,compliant
