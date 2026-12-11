@@ -62,7 +62,11 @@ controller.showCardPhotos = async (found, cards, call = invoke) => {
   const generation = identityState.generation;
   for (let start = 0; start < wanted.length; start += PEER_PHOTO_BATCH) {
     const batch = wanted.slice(start, start + PEER_PHOTO_BATCH);
-    await fetchPeerPhotos(batch.map(({ hash }) => hash), false, call);
+    await fetchPeerPhotos(
+      batch.map(({ hash }) => hash),
+      false,
+      call,
+    );
     if (!identityCurrent(generation)) return;
     await Promise.all(
       batch.map(async ({ hash, card }) => {
