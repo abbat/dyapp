@@ -219,7 +219,7 @@ tauri,clients/desktop/main.rs#profile_photos::remove_profile_photo,test,rust/cli
 tauri,clients/desktop/main.rs#profile_scales,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#cancel_pending_publication,test,rust/client/src/store/profile_publication_tests.rs#pending_publication_keeps_the_reviewed_snapshot_across_reopen
 tauri,clients/desktop/main.rs#publish_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#profile::resume_profile_publication,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#profile::resume_profile_publication,test,clients/desktop/profile_tests.rs#desktop_resume_after_cancellation_does_not_require_a_network;clients/desktop/profile_tests.rs#retry_reuses_the_reviewed_publication_after_reopening_the_store
 tauri,clients/desktop/main.rs#remove_identity,test,rust/client/src/identity_slots/tests/removal/safety.rs#all_layouts_remove_only_confirmed_identity_data_and_preserve_installation_node
 tauri,clients/desktop/main.rs#safety::acknowledge_new_device,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#safety::confirm_contact,test,clients/desktop/safety.rs#confirmation_needs_a_reachable_seed_and_another_valid_peer
