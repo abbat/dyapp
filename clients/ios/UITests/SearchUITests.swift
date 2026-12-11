@@ -359,8 +359,11 @@ final class SearchUITests: XCTestCase {
             search.tap()
             let result = reveal(app.buttons["result-1"], in: app, timeout: 60, fullyVisible: true)
             guard ready(result, stableFrame: true) else { return }
+            let resultSize = result.value as? String ?? "unknown"
+            XCTAssertEqual(resultSize, "accessibility-medium")
             attachSearchScreen(
-                app, control: result, name: "search-results-\(language)", locale: locale, size: size
+                app, control: result, name: "search-results-\(language)", locale: locale,
+                size: resultSize
             )
         }
 

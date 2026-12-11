@@ -3,9 +3,6 @@ import SwiftUI
 /// Verified sample search over the active network: the nodes pick the sample, filters appear for the
 /// fields they offer, and only profiles the shared core verified are listed.
 struct SearchView: View {
-    #if os(iOS) && DEBUG && IOS_UI_FIXTURES
-        @Environment(\.sizeCategory) private var sizeCategory
-    #endif
     @ObservedObject var session: SearchSession
     let candidate: IdentityCandidate
     let peerId: String
@@ -64,10 +61,7 @@ struct SearchView: View {
                     .disabled(session.state.isLoading)
                     .accessibilityIdentifier("run-search")
                     #if os(iOS) && DEBUG && IOS_UI_FIXTURES
-                        .accessibilityValue(
-                            ProcessInfo.processInfo.arguments.contains("--ui-test-search-evidence")
-                                && sizeCategory == .accessibilityMedium
-                                ? "accessibility-medium" : "")
+                        .modifier(SearchTextSizeEvidence())
                     #endif
                     status
                     #if DEBUG
@@ -165,6 +159,9 @@ private struct SearchResults: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("result-\(index + 1)")
+            #if os(iOS) && DEBUG && IOS_UI_FIXTURES
+                .modifier(SearchTextSizeEvidence())
+            #endif
         }
         if !result.profiles.isEmpty {
             Button("search.again", action: again)
@@ -172,6 +169,21 @@ private struct SearchResults: View {
         }
     }
 }
+
+#if os(iOS) && DEBUG && IOS_UI_FIXTURES
+    private struct SearchTextSizeEvidence: ViewModifier {
+        @Environment(\.sizeCategory) private var sizeCategory
+
+        func body(content: Content) -> some View {
+            if ProcessInfo.processInfo.arguments.contains("--ui-test-search-evidence") {
+                content.accessibilityValue(
+                    sizeCategory == .accessibilityMedium ? "accessibility-medium" : "")
+            } else {
+                content
+            }
+        }
+    }
+#endif
 
 /// One verified profile: the main photo, the short Peer ID, its possible age and country.
 struct SearchResultRow: View {

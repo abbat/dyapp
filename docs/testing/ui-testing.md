@@ -3428,8 +3428,10 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   profile appears. Each receipt records current geometry
   and the Accessibility Medium setting observed by the app.
   The Search shard requires original EN/RU search form and result-row screenshots at
-  Accessibility Medium. The employer filter stacks its label and selection at accessibility sizes
-  to make the full selection readable. The shard records current geometry, source and binary hashes in
+  Accessibility Medium. XCTest reads the applied text size from the form's Search button and
+  independently from the result row before capturing each state. The employer filter stacks its label
+  and selection at accessibility sizes to make the full selection readable. The shard records current
+  geometry, source and binary hashes in
   `ios-screen-evidence-search`. The chats and
   conversations shards install the app on their booted simulator before XCTest.
   Each install has a three-minute deadline. If the first install times out, the shard preserves
