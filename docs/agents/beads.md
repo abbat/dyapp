@@ -31,7 +31,9 @@ bd show <id> --json | jq '.[0] | del(.dependencies)'
 ```
 
 The installed CLI includes full dependency records, potentially with a large parent epic's notes.
-Keep those records, or use `bd dep list`, when checking graph relationships or acceptance blockers.
+For bulk audits, query selected IDs with `bd list --id <id1,id2> --json` or use `--brief` instead of
+recursively expanding `bd show` on epics. Keep dependency records, or use `bd dep list`, when
+checking graph relationships or acceptance blockers.
 
 ## Feature intake
 
@@ -99,7 +101,9 @@ A bead is ready when it has:
 - a `Docs:` line naming the pages the work changes, or `Docs: none`;
 - a `Verify:` line saying how the result is checked, such as a command or a test.
 
-The two lines may stand in the description, acceptance criteria, design or notes. A bead that is
+The two lines may stand in the description, acceptance criteria, design or notes. Put `Docs:` and
+`Verify:` at the beginning of their own lines; inline prose is not a recognized readiness marker.
+Keep the terminal condition in the acceptance field, not only in description prose. A bead that is
 not ready is completed first (`bd update <id> --append-notes "Docs: ...\nVerify: ..."`), not
 claimed. Epics and chores are not checked. The script runs locally only: CI has no beads
 database.
@@ -218,6 +222,21 @@ or the typed dependencies in `bd show`; do not infer current blocking links from
 child-to-parent `blocks` edge: `bd` rejects it as a cycle. If an open container keeps its children
 out of `bd ready`, remove the implementation leaf's parent and use
 `bd dep add <container> <leaf>` instead, so the container explicitly depends on the standalone leaf.
+
+Additional graph and batch rules:
+
+- `relates-to` is navigation, not acceptance. Every intended release gate needs a `blocks` path to
+  the release. After splitting, inspect `bd dep list <container> --type blocks --json`; do not infer
+  a gate from labels, titles, hierarchy or an existing `relates-to` edge.
+- Multi-issue updates and reparent-plus-link operations are not atomic. Make scripts idempotent,
+  reread the current parent and dependencies before each write, record created IDs immediately, and
+  restore the old parent if the new edge fails. Convert dependency leaves before their containers;
+  never add `--no-cycle-check` or delete an unrelated dependency to force a rewire.
+- Use `bd --readonly` for inventory commands. Another agent may claim, reparent or close a bead
+  during an audit, so revalidate its current status and blockers before writing or closing it.
+  After all writes, re-enumerate both release graphs and run `bd dep cycles --json`, `bead-ready` on
+  every non-epic leaf and `bd ready --exclude-label wait-ci`. A green textual review alone does not
+  prove that the work is reachable and claimable.
 
 ## Everyday commands
 
