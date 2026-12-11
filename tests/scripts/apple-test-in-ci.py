@@ -18,6 +18,7 @@ import threading
 import time
 
 from apple_simulator_bundle import (
+    CHAT_CAPTURE_GROUPS,
     install_simulator_app,
     localized_geometry,
     record_simulator_provenance,
@@ -295,16 +296,12 @@ def export_sticker_evidence(
     )
 
 
-def export_contact_evidence(
-    attachments: Path, result_bundle: Path
+def export_chat_group(
+    attachments: Path, result_bundle: Path, scope: str
 ) -> dict[str, str]:
-    test = "ChatsUITests/testVerifiedMarkUpdatesChatListAndCanBeRemoved"
+    tests, states = CHAT_CAPTURE_GROUPS[scope]
     return export_localized_evidence(
-        attachments,
-        result_bundle,
-        "contact-verification",
-        (f"{test}()", f"{test}InRussian()"),
-        ("contact-comparison", "contact-verified", "contact-unverified"),
+        attachments, result_bundle, scope, tests, states
     )
 
 
@@ -515,7 +512,9 @@ def export_ios_evidence(
             export_chat_evidence(attachments, reports, result_bundle)
         )
         digests.update(export_sticker_evidence(attachments, result_bundle))
-        digests.update(export_contact_evidence(attachments, result_bundle))
+        for scope in CHAT_CAPTURE_GROUPS:
+            group = export_chat_group(attachments, result_bundle, scope)
+            digests.update(group)
         if not isolated and shard is None:
             digests.update(
                 export_media_cache_evidence(
@@ -975,8 +974,13 @@ def export_partial_ios_evidence(
         retain_ios_diagnostic(
             export_chat_evidence, attachments, reports, result_bundle
         )
-        for export in (export_sticker_evidence, export_contact_evidence):
-            retain_ios_diagnostic(export, attachments, result_bundle)
+        retain_ios_diagnostic(
+            export_sticker_evidence, attachments, result_bundle
+        )
+        for scope in CHAT_CAPTURE_GROUPS:
+            retain_ios_diagnostic(
+                export_chat_group, attachments, result_bundle, scope
+            )
         retain_ios_diagnostic(
             export_received_view_evidence, attachments, result_bundle, "ru"
         )

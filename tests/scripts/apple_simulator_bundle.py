@@ -12,6 +12,23 @@ import subprocess
 from apple_test_logs import reboot_simulator, run
 
 
+CONTACT_TEST = "ChatsUITests/testVerifiedMarkUpdatesChatListAndCanBeRemoved"
+
+CHAT_CAPTURE_GROUPS = {
+    "contact-verification": (
+        (f"{CONTACT_TEST}()", f"{CONTACT_TEST}InRussian()"),
+        ("contact-comparison", "contact-verified", "contact-unverified"),
+    ),
+    "client-diagnostics": (
+        (
+            "ChatsUITests/testClientDiagnosticsInEnglish()",
+            "ChatsUITests/testClientDiagnosticsInRussian()",
+        ),
+        ("client-diagnostics",),
+    ),
+}
+
+
 def rect_bounds(value: bytes) -> tuple[float, float, float, float]:
     x, y, width, height = map(float, value.split(b","))
     bounds = (x, y, x + width, y + height)

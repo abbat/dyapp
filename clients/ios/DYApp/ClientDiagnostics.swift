@@ -33,18 +33,19 @@ struct ClientDiagnostics: View {
             Button("diagnostics.refresh") { Task { await refresh() } }
                 .disabled(loading)
                 .accessibilityIdentifier("diagnostics-refresh")
+                .modifier(ProfileTextSizeEvidence())
         }
         .task { await refresh() }
     }
 
     private func metric(_ key: String, _ bytes: UInt64?) -> some View {
         VStack(alignment: .leading) {
-            Text(LocalizedStringKey(key))
+            Text(LocalizedStringKey(key)).accessibilityIdentifier(key + "-label")
             if let bytes {
                 Text(verbatim: String(bytes))
                     .accessibilityIdentifier("\(key)-bytes")
             } else {
-                Text("diagnostics.unavailable")
+                Text("diagnostics.unavailable").accessibilityIdentifier(key + "-unavailable")
             }
         }
     }

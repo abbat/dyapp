@@ -57,7 +57,8 @@ extension ChatsUITests {
         let app = XCUIApplication()
         app.launchArguments = [
             "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
-            "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
+            "--ui-test-profile-evidence", "-AppleLanguages", "(\(language))",
+            "-AppleLocale", locale,
             "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
         ]
         if published {
@@ -86,6 +87,26 @@ extension ChatsUITests {
                 XCTAssertGreaterThan(UInt64(value.label) ?? 0, 0)
             }
         }
+        captureDiagnostics(app, refresh: refresh, language: language, locale: locale)
+    }
+
+    private func captureDiagnostics(
+        _ app: XCUIApplication, refresh: XCUIElement, language: String, locale: String
+    ) {
+        reveal(refresh, in: app, fullyVisible: true)
+        guard ready(refresh, stableFrame: true) else { return }
+        let viewport = revealViewport(try? app.snapshot())
+        for key in ["received", "sent", "storage"] {
+            let label = app.staticTexts["diagnostics.\(key)-label"]
+            let value = app.staticTexts["diagnostics.\(key)-bytes"]
+            let shown = value.exists ? value : app.staticTexts["diagnostics.\(key)-unavailable"]
+            guard label.exists, shown.exists,
+                viewport.contains(label.frame.union(shown.frame))
+            else { return XCTFail("The diagnostics frame must show the \(key) label and value") }
+        }
+        captureCacheState(
+            "client-diagnostics-\(language)", app: app, control: refresh, locale: locale,
+            textSize: refresh.value as? String ?? "", viewport: viewport)
     }
 
     func testMediaCacheBudgetAndClearInEnglish() {

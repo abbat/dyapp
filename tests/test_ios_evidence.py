@@ -669,7 +669,7 @@ class IosEvidence(unittest.TestCase):
                 APPLE, "export_chat_evidence", side_effect=ValueError
             ) as export_profile,
             patch.object(APPLE, "export_sticker_evidence") as export_stickers,
-            patch.object(APPLE, "export_contact_evidence") as export_contact,
+            patch.object(APPLE, "export_chat_group") as export_group,
             patch.object(
                 APPLE, "export_received_view_evidence"
             ) as export_views,
@@ -680,7 +680,9 @@ class IosEvidence(unittest.TestCase):
         self.assertIs(caught.exception, failure)
         export_profile.assert_called_once_with(attachments, reports, bundle)
         export_stickers.assert_called_once_with(attachments, bundle)
-        export_contact.assert_called_once_with(attachments, bundle)
+        args = (attachments, bundle)
+        export_group.assert_any_call(*args, "contact-verification")
+        export_group.assert_any_call(*args, "client-diagnostics")
         export_views.assert_called_once_with(attachments, bundle, "ru")
 
     def test_failed_main_retains_all_evidence_groups(self) -> None:
@@ -846,7 +848,7 @@ class IosEvidence(unittest.TestCase):
                     APPLE,
                     export_received_view_evidence=Mock(return_value={}),
                     export_sticker_evidence=Mock(return_value={}),
-                    export_contact_evidence=Mock(return_value={}),
+                    export_chat_group=Mock(return_value={}),
                     export_media_cache_evidence=Mock(return_value={}),
                 ),
                 patch.object(
