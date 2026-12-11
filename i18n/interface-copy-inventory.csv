@@ -47,6 +47,7 @@ android.notes.load.failed,android ios,Private note,Retry private note,compliant
 android.notes.save.failed,android ios,Private note,Save private note or Clear private note,compliant
 android.notice.blocked,android,Notifications settings,Allow notifications,compliant
 android.photos.download.failed,android,Photos settings,Retry reading the saved choice before changing it,compliant
+android.profile.preview.empty,android,Public profile and draft preview,Empty public details indicator,compliant
 android.profile.views.empty,android ios,Received profile views,Wait for someone to share a view,compliant
 android.profile.views.failed,android ios,Received profile views,Refresh the list,compliant
 android.recovery.deleting,android,Identity recovery,Retry or use the removal action if offered,compliant
@@ -80,6 +81,7 @@ apple.link.receive.checkFailed,ios,Receive a profile,Check for transfer,complian
 apple.link.receive.resultFailed,ios,Receive a profile,Check the current account and device list before creating a new code,compliant
 apple.link.receive.reviewFailed,ios,Receive a profile,Review stored profiles,compliant
 apple.link.receive.startFailed,ios,Receive a profile,Create link code,compliant
+apple.linkReview.previewFailed,ios,Compare stored profiles,Check the selections and preview again,compliant
 apple.lock.recovery.unavailable,ios,App lock,Turn on the device passcode in Settings,compliant
 apple.network.activateFailed,ios,Network draft,Continue,compliant
 apple.network.activeReadFailed,ios,Network settings,Retry,compliant
@@ -90,6 +92,9 @@ apple.network.unreachable,ios,Network draft,Retry connection,compliant
 apple.notice.blocked,macos,Notifications settings,Allow notifications,compliant
 apple.notice.blockedIos,ios,Notifications settings,Allow notifications,compliant
 apple.photos.preferenceFailed,ios,Photos settings,Retry reading the saved choice,compliant
+apple.profile.emptyDraftPreview,ios,Public profile draft preview,Go back and edit and save the draft,compliant
+apple.safety.camera.unavailable,ios,Contact comparison and device linking,Check camera access in Settings or choose a photo,compliant
+apple.safety.scan.failed,ios,Contact comparison,Choose another image or compare numbers manually,compliant
 apple.sticker.picker.pageFailed,ios,Sticker picker,Retry,compliant
 desktop.chats.blockFailed,desktop,Chat or message request,Retry blocking the person,compliant
 desktop.chats.clearFailed,desktop,Clear chat confirmation,Reopen the chat and check its history before retrying,compliant
@@ -134,6 +139,7 @@ desktop.notes.loadFailed,desktop,Private note,Retry loading note,compliant
 desktop.notes.saveFailed,desktop,Private note,Save note or Clear saved note,compliant
 desktop.photos.cache.failed,desktop,Photos settings,Refresh cache usage,compliant
 desktop.photos.cache.invalid,desktop,Photos settings,Enter a budget within the shown range,compliant
+desktop.profile.publishFailed,desktop,Public profile draft,Retry publishing the retained draft,compliant
 desktop.recovery.deleting,desktop,Identity recovery,Retry or use the removal action if offered,compliant
 desktop.recovery.incomplete,desktop,Identity recovery,Retry or use the removal action if offered,compliant
 desktop.recovery.missing,desktop,Identity recovery,Restore the key in the selected storage and retry,compliant
@@ -149,6 +155,27 @@ desktop.stickerPicker.empty,desktop,Sticker picker,Import a TAR pack in Manage p
 desktop.stickerRequest.stickerMissing,desktop,Sticker request,No action can add this sticker from this message,compliant
 desktop.stickers.empty,desktop,Saved sticker packs,Import a TAR file,compliant
 desktop.stickers.importFailed,desktop,Saved sticker packs,Open Details and correct the TAR file before retrying,compliant
+desktop.view.safety.camera.denied,desktop,Contact comparison,Scan a PNG or JPEG,compliant
+desktop.view.safety.camera.failed,desktop,Contact comparison,Scan an image,compliant
+desktop.view.safety.camera.unavailable,desktop,Contact comparison,Scan a PNG or JPEG,compliant
+desktop.view.safety.camera.unsupported,desktop,Contact comparison,Scan a PNG or JPEG,compliant
+desktop.view.safety.confirm.failed,ios desktop,Contact verification,Retry marking the contact,compliant
+desktop.view.safety.confirm.notConnected,desktop,Contact verification,Check Network and retry,compliant
+desktop.view.safety.confirm.ownPeer,desktop,Contact verification,No verification action applies to your own profile,compliant
+desktop.view.safety.confirm.removeFailed,desktop,Contact verification,Retry removing the mark,compliant
+desktop.view.safety.confirm.staleProfile,desktop,Contact verification,Wait for a current signed profile and try again later,compliant
+desktop.view.safety.confirm.unavailable,desktop,Contact verification,Try again later,compliant
+desktop.view.safety.confirm.unknownPeer,desktop,Contact verification,No verification applied to the mismatched profile,compliant
+desktop.view.safety.confirm.unpublished,desktop,Contact verification,No verification until the contact publishes a profile,compliant
+desktop.view.safety.scan.failed,desktop,Contact comparison,Choose another image or compare numbers manually,compliant
+desktop.view.safety.scan.foreign,desktop,Contact comparison,Use the code for the selected contact and identity,compliant
+desktop.view.safety.scan.invalid,desktop,Contact comparison,Choose another image or compare numbers manually,compliant
+desktop.view.safety.scan.loadFailed,desktop,Contact comparison,Choose another PNG or JPEG or compare numbers manually,compliant
+desktop.view.safety.scan.multiple,desktop,Contact comparison,Choose an image with one code,compliant
+desktop.view.safety.scan.notFound,desktop,Contact comparison,Choose a clearer image or compare numbers manually,compliant
+desktop.view.safety.scan.tooLarge,desktop,Contact comparison,Choose an image within the displayed size bounds,compliant
+desktop.view.safety.scan.unreadable,desktop,Contact comparison,Choose another image or compare numbers manually,compliant
+desktop.view.safety.scan.unsupported,desktop,Contact comparison,Choose a PNG or JPEG,compliant
 desktop.views.empty,desktop,Received profile views,Wait for someone to share a view,compliant
 shared.chat.blockFailed,android ios,Chat or message request,Retry blocking the person,compliant
 shared.chat.clearFailed,android ios,Chat menu,Retry clearing the chat from the menu,compliant
@@ -165,7 +192,17 @@ shared.notice.failed,android ios,Notifications settings,Reopen Notifications,com
 shared.profile.photoFailed,android ios,Public profile draft,Repeat the failed photo edit,compliant
 shared.profile.photoTooLarge,android ios desktop,Public profile draft,Choose a smaller photo,compliant
 shared.profile.photoUnsupported,android ios desktop,Public profile draft,Choose a JPEG or PNG photo,compliant
+shared.profile.publish.error.full,android desktop,Public profile draft,Remove a photo and retry,compliant
+shared.profile.publishBlocked.invalidBirthDate,android ios,Public profile draft,Correct the saved birth date before publishing,compliant
+shared.profile.publishError.generic,android ios,Public profile draft,Retry the saved draft when ready,compliant
+shared.profile.publishError.invalidBirthDate,android ios,Public profile draft,Correct and save the birth date before retrying,compliant
+shared.profile.publishError.notAttested,android ios,Public profile draft,Confirm the age requirement and retry,compliant
+shared.profile.publishError.notConnected,android ios,Public profile draft,Check the active network and retry,compliant
+shared.profile.publishError.readback,android ios,Public profile draft,Retry publication,compliant
+shared.profile.publishError.underage,android ios,Public profile draft,Correct and save an incorrect birth date,compliant
+shared.profile.publishError.unsolved,android ios,Public profile draft,Retry publication,compliant
 shared.recovery.damaged,android desktop,Identity recovery,Retry or use the removal action if offered,compliant
+shared.safety.failed,ios desktop,Contact comparison,Reopen the safety number,compliant
 shared.search.empty,android ios desktop,Search results,Change a filter and search again,compliant
 shared.search.emptyText,android ios desktop,Search results,Change a filter and search again,compliant
 shared.search.failure.invalid,android ios desktop,Search results,Search again,compliant
