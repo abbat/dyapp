@@ -49,6 +49,24 @@ private fun ComposeTestRule.checkShows(vararg ids: Int) = ids.any { id ->
     onAllNodes(hasTestTag("network-check-status") and hasText(text(id))).fetchSemanticsNodes().isNotEmpty()
 }
 
+private fun ComposeTestRule.hasCheckResult() = checkShows(
+    R.string.network_connected,
+    R.string.network_active,
+    R.string.network_activation_failed,
+    R.string.network_activation_failed_settings,
+    R.string.network_unreachable,
+    R.string.network_unreachable_settings,
+    R.string.network_check_failed,
+    R.string.network_check_failed_settings,
+    R.string.network_empty,
+    R.string.network_invalid_address,
+    R.string.network_invalid_address_settings,
+    R.string.network_invalid_name,
+    R.string.network_invalid_name_settings,
+    R.string.network_wrong,
+    R.string.network_wrong_settings
+)
+
 /** Runs the check until a result shows; with [retryUnreachable], retries as a user would. */
 internal fun ComposeTestRule.checkNetwork(retryUnreachable: Boolean = false, button: String = "check-connection") {
     // The first dial of a cold, software-emulated app can outlast the 5 s check.
@@ -58,25 +76,7 @@ internal fun ComposeTestRule.checkNetwork(retryUnreachable: Boolean = false, but
             check(click()) { "Could not start the network check with $button" }
         }
         runCatching {
-            waitUntil(CHECK_WAIT_MS) {
-                checkShows(
-                    R.string.network_connected,
-                    R.string.network_active,
-                    R.string.network_activation_failed,
-                    R.string.network_activation_failed_settings,
-                    R.string.network_unreachable,
-                    R.string.network_unreachable_settings,
-                    R.string.network_check_failed,
-                    R.string.network_check_failed_settings,
-                    R.string.network_empty,
-                    R.string.network_invalid_address,
-                    R.string.network_invalid_address_settings,
-                    R.string.network_invalid_name,
-                    R.string.network_invalid_name_settings,
-                    R.string.network_wrong,
-                    R.string.network_wrong_settings
-                )
-            }
+            waitUntil(CHECK_WAIT_MS) { hasCheckResult() }
         }.onFailure {
             val enabled = runCatching { onNodeWithTag(button).assertIsEnabled() }.isSuccess
             throw AssertionError(

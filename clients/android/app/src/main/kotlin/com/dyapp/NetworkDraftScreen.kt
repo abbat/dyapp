@@ -156,17 +156,8 @@ private fun SectionCheckStatus(state: NetworkDraftState) {
             Modifier.testTag(CHECK_STATUS_TAG).semantics { liveRegion = LiveRegionMode.Polite }
         )
     } else {
-        val message = when (status) {
-            R.string.network_activation_failed -> R.string.network_activation_failed_settings
-            R.string.network_check_failed -> R.string.network_check_failed_settings
-            R.string.network_unreachable -> R.string.network_unreachable_settings
-            R.string.network_invalid_address -> R.string.network_invalid_address_settings
-            R.string.network_invalid_name -> R.string.network_invalid_name_settings
-            R.string.network_wrong -> R.string.network_wrong_settings
-            else -> status
-        }
         ErrorNotice(
-            stringResource(message),
+            stringResource(settingsCheckMessages[status] ?: status),
             CHECK_STATUS_TAG,
             state.checkError ?: rowDetails(state.checkRows),
             "network-error-details",
@@ -174,6 +165,15 @@ private fun SectionCheckStatus(state: NetworkDraftState) {
         )
     }
 }
+
+private val settingsCheckMessages = mapOf(
+    R.string.network_activation_failed to R.string.network_activation_failed_settings,
+    R.string.network_check_failed to R.string.network_check_failed_settings,
+    R.string.network_unreachable to R.string.network_unreachable_settings,
+    R.string.network_invalid_address to R.string.network_invalid_address_settings,
+    R.string.network_invalid_name to R.string.network_invalid_name_settings,
+    R.string.network_wrong to R.string.network_wrong_settings,
+)
 
 // One primary action at a time: check, activate what the check connected, then leave.
 @Composable
