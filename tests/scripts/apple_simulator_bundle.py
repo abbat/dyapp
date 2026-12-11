@@ -14,7 +14,9 @@ from apple_test_logs import reboot_simulator, run
 
 CONTACT_TEST = "ChatsUITests/testVerifiedMarkUpdatesChatListAndCanBeRemoved"
 
-DEVICE_NOTICE_TEST = "ChatsUITests/testRealDevicePublicationRaisesOneNoticeAndClearsTheMark"
+DEVICE_NOTICE_TEST = (
+    "ChatsUITests/testRealDevicePublicationRaisesOneNoticeAndClearsTheMark"
+)
 
 CHAT_CAPTURE_GROUPS = {
     "contact-new-device": (
