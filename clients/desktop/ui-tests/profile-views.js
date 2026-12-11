@@ -89,7 +89,7 @@
   const checkRecovery = (condition, reason) => {
     if (!condition) throw new Error(reason);
   };
-  const recoveryCardFixture = async () => {
+  const recoveryCardFixture = async (words) => {
     const { searchRecoveryCard } = await import(
       new URL('search-recovery.js', document.baseURI).href
     );
@@ -109,19 +109,11 @@
       if (command === 'confirm_search_recovery') return pending.call();
       return Promise.resolve();
     };
-    const card = searchRecoveryCard(
-      root,
-      '9'.repeat(64),
-      call,
-      () => true,
-      appApi.strings,
-      completed,
-    );
+    const card = searchRecoveryCard(root, '9'.repeat(64), call, () => true, words, completed);
     return { card, root, calls, pending, saved, completion };
   };
-  const checkSearchRecoveryCard = async () => {
-    await openArea('profile-area');
-    const { card, root, calls, pending, saved, completion } = await recoveryCardFixture();
+  const checkLocalizedSearchRecoveryCard = async (language, words) => {
+    const { card, root, calls, pending, saved, completion } = await recoveryCardFixture(words);
     const input = document.getElementById('profile-name');
     const previous = input.value;
     input.value = 'unsaved recovery draft';
@@ -131,9 +123,9 @@
       const status = root.querySelector('#search-recovery-smoke-status');
       checkRecovery(
         calls.length === 1 &&
-          action.textContent === appApi.strings['searchRecovery.confirm'] &&
-          status.textContent === appApi.strings['searchRecovery.review'],
-        'Recovery signed without consent or lost its localized confirmation',
+          action.textContent === words['searchRecovery.confirm'] &&
+          status.textContent === words['searchRecovery.review'],
+        `[${language}] Recovery signed without consent or lost its localized confirmation`,
       );
       action.click();
       await smoke.waitForSignal('recovery confirmation entry', pending.started);
@@ -143,8 +135,8 @@
       await smoke.waitForSignal('recovery confirmed receipt rendered', completion);
       if (card.model.state.saved !== saved || input.value !== 'unsaved recovery draft')
         throw new Error('Recovery lost its receipt or overwrote unsaved profile input');
-      if (action.textContent !== appApi.strings['searchRecovery.retry'])
-        throw new Error('Confirmed pending recovery did not offer delivery retry');
+      if (action.textContent !== words['searchRecovery.retry'])
+        throw new Error(`[${language}] Confirmed pending recovery did not offer delivery retry`);
       const captured = action.onclick;
       root.hidden = true;
       captured();
@@ -157,6 +149,14 @@
       await card.retire();
       input.value = previous;
       root.remove();
+    }
+  };
+  const checkSearchRecoveryCard = async () => {
+    await openArea('profile-area');
+    for (const language of ['en', 'ru']) {
+      const response = await fetch(`i18n/${language}.json`);
+      if (!response.ok) throw new Error(`[${language}] Recovery translations unavailable`);
+      await checkLocalizedSearchRecoveryCard(language, await response.json());
     }
   };
   smoke.uiSmokeProfileViews = {
