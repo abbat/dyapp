@@ -157,6 +157,7 @@ apple.privacy.viewsPreferenceFailed,ios,Privacy settings,Reopen Privacy and chec
 apple.profile.emptyDraftPreview,ios,Public profile draft preview,Go back and edit and save the draft,compliant
 apple.profile.noPublicFields,ios,Public profile,Empty public details indicator,compliant
 apple.profile.noSavedDraft,ios,Public profile draft preview,Save a draft before opening its preview,compliant
+apple.profile.saveBeforePublish,ios,Public profile draft,Save a draft before publishing,compliant
 apple.safety.camera.unavailable,ios,Contact comparison and device linking,Check camera access in Settings or choose a photo,compliant
 apple.safety.scan.failed,ios,Contact comparison,Choose another image or compare numbers manually,compliant
 apple.settings.actionFailed,ios,Identities on this device,Check device storage and retry,compliant
@@ -238,6 +239,7 @@ desktop.notes.loadFailed,desktop,Private note,Retry loading note,compliant
 desktop.notes.saveFailed,desktop,Private note,Save note or Clear saved note,compliant
 desktop.photos.cache.failed,desktop,Photos settings,Refresh cache usage,compliant
 desktop.photos.cache.invalid,desktop,Photos settings,Enter a budget within the shown range,compliant
+desktop.profile.changed,desktop,Public profile draft,Review the reloaded draft before publishing again,compliant
 desktop.profile.empty,desktop,Public profile draft preview,Cancel and edit the draft,compliant
 desktop.profile.failed,desktop,Public profile draft,Retry saving the retained entries,compliant
 desktop.profile.interestsInvalid,ios desktop,Public profile draft,Correct the interests within the shown limits,compliant
@@ -358,6 +360,7 @@ shared.owner.code.bad,android ios desktop,Link a new device,Copy the complete li
 shared.owner.code.expired,android ios desktop,Link a new device,Show a fresh code on the receiving device,compliant
 shared.owner.uncertain,android desktop,Link a new device,Check the receiving device before trying again,compliant
 shared.profile.aboutInvalid,android ios desktop,Public profile draft,Correct About using the shown length and character limits,compliant
+shared.profile.confirmPublicRequired,android ios,Public profile draft,Acknowledge that published data may remain copied,compliant
 shared.profile.eligibilityFailed,android ios,Public profile draft,Reopen the draft and retry,compliant
 shared.profile.heightInvalid,android ios desktop,Public profile draft,Enter a height from 50 to 272 cm or leave it empty,compliant
 shared.profile.invalidBirthDate,ios desktop,Public profile draft,Correct the birth date,compliant
@@ -381,6 +384,7 @@ shared.profile.publishError.readback,android ios,Public profile draft,Retry publ
 shared.profile.publishError.underage,android ios,Public profile draft,Correct and save an incorrect birth date,compliant
 shared.profile.publishError.unsolved,android ios,Public profile draft,Retry publication,compliant
 shared.profile.readFailed,android ios,Public profile draft,Go back and reopen the draft,compliant
+shared.profile.saveChangesBeforePublish,android ios,Public profile draft,Save the current edits before publishing,compliant
 shared.profile.saveFailed,android ios,Public profile draft,Save the retained edits again,compliant
 shared.profile.seeking.invalid,android ios,Public profile draft,Correct the partner age range or leave it empty,compliant
 shared.receipts.failed,android,Privacy settings,Check the saved read receipt choice before changing it,compliant
