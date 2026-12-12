@@ -188,7 +188,9 @@ extension ChatsUITests {
             russian
             ? "\u{41f}\u{43e}\u{432}\u{442}\u{43e}\u{440}\u{438}\u{442}\u{44c} \u{447}\u{442}\u{435}\u{43d}\u{438}\u{435} \u{43a}\u{44d}\u{448}\u{430}"
             : "Retry reading cache state"
-        checkCacheRecovery(app, action: "media-cache-retry", label: retry)
+        guard checkCacheRecovery(app, action: "media-cache-retry", label: retry) else {
+            return false
+        }
 
         let save = reveal(app.buttons["media-cache-save"], in: app, fullyVisible: true)
         guard ready(save) else { return false }
@@ -198,24 +200,24 @@ extension ChatsUITests {
             russian
             ? "\u{41e}\u{431}\u{43d}\u{43e}\u{432}\u{438}\u{442}\u{44c} \u{434}\u{430}\u{43d}\u{43d}\u{44b}\u{435} \u{43a}\u{44d}\u{448}\u{430}"
             : "Refresh cache state"
-        checkCacheRecovery(app, action: "media-cache-refresh", label: refresh)
-        let recoveredBudget = reveal(
-            app.textFields["media-cache-budget"], in: app, above: true, fullyVisible: true,
-            readOnly: true)
-        guard ready(recoveredBudget) else { return false }
-        waitGone(app.staticTexts["media-cache-failure"], in: app)
-        return true
+        return checkCacheRecovery(app, action: "media-cache-refresh", label: refresh)
     }
 
-    private func checkCacheRecovery(_ app: XCUIApplication, action: String, label: String) {
+    private func checkCacheRecovery(_ app: XCUIApplication, action: String, label: String) -> Bool {
         let button = reveal(app.buttons[action], in: app, fullyVisible: true)
-        guard ready(button) else { return }
+        guard ready(button) else { return false }
         XCTAssertEqual(button.label, label)
         XCTAssertTrue(button.isEnabled)
         let failure = app.staticTexts["media-cache-failure"]
         XCTAssertTrue(failure.exists)
         XCTAssertTrue(failure.label.contains(label), failure.label)
         button.tap()
+        // Wait at the recovery row before scrolling can remove it from the accessibility tree.
+        let recovered = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == false"), object: failure)
+        let result = XCTWaiter.wait(for: [recovered], timeout: 30)
+        XCTAssertEqual(result, .completed, "Cache recovery did not clear \(action)")
+        return result == .completed
     }
 
     private func captureConnectedSettings(
