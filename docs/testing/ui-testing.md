@@ -680,7 +680,7 @@ scanner hardware and returns a denied result without asking for system permissio
 
 The iOS appearance test fixture exposes the stored appearance mode and the effective light or
 dark appearance in the debug app overlays. XCTest waits for both when verifying relaunch.
-The main iOS CI shard writes English and Russian as simulator preferred languages after boot
+The Launch iOS CI shard writes English and Russian as simulator preferred languages after boot
 and verifies the saved order. XCTest follows the DYApp row if iOS opens the Apps list, using
 the list's search when the row is outside the viewport. It waits for the requested language
 option before selecting it.
