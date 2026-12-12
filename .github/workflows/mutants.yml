@@ -17,18 +17,44 @@ env:
   DYAPP_CHECK_LOG_DIR: build/rust-check-output
 
 jobs:
+  plan:
+    name: mutants - plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - name: Plan shard partitions
+        id: plan
+        run: |
+          python3 -B - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+
+          base_count = 64
+          split_shards = {31, 54, 55, 57, 58}
+          entries = []
+          for shard in range(base_count):
+              if shard in split_shards:
+                  # Split one round-robin residue into its two residues modulo 128.
+                  entries.append({"id": f"{shard}-1", "partition": f"{shard}/{2 * base_count}"})
+                  entries.append({
+                      "id": f"{shard}-2",
+                      "partition": f"{shard + base_count}/{2 * base_count}",
+                  })
+              else:
+                  entries.append({"id": str(shard), "partition": f"{shard}/{base_count}"})
+          print("matrix=" + json.dumps({"include": entries}))
+          PY
+
   shard:
-    name: mutants - shard ${{ matrix.shard }}
+    name: mutants - shard ${{ matrix.id }}
+    needs: plan
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     strategy:
       fail-fast: false
       max-parallel: 4
-      matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
-                16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
-                32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47,
-                48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63]
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -42,7 +68,7 @@ jobs:
       # Exit 2 (missed) and 3 (timeouts) still yield a score; anything else is an error.
       - name: mutants
         env:
-          SHARD: ${{ matrix.shard }}
+          SHARD: ${{ matrix.partition }}
         run: |
           status=0
           bash tests/scripts/rust-check.sh mutants-full || status=$?
@@ -51,7 +77,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: mutants-${{ matrix.shard }}
+          name: mutants-${{ matrix.id }}
           path: |
             build/mutants.out/outcomes.json
             build/mutants.out/log/baseline.log
@@ -62,7 +88,7 @@ jobs:
 
   score:
     name: mutants - score
-    needs: shard
+    needs: [plan, shard]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -74,9 +100,13 @@ jobs:
           pattern: mutants-*
           path: build/mutants
       - name: score
+        env:
+          MATRIX: ${{ needs.plan.outputs.matrix }}
         run: |
+          shard_ids=$(jq -er '[.include[].id] | join(" ") | select(length > 0)' <<< "$MATRIX")
+          read -ra shards <<< "$shard_ids"
           reports=()
-          for ((shard = 0; shard < 64; shard++)); do
+          for shard in "${shards[@]}"; do
             report="build/mutants/mutants-$shard/mutants.out/outcomes.json"
             if [[ ! -s "$report" ]]; then
               echo "::error::Missing mutation outcomes for shard $shard: $report"

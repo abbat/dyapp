@@ -220,7 +220,7 @@ step() {
                 --in-diff build/mutants.diff
             ;;
         mutants-full)
-            cargo_mutants --workspace --shard "${SHARD:?shard required}/64" \
+            cargo_mutants --workspace --shard "${SHARD:?shard partition required (index/count)}" \
                 --sharding round-robin -j 2 --output build
             ;;
         fuzz)

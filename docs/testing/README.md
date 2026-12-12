@@ -435,8 +435,10 @@ mutant with its own package's tests. The exclusion is reviewed by 2026-12-25
 ([#26](https://github.com/abbat/dyapp/issues/26)).
 
 **Full run, weekly.** `.github/workflows/mutants.yml` (Sundays 05:23 UTC, or manually) tests all
-mutants in 64 shards with at most four shards running concurrently and two workers per shard.
-The smaller shards give each runner time to finish within GitHub's six-hour job limit.
+mutants in 69 jobs with at most four shards running concurrently and two workers per shard.
+Round-robin shards 31, 54, 55, 57 and 58 repeatedly failed and each now runs as two jobs.
+For each split shard, the two residues modulo 128 cover exactly its original residue modulo 64
+and reduce the work lost when a runner stops. The score job requires a report from every planned job.
 Each `outcomes.json` must record a successful unmutated baseline and a terminal `end_time`.
 The score is caught and
 timed-out mutants over all viable ones. It must not drop
