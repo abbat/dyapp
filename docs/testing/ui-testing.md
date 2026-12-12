@@ -1960,7 +1960,8 @@ The Android place picker test picks Germany, refuses to save unlisted text, pick
 the "Berl" suggestions, checks the country and place in the publish dialog, then clears the
 country and checks both are gone from the dialog. The iOS `testPlacePickerSavesOnlyASuggestedPlace` searches for
 Germany, refuses unlisted text, picks Berlin from the "Berl" suggestions and waits for the
-saved country and place rows to appear in the preview.
+native preview navigation before checking the saved country and place. Reveal only renews
+its scroll deadline when it observes a new accessibility layout.
 Android profile tests also check exact retained input after native rejection: invalid/nonnumeric
 height, overlong or bidi-control About text, and reversed/nonnumeric seeking ages. Publishing stays
 disabled for these unsaved edits; assertions follow the completed-save signal rather than elapsed time.

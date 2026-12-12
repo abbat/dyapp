@@ -177,7 +177,6 @@ final class ProfileUITests: XCTestCase {
         search.tap()
         search.typeText("Germany")
         app.buttons["country-DE"].tap()
-
         let place = app.textFields["profile-place"]
         revealEditable(place, in: app)
         place.tap()
@@ -186,7 +185,6 @@ final class ProfileUITests: XCTestCase {
         let status = app.staticTexts["profile-status"]
         XCTAssertTrue(reveal(status, in: app).waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertEqual(status.label, "Pick a place from the suggestions for the chosen country.")
-
         // "Berl" suggests Berlin, GeoNames 2950159; picking it saves its ID.
         reveal(place, in: app, above: true, fullyVisible: true)
         guard ready(place) else { return }
@@ -196,8 +194,11 @@ final class ProfileUITests: XCTestCase {
         waitForProfileKeyboardDismissal(app)
         guard saveDraftBeforePublication(app) else { return }
         let preview = app.buttons["profile-preview"]
-        reveal(preview, in: app, above: true, fullyVisible: true, readOnly: true)
-        guard tapVisibleControl(preview, in: app) else { return }
+        reveal(preview, in: app, above: true, fullyVisible: true)
+        guard ready(preview, stableFrame: true) else { return }
+        preview.tap()
+        let previewTitle = app.navigationBars["Profile preview"]
+        XCTAssertTrue(previewTitle.waitForExistence(timeout: 15), app.debugDescription)
         assertSavedPlacePreview("Berlin", in: app)
         app.terminate()
     }

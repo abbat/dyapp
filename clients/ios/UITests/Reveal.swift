@@ -59,7 +59,7 @@ func reveal(
         {
             return element
         }
-        if !readOnly, let frame, revealFits(frame, in: visible), !fullyVisible || !row.isEnabled {
+        if !readOnly, let frame, revealFits(frame, in: visible) {
             if row.isEnabled {
                 _ = ready(row, timeout: max(0, deadline - ProcessInfo.processInfo.systemUptime))
             }
@@ -74,9 +74,9 @@ func reveal(
         if visited.insert(state).inserted, let drag {
             performRevealDrag(from: drag.start, to: drag.end, in: app)
         }
-        if revealState(app, row: row) != state {
-            deadline = ProcessInfo.processInfo.systemUptime + timeout
-        } else if awaitRevealProgress(app, row: row, after: state, until: deadline) {
+        if !visited.contains(revealState(app, row: row))
+            || awaitRevealProgress(app, row: row, visited: visited, until: deadline)
+        {
             deadline = ProcessInfo.processInfo.systemUptime + timeout
         } else {
             failControl(
@@ -101,14 +101,13 @@ private func performRevealDrag(from start: CGPoint, to end: CGPoint, in app: XCU
 
 @MainActor
 private func awaitRevealProgress(
-    _ app: XCUIApplication, row: XCUIElement, after state: String, until deadline: TimeInterval
+    _ app: XCUIApplication, row: XCUIElement, visited: Set<String>, until deadline: TimeInterval
 ) -> Bool {
     let remaining = deadline - ProcessInfo.processInfo.systemUptime
     guard remaining > 0 else { return false }
-    // A loading row can expand below the fold before the target enters the hierarchy.
-    let appeared = row.exists
+    // A row that already exists or a viewport we already visited cannot extend the deadline.
     let progressed = NSPredicate { _, _ in
-        appeared || revealState(app, row: row) != state
+        !visited.contains(revealState(app, row: row))
     }
     let expectation = XCTNSPredicateExpectation(predicate: progressed, object: nil)
     return XCTWaiter.wait(for: [expectation], timeout: remaining) == .completed
@@ -308,9 +307,11 @@ func publish(_ app: XCUIApplication) {
 @MainActor
 func assertSavedPlacePreview(_ name: String, in app: XCUIApplication) {
     let rows = app.descendants(matching: .any)
-    guard rows["preview-country"].firstMatch.waitForExistence(timeout: 30) else {
+    let country = rows["preview-country"].firstMatch
+    guard country.waitForExistence(timeout: 30) else {
         return XCTFail("Saved country did not load in the preview: \(app.debugDescription)")
     }
+    XCTAssertTrue(country.label.contains("Germany"), country.label)
     let place = rows["preview-place"].firstMatch
     guard place.waitForExistence(timeout: 10) else {
         return XCTFail("Saved place did not load in the preview: \(app.debugDescription)")
