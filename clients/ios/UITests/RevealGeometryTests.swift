@@ -8,7 +8,7 @@ extension LaunchTests {
         let app = unlockedApp()
         app.launch()
         defer { app.terminate() }
-        createIdentity(app)
+        createIdentityFromLaunchScreen(app)
         let settings = app.buttons["settings-open"]
         guard ready(settings) else { return }
         settings.tap()

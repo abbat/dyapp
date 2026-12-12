@@ -9,7 +9,7 @@ func unlockedApp() -> XCUIApplication {
 }
 
 @MainActor
-func createIdentity(_ app: XCUIApplication) {
+func createIdentityFromLaunchScreen(_ app: XCUIApplication) {
     let create = app.buttons["identity-create"]
     guard ready(create) else { return }
     create.tap()
@@ -26,7 +26,7 @@ extension LaunchTests {
     func testSettingsCreatesAndSwitchesWithoutReplacingKeys() {
         let app = unlockedApp()
         app.launch()
-        createIdentity(app)
+        createIdentityFromLaunchScreen(app)
         let first = shownPeerId(app)
         app.buttons["settings-open"].tap()
         openAccountIdentities(in: app)
@@ -78,7 +78,7 @@ extension LaunchTests {
         let setLock = reveal(app.buttons["lock-set"], in: app)
         guard ready(setLock) else { return }
         setLock.tap()
-        createIdentity(app)
+        createIdentityFromLaunchScreen(app)
         let settings = app.buttons["settings-open"]
         guard ready(settings) else { return }
         settings.tap()
@@ -121,7 +121,7 @@ extension LaunchTests {
         let app = unlockedApp()
         app.launchArguments += ["-AppleLanguages", "(\(language))", "--ui-test-appearance"]
         app.launch()
-        createIdentity(app)
+        createIdentityFromLaunchScreen(app)
         app.buttons["settings-open"].tap()
         openSettingsCategory("settings-appearance", in: app)
         let chooseDark = app.buttons[dark]
@@ -175,7 +175,7 @@ extension LaunchTests {
     func testNetworkDraftSurvivesRelaunch() {
         let app = unlockedApp()
         app.launch()
-        createIdentity(app)
+        createIdentityFromLaunchScreen(app)
         openNetwork(app)
         let rows = app.textViews["network-bootstrap"]
         let name = app.textFields["network-name"]
@@ -226,7 +226,7 @@ extension LaunchTests {
         let app = unlockedApp()
         app.launchArguments += ["--ui-test-corrupt-network-draft"]
         app.launch()
-        createIdentity(app)
+        createIdentityFromLaunchScreen(app)
         openNetwork(app)
         let status = reveal(app.staticTexts["network-draft-status"], in: app)
         XCTAssertEqual(
@@ -245,7 +245,7 @@ extension LaunchTests {
     func testNetworkCheckShowsInvalidRow() {
         let app = unlockedApp()
         app.launch()
-        createIdentity(app)
+        createIdentityFromLaunchScreen(app)
         openNetwork(app)
         let save = app.buttons["network-save"]
         XCTAssertEqual(
@@ -281,7 +281,7 @@ extension LaunchTests {
     func testLocalNodeConnectsOnlyAfterContinue() {
         let app = unlockedApp()
         app.launch()
-        createIdentity(app)
+        createIdentityFromLaunchScreen(app)
         let peerID = shownPeerId(app)
         openNetwork(app)
         let save = app.buttons["network-save"]
@@ -324,7 +324,7 @@ extension LaunchTests {
     func testNetworkFailureRowsKeepTheirOrder() {
         let app = unlockedApp()
         app.launch()
-        createIdentity(app)
+        createIdentityFromLaunchScreen(app)
         openNetwork(app)
         let save = app.buttons["network-save"]
         XCTAssertEqual(
@@ -353,7 +353,7 @@ extension LaunchTests {
     func testWrongNetworkDisablesContinue() {
         let app = unlockedApp()
         app.launch()
-        createIdentity(app)
+        createIdentityFromLaunchScreen(app)
         openNetwork(app)
         let save = app.buttons["network-save"]
         XCTAssertEqual(
@@ -388,7 +388,7 @@ extension LaunchTests {
     func testCancelRetryAndRestartKeepDraft() {
         let app = unlockedApp()
         app.launch()
-        createIdentity(app)
+        createIdentityFromLaunchScreen(app)
         openNetwork(app)
         let save = app.buttons["network-save"]
         XCTAssertEqual(
@@ -463,7 +463,7 @@ extension LaunchTests {
         let app = unlockedApp()
         app.launchArguments += ["-NSDoubleLocalizedStrings", "YES"]
         app.launch()
-        createIdentity(app)
+        createIdentityFromLaunchScreen(app)
         // Doubled header rows push the lazy form's save button below the screen.
         let save = reveal(app.buttons["network-save"], in: app)
         XCTAssertTrue(save.exists)
@@ -477,7 +477,7 @@ extension LaunchTests {
         let app = unlockedApp()
         app.launchArguments += ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU"]
         app.launch()
-        createIdentity(app)
+        createIdentityFromLaunchScreen(app)
         let save = app.buttons["network-save"]
         XCTAssertTrue(save.waitForExistence(timeout: 10))
         XCTAssertEqual(
@@ -491,7 +491,7 @@ extension LaunchTests {
         let app = unlockedApp()
         app.launchArguments += ["--break-ui"]
         app.launch()
-        createIdentity(app)
+        createIdentityFromLaunchScreen(app)
         XCTAssertTrue(app.staticTexts["DYApp"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.staticTexts["app-ready"].exists)
         app.terminate()

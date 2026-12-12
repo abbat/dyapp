@@ -27,7 +27,7 @@
             let receive = app.buttons["identity-receive"]
             guard ready(receive) else { return }
             capture("identity-setup-\(language)", control: receive, app: app, locale: locale)
-            createIdentity(app)
+            createIdentityFromLaunchScreen(app)
             let acknowledge = app.buttons["identity-persistence-ack"]
             guard ready(acknowledge) else { return }
             let message = app.staticTexts["identity-persistence-message"]

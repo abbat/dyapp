@@ -13,7 +13,7 @@ final class LaunchTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.buttons["identity-create"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.staticTexts["peer-id"].exists)
-        createIdentity(app)
+        createIdentityFromLaunchScreen(app)
         XCTAssertTrue(app.staticTexts["DYApp"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["network-save"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.staticTexts["app-ready"].exists)
@@ -109,7 +109,7 @@ final class LaunchTests: XCTestCase {
     func testRelaunchKeepsPeerId() {
         let app = unlockedApp()
         app.launch()
-        createIdentity(app)
+        createIdentityFromLaunchScreen(app)
         let first = shownPeerId(app)
         XCTAssertNotNil(first.range(of: "^[0-9a-f]{64}$", options: .regularExpression), first)
         app.terminate()
@@ -122,7 +122,7 @@ final class LaunchTests: XCTestCase {
         let app = unlockedApp()
         app.launchArguments += ["-AppleLanguages", "(en)"]
         app.launch()
-        createIdentity(app)
+        createIdentityFromLaunchScreen(app)
         let peer = shownPeerId(app)
         XCTAssertTrue(app.buttons["network-save"].waitForExistence(timeout: 10))
         connectToLocalNode(app)
@@ -173,7 +173,7 @@ final class LaunchTests: XCTestCase {
     func testSettingsListsTheSelectedIdentity() {
         let app = unlockedApp()
         app.launch()
-        createIdentity(app)
+        createIdentityFromLaunchScreen(app)
         let peerID = shownPeerId(app)
         let settings = app.buttons["settings-open"]
         XCTAssertTrue(settings.waitForExistence(timeout: 10))
@@ -271,7 +271,7 @@ extension LaunchTests {
     func testSettingsRemoveCancelThenSelectSurvivorAfterConfirm() {
         let app = unlockedApp()
         app.launch()
-        createIdentity(app)
+        createIdentityFromLaunchScreen(app)
         let first = shownPeerId(app)
         app.buttons["settings-open"].tap()
         openSettingsCategory("settings-account", in: app)
@@ -335,7 +335,7 @@ extension LaunchTests {
         let russian = unlockedApp()
         russian.launchArguments += ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU"]
         russian.launch()
-        createIdentity(russian)
+        createIdentityFromLaunchScreen(russian)
         russian.buttons["settings-open"].tap()
         openSettingsCategory("settings-account", in: russian)
         openSettingsCategory("settings-identities", in: russian)
@@ -378,7 +378,7 @@ extension LaunchTests {
         let pseudo = unlockedApp()
         pseudo.launchArguments += ["-NSDoubleLocalizedStrings", "YES"]
         pseudo.launch()
-        createIdentity(pseudo)
+        createIdentityFromLaunchScreen(pseudo)
         pseudo.buttons["settings-open"].tap()
         openSettingsCategory("settings-account", in: pseudo)
         openSettingsCategory("settings-identities", in: pseudo)
@@ -409,7 +409,7 @@ extension LaunchTests {
             "-AppleLocale", "ru_RU",
         ]
         app.launch()
-        createIdentity(app)
+        createIdentityFromLaunchScreen(app)
         app.buttons["settings-open"].tap()
         openSettingsCategory("settings-account", in: app)
         openSettingsCategory("settings-identities", in: app)
@@ -450,7 +450,7 @@ extension LaunchTests {
     func testSettingsHubSeparatesEveryCategoryFromIdentityData() {
         let app = unlockedApp()
         app.launch()
-        createIdentity(app)
+        createIdentityFromLaunchScreen(app)
         connectLocalNode(app)
         guard app.buttons["profile-photo-add"].waitForExistence(timeout: 30) else {
             XCTFail("The connected profile editor did not open: \(app.debugDescription)")
