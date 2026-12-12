@@ -1,12 +1,15 @@
 package com.dyapp
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -49,8 +52,13 @@ class LinkApprovalUITests {
             fixture.show()
             fixture.enterCode()
             assertEquals(0, fixture.original.sent.get())
+            val send = compose.awaitNode(hasTestTag("owner-send") and isEnabled())
             val oldSend = fixture.callback("owner-send")
-            compose.onNodeWithTag("owner-send").performClick()
+            // Activate the button without relying on pointer placement during the IME transition.
+            send.performSemanticsAction(SemanticsActions.OnClick)
+            compose.awaitSnapshot(fixture.original.session.state, 5_000, "owner send completion") {
+                !it.busy && it.delivery?.result?.isSuccess == true
+            }
             compose.awaitNode(hasTestTag("owner-sent")).assertTextEquals(fixture.text(R.string.owner_sent))
             compose.onNodeWithTag("owner-send").assertDoesNotExist()
             compose.runOnIdle { oldSend.invoke() }
