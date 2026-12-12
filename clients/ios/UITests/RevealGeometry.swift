@@ -11,7 +11,13 @@ func revealDrag(
 ) -> RevealDrag? {
     guard !visible.isEmpty else { return nil }
     let down = target.map { $0.midY < visible.midY } ?? above
-    let candidates = anchors.filter { !$0.isEmpty && visible.contains($0) }
+    let contained = anchors.filter { !$0.isEmpty && visible.contains($0) }
+    // A long warning can fill the viewport and leave no complete label to start from.
+    let candidates =
+        contained.isEmpty
+        ? anchors.filter { $0.height > visible.height }
+            .map { $0.intersection(visible) }.filter { !$0.isEmpty && !$0.isNull }
+        : contained
     let anchor =
         down
         ? candidates.min { $0.midY < $1.midY }

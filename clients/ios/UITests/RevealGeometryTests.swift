@@ -71,6 +71,17 @@ final class RevealGeometryTests: XCTestCase {
         XCTAssertFalse(revealFits(CGRect(x: 40, y: 500, width: 120, height: 800), in: viewport))
     }
 
+    func testViewportHeightWarningCanRevealTheRetryBelowIt() throws {
+        let visible = CGRect(x: 0, y: 125, width: 393, height: 727)
+        let warning = CGRect(x: 40, y: 75, width: 312, height: 747.7)
+        let retry = CGRect(x: 40, y: 857.7, width: 135.3, height: 33.7)
+        let drag = try XCTUnwrap(
+            revealDrag(anchors: [warning], visible: visible, target: retry, above: false))
+        XCTAssertTrue(warning.intersection(visible).contains(drag.start))
+        XCTAssertTrue(visible.contains(drag.end))
+        XCTAssertTrue(revealFits(retry.offsetBy(dx: 0, dy: drag.end.y - drag.start.y), in: visible))
+    }
+
     func testPartialKeyboardRowsDoNotOscillateWithMeasuredNativeTravel() throws {
         // bca native trace: 190.6 requested/372 observed down, 183.6 requested/372 observed up.
         for scale in [0.8, 1.0, 2.0] {

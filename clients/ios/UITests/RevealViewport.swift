@@ -75,7 +75,11 @@ func revealAnchors(_ snapshot: (any XCUIElementSnapshot)?, visible: CGRect) -> [
         case .textView, .textField, .secureTextField:
             return []
 
-        case .staticText, .button:
+        case .staticText:
+            guard !node.frame.isEmpty && node.frame.intersects(visible) else { return [] }
+            return [RevealAnchor(frame: node.frame, identity: "\(node.identifier)|\(node.label)")]
+
+        case .button:
             guard !node.frame.isEmpty && visible.contains(node.frame) else { return [] }
             return [RevealAnchor(frame: node.frame, identity: "\(node.identifier)|\(node.label)")]
 
