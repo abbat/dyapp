@@ -45,14 +45,14 @@ jobs:
         persist-credentials: false
 
     - name: initialize
-      uses: github/codeql-action/init@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+      uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
       with:
         languages: ${{ matrix.language }}
         build-mode: none
         queries: security-and-quality
 
     - name: analyze
-      uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+      uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
       with:
         category: "/language:${{ matrix.language }}"
 
@@ -90,7 +90,7 @@ jobs:
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: crazy-max/ghaction-github-runtime@04d248b84655b509d8c44dc1d6f990c879747487 # v4.0.0
       # uniffiBindgen builds the host core to generate the Kotlin bindings the app compiles against.
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         with:
           toolchain: '1.99.0'
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -148,7 +148,7 @@ jobs:
           }
           echo 'DYAPP_GRADLE_CENTRAL_MIRROR=1' >> "$GITHUB_ENV"
       - name: init
-        uses: github/codeql-action/init@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: java-kotlin
           build-mode: manual
@@ -161,7 +161,7 @@ jobs:
             ./gradlew --no-daemon --no-build-cache --rerun-tasks :app:compileDebugKotlin -x cargoNdkDebug \
             "-Pdyapp.jnaNativeDir=$GITHUB_WORKSPACE/build/codeql-jna-native"
       - name: analyze
-        uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: "/language:java-kotlin"
           upload: ${{ inputs.seeded && 'never' || 'always' }}
@@ -217,7 +217,7 @@ jobs:
           text = path.read_text()
           path.write_text(text.replace("DYApp/App.swift,", "DYApp/App.swift, DYApp/CodeQLSeeded.swift,", 1))
           PY
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         with:
           toolchain: '1.99.0'
           targets: aarch64-apple-ios-sim
@@ -235,7 +235,7 @@ jobs:
           unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen"
           "$RUNNER_TEMP/xcodegen/xcodegen/bin/xcodegen" generate --spec clients/ios/project.yml --project clients/ios
       - name: init
-        uses: github/codeql-action/init@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: swift
           build-mode: manual
@@ -246,7 +246,7 @@ jobs:
             xcodebuild build -project clients/ios/DYApp.xcodeproj -scheme DYApp \
             -destination generic/platform=iOS\ Simulator -configuration Debug ARCHS=arm64 CODE_SIGNING_ALLOWED=NO
       - name: analyze
-        uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: "/language:swift"
           upload: ${{ inputs.seeded && 'never' || 'always' }}
@@ -278,7 +278,7 @@ jobs:
         persist-credentials: false
 
     - name: toolchain
-      uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+      uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
       with:
         toolchain: "1.99.0"
         components: clippy
@@ -286,7 +286,7 @@ jobs:
     # Dependency reports are advisory here; make quality gates Clippy and cargo-deny.
     # Clippy diagnostics below inherit the repository policy and feed SARIF.
     - name: install cargo-deny
-      uses: taiki-e/install-action@25f51f6b1bf4e18876107cece836f4f77ac17c8c # v2.90.7
+      uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
       with:
         tool: cargo-deny@0.20.2
 
@@ -322,7 +322,7 @@ jobs:
 
     - name: upload rust diagnostics
       if: ${{ always() && steps.rust-sarif.outcome == 'success' }}
-      uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+      uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
       with:
         sarif_file: clippy.sarif
         category: rust-clippy
