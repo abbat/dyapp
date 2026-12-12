@@ -170,7 +170,7 @@ mod relay_test {
             .port();
         let mut config = NodeConfig::default();
         config.storage.dir = format!(
-            "{}/build/tmp/test-relay-{}",
+            "{}/../../build/tmp/test-relay-{}",
             env!("CARGO_MANIFEST_DIR"),
             uuid::Uuid::new_v4()
         )
