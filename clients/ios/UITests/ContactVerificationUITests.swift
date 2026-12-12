@@ -41,13 +41,17 @@ extension ChatsUITests {
         removeMark(app, label: verifiedLabel, russian: russian)
     }
 
+    private func tapVerificationConfirmation(in app: XCUIApplication) -> Bool {
+        let confirm = reveal(
+            app.buttons["view-confirm"], in: app, fullyVisible: true, readOnly: true)
+        return tapVisibleControl(confirm, in: app)
+    }
+
     private func verifyAndCheckChatList(
         _ app: XCUIApplication, label: String, russian: Bool
     ) -> Bool {
         reveal(app.buttons["chat-profile"], in: app).tap()
-        let confirm = reveal(app.buttons["view-confirm"], in: app)
-        guard ready(confirm) else { return false }
-        confirm.tap()
+        guard tapVerificationConfirmation(in: app) else { return false }
         let verified = app.staticTexts["view-verified"]
         guard verified.waitForExistence(timeout: 60) else {
             XCTFail("The verified mark did not appear")
@@ -173,9 +177,7 @@ extension ChatsUITests {
         defer { app.terminate() }
         guard openMatchedChat(app) else { return }
         reveal(app.buttons["chat-profile"], in: app).tap()
-        let confirm = reveal(app.buttons["view-confirm"], in: app)
-        guard ready(confirm) else { return }
-        confirm.tap()
+        guard tapVerificationConfirmation(in: app) else { return }
         XCTAssertTrue(app.staticTexts["view-verified"].waitForExistence(timeout: 60))
         reveal(app.buttons["view-back"], in: app, above: true).tap()
 
