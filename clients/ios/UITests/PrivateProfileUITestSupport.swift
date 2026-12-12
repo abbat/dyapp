@@ -19,7 +19,9 @@ extension ChatsUITests {
             ], publishedOwnerFixture: true)
         let capture: (String, XCUIElement) -> Void = { name, element in
             reveal(element, in: app, fullyVisible: true, readOnly: true)
-            self.attachStickerState(name, in: app, element: element)
+            let sizeSource =
+                name == "private-profile-note" ? app.staticTexts["view-note-title"] : nil
+            self.attachStickerState(name, in: app, element: element, textSizeControl: sizeSource)
         }
         assertPrivateFavoriteRoundTrip(app, russian: language == "ru", capture: capture)
         assertPrivateNoteRoundTrip(app, russian: language == "ru", capture: capture)
@@ -101,12 +103,15 @@ extension ChatsUITests {
             ? "\u{41f}\u{440}\u{438}\u{432}\u{430}\u{442}\u{43d}\u{430}\u{44f} \u{437}\u{430}\u{43c}\u{435}\u{442}\u{43a}\u{430} \u{441}\u{43e}\u{445}\u{440}\u{430}\u{43d}\u{435}\u{43d}\u{430}."
             : "Private note saved."
         awaitNoteStatus(saved, in: app)
-        capture?("private-profile-note", app.staticTexts["view-note-status"])
         reveal(app.buttons["view-back"], in: app, above: true).tap()
         reveal(app.buttons["liked-1"], in: app).tap()
         revealEditable(editor, in: app)
         guard ready(editor) else { return }
         awaitNoteValue(text, editor: editor)
+        if let capture {
+            waitForProfileKeyboardDismissal(app)
+            capture("private-profile-note", editor)
+        }
         let clear = reveal(app.buttons["view-note-clear"], in: app)
         guard ready(clear) else { return }
         clear.tap()

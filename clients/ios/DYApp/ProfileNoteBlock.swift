@@ -8,6 +8,8 @@ struct ProfileNoteBlock: View {
     var body: some View {
         let expected = page.opening
         Text("notes.title").font(.headline)
+            .accessibilityIdentifier("view-note-title")
+            .modifier(StickerEvidenceTextSize(fixture: .privateProfile))
         TextEditor(
             text: Binding(
                 get: { page.note.draft },
@@ -22,7 +24,6 @@ struct ProfileNoteBlock: View {
         if let status = page.note.status {
             Text(LocalizedStringKey(status)).font(.caption)
                 .accessibilityIdentifier("view-note-status")
-                .modifier(StickerEvidenceTextSize(fixture: .privateProfile))
         }
         if page.note.saved == nil {
             Button("notes.retry") {
