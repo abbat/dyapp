@@ -143,8 +143,8 @@ extension ChatsUITests {
         connectLocalNode(app)
         app.navigationBars.buttons.firstMatch.tap()
         openMediaCacheSettings(app)
+        guard assertCacheFailureRecovery(app, russian: language == "ru") else { return }
         let textSize = capturePhotoDownloadPolicy(app, language: language, locale: locale)
-        assertCacheFailureRecovery(app, russian: language == "ru")
 
         let budget = reveal(app.textFields["media-cache-budget"], in: app, fullyVisible: true)
         guard ready(budget), let old = budget.value as? String else {
@@ -183,7 +183,7 @@ extension ChatsUITests {
         captureConnectedSettings(app, language: language, locale: locale)
     }
 
-    private func assertCacheFailureRecovery(_ app: XCUIApplication, russian: Bool) {
+    private func assertCacheFailureRecovery(_ app: XCUIApplication, russian: Bool) -> Bool {
         let retry =
             russian
             ? "\u{41f}\u{43e}\u{432}\u{442}\u{43e}\u{440}\u{438}\u{442}\u{44c} \u{447}\u{442}\u{435}\u{43d}\u{438}\u{435} \u{43a}\u{44d}\u{448}\u{430}"
@@ -191,7 +191,7 @@ extension ChatsUITests {
         checkCacheRecovery(app, action: "media-cache-retry", label: retry)
 
         let save = reveal(app.buttons["media-cache-save"], in: app, fullyVisible: true)
-        guard ready(save) else { return }
+        guard ready(save) else { return false }
         save.tap()
 
         let refresh =
@@ -199,6 +199,12 @@ extension ChatsUITests {
             ? "\u{41e}\u{431}\u{43d}\u{43e}\u{432}\u{438}\u{442}\u{44c} \u{434}\u{430}\u{43d}\u{43d}\u{44b}\u{435} \u{43a}\u{44d}\u{448}\u{430}"
             : "Refresh cache state"
         checkCacheRecovery(app, action: "media-cache-refresh", label: refresh)
+        let recoveredBudget = reveal(
+            app.textFields["media-cache-budget"], in: app, above: true, fullyVisible: true,
+            readOnly: true)
+        guard ready(recoveredBudget) else { return false }
+        waitGone(app.staticTexts["media-cache-failure"], in: app)
+        return true
     }
 
     private func checkCacheRecovery(_ app: XCUIApplication, action: String, label: String) {
@@ -309,7 +315,7 @@ extension ChatsUITests {
         _ app: XCUIApplication, language: String, locale: String
     ) -> String {
         let section = app.descendants(matching: .any)["photo-download-section"].firstMatch
-        reveal(section, in: app, fullyVisible: true, readOnly: true)
+        reveal(section, in: app, above: true, fullyVisible: true, readOnly: true)
         let loading = app.descendants(matching: .any)["photo-download-loading"].firstMatch
         waitGone(loading, in: app)
         let policy = app.buttons["photo-policy-by-network"].firstMatch
