@@ -61,8 +61,8 @@ class Lint(unittest.TestCase):
         )
 
     def test_commit_message_cli(self) -> None:
-        Path("/tmp/ai").mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir="/tmp/ai") as directory:
+        Path("build/tmp").mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir="build/tmp") as directory:
             path = Path(directory) / "message"
             for subject, expected in (
                 ("test(bootstrap): verify media", 1),
@@ -143,6 +143,77 @@ class Lint(unittest.TestCase):
                 "style.css: 3 > 2 lines",
             ],
         )
+
+    def test_executable_and_script_name_policies(self) -> None:
+        allowed = [
+            "100755 .beads/hooks/pre-commit",
+            "100755 clients/android/gradlew",
+            "100644 tests/scripts/check-coverage.py",
+            "100644 tests/scripts/desktop-smoke-native.py",
+            "100644 tests/scripts/check_untrusted_inputs.py",
+            "docs/architecture/client-scenarios.md",
+            "",
+        ]
+        self.assertEqual(CHECK.path_policy_errors(allowed), [])
+        rejected = [
+            "100755 tools/other.py",
+            "100755 tools/example_tool.sh",
+            "100644 tools/example_tool.mjs",
+            "100644 tests/scripts/check_coverage.py",
+            "100644 tests/scripts/desktop_smoke_native.py",
+        ]
+        errors = CHECK.path_policy_errors(rejected)
+        self.assertEqual(len(errors), 6)
+        for name in (
+            "tools/other.py",
+            "tools/example_tool.sh",
+            "tools/example_tool.mjs",
+            "tests/scripts/check_coverage.py",
+            "tests/scripts/desktop_smoke_native.py",
+        ):
+            self.assertTrue(any(name in error for error in errors), name)
+
+    def test_host_specific_temporary_paths(self) -> None:
+        self.assertEqual(
+            CHECK.host_path_errors(
+                {"tools/example.py": 'root = "build/tmp"\n'}
+            ),
+            [],
+        )
+        self.assertEqual(
+            CHECK.host_path_errors({"tools/example.py": 'root = "/tmp/ai"\n'}),
+            [
+                "tools/example.py: host-specific path; use build/ or "
+                "agent-neutral instructions"
+            ],
+        )
+        self.assertEqual(
+            CHECK.host_path_errors(
+                {"docs/agents/project.md": "see ~/.claude or ~/.codex\n"}
+            ),
+            [
+                "docs/agents/project.md: host-specific path; use build/ or "
+                "agent-neutral instructions"
+            ],
+        )
+        self.assertEqual(
+            CHECK.host_path_errors(
+                {"tests/scripts/rust-check.sh": "mkdir -p /tmp/ai\n"}
+            ),
+            [],
+        )
+
+    def test_source_debt_markers(self) -> None:
+        texts = {
+            "a.rs": "// TO"
+            "DO: later\n// FIX"
+            "ME: now\n// pony"
+            "tail: plugin debt\n// shortcut: bounded queue, "
+            "replace with paging\n",
+        }
+        errors = CHECK.debt_errors(texts)
+        self.assertEqual(len(errors), 3)
+        self.assertTrue(all("a.rs:" in error for error in errors))
 
 
 if __name__ == "__main__":
