@@ -27,7 +27,7 @@ phase() {
     if [[ $mode == modern ]]; then
         local receipt="$report_dir/local-network-$name-receipt.json"
         timeout 30 adb -s "$serial" exec-out run-as com.dyapp cat \
-            no_backup/lan-permission-phase.json > "$receipt"
+            no_backup/lan-permission-phase.json >"$receipt"
         python3 "$(dirname "$checker")/android_lan_receipt.py" "$receipt" "$name" "$node" "$public_node"
     fi
 }
@@ -50,32 +50,35 @@ foreground() (
 )
 
 case "$mode" in
-    legacy)
-        if ! phase legacy; then
-            timeout 15 adb -s "$serial" shell ip route get "${node%:*}" \
-                > "$report_dir/local-network-legacy-route.txt" 2>&1 || true
-            printf 'ERROR Android guest-to-node readiness failed for %s; see %s/local-network-legacy.txt\n' \
-                "$node" "$report_dir" >&2
-            exit 1
-        fi
-        ;;
-    modern)
-        if [[ -z $public_node || $public_node == "$node" ]]; then
-            echo "Modern permission phases require a separate non-LAN node address" >&2
-            exit 2
-        fi
-        # Establish and restore a healthy fixture around the refused connection.
-        set_permission grant
-        phase granted
-        set_permission revoke
-        phase denied
-        set_permission grant
-        phase regranted
-        set_permission revoke
-        phase revoked
-        set_permission grant
-        phase cleanup
-        foreground
-        ;;
-    *) echo "Unknown local-network permission mode: $mode" >&2; exit 2 ;;
+legacy)
+    if ! phase legacy; then
+        timeout 15 adb -s "$serial" shell ip route get "${node%:*}" \
+            >"$report_dir/local-network-legacy-route.txt" 2>&1 || true
+        printf 'ERROR Android guest-to-node readiness failed for %s; see %s/local-network-legacy.txt\n' \
+            "$node" "$report_dir" >&2
+        exit 1
+    fi
+    ;;
+modern)
+    if [[ -z $public_node || $public_node == "$node" ]]; then
+        echo "Modern permission phases require a separate non-LAN node address" >&2
+        exit 2
+    fi
+    # Establish and restore a healthy fixture around the refused connection.
+    set_permission grant
+    phase granted
+    set_permission revoke
+    phase denied
+    set_permission grant
+    phase regranted
+    set_permission revoke
+    phase revoked
+    set_permission grant
+    phase cleanup
+    foreground
+    ;;
+*)
+    echo "Unknown local-network permission mode: $mode" >&2
+    exit 2
+    ;;
 esac

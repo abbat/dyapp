@@ -1,6 +1,7 @@
 """The native network fixture has the same wire bytes on every platform."""
 
 import importlib.util
+from collections.abc import Callable
 from io import BytesIO
 import os
 from pathlib import Path
@@ -10,12 +11,28 @@ import unittest
 from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
+NATIVE_SPEC = importlib.util.spec_from_file_location(
+    "desktop_smoke_native", ROOT / "tests/scripts/desktop-smoke-native.py"
+)
+assert NATIVE_SPEC is not None and NATIVE_SPEC.loader is not None
+NATIVE = importlib.util.module_from_spec(NATIVE_SPEC)
+NATIVE_SPEC.loader.exec_module(NATIVE)
+NATIVE_POPEN = "tests.test_desktop_network_fixture.NATIVE.subprocess.Popen"
+
+
+class ImmediateThread:
+    def __init__(self, target: Callable[[], None], daemon: bool) -> None:
+        self.target = target
+
+    def start(self) -> None:
+        self.target()
+
+    def join(self, timeout: float | None = None) -> None:
+        pass
 
 
 class DesktopNetworkFixtureTests(unittest.TestCase):
     def test_native_results_must_include_the_required_peer_steps(self) -> None:
-        from desktop_smoke_native import require_release_journeys
-
         document = (
             "## Release journey test map\n\n"
             "| Journey | Android | iOS | Desktop |\n"
@@ -24,11 +41,11 @@ class DesktopNetworkFixtureTests(unittest.TestCase):
             "| PIN | | | Excluded. Mobile only. |\n"
         )
         with self.assertRaisesRegex(RuntimeError, "chat-open"):
-            require_release_journeys(
+            NATIVE.require_release_journeys(
                 [{"case": "network-check", "passed": True, "exit": 0}],
                 document,
             )
-        require_release_journeys(
+        NATIVE.require_release_journeys(
             [
                 {"case": "network-check", "passed": True, "exit": 0},
                 {"case": "peers-chat-open", "passed": True, "exit": 0},
@@ -37,8 +54,6 @@ class DesktopNetworkFixtureTests(unittest.TestCase):
         )
 
     def test_required_smoke_node_cannot_fall_back_to_offline(self) -> None:
-        from desktop_smoke_native import smoke_node
-
         build = ROOT / "build"
         build.mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=build) as directory:
@@ -49,22 +64,22 @@ class DesktopNetworkFixtureTests(unittest.TestCase):
                 with self.assertRaisesRegex(
                     RuntimeError, "smoke node is missing"
                 ):
-                    smoke_node(executable)
+                    NATIVE.smoke_node(executable)
                 node.touch()
-                self.assertEqual(smoke_node(executable), node.resolve())
+                self.assertEqual(NATIVE.smoke_node(executable), node.resolve())
             with (
                 patch.dict(os.environ, clear=True),
                 patch.object(sys, "platform", "win32"),
             ):
-                self.assertIsNone(smoke_node(executable))
+                self.assertIsNone(NATIVE.smoke_node(executable))
                 executable.parent.mkdir()
                 adjacent = executable.with_name("dyappd.exe")
                 adjacent.touch()
-                self.assertEqual(smoke_node(executable), adjacent.resolve())
+                self.assertEqual(
+                    NATIVE.smoke_node(executable), adjacent.resolve()
+                )
 
     def test_node_start_requires_its_tcp_listening_event(self) -> None:
-        from desktop_smoke_native import start_smoke_node
-
         build = ROOT / "build"
         build.mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=build) as directory:
@@ -75,22 +90,29 @@ class DesktopNetworkFixtureTests(unittest.TestCase):
             process = Mock(stdout=BytesIO(udp), poll=Mock(return_value=4))
             with (
                 patch(
-                    "desktop_smoke_native.subprocess.Popen",
+                    NATIVE_POPEN,
                     return_value=process,
                 ),
+                patch.object(NATIVE, "Thread", new=ImmediateThread),
                 self.assertRaisesRegex(
                     RuntimeError, "exited before its TCP listener"
                 ),
             ):
-                start_smoke_node(Path("dyappd"), {}, "127.0.0.1:44041", log)
+                NATIVE.start_smoke_node(
+                    Path("dyappd"), {}, "127.0.0.1:44041", log
+                )
             self.assertEqual(log.read_bytes(), udp)
 
             process.stdout = BytesIO(udp + tcp)
-            with patch(
-                "desktop_smoke_native.subprocess.Popen", return_value=process
+            with (
+                patch(
+                    NATIVE_POPEN,
+                    return_value=process,
+                ),
+                patch.object(NATIVE, "Thread", new=ImmediateThread),
             ):
                 self.assertIs(
-                    start_smoke_node(
+                    NATIVE.start_smoke_node(
                         Path("dyappd"), {}, "127.0.0.1:44041", log
                     ),
                     process,
@@ -98,19 +120,17 @@ class DesktopNetworkFixtureTests(unittest.TestCase):
             self.assertTrue(log.read_bytes().endswith(udp + tcp))
 
     def test_proof_checkpoint_requires_the_emitted_signal(self) -> None:
-        from desktop_smoke_native import _wait_profile_checkpoint
-
         read, write = os.pipe()
         try:
             os.write(write, b"UI_SMOKE_PROFILE_CURSOR\n")
         finally:
             os.close(write)
         try:
-            _wait_profile_checkpoint(read)
+            NATIVE._wait_profile_checkpoint(read)
             with self.assertRaisesRegex(
                 RuntimeError, "exited before proof checkpoint"
             ):
-                _wait_profile_checkpoint(read)
+                NATIVE._wait_profile_checkpoint(read)
         finally:
             os.close(read)
 

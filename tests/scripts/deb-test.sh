@@ -7,14 +7,20 @@ deb=$(ls /deb/dyappd_*.deb)
 cp -f /etc/resolv.conf /tmp/resolv.conf
 echo "nameserver 169.254.169.254" >/etc/resolv.conf
 dpkg -i "$deb" >/dev/null 2>/tmp/dpkg.log
-grep -q "nameserver 169.254.169.254 .* link-local" /tmp/dpkg.log || { cat /tmp/dpkg.log; exit 1; }
+grep -q "nameserver 169.254.169.254 .* link-local" /tmp/dpkg.log || {
+    cat /tmp/dpkg.log
+    exit 1
+}
 echo "nameserver 10.0.0.2" >/etc/resolv.conf
 dpkg -i "$deb" >/dev/null 2>/tmp/dpkg.log
-if grep -q link-local /tmp/dpkg.log; then cat /tmp/dpkg.log; exit 1; fi
+if grep -q link-local /tmp/dpkg.log; then
+    cat /tmp/dpkg.log
+    exit 1
+fi
 cat /tmp/resolv.conf >/etc/resolv.conf
 # Debian 12's systemd knows every directive; an unknown key is only a warning, so any output fails.
-if ! verify=$(systemd-analyze verify --man=no /lib/systemd/system/dyappd.service 2>&1) \
-    || [ -n "$verify" ]; then
+if ! verify=$(systemd-analyze verify --man=no /lib/systemd/system/dyappd.service 2>&1) ||
+    [ -n "$verify" ]; then
     echo "$verify"
     exit 1
 fi
@@ -23,12 +29,15 @@ test "$(stat -c %U /var/lib/dyappd)" = dyappd
 # No systemd in the container: run what ExecStart runs, as User= would. A low proof of work keeps
 # keygen fast.
 # A plain command, so "${node[@]} &" leaves the node itself in $!.
-node=(setpriv --reuid dyappd --regid dyappd --init-groups --no-new-privs \
-        env RUST_LOG=info DYAPPD_NETWORK_ID_POW_BITS=8 CREDENTIALS_DIRECTORY=/run/creds \
-        /usr/bin/dyappd)
+node=(setpriv --reuid dyappd --regid dyappd --init-groups --no-new-privs
+    env RUST_LOG=info DYAPPD_NETWORK_ID_POW_BITS=8 CREDENTIALS_DIRECTORY=/run/creds
+    /usr/bin/dyappd)
 as_node() { "${node[@]}" "$@"; }
 if as_node >/tmp/node.log 2>&1; then exit 1; fi
-grep -q "dyappd keygen" /tmp/node.log || { cat /tmp/node.log; exit 1; }
+grep -q "dyappd keygen" /tmp/node.log || {
+    cat /tmp/node.log
+    exit 1
+}
 # The packaged default: the key piped to systemd-creds, which the unit decrypts into a credential
 # readable by the service user only. Here the pipe ends in that credential directly.
 grep -qx LoadCredentialEncrypted=node.key /lib/systemd/system/dyappd.service
@@ -42,19 +51,34 @@ test ! -e /var/lib/dyappd/node.key
 sleep 3
 test "$(cat /proc/$!/comm)" = dyappd
 # Not dumpable: the files in /proc/<pid> of such a process belong to root.
-test "$(stat -c %U /proc/$!/status)" = root || { cat /tmp/node.log; exit 1; }
+test "$(stat -c %U /proc/$!/status)" = root || {
+    cat /tmp/node.log
+    exit 1
+}
 grep -qx LimitCORE=0 /lib/systemd/system/dyappd.service
 # The running node picks up a deny entry within 10 seconds; root may not touch the stores.
 as_node deny add 203.0.113.9/24 deb test >/dev/null
 if /usr/bin/dyappd status 2>/dev/null; then exit 1; fi
 sleep 11
 as_node status >/tmp/status.txt 2>&1 || true
-grep -qx "node running" /tmp/status.txt || { cat /tmp/node.log /tmp/status.txt; exit 1; }
-kill $! || { cat /tmp/node.log; exit 1; }
+grep -qx "node running" /tmp/status.txt || {
+    cat /tmp/node.log /tmp/status.txt
+    exit 1
+}
+kill $! || {
+    cat /tmp/node.log
+    exit 1
+}
 wait $! || true
-grep -q "listening" /tmp/node.log || { cat /tmp/node.log; exit 1; }
+grep -q "listening" /tmp/node.log || {
+    cat /tmp/node.log
+    exit 1
+}
 # Loaded at start and once after the change.
-test "$(grep -c "deny list loaded" /tmp/node.log)" = 2 || { cat /tmp/node.log; exit 1; }
+test "$(grep -c "deny list loaded" /tmp/node.log)" = 2 || {
+    cat /tmp/node.log
+    exit 1
+}
 as_node deny list | grep -q "^203.0.113.0/24	.*	deb test$"
 # Stopped: status exits 3 and still reads the stores.
 if as_node status >/tmp/status.txt; then exit 1; fi

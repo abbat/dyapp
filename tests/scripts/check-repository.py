@@ -86,7 +86,7 @@ DEBT_SOURCE = SOURCE | {
     ".ps1",
 }
 # Split marker spellings so this source also passes its own check.
-DEBT = re.compile(r"\b(?:T[O]DO|F[I]XME)\b")
+DEBT = re.compile(r"\b(?:T[O]DO|F[I]XME|(?i:p[O]n[Y]t[A]i[L]))\b")
 SCOPE = re.compile(r"^[\w./-]+(?:\([\w./-]+\))?: ")
 # Imperative words that look like past tense or a gerund.
 IMPERATIVE = {
@@ -722,7 +722,62 @@ def repository_sources(
     return folded, documents, texts, checked
 
 
+def path_policy_errors(entries: Iterable[str]) -> list[str]:
+    errors = []
+    entry_scripts = {
+        "tests/scripts/check_coverage.py",
+        "tests/scripts/desktop_smoke_native.py",
+    }
+    for entry in entries:
+        if not entry:
+            continue
+        parts = entry.split(" ", 1)
+        mode, name = ("100644", entry) if len(parts) == 1 else parts
+        if (
+            mode == "100755"
+            and name != "clients/android/gradlew"
+            and not name.startswith(".beads/hooks/")
+        ):
+            errors.append(
+                f"{name}: executable file outside the hook allowlist"
+            )
+        if name in entry_scripts:
+            errors.append(f"{name}: entry script must use a hyphenated name")
+        if (
+            PurePosixPath(name).suffix in {".sh", ".mjs"}
+            and "_" in PurePosixPath(name).name
+        ):
+            errors.append(
+                f"{name}: shell/JS entry script must use a hyphenated name"
+            )
+    return errors
+
+
+def host_path_errors(texts: TextMap) -> list[str]:
+    allowed = {
+        "deny.toml",
+        "docs/development/code-quality.md",
+        "tests/docker/Dockerfile.android-test",
+        "tests/scripts/android-test-in-container.sh",
+        "tests/scripts/check-repository.py",
+        "tests/scripts/rust-check.sh",
+        "tests/test_repository_lint.py",
+        "tools/docker/Dockerfile.dev",
+    }
+    return [
+        f"{name}: host-specific path; use build/ or agent-neutral instructions"
+        for name, text in texts.items()
+        if name not in allowed
+        and re.search(r"/tmp/ai\b|~/\.claude\b|~/\.codex\b", text)
+    ]
+
+
 def validate_sources(names: Iterable[str], texts: TextMap) -> set[str]:
+    errors = host_path_errors(texts)
+    if errors:
+        raise ValueError(
+            "Host-specific temporary paths:\n" + "\n".join(errors)
+        )
     errors = debt_errors(texts)
     if errors:
         raise ValueError("Source debt markers:\n" + "\n".join(errors))
@@ -842,6 +897,11 @@ def main() -> None:
         ]
     )
     names = sorted(set(output.decode().strip("\0").split("\0")))
+    path_errors = path_policy_errors(output.decode().splitlines())
+    if path_errors:
+        raise ValueError(
+            "Executable files and script names:\n" + "\n".join(path_errors)
+        )
     folded, documents, texts, checked = repository_sources(names)
     allowed = validate_sources(names, texts)
     validate_clients(texts)
