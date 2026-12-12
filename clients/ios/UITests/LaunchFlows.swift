@@ -1,5 +1,27 @@
 import XCTest
 
+// Every launch starts with the app lock skipped, so the start screen renders.
+@MainActor
+func unlockedApp() -> XCUIApplication {
+    let app = XCUIApplication()
+    app.launchArguments = ["--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)"]
+    return app
+}
+
+@MainActor
+func createIdentity(_ app: XCUIApplication) {
+    let create = app.buttons["identity-create"]
+    guard ready(create) else { return }
+    create.tap()
+}
+
+@MainActor
+func shownPeerId(_ app: XCUIApplication) -> String {
+    let peerId = app.staticTexts["peer-id"]
+    XCTAssertTrue(peerId.waitForExistence(timeout: 10))
+    return peerId.label
+}
+
 extension LaunchTests {
     func testSettingsCreatesAndSwitchesWithoutReplacingKeys() {
         let app = unlockedApp()
@@ -415,19 +437,6 @@ extension LaunchTests {
         app.terminate()
     }
 
-    // Every launch starts with the app lock skipped, so the start screen renders.
-    func unlockedApp() -> XCUIApplication {
-        let app = XCUIApplication()
-        app.launchArguments = ["--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)"]
-        return app
-    }
-
-    func createIdentity(_ app: XCUIApplication) {
-        let create = app.buttons["identity-create"]
-        guard ready(create) else { return }
-        create.tap()
-    }
-
     /// The button stays disabled until the identity list loads, and `tap()` does not wait for that.
     func createAnotherIdentity(_ app: XCUIApplication) {
         let create = reveal(app.buttons["settings-create"], in: app)
@@ -439,12 +448,6 @@ extension LaunchTests {
                     )
                 ], timeout: 10), .completed, app.debugDescription)
         create.tap()
-    }
-
-    func shownPeerId(_ app: XCUIApplication) -> String {
-        let peerId = app.staticTexts["peer-id"]
-        XCTAssertTrue(peerId.waitForExistence(timeout: 10))
-        return peerId.label
     }
 
     func openNetwork(_ app: XCUIApplication) {

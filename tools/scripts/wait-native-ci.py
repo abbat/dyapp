@@ -25,6 +25,7 @@ REQUIRED = {
     "native - macos",
     "native - ios build",
     "native - ios",
+    "native - ios launch",
     "native - ios chats",
     "native - ios conversations",
     "native - ios profile",

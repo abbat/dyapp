@@ -3230,7 +3230,7 @@ The iOS identity removal tests check the local chat-data and backup warnings in 
 | Create and switch identities without replacing keys | `AppUITests.addSwitchAndRelaunchKeepTheChosenIdentity` | `LaunchTests.testSettingsCreatesAndSwitchesWithoutReplacingKeys` | `readd` |
 | Confirm identity removal and retain a survivor | `AppUITests.removingTheActiveIdentityErasesItsKeyAndReturnsToThePicker` | `LaunchTests.testSettingsRemoveCancelThenSelectSurvivorAfterConfirm` | `remove-ready` |
 | Recover a missing identity credential without replacement | `AppUITests.interruptedSaveIsRecoveryNotANewIdentity` | `IdentityRecoveryTests.testMissingSlotKeyShowsRecovery` | `missing-key` |
-| Show and acknowledge the identity persistence notice | `IdentityDurabilityTests.retiredAcknowledgementCannotDismissAnEqualSuccessorAndSyncedResultClearsNotice` | `LaunchTests.testIdentityPersistenceNoticeInEnglish` | Missing |
+| Show and acknowledge the identity persistence notice | `IdentityDurabilityTests.retiredAcknowledgementCannotDismissAnEqualSuccessorAndSyncedResultClearsNotice` | `PersistenceNoticeUITests.testIdentityPersistenceNoticeInEnglish` | Missing |
 | Lock protected content until the correct PIN | `AppLockUITests.configuredLockHidesIdentityUntilTheRightPin` | `AppLockUITests.testPinLocksEveryStart` | Excluded. App lock is a mobile-only feature. |
 | Use biometrics and device credentials for app lock | `AppLockBiometricTests.settingsBiometricSharesPinAdmissionAndReportsRefusal` | `AppLockUITests.testBiometricsLockEveryStart` | Excluded. Biometrics and device credentials are mobile-only. |
 | Persist language and appearance choices | `AppearanceTests.aPickedLanguageReturnsToSettingsAndSurvivesARelaunch` | `LaunchTests.testAppearancePersistsAcrossRelaunchInEnglish` | `settings-english` |
@@ -3307,7 +3307,12 @@ failure journey waits for the completed check before scrolling to its result row
 failures include the final connection check status in the XCTest assertion.
 
 The `native - ios unit` job runs `DYAppTests` from the shared simulator build.
-The main iOS job skips that target and keeps its existing UI deadline.
+The `native - ios launch` job runs `LaunchTests` from the same build with its own deadline.
+The first-run receive case stays in its isolated Main step, and altered link rejection
+stays in Conversations. Main runs `PersistenceNoticeUITests` and exports the identity
+persistence captures alongside the app lock and linked-device captures.
+This split keeps the Main XCTest suite within its budget and preserves the reserved
+time for isolated tests and diagnostics.
 Release acceptance waits for every iOS shard on the tag. Safety QR scanning decodes the single
 Byte-mode segment from the Vision `CIQRCodeDescriptor` error-corrected payload, using its symbol
 version for the count width; `payloadData` is only an exact-match fallback when no descriptor exists.

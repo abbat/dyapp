@@ -33,6 +33,7 @@ REQUIRED = (
     MACOS,
     "native - ios build",
     IOS,
+    "native - ios launch",
     "native - ios chats",
     "native - ios conversations",
     "native - ios profile",

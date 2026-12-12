@@ -1,7 +1,13 @@
 #if DEBUG && IOS_UI_FIXTURES
     import XCTest
 
-    extension LaunchTests {
+    @MainActor
+    final class PersistenceNoticeUITests: XCTestCase {
+        override func setUp() {
+            super.setUp()
+            continueAfterFailure = false
+        }
+
         func testIdentityPersistenceNoticeInEnglish() {
             checkPersistenceNotice(language: "en", locale: "en_US")
         }

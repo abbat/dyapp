@@ -21,13 +21,11 @@ from apple_simulator_bundle import (
     CHAT_CAPTURE_GROUPS,
     CONVERSATION_CAPTURE_GROUPS,
     IDENTITY_CAPTURE_STATES,
-    IOS_ALTERED_LINK_TEST,
-    IOS_CONVERSATION_TESTS,
-    IOS_ISOLATED_TESTS,
     PROFILE_CAPTURE_STATES,
     install_simulator_app,
     localized_geometry,
     record_simulator_provenance,
+    test_selection,
     verify_sticker_fixture_bundle,
 )
 from apple_test_logs import (
@@ -353,14 +351,12 @@ def localized_attachment_digests(
 def export_persistence_evidence(
     attachments: Path, result_bundle: Path
 ) -> dict[str, str]:
+    test = "PersistenceNoticeUITests/testIdentityPersistenceNotice"
     return export_localized_evidence(
         attachments,
         result_bundle,
         "identity-persistence",
-        (
-            "LaunchTests/testIdentityPersistenceNoticeInEnglish()",
-            "LaunchTests/testIdentityPersistenceNoticeInRussian()",
-        ),
+        (f"{test}InEnglish()", f"{test}InRussian()"),
         IDENTITY_CAPTURE_STATES,
     )
 
@@ -587,62 +583,6 @@ def verify_results(reports: Path, result_bundle: Path, isolated: bool) -> None:
         ],
         reports / "flaky.log",
     )
-
-
-def test_selection(
-    platform: str, isolated: str | None
-) -> tuple[list[str], str | None]:
-    deadline = os.environ.get("DYAPP_IOS_TEST_DEADLINE")
-    if platform != "ios":
-        return [], deadline
-    if isolated:
-        return [f"-only-testing:{IOS_ISOLATED_TESTS[isolated]}"], deadline
-    shard = os.environ.get("DYAPP_IOS_SHARD")
-    chats = "DYAppUITests/ChatsUITests"
-    profile = "DYAppUITests/ProfileUITests"
-    search = "DYAppUITests/SearchUITests"
-    settings = [
-        f"{chats}/testMediaCacheBudgetAndClearIn{language}"
-        for language in ("English", "Russian")
-    ]
-    persistence = f"{chats}/testPhotoDownloadPolicySurvivesRelaunch"
-    selections = {
-        "settings": (*settings, persistence),
-        "unit": ("DYAppTests",),
-        "profile": (profile,),
-        "search": (search,),
-    }
-    if shard in selections:
-        return [
-            f"-only-testing:{name}" for name in selections[shard]
-        ], deadline
-    conversations = [f"{chats}/{name}" for name in IOS_CONVERSATION_TESTS]
-    if shard == "conversations":
-        return [
-            f"-only-testing:{name}"
-            for name in (*conversations, IOS_ALTERED_LINK_TEST)
-        ], deadline
-    if shard == "chats":
-        return [
-            f"-only-testing:{chats}",
-            f"-skip-testing:{IOS_ISOLATED_TESTS['incoming-profile-view']}",
-            *(f"-skip-testing:{name}" for name in (*settings, persistence)),
-            *(f"-skip-testing:{name}" for name in conversations),
-        ], deadline
-    if not deadline:
-        return [], None
-    deadline = str(int(deadline) - 16 * 60)
-    skipped = [f"-skip-testing:{test}" for test in IOS_ISOLATED_TESTS.values()]
-    if shard == "main":
-        skipped.extend(
-            f"-skip-testing:{name}"
-            for name in (IOS_ALTERED_LINK_TEST, persistence)
-        )
-        skipped.extend(
-            f"-skip-testing:{suite}"
-            for suite in (chats, profile, search, "DYAppTests")
-        )
-    return skipped, deadline
 
 
 def ios_destination() -> tuple[str, str]:
@@ -897,7 +837,7 @@ def record_products(
     shard = os.environ.get("DYAPP_IOS_SHARD")
     if (
         platform == "ios"
-        and shard != "unit"
+        and shard not in ("unit", "launch")
         and isolated in (None, "incoming-profile-view")
     ):
         export_ios_evidence(
@@ -923,7 +863,7 @@ def export_partial_ios_evidence(
     if (
         platform != "ios"
         or isolated
-        or shard == "unit"
+        or shard in ("unit", "launch")
         or os.environ.get("DYAPP_IOS_UI_FIXTURES") != "1"
         or not result_bundle.is_dir()
     ):

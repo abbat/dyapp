@@ -401,7 +401,7 @@ class IosEvidence(unittest.TestCase):
 
     def test_shards_preserve_the_isolated_chat_case(self) -> None:
         chats = "DYAppUITests/ChatsUITests"
-        incoming = APPLE.IOS_ISOLATED_TESTS["incoming-profile-view"]
+        incoming = SIMULATOR.IOS_ISOLATED_TESTS["incoming-profile-view"]
         altered = (
             "DYAppUITests/LaunchTests/"
             "testLinkOwnerRejectsAlteredInvitationBeforeConfirmation"
@@ -437,7 +437,7 @@ class IosEvidence(unittest.TestCase):
                     [
                         *(
                             f"-only-testing:{chats}/{name}"
-                            for name in APPLE.IOS_CONVERSATION_TESTS
+                            for name in SIMULATOR.IOS_CONVERSATION_TESTS
                         ),
                         f"-only-testing:{altered}",
                     ],
@@ -474,7 +474,7 @@ class IosEvidence(unittest.TestCase):
                         ),
                         *(
                             f"-skip-testing:{chats}/{name}"
-                            for name in APPLE.IOS_CONVERSATION_TESTS
+                            for name in SIMULATOR.IOS_CONVERSATION_TESTS
                         ),
                     ],
                 )

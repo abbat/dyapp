@@ -74,6 +74,70 @@ IOS_ISOLATED_TESTS = {
 }
 
 
+def test_selection(
+    platform: str, isolated: str | None
+) -> tuple[list[str], str | None]:
+    deadline = os.environ.get("DYAPP_IOS_TEST_DEADLINE")
+    if platform != "ios":
+        return [], deadline
+    if isolated:
+        return [f"-only-testing:{IOS_ISOLATED_TESTS[isolated]}"], deadline
+    shard = os.environ.get("DYAPP_IOS_SHARD")
+    chats = "DYAppUITests/ChatsUITests"
+    profile = "DYAppUITests/ProfileUITests"
+    search = "DYAppUITests/SearchUITests"
+    launch = "DYAppUITests/LaunchTests"
+    if shard == "launch":
+        first_receive = IOS_ISOLATED_TESTS["first-run-receive"]
+        return [
+            f"-only-testing:{launch}",
+            f"-skip-testing:{first_receive}",
+            f"-skip-testing:{IOS_ALTERED_LINK_TEST}",
+        ], deadline
+    settings = [
+        f"{chats}/testMediaCacheBudgetAndClearIn{language}"
+        for language in ("English", "Russian")
+    ]
+    persistence = f"{chats}/testPhotoDownloadPolicySurvivesRelaunch"
+    selections = {
+        "settings": (*settings, persistence),
+        "unit": ("DYAppTests",),
+        "profile": (profile,),
+        "search": (search,),
+    }
+    if shard in selections:
+        return [
+            f"-only-testing:{name}" for name in selections[shard]
+        ], deadline
+    conversations = [f"{chats}/{name}" for name in IOS_CONVERSATION_TESTS]
+    if shard == "conversations":
+        return [
+            f"-only-testing:{name}"
+            for name in (*conversations, IOS_ALTERED_LINK_TEST)
+        ], deadline
+    if shard == "chats":
+        return [
+            f"-only-testing:{chats}",
+            f"-skip-testing:{IOS_ISOLATED_TESTS['incoming-profile-view']}",
+            *(f"-skip-testing:{name}" for name in (*settings, persistence)),
+            *(f"-skip-testing:{name}" for name in conversations),
+        ], deadline
+    if not deadline:
+        return [], None
+    deadline = str(int(deadline) - 16 * 60)
+    skipped = [f"-skip-testing:{test}" for test in IOS_ISOLATED_TESTS.values()]
+    if shard == "main":
+        skipped.extend(
+            f"-skip-testing:{name}"
+            for name in (IOS_ALTERED_LINK_TEST, persistence)
+        )
+        skipped.extend(
+            f"-skip-testing:{suite}"
+            for suite in (chats, profile, search, launch, "DYAppTests")
+        )
+    return skipped, deadline
+
+
 CHAT_CAPTURE_GROUPS = {
     "contact-new-device": (
         (f"{DEVICE_NOTICE_TEST}()", f"{DEVICE_NOTICE_TEST}InRussian()"),
