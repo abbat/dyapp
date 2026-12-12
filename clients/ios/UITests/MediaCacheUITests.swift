@@ -136,6 +136,7 @@ extension ChatsUITests {
             "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
             "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
             "--ui-test-photo-policy-evidence", "--ui-test-notifications-blocked",
+            "--ui-test-media-cache-failures",
         ]
         app.launch()
         createIdentity(app)
@@ -143,6 +144,7 @@ extension ChatsUITests {
         app.navigationBars.buttons.firstMatch.tap()
         openMediaCacheSettings(app)
         let textSize = capturePhotoDownloadPolicy(app, language: language, locale: locale)
+        assertCacheFailureRecovery(app, russian: language == "ru")
 
         let budget = reveal(app.textFields["media-cache-budget"], in: app, fullyVisible: true)
         guard ready(budget), let old = budget.value as? String else {
@@ -172,12 +174,42 @@ extension ChatsUITests {
 
         app.terminate()
         XCTAssertTrue(app.wait(for: .notRunning, timeout: 10))
+        app.launchArguments.removeAll { $0 == "--ui-test-media-cache-failures" }
         app.launch()
         openMediaCacheSettings(app)
         let reopened = reveal(app.textFields["media-cache-budget"], in: app, fullyVisible: true)
         guard ready(reopened) else { return }
         XCTAssertEqual(reopened.value as? String, target)
         captureConnectedSettings(app, language: language, locale: locale)
+    }
+
+    private func assertCacheFailureRecovery(_ app: XCUIApplication, russian: Bool) {
+        let retry =
+            russian
+            ? "\u{41f}\u{43e}\u{432}\u{442}\u{43e}\u{440}\u{438}\u{442}\u{44c} \u{447}\u{442}\u{435}\u{43d}\u{438}\u{435} \u{43a}\u{44d}\u{448}\u{430}"
+            : "Retry reading cache state"
+        checkCacheRecovery(app, action: "media-cache-retry", label: retry)
+
+        let save = reveal(app.buttons["media-cache-save"], in: app, fullyVisible: true)
+        guard ready(save) else { return }
+        save.tap()
+
+        let refresh =
+            russian
+            ? "\u{41e}\u{431}\u{43d}\u{43e}\u{432}\u{438}\u{442}\u{44c} \u{434}\u{430}\u{43d}\u{43d}\u{44b}\u{435} \u{43a}\u{44d}\u{448}\u{430}"
+            : "Refresh cache state"
+        checkCacheRecovery(app, action: "media-cache-refresh", label: refresh)
+    }
+
+    private func checkCacheRecovery(_ app: XCUIApplication, action: String, label: String) {
+        let button = reveal(app.buttons[action], in: app, fullyVisible: true)
+        guard ready(button) else { return }
+        XCTAssertEqual(button.label, label)
+        XCTAssertTrue(button.isEnabled)
+        let failure = app.staticTexts["media-cache-failure"]
+        XCTAssertTrue(failure.exists)
+        XCTAssertTrue(failure.label.contains(label), failure.label)
+        button.tap()
     }
 
     private func captureConnectedSettings(

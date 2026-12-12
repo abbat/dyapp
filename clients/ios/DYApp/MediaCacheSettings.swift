@@ -135,6 +135,12 @@ struct MediaCacheSettings: View {
     @State private var failed = false
     @State private var invalid = false
     @State private var pending: Confirmation?
+    #if DEBUG && IOS_UI_FIXTURES
+        @State private var failNextRead = ProcessInfo.processInfo.arguments.contains(
+            "--ui-test-media-cache-failures")
+        @State private var failNextEdit = ProcessInfo.processInfo.arguments.contains(
+            "--ui-test-media-cache-failures")
+    #endif
     @FocusState private var budgetFocused: Bool
 
     var body: some View {
@@ -145,11 +151,13 @@ struct MediaCacheSettings: View {
             if busy { ProgressView("cache.loading") }
             if failed {
                 if settings == nil {
-                    Text("cache.failed")
-                    Button("cache.retry") { Task { await load() } }.disabled(busy)
+                    Text("cache.failed").accessibilityIdentifier("media-cache-failure")
+                    Button("cache.retry") { Task { await load() } }
+                        .disabled(busy).accessibilityIdentifier("media-cache-retry")
                 } else {
-                    Text("cache.refreshFailed")
-                    Button("cache.refresh") { Task { await load() } }.disabled(busy)
+                    Text("cache.refreshFailed").accessibilityIdentifier("media-cache-failure")
+                    Button("cache.refresh") { Task { await load() } }
+                        .disabled(busy).accessibilityIdentifier("media-cache-refresh")
                 }
             }
         }
@@ -212,7 +220,16 @@ struct MediaCacheSettings: View {
             return
         }
         busy = true
-        let result = await feed.call(context) { try $0.mediaCacheSettings() }
+        #if DEBUG && IOS_UI_FIXTURES
+            let fail = failNextRead
+            failNextRead = false
+        #endif
+        let result = await feed.call(context) { session in
+            #if DEBUG && IOS_UI_FIXTURES
+                if fail { throw ChatMediaCacheError.Failed(reason: "UI test cache failure") }
+            #endif
+            return try session.mediaCacheSettings()
+        }
         guard !Task.isCancelled, feed.isCurrent(context) else { return }
         busy = false
         switch result {
@@ -236,9 +253,16 @@ struct MediaCacheSettings: View {
         busy = true
         invalid = false
         pending = nil
+        #if DEBUG && IOS_UI_FIXTURES
+            let fail = failNextEdit
+            failNextEdit = false
+        #endif
         Task {
-            let result = await feed.call(context) {
-                try $0.changeMediaCache(edit: edit, confirmed: confirmed)
+            let result = await feed.call(context) { session in
+                #if DEBUG && IOS_UI_FIXTURES
+                    if fail { throw ChatMediaCacheError.Failed(reason: "UI test cache failure") }
+                #endif
+                return try session.changeMediaCache(edit: edit, confirmed: confirmed)
             }
             guard feed.isCurrent(context) else { return }
             busy = false

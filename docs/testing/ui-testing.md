@@ -705,6 +705,9 @@ CI requires the original screenshots and measured geometry with the matching loc
 The Apple chat photo download menu gives the selected policy its own wrapping row below the
 section label. The EN/RU media-cache journeys assert the full selected text at observed
 Accessibility Medium and attach the original policy screenshot and geometry.
+The iOS simulator fixture fails the first media-cache read and the first edit. Each journey
+checks that the localized failure text names the enabled recovery button and uses that button
+to reload before continuing with the ordinary cache settings checks.
 Those journeys also capture the blocked message-notifications state. They wait for the recovery
 action and check that the localized message and its enabled button are fully in view together.
 
