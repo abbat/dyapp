@@ -223,13 +223,15 @@ step() {
             cargo_mutants --workspace --shard "${SHARD:?shard partition required (index/count)}" \
                 --sharding round-robin -j 2 --output build
             ;;
-        fuzz)
+        fuzz|fuzz-build)
             # Practice B4: each target (FUZZ_TARGETS, default all) for FUZZ_SECONDS on tests/fuzz/corpus.
             # libFuzzer runs the corpus first, so a saved crash is a regression test. New inputs go
             # to build/fuzz-corpus, crashes to build/fuzz-artifacts.
-            local seconds=${FUZZ_SECONDS:-60} target host targets
-            # cargo-fuzz defaults to the triple it was built for: musl for install-action's binary.
-            host=$(rustc -vV | sed -n 's/^host: //p')
+            local seconds=${FUZZ_SECONDS:-60} target host targets binary_dir
+            if [[ -n ${FUZZ_BINARY_DIR:-} ]]; then
+                : "${FUZZ_TARGETS:?select a target from the supplied fuzz binaries}"
+                binary_dir=$(realpath -e -- "$FUZZ_BINARY_DIR")
+            fi
             cd tests/fuzz
             targets=${FUZZ_TARGETS:-$(cargo fuzz list --fuzz-dir .)}
             if [[ ! $targets =~ [^[:space:]] ]]; then
@@ -240,13 +242,24 @@ step() {
             rm -rf ../../build/fuzz-tmp
             mkdir -p ../../build/fuzz-tmp
             export TMPDIR=$PWD/../../build/fuzz-tmp
-            local -a build=(cargo fuzz build --fuzz-dir . -s none --target "$host" --target-dir ../../build/fuzz)
-            if [[ -n ${FUZZ_TARGETS:-} ]]; then
-                for target in $targets; do
-                    "${build[@]}" "$target"
-                done
-            else
-                "${build[@]}"
+            if [[ -z ${FUZZ_BINARY_DIR:-} ]]; then
+                # cargo-fuzz defaults to the triple it was built for, musl in CI.
+                host=$(rustc -vV | sed -n 's/^host: //p')
+                binary_dir=../../build/fuzz/$host/release
+                local -a build=(cargo fuzz build --fuzz-dir . -s none --target "$host" --target-dir ../../build/fuzz)
+                if [[ -n ${FUZZ_TARGETS:-} ]]; then
+                    for target in $targets; do
+                        "${build[@]}" "$target"
+                    done
+                else
+                    "${build[@]}"
+                fi
+            fi
+            if [[ $1 == fuzz-build ]]; then
+                local -a binaries
+                mapfile -t binaries <<< "$targets"
+                tar -cf ../../build/fuzz-binaries.tar -C "$binary_dir" -- "${binaries[@]}"
+                return
             fi
             for target in $targets; do
                 mkdir -p "../../build/fuzz-corpus/$target" "../../build/fuzz-artifacts/$target"
@@ -259,7 +272,7 @@ step() {
                 [[ $target == keypackage ]] && limits=(-max_len=20480)
                 [[ $target == client_replies || $target == deny_reply || $target == media_reply ]] && limits=(-max_len=1089536)
                 # The binary itself: `cargo fuzz run` writes into the read-only tests/fuzz/artifacts.
-                "../../build/fuzz/$host/release/$target" \
+                "$binary_dir/$target" \
                     "../../build/fuzz-corpus/$target" "corpus/$target" \
                     -max_total_time="$seconds" -rss_limit_mb=4096 "${limits[@]}" \
                     -artifact_prefix="../../build/fuzz-artifacts/$target/" 2>&1 |
@@ -317,14 +330,14 @@ step() {
     esac
 }
 if [[ ${1:-} != --raw ]]; then
-    stage=${1:?step required: quality|android-lint|build|test|coverage|cov-build|cov-test|cov-report|mutants|mutants-full|fuzz|network|memory|rehearsal|security|audit|unused-dependencies}
+    stage=${1:?step required: quality|android-lint|build|test|coverage|cov-build|cov-test|cov-report|mutants|mutants-full|fuzz|fuzz-build|network|memory|rehearsal|security|audit|unused-dependencies}
     case "$stage" in
         quality|fmt|fmt-write|web-check|web-format|swift-check|python-check|python-format|kotlin-format|unused-public|unused-dependencies|rustdoc|android-lint|security|audit) exec bash "$0" --raw "$@" ;;
         build) policy=rust-build ;;
         test|cov-build|cov-test) policy=rust-test ;;
         coverage|cov-report) policy=rust-coverage ;;
         mutants|mutants-full) policy=rust-mutants ;;
-        fuzz) policy=rust-fuzz ;;
+        fuzz|fuzz-build) policy=rust-fuzz ;;
         network|memory|rehearsal) policy=rust-network ;;
         *) policy=rust-build ;;
     esac

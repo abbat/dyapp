@@ -123,12 +123,12 @@ class CiSetupTest(unittest.TestCase):
         self.assertFalse(any(row[0] == "rustup" for row in commands))
 
     def test_fuzz_jobs_use_only_build_prerequisites(self) -> None:
-        for name in ("fuzz.yml", "ci-base.yml"):
+        for name, job in (("fuzz.yml", "build"), ("ci-base.yml", "fuzz")):
             with self.subTest(workflow=name):
                 workflow = yaml.safe_load(
                     (ROOT / ".github/workflows" / name).read_text()
                 )
-                steps = workflow["jobs"]["fuzz"]["steps"]
+                steps = workflow["jobs"][job]["steps"]
                 setup = next(
                     step for step in steps if step.get("name") == "setup"
                 )

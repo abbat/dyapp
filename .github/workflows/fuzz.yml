@@ -14,14 +14,10 @@ env:
   DYAPP_CHECK_LOG_DIR: /tmp/ai/rust-check-output
 
 jobs:
-  fuzz:
-    name: fuzz - ${{ matrix.target }}
+  build:
+    name: fuzz - build
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        target: [node, profile, mailbox, keypackage, client_replies, deny_reply, media_reply, media, search, inventory, digest, gossip, mls, chat_body, profile_link, safety_qr, sframe, sdp, preview, photo_prepare, strip, sticker_tar, sticker_webp, replication, catch_up, mailbox_replica]
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,8 +30,40 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: "tests/fuzz -> ../../build/fuzz"
+      - name: Build fuzz targets
+        run: bash tests/scripts/rust-check.sh fuzz-build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-binaries
+          path: build/fuzz-binaries.tar
+          if-no-files-found: error
+
+  fuzz:
+    name: fuzz - ${{ matrix.target }}
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [node, profile, mailbox, keypackage, client_replies, deny_reply, media_reply, media, search, inventory, digest, gossip, mls, chat_body, profile_link, safety_qr, sframe, sdp, preview, photo_prepare, strip, sticker_tar, sticker_webp, replication, catch_up, mailbox_replica]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: fuzz-binaries
+          path: build
+      - name: Extract fuzz target
+        env:
+          FUZZ_TARGET: ${{ matrix.target }}
+        run: |
+          mkdir -p build/fuzz-binaries
+          tar -xf build/fuzz-binaries.tar -C build/fuzz-binaries -- "$FUZZ_TARGET"
       - name: fuzz
         env:
+          FUZZ_BINARY_DIR: build/fuzz-binaries
           FUZZ_TARGETS: ${{ matrix.target }}
           FUZZ_SECONDS: "3600"
         run: bash tests/scripts/rust-check.sh fuzz

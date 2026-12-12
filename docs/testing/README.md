@@ -569,11 +569,14 @@ machines; their deterministic unit and integration tests remain the behavioral c
 `FUZZ_SECONDS` (default 60): CI job [`fuzz`](../development/ci-base.md#fuzz--fuzz) on every push,
 and `.github/workflows/fuzz.yml` for an hour per target every night. The nightly matrix must
 match every `[[bin]]` target declared in `tests/fuzz/Cargo.toml`; `tests/test_fuzz.py` rejects
-an omitted, extra or duplicate entry. Both workflows cache the
-`tests/fuzz` Cargo workspace against `build/fuzz`. The script passes `--fuzz-dir .` from
-`tests/fuzz/` so cargo-fuzz opens that workspace. An explicit `FUZZ_TARGETS` builds
-only those targets; without it one build covers all targets. A failed discovery or
-empty/whitespace selection fails the stage rather than reporting an empty success.
+an omitted, extra or duplicate entry. The nightly build job compiles all binaries once,
+caches the `tests/fuzz` workspace against `build/fuzz`, and publishes an archive preserving
+executable permissions. Each matrix job extracts its binary from that archive and runs it against
+the source corpus from the same commit. This avoids recompiling shared dependencies on each runner.
+Push CI also caches `build/fuzz` and builds its targets in the job that runs them. The script passes
+`--fuzz-dir .` from `tests/fuzz/` so cargo-fuzz opens that workspace. An explicit `FUZZ_TARGETS`
+builds only those targets in local or push runs. A failed discovery or empty/whitespace selection
+fails the stage rather than reporting an empty success.
 The WebP target sets
 `-max_len=262144` to cover its full compressed-byte limit. Its libwebp 1.5.0 seeds
 encode 1×1 RGB `[10,20,30]` at quality 80 and lossless RGBA `[10,20,30,127]`; the
