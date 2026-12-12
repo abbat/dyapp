@@ -18,8 +18,9 @@ while preserving edits. Cancelling proof or cancelling the pending publication d
 confirmation before dispatch.
 **Settings** shows the installed app version. Under **Appearance**, choose **Follow the system**,
 **Light**, or **Dark**. The app remembers your choice after restart, and it applies to the lock screen.
-**Language** opens DYApp’s page in iOS Settings. When iOS offers a per-app language choice, select
-it there and reopen DYApp. iOS controls the preferred language and its fallback.
+**Language** opens DYApp’s page in iOS Settings. DYApp declares English and Russian localizations,
+so iOS offers a per-app language choice on that page. Select the language there and reopen DYApp.
+iOS controls the preferred language and its fallback.
 Settings opens six categories: **Appearance**, **Privacy**, **Notifications**, **Photos**,
 **Account** and **About**. In Account, **Identities on this device** and **Devices** show counts
 and open searchable lists. Create, select or remove an identity in its list. If the checks before

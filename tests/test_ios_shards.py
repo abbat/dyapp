@@ -1,6 +1,7 @@
 """Verify the Launch shard keeps the isolated test owners and deadline."""
 
 import os
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 
@@ -12,6 +13,11 @@ from apple_simulator_bundle import (
 
 
 class IosShards(unittest.TestCase):
+    def test_project_declares_english_and_russian_regions(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        config = (root / "clients/ios/project.yml").read_text(encoding="utf-8")
+        self.assertRegex(config, r"(?m)^knownRegions: \[en, ru\]$")
+
     def test_launch_and_main_do_not_duplicate_the_launch_suite(self) -> None:
         launch = "DYAppUITests/LaunchTests"
         env = {"DYAPP_IOS_TEST_DEADLINE": "5000"}

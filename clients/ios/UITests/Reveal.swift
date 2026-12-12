@@ -67,21 +67,16 @@ func reveal(
         }
         let anchors = revealAnchors(screen, visible: visible)
         let state = "\(visible)|\(String(describing: frame))|\(anchors)"
-        guard visited.insert(state).inserted,
-            let drag = revealDrag(
-                anchors: anchors.map(\.frame), visible: visible,
-                target: frame.flatMap { revealFits($0, in: visible) || $0.isEmpty ? nil : $0 },
-                above: above)
-        else {
-            failControl(
-                row, in: app, "Cannot reveal \(name), viewport=\(visible)"
-            )
-            return element
+        let drag = revealDrag(
+            anchors: anchors.map(\.frame), visible: visible,
+            target: frame.flatMap { revealFits($0, in: visible) || $0.isEmpty ? nil : $0 },
+            above: above)
+        if visited.insert(state).inserted, let drag {
+            performRevealDrag(from: drag.start, to: drag.end, in: app)
         }
-        performRevealDrag(from: drag.start, to: drag.end, in: app)
         if revealState(app, row: row) != state {
             deadline = ProcessInfo.processInfo.systemUptime + timeout
-        } else if !row.exists, awaitRevealProgress(app, row: row, after: state, until: deadline) {
+        } else if awaitRevealProgress(app, row: row, after: state, until: deadline) {
             deadline = ProcessInfo.processInfo.systemUptime + timeout
         } else {
             failControl(
@@ -111,8 +106,9 @@ private func awaitRevealProgress(
     let remaining = deadline - ProcessInfo.processInfo.systemUptime
     guard remaining > 0 else { return false }
     // A loading row can expand below the fold before the target enters the hierarchy.
+    let appeared = row.exists
     let progressed = NSPredicate { _, _ in
-        row.exists || revealState(app, row: row) != state
+        appeared || revealState(app, row: row) != state
     }
     let expectation = XCTNSPredicateExpectation(predicate: progressed, object: nil)
     return XCTWaiter.wait(for: [expectation], timeout: remaining) == .completed

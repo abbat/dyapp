@@ -1,4 +1,5 @@
 name: DYApp
+knownRegions: [en, ru]
 options:
   minimumXcodeGenVersion: 2.44.1
   developmentLanguage: en

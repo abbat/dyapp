@@ -19,14 +19,16 @@ signals. They verify protected loading, read failure and Retry on the same handl
 absence/off, and disposal before completion. XCTest callbacks end each wait immediately;
 independent failure deadlines bound a broken transition without adding successful-test delays.
 The native settings-anchor scenario lives with `LaunchTests`, whose instance helpers own isolated
-launch and explicit creation. Pure geometry replay stays in `RevealGeometryTests`.
+launch and explicit creation with stable control geometry. Pure geometry replay stays in
+`RevealGeometryTests`.
 The iOS reveal helper reads its form, navigation bar and keyboard from one native accessibility
 snapshot so navigation cannot retire a queried collection between existence and frame reads.
 Known partially exposed rows request their measured edge clearance rather than recentering across
 the viewport; geometry replay tests cover both directions with actual CI scroll-response gains.
-Each reveal has one absolute deadline for all gestures and readiness. If a completed gesture makes
-no progress and the target is absent, the helper waits for `exists` only for the remaining time;
-an existing target on an immobile form still fails immediately.
+Each reveal has one absolute deadline for all gestures and readiness. If no drag is available or
+the state repeats, the helper waits for target existence or a geometry change for the remaining
+time instead of failing before deferred SwiftUI layout can finish. Only an immobile final state
+exhausts that deadline and fails.
 Fixed chat controls outside the scroll view wait for native readiness directly. The thread viewport
 is used only to reveal rows inside the thread. Contact new-device evidence checks the fixed notice
 and acknowledgement against the visible chat container after the acknowledgement becomes ready.
@@ -3297,7 +3299,9 @@ epic without updating this inventory.
 
 `LaunchTests.testLanguageOpensSystemSettings` hands off to iOS Settings, selects Russian in the
 real system picker and relaunches DYApp with the PIN it set before opening Settings.
-The test checks the Russian lock screen, unlocks and checks the Russian Appearance title.
+`project.yml` declares English and Russian in `knownRegions`, so the per-app Language row exists;
+a repository contract test rejects dropping either locale. The test checks the Russian lock screen,
+unlocks and checks the Russian Appearance title.
 An XCTest teardown block restores English in the system picker even after a failed assertion
 and verifies the English lock screen and Appearance title after reopening and unlocking.
 
