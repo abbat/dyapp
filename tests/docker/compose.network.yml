@@ -43,7 +43,7 @@ x-peer: &peer
     # Repair and ack forwarding run seconds after the nodes meet.
     DYAPPD_NETWORK_STORAGE_TRUST_MINUTES: "0"
   healthcheck:
-    test: [CMD, python3, /workspace/tests/scripts/network-test.py, --health, /ip4/127.0.0.1/tcp/33445]
+    test: [CMD, /usr/bin/env, DYAPP_CHECK_LOG_DIR=/tmp/check-output, python3, /workspace/tests/scripts/network-test.py, --health, /ip4/127.0.0.1/tcp/33445]
     interval: 5s
     timeout: 20s
     retries: 12
@@ -93,6 +93,8 @@ services:
         condition: service_healthy
   network-test:
     <<: *runtime
+    environment:
+      DYAPP_CHECK_LOG_DIR: /reports/check-output
     build:
       context: ../..
       dockerfile: tests/docker/Dockerfile.network-test

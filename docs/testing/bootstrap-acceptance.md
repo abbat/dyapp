@@ -52,9 +52,12 @@ A 100-connection QUIC churn test checks guard reservations and groups return to 
 
 Network and memory stages print a concise result through `rust-check.sh`.
 The standalone `network-test.py` CLI also uses that contract, including health
-checks; `--raw` selects its direct diagnostics. Rust stages select raw mode
-internally to retain one owning wrapper. Invalid CLI arguments fail before DNS
-or workload setup; `--help` prints the command syntax without running a suite.
+checks; `--raw` selects its direct diagnostics. Docker health checks retain logs
+in their writable `/tmp/check-output` tmpfs, while the suite retains them in
+`/reports/check-output`; neither writes to the read-only checkout. Rust stages
+select raw mode internally to retain one owning wrapper. Invalid CLI arguments
+fail before DNS or workload setup; `--help` prints the command syntax without
+running a suite.
 Completed plateau observations retain timestamped per-round RSS for every node,
 all first/second-half peaks and failed nodes, the unchanged limits and duration,
 and the measured binary SHA-256 in `build/memory-plateau-<unique-id>.json`.
