@@ -240,12 +240,12 @@ extension ChatsUITests {
     private func captureBlockedNotices(
         _ app: XCUIApplication, language: String, locale: String, back: XCUIElement
     ) {
-        let allow = reveal(app.buttons["notice-allow"], in: app, fullyVisible: true)
-        guard ready(allow) else { return }
+        let allow = reveal(app.buttons["notice-allow"], in: app, fullyVisible: true, readOnly: true)
         let message = app.staticTexts["notice-blocked"]
         let viewport = revealViewport(try? app.snapshot())
-        guard message.exists, revealFits(message.frame, in: viewport),
-            revealFits(allow.frame, in: viewport)
+        // This capture only reads the settled row. XCTest can fail hit testing a visible button.
+        guard allow.exists, allow.isEnabled, message.exists, viewport.contains(message.frame),
+            !message.frame.isEmpty, viewport.contains(allow.frame), !allow.frame.isEmpty
         else { return XCTFail("The instructions and Allow must be visible together") }
         let russianAllow = "\u{420}\u{430}\u{437}\u{440}\u{435}\u{448}\u{438}\u{442}\u{44c}"
         let label = language == "en" ? "Allow" : russianAllow
@@ -253,7 +253,7 @@ extension ChatsUITests {
         XCTAssertTrue(message.label.contains(label))
         captureCacheState(
             "settings-notifications-blocked-\(language)", app: app, control: allow, locale: locale,
-            textSize: back.value as? String ?? "")
+            textSize: back.value as? String ?? "", viewport: viewport)
     }
 
     private func captureAudienceOptions(
