@@ -38,8 +38,8 @@ def lock(source: "str" = SOURCE) -> "str":
 
 class PullRequestGuardTests(unittest.TestCase):
     def setUp(self) -> None:
-        Path("/tmp/ai").mkdir(exist_ok=True)
-        self.temp = tempfile.TemporaryDirectory(dir="/tmp/ai")
+        Path("build/tmp").mkdir(parents=True, exist_ok=True)
+        self.temp = tempfile.TemporaryDirectory(dir="build/tmp")
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.previous = Path.cwd()

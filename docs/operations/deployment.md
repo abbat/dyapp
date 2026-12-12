@@ -288,7 +288,7 @@ docker run --rm --network none --user 1000:1000 --tmpfs /tmp:rw,exec,mode=1777 \
 **With a local Rust 1.99 toolchain:**
 
 ```bash
-export DYAPPD_STORAGE_DIR=/tmp/ai/node DYAPPD_NETWORK_ID_POW_BITS=8
+export DYAPPD_STORAGE_DIR=build/tmp/node DYAPPD_NETWORK_ID_POW_BITS=8
 cargo run --package dyapp-bootstrap --bin dyappd -- keygen
 cargo run --package dyapp-bootstrap --bin dyappd &
 cargo run --package dyapp-bootstrap --bin dyappd -- info [::1]:33445

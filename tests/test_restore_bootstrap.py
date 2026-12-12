@@ -31,7 +31,8 @@ PREFLIGHT = RESTORE.PREFLIGHT
 
 class RestoreBootstrap(unittest.TestCase):
     def setUp(self) -> None:
-        self.temp = tempfile.TemporaryDirectory(dir="/tmp/ai")
+        Path("build/tmp").mkdir(parents=True, exist_ok=True)
+        self.temp = tempfile.TemporaryDirectory(dir="build/tmp")
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.storage = self.root / "storage"

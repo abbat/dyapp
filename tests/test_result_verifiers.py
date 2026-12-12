@@ -117,7 +117,7 @@ class Reports(unittest.TestCase):
         }
         cases = [
             (
-                "check_coverage.py",
+                "check-coverage.py",
                 "coverage",
                 json.dumps(coverage),
                 False,

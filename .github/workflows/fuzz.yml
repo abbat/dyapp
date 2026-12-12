@@ -11,7 +11,7 @@ permissions:
 
 env:
   CARGO_INCREMENTAL: "0"
-  DYAPP_CHECK_LOG_DIR: /tmp/ai/rust-check-output
+  DYAPP_CHECK_LOG_DIR: build/rust-check-output
 
 jobs:
   build:

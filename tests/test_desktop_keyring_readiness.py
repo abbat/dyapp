@@ -7,7 +7,7 @@ import subprocess
 from unittest import TestCase, main, mock
 
 NATIVE = runpy.run_path(
-    str(Path(__file__).parent / "scripts/desktop_smoke_native.py")
+    str(Path(__file__).parent / "scripts/desktop-smoke-native.py")
 )
 
 

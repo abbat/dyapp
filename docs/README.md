@@ -14,12 +14,14 @@ it are entry points that tools discover by path (see
 - [Threat Model](security/threat-model.md): attackers, assets, and which defence covers each threat today
 - [Untrusted-input inventory](security/untrusted-inputs.csv): reviewed guards for scanned decoders and client entry points
 - [Security Assurance](security/assurance.md): OpenSSF Scorecard ratchet, Best Practices badge, verification checklist catalogue, vulnerability disclosure
+- [Repository exception audit, 2026-11-30](security/exception-audit-2026-11-30.md): current dispositions, evidence and next review date
 - [Security posture](security/posture.md): evidence-linked attacker costs, limited payoff, verification and accepted residual risks
 - [OpenMLS curve dependency migration](security/openmls-curve-migration.md): provider decision and compatibility fixture
 
 ### Architecture
 
 - [Overview](architecture/overview.md)
+- [First client release scenarios](architecture/client-scenarios.md): journey steps, failure paths, tiers and dependency graph
 - [P2P networking](architecture/p2p-networking.md)
 - [Messaging](architecture/messaging.md)
 - [Video](architecture/video.md)

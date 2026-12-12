@@ -1910,7 +1910,7 @@ refreshes keep on another node and verifies both are restored. It also ages medi
 refreshes one keep through its signed protocol request,
 then restarts the media node: startup cleanup removes the expired owner's blob while the
 refreshed owner's blob remains readable. The same local suite runs inside the prepared dev
-Docker image, with temporary storage and reports under `/tmp/ai`. It also stops the other
+Docker image, with temporary storage and reports under `build/tmp`. It also stops the other
 remaining node and verifies that profile and mailbox puts answer `FULL` without a second holder.
 The local run also adds a mailbox address to the first node's deny list and, after SIGHUP,
 gets `REFUSED` for a put to it; the third node accepts deny lists and, within a maintenance

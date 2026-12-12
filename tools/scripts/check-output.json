@@ -92,5 +92,6 @@
   "flake8": {"fix":"docs/development/linting.md#python","format":"lines","pattern":"^.+:\\d+:\\d+: [A-Z]\\d+\\b"},
   "actionlint": {"fix":"docs/development/linting.md#where-each-linter-runs","format":"lines","pattern":"^.+:\\d+:\\d+:"},
   "shellcheck": {"fix":"docs/development/linting.md#common-fixes","format":"lines","pattern":"^In .+ line \\d+:|^.*\\bSC\\d{4}\\b"},
+  "shfmt": {"fix":"docs/development/linting.md#common-fixes","format":"lines","pattern":"^diff |^--- |^\\+\\+\\+ "},
   "cargo": {"fix":"docs/development/linting.md#rust","format":"lines","pattern":"^(?:error(?:\\[[^]]+\\])?:|\\s*-->\\s)"}
 }

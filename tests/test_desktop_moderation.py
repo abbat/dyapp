@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
-NATIVE = runpy.run_path(str(ROOT / "tests/scripts/desktop_smoke_native.py"))
+NATIVE = runpy.run_path(str(ROOT / "tests/scripts/desktop-smoke-native.py"))
 PANELS = NATIVE["moderation_panels"]
 SMOKE = runpy.run_path(str(ROOT / "tests/scripts/desktop-smoke.py"))
 

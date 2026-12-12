@@ -6,7 +6,7 @@ if [[ ${1:-} == --raw ]]; then
     shift
 elif [[ ${1:-} != --help && ${1:-} != -h ]]; then
     exec python3 "$root/tools/scripts/run-check.py" \
-        --log-dir "${DYAPP_CHECK_LOG_DIR:-/tmp/ai/check-output}" \
+        --log-dir "${DYAPP_CHECK_LOG_DIR:-build/check-output}" \
         android-build -- bash "$root/tools/scripts/build-android-release.sh" --raw "$@"
 fi
 if [[ ${1:-} == --help || ${1:-} == -h ]]; then
@@ -27,7 +27,7 @@ if python3 "$root/tools/scripts/android_release_environment.py" "$root" \
     sh ./gradlew "${gradle_args[@]}" :app:assembleRelease :app:bundleRelease \
     "-Pdyapp.releaseDependencyInventory=$reports/release-dependencies.json" \
     :app:exportReleaseDependencyInventory \
-    > "$reports/build.log" 2>&1; then
+    >"$reports/build.log" 2>&1; then
     apk="$root/build/android/app/outputs/apk/release/app-release-unsigned.apk"
     aab="$root/build/android/app/outputs/bundle/release/app-release.aab"
     python3 "$root/tools/scripts/check-android-release.py" --apk "$apk" --aab "$aab" \

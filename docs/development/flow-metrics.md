@@ -7,11 +7,11 @@ and the existing local `bd` database. CI runs its regression tests in
 
 ```bash
 python3 -B tools/scripts/flow-report.py \
-  --snapshot-out /tmp/ai/weekly-flow-snapshot.json \
-  --report /tmp/ai/weekly-flow-report.json
+  --snapshot-out build/reports/weekly-flow-snapshot.json \
+  --report build/reports/weekly-flow-report.json
 python3 -B tools/scripts/flow-report.py \
-  --snapshot /tmp/ai/weekly-flow-snapshot.json \
-  --report /tmp/ai/weekly-flow-replay.json
+  --snapshot build/reports/weekly-flow-snapshot.json \
+  --report build/reports/weekly-flow-replay.json
 ```
 
 Live collection reads all workflow-run pages, then job pages for relevant
@@ -34,7 +34,7 @@ A weekly report cannot catch a main-red interval before it passes 24 hours, so
 check canonical main daily:
 
 ```bash
-python3 -B tools/scripts/flow-report.py --health --report /tmp/ai/main-health.json
+python3 -B tools/scripts/flow-report.py --health --report build/reports/main-health.json
 ```
 
 It collects only workflow runs (no beads, commits or alerts) and applies the
@@ -92,7 +92,7 @@ that A8 follow-up is due; it does not create a bead automatically.
 
 ## Explicit observations and reviews
 
-Pass `--ledger /tmp/ai/flow-ledger.json` for classified heuristic evaluations
+Pass `--ledger build/reports/flow-ledger.json` for classified heuristic evaluations
 and completed four-week reviews. For example:
 
 ```json

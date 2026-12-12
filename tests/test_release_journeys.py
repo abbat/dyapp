@@ -95,7 +95,7 @@ def mapping_errors(table: str) -> list[str]:
     seen: set[str] = set()
     runner = "\n".join(
         (ROOT / "tests/scripts" / name).read_text(encoding="utf-8")
-        for name in ("desktop-smoke.py", "desktop_smoke_native.py")
+        for name in ("desktop-smoke.py", "desktop-smoke-native.py")
     )
     for row in table.splitlines()[2:]:
         journey, android, ios, desktop = [
@@ -172,7 +172,7 @@ def advisory_mapping_errors(table: str) -> list[str]:
     errors = []
     runner = "\n".join(
         (ROOT / "tests/scripts" / name).read_text(encoding="utf-8")
-        for name in ("desktop-smoke.py", "desktop_smoke_native.py")
+        for name in ("desktop-smoke.py", "desktop-smoke-native.py")
     )
     for row in table.splitlines()[2:]:
         cells = [cell.strip() for cell in row.strip("|").split("|")]

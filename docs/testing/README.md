@@ -271,7 +271,7 @@ properties with coverage-guided malformed inputs.
 `cargo test -p dyapp-bootstrap --locked prop_` (configuration) or `--test properties` (wire
 and storage types) inside the prepared dev container.
 Raise the configured case count for a larger experiment. Failures print the minimal input and seed;
-regression seeds are saved under `/tmp/ai/dyapp-{config,wire,json}-proptest-regressions.txt`.
+regression seeds are saved under `build/tmp/dyapp-{config,wire,json}-proptest-regressions.txt`.
 Preserve a failing seed or turn its minimized input into a fixed regression before discarding
 a container; these temporary files are not committed automatically.
 

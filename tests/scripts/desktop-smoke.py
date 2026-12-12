@@ -25,7 +25,7 @@ if TYPE_CHECKING:
     import desktop_contracts as dc
 
 
-native_path = Path(__file__).with_name("desktop_smoke_native.py")
+native_path = Path(__file__).with_name("desktop-smoke-native.py")
 native_spec = importlib.util.spec_from_file_location(
     "desktop_smoke_native", native_path
 )

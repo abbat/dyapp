@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Practice B1: coverage ratchet over a complete LLVM coverage report.
 
-Usage: check_coverage.py COVERAGE.json [COVERAGE.lcov]
+Usage: check-coverage.py COVERAGE.json [COVERAGE.lcov]
 Total line coverage must not drop below the baseline in baselines.toml.
 With the lcov report, lines changed since COVERAGE_BASE (default
 origin/main; the working tree is compared) must be >= 80% covered.

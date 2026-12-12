@@ -539,7 +539,7 @@ if __name__ == "__main__":
             # check-output.json.
             message = str(error)
             directory = os.environ.get(
-                "DYAPP_CHECK_LOG_DIR", "/tmp/ai/check-output"
+                "DYAPP_CHECK_LOG_DIR", "build/check-output"
             )
             log = None
             try:

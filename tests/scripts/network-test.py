@@ -218,8 +218,8 @@ def stop(processes: Sequence[subprocess.Popen[bytes]], failed: bool) -> None:
 def local(bin_dir: "str") -> None:
     """Run the suite against three loopback nodes with separate storage."""
     client = f"{bin_dir}/dyappd"
-    Path("/tmp/ai").mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(dir="/tmp/ai") as storage:
+    Path("build/tmp").mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir="build/tmp") as storage:
         peers: list[nc.Peer] = []
         processes: list[subprocess.Popen[bytes]] = []
         environments: list[dict[str, str]] = []
@@ -334,8 +334,8 @@ def plateau(bin_dir: "str") -> None:
     may exceed the peak of the first half by PLATEAU_GROWTH at most.
     """
     client = f"{bin_dir}/dyappd"
-    Path("/tmp/ai").mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(dir="/tmp/ai") as storage:
+    Path("build/tmp").mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir="build/tmp") as storage:
         peers: list[nc.Peer] = []
         processes: list[subprocess.Popen[bytes]] = []
         environments: list[dict[str, str]] = []

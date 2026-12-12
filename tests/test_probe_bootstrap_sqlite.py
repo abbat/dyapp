@@ -29,7 +29,8 @@ PROBE = load("probe_bootstrap_sqlite", "probe-bootstrap-sqlite.py")
 
 class ProbeBootstrapSqlite(unittest.TestCase):
     def setUp(self) -> None:
-        self.temp = tempfile.TemporaryDirectory(dir="/tmp/ai")
+        Path("build/tmp").mkdir(parents=True, exist_ok=True)
+        self.temp = tempfile.TemporaryDirectory(dir="build/tmp")
         self.addCleanup(self.temp.cleanup)
         root = self.scratch = Path(self.temp.name)
         self.source = root / "source"

@@ -169,7 +169,12 @@ mod relay_test {
             .unwrap()
             .port();
         let mut config = NodeConfig::default();
-        config.storage.dir = format!("/tmp/ai/test-relay-{}", uuid::Uuid::new_v4()).into();
+        config.storage.dir = format!(
+            "{}/build/tmp/test-relay-{}",
+            env!("CARGO_MANIFEST_DIR"),
+            uuid::Uuid::new_v4()
+        )
+        .into();
         std::fs::create_dir_all(&config.storage.dir).unwrap();
         config.network.id_pow_bits = 0;
         config.roles = vec![Role::Store, Role::Relay];

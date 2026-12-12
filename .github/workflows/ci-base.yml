@@ -96,7 +96,7 @@ jobs:
         run: bash tests/scripts/rust-check.sh cov-test
       - name: coverage
         env:
-          # Empty for workflow_dispatch: check_coverage.py then uses origin/main.
+          # Empty for workflow_dispatch: check-coverage.py then uses origin/main.
           COVERAGE_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: bash tests/scripts/rust-check.sh cov-report
       - name: coverage upload

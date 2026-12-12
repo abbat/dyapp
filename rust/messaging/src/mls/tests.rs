@@ -530,12 +530,13 @@ fn key_package_published_before_restart_can_be_joined() {
     bob_device.join(&welcome, &profiles).unwrap();
 }
 
-// Run explicitly with DYAPP_MLS_FIXTURE_DIR=/tmp/ai/mls-fixture after changing the
+// Run explicitly with DYAPP_MLS_FIXTURE_DIR=build/tmp/mls-fixture after changing the
 // current provider. The checked-in fixture must remain from OpenMLS 0.9.1/RustCrypto 0.6.0.
 #[test]
 #[ignore = "writes the current-provider compatibility fixture"]
 fn write_current_provider_fixture() {
     let directory = std::env::var("DYAPP_MLS_FIXTURE_DIR").unwrap();
+    std::fs::create_dir_all(&directory).unwrap();
     let alice = Identity::from_secret(&[0x11; 32]);
     let bob = Identity::from_secret(&[0x22; 32]);
     let alice_device = Device::new(&alice, [0x31; 32], 1).unwrap();

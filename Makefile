@@ -74,6 +74,7 @@ lint-swift:
 
 fmt-swift:
 	$(TEST_COMPOSE) -f tools/docker/compose.format.yml --profile test run --no-deps --pull never dev bash tests/scripts/swift-format.sh format
+	$(DEV) swiftlint --fix --strict --quiet --no-cache clients/ios
 
 lint-web:
 	$(DEV) bash tests/scripts/rust-check.sh web-check

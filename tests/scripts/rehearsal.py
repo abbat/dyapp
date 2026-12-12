@@ -237,8 +237,8 @@ def rehearse(old_dir: "str", new_dir: "str", storage: "str") -> None:
 def main() -> None:
     if len(sys.argv) != 3:
         sys.exit("Usage: rehearsal.py OLD_BIN_DIR NEW_BIN_DIR")
-    Path("/tmp/ai").mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(dir="/tmp/ai") as storage:
+    Path("build/tmp").mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir="build/tmp") as storage:
         rehearse(sys.argv[1], sys.argv[2], storage)
 
 

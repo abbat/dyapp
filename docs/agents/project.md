@@ -1,8 +1,8 @@
 # Project guide for AI agents
 
 The root [AGENTS.md](../../AGENTS.md) is the short entry point that agents discover
-automatically. This page holds the details. **The user's own instructions (global `CLAUDE.md`,
-`~/.claude/instructions/`, direct requests) always win** over this page and over AGENTS.md.
+automatically. This page holds the details. **The user's own instructions, global agent
+configuration and direct requests always win** over this page and over AGENTS.md.
 
 ## Layout
 

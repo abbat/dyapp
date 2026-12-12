@@ -3,7 +3,7 @@ set -euo pipefail
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 if [[ ${1:-} != --raw ]]; then
     exec python3 "$root/tools/scripts/run-check.py" \
-        --log-dir "${DYAPP_CHECK_LOG_DIR:-/tmp/ai/check-output}" \
+        --log-dir "${DYAPP_CHECK_LOG_DIR:-build/check-output}" \
         apple-tests -- bash "$root/tests/scripts/apple-test-in-ci.sh" --raw "$@"
 fi
 shift

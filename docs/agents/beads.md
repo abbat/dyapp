@@ -187,9 +187,9 @@ in place; `--proposal ... --practices-first` rejects an incompatible policy.
 
 ```bash
 python3 -B tools/scripts/priority-proposal.py --practices-first \
-  --report /tmp/ai/priorities.json
-python3 -B tools/scripts/priority-proposal.py --proposal /tmp/ai/priorities.json \
-  --approval /tmp/ai/priority-approval.json --check
+  --report build/reports/priorities.json
+python3 -B tools/scripts/priority-proposal.py --proposal build/reports/priorities.json \
+  --approval build/reports/priority-approval.json --check
 ```
 
 Supply positive finite `metadata.wsjf.cost_of_delay` and `metadata.wsjf.job_size`

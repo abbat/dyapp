@@ -80,8 +80,8 @@ class Batches(unittest.TestCase):
 
     def test_real_history_and_cli_failure(self) -> None:
         # Keep fixtures under the approved temp root; do not delete user files.
-        Path("/tmp/ai").mkdir(exist_ok=True)
-        repo = Path(tempfile.mkdtemp(prefix="batches-", dir="/tmp/ai"))
+        Path("build/tmp").mkdir(parents=True, exist_ok=True)
+        repo = Path(tempfile.mkdtemp(prefix="batches-", dir="build/tmp"))
 
         def git(*args: str) -> bytes:
             return subprocess.check_output(

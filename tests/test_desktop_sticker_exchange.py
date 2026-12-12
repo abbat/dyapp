@@ -7,7 +7,7 @@ from threading import Event
 import unittest.mock
 
 ROOT = Path(__file__).resolve().parents[1]
-EXCHANGE = runpy.run_path(str(ROOT / "tests/scripts/desktop_smoke_native.py"))[
+EXCHANGE = runpy.run_path(str(ROOT / "tests/scripts/desktop-smoke-native.py"))[
     "sticker_exchange"
 ]
 

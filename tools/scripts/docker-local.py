@@ -101,7 +101,7 @@ def run_logged(
             if log_file is None:
                 directory = Path(
                     environment.get(
-                        "DYAPP_CHECK_LOG_DIR", "/tmp/ai/check-output"
+                        "DYAPP_CHECK_LOG_DIR", "build/check-output"
                     )
                 )
                 directory.mkdir(parents=True, exist_ok=True)
@@ -169,7 +169,7 @@ def config_failure(
     try:
         if log_file is None:
             directory = Path(
-                environment.get("DYAPP_CHECK_LOG_DIR", "/tmp/ai/check-output")
+                environment.get("DYAPP_CHECK_LOG_DIR", "build/check-output")
             )
             directory.mkdir(parents=True, exist_ok=True)
             log_file = directory / f"docker-config-{uuid.uuid4().hex}.log"
@@ -466,7 +466,7 @@ def worktree_arguments(
 
 
 def main() -> int:
-    temporary = Path("/tmp/ai")
+    temporary = Path("build/tmp")
     temporary.mkdir(parents=True, exist_ok=True)
     arguments = sys.argv[1:]
     log_file: str | None = None

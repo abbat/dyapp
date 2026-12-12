@@ -10,10 +10,10 @@ capabilities=missing
 privileges=missing
 while IFS=$'\t' read -r key value; do
     case "$key" in
-        CapEff:) capabilities=$value ;;
-        NoNewPrivs:) privileges=$value ;;
+    CapEff:) capabilities=$value ;;
+    NoNewPrivs:) privileges=$value ;;
     esac
-done < /proc/self/status
+done </proc/self/status
 [[ $capabilities == 0000000000000000 && $privileges == 1 ]] || {
     fail 'Expected zero effective capabilities and no-new-privileges'
 }

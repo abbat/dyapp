@@ -5,7 +5,6 @@ import importlib.util
 import os
 from pathlib import Path
 import sys
-import tempfile
 from typing import NotRequired, Protocol, TypedDict, cast
 
 
@@ -68,11 +67,7 @@ def wrap(name: str, data: bool = False) -> None:
     script = Path(sys.argv[0]).resolve()
     runner_path = Path(__file__).with_name("run-check.py")
     runner = load_runner()
-    base = (
-        Path(tempfile.gettempdir()) / "ai"
-        if os.name == "nt"
-        else Path("/tmp/ai")
-    )
+    base = Path("build")
     directory = os.environ.get(
         "DYAPP_CHECK_LOG_DIR", str(base / "check-output")
     )

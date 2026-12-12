@@ -30,7 +30,7 @@ The observer timeout alone does not establish the check result.
 
 `docker-local.py` mounts the main checkout’s Git metadata read-only for a linked worktree.
 This lets checks read commit history and validate batches. For a `git clone --shared` checkout,
-use a normal local clone created with `git clone --no-local` under `/tmp/ai`. The container
+use a normal local clone created with `git clone --no-local` under `build/clones`. The container
 cannot read the shared clone’s object alternates.
 
 ## Run individual check stages
@@ -175,7 +175,7 @@ Compiler reports under `build/complexity/` and `build/check-output/` inside the 
 remain available in that checkout after the container exits.
 
 `docker-local.py` keeps the first 64 KiB and last 256 KiB of each stage in memory.
-Full logs go to `DYAPP_CHECK_LOG_DIR` (default `/tmp/ai/check-output`). Pass
+Full logs go to `DYAPP_CHECK_LOG_DIR` (default `build/check-output`). Pass
 `--log-file PATH` as the first argument to append the full output to a chosen file.
 
 Prefer `make test`, `make quality` and `make test-all` (or the equivalent helper commands

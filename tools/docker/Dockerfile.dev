@@ -41,7 +41,7 @@ COPY --from=rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fe
 # Official gitleaks 8.30.1.
 COPY --from=zricethezav/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f /usr/bin/gitleaks /usr/local/bin/gitleaks
 # typos 1.50.3, taplo 0.10.0, cargo-shear 1.14.0, SwiftLint 0.65.1, detekt 1.23.8, zizmor 1.30.1, age 1.3.2,
-# Biome 2.6.3, rumdl 0.3.1, hadolint 2.15.1 and buf 1.75.0 release binaries, the same checksums as
+# Biome 2.6.3, rumdl 0.3.1, hadolint 2.15.1, buf 1.75.0 and shfmt 3.11.0 release binaries, the same checksums as
 # tools/scripts/ci-setup.sh.
 RUN curl -fsSL --retry 5 --retry-max-time 120 -o /usr/local/bin/biome https://github.com/biomejs/biome/releases/download/%40biomejs%2Fbiome%402.6.3/biome-linux-x64-musl && \
     curl -fsSL --retry 5 --retry-max-time 120 -o /tmp/rumdl.tgz https://github.com/rvben/rumdl/releases/download/v0.3.1/rumdl-v0.3.1-x86_64-unknown-linux-musl.tar.gz && \
@@ -55,6 +55,7 @@ RUN curl -fsSL --retry 5 --retry-max-time 120 -o /usr/local/bin/biome https://gi
     curl -fsSL --retry 5 --retry-max-time 120 -o /usr/local/lib/detekt-cli.jar https://repo.maven.apache.org/maven2/io/gitlab/arturbosch/detekt/detekt-cli/1.23.8/detekt-cli-1.23.8-all.jar && \
     curl -fsSL --retry 5 --retry-max-time 120 -o /usr/local/lib/detekt-formatting.jar https://repo.maven.apache.org/maven2/io/gitlab/arturbosch/detekt/detekt-formatting/1.23.8/detekt-formatting-1.23.8.jar && \
     curl -fsSL --retry 5 --retry-max-time 120 -o /tmp/age.tgz https://github.com/FiloSottile/age/releases/download/v1.3.2/age-v1.3.2-linux-amd64.tar.gz && \
+    curl -fsSL --retry 5 --retry-max-time 120 -o /usr/local/bin/shfmt https://github.com/mvdan/sh/releases/download/v3.11.0/shfmt_v3.11.0_linux_amd64 && \
     printf '%s\n' 'aca6b5d546307092b8d0a8e0a89dd80f9da51f2f7617c5e45c5607c1684ffbf2  /tmp/typos.tgz' \
         '8fe196b894ccf9072f98d4e1013a180306e17d244830b03986ee5e8eabeb6156  /tmp/taplo.gz' \
         '9004df4eb031a456026c4326ae0d0ce545321527a67be90f4524c1be729dc40e  /tmp/shear.tgz' \
@@ -63,6 +64,7 @@ RUN curl -fsSL --retry 5 --retry-max-time 120 -o /usr/local/bin/biome https://gi
         '3afe89a11120303c73c9bdda3d8fe558dd9070a6937d27819ddc04b275381245  /usr/local/lib/detekt-cli.jar' \
         'a18a3f680d232ad746ccec3d5a251776ce39131b395c455b92e1bb0a9e8fb6ba  /usr/local/lib/detekt-formatting.jar' \
         'cbe24006683f8eb669266162894b9a522a1af52f2665fbc63a4bb032ed26ac10  /tmp/age.tgz' \
+        '1904ec6bac715c1d05cd7f6612eec8f67a625c3749cb327e5bfb4127d09035ff  /usr/local/bin/shfmt' \
         'fd1249e77e57c21d6e5e6c1102f2f19ee5fda140b6126f6ff24a70e789a5d526  /usr/local/bin/biome' \
         '81a389a894f3e22233b9e94f385d784744362ee7ed3fffde532ea6f1c9b392fd  /tmp/rumdl.tgz' \
         'c7187db94eeeeca956519a6af171adc31453941a1e777961f6e680f697c8c507  /usr/local/bin/hadolint' \
@@ -76,7 +78,7 @@ RUN curl -fsSL --retry 5 --retry-max-time 120 -o /usr/local/bin/biome https://gi
     unzip -p /tmp/swiftlint.zip swiftlint-static > /usr/local/bin/swiftlint && \
     chmod 755 /usr/local/bin/typos /usr/local/bin/taplo /usr/local/bin/cargo-shear /usr/local/bin/swiftlint \
         /usr/local/bin/zizmor /usr/local/bin/age /usr/local/bin/age-keygen /usr/local/bin/biome \
-        /usr/local/bin/rumdl /usr/local/bin/hadolint /usr/local/bin/buf && \
+        /usr/local/bin/rumdl /usr/local/bin/hadolint /usr/local/bin/buf /usr/local/bin/shfmt && \
     chmod 644 /usr/local/lib/detekt-cli.jar /usr/local/lib/detekt-formatting.jar && \
     rm -f /tmp/typos.tgz /tmp/taplo.gz /tmp/shear.tgz /tmp/swiftlint.zip /tmp/zizmor.tgz /tmp/age.tgz /tmp/rumdl.tgz
 RUN rustup component add rustfmt clippy llvm-tools-preview --toolchain 1.99.0

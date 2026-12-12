@@ -14,14 +14,14 @@ if [[ ${1:-} == --session ]]; then
     fi
     # Last, as both take the keyring away.
     reach=(python3 "$root/tests/scripts/run-cargo-unit-binaries.py" "$root/build/unit-build.json"
-           controlled_service_out_of_reach)
+        controlled_service_out_of_reach)
     DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent DYAPP_TEST_SECRET_SERVICE=absent "${reach[@]}"
     DYAPP_TEST_SECRET_SERVICE=locked "${reach[@]}"
     exit 0
 fi
 if [[ ${1:-} != --raw ]]; then
     exec python3 "$root/tools/scripts/run-check.py" \
-        --log-dir "${DYAPP_CHECK_LOG_DIR:-/tmp/ai/check-output}" \
+        --log-dir "${DYAPP_CHECK_LOG_DIR:-build/check-output}" \
         linux-test -- bash "$0" --raw "$@"
 fi
 shift
@@ -32,14 +32,14 @@ if [[ ${1:-} == --lint ]]; then
     exit 0
 fi
 cargo build --manifest-path "$manifest" --features ui-smoke --locked
-if ! cargo test --manifest-path "$manifest" --features ui-smoke --locked --no-run --message-format=json > "$units"; then
+if ! cargo test --manifest-path "$manifest" --features ui-smoke --locked --no-run --message-format=json >"$units"; then
     python3 -B "$root/tests/scripts/cargo-errors.py" "$units" >&2
     exit 1
 fi
 # The desktop smoke checks the connection form against a loopback dyappd.
 cargo build --manifest-path "$root/Cargo.toml" --locked -p dyapp-bootstrap --bin dyappd
 export DYAPP_SMOKE_NODE="$root/build/debug/dyappd"
-mkdir -p /tmp/ai
+mkdir -p build/tmp
 export DYAPP_XVFB_DIAGNOSTICS=1
 # The desktop smoke audits every screenshot point with axe-core (ci-setup.sh and the test image).
 export DYAPP_AXE=${DYAPP_AXE:-/opt/axe-core/axe.min.js}
