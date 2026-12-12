@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 if [[ ${1:-} != --raw ]]; then
     exec python3 tools/scripts/run-check.py \
-        --log-dir "${DYAPP_CHECK_LOG_DIR:-/tmp/ai/check-output}" \
+        --log-dir "${DYAPP_CHECK_LOG_DIR:-build/check-output}" \
         apple-core -- bash "$PWD/tools/scripts/build-apple-core.sh" --raw "$@"
 fi
 shift
@@ -14,20 +14,26 @@ out=build/apple
 # An unoptimised core with debuginfo is hundreds of MB per target.
 export CARGO_PROFILE_DEV_DEBUG=0 IPHONEOS_DEPLOYMENT_TARGET=15.0 MACOSX_DEPLOYMENT_TARGET=12.0
 case ${1:-all} in
-    ios) slices=(ios ios-simulator) ;;
-    ios-device) slices=(ios) ;;
-    ios-simulator-arm64) slices=(ios-simulator-arm64) ;;
-    all) slices=(ios ios-simulator) ;;
-    *) echo "usage: $0 [ios|ios-device|ios-simulator-arm64|all] [debug|release]" >&2; exit 2 ;;
+ios) slices=(ios ios-simulator) ;;
+ios-device) slices=(ios) ;;
+ios-simulator-arm64) slices=(ios-simulator-arm64) ;;
+all) slices=(ios ios-simulator) ;;
+*)
+    echo "usage: $0 [ios|ios-device|ios-simulator-arm64|all] [debug|release]" >&2
+    exit 2
+    ;;
 esac
 profile=${2:-debug}
 case $profile in
-    debug) cargo_profile=(--profile dev) ;;
-    release)
-        export CARGO_PROFILE_RELEASE_OPT_LEVEL=z CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
-        cargo_profile=(--release)
-        ;;
-    *) echo "unknown Apple core profile: $profile" >&2; exit 2 ;;
+debug) cargo_profile=(--profile dev) ;;
+release)
+    export CARGO_PROFILE_RELEASE_OPT_LEVEL=z CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+    cargo_profile=(--release)
+    ;;
+*)
+    echo "unknown Apple core profile: $profile" >&2
+    exit 2
+    ;;
 esac
 ffi_features=()
 if [[ ${DYAPP_IOS_UI_FIXTURES:-0} == 1 ]]; then
@@ -38,9 +44,9 @@ fi
 # macOS ships bash 3.2.
 targets() {
     case $1 in
-        ios) echo aarch64-apple-ios ;;
-        ios-simulator) echo aarch64-apple-ios-sim x86_64-apple-ios ;;
-        ios-simulator-arm64) echo aarch64-apple-ios-sim ;;
+    ios) echo aarch64-apple-ios ;;
+    ios-simulator) echo aarch64-apple-ios-sim x86_64-apple-ios ;;
+    ios-simulator-arm64) echo aarch64-apple-ios-sim ;;
     esac
 }
 

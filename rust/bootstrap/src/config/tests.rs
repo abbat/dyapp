@@ -2,14 +2,18 @@ use super::key::{persist_new, persist_new_with, MAX_KEY_BYTES};
 use super::*;
 use proptest::prelude::*;
 
+fn failure_persistence() -> proptest::test_runner::FileFailurePersistence {
+    std::fs::create_dir_all(concat!(env!("CARGO_MANIFEST_DIR"), "/../../build/tmp")).unwrap();
+    proptest::test_runner::FileFailurePersistence::Direct(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../build/tmp/dyapp-config-proptest-regressions.txt"
+    ))
+}
+
 proptest! {
     #![proptest_config(ProptestConfig {
         cases: 64,
-        failure_persistence: Some(Box::new(
-            proptest::test_runner::FileFailurePersistence::Direct(
-                "/tmp/ai/dyapp-config-proptest-regressions.txt"
-            )
-        )),
+        failure_persistence: Some(Box::new(failure_persistence())),
         ..ProptestConfig::default()
     })]
 

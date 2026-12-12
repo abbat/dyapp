@@ -47,7 +47,7 @@ and JSON/XML report files are unchanged. Android retains validator logs under
 `/reports/<container>/check-output`; Apple CI includes them in
 `apple-results/check-output`. The ELF dependency auditor also defaults to
 `OK auditable` or `FAIL`/`FIX`/`DETAILS`, accepts `--raw`, and retains failed
-diagnostics under `DYAPP_CHECK_LOG_DIR` (default `/tmp/ai/check-output`). Its
+diagnostics under `DYAPP_CHECK_LOG_DIR` (default `build/check-output`). Its
 frontend is self-contained because the release image copies only that script;
 a test binds its fix pointer to the shared map. Release artifact-size,
 measurement, reproducibility, Android package and Apple package/producer CLIs
@@ -422,7 +422,27 @@ Remove its age exception on 2026-12-23 after 20:37:03 UTC.
 The exact `p521 0.14.1` replaces yanked 0.14.0 in the MLS dependency graph.
 Remove its age exception on 2026-12-24 after 00:52:03 UTC.
 
+## Script names and executable files
+
+Python modules intended for import use underscores. Entry scripts invoked directly or loaded by
+path use hyphens; `.sh` and `.mjs` names always use hyphens. Tracked executable files are limited
+to `.beads/hooks/*` and `clients/android/gradlew`; every other script runs through `bash` or
+`python3 -I -B`. `check-repository.py` and `tests/test_repository_lint.py` enforce these policies
+and reject the retired underscore entry-script names.
+
+## Host temporary files and reports
+
+Host scratch uses `build/tmp`, check logs use `build/check-output`, documented reports use
+`build/reports`, and isolated clones use `build/clones`. Every writer creates its directory before
+use. Container tmpfs paths and the policy source/test files that name the forbidden pattern are
+allowed only in the explicit `check-repository.py` exception list; host scripts, tests, workflows
+and docs never require a maintainer-specific `/tmp/ai` directory.
+`tests/test_repository_lint.py` covers both the rejection and the exception path.
+
 ## Source debt markers
+
+Use `shortcut: <the limit>, <when to upgrade>` for a known implementation shortcut. This is the
+only project debt-marker convention; do not introduce plugin-specific spellings.
 
 The exact upstream Tauri core module keeps its original source comments and is covered by the
 vendor checksum test. Application code remains covered by the debt-marker check.

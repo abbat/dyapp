@@ -3,9 +3,18 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 case "${1:-lint}" in
-    lint) args=(lint --strict); access=ro ;;
-    format) args=(format --in-place); access=rw ;;
-    *) echo 'Usage: swift-format.sh lint|format' >&2; exit 2 ;;
+lint)
+    args=(lint --strict)
+    access=ro
+    ;;
+format)
+    args=(format --in-place)
+    access=rw
+    ;;
+*)
+    echo 'Usage: swift-format.sh lint|format' >&2
+    exit 2
+    ;;
 esac
 if (($#)); then shift; fi
 args+=(--configuration .swift-format --recursive)

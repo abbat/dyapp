@@ -6,16 +6,19 @@ if [[ ${1:-} == --raw ]]; then
     shift
 elif [[ ${DYAPP_VERBOSE:-0} != 1 ]]; then
     exec python3 "$root/tools/scripts/run-check.py" \
-        --log-dir "${DYAPP_CHECK_LOG_DIR:-/tmp/ai/check-output}" \
+        --log-dir "${DYAPP_CHECK_LOG_DIR:-build/check-output}" \
         image-test -- bash "$root/tests/scripts/image-test.sh" --raw "$@"
 fi
-if (( $# )); then echo "Unknown option: $1" >&2; exit 2; fi
+if (($#)); then
+    echo "Unknown option: $1" >&2
+    exit 2
+fi
 name=dyappd-image-test-$$
 cleanup() {
     local image_status=$? cleanup_status=0
     docker rm -f "$name" >/dev/null 2>&1 || true
     docker volume rm -f "$name" >/dev/null || cleanup_status=$?
-    if (( image_status != 0 )); then exit "$image_status"; fi
+    if ((image_status != 0)); then exit "$image_status"; fi
     exit "$cleanup_status"
 }
 trap cleanup EXIT
@@ -32,6 +35,9 @@ sleep 3
 docker exec "$name" dyappd deny add 203.0.113.9/24 image test >/dev/null
 docker exec "$name" dyappd status | grep -q "^deny_entries 1$"
 if docker exec "$name" sh -c true >/dev/null 2>&1; then exit 1; fi
-docker logs "$name" 2>&1 | grep -q "listening" || { docker logs "$name"; exit 1; }
+docker logs "$name" 2>&1 | grep -q "listening" || {
+    docker logs "$name"
+    exit 1
+}
 test "$(docker inspect -f '{{.State.Running}}' "$name")" = true
 echo "dyappd image runs read-only as 65532 with one volume and no shell"

@@ -41,6 +41,9 @@ on a cold cache. Tauri's generated capability schemas use a separate bind mount 
 `build/linux-tauri-gen`; the source checkout stays read-only. `make fmt` checks formatting
 without compilation. Native desktop manifests also deny `clippy::assert_is_empty`: test assertions
 compare collections to explicit empty values, so failures show their contents.
+`make fmt-write` applies rustfmt and the supported Clippy corrections, then requires a clean
+quality check; Clippy may compile dependencies on a cold cache. Unsafe or judgment-dependent
+rewrites remain manual.
 Native manifests also deny the resolved pedantic rules for redundant method closures, implicit
 cloning, clone assignment, ambiguous defaults, empty strings, ignored unit patterns, result
 mapping, bool-to-int conversions, inline format arguments, literal readability, wildcard imports
@@ -327,8 +330,9 @@ type regressions both fail the same gate.
 ## Swift (`.swiftlint.yml`)
 
 `make lint-swift` runs SwiftLint and strict swift-format checks in the dev container.
-`make fmt-swift` applies the formatter to handwritten iOS and macOS application, unit-test
-and UI-test sources; generated bindings are excluded by explicit input directories.
+`make fmt-swift` applies the formatter and supported SwiftLint corrections to handwritten iOS and
+macOS application, unit-test and UI-test sources; generated bindings are excluded by explicit input
+directories. Review the resulting diff.
 `.swift-format` selects four spaces and 100 columns. The formatter comes from the official
 Swift 6.4.0 Jammy image, pinned by digest in the dev Dockerfile and shared runner script.
 CI uses that same image through `tests/scripts/swift-format.sh`, without host Swift.
@@ -369,7 +373,8 @@ config sets:
   `vertical_whitespace_between_cases`); keep a `///` doc comment directly above its declaration,
   with any `//` comment above it and a blank line between (`orphaned_doc_comment`).
 
-`swiftlint --fix` rewrites only rules that support correction; review the diff.
+`make fmt-swift` runs `swiftlint --fix` after the layout formatter, rewriting only rules that
+support correction; review the diff.
 
 ## Kotlin (`detekt.yml`)
 
@@ -440,8 +445,9 @@ once it passes.
 
 The quality step and `make lint-web` run `biome check --error-on-warnings` on
 `clients/desktop`, `clients/android/prototype` and `tools/web-lint`: JavaScript, HTML and CSS,
-including smoke scripts and the analysis tools. `make fmt-web` formats all these files in the dev Docker container with an explicit
-writable source mount. Checks retain read-only mounts. Formatting uses two spaces, single
+including smoke scripts and the analysis tools. `make fmt-web` formats all these files and applies
+Biome's safe check fixes in the dev Docker container with an explicit writable source mount;
+assist and other unsafe or judgment-dependent actions remain disabled. Checks retain read-only mounts. Formatting uses two spaces, single
 JavaScript quotes and 100 columns. Assist actions remain disabled. The two unchanged JavaScript
 files from the pinned [Tauri API 2.12.0 package](https://registry.npmjs.org/@tauri-apps/api/2.12.0)
 are excluded from Biome because reformatting would change the upstream bytes. The desktop IPC

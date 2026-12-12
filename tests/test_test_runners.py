@@ -62,8 +62,8 @@ class Runners(unittest.TestCase):
         failing_service: str = "",
         verbose: str = "0",
     ) -> "tuple[subprocess.CompletedProcess[str], str]":
-        Path("/tmp/ai").mkdir(exist_ok=True)
-        with tempfile.TemporaryDirectory(dir="/tmp/ai") as directory:
+        Path("build/tmp").mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir="build/tmp") as directory:
             docker = Path(directory) / "docker"
             log = Path(directory) / "calls"
             docker.write_text(
@@ -230,8 +230,8 @@ class Runners(unittest.TestCase):
         )
         runner = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(runner)
-        Path("/tmp/ai").mkdir(exist_ok=True)
-        with tempfile.TemporaryDirectory(dir="/tmp/ai") as directory:
+        Path("build/tmp").mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir="build/tmp") as directory:
             log = Path(directory, "output.log")
             out = io.StringIO()
             with patch.object(runner.sys, "stdout", out):
@@ -385,8 +385,8 @@ class Runners(unittest.TestCase):
         process.wait.assert_called_once()
 
     def test_local_docker_runs_serialize(self) -> None:
-        Path("/tmp/ai").mkdir(exist_ok=True)
-        with tempfile.TemporaryDirectory(dir="/tmp/ai") as directory:
+        Path("build/tmp").mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir="build/tmp") as directory:
             docker = Path(directory) / "docker"
             log = Path(directory) / "concurrency"
             docker.write_text(
@@ -452,7 +452,7 @@ class Runners(unittest.TestCase):
         assert spec is not None and spec.loader is not None
         runner = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(runner)
-        with tempfile.TemporaryDirectory(dir="/tmp/ai") as directory:
+        with tempfile.TemporaryDirectory(dir="build/tmp") as directory:
             root = Path(directory) / "worktree"
             root.mkdir()
             gitdir = Path(directory) / "main" / ".git" / "worktrees" / "topic"

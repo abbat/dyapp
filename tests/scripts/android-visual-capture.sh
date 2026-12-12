@@ -20,7 +20,7 @@ report=/reports/$width
 mkdir -p "$report"
 collect() {
     local code=$?
-    timeout 30 adb -s emulator-5554 logcat -d > "$report/logcat.txt" 2>&1 || true
+    timeout 30 adb -s emulator-5554 logcat -d >"$report/logcat.txt" 2>&1 || true
     for archive in "${visual_archives[@]}"; do
         if ! bash /runner/tests/scripts/android-visual-collect.sh \
             "$report" "${archive#*:}" "${archive%%:*}"; then
@@ -37,14 +37,14 @@ python3 -B /runner/tests/scripts/android_runtime_inventory.py \
 timeout 300 adb -s emulator-5554 install --no-streaming /app/build/android/lifecycle/app-base.apk
 timeout 300 adb -s emulator-5554 install --no-streaming \
     /app/build/android/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-timeout 30 adb -s emulator-5554 shell wm density > "$report/density.txt"
-timeout 30 adb -s emulator-5554 shell wm size > "$report/size-before.txt"
-density=$(tr -d '\r' < "$report/density.txt" | sed -nE 's/^(Physical|Override) density: ([0-9]+)$/\2/p' | tail -1)
-height=$(tr -d '\r' < "$report/size-before.txt" | sed -nE 's/^(Physical|Override) size: [0-9]+x([0-9]+)$/\2/p' | tail -1)
+timeout 30 adb -s emulator-5554 shell wm density >"$report/density.txt"
+timeout 30 adb -s emulator-5554 shell wm size >"$report/size-before.txt"
+density=$(tr -d '\r' <"$report/density.txt" | sed -nE 's/^(Physical|Override) density: ([0-9]+)$/\2/p' | tail -1)
+height=$(tr -d '\r' <"$report/size-before.txt" | sed -nE 's/^(Physical|Override) size: [0-9]+x([0-9]+)$/\2/p' | tail -1)
 [[ $density =~ ^[1-9][0-9]*$ && $height =~ ^[1-9][0-9]*$ ]]
-pixels=$(( (width * density + 159) / 160 ))
+pixels=$(((width * density + 159) / 160))
 timeout 30 adb -s emulator-5554 shell wm size "${pixels}x$height"
-timeout 30 adb -s emulator-5554 shell wm size > "$report/size-after.txt"
+timeout 30 adb -s emulator-5554 shell wm size >"$report/size-after.txt"
 timeout 30 adb -s emulator-5554 shell input keyevent KEYCODE_WAKEUP
 timeout 30 adb -s emulator-5554 shell wm dismiss-keyguard
 timeout 30 adb -s emulator-5554 shell ime disable com.android.inputmethod.latin/.LatinIME

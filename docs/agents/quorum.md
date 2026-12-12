@@ -11,13 +11,14 @@ page is the procedure.
 
 ## Required tools
 
-Every participant needs `bd`, lean-ctx ([lean-ctx.md](lean-ctx.md)) and the `analyse` skill
-from this repository (`.agents/skills/analyse/`), so every model
-uses the same version. If any of them is missing, **stop and tell the human**; do not substitute
-your own method or a different copy of the skill.
+Every participant needs `bd` and the `analyse` skill from this repository
+(`.agents/skills/analyse/`), so every model uses the same version. If either is missing, **stop and
+tell the human**; do not substitute your own method or a different copy of the skill. lean-ctx is
+optional: participants that use it follow [lean-ctx.md](lean-ctx.md), while others use their
+available source-reading tools.
 
-The lean-ctx indexes (graph, BM25, code graph, semantic) must be fresh: the human rebuilds them
-for the charter's snapshot commit. Participants never rebuild them; see
+For a participant using lean-ctx, the indexes (graph, BM25, code graph, semantic) must be fresh:
+the human rebuilds them for the charter's snapshot commit. Participants never rebuild them; see
 [Exploring with lean-ctx](#exploring-with-lean-ctx).
 
 ## Roles
@@ -214,7 +215,7 @@ range from the current upstream base to the reviewed head:
 
 ```bash
 python3 -B tests/scripts/quorum-check.py --base <base> --head HEAD --quorum <Q> \
-  --report /tmp/ai/quorum-delivery.json
+  --report build/reports/quorum-delivery.json
 ```
 
 The working tree must be clean. The checker uses the union of the base and head
