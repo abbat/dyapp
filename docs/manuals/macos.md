@@ -2,7 +2,7 @@
 
 Who can see what about you: [Your privacy in dyapp](privacy.md).
 
-When you reopen an identity, the app continues proof or publication from its saved confirmation.
+When you reopen an ID, the app continues proof or publication from its saved confirmation.
 If the network is unavailable, the app retries during sync.
 Use **Cancel pending publication** in the profile editor while the request can still be cancelled.
 
@@ -10,11 +10,11 @@ The shared Privacy interface includes [received profile views](linux.md#received
 with local search/pages and explicit profile opening.
 
 The `DYApp` client for macOS is a universal app (Apple silicon and Intel) for macOS 12 or later.
-It covers identities, the network connection, the public profile, search, the Chats lists and the
+It covers IDs, the network connection, the public profile, search, the Chats lists and the
 chat screen with message sending.
 
 **Chats** on the Ready screen lists Liked you, message requests and conversations of the current
-identity. Counts come from local data, and the app checks the mailbox once a minute while it runs.
+ID. Counts come from local data, and the app checks the mailbox once a minute while it runs.
 A row opens its chat; **Chats** at the top of the chat goes back. A first message waits for a reply
 before you can write more. Text that could not go out yet stays queued and is not sent twice. The
 **...** button beside your own message edits it, or deletes it for both sides after a confirmation.
@@ -49,7 +49,7 @@ answers. A failed or cancelled check keeps your previous connection settings. Se
 The public profile draft editor has optional pickers; **Not published** leaves each one
 unset. Name, height, about, who you are looking for (genders and partner age) and the **Not
 looking now** switch are optional too, as are birth year, month and day. **Save draft** checks any
-supplied combination with the shared profile rules and stores it in this identity's `client.db`; an invalid
+supplied combination with the shared profile rules and stores it in this ID's `client.db`; an invalid
 value shows what to fix and leaves the prior draft unchanged. **Preview public profile** reads the saved draft, shows
 only selected public values, the exact birth parts and possible age, and warns that others may
 keep copies after deletion. A full date has an additional warning.
@@ -67,7 +67,7 @@ out of reach. Closing it only hides it: the app keeps running and a click on its
 in the menu-bar icon brings the window back. **Quit** in that menu, the app menu or Cmd+Q ends the app.
 
 A status bar under the window shows the data received and sent since the app started and the size
-of this identity's messages, or says they are unavailable until the app connects or has messages.
+of this ID's messages, or says they are unavailable until the app connects or has messages.
 
 **Settings** opens the same categories as the [Linux client](linux.md#settings). On macOS,
 look in **Appearance → Window** for **Show icon in tray** (on by default) and **Close window to
@@ -79,12 +79,12 @@ retry a pending token revocation. In **Notifications**, choose whether notificat
 sender and message text. While the app runs, new messages and likes from people you have not
 muted can show a notification when the window is out of focus. Click it to reopen the window.
 
-Use **Account → Identities on this device** to add, switch or remove an identity. Removal shows
-the selected Peer ID and warns that local chats, matches and likes for that identity will be
+Use **Account → IDs on this device** to add, switch or remove an ID. Removal shows
+the selected Peer ID and warns that local chats, matches and likes for that ID will be
 deleted. It shows a backup warning when applicable and asks for a separate confirmation. Before removing
-the last local file key, the dialog explains how to back up the identity folder. If the app cannot
+the last local file key, the dialog explains how to back up the ID folder. If the app cannot
 check whether the profile is published, close the dialog and try again. The **Storage** card in
-**Help the network** shows the identity folder, the message database and available disk space.
+**Help the network** shows the ID folder, the message database and available disk space.
 **About** shows the installed version.
 
 This project has no Apple Developer ID. The published

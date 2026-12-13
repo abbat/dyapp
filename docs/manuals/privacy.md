@@ -48,7 +48,7 @@ encrypted. The local chat store is not encrypted, so protect the device itself w
 screen lock.
 
 On Android and iOS the app checks for mail in the background while it is closed. The app lock
-covers only the screens: the background check still opens your identity key and contacts nodes.
+covers only the screens: the background check still opens your ID key and contacts nodes.
 
 ## Notifications
 
