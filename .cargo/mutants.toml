@@ -1,0 +1,31 @@
+# cargo-mutants (practice B2, docs/testing/README.md#mutation-testing).
+all_features = true
+test_tool = "nextest"
+# Session methods that need a live node are tested only by rust/bootstrap/tests/protocol, which
+# cargo-mutants does not run for dyapp-client mutants. Review by 2026-12-25: issue #26.
+exclude_re = [
+    # These synthetic returns fail to compile (E0277): neither Path nor TestDir implements Default.
+    '^rust/test-support/src/lib\.rs:\d+:\d+: replace .* with Box::leak\(Box::new\(Default::default\(\)\)\)$',
+    '^rust/test-support/src/lib\.rs:\d+:\d+: replace test_dir .* with Ok\(Default::default\(\)\)$',
+    "Session::(finish_link|block|send_message|send_text_to|send_attachment|interact|interact_with|send_body|retry_due|deliver|refill|request_tokens|control|receive|key_packages|publish_key_packages|own_group|own_groups|is_own_group|misplaced|join_own_devices|remove_dropped_devices|stage_commit|change_peer|revoke_tokens|revoke_after_own_block|revoked_or)\\b",
+    # Fetches and sends on a live node; the device_link protocol test covers it.
+    "replace Session::stage_add\\b",
+    # No two members of a group share a device key, so `<=` is the same as `<`.
+    "replace < with <= in Group::remove_turn",
+    # Closes a mailbox on a live node; the device_link protocol test covers it.
+    "(in|replace) revoke_device\\b",
+    # FFI chat paths with a live node or a stored chat row; the ffi_chats protocol tests cover them.
+    "ChatSession::(chat_rows|liked_you)\\b",
+    "replace (\\|\\| with &&|== with !=) in ChatSession::send_text",
+    "(in|replace) (own_profile|apply_mailbox)\\b",
+    # Any other error needs a client.db the owner cannot stat, which root in CI always can.
+    "replace match guard .* with true in profile_visibility",
+    # `<=` only waits longer: the result is truncated to `max`. The guard matters only for a late
+    # event of an earlier lookup, which a unit test cannot time.
+    "replace < with <= in Node::providers",
+    "replace match guard id == query with true in Node::providers",
+    # Equal versions: the fetched record and the cached one are equally valid answers.
+    "replace > with >= in search\\b",
+    # These OpenFlags occupy disjoint bits, so bitwise OR and XOR produce the same flag set.
+    "replace \\| with \\^ in complete\\b",
+]

@@ -1,0 +1,79 @@
+component,category,status,evidence
+identity-profile,spoofing,mitigated,rust/identity/src/lib.rs and rust/profile/src/lib.rs signature tests
+identity-profile,tampering,mitigated,rust/identity/src/lib.rs and rust/profile/src/lib.rs signed-record tests
+identity-profile,repudiation,not-applicable,No legal non-repudiation claim; docs/security/threat-model.md
+identity-profile,information-disclosure,accepted,Public profiles and stable peer IDs are intentional; docs/security/privacy.md
+identity-profile,denial-of-service,mitigated,rust/bootstrap/src/pow.rs and rust/bootstrap/src/rate_limit.rs tests
+identity-profile,elevation-of-privilege,mitigated,rust/messaging/src/lib.rs device authorization tests
+identity-profile,linkability,accepted,Stable peer IDs are part of the protocol; docs/security/privacy.md
+identity-profile,identifiability,accepted,Profiles are public by design; docs/security/privacy.md
+identity-profile,non-repudiation,not-applicable,No legal non-repudiation claim; docs/security/threat-model.md
+identity-profile,detectability,accepted,Presence and heartbeat visibility are documented; docs/security/privacy.md
+identity-profile,disclosure-of-information,accepted,Profile fields are intentionally public; docs/security/privacy.md
+identity-profile,unawareness,mitigated,docs/security/privacy.md and docs/manuals/linux.md disclose identity visibility
+identity-profile,non-compliance,accepted,Age and legal constraints are documented; docs/security/privacy.md
+messaging,spoofing,mitigated,rust/messaging/src/mls.rs authentication tests
+messaging,tampering,mitigated,rust/messaging/src/mls.rs and rust/messaging/src/lib.rs integrity tests
+messaging,repudiation,not-applicable,No legal non-repudiation claim; docs/security/threat-model.md
+messaging,information-disclosure,mitigated,rust/messaging/src/mls.rs end-to-end encryption tests
+messaging,denial-of-service,open,tracker:security:threat-model-open-cells
+messaging,elevation-of-privilege,mitigated,rust/messaging/src/lib.rs membership authorization tests
+messaging,linkability,accepted,Peer IDs and mailbox metadata are visible to nodes; docs/security/privacy.md
+messaging,identifiability,accepted,Sender and recipient protocol identities are visible to nodes; docs/security/privacy.md
+messaging,non-repudiation,not-applicable,No legal non-repudiation claim; docs/security/threat-model.md
+messaging,detectability,accepted,Mailbox timing and size buckets are visible; docs/security/privacy.md
+messaging,disclosure-of-information,accepted,Nodes see metadata but not plaintext; docs/security/encryption.md
+messaging,unawareness,mitigated,docs/security/privacy.md describes metadata exposure
+messaging,non-compliance,not-applicable,No sector-specific compliance target; docs/security/privacy.md
+p2p,spoofing,mitigated,rust/p2p-net/src/lib.rs Noise and peer identity tests
+p2p,tampering,mitigated,rust/p2p-net/src/lib.rs authenticated transport tests
+p2p,repudiation,not-applicable,No legal non-repudiation claim; docs/security/threat-model.md
+p2p,information-disclosure,accepted,Peers observe IP addresses and protocol metadata; docs/security/privacy.md
+p2p,denial-of-service,mitigated,rust/p2p-net/src/lib.rs and rust/bootstrap/src/rate_limit.rs limit tests
+p2p,elevation-of-privilege,mitigated,rust/p2p-net/src/lib.rs admission and dial-guard tests
+p2p,linkability,accepted,IP and peer identity correlation is inherent; docs/security/privacy.md
+p2p,identifiability,accepted,Protocol peer identities are public to peers; docs/security/privacy.md
+p2p,non-repudiation,not-applicable,No legal non-repudiation claim; docs/security/threat-model.md
+p2p,detectability,accepted,Connection timing and network presence are observable; docs/security/privacy.md
+p2p,disclosure-of-information,accepted,Transport metadata is exposed to peers; docs/security/privacy.md
+p2p,unawareness,mitigated,docs/security/privacy.md describes peer-visible metadata
+p2p,non-compliance,not-applicable,No sector-specific compliance target; docs/security/privacy.md
+bootstrap,spoofing,mitigated,rust/bootstrap/src/deny.rs and rust/profile/src/lib.rs signature tests
+bootstrap,tampering,mitigated,rust/bootstrap/src/storage.rs and rust/bootstrap/src/deny.rs transaction and signature tests
+bootstrap,repudiation,not-applicable,No legal non-repudiation claim; docs/security/threat-model.md
+bootstrap,information-disclosure,accepted,Nodes see mailbox and profile metadata; docs/security/privacy.md
+bootstrap,denial-of-service,open,tracker:security:threat-model-open-cells
+bootstrap,elevation-of-privilege,mitigated,packaging/debian and docs/manuals/bootstrap.md least-privilege tests
+bootstrap,linkability,accepted,Replica storage links protocol identifiers; docs/security/privacy.md
+bootstrap,identifiability,accepted,Public profiles and mailbox identities are stored; docs/security/privacy.md
+bootstrap,non-repudiation,not-applicable,No legal non-repudiation claim; docs/security/threat-model.md
+bootstrap,detectability,accepted,Mailbox watches and timing are visible to nodes; docs/security/privacy.md
+bootstrap,disclosure-of-information,accepted,Nodes retain metadata required for service; docs/security/privacy.md
+bootstrap,unawareness,mitigated,docs/manuals/bootstrap.md and docs/security/privacy.md disclose operator visibility
+bootstrap,non-compliance,accepted,Illegal-content and legal-request limits are documented; docs/security/threat-model.md
+clients,spoofing,mitigated,rust/identity/src/lib.rs and clients/android/app/src/test device identity tests
+clients,tampering,not-applicable,Platform integrity is out-of-profile; docs/security/assurance.md
+clients,repudiation,not-applicable,No legal non-repudiation claim; docs/security/threat-model.md
+clients,information-disclosure,mitigated,rust/bootstrap/src/node/tests/log_redaction.rs and platform identity-storage tests
+clients,denial-of-service,mitigated,rust/client/src/store bounded-storage tests
+clients,elevation-of-privilege,mitigated,docs/development/desktop-identity-storage.md and mobile keystore tests
+clients,linkability,accepted,Stable protocol identity enables correlation; docs/security/privacy.md
+clients,identifiability,accepted,User profile is intentionally discoverable; docs/security/privacy.md
+clients,non-repudiation,not-applicable,No legal non-repudiation claim; docs/security/threat-model.md
+clients,detectability,accepted,Network presence is visible to peers and nodes; docs/security/privacy.md
+clients,disclosure-of-information,accepted,Published profile data is user-controlled and public; docs/security/privacy.md
+clients,unawareness,open,tracker:security:threat-model-open-cells
+clients,non-compliance,open,tracker:security:threat-model-open-cells
+release,spoofing,mitigated,.github/workflows/release.yml and tests/test_release_checklist.py provenance verification
+release,tampering,mitigated,.github/workflows/release.yml and tests/test_verify_release_packages.py digest verification
+release,repudiation,accepted,Sigstore provenance is build evidence not legal non-repudiation; docs/operations/deployment.md
+release,information-disclosure,not-applicable,Release artifacts and SBOMs are intentionally public; docs/operations/deployment.md
+release,denial-of-service,not-applicable,GitHub service availability is outside the application; docs/operations/deployment.md
+release,elevation-of-privilege,mitigated,.github/workflows/release.yml protected environment and scoped-token checks
+release,linkability,not-applicable,Public build provenance has no user identity; docs/operations/deployment.md
+release,identifiability,not-applicable,The public project identity is intentional; docs/operations/deployment.md
+release,non-repudiation,accepted,Build provenance is not a legal signature; docs/operations/deployment.md
+release,detectability,not-applicable,Public CI and releases are intentional; docs/operations/deployment.md
+release,disclosure-of-information,not-applicable,Source and release metadata are public by design; docs/operations/deployment.md
+release,unawareness,not-applicable,No end-user data enters release metadata; docs/operations/deployment.md
+release,non-compliance,not-applicable,No sector-specific release compliance target; docs/operations/deployment.md

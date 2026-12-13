@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="app.name"></title>
+  <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="shell.css">
+</head>
+<body>
+  <svg width="0" height="0" class="symbol-definitions" aria-hidden="true">
+    <symbol id="i-profile" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+    <symbol id="i-attach" viewBox="0 0 24 24"><path d="m9 16 8-8a3 3 0 0 0-4-4L4 13a5 5 0 0 0 7 7l9-9"/><path d="m7 14 8-8"/></symbol>
+    <symbol id="i-sticker" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14q4 5 8 0M8 9h1M15 9h1"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m3 3 18 9-18 9 3-9zM6 12h15"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></symbol>
+    <symbol id="i-network" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7.3 11 16.7 6M7.3 13l9.4 5"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="14" r="4"/><path d="M11 11l9-9M16 6l3 3"/></symbol>
+  </svg>
+  <!-- Screen readers hear each state; the visible title is the heading of the screen. -->
+  <p id="app-ready" class="sr-only" role="status" data-i18n="status.loading"></p>
+  <div id="identity-durability" class="notice warn" role="status" aria-live="polite" hidden>
+    <span data-i18n="identity.persistence.notice"></span>
+    <button id="identity-durability-ack" class="btn quiet" type="button"
+      data-i18n="identity.persistence.ack"></button>
+  </div>
+  <main id="boot" class="page" data-prototype-key="boot">
+    <div class="card">
+      <h1 data-i18n="app.name"></h1>
+      <p id="boot-loading" class="muted" data-i18n="status.loading"></p>
+      <p id="storage-error" class="notice error" role="alert" hidden></p>
+      <div id="boot-actions" class="actions" hidden>
+        <button id="boot-retry" class="btn primary" type="button" data-i18n="recovery.retry"></button>
+      </div>
+    </div>
+  </main>
+  <main id="setup" data-prototype-key="wizard-identity" class="page" hidden>
+    <div class="card">
+      <div id="setup-step" class="steps" data-i18n="setup.step1"></div>
+      <h1 data-i18n="setup.title"></h1>
+      <p class="muted" data-i18n="setup.intro"></p>
+      <fieldset id="storage">
+        <legend data-i18n="storage.title"></legend>
+        <label class="choice"><input id="system-choice" type="radio" name="storage" value="system">
+          <span><span data-i18n="storage.system.choice"></span><br>
+            <span id="system-reason" class="caption" role="status"></span></span></label>
+        <label class="choice"><input id="file-choice" type="radio" name="storage" value="file">
+          <span><span data-i18n="storage.file.choice"></span><br>
+            <span class="caption" data-i18n="storage.file.warning"></span></span></label>
+      </fieldset>
+      <p id="no-backup" class="caption" data-i18n="setup.noBackup"></p>
+      <div class="actions">
+        <button id="setup-cancel" class="btn" type="button" data-i18n="page.cancel" hidden></button>
+        <button id="link-identity" class="btn" type="button" data-i18n="wizard.link"></button>
+        <button id="create-identity" class="btn primary" type="button" data-i18n="setup.create"></button>
+      </div>
+    </div>
+  </main>
+  <main id="picker" data-prototype-key="picker" class="page" hidden>
+    <div class="card">
+      <h1 data-i18n="status.pick"></h1>
+      <div id="identities"></div>
+      <div class="actions">
+        <button id="picker-cancel" class="btn" type="button" data-i18n="page.cancel" hidden></button>
+        <button id="add-identity" class="btn" type="button" data-i18n="identity.add"></button>
+      </div>
+    </div>
+  </main>
+  <main id="recovery" data-prototype-key="recovery" class="page" hidden>
+    <div class="card">
+      <h1 data-i18n="status.recovery"></h1>
+      <div class="notice error" role="alert"><p id="recovery-reason"></p>
+        <details id="recovery-more"><summary data-i18n="recovery.details"></summary>
+          <pre id="recovery-details"></pre>
+          <button id="copy-recovery-details" class="btn quiet" type="button"
+            data-i18n="action.copy"></button></details></div>
+      <p id="recovery-peer-row" class="caption"><span data-i18n="storage.peerId"></span>
+        <code id="recovery-peer" class="full-id"></code></p>
+      <button id="remove-identity" class="btn quiet link" type="button" data-i18n="identity.remove"
+        hidden></button>
+      <div class="actions">
+        <button id="switch-identity" class="btn" type="button" data-i18n="identity.switch"
+          hidden></button>
+        <button id="retry" class="btn primary" type="button" data-i18n="recovery.retry"></button>
+      </div>
+    </div>
+  </main>
+  <!-- Step 2 borrows the Peer ID and the Network form from the shell while it shows. -->
+  <main id="link" data-prototype-key="link-show" class="page" hidden>
+    <div class="card">
+      <div id="link-wait">
+        <h1 data-i18n="link.steps"></h1>
+        <div id="link-shown">
+          <p data-i18n="link.intro"></p>
+          <canvas id="link-qr" class="safety-qr" role="img" data-i18n-label="link.qr"></canvas>
+          <p class="caption"><span data-i18n="link.code"></span>
+            <button id="copy-link-code" class="btn quiet" type="button" data-i18n="action.copy"></button>
+            <code id="link-code" class="full-id"></code></p>
+        </div>
+        <p id="link-status" class="notice" role="status" aria-live="polite"></p>
+        <div id="link-actions" class="actions">
+          <button id="link-cancel" class="btn" type="button" data-i18n="page.cancel"></button>
+          <button id="link-new" class="btn primary" type="button" data-i18n="link.new" hidden></button>
+        </div>
+      </div>
+      <div id="link-done" hidden>
+        <h1 data-i18n="link.done.title"></h1>
+        <p id="link-peer" class="who"></p>
+        <p data-i18n="link.done.text"></p>
+        <p id="link-pending" class="notice warn" data-i18n="link.done.pending" hidden></p>
+        <div class="actions">
+          <button id="link-review-open" class="btn" type="button" data-i18n="link.review.open" hidden></button>
+          <button id="link-open" class="btn primary" type="button" data-i18n="link.open"></button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <main id="wizard-network" data-prototype-key="wizard-network" class="page" hidden>
+    <div class="card">
+      <div id="wizard-step" class="steps" data-i18n="setup.step2"></div>
+      <div id="wizard-link-step" class="steps" data-i18n="link.steps" hidden></div>
+      <h1 data-i18n="setup.network.title"></h1>
+      <p class="muted" data-i18n="setup.network.intro"></p>
+      <p id="wizard-peer" class="caption"><span data-i18n="storage.peerId"></span>
+        <button id="copy-peer-id" class="btn quiet" type="button" data-i18n="action.copy"></button></p>
+      <div id="wizard-form"></div>
+    </div>
+  </main>
+  <div id="identity" class="shell" hidden>
+    <header class="topbar">
+      <button id="menu-open" class="btn quiet" type="button" data-i18n-label="nav.menu"
+        aria-controls="sidebar" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+      <span class="title" data-i18n="app.name"></span>
+      <span class="topbar-status"><span class="dot connection-dot"></span><span class="caption connection-label"></span></span>
+    </header>
+    <div id="scrim" class="scrim"></div>
+    <nav id="sidebar" class="sidebar" data-i18n-label="nav.main">
+      <div id="sidebar-identity" class="nav identity"></div>
+      <button id="nav-profile" class="nav" type="button" data-area="profile-area"
+        data-i18n-label="nav.profile"><svg class="icon" aria-hidden="true"><use href="#i-profile"/></svg><span class="label" data-i18n="nav.profile"></span></button>
+      <button id="nav-search" class="nav" type="button" data-area="search-area"
+        data-i18n-label="nav.search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="label" data-i18n="nav.search"></span></button>
+      <button id="nav-chats" class="nav" type="button" data-area="chats-area"
+        data-i18n-label="nav.chats"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span class="label" data-i18n="nav.chats"></span></button>
+      <button id="nav-network" class="nav" type="button" data-area="network-area"
+        data-i18n-label="nav.network"><svg class="icon" aria-hidden="true"><use href="#i-network"/></svg><span class="label" data-i18n="nav.network"></span></button>
+      <div class="spacer"></div>
+      <button id="nav-settings" class="nav" type="button" data-area="settings"
+        data-i18n-label="nav.settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span class="label" data-i18n="nav.settings"></span></button>
+      <!-- Connecting, Connected or Offline; opens Network. The top bar repeats it at 640 px. -->
+      <button id="connection-status" class="nav" type="button" data-state="offline">
+        <span class="dot connection-dot"></span><span class="label" role="status"><span
+          class="connection-label"></span><span id="connection-network" class="sub"></span></span></button>
+    </nav>
+    <main class="content">
+      <section id="profile-area" data-prototype-key="profile">
+        <h1 data-i18n="nav.profile"></h1>
+        <div class="card">
+          <h2 data-i18n="storage.peerId"></h2>
+          <code id="peer-id" class="full-id"></code>
+        </div>
+        <div id="file-backup" class="notice warn" hidden>
+          <p data-i18n="storage.file.backup"></p>
+          <p><code id="key-path"></code></p>
+        </div>
+        <p id="profile-status" class="muted" role="status"></p>
+        <p id="profile-search-wait" class="caption" role="status" hidden></p>
+        <div class="actions">
+          <button id="profile-open-network" class="btn" type="button" data-i18n="network.open"
+            hidden></button>
+        </div>
+        <div class="card">
+          <div class="switch-row">
+            <label for="profile-hidden"><span data-i18n="profile.hide"></span><br>
+              <span class="caption" data-i18n="profile.hideHint"></span></label>
+            <!-- biome-ignore lint/a11y/useAriaPropsForRole: a native checkbox exposes its checked state -->
+            <input id="profile-hidden" class="switch" type="checkbox" role="switch" disabled>
+          </div>
+        </div>
+        <p id="profile-hidden-notice" class="notice warn" data-i18n="profile.hiddenNotice" hidden></p>
+        <section id="profile-search-recovery" data-prototype-key="profile-recovery-review" hidden></section>
+        <form id="profile" data-prototype-key="profile" novalidate>
+          <div class="card">
+            <h2 data-i18n="profile.photos"></h2>
+            <div id="profile-photos" class="photo-grid"></div>
+            <input id="profile-photo-input" type="file" accept="image/png,image/jpeg" hidden>
+            <button id="profile-photo-add" class="btn" type="button"
+              aria-describedby="profile-photo-hint profile-photo-limit"
+              data-i18n="profile.photoAdd"></button>
+            <p id="profile-photo-hint" class="caption" data-i18n="profile.photoHint"></p>
+            <p id="profile-photo-limit" class="caption" data-i18n="profile.photoLimit" hidden></p>
+          </div>
+          <div class="card">
+            <h2 data-i18n="profile.basics"></h2>
+            <div class="field"><label for="profile-name" data-i18n="profile.name"></label>
+              <input id="profile-name" type="text" maxlength="64" autocomplete="off"
+                aria-describedby="profile-name-hint">
+              <p id="profile-name-hint" class="caption" data-i18n="profile.nameHint"></p></div>
+            <div id="profile-basics" class="grid"></div>
+            <div class="grid">
+              <div class="field"><label for="profile-height" data-i18n="profile.height"></label>
+                <input id="profile-height" type="number" min="50" max="272"></div>
+            </div>
+            <div class="field"><label for="profile-about" data-i18n="profile.about"></label>
+              <textarea id="profile-about" rows="4" maxlength="500" aria-describedby="profile-about-hint"></textarea>
+              <p id="profile-about-hint" class="caption" data-i18n="profile.aboutHint"></p></div>
+            <div class="field"><label for="profile-interests" data-i18n="profile.interests"></label>
+              <textarea id="profile-interests" rows="3" aria-describedby="profile-interests-hint"></textarea>
+              <p id="profile-interests-hint" class="caption" data-i18n="profile.interestsHint"></p></div>
+            <h2 data-i18n="profile.birth"></h2>
+            <div class="grid">
+              <div class="field"><label for="birth-year" data-i18n="profile.birthYear"></label>
+                <input id="birth-year" type="number" min="1" max="9999"></div>
+              <div class="field"><label for="birth-month" data-i18n="profile.birthMonth"></label>
+                <input id="birth-month" type="number" min="1" max="12"></div>
+              <div class="field"><label for="birth-day" data-i18n="profile.birthDay"></label>
+                <input id="birth-day" type="number" min="1" max="31"></div>
+            </div>
+            <p id="profile-age" class="caption"></p>
+          </div>
+          <div class="card">
+            <h2 data-i18n="profile.placeTitle"></h2>
+            <div class="grid">
+              <div class="field"><label for="profile-country" data-i18n="profile.country"></label>
+                <select id="profile-country"></select></div>
+              <div class="field"><label for="profile-place" data-i18n="profile.place"></label>
+                <input id="profile-place" type="text" list="profile-places" autocomplete="off">
+                <datalist id="profile-places"></datalist></div>
+            </div>
+          </div>
+          <div class="card">
+            <h2 data-i18n="profile.seekingTitle"></h2>
+            <div class="switch-row">
+              <label for="profile-not-looking"><span data-i18n="profile.notLooking"></span><br>
+                <span class="caption" data-i18n="profile.notLookingHint"></span></label>
+              <!-- biome-ignore lint/a11y/useAriaPropsForRole: a native checkbox exposes its checked state -->
+              <input id="profile-not-looking" class="switch" type="checkbox" role="switch">
+            </div>
+            <fieldset id="profile-seeking">
+              <legend data-i18n="profile.seekingGenders"></legend>
+              <div id="profile-seeking-genders"></div>
+              <p class="caption" data-i18n="profile.seekingHint"></p>
+              <div class="grid">
+                <div class="field"><label for="profile-seeking-age-from" data-i18n="profile.seekingAgeFrom"></label>
+                  <input id="profile-seeking-age-from" type="number" min="18" max="120" inputmode="numeric"></div>
+                <div class="field"><label for="profile-seeking-age-to" data-i18n="profile.seekingAgeTo"></label>
+                  <input id="profile-seeking-age-to" type="number" min="18" max="120" inputmode="numeric"></div>
+              </div>
+            </fieldset>
+          </div>
+          <details id="profile-more" class="card"><summary data-i18n="profile.more"></summary>
+            <div id="profile-scales" class="grid"></div></details>
+          <div class="actions">
+            <button id="profile-save" class="btn" type="submit" data-i18n="profile.save"></button>
+            <button id="profile-publish" class="btn primary" type="button"
+              data-i18n="profile.publish"></button>
+            <button id="profile-cancel-pending" class="btn" type="button" hidden
+              data-i18n="profile.cancelPendingPublication"></button>
+          </div>
+        </form>
+      </section>
+      <section id="search-area" data-prototype-key="search" hidden>
+        <div id="search-main">
+        <h1 data-i18n="search.title"></h1>
+        <p class="muted" data-i18n="search.sample"></p>
+        <details id="saved-profiles" class="card">
+          <summary data-i18n="favorites.title"></summary>
+          <p class="caption" data-i18n="favorites.listHint"></p>
+          <p id="saved-profile-status" role="status"></p>
+          <button id="saved-profile-refresh" class="btn quiet" type="button" data-i18n="favorites.refresh"></button>
+          <ul id="saved-profile-rows"></ul>
+        </details>
+        <form id="search" data-prototype-key="search" class="card" novalidate>
+          <div id="search-filters" class="grid" hidden>
+            <div id="search-age" class="contents" hidden>
+              <div class="field"><label for="search-age-min" data-i18n="search.ageMin"></label>
+                <input id="search-age-min" type="number" min="18" max="150"></div>
+              <div class="field"><label for="search-age-max" data-i18n="search.ageMax"></label>
+                <input id="search-age-max" type="number" min="18" max="150"></div>
+            </div>
+            <div id="search-height" class="contents" hidden>
+              <div class="field"><label for="search-height-min" data-i18n="search.heightMin"></label>
+                <input id="search-height-min" type="number" min="50" max="272"></div>
+              <div class="field"><label for="search-height-max" data-i18n="search.heightMax"></label>
+                <input id="search-height-max" type="number" min="50" max="272"></div>
+            </div>
+            <div id="search-interest-row" class="field" hidden>
+              <label for="search-interest" data-i18n="search.interest"></label>
+              <input id="search-interest" type="text" aria-describedby="search-interest-hint" disabled>
+              <p id="search-interest-hint" class="caption" data-i18n="search.interestHint"></p>
+            </div>
+            <div id="search-country-row" class="field" hidden>
+              <label for="search-country" data-i18n="search.country"></label>
+              <input id="search-country" type="text" maxlength="2" pattern="[A-Za-z]{2}"
+                spellcheck="false">
+            </div>
+            <div id="search-place-row" class="field" hidden>
+              <label for="search-place" data-i18n="profile.place"></label>
+              <input id="search-place" type="text" list="search-places" autocomplete="off"
+                spellcheck="false">
+              <datalist id="search-places"></datalist>
+            </div>
+          </div>
+          <div id="search-mutual-row" hidden>
+            <label class="choice"><input id="search-mutual" type="checkbox">
+              <span><span data-i18n="search.mutual"></span><br>
+                <span class="caption" data-i18n="search.mutualHint"></span></span></label>
+          </div>
+          <details id="search-more">
+            <summary data-i18n="search.more"></summary>
+            <div class="grid">
+              <div class="field"><label for="search-employer" data-i18n="search.employer"></label>
+                <select id="search-employer">
+                  <option value="any" data-i18n="search.employer.any"></option>
+                  <option value="same" data-i18n="search.employer.same"></option>
+                  <option value="exclude" data-i18n="search.employer.exclude"></option>
+                </select></div>
+              <div class="field"><label for="search-company" data-i18n="search.company"></label>
+                <input id="search-company" type="text" spellcheck="false"></div>
+              <div id="search-scales" class="contents"></div>
+            </div>
+            <p class="caption" data-i18n="search.employerNotice"></p>
+          </details>
+          <div class="actions">
+            <button id="run-search" class="btn primary" type="submit" data-i18n="search.run"></button>
+          </div>
+        </form>
+        <p id="search-status" class="caption" role="status"></p>
+        <div id="search-loading" aria-busy="true" hidden>
+          <div class="skeleton"></div><div class="skeleton"></div>
+          <div class="actions">
+            <button id="search-cancel" class="btn" type="button" data-i18n="action.cancel"></button>
+          </div>
+        </div>
+        <div id="search-empty" class="empty" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <h2 data-i18n="search.empty.title"></h2>
+          <p data-i18n="search.empty.text"></p>
+        </div>
+        <div id="search-error" class="notice error" role="alert" hidden>
+          <p id="search-error-text"></p>
+          <details><summary data-i18n="search.details"></summary>
+            <pre id="search-failures"></pre>
+            <button id="copy-search-details" class="btn quiet" type="button"
+              data-i18n="action.copy"></button></details>
+          <div class="actions">
+            <button id="search-open-network" class="btn" type="button" data-i18n="network.open"
+              hidden></button>
+            <button id="search-retry" class="btn" type="button" data-i18n="search.retry"></button>
+          </div>
+        </div>
+        <div id="search-results"></div>
+        <div class="actions">
+          <button id="search-more-results" class="btn" type="button" data-i18n="search.nextPage" hidden></button>
+          <button id="search-again" class="btn" type="button" data-i18n="search.again" hidden></button>
+        </div>
+        </div>
+        <!-- A found profile opens inside Search, so the list and its scroll stay behind it. -->
+        <div id="profile-view" data-prototype-key="profile-view" hidden>
+          <button id="view-back" class="btn quiet back" type="button"><svg class="icon"
+            aria-hidden="true"><use href="#i-back"/></svg><span data-i18n="view.back"></span></button>
+          <div id="view-photos" class="gallery">
+            <div class="main avatar" tabindex="-1" aria-hidden="true"></div>
+            <div class="thumbs"></div>
+            <button id="view-photo-load" class="btn quiet" type="button" data-i18n="view.photoLoad"
+              hidden></button>
+          </div>
+          <h1 id="view-title"></h1>
+          <p id="view-summary" class="muted"></p>
+          <p id="view-verified" class="notice" data-i18n="view.safety.verified" hidden></p>
+          <p class="caption"><span data-i18n="view.peer"></span> <code id="view-peer"></code>
+            <button id="copy-view-peer" class="btn quiet" type="button" data-i18n="action.copy"></button></p>
+          <button id="view-safety" class="btn quiet" type="button" aria-expanded="false"
+            aria-controls="view-safety-panel" data-i18n="view.safety.action"></button>
+          <div id="view-safety-panel" class="card" hidden>
+            <p id="view-safety-state" class="caption" data-i18n="view.safety.unverified"></p>
+            <p id="view-safety-number" class="safety-number"></p>
+            <button id="copy-safety-number" class="btn quiet" type="button"
+              data-i18n="view.safety.copy"></button>
+            <canvas id="view-safety-qr" class="safety-qr" role="img" data-i18n-label="view.safety.qr"></canvas>
+            <div class="actions"><button id="view-safety-select" class="btn" type="button"
+              data-i18n="view.safety.image"></button>
+              <button id="view-safety-camera" class="btn" type="button"
+                data-i18n="view.safety.camera.start"></button>
+              <input id="view-safety-image" type="file" accept="image/png,image/jpeg" hidden></div>
+            <video id="view-safety-preview" class="safety-preview" autoplay muted playsinline hidden></video>
+            <p id="view-safety-scan-status" class="notice" role="status" aria-live="polite" hidden></p>
+            <p class="caption" data-i18n="view.safety.compare"></p>
+            <div class="actions"><button id="view-confirm" class="btn" type="button"
+              data-i18n="view.safety.confirm.action"></button>
+              <button id="view-unverify" class="btn" type="button"
+                data-i18n="view.safety.unverify" hidden></button></div>
+          </div>
+          <p id="view-match" class="notice" data-i18n="view.match" hidden></p>
+          <div class="actions view-actions">
+            <button id="view-message" class="btn" type="button" data-i18n="view.message" disabled></button>
+            <button id="view-share" class="btn" type="button" data-i18n="view.share"></button>
+            <button id="view-like" class="btn primary" type="button" aria-pressed="false"><svg
+              class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span data-i18n="view.like"></span></button>
+            <!-- Pressing Liked asks before the like is taken back. -->
+            <button id="view-unlike" class="btn liked" type="button" aria-pressed="true" hidden><svg
+              class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span data-i18n="view.liked"></span></button>
+          </div>
+          <div id="view-favorite" class="card" hidden>
+            <button id="view-favorite-toggle" class="btn" type="button" disabled
+              aria-describedby="view-favorite-hint"></button>
+            <p id="view-favorite-hint" class="caption" data-i18n="favorites.hint"></p>
+            <p id="view-favorite-status" class="caption" role="status" hidden></p>
+          </div>
+          <div id="view-note" class="card" hidden>
+            <label for="view-note-text" data-i18n="notes.title"></label>
+            <p id="view-note-hint" class="caption" data-i18n="notes.hint"></p>
+            <textarea id="view-note-text" rows="4" aria-describedby="view-note-hint" disabled></textarea>
+            <div class="actions">
+              <button id="view-note-save" class="btn" type="button" data-i18n="notes.save" disabled></button>
+              <button id="view-note-clear" class="btn quiet" type="button" data-i18n="notes.clear" disabled></button>
+              <button id="view-note-retry" class="btn" type="button" data-i18n="notes.retry" hidden></button>
+            </div>
+            <p id="view-note-status" class="caption" role="status" hidden></p>
+          </div>
+          <p id="view-status" class="caption" role="status"></p>
+          <div class="card">
+            <dl id="view-fields" class="facts"></dl>
+            <p id="view-claims" class="caption" data-i18n="view.claims"></p>
+          </div>
+          <!-- Pass and Block sit apart from Like so a slip does not hit them. -->
+          <div class="actions"><button id="view-pass" class="btn quiet" type="button"
+            data-i18n="view.pass"></button><button id="view-unpass" class="btn quiet" type="button"
+            data-i18n="view.unpass" hidden></button><button id="view-block" class="btn quiet" type="button"
+            data-i18n="view.block"></button></div>
+        </div>
+      </section>
+      <!-- Liked you lists received likes; a card opens the found profile in Search. -->
+      <section id="chats-area" data-prototype-key="chats" hidden>
+        <h1 data-i18n="nav.chats"></h1>
+        <p id="chats-status" class="muted" role="status"></p>
+        <div class="actions">
+          <button id="chats-open-network" class="btn" type="button" data-i18n="network.open"
+            hidden></button>
+        </div>
+        <div id="chats-overview">
+          <button id="chats-liked" class="list-button" type="button" aria-expanded="false"
+            aria-controls="chats-liked-list"><span class="grow"><b data-i18n="chats.liked"></b><br><span
+            class="caption" data-i18n="chats.liked.text"></span></span><span id="chats-liked-count"
+            class="badge"></span></button>
+          <div id="chats-liked-list" hidden></div>
+          <h2><span data-i18n="chats.requests"></span> <span id="chats-requests-count" class="badge"></span></h2>
+          <div id="chats-requests"></div>
+          <h2 data-i18n="chats.conversations"></h2>
+          <div id="chat-list"></div>
+        </div>
+        <div id="chat-detail" data-prototype-key="chat" hidden>
+          <button id="chat-back" class="btn quiet back" type="button" data-i18n="chats.back"></button>
+          <h2 id="chat-peer"></h2>
+          <p id="chat-presence" class="caption" data-i18n="chats.active" hidden></p>
+          <div class="actions">
+            <button id="chat-rename" class="btn quiet" type="button" data-i18n="chats.rename"></button>
+            <button id="chat-mute" class="btn quiet" type="button" data-i18n="chats.mute"></button>
+            <button id="chat-block" class="btn quiet" type="button" data-i18n="view.block"></button>
+            <button id="chat-clear" class="btn quiet" type="button" data-i18n="chats.clear"></button>
+          </div>
+          <p id="chat-state" class="caption"></p>
+          <div id="chat-messages" class="thread" role="log" aria-live="polite"></div>
+          <p id="chat-cleared" class="notice" data-i18n="chats.cleared" hidden></p>
+          <p id="chat-first-notice" class="notice" data-i18n="chats.firstNotice" hidden></p>
+          <p id="chat-closed-notice" class="notice" data-i18n="chats.closedNotice" hidden></p>
+          <div id="chat-new-device-notice" class="notice" role="status" hidden>
+            <p data-i18n="chats.newDevice"></p>
+            <button id="chat-new-device-ack" class="btn quiet" type="button" data-i18n="chats.newDevice.ack"></button>
+          </div>
+          <p id="chat-linked-notice" class="notice" data-i18n="chats.linked" hidden></p>
+          <div id="chat-request-notice" class="notice" hidden>
+            <p data-i18n="chats.requestNotice"></p>
+            <button id="request-block" class="btn quiet" type="button" data-i18n="view.block"></button>
+          </div>
+          <form id="chat-composer" data-prototype-key="chat">
+            <label for="chat-input" class="sr-only" data-i18n="chats.message"></label>
+            <div class="composer">
+              <button id="chat-attach" class="btn quiet icon-button" type="button" aria-label="Attach photo" data-i18n-label="chats.attach" disabled><svg class="icon" aria-hidden="true"><use href="#i-attach"/></svg></button>
+              <textarea id="chat-input" rows="1" maxlength="65536" data-i18n-placeholder="chats.message"></textarea>
+              <button id="chat-stickers" class="btn quiet icon-button" type="button" aria-label="Stickers" data-i18n-label="stickers.title" disabled><svg class="icon" aria-hidden="true"><use href="#i-sticker"/></svg></button>
+              <span class="send-slot"><button id="chat-send" class="btn primary icon-button" type="submit" aria-label="Send" data-i18n-label="chats.send" disabled hidden><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button></span>
+            </div>
+            <p id="chat-compose-status" class="caption" role="status"></p>
+            <input id="chat-photo-input" type="file" accept="image/png,image/jpeg" hidden>
+          </form>
+        </div>
+      </section>
+      <section id="network-area" data-prototype-key="network" hidden>
+        <h1 data-i18n="network.title"></h1>
+        <!-- Check and connect activates only a list a node of the network answered. -->
+        <form id="network" data-prototype-key="network" class="card" novalidate>
+          <p id="network-status" class="muted" role="status"></p>
+          <div id="network-error" class="notice error" role="alert" hidden>
+            <p data-i18n="network.error"></p>
+            <details id="network-error-more"><summary data-i18n="network.details"></summary>
+              <pre id="network-error-details"></pre>
+              <button id="copy-network-details" class="btn quiet" type="button"
+                data-i18n="action.copy"></button></details></div>
+          <div class="field"><label for="network-name" data-i18n="network.name"></label>
+            <input id="network-name" type="text" spellcheck="false"
+              data-i18n-placeholder="network.name.public">
+            <p class="caption" data-i18n="network.name.hint"></p></div>
+          <div class="field"><label for="seeds" data-i18n="network.seeds"></label>
+            <textarea id="seeds" rows="3" spellcheck="false"></textarea>
+            <p class="caption" data-i18n="network.seeds.hint"></p></div>
+          <ol id="seed-rows"></ol>
+          <div class="actions">
+            <button id="skip-network" class="btn start" type="button" data-i18n="setup.skip" hidden></button>
+            <button id="link-network-cancel" class="btn start" type="button" data-i18n="page.cancel" hidden></button>
+            <button id="cancel-check" class="btn" type="button" data-i18n="network.cancel" hidden></button>
+            <button id="check-connection" class="btn primary" type="submit" data-i18n="network.check"></button>
+          </div>
+        </form>
+        <p class="caption" data-i18n="network.keep"></p>
+      </section>
+      <section id="settings" data-prototype-key="settings" hidden>
+        <h1 data-i18n="settings.title"></h1>
+        <div id="settings-root" class="settings-hub">
+          <button class="btn" type="button" data-settings-open="appearance" data-i18n="settings.appearance"></button>
+          <button class="btn" type="button" data-settings-open="privacy" data-i18n="settings.privacy"></button>
+          <button class="btn" type="button" data-settings-open="notifications" data-i18n="settings.hub.notifications"></button>
+          <button class="btn" type="button" data-settings-open="photos" data-i18n="settings.photos"></button>
+          <button class="btn" type="button" data-settings-open="node" data-i18n="node.title"></button>
+          <button class="btn" type="button" data-settings-open="account" data-i18n="settings.hub.account"></button>
+          <button class="btn" type="button" data-settings-open="about" data-i18n="settings.hub.about"></button>
+        </div>
+        <button id="settings-back" class="btn" type="button" data-i18n="settings.hub.back" hidden></button>
+        <div data-settings-pane="appearance" data-prototype-key="settings-appearance" hidden>
+        <div class="card">
+          <h2 data-i18n="settings.appearance"></h2>
+          <fieldset id="theme"><legend data-i18n="settings.theme"></legend>
+            <label class="choice"><input id="theme-system" type="radio" name="theme" value="system">
+              <span data-i18n="settings.theme.system"></span></label>
+            <label class="choice"><input id="theme-light" type="radio" name="theme" value="light">
+              <span data-i18n="settings.theme.light"></span></label>
+            <label class="choice"><input id="theme-dark" type="radio" name="theme" value="dark">
+              <span data-i18n="settings.theme.dark"></span></label>
+          </fieldset>
+          <div class="field"><label for="language" data-i18n="settings.language"></label>
+            <select id="language">
+              <option value="system" data-i18n="settings.language.system"></option>
+              <option value="en" data-i18n="settings.language.en"></option>
+              <option value="ru" data-i18n="settings.language.ru"></option>
+            </select></div>
+        </div>
+        <div id="tray" class="card">
+          <h2 data-i18n="tray.title"></h2>
+          <label class="choice"><input id="tray-show" type="checkbox">
+            <span data-i18n="tray.show"></span></label>
+          <label class="choice"><input id="tray-close" type="checkbox">
+            <span data-i18n="tray.close"></span></label>
+          <p id="tray-note" class="muted" data-i18n="tray.unavailable" hidden></p>
+        </div>
+        </div>
+        <div data-settings-pane="privacy" data-prototype-key="settings-privacy" hidden>
+        <form id="privacy" data-prototype-key="settings-privacy" class="card" novalidate>
+          <h2 data-i18n="settings.privacy"></h2>
+          <label class="choice"><input id="send-views" type="checkbox">
+            <span><span data-i18n="privacy.views"></span><br>
+              <span class="caption" data-i18n="privacy.views.hint"></span></span></label>
+          <label class="choice"><input id="send-read-receipts" type="checkbox">
+            <span><span data-i18n="privacy.receipts"></span><br>
+              <span class="caption" data-i18n="privacy.receipts.hint"></span></span></label>
+          <label class="choice"><input id="send-typing" type="checkbox">
+            <span data-i18n="privacy.typing"></span></label>
+          <fieldset id="presence-audience"><legend data-i18n="privacy.presence"></legend>
+            <label class="choice"><input id="presence-matches" type="radio" name="presence">
+              <span data-i18n="privacy.presence.matches"></span></label>
+            <label class="choice"><input id="presence-nobody" type="radio" name="presence">
+              <span data-i18n="privacy.presence.nobody"></span></label>
+          </fieldset>
+          <p id="privacy-error" class="notice error" role="alert" data-i18n="storage.error" hidden></p>
+          <p class="caption" data-i18n="privacy.hint"></p>
+        </form>
+          <div class="settings-hub"><button class="btn" type="button" data-settings-open="blocked" data-i18n="settings.blocked"></button><button class="btn" type="button" data-settings-open="passed" data-i18n="settings.passed"></button><button class="btn" type="button" data-settings-open="views" data-i18n="views.title"></button></div>
+        </div>
+        <div id="settings-views" data-settings-pane="views" data-prototype-key="settings-views" hidden>
+          <div class="card">
+            <h2 data-i18n="views.title"></h2>
+            <p class="caption" data-i18n="views.hint"></p>
+            <div class="field">
+              <label for="received-views-query" data-i18n="settings.collection.search"></label>
+              <input id="received-views-query" type="text">
+            </div>
+            <p id="received-views-status" class="notice" role="status" aria-live="polite"></p>
+            <ul id="received-views-rows"></ul>
+            <p id="received-views-page" class="caption"></p>
+            <div class="actions">
+              <button id="received-views-previous" class="btn" type="button" data-i18n="settings.collection.previous" disabled></button>
+              <button id="received-views-next" class="btn" type="button" data-i18n="settings.collection.next" disabled></button>
+              <button id="received-views-refresh" class="btn" type="button" data-i18n="settings.collection.refresh"></button>
+            </div>
+          </div>
+        </div>
+        <div data-settings-pane="notifications" data-prototype-key="settings-notifications" hidden>
+          <form id="notifications" data-prototype-key="settings-notifications" class="card" novalidate>
+            <h2 data-i18n="settings.hub.notifications"></h2>
+          <label class="choice"><input id="message-notifications" type="checkbox">
+            <span data-i18n="privacy.notifications"></span></label>
+          <fieldset id="notice-content" aria-describedby="notice-content-hint">
+            <legend data-i18n="privacy.noticeContent"></legend>
+            <label class="choice"><input id="notice-content-fixed" type="radio" name="notice-content" value="fixed" checked><span data-i18n="privacy.noticeContent.fixed"></span></label>
+            <label class="choice"><input id="notice-content-name" type="radio" name="notice-content" value="name"><span data-i18n="privacy.noticeContent.name"></span></label>
+            <label class="choice"><input id="notice-content-text" type="radio" name="notice-content" value="text"><span data-i18n="privacy.noticeContent.text"></span></label>
+          </fieldset>
+          <p class="caption" id="notice-content-hint" data-i18n="privacy.noticeContent.hint"></p>
+            <p id="notifications-error" class="notice error" role="alert" data-i18n="storage.error" hidden></p>
+          </form>
+        </div>
+        <div data-settings-pane="photos" data-prototype-key="settings-photos" hidden>
+        <form id="photo-mode" data-prototype-key="settings-photos" class="card" novalidate>
+          <h2 data-i18n="settings.photos"></h2>
+          <fieldset><legend data-i18n="photos.mode"></legend>
+            <label class="choice"><input type="radio" name="photo-mode" value="byNetwork">
+              <span data-i18n="photos.byNetwork"></span></label>
+            <label class="choice"><input type="radio" name="photo-mode" value="always">
+              <span data-i18n="photos.always"></span></label>
+            <label class="choice"><input type="radio" name="photo-mode" value="onTap">
+              <span data-i18n="photos.onTap"></span></label>
+          </fieldset>
+          <p id="photo-mode-error" class="notice error" role="alert" data-i18n="storage.error" hidden></p>
+          <p class="caption" data-i18n="photos.hint"></p>
+        </form>
+        <div class="card">
+          <h2 data-i18n="photos.cache.title"></h2>
+          <label class="choice"><input id="media-cache-enabled" type="checkbox" role="switch" aria-checked="false" class="switch" disabled>
+            <span data-i18n="photos.keep"></span></label>
+          <div class="field"><label for="media-cache-limit" data-i18n="photos.cache.limit"></label>
+            <input id="media-cache-limit" type="number" step="any" disabled></div>
+          <p><span data-i18n="photos.cache.used"></span> <span id="media-cache-used"></span></p>
+          <p id="media-cache-status" class="notice" role="status" aria-live="polite"></p>
+          <div class="actions">
+            <button id="media-cache-refresh" class="btn" type="button" data-i18n="photos.cache.refresh"></button>
+            <button id="media-cache-clear" class="btn" type="button" data-i18n="photos.cache.clear" disabled></button>
+          </div>
+        </div>
+        </div>
+        <div data-settings-pane="node" data-prototype-key="settings-node" hidden>
+        <form id="node" data-prototype-key="settings-node" class="card" novalidate hidden>
+          <h2 data-i18n="node.title"></h2>
+          <label class="choice"><input id="node-enabled" type="checkbox">
+            <span data-i18n="node.enabled"></span></label>
+          <div class="grid">
+            <div class="field"><label for="node-disk" data-i18n="node.disk"></label>
+              <input id="node-disk" type="number" min="4" step="1"></div>
+            <div class="field"><label for="node-connections" data-i18n="node.connections"></label>
+              <input id="node-connections" type="number" min="1" step="1"></div>
+          </div>
+          <p id="node-status" class="muted" role="status"></p>
+          <div class="actions">
+            <button id="node-save" class="btn primary" type="submit" data-i18n="node.save"></button>
+          </div>
+        </form>
+        <div id="usage" class="card" hidden>
+          <h2 data-i18n="usage.title"></h2>
+          <table class="rows"><tbody>
+            <tr><td data-i18n="usage.identityDir"></td><td><code id="usage-identity-dir" class="caption"></code></td></tr>
+            <tr><td data-i18n="usage.messages"></td>
+              <td><span id="usage-messages"></span><br><code id="usage-messages-path" class="caption"></code></td></tr>
+            <tr id="usage-node-row"><td id="usage-node-label" data-i18n="usage.node"></td>
+              <td><span id="usage-node"></span>
+                <meter id="usage-node-bar" aria-labelledby="usage-node-label" hidden></meter><br>
+                <code id="usage-node-path" class="caption"></code></td></tr>
+            <tr id="usage-free-row"><td data-i18n="usage.free"></td><td id="usage-free"></td></tr>
+          </tbody></table>
+        </div>
+        </div>
+        <div data-settings-pane="account" data-prototype-key="settings-account" hidden>
+          <h2 data-i18n="settings.hub.account"></h2>
+          <div class="settings-hub"><button class="btn" type="button" data-settings-open="identities" data-i18n="settings.identities"></button><button class="btn" type="button" data-settings-open="devices" data-i18n="devices.title"></button></div>
+        </div>
+        <div data-settings-pane="about" data-prototype-key="settings-about" hidden>
+          <div class="card"><h2 data-i18n="settings.hub.about"></h2><p data-i18n="settings.hub.product"></p><p id="settings-version" class="caption"></p></div>
+        </div>
+        <div data-settings-pane="identities" data-prototype-key="settings-identities-screen" hidden>
+        <div class="card">
+          <h2 data-i18n="settings.identities"></h2>
+          <table class="rows"><tbody id="settings-identities"></tbody></table>
+          <button id="settings-remove" class="btn" type="button" data-i18n="identity.remove"></button>
+          <div class="actions">
+            <button id="settings-switch" class="btn" type="button" data-i18n="identity.switch"></button>
+            <button id="settings-create" class="btn" type="button" data-i18n="identity.add"></button>
+          </div>
+          <p class="caption" data-i18n="backup.none"></p>
+          <p><button id="device-join" class="btn quiet" type="button" data-i18n="devices.join"></button></p>
+        </div>
+        </div>
+        <div data-settings-pane="devices" data-prototype-key="settings-devices" hidden>
+        <div id="devices" class="card" hidden>
+          <h2 data-i18n="devices.title"></h2>
+          <table class="rows"><tbody id="devices-list"></tbody></table>
+          <p id="devices-status" class="notice" role="status" aria-live="polite"></p>
+          <p class="caption" data-i18n="devices.hint"></p>
+          <div class="actions"><button id="device-link" class="btn" type="button" data-i18n="devices.link"></button></div>
+        </div>
+        </div>
+        <div data-settings-pane="blocked" data-prototype-key="settings-blocked" hidden>
+        <div id="blocked" class="card">
+          <h2 data-i18n="settings.blocked"></h2>
+          <table class="rows"><tbody id="blocked-list"></tbody></table>
+          <p id="blocked-none" class="muted" data-i18n="settings.blocked.none"></p>
+          <p id="blocked-revoke-status" class="notice" role="status" aria-live="polite"></p>
+          <p class="caption" data-i18n="settings.blocked.hint"></p>
+        </div>
+        </div>
+        <div data-settings-pane="passed" data-prototype-key="settings-passed" hidden>
+        <div id="passed" class="card">
+          <h2 data-i18n="settings.passed"></h2>
+          <table class="rows"><tbody id="passed-list"></tbody></table>
+          <p id="passed-none" class="muted" data-i18n="settings.passed.none"></p>
+          <p class="caption" data-i18n="settings.passed.hint"></p>
+        </div>
+        </div>
+      </section>
+    </main>
+    <footer id="statusbar" class="statusbar caption" data-i18n-label="statusbar.label">
+      <span id="status-traffic" aria-describedby="status-traffic-note"></span>
+      <span id="status-messages"></span>
+      <span id="status-traffic-note" class="sr-only" data-i18n="statusbar.trafficNote"></span>
+    </footer>
+  </div>
+  <dialog id="link-review-dialog" data-prototype-key="link-review-dialog" class="modal" aria-labelledby="link-review-title" hidden>
+    <h2 id="link-review-title" data-i18n="linkReview.title"></h2>
+    <p data-i18n="linkReview.intro"></p>
+    <p class="caption" data-i18n="linkReview.authority"></p>
+    <p class="caption" data-i18n="linkReview.noPublish"></p>
+    <p id="link-review-status" class="notice" role="status" aria-live="polite" hidden></p>
+    <div id="link-review-fields"></div>
+    <h3 id="link-review-preview-title" data-i18n="linkReview.previewTitle" hidden></h3>
+    <div id="link-review-preview-rows" hidden></div>
+    <div class="actions">
+      <button id="link-review-close" class="btn" type="button" data-i18n="page.cancel"></button>
+      <button id="link-review-refresh" class="btn" type="button" data-i18n="linkReview.refresh"></button>
+      <button id="link-review-edit" class="btn" type="button" data-i18n="linkReview.edit" hidden></button>
+      <button id="link-review-preview" class="btn" type="button" data-i18n="linkReview.preview" disabled></button>
+      <button id="link-review-save" class="btn primary" type="button" data-i18n="linkReview.save" disabled></button>
+      <button id="link-review-resume" class="btn primary" type="button" data-i18n="linkReview.resume" hidden></button>
+    </div>
+  </dialog>
+  <dialog id="sticker-manager" data-prototype-key="stickers-ready" class="modal" aria-labelledby="sticker-manager-title" hidden>
+        <div id="sticker-collection" class="card">
+          <h2 id="sticker-manager-title" data-i18n="stickers.title"></h2>
+          <details id="sticker-packs">
+            <summary data-i18n="stickers.collection"></summary>
+            <p id="sticker-hint" class="caption" data-i18n="stickers.hint"></p>
+            <div class="actions">
+              <button id="sticker-import" class="btn" type="button" data-i18n="stickers.import"></button>
+              <button id="sticker-refresh" class="btn" type="button" data-i18n="stickers.refresh"></button>
+            </div>
+            <input id="sticker-file" type="file" accept=".tar,application/x-tar" hidden>
+            <p id="sticker-status" class="notice" role="status" aria-live="polite" hidden></p>
+            <details id="sticker-details" hidden><summary data-i18n="stickers.details"></summary>
+              <p id="sticker-reason" class="caption"></p></details>
+            <ul id="sticker-list"></ul>
+            <p id="sticker-unknown" class="notice" data-i18n="stickers.unknown" hidden></p>
+            <button id="sticker-next" class="btn" type="button" data-i18n="stickers.next" hidden></button>
+          </details>
+        </div>
+    <div class="actions"><button id="sticker-manager-cancel" class="btn" type="button" data-i18n="page.cancel"></button></div>
+  </dialog>
+  <dialog id="remove" data-prototype-key="remove-dialog" class="modal" aria-labelledby="remove-title"
+    aria-describedby="remove-local-data" hidden>
+    <h2 id="remove-title" data-i18n="remove.title"></h2>
+    <p id="remove-who" class="who"></p>
+    <p class="caption"><code id="remove-peer" class="full-id"></code></p>
+    <p id="remove-path" class="caption" hidden><code></code></p>
+    <p id="remove-copies"></p>
+    <p id="remove-warning" class="notice warn" data-i18n="remove.warning"></p>
+    <p id="remove-backup" class="caption" data-i18n="storage.file.backup" hidden></p>
+    <p id="remove-text" data-i18n="remove.text" hidden></p>
+    <p id="remove-local-data" data-i18n="remove.localData"></p>
+    <p id="remove-read-failed" class="notice error" role="alert" data-i18n="remove.readFailed" hidden></p>
+    <div id="remove-ask">
+      <label class="choice"><input id="remove-confirm" type="checkbox">
+        <span data-i18n="remove.confirm"></span></label>
+      <div class="actions">
+        <button id="remove-cancel" class="btn" type="button" data-i18n="remove.cancel"></button>
+        <button id="remove-action" class="btn danger" type="button" data-i18n="remove.action"
+          disabled></button>
+      </div>
+    </div>
+    <div id="remove-offline" hidden>
+      <p class="notice warn" role="alert" data-i18n="remove.offline"></p>
+      <div class="actions">
+        <button id="remove-cancel-offline" class="btn" type="button" data-i18n="remove.cancel"></button>
+        <button id="remove-retry" class="btn primary" type="button" data-i18n="recovery.retry"></button>
+        <button id="remove-anyway" class="btn danger" type="button" data-i18n="remove.anyway"></button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="disconnect" data-prototype-key="disconnect-dialog" class="modal" aria-labelledby="disconnect-title" hidden>
+    <h2 id="disconnect-title" data-i18n="disconnect.title"></h2>
+    <p><code id="disconnect-device"></code></p>
+    <p data-i18n="disconnect.text"></p>
+    <p id="disconnect-problem" class="notice error" role="alert" data-i18n="disconnect.offline" hidden></p>
+    <div class="actions">
+      <button id="disconnect-cancel" class="btn" type="button" data-i18n="remove.cancel"></button>
+      <button id="disconnect-action" class="btn danger" type="button" data-i18n="disconnect.action"></button>
+      <button id="disconnect-retry" class="btn danger" type="button" data-i18n="recovery.retry" hidden></button>
+    </div>
+  </dialog>
+  <dialog id="device-code-dialog" data-prototype-key="device-code-dialog" class="modal" aria-labelledby="device-code-title" hidden>
+    <h2 id="device-code-title" data-i18n="devices.code.title"></h2>
+    <p data-i18n="devices.code.text"></p>
+    <div class="field"><label for="device-code" data-i18n="devices.code.label"></label>
+      <textarea id="device-code" rows="3" spellcheck="false"></textarea></div>
+    <p id="device-code-problem" class="notice error" role="alert"></p>
+    <p id="device-code-invalid" class="notice error" role="alert" data-i18n="devices.code.bad" hidden></p>
+    <div class="actions">
+      <button id="device-code-cancel" class="btn" type="button" data-i18n="remove.cancel"></button>
+      <button id="device-code-next" class="btn primary" type="button" data-i18n="devices.code.next"></button>
+    </div>
+  </dialog>
+  <dialog id="device-confirm-dialog" data-prototype-key="device-confirm-dialog" class="modal" aria-labelledby="device-confirm-title" hidden>
+    <h2 id="device-confirm-title" data-i18n="devices.confirm.title"></h2>
+    <p data-i18n="devices.confirm.text"></p>
+    <p class="notice warn" data-i18n="devices.confirm.warn"></p>
+    <div class="actions">
+      <button id="device-confirm-cancel" class="btn" type="button" data-i18n="remove.cancel"></button>
+      <button id="device-confirm-action" class="btn danger" type="button" data-i18n="devices.confirm.action"></button>
+    </div>
+  </dialog>
+  <dialog id="revoked" data-prototype-key="revoked-dialog" class="modal" aria-labelledby="revoked-title" hidden>
+    <h2 id="revoked-title" data-i18n="revoked.title"></h2>
+    <p data-i18n="revoked.text"></p>
+    <div class="actions">
+      <button id="revoked-ok" class="btn" type="button" data-i18n="revoked.ok"></button>
+    </div>
+  </dialog>
+  <dialog id="chat-edit-dialog" data-prototype-key="chat-edit-dialog" class="modal" aria-labelledby="chat-edit-title" hidden>
+    <h2 id="chat-edit-title" data-i18n="chats.editTitle"></h2>
+    <form id="chat-edit-form" data-prototype-key="chat-edit-dialog">
+      <label for="chat-edit-input" data-i18n="chats.message"></label>
+      <textarea id="chat-edit-input" rows="4" maxlength="65536"></textarea>
+      <p id="chat-edit-error" class="notice error" role="alert" hidden></p>
+      <div class="actions">
+        <button id="chat-edit-cancel" class="btn" type="button" data-i18n="remove.cancel"></button>
+        <button id="chat-edit-save" class="btn primary" type="submit" data-i18n="chats.saveEdit"></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="chat-rename-dialog" data-prototype-key="chat-rename-dialog" class="modal" aria-labelledby="chat-rename-title" hidden>
+    <h2 id="chat-rename-title" data-i18n="chats.rename"></h2>
+    <form id="chat-rename-form" data-prototype-key="chat-rename-dialog">
+      <label for="chat-rename-input" data-i18n="chats.renameLabel"></label>
+      <input id="chat-rename-input" type="text" maxlength="64" aria-describedby="chat-rename-hint">
+      <p id="chat-rename-hint" class="caption" data-i18n="chats.renameHint"></p>
+      <p id="chat-rename-error" class="notice error" role="alert" hidden></p>
+      <div class="actions">
+        <button id="chat-rename-cancel" class="btn" type="button" data-i18n="remove.cancel"></button>
+        <button id="chat-rename-save" class="btn primary" type="submit" data-i18n="chats.renameSave"></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="chat-delete-dialog" data-prototype-key="delete-dialog" class="modal" aria-labelledby="chat-delete-title" hidden>
+    <h2 id="chat-delete-title" data-i18n="chats.deleteTitle"></h2>
+    <p data-i18n="chats.deleteWarning"></p>
+    <p id="chat-delete-error" class="notice error" role="alert" hidden></p>
+    <div class="actions">
+      <button id="chat-delete-cancel" class="btn" type="button" data-i18n="remove.cancel"></button>
+      <button id="chat-delete-confirm" class="btn danger" type="button" data-i18n="chats.delete"></button>
+    </div>
+  </dialog>
+  <dialog id="chat-forward-dialog" data-prototype-key="chat-forward-dialog" class="modal" aria-labelledby="chat-forward-title" hidden>
+    <h2 id="chat-forward-title" data-i18n="chats.forwardTitle"></h2>
+    <form id="chat-forward-form" data-prototype-key="chat-forward-dialog">
+      <label for="chat-forward-peer" data-i18n="chats.forwardTo"></label>
+      <select id="chat-forward-peer"></select>
+      <p id="chat-forward-error" class="notice error" role="alert" hidden></p>
+      <div class="actions">
+        <button id="chat-forward-cancel" class="btn" type="button" data-i18n="remove.cancel"></button>
+        <button id="chat-forward-confirm" class="btn primary" type="submit" data-i18n="chats.forward"></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="chat-clear-dialog" data-prototype-key="chat-clear-dialog" class="modal" aria-labelledby="chat-clear-title" hidden>
+    <h2 id="chat-clear-title" data-i18n="chats.clearTitle"></h2>
+    <p id="chat-clear-name"></p>
+    <dl class="confirm-id"><dt id="chat-clear-peer-label" class="caption" data-i18n="view.peer"></dt>
+      <dd><code id="chat-clear-peer" class="full-id"></code></dd></dl>
+    <p data-i18n="chats.clearWarning"></p>
+    <p data-i18n="chats.clearPendingWarning"></p>
+    <p id="chat-clear-error" class="notice error" role="alert" hidden></p>
+    <div class="actions">
+      <button id="chat-clear-cancel" class="btn" type="button" data-i18n="remove.cancel"></button>
+      <button id="chat-clear-confirm" class="btn danger" type="button" data-i18n="chats.clear"></button>
+    </div>
+  </dialog>
+  <dialog id="photo-keep-dialog" data-prototype-key="photo-keep-dialog" class="modal" aria-labelledby="photo-keep-title" hidden>
+    <h2 id="photo-keep-title" data-i18n="photos.keepEraseTitle"></h2>
+    <p data-i18n="photos.keepEraseWarning"></p>
+    <div class="actions">
+      <button id="photo-keep-cancel" class="btn" type="button" data-i18n="remove.cancel"></button>
+      <button id="photo-keep-confirm" class="btn danger" type="button" data-i18n="photos.keepErase"></button>
+    </div>
+  </dialog>
+  <dialog id="verify-dialog" data-prototype-key="verify-dialog" class="modal" aria-labelledby="verify-title" hidden>
+    <h2 id="verify-title" data-i18n="verify.title"></h2>
+    <p data-i18n="verify.text"></p>
+    <div class="actions">
+      <button id="verify-cancel" class="btn" type="button" data-i18n="remove.cancel"></button>
+      <button id="verify-confirm" class="btn primary" type="button" data-i18n="verify.action"></button>
+    </div>
+  </dialog>
+  <dialog id="unlike-dialog" data-prototype-key="unlike-dialog" class="modal" aria-labelledby="unlike-title" hidden>
+    <h2 id="unlike-title" data-i18n="unlike.title"></h2>
+    <p data-i18n="unlike.text"></p>
+    <div class="actions">
+      <button id="unlike-cancel" class="btn" type="button" data-i18n="remove.cancel"></button>
+      <button id="unlike-confirm" class="btn danger" type="button" data-i18n="unlike.action"></button>
+    </div>
+  </dialog>
+  <dialog id="photo-remove-dialog" data-prototype-key="photo-remove-dialog" class="modal" aria-labelledby="photo-remove-title" hidden>
+    <h2 id="photo-remove-title" data-i18n="photoRemove.title"></h2>
+    <p data-i18n="photoRemove.text"></p>
+    <div class="actions">
+      <button id="photo-remove-cancel" class="btn" type="button" data-i18n="remove.cancel"></button>
+      <button id="photo-remove-confirm" class="btn danger" type="button" data-i18n="photoRemove.action"></button>
+    </div>
+  </dialog>
+  <dialog id="publish-dialog" data-prototype-key="publish-dialog" class="modal" aria-labelledby="publish-title" hidden>
+    <h2 id="publish-title" data-i18n="publish.title"></h2>
+    <p class="muted" data-i18n="publish.intro"></p>
+    <ul id="profile-public-fields"></ul>
+    <p id="profile-date-warning" class="notice warn" data-i18n="profile.fullDateWarning" hidden></p>
+    <div id="publish-consents">
+      <label class="choice"><input id="profile-attested" type="checkbox">
+        <span data-i18n="profile.attested"></span></label>
+      <label class="choice"><input id="profile-disclosure" type="checkbox">
+        <span data-i18n="profile.disclosure"></span></label>
+    </div>
+    <div id="publish-progress" role="status" hidden>
+      <p data-i18n="publish.working"></p>
+      <div class="progress"></div>
+      <p id="publish-elapsed" class="caption"></p>
+    </div>
+    <div class="actions">
+      <button id="profile-cancel" class="btn" type="button" data-i18n="profile.cancel"></button>
+      <button id="profile-publish-confirm" class="btn primary" type="button"
+        data-i18n="publish.confirm" disabled></button>
+    </div>
+  </dialog>
+  <dialog id="sticker-remove-dialog" data-prototype-key="stickers-remove-dialog" class="modal" aria-labelledby="sticker-remove-title" aria-describedby="sticker-remove-hint" hidden>
+    <h2 id="sticker-remove-title" data-i18n="stickers.removeTitle"></h2>
+    <p id="sticker-remove-name"></p>
+    <code id="sticker-remove-id" class="full-id"></code>
+    <p id="sticker-remove-hint" data-i18n="stickers.removeHint"></p>
+    <div class="actions">
+      <button id="sticker-remove-cancel" class="btn" type="button" data-i18n="page.cancel" autofocus></button>
+      <button id="sticker-remove-confirm" class="btn danger" type="button" data-i18n="stickers.removeConfirm"></button>
+    </div>
+  </dialog>
+  <dialog id="sticker-picker" data-prototype-key="sticker-picker-ready" class="modal sticker-picker" data-dialog-kind="choice" aria-labelledby="sticker-picker-title" hidden>
+    <h2 id="sticker-picker-title" data-i18n="stickers.title"></h2>
+    <nav id="sticker-picker-choices" class="sticker-choices" data-i18n-label="stickerPicker.packs"></nav>
+    <div class="actions sticker-pagination">
+      <button id="sticker-picker-packs-previous" class="btn" type="button" data-i18n="stickerPicker.previousPacks" disabled></button>
+      <button id="sticker-picker-packs-next" class="btn" type="button" data-i18n="stickerPicker.nextPacks" disabled></button>
+    </div>
+    <p id="sticker-picker-status" class="notice" role="status" aria-live="polite" hidden></p>
+    <div id="sticker-picker-grid" class="sticker-grid"></div>
+    <div class="actions sticker-pagination">
+      <button id="sticker-picker-previous" class="btn" type="button" data-i18n="stickerPicker.previous" disabled></button>
+      <button id="sticker-picker-next" class="btn" type="button" data-i18n="stickerPicker.next" disabled></button>
+    </div>
+    <div class="actions">
+      <button id="sticker-picker-cancel" class="btn" type="button" data-i18n="page.cancel"></button>
+      <button id="sticker-picker-retry" class="btn" type="button" data-i18n="stickerPicker.retry" hidden></button>
+      <button id="sticker-picker-manage" class="btn" type="button" data-i18n="stickerPicker.manage"></button>
+    </div>
+  </dialog>
+
+  <script type="module" src="entry.js"></script>
+</body>
+</html>

@@ -1,0 +1,232 @@
+name: release-sizes
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+    inputs:
+      macos_only:
+        description: Build only the unsigned universal macOS app
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  DYAPP_CHECK_LOG_DIR: build/release-check-output
+
+jobs:
+  sticker-webp:
+    if: ${{ !inputs.macos_only }}
+    name: sticker WebP measurements
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: '1.99.0'
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: ". -> build"
+      - name: build measurement
+        run: |
+          python3 tools/scripts/run-check.py --log-dir build/release-check-output sticker-webp-build -- cargo build --release -p dyapp-client --example sticker_webp_measurement --locked
+      - name: measure
+        run: |
+          python3 -B tests/scripts/sticker-webp-measure.py --binary build/release/examples/sticker_webp_measurement --work-dir build/sticker-webp-measurement --report build/sticker-webp-measurements.json
+      - name: evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sticker-webp-metrics
+          path: |
+            build/release-check-output/
+            build/sticker-webp-measurement/
+            build/sticker-webp-measurements.json
+          if-no-files-found: error
+
+  windows:
+    if: ${{ !inputs.macos_only }}
+    name: release - windows
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: '1.99.0'
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: ". -> build"
+      - name: build and measure
+        shell: pwsh
+        run: |
+          python tools/scripts/run-check.py --log-dir build/release-check-output rust-build -- cargo build --manifest-path clients/windows/Cargo.toml --release --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B tests/scripts/check-embedded-ui.py build/release/dyapp-windows.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/scripts/report-artifact-size.py windows-2022-x86_64-release build/release/dyapp-windows.exe --environment "windows-2022; rustc 1.99.0; x86_64; release; unsigned EXE" --report build/release-size-windows.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: size budget
+        shell: pwsh
+        run: |
+          $base = git rev-parse HEAD^
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $head = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/scripts/check-artifact-size.py windows-2022-x86_64-release build/release/dyapp-windows.exe --base $base --head $head --report build/artifact-size-windows.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: portable zip
+        id: portable
+        shell: pwsh
+        run: |
+          python -B tools/scripts/check-hardening.py build/release/dyapp-windows.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/scripts/package-windows-zip.py build/release/dyapp-windows.exe build/windows-zip
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Expand-Archive -Path build/windows-zip/*.zip -DestinationPath $env:RUNNER_TEMP/portable
+          $exe = Get-ChildItem $env:RUNNER_TEMP/portable/*/dyapp.exe
+          python tests/scripts/check-windows-icon.py $exe.FullName clients/windows/icons/icon.ico
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (@($exe).Count -ne 1) { throw 'Expected exactly one portable executable' }
+          "executable=$($exe.FullName)" >> $env:GITHUB_OUTPUT
+      - name: production UI smoke
+        uses: ./.github/actions/production-windows-smoke
+        timeout-minutes: 2
+        with:
+          executable: ${{ steps.portable.outputs.executable }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-zip
+          path: build/windows-zip/
+          if-no-files-found: error
+      - name: evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-size-windows
+          path: |
+            build/release-check-output/
+            build/release-size-windows.json
+            build/artifact-size-windows.json
+          if-no-files-found: error
+
+  android:
+    if: ${{ !inputs.macos_only }}
+    name: release - android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      DYAPP_BUILD_CACHE: gha
+      ANDROID_ENVIRONMENT: "dyapp:android-test; AGP 9.5.1; NDK 29.0.14206865; rustc 1.99.0; arm64-v8a+x86_64 release JNI"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      # buildx keeps its own copy of each image before --load.
+      - name: free disk
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: crazy-max/ghaction-github-runtime@04d248b84655b509d8c44dc1d6f990c879747487 # v4.0.0
+      - name: build and measure
+        run: |
+          python3 tools/scripts/docker-local.py -f tests/docker/compose.ui.yml --profile release build android-release
+          mkdir -p build/android-release && chmod 777 build/android-release
+          docker run --rm --network none --user 1000:1000 \
+            -e DYAPP_CHECK_LOG_DIR=/reports/check-output \
+            -e SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)" \
+            -v "$PWD/build/android-release:/reports" \
+            dyapp:android-test bash /app/tools/scripts/build-android-release.sh /reports
+          for package in apk:app-release-unsigned.apk aab:app-release.aab; do
+            kind=${package%%:*}
+            python3 tools/scripts/report-artifact-size.py "android-$kind-release-unsigned" \
+              "build/android-release/${package#*:}" \
+              --environment "$ANDROID_ENVIRONMENT; unsigned ${kind^^}" \
+              --report "build/release-size-android-$kind.json"
+          done
+      - name: size budget
+        run: |
+          for package in apk:app-release-unsigned.apk aab:app-release.aab; do
+            kind=${package%%:*}
+            python3 tools/scripts/check-artifact-size.py "android-$kind-release-unsigned" \
+              "build/android-release/${package#*:}" --base "$(git rev-parse HEAD^)" \
+              --head "$(git rev-parse HEAD)" --report "build/artifact-size-android-$kind.json"
+          done
+      - name: evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-size-android
+          path: |
+            build/release-check-output/
+            build/android-release/check-output/
+            build/android-release/*.json
+            build/android-release/build.log
+            build/release-size-android-*.json
+            build/artifact-size-android-*.json
+          if-no-files-found: error
+
+  apple:
+    name: release - ${{ matrix.platform }}
+    runs-on: macos-15
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include: >-
+          ${{ fromJSON(inputs.macos_only
+            && '[{"platform":"macos","core":"macos","targets":"aarch64-apple-darwin,x86_64-apple-darwin"}]'
+            || '[{"platform":"ios","core":"ios-device","targets":"aarch64-apple-ios"},{"platform":"macos","core":"macos","targets":"aarch64-apple-darwin,x86_64-apple-darwin"}]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: '1.99.0'
+          targets: ${{ matrix.targets }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: ". -> build"
+          key: release-${{ matrix.platform }}
+      - name: release core
+        if: matrix.platform == 'ios'
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/release-ios"
+          bash tools/scripts/build-apple-core.sh "${{ matrix.core }}" release 2>&1 | tee "$RUNNER_TEMP/release-ios/core-build.log"
+      - name: prepare xcode
+        if: matrix.platform == 'ios'
+        run: |
+          curl -fL --retry 3 --retry-all-errors --retry-max-time 60 https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip -o "$RUNNER_TEMP/xcodegen.zip"
+          echo "4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen"
+          "$RUNNER_TEMP/xcodegen/xcodegen/bin/xcodegen" generate --spec "clients/${{ matrix.platform }}/project.yml" --project "clients/${{ matrix.platform }}"
+      - name: build and measure
+        run: python3 -B tools/scripts/apple-release-in-ci.py "${{ matrix.platform }}"
+      - name: evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-size-${{ matrix.platform }}
+          path: |
+            build/release-check-output/
+            ${{ runner.temp }}/release-${{ matrix.platform }}/*.json
+            ${{ runner.temp }}/release-${{ matrix.platform }}/*.txt
+            ${{ runner.temp }}/release-${{ matrix.platform }}/*.log
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apple-${{ matrix.platform }}-unsigned
+          path: ${{ runner.temp }}/release-${{ matrix.platform }}/DYApp-unsigned.*
+          if-no-files-found: error
+

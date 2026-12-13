@@ -1,0 +1,38 @@
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+.beads/issues.jsonl
+*.gate.lock*
+
+# rust
+target/
+**/*.rs.bk
+*.pdb
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# generated
+/build/
+/dist/
+*.pb.rs
+*.pb.swift
+*.pb.kt
+# Tauri capability schemas written by a desktop build
+/clients/*/gen/
+
+# cargo-fuzz
+tests/fuzz/target/
+tests/fuzz/artifacts/
+tests/fuzz/coverage/
+
+# Gradle and Kotlin project caches.
+.gradle/
+.kotlin/
+
+# Local skill drafts (specs, plans); their text lives in beads
+.internal/

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.3/schema.json",
+  // The desktop web UI, its static prototype and the Android one; JSON data files are not linted.
+  "files": {
+    "includes": ["clients/desktop/**/*.js", "clients/desktop/**/*.html", "clients/desktop/**/*.css",
+      "clients/android/prototype/*", "tools/web-lint/**/*.mjs",
+      "!clients/desktop/ui/vendor/tauri-2.12.0/core.js",
+      "!clients/desktop/ui/vendor/tauri-2.12.0/external/tslib/tslib.es6.js"]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "javascript": { "formatter": { "quoteStyle": "single" } },
+  // Enforce the function limits for every desktop script, including future smoke helpers.
+  "overrides": [{
+    "includes": ["clients/desktop/**/*.js", "tools/web-lint/**/*.mjs"],
+    "linter": { "rules": {
+      "complexity": {
+        "noExcessiveCognitiveComplexity": { "level": "error", "options": { "maxAllowedComplexity": 15 } },
+        "noExcessiveLinesPerFunction": {
+          "level": "error",
+          "options": { "maxLines": 50, "skipBlankLines": true, "skipIifes": true }
+        }
+      }
+    } }
+  }, {
+    "includes": ["clients/desktop/ui/**/*.js"],
+    "linter": { "rules": { "correctness": { "noUndeclaredVariables": "error" } } }
+  }],
+  "assist": { "enabled": false },
+  "html": { "linter": { "enabled": true } },
+  "linter": {
+    // The recommended rules, the default, with these changes.
+    "rules": {
+      "a11y": {
+        // Label and heading text is filled at runtime from the i18n catalogs (data-i18n, data-t),
+        // so the static markup has none; check-repository.py requires every data-i18n key to exist.
+        "noLabelWithoutControl": "off",
+        "useHeadingContent": "off"
+      },
+      "style": {
+        // style.css groups rules by component, so a later component rule often has a lower
+        // specificity than an earlier contextual one (.chat-head .menu, then .menu) on other
+        // properties; the UI screenshots catch a cascade that changes the look.
+        "noDescendingSpecificity": "off"
+      }
+    }
+  }
+}

@@ -1,0 +1,49 @@
+apply plugin: 'com.android.application'
+
+def tools = file('build/fixture-tools')
+tools.mkdirs()
+def tool = new File(tools, 'aapt2-0.0.0-fixture-42-linux.jar')
+new java.util.jar.JarOutputStream(new FileOutputStream(tool)).close()
+repositories { flatDir { dirs tools } }
+def resolvedTools = []
+gradle.addListener([
+    beforeResolve: { dependencies -> },
+    afterResolve: { dependencies ->
+        dependencies.resolutionResult.allComponents.each { component ->
+            if (component.moduleVersion?.group == 'com.android.tools.build') {
+                resolvedTools.add(component.moduleVersion.toString())
+            }
+        }
+    }
+] as org.gradle.api.artifacts.DependencyResolutionListener)
+
+configurations {
+    usable
+    projectClasspath {
+        attributes.attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_API))
+    }
+    declarations { canBeResolved = false }
+}
+dependencies {
+    usable files('settings.gradle')
+    projectClasspath project(':child')
+    declarations 'invalid.fixture:must-not-resolve:1'
+}
+tasks.register('compileFixture') {
+    doLast { throw new GradleException('Compilation must not run') }
+}
+gradle.projectsEvaluated {
+    tasks.named('resolveVerificationArtifacts') {
+        doLast {
+            assert resolvedTools == ['com.android.tools.build:aapt2:0.0.0-fixture-42']
+            assert configurations.usable.state.toString() == 'RESOLVED'
+            assert project(':child').configurations.usable.state.toString() == 'RESOLVED'
+            assert configurations.declarations.state.toString() == 'UNRESOLVED'
+            assert configurations.projectClasspath.state.toString() == 'RESOLVED'
+            assert !tasks.named('compileFixture').get().state.executed
+            assert configurations.usable.files*.name == ['settings.gradle']
+            assert project(':child').configurations.usable.files*.name == ['build.gradle']
+            println 'OK root and child artifacts; nonresolvable configurations and compilation skipped'
+        }
+    }
+}

@@ -1,0 +1,74 @@
+[package]
+name = "dyapp-ffi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[features]
+ios-ui-fixtures = []
+
+[dependencies]
+getrandom = "0.4"
+uniffi = { version = "0.32", features = ["cli"] }
+dyapp-client = { path = "../client" }
+dyapp-identity = { path = "../identity" }
+dyapp-messaging = { path = "../messaging" }
+dyapp-p2p-net = { path = "../p2p-net" }
+dyapp-profile = { path = "../profile" }
+dyapp-video = { path = "../video" }
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
+prost.workspace = true
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "net", "rt", "sync", "time"] }
+zeroize = "1.9"
+
+# The DNS resolver reads the Android name servers through ndk-context (ADR 0032).
+[target.'cfg(target_os = "android")'.dependencies]
+jni-sys = "0.4"
+ndk-context = "0.1"
+
+[dev-dependencies]
+dyapp-test-support = { path = "../test-support" }
+libp2p = "0.57"
+rusqlite = { version = "0.41", features = ["bundled", "limits"] }
+
+[build-dependencies]
+uniffi = { version = "0.32", features = ["build"] }
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[lints.rust]
+unreachable_pub = "deny"
+unfulfilled_lint_expectations = "deny"
+missing_docs = "deny"
+
+[lints.clippy]
+pedantic = { level = "deny", priority = -1 }
+cognitive_complexity = "warn"
+too_many_lines = "warn"
+excessive_nesting = "warn"
+# Practice C5: uniffi generates `#[no_mangle]`, so unsafe_code cannot be forbidden;
+# hand-written unsafe blocks carry a `// SAFETY:` comment.
+undocumented_unsafe_blocks = "deny"
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+missing_errors_doc = "deny"
+missing_panics_doc = "deny"
+must_use_candidate = "deny"
+doc_markdown = "deny"
+assert_is_empty = "deny"
+manual_assert_eq = "deny"
+uninlined_format_args = "deny"
+unreadable_literal = "deny"
+wildcard_imports = "deny"
+large_futures = "deny"
+needless_pass_by_value = "deny"
+trivially_copy_pass_by_ref = "deny"
+cast_possible_truncation = "deny"
+cast_possible_wrap = "deny"
+cast_sign_loss = "deny"
+cast_precision_loss = "deny"
+cast_lossless = "deny"

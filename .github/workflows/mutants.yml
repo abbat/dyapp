@@ -1,0 +1,117 @@
+name: mutants
+
+# Practice B2: the full cargo-mutants run, sharded; the mutation score must not drop below
+# [mutants] score in tests/scripts/baselines.toml. Pushes check only the changed code (ci-base.yml).
+on:
+  schedule:
+    - cron: "23 5 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CXXFLAGS: "-g0"
+  DYAPP_CHECK_LOG_DIR: build/rust-check-output
+
+jobs:
+  plan:
+    name: mutants - plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - name: Plan shard partitions
+        id: plan
+        run: |
+          python3 -B - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+
+          base_count = 64
+          split_shards = {31, 54, 55, 57, 58}
+          entries = []
+          for shard in range(base_count):
+              if shard in split_shards:
+                  # Split one round-robin residue into its two residues modulo 128.
+                  entries.append({"id": f"{shard}-1", "partition": f"{shard}/{2 * base_count}"})
+                  entries.append({
+                      "id": f"{shard}-2",
+                      "partition": f"{shard + base_count}/{2 * base_count}",
+                  })
+              else:
+                  entries.append({"id": str(shard), "partition": f"{shard}/{base_count}"})
+          print("matrix=" + json.dumps({"include": entries}))
+          PY
+
+  shard:
+    name: mutants - shard ${{ matrix.id }}
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: setup
+        run: bash tools/scripts/ci-setup.sh rust-build
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: cargo-mutants@27.1.0,cargo-nextest@0.9.148
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      # Exit 2 (missed) and 3 (timeouts) still yield a score; anything else is an error.
+      - name: mutants
+        env:
+          SHARD: ${{ matrix.partition }}
+        run: |
+          status=0
+          bash tests/scripts/rust-check.sh mutants-full || status=$?
+          [[ $status == 0 || $status == 2 || $status == 3 ]]
+      - name: outcomes
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutants-${{ matrix.id }}
+          path: |
+            build/mutants.out/outcomes.json
+            build/mutants.out/log/baseline.log
+            build/mutants.out/missed.txt
+            build/mutants.out/timeout.txt
+            build/rust-check-output/rust-mutants-*.log
+          if-no-files-found: error
+
+  score:
+    name: mutants - score
+    needs: [plan, shard]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: mutants-*
+          path: build/mutants
+      - name: score
+        env:
+          MATRIX: ${{ needs.plan.outputs.matrix }}
+        run: |
+          shard_ids=$(jq -er '[.include[].id] | join(" ") | select(length > 0)' <<< "$MATRIX")
+          read -ra shards <<< "$shard_ids"
+          reports=()
+          for shard in "${shards[@]}"; do
+            report="build/mutants/mutants-$shard/mutants.out/outcomes.json"
+            if [[ ! -s "$report" ]]; then
+              echo "::error::Missing mutation outcomes for shard $shard: $report"
+              exit 1
+            fi
+            reports+=("$report")
+          done
+          python3 -B tests/scripts/check-mutants.py "${reports[@]}"

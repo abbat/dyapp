@@ -1,0 +1,209 @@
+"""Fixture diffs for the pull request review guard."""
+
+import typing
+
+
+import contextlib
+import datetime as dt
+import importlib.util
+import io
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+import unittest.mock as mock
+
+if typing.TYPE_CHECKING:
+    import fixture_contracts as fc
+
+SCRIPT = Path(__file__).parent / "scripts/pr-guard.py"
+spec = importlib.util.spec_from_file_location("pr_guard", SCRIPT)
+assert spec is not None and spec.loader is not None, (
+    "Python source loader is unavailable"
+)
+guard = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(guard)
+SOURCE = "registry+https://github.com/rust-lang/crates.io-index"
+NOW = dt.datetime(2026, 10, 23, tzinfo=dt.timezone.utc)
+
+
+def lock(source: "str" = SOURCE) -> "str":
+    return (
+        'version = 4\n\n[[package]]\nname = "example"\n'
+        'version = "1.0.0"\n'
+        f'source = "{source}"\nchecksum = "{"a" * 64}"\n'
+    )
+
+
+class PullRequestGuardTests(unittest.TestCase):
+    def setUp(self) -> None:
+        Path("build/tmp").mkdir(parents=True, exist_ok=True)
+        self.temp = tempfile.TemporaryDirectory(dir="build/tmp")
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name).resolve()
+        self.previous = Path.cwd()
+        os.chdir(self.root)
+        self.addCleanup(os.chdir, self.previous)
+        self.git("init", "-q")
+        self.write("README.md", "fixture\n")
+        self.base = self.commit()
+
+    def git(self, *args: str) -> str:
+        result = subprocess.run(
+            [
+                "git",
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=test@example.com",
+                "-c",
+                "commit.gpgsign=false",
+                *args,
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return result.stdout.strip()
+
+    def write(self, path: str, content: str = "changed\n") -> None:
+        file = self.root / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(content)
+
+    def commit(self) -> "str":
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "fixture")
+        return self.git("rev-parse", "HEAD")
+
+    def check(
+        self,
+        files: "typing.Mapping[str, str]",
+        published: "fc.PublicationLookup" = None,
+    ) -> "tuple[bool, str]":
+        for path, content in files.items():
+            self.write(path, content)
+        head = self.commit()
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            with mock.patch.object(guard, "published", side_effect=published):
+                ok = guard.check(self.base, head, now=NOW)
+        return ok, output.getvalue()
+
+    def test_diverged_base_does_not_count_base_changes(self) -> None:
+        self.git("checkout", "-b", "base-branch")
+        self.write(".github/workflows/ci.yml", "on: push\n")
+        current_base = self.commit()
+        self.git("checkout", "--detach", self.base)
+        self.write("rust/example.rs", "fn main() {}\n")
+        head = self.commit()
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.assertTrue(guard.check(current_base, head, now=NOW))
+        self.assertIn("Changed paths: 1", output.getvalue())
+
+    def test_script_with_code_fails(self) -> None:
+        ok, _ = self.check(
+            {
+                "tests/scripts/entry.sh": "exit 0\n",
+                "rust/example.rs": "fn main() {}\n",
+            }
+        )
+        self.assertFalse(ok)
+
+    def test_infrastructure_tooling_keeps_its_regression(self) -> None:
+        files = {
+            "tools/scripts/build-macos-client.py": "# macOS builder\n",
+            "tools/scripts/docker-local.py": "# Docker launcher\n",
+            "tools/scripts/release-checklist.py": "# release checklist\n",
+            "tests/test_macos_bundle.py": "# macOS builder regression\n",
+            "tests/test_test_runners.py": "# Docker launcher regression\n",
+            "tests/test_release_checklist.py": "# regression\n",
+        }
+        self.assertTrue(self.check(files)[0])
+        dependency_change = {"Cargo.toml": "[workspace]\n"}
+        application_change = {"rust/example.rs": "fn main() {}\n"}
+        self.assertFalse(self.check(files | dependency_change)[0])
+        self.assertFalse(self.check(files | application_change)[0])
+
+    def test_ci_summary_is_infrastructure(self) -> None:
+        files = {
+            ".github/workflows/ci.yml": "on: push\n",
+            "tests/test_final_check_output.py": "# CI summary regression\n",
+        }
+        self.assertTrue(self.check(files)[0])
+        dependency = {"Cargo.toml": "[workspace]\n"}
+        application = {"rust/example.rs": "fn main() {}\n"}
+        self.assertFalse(self.check(files | dependency)[0])
+        self.assertFalse(self.check(files | application)[0])
+
+    def test_infra_with_code_fails(self) -> None:
+        ok, text = self.check(
+            {
+                ".github/workflows/ci.yml": "on: push\n",
+                "rust/example.rs": "fn main() {}\n",
+            }
+        )
+        self.assertFalse(ok)
+        self.assertIn("separate pull request", text)
+
+    def test_deps_with_code_passes(self) -> None:
+        ok, _ = self.check(
+            {
+                "Cargo.toml": "[workspace]\n",
+                "rust/example.rs": "fn main() {}\n",
+            }
+        )
+        self.assertTrue(ok)
+
+    def test_infra_with_deps_fails(self) -> None:
+        ok, _ = self.check(
+            {
+                ".github/dependabot.yml": "version: 2\n",
+                "Cargo.toml": "[workspace]\n",
+            }
+        )
+        self.assertFalse(ok)
+
+    def test_git_source_fails(self) -> None:
+        ok, text = self.check(
+            {"Cargo.lock": lock("git+https://example.com/repo")}
+        )
+        self.assertFalse(ok)
+        self.assertIn("non-crates.io source", text)
+
+    def test_old_lock_version_passes(self) -> None:
+        old = NOW - dt.timedelta(days=30)
+        ok, text = self.check({"Cargo.lock": lock()}, lambda *_: old)
+        self.assertTrue(ok)
+        self.assertIn("example 1.0.0", text)
+
+    def test_infra_only_passes(self) -> None:
+        ok, _ = self.check(
+            {
+                ".github/workflows/ci.yml": "on: push\n",
+                "tests/test_pr_guard.py": "fixture\n",
+            }
+        )
+        self.assertTrue(ok)
+
+    def test_young_version_fails(self) -> None:
+        young = NOW - dt.timedelta(days=1)
+        ok, text = self.check({"Cargo.lock": lock()}, lambda *_: young)
+        self.assertFalse(ok)
+        self.assertIn("younger than 14 days", text)
+
+    def test_unreachable_registry_fails(self) -> None:
+        ok, text = self.check({"Cargo.lock": lock()}, OSError("unreachable"))
+        self.assertFalse(ok)
+        self.assertIn("cannot verify age", text)
+
+    def test_guard_change_warns(self) -> None:
+        ok, text = self.check({"tests/scripts/pr-guard.py": "changed\n"})
+        self.assertTrue(ok)
+        self.assertIn("changes the guard itself", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

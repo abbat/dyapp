@@ -1,0 +1,8 @@
+extra_ignore_patterns = [
+    ".git/**",
+    "tests/fuzz/corpus/**",
+    "**/.gradle/**",
+    "**/.build/**",
+    "**/DerivedData/**",
+    "**/dist/**",
+]

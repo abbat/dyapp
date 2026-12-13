@@ -1,0 +1,101 @@
+[package]
+name = "dyapp-bootstrap"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+anyhow = "1.0"
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = "0.3"
+rusqlite = { version = "0.41", features = ["bundled", "limits"] }
+uuid = { version = "1.0", features = ["v4"] }
+jiff = { version = "0.2", default-features = false, features = ["std"] }
+prost.workspace = true
+dyapp-identity = { path = "../identity" }
+dyapp-profile = { path = "../profile" }
+getrandom = "0.4"
+libc = "0.2"
+zeroize = "1.9"
+subtle = "2.6"
+
+# TURN REST credentials for coturn
+hmac = "0.12"
+sha1 = "0.10"
+sha2 = "0.10"
+base64 = "0.22"
+
+# Replication/erasure coding
+reed-solomon-erasure = { version = "6.0", default-features = false }
+
+# Rate limiting
+governor = "0.10"
+memory-stats = "1"
+
+# Node config and the libp2p node
+libp2p = { version = "0.57", features = ["ed25519", "gossipsub", "relay"] }
+toml = "1"
+serde_ignored = "0.1"
+dyapp-p2p-net = { path = "../p2p-net" }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Storage_FileSystem"] }
+
+# The Network.framework path monitor takes its update handler as a block.
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6"
+
+[[test]]
+name = "integration_tests"
+path = "../../tests/integration_tests.rs"
+
+[dev-dependencies]
+dyapp-test-support = { path = "../test-support" }
+tokio = { version = "1", features = ["test-util"] }
+proptest.workspace = true
+dyapp-client = { path = "../client" }
+dyapp-ffi = { path = "../ffi" }
+dyapp-identity = { path = "../identity", features = ["proptest"] }
+dyapp-messaging = { path = "../messaging", features = ["proptest"] }
+dyapp-p2p-net = { path = "../p2p-net", features = ["proptest"] }
+dyapp-profile = { path = "../profile", features = ["proptest"] }
+dyapp-video = { path = "../video", features = ["proptest"] }
+rusqlite = { version = "0.41", features = ["bundled", "limits"] }
+
+[lints.rust]
+unreachable_pub = "deny"
+unfulfilled_lint_expectations = "deny"
+missing_docs = "deny"
+
+[lints.clippy]
+pedantic = { level = "deny", priority = -1 }
+cognitive_complexity = "warn"
+too_many_lines = "warn"
+excessive_nesting = "warn"
+# Practice C5: the only crate with unsafe; each block carries a `// SAFETY:` comment.
+undocumented_unsafe_blocks = "deny"
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+missing_errors_doc = "deny"
+missing_panics_doc = "deny"
+must_use_candidate = "deny"
+doc_markdown = "deny"
+assert_is_empty = "deny"
+manual_assert_eq = "deny"
+uninlined_format_args = "deny"
+unreadable_literal = "deny"
+wildcard_imports = "deny"
+large_futures = "deny"
+needless_pass_by_value = "deny"
+trivially_copy_pass_by_ref = "deny"
+cast_possible_truncation = "deny"
+cast_possible_wrap = "deny"
+cast_sign_loss = "deny"
+cast_precision_loss = "deny"
+cast_lossless = "deny"

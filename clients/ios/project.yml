@@ -1,0 +1,89 @@
+name: DYApp
+knownRegions: [en, ru]
+options:
+  minimumXcodeGenVersion: 2.44.1
+  developmentLanguage: en
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+    SWIFT_STRICT_CONCURRENCY: complete
+    CODE_SIGNING_ALLOWED: "NO"
+    GENERATE_INFOPLIST_FILE: YES
+    MARKETING_VERSION: "0.0.1"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  DYApp:
+    type: application
+    platform: iOS
+    sources: [DYApp/App.swift, DYApp/ContentView.swift, DYApp/IdentitySettingsView.swift, DYApp/IdentitySettingsCategories.swift, DYApp/LocalCollectionView.swift, DYApp/ClientDiagnostics.swift,
+              DYApp/NetworkDraftView.swift, DYApp/NetworkConnectionSession.swift,
+              DYApp/ProfileDraftView.swift, DYApp/ProfileDraftStore.swift, DYApp/PeerPhotos.swift, DYApp/PhotoPrep.swift, DYApp/ProfilePhotos.swift, DYApp/ProfileRustDraftStore.swift, DYApp/PlacePicker.swift,
+              DYApp/ProfileSolveSession.swift, DYApp/ProfileProofControls.swift, DYApp/ProfileHideControls.swift, DYApp/RustBridge.swift,
+              DYApp/PlatformKeyStore.swift, DYApp/NativeSlotKeys.swift, DYApp/IdentitySlotStore.swift, DYApp/IdentitySession.swift, DYApp/AppLockStore.swift, DYApp/AppLockSession.swift, DYApp/AppLockIO.swift, DYApp/LockGate.swift,
+              DYApp/LockScreens.swift, DYApp/ProfilePreviewView.swift, DYApp/ProfileExtraFields.swift,
+              DYApp/SearchFilters.swift, DYApp/SearchSession.swift, DYApp/SearchView.swift, DYApp/FoundProfileView.swift, DYApp/ProfilePage.swift, DYApp/ProfilePageBlocks.swift,
+              DYApp/MailNoticeCore.swift, DYApp/MailJob.swift, DYApp/ChatBridge.swift, DYApp/ChatFeed.swift, DYApp/ChatComposer.swift, DYApp/ChatPhotoComposer.swift, DYApp/ChatStickerPicker.swift, DYApp/ChatMediaRows.swift, DYApp/ChatsView.swift, DYApp/ChatView.swift, DYApp/ChatVerificationNotice.swift, DYApp/ChatBubble.swift, DYApp/ChatRename.swift, DYApp/SafetyNumber.swift, DYApp/PeopleSettings.swift, DYApp/MediaCacheSettings.swift, DYApp/LinkApprovalSection.swift, DYApp/LinkReceiveSection.swift, DYApp/UpdatesSection.swift, DYApp/ChatTestPeer.swift, DYApp/DeviceLinkUITest.swift,
+              DYApp/FavoriteActionState.swift, DYApp/ProfileFavoriteBlock.swift, DYApp/SavedProfilesBlock.swift,
+              DYApp/SavedProfilesModel.swift, DYApp/ContactNoteState.swift, DYApp/ProfileNoteBlock.swift,
+              DYApp/ChatForwardPicker.swift, DYApp/ChatListPreview.swift, DYApp/ReceivedViewsSection.swift,
+              DYApp/LinkAdoptionControls.swift, DYApp/Localizable.xcstrings,
+              DYApp/Assets.xcassets,
+              ../../build/apple/swift/dyapp.swift]
+    dependencies:
+      # Built by tools/scripts/build-apple-core.sh before XcodeGen runs.
+      - framework: ../../build/apple/DyappFFI.xcframework
+        embed: false
+      # libp2p in the static core reads network state through SystemConfiguration.
+      - sdk: SystemConfiguration.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dyapp.ios
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # What the generated file cannot hold: the background receive's permission.
+        INFOPLIST_FILE: DYApp/Info.plist
+        INFOPLIST_PREPROCESS: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        # The device-owner check that recovers a forgotten app PIN may use Face ID.
+        INFOPLIST_KEY_NSFaceIDUsageDescription: "Face ID unlocks the app."
+      configs:
+        Debug:
+          INFOPLIST_PREPROCESSOR_DEFINITIONS: "$(inherited) DYAPP_STICKER_IMPORT_FILE_SHARING=1"
+        Release:
+          SWIFT_OPTIMIZATION_LEVEL: -Osize
+  DYAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests
+      - path: ../android/app/src/androidTest/assets/sticker-pack.tar
+        buildPhase: resources
+    dependencies:
+      - target: DYApp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dyapp.ios.tests
+  DYAppUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - UITests
+      - path: ../android/app/src/androidTest/assets/sticker-pack.tar
+        buildPhase: resources
+    dependencies:
+      - target: DYApp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dyapp.ios.uitests
+schemes:
+  DYApp:
+    build:
+      targets:
+        DYApp: all
+    test:
+      targets:
+        - DYAppTests
+        - DYAppUITests
+      gatherCoverageData: true

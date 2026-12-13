@@ -1,0 +1,680 @@
+name: release
+
+# A vX.Y.Z tag publishes dyappd to GitHub Releases and GHCR with build provenance (ADR 0020).
+# A manual run only builds and tests, and keeps the files as a workflow artifact.
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Serialize tagged publications through Pages deployment. A later tag must read
+# the feed produced by the previous completed deployment before it can advance it.
+concurrency:
+  group: ${{ github.event_name == 'push' && 'client-update-feed' || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: release - build
+    needs: android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      DYAPP_CHECK_LOG_DIR: build/release-check-output
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: version
+        if: github.event_name == 'push'
+        run: |
+          test "v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)" = "$GITHUB_REF_NAME"
+          test "v$(sed -n 's/^version = "\(.*\)"/\1/p' clients/linux/Cargo.toml | head -n 1)" = "$GITHUB_REF_NAME"
+      # The dev, base and deb images hold the toolchain and crates: free the preinstalled SDKs.
+      - name: free disk
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+      # No layer cache: a release starts from the Dockerfiles alone.
+      - name: images
+        run: |
+          bash tests/scripts/docker-test.sh prepare
+          python3 tools/scripts/docker-local.py -f tools/docker/compose.dev.yml --profile base build linux-base
+          python3 tools/scripts/docker-local.py -f tools/docker/compose.dev.yml --profile deb build deb
+          python3 tools/scripts/docker-local.py -f tools/docker/compose.dev.yml -f tests/docker/compose.dev.yml --profile deb build deb-test
+      - name: package and test
+        run: make deb image
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-release-dependencies
+          path: build/android-dependencies
+      # Prebuilt release binary, pinned by checksum, as in security.yml.
+      - name: sbom
+        run: |
+          curl -fsSLo "$HOME/.cargo/bin/cargo-sbom" https://github.com/psastras/sbom-rs/releases/download/cargo-sbom-v0.10.0/cargo-sbom-x86_64-unknown-linux-gnu
+          echo "860a50d3e009c72fefc12506869cc11ea34d240c65da65cda2c491ed2aaa34f3  $HOME/.cargo/bin/cargo-sbom" | sha256sum -c
+          chmod +x "$HOME/.cargo/bin/cargo-sbom"
+          cargo sbom --cargo-package dyapp-bootstrap --output-format spdx_json_2_3 > build/dyappd.spdx.json
+          cargo sbom --project-directory clients/linux --cargo-package dyapp-linux --output-format spdx_json_2_3 > build/dyapp.spdx.json
+          cargo sbom --project-directory clients/windows --cargo-package dyapp-windows --output-format spdx_json_2_3 > build/dyapp-windows.spdx.json
+          cargo sbom --project-directory clients/macos --cargo-package dyapp-macos --output-format spdx_json_2_3 > build/dyapp-macos.spdx.json
+          cargo sbom --cargo-package dyapp-ffi --output-format spdx_json_2_3 > build/ios-core.spdx.json
+          cargo sbom --cargo-package dyapp-ffi --output-format spdx_json_2_3 > build/android-core.spdx.json
+          git diff --exit-code -- Cargo.lock clients/linux/Cargo.lock clients/windows/Cargo.lock clients/macos/Cargo.lock
+      - name: collect
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          mkdir -p build/release
+          cp build/deb/dyappd_*.deb build/deb/dyappd-*.tar.gz build/release/
+          test -f "build/deb/dyapp_${version}_amd64.deb"
+          test -f "build/deb/dyapp-${version}-x86_64-linux-gnu.tar.gz"
+          cp -f "build/deb/dyapp_${version}_amd64.deb" \
+            "build/deb/dyapp-${version}-x86_64-linux-gnu.tar.gz" build/release/
+          cp build/dyappd.spdx.json "build/release/dyappd-$version.spdx.json"
+          cp build/dyapp.spdx.json "build/release/dyapp-$version.spdx.json"
+          cp build/dyapp-windows.spdx.json "build/release/dyapp-$version-windows.spdx.json"
+          cp build/dyapp-macos.spdx.json "build/release/dyapp-$version-macos.spdx.json"
+          cp build/ios-core.spdx.json "build/release/dyapp-$version-ios.spdx.json"
+          jq -e --arg version "$version" --slurpfile gradle build/android-dependencies/release-dependencies.json '
+            def nonempty_string: type == "string" and length > 0;
+            def valid_inventory:
+              type == "array" and length > 0
+              and all(.[]; type == "object" and ([.group, .name, .version] | all(.[]; nonempty_string)))
+              and (length == (unique_by([.group, .name, .version]) | length));
+            if .spdxVersion != "SPDX-2.3" or ($gradle | length) != 1
+              or ($gradle[0] | valid_inventory | not)
+            then error("Invalid Android dependency inventory") else . end
+            | .name = "DYApp Android"
+            | .packages += [{
+                SPDXID: "SPDXRef-AndroidApp", name: "DYApp Android", versionInfo: $version,
+                downloadLocation: "NOASSERTION", filesAnalyzed: false
+              }]
+            | .relationships += [{spdxElementId: "SPDXRef-DOCUMENT", relationshipType: "DESCRIBES", relatedSpdxElement: "SPDXRef-AndroidApp"}]
+            | .relationships += [.packages[] | select(.name == "dyapp-ffi")
+                | {spdxElementId: "SPDXRef-AndroidApp", relationshipType: "DEPENDS_ON", relatedSpdxElement: .SPDXID}]
+            | reduce ($gradle[0] | to_entries[]) as $item (.;
+                ("SPDXRef-Gradle-" + ($item.key | tostring)) as $id
+                | .packages += [{SPDXID: $id, name: ($item.value.group + ":" + $item.value.name),
+                    versionInfo: $item.value.version, downloadLocation: "NOASSERTION", filesAnalyzed: false}]
+                | .relationships += [{spdxElementId: "SPDXRef-AndroidApp", relationshipType: "DEPENDS_ON", relatedSpdxElement: $id}])
+          ' build/android-core.spdx.json > "build/release/dyapp-$version-android.spdx.json"
+          check_sbom() {
+            jq -e --arg package "$1" '
+              .spdxVersion == "SPDX-2.3" and any(.packages[]; .name == $package)
+            ' "$2" > /dev/null
+          }
+          check_sbom dyapp-bootstrap "build/release/dyappd-$version.spdx.json"
+          check_sbom dyapp-linux "build/release/dyapp-$version.spdx.json"
+          check_sbom dyapp-windows "build/release/dyapp-$version-windows.spdx.json"
+          check_sbom dyapp-macos "build/release/dyapp-$version-macos.spdx.json"
+          check_sbom dyapp-ffi "build/release/dyapp-$version-ios.spdx.json"
+          check_sbom 'DYApp Android' "build/release/dyapp-$version-android.spdx.json"
+          check_sbom dyapp-ffi "build/release/dyapp-$version-android.spdx.json"
+          (cd build/release && sha256sum -- * > SHA256SUMS)
+          mkdir -p build/linux-client-evidence
+          cp "build/release/dyapp_${version}_amd64.deb" \
+            "build/release/dyapp-${version}-x86_64-linux-gnu.tar.gz" build/linux-client-evidence/
+          (cd build/linux-client-evidence && export LC_ALL=C && sha256sum -- *.deb *.tar.gz > SHA256SUMS)
+          docker save dyappd:latest | gzip -n > build/dyappd-image.tar.gz
+      - name: stage rehearsal SBOM evidence
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          mkdir -p build/rehearsal-sboms
+          cp build/release/*.spdx.json build/rehearsal-sboms/
+          (cd build/rehearsal-sboms && export LC_ALL=C && sha256sum -- *.spdx.json > SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: release-rehearsal-sboms
+          path: build/rehearsal-sboms/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dyappd-release
+          path: |
+            build/release/
+            build/dyappd-image.tar.gz
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-client-release
+          path: build/linux-client-evidence/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: release-check-output
+          path: build/release-check-output/
+          if-no-files-found: ignore
+
+  rehearsal-sboms:
+    name: release - attest rehearsal SBOMs and client packages
+    if: github.event_name == 'workflow_dispatch'
+    needs: [build, windows, apple]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-rehearsal-sboms
+          path: build/rehearsal-sboms
+      - name: verify SBOM checksums
+        shell: bash
+        working-directory: build/rehearsal-sboms
+        run: |
+          export LC_ALL=C
+          sha256sum -- *.spdx.json | cmp SHA256SUMS -
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: linux-client-release
+          path: build/rehearsal-linux
+      - name: verify Linux package checksums
+        shell: bash
+        working-directory: build/rehearsal-linux
+        run: |
+          export LC_ALL=C
+          sha256sum -- *.deb *.tar.gz | cmp SHA256SUMS -
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-release-zip
+          path: build/rehearsal-windows
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-rehearsal-checksums
+          path: build/rehearsal-windows
+      - name: verify Windows package checksum
+        shell: bash
+        working-directory: build/rehearsal-windows
+        run: |
+          export LC_ALL=C
+          sha256sum -- *.zip | cmp <(sed 's/\r$//' SHA256SUMS) -
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apple-ios-unsigned
+          path: build/rehearsal-apple
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apple-macos-unsigned
+          path: build/rehearsal-apple
+      - name: record Apple package checksums
+        working-directory: build/rehearsal-apple
+        run: |
+          export LC_ALL=C
+          shopt -s nullglob
+          ios=(dyapp-*-arm64-ios-unsigned.ipa)
+          macos=(dyapp-*-universal-macos-unsigned.zip)
+          test "${#ios[@]}" -eq 1
+          test "${#macos[@]}" -eq 1
+          sha256sum -- "${ios[0]}" "${macos[0]}" > SHA256SUMS
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            build/rehearsal-sboms/*
+            build/rehearsal-linux/dyapp_*.deb
+            build/rehearsal-linux/dyapp-*-linux-gnu.tar.gz
+            build/rehearsal-windows/dyapp-*-x86_64-windows.zip
+            build/rehearsal-apple/dyapp-*-arm64-ios-unsigned.ipa
+            build/rehearsal-apple/dyapp-*-universal-macos-unsigned.zip
+            build/rehearsal-apple/SHA256SUMS
+      - name: verify rehearsal attestations
+        working-directory: build/rehearsal-sboms
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for artifact in *.spdx.json SHA256SUMS ../rehearsal-linux/{*.deb,*-linux-gnu.tar.gz} ../rehearsal-windows/*.zip ../rehearsal-apple/{*.ipa,*.zip,SHA256SUMS}; do
+            gh attestation verify "$artifact" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+              --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA" \
+              --deny-self-hosted-runners
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apple-rehearsal-checksums
+          path: build/rehearsal-apple/SHA256SUMS
+          if-no-files-found: error
+
+  linux-ubuntu:
+    name: release - linux Ubuntu 24.04
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: linux-client-release
+          path: build/linux-client-release
+      - name: Install runtime libraries for the Ubuntu smoke
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            libwebkit2gtk-4.1-0 libayatana-appindicator3-1 \
+            xvfb xauth dbus-x11 gnome-keyring python3 python3-gi \
+            gir1.2-atspi-2.0 at-spi2-core gir1.2-webkit2-4.1 xdotool
+      - name: Extract and launch the release tarball
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' clients/linux/Cargo.toml | head -n 1)
+          archive="build/linux-client-release/dyapp-${version}-x86_64-linux-gnu.tar.gz"
+          test -f "$archive"
+          mkdir -p "$RUNNER_TEMP/linux-client"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/linux-client"
+          binary="$RUNNER_TEMP/linux-client/dyapp-${version}-x86_64-linux-gnu/dyapp"
+          test -x "$binary"
+          python3 tools/scripts/run-check.py --log-dir build/release-check-output \
+            linux-ubuntu-smoke -- env DYAPP_SMOKE_FIXTURE=1 DYAPP_XVFB_DIAGNOSTICS=1 \
+            RUNNER_TEMP="$RUNNER_TEMP/linux-smoke" \
+            xvfb-run -a -s '-screen 0 1024x768x24' dbus-run-session -- \
+            bash tests/scripts/client-deb-test.sh --session "$binary"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: release-linux-ubuntu-check-output
+          path: build/release-check-output/
+          if-no-files-found: ignore
+
+  windows:
+    name: release - windows
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: '1.99.0'
+      - name: build and smoke portable ZIP
+        id: portable
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_EVENT_NAME -eq 'push') {
+            $version = (Select-String '^version = "(.*)"' clients/windows/Cargo.toml).Matches.Groups[1].Value
+            if ("v$version" -ne $env:GITHUB_REF_NAME) { throw 'Windows client version differs from tag' }
+          }
+          python tools/scripts/run-check.py --log-dir build/release-check-output rust-build -- cargo build --manifest-path clients/windows/Cargo.toml --release --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B tools/scripts/check-hardening.py build/release/dyapp-windows.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/scripts/package-windows-zip.py build/release/dyapp-windows.exe build/windows-zip
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Expand-Archive -Path build/windows-zip/*.zip -DestinationPath $env:RUNNER_TEMP/portable
+          $exe = Get-ChildItem $env:RUNNER_TEMP/portable/*/dyapp.exe
+          python tests/scripts/check-windows-icon.py $exe.FullName clients/windows/icons/icon.ico
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (@($exe).Count -ne 1) { throw 'Expected exactly one portable executable' }
+          "executable=$($exe.FullName)" >> $env:GITHUB_OUTPUT
+      - name: production UI smoke
+        uses: ./.github/actions/production-windows-smoke
+        timeout-minutes: 2
+        with:
+          executable: ${{ steps.portable.outputs.executable }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-release-zip
+          path: build/windows-zip/*.zip
+          if-no-files-found: error
+      - name: record the Windows rehearsal checksum
+        if: github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        run: |
+          $zip = @(Get-ChildItem build/windows-zip/*.zip)
+          if ($zip.Count -ne 1) { throw 'Expected exactly one portable ZIP' }
+          $digest = (Get-FileHash $zip[0].FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$digest  $($zip[0].Name)" | Set-Content -Encoding ascii build/windows-zip/SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: windows-rehearsal-checksums
+          path: build/windows-zip/SHA256SUMS
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: windows-release-check-output
+          path: build/release-check-output/
+          if-no-files-found: ignore
+
+  android:
+    name: release - android build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      DYAPP_BUILD_CACHE: gha
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: version
+        if: github.event_name == 'push'
+        run: |
+          version=$(sed -n 's/^ *versionName "\(.*\)"/\1/p' clients/android/app/build.gradle)
+          test "v$version" = "$GITHUB_REF_NAME"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: crazy-max/ghaction-github-runtime@04d248b84655b509d8c44dc1d6f990c879747487 # v4.0.0
+      - name: build unsigned APK
+        run: |
+          python3 tools/scripts/docker-local.py -f tests/docker/compose.ui.yml --profile release build android-release
+          mkdir -p build/android-release && chmod 777 build/android-release
+          docker run --rm --network none --user 1000:1000 \
+            -e DYAPP_CHECK_LOG_DIR=/reports/check-output \
+            -e SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)" \
+            -v "$PWD/build/android-release:/reports" \
+            dyapp:android-test bash /app/tools/scripts/build-android-release.sh /reports
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-release-dependencies
+          path: build/android-release/release-dependencies.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-release-unsigned
+          path: build/android-release/app-release-unsigned.apk
+          if-no-files-found: error
+
+  android-sign:
+    name: release - android sign
+    needs: android
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    environment: android-release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-release-unsigned
+          path: build/android-unsigned
+      - name: sign and verify APK
+        env:
+          ANDROID_RELEASE_KEYSTORE_B64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_B64 }}
+          ANDROID_RELEASE_PASSWORD: ${{ secrets.ANDROID_RELEASE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_RELEASE_KEYSTORE_B64"
+          test -n "$ANDROID_RELEASE_PASSWORD"
+          apksigner=$(find "${ANDROID_HOME:?}/build-tools" -mindepth 2 -maxdepth 2 -type f -name apksigner | sort -V | tail -n 1)
+          test -x "$apksigner"
+          umask 077
+          printf '%s' "$ANDROID_RELEASE_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/android-release.p12"
+          test -s "$RUNNER_TEMP/android-release.p12"
+          mkdir -p build/android-signed
+          apk="build/android-signed/dyapp-${GITHUB_REF_NAME#v}-android.apk"
+          "$apksigner" sign --ks "$RUNNER_TEMP/android-release.p12" \
+            --ks-key-alias dyapp --ks-pass env:ANDROID_RELEASE_PASSWORD \
+            --key-pass env:ANDROID_RELEASE_PASSWORD --out "$apk" \
+            build/android-unsigned/app-release-unsigned.apk
+          "$apksigner" verify --verbose --print-certs "$apk"
+          python3 -B tools/scripts/check-hardening.py --android-apk "$apk"
+          zipalign="${apksigner%/apksigner}/zipalign"
+          test -x "$zipalign"
+          "$zipalign" -c -P 16 4 "$apk"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-release-signed
+          path: build/android-signed/*.apk
+          if-no-files-found: error
+
+  android-install:
+    name: release - android install
+    needs: android-sign
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      DYAPP_ANDROID_RELEASE_INSTALL: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-release-signed
+          path: build/android-build/signed
+      - name: kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: install and launch signed APK
+        run: |
+          set -euo pipefail
+          DYAPP_KVM_GID=$(stat -c %g /dev/kvm)
+          export DYAPP_KVM_GID
+          compose=(python3 tools/scripts/docker-local.py -f tests/docker/compose.ui.yml
+            -f tests/docker/compose.kvm.yml --profile all)
+          "${compose[@]}" build android-build
+          "${compose[@]}" up --no-build --pull never --wait --wait-timeout 600 android-emulator
+          version=${GITHUB_REF_NAME#v}
+          "${compose[@]}" exec -T android-emulator bash /app/tests/scripts/android-signed-install.sh \
+            "/app/build/signed/dyapp-${version}-android.apk" "$version"
+
+  apple:
+    name: release - ${{ matrix.platform }}
+    runs-on: macos-15
+    # No build cache, unlike release-sizes: a release starts from the source alone.
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: ios
+            core: ios-device
+            targets: aarch64-apple-ios
+            suffix: arm64-ios-unsigned.ipa
+          - platform: macos
+            core: macos
+            targets: aarch64-apple-darwin,x86_64-apple-darwin
+            suffix: universal-macos-unsigned.zip
+    env:
+      PLATFORM: ${{ matrix.platform }}
+      SUFFIX: ${{ matrix.suffix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: version
+        if: github.event_name == 'push'
+        run: |
+          if [[ $PLATFORM == macos ]]; then
+            version=$(python3 tools/scripts/build-macos-client.py --print-version)
+          else
+            version=$(sed -n 's/^ *MARKETING_VERSION: "\(.*\)"/\1/p' clients/ios/project.yml)
+          fi
+          test "v$version" = "$GITHUB_REF_NAME"
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: '1.99.0'
+          targets: ${{ matrix.targets }}
+      - name: release core
+        if: matrix.platform == 'ios'
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/release-ios"
+          bash tools/scripts/build-apple-core.sh "${{ matrix.core }}" release 2>&1 | tee "$RUNNER_TEMP/release-ios/core-build.log"
+      - name: prepare xcode
+        if: matrix.platform == 'ios'
+        run: |
+          curl -fL --retry 3 --retry-all-errors --retry-max-time 60 https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip -o "$RUNNER_TEMP/xcodegen.zip"
+          echo "4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen"
+          "$RUNNER_TEMP/xcodegen/xcodegen/bin/xcodegen" generate --spec "clients/$PLATFORM/project.yml" --project "clients/$PLATFORM"
+      - name: build and check package
+        run: python3 -B tools/scripts/apple-release-in-ci.py "$PLATFORM"
+      - name: name package
+        run: |
+          if [[ $PLATFORM == macos ]]; then
+            version=$(python3 tools/scripts/build-macos-client.py --print-version)
+          else
+            version=$(sed -n 's/^ *MARKETING_VERSION: "\(.*\)"/\1/p' clients/ios/project.yml)
+          fi
+          mv -f "$RUNNER_TEMP/release-$PLATFORM"/DYApp-unsigned.* "$RUNNER_TEMP/release-$PLATFORM/dyapp-$version-$SUFFIX"
+      - name: evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-evidence-${{ matrix.platform }}
+          path: |
+            ${{ runner.temp }}/release-${{ matrix.platform }}/*.json
+            ${{ runner.temp }}/release-${{ matrix.platform }}/*.txt
+            ${{ runner.temp }}/release-${{ matrix.platform }}/*.log
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apple-${{ matrix.platform }}-unsigned
+          path: ${{ runner.temp }}/release-${{ matrix.platform }}/dyapp-*-${{ matrix.suffix }}
+          if-no-files-found: error
+
+  readiness:
+    name: release - checklist
+    needs: [build, linux-ubuntu, windows, android-install, apple]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: release preflight
+        run: python3 -B tools/scripts/release-checklist.py preflight "$GITHUB_REF_NAME"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-preflight
+          path: build/release-preflight.*
+          if-no-files-found: error
+
+  publish:
+    name: release - publish
+    needs: readiness
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: release
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+      attestations: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/dyappd
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dyappd-release
+          path: build
+      - name: verify checksums
+        run: cd build/release && sha256sum -c SHA256SUMS
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-release-zip
+          path: build/release
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-release-signed
+          path: build/release
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apple-ios-unsigned
+          path: build/release
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apple-macos-unsigned
+          path: build/release
+      - name: include client packages in checksums
+        run: |
+          test -f "build/release/dyapp-${GITHUB_REF_NAME#v}-x86_64-windows.zip"
+          test -f "build/release/dyapp-${GITHUB_REF_NAME#v}-android.apk"
+          test -f "build/release/dyapp-${GITHUB_REF_NAME#v}-arm64-ios-unsigned.ipa"
+          test -f "build/release/dyapp-${GITHUB_REF_NAME#v}-universal-macos-unsigned.zip"
+          (cd build/release && sha256sum -- dyapp* > SHA256SUMS)
+      - name: push image
+        id: image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          gunzip -c build/dyappd-image.tar.gz | docker load
+          docker tag dyappd:latest "$IMAGE:$version"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$version"
+          digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$version")
+          echo "digest=${digest#*@}" >> "$GITHUB_OUTPUT"
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: build/release/*
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.image.outputs.digest }}
+          push-to-registry: true
+      - name: verify every attestation before publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_IMAGE: $IMAGE@${{ steps.image.outputs.digest }}
+        run: python3 -B tools/scripts/release-checklist.py attest "$GITHUB_REF_NAME" build/release "$RELEASE_IMAGE"
+      - name: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" build/release/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --notes "dyappd, Linux and Windows desktop clients, Android APK, and unsigned macOS ZIP and iOS IPA $GITHUB_REF_NAME. The macOS bundle is ad-hoc signed; the iOS IPA is unsigned. Neither is notarized. See the macOS and iOS manuals. Verify each file with gh attestation verify <file> --repo $GITHUB_REPOSITORY; the image is $IMAGE:${GITHUB_REF_NAME#v}."
+      - name: configure Android package verification tools
+        run: |
+          sdk="${ANDROID_HOME:?}"
+          analyzer="$sdk/cmdline-tools/latest/bin/apkanalyzer"
+          signer=$(find "$sdk/build-tools" -mindepth 2 -maxdepth 2 -type f -name apksigner | sort -V | tail -n 1)
+          test -x "$analyzer"
+          test -x "$signer"
+          printf '%s\n' "${analyzer%/apkanalyzer}" "${signer%/apksigner}" >> "$GITHUB_PATH"
+      - name: verify release and stage client update feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANDROID_RELEASE_CERT_SHA256: ${{ vars.ANDROID_RELEASE_CERT_SHA256 }}
+        run: |
+          mkdir -p build/update-feed
+          python3 -B tools/scripts/stage-update-feed.py "$GITHUB_REF_NAME" > build/update-feed/stable.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: stable-update-feed
+          path: build/update-feed/stable.json
+          if-no-files-found: error
+      - name: prepare Pages artifact
+        run: |
+          mkdir -p build/pages/updates/v1
+          cp build/update-feed/stable.json build/pages/updates/v1/stable.json
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: build/pages
+
+  pages:
+    name: release - Pages
+    needs: publish
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        id: deployment

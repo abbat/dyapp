@@ -1,0 +1,181 @@
+# Configuration for the pinned cargo-deny 0.20.2 gate (dev image and CI).
+[graph]
+all-features = true
+
+[advisories]
+db-urls = ["https://github.com/rustsec/advisory-db"]
+db-path = "/tmp/ai/advisory-dbs"
+yanked = "deny"
+ignore = [
+    # paste is unmaintained (no fix): a compile-time proc-macro pulled in by
+    # libp2p-quic/tcp -> if-watch -> netlink-packet-core. Drop when if-watch
+    # moves off it.
+    { id = "RUSTSEC-2024-0436", reason = "unmaintained proc-macro via if-watch, no upgrade; review by 2027-01-08 (issue #22)" },
+    # basic-toml is archived (no fix): parses askama templates at compile time for
+    # uniffi's binding generator. Drop when askama moves to `toml`.
+    { id = "RUSTSEC-2026-0374", reason = "unmaintained build-time parser via uniffi -> askama, no upgrade; review by 2027-01-08 (issue #22)" },
+    # Dalek 4.1.3 only selects the affected AVX-512 backend on nightly Rust.
+    # Supported builds use stable; OpenMLS and Noise still resolve Dalek 4.x.
+    { id = "RUSTSEC-2026-0620", reason = "curve25519-dalek 4.1.3 remains in the OpenMLS stack; its affected backend requires nightly, and release builds use stable; review by 2027-01-08 (issue #22)" },
+    # proc-macro-error 1 is unmaintained (no fix): a compile-time macro of Tauri's GTK 3 stack.
+    { id = "RUSTSEC-2024-0370", reason = "unmaintained compile-time macro via Tauri GTK 3, no upgrade; review by 2027-01-08 (issue #22)" },
+    # zbus 5's split crates are unmaintained and merged into zbus 6. Desktop locks retain them
+    # through Linux-only plugin edges; those edges are not compiled on macOS or Windows.
+    { id = "RUSTSEC-2026-0370", reason = "zvariant via Linux-only desktop plugin edges, not compiled on macOS or Windows; review by 2027-01-08 (issue #22)" },
+    { id = "RUSTSEC-2026-0371", reason = "zbus_names via Linux-only desktop plugin edges, not compiled on macOS or Windows; review by 2027-01-08 (issue #22)" },
+    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive via Linux-only desktop plugin edges, not compiled on macOS or Windows; review by 2027-01-08 (issue #22)" },
+    # tauri-utils keeps chrono only as an inactive optional serde_with edge in desktop locks.
+    # No desktop target activates it; drop when the upstream dependency graph removes the edge.
+    { id = "RUSTSEC-2026-0543", reason = "inactive optional chrono via tauri-utils -> serde_with, absent from every desktop cargo tree --target all; review by 2027-01-08 (issue #22)" },
+]
+
+[licenses]
+confidence-threshold = 0.8
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "MIT",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    # Approved after checking packaged licenses: foldhash, ICU4X/unicode-ident,
+    # webpki-root-certs, and noise-protocol (manifest plus README).
+    "Zlib",
+    "Unicode-3.0",
+    "CDLA-Permissive-2.0",
+    "Unlicense",
+    "MPL-2.0",
+    # OSI-approved Boost license of clipboard-win and error-code via arboard.
+    "BSL-1.0",
+    # libfuzzer-sys combines MIT/Apache-2.0 with the University of Illinois/NCSA license.
+    "NCSA",
+]
+exceptions = [
+    { allow = ["Apache-2.0"], crate = "rustls" },
+]
+
+[bans]
+multiple-versions = "deny"
+highlight = "all"
+deny = ["openssl", "openssl-sys"]
+# Older copies kept by dependencies, not by our own choice. A new duplicate fails; drop an
+# entry when its last user upgrades (cargo-deny warns about an unmatched skip).
+skip = [
+    # Older RustCrypto retained by WebRTC and OpenMLS alongside snow's newer stack.
+    { crate = "aes@0.8.4", reason = "older AES for WebRTC and OpenMLS" },
+    { crate = "aes-gcm@0.10.3", reason = "older AES-GCM for WebRTC and OpenMLS" },
+    { crate = "blake2@0.10.6", reason = "older BLAKE2 for storage and identity dependencies" },
+    { crate = "ctr@0.9.2", reason = "older CTR for AES-GCM 0.10" },
+    { crate = "ghash@0.5.1", reason = "older GHASH for AES-GCM 0.10" },
+    { crate = "polyval@0.6.2", reason = "older POLYVAL for GHASH 0.5" },
+    { crate = "aead@0.5.2", reason = "snow and webrtc stay on RustCrypto 0.10" },
+    { crate = "block-buffer@0.10.4", reason = "snow and webrtc stay on RustCrypto 0.10" },
+    { crate = "chacha20@0.9.1", reason = "snow and webrtc stay on RustCrypto 0.10" },
+    { crate = "chacha20poly1305@0.10.1", reason = "snow and webrtc stay on RustCrypto 0.10" },
+    { crate = "cipher@0.4.4", reason = "snow and webrtc stay on RustCrypto 0.10" },
+    { crate = "cpufeatures@0.2.17", reason = "snow and webrtc stay on RustCrypto 0.10" },
+    { crate = "crypto-common@0.1.7", reason = "snow and webrtc stay on RustCrypto 0.10" },
+    { crate = "curve25519-dalek@4.1.3", reason = "snow and webrtc stay on RustCrypto 0.10" },
+    { crate = "digest@0.10.7", reason = "snow and webrtc stay on RustCrypto 0.10" },
+    { crate = "fiat-crypto@0.2.9", reason = "snow and webrtc stay on RustCrypto 0.10" },
+    { crate = "hmac@0.12.1", reason = "snow and webrtc stay on RustCrypto 0.10" },
+    { crate = "inout@0.1.4", reason = "snow and webrtc stay on RustCrypto 0.10" },
+    { crate = "poly1305@0.8.0", reason = "snow and webrtc stay on RustCrypto 0.10" },
+    { crate = "sha2@0.10.9", reason = "snow and webrtc stay on RustCrypto 0.10" },
+    { crate = "universal-hash@0.5.1", reason = "snow and webrtc stay on RustCrypto 0.10" },
+    { crate = "rand_core@0.6.4", reason = "snow and webrtc stay on RustCrypto 0.10" },
+    # rand 0.9 / getrandom 0.2-0.3: ring, governor, proptest, libp2p-noise.
+    { crate = "getrandom@0.2.17", reason = "ring and ahash use getrandom 0.2" },
+    { crate = "getrandom@0.3.4", reason = "governor, libp2p-noise and snow use getrandom 0.3" },
+    { crate = "r-efi@5.3.0", reason = "getrandom 0.3" },
+    { crate = "rand@0.9.5", reason = "governor and proptest use rand 0.9" },
+    { crate = "rand_core@0.9.5", reason = "governor and proptest use rand 0.9" },
+    # X.509 and DTLS: webrtc on x509-parser 0.16, libp2p-tls on rcgen 0.13.
+    { crate = "asn1-rs@0.6.2", reason = "webrtc uses x509-parser 0.16" },
+    { crate = "asn1-rs-derive@0.5.1", reason = "webrtc uses x509-parser 0.16" },
+    { crate = "der-parser@9.0.0", reason = "webrtc uses x509-parser 0.16" },
+    { crate = "oid-registry@0.7.1", reason = "webrtc uses x509-parser 0.16" },
+    { crate = "x509-parser@0.16.0", reason = "webrtc uses x509-parser 0.16" },
+    { crate = "thiserror@1.0.69", reason = "x509-parser 0.16 and rtnetlink use thiserror 1" },
+    { crate = "thiserror-impl@1.0.69", reason = "x509-parser 0.16 and rtnetlink use thiserror 1" },
+    { crate = "synstructure@0.13.2", reason = "asn1-rs-derive uses synstructure 0.13" },
+    { crate = "syn@2.0.119", reason = "asn1-rs-derive, curve25519-dalek-derive and jni-macros use syn 2" },
+    { crate = "rcgen@0.13.2", reason = "libp2p-tls uses rcgen 0.13" },
+    { crate = "pem@3.0.6", reason = "rcgen 0.13 and webrtc use pem 3" },
+    { crate = "yasna@0.5.2", reason = "rcgen 0.13 uses yasna 0.5" },
+    # Older signature and encoding crates retained alongside the current RustCrypto stack.
+    { crate = "ed25519-dalek@2.2.0", reason = "openmls_rust_crypto and openmls_basic_credential use ed25519-dalek 2" },
+    { crate = "ed25519@2.2.3", reason = "ed25519-dalek 2 (openmls)" },
+    { crate = "signature@2.2.0", reason = "ed25519 2 (openmls) and ecdsa 0.16" },
+    { crate = "pkcs8@0.10.2", reason = "ed25519 2 (openmls) and elliptic-curve 0.13" },
+    { crate = "spki@0.7.3", reason = "pkcs8 0.10 and ecdsa 0.16" },
+    { crate = "der@0.7.10", reason = "pkcs8 0.10, sec1 0.7 and ecdsa 0.16" },
+    { crate = "const-oid@0.9.6", reason = "der 0.7 and digest 0.10" },
+    { crate = "hkdf@0.12.4", reason = "elliptic-curve 0.13 (openmls_rust_crypto p256)" },
+    { crate = "rand_chacha@0.3.1", reason = "openmls_rust_crypto uses rand_chacha 0.3" },
+    { crate = "rand_chacha@0.9.0", reason = "rand 0.9 (governor and proptest)" },
+    # Single stragglers.
+    { crate = "base64@0.22.1", reason = "attohttpc and rtc-stun use base64 0.22" },
+    { crate = "bitflags@1.3.2", reason = "webrtc rtc-shared uses bitflags 1" },
+    { crate = "nix@0.30.1", reason = "rtnetlink uses nix 0.30" },
+    { crate = "quinn-udp@0.5.16", reason = "quinn and webrtc pin different quinn-udp" },
+    { crate = "foldhash@0.1.5", reason = "hashbrown 0.15 (petgraph) uses foldhash 0.1" },
+    { crate = "hashbrown@0.12.3", reason = "lru 0.7" },
+    { crate = "hashbrown@0.14.5", reason = "dashmap 6" },
+    { crate = "hashbrown@0.15.5", reason = "petgraph 0.8" },
+    { crate = "hashbrown@0.16.1", reason = "governor and rsqlite-vfs" },
+    { crate = "windows-sys@0.52.0", reason = "ring and memory-stats use windows-sys 0.52" },
+    # The independent desktop locks combine Tauri 2's pinned UI stack with the workspace's newer
+    # networking and image generations. Keep every accepted version tied to its incoming edge.
+    { crate = "base64@0.21.7", reason = "swift-rs 1 in Tauri 2 uses base64 0.21" },
+    { crate = "core-foundation@0.9.4", reason = "if-watch and system-configuration use core-foundation 0.9" },
+    { crate = "heck@0.4.1", reason = "glib-macros 0.18 uses heck 0.4" },
+    { crate = "indexmap@1.9.3", reason = "schemars 0.8 in tauri-build uses indexmap 1" },
+    { crate = "jni@0.21.1", reason = "Tauri's tao and wry use jni 0.21" },
+    { crate = "jni-sys@0.3.1", reason = "jni 0.21 uses jni-sys 0.3" },
+    { crate = "libloading@0.7.4", reason = "libappindicator-sys 0.9 uses libloading 0.7" },
+    { crate = "miniz_oxide@0.8.9", reason = "png 0.17 uses miniz_oxide 0.8" },
+    { crate = "nom@7.1.3", reason = "x509-parser 0.18 and bindgen's cexpr use nom 7" },
+    { crate = "png@0.17.16", reason = "ico 0.5 in tauri-codegen uses png 0.17" },
+    { crate = "proc-macro-crate@1.3.1", reason = "gtk3-macros 0.18 uses proc-macro-crate 1" },
+    { crate = "proc-macro-crate@2.0.2", reason = "glib-macros 0.18 uses proc-macro-crate 2" },
+    { crate = "quick-xml@0.41.0", reason = "wayland-scanner 0.31 uses quick-xml 0.41" },
+    { crate = "serde_spanned@0.6.9", reason = "toml 0.8 uses serde_spanned 0.6" },
+    { crate = "syn@1.0.109", reason = "libp2p multibase and Tauri's GTK macros use syn 1" },
+    { crate = "toml@0.8.2", reason = "system-deps 6 in GTK uses toml 0.8" },
+    { crate = "toml_datetime@0.6.3", reason = "proc-macro-crate 2 uses toml_datetime 0.6" },
+    { crate = "toml_edit@0.19.15", reason = "proc-macro-crate 1 uses toml_edit 0.19" },
+    { crate = "toml_edit@0.20.2", reason = "proc-macro-crate 2 uses toml_edit 0.20" },
+    { crate = "windows-sys@0.45.0", reason = "jni 0.21 uses windows-sys 0.45" },
+    { crate = "windows-targets@0.42.2", reason = "windows-sys 0.45 uses windows-targets 0.42" },
+    { crate = "windows_aarch64_gnullvm@0.42.2", reason = "windows-targets 0.42 uses the 0.42 architecture crates" },
+    { crate = "windows_aarch64_msvc@0.42.2", reason = "windows-targets 0.42 uses the 0.42 architecture crates" },
+    { crate = "windows_i686_gnu@0.42.2", reason = "windows-targets 0.42 uses the 0.42 architecture crates" },
+    { crate = "windows_i686_msvc@0.42.2", reason = "windows-targets 0.42 uses the 0.42 architecture crates" },
+    { crate = "windows_x86_64_gnu@0.42.2", reason = "windows-targets 0.42 uses the 0.42 architecture crates" },
+    { crate = "windows_x86_64_gnullvm@0.42.2", reason = "windows-targets 0.42 uses the 0.42 architecture crates" },
+    { crate = "windows_x86_64_msvc@0.42.2", reason = "windows-targets 0.42 uses the 0.42 architecture crates" },
+    { crate = "winnow@0.5.40", reason = "toml_edit 0.19 and 0.20 use winnow 0.5" },
+    # tauri-winrt-notification 0.7 keeps the windows 0.61 family beside the 0.62 generation.
+    { crate = "windows@0.61.3", reason = "tauri-winrt-notification 0.7 uses windows 0.61" },
+    { crate = "windows-collections@0.2.0", reason = "windows 0.61 uses windows-collections 0.2" },
+    { crate = "windows-core@0.61.2", reason = "windows 0.61 uses windows-core 0.61" },
+    { crate = "windows-future@0.2.1", reason = "windows 0.61 uses windows-future 0.2" },
+    { crate = "windows-link@0.1.3", reason = "windows 0.61 and windows-core 0.61 use windows-link 0.1" },
+    { crate = "windows-numerics@0.2.0", reason = "windows 0.61 uses windows-numerics 0.2" },
+    { crate = "windows-result@0.3.4", reason = "windows-core 0.61 uses windows-result 0.3" },
+    { crate = "windows-strings@0.4.2", reason = "windows-core 0.61 uses windows-strings 0.4" },
+    { crate = "windows-threading@0.1.0", reason = "windows-future 0.2 uses windows-threading 0.1" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+# Exact reviewed upstream JPEG fix; Cargo manifests pin its immutable revision.
+required-git-spec = "rev"
+allow-git = [
+    "https://github.com/etemesi254/zune-image",
+    # QR decoder fix used by the safety QR test fixtures.
+    "https://github.com/legoushka/quircs",
+]

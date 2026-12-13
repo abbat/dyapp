@@ -1,0 +1,54 @@
+{
+  "dyappd-prepared-x86_64-release": {
+    "bytes": 20087248,
+    "environment": "dyapp:dev-prepared; rustc 1.99.0; x86_64 Linux; release",
+    "revision": "13a45c7cf3db639afc4ba714ddfc37848df3dd3b"
+  },
+  "linux-prepared-x86_64-release": {
+    "bytes": 11137480,
+    "environment": "dyapp:linux-test; rustc 1.99.0; x86_64 Linux; release",
+    "revision": "c241f69fd0a93028efead153b1d85701bd2ff2d6"
+  },
+  "dyappd-ubuntu24-x86_64-release": {
+    "bytes": 23723419,
+    "environment": "ubuntu-24.04; rustc 1.99.0; x86_64; reproducible release runner",
+    "revision": "47c17300df5146e5b16673615efad2c64da83315",
+    "evidence": "https://github.com/abbat/dyapp/actions/runs/41191897049"
+  },
+  "linux-ubuntu24-x86_64-release": {
+    "bytes": 60733256,
+    "environment": "ubuntu-24.04; rustc 1.99.0; x86_64; reproducible release runner",
+    "revision": "f2945217d79a3f8bb1dfd1872cfc34b5a37845cf",
+    "evidence": "https://github.com/abbat/dyapp/actions/runs/45178420402"
+  },
+  "windows-2022-x86_64-release": {
+    "bytes": 40073728,
+    "environment": "windows-2022; rustc 1.99.0; x86_64; release; unsigned EXE",
+    "revision": "56deca3af4e14c6c570fbee5987c3d6d3b409a5e",
+    "evidence": "https://github.com/abbat/dyapp/actions/runs/44741192593"
+  },
+  "ios-macos15-arm64-release-unsigned-ipa": {
+    "bytes": 12414436,
+    "environment": "macOS 15.8.2 arm64; Rust 1.99.0; iOS device arm64 Release; unsigned IPA",
+    "revision": "afc286c34ba89f0da3c51c3d93fab8403e3e32e9",
+    "evidence": "https://github.com/abbat/dyapp/actions/runs/45138013897"
+  },
+  "android-apk-release-unsigned": {
+    "bytes": 75581915,
+    "environment": "dyapp:android-test; AGP 9.5.1; NDK 29.0.14206865; rustc 1.99.0; arm64-v8a+x86_64 release JNI; unsigned APK",
+    "revision": "432df82e7cc6ca0bae2bc527fa625108ff9a3d94",
+    "evidence": "https://github.com/abbat/dyapp/actions/runs/44888433545"
+  },
+  "android-aab-release-unsigned": {
+    "bytes": 32055659,
+    "environment": "dyapp:android-test; AGP 9.5.1; NDK 29.0.14206865; rustc 1.99.0; arm64-v8a+x86_64 release JNI; unsigned AAB",
+    "revision": "a575061fcd54962830d30e08ad2914850cf7e12f",
+    "evidence": "https://github.com/abbat/dyapp/actions/runs/45038154877"
+  },
+  "macos-macos15-universal-release-unsigned-zip": {
+    "bytes": 32936665,
+    "environment": "macOS 15.8.2 arm64; Rust 1.99.0; Tauri; universal arm64/x86_64 Release; unsigned ZIP",
+    "revision": "afc286c34ba89f0da3c51c3d93fab8403e3e32e9",
+    "evidence": "https://github.com/abbat/dyapp/actions/runs/45138013897"
+  }
+}

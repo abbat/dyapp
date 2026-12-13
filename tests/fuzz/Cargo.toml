@@ -1,0 +1,231 @@
+[package]
+name = "dyapp-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+description = "cargo-fuzz targets for the request handlers of a bootstrap node (practice B4)"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4.13"
+prost = "0.14"
+dyapp-bootstrap = { path = "../../rust/bootstrap" }
+dyapp-client = { path = "../../rust/client" }
+dyapp-ffi = { path = "../../rust/ffi" }
+dyapp-identity = { path = "../../rust/identity" }
+dyapp-messaging = { path = "../../rust/messaging" }
+dyapp-p2p-net = { path = "../../rust/p2p-net" }
+dyapp-profile = { path = "../../rust/profile" }
+dyapp-video = { path = "../../rust/video" }
+# The SDP and ICE parsers behind dyapp-video's webrtc; keep in step with rust/video.
+rtc = { version = "0.21", default-features = false }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+
+# Its own workspace: libFuzzer builds only under cargo-fuzz.
+[workspace]
+
+[profile.release]
+debug = 1
+debug-assertions = true
+overflow-checks = true
+
+[[bin]]
+name = "node"
+path = "fuzz_targets/node.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "profile"
+path = "fuzz_targets/profile.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mailbox"
+path = "fuzz_targets/mailbox.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "keypackage"
+path = "fuzz_targets/keypackage.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "client_replies"
+path = "fuzz_targets/client_replies.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "deny_reply"
+path = "fuzz_targets/deny_reply.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "media_reply"
+path = "fuzz_targets/media_reply.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "media"
+path = "fuzz_targets/media.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "search"
+path = "fuzz_targets/search.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "inventory"
+path = "fuzz_targets/inventory.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "digest"
+path = "fuzz_targets/digest.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "gossip"
+path = "fuzz_targets/gossip.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mls"
+path = "fuzz_targets/mls.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "chat_body"
+path = "fuzz_targets/chat_body.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "profile_link"
+path = "fuzz_targets/profile_link.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "safety_qr"
+path = "fuzz_targets/safety_qr.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sframe"
+path = "fuzz_targets/sframe.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sdp"
+path = "fuzz_targets/sdp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "preview"
+path = "fuzz_targets/preview.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "photo_prepare"
+path = "fuzz_targets/photo_prepare.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "strip"
+path = "fuzz_targets/strip.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sticker_webp"
+path = "fuzz_targets/sticker_webp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sticker_tar"
+path = "fuzz_targets/sticker_tar.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "replication"
+path = "fuzz_targets/replication.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "catch_up"
+path = "fuzz_targets/catch_up.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mailbox_replica"
+path = "fuzz_targets/mailbox_replica.rs"
+test = false
+doc = false
+bench = false
+
+# Upstream JPEG overflow correction; remove when a fixed crates.io release is available.
+[patch.crates-io]
+zune-jpeg = { git = "https://github.com/etemesi254/zune-image", rev = "fe5bf991dc51b5b8cc4f6b28a96a612a4ce57d65" }
+# Upstream PR 9 fixes QR geometry overflows and bounds the alignment search; remove after release.
+quircs = { git = "https://github.com/legoushka/quircs", rev = "a177ecd2f3ae72c8ce8c90191fd537c7b267f5c7" }
+
+# Keep image and the patched decoder on the same published core types.
+[patch."https://github.com/etemesi254/zune-image"]
+zune-core = { version = "=0.5.3" }

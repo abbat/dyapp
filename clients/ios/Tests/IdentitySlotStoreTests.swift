@@ -1,0 +1,434 @@
+@testable import DYApp
+import Foundation
+import XCTest
+
+func identitySlotTestRoot() throws -> URL {
+    let path = FileManager.default.temporaryDirectory
+        .appendingPathComponent("dyapp-slot-test-\(UUID().uuidString)", isDirectory: true)
+    try FileManager.default.createDirectory(at: path, withIntermediateDirectories: false)
+    return path
+}
+
+final class IdentitySlotStoreTests: XCTestCase {
+    func testNetworkDirectoryFollowsSelectedIdentityWithoutCreatingIt() throws {
+        let root = try identitySlotTestRoot()
+        let id = UUID()
+        let legacy = IdentityCandidate(location: .legacy, state: .ready)
+        let slot = IdentityCandidate(location: .slot(id), state: .ready)
+        XCTAssertEqual(RustBridge.networkDirectory(root: root, candidate: legacy), root)
+        let expected = root.appendingPathComponent("profiles", isDirectory: true)
+            .appendingPathComponent(id.uuidString.lowercased(), isDirectory: true)
+        XCTAssertEqual(RustBridge.networkDirectory(root: root, candidate: slot), expected)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: expected.path))
+    }
+
+    func testTwoSlotsReopenWithDistinctStablePeerIDs() throws {
+        let store = IdentitySlotStore(root: try identitySlotTestRoot())
+        let first = try store.create()
+        let second = try store.create()
+        XCTAssertNotEqual(first.slot.id, second.slot.id)
+        XCTAssertNotEqual(first.peerId, second.peerId)
+        XCTAssertEqual(try store.open(first.slot).peerId(), first.peerId)
+        XCTAssertEqual(try store.open(second.slot).peerId(), second.peerId)
+
+        let reopened = try store.slots()
+        XCTAssertEqual(reopened.count, 2)
+        XCTAssertTrue(reopened.allSatisfy { $0.state == .ready })
+        XCTAssertEqual(
+            try store.open(reopened[0]).peerId(),
+            reopened[0].id == first.slot.id ? first.peerId : second.peerId)
+    }
+
+    func testPendingAndMalformedSlotsCannotGenerateReplacementKeys() throws {
+        let path = try identitySlotTestRoot()
+        let id = UUID()
+        let slot = path.appendingPathComponent("profiles", isDirectory: true)
+            .appendingPathComponent(id.uuidString.lowercased(), isDirectory: true)
+        try FileManager.default.createDirectory(at: slot, withIntermediateDirectories: true)
+        try Data("pending\n".utf8).write(to: slot.appendingPathComponent("state"))
+        let store = IdentitySlotStore(root: path)
+        let pending = try XCTUnwrap(store.slots().first)
+        XCTAssertEqual(pending.state, .pending)
+        XCTAssertThrowsError(try store.open(pending))
+        XCTAssertFalse(try PlatformKeyStore.forSlot(id).containsWrappingKey())
+
+        try Data("unknown\n".utf8).write(to: slot.appendingPathComponent("state"))
+        let damaged = try XCTUnwrap(store.slots().first)
+        XCTAssertEqual(damaged.state, .damaged)
+        XCTAssertThrowsError(try store.open(damaged))
+        XCTAssertFalse(try PlatformKeyStore.forSlot(id).containsWrappingKey())
+    }
+
+    func testExistingKeychainAccountIsNeverReused() throws {
+        let path = try identitySlotTestRoot()
+        let keys = IdentityCollisionKeys(root: path, kind: .credential)
+        let created = try IdentitySlotStore(root: path, keys: keys).create()
+        let orphan = try XCTUnwrap(keys.collision.id)
+        defer { try? keys.erase(slotId: orphan) }
+        XCTAssertNotEqual(created.slot.id.uuidString.lowercased(), orphan)
+        let original = try XCTUnwrap(keys.collision.blob)
+        XCTAssertEqual(
+            try keys.openWrapped(slotId: orphan, wrapped: original)?.peerId(), keys.collision.peer)
+    }
+
+    func testLegacyRootIdentityReopensWithItsOriginalPeerID() throws {
+        let path = try identitySlotTestRoot()
+        let legacyStore = PlatformKeyStore.forSlot(UUID())
+        let original = try IdentityKey.generate()
+        try original.wrap(store: legacyStore).write(
+            to: path.appendingPathComponent("identity.key"), options: .atomic
+        )
+        let slots = IdentitySlotStore(root: path, legacyStore: legacyStore)
+        let ready = IdentityCandidate(location: .legacy, state: .ready)
+        XCTAssertEqual(try slots.resolve(), .ready(ready, original.peerId()))
+        XCTAssertEqual(try slots.select(.legacy).resolution, .ready(ready, original.peerId()))
+        let reopened = IdentitySlotStore(root: path, legacyStore: legacyStore)
+        XCTAssertEqual(try reopened.resolve(), .ready(ready, original.peerId()))
+        XCTAssertEqual(try reopened.open(.legacy).peerId(), original.peerId())
+    }
+
+    func testTwoSlotsCanBeSelectedAndReopened() throws {
+        let path = try identitySlotTestRoot()
+        let legacyStore = PlatformKeyStore.forSlot(UUID())
+        let slots = IdentitySlotStore(root: path, legacyStore: legacyStore)
+        let first = try slots.create()
+        let second = try slots.create()
+        XCTAssertEqual(try slots.resolve(), second.update.resolution, "Core create already selects")
+        try Data("none\n".utf8).write(
+            to: path.appendingPathComponent("active-profile"), options: .atomic)
+        guard case .picker(let choices) = try slots.resolve() else {
+            return XCTFail("two unselected slots should show a picker")
+        }
+        XCTAssertEqual(choices.count, 2)
+        XCTAssertEqual(try slots.select(.slot(first.slot.id)).resolution, first.update.resolution)
+        XCTAssertEqual(
+            try slots.resolve(),
+            .ready(IdentityCandidate(location: .slot(first.slot.id), state: .ready), first.peerId)
+        )
+        XCTAssertEqual(try slots.select(.slot(second.slot.id)).resolution, second.update.resolution)
+        let reopened = IdentitySlotStore(root: path, legacyStore: legacyStore)
+        XCTAssertEqual(
+            try reopened.resolve(),
+            .ready(IdentityCandidate(location: .slot(second.slot.id), state: .ready), second.peerId)
+        )
+    }
+
+    func testInvalidPointerFallsBackWithoutChangingAKey() throws {
+        let path = try identitySlotTestRoot()
+        let slots = IdentitySlotStore(root: path, legacyStore: PlatformKeyStore.forSlot(UUID()))
+        let first = try slots.create()
+        let pointer = path.appendingPathComponent("active-profile")
+        try Data("../escape\n".utf8).write(to: pointer)
+        XCTAssertEqual(
+            try slots.resolve(),
+            .ready(IdentityCandidate(location: .slot(first.slot.id), state: .ready), first.peerId)
+        )
+        XCTAssertEqual(try Data(contentsOf: pointer), Data("../escape\n".utf8))
+        let second = try slots.create()
+        try Data("../escape\n".utf8).write(to: pointer, options: .atomic)
+        guard case .picker(let choices) = try slots.resolve() else {
+            return XCTFail("invalid pointer with two slots should show a picker")
+        }
+        XCTAssertEqual(choices.count, 2)
+        XCTAssertEqual(try Data(contentsOf: pointer), Data("../escape\n".utf8))
+        XCTAssertEqual(try slots.open(.slot(second.slot.id)).peerId(), second.peerId)
+    }
+
+    func testExplicitNoSelectionDoesNotAutoOpenSoleSurvivor() throws {
+        let path = try identitySlotTestRoot()
+        let legacyStore = PlatformKeyStore.forSlot(UUID())
+        let store = IdentitySlotStore(root: path, legacyStore: legacyStore)
+        let only = try store.create()
+        try store.select(.slot(only.slot.id))
+        let pointer = path.appendingPathComponent("active-profile")
+        try Data("none\n".utf8).write(to: pointer, options: .atomic)
+        let reopened = IdentitySlotStore(root: path, legacyStore: legacyStore)
+        XCTAssertEqual(
+            try reopened.resolve(),
+            .picker([
+                IdentityCandidate(location: .slot(only.slot.id), state: .ready)
+            ]))
+        XCTAssertEqual(try reopened.open(.slot(only.slot.id)).peerId(), only.peerId)
+        XCTAssertEqual(try Data(contentsOf: pointer), Data("none\n".utf8))
+        XCTAssertEqual(try reopened.select(.slot(only.slot.id)).resolution, only.update.resolution)
+        XCTAssertEqual(
+            try reopened.resolve(),
+            .ready(IdentityCandidate(location: .slot(only.slot.id), state: .ready), only.peerId))
+    }
+
+    func testExplicitNoSelectionKeepsMissingLegacyKeyVisible() throws {
+        let path = try identitySlotTestRoot()
+        let legacyStore = PlatformKeyStore.forSlot(UUID())
+        let store = IdentitySlotStore(root: path, legacyStore: legacyStore)
+        try Data("none\n".utf8).write(to: path.appendingPathComponent("active-profile"))
+        XCTAssertEqual(try store.resolve(), .setup)
+        _ = try IdentityKey.generate().wrap(store: legacyStore)
+        XCTAssertEqual(try store.resolve(), .recovery(.legacy, .missing))
+    }
+
+    func testDeletingTombstoneRemainsVisibleWithoutDirectory() throws {
+        let path = try identitySlotTestRoot()
+        let profiles = path.appendingPathComponent("profiles")
+        try FileManager.default.createDirectory(at: profiles, withIntermediateDirectories: true)
+        let id = UUID()
+        let marker = profiles.appendingPathComponent("\(id.uuidString.lowercased()).deleting")
+        try Data("deleting\n".utf8).write(to: marker)
+        let store = IdentitySlotStore(root: path, legacyStore: PlatformKeyStore.forSlot(UUID()))
+        let candidate = IdentityCandidate(location: .slot(id), state: .deleting)
+        XCTAssertEqual(try store.candidates(), [candidate])
+        XCTAssertEqual(try store.resolve(), .recovery(.slot(id), .deleting))
+
+        let folder = profiles.appendingPathComponent(id.uuidString.lowercased())
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+        try Data("pending\n".utf8).write(to: folder.appendingPathComponent("state"))
+        XCTAssertEqual(try store.candidates(), [candidate])
+        try Data("wrong\n".utf8).write(to: marker, options: .atomic)
+        XCTAssertEqual(
+            try store.candidates(), [IdentityCandidate(location: .slot(id), state: .pending)])
+
+        let otherID = UUID()
+        let link = profiles.appendingPathComponent("\(otherID.uuidString.lowercased()).deleting")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: marker)
+        try Data("deleting\n".utf8).write(to: marker, options: .atomic)
+        XCTAssertEqual(try store.candidates(), [candidate])
+    }
+
+    func testConfirmedRemovalKeepsOtherSlotAndLeavesNoSelection() throws {
+        let path = try identitySlotTestRoot()
+        let store = IdentitySlotStore(root: path, legacyStore: PlatformKeyStore.forSlot(UUID()))
+        let first = try store.create()
+        let survivor = try store.create()
+        let survivorFolder = path.appendingPathComponent("profiles")
+            .appendingPathComponent(survivor.slot.id.uuidString.lowercased())
+        let survivorKey = survivorFolder.appendingPathComponent("identity.key")
+        let keyBytes = try Data(contentsOf: survivorKey)
+        let draft = survivorFolder.appendingPathComponent("network-draft")
+        try Data("survivor draft".utf8).write(to: draft)
+        let firstFolder = path.appendingPathComponent("profiles").appendingPathComponent(
+            first.slot.id.uuidString.lowercased())
+        for name in [
+            "client.db", "client.db-wal", "client.db-shm", "client.db-journal", "device.key",
+            "chat-state.key",
+        ] {
+            try Data("used".utf8).write(to: firstFolder.appendingPathComponent(name))
+        }
+        try store.select(.slot(first.slot.id))
+        XCTAssertThrowsError(try store.remove(first.slot.id, confirming: survivor.peerId))
+        XCTAssertEqual(try store.open(first.slot).peerId(), first.peerId)
+        XCTAssertEqual(
+            try store.resolve(),
+            .ready(
+                IdentityCandidate(location: .slot(first.slot.id), state: .ready), first.peerId
+            ))
+
+        try store.remove(first.slot.id, confirming: first.peerId)
+        XCTAssertFalse(try PlatformKeyStore.forSlot(first.slot.id).containsWrappingKey())
+        XCTAssertFalse(
+            FileManager.default.fileExists(
+                atPath: path.appendingPathComponent("profiles")
+                    .appendingPathComponent(first.slot.id.uuidString.lowercased()).path))
+        XCTAssertEqual(
+            try store.resolve(),
+            .picker([
+                IdentityCandidate(location: .slot(survivor.slot.id), state: .ready)
+            ]))
+        XCTAssertEqual(try store.open(survivor.slot).peerId(), survivor.peerId)
+        XCTAssertEqual(try Data(contentsOf: survivorKey), keyBytes)
+        XCTAssertEqual(try Data(contentsOf: draft), Data("survivor draft".utf8))
+    }
+
+    func testRemovalRefusesDamagedSlotAndPreservesLegacyAccount() throws {
+        let path = try identitySlotTestRoot()
+        let legacyStore = PlatformKeyStore.forSlot(UUID())
+        let legacy = try IdentityKey.generate()
+        let legacyFile = path.appendingPathComponent("identity.key")
+        try legacy.wrap(store: legacyStore).write(to: legacyFile, options: .atomic)
+        let original = try Data(contentsOf: legacyFile)
+        let store = IdentitySlotStore(root: path, legacyStore: legacyStore)
+        let slot = try store.create()
+        let state = path.appendingPathComponent("profiles")
+            .appendingPathComponent(slot.slot.id.uuidString.lowercased())
+            .appendingPathComponent("state")
+        try Data("invalid\n".utf8).write(to: state, options: .atomic)
+        XCTAssertThrowsError(try store.remove(slot.slot.id, confirming: slot.peerId))
+        XCTAssertTrue(try PlatformKeyStore.forSlot(slot.slot.id).containsWrappingKey())
+        XCTAssertEqual(try Data(contentsOf: legacyFile), original)
+        XCTAssertEqual(try store.open(.legacy).peerId(), legacy.peerId())
+    }
+
+    func testRemovalRefusesUnknownContentBeforeErasingKey() throws {
+        let path = try identitySlotTestRoot()
+        let store = IdentitySlotStore(root: path)
+        let slot = try store.create()
+        let folder = path.appendingPathComponent("profiles")
+            .appendingPathComponent(slot.slot.id.uuidString.lowercased())
+        try Data("keep".utf8).write(to: folder.appendingPathComponent("unknown"))
+        XCTAssertThrowsError(try store.remove(slot.slot.id, confirming: slot.peerId))
+        XCTAssertEqual(try store.open(slot.slot).peerId(), slot.peerId)
+        XCTAssertFalse(
+            FileManager.default.fileExists(
+                atPath: path.appendingPathComponent("profiles")
+                    .appendingPathComponent("\(slot.slot.id.uuidString.lowercased()).deleting").path
+            ))
+    }
+
+    func testRemovalResumesAfterKeychainEraseAndMissingDirectory() throws {
+        let path = try identitySlotTestRoot()
+        let store = IdentitySlotStore(root: path, legacyStore: PlatformKeyStore.forSlot(UUID()))
+        let slot = try store.create()
+        let profiles = path.appendingPathComponent("profiles")
+        let tombstone = profiles.appendingPathComponent(
+            "\(slot.slot.id.uuidString.lowercased()).deleting")
+        try Data("deleting\n".utf8).write(to: tombstone)
+        try PlatformKeyStore.eraseWrappingKey(forSlot: slot.slot.id)
+        let folder = profiles.appendingPathComponent(slot.slot.id.uuidString.lowercased())
+        try FileManager.default.removeItem(at: folder)
+        try store.remove(slot.slot.id, confirming: slot.peerId)
+        XCTAssertEqual(try store.candidates(), [])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: tombstone.path))
+    }
+
+    func testRemovalFromPickerDoesNotAutoSelectSoleSurvivor() throws {
+        let path = try identitySlotTestRoot()
+        let store = IdentitySlotStore(
+            root: path, legacyStore: PlatformKeyStore.forSlot(UUID()))
+        let removed = try store.create()
+        let survivor = try store.create()
+        try Data("none\n".utf8).write(
+            to: path.appendingPathComponent("active-profile"), options: .atomic)
+        try store.remove(removed.slot.id, confirming: removed.peerId)
+        XCTAssertEqual(
+            try store.resolve(),
+            .picker([
+                IdentityCandidate(location: .slot(survivor.slot.id), state: .ready)
+            ]))
+    }
+}
+
+extension IdentitySlotStoreTests {
+    @objc
+    func testFailedKeychainEraseLeavesVisibleTombstoneAndRequiresSamePeerIDOnRetry() throws {
+        let path = try identitySlotTestRoot()
+        let control = IdentityEraseControl()
+        let store = IdentitySlotStore(root: path, legacyStore: PlatformKeyStore.forSlot(UUID())) {
+            try control.erase($0)
+        }
+        let removed = try store.create()
+        let survivor = try store.create()
+        try store.select(.slot(removed.slot.id))
+
+        XCTAssertThrowsError(try store.remove(removed.slot.id, confirming: removed.peerId))
+        let deleting = IdentityCandidate(location: .slot(removed.slot.id), state: .deleting)
+        XCTAssertTrue(try store.candidates().contains(deleting))
+        XCTAssertEqual(
+            try store.resolve(),
+            .picker(
+                [
+                    deleting, IdentityCandidate(location: .slot(survivor.slot.id), state: .ready),
+                ].sorted { $0.location.marker < $1.location.marker }))
+        XCTAssertTrue(try PlatformKeyStore.forSlot(removed.slot.id).containsWrappingKey())
+        XCTAssertThrowsError(try store.remove(removed.slot.id, confirming: survivor.peerId))
+        XCTAssertTrue(try PlatformKeyStore.forSlot(removed.slot.id).containsWrappingKey())
+
+        control.permit()
+        try store.remove(removed.slot.id, confirming: removed.peerId)
+        XCTAssertEqual(
+            try store.candidates(),
+            [
+                IdentityCandidate(location: .slot(survivor.slot.id), state: .ready)
+            ])
+        XCTAssertEqual(try store.open(survivor.slot).peerId(), survivor.peerId)
+    }
+
+    @objc
+    func testRemovalResumesAfterPartialFileCleanup() throws {
+        let path = try identitySlotTestRoot()
+        let store = IdentitySlotStore(root: path, legacyStore: PlatformKeyStore.forSlot(UUID()))
+        let slot = try store.create()
+        let profiles = path.appendingPathComponent("profiles")
+        let folder = profiles.appendingPathComponent(slot.slot.id.uuidString.lowercased())
+        let tombstone = profiles.appendingPathComponent(
+            "\(slot.slot.id.uuidString.lowercased()).deleting")
+        try Data("deleting\n".utf8).write(to: tombstone)
+        try PlatformKeyStore.eraseWrappingKey(forSlot: slot.slot.id)
+        try FileManager.default.removeItem(at: folder.appendingPathComponent("identity.key"))
+        XCTAssertEqual(
+            try store.candidates(),
+            [
+                IdentityCandidate(location: .slot(slot.slot.id), state: .deleting)
+            ])
+        try store.remove(slot.slot.id, confirming: slot.peerId)
+        XCTAssertEqual(try store.candidates(), [])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: tombstone.path))
+    }
+
+    @objc
+    func testRemovalVerifiesKeychainItemIsGoneBeforeFileCleanup() throws {
+        let path = try identitySlotTestRoot()
+        let skipErase: @Sendable (UUID) throws -> Void = { _ in }
+        let store = IdentitySlotStore(root: path, eraseWrappingKey: skipErase)
+        let slot = try store.create()
+        let wrappedFile = path.appendingPathComponent("profiles")
+            .appendingPathComponent(slot.slot.id.uuidString.lowercased()).appendingPathComponent(
+                "identity.key")
+        let originalWrapped = try Data(contentsOf: wrappedFile)
+        XCTAssertThrowsError(try store.remove(slot.slot.id, confirming: slot.peerId)) { error in
+            XCTAssertTrue(
+                error is CoreError, "The common registry must refuse the still-present credential")
+        }
+        XCTAssertEqual(try Data(contentsOf: wrappedFile), originalWrapped)
+        XCTAssertEqual(
+            try IdentityKey.unwrap(
+                store: PlatformKeyStore.forSlot(slot.slot.id), wrapped: originalWrapped
+            ).peerId(), slot.peerId)
+        XCTAssertTrue(try PlatformKeyStore.forSlot(slot.slot.id).containsWrappingKey())
+        XCTAssertEqual(
+            try store.candidates(),
+            [
+                IdentityCandidate(location: .slot(slot.slot.id), state: .deleting)
+            ])
+    }
+}
+
+extension IdentitySlotStoreTests {
+    @objc
+    func testSurvivorNetworkAndPeerIDReopenAfterOtherSlotRemoval() throws {
+        let path = try identitySlotTestRoot()
+        let legacyStore = PlatformKeyStore.forSlot(UUID())
+        let store = IdentitySlotStore(root: path, legacyStore: legacyStore)
+        let survivor = try store.create()
+        let removed = try store.create()
+        let survivorCandidate = IdentityCandidate(location: .slot(survivor.slot.id), state: .ready)
+        let removedCandidate = IdentityCandidate(location: .slot(removed.slot.id), state: .ready)
+        let survivorDir = RustBridge.networkDirectory(root: path, candidate: survivorCandidate)
+        let removedDir = RustBridge.networkDirectory(root: path, candidate: removedCandidate)
+        let survivorNetwork = NetworkSettings(seeds: ["survivor.example:33445"], name: "survivor")
+        let removedNetwork = NetworkSettings(seeds: ["removed.example:33445"], name: "removed")
+        try saveNetworkDraft(dir: survivorDir.path, draft: survivorNetwork)
+        try saveNetworkDraft(dir: removedDir.path, draft: removedNetwork)
+        for dir in [survivorDir, removedDir] {
+            try Data(contentsOf: dir.appendingPathComponent("network-draft"))
+                .write(to: dir.appendingPathComponent("network"))
+        }
+        try store.select(.slot(removed.slot.id))
+        try store.remove(removed.slot.id, confirming: removed.peerId)
+
+        let reopened = IdentitySlotStore(root: path, legacyStore: legacyStore)
+        XCTAssertEqual(
+            try reopened.resolve(),
+            .picker([
+                IdentityCandidate(location: .slot(survivor.slot.id), state: .ready)
+            ]))
+        XCTAssertEqual(
+            try reopened.select(.slot(survivor.slot.id)).resolution,
+            .ready(survivorCandidate, survivor.peerId))
+        XCTAssertEqual(try reopened.open(survivor.slot).peerId(), survivor.peerId)
+        for file in [NetworkFile.draft, .active] {
+            let settings = try XCTUnwrap(loadNetwork(dir: survivorDir.path, file: file))
+            XCTAssertEqual(settings.seeds, survivorNetwork.seeds)
+            XCTAssertEqual(settings.name, survivorNetwork.name)
+        }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: removedDir.path))
+        XCTAssertFalse(try PlatformKeyStore.forSlot(removed.slot.id).containsWrappingKey())
+    }
+}

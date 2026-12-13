@@ -1,0 +1,144 @@
+# dyappd configuration. Every key is optional: a commented line shows the default.
+# Apply changes with `systemctl restart dyappd`. Full reference: docs/manuals/bootstrap.md.
+# Every key can also be set as DYAPPD_<SECTION>_<KEY>, e.g. DYAPPD_LIMITS_MAX_CONNECTIONS=500,
+# or as an option, e.g. --limits.max-connections 500; `dyappd --help` lists them.
+# The deny list is edited with `sudo -u dyappd dyappd deny add|remove|list`.
+
+# --- Network addresses -------------------------------------------------------------------------
+# Every address is host:port; an IPv6 host goes in brackets: [2001:db8::7]:33445.
+# Each address serves TCP and QUIC (UDP) on its port: open both in the firewall.
+
+# Where the node listens. The default is loopback only, so a fresh install serves nobody.
+# To serve the network on all IPv6 and IPv4 addresses: ["[::]:33445", "0.0.0.0:33445"].
+# listen = ["[::1]:33445", "127.0.0.1:33445"]  # addresses the node listens on
+
+# The public addresses of this node, if known (a static address, port forwarding).
+# Empty: peers check which address they see the node from, and it is announced once they reach
+# it there. Until then the node only uses the network and stores nothing for it.
+# external = []                  # e.g. ["[2001:db8::7]:33445", "198.51.100.7:33445"]
+
+# Running nodes to join the network through on the first start. A host may be a DNS name.
+# Later starts also dial the peers remembered in storage.dir, so seeds are only a way in.
+# seeds = []                     # host:port or host:port/<peer-id>; IP or DNS host
+
+# --- Roles -------------------------------------------------------------------------------------
+# What the node serves; list several to combine them. "media", "turn", "search" and "relay" do
+# not include "store" and need it in the list too.
+#   "store"   profiles, mailboxes and the network directory (DHT); the base role
+#   "media"   media files (avatars, attachments), see limits.media_max_mb
+#   "turn"    passwords for a coturn relay that helps calls through NAT, see [turn]
+#   "search"  profile search, see [search]; indexes the whole network, up to search.max_bytes
+#   "relay"   short circuits that let peers behind NAT reach each other, see [relay]
+# roles = ["store", "search"]    # e.g. ["store", "search", "media"]
+
+[storage]
+# All node data. Databases: profiles.db, messages.db, media.db (media role), deny.db,
+# profiles-idx.db (search role).
+# Media files: data/. Identity: node.key (keep a copy: a lost key is a new node) and node.id;
+# the key may live elsewhere, e.g. a systemd encrypted credential (see key).
+# Peers seen before: peers, anchors.
+# Back up with the node stopped: SQLite files copied while the node writes are inconsistent.
+# Another path needs ReadWritePaths= in a unit drop-in (`systemctl edit dyappd`).
+# dir = "/var/lib/dyappd"             # all node data
+# key = ""                            # node key file; empty: the unit's node.key credential, else dir/node.key
+
+[limits]
+# How long data is kept.
+# message_ttl_hours = 24              # undelivered messages
+# attachment_retention_hours = 168    # chat attachments the recipient has not fetched
+# media_cache_minutes = 10            # blobs assembled from shards, after the last read
+# profile_ttl_days = 30               # after the owner's last signed request
+
+# Disk. A full store answers FULL to writes. Disk use stays below the sum of the store sizes
+# plus SQLite overhead.
+# profiles_max_mb = 1024              # profile store
+# messages_max_mb = 4096              # mailbox store
+# signal_max_kb = 2048                # signals per mailbox, the oldest evicted; at least 2
+# mailbox_pool_kb = 1024              # tokenless messages per mailbox with require_write_tokens; at least 101
+# tokenless_share_pct = 20            # tokenless bytes store-wide, percent of messages_max_mb
+# require_write_tokens = true         # tokenless messages go to the pool, not the 10 MiB
+# media_max_mb = 10240                # media role
+# media_per_owner_mb = 64             # media files of one user
+# min_free_mb = 512                   # writes stop while the disk of storage.dir has less free
+
+# Requests per second from one peer.
+# requests_per_second = 100           # requests per second from one peer
+# media_requests_per_second = 10      # a media reply carries up to 1 MiB
+
+# Traffic: node protocol bytes in and out per second. Media is refused from 75 %, profiles from
+# 90 %, messages at 100 %. 0 = no limit.
+# bytes_per_second = 0                # node traffic in and out; 0 = no limit
+
+# Connections and memory.
+# max_connections = 1000              # connections in total
+# max_connections_per_peer = 4        # connections from one peer
+# max_connections_per_ip_group = 32    # incoming pending + established, outgoing exempt
+# max_streams = 16                    # concurrent streams per connection and protocol
+# max_memory_mb = 768                 # RSS: refuse requests from 80 %, drop at 100 %; 0 = no limit
+
+# Abuse from one network or one user. Peers whose addresses share the first ipv4_prefix /
+# ipv6_prefix bits count as one group.
+# ip_group_requests_per_second = 1000  # requests/s per group; 1..100000000 (10x coarse budget)
+# ipv4_prefix = 24                    # IPv4 address group
+# ipv6_prefix = 48                    # IPv6 address group
+# coarse_ipv4_prefix = 16             # coarse group at 10x rate; 0..32
+# coarse_ipv6_prefix = 32             # coarse group at 10x rate; 0..128
+# sender_puts_per_second = 10         # messages per second from one sender
+
+# Bans: refused floods and bad signatures that ban a peer, and for how long.
+# strikes_to_ban = 100                # refused floods and bad signatures that ban a peer
+# ban_minutes = 10                    # how long a ban lasts
+
+[search]
+# Search indexing settings; min_profile_pow_bits is shared by store and search roles.
+# max_profile_bytes = 65536           # client record send limit; 1..65536; network accepts 65536
+# max_bytes = 53687091200             # profiles-idx.db size; above it the largest place sheds keys
+# newcomer_days = 30                  # days a key counts as a newcomer; 1..365
+# newcomer_share = 0.1                # share of max_bytes newcomers may hold; (0, 1]
+# max_scan_rows = 10000               # rows one query scans; past it the reply is partial
+# puzzle_wait_ms = 100                # median queue wait that turns the client puzzle on; > 0
+# max_puzzle_bits = 20                # puzzle difficulty ceiling; 12..32
+# topics = []                         # gossip topics (0..15) kept; empty = all 16; public: empty
+# min_profile_pow_bits = 11           # shared store/search profile Argon2id minimum; 0..20
+# min_heartbeat_pow_bits = 8         # daily Argon2id proof a heartbeat needs; 0 = none, 0..16
+
+[media]
+# shard_threshold = 1048576           # whole-copy threshold in bytes; 1..1048576
+
+[turn]
+# Used by the turn role. coturn runs with use-auth-secret and the same static-auth-secret.
+# urls = []                           # e.g. ["turn:turn.example.org:3478", "turns:turn.example.org:5349"]
+# secret = ""                         # prefer secret_file; an option shows in ps
+# secret_file = ""                    # file with the secret (one trailing newline dropped), e.g. a systemd credential
+# credential_minutes = 60             # lifetime of the passwords handed out
+
+[relay]
+# Used by the relay role: circuit relay v2 slots for peers behind NAT, enough to set up a hole
+# punch and small exchanges. libp2p's rate limits per peer and IP apply on top.
+# max_reservations = 128              # reservations held at once
+# max_reservations_per_peer = 4       # reservations of one peer
+# reservation_minutes = 60            # how long a reservation lasts before renewal
+# max_circuits = 16                   # circuits open at once
+# max_circuits_per_peer = 4           # circuits to or from one peer
+# circuit_seconds = 120               # how long one circuit stays open
+# circuit_kb = 128                    # KiB one circuit carries each way before it closes
+
+[maintenance]
+# interval_minutes = 60               # cleanup of expired data, peer list save, seed redial
+# vacuum_pages = 2048                 # disk pages (4 KiB) released per store and run, search index too
+# io_mb_per_s = 16                    # shared background rebuild write budget (MiB/s, > 0)
+
+[network]
+# name = ""                           # public default; named binary startup awaits storage binding
+# deny_dial = ["169.254.0.0/16", "fe80::/10", "fd00:ec2::254/128", "100.100.100.200/32"]  # never dial these, even after DNS; [] = off
+# Change these only on a test network.
+# id_pow_bits = 22                    # proof of work in node keys; the public network needs 22
+# distinct_outbound_groups = true     # at most one routed peer per /16 (IPv6 /32) per bucket
+# guard_dials = true                  # refuse dials to private IPs, cap them per /24 (IPv6 /48)
+# storage_trust_minutes = 60          # a new peer gets copies of data only after this
+# share_deny_list = false             # answer other nodes' requests for this node's deny list
+# accept_deny_lists = false           # fetch other nodes' deny lists (stored, not applied)
+
+[metrics]
+# Prometheus text format at GET /metrics, without authentication; see docs/architecture/bootstrap.md.
+# port = 0                            # serves [::1] and 127.0.0.1 at this port; 0 = off

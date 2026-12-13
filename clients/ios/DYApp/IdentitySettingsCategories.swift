@@ -1,0 +1,224 @@
+import SwiftUI
+
+extension IdentitySlot.State {
+    var inventoryLabel: LocalizedStringKey {
+        switch self {
+        case .pending:
+            "settings.pending"
+
+        case .ready:
+            "settings.unavailable"
+
+        case .deleting:
+            "settings.deleting"
+
+        case .damaged:
+            "settings.damaged"
+        }
+    }
+}
+
+enum SettingsCategory: CaseIterable, Identifiable {
+    case appearance
+    case privacy
+    case notifications
+    case photos
+    case account
+    case about
+
+    var id: String {
+        switch self {
+
+        case .appearance:
+            "settings-appearance"
+
+        case .privacy:
+            "settings-privacy"
+
+        case .notifications:
+            "settings-notifications"
+
+        case .photos:
+            "settings-photos"
+
+        case .account:
+            "settings-account"
+
+        case .about:
+            "settings-about"
+        }
+    }
+
+    var title: LocalizedStringKey {
+        switch self {
+
+        case .appearance:
+            "settings.appearance"
+
+        case .privacy:
+            "privacy.title"
+
+        case .notifications:
+            "notice.title"
+
+        case .photos:
+            "photos.title"
+
+        case .account:
+            "account.title"
+
+        case .about:
+            "about.title"
+        }
+    }
+}
+
+extension IdentitySettingsView {
+    @ViewBuilder func settingsHub(selection: Binding<SettingsCategory?>) -> some View {
+        ForEach(SettingsCategory.allCases) { category in
+            #if os(iOS)
+                Button {
+                    selection.wrappedValue = category
+                } label: {
+                    HStack {
+                        Text(category.title)
+                        Spacer()
+                        Image(systemName: "chevron.forward").accessibilityHidden(true)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier(category.id)
+                #if DEBUG && IOS_UI_FIXTURES
+                    .modifier(SettingsTextSizeEvidence())
+                #endif
+            #else
+                NavigationLink(destination: settingsDetail(category)) {
+                    Text(category.title)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityIdentifier(category.id)
+            #endif
+        }
+    }
+
+    func settingsDetail(_ category: SettingsCategory) -> IdentitySettingsView {
+        var detail = IdentitySettingsView(
+            candidate: candidate, peerId: peerId, feed: feed,
+            identities: identities, category: category)
+        detail.openNetwork = openNetwork
+        return detail
+    }
+
+    #if os(iOS)
+        func settingsBack(
+            contentSize: ContentSizeCategory, _ back: @escaping () -> Void
+        ) -> some View {
+            Button(action: back) {
+                Label("settings.title", systemImage: "chevron.backward")
+            }
+            .accessibilityIdentifier("settings-category-back")
+            #if DEBUG && IOS_UI_FIXTURES
+                .modifier(SettingsTextSizeEvidence(contentSize: contentSize))
+            #endif
+        }
+    #endif
+}
+
+#if os(iOS)
+    struct AppearanceSection: View {
+        @Environment(\.openURL) private var openURL
+        @AppStorage(AppAppearance.preferenceKey) private var appearance = AppAppearance.system
+
+        var body: some View {
+            Section {
+                Picker("settings.appearance", selection: $appearance) {
+                    ForEach(AppAppearance.allCases, id: \.self) { choice in
+                        Text(choice.label)
+                            .tag(choice)
+                            .accessibilityIdentifier("appearance-\(choice.rawValue)")
+                    }
+                }
+                .pickerStyle(.inline)
+                .accessibilityValue(Text(appearance.label))
+                .accessibilityIdentifier("settings-appearance")
+
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    Button("settings.language") { openURL(url) }
+                        .accessibilityIdentifier("settings-language")
+                }
+            }
+        }
+    }
+#endif
+
+#if os(iOS) && DEBUG && IOS_UI_FIXTURES
+    struct SettingsTextSizeEvidence: ViewModifier {
+        @Environment(\.sizeCategory) private var size
+        var contentSize: ContentSizeCategory?
+
+        func body(content: Content) -> some View {
+            let arguments = ProcessInfo.processInfo.arguments
+            if arguments.contains("--ui-test-persistence-notice")
+                || arguments.contains("--ui-test-device-list-evidence")
+                || arguments.contains("--ui-test-photo-policy-evidence")
+                || arguments.contains("--ui-test-fail-withdraw")
+            {
+                content.accessibilityValue(
+                    (contentSize ?? size) == .accessibilityMedium ? "accessibility-medium" : "")
+            } else {
+                content
+            }
+        }
+    }
+#endif
+
+#if os(iOS)
+    struct SettingsCollectionSheet<Content: View>: View {
+        @Environment(\.sizeCategory) private var contentSize
+        let title: LocalizedStringKey
+        let backIdentifier: String
+        @Binding var isPresented: Bool
+        var busy = false
+        @ViewBuilder let content: () -> Content
+
+        var body: some View {
+            // Match the iOS 15 navigation container used by the app shell.
+            NavigationView {
+                content()
+                    .navigationTitle(title)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("settings.collection.close") { isPresented = false }
+                                .disabled(busy)
+                                .accessibilityIdentifier(backIdentifier)
+                                #if DEBUG && IOS_UI_FIXTURES
+                                    .modifier(SettingsTextSizeEvidence(contentSize: contentSize))
+                                #endif
+                        }
+                    }
+            }
+            .navigationViewStyle(.stack)
+            .interactiveDismissDisabled(busy)
+        }
+    }
+
+    struct SettingsCollectionLabel: View {
+        let title: LocalizedStringKey
+        let count: Int?
+
+        var body: some View {
+            HStack {
+                Text(title)
+                Spacer()
+                if let count {
+                    Text(count, format: .number)
+                        .accessibilityHidden(true)
+                }
+                Image(systemName: "chevron.forward").accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
+        }
+    }
+#endif

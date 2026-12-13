@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- BiometricPrompt, also for the device-credential check that recovers a forgotten PIN. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- Network checks and publication dial the bootstrap nodes. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Target 37: also covers LAN sockets opened by the Rust core. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <!-- The Rust DNS resolver reads the name servers of the active network (ADR 0032). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- The new-mail notice; on API 33+ a runtime permission. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- The background mail job is persisted, so it is scheduled again after a reboot. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <application
+        android:name=".DYApplication"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.DYApp">
+        <activity
+            android:name="com.dyapp.MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.DYApp">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <service
+            android:name="com.dyapp.MailJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+    </application>
+</manifest>

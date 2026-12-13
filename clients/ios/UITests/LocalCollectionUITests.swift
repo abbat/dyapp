@@ -1,0 +1,227 @@
+import XCTest
+
+@MainActor
+final class LocalCollectionUITests: XCTestCase {
+    func testSavedCollectionSearchesTheCompletePeerID() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
+            "--ui-test-place-sample", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+        ]
+        app.launch()
+        createIdentity(app)
+        connectLocalNode(app)
+        openSearch(app)
+        runSearch(app)
+        let result = reveal(app.buttons["result-1"], in: app, fullyVisible: true)
+        guard ready(result) else { return }
+        result.tap()
+        let details = app.staticTexts["view-peer"]
+        guard details.waitForExistence(timeout: 30) else {
+            XCTFail("The selected search result did not open: \(app.debugDescription)")
+            return
+        }
+        let peerLabel = details.label
+        let prefix = "Peer ID: "
+        guard peerLabel.hasPrefix(prefix), peerLabel.count > prefix.count else {
+            XCTFail("The selected result did not expose a complete peer ID: \(peerLabel)")
+            return
+        }
+        let peer = String(peerLabel.dropFirst(prefix.count))
+        guard saveOpenProfile(app) else { return }
+        reveal(app.buttons["view-back"], in: app).tap()
+        reveal(app.buttons["saved-profiles-toggle"], in: app).tap()
+        assertSavedPeer(app, peer: peer, label: peerLabel)
+        app.terminate()
+    }
+
+    private func saveOpenProfile(_ app: XCUIApplication) -> Bool {
+        let favorite = reveal(app.buttons["view-favorite-toggle"], in: app, fullyVisible: true)
+        guard ready(favorite) else { return false }
+        XCTAssertEqual(favorite.label, "Save privately")
+        favorite.tap()
+        let saved = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "enabled == true AND label == %@", "Remove from saved"),
+            object: favorite)
+        guard XCTWaiter.wait(for: [saved], timeout: 30) == .completed else {
+            XCTFail("The profile did not become saved: \(app.debugDescription)")
+            return false
+        }
+        return true
+    }
+
+    private func assertSavedPeer(_ app: XCUIApplication, peer: String, label: String) {
+        let row = app.buttons["saved-open-\(peer)"]
+        XCTAssertTrue(row.waitForExistence(timeout: 30), app.debugDescription)
+
+        let query = revealEditable(app.textFields["saved-profiles-query"], in: app)
+        query.tap()
+        typeSlowly("not-a-peer", into: query)
+        XCTAssertTrue(app.staticTexts["saved-profiles-empty"].waitForExistence(timeout: 10))
+        XCTAssertFalse(row.exists)
+        query.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 10))
+        typeSlowly(peer, into: query)
+        XCTAssertTrue(row.waitForExistence(timeout: 10), app.debugDescription)
+        reveal(app.buttons["saved-profiles-refresh"], in: app).tap()
+        XCTAssertTrue(row.waitForExistence(timeout: 30), app.debugDescription)
+        row.tap()
+        XCTAssertTrue(app.staticTexts["view-peer"].waitForExistence(timeout: 30))
+        XCTAssertEqual(app.staticTexts["view-peer"].label, label)
+    }
+}
+
+
+/// Continue opens the profile form over the start screen, so step back to the search link.
+@MainActor
+func openSearch(_ app: XCUIApplication) {
+    if app.descendants(matching: .any)["profile-field-gender"].waitForExistence(timeout: 10) {
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+    }
+    let link = app.buttons["search-open"]
+    XCTAssertTrue(link.waitForExistence(timeout: 10), app.debugDescription)
+    link.tap()
+    XCTAssertTrue(reveal(app.buttons["run-search"], in: app).exists, app.debugDescription)
+}
+
+/// Tap Search and wait for its finished status; a failed check is reported by the caller.
+@MainActor
+func runSearch(_ app: XCUIApplication, expecting expected: String? = nil) {
+    reveal(app.buttons["run-search"], in: app).tap()
+    let status = reveal(app.descendants(matching: .any)["search-status"], in: app)
+    let finished =
+        expected.map { NSPredicate(format: "label == %@", $0) }
+        ?? NSPredicate(
+            format: "NOT (label CONTAINS %@) AND NOT (label CONTAINS %@)", "Search for a sample",
+            "Asking search nodes")
+    XCTAssertEqual(
+        XCTWaiter.wait(
+            for: [XCTNSPredicateExpectation(predicate: finished, object: status)],
+            timeout: 60), .completed, app.debugDescription)
+}
+
+/// The row's centre is its label; newer iOS nests the tappable switch inside the row, older
+/// iOS has none and the switch sits at the trailing edge.
+@MainActor
+func connectLocalNode(_ app: XCUIApplication) {
+    guard openNetwork(app) else { return }
+    connectLoopbackEditor(app)
+}
+
+@MainActor
+func enterBootstrapRows(_ text: String, in app: XCUIApplication, above: Bool = false) -> Bool {
+    let rows = revealEditable(app.textViews["network-bootstrap"], in: app, above: above)
+    guard ready(rows) else { return false }
+    rows.tap()
+    let focused = XCTNSPredicateExpectation(
+        predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: rows)
+    guard XCTWaiter.wait(for: [focused], timeout: 15) == .completed else {
+        XCTFail("Bootstrap editor did not receive focus: \(app.debugDescription)")
+        return false
+    }
+    typeSlowly(text, into: rows)
+    let entered = XCTNSPredicateExpectation(
+        predicate: NSPredicate(format: "value == %@", text), object: rows)
+    guard XCTWaiter.wait(for: [entered], timeout: 15) == .completed else {
+        XCTFail("The native editor did not contain the requested rows: \(app.debugDescription)")
+        return false
+    }
+    return true
+}
+
+@MainActor
+func connectLoopbackEditor(_ app: XCUIApplication) {
+    guard enterBootstrapRows("127.0.0.1:33445", in: app) else { return }
+    let check = reveal(app.buttons["network-check"], in: app, fullyVisible: true)
+    guard ready(check) else { return }
+    check.tap()
+    let status = reveal(app.staticTexts["network-check-status"], in: app, readOnly: true)
+    guard waitForLoopbackAnswer(app, status: status, check: check) else {
+        XCTFail("Bootstrap check did not report a compatible node: \(app.debugDescription)")
+        return
+    }
+    let keyboard = app.keyboards.firstMatch
+    guard keyboard.waitForNonExistence(timeout: 15) else {
+        XCTFail("Bootstrap keyboard did not dismiss: \(app.debugDescription)")
+        return
+    }
+    let next = app.buttons["network-continue"]
+    reveal(next, in: app, fullyVisible: true, readOnly: true)
+    guard tapVisibleControl(next, in: app) else { return }
+    waitGone(next, in: app)
+}
+
+private func noCompatibleNodeMessage(language: String) -> String {
+    if language == "ru" {
+        return "\u{41d}\u{435} \u{443}\u{434}\u{430}\u{43b}\u{43e}\u{441}\u{44c} "
+            + "\u{43f}\u{43e}\u{434}\u{43a}\u{43b}\u{44e}\u{447}\u{438}\u{442}\u{44c}\u{441}\u{44f} \u{43f}\u{43e} "
+            + "\u{44d}\u{442}\u{438}\u{43c} \u{430}\u{434}\u{440}\u{435}\u{441}\u{430}\u{43c}."
+    }
+    return "The check couldn\u{2019}t connect using these addresses."
+}
+
+@MainActor
+func waitForFailedNetworkCheck(in app: XCUIApplication, language: String = "en") -> Bool {
+    let status = reveal(app.staticTexts["network-check-status"], in: app, readOnly: true)
+    let completed = XCTNSPredicateExpectation(
+        predicate: NSPredicate(
+            format: "label BEGINSWITH %@", noCompatibleNodeMessage(language: language)),
+        object: status)
+    let result = XCTWaiter.wait(for: [completed], timeout: 30)
+    XCTAssertEqual(result, .completed, status.debugDescription)
+    return result == .completed
+}
+
+@MainActor
+private func waitForLoopbackAnswer(
+    _ app: XCUIApplication, status: XCUIElement, check: XCUIElement
+) -> Bool {
+    let answered =
+        app.launchArguments.contains("(ru)")
+        ? "\u{421}\u{43E}\u{432}\u{43C}\u{435}\u{441}\u{442}\u{438}\u{43C}\u{44B}\u{439} \u{443}\u{437}\u{435}\u{43B} \u{43E}\u{442}\u{432}\u{435}\u{442}\u{438}\u{43B}."
+        : "A compatible node answered."
+    let unanswered = noCompatibleNodeMessage(
+        language: app.launchArguments.contains("(ru)") ? "ru" : "en")
+    let deadline = Date().addingTimeInterval(30)
+    for _ in 0..<6 {
+        let remaining = deadline.timeIntervalSinceNow
+        if remaining <= 0 { return false }
+        let completed = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in
+                status.label.hasPrefix(answered) || status.label.hasPrefix(unanswered)
+            }, object: status)
+        guard XCTWaiter.wait(for: [completed], timeout: remaining) == .completed else {
+            return false
+        }
+        if status.label.hasPrefix(answered) { return true }
+        check.tap()
+    }
+    return false
+}
+
+@MainActor
+func createIdentity(_ app: XCUIApplication) {
+    let create = app.buttons["identity-create"]
+    XCTAssertTrue(create.waitForExistence(timeout: 10), app.debugDescription)
+    if create.exists { create.tap() }
+}
+
+@MainActor
+private func openNetwork(_ app: XCUIApplication) -> Bool {
+    let editor = app.textViews["network-bootstrap"]
+    let link = app.buttons["network-edit"]
+    let opened = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in editor.exists || link.exists }, object: app)
+    guard XCTWaiter.wait(for: [opened], timeout: 30) == .completed else {
+        XCTFail("No network editor or network entry appeared: \(app.debugDescription)")
+        return false
+    }
+    if !editor.exists {
+        guard ready(link) else { return false }
+        link.tap()
+    }
+    guard editor.waitForExistence(timeout: 15) else {
+        XCTFail("Network editor did not appear: \(app.debugDescription)")
+        return false
+    }
+    return true
+}

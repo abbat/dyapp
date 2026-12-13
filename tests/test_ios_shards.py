@@ -1,0 +1,70 @@
+"""Verify the Launch shard keeps the isolated test owners and deadline."""
+
+import os
+from pathlib import Path
+import unittest
+from unittest.mock import Mock, patch
+
+from apple_simulator_bundle import (
+    IOS_ALTERED_LINK_TEST,
+    IOS_ISOLATED_TESTS,
+    test_selection,
+)
+from test_ios_evidence import APPLE
+
+
+class IosShards(unittest.TestCase):
+    def test_shared_launch_shard_configures_simulator_languages(self) -> None:
+        products = Mock(spec=Path)
+        products.glob.return_value = [Path("DYApp.xctestrun")]
+        reports = Path("reports")
+        with (
+            patch.dict(
+                APPLE.os.environ, {"DYAPP_IOS_SHARD": "launch"}, clear=True
+            ),
+            patch.object(
+                APPLE,
+                "ios_destination",
+                return_value=("simulator", "destination"),
+            ),
+            patch.object(APPLE, "run") as run,
+            patch.object(
+                APPLE, "configure_simulator_languages"
+            ) as configure_languages,
+        ):
+            APPLE.prepare_ios(
+                ["xcodebuild"], reports, products, "shared", None
+            )
+
+        run.assert_called_once_with(
+            ["xcrun", "simctl", "bootstatus", "simulator", "-b"],
+            reports / "simulator-boot.log",
+            timeout=180,
+        )
+        configure_languages.assert_called_once_with("simulator", reports)
+
+    def test_project_declares_english_and_russian_regions(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        config = (root / "clients/ios/project.yml").read_text(encoding="utf-8")
+        self.assertRegex(config, r"(?m)^knownRegions: \[en, ru\]$")
+
+    def test_launch_and_main_do_not_duplicate_the_launch_suite(self) -> None:
+        launch = "DYAppUITests/LaunchTests"
+        env = {"DYAPP_IOS_TEST_DEADLINE": "5000"}
+        with patch.dict(os.environ, {**env, "DYAPP_IOS_SHARD": "launch"}):
+            first_receive = IOS_ISOLATED_TESTS["first-run-receive"]
+            self.assertEqual(
+                test_selection("ios", None),
+                (
+                    [
+                        f"-only-testing:{launch}",
+                        f"-skip-testing:{first_receive}",
+                        f"-skip-testing:{IOS_ALTERED_LINK_TEST}",
+                    ],
+                    "5000",
+                ),
+            )
+        with patch.dict(os.environ, {**env, "DYAPP_IOS_SHARD": "main"}):
+            selection, deadline = test_selection("ios", None)
+            self.assertIn(f"-skip-testing:{launch}", selection)
+            self.assertEqual(deadline, "4040")

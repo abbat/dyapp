@@ -1,0 +1,123 @@
+FROM rust@sha256:3745c050d12adc738eff16ebfc81ed044bfb2cc27c6828850ff1666beb1c7a49 AS hawk-tools
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+WORKDIR /build
+# Hawk's compiler wrappers must stay together and match Rust 1.99.0.
+RUN curl -fsSL --retry 7 -o hawk.tar.gz https://github.com/astral-sh/hawk/releases/download/0.1.17/cargo-hawk-x86_64-unknown-linux-gnu.tar.gz && \
+    echo 'f5a76a43aa6be1e55e44f5eac13310193ba77729673799250065f1d201018016  hawk.tar.gz' | sha256sum -c - && \
+    tar -xzf hawk.tar.gz --strip-components=1 && \
+    test -x cargo-hawk && test -x cargo-hawk-driver && test -x cargo-hawk-rustdoc
+
+FROM rust@sha256:3745c050d12adc738eff16ebfc81ed044bfb2cc27c6828850ff1666beb1c7a49 AS sccache-tools
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+RUN curl -fsSL --retry 7 -o /tmp/sccache.tar.gz \
+      https://github.com/mozilla/sccache/releases/download/v0.21.0/sccache-v0.21.0-x86_64-unknown-linux-musl.tar.gz && \
+    echo '178e37c0b0d48f8f95f72b6ea9e1f2c1327be93822dc98de36d25c851dc65c80  /tmp/sccache.tar.gz' | sha256sum -c - && \
+    tar -xzf /tmp/sccache.tar.gz -C /usr/local/bin --strip-components=1 \
+      sccache-v0.21.0-x86_64-unknown-linux-musl/sccache && \
+    sccache --version && rm /tmp/sccache.tar.gz
+
+FROM node@sha256:01d566e8d94d8c619591d78652babfccd3c6992a3dffa9ed5ab39e11cf6c70e9 AS web-tools
+WORKDIR /opt/web-lint
+COPY tools/web-lint/package.json tools/web-lint/package-lock.json ./
+RUN npm ci --ignore-scripts --no-audit --no-fund
+
+FROM rust@sha256:3745c050d12adc738eff16ebfc81ed044bfb2cc27c6828850ff1666beb1c7a49 AS typescript-tools
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+# TypeScript 7.0.2 native compiler and standard libraries; no Node runtime is needed.
+RUN curl -fsSL --retry 7 -o /tmp/typescript.tgz https://registry.npmjs.org/@typescript/typescript-linux-x64/-/typescript-linux-x64-7.0.2.tgz && \
+    echo '11875fd9c360eeb8025899f109d27e177577f4ef2285bdfb78702ed4b2bca00162ce04d06cf38aef31c75db3edf2b5f6e023aa3835de237b087f47c25c6ec7fc  /tmp/typescript.tgz' | sha512sum -c - && \
+    mkdir -p /opt/typescript && \
+    tar -xzf /tmp/typescript.tgz -C /opt/typescript --strip-components=2 package/lib
+
+FROM rust@sha256:3745c050d12adc738eff16ebfc81ed044bfb2cc27c6828850ff1666beb1c7a49
+ARG DYAPP_CPUS=4
+ENV RUSTUP_TOOLCHAIN=1.99.0 CARGO_BUILD_JOBS=$DYAPP_CPUS \
+    CMAKE_BUILD_PARALLEL_LEVEL=$DYAPP_CPUS MAKEFLAGS=-j$DYAPP_CPUS RAYON_NUM_THREADS=$DYAPP_CPUS \
+    CXXFLAGS=-g0
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential pkg-config protobuf-compiler libssl-dev \
+    python3-flake8 python3-yaml python3-pyflakes shellcheck openjdk-21-jre-headless unzip && \
+    rm -rf /var/lib/apt/lists/*
+# Ruff's wheel is hash-pinned in the shared Docker/CI installer.
+COPY tools/build-scripts/install-ruff.py /opt/install-ruff.py
+RUN python3 -B /opt/install-ruff.py /usr/local/bin/ruff
+COPY tools/build-scripts/install-mypy.py /opt/install-mypy.py
+COPY tools/python-types/requirements.json /opt/python-types-requirements.json
+RUN python3 -B /opt/install-mypy.py /opt/dyapp-python-types --lock /opt/python-types-requirements.json
+# Official actionlint 1.7.12.
+COPY --from=rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 /usr/local/bin/actionlint /usr/local/bin/actionlint
+# Official gitleaks 8.30.1.
+COPY --from=zricethezav/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f /usr/bin/gitleaks /usr/local/bin/gitleaks
+# typos 1.50.3, taplo 0.10.0, cargo-shear 1.14.0, SwiftLint 0.65.1, detekt 1.23.8, zizmor 1.30.1, age 1.3.2,
+# Biome 2.6.3, rumdl 0.3.1, hadolint 2.15.1, buf 1.75.0 and shfmt 3.11.0 release binaries, the same checksums as
+# tools/scripts/ci-setup.sh.
+RUN curl -fsSL --retry 5 --retry-max-time 120 -o /usr/local/bin/biome https://github.com/biomejs/biome/releases/download/%40biomejs%2Fbiome%402.6.3/biome-linux-x64-musl && \
+    curl -fsSL --retry 5 --retry-max-time 120 -o /tmp/rumdl.tgz https://github.com/rvben/rumdl/releases/download/v0.3.1/rumdl-v0.3.1-x86_64-unknown-linux-musl.tar.gz && \
+    curl -fsSL --retry 5 --retry-max-time 120 -o /usr/local/bin/hadolint https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-linux-x86_64 && \
+    curl -fsSL --retry 5 --retry-max-time 120 -o /usr/local/bin/buf https://github.com/bufbuild/buf/releases/download/v1.75.0/buf-Linux-x86_64 && \
+    curl -fsSL --retry 5 --retry-max-time 120 -o /tmp/typos.tgz https://github.com/crate-ci/typos/releases/download/v1.50.3/typos-v1.50.3-x86_64-unknown-linux-musl.tar.gz && \
+    curl -fsSL --retry 5 --retry-max-time 120 -o /tmp/taplo.gz https://github.com/tamasfe/taplo/releases/download/0.10.0/taplo-linux-x86_64.gz && \
+    curl -fsSL --retry 5 --retry-max-time 120 -o /tmp/shear.tgz https://github.com/Boshen/cargo-shear/releases/download/v1.14.0/cargo-shear-x86_64-unknown-linux-musl.tar.gz && \
+    curl -fsSL --retry 5 --retry-max-time 120 -o /tmp/swiftlint.zip https://github.com/realm/SwiftLint/releases/download/0.65.1/swiftlint_linux_amd64.zip && \
+    curl -fsSL --retry 5 --retry-max-time 120 -o /tmp/zizmor.tgz https://github.com/zizmorcore/zizmor/releases/download/v1.30.1/zizmor-x86_64-unknown-linux-gnu.tar.gz && \
+    curl -fsSL --retry 5 --retry-max-time 120 -o /usr/local/lib/detekt-cli.jar https://repo.maven.apache.org/maven2/io/gitlab/arturbosch/detekt/detekt-cli/1.23.8/detekt-cli-1.23.8-all.jar && \
+    curl -fsSL --retry 5 --retry-max-time 120 -o /usr/local/lib/detekt-formatting.jar https://repo.maven.apache.org/maven2/io/gitlab/arturbosch/detekt/detekt-formatting/1.23.8/detekt-formatting-1.23.8.jar && \
+    curl -fsSL --retry 5 --retry-max-time 120 -o /tmp/age.tgz https://github.com/FiloSottile/age/releases/download/v1.3.2/age-v1.3.2-linux-amd64.tar.gz && \
+    curl -fsSL --retry 5 --retry-max-time 120 -o /usr/local/bin/shfmt https://github.com/mvdan/sh/releases/download/v3.11.0/shfmt_v3.11.0_linux_amd64 && \
+    printf '%s\n' 'aca6b5d546307092b8d0a8e0a89dd80f9da51f2f7617c5e45c5607c1684ffbf2  /tmp/typos.tgz' \
+        '8fe196b894ccf9072f98d4e1013a180306e17d244830b03986ee5e8eabeb6156  /tmp/taplo.gz' \
+        '9004df4eb031a456026c4326ae0d0ce545321527a67be90f4524c1be729dc40e  /tmp/shear.tgz' \
+        'caeed6f4a679c35539ffaf124f6c4ab4a8416917f7d8796279dc52b74026059d  /tmp/swiftlint.zip' \
+        'e65324f4430c2717591937edcec90ccbefaf14c174f8ec9415e03ca875b46e1a  /tmp/zizmor.tgz' \
+        '3afe89a11120303c73c9bdda3d8fe558dd9070a6937d27819ddc04b275381245  /usr/local/lib/detekt-cli.jar' \
+        'a18a3f680d232ad746ccec3d5a251776ce39131b395c455b92e1bb0a9e8fb6ba  /usr/local/lib/detekt-formatting.jar' \
+        'cbe24006683f8eb669266162894b9a522a1af52f2665fbc63a4bb032ed26ac10  /tmp/age.tgz' \
+        '1904ec6bac715c1d05cd7f6612eec8f67a625c3749cb327e5bfb4127d09035ff  /usr/local/bin/shfmt' \
+        'fd1249e77e57c21d6e5e6c1102f2f19ee5fda140b6126f6ff24a70e789a5d526  /usr/local/bin/biome' \
+        '81a389a894f3e22233b9e94f385d784744362ee7ed3fffde532ea6f1c9b392fd  /tmp/rumdl.tgz' \
+        'c7187db94eeeeca956519a6af171adc31453941a1e777961f6e680f697c8c507  /usr/local/bin/hadolint' \
+        'fad1e38d6909bbb583a4da81d8c02a01046e2cd663bde7e337dd24277393764b  /usr/local/bin/buf' | sha256sum -c - && \
+    tar -xzf /tmp/typos.tgz -C /usr/local/bin ./typos && \
+    tar -xzf /tmp/rumdl.tgz -C /usr/local/bin rumdl && \
+    tar -xzf /tmp/shear.tgz -C /usr/local/bin cargo-shear && \
+    tar -xzf /tmp/zizmor.tgz -C /usr/local/bin zizmor && \
+    tar -xzf /tmp/age.tgz -C /usr/local/bin --strip-components=1 age/age age/age-keygen && \
+    gunzip -c /tmp/taplo.gz > /usr/local/bin/taplo && \
+    unzip -p /tmp/swiftlint.zip swiftlint-static > /usr/local/bin/swiftlint && \
+    chmod 755 /usr/local/bin/typos /usr/local/bin/taplo /usr/local/bin/cargo-shear /usr/local/bin/swiftlint \
+        /usr/local/bin/zizmor /usr/local/bin/age /usr/local/bin/age-keygen /usr/local/bin/biome \
+        /usr/local/bin/rumdl /usr/local/bin/hadolint /usr/local/bin/buf /usr/local/bin/shfmt && \
+    chmod 644 /usr/local/lib/detekt-cli.jar /usr/local/lib/detekt-formatting.jar && \
+    rm -f /tmp/typos.tgz /tmp/taplo.gz /tmp/shear.tgz /tmp/swiftlint.zip /tmp/zizmor.tgz /tmp/age.tgz /tmp/rumdl.tgz
+RUN rustup component add rustfmt clippy llvm-tools-preview --toolchain 1.99.0
+RUN cargo install --locked cargo-llvm-cov --version 0.9.1 && \
+    cargo install --locked cargo-deny --version 0.20.2 && \
+    cargo install --locked cargo-nextest --version 0.9.148 && \
+    cargo install --locked cargo-mutants --version 27.1.0 && \
+    cargo install --locked cargo-fuzz --version 0.13.2
+RUN groupadd -g 1000 appuser && useradd -m -u 1000 -g 1000 appuser
+WORKDIR /workspace
+COPY . .
+# Dependency preparation is online; all runtime test commands are offline.
+RUN cargo fetch --locked && cargo fetch --locked --manifest-path tests/fuzz/Cargo.toml && \
+    cargo fetch --locked --manifest-path clients/linux/Cargo.toml && \
+    cargo fetch --locked --manifest-path clients/windows/Cargo.toml && \
+    cargo fetch --locked --manifest-path clients/macos/Cargo.toml && \
+    cargo fetch --locked --manifest-path tools/rust-functions/Cargo.toml && \
+    chmod -R a+rX /usr/local/cargo/registry
+RUN cargo deny fetch db && cp -rf /tmp/ai/advisory-dbs /opt/advisory-dbs && \
+    chmod -R a+rX /opt/advisory-dbs
+RUN mkdir -p /workspace/build && chown -R 1000:1000 /workspace/build
+ENV HOME=/home/appuser CARGO_NET_OFFLINE=true
+# Swift 6.4.0 Jammy ships the formatter; keep its runtime beside the binary for its rpath.
+COPY --from=swift@sha256:042765b8f0014cc3b43c7a00e55f6cd450e37b1b2ac4ff70171b0bfaa597e3bf /usr/bin/swift-format /usr/local/bin/swift-format
+COPY --from=swift@sha256:042765b8f0014cc3b43c7a00e55f6cd450e37b1b2ac4ff70171b0bfaa597e3bf /usr/lib/swift/linux /usr/local/lib/swift/linux
+COPY --from=hawk-tools /build/cargo-hawk /build/cargo-hawk-driver /build/cargo-hawk-rustdoc /usr/local/bin/
+COPY --from=typescript-tools /opt/typescript /opt/typescript
+COPY --from=web-tools /usr/local/bin/node /usr/local/bin/node
+COPY --from=web-tools /opt/web-lint /opt/web-lint
+COPY --from=sccache-tools /usr/local/bin/sccache /usr/local/bin/sccache
+ENV PATH="/opt/typescript:${PATH}"
+USER 1000:1000
+CMD ["cargo", "test", "--workspace", "--locked", "--offline"]

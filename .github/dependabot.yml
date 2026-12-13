@@ -1,0 +1,63 @@
+# Version updates once a week, minor and patch grouped into one PR per
+# ecosystem. Security updates are a repository setting and ignore the
+# schedule and the cooldown.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: cargo
+    directories: [/, /clients/linux, /clients/windows, /clients/macos, /tests/fuzz]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    open-pull-requests-limit: 5
+    ignore:
+      # nix 0.31 does not build for iOS against libc 0.2.190.
+      - dependency-name: libc
+        versions: ["0.2.190"]
+      # argon2 0.6 needs blake2 0.11; snow (libp2p noise) still pins 0.10.
+      - dependency-name: argon2
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      # aes-gcm 0.11 adds RustCrypto versions alongside 0.10 still required by snow and webrtc;
+      # cargo-deny rejects the new duplicates. Revisit when those dependencies move.
+      - dependency-name: aes-gcm
+        versions: [">=0.11.0"]
+      # The Windows client reuses the sysinfo that libp2p-memory-connection-limits locks;
+      # a newer one adds a second copy. Revisit when libp2p moves.
+      - dependency-name: sysinfo
+        update-types: [version-update:semver-major, version-update:semver-minor]
+    groups:
+      # libp2p crates must move together, majors included.
+      libp2p:
+        patterns: ["libp2p*"]
+      cargo:
+        update-types: [minor, patch]
+
+  - package-ecosystem: gradle
+    directory: /clients/android
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    groups:
+      gradle:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directories: [/tools/docker, /tests/docker]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    groups:
+      docker:
+        update-types: [minor, patch]

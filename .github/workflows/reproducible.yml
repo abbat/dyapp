@@ -1,0 +1,247 @@
+name: reproducible
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: release - ${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: dyappd
+            setup: rust-build
+            binary: dyappd
+            budget: dyappd-ubuntu24-x86_64-release
+          - target: linux
+            setup: linux-build
+            binary: dyapp-linux
+            budget: linux-ubuntu24-x86_64-release
+    env:
+      DYAPP_CHECK_LOG_DIR: build/release-check-output
+      CARGO_BUILD_JOBS: "4"
+      CMAKE_BUILD_PARALLEL_LEVEL: "4"
+      MAKEFLAGS: "-j4"
+      RAYON_NUM_THREADS: "4"
+      CXXFLAGS: "-g0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # Size-Increase must belong to the actual change range
+      - name: setup
+        run: bash tools/scripts/ci-setup.sh "${{ matrix.setup }}"
+      # No Cargo build cache: both target directories must start empty.
+      - name: compare
+        run: python3 -B tests/scripts/check-reproducible.py "${{ matrix.target }}"
+      - name: size budget
+        env:
+          TARGET: ${{ matrix.target }}
+          BINARY: ${{ matrix.binary }}
+          BUDGET: ${{ matrix.budget }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          target = os.environ["TARGET"]
+          data = json.loads(Path(f"build/reproducible-{target}.json").read_text())
+          binary = Path(data["builds"][0]["directory"]) / "release" / os.environ["BINARY"]
+          base = subprocess.check_output(["git", "rev-parse", "HEAD^"], text=True).strip()
+          head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          subprocess.run([
+              "python3", "-B", "tools/scripts/check-artifact-size.py",
+              os.environ["BUDGET"], str(binary), "--base", base, "--head", head,
+              "--report", f"build/artifact-size-{target}.json",
+          ], check=True)
+          if target == "linux":
+              subprocess.run([
+                  "python3", "-B", "tests/scripts/check-embedded-ui.py",
+                  str(binary),
+              ], check=True)
+          PY
+      - name: evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reproducible-${{ matrix.target }}
+          path: |
+            build/release-check-output/
+            build/reproducible-*.json
+            build/artifact-size-*.json
+            build/reproducible/**/build-*.log
+          if-no-files-found: error
+
+
+  apple-build:
+    name: reproducible build - ${{ matrix.platform }} - ${{ matrix.replica }}
+    runs-on: macos-15
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ios, macos]
+        replica: [1, 2]
+    env:
+      PLATFORM: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # The size gate needs the complete baseline ancestry, not only HEAD^.
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: '1.99.0'
+          targets: ${{ matrix.platform == 'ios' && 'aarch64-apple-ios' || 'aarch64-apple-darwin,x86_64-apple-darwin' }}
+      - name: prepare iOS release
+        if: matrix.platform == 'ios'
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/release-ios"
+          bash tools/scripts/build-apple-core.sh ios-device release 2>&1 | tee "$RUNNER_TEMP/release-ios/core-build.log"
+          curl -fL --retry 3 --retry-all-errors --retry-max-time 60 https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip -o "$RUNNER_TEMP/xcodegen.zip"
+          echo "4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen"
+          "$RUNNER_TEMP/xcodegen/xcodegen/bin/xcodegen" generate --spec clients/ios/project.yml --project clients/ios
+      - name: build with release producer
+        run: |
+          python3 -B tools/scripts/apple-release-in-ci.py "$PLATFORM"
+          mkdir -p build/reproducible/apple
+          cp -f "$RUNNER_TEMP/release-$PLATFORM"/DYApp-unsigned.* build/reproducible/apple/
+          if [[ $PLATFORM == ios ]]; then
+            cp -f build/aarch64-apple-ios/release/libdyapp_ffi.a build/reproducible/apple/
+          fi
+      - name: packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reproducible-${{ matrix.platform }}-${{ matrix.replica }}
+          path: build/reproducible/apple/
+          if-no-files-found: error
+      - name: build evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reproducible-evidence-${{ matrix.platform }}-${{ matrix.replica }}
+          path: |
+            ${{ runner.temp }}/release-${{ matrix.platform }}/*.log
+            ${{ runner.temp }}/release-${{ matrix.platform }}/*.txt
+          if-no-files-found: warn
+
+  windows-build:
+    name: reproducible build - windows - ${{ matrix.replica }}
+    runs-on: windows-2022
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: '1.99.0'
+      - name: build portable release
+        shell: pwsh
+        run: |
+          python tools/scripts/run-check.py --log-dir build/release-check-output rust-build -- cargo build --manifest-path clients/windows/Cargo.toml --release --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/scripts/package-windows-zip.py build/release/dyapp-windows.exe build/windows-zip
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $zip = @(Get-ChildItem build/windows-zip/*.zip)
+          if ($zip.Count -ne 1) { throw 'Expected one Windows portable ZIP' }
+          Copy-Item $zip[0].FullName build/release/portable.zip
+      - name: packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reproducible-windows-${{ matrix.replica }}
+          path: |
+            build/release/dyapp-windows.exe
+            build/release/portable.zip
+          if-no-files-found: error
+      - name: build evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reproducible-evidence-windows-${{ matrix.replica }}
+          path: build/release-check-output/
+          if-no-files-found: ignore
+
+  native-compare:
+    name: release - ${{ matrix.platform }}
+    needs: [apple-build, windows-build]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ios, macos, windows]
+    env:
+      PLATFORM: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          # A pattern with no matches leaves the missing-input report to the comparator.
+          pattern: reproducible-${{ matrix.platform }}-1
+          path: build/reproducible/reproducible-${{ matrix.platform }}-1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: reproducible-${{ matrix.platform }}-2
+          path: build/reproducible/reproducible-${{ matrix.platform }}-2
+      - name: compare
+        run: |
+          mkdir -p build
+          python3 -B tests/scripts/compare-native-release.py "$PLATFORM" build/reproducible > build/apple-difference.json
+      - name: evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reproducible-difference-${{ matrix.platform }}
+          path: build/apple-difference.json
+          if-no-files-found: error
+
+  android:
+    name: release - android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      DYAPP_BUILD_CACHE: gha
+      DYAPP_CHECK_LOG_DIR: build/release-check-output
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: crazy-max/ghaction-github-runtime@04d248b84655b509d8c44dc1d6f990c879747487 # v4.0.0
+      - name: prepare dependencies
+        run: python3 tools/scripts/docker-local.py -f tests/docker/compose.ui.yml --profile release build android-release
+      # Only downloaded dependencies are reused; project/compiler outputs start empty.
+      - name: compare
+        run: python3 -B tests/scripts/check-reproducible.py android
+      - name: evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reproducible-android
+          path: |
+            build/release-check-output/
+            build/reproducible-android.json
+            build/reproducible/android-*/build-*.log
+            build/reproducible/android-*/difference.json
+            build/reproducible/android-*/diffoscope.*
+            build/reproducible/android-*/[12]/
+          if-no-files-found: error

@@ -1,0 +1,35 @@
+services:
+  rust-cache:
+    image: valkey/valkey@sha256:918228e4ff7da6b3a4213cb18067f6e09d9f0503d0a08868699ba227cff71861
+    user: "${DYAPP_CACHE_UID:?}:${DYAPP_CACHE_GID:?}"
+    entrypoint: [valkey-server]
+    command:
+      - --port
+      - "0"
+      - --unixsocket
+      - /cache/valkey.sock
+      - --unixsocketperm
+      - "700"
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+      - --maxmemory
+      - 2gb
+      - --maxmemory-policy
+      - allkeys-lru
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    network_mode: none
+    read_only: true
+    volumes:
+      - type: bind
+        source: ${DYAPP_RUST_CACHE_DIR:?}
+        target: /cache
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: [CMD, valkey-cli, -s, /cache/valkey.sock, ping]
+      interval: 1s
+      timeout: 1s
+      retries: 10

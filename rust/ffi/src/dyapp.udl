@@ -1,0 +1,2 @@
+// Rust proc macros define the interface; this namespace supplies the UDL scaffold.
+namespace dyapp {};

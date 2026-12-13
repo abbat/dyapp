@@ -1,0 +1,217 @@
+name: dyapp
+
+# Reports go to host directories under build/, written as the host user.
+x-runtime: &runtime
+  user: "${DYAPP_UID:-1000}:${DYAPP_GID:-1000}"
+  cpus: ${DYAPP_CPUS:-4}
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  read_only: true
+  tmpfs:
+    - /tmp:rw,exec,nosuid,nodev,mode=1777
+    - /home/appuser:rw,nosuid,nodev,uid=${DYAPP_UID:-1000},gid=${DYAPP_GID:-1000},mode=0700
+
+# The Android services run the toolchain image with the checkout mounted. android-build builds
+# into build/android-build as the host user, Gradle and cargo caches included; the other services
+# read its outputs there.
+x-android: &android
+  <<: *runtime
+  image: dyapp:android-tools
+  volumes:
+    - ../../build/android-reports:/reports
+    - ../..:/app:ro
+    - ../../build/android-build:/app/build
+
+# The host user may have no passwd entry: Java and the Android tools take their home from here.
+x-android-environment: &android-environment
+  HOME: /home/appuser
+  ANDROID_SDK_ROOT: /opt/android-sdk
+  ANDROID_USER_HOME: /home/appuser/.android
+  GRADLE_USER_HOME: /app/build/gradle-home
+  CARGO_HOME: /app/build/cargo-home
+  JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=4 -Duser.home=/home/appuser
+
+services:
+  # Online: Gradle and cargo fetch their dependencies.
+  android-build:
+    <<: *android
+    build:
+      context: ../..
+      dockerfile: tests/docker/Dockerfile.android-test
+      target: android-tools
+    profiles: [android, android-emulator, test, all]
+    environment: *android-environment
+    command: [bash, /app/tests/scripts/android-test-in-container.sh, build]
+
+  # The offline Release image of release.yml and release-sizes.yml; nothing runs it here.
+  android-release:
+    build:
+      context: ../..
+      dockerfile: tests/docker/Dockerfile.android-test
+    image: dyapp:android-test
+    profiles: [release]
+
+  android-emulator:
+    <<: *android
+    cpus: ${DYAPP_EMULATOR_CPUS:-3}
+    profiles: [android-emulator, all]
+    networks: [android-ui]
+    # The emulator demands 1.2 x the 6G userdata partition free (the minimum it enforces);
+    # /tmp is a RAM tmpfs, so the sparse AVD lives on disk.
+    volumes:
+      - ../../build/android-reports:/reports
+      - ../..:/app:ro
+      - ../../build/android-build:/app/build
+      - ../../build/android-avd:/avd
+    environment:
+      <<: *android-environment
+      DYAPP_TEST_NODE_KEY_ID_POW_BITS: "22"
+      DYAPP_ANDROID_RELEASE_INSTALL: ${DYAPP_ANDROID_RELEASE_INSTALL:-0}
+    command: [bash, /app/tests/scripts/android-test-in-container.sh, emulator]
+    healthcheck: &android-emulator-health
+      test: [CMD-SHELL, 'test "$$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d "\\r")" = 1 && adb -s emulator-5554 shell cmd package path android >/dev/null']
+      interval: 15s
+      timeout: 60s
+      retries: 120
+      start_period: 30s
+
+  android-unit-test:
+    <<: *android
+    profiles: [android, test, all]
+    network_mode: none
+    environment: *android-environment
+    command: [bash, /app/tests/scripts/android-test-in-container.sh, unit]
+
+  android-emulator-test:
+    <<: *android
+    cpus: 1
+    profiles: [android-emulator, all]
+    networks: [android-ui]
+    depends_on:
+      android-emulator:
+        condition: service_healthy
+    environment:
+      <<: *android-environment
+      ADB_SERVER_SOCKET: tcp:android-emulator:5037
+    command: [bash, /app/tests/scripts/android-test-in-container.sh, ui]
+
+  # Reuse the APK/daemon build; API 37 owns its AVD, node storage and report namespace.
+  android-permission-emulator:
+    <<: *android
+    image: dyapp:android-permission-tools
+    build:
+      context: ../..
+      dockerfile: tests/docker/Dockerfile.android-test
+      target: android-permission-tools
+    cpus: ${DYAPP_EMULATOR_CPUS:-3}
+    profiles: [android-permissions, all]
+    networks:
+      android-ui: {}
+      android-permission-public:
+        ipv4_address: 198.51.100.2
+    volumes:
+      - ../../build/android-permission-reports:/reports
+      - ../..:/app:ro
+      - ../../build/android-build:/app/build:ro
+      - ../../build/android-permission-avd:/avd
+    environment:
+      <<: *android-environment
+      DYAPP_EMULATOR_IMAGE: system-images;android-37.0;google_apis_ps16k;x86_64
+      DYAPPD_LISTEN: '["127.0.0.1:33445", "198.51.100.2:33445"]'
+    command: [bash, /app/tests/scripts/android-test-in-container.sh, emulator]
+    healthcheck: *android-emulator-health
+
+  android-permission-test:
+    <<: *android
+    image: dyapp:android-permission-tools
+    cpus: 1
+    profiles: [android-permissions, all]
+    networks: [android-ui]
+    volumes:
+      - ../../build/android-permission-reports:/reports
+      - ../..:/app:ro
+      - ../../build/android-build:/app/build:ro
+    depends_on:
+      android-permission-emulator:
+        condition: service_healthy
+    environment:
+      <<: *android-environment
+      ADB_SERVER_SOCKET: tcp:android-permission-emulator:5037
+    command: [bash, /app/tests/scripts/android-test-in-container.sh, permissions]
+
+  linux-test:
+    <<: *runtime
+    build:
+      context: ../..
+      dockerfile: tests/docker/Dockerfile.linux-test
+    image: dyapp:linux-test
+    profiles: [linux, test, all]
+    network_mode: none
+    volumes:
+      - ../../build/linux-reports:/reports
+      # The checkout builds into build/linux as the host user, so the image holds no build output.
+      - ../..:/app:ro
+      - ../../build/linux:/app/build
+      # Tauri writes capability schemas here even for cargo clippy.
+      - ../../build/linux-tauri-gen:/app/clients/linux/gen
+      - ../../build/ux-research/current:/shots
+    environment:
+      HOME: /tmp
+      DYAPP_UI_SHOTS: /shots
+    command: [bash, -c, "bash /app/tests/scripts/check-container-isolation.sh && exec bash /app/tests/scripts/linux-test.sh"]
+
+  prototype-shots:
+    <<: *runtime
+    init: true
+    build:
+      context: ../..
+      dockerfile: tests/docker/Dockerfile.prototype
+    image: dyapp:prototype
+    profiles: [prototype, all]
+    network_mode: none
+    volumes:
+      - ../../clients/desktop:/assets/desktop:ro
+      - ../../build/ux-research/prototype:/shots
+      # Mounted so a changed screen list needs no image rebuild.
+      - ../../tests/scripts/prototype-run.sh:/app/prototype-run.sh:ro
+      - ../../tests/scripts/prototype-shots.py:/app/prototype-shots.py:ro
+      - ../../tests/scripts/prototype_progress.py:/app/prototype_progress.py:ro
+      - ../../tests/scripts/prototype_screens.py:/app/prototype_screens.py:ro
+      - ../../tests/scripts/prototype_keyboard.py:/app/prototype_keyboard.py:ro
+      - ../../tests/scripts/prototype_keyboard_fixtures.py:/app/prototype_keyboard_fixtures.py:ro
+      - ../../tests/scripts/focus_pixels.py:/app/focus_pixels.py:ro
+    environment:
+      HOME: /home/appuser
+      DYAPP_PROTOTYPE_THEME: ${DYAPP_PROTOTYPE_THEME:-all}
+      DYAPP_PROTOTYPE_TEXT_SCALE: ${DYAPP_PROTOTYPE_TEXT_SCALE:-all}
+      DYAPP_PROTOTYPE_LANGUAGE: ${DYAPP_PROTOTYPE_LANGUAGE:-all}
+    command: [bash, /app/prototype-run.sh]
+
+  # The Android prototype loads the desktop strings through ../../desktop, so both are mounted.
+  prototype-shots-android:
+    <<: *runtime
+    init: true
+    image: dyapp:prototype
+    profiles: [prototype, all]
+    network_mode: none
+    environment:
+      HOME: /home/appuser
+    volumes:
+      - ../../clients/desktop:/assets/desktop:ro
+      - ../../clients/android/prototype:/assets/android/prototype:ro
+      - ../../build/ux-research/prototype-android:/shots
+      - ../../tests/scripts/prototype-run.sh:/app/prototype-run.sh:ro
+      - ../../tests/scripts/prototype-shots.py:/app/prototype-shots.py:ro
+      - ../../tests/scripts/prototype_progress.py:/app/prototype_progress.py:ro
+      - ../../tests/scripts/prototype_screens.py:/app/prototype_screens.py:ro
+    command: [bash, /app/prototype-run.sh, android]
+
+networks:
+  android-ui:
+    internal: true
+  # Documentation-only destination outside Android's LAN prefixes; no Internet route.
+  android-permission-public:
+    internal: true
+    ipam:
+      config:
+        - subnet: 198.51.100.0/24
