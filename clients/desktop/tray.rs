@@ -65,6 +65,8 @@ struct Inner {
     /// Open, Quit, fixed notice and Sticker in the UI language; the icon waits for them.
     labels: Option<[String; 4]>,
     shown: bool,
+    #[cfg(target_os = "linux")]
+    menu_items: Option<[MenuItem<tauri::Wry>; 2]>,
 }
 
 /// `hides` mirrors the state for window events: the main thread must not wait on the lock while
@@ -139,12 +141,13 @@ pub fn set(
 fn apply(app: &AppHandle, tray: &Tray, inner: &mut Inner, rebuild: bool) {
     let wanted = inner.available && inner.prefs.is_some_and(|prefs| prefs.show);
     let labels = inner.labels.clone().filter(|_| wanted);
-    if inner.shown && (rebuild || labels.is_none()) {
-        app.remove_tray_by_id(ID);
+    #[cfg(target_os = "linux")]
+    let result = update_linux_icon(app, inner, labels.as_ref(), rebuild);
+    #[cfg(not(target_os = "linux"))]
+    let result = update_rebuilt_icon(app, inner, labels, rebuild);
+    if let Err(error) = result {
         inner.shown = false;
-    }
-    if let (Some([open, quit, _, _]), false) = (labels, inner.shown) {
-        inner.shown = build(app, &open, &quit).is_ok();
+        eprintln!("Could not update tray icon: {error}");
     }
     let close = inner.prefs.is_some_and(|prefs| prefs.close_to_tray);
     tray.hides.store(inner.shown && close, Ordering::SeqCst);
@@ -158,6 +161,48 @@ fn apply(app: &AppHandle, tray: &Tray, inner: &mut Inner, rebuild: bool) {
     }
 }
 
+#[cfg(target_os = "linux")]
+fn update_linux_icon(
+    app: &AppHandle,
+    inner: &mut Inner,
+    labels: Option<&[String; 4]>,
+    refresh_labels: bool,
+) -> tauri::Result<()> {
+    // Ayatana can keep the first D-Bus object exported after the Rust icon is dropped.
+    if let Some(icon) = app.tray_by_id(ID) {
+        if let (true, Some([open, quit, _, _]), Some([open_item, quit_item])) =
+            (refresh_labels || !inner.shown, labels, &inner.menu_items)
+        {
+            open_item.set_text(open)?;
+            quit_item.set_text(quit)?;
+        }
+        icon.set_visible(labels.is_some())?;
+        inner.shown = labels.is_some();
+    } else if let Some([open, quit, _, _]) = labels {
+        inner.menu_items = Some(build(app, open, quit)?);
+        inner.shown = true;
+    }
+    Ok(())
+}
+
+#[cfg(not(target_os = "linux"))]
+fn update_rebuilt_icon(
+    app: &AppHandle,
+    inner: &mut Inner,
+    labels: Option<[String; 4]>,
+    rebuild: bool,
+) -> tauri::Result<()> {
+    if inner.shown && (rebuild || labels.is_none()) {
+        app.remove_tray_by_id(ID);
+        inner.shown = false;
+    }
+    if let (Some([open, quit, _, _]), false) = (labels, inner.shown) {
+        build(app, &open, &quit)?;
+        inner.shown = true;
+    }
+    Ok(())
+}
+
 fn menu_action(app: &AppHandle, action: &str) {
     #[cfg(all(feature = "ui-smoke", target_os = "macos"))]
     let _ = crate::ui_smoke::window::marker(app, &format!("tray-action-{action}"));
@@ -168,7 +213,7 @@ fn menu_action(app: &AppHandle, action: &str) {
     }
 }
 
-fn build(app: &AppHandle, open: &str, quit: &str) -> tauri::Result<()> {
+fn build(app: &AppHandle, open: &str, quit: &str) -> tauri::Result<[MenuItem<tauri::Wry>; 2]> {
     let open = MenuItem::with_id(app, "open", open, true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", quit, true, None::<&str>)?;
     let mut builder = TrayIconBuilder::with_id(ID)
@@ -182,7 +227,8 @@ fn build(app: &AppHandle, open: &str, quit: &str) -> tauri::Result<()> {
     if let Some(icon) = app.default_window_icon() {
         builder = builder.icon(icon.clone());
     }
-    builder.build(app).map(drop)
+    builder.build(app)?;
+    Ok([open, quit])
 }
 
 const MAX_LABEL_BYTES: usize = 256;

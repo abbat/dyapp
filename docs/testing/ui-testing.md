@@ -3652,6 +3652,11 @@ changing its rows does not retire the opening that owns the native invitation.
   session: in Docker the tray host is `fake-tray.py`, which clicks the menu over D-Bus, and on
   Windows `windows-tray.py` posts the icon's messages instead of clicking the taskbar, so real
   panels, display changes and the macOS Dock are checked by hand on each OS.
+  The Linux tray smoke subscribes to D-Bus readiness and checks that toggling the preference
+  off and on in the same process changes a single watched StatusNotifier item from Active to
+  Passive and back to Active. Linux keeps the object registered because Ayatana can keep the
+  old object exported after the application drops its tray handle. Repeat the sequence on a
+  real XFCE/X11 panel and confirm that the icon disappears and reappears.
 
 ## Desktop UI and prototype implementation checks
 

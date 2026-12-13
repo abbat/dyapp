@@ -79,10 +79,21 @@
     await smoke.shot('tray-none');
     return invokeTest('ui_test_result', { passed: true, peerId: '', reason: '' });
   };
+  const checkTrayVisibility = async (show) => {
+    const status = (expected) => invokeTest('ui_test_tray_status', { expected });
+    const original = await status('Active');
+    for (const expected of ['Passive', 'Active']) {
+      show.click();
+      await appApi.trayShown;
+      if ((await status(expected)) !== original) throw new Error('tray item identity changed');
+    }
+  };
   const checkTrayControls = async (kind, show, close) => {
     if (kind === 'close') {
       if (!show.checked || close.checked || close.disabled) throw new Error('tray defaults wrong');
+      if (navigator.platform.startsWith('Linux')) await checkTrayVisibility(show);
       close.click();
+      await appApi.trayShown;
       await smoke.shot('tray');
     } else if (!close.checked) throw new Error('close-to-tray not restored');
   };

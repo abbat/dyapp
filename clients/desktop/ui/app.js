@@ -281,7 +281,6 @@ const showStatus = async (call = invoke) => {
   traffic.title = localeModule_strings['statusbar.trafficNote'];
   if (identityCurrent(generation)) statusTimer = setTimeout(showStatus, 2000);
 };
-
 // Settings → Window: the tray icon and close-to-tray, usable only while a tray host is running.
 const trayShow = domById('tray-show', HTMLInputElement);
 const trayClose = domById('tray-close', HTMLInputElement);
@@ -304,7 +303,8 @@ const setTray = async (prefs, call = invoke) => {
   domById('tray-note', HTMLParagraphElement).hidden = tray.available;
   return tray;
 };
-const changeTray = () => setTray({ show: trayShow.checked, closeToTray: trayClose.checked });
+const changeTray = () =>
+  (progress.trayShown = setTray({ show: trayShow.checked, closeToTray: trayClose.checked }));
 trayShow.addEventListener('change', changeTray);
 trayClose.addEventListener('change', changeTray);
 progress.trayShown = stringsShown.then(() => setTray(null));
