@@ -146,7 +146,9 @@ private struct SearchResults: View {
         Text(verbatim: searchCountText(result))
             .accessibilityIdentifier("search-status")
             .task(id: mainPhotos) { await photos.fetch(mainPhotos, full: false) }
-        if result.profiles.isEmpty { Text("search.emptyText").font(.caption) }
+        if result.profiles.isEmpty, !result.isIncomplete {
+            Text("search.emptyText").font(.caption)
+        }
         ForEach(Array(result.failures.enumerated()), id: \.offset) { _, failure in
             Text(verbatim: searchFailureText(failure)).font(.caption)
                 .accessibilityIdentifier("search-failures")
@@ -163,7 +165,7 @@ private struct SearchResults: View {
                 .modifier(SearchTextSizeEvidence())
             #endif
         }
-        if !result.profiles.isEmpty {
+        if !result.profiles.isEmpty || result.isIncomplete {
             Button("search.again", action: again)
                 .accessibilityIdentifier("search-again")
         }

@@ -233,9 +233,15 @@ final class SearchSession: ObservableObject {
     }
 }
 
+extension ProfileSearchResult {
+    var isIncomplete: Bool { partial || !failures.isEmpty }
+}
+
 /// The heading of a finished sample: how many verified profiles it holds, or that it holds none.
 func searchCountText(_ result: ProfileSearchResult) -> String {
-    if result.profiles.isEmpty { return NSLocalizedString("search.empty", comment: "") }
-    let key = result.partial ? "search.partial" : "search.results"
+    if result.profiles.isEmpty, !result.isIncomplete {
+        return NSLocalizedString("search.empty", comment: "")
+    }
+    let key = result.isIncomplete ? "search.partial" : "search.results"
     return String(format: NSLocalizedString(key, comment: ""), result.profiles.count)
 }

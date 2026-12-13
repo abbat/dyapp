@@ -164,6 +164,19 @@ final class SearchFiltersTests: XCTestCase {
         XCTAssertEqual(searchErrorKey(CoreError.Failed(message: "other")), "search.failed")
     }
 
+    func testFailedSamplesWithNoVerifiedProfilesReportAnIncompleteSample() {
+        let empty = ProfileSearchResult(offered: [], profiles: [], partial: false, failures: [])
+        let timeout = ProfileSearchResult(
+            offered: [], profiles: [], partial: true, failures: [.timeout])
+        let invalid = ProfileSearchResult(
+            offered: [], profiles: [], partial: false, failures: [.invalid])
+        let incomplete = String(
+            format: NSLocalizedString("search.partial", comment: ""), 0)
+        XCTAssertEqual(searchCountText(empty), NSLocalizedString("search.empty", comment: ""))
+        XCTAssertEqual(searchCountText(timeout), incomplete)
+        XCTAssertEqual(searchCountText(invalid), incomplete)
+    }
+
     func testRateLimitRoundsUpToWholeSeconds() {
         XCTAssertTrue(searchFailureText(.rateLimited(retryAfterMs: 1_001)).contains("2"))
     }
