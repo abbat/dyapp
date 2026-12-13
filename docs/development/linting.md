@@ -332,7 +332,8 @@ type regressions both fail the same gate.
 `make lint-swift` runs SwiftLint and strict swift-format checks in the dev container.
 `make fmt-swift` applies the formatter and supported SwiftLint corrections to handwritten iOS and
 macOS application, unit-test and UI-test sources; generated bindings are excluded by explicit input
-directories. Review the resulting diff.
+directories. Both write stages use the Compose format overlay. The lint and quality commands
+mount the source read-only. Review the resulting diff.
 `.swift-format` selects four spaces and 100 columns. The formatter comes from the official
 Swift 6.4.0 Jammy image, pinned by digest in the dev Dockerfile and shared runner script.
 CI uses that same image through `tests/scripts/swift-format.sh`, without host Swift.
