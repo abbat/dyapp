@@ -43,11 +43,21 @@ internal fun ComposeTestRule.openPublish() {
     awaitNode(hasTestTag("profile-public-fields"))
 }
 
+private fun ComposeTestRule.acceptConsent(tag: String) {
+    // The preview can grow while loading in the scrolling dialog. Invoke the tagged row's action.
+    awaitNode(hasTestTag(tag) and isEnabled()).assertIsOff()
+        .performSemanticsAction(SemanticsActions.OnClick)
+    onNodeWithTag(tag).assertIsOn()
+}
+
 internal fun ComposeTestRule.confirmBoth() {
-    onNodeWithTag("profile-attested").performScrollTo().performClick()
-    onNodeWithTag("profile-disclosure").performScrollTo().performClick()
+    awaitNode(hasTestTag("profile-public-fields"))
+    acceptConsent("profile-attested")
+    eligibility(R.string.profile_confirm_public_required)
+    onNodeWithTag("profile-publish-confirm").assertIsNotEnabled()
+    acceptConsent("profile-disclosure")
     eligibility(R.string.profile_eligible)
-    awaitNode(hasTestTag("profile-publish-confirm") and androidx.compose.ui.test.isEnabled())
+    awaitNode(hasTestTag("profile-publish-confirm") and isEnabled())
 }
 
 // Enters a valid year whatever an earlier test saved, and publishes it through the local node.
@@ -95,6 +105,27 @@ private fun ComposeTestRule.cancelSavedPublication(refusal: String) {
         onAllNodes(hasTestTag(pendingCancel)).fetchSemanticsNodes().isEmpty()
     }
     onNodeWithText(refusal).assertDoesNotExist()
+}
+
+private fun ComposeTestRule.cancelAndRepublish(previousReadback: String?) {
+    // Off opens the publish dialog; cancelling it leaves the profile hidden.
+    onNodeWithTag("profile-hidden").performSemanticsAction(SemanticsActions.OnClick)
+    awaitNode(hasTestTag("profile-cancel")).performSemanticsAction(SemanticsActions.OnClick)
+    waitUntil(PUBLISH_WAIT_MS) {
+        onAllNodes(hasTestTag("profile-cancel")).fetchSemanticsNodes().isEmpty()
+    }
+    onNodeWithTag("profile-hidden").assertIsOn()
+    check(texts("profile-published-readback").single() == previousReadback)
+
+    onNodeWithTag("profile-hidden").performSemanticsAction(SemanticsActions.OnClick)
+    confirmBoth()
+    onNodeWithTag("profile-publish-confirm").performSemanticsAction(SemanticsActions.OnClick)
+    waitUntil(READBACK_WAIT_MS) {
+        val readback = texts("profile-published-readback").singleOrNull()
+        val hidden = onAllNodes(hasTestTag("profile-hidden-notice")).fetchSemanticsNodes().isNotEmpty()
+        readback != null && readback != previousReadback && !hidden
+    }
+    onNodeWithTag("profile-hidden").performScrollTo().assertIsOff()
 }
 
 class ProfilePublishTests {
@@ -251,20 +282,12 @@ class ProfilePublishTests {
         try {
             compose.activateLocalNode()
             compose.publishToReadback()
+            val previousReadback = compose.texts("profile-published-readback").single()
             compose.onNodeWithTag("profile-hidden").performScrollTo().assertIsEnabled().assertIsOff().performClick()
             compose.waitUntil(READBACK_WAIT_MS) { hiddenNotices().isNotEmpty() }
             compose.onNodeWithTag("profile-hidden").performScrollTo().assertIsOn()
 
-            // Off opens the publish dialog; cancelling it leaves the profile hidden.
-            compose.onNodeWithTag("profile-hidden").performClick()
-            compose.onNodeWithTag("profile-cancel").performClick()
-            compose.onNodeWithTag("profile-hidden").performScrollTo().assertIsOn()
-
-            compose.onNodeWithTag("profile-hidden").performClick()
-            compose.confirmBoth()
-            compose.onNodeWithTag("profile-publish-confirm").performClick()
-            compose.waitUntil(READBACK_WAIT_MS) { hiddenNotices().isEmpty() }
-            compose.onNodeWithTag("profile-hidden").performScrollTo().assertIsOff()
+            compose.cancelAndRepublish(previousReadback)
         } finally {
             forgetNetworks()
         }

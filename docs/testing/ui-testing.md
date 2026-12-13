@@ -1972,7 +1972,11 @@ height, overlong or bidi-control About text, and reversed/nonnumeric seeking age
 disabled for these unsaved edits; assertions follow the completed-save signal rather than elapsed time.
 The Android publish test checks that closing the dialog clears both confirmations and an unsaved
 edit disables publishing until saved, then confirms both, runs the proof without an active network
-and expects the localized not-connected failure, retry label and cleared confirmations.
+and expects the localized not-connected failure, retry label and cleared confirmations. Consent
+checks wait for the dialog preview, invoke the tagged checkbox actions, verify each checked state
+and require the public-disclosure prompt after adult consent alone. The visibility test waits for
+the cancelled dialog to close, checks that the signed version did not change, then waits for a new
+signed readback after opening and consenting again.
 A second Android publish test checks and activates the emulator runner's loopback node
 (`10.0.2.2:33445`), publishes a saved draft and expects the signed readback on the form, then deletes the
 `network` and `network-draft` files so the other tests still start without an active network.
