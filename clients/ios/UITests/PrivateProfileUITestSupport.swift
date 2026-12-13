@@ -133,9 +133,10 @@ extension ChatsUITests {
     }
 
     private func awaitNoteStatus(_ label: String, in app: XCUIApplication) {
-        let status = reveal(app.staticTexts["view-note-status"], in: app)
+        let status = reveal(app.staticTexts["view-note-status"], in: app, readOnly: true)
         let completed = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "label == %@", label), object: status)
+            predicate: NSPredicate(format: "exists == true AND label == %@", label),
+            object: status)
         XCTAssertEqual(XCTWaiter.wait(for: [completed], timeout: 30), .completed)
     }
 

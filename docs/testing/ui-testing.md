@@ -585,7 +585,9 @@ domains in both `chat-link-hosts` manifests at observed Accessibility Medium.
 The `sticker-import` manifests record the saved pack and the unconfirmed
 import of a rejected file in both languages at the same text size.
 The `private-profile` manifests cover a saved profile, the empty saved
-collection, the saved private note and the mutual match in both languages. The `chat-actions`
+collection, the saved private note and the mutual match in both languages. XCTest records the
+conversations loopback check as an activity and reads the private-note save and clear status
+without hit-testing the status label. The `chat-actions`
 manifests cover the renamed and muted row, the local clear status and the block
 outcome in both languages.
 
@@ -1973,8 +1975,9 @@ The iOS search test waits for the keyboard to dismiss after picking Berlin befor
 The Android place picker test picks Germany, refuses to save unlisted text, picks Berlin from
 the "Berl" suggestions, checks the country and place in the publish dialog, then clears the
 country and checks both are gone from the dialog. The iOS `testPlacePickerSavesOnlyASuggestedPlace` searches for
-Germany, refuses unlisted text, picks Berlin from the "Berl" suggestions and waits for the
-native preview navigation before checking the saved country and place. Reveal only renews
+Germany, refuses unlisted text and picks Berlin from the "Berl" suggestions. After the save
+acknowledgment, it taps the settled preview row at its measured center and waits for the loaded
+country and place rows. Reveal only renews
 its scroll deadline when it observes a new accessibility layout.
 Android profile tests also check exact retained input after native rejection: invalid/nonnumeric
 height, overlong or bidi-control About text, and reversed/nonnumeric seeking ages. Publishing stays
@@ -3434,8 +3437,10 @@ failure messages in the CI log.
   without answering the peer handshake. The isolated receive and profile-view cases do not
   use this listener.
   Shared native tests cancel that pending check and retry it while asserting the previously
-  activated network remains unchanged. iOS UI cases cancel, retry, and reopen the same
-  saved draft after a process restart.
+  activated network remains unchanged. The iOS Launch UI test waits for a Debug-only readiness
+  marker after the session is retained. The fixture holds presentation of the first result until
+  Cancel or navigation away, while the real worker runs concurrently. The retry has the ordinary
+  native deadline and must report Unreachable. The case checks the same saved draft after restart.
   Another shared unit case derives a valid wrong pin from the local node's Peer ID and checks
   both wrong-peer and wrong-network results with fresh sessions; both must reject Activate.
   iOS UI cases show the wrong-network row and disabled Continue for a named network
@@ -3476,8 +3481,9 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   presents history in a sheet attached to the screen, keeping it open when form rows recycle.
   The Chats artifact also requires EN/RU Accessibility Medium originals for the safety number,
   comparison guidance, verified mark and removal confirmation. The iOS comparison sheet scrolls
-  at large text sizes while Done stays visible. The native test checks the mark in the chat header
-  and list before removing it, then verifies that it disappears from the header. A signed
+  at large text sizes while Done stays visible. The verification and new-device journeys start
+  from the published owner fixture on the loopback node. The verification tests check the mark in
+  the chat header and list, remove it, then verify that it disappears from the header. A signed
   device addition also produces localized originals of the notice and its acknowledgement button.
   The native test checks the mark clears and the notice stays gone after acknowledgement. The Chats
   diagnostics journeys capture the localized metric labels and Refresh in the About pane.

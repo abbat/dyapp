@@ -32,7 +32,7 @@ extension ChatsUITests {
                 "--ui-test-profile-evidence", "-AppleLanguages", "(\(language))",
                 "-AppleLocale", locale, "-UIPreferredContentSizeCategoryName",
                 "UICTContentSizeCategoryAccessibilityM",
-            ])
+            ], publishedOwnerFixture: true)
         defer { app.terminate() }
         guard openMatchedChat(app), captureComparison(app, russian: russian) else { return }
         let verifiedLabel =
@@ -173,7 +173,7 @@ extension ChatsUITests {
                 "--ui-test-peer-new-device", "--ui-test-profile-evidence",
                 "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
                 "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
-            ])
+            ], publishedOwnerFixture: true)
         defer { app.terminate() }
         guard openMatchedChat(app) else { return }
         reveal(app.buttons["chat-profile"], in: app).tap()

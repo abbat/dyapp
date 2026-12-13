@@ -373,7 +373,9 @@ extension ChatsUITests {
     }
 
     func connectLocalNode(_ app: XCUIApplication) {
-        connectLoopbackEditor(app)
+        XCTContext.runActivity(named: "Loopback bootstrap answer") { _ in
+            connectLoopbackEditor(app)
+        }
     }
 }
 
