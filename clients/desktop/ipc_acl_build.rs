@@ -54,6 +54,7 @@ const WEBVIEW_COMMANDS: &[&str] = &[
     "unverify_contact",
     "contact_new_device",
     "acknowledge_new_device",
+    "contact_qr_frame_size",
     "scan_contact_qr",
     "copy_safety_number",
     "clear_safety_clipboard",

@@ -1,5 +1,13 @@
 //! Bounded grayscale input for contact QR comparison.
 
+const MAX_SIDE: u32 = 768;
+
+/// Fit positive source dimensions to the scanner's raster bound, preserving the aspect ratio.
+#[must_use]
+pub fn scan_frame_size(width: u32, height: u32) -> Option<(u32, u32)> {
+    (width != 0 && height != 0).then(|| crate::photo::fit(width, height, MAX_SIDE))
+}
+
 /// The comparison result, which does not record verification.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ScanOutcome {
@@ -39,11 +47,10 @@ pub fn scan_frame(
     mine: &str,
     theirs: &str,
 ) -> Result<ScanOutcome, ScanError> {
-    const MAX_SIDE: usize = 768;
     if width == 0
         || height == 0
-        || width > MAX_SIDE
-        || height > MAX_SIDE
+        || width > MAX_SIDE as usize
+        || height > MAX_SIDE as usize
         || width.checked_mul(height) != Some(pixels.len())
     {
         return Err(ScanError::Dimensions);
@@ -81,8 +88,33 @@ pub fn scan_frame(
 
 #[cfg(test)]
 mod tests {
-    use super::{scan_frame, ScanOutcome};
+    use super::{scan_frame, scan_frame_size, ScanError, ScanOutcome, MAX_SIDE};
     use crate::qr::{matrix, QrMatrix};
+
+    #[test]
+    fn scanner_rejects_each_invalid_dimension_with_an_exact_pixel_count() {
+        let alice = "11".repeat(32);
+        let bob = "22".repeat(32);
+        let oversized = MAX_SIDE as usize + 1;
+        for (width, height) in [(0, 1), (1, 0), (oversized, 1), (1, oversized)] {
+            let pixels = vec![255; width * height];
+            assert_eq!(
+                scan_frame(width, height, &pixels, &alice, &bob),
+                Err(ScanError::Dimensions),
+                "{width}x{height}"
+            );
+        }
+    }
+
+    #[test]
+    fn frame_size_fits_the_decoder_raster() {
+        assert_eq!(scan_frame_size(0, 100), None);
+        assert_eq!(scan_frame_size(100, 0), None);
+        assert_eq!(scan_frame_size(640, 480), Some((640, 480)));
+        assert_eq!(scan_frame_size(4096, 3072), Some((768, 576)));
+        assert_eq!(scan_frame_size(3072, 4096), Some((576, 768)));
+        assert_eq!(scan_frame_size(1, u32::MAX), Some((1, 768)));
+    }
 
     fn grayscale(matrix: &QrMatrix) -> (usize, Vec<u8>) {
         let modules_per_edge = usize::try_from(matrix.size).unwrap();

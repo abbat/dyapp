@@ -1,4 +1,5 @@
 import { byId as domById } from './dom.js';
+import { invoke } from './ipc.js';
 
 /** @param {import('./ipc.js').QrMatrix} matrix */
 export const drawContactQr = (
@@ -39,10 +40,10 @@ const grayscaleFrame = (context, width, height) => {
  * Gray frame of `source` on white, scaled down to the side the native scanner accepts.
  * @param {CanvasImageSource} source @param {number} sourceWidth @param {number} sourceHeight
  */
-export const qrFrame = (source, sourceWidth, sourceHeight) => {
-  const scale = Math.min(1, 768 / Math.max(sourceWidth, sourceHeight));
-  const width = Math.max(1, Math.round(sourceWidth * scale));
-  const height = Math.max(1, Math.round(sourceHeight * scale));
+export const qrFrame = async (source, sourceWidth, sourceHeight) => {
+  const size = await invoke('contact_qr_frame_size', { width: sourceWidth, height: sourceHeight });
+  if (!size) throw new Error('Invalid QR source dimensions');
+  const [width, height] = size;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;

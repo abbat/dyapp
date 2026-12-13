@@ -227,6 +227,7 @@ tauri,clients/desktop/main.rs#safety::contact_new_device,test,rust/client/src/co
 tauri,clients/desktop/main.rs#safety::contact_safety_number,test,rust/identity/src/safety.rs#both_sides_see_one_number_unique_to_the_pair
 tauri,clients/desktop/main.rs#safety::contact_safety_qr,test,clients/desktop/safety.rs#qr_matrix_binds_both_ordered_peer_ids
 tauri,clients/desktop/main.rs#safety::contact_verified,test,rust/client/src/contact_verification/tests.rs#store_only_actions_preserve_device_memory_and_independent_flags
+tauri,clients/desktop/main.rs#safety::contact_qr_frame_size,test,rust/client/src/qr/scan.rs#frame_size_fits_the_decoder_raster
 tauri,clients/desktop/main.rs#safety::scan_contact_qr,test,rust/client/src/qr/scan.rs#qr_scan_rejects_wrong_pair_bad_version_and_multiple_codes
 tauri,clients/desktop/main.rs#safety::unverify_contact,test,rust/client/src/contact_verification/tests.rs#store_only_actions_preserve_device_memory_and_independent_flags
 tauri,clients/desktop/main.rs#save_network_draft,test,rust/identity/src/network.rs#oversized_network_draft_preserves_the_last_readable_draft

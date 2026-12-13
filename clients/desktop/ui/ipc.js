@@ -179,6 +179,7 @@ import { invoke as invokeNative } from './vendor/tauri-2.12.0/core.js';
  *   contact_names: Command<[{ peerIds: string[] }], PeerName[]>,
  *   set_contact_name: Command<[{ peerId: string, name: string }], void>,
  *   contact_safety_qr: Command<[{ peerId: string }], QrMatrix>,
+ *   contact_qr_frame_size: Command<[{ width: number, height: number }], [number, number] | null>,
  *   scan_contact_qr: Command<[{ peerId: string, width: number, height: number, pixels: number[] }], QrScan>,
  *   contact_safety_number: Command<[{ peerId: string }], string>,
  *   confirm_contact: Command<[{ peerId: string }], FoundProfile>,

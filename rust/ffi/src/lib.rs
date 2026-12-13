@@ -118,7 +118,8 @@ mod profile_link;
 pub use profile_link::{profile_link_peer, profile_link_text};
 mod safety;
 pub use safety::{
-    safety_number_text, safety_qr_matrix, safety_qr_payload, scan_safety_qr, SafetyQrScan,
+    safety_number_text, safety_qr_frame_size, safety_qr_matrix, safety_qr_payload, scan_safety_qr,
+    SafetyQrFrameSize, SafetyQrScan,
 };
 mod profile_network;
 pub use profile_network::{

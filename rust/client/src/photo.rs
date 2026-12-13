@@ -114,7 +114,7 @@ fn preview_rgb(flat: &RgbImage, max_bytes: u32) -> Result<Vec<u8>, PhotoError> {
     Err(PhotoError::ByteLimit)
 }
 
-fn fit(width: u32, height: u32, side: u32) -> (u32, u32) {
+pub(crate) fn fit(width: u32, height: u32, side: u32) -> (u32, u32) {
     let long = width.max(height);
     if long <= side {
         return (width, height);
