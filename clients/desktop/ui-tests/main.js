@@ -198,7 +198,7 @@ const saveProfileForRestart = async () => {
   place.dispatchEvent(new Event('input', { bubbles: true }));
   await appApi.placesShown;
   if (place.checkValidity()) throw new Error('unlisted place accepted');
-  await openArea('network-area');
+  await openArea('settings', 'network');
   await openArea('profile-area');
   if (
     document.getElementById('profile-gender').value !== '1' ||

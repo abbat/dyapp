@@ -40,7 +40,7 @@ of the Peer ID, the possible age and the country. Opening a result shows its ful
 fields with the same actions, and **Back to results** returns to the same sample without a new query. When some nodes fail,
 the matches found stay and each node problem is listed.
 
-Open **Network connection** to enter the addresses of your bootstrap nodes and an optional network
+Open **Settings → Network** to enter the addresses of your bootstrap nodes and an optional network
 name. **Check and connect** tests each address and activates the settings once a compatible node
 answers. A failed or cancelled check keeps your previous connection settings. See
 [Connect to a network](linux.md#connect-to-a-network) for address formats and status messages.

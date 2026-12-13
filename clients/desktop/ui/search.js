@@ -961,9 +961,6 @@ searchForm.addEventListener('submit', (event) => {
   event.preventDefault();
   controller.searchDone = runSearch();
 });
-for (const id of ['profile-open-network', 'search-open-network', 'chats-open-network']) {
-  domById(id, HTMLElement).addEventListener('click', () => showArea('network-area'));
-}
 for (const button of [searchRetry, searchAgain]) {
   button.addEventListener('click', () => {
     controller.searchDone = runSearch();

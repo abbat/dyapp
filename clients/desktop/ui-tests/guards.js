@@ -359,7 +359,7 @@ const removeOpened = async (state, mode) => {
 const testSeeds = '127.0.0.1:1\nseed';
 const submitCheck = async (rows) => {
   const { strings } = appApi;
-  if (document.getElementById('wizard-network').hidden) await openArea('network-area');
+  if (document.getElementById('wizard-network').hidden) await openArea('settings', 'network');
   document.getElementById('seeds').value = rows;
   document.getElementById('check-connection').click();
   await appApi.connectionChecked;
@@ -407,7 +407,7 @@ const cancelNetwork = async (seed) => {
   // The launch connect settles first, so it cannot overwrite the status this check sets.
   await appApi.connectionShown;
   const state = connection();
-  if (document.getElementById('wizard-network').hidden) await openArea('network-area');
+  if (document.getElementById('wizard-network').hidden) await openArea('settings', 'network');
   document.getElementById('seeds').value = seed;
   document.getElementById('check-connection').click();
   const cancel = document.getElementById('cancel-check');
@@ -454,15 +454,15 @@ const checkWrongNetwork = async (seed) => {
 // Leaving the Network area and coming back keeps the draft and the checked row status.
 const checkNetworkInSettings = async () => {
   const seeds = document.getElementById('seeds');
-  await openArea('network-area');
+  await openArea('settings', 'network');
   seeds.value = testSeeds;
   seeds.dispatchEvent(new Event('input', { bubbles: true }));
   await openArea('profile-area');
-  await openArea('network-area');
+  await openArea('settings', 'network');
   if (seeds.value !== testSeeds) throw new Error('switching areas lost the network draft');
   await checkNetwork();
   await openArea('profile-area');
-  await openArea('network-area');
+  await openArea('settings', 'network');
   if (
     document.getElementById('network-status').textContent !==
       appApi.strings['network.invalidAddress'] ||

@@ -5,12 +5,13 @@ import { identityState, identityCurrent } from './identity-state.js';
 import { invoke } from './ipc.js';
 import { startLink } from './link.js';
 import { strings } from './locale.js';
+import { controller as settingsNavigation } from './settings-nav.js';
 import { progress } from './ui-progress.js';
 export const controller = {};
 /** @type {Promise<void> | undefined} */
 controller.connectionChecked = undefined;
 
-// The Network area and the shell's connection status use explicitly imported helpers.
+// The Network pane and the shell's connection status share the existing connection editor.
 // Bootstrap settings of the open identity: draft rows and one bounded Check and connect.
 const network = domById('network', HTMLFormElement);
 const seeds = domById('seeds', HTMLTextAreaElement);
@@ -40,7 +41,18 @@ const showConnection = (state, name) => {
       name || strings['network.name.public'];
   }
 };
-connectionStatus.addEventListener('click', () => showArea('network-area'));
+const openNetworkSettings = () => {
+  showArea('settings');
+  settingsNavigation.openSettingsPane('network');
+};
+for (const id of [
+  'connection-status',
+  'profile-open-network',
+  'search-open-network',
+  'chats-open-network',
+]) {
+  domById(id, HTMLElement).addEventListener('click', openNetworkSettings);
+}
 // Dials the saved active network as the identity opens; nothing active means Offline.
 const connectAtLaunch = async (call = invoke) => {
   const generation = identityState.generation;
