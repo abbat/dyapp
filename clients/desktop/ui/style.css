@@ -420,6 +420,9 @@ details > summary {
 .dot.off {
   background: var(--danger);
 }
+.connection-dot.off {
+  background: var(--muted);
+}
 .dot.busy {
   background: var(--warn);
 }

@@ -109,10 +109,10 @@ the name empty removes it; Cancel changes nothing.
 
 ## Window layout
 
-An open identity shows a sidebar with the identity on top and four areas: **Profile**, **Search**,
-**Chats** and **Settings**. Below 1008 px wide the sidebar shrinks to icons (hover one for its
-name); below 641 px it hides behind the **Menu** button in the top bar and closes on Escape or a
-click outside it.
+The sidebar shows your avatar, saved profile name and active network above **Profile**, **Search**,
+**Chats** and **Settings**. A profile with no saved name shows **Unnamed**. Below 1008 px the
+sidebar shrinks to icons. Below 641 px it hides behind the **Menu** button in the top bar and
+closes on Escape or a click outside it.
 
 The app remembers the window size, position and maximized state when it exits and restores them on
 the next launch. A window saved on a display that is gone opens centred on the primary display.
@@ -178,9 +178,11 @@ Otherwise an error, with the rows in its collapsed **Details**, says nothing cha
 cancelled check keeps the previous network. The rows and settings belong to the open identity and
 stay in its folder; checking never changes the identity key.
 
-At launch the app dials the active network by itself. The bottom of the sidebar (the top bar below
-641 px) shows **Connecting…**, **Connected** with the network name, or **Offline**. The sidebar
-status also opens **Settings → Network**.
+At launch the app dials the active network. The indicator next to the network name in the sidebar
+header is green when connected and gray when offline. An unnamed active network shows **Public
+network**, and an identity without an active configuration shows **Network not configured**.
+Select the network name to open **Settings → Network**. Below 641 px the top bar also shows
+the connection state.
 
 ## Public profile
 

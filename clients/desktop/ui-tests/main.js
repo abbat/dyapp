@@ -185,7 +185,9 @@ const pickPlace = async (form = 'profile') => {
   place.dispatchEvent(new Event('input', { bubbles: true }));
   if (!place.checkValidity()) throw new Error('picked place rejected');
 };
+const PROFILE_NAME = 'Sidebar profile';
 const saveProfileForRestart = async () => {
+  byId('profile-name').value = PROFILE_NAME;
   document.getElementById('profile-gender').value = '1';
   document.getElementById('birth-year').value = '1990';
   document.getElementById('birth-month').value = '2';
@@ -213,6 +215,9 @@ const saveProfileForRestart = async () => {
   const saved = waitForProfileStatus('profile.saved');
   document.getElementById('profile-save').click();
   await saved;
+  if (byId('sidebar-profile-name').textContent !== PROFILE_NAME) {
+    throw new Error('Sidebar did not show the saved profile name');
+  }
 };
 const ABOUT = 'First line\n<b>not bold</b>';
 const fillSeeking = () => {
@@ -380,6 +385,7 @@ const checkSeekingForm = async () => {
 };
 const checkSavedProfile = async () => {
   if (
+    byId('sidebar-profile-name').textContent !== PROFILE_NAME ||
     byId('profile-gender').value !== '1' ||
     byId('birth-year').value !== '1990' ||
     byId('birth-month').value !== '2' ||
@@ -415,6 +421,7 @@ const checkSavedProfile = async () => {
   country.value = '';
   country.dispatchEvent(new Event('input', { bubbles: true }));
   if (byId('profile-place').value !== '') throw new Error('place outlived its country');
+  byId('profile-name').value = '';
   const cleared = waitForProfileStatus('profile.saved');
   byId('profile-save').click();
   await cleared;

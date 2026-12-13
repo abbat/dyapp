@@ -142,24 +142,28 @@
       <button id="menu-open" class="btn quiet" type="button" data-i18n-label="nav.menu"
         aria-controls="sidebar" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
       <span class="title" data-i18n="app.name"></span>
-      <span class="topbar-status"><span class="dot connection-dot"></span><span class="caption connection-label"></span></span>
+      <span class="topbar-status" role="status"><span class="dot connection-dot off" aria-hidden="true"></span><span class="caption connection-label"></span></span>
     </header>
     <div id="scrim" class="scrim"></div>
     <nav id="sidebar" class="sidebar" data-i18n-label="nav.main">
-      <div id="sidebar-identity" class="nav identity"></div>
+      <div id="sidebar-identity" class="identity">
+        <span class="avatar" data-own="true" aria-hidden="true"></span>
+        <div class="sidebar-profile">
+          <div id="sidebar-profile-name" class="label"></div>
+          <button id="connection-status" class="nav" type="button" data-state="offline">
+            <span class="dot connection-dot off" aria-hidden="true"></span>
+            <span id="connection-network" class="sub"></span>
+          </button>
+        </div>
+      </div>
       <button id="nav-profile" class="nav" type="button" data-area="profile-area"
         data-i18n-label="nav.profile"><svg class="icon" aria-hidden="true"><use href="#i-profile"/></svg><span class="label" data-i18n="nav.profile"></span></button>
       <button id="nav-search" class="nav" type="button" data-area="search-area"
         data-i18n-label="nav.search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="label" data-i18n="nav.search"></span></button>
       <button id="nav-chats" class="nav" type="button" data-area="chats-area"
         data-i18n-label="nav.chats"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span class="label" data-i18n="nav.chats"></span></button>
-      <div class="spacer"></div>
       <button id="nav-settings" class="nav" type="button" data-area="settings"
         data-i18n-label="nav.settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span class="label" data-i18n="nav.settings"></span></button>
-      <!-- Connection status opens Settings → Network. The top bar repeats it at 640 px. -->
-      <button id="connection-status" class="nav" type="button" data-state="offline">
-        <span class="dot connection-dot"></span><span class="label" role="status"><span
-          class="connection-label"></span><span id="connection-network" class="sub"></span></span></button>
     </nav>
     <main class="content">
       <section id="profile-area" data-prototype-key="profile">

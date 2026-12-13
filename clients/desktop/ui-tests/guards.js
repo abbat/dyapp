@@ -223,22 +223,44 @@ const checkStaleLaunchConnection = async () => {
   checkCurrent('old active network changed new connection');
   if (oldDials) throw new Error('old active network started a new dial');
 
-  let finishDial;
+  let dial;
+  const dialStarted = new Promise((resolve) => {
+    dial = resolve;
+  });
   const oldDial = appBindings.connectAtLaunch((command) =>
     command === 'load_network'
       ? Promise.resolve({ name: 'old network' })
-      : new Promise((resolve) => {
-          finishDial = resolve;
-        }),
+      : new Promise((resolve) => dial(resolve)),
   );
-  await new Promise((resolve) => {
-    setTimeout(resolve, 0);
-  });
-  if (!finishDial) throw new Error('old connection dial did not start');
+  const finishDial = await dialStarted;
   await currentConnection();
   finishDial(false);
   await oldDial;
   checkCurrent('old dial changed new connection');
+};
+const checkSidebarNetwork = async () => {
+  const button = appBindings.connectionStatus;
+  const label = document.getElementById('connection-network');
+  for (const [active, connected, name] of [
+    [{ name: 'Named network' }, true, 'Named network'],
+    [{ name: '' }, true, appApi.strings['network.name.public']],
+    [{ name: 'Named network' }, false, 'Named network'],
+    [null, false, appApi.strings['connection.unconfigured']],
+  ]) {
+    await appBindings.connectAtLaunch((command) =>
+      Promise.resolve(command === 'load_network' ? active : connected),
+    );
+    const state = connected ? 'connected' : 'offline';
+    if (
+      label.textContent !== name ||
+      button.dataset.state !== state ||
+      button.getAttribute('aria-label') !== `${name} · ${appApi.strings[`connection.${state}`]}` ||
+      button.querySelector('.connection-dot').classList.contains('off') === connected
+    ) {
+      throw new Error(`Sidebar network label or indicator is incorrect for ${state}`);
+    }
+  }
+  await appBindings.connectAtLaunch();
 };
 // The same place text on B must keep B's suggestion ID when A responds late.
 const checkStalePlaceSuggestions = async () => {
@@ -708,6 +730,7 @@ smoke.uiSmokeGuards = Object.freeze({
   checkDevices,
   checkLinkCode,
   checkStaleLaunchConnection,
+  checkSidebarNetwork,
   checkStaleNetworkForm: smoke.uiSmokeNetworkGuards.form,
   checkStaleNetworkCheck: smoke.uiSmokeNetworkGuards.requests,
   checkStaleCopy: smoke.uiSmokeCopyGuard,

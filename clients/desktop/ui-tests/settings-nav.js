@@ -70,6 +70,12 @@
   };
   const checkConnectionShortcut = (back, check) => {
     const connection = document.getElementById('connection-status');
+    check(
+      connection.closest('#sidebar-identity')?.querySelector('.avatar[data-own]') &&
+        document.getElementById('nav-chats').nextElementSibling?.id === 'nav-settings' &&
+        document.querySelectorAll('#connection-status').length === 1,
+      'Sidebar profile and network must share the header, with Settings after Chats',
+    );
     check(connection.getBoundingClientRect().width > 0, 'Connection status is hidden');
     connection.click();
     check(
