@@ -44,6 +44,8 @@ INFRA_FILES = {
     f"{ANDROID_TESTS}/SearchPaginationTests.kt",
     f"{IOS_UI_TESTS}/LocalCollectionUITests.swift",
     f"{IOS_UI_TESTS}/SearchUITests.swift",
+    "clients/desktop/ui-tests/chats.js",
+    "clients/desktop/ui-tests/media-cache.js",
     "rust/client/examples/android_search_pages.rs",
     "tests/test_final_check_output.py",
     "tests/test_macos_bundle.py",

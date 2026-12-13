@@ -167,6 +167,21 @@ class PullRequestGuardTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertFalse(self.check(files | {path: "// other\n"})[0])
 
+    def test_desktop_cache_runner_keeps_its_test_paths(self) -> None:
+        tests = "clients/desktop/ui-tests"
+        files = {
+            "tests/scripts/desktop-smoke.py": "# runner\n",
+            f"{tests}/chats.js": "// dispatch\n",
+            f"{tests}/media-cache.js": "// cache smoke\n",
+        }
+        self.assertTrue(self.check(files)[0])
+        for path in (
+            f"{tests}/photos.js",
+            "clients/desktop/ui/media-cache.js",
+        ):
+            with self.subTest(path=path):
+                self.assertFalse(self.check(files | {path: "// other\n"})[0])
+
     def test_infra_with_code_fails(self) -> None:
         ok, text = self.check(
             {

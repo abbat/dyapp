@@ -46,7 +46,9 @@ and the age of changed crates.io versions. The macOS builder, Docker launcher, r
 and CI summary regressions are infrastructure, so changes to those tools can include their
 respective tests. The Android pagination runner can include the native pagination test, the
 shared test-only network helper, and its loopback provider by exact path. The iOS search runner
-can include `SearchUITests.swift` and `LocalCollectionUITests.swift` by exact path. The guard reports
+can include `SearchUITests.swift` and `LocalCollectionUITests.swift` by exact path. The Desktop cache
+runner can include `clients/desktop/ui-tests/chats.js` and `clients/desktop/ui-tests/media-cache.js`.
+The guard reports
 dependency changes and warns when its own workflow or script changes. The checker runs from
 the base commit. It fetches the PR commit for
 the diff, then extracts only its workflow files for static linting; the PR tree is never checked
