@@ -32,12 +32,16 @@ INFRA_PREFIXES = (
     "tests/scripts/",
     "docs/agents/",
 )
+ANDROID_TESTS = "clients/android/app/src/androidTest/kotlin/com/dyapp"
 INFRA_FILES = {
     "Makefile",
     "AGENTS.md",
     "CLAUDE.md",
     "deny.toml",
     ".pre-commit-config.yaml",
+    f"{ANDROID_TESTS}/NetworkDraftTests.kt",
+    f"{ANDROID_TESTS}/SearchPaginationTests.kt",
+    "rust/client/examples/android_search_pages.rs",
     "tests/test_final_check_output.py",
     "tests/test_macos_bundle.py",
     "tests/test_pr_guard.py",
