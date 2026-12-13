@@ -230,8 +230,32 @@
       throw new Error('a profile from another device was not shown in place of the edit');
     }
   };
+  const matchesControlHintGap = (control, hint) => {
+    const gap = hint.getBoundingClientRect().top - control.getBoundingClientRect().bottom;
+    const token = getComputedStyle(document.documentElement).getPropertyValue('--space-1');
+    return Math.abs(gap - Number.parseFloat(token)) < 0.5;
+  };
+  const checkControlHintSpacing = async ({ call }) => {
+    await openArea('profile-area');
+    appApi.showProfilePhotos([], call, [], 6);
+    const add = byId('profile-photo-add');
+    const hint = byId('profile-photo-hint');
+    if (
+      !matchesControlHintGap(add, hint) ||
+      !matchesControlHintGap(byId('profile-name'), byId('profile-name-hint'))
+    ) {
+      throw new Error('A profile control hint does not use the shared gap');
+    }
+    hint.classList.remove('control-hint');
+    try {
+      if (matchesControlHintGap(add, hint)) throw new Error('An unspaced hint passed the gate');
+    } finally {
+      hint.classList.add('control-hint');
+    }
+  };
   smoke.uiSmokeProfilePhotos = async () => {
     const fixture = await createFixture();
+    await checkControlHintSpacing(fixture);
     await checkInvalidPhotos(fixture);
     await checkPhotoLimit(fixture);
     await checkPhotoReorderAndRemoval(fixture);

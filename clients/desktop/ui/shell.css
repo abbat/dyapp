@@ -347,7 +347,8 @@ dialog.modal::backdrop {
 
 /* Heuristic review fixes (docs/design/desktop-heuristics.md). */
 .full-id,
-code.identifier {
+code.identifier,
+.file-path {
   display: block;
   margin-block: var(--space-3);
   padding: var(--space-2);
@@ -358,6 +359,9 @@ code.identifier {
   font-family: var(--mono);
   overflow-wrap: normal;
   word-break: normal;
+}
+.file-path {
+  overflow-wrap: anywhere;
 }
 .identifier-chunk {
   display: inline-block;

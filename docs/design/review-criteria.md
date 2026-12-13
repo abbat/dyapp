@@ -104,6 +104,9 @@ KDE also gives minimum sizes: a button 72 x 32 px, a line edit at least
 80 x 32, and a checkbox or radio button with its label at least 80 x 24.
 WCAG 2.2 SC 2.5.8 requires targets of at least 24 x 24 CSS px.
 
+A Desktop caption that describes a control immediately above it uses the `--space-1` gap.
+Use the shared field caption rule or `control-hint` for captions outside a field wrapper.
+
 ## Identifiers (I1-I4)
 
 An identifier is any string the action targets, such as an ID, key, hash,
@@ -113,8 +116,12 @@ link, file name or path.
 |---|---|---|
 | I1 | Separation: an identifier is its own block, with at least `--space-3` (12 px) above and below. By L1, it never sits closer to the prose below than to its title above. | NN/g Gestalt proximity |
 | I2 | Distinct presentation: monospace plus a container (a subtle background or border) or a visible label such as "Pack ID", so it can be told apart from prose without being read. The markup exposes the relation too, through a label or dt/dd. Every identifier uses the one shared identifier class. | WCAG 2.2 SC 1.3.1 Info and Relationships; ISO 9241-112:2017, discriminability |
-| I3 | Chunking: a long identifier is shown in fixed groups (for example 4 or 8 characters), with breaks between the groups and not at arbitrary points. Copying it yields the raw string. | NN/g chunking |
+| I3 | Chunking: a long opaque identifier is shown in fixed groups (for example 4 or 8 characters), with breaks between the groups and not at arbitrary points. Copying it yields the raw string. | NN/g chunking |
 | I4 | Confirmation order: a destructive confirmation names the object first (its name, then its identifier), then the consequence, then the actions. | NN/g confirmation dialogs |
+
+Desktop key backup paths use the shared monospace presentation with normal path wrapping and
+continuous selection within each line. Keep each path as a single text node so selecting and
+copying it preserves the exact file name. Fixed groups are for opaque identifiers such as Peer IDs.
 
 ## Dialogs and text
 

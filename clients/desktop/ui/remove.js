@@ -36,7 +36,7 @@ const showRemove = async (call = invoke) => {
   domQuery(removeDialog, 'p:has(#remove-peer)', HTMLParagraphElement).hidden = !state.peerId;
   const path = domById('remove-path', HTMLParagraphElement);
   path.hidden = !state.keyPath;
-  domQuery(path, 'code', HTMLElement).textContent = state.keyPath || '';
+  domQuery(path, '.file-path', HTMLElement).textContent = state.keyPath || '';
   domById('remove-copies', HTMLParagraphElement).textContent = !state.peerId
     ? ''
     : strings[copies ? 'remove.otherCopy' : 'remove.lastCopy'];

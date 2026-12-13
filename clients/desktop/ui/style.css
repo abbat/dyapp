@@ -123,7 +123,8 @@ p {
 .caption {
   font: var(--text-caption);
 }
-code {
+code,
+.file-path {
   font-family: var(--mono);
   font-size: 0.875em;
   overflow-wrap: anywhere;
@@ -244,8 +245,12 @@ textarea {
 .field {
   margin-bottom: var(--space-4);
 }
-.field .caption {
+.field .caption,
+.control-hint {
   margin: var(--space-1) 0 0;
+}
+#profile-photo-add {
+  display: block;
 }
 .choice {
   display: flex;

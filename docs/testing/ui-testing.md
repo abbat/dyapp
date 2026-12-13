@@ -1570,6 +1570,12 @@ outside its reachable start; the matrix includes the rename dialog. Enlarged-tex
 scroll actual controls into view, hit-test their current centres and require the background scroll
 position to stay unchanged.
 
+The native desktop shared UI regression selects long paths in the key backup and removal markup.
+It waits for identifier formatting and layout, checks one text fragment per wrapped line, and
+compares the selection's text to the source file path. The profile photo smoke measures the gaps
+below Add photo and the public-name field from their live bounds against `--space-1`. Removing
+the photo hint class must fail that check.
+
 Prototype screenshots serve the mounted assets through an ephemeral loopback HTTP origin,
 including the shared identifier ES module. No external network access is needed.
 A visible native or ARIA modal is captured in the current viewport: WebKit's full-document
