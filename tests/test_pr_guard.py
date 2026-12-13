@@ -138,6 +138,20 @@ class PullRequestGuardTests(unittest.TestCase):
         self.assertFalse(self.check(files | dependency)[0])
         self.assertFalse(self.check(files | application)[0])
 
+    def test_android_pagination_runner_keeps_its_test_fixtures(self) -> None:
+        android = "clients/android/app/src"
+        tests = f"{android}/androidTest/kotlin/com/dyapp"
+        files = {
+            ".github/workflows/ci.yml": "on: push\n",
+            f"{tests}/NetworkDraftTests.kt": "// network fixture\n",
+            f"{tests}/SearchPaginationTests.kt": "// pagination test\n",
+            "rust/client/examples/android_search_pages.rs": "// provider\n",
+        }
+        self.assertTrue(self.check(files)[0])
+        screen = f"{android}/main/kotlin/com/dyapp/SearchScreen.kt"
+        product = {screen: "// product\n"}
+        self.assertFalse(self.check(files | product)[0])
+
     def test_infra_with_code_fails(self) -> None:
         ok, text = self.check(
             {

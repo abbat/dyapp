@@ -42,8 +42,10 @@ Docker `make` targets, with network disabled after dependencies are fetched.
 `pr-guard` compares the PR head with its merge base, checks path separation, lockfile sources
 and the age of changed crates.io versions. The macOS builder, Docker launcher, release checklist,
 and CI summary regressions are infrastructure, so changes to those tools can include their
-respective tests. The guard reports dependency changes and warns when its own workflow or script
-changes. The checker runs from the base commit. It fetches the PR commit for
+respective tests. The Android pagination runner can include the native pagination test, the
+shared test-only network helper, and its loopback provider by exact path. The guard reports
+dependency changes and warns when its own workflow or script changes. The checker runs from
+the base commit. It fetches the PR commit for
 the diff, then extracts only its workflow files for static linting; the PR tree is never checked
 out or executed by this guard. A PR can change its workflow, so the check is a review aid; the
 maintainer's pre-run diff review is the boundary. GitHub Actions PR caches are read-only to PRs
