@@ -589,7 +589,10 @@ def main() -> int:
     arguments = rust_cache_arguments(root, arguments, environment)
     with (
         worktree_arguments(
-            root, arguments, temporary, environment.get("DYAPP_CARGO_GIT_CACHE", "")
+            root,
+            arguments,
+            temporary,
+            environment.get("DYAPP_CARGO_GIT_CACHE", ""),
         ) as arguments,
         (temporary / "dyapp-docker.lock").open("a") as lock,
     ):

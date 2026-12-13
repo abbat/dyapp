@@ -43,7 +43,7 @@ NOT_TRACKER = {"dyapp-core", "dyapp-link"}
 # Commit-message ratchet: commits after this published cutoff follow the rules.
 # Moved on 2026-10-23 after a lowercase subject reached main; the local
 # commit-msg hook now checks new messages before Git records them.
-BASELINE = "9d48ae58dd06b1a18dff412c21acb205bcc1a296"
+BASELINE = "8c57544492e68dfaaa891667f72d76e99bc30500"
 # Practice A9: every docs/ file is reachable from the index; AGENTS.md short.
 INDEX = "docs/README.md"
 AGENTS_LINES = 80

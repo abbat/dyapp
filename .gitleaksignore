@@ -18,3 +18,8 @@ cf2cc56dbc7a65f3a1b2bbfefef2c95ea3326f55:tests/fixtures/android-worker-node/prov
 9d48ae58dd06b1a18dff412c21acb205bcc1a296:clients/desktop/ui/vendor/tauri-2.12.0/core.d.ts:generic-api-key:296
 9d48ae58dd06b1a18dff412c21acb205bcc1a296:clients/desktop/ui/vendor/tauri-2.12.0/core.js:generic-api-key:317
 9d48ae58dd06b1a18dff412c21acb205bcc1a296:tests/fixtures/android-worker-node/provenance.json:generic-api-key:10
+
+# The same public examples and fixture checksum in the repository snapshot.
+8c57544492e68dfaaa891667f72d76e99bc30500:clients/desktop/ui/vendor/tauri-2.12.0/core.d.ts:generic-api-key:296
+8c57544492e68dfaaa891667f72d76e99bc30500:clients/desktop/ui/vendor/tauri-2.12.0/core.js:generic-api-key:317
+8c57544492e68dfaaa891667f72d76e99bc30500:tests/fixtures/android-worker-node/provenance.json:generic-api-key:10

@@ -9,7 +9,7 @@ lines = 88.4
 
 [batches]
 # Initial v0.0.1 snapshot after the authorized consolidation of pre-release history.
-base = "9d48ae58dd06b1a18dff412c21acb205bcc1a296"
+base = "8c57544492e68dfaaa891667f72d76e99bc30500"
 max_lines = 400
 
 [panics]
