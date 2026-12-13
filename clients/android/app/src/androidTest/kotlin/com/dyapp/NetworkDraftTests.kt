@@ -89,7 +89,7 @@ internal fun ComposeTestRule.checkNetwork(retryUnreachable: Boolean = false, but
 }
 
 /** From the app shell, activates the local node as this identity's network in the Network tab. */
-internal fun ComposeTestRule.activateLocalNode() {
+internal fun ComposeTestRule.activateLocalNode(address: String = LOCAL_NODE, retryUnreachable: Boolean = true) {
     // The runner's node carries a cheap test ID, which publish and search skip by default.
     setTestNodeIdPowBits(8u)
     // Its profile minimum is lowered too, and search drops hits below this process's value.
@@ -98,8 +98,8 @@ internal fun ComposeTestRule.activateLocalNode() {
     settingsRoot()
     awaitNode(hasTestTag("nav-network")).performClick()
     awaitNode(hasTestTag("network-seeds") and isEnabled()).performScrollTo().performTextClearance()
-    onNodeWithTag("network-seeds").performTextInput(LOCAL_NODE)
-    checkNetwork(retryUnreachable = true, button = "check-and-connect")
+    onNodeWithTag("network-seeds").performTextInput(address)
+    checkNetwork(retryUnreachable = retryUnreachable, button = "check-and-connect")
     waitForText("network-check-status", R.string.network_active)
 }
 
