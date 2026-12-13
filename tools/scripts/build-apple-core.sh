@@ -37,7 +37,8 @@ release)
 esac
 ffi_features=()
 if [[ ${DYAPP_IOS_UI_FIXTURES:-0} == 1 ]]; then
-    [[ $profile == debug && ${1:-all} == ios ]] || exit 2
+    [[ $profile == debug ]] || exit 2
+    [[ ${1:-all} == ios || ${1:-all} == ios-simulator-arm64 ]] || exit 2
     ffi_features=(--features ios-ui-fixtures)
 fi
 # One slice per platform; lipo merges the architectures of one platform. No associative arrays:

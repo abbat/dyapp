@@ -621,6 +621,23 @@ def prepare_ios(
 ) -> tuple[list[str], str, str] | None:
     # The simulator needs an ad-hoc signature to use the Keychain.
     test = common + ["CODE_SIGNING_ALLOWED=YES", "CODE_SIGN_IDENTITY=-"]
+    if os.environ.get("DYAPP_IOS_BUILD_ONLY") == "1":
+        run(
+            test
+            + [
+                "-destination",
+                "generic/platform=iOS Simulator",
+                "ARCHS=arm64",
+                "ONLY_ACTIVE_ARCH=NO",
+                "build-for-testing",
+            ],
+            reports / "simulator-build.log",
+        )
+        if os.environ.get("DYAPP_IOS_UI_FIXTURES") == "1":
+            verify_sticker_fixture_bundle(products)
+        build_local_node(reports)
+        shutil.copy2("build/debug/dyappd", products)
+        return None
     if not isolated and not shared:
         run(
             common
@@ -632,21 +649,6 @@ def prepare_ios(
             ],
             reports / "device-build.log",
         )
-    if os.environ.get("DYAPP_IOS_BUILD_ONLY") == "1":
-        run(
-            test
-            + [
-                "-destination",
-                "generic/platform=iOS Simulator",
-                "build-for-testing",
-            ],
-            reports / "simulator-build.log",
-        )
-        if os.environ.get("DYAPP_IOS_UI_FIXTURES") == "1":
-            verify_sticker_fixture_bundle(products)
-        build_local_node(reports)
-        shutil.copy2("build/debug/dyappd", products)
-        return None
     if shared:
         manifests = list(products.glob("*.xctestrun"))
         if len(manifests) != 1:
