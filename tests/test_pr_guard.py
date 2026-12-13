@@ -152,6 +152,21 @@ class PullRequestGuardTests(unittest.TestCase):
         product = {screen: "// product\n"}
         self.assertFalse(self.check(files | product)[0])
 
+    def test_ios_search_runner_keeps_its_test_fixtures(self) -> None:
+        ui_tests = "clients/ios/UITests"
+        files = {
+            "tests/scripts/apple-test-in-ci.py": "# runner\n",
+            f"{ui_tests}/LocalCollectionUITests.swift": "// network fixture\n",
+            f"{ui_tests}/SearchUITests.swift": "// search test\n",
+        }
+        self.assertTrue(self.check(files)[0])
+        for path in (
+            "clients/ios/UITests/ProfileUITests.swift",
+            "clients/ios/DYApp/SearchView.swift",
+        ):
+            with self.subTest(path=path):
+                self.assertFalse(self.check(files | {path: "// other\n"})[0])
+
     def test_infra_with_code_fails(self) -> None:
         ok, text = self.check(
             {
