@@ -15,6 +15,7 @@ WATCHER = "org.kde.StatusNotifierWatcher"
 NODE = Gio.DBusNodeInfo.new_for_xml(f"""<node><interface name="{WATCHER}">
 <method name="RegisterStatusNotifierItem"><arg type="s"/></method>
 <method name="RegisterStatusNotifierHost"><arg type="s"/></method>
+<signal name="StatusNotifierItemRegistered"><arg type="s"/></signal>
 <property name="RegisteredStatusNotifierItems" type="as" access="read"/>
 <property name="IsStatusNotifierHostRegistered" type="b" access="read"/>
 <property name="ProtocolVersion" type="i" access="read"/>
@@ -104,10 +105,18 @@ def method(
     if name == "RegisterStatusNotifierItem":
         service = params.unpack()[0]
         # appindicator registers an object path on its own connection.
-        items.append(
+        item = (
             (sender, service)
             if service.startswith("/")
             else (service, "/StatusNotifierItem")
+        )
+        items.append(item)
+        bus.emit_signal(
+            None,
+            "/StatusNotifierWatcher",
+            WATCHER,
+            "StatusNotifierItemRegistered",
+            GLib.Variant("(s)", ("".join(item),)),
         )
     invocation.return_value(None)
 
