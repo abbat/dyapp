@@ -39,14 +39,17 @@ final class SearchOwnershipTests: XCTestCase {
         session.complete(outcome(offered: [46]), for: first)
         XCTAssertTrue(session.state.isLoading)
         XCTAssertTrue(session.filters.offered.isEmpty)
-        session.complete(outcome(offered: [4]), for: retry)
+        let currentRow = try found("current")
+        let discardedRow = try found("discarded")
+        session.complete(outcome(offered: [4], profiles: [currentRow]), for: retry)
         XCTAssertEqual(session.filters.offered, [4])
-        session.complete(outcome(offered: [46]), for: first)
+        session.complete(outcome(offered: [46], profiles: [discardedRow]), for: first)
         XCTAssertEqual(session.filters.offered, [4])
         guard case let .done(result) = session.state else {
             return XCTFail("The current callback was not accepted")
         }
         XCTAssertEqual(result.offered, [4])
+        XCTAssertEqual(result.profiles.map(\.peerId), [currentRow.peerId])
     }
 
     func testSwitchAwayAndBackCannotReviveOldActionsOrCompletion() throws {
@@ -81,10 +84,17 @@ final class SearchOwnershipTests: XCTestCase {
         IdentityCandidate(location: .slot(UUID()), state: .ready)
     }
 
-    private func outcome(offered: [UInt32]) -> SearchOutcome {
+    private func found(_ peerId: String) throws -> FoundProfile {
+        FoundProfile(
+            peerId: peerId, draft: try ProfileRustDraftStore.record(from: ProfileDraft()),
+            photos: [], fullPhotos: [], version: 1)
+    }
+
+    private func outcome(offered: [UInt32], profiles: [FoundProfile] = []) -> SearchOutcome {
         SearchOutcome(
             searcher: nil,
             result: .success(
-                ProfileSearchResult(offered: offered, profiles: [], partial: false, failures: [])))
+                ProfileSearchResult(
+                    offered: offered, profiles: profiles, partial: false, failures: [])))
     }
 }

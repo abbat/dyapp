@@ -3325,6 +3325,9 @@ failures include the final connection check status in the XCTest assertion.
 
 The `native - ios unit` job runs `DYAppTests` from the shared simulator build.
 The `native - ios launch` job runs `LaunchTests` from the same build with its own deadline.
+In the search cancellation journey, the fixture releases a successful response with a distinct
+row after its replacement completes. The heading and first result must remain those of the
+replacement.
 The first-run receive case stays in its isolated Main step, and altered link rejection
 stays in Conversations. Main runs `PersistenceNoticeUITests` and exports the identity
 persistence captures alongside the app lock and linked-device captures.
