@@ -75,6 +75,30 @@ class I18n(unittest.TestCase):
         errors = CHECK.translation_errors(texts)
         self.assertIn("status.ready", " ".join(errors))
 
+    def test_russian_seeking_choices_are_contextual(self) -> None:
+        canonical = json.loads((ROOT / "i18n/ru.json").read_text())
+        messages = json.loads((ROOT / "i18n/catalogue.json").read_text())[
+            "messages"
+        ]
+        genders = {
+            "Woman": ("Женщина", "Женщину"),
+            "Man": ("Мужчина", "Мужчину"),
+            "NonBinary": ("Небинарный", "Небинарного человека"),
+            "Other": ("Другое", "Человека другого гендера"),
+        }
+        for choice, (standalone, seeking) in genders.items():
+            with self.subTest(choice=choice):
+                self.assertEqual(
+                    canonical[f"shared.profile.value.gender.{choice}"],
+                    standalone,
+                )
+                key = f"shared.profile.value.seeking.gender.{choice}"
+                self.assertEqual(canonical[key], seeking)
+                self.assertEqual(
+                    list(messages[key]["bindings"]["android"]),
+                    [f"profile_seeking_gender_{choice}"],
+                )
+
     def test_russian_ui_uses_the_canonical_identity_term(self) -> None:
         obsolete = re.compile(
             r"\bличност(?:ь|и|ью|ей|ям|ями|ях)\b", re.IGNORECASE

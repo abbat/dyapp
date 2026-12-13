@@ -239,7 +239,7 @@ const expectedFields = (photos = 0) =>
     `${appApi.strings['profile.birthMonth']}: 2`,
     `${appApi.strings['profile.height']}: 180`,
     `${appApi.strings['profile.about']}: ${ABOUT}`,
-    `${appApi.strings['profile.seekingGenders']}: ${appApi.strings['profile.value.gender.Woman']}`,
+    `${appApi.strings['profile.seekingGenders']}: ${appApi.strings['profile.value.seeking_gender.Woman']}`,
     `${appApi.strings['profile.seekingAgeFrom']}: 30`,
     `${appApi.strings['profile.seekingAgeTo']}: 60`,
     ...(photos ? [`${appApi.strings['profile.photos']}: ${photos}`] : []),

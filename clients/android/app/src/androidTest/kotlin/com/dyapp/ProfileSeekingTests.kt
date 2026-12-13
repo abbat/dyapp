@@ -55,7 +55,9 @@ class ProfileSeekingTests {
     private fun previewShowsTheSavedChoices(woman: UInt) {
         openPublish("preview-seeking-genders")
         compose.onNodeWithTag("preview-seeking-genders").performScrollTo()
-            .assertTextEquals(row(R.string.profile_seeking_genders, string(R.string.profile_value_gender_Woman)))
+            .assertTextEquals(
+                row(R.string.profile_seeking_genders, string(R.string.profile_seeking_gender_Woman)),
+            )
         compose.onNodeWithTag("preview-seeking-age-from").performScrollTo()
             .assertTextEquals(row(R.string.profile_seeking_age_from, "25"))
         compose.onNodeWithTag("preview-not-looking").assertDoesNotExist()

@@ -517,6 +517,10 @@
     <string name="profile_saved">"Draft saved"</string>
     <string name="profile_seeking_age_from">"Partner age from"</string>
     <string name="profile_seeking_age_to">"Partner age to"</string>
+    <string name="profile_seeking_gender_Man">"Man"</string>
+    <string name="profile_seeking_gender_NonBinary">"Non-binary"</string>
+    <string name="profile_seeking_gender_Other">"Other"</string>
+    <string name="profile_seeking_gender_Woman">"Woman"</string>
     <string name="profile_seeking_genders">"Looking for"</string>
     <string name="profile_seeking_hint">"Public, like the rest of your profile. Mutual searches find you only with at least one gender and one age bound."</string>
     <string name="profile_seeking_invalid">"Use a partner age from 18 to 120, the lower value first, or leave it empty."</string>
