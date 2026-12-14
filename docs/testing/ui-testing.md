@@ -3369,10 +3369,14 @@ These run only in `ci.yml`; see [ci-matrix.md](../development/ci-matrix.md#ciyml
   and kqueue for Dock reopen and registered tray callback coverage, without
   coordinate clicks. Release builds omit these test hooks.
 - **iOS:** XcodeGen 2.46.0 generates `clients/ios/DYApp.xcodeproj` after
-  `build-apple-core.sh ios`. `apple-test-in-ci.py` verifies the device build and
-  builds signed simulator products and the loopback node once. Screenshot text-size
-  modifiers resolve fixture launch arguments only in Debug. The release producer
-  scans the device executable for test hooks before packaging it. Four simulator jobs
+  `build-apple-core.sh ios-simulator-arm64`. `apple-test-in-ci.py` builds and ad-hoc signs
+  the ARM64 simulator products and builds the loopback node once. Branch CI restores Cargo
+  and Xcode DerivedData build caches and still runs both build commands on a cache hit.
+  Only `main` saves the caches.
+  The Xcode cache key includes the Xcode version and build, Rust lockfile and XcodeGen project spec.
+  Compare successful cold and warm runs with the same Xcode version, including cache overhead.
+  Screenshot text-size modifiers resolve fixture launch arguments only in Debug. The release
+  producer builds the device executable and scans it for test hooks before packaging it. Simulator jobs
   consume that archive with `test-without-building`. Sticker exchange, profile sharing
   and incoming profile history use a fixture that activates the loopback network and publishes the
   owner profile through Rust. The profile suite still exercises publication through the UI.
