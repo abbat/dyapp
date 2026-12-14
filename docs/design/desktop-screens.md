@@ -161,11 +161,12 @@ keeps the status dot and its text together and wraps that group when needed.
 | Profile | `nav-profile` | `aria-current="page"` when selected |
 | Search | `nav-search` | |
 | Chats | `nav-chats` | `chats-unread`: unread messages plus message requests |
-| Network | `nav-network` | |
-| Settings | `nav-settings` | Pinned last |
-| Connection status | `connection-status` | Connecting, Connected or Offline; opens Network |
+| Settings | `nav-settings` | Immediately after Chats in the shipped app |
+| Connection status | `connection-status` | Opens Settings → Network in the shipped app |
 
-Connected means one compatible node answered. The top bar repeats the status as a word at 640 px
+The shipped sidebar header shows the avatar, the saved profile name and the connection control.
+The connection control's accessible name gives both the network and connection state. Connected
+means one compatible node answered. The top bar repeats the status as a word at 640 px
 and below. `search-error` shows the offline shell; a failed check in `network-error` keeps the
 previous network and its status.
 

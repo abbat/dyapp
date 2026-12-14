@@ -21,6 +21,12 @@
     <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
     <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="14" r="4"/><path d="M11 11l9-9M16 6l3 3"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5m6-5v5M6 8h12m-10 0v4a4 4 0 0 0 8 0V8m-4 8v5"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1.4-3.4 1 1 0 0 1 .7-1.6H18a3 3 0 0 0 3-3c0-5.5-4-10-9-10zM7 11h.1M9 7h.1M14 7h.1M17 11h.1"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 4v5c0 4-3.4 7-8 9-4.6-2-8-5-8-9V7z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M9 19a3 3 0 0 0 6 0M5 16h14l-2-3V9A5 5 0 0 0 7 9v4z"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1"/><path d="m4 17 4-4 3 3 4-5 5 6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.1"/></symbol>
   </svg>
   <!-- Screen readers hear each state; the visible title is the heading of the screen. -->
   <p id="app-ready" class="sr-only" role="status" data-i18n="status.loading"></p>
@@ -136,26 +142,28 @@
       <button id="menu-open" class="btn quiet" type="button" data-i18n-label="nav.menu"
         aria-controls="sidebar" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
       <span class="title" data-i18n="app.name"></span>
-      <span class="topbar-status"><span class="dot connection-dot"></span><span class="caption connection-label"></span></span>
+      <span class="topbar-status" role="status"><span class="dot connection-dot off" aria-hidden="true"></span><span class="caption connection-label"></span></span>
     </header>
     <div id="scrim" class="scrim"></div>
     <nav id="sidebar" class="sidebar" data-i18n-label="nav.main">
-      <div id="sidebar-identity" class="nav identity"></div>
+      <div id="sidebar-identity" class="identity">
+        <span class="avatar" data-own="true" aria-hidden="true"></span>
+        <div class="sidebar-profile">
+          <div id="sidebar-profile-name" class="label"></div>
+          <button id="connection-status" class="nav" type="button" data-state="offline">
+            <span class="dot connection-dot off" aria-hidden="true"></span>
+            <span id="connection-network" class="sub"></span>
+          </button>
+        </div>
+      </div>
       <button id="nav-profile" class="nav" type="button" data-area="profile-area"
         data-i18n-label="nav.profile"><svg class="icon" aria-hidden="true"><use href="#i-profile"/></svg><span class="label" data-i18n="nav.profile"></span></button>
       <button id="nav-search" class="nav" type="button" data-area="search-area"
         data-i18n-label="nav.search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="label" data-i18n="nav.search"></span></button>
       <button id="nav-chats" class="nav" type="button" data-area="chats-area"
         data-i18n-label="nav.chats"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span class="label" data-i18n="nav.chats"></span></button>
-      <button id="nav-network" class="nav" type="button" data-area="network-area"
-        data-i18n-label="nav.network"><svg class="icon" aria-hidden="true"><use href="#i-network"/></svg><span class="label" data-i18n="nav.network"></span></button>
-      <div class="spacer"></div>
       <button id="nav-settings" class="nav" type="button" data-area="settings"
         data-i18n-label="nav.settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span class="label" data-i18n="nav.settings"></span></button>
-      <!-- Connecting, Connected or Offline; opens Network. The top bar repeats it at 640 px. -->
-      <button id="connection-status" class="nav" type="button" data-state="offline">
-        <span class="dot connection-dot"></span><span class="label" role="status"><span
-          class="connection-label"></span><span id="connection-network" class="sub"></span></span></button>
     </nav>
     <main class="content">
       <section id="profile-area" data-prototype-key="profile">
@@ -491,46 +499,47 @@
           </form>
         </div>
       </section>
-      <section id="network-area" data-prototype-key="network" hidden>
-        <h1 data-i18n="network.title"></h1>
-        <!-- Check and connect activates only a list a node of the network answered. -->
-        <form id="network" data-prototype-key="network" class="card" novalidate>
-          <p id="network-status" class="muted" role="status"></p>
-          <div id="network-error" class="notice error" role="alert" hidden>
-            <p data-i18n="network.error"></p>
-            <details id="network-error-more"><summary data-i18n="network.details"></summary>
-              <pre id="network-error-details"></pre>
-              <button id="copy-network-details" class="btn quiet" type="button"
-                data-i18n="action.copy"></button></details></div>
-          <div class="field"><label for="network-name" data-i18n="network.name"></label>
-            <input id="network-name" type="text" spellcheck="false"
-              data-i18n-placeholder="network.name.public">
-            <p class="caption" data-i18n="network.name.hint"></p></div>
-          <div class="field"><label for="seeds" data-i18n="network.seeds"></label>
-            <textarea id="seeds" rows="3" spellcheck="false"></textarea>
-            <p class="caption" data-i18n="network.seeds.hint"></p></div>
-          <ol id="seed-rows"></ol>
-          <div class="actions">
-            <button id="skip-network" class="btn start" type="button" data-i18n="setup.skip" hidden></button>
-            <button id="link-network-cancel" class="btn start" type="button" data-i18n="page.cancel" hidden></button>
-            <button id="cancel-check" class="btn" type="button" data-i18n="network.cancel" hidden></button>
-            <button id="check-connection" class="btn primary" type="submit" data-i18n="network.check"></button>
-          </div>
-        </form>
-        <p class="caption" data-i18n="network.keep"></p>
-      </section>
       <section id="settings" data-prototype-key="settings" hidden>
         <h1 data-i18n="settings.title"></h1>
         <div id="settings-root" class="settings-hub">
-          <button class="btn" type="button" data-settings-open="appearance" data-i18n="settings.appearance"></button>
-          <button class="btn" type="button" data-settings-open="privacy" data-i18n="settings.privacy"></button>
-          <button class="btn" type="button" data-settings-open="notifications" data-i18n="settings.hub.notifications"></button>
-          <button class="btn" type="button" data-settings-open="photos" data-i18n="settings.photos"></button>
-          <button class="btn" type="button" data-settings-open="node" data-i18n="node.title"></button>
-          <button class="btn" type="button" data-settings-open="account" data-i18n="settings.hub.account"></button>
-          <button class="btn" type="button" data-settings-open="about" data-i18n="settings.hub.about"></button>
+          <button class="btn" type="button" data-settings-open="appearance"><svg class="icon" aria-hidden="true"><use href="#i-palette"/></svg><span data-i18n="settings.appearance"></span></button>
+          <button class="btn" type="button" data-settings-open="privacy"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span data-i18n="settings.privacy"></span></button>
+          <button class="btn" type="button" data-settings-open="notifications"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg><span data-i18n="settings.hub.notifications"></span></button>
+          <button class="btn" type="button" data-settings-open="photos"><svg class="icon" aria-hidden="true"><use href="#i-photo"/></svg><span data-i18n="settings.photos"></span></button>
+          <button class="btn" type="button" data-settings-open="network"><svg class="icon" aria-hidden="true"><use href="#i-plug"/></svg><span data-i18n="nav.network"></span></button>
+          <button class="btn" type="button" data-settings-open="node"><svg class="icon" aria-hidden="true"><use href="#i-network"/></svg><span data-i18n="node.title"></span></button>
+          <button class="btn" type="button" data-settings-open="account"><svg class="icon" aria-hidden="true"><use href="#i-profile"/></svg><span data-i18n="settings.hub.account"></span></button>
+          <button class="btn" type="button" data-settings-open="about"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span data-i18n="settings.hub.about"></span></button>
         </div>
         <button id="settings-back" class="btn" type="button" data-i18n="settings.hub.back" hidden></button>
+        <div id="network-area" data-settings-pane="network" data-prototype-key="network" hidden>
+          <h2 data-i18n="network.title"></h2>
+          <!-- Check and connect activates only a list a node of the network answered. -->
+          <form id="network" data-prototype-key="network" class="card" novalidate>
+            <p id="network-status" class="muted" role="status"></p>
+            <div id="network-error" class="notice error" role="alert" hidden>
+              <p data-i18n="network.error"></p>
+              <details id="network-error-more"><summary data-i18n="network.details"></summary>
+                <pre id="network-error-details"></pre>
+                <button id="copy-network-details" class="btn quiet" type="button"
+                  data-i18n="action.copy"></button></details></div>
+            <div class="field"><label for="network-name" data-i18n="network.name"></label>
+              <input id="network-name" type="text" spellcheck="false"
+                data-i18n-placeholder="network.name.public">
+              <p class="caption" data-i18n="network.name.hint"></p></div>
+            <div class="field"><label for="seeds" data-i18n="network.seeds"></label>
+              <textarea id="seeds" rows="3" spellcheck="false"></textarea>
+              <p class="caption" data-i18n="network.seeds.hint"></p></div>
+            <ol id="seed-rows"></ol>
+            <div class="actions">
+              <button id="skip-network" class="btn start" type="button" data-i18n="setup.skip" hidden></button>
+              <button id="link-network-cancel" class="btn start" type="button" data-i18n="page.cancel" hidden></button>
+              <button id="cancel-check" class="btn" type="button" data-i18n="network.cancel" hidden></button>
+              <button id="check-connection" class="btn primary" type="submit" data-i18n="network.check"></button>
+            </div>
+          </form>
+          <p class="caption" data-i18n="network.keep"></p>
+        </div>
         <div data-settings-pane="appearance" data-prototype-key="settings-appearance" hidden>
         <div class="card">
           <h2 data-i18n="settings.appearance"></h2>

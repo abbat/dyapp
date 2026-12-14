@@ -5,12 +5,13 @@ import { identityState, identityCurrent } from './identity-state.js';
 import { invoke } from './ipc.js';
 import { startLink } from './link.js';
 import { strings } from './locale.js';
+import { controller as settingsNavigation } from './settings-nav.js';
 import { progress } from './ui-progress.js';
 export const controller = {};
 /** @type {Promise<void> | undefined} */
 controller.connectionChecked = undefined;
 
-// The Network area and the shell's connection status use explicitly imported helpers.
+// The Network pane and the shell's connection status share the existing connection editor.
 // Bootstrap settings of the open identity: draft rows and one bounded Check and connect.
 const network = domById('network', HTMLFormElement);
 const seeds = domById('seeds', HTMLTextAreaElement);
@@ -23,7 +24,7 @@ const connectionStatus = domById('connection-status', HTMLButtonElement);
 // Only the latest launch connect or check may set the shell status.
 let connectionRun = 0;
 let checkGeneration = identityState.generation;
-/** @param {undefined | string} [name] @param {string | undefined} state */
+/** @param {string | null} [name] @param {string | undefined} state */
 const showConnection = (state, name) => {
   connectionStatus.dataset.state = state;
   for (const dot of domAll(document, '.connection-dot', HTMLElement)) {
@@ -33,24 +34,34 @@ const showConnection = (state, name) => {
   for (const label of domAll(document, '.connection-label', HTMLElement)) {
     label.textContent = strings[`connection.${state}`];
   }
-  // The rail hides the label, so the title names the button there.
-  connectionStatus.title = strings[`connection.${state}`];
+  const networkLabel = domById('connection-network', HTMLSpanElement);
   if (name !== undefined) {
-    domById('connection-network', HTMLSpanElement).textContent =
-      name || strings['network.name.public'];
+    networkLabel.textContent =
+      name === null ? strings['connection.unconfigured'] : name || strings['network.name.public'];
   }
+  connectionStatus.title = `${networkLabel.textContent} · ${strings[`connection.${state}`]}`;
+  connectionStatus.setAttribute('aria-label', connectionStatus.title);
 };
-connectionStatus.addEventListener('click', () => showArea('network-area'));
+const openNetworkSettings = () => {
+  showArea('settings');
+  settingsNavigation.openSettingsPane('network');
+};
+for (const id of [
+  'connection-status',
+  'profile-open-network',
+  'search-open-network',
+  'chats-open-network',
+]) {
+  domById(id, HTMLElement).addEventListener('click', openNetworkSettings);
+}
 // Dials the saved active network as the identity opens; nothing active means Offline.
 const connectAtLaunch = async (call = invoke) => {
   const generation = identityState.generation;
   const run = ++connectionRun;
+  showConnection('offline', null);
   const active = await call('load_network', { file: 'active' }).catch(() => null);
   if (!identityCurrent(generation) || run !== connectionRun) return;
-  if (!active) {
-    showConnection('offline');
-    return;
-  }
+  if (!active) return;
   showConnection('connecting', active.name);
   const answered = await call('connect_network', { waitMs: 15000 }).catch(() => false);
   if (identityCurrent(generation) && run === connectionRun) {

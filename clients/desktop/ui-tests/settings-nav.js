@@ -24,6 +24,67 @@
       'About lacks the app version',
     );
   };
+  const checkCategoryRows = (root, back, panes, check) => {
+    const icons = {
+      appearance: 'palette',
+      privacy: 'shield',
+      notifications: 'bell',
+      photos: 'photo',
+      network: 'plug',
+      node: 'network',
+      account: 'profile',
+      about: 'info',
+    };
+    for (const [category, symbol] of Object.entries(icons)) {
+      const button = root.querySelector(`[data-settings-open="${category}"]`);
+      const icon = button?.querySelector('svg[aria-hidden="true"]');
+      const label = button?.querySelector('span[data-i18n]');
+      const drawing = icon?.querySelector('use');
+      check(
+        drawing?.getAttribute('href') === `#i-${symbol}` &&
+          document.getElementById(`i-${symbol}`) instanceof SVGSymbolElement &&
+          label?.textContent.trim() &&
+          label.textContent === appApi.strings[label.dataset.i18n] &&
+          !button.hasAttribute('aria-label') &&
+          !button.hasAttribute('aria-labelledby'),
+        `Settings ${category} must have its mapped icon and localized accessible name`,
+      );
+      const glyph = icon.getBoundingClientRect();
+      const text = label.getBoundingClientRect();
+      check(
+        drawing.getBBox().width > 0 && glyph.height > 0 && glyph.right < text.left,
+        `Settings ${category} icon must be visible to the left of its label`,
+      );
+      button.click();
+      check(root.hidden && !back.hidden, 'Category navigation failed');
+      check(
+        panes
+          .filter((pane) => !pane.hidden)
+          .map((pane) => pane.dataset.settingsPane)
+          .join() === category,
+        `Settings ${category} opened the wrong category`,
+      );
+      back.click();
+      check(!root.hidden && document.activeElement === button, 'Settings Back lost focus');
+    }
+  };
+  const checkConnectionShortcut = (back, check) => {
+    const connection = document.getElementById('connection-status');
+    check(
+      connection.closest('#sidebar-identity')?.querySelector('.avatar[data-own]') &&
+        document.getElementById('nav-chats').nextElementSibling?.id === 'nav-settings' &&
+        document.querySelectorAll('#connection-status').length === 1,
+      'Sidebar profile and network must share the header, with Settings after Chats',
+    );
+    check(connection.getBoundingClientRect().width > 0, 'Connection status is hidden');
+    connection.click();
+    check(
+      !document.querySelector('[data-settings-pane="network"]').hidden &&
+        document.getElementById('network').parentElement.id === 'network-area',
+      'Connection status did not open the existing network editor',
+    );
+    back.click();
+  };
   smoke.checkSettingsNavigation = async () => {
     await openArea('settings');
     const root = document.getElementById('settings-root');
@@ -33,19 +94,14 @@
       if (!ok) throw Error(reason);
     };
     check(
-      !root.hidden && back.hidden && root.children.length === 7,
+      !root.hidden &&
+        back.hidden &&
+        root.children.length === 8 &&
+        !document.querySelector('#sidebar [data-area="network-area"]'),
       'Settings root is not bounded',
     );
-    for (const button of root.querySelectorAll('button')) {
-      button.click();
-      check(root.hidden && !back.hidden, 'Category navigation failed');
-      check(
-        panes.filter((pane) => !pane.hidden).length === 1,
-        'Multiple settings categories visible',
-      );
-      back.click();
-      check(!root.hidden && document.activeElement === button, 'Settings Back lost focus');
-    }
+    checkCategoryRows(root, back, panes, check);
+    checkConnectionShortcut(back, check);
     for (const [parent, child] of [
       ['account', 'identities'],
       ['account', 'devices'],

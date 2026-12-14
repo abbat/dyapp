@@ -41,7 +41,7 @@ fields with the same actions, and **Back to results** returns to the same sample
 the matches found stay and each node problem is listed. You can try the search again even if an
 incomplete sample returned no verified matches.
 
-Open **Network connection** to enter the addresses of your bootstrap nodes and an optional network
+Open **Settings → Network** to enter the addresses of your bootstrap nodes and an optional network
 name. **Check and connect** tests each address and activates the settings once a compatible node
 answers. A failed or cancelled check keeps your previous connection settings. See
 [Connect to a network](linux.md#connect-to-a-network) for address formats and status messages.

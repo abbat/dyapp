@@ -1,4 +1,4 @@
-import { all as domAll, byId as domById, query as domQuery } from './dom.js';
+import { all as domAll, byId as domById } from './dom.js';
 import { controller as chatsUiController } from './chats-ui.js';
 import { copyFrom } from './clipboard.js';
 import { controller as devicesController } from './devices.js';
@@ -22,6 +22,7 @@ import { publicFacts, publicFields } from './profile-public.js';
 import { controller as searchController } from './search.js';
 import { openSearchRecovery } from './search-recovery-host.js';
 import { controller as settingsController } from './settings.js';
+import { showSidebarAvatar, showSidebarProfile } from './sidebar.js';
 import { progress } from './ui-progress.js';
 export const controller = {};
 /** @type {((key: string) => void) | undefined} */
@@ -569,6 +570,7 @@ const showProfile = async (call = invoke) => {
   showSeeking(view.draft);
   placeCountry.replaceChildren(...profileFormModule_profileForm.countryOptions(countries));
   domById('profile-name', HTMLInputElement).value = view.draft.name;
+  showSidebarProfile(view.draft.name);
   placeCountry.value = view.draft.country;
   const place =
     view.draft.place &&
@@ -636,6 +638,7 @@ const saveProfile = async (call = invoke, readDraft = profileDraft) => {
       throw refusal ? localeModule_strings[refusal] : error;
     });
   if (!identityCurrent(generation) || !view) return null;
+  showSidebarProfile(view.draft.name);
   showProfileInterests(view.draft.interests);
   showAge(view);
   profileMessage(view.problem ? `profile.problem.${view.problem}` : 'profile.saved');
@@ -844,11 +847,7 @@ async function renderReady(state, generation, fresh) {
   domById('peer-id', HTMLElement).textContent = state.peerId;
   domById('file-backup', HTMLDivElement).hidden = state.mode !== 'file';
   domById('key-path', HTMLElement).textContent = state.keyPath || '';
-  const sidebarIdentity = domById('sidebar-identity', HTMLDivElement);
-  const [avatar, text] = who(sidebarIdentity, state.peerId, '', modeText(state));
-  text.className = 'label';
-  domQuery(text, ':scope > .caption', HTMLSpanElement).className = 'sub';
-  sidebarIdentity.replaceChildren(avatar, text);
+  showSidebarAvatar(state.peerId);
   await networkController.showNetwork();
   if (!identityCurrent(generation)) return state;
   progress.connectionShown = connectAtLaunch();

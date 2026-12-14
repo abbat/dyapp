@@ -97,7 +97,7 @@ you. Nothing is created until **Create identity**. Restoring an existing identit
 
 Step 2 shows the new full Peer ID with **Copy** and the Network form: check the bootstrap
 addresses you were given and press **Check and connect**, or **Skip for now** and connect later in
-**Network**.
+**Settings → Network**.
 
 If the active identity cannot be opened, the window says why in plain words. **Details**, collapsed,
 holds the state code and the identity's folder and storage for a bug report, with **Copy**; below are
@@ -109,10 +109,10 @@ the name empty removes it; Cancel changes nothing.
 
 ## Window layout
 
-An open identity shows a sidebar with the identity on top and five areas: **Profile**, **Search**,
-**Chats**, **Network** and **Settings**. Below 1008 px wide the sidebar shrinks to icons (hover one for its
-name); below 641 px it hides behind the **Menu** button in the top bar and closes on Escape or a
-click outside it.
+The sidebar shows your avatar, saved profile name and active network above **Profile**, **Search**,
+**Chats** and **Settings**. A profile with no saved name shows **Unnamed**. Below 1008 px the
+sidebar shrinks to icons. Below 641 px it hides behind the **Menu** button in the top bar and
+closes on Escape or a click outside it.
 
 The app remembers the window size, position and maximized state when it exits and restores them on
 the next launch. A window saved on a display that is gone opens centred on the primary display.
@@ -165,12 +165,12 @@ and the size of the message store, refreshed every 2 seconds. Traffic says "unav
 app first connects (a search, a profile publish or a network Check). It counts dyapp requests and
 replies only, not connection, encryption or gossip overhead.
 
-The **Network** area keeps its edits and Check results while you visit other areas. An
+**Settings → Network** keeps its edits and Check results while you visit other areas. An
 unsuccessful Check leaves the prior active network unchanged.
 
 ## Connect to a network
 
-After the identity opens, enter the bootstrap nodes you were given, one `host:port` per line
+In **Settings → Network**, enter the bootstrap nodes you were given, one `host:port` per line
 (IPv6 in brackets, optionally `/<peer ID>` to pin the node), and the network name, blank for the
 public network. **Check and connect** saves the rows and dials each one; every row shows its own
 result. When at least one node of that network answers, these become the active settings at once.
@@ -178,9 +178,11 @@ Otherwise an error, with the rows in its collapsed **Details**, says nothing cha
 cancelled check keeps the previous network. The rows and settings belong to the open identity and
 stay in its folder; checking never changes the identity key.
 
-At launch the app dials the active network by itself. The bottom of the sidebar (the top bar below
-641 px) shows **Connecting…**, **Connected** with the network name, or **Offline**; click it to open
-**Network**.
+At launch the app dials the active network. The indicator next to the network name in the sidebar
+header is green when connected and gray when offline. An unnamed active network shows **Public
+network**, and an identity without an active configuration shows **Network not configured**.
+Select the network name to open **Settings → Network**. Below 641 px the top bar also shows
+the connection state.
 
 ## Public profile
 
@@ -204,7 +206,7 @@ search nodes so others can find it. The app sends a new version to search at mos
 until then the profile page says in how many minutes the changes appear in search, and the app
 sends them when that time ends or on the next start. You can stop puzzle work without
 losing the draft or its progress. A network failure keeps the draft for retry; when no node of the
-active network answered, the error shows **Open Network**, which opens the Network area. A supplied
+active network answered, the error shows **Open Network**, which opens **Settings → Network**. A supplied
 birth date must be valid and, when it includes a year, must not allow an age under 18.
 
 ## Find people

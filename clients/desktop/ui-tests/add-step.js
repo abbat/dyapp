@@ -25,6 +25,12 @@
     await chooseStorage(mode);
     await checkNode();
     const addedPeer = document.getElementById('peer-id').textContent;
+    if (
+      document.getElementById('sidebar-profile-name').textContent !==
+      appApi.strings['profile.unnamed']
+    ) {
+      throw new Error('New profile did not show the unnamed sidebar fallback');
+    }
     await checkSettingsInventory(addedPeer, mode);
     await expectPrivacy('false,false,true,true,true');
     document.getElementById('send-views').click();
@@ -101,6 +107,7 @@
     await guardChecks.checkLinkScreen();
     await guardChecks.checkLinkedNotice();
     await guardChecks.checkStaleLaunchConnection();
+    await guardChecks.checkSidebarNetwork();
     await guardChecks.checkStaleNetworkForm();
     await guardChecks.checkStaleNetworkCheck();
     await guardChecks.checkStaleCopy();

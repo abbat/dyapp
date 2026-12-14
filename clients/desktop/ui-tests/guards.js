@@ -223,22 +223,44 @@ const checkStaleLaunchConnection = async () => {
   checkCurrent('old active network changed new connection');
   if (oldDials) throw new Error('old active network started a new dial');
 
-  let finishDial;
+  let dial;
+  const dialStarted = new Promise((resolve) => {
+    dial = resolve;
+  });
   const oldDial = appBindings.connectAtLaunch((command) =>
     command === 'load_network'
       ? Promise.resolve({ name: 'old network' })
-      : new Promise((resolve) => {
-          finishDial = resolve;
-        }),
+      : new Promise((resolve) => dial(resolve)),
   );
-  await new Promise((resolve) => {
-    setTimeout(resolve, 0);
-  });
-  if (!finishDial) throw new Error('old connection dial did not start');
+  const finishDial = await dialStarted;
   await currentConnection();
   finishDial(false);
   await oldDial;
   checkCurrent('old dial changed new connection');
+};
+const checkSidebarNetwork = async () => {
+  const button = appBindings.connectionStatus;
+  const label = document.getElementById('connection-network');
+  for (const [active, connected, name] of [
+    [{ name: 'Named network' }, true, 'Named network'],
+    [{ name: '' }, true, appApi.strings['network.name.public']],
+    [{ name: 'Named network' }, false, 'Named network'],
+    [null, false, appApi.strings['connection.unconfigured']],
+  ]) {
+    await appBindings.connectAtLaunch((command) =>
+      Promise.resolve(command === 'load_network' ? active : connected),
+    );
+    const state = connected ? 'connected' : 'offline';
+    if (
+      label.textContent !== name ||
+      button.dataset.state !== state ||
+      button.getAttribute('aria-label') !== `${name} · ${appApi.strings[`connection.${state}`]}` ||
+      button.querySelector('.connection-dot').classList.contains('off') === connected
+    ) {
+      throw new Error(`Sidebar network label or indicator is incorrect for ${state}`);
+    }
+  }
+  await appBindings.connectAtLaunch();
 };
 // The same place text on B must keep B's suggestion ID when A responds late.
 const checkStalePlaceSuggestions = async () => {
@@ -359,7 +381,7 @@ const removeOpened = async (state, mode) => {
 const testSeeds = '127.0.0.1:1\nseed';
 const submitCheck = async (rows) => {
   const { strings } = appApi;
-  if (document.getElementById('wizard-network').hidden) await openArea('network-area');
+  if (document.getElementById('wizard-network').hidden) await openArea('settings', 'network');
   document.getElementById('seeds').value = rows;
   document.getElementById('check-connection').click();
   await appApi.connectionChecked;
@@ -407,7 +429,7 @@ const cancelNetwork = async (seed) => {
   // The launch connect settles first, so it cannot overwrite the status this check sets.
   await appApi.connectionShown;
   const state = connection();
-  if (document.getElementById('wizard-network').hidden) await openArea('network-area');
+  if (document.getElementById('wizard-network').hidden) await openArea('settings', 'network');
   document.getElementById('seeds').value = seed;
   document.getElementById('check-connection').click();
   const cancel = document.getElementById('cancel-check');
@@ -454,15 +476,15 @@ const checkWrongNetwork = async (seed) => {
 // Leaving the Network area and coming back keeps the draft and the checked row status.
 const checkNetworkInSettings = async () => {
   const seeds = document.getElementById('seeds');
-  await openArea('network-area');
+  await openArea('settings', 'network');
   seeds.value = testSeeds;
   seeds.dispatchEvent(new Event('input', { bubbles: true }));
   await openArea('profile-area');
-  await openArea('network-area');
+  await openArea('settings', 'network');
   if (seeds.value !== testSeeds) throw new Error('switching areas lost the network draft');
   await checkNetwork();
   await openArea('profile-area');
-  await openArea('network-area');
+  await openArea('settings', 'network');
   if (
     document.getElementById('network-status').textContent !==
       appApi.strings['network.invalidAddress'] ||
@@ -708,6 +730,7 @@ smoke.uiSmokeGuards = Object.freeze({
   checkDevices,
   checkLinkCode,
   checkStaleLaunchConnection,
+  checkSidebarNetwork,
   checkStaleNetworkForm: smoke.uiSmokeNetworkGuards.form,
   checkStaleNetworkCheck: smoke.uiSmokeNetworkGuards.requests,
   checkStaleCopy: smoke.uiSmokeCopyGuard,
