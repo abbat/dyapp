@@ -33,6 +33,7 @@ INFRA_PREFIXES = (
     "docs/agents/",
 )
 ANDROID_TESTS = "clients/android/app/src/androidTest/kotlin/com/dyapp"
+IOS_UI_TESTS = "clients/ios/UITests"
 INFRA_FILES = {
     "Makefile",
     "AGENTS.md",
@@ -41,6 +42,8 @@ INFRA_FILES = {
     ".pre-commit-config.yaml",
     f"{ANDROID_TESTS}/NetworkDraftTests.kt",
     f"{ANDROID_TESTS}/SearchPaginationTests.kt",
+    f"{IOS_UI_TESTS}/LocalCollectionUITests.swift",
+    f"{IOS_UI_TESTS}/SearchUITests.swift",
     "rust/client/examples/android_search_pages.rs",
     "tests/test_final_check_output.py",
     "tests/test_macos_bundle.py",
