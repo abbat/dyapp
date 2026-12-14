@@ -99,12 +99,38 @@
       throw new Error('Search continuation did not keep its original query or stop at exhaustion');
     }
   };
+  const searchFixturePage = (peerId, scale) => ({
+    profiles: [
+      {
+        peerId,
+        version: 1,
+        draft: {
+          name: '',
+          country: '',
+          photos: [],
+          birthYear: null,
+          birthMonth: null,
+          birthDay: null,
+        },
+      },
+    ],
+    offered: [scale.field],
+    filters: {},
+    partial: false,
+    failures: [],
+    hasMore: false,
+  });
   const checkCancelledSearch = async () => {
     const cancel = document.getElementById('search-cancel');
     const run = document.getElementById('run-search');
     const status = document.getElementById('search-status');
+    const [oldScale, newScale] = appApi.profileFields.scaleFields;
+    const oldPage = searchFixturePage('6'.repeat(64), oldScale);
+    const newPeer = '5'.repeat(64);
+    const newPage = searchFixturePage(newPeer, newScale);
     const first = smoke.pendingSmokeCall();
     const late = appBindings.runSearch(() => first.call());
+    await smoke.waitForSignal('obsolete search invocation', first.started);
     if (cancel.closest('[hidden]') || !run.disabled) throw new Error('Cancel is unavailable');
     cancel.click();
     if (run.disabled || status.textContent !== appApi.strings['search.idle']) {
@@ -115,16 +141,25 @@
     const current = appBindings.runSearch((command) =>
       command === 'contact_names' ? Promise.resolve([]) : second.call(),
     );
-    first.resolve({ profiles: [], offered: [], partial: true, failures: [] });
-    await late;
-    if (!appBindings.searchBusy || status.textContent !== appApi.strings['search.loading']) {
-      throw new Error('Cancelled response replaced the active search');
-    }
-    second.resolve({ profiles: [], offered: [], filters: {}, partial: false, failures: [] });
-    await current;
-    if (appBindings.searchBusy || status.textContent !== appApi.strings['search.empty']) {
-      throw new Error('Replacement search did not present its result');
-    }
+    await smoke.waitForSignal('replacement search invocation', second.started);
+    second.resolve(newPage);
+    await smoke.waitForSignal('replacement search completion', current);
+    const assertSuccessor = () => {
+      const rows = document.querySelectorAll('#search-results [data-peer-id]');
+      if (
+        appBindings.searchBusy ||
+        rows.length !== 1 ||
+        rows[0].dataset.peerId !== newPeer ||
+        document.getElementById(`search-${oldScale.key}`) ||
+        !document.getElementById(`search-${newScale.key}`)
+      ) {
+        throw new Error('Expected only the replacement result and its offered filter');
+      }
+    };
+    assertSuccessor();
+    first.resolve(oldPage);
+    await smoke.waitForSignal('cancelled search completion', late);
+    assertSuccessor();
   };
   const checkStaleSearchAndChats = async () => {
     const readyState = appBindings.current;
