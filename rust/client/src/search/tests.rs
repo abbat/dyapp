@@ -97,6 +97,77 @@ async fn page_reverifies_records_and_rejects_a_repeated_cursor() {
     assert_search_cursors(&requests);
 }
 
+async fn updating_page_fixture(returning: &Identity, newcomer: &Identity) -> (Node, Requests) {
+    let impostor = Identity::try_generate().unwrap();
+    let mut forged = record(&impostor, 1, 25);
+    forged.signature.fill(0);
+    let mut responses = [
+        SearchResponse {
+            next_cursor: Some(vec![1; 40]),
+            ..ok(vec![hit(key(returning), 1)], vec![], false)
+        },
+        ok(vec![], vec![record(returning, 1, 25)], false),
+        ok(
+            vec![
+                hit(key(returning), 2),
+                hit(key(newcomer), 1),
+                hit(key(&impostor), 1),
+            ],
+            vec![],
+            false,
+        ),
+        ok(
+            vec![],
+            vec![record(returning, 2, 25), record(newcomer, 1, 25), forged],
+            false,
+        ),
+    ]
+    .into_iter();
+    fake(move |_| responses.next().unwrap()).await
+}
+
+#[tokio::test]
+async fn exhausted_page_keeps_verified_updates_beside_a_forged_record() {
+    let returning = Identity::try_generate().unwrap();
+    let newcomer = Identity::try_generate().unwrap();
+    let (node, requests) = updating_page_fixture(&returning, &newcomer).await;
+    let mut nodes = [node];
+    let mut scores = Scores::default();
+    let cache = Profiles::default();
+    let mut continuation = SearchContinuation::default();
+    let expected = [
+        vec![(returning.peer_id(), 1)],
+        vec![(returning.peer_id(), 2), (newcomer.peer_id(), 1)],
+    ];
+
+    for (index, mut expected) in expected.into_iter().enumerate() {
+        let search = search_page_with_scores(
+            &mut nodes,
+            &mut scores,
+            &[],
+            3,
+            0,
+            &cache,
+            &[],
+            Some(&mut continuation),
+        );
+        let page = tokio::time::timeout(Duration::from_secs(10), search)
+            .await
+            .expect("search page should complete");
+        let mut found: Vec<_> = page
+            .profiles
+            .into_iter()
+            .map(|profile| (profile.peer_id, profile.profile.version))
+            .collect();
+        found.sort();
+        expected.sort();
+        assert_eq!(found, expected);
+        assert_eq!(page.failures.contains(&SearchFailure::Invalid), index == 1);
+        assert_eq!(continuation.has_more(), index == 0);
+    }
+    assert_search_cursors(&requests);
+}
+
 fn assert_search_cursors(requests: &Requests) {
     let requests = requests.lock().unwrap();
     let cursors: Vec<_> = requests

@@ -149,7 +149,7 @@ private fun SearchEmpty(result: ProfileSearchResult) {
 
 // Typed failures, then each verified profile, which opens its page.
 @Composable
-private fun SearchCompleted(
+internal fun SearchCompleted(
     shown: SearchState.Done,
     run: () -> Unit,
     loadMore: () -> Unit,
