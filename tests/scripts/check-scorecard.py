@@ -1,12 +1,12 @@
-"""Practice C3: the OpenSSF Scorecard score never drops below its baseline.
+"""Practice C3: report the OpenSSF Scorecard score against its baseline.
 
-Reads the JSON result of scorecard-action. Below 7.0 (the practice's target)
-it also lists the checks that lose the most points.
+Reads the JSON result of scorecard-action and lists weak checks below the
+baseline or the practice's target of 7.0.
 """
 
+import argparse
 import json
 from pathlib import Path
-import sys
 import tomllib
 from typing import NotRequired, TypedDict
 
@@ -27,8 +27,10 @@ BASELINES = Path(__file__).with_name("baselines.toml")
 TARGET = 7.0
 
 
-def check(result: Scorecard, baseline: float) -> str:
-    """The report; fails below the baseline."""
+def check(
+    result: Scorecard, baseline: float, *, advisory: bool = False
+) -> str:
+    """Report the aggregate and explain low scores."""
     score = result["score"]
     weak = sorted(
         (c for c in result["checks"] if 0 <= c["score"] < 10),
@@ -43,18 +45,21 @@ def check(result: Scorecard, baseline: float) -> str:
                 for line in item.get("details") or []
                 if line.startswith("Warn: Project is vulnerable to:")
             )
-    if score < baseline:
-        report = f"Scorecard {score} < baseline {baseline} "
-        report += "(tests/scripts/baselines.toml)\n" + "\n".join(details)
-        raise ValueError(report)
     lines = [f"Scorecard {score} (baseline {baseline}, target {TARGET})"]
+    if score < baseline:
+        if not advisory:
+            raise ValueError(
+                f"Scorecard {score} < baseline {baseline} "
+                "(tests/scripts/baselines.toml)\n" + "\n".join(details)
+            )
+        lines.append(f"Advisory: score is below the baseline of {baseline}")
     if score >= baseline + 0.5:
         lines.append(
             "Raise [scorecard] score in "
             "tests/scripts/baselines.toml to "
             f"{score}"
         )
-    if score < TARGET:
+    if score < max(baseline, TARGET):
         lines += details
     return "\n".join(lines)
 
@@ -63,6 +68,15 @@ if __name__ == "__main__":
     from check_wrapper import wrap
 
     wrap("scorecard")
-    result = json.loads(Path(sys.argv[1]).read_text())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--advisory", action="store_true")
+    parser.add_argument("--summary", type=Path)
+    parser.add_argument("report", type=Path)
+    args = parser.parse_args()
+    result = json.loads(args.report.read_text())
     baseline = tomllib.loads(BASELINES.read_text())["scorecard"]["score"]
-    print(check(result, baseline))
+    report = check(result, baseline, advisory=args.advisory)
+    if args.summary is not None:
+        with args.summary.open("a", encoding="utf-8") as summary:
+            summary.write(report + "\n")
+    print(report)

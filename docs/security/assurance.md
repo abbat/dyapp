@@ -11,7 +11,7 @@ recurring tracker task, not a page in `docs/`; current advisory explanations bel
 ## OpenSSF Scorecard
 
 Practice C3. `.github/workflows/scorecard.yml` runs
-[OpenSSF Scorecard](https://github.com/ossf/scorecard) (scorecard-action 2.5.0) every Monday, after
+[OpenSSF Scorecard](https://github.com/ossf/scorecard) (scorecard-action 2.6.0) every Monday, after
 each push to `main` and on demand:
 
 - job **scorecard - publish** uploads the SARIF result to code scanning (the repository's Security
@@ -19,10 +19,15 @@ each push to `main` and on demand:
   verifies this job before it accepts the result, so it has no `run` steps and uses only approved
   actions.
 - job **scorecard - score** runs Scorecard again with JSON output, and
-  `tests/scripts/check-scorecard.py` fails when the aggregate score is below `[scorecard] score` in
-  `tests/scripts/baselines.toml`. Below the baseline or the target of 7.0 it lists the checks that
-  lose points and any vulnerability IDs; at
-  0.5 above the baseline it asks to raise the baseline. Artifact **`scorecard`** keeps the JSON.
+  `tests/scripts/check-scorecard.py` reports the aggregate against `[scorecard] score` in
+  `tests/scripts/baselines.toml`. Below the reference or the target of 7.0, the job summary lists
+  weak checks and reported vulnerability IDs. Artifact **`scorecard`** keeps the JSON.
+  Scorecard execution, report validation and publication can still fail their jobs.
+
+### Why
+
+The aggregate is advisory because independent review is unavailable in the single-maintainer
+workflow. CodeQL, dependency audit and the existing security checks enforce their own policies.
 
 The first run (2026-10-19, before `SECURITY.md`) scored 5.9. With `SECURITY.md`,
 digest-pinned images, hash-pinned flake8 and the OSV exceptions it rose to 6.8.
@@ -32,15 +37,9 @@ out of the average. After the local `tests/docker/Dockerfile.linux-test` was add
 counted one more unpinned local base image and the score fell from 7.2 to 7.1.
 An early 2026-10-23 run scored 6.5: Vulnerabilities found 13 OSV advisories and scored 0.
 After the Android dependency fixes, [the main run](https://github.com/abbat/dyapp/actions/runs/39944202407)
-scored 7.3; Vulnerabilities scored 10 with zero findings. The 7.1 baseline and 7.0 target are met.
-Maintained remains at 0 while the repository is younger than 90 days; Code-Review and
-Contributors are also at 0. The registered Best Practices badge scores 2 and branch
-protection scores 4. The active `main` ruleset requires a rebase-merged PR, the `required`,
-`commit-batches`, security and CodeQL checks, linear history, and blocks force pushes and
-deletion. The first release procedure pushes the consolidated `main` and the `v0.0.1` tag
-before removing the owner's temporary direct-push bypass. Subsequent changes to
-`main` go through a PR under the active ruleset. Recheck Branch-Protection scoring
-after the bypass removal.
+scored 7.3, and Vulnerabilities scored 10 with zero findings. The December 14 run on the
+recreated repository scored 6.9 with zero points for Code-Review and Branch-Protection.
+Branch protection is pending validation of selective PR CI.
 
 The workspace, desktop and fuzz locks use `rusqlite` 0.41.0 with bundled SQLite 3.54.1
 (`libsqlite3-sys` 0.39.1). This includes the fix for

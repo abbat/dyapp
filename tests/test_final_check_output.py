@@ -15,6 +15,40 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class FinalChecks(unittest.TestCase):
+    def test_advisory_scorecard_reports_low_scores_and_rejects_bad_json(
+        self,
+    ) -> None:
+        Path("build/tmp").mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir="build/tmp") as directory:
+            report = Path(directory) / "scorecard.json"
+            summary = Path(directory) / "summary.md"
+            command = [
+                sys.executable,
+                str(ROOT / "tests/scripts/check-scorecard.py"),
+                "--advisory",
+                "--summary",
+                str(summary),
+                str(report),
+            ]
+            env = dict(os.environ, DYAPP_CHECK_LOG_DIR=directory)
+            report.write_text(
+                json.dumps({"score": 6.9, "checks": []}), encoding="utf-8"
+            )
+            result = subprocess.run(
+                command, capture_output=True, text=True, check=True, env=env
+            )
+            self.assertEqual(result.stdout, "OK scorecard\n")
+            content = summary.read_text(encoding="utf-8")
+            self.assertIn("Advisory: score is below the baseline", content)
+
+            report.write_text("{", encoding="utf-8")
+            invalid = subprocess.run(
+                command, capture_output=True, text=True, check=False, env=env
+            )
+            self.assertNotEqual(invalid.returncode, 0)
+            self.assertIn("JSONDecodeError", invalid.stdout)
+            self.assertEqual(summary.read_text(encoding="utf-8"), content)
+
     def test_pr_scope_is_conservative(self) -> None:
         script = ROOT / "tools/scripts/ci-pr-scope.py"
         spec = importlib.util.spec_from_file_location("ci_pr_scope", script)
