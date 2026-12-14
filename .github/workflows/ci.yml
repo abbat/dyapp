@@ -20,7 +20,7 @@ env:
 
 jobs:
   plan:
-    name: Select CI job groups
+    name: select ci job groups
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
