@@ -6,6 +6,7 @@ rust-version = "1.99"
 license = "MIT"
 
 [dependencies]
+open = "=5.4.5"
 cairo-rs = { version = "=0.18.5", features = ["png"], optional = true }
 webkit2gtk = { version = "=2.0.2", features = ["v2_2"], optional = true }
 tauri = { version = "=2.12.3", features = ["tray-icon"] }
@@ -48,6 +49,7 @@ ignored = [
     "dyapp-profile",
     "image",
     "libp2p",
+    "open",
     "qrcodegen",
     "serde",
     "serde_json",

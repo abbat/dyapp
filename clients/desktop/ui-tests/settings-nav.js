@@ -15,13 +15,20 @@
       );
     }
   };
-  const checkVersionShown = async (check) => {
+  const checkAbout = async (check) => {
+    appApi.openSettingsPane('about');
     await appApi.versionShown;
     check(
       /^(Version|Версия) \d+\.\d+\.\d+/.test(
         document.getElementById('settings-version').textContent,
       ),
       'About lacks the app version',
+    );
+    const report = document.getElementById('settings-report-problem');
+    check(
+      report.getClientRects().length > 0 &&
+        report.textContent === appApi.strings['settings.reportProblem'],
+      'About report action is missing',
     );
   };
   const checkCategoryRows = (root, back, panes, check) => {
@@ -131,6 +138,6 @@
       'Identity change retained a category',
     );
     checkPreferenceSwitches(check);
-    await checkVersionShown(check);
+    await checkAbout(check);
   };
 })();

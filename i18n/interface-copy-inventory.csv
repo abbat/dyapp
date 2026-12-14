@@ -304,6 +304,7 @@ desktop.searchRecovery.failure.reviewRequired,desktop,Restore search hiding,Revi
 desktop.searchRecovery.none,desktop,Restore search hiding,No pending request to recover,compliant
 desktop.searchRecovery.pending,desktop,Restore search hiding,Retry delivery without assuming search removal,compliant
 desktop.searchRecovery.review,desktop,Restore search hiding,Confirm the saved request to hide this profile,compliant
+desktop.settings.about.reportProblemFailed,desktop,About,Select Report a problem again to retry,compliant
 desktop.settings.blocked.pending,desktop,Blocked people,Retry token revocation when connected,compliant
 desktop.settings.collection.empty,ios desktop,Local collection,Try a different search,compliant
 desktop.settings.collection.failed,desktop,Local collection,Refresh the list,compliant

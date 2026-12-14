@@ -10,12 +10,10 @@ use slots::{Opened, Slot};
 use tauri::Manager;
 
 mod chat_photos;
-#[path = "chats.rs"]
 mod chats;
 mod clipboard;
 mod contact_notes;
 mod favorites;
-#[path = "file_store.rs"]
 mod file_store;
 #[path = "identity_gate.rs"]
 mod identity_gate;
@@ -51,6 +49,7 @@ mod profile;
 mod profile_input;
 #[path = "profile_photos.rs"]
 mod profile_photos;
+mod report_problem;
 mod safety;
 #[path = "sealing.rs"]
 mod sealing;
@@ -887,6 +886,7 @@ const GENERATED_COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = ta
     node_usage_commands::status,
     locale_options,
     app_version,
+    report_problem::open_report_problem,
     #[cfg(feature = "ui-smoke")]
     ui_test_mode,
     #[cfg(feature = "ui-smoke")]

@@ -7,6 +7,34 @@ final class UpdatesSectionTests: XCTestCase {
         continueAfterFailure = false
     }
 
+    func testAboutOffersLocalizedProblemReportingInEnglish() {
+        checkReportProblemLabel("Report a problem", language: "en")
+    }
+
+    func testAboutOffersLocalizedProblemReportingInRussian() {
+        let action = "\u{0421}\u{043e}\u{043e}\u{0431}\u{0449}\u{0438}\u{0442}\u{044c}"
+        let problem = "\u{043f}\u{0440}\u{043e}\u{0431}\u{043b}\u{0435}\u{043c}\u{0435}"
+        let label = "\(action) \u{043e} \(problem)"
+        checkReportProblemLabel(label, language: "ru")
+    }
+
+    private func checkReportProblemLabel(_ expected: String, language: String) {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
+            "-AppleLanguages", "(\(language))",
+        ]
+        app.launch()
+        createIdentity(app)
+        let settings = app.buttons["settings-open"]
+        guard ready(settings) else { return }
+        settings.tap()
+        openSettingsCategory("settings-about", in: app)
+        let link = app.descendants(matching: .any)["settings-report-problem"].firstMatch
+        reveal(link, in: app)
+        XCTAssertEqual(link.label, expected)
+    }
+
     func testUpdatesStayDisabledUntilTheFeedIsPublished() {
         let app = XCUIApplication()
         app.launchArguments = ["--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)"]

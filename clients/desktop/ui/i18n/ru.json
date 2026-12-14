@@ -646,6 +646,8 @@
   "settings.passed.none": "Вы никого не пропускали.",
   "settings.photos": "Фото",
   "settings.privacy": "Приватность",
+  "settings.reportProblem": "Сообщить о проблеме",
+  "settings.reportProblemFailed": "Не удалось открыть браузер.",
   "settings.theme": "Тема",
   "settings.theme.dark": "Тёмная",
   "settings.theme.light": "Светлая",

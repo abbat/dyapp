@@ -3,6 +3,7 @@ const screen = location.hash.slice(1) || 'profile';
 const requestedLanguage = new URLSearchParams(location.search).get('lang');
 const lang = ['ru', 'en-XA'].includes(requestedLanguage) ? requestedLanguage : 'en';
 Object.assign(STRINGS.en, {
+  'settings.reportProblem': 'Report a problem',
   'linkReview.authority': 'These choices cannot approve a device or restore a revoked device.',
   'linkReview.intro': 'Choose a value for every differing field. Nothing is chosen for you.',
   'linkReview.noPublish':
@@ -17,6 +18,7 @@ Object.assign(STRINGS.en, {
     'Originals that no longer fit will be erased from this computer, the longest unopened first. After 7 days the nodes no longer hold them, so they cannot be downloaded again.',
 });
 Object.assign(STRINGS.ru, {
+  'settings.reportProblem': 'Сообщить о проблеме',
   'linkReview.authority':
     'Этим выбором нельзя подтвердить устройство или вернуть доступ отозванному устройству.',
   'linkReview.intro':

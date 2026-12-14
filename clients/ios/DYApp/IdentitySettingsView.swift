@@ -131,16 +131,7 @@ struct IdentitySettingsView: View {
             #if os(iOS)
                 if category == .appearance { AppearanceSection() }
             #endif
-            if category == .about { UpdatesSection() }
-
-            if category == .about,
-                let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
-            {
-                let format = NSLocalizedString("settings.version", comment: "")
-                Text(verbatim: String(format: format, version))
-                    .font(.caption)
-                    .accessibilityIdentifier("settings-version")
-            }
+            if category == .about { AboutSettingsSection() }
 
             #if os(macOS)
                 if category == .account { identityActions }

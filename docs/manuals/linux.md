@@ -2,6 +2,8 @@
 
 Who can see what about you: [Your privacy in dyapp](privacy.md).
 
+In **Settings → About**, **Report a problem** opens the GitHub issue form in your browser.
+
 When you reopen an ID, the app continues proof or publication from its saved confirmation.
 If the network is unavailable, the app retries during sync.
 Use **Cancel pending publication** in the profile editor while the request can still be cancelled.
