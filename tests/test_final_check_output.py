@@ -28,6 +28,29 @@ class FinalChecks(unittest.TestCase):
             ([ios], "ios"),
             ([android], "android"),
             ([ios, android], "mobile"),
+            ([b"docs/development/pr-review.md"], "docs"),
+            ([b"README.md"], "docs"),
+            ([b"docs/security/controls.csv"], "full"),
+            (
+                [
+                    b"tests/scripts/pr-guard.py",
+                    b"tests/test_pr_guard.py",
+                    b"docs/development/pr-review.md",
+                ],
+                "guard",
+            ),
+            ([ios, b"docs/development/pr-review.md"], "ios"),
+            ([b"tools/scripts/build-apple-core.sh"], "ios"),
+            ([b"tests/scripts/linux-test.sh"], "linux"),
+            (
+                [b"tools/scripts/build-macos-client.py", android],
+                "android+macos",
+            ),
+            ([b"tests/scripts/check-windows-icon.py"], "windows"),
+            (
+                [b"tests/scripts/pr-guard.py", b"tools/scripts/unknown.py"],
+                "full",
+            ),
             ([ios, b"clients/ios/project.yml"], "full"),
             ([ios, b"rust/ffi/src/lib.rs"], "full"),
             ([ios, b"Cargo.lock"], "full"),
@@ -36,6 +59,68 @@ class FinalChecks(unittest.TestCase):
         for paths, expected in cases:
             with self.subTest(paths=paths):
                 self.assertEqual(planner.scope(paths), expected)
+
+    def test_pr_scope_uses_both_paths_of_a_rename_and_deleted_paths(
+        self,
+    ) -> None:
+        Path("build/tmp").mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir="build/tmp") as directory:
+            root = Path(directory).resolve()
+
+            def git(*args: str) -> str:
+                return subprocess.check_output(
+                    [
+                        "git",
+                        "-c",
+                        "user.name=CI",
+                        "-c",
+                        "user.email=ci@example.com",
+                        "-c",
+                        "core.hooksPath=/dev/null",
+                        *args,
+                    ],
+                    cwd=root,
+                    text=True,
+                ).strip()
+
+            git("init", "--quiet")
+            path = root / "clients/ios/Search.swift"
+            path.parent.mkdir(parents=True)
+            path.write_text("let query = 1\n", encoding="utf-8")
+            git("add", ".")
+            git("commit", "--quiet", "-m", "Add Swift fixture")
+            base = git("rev-parse", "HEAD")
+            (root / "docs").mkdir()
+
+            def check_scope(expected: str) -> None:
+                output = root / "scope-output"
+                subprocess.run(
+                    [
+                        sys.executable,
+                        "-B",
+                        str(ROOT / "tools/scripts/ci-pr-scope.py"),
+                        base,
+                        git("rev-parse", "HEAD"),
+                    ],
+                    cwd=root,
+                    check=True,
+                    env=dict(
+                        os.environ,
+                        GITHUB_EVENT_NAME="pull_request",
+                        GITHUB_OUTPUT=str(output),
+                    ),
+                )
+                self.assertEqual(
+                    output.read_text(encoding="utf-8").splitlines()[-1],
+                    f"scope={expected}",
+                )
+
+            git("mv", "clients/ios/Search.swift", "docs/search.md")
+            git("commit", "--quiet", "-m", "Move fixture")
+            check_scope("ios")
+            git("rm", "--quiet", "docs/search.md")
+            git("commit", "--quiet", "-m", "Delete Swift fixture")
+            check_scope("ios")
 
     def test_summary_rejects_empty_missing_cancelled_and_skipped_jobs(
         self,
@@ -102,7 +187,17 @@ class FinalChecks(unittest.TestCase):
         }
         good = {name: {"result": "success"} for name in selected}
         good.update({name: {"result": "skipped"} for name in skipped})
+        lightweight = {
+            name: {"result": "success" if name == "plan" else "skipped"}
+            for name in good
+        }
         cases = [
+            ("docs", lightweight, 0),
+            ("guard", lightweight, 0),
+            ("guard", dict(lightweight, plan={"result": "cancelled"}), 1),
+            ("guard", dict(lightweight, core={"result": "success"}), 1),
+            ("unknown", lightweight, 1),
+            ("ios+unknown", good, 1),
             ("ios", good, 0),
             ("ios", dict(good, apple={"result": "skipped"}), 1),
             ("ios", dict(good, plan={"result": "failure"}), 1),

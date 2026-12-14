@@ -18,18 +18,33 @@ REQUIRED = {
 
 SCOPES = {
     "full": REQUIRED,
-    "ios": {"core", "ios-build", "apple"},
-    "android": {"core", "docker", "docker-emulators"},
+    "docs": set(),
+    "guard": set(),
     "mobile": {"core", "ios-build", "apple", "docker", "docker-emulators"},
 }
+
+PLATFORMS = {
+    "ios": {"ios-build", "apple"},
+    "android": {"docker", "docker-emulators"},
+    "linux": {"linux"},
+    "macos": {"apple-macos"},
+    "windows": {"windows"},
+}
+
+
+def selected_jobs(scope: str) -> set[str]:
+    if scope in SCOPES:
+        return SCOPES[scope]
+    parts = scope.split("+")
+    if parts != sorted(set(parts)) or not PLATFORMS.keys() >= set(parts):
+        raise ValueError("Missing or invalid CI selection")
+    return {"core"}.union(*(PLATFORMS[part] for part in parts))
 
 
 def validate(results: object, scope: str | None = None) -> None:
     if not isinstance(results, dict) or not results:
         raise ValueError("Missing or invalid CI job inventory")
-    selected = SCOPES.get("full" if scope is None else scope)
-    if selected is None:
-        raise ValueError("Missing or invalid CI selection")
+    selected = selected_jobs("full" if scope is None else scope)
     expected = REQUIRED | {"plan"} if scope is not None else REQUIRED
     errors = [f"{name}: missing" for name in sorted(expected - results.keys())]
     for name, value in sorted(results.items()):
