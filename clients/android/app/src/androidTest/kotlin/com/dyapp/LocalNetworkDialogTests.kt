@@ -4,7 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
-import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
@@ -14,6 +14,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
@@ -86,11 +87,12 @@ class LocalNetworkDialogTests {
     }
 
     private fun request(seed: String) {
-        compose.awaitNode(hasTestTag("check-and-connect") and isEnabled())
         compose.onNodeWithTag("network-seeds").performScrollTo().performTextReplacement(seed)
-        // IME focus can outlive Compose idle; acknowledge the actual window transition.
-        compose.hideActivityIme(compose.activity)
-        compose.onNodeWithTag("check-and-connect").performScrollTo().assertIsDisplayed().performClick()
+        // Exercise the real permission action independently of the IME and the button's viewport.
+        compose.awaitNode(hasTestTag("check-and-connect") and isEnabled())
+            .performSemanticsAction(SemanticsActions.OnClick) { click ->
+                check(click()) { "Could not start the local network permission request" }
+            }
     }
 
     private fun recreateDuringRequest(
