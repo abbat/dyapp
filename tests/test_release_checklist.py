@@ -2,10 +2,13 @@
 
 import importlib.util
 import json
+import subprocess
 import tempfile
 import unittest
 from collections.abc import Sequence
 from pathlib import Path
+
+import yaml
 
 SCRIPT = Path(__file__).parents[1] / "tools/scripts/release-checklist.py"
 SPEC = importlib.util.spec_from_file_location("release_checklist", SCRIPT)
@@ -153,6 +156,42 @@ messaging,disclosure-of-information,accepted,Metadata is visible
         )
         with self.assertRaisesRegex(ValueError, "no valid status"):
             CHECKLIST.accepted_risks("", "id,status,evidence\nC-3,,\n")
+
+    def test_publish_passes_the_pushed_image_reference(self) -> None:
+        workflow = SCRIPT.parents[2] / ".github/workflows/release.yml"
+        publish = yaml.safe_load(workflow.read_text())["jobs"]["publish"]
+        name = "verify every attestation before publication"
+        verify = next(
+            step for step in publish["steps"] if step.get("name") == name
+        )
+        image, digest = IMAGE.split("@")
+        env = {
+            key: value.replace("${{ steps.image.outputs.digest }}", digest)
+            for key, value in verify["env"].items()
+        }
+        result = subprocess.run(
+            [
+                "bash",
+                "-ec",
+                'python3() { printf "%s\\n" "$@"; }\n' + verify["run"],
+            ],
+            env={**env, "IMAGE": image, "GITHUB_REF_NAME": TAG},
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=True,
+        )
+        self.assertEqual(
+            result.stdout.splitlines(),
+            [
+                "-B",
+                "tools/scripts/release-checklist.py",
+                "attest",
+                TAG,
+                "build/release",
+                IMAGE,
+            ],
+        )
 
     def test_every_release_file_and_the_image_are_attested(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
