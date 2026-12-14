@@ -82,8 +82,16 @@ final class SearchSession: ObservableObject {
 
         func releaseUITestRun() {
             guard let run = heldUITestRun else { return }
-            let failure = CoreError.Failed(message: "late fixture")
-            complete(SearchOutcome(searcher: nil, result: .failure(failure)), for: run)
+            let result = Result {
+                let draft = ProfileDraft(country: "JP", name: "Late Fixture", height: 180)
+                let row = FoundProfile(
+                    peerId: "12D3KooWUITestStalePeer",
+                    draft: try ProfileRustDraftStore.record(from: draft),
+                    photos: [], fullPhotos: [], version: 1)
+                return ProfileSearchResult(
+                    offered: [], profiles: [row], partial: false, failures: [])
+            }
+            complete(SearchOutcome(searcher: nil, result: result), for: run)
             heldUITestRun = nil
         }
     #endif
