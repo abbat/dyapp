@@ -587,8 +587,8 @@ jobs:
       - name: verify every attestation before publication
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_IMAGE: $IMAGE@${{ steps.image.outputs.digest }}
-        run: python3 -B tools/scripts/release-checklist.py attest "$GITHUB_REF_NAME" build/release "$RELEASE_IMAGE"
+          IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
+        run: python3 -B tools/scripts/release-checklist.py attest "$GITHUB_REF_NAME" build/release "$IMAGE@$IMAGE_DIGEST"
       - name: release
         env:
           GH_TOKEN: ${{ github.token }}

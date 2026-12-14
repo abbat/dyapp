@@ -160,7 +160,8 @@ accepted C1/C2 risk. The protected `release` environment then requires the maint
 of these reports before `release - publish` can start.
 
 The publish job creates attestations for the complete release inventory and the GHCR image, then
-runs `release-checklist.py attest` before creating the GitHub Release. Missing, additional or
+runs `release-checklist.py attest` with the GHCR repository and the same pushed digest before
+creating the GitHub Release. Missing, additional or
 unattested files fail closed. The update feed is not a C9 release artifact: it is derived from
 attested packages and protected by the separate Pages trust boundary described below.
 
