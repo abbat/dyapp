@@ -1,4 +1,4 @@
-.PHONY: help install prepare test test-integration test-all coverage coverage-check mutants fuzz quality lint check quick-check lint-android lint-linux lint-rust-api lint-web fmt-web lint-swift fmt-swift fmt fmt-write build release deb image security audit deny msrv doc rehearsal pre-commit pre-push ui-test ui-test-android ui-test-android-emulator ui-test-linux ui-prototype ui-prototype-android ui-test-shell
+.PHONY: help install prepare test test-integration test-all coverage coverage-check mutants fuzz quality lint check quick-check lint-android lint-linux lint-rust-api lint-web fmt-web lint-swift fmt-swift fmt fmt-write build release deb deb-prepare image security audit deny msrv doc rehearsal pre-commit pre-push ui-test ui-test-android ui-test-android-emulator ui-test-linux ui-prototype ui-prototype-android ui-test-shell
 
 .SILENT:
 
@@ -17,8 +17,12 @@ prepare:
 	$(DOCKER) -f tools/docker/compose.dev.yml --profile base build linux-base
 	bash tests/scripts/ui-test.sh prepare
 	bash tests/scripts/docker-test.sh network-prepare
+	$(MAKE) deb-prepare
+
+deb-prepare:
 	$(DOCKER) -f tools/docker/compose.dev.yml --profile deb build deb
 	$(TEST_COMPOSE) --profile deb build deb-test
+	docker compose -f tools/docker/compose.dev.yml -f tests/docker/compose.dev.yml --profile deb pull tarball-test client-deb-test
 
 test:
 	bash tests/scripts/docker-test.sh test

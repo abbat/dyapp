@@ -92,7 +92,10 @@ workflow runs only build artifacts.
 `tools/docker/Dockerfile.linux-base` holds the shared Linux client build
 requirements. `tests/docker/Dockerfile.linux-test` adds Xvfb and test binaries;
 the packaging image uses the shared base without test-only packages.
-`make prepare` builds the base before the Linux test and packaging images.
+`make prepare` builds the base before the Linux test and packaging images. Both local preparation
+and release CI call `make deb-prepare` to build the Debian packaging and node test images and
+pull the pinned runtime images for the tarball and desktop package tests. `make deb` uses the
+prepared images with pulls disabled.
 
 ## Client update feed generator
 

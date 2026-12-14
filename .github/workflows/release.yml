@@ -41,8 +41,7 @@ jobs:
         run: |
           bash tests/scripts/docker-test.sh prepare
           python3 tools/scripts/docker-local.py -f tools/docker/compose.dev.yml --profile base build linux-base
-          python3 tools/scripts/docker-local.py -f tools/docker/compose.dev.yml --profile deb build deb
-          python3 tools/scripts/docker-local.py -f tools/docker/compose.dev.yml -f tests/docker/compose.dev.yml --profile deb build deb-test
+          make deb-prepare
       - name: package and test
         run: make deb image
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
