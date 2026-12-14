@@ -3229,8 +3229,10 @@ sticker envelope before expiring the media and opening the conversation. Its req
 waits for the enabled control, invokes its Compose click action, and observes the requested
 and saved states. The Android signed-publication journey waits for the confirmation dialog to
 close and uses the current layout to reveal the readback. The iOS fixture waits for the test’s
-resume signal on a dispatch worker with a bounded deadline. The macOS Tauri migration uses the
-desktop smoke column.
+resume signal on a dispatch worker with a bounded deadline. After relaunch, XCTest waits for the
+recovered publication version in the editor, then uses a fresh deadline and current geometry to
+reveal and verify the signed profile readback. The macOS Tauri migration uses the desktop smoke
+column.
 Bootstrap-node operation, account-free release packaging, operator manuals and repository
 practices have their own acceptance checks and do not require a client UI journey.
 
