@@ -1,4 +1,4 @@
-.PHONY: help install prepare test test-integration test-all coverage coverage-check mutants fuzz quality lint check quick-check lint-android lint-linux lint-rust-api lint-web fmt-web lint-swift fmt-swift fmt fmt-write build release deb deb-prepare image security audit deny msrv doc rehearsal pre-commit pre-push ui-test ui-test-android ui-test-android-emulator ui-test-linux ui-prototype ui-prototype-android ui-test-shell
+.PHONY: help install prepare test test-integration test-all coverage coverage-check mutants fuzz quality lint check quick-check lint-android lint-linux lint-rust-api lint-web fmt-web lint-swift fmt-swift fmt fmt-write build release deb deb-prepare deb-build deb-build-prepare image image-build security audit deny msrv doc rehearsal pre-commit pre-push ui-test ui-test-android ui-test-android-emulator ui-test-linux ui-prototype ui-prototype-android ui-test-shell
 
 .SILENT:
 
@@ -19,8 +19,10 @@ prepare:
 	bash tests/scripts/docker-test.sh network-prepare
 	$(MAKE) deb-prepare
 
-deb-prepare:
+deb-build-prepare:
 	$(DOCKER) -f tools/docker/compose.dev.yml --profile deb build deb
+
+deb-prepare: deb-build-prepare
 	$(TEST_COMPOSE) --profile deb build deb-test
 	docker compose -f tools/docker/compose.dev.yml -f tests/docker/compose.dev.yml --profile deb pull tarball-test client-deb-test
 
@@ -99,16 +101,20 @@ build release:
 # build/deb/dyappd_<version>_<arch>.deb and dyappd-<version>-<machine>-linux-gnu.tar.gz, then a
 # test install of each on a clean Debian 12; the same pair for the desktop client (dyapp_...,
 # dyapp-...), installed with apt and smoke-tested under Xvfb.
-deb:
+deb-build:
 	mkdir -p build/deb
 	DYAPP_UID=$$(id -u) DYAPP_GID=$$(id -g) $(DOCKER) -f tools/docker/compose.dev.yml --profile deb run --rm --no-deps --pull never deb
+
+deb: deb-build
 	$(TEST_COMPOSE) --profile deb run --rm --no-deps --pull never deb-test
 	$(TEST_COMPOSE) --profile deb run --rm --no-deps --pull never tarball-test
 	$(TEST_COMPOSE) --profile deb run --rm --no-deps --pull never client-deb-test
 
 # dyappd:latest, then a run with a read-only root, no capabilities and one volume.
-image:
+image-build:
 	$(DOCKER) -f tools/docker/compose.dev.yml --profile image build dyappd
+
+image: image-build
 	bash tests/scripts/image-test.sh
 
 security audit deny:

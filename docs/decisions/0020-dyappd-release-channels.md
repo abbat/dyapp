@@ -14,7 +14,7 @@ repository's CI ([supply chain](../security/threat-model.md#supply-chain)).
 ## Decision
 
 A tag `vX.Y.Z` on a commit whose workspace version is `X.Y.Z` runs
-[`release.yml`](../../.github/workflows/release.yml). It builds with `make deb image`, from the
+[`release.yml`](../../.github/workflows/release.yml). It builds with `make deb-build image-build`, from the
 Dockerfiles alone with no layer cache, and publishes:
 
 1. to GitHub Releases: `dyappd_X.Y.Z_amd64.deb`, `dyappd-X.Y.Z-x86_64-linux-gnu.tar.gz`, an SPDX

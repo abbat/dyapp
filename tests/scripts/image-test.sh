@@ -30,7 +30,20 @@ run() {
 if run dyappd:latest >/dev/null 2>&1; then exit 1; fi
 run dyappd:latest keygen >/dev/null
 run -d --name "$name" dyappd:latest >/dev/null
-sleep 3
+deadline=$((SECONDS + 30))
+ready=false
+while remaining=$((deadline - SECONDS)) && ((remaining > 0)) &&
+    [[ $(docker inspect -f '{{.State.Running}}' "$name") == true ]]; do
+    if probe=$(timeout "${remaining}s" docker exec "$name" dyappd info 127.0.0.1:33445 2>&1); then
+        ready=true
+        break
+    fi
+done
+if [[ $ready != true ]]; then
+    printf 'dyappd image did not answer Info: %s\n' "${probe:-no reply}" >&2
+    docker logs "$name" >&2
+    exit 1
+fi
 # Subcommands run in the container as the volume's owner.
 docker exec "$name" dyappd deny add 203.0.113.9/24 image test >/dev/null
 docker exec "$name" dyappd status | grep -q "^deny_entries 1$"
