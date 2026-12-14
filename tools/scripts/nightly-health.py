@@ -52,7 +52,8 @@ CHECKLISTS = {
         "docs/development/ci-base.md#reproducible-builds",
     ),
     "scorecard": (
-        "python3 -B tests/scripts/check-scorecard.py scorecard.json",
+        "python3 -B tests/scripts/check-scorecard.py "
+        "--advisory scorecard.json",
         "the scorecard artifact and "
         "docs/security/assurance.md#openssf-scorecard",
     ),
