@@ -22,7 +22,8 @@ node=(setpriv --reuid dyappd --regid dyappd --init-groups --no-new-privs
     /usr/local/bin/dyappd)
 as_node() { "${node[@]}" "$@"; }
 # The implicit status path must match a daemon started with an explicit service config.
-printf '\nlisten = ["127.0.0.1:33446"]\n' >>/etc/dyappd/dyappd.toml
+# Insert the root key before the packaged TOML tables.
+sed -i '1i listen = ["127.0.0.1:33446"]' /etc/dyappd/dyappd.toml
 as_node keygen | grep -q "^12D3Koo"
 test "$(stat -c %a /var/lib/dyappd/node.key)" = 600
 coproc DAEMON { exec "${node[@]}" --config /etc/dyappd/dyappd.toml 2>&1; }

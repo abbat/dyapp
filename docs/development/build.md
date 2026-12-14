@@ -95,7 +95,8 @@ the packaging image uses the shared base without test-only packages.
 `make prepare` builds the base before the Linux test and packaging images. Both local preparation
 and release CI call `make deb-prepare` to build the Debian packaging and node test images and
 pull the pinned runtime images for the tarball and desktop package tests. `make deb` uses the
-prepared images with pulls disabled.
+prepared images with pulls disabled. The tarball test sets a non-default root `listen` value
+before the packaged TOML tables and waits for that listener before checking service status.
 
 ## Client update feed generator
 
