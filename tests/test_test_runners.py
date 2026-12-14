@@ -793,7 +793,15 @@ class Runners(unittest.TestCase):
                     ),
                 ),
                 patch.object(
-                    desktop, "run", side_effect=RuntimeError("timed out")
+                    desktop,
+                    "run",
+                    side_effect=desktop.native.CaseTimeout(
+                        "timed out",
+                        "UI_SMOKE_TRANSITION:sticker-import:done\n"
+                        "UI_SMOKE_TRANSITION:flood-accept:start\n"
+                        "UI_SMOKE_TRANSITION:flood-receive:error:payload\n"
+                        "UI_SMOKE_TRANSITION:private-label:start\n",
+                    ),
                 ),
                 self.assertRaisesRegex(RuntimeError, "timed out"),
             ):
@@ -808,6 +816,10 @@ class Runners(unittest.TestCase):
                         "exit": None,
                         "passed": False,
                         "duration_ms": data[0]["duration_ms"],
+                        "last_transition": {
+                            "operation": "flood-accept",
+                            "phase": "start",
+                        },
                     }
                 ],
             )

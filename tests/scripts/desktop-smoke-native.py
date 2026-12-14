@@ -282,6 +282,31 @@ def unlock_keyring() -> None:
         )
 
 
+_TRANSITION = re.compile(
+    r"^UI_SMOKE_TRANSITION:(sticker-import|sticker-reopen|sticker-peer-fetch|"
+    r"flood-accept|flood-receive):(start|done|error)$",
+    re.MULTILINE,
+)
+
+
+def last_transition(stdout: str) -> dc.Transition | None:
+    """Keep the last complete marker from the fixed vocabulary."""
+    latest = None
+    for event in _TRANSITION.finditer(stdout):
+        latest = event
+    if latest is None:
+        return None
+    return {"operation": latest[1], "phase": latest[2]}
+
+
+class CaseTimeout(RuntimeError):
+    """Preserve the final structured event on a native subprocess timeout."""
+
+    def __init__(self, message: str, stdout: str) -> None:
+        super().__init__(message)
+        self.transition = last_transition(stdout)
+
+
 def run(
     arguments: Sequence[str | Path],
     timeout: int = 60,
@@ -315,9 +340,10 @@ def run(
         err.seek(0)
         stdout, stderr = out.read(), err.read()
     if timed_out:
-        raise RuntimeError(
+        raise CaseTimeout(
             f"UI suite timed out after {timeout}s: {arguments}\n"
-            f"{stdout}\n{stderr}"
+            f"{stdout}\n{stderr}",
+            stdout,
         )
     return subprocess.CompletedProcess(
         arguments, process.returncode, stdout, stderr
@@ -338,7 +364,14 @@ def run_case(
     try:
         if unlock:
             unlock()
-        return runner(arguments, timeout=timeout, env=env)
+        process = runner(arguments, timeout=timeout, env=env)
+        if (transition := last_transition(process.stdout)) is not None:
+            result["last_transition"] = transition
+        return process
+    except CaseTimeout as error:
+        if error.transition is not None:
+            result["last_transition"] = error.transition
+        raise
     finally:
         result["duration_ms"] = max(
             0, round((time.monotonic() - started) * 1000)

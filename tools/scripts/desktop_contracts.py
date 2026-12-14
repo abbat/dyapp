@@ -6,12 +6,18 @@ import subprocess
 from typing import NotRequired, Protocol, TypedDict
 
 
+class Transition(TypedDict):
+    operation: str
+    phase: str
+
+
 class CaseResult(TypedDict):
     case: str
     exit: int | None
     passed: bool
     duration_ms: NotRequired[int]
     metrics: NotRequired[object]
+    last_transition: NotRequired[Transition]
 
 
 class Notice(TypedDict):
