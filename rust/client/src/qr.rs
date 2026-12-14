@@ -3,7 +3,7 @@
 use qrcodegen::{QrCode, QrCodeEcc};
 
 mod scan;
-pub use scan::{scan_frame, ScanError, ScanOutcome};
+pub use scan::{scan_frame, scan_frame_size, ScanError, ScanOutcome};
 
 /// Row-major QR modules without a quiet zone; presentation adds the standard outer margin.
 #[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]

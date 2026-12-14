@@ -648,7 +648,8 @@ controller.scanQrFile = async (file) => {
     if (!bitmap.width || !bitmap.height || bitmap.width * bitmap.height > 16_000_000) {
       return report('tooLarge');
     }
-    const frame = qrFrame(bitmap, bitmap.width, bitmap.height);
+    const frame = await qrFrame(bitmap, bitmap.width, bitmap.height);
+    if (!current()) return;
     const result = await invoke('scan_contact_qr', { peerId: found.peerId, ...frame });
     report(result);
   } catch (error) {
@@ -659,9 +660,12 @@ controller.scanQrFile = async (file) => {
 };
 /**
  * @param {() => boolean} current @param {FoundWithPlace} found
- * @param {{ width: number, height: number, pixels: number[] }} frame
+ * @param {HTMLVideoElement} preview
  */
-const scanSafetyCameraFrame = async (found, frame, current) => {
+const scanSafetyCameraFrame = async (found, preview, current) => {
+  const frame = await safetyCameraFrame(preview);
+  if (!current()) return true;
+  if (!frame) return false;
   const result = await invoke('scan_contact_qr', { peerId: found.peerId, ...frame });
   if (!current()) return true;
   if (result === 'notFound' || result === 'unreadable') return false;
@@ -677,8 +681,7 @@ const safetyCameraScanner = (found, preview, current) => {
   const scan = async () => {
     if (!current() || !cameraState.stream) return;
     try {
-      const frame = safetyCameraFrame(preview);
-      if (frame && (await scanSafetyCameraFrame(found, frame, current))) return;
+      if (await scanSafetyCameraFrame(found, preview, current)) return;
       if (!current()) return;
       if (cameraState.stream.getVideoTracks()[0]?.readyState === 'ended') {
         stopSafetyCamera();

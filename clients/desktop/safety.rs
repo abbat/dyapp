@@ -76,6 +76,12 @@ fn scan_frame(
         .map_err(|error| error.to_string())
 }
 
+/// Provides the shared fit for a source image before drawing its grayscale raster.
+#[tauri::command]
+pub(crate) fn contact_qr_frame_size(width: u32, height: u32) -> Option<(u32, u32)> {
+    dyapp_client::qr::scan_frame_size(width, height)
+}
+
 /// Decodes one bounded grayscale frame against the active identity and selected contact.
 /// A match is only a comparison result; it never writes a verified-contact mark.
 #[expect(unreachable_pub, reason = "Retained Tauri export visibility")]

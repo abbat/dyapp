@@ -804,6 +804,7 @@ const GENERATED_COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = ta
     safety::unverify_contact,
     safety::contact_new_device,
     safety::acknowledge_new_device,
+    safety::contact_qr_frame_size,
     safety::scan_contact_qr,
     clipboard::copy_safety_number,
     clipboard::clear_safety_clipboard,

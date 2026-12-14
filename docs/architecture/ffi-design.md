@@ -481,7 +481,9 @@ Desktop and UniFFI use the shared contact QR scanner in `dyapp-client`. It accep
 row-major grayscale frame of at most 768 pixels per side and checks the pixel count before
 decoding. The result distinguishes matched, foreign, invalid, unreadable, multiple and absent
 codes. Invalid dimensions and peer IDs are input errors. A match compares the expected ordered
-pair without changing the verification mark or accessing the network.
+pair without changing the verification mark or accessing the network. The Desktop webview and
+UniFFI can ask the same core for target frame dimensions before allocating the grayscale raster.
+The fit preserves the aspect ratio up to pixel rounding, rejects zero dimensions and never enlarges the source.
 
 The shared client exposes contact_verification::Context and Session delegation for confirmation,
 verification/device-notice state, acknowledgement and unverify. A context holds ordinary verified

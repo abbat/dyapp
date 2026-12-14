@@ -57,6 +57,23 @@ pub enum SafetyQrScan {
     InvalidPeerId,
 }
 
+/// The dimensions of a grayscale raster accepted by the shared contact QR scanner.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, uniffi::Record)]
+pub struct SafetyQrFrameSize {
+    /// Target raster width in pixels.
+    pub width: u32,
+    /// Target raster height in pixels.
+    pub height: u32,
+}
+
+/// Fit the source dimensions before preparing a grayscale contact QR raster.
+#[uniffi::export]
+#[must_use]
+pub fn safety_qr_frame_size(width: u32, height: u32) -> Option<SafetyQrFrameSize> {
+    dyapp_client::qr::scan_frame_size(width, height)
+        .map(|(width, height)| SafetyQrFrameSize { width, height })
+}
+
 /// Compare one grayscale frame without changing the contact's verification status.
 #[uniffi::export]
 #[must_use]
@@ -88,6 +105,18 @@ pub fn scan_safety_qr(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn frame_size_projects_the_shared_raster() {
+        assert_eq!(safety_qr_frame_size(0, 1), None);
+        assert_eq!(
+            safety_qr_frame_size(4096, 3072),
+            Some(SafetyQrFrameSize {
+                width: 768,
+                height: 576
+            })
+        );
+    }
 
     #[test]
     fn safety_qr_scan_reports_input_errors() {
