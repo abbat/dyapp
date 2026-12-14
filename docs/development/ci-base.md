@@ -234,7 +234,8 @@ unsafe-location listing remain data outputs for their report consumers.
 
 The planner reads the complete merge-base diff and treats a rename as a removal and an addition.
 A diff confined to `README.md` and Markdown under `docs/` runs repository and Markdown checks
-on the planner runner. A diff confined to those documents and the PR guard script or its test
+on the planner runner. The repository check uses the locked web lint dependencies to validate
+Desktop translation references. A diff confined to those documents and the PR guard script or its test
 also runs the guard regressions there. The separate trusted-base PR guard checks PR policy.
 
 For iOS Swift, Android app Kotlin or Java, and the exact platform scripts listed in

@@ -42,7 +42,12 @@ jobs:
             sudo apt-get update -q
             sudo apt-get install -y -q --no-install-recommends python3-yaml
           fi
-          /usr/bin/python3 -B tests/scripts/check-repository.py
+          # The repository checker also validates Desktop translation references.
+          web_tools="$RUNNER_TEMP/web-lint"
+          mkdir -p "$web_tools"
+          cp tools/web-lint/package.json tools/web-lint/package-lock.json "$web_tools/"
+          npm ci --prefix "$web_tools" --ignore-scripts --no-audit --no-fund
+          DYAPP_WEB_TOOLS="$web_tools" /usr/bin/python3 -B tests/scripts/check-repository.py
           curl --retry 5 --retry-all-errors -fsSL -o "$RUNNER_TEMP/rumdl.tgz" \
             https://github.com/rvben/rumdl/releases/download/v0.3.1/rumdl-v0.3.1-x86_64-unknown-linux-musl.tar.gz
           (cd "$RUNNER_TEMP" && echo '81a389a894f3e22233b9e94f385d784744362ee7ed3fffde532ea6f1c9b392fd  rumdl.tgz' | sha256sum -c -)
