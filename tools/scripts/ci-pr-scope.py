@@ -7,20 +7,41 @@ import sys
 from pathlib import Path
 
 
+TOOL_SCOPES = {
+    b"tests/scripts/pr-guard.py": "guard",
+    b"tests/test_pr_guard.py": "guard",
+    b"tools/scripts/build-apple-core.sh": "ios",
+    b"tests/scripts/apple-test-in-ci.sh": "ios",
+    b"tests/scripts/linux-test.sh": "linux",
+    b"tools/scripts/build-macos-client.py": "macos",
+    b"tests/scripts/check-windows-icon.py": "windows",
+}
+
+
+def path_scope(path: bytes) -> str:
+    if path == b"README.md" or (
+        path.startswith(b"docs/") and path.endswith(b".md")
+    ):
+        return "docs"
+    if path.startswith(b"clients/ios/") and path.endswith(b".swift"):
+        return "ios"
+    if path.startswith(b"clients/android/app/src/") and path.endswith(
+        (b".kt", b".java")
+    ):
+        return "android"
+    return TOOL_SCOPES.get(path, "full")
+
+
 def scope(paths: list[bytes]) -> str:
-    platforms = set()
-    for path in paths:
-        if path.startswith(b"clients/ios/") and path.endswith(b".swift"):
-            platforms.add("ios")
-        elif path.startswith(b"clients/android/app/src/") and path.endswith(
-            (b".kt", b".java")
-        ):
-            platforms.add("android")
-        else:
-            return "full"
-    if len(platforms) == 2:
+    affected = {path_scope(path) for path in paths}
+    if not affected or "full" in affected:
+        return "full"
+    platforms = affected - {"docs", "guard"}
+    if platforms == {"ios", "android"}:
         return "mobile"
-    return next(iter(platforms), "full")
+    if platforms:
+        return "+".join(sorted(platforms))
+    return "guard" if "guard" in affected else "docs"
 
 
 def pull_request_scope(base: str, head: str) -> str:

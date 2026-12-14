@@ -35,13 +35,31 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: python3 -B tools/scripts/ci-pr-scope.py "$BASE_SHA" "$HEAD_SHA"
+      - name: repository and Markdown checks
+        if: steps.scope.outputs.scope == 'docs' || steps.scope.outputs.scope == 'guard'
+        run: |
+          if ! /usr/bin/python3 -c 'import yaml'; then
+            sudo apt-get update -q
+            sudo apt-get install -y -q --no-install-recommends python3-yaml
+          fi
+          /usr/bin/python3 -B tests/scripts/check-repository.py
+          curl --retry 5 --retry-all-errors -fsSL -o "$RUNNER_TEMP/rumdl.tgz" \
+            https://github.com/rvben/rumdl/releases/download/v0.3.1/rumdl-v0.3.1-x86_64-unknown-linux-musl.tar.gz
+          (cd "$RUNNER_TEMP" && echo '81a389a894f3e22233b9e94f385d784744362ee7ed3fffde532ea6f1c9b392fd  rumdl.tgz' | sha256sum -c -)
+          tar -xzf "$RUNNER_TEMP/rumdl.tgz" -C "$RUNNER_TEMP" rumdl
+          "$RUNNER_TEMP/rumdl" check --color never --no-cache .
+      - name: PR guard regression tests
+        if: steps.scope.outputs.scope == 'guard'
+        run: python3 -B -m unittest discover -s tests -p test_pr_guard.py
 
   core:
+    needs: plan
+    if: needs.plan.outputs.scope != 'docs' && needs.plan.outputs.scope != 'guard'
     uses: ./.github/workflows/ci-base.yml
   # Build once, then run the two independent emulator lanes on separate runners.
   docker:
     needs: plan
-    if: needs.plan.outputs.scope != 'ios'
+    if: needs.plan.outputs.scope == 'full' || needs.plan.outputs.scope == 'mobile' || contains(needs.plan.outputs.scope, 'android')
     name: docker - android
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -238,7 +256,7 @@ jobs:
 
   linux:
     needs: plan
-    if: needs.plan.outputs.scope == 'full'
+    if: needs.plan.outputs.scope == 'full' || contains(needs.plan.outputs.scope, 'linux')
     name: native - linux
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -281,7 +299,7 @@ jobs:
 
   ios-build:
     needs: plan
-    if: needs.plan.outputs.scope != 'android'
+    if: needs.plan.outputs.scope == 'full' || needs.plan.outputs.scope == 'mobile' || contains(needs.plan.outputs.scope, 'ios')
     name: native - ios build
     runs-on: macos-15
     timeout-minutes: 60
@@ -475,7 +493,7 @@ jobs:
 
   apple-macos:
     needs: plan
-    if: needs.plan.outputs.scope == 'full'
+    if: needs.plan.outputs.scope == 'full' || contains(needs.plan.outputs.scope, 'macos')
     name: native - macos
     runs-on: macos-15
     timeout-minutes: 120
@@ -540,7 +558,7 @@ jobs:
 
   windows:
     needs: plan
-    if: needs.plan.outputs.scope == 'full'
+    if: needs.plan.outputs.scope == 'full' || contains(needs.plan.outputs.scope, 'windows')
     name: native - windows
     runs-on: windows-2022
     timeout-minutes: 60

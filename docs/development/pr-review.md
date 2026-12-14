@@ -13,7 +13,9 @@ raw diff at one pinned head SHA; a new commit restarts the review.
    `file:line`. The maintainer resolves every finding and checks that both approvals cover the
    current head SHA.
 3. Check green CI on that SHA, including `required`, CodeQL, `audit`, `sbom`, `flake8`,
-   `commit-batches` and `pr-guard`. Merge with `gh pr merge --match-head-commit <head-sha>`;
+   `commit-batches` and `pr-guard`. The [required result](ci-base.md#pull-request-job-selection)
+   checks only the job groups selected for the diff. Merge with
+   `gh pr merge --match-head-commit <head-sha>`;
    a changed head fails the merge and requires another review.
 
 Reviewers do not build or run untrusted PR code on the maintainer's machine: Cargo build scripts,

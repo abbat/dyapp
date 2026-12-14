@@ -232,13 +232,19 @@ unsafe-location listing remain data outputs for their report consumers.
 
 ## Pull request job selection
 
-Core checks run for every pull request. CI restricts native jobs for diffs confined to iOS
-Swift or Android app Kotlin and Java files. A diff spanning both runs both mobile suites.
-Shared or unclassified paths, empty diffs, and non-PR runs use the full job inventory.
 The planner reads the complete merge-base diff and treats a rename as a removal and an addition.
+A diff confined to `README.md` and Markdown under `docs/` runs repository and Markdown checks
+on the planner runner. A diff confined to those documents and the PR guard script or its test
+also runs the guard regressions there. The separate trusted-base PR guard checks PR policy.
 
-The `required` check verifies the planner succeeded and each job group has the expected result.
-A selected group must succeed. An unselected group must be explicitly skipped.
+For iOS Swift, Android app Kotlin or Java, and the exact platform scripts listed in
+`tools/scripts/ci-pr-scope.py`, CI runs the affected native job groups. Mixed platform
+diffs run the union. These PRs also run core checks, which cover Markdown and guard
+regressions. Shared or unclassified paths, empty diffs, and non-PR runs use full CI.
+
+The `required` check verifies the planner and its selected lightweight checks succeeded and
+each job group has the expected result. A selected group must succeed. An unselected group
+must be explicitly skipped.
 
 ## Jobs
 
