@@ -92,11 +92,17 @@ workflow runs only build artifacts.
 `tools/docker/Dockerfile.linux-base` holds the shared Linux client build
 requirements. `tests/docker/Dockerfile.linux-test` adds Xvfb and test binaries;
 the packaging image uses the shared base without test-only packages.
-`make prepare` builds the base before the Linux test and packaging images. Both local preparation
-and release CI call `make deb-prepare` to build the Debian packaging and node test images and
-pull the pinned runtime images for the tarball and desktop package tests. `make deb` uses the
-prepared images with pulls disabled. The tarball test sets a non-default root `listen` value
-before the packaged TOML tables and waits for that listener before checking service status.
+`make prepare` builds the base before the Linux test and packaging images. The release
+workflow uses `make deb-build-prepare` followed by `make deb-build image-build` to produce Linux
+artifacts. The separate Linux package acceptance workflow prepares the test images with
+`make deb-prepare`, runs `make deb image`, and launches the Linux tarball on Ubuntu.
+The tarball and image node tests wait for a successful Info response before checking status.
+
+### Why
+
+Package installation and startup tests provide feedback before tagging. Running them only
+for relevant PRs, on a schedule or on demand avoids building packages on every CI invocation.
+The tagged Linux release keeps artifact validation and provenance checks.
 
 ## Client update feed generator
 

@@ -44,11 +44,24 @@ if [[ $ready != true ]]; then
     cat /tmp/node.log
     exit 1
 fi
-as_node status >/tmp/status.txt
-grep -qx "node running" /tmp/status.txt || {
-    cat /tmp/node.log /tmp/status.txt
+# The listener event precedes the first successful Info response used by status.
+deadline=$((SECONDS + 30))
+ready=false
+while remaining=$((deadline - SECONDS)) && ((remaining > 0)) && kill -0 "$pid"; do
+    if timeout "${remaining}s" "${node[@]}" info 127.0.0.1:33446 >/tmp/info.txt 2>&1; then
+        ready=true
+        break
+    fi
+done
+if [[ $ready != true ]]; then
+    echo "dyappd did not answer Info on the configured listener" >&2
+    cat /tmp/node.log /tmp/info.txt >&2
     exit 1
-}
+fi
+if ! as_node status >/tmp/status.txt 2>&1 || ! grep -qx "node running" /tmp/status.txt; then
+    cat /tmp/node.log /tmp/status.txt >&2
+    exit 1
+fi
 # An explicit file takes precedence even while the canonical service is answering.
 printf 'listen = ["127.0.0.1:1"]\n' >/tmp/alternate-dyappd.toml
 alternate_status=0

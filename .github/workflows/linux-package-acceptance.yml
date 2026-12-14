@@ -1,0 +1,79 @@
+name: linux-package-acceptance
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/linux-package-acceptance.yml'
+      - '.github/workflows/release.yml'
+      - 'Makefile'
+      - 'packaging/debian/**'
+      - 'rust/bootstrap/**'
+      - 'clients/linux/**'
+      - 'tools/docker/Dockerfile.deb'
+      - 'tools/docker/Dockerfile.dev'
+      - 'tools/docker/Dockerfile.linux-base'
+      - 'tools/docker/Dockerfile.dyappd'
+      - 'tools/docker/compose.dev.yml'
+      - 'tests/docker/Dockerfile.deb-test'
+      - 'tests/docker/compose.dev.yml'
+      - 'tools/scripts/build-deb.sh'
+      - 'tests/scripts/*deb-test.sh'
+      - 'tests/scripts/tarball-test.sh'
+      - 'tests/scripts/image-test.sh'
+  schedule:
+    - cron: '17 3 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: linux package acceptance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      DYAPP_CHECK_LOG_DIR: build/package-check-output
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: prepare package and test images
+        run: |
+          bash tests/scripts/docker-test.sh prepare
+          python3 tools/scripts/docker-local.py -f tools/docker/compose.dev.yml --profile base build linux-base
+          make deb-prepare
+      - name: verify Debian packages, tarballs and the bootstrap image
+        run: make deb image
+      - name: Install runtime libraries for the Ubuntu smoke
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            libwebkit2gtk-4.1-0 libayatana-appindicator3-1 \
+            xvfb xauth dbus-x11 gnome-keyring python3 python3-gi \
+            gir1.2-atspi-2.0 at-spi2-core gir1.2-webkit2-4.1 xdotool
+      - name: Extract and launch the release tarball
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' clients/linux/Cargo.toml | head -n 1)
+          archive="build/deb/dyapp-${version}-x86_64-linux-gnu.tar.gz"
+          test -f "$archive"
+          mkdir -p "$RUNNER_TEMP/linux-client"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/linux-client"
+          binary="$RUNNER_TEMP/linux-client/dyapp-${version}-x86_64-linux-gnu/dyapp"
+          test -x "$binary"
+          python3 tools/scripts/run-check.py --log-dir build/package-check-output \
+            linux-ubuntu-smoke -- env DYAPP_SMOKE_FIXTURE=1 DYAPP_XVFB_DIAGNOSTICS=1 \
+            RUNNER_TEMP="$RUNNER_TEMP/linux-smoke" \
+            xvfb-run -a -s '-screen 0 1024x768x24' dbus-run-session -- \
+            bash tests/scripts/client-deb-test.sh --session "$binary"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: linux-package-check-output
+          path: build/package-check-output/
+          if-no-files-found: warn

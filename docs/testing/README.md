@@ -342,8 +342,10 @@ pipeline). In short:
   dispatch with `seeded=true` validates Kotlin and Swift findings against isolated uncommitted
   vulnerable inputs, then checks their query IDs and paths in the generated SARIF.
   The Kotlin fixture follows the normal Detekt rules during the traced build.
-- `release.yml` builds and tests `dyappd` with `make deb image`; a `vX.Y.Z` tag also publishes it
-  with build provenance ([ADR 0020](../decisions/0020-dyappd-release-channels.md)).
+- `linux-package-acceptance.yml` runs `make deb image` and the Ubuntu desktop tarball smoke
+  for package and bootstrap PRs, on a schedule, and on demand before tagging.
+- `release.yml` builds the Linux artifacts with `make deb-build image-build`. A `vX.Y.Z` tag
+  publishes them with build provenance ([ADR 0020](../decisions/0020-dyappd-release-channels.md)).
 
 ### Required Status Checks
 
