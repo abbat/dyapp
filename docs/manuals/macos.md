@@ -38,7 +38,8 @@ height, country and place, **Only people looking for someone like me** (it needs
 birth date that gives your exact age in the saved profile) and more values. Each result shows the end
 of the Peer ID, the possible age and the country. Opening a result shows its full Peer ID and public
 fields with the same actions, and **Back to results** returns to the same sample without a new query. When some nodes fail,
-the matches found stay and each node problem is listed.
+the matches found stay and each node problem is listed. You can try the search again even if an
+incomplete sample returned no verified matches.
 
 Open **Network connection** to enter the addresses of your bootstrap nodes and an optional network
 name. **Check and connect** tests each address and activates the settings once a compatible node
