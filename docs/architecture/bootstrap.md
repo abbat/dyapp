@@ -643,13 +643,16 @@ maximum, from a newer client, stored as NULL),
   or gives nothing without a known gender or an exact adult age. The client re-checks both.
   Multi-node search marks the result partial if any node skips field 1001 or
   fails, or if a query or fetch reply leaves results out.
-- **Queries.** A query is unsigned. The node draws a random `s` and runs
-  `WHERE conditions AND r ≥ s ORDER BY r LIMIT n`, wrapping around to the start if fewer rows
-  come back, and scans at most `search.max_scan_rows` (10 000) rows, otherwise it sets `partial`;
-  `partial` is also set while the index refills after a forced drop.
-  The reply holds (identity key, version) pairs, 40 bytes each, 50 by default and at most 200,
-  with the conditions applied, `partial` and the active generation's index version. A repeated query gives a new
-  sample; there is no pagination. The client fetches the records it does not have in its cache
+- **Queries.** A query is unsigned. With no request cursor, the node draws a random `s`
+  and scans from `r ≥ s`, wrapping around to the start if needed. Repeating this legacy
+  query draws a fresh sample, and its reply has no continuation cursor.
+  An empty request cursor starts a bounded scan in `(r, key)` order. A nonempty request cursor
+  resumes that scan exclusively after the last row reached. The node returns an empty cursor
+  at exhaustion or a 40-byte cursor that advances the scan, even if the current page had no hits.
+  Both query modes scan at most `search.max_scan_rows` (10 000) rows. The reply includes
+  (identity key, version) pairs (40 bytes each, 50 by default and at most 200), the conditions
+  applied, the active generation's index version and `partial`, which also covers an index
+  refill after a forced drop. The client fetches the records it does not have in its cache
   with `get(keys)`, up to 50 keys, from the same node; the reply is cut at 1 MiB and the client
   asks again for the rest. A `query` costs 1 unit and a `get` one unit per started 64 KiB of its
   reply, limited per peer ID and IP group; scraping public profiles is accepted. Queries and gets
@@ -669,10 +672,12 @@ maximum, from a newer client, stored as NULL),
   search nodes are never asked. The client (`dyapp_client::Node::search_query` and
   `search_get`) solves it with `dyapp_p2p_net::puzzle::solve` and resends once; it skips a node
   asking more than `MAX_PUZZLE_BITS` (24).
-- **Results are a sample.** A reply is the node's local sample: possibly partial (a warming or
-  evicted index, gossip it missed, `partial` set or not) and untrusted, since any operator can
-  run a search node and omit or reorder hits. An empty reply does not mean nothing matches. The
-  client queries several independently discovered search nodes (at least two) and passes the
+- **Results and coverage.** Both a legacy sample and a cursor page reflect a node's local
+  index. A warming or evicted index and missed gossip can leave either result incomplete.
+  Search nodes can omit or reorder hits. An empty page can still advance the cursor, and
+  exhausting a node's cursor only ends that node's scan. The shared client validates the cursor
+  and its forward progress, keeps it bound to the responding peer and checks records on each page.
+  The client queries several independently discovered search nodes (at least two) and passes the
   `get` records of all replies to `dyapp_p2p_net::search_results::check`. It keeps one profile
   per owner, the highest validly signed version, so a node cannot bring back an older version;
   drops it when it is a tombstone, misses a condition, or its profile proof of work is below the
