@@ -44,6 +44,17 @@ def release_files(root: Path) -> None:
 
 
 class ReleaseChecklist(unittest.TestCase):
+    def test_android_release_signer_formats_use_the_same_pin(self) -> None:
+        sdk = CHECKLIST.load_module("android-release-package.py")
+        pin = "a" * 64
+        legacy = f"Signer #1 certificate SHA-256 digest: {pin}\n"
+        v3 = f"V3.0 Signer: certificate SHA-256 digest: {pin}\n"
+        self.assertEqual(sdk.signer_certificate(legacy.encode(), pin), pin)
+        self.assertEqual(sdk.signer_certificate(v3.encode(), pin), pin)
+        for output in (v3 + legacy, v3 + v3, v3.replace(pin, "b" * 64)):
+            with self.subTest(output=output), self.assertRaises(ValueError):
+                sdk.signer_certificate(output.encode(), pin)
+
     def test_manifests_and_changelog_must_match_the_tag(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

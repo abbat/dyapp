@@ -119,8 +119,9 @@ a build attestation pinned to the repository, release workflow, tag and commit.
 Only its output can become the trusted inventory below. Android verification
 also requires the validated preceding feed supplied by `stage-update-feed.py`,
 the independent `ANDROID_RELEASE_CERT_SHA256` pin and managed SDK tools. It
-checks application/version/signature and compares the preceding attested APK;
-direct invocation without prior context refuses Android inventory. The tagged
+checks application/version/signature and compares the preceding attested APK.
+The verifier accepts the SDK's numbered signer or v3.0 signer label and requires exactly one
+certificate digest matching the pin. Direct invocation without prior context refuses Android inventory. The tagged
 release workflow reuses completed-success Apple and Android runtime checks
 from the same tag/commit, stages the feed after publishing assets, and uploads
 `stable-update-feed` plus the Pages artifact. The deployment job is wired;
