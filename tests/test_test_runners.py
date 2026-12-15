@@ -19,10 +19,66 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools/scripts"), str(ROOT / "tests/scripts")]
 
 # This test imports the runner from the path added above.
+import apple_test_logs  # noqa: E402 -- path set above
 from capture import Capture  # noqa: E402 -- path set above
 
 if typing.TYPE_CHECKING:
     import fixture_contracts as fc
+
+
+class AppleTestInventory(unittest.TestCase):
+    def test_inventory_retries_before_publishing_results(self) -> None:
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        slow = subprocess.TimeoutExpired("xcresulttool", 30)
+        with (
+            tempfile.TemporaryDirectory(dir=build) as temporary,
+            patch.object(
+                subprocess,
+                "check_output",
+                side_effect=[slow, '{"testNodes": []}'],
+            ) as export,
+            patch.object(
+                apple_test_logs, "export_failure_attachments"
+            ) as attachments,
+        ):
+            reports = Path(temporary)
+            bundle = reports / "ios.xcresult"
+            apple_test_logs.record_test_inventory(reports, bundle)
+            self.assertEqual(
+                (reports / "tests.json").read_text(), '{"testNodes": []}'
+            )
+        self.assertEqual(
+            [item.kwargs["timeout"] for item in export.call_args_list],
+            [30, 90],
+        )
+        self.assertEqual(
+            export.call_args_list[0].args, export.call_args_list[1].args
+        )
+        attachments.assert_called_once_with(reports, bundle)
+
+    def test_inventory_timeout_never_publishes_partial_results(self) -> None:
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        timeouts = [
+            subprocess.TimeoutExpired("xcresulttool", seconds, output=b"{")
+            for seconds in (30, 90)
+        ]
+        with (
+            tempfile.TemporaryDirectory(dir=build) as temporary,
+            patch.object(subprocess, "check_output", side_effect=timeouts),
+            patch.object(
+                apple_test_logs, "export_failure_attachments"
+            ) as attachments,
+        ):
+            reports = Path(temporary)
+            with self.assertRaises(subprocess.TimeoutExpired) as failure:
+                apple_test_logs.record_test_inventory(
+                    reports, reports / "ios.xcresult"
+                )
+            self.assertEqual(failure.exception.timeout, 90)
+            self.assertFalse((reports / "tests.json").exists())
+            attachments.assert_not_called()
 
 
 class Captures(unittest.TestCase):
