@@ -105,18 +105,18 @@ developer setup.
 
 ### Getting a release
 
-A `vX.Y.Z` tag publishes `dyappd`, a tested Linux desktop client DEB and tarball,
-and a smoke-tested Windows portable ZIP from CI
-([ADR 0020](../decisions/0020-dyappd-release-channels.md)); no release is published yet,
-so until the first tag, build from a tagged commit with `make deb`.
+A `vX.Y.Z` tag starts the workflow that builds and publishes the artifacts below.
+Download published files from [GitHub Releases](https://github.com/abbat/dyapp/releases).
+To build the Debian packages and Linux tarballs locally, run `make deb` from a commit you trust.
+See [ADR 0020](../decisions/0020-dyappd-release-channels.md) for the bootstrap release channels.
 
 | Artifact | Where |
 |----------|-------|
 | Debian 12 package `dyappd_X.Y.Z_amd64.deb` | GitHub Releases of `abbat/dyapp` |
-| Linux desktop package `dyapp_X.Y.Z_amd64.deb` | Same GitHub Release, after package-install and UI smoke tests |
-| Linux desktop tarball `dyapp-X.Y.Z-x86_64-linux-gnu.tar.gz` | Same release, after extract-and-launch smoke on Debian 12 and Ubuntu 24.04 |
+| Linux desktop package `dyapp_X.Y.Z_amd64.deb` | Same GitHub Release |
+| Linux desktop tarball `dyapp-X.Y.Z-x86_64-linux-gnu.tar.gz` | Same GitHub Release. The separate [Linux package acceptance workflow](../../.github/workflows/linux-package-acceptance.yml) checks package installation and tarball launch. |
 | Windows portable ZIP `dyapp-X.Y.Z-x86_64-windows.zip` | Same release, after native Windows UI smoke |
-| macOS ZIP `dyapp-X.Y.Z-universal-macos-unsigned.zip`, iOS IPA `dyapp-X.Y.Z-arm64-ios-unsigned.ipa` | Same release, unsigned, after the UI tests of the tag's `ci.yml` run (macOS, iOS Simulator). Signing, notarization and device installs are left to an account holder ([macOS](../manuals/macos.md), [iOS](../manuals/ios.md)) |
+| macOS ZIP `dyapp-X.Y.Z-universal-macos-unsigned.zip`, iOS IPA `dyapp-X.Y.Z-arm64-ios-unsigned.ipa` | Same release. The macOS bundle is ad hoc signed, and the iOS archive is unsigned. Signing, notarization and device installs are left to an account holder ([macOS](../manuals/macos.md), [iOS](../manuals/ios.md)) |
 | Tarball `dyappd-X.Y.Z-x86_64-linux-gnu.tar.gz` | GitHub Releases |
 | SPDX SBOMs `dyappd-X.Y.Z.spdx.json`, `dyapp-X.Y.Z.spdx.json` and `dyapp-X.Y.Z-{android,ios,macos,windows}.spdx.json`, plus `SHA256SUMS` | GitHub Releases |
 | Container image | `ghcr.io/abbat/dyappd:X.Y.Z` |
@@ -148,16 +148,16 @@ gh attestation verify oci://ghcr.io/abbat/dyappd:X.Y.Z --repo abbat/dyapp
 
 ### Release approval and checklist
 
-Run the [candidate checklist](../development/build.md#release-candidate-and-tag-checks) on the candidate
-commit before creating the tag. It checks the required CI results and the retained release
-rehearsal for that commit.
+The release owner decides when to tag. The optional
+[candidate checklist](../development/build.md#release-candidate-and-tag-checks) collects CI and
+rehearsal evidence before tagging.
 
-A tag does not publish immediately. The `release - checklist` job requires a strict SemVer tag,
-the same version in every shipped package manifest, a changelog entry, green required CI checks
-on the tagged commit, and a successful manual dry-run of `release.yml` on that same commit. It
-writes JSON and Markdown reports listing every escape hatch since the previous release and every
-accepted C1/C2 risk. The protected `release` environment then requires the maintainer's approval
-of these reports before `release - publish` can start.
+The tag triggers the release builds and checks. Android signing verifies the signed APK's
+hardening and alignment, then Android installation checks its launcher resources and launches it
+on the emulator. These jobs run before publication. The `release - checklist` job verifies the
+tag, checkout, package versions and changelog entry. Its JSON and Markdown reports list escape
+hatches since the previous release and accepted C1/C2 risks. The protected `release` environment
+requires maintainer approval before `release - publish` can start.
 
 The publish job creates attestations for the complete release inventory and the GHCR image, then
 runs `release-checklist.py attest` with the GHCR repository and the same pushed digest before

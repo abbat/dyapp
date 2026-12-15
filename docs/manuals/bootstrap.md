@@ -97,8 +97,7 @@ gh attestation verify "oci://ghcr.io/abbat/dyappd:$version" --repo abbat/dyapp \
     --source-ref "refs/tags/v$version"
 ```
 
-No release is published yet. Until then, or to check a release, build the package or the image
-yourself from a commit you trust:
+You can also build the package or image yourself from a commit you trust.
 
 ```bash
 git clone https://github.com/abbat/dyapp && cd dyapp
