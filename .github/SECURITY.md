@@ -2,8 +2,8 @@
 
 ## Supported versions
 
-Nothing is released yet. Reports are taken for the `main` branch. After the first release,
-the latest stable release and `main` are supported; older versions receive no independent fixes.
+We support the latest stable release and the `main` branch. Older releases receive
+fixes through updates to the latest stable release.
 
 ## Scope
 
