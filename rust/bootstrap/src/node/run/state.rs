@@ -3,10 +3,9 @@ use super::hangup::Hangup;
 use super::pow::PowDone;
 use super::search_jobs::{SearchDone, SearchJob};
 use super::{
-    cached_peers, dispatch, identified, jobs, refill, reload_deny, republish, state, Arc,
-    Behaviour, ConnectionId, DenyStore, Duration, Finished, HashMap, Job, Multiaddr,
-    OutboundRequestId, PeerId, Replicas, Role, Service, Swarm, VecDeque, Watchers, SEARCH_KEY,
-    SEARCH_TOPICS,
+    dispatch, identified, jobs, refill, reload_deny, republish, state, Arc, Behaviour,
+    ConnectionId, DenyStore, Duration, Finished, HashMap, Job, Multiaddr, OutboundRequestId,
+    PeerId, Replicas, Role, Service, Swarm, VecDeque, Watchers, SEARCH_KEY, SEARCH_TOPICS,
 };
 use libp2p::kad;
 
@@ -73,6 +72,7 @@ impl Timers {
 pub(super) struct State {
     pub(super) hangup: Hangup,
     pub(super) anchors: Vec<Multiaddr>,
+    pub(super) maintenance_started: bool,
     pub(super) deny: DenyStore,
     pub(super) deny_version: Option<i64>,
     pub(super) nonces: HashMap<ConnectionId, [u8; 32]>,
@@ -137,7 +137,8 @@ impl State {
         replicas.trust.delay = Duration::from_secs(delay);
         Self {
             hangup,
-            anchors: cached_peers(&service.config.storage.anchors_path()),
+            anchors: Vec::new(),
+            maintenance_started: false,
             deny,
             deny_version,
             nonces: HashMap::new(),

@@ -77,8 +77,10 @@ maintenance, so a restart joins without any one seed. The last 3 distinct peers 
 that answered identify as Kademlia servers with the ID proof of work are its anchors, saved
 hourly to `<storage.dir>/anchors` and dialled first on the next start, before the cache fills
 the routing table and before the seeds, so an attacker who floods the cache does not decide the
-first peers. A unit test checks the anchor list. It dials the seeds again on every
-maintenance run (the first at start) and every 5 minutes while its routing table is empty. A unit
+first peers. Maintenance replaces both snapshots even when the corresponding set is empty. The
+first write waits one maintenance interval for startup connections to identify. Startup anchor
+addresses enter the new snapshot only after the current run confirms them. The node dials seeds
+on every maintenance run (the first at start) and every 5 minutes while its routing table is empty. A unit
 test joins through a seed, then joins a second swarm from the first one's cache alone.
 
 Client applications keep a separate installation-scoped `node-cache-<network>` file, outside every
