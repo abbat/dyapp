@@ -146,6 +146,8 @@ const WEBVIEW_COMMANDS: &[&str] = &[
     #[cfg(feature = "ui-smoke")]
     "ui_test_window",
     #[cfg(feature = "ui-smoke")]
+    "ui_test_transition",
+    #[cfg(feature = "ui-smoke")]
     "ui_test_hide",
     #[cfg(all(feature = "ui-smoke", target_os = "linux"))]
     "ui_test_tray_status",

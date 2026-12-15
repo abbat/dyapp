@@ -259,6 +259,7 @@ tauri,clients/desktop/main.rs#ui_smoke::window::ui_test_hide,allow-list,clients/
 tauri,clients/desktop/main.rs#ui_smoke::window::ui_test_restored,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#ui_smoke::window::ui_test_tray_status,allow-list,clients/desktop/ui-tests/window.rs#ui_test_tray_status
 tauri,clients/desktop/main.rs#ui_smoke::window::ui_test_window,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#ui_smoke::window::ui_test_transition,allow-list,clients/desktop/ui-tests/window.rs#ui_test_transition
 tauri,clients/desktop/main.rs#ui_test_existing,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#ui_test_mode,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#ui_test_denied,allow-list,clients/desktop/ipc_acl_build.rs#WEBVIEW_COMMANDS

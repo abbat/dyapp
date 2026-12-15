@@ -10,12 +10,10 @@ use slots::{Opened, Slot};
 use tauri::Manager;
 
 mod chat_photos;
-#[path = "chats.rs"]
 mod chats;
 mod clipboard;
 mod contact_notes;
 mod favorites;
-#[path = "file_store.rs"]
 mod file_store;
 #[path = "identity_gate.rs"]
 mod identity_gate;
@@ -897,6 +895,8 @@ const GENERATED_COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = ta
     ui_test_shot,
     #[cfg(feature = "ui-smoke")]
     ui_smoke::window::ui_test_window,
+    #[cfg(feature = "ui-smoke")]
+    ui_smoke::window::ui_test_transition,
     #[cfg(feature = "ui-smoke")]
     ui_smoke::window::ui_test_hide,
     #[cfg(all(feature = "ui-smoke", target_os = "linux"))]

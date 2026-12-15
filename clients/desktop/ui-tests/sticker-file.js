@@ -224,5 +224,11 @@
       'Native sticker collection did not refuse access without its sealing key',
     );
   };
-  smoke.stickerFileChecks = { ownership, importPack, readback, restart, missingKey };
+  smoke.stickerFileChecks = {
+    ownership,
+    importPack: () => smoke.withTransition('sticker-import', importPack),
+    readback,
+    restart: () => smoke.withTransition('sticker-reopen', restart),
+    missingKey,
+  };
 })();
