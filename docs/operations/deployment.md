@@ -231,10 +231,12 @@ Pages failure fails the release workflow; a failure before deployment leaves
 the previous verified feed in place. A missing prior feed is accepted only for
 the initial `v0.0.1` tag.
 
-Pages is enabled with the **GitHub Actions** source and HTTPS enforcement. The
-`github-pages` environment permits only selected release tags (`v*.*.*`), not
-arbitrary branches. No release has been published yet, so the feed is not live.
-After the first tagged release, verify
+Pages uses the **GitHub Actions** source and HTTPS enforcement. To recover the feed for an
+already published release, run `recover update feed` from `main` with the published tag.
+It runs the current verifier against the tag checkout and verifies the published assets and
+their attestations before deploying through the `github-pages` environment. Tagged releases
+and recovery runs share the feed concurrency group. The environment must permit the ref of
+the publishing workflow, including `main` for recovery. After deployment, verify
 `https://abbat.github.io/dyapp/updates/v1/stable.json` over HTTPS, checking
 its schema, content and cache behaviour. Until this live setup and smoke test
 succeed, clients must treat the proposed URL as unavailable. See
