@@ -73,6 +73,11 @@ See [failure handling for shell check discovery](../development/check-output.md#
   versions and identity mismatches. Revisit compatibility when a client is released.
 - Commit and push only when the user has authorised it (for the session or in their
   instructions). End commits with the Co-Authored-By line for your model (see AGENTS.md).
+- Treat `build/` as disposable, including its Git worktrees. Before switching tasks, waiting for
+  CI, or ending a turn, check `git status --short` in each worktree you edited. Keep every unique
+  change in a commit reachable from a named branch. If a change cannot be committed yet, keep
+  the draft in a checkout outside `build/` and verify the copy before leaving the worktree.
+  A staged diff in a worktree under `build/` is still exposed to cleanup.
 - Before another delivery push, observe the current branch CI within the agreed polling cadence.
   Let required active jobs finish and harvest their results first; retain local commits while waiting.
   The main CI workflow cancels an older push run on the same ref. Replace that run only when the
