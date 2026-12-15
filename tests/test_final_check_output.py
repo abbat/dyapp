@@ -335,18 +335,22 @@ class FinalChecks(unittest.TestCase):
         ]
         with tempfile.TemporaryDirectory() as directory:
             for command in commands:
-                result = subprocess.run(
-                    command,
-                    capture_output=True,
-                    text=True,
-                    check=False,
-                    env=dict(os.environ, DYAPP_CHECK_LOG_DIR=directory),
-                )
-                self.assertEqual(result.returncode, 1, result.stdout)
-                self.assertTrue(result.stdout.startswith("FAIL "))
-                self.assertIn(
-                    "Usage:", result.stdout.replace("usage:", "Usage:")
-                )
+                for locale in ("C", "ru_RU.UTF-8"):
+                    with self.subTest(command=command, locale=locale):
+                        result = subprocess.run(
+                            command,
+                            capture_output=True,
+                            text=True,
+                            check=False,
+                            env=dict(
+                                os.environ,
+                                LC_ALL=locale,
+                                DYAPP_CHECK_LOG_DIR=directory,
+                            ),
+                        )
+                        self.assertEqual(result.returncode, 1, result.stdout)
+                        self.assertTrue(result.stdout.startswith("FAIL "))
+                        self.assertIn("Usage:", result.stdout)
 
     def test_ascii_terminal_keeps_unicode_raw_evidence_and_child_status(
         self,

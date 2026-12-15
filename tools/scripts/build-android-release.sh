@@ -9,11 +9,16 @@ elif [[ ${1:-} != --help && ${1:-} != -h ]]; then
         --log-dir "${DYAPP_CHECK_LOG_DIR:-build/check-output}" \
         android-build -- bash "$root/tools/scripts/build-android-release.sh" --raw "$@"
 fi
+usage='Usage: build-android-release.sh REPORT_DIRECTORY'
 if [[ ${1:-} == --help || ${1:-} == -h ]]; then
-    echo "Usage: build-android-release.sh REPORT_DIRECTORY"
+    printf '%s\n' "$usage"
     exit 0
 fi
-reports=${1:?usage: build-android-release.sh REPORT_DIRECTORY}
+if [[ -z ${1:-} ]]; then
+    printf '%s\n' "$usage" >&2
+    exit 1
+fi
+reports=$1
 mkdir -p "$reports"
 reports=$(cd "$reports" && pwd)
 export CARGO_NET_OFFLINE=true CARGO_INCREMENTAL=0 CARGO_TARGET_DIR="$root/build"
