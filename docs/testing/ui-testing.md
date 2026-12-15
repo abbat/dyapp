@@ -567,9 +567,11 @@ has its own failure deadline and removes listeners even on failure. The test the
 check button using current layout bounds before clicking. Espresso root selection is not the
 readiness signal: on modern Android its focus prerequisite can block the IME action itself.
 
-Desktop identity smoke injects `storageStatus = unconfirmed` through the existing identity `act`
-boundary. It proves that the committed-persistence notice appears only for the current response,
-contains one acknowledgement and no retry, and cannot render over a later identity transition.
+Desktop identity smoke selects a real ready profile in `corrupt-pointer-pick` and injects an
+unconfirmed directory sync after the shared registry replaces the selection pointer. The journey
+checks the single acknowledgement, confirms the correct active profile in the inventory and
+reopens that profile in `pick-restart`. The separate stale-response fixture checks that a notice
+from an earlier operation cannot render over a later identity transition.
 
 The iOS Main `ios-screen-evidence` artifact includes the missing-slot-key recovery
 screen in the English and Russian identity persistence manifests. Each capture
@@ -3264,7 +3266,7 @@ The iOS identity removal tests check the local chat-data and backup warnings in 
 | Create and switch identities without replacing keys | `AppUITests.addSwitchAndRelaunchKeepTheChosenIdentity` | `LaunchTests.testSettingsCreatesAndSwitchesWithoutReplacingKeys` | `readd` |
 | Confirm identity removal and retain a survivor | `AppUITests.removingTheActiveIdentityErasesItsKeyAndReturnsToThePicker` | `LaunchTests.testSettingsRemoveCancelThenSelectSurvivorAfterConfirm` | `remove-ready` |
 | Recover a missing identity credential without replacement | `AppUITests.interruptedSaveIsRecoveryNotANewIdentity` | `IdentityRecoveryTests.testMissingSlotKeyShowsRecovery` | `missing-key` |
-| Show and acknowledge the identity persistence notice | `IdentityDurabilityTests.retiredAcknowledgementCannotDismissAnEqualSuccessorAndSyncedResultClearsNotice` | `PersistenceNoticeUITests.testIdentityPersistenceNoticeInEnglish` | Missing |
+| Show and acknowledge the identity persistence notice | `IdentityDurabilityTests.retiredAcknowledgementCannotDismissAnEqualSuccessorAndSyncedResultClearsNotice` | `PersistenceNoticeUITests.testIdentityPersistenceNoticeInEnglish` | `corrupt-pointer-pick`, `pick-restart` |
 | Lock protected content until the correct PIN | `AppLockUITests.configuredLockHidesIdentityUntilTheRightPin` | `AppLockUITests.testPinLocksEveryStart` | Excluded. App lock is a mobile-only feature. |
 | Use biometrics and device credentials for app lock | `AppLockBiometricTests.settingsBiometricSharesPinAdmissionAndReportsRefusal` | `AppLockUITests.testBiometricsLockEveryStart` | Excluded. Biometrics and device credentials are mobile-only. |
 | Persist language and appearance choices | `AppearanceTests.aPickedLanguageReturnsToSettingsAndSurvivesARelaunch` | `LaunchTests.testAppearancePersistsAcrossRelaunchInEnglish` | `settings-english` |

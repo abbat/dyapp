@@ -226,7 +226,17 @@ pub fn create(
 /// Selects an existing ready identity through the shared registry.
 #[expect(unreachable_pub, reason = "Retained module API visibility")]
 pub fn select(root: &Path, id: &str) -> Result<(Opened, SelectionDurability), String> {
-    let (slot, identity, durability) = registry(root).select(id, &slot_keys::Keys)?;
+    let registry = registry(root);
+    #[cfg(feature = "ui-smoke")]
+    if crate::ui_test_step() == "pick"
+        && std::env::args().any(|arg| arg == "--ui-test")
+        && std::env::var_os("DYAPP_TEST_CONFIG_DIR").as_deref() == Some(root.as_os_str())
+    {
+        let (slot, identity, durability) =
+            registry.select_without_confirmed_sync(id, &slot_keys::Keys)?;
+        return Ok((Opened::Ready(Slot::from(&slot), *identity), durability));
+    }
+    let (slot, identity, durability) = registry.select(id, &slot_keys::Keys)?;
     Ok((Opened::Ready(Slot::from(&slot), *identity), durability))
 }
 

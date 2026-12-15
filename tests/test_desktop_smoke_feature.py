@@ -64,8 +64,8 @@ class DesktopSmokeFeatureTest(unittest.TestCase):
                         f"Unknown native smoke binding: {namespace}.{name}",
                     )
 
-    def test_feature_is_explicit_in_both_native_manifests(self) -> None:
-        for platform in ("linux", "windows"):
+    def test_feature_is_explicit_in_each_native_manifest(self) -> None:
+        for platform in ("linux", "macos", "windows"):
             manifest = ROOT / "clients" / platform / "Cargo.toml"
             data = tomllib.loads(manifest.read_text())
             features = data["features"]
@@ -73,7 +73,9 @@ class DesktopSmokeFeatureTest(unittest.TestCase):
                 ("cairo-rs", "webkit2gtk") if platform == "linux" else ()
             )
             self.assertEqual(
-                features["ui-smoke"], [f"dep:{name}" for name in dependencies]
+                features["ui-smoke"],
+                [f"dep:{name}" for name in dependencies]
+                + ["dyapp-client/ui-smoke"],
             )
             for name in dependencies:
                 self.assertTrue(data["dependencies"][name]["optional"])
