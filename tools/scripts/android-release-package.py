@@ -17,7 +17,7 @@ APP_ID = "com.dyapp"
 DIGEST = re.compile(r"[0-9a-f]{64}\Z")
 CODE = re.compile(r"[1-9][0-9]*\Z")
 SIGNER = re.compile(
-    r"Signer #([1-9][0-9]*) certificate SHA-256 digest: ([0-9a-f]{64})\Z"
+    r"(?:Signer #1|V3\.0 Signer:) certificate SHA-256 digest: ([0-9a-f]{64})\Z"
 )
 MAX_CODE = 2**31 - 1
 
@@ -32,8 +32,8 @@ def signer_certificate(output: bytes, expected: str) -> str:
         match = SIGNER.fullmatch(line.strip())
         if match is None:
             raise ValueError("invalid Android signer metadata")
-        signers.append(match.groups())
-    if signers != [("1", expected)]:
+        signers.append(match[1])
+    if signers != [expected]:
         raise ValueError("Android signing certificate does not match pin")
     return expected
 
