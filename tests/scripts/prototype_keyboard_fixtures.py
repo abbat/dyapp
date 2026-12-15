@@ -28,6 +28,10 @@ class KeyboardFixtures:
                 ("navigation-history", ""),
                 ("trap", "expected #keyboard-fixture-second"),
                 ("focus", "focus indicator #keyboard-fixture-first"),
+                (
+                    "double-focus",
+                    "multiple focus indicators: #keyboard-fixture-first",
+                ),
                 ("escape", "Escape did not close/restore focus"),
                 ("rename-initial", ""),
                 ("switcher-visibility", ""),
