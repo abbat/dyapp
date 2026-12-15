@@ -51,7 +51,7 @@ internal fun UpdateMetadataCard(
         }
         UpdateReadStatus(loaded)
         UpdateAvailabilityLabel(snapshot)
-        UpdateNoticePermission(owner, snapshot, readPermission)
+        UpdateNoticePermissionControls(owner, snapshot, readPermission)
         OutlinedButton(onClick = {}, Modifier.testTag("update-check"), enabled = false) {
             Text(stringResource(R.string.update_check))
         }

@@ -47,7 +47,7 @@ internal fun updateNoticeSettings(context: Context): Intent {
 }
 
 @Composable
-internal fun UpdateNoticePermission(
+internal fun UpdateNoticePermissionControls(
     owner: Any,
     snapshot: MobileUpdateState?,
     read: (Context) -> Boolean = ::updateNoticePermission,
