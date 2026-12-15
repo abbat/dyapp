@@ -11,8 +11,9 @@ The iOS release packager reports a failed Mach-O check under `FAIL apple-package
 Its package output is retained in `package.log` in the Apple release evidence.
 The expected flags are documented in the [iOS manual](../manuals/ios.md).
 
-Standalone hardening failure logs use mode `0644` so CI artifact collection can read the
-binary diagnostics when the Docker producer and host collector have different UIDs.
+Standalone hardening failure logs are owner-only. Native Actions steps and local Docker
+package checks write under the collector's UID. BuildKit checks run in an image layer and
+report their failure details through the captured build output.
 Docker capture recognizes BuildKit terminal `ERROR:` lines, including numbered build-step
 prefixes, so artifact-export failures retain their cause without replaying compiler progress.
 
