@@ -1,0 +1,72 @@
+name: recover update feed
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published stable release tag
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: client-update-feed
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - name: check out the verifier from main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: check out the published tag for provenance verification
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          path: build/release-source
+          fetch-depth: 0
+          persist-credentials: false
+      - name: configure Android package verification tools
+        run: |
+          sdk="${ANDROID_HOME:?}"
+          analyzer="$sdk/cmdline-tools/latest/bin/apkanalyzer"
+          signer=$(find "$sdk/build-tools" -mindepth 2 -maxdepth 2 -type f -name apksigner | sort -V | tail -n 1)
+          test -x "$analyzer"
+          test -x "$signer"
+          printf '%s\n' "${analyzer%/apkanalyzer}" "${signer%/apksigner}" >> "$GITHUB_PATH"
+      - name: verify published packages and stage the feed
+        working-directory: build/release-source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANDROID_RELEASE_CERT_SHA256: ${{ vars.ANDROID_RELEASE_CERT_SHA256 }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          export TMPDIR="$RUNNER_TEMP"
+          mkdir -p "$GITHUB_WORKSPACE/build/pages/updates/v1"
+          python3 -B "$GITHUB_WORKSPACE/tools/scripts/stage-update-feed.py" "$RELEASE_TAG" \
+            > "$GITHUB_WORKSPACE/build/pages/updates/v1/stable.json"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: build/pages
+
+  pages:
+    needs: stage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        id: deployment
