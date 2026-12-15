@@ -838,6 +838,23 @@ Each attempt reports its own output. Other failures exit immediately.
 
 Native Rust wrapper tests run in the Cargo workspace suite; they do not replace platform execution.
 
+## Manual release QA
+
+Use the artifacts named by the release owner. Record the source commit, tag or rehearsal run,
+artifact names and digests, operating system version, and each result in the platform's QA task.
+Use the linked manual to verify checksums and provenance before installing. For each failed
+step, link a defect. Record account or device steps that still need an operator. A smoke run
+on a rehearsal records evidence for that rehearsal's files.
+
+| Platform | Checks on the release artifacts |
+|---|---|
+| [Linux](../manuals/linux.md) | Install the amd64 DEB on clean Debian 12. Extract and launch the tarball on Debian 12 and Ubuntu 24.04 with the documented runtime libraries. On each installation, confirm setup is visible and the app exits cleanly. |
+| [Windows](../manuals/windows.md) | Verify and extract the portable ZIP on a supported Windows host. Check the documented WebView2 requirement, open the executable, confirm setup is visible, and exit cleanly. Record any operating-system prompt observed. |
+| [macOS](../manuals/macos.md) | Verify the universal ZIP, confirm the bundle contains both advertised architectures, and follow the documented launch steps on a supported Mac. Confirm setup is visible and the app exits cleanly. Record signing or notarization steps that require an Apple account. |
+| [Android](../manuals/android.md) | Verify the signed APK and signing certificate, install it on a clean supported Android device or emulator, confirm the installed version and launcher icon, and open the app to setup. Record the OS installation prompt if present. |
+| [iOS](../manuals/ios.md) | Verify the unsigned IPA and inspect the app bundle, device architecture and version. If an account holder is available, follow the manual to sign and install on a supported device, then open the app to setup. Record the separate signed-device result. |
+| [Bootstrap node](../manuals/bootstrap.md) | Install the DEB and run the tarball on the hosts covered by the manual. Pull the published GHCR image by its verified digest and start it with a fresh data directory. For each channel, confirm startup, a successful status check and clean shutdown. |
+
 ## Deployment Checklist
 
 Before shipping:
