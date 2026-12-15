@@ -2803,6 +2803,11 @@ read-only root, `cap_drop: ALL`, the host user's UID/GID (`DYAPP_UID`/`DYAPP_GID
     `forge-search-index.py` flips the signature of every indexed record there, and
     `SearchTests#forgedResultsAreDroppedAndListed` runs alone with `-e forged 1` (otherwise
     skipped): the search must list no profile and show the invalid-reply failure.
+    Before that mutation, `SearchPaginationTests` uses a separate loopback provider. A FIFO
+    reports its bound port and public test IDs before instrumentation starts. The test edits the
+    age filter after page one, loads the next page, and checks the updated and new verified
+    profiles, the invalid-record diagnostic, and the exhausted continuation. It runs once and
+    writes its instrumentation output to `search-pages.txt`.
   - `android-emulator-test` (`ui`) installs the prebuilt debug and androidTest APKs, disables the
     on-screen keyboard (its opening moves the layout under a tap that follows typed text), runs
     `am instrument -w com.dyapp.test/androidx.test.runner.AndroidJUnitRunner`, validates the

@@ -60,7 +60,7 @@ build)
     cp -f "$apk_dir/app-debug.apk" "$lifecycle_dir/app-upgrade.apk"
     # Host dyappd for the emulator runner's loopback node.
     cargo build --locked -p dyapp-bootstrap --bin dyappd
-    cargo build --locked -p dyapp-client --example android_photo_fixture
+    cargo build --locked -p dyapp-client --example android_photo_fixture --example android_search_pages
     printf '%s\n' "$DYAPP_GRADLE_CENTRAL_MIRROR" >build/android/gradle-central-mirror
     ;;
 unit)
@@ -147,6 +147,9 @@ emulator)
         /reports/node/photo-host/client.sqlite3 --listen &
     python3 -B /app/tests/scripts/sticker_media_fixture.py "$DYAPPD_STORAGE_DIR" \
         >/reports/node/sticker-expiry.log 2>&1 &
+    mkfifo /reports/node/search-pages-ready
+    /app/build/debug/examples/android_search_pages >/reports/node/search-pages-ready \
+        2>/reports/node/search-pages.log &
     exec emulator -avd test_device -port 5554 -accel "${EMULATOR_ACCEL:-off}" -no-window -no-audio -no-metrics \
         -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 -cores 2 \
         -feature -Vulkan
@@ -213,7 +216,7 @@ ui)
         # These fixtures run below or in the permission lane with their required arguments.
         phase_only=com.dyapp.LocalNetworkPermissionPhaseTests
         phase_only+=,com.dyapp.RetainedPeerPhaseTests,com.dyapp.WorkerPeerPhaseTests
-        phase_only+=,com.dyapp.SearchTests#forgedResultsAreDroppedAndListed
+        phase_only+=,com.dyapp.SearchTests#forgedResultsAreDroppedAndListed,com.dyapp.SearchPaginationTests
         phase_only+=,com.dyapp.NativeIncomingPngPhaseTests,com.dyapp.ProfilePublicationRestartTests
         phase_only+=,com.dyapp.OwnerApprovalVisualTests,com.dyapp.OwnerApprovalImeTests,com.dyapp.ReceiveVisualTests
         phase_only+=,com.dyapp.LinkReviewVisualTests,com.dyapp.ReceivedViewsVisualTests
@@ -350,6 +353,22 @@ ui)
         done
     fi
     if [[ $phase != lifecycle ]]; then
+        # Start the separate signed search fixture and read its bound port and public test IDs.
+        timeout 30 head -n 1 /reports/node/search-pages-ready >"$report_dir/search-pages-ready.json"
+        search_pages_args=$(python3 -B -c '
+import json, sys
+fixture = json.load(open(sys.argv[1]))
+prefix, port = fixture["address"].rsplit("/", 1)
+assert prefix == "/ip4/127.0.0.1/tcp" and 0 < int(port) < 65536
+peers = [fixture[key] for key in ("returning", "newcomer", "invalid")]
+assert all(len(peer) == 64 and all(char in "0123456789abcdef" for char in peer) for peer in peers)
+print(f"10.0.2.2:{int(port)}", *peers)
+' "$report_dir/search-pages-ready.json")
+        read -r search_pages_node returning newcomer invalid <<<"$search_pages_args"
+        run_instrumentation "$report_dir/search-pages.txt" 300 -e searchPagesNode "$search_pages_node" \
+            -e returningPeer "$returning" -e newcomerPeer "$newcomer" -e invalidPeer "$invalid" \
+            -e class com.dyapp.SearchPaginationTests
+        python3 /app/tests/scripts/check-instrumentation-results.py "$report_dir/search-pages.txt" 1
         # Forged-result fixture: with every indexed signature flipped, a search must list no profile.
         python3 /app/tests/scripts/forge-search-index.py /reports/node/storage
         run_instrumentation "$report_dir/forged.txt" 300 -e forged 1 \

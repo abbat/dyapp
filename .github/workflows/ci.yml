@@ -115,6 +115,7 @@ jobs:
             build/android-build/android/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk
             build/android-build/debug/dyappd
             build/android-build/debug/examples/android_photo_fixture
+            build/android-build/debug/examples/android_search_pages
           if-no-files-found: error
       - name: logs
         if: always()
@@ -203,7 +204,9 @@ jobs:
           path: build/android-build
       - name: prepare runtime
         run: |
-          chmod +x build/android-build/debug/dyappd build/android-build/debug/examples/android_photo_fixture
+          chmod +x build/android-build/debug/dyappd \
+            build/android-build/debug/examples/android_photo_fixture \
+            build/android-build/debug/examples/android_search_pages
           python3 tools/scripts/docker-local.py -f tests/docker/compose.ui.yml --profile all build ${{ matrix.image_service }}
           mkdir -p build/android-reports/build-provenance
           git rev-parse HEAD > build/android-reports/build-provenance/source-head.txt
