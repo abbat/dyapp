@@ -1,10 +1,10 @@
 # Architecture Overview
 
 This page separates **what exists in the repository today** from the **target
-design**. Status vocabulary matches the [README status table](../../README.md) (in Russian there):
-*library prototype* (compiles, has unit tests, not wired into an app),
-*stub* (types/signatures exist, core logic is `TODO`), *skeleton* (project
-scaffold only), *planned* (no code).
+design**. A *library prototype* compiles and has unit tests. A *stub* exposes
+interfaces around unfinished core logic. A *skeleton* provides project scaffolding.
+A *planned* component still needs implementation. For downloads and setup, see the
+[README](../../README.md).
 
 For what each party can observe, see [Privacy and Metadata Visibility](../security/privacy.md).
 
