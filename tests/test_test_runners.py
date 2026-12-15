@@ -880,6 +880,32 @@ class Runners(unittest.TestCase):
                 {case["case"] for case in report},
             )
 
+    def test_desktop_sticker_exchange_reports_both_peer_failures(self) -> None:
+        spec = importlib.util.spec_from_file_location(
+            "desktop_smoke", ROOT / "tests/scripts/desktop-smoke.py"
+        )
+        assert spec is not None and spec.loader is not None
+        desktop = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(desktop)
+
+        def failed(name: str, *args: object, **kwargs: object) -> str:
+            raise RuntimeError(name)
+
+        with self.assertRaises(RuntimeError) as caught:
+            desktop.native.sticker_exchange(
+                Mock(side_effect=failed),
+                ("sender", "recipient-id"),
+                ("recipient", "sender-id"),
+                [],
+            )
+        self.assertEqual(
+            str(caught.exception).splitlines(),
+            [
+                "Sticker sender failed: peers-sticker-answer",
+                "Sticker recipient failed: peers-sticker-save-reply",
+            ],
+        )
+
     def test_desktop_timeout_kills_helpers_holding_stdout(self) -> None:
         spec = importlib.util.spec_from_file_location(
             "desktop_smoke", ROOT / "tests/scripts/desktop-smoke.py"
