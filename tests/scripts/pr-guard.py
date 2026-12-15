@@ -62,6 +62,10 @@ INFRA_FILES = {
     "tests/test_release_checklist.py",
     "tests/test_test_runners.py",
 }
+UI_TEST_FILES = {
+    "tests/scripts/prototype_keyboard.py",
+    "tests/scripts/prototype_keyboard_fixtures.py",
+}
 SHA = re.compile(r"[0-9a-f]{40}\Z")
 
 
@@ -77,6 +81,8 @@ def kind(path: "str") -> "str":
         return "docs"
     if path.endswith("Cargo.lock") or path.endswith("Cargo.toml"):
         return "deps"
+    if path in UI_TEST_FILES:
+        return "code"
     if path in INFRA_FILES or path.startswith(INFRA_PREFIXES):
         return "infra"
     if path.startswith("rust-toolchain"):
