@@ -320,8 +320,9 @@ schedule and gates both unsigned packages ([size policy](ci-base.md#artifact-siz
 The tagged `release.yml` workflow builds the same unsigned APK, signs it in a
 separate job using the protected `android-release` environment, verifies the
 signature and compiled adaptive launcher resources, and publishes the signed APK
-with checksums and provenance. It fails
-closed until the maintainer provisions the signing key and secrets; see the
+with checksums and provenance. The install runner regression omits each required launcher
+resource in turn and verifies that the check stops before invoking ADB. The workflow
+fails closed until the maintainer provisions the signing key and secrets. See the
 [Android release manual](../manuals/android.md). Store distribution is not planned
 for v0.0.1.
 
