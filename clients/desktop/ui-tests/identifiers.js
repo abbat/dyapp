@@ -89,6 +89,34 @@
       'Scoped formatter changed an outside identifier',
     );
   };
+  const checkBackupPath = async (path, box, selection, check) => {
+    const raw = `/${'backup-directory/'.repeat(6)}identity.key`;
+    const sample = path.cloneNode();
+    sample.removeAttribute('id');
+    sample.textContent = raw;
+    box.append(sample);
+    try {
+      // The identifier observer runs before the first frame where selection can be measured.
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const range = document.createRange();
+      range.selectNodeContents(sample);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      const lines = [...range.getClientRects()].filter((rect) => rect.width > 0);
+      check(lines.length > 1, 'The fixture path did not wrap');
+      check(
+        lines.every((rect, index) => !index || lines[index - 1].top < rect.top),
+        'Backup path selection has multiple fragments on the same line',
+      );
+      check(
+        sample.childNodes.length === 1 && sample.firstChild.nodeType === Node.TEXT_NODE,
+        'Backup path was split into grouped identifiers',
+      );
+      check(selection.toString() === raw, 'Backup path selection changed the file name');
+    } finally {
+      sample.remove();
+    }
+  };
   smoke.checkIdentifiers = async () => {
     const selection = window.getSelection();
     const savedRanges = Array.from({ length: selection.rangeCount }, (_, index) =>
@@ -125,6 +153,9 @@
     try {
       await checkIdentifierContent(code, selection, formatted, check);
       await checkScopedIdentifiers(formatted, check);
+      await checkBackupPath(document.getElementById('key-path'), box, selection, check);
+      const removePath = document.querySelector('#remove-path > :first-child');
+      await checkBackupPath(removePath, box, selection, check);
     } finally {
       selection.removeAllRanges();
       for (const range of savedRanges) selection.addRange(range);

@@ -174,7 +174,7 @@
         </div>
         <div id="file-backup" class="notice warn" hidden>
           <p data-i18n="storage.file.backup"></p>
-          <p><code id="key-path"></code></p>
+          <p><samp id="key-path" class="file-path"></samp></p>
         </div>
         <p id="profile-status" class="muted" role="status"></p>
         <p id="profile-search-wait" class="caption" role="status" hidden></p>
@@ -200,8 +200,8 @@
             <button id="profile-photo-add" class="btn" type="button"
               aria-describedby="profile-photo-hint profile-photo-limit"
               data-i18n="profile.photoAdd"></button>
-            <p id="profile-photo-hint" class="caption" data-i18n="profile.photoHint"></p>
-            <p id="profile-photo-limit" class="caption" data-i18n="profile.photoLimit" hidden></p>
+            <p id="profile-photo-hint" class="caption control-hint" data-i18n="profile.photoHint"></p>
+            <p id="profile-photo-limit" class="caption control-hint" data-i18n="profile.photoLimit" hidden></p>
           </div>
           <div class="card">
             <h2 data-i18n="profile.basics"></h2>
@@ -778,7 +778,7 @@
     <h2 id="remove-title" data-i18n="remove.title"></h2>
     <p id="remove-who" class="who"></p>
     <p class="caption"><code id="remove-peer" class="full-id"></code></p>
-    <p id="remove-path" class="caption" hidden><code></code></p>
+    <p id="remove-path" class="caption" hidden><samp class="file-path"></samp></p>
     <p id="remove-copies"></p>
     <p id="remove-warning" class="notice warn" data-i18n="remove.warning"></p>
     <p id="remove-backup" class="caption" data-i18n="storage.file.backup" hidden></p>
