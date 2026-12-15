@@ -1,6 +1,18 @@
 import XCTest
 
 extension ProfileUITests {
+    func checkSavedPlaceAfterOpeningPreview(
+        _ name: String, button: XCUIElement, in app: XCUIApplication
+    ) {
+        guard ready(button, stableFrame: true) else { return }
+        button.tap()
+        guard app.navigationBars["Profile preview"].waitForExistence(timeout: 15) else {
+            failControl(button, in: app, "Saved profile preview did not open")
+            return
+        }
+        assertSavedPlacePreview(name, in: app)
+    }
+
     func testEmptySavedDraftPreviewPointsBackToTheEditor() {
         let app = unlockedApp()
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
