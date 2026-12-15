@@ -9,8 +9,20 @@ const notLooking = domById('profile-not-looking', HTMLInputElement);
 const seekingFields = domById('profile-seeking', HTMLFieldSetElement);
 
 const seekingChoices = () => scaleFields.find((scale) => scale.key === 'gender')?.choices ?? [];
+const seekingGenderNames = () => ({
+  Man: strings['profile.value.seeking_gender.Man'],
+  NonBinary: strings['profile.value.seeking_gender.NonBinary'],
+  Other: strings['profile.value.seeking_gender.Other'],
+  Woman: strings['profile.value.seeking_gender.Woman'],
+});
 /** @param {{ key: string }} choice */
-const genderName = (choice) => strings[`profile.value.gender.${choice.key}`];
+const genderName = (choice) => {
+  const names = seekingGenderNames();
+  return (
+    names[/** @type {keyof typeof names} */ (choice.key)] ??
+    strings[`profile.value.gender.${choice.key}`]
+  );
+};
 export const seekingDraft = () => ({
   seekingGenders: [
     ...domAll(document, '#profile-seeking-genders input:checked', HTMLInputElement),

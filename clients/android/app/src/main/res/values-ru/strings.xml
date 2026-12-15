@@ -517,6 +517,10 @@
     <string name="profile_saved">"Черновик сохранён"</string>
     <string name="profile_seeking_age_from">"Возраст партнёра от"</string>
     <string name="profile_seeking_age_to">"Возраст партнёра до"</string>
+    <string name="profile_seeking_gender_Man">"Мужчину"</string>
+    <string name="profile_seeking_gender_NonBinary">"Небинарного человека"</string>
+    <string name="profile_seeking_gender_Other">"Человека другого гендера"</string>
+    <string name="profile_seeking_gender_Woman">"Женщину"</string>
     <string name="profile_seeking_genders">"Ищу"</string>
     <string name="profile_seeking_hint">"Это публичные данные, как и весь профиль. Взаимный поиск найдёт вас, только если выбран хотя бы один пол и указана хотя бы одна граница возраста."</string>
     <string name="profile_seeking_invalid">"Укажите возраст партнёра от 18 до 120, сначала меньшее значение, или оставьте поле пустым."</string>

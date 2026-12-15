@@ -7537,6 +7537,70 @@
         }
       }
     },
+    "profile.value.seeking_gender.Man": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Man"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мужчину"
+          }
+        }
+      }
+    },
+    "profile.value.seeking_gender.NonBinary": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non-binary"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Небинарного человека"
+          }
+        }
+      }
+    },
+    "profile.value.seeking_gender.Other": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Человека другого гендера"
+          }
+        }
+      }
+    },
+    "profile.value.seeking_gender.Woman": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Woman"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Женщину"
+          }
+        }
+      }
+    },
     "profile.value.smoking.No": {
       "localizations": {
         "en": {

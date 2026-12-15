@@ -130,7 +130,7 @@ struct ProfileExtraFields: View {
                 Text("profile.seekingGenders")
                 ForEach(genderChoices(), id: \.code) { choice in
                     Toggle(
-                        LocalizedStringKey("profile.value.gender." + choice.key),
+                        LocalizedStringKey(seekingGenderKey(choice.key)),
                         isOn: Binding(
                             get: { inputs.genders.contains(choice.code) },
                             set: {
@@ -158,13 +158,32 @@ struct ProfileExtraFields: View {
     }
 }
 
+private func seekingGenderKey(_ choice: String) -> String {
+    switch choice {
+    case "Man":
+        "profile.value.seeking_gender.Man"
+
+    case "NonBinary":
+        "profile.value.seeking_gender.NonBinary"
+
+    case "Other":
+        "profile.value.seeking_gender.Other"
+
+    case "Woman":
+        "profile.value.seeking_gender.Woman"
+
+    default:
+        "profile.value.gender." + choice
+    }
+}
+
 /// The public rows of a saved draft's typed fields; a gender code this client does not know is left out.
 struct ProfileExtraRows: View {
     let draft: ProfileDraft
 
     private var genders: String {
         genderChoices().filter { draft.seeking.genders.contains($0.code) }
-            .map { NSLocalizedString("profile.value.gender." + $0.key, comment: "") }
+            .map { NSLocalizedString(seekingGenderKey($0.key), comment: "") }
             .joined(separator: ", ")
     }
 

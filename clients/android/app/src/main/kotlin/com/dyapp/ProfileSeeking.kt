@@ -73,7 +73,7 @@ private fun GenderRow(choice: ProfileChoice, seeking: SeekingInputs) {
         Alignment.CenterVertically,
     ) {
         Checkbox(checked, onCheckedChange = null, enabled = !seeking.notLooking)
-        Text(label("value.$GENDER.${choice.key}"))
+        Text(label("value.seeking_gender.${choice.key}"))
     }
 }
 
@@ -121,7 +121,7 @@ private fun SeekingRow(name: Int, value: String, tag: String) {
 internal fun SeekingRows(seeking: ProfileSeeking, scales: List<ProfileScale>) {
     val choices = genderChoices(scales)
     val genders = seeking.genders.mapNotNull { code -> choices.firstOrNull { it.code == code } }
-        .map { label("value.$GENDER.${it.key}") }
+        .map { label("value.seeking_gender.${it.key}") }
     if (seeking.notLooking) {
         SeekingRow(R.string.profile_not_looking, stringResource(R.string.profile_not_looking_on), "preview-not-looking")
     }
