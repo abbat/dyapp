@@ -21,7 +21,7 @@ class UpdatePermissionCardTests {
     @Test
     fun onlyASupportedAvailableOfferExposesPermissionControls() {
         var shown by mutableStateOf<MobileUpdateState?>(null)
-        compose.setContent { UpdateNoticePermission(Unit, shown) }
+        compose.setContent { UpdateNoticePermissionControls(Unit, shown) }
         compose.onNodeWithTag("update-notice-allow").assertDoesNotExist()
         for (availability in listOf(
             MobileUpdateAvailability.NEVER_CHECKED,

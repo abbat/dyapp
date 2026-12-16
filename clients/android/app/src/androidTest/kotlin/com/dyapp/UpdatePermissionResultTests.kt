@@ -153,7 +153,7 @@ class UpdatePermissionResultTests {
                 LocalLifecycleOwner provides lifecycleOwner,
             ) {
                 if (shown) {
-                    UpdateNoticePermission(owner, snapshot()) {
+                    UpdateNoticePermissionControls(owner, snapshot()) {
                         reads++
                         check(!queryFailure) { "Controlled platform query failure" }
                         allowed
