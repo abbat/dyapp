@@ -3186,7 +3186,8 @@ The iOS matched-chat fixture waits for the conversation to open before beginning
 presence exchange. The test observes the incoming status before backgrounding and reopening
 the app, then waits for the peer to acknowledge the foreground announcement.
 The device notice fixture updates the verified signed device directory and waits for the open
-chat to report the change.
+chat to report the change. The iOS audience persistence test starts from a fixture-published owner,
+changes the audience in Privacy Settings, then reads it back after a fresh launch.
 
 ## Release journey test map
 
