@@ -54,7 +54,79 @@ class Captures(unittest.TestCase):
         self.assertEqual(captured.getvalue(), b"out\nerr\n")
 
 
+class AppleSearchInventory(unittest.TestCase):
+    def test_apple_search_requires_named_passing_cases(self) -> None:
+        spec = importlib.util.spec_from_file_location(
+            "apple_results", ROOT / "tests/scripts/check-apple-results.py"
+        )
+        assert spec is not None and spec.loader is not None
+        apple = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(apple)
+        cases = [
+            {
+                "nodeType": "Test Case",
+                "nodeIdentifier": f"SearchUITests/{name}()",
+                "result": "Passed",
+            }
+            for name in apple.SEARCH_SCENARIOS
+        ]
+        apple.validate_search_inventory({"testNodes": [{"children": cases}]})
+        missing = cases[-1]["nodeIdentifier"]
+        wrong_suite = missing.replace("SearchUITests", "Other")
+        for replacement in [
+            [],
+            [{**cases[-1], "nodeIdentifier": wrong_suite}],
+            [{**cases[-1], "nodeType": "Repetition"}],
+            [{**cases[-1], "result": "Failed"}],
+        ]:
+            with (
+                self.subTest(replacement=replacement),
+                self.assertRaisesRegex(
+                    ValueError, "Missing passing iOS search scenarios"
+                ),
+            ):
+                apple.validate_search_inventory(
+                    {"testNodes": [{"children": cases[:-1] + replacement}]}
+                )
+
+    def test_apple_search_rejects_missing_tree(self) -> None:
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=build) as directory:
+            summary = Path(directory) / "summary.json"
+            summary.write_text(
+                json.dumps(
+                    {
+                        "totalTestCount": 3,
+                        "passedTests": 3,
+                        "failedTests": 0,
+                        "skippedTests": 0,
+                        "result": "Passed",
+                    }
+                )
+            )
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    str(ROOT / "tests/scripts/check-apple-results.py"),
+                    "--raw",
+                    str(summary),
+                    "--search",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=30,
+            )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("tests.json", result.stderr)
+
+
 class Runners(unittest.TestCase):
+    def setUp(self) -> None:
+        Path("build/tmp").mkdir(parents=True, exist_ok=True)
+
     def run_script(
         self,
         script: "str",
@@ -62,7 +134,6 @@ class Runners(unittest.TestCase):
         failing_service: str = "",
         verbose: str = "0",
     ) -> "tuple[subprocess.CompletedProcess[str], str]":
-        Path("build/tmp").mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir="build/tmp") as directory:
             docker = Path(directory) / "docker"
             log = Path(directory) / "calls"
@@ -231,7 +302,6 @@ class Runners(unittest.TestCase):
         )
         runner = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(runner)
-        Path("build/tmp").mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir="build/tmp") as directory:
             log = Path(directory, "output.log")
             out = io.StringIO()
@@ -386,7 +456,6 @@ class Runners(unittest.TestCase):
         process.wait.assert_called_once()
 
     def test_local_docker_runs_serialize(self) -> None:
-        Path("build/tmp").mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir="build/tmp") as directory:
             docker = Path(directory) / "docker"
             log = Path(directory) / "concurrency"

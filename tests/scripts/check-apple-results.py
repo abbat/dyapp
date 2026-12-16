@@ -31,6 +31,49 @@ def validate(summary: Mapping[str, object], *, single: bool = False) -> int:
     return counts["passedTests"]
 
 
+SEARCH_SCENARIOS = (
+    "testCancelKeepsReplacementAfterLateCompletion",
+    "testContinuationKeepsOriginalQueryAndOnlyAddsVerifiedRows",
+    "testContinuationRejectsForgedRowsAndOffersRetryInRussian",
+    "testEmployerModesFilterTheVerifiedSampleAndShowThePrivacyNotice",
+    "testEmptySearchExplainsWhatToChangeInEnglishAndRussian",
+    "testFoundRowOpensItsProfileAndBackKeepsTheSample",
+    "testInterestFromPublicationMatchesCanonicalSearch",
+    "testMalformedSearchOffersRetryInEnglishAndRussian",
+    "testPassedProfileCanBeRestoredFromSettings",
+    "testPlaceNarrowsTheNodeSampleAndResolvesTheFoundProfileName",
+    "testSampleOffersFiltersThatRefuseBadRanges",
+    "testSearchScreensInEnglish",
+    "testSearchScreensInRussian",
+    "testTimedOutSearchOffersRetryInEnglishAndRussian",
+)
+
+
+class XCTestNode(TypedDict, total=False):
+    nodeType: str
+    nodeIdentifier: str
+    result: str
+    children: list["XCTestNode"]
+    testNodes: list["XCTestNode"]
+
+
+def passed_cases(node: XCTestNode) -> set[str]:
+    if node.get("nodeType") == "Test Case":
+        if node.get("result") == "Passed":
+            return {node.get("nodeIdentifier", "")}
+        return set()
+    children = node.get("testNodes", node.get("children", []))
+    return set().union(*(passed_cases(child) for child in children))
+
+
+def validate_search_inventory(report: XCTestNode) -> None:
+    expected = {f"SearchUITests/{name}()" for name in SEARCH_SCENARIOS}
+    missing = expected - passed_cases(report)
+    if missing:
+        names = ", ".join(sorted(missing))
+        raise ValueError(f"Missing passing iOS search scenarios: {names}")
+
+
 if __name__ == "__main__":
     from check_wrapper import wrap
 
@@ -39,4 +82,7 @@ if __name__ == "__main__":
         json.loads(Path(sys.argv[1]).read_text()),
         single="--single" in sys.argv[2:],
     )
+    if "--search" in sys.argv[2:]:
+        report = Path(sys.argv[1]).with_name("tests.json")
+        validate_search_inventory(json.loads(report.read_text()))
     print(f"{count} native tests passed")

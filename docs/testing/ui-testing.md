@@ -2602,7 +2602,9 @@ draft and offers the network, and search asks to connect.
 test and any failure: `check-junit-results.py` (JUnit XML), `run-cargo-unit-binaries.py` (empty
 `--list` per binary), `check-instrumentation-results.py` (needs `OK (n tests)` with n ≥ 3 and
 `INSTRUMENTATION_CODE: -1`, because `am instrument` exits 0 on failures), `check-apple-results.py`
-(xcresult summary: ≥3 total, 0 failed, 0 skipped, result `Passed`). A test that passes only on a
+(xcresult summary: ≥3 total, 0 failed, 0 skipped, result `Passed`). The iOS Search shard
+also requires the named `SearchUITests` scenarios declared in that verifier to
+appear as passing test cases in `tests.json`. A test that passes only on a
 retry is [flaky](README.md#flaky-tests): `xcodebuild test` retries a failed test up to twice
 (`-retry-tests-on-failure -test-iterations 3`, each try limited to 10 minutes by
 `-default-test-execution-time-allowance`, so a wedged test fails instead of using up the suite's
@@ -3272,6 +3274,7 @@ The iOS identity removal tests check the local chat-data and backup warnings in 
 | Apply offered search filters and reject bad ranges | `SearchTests.offeredFiltersCheckTheAgeAndNarrowTheSample` | `SearchUITests.testSampleOffersFiltersThatRefuseBadRanges` | `search` |
 | Filter search by employer with a privacy notice | `EmployerSearchTests.employerFilterRemovesAndRestoresAProfileWithoutCompany` | `SearchUITests.testEmployerModesFilterTheVerifiedSampleAndShowThePrivacyNotice` | `search` |
 | Find and open a verified profile | `SearchTests.searchThroughTheLocalNodeShowsAVerifiedSample` | `SearchUITests.testInterestFromPublicationMatchesCanonicalSearch` | `search` |
+| Continue a signed search without resubmitting changed filters | `SearchPaginationTests.continuationKeepsTheOriginalQueryAndOnlyAddsVerifiedResults` | `SearchUITests.testContinuationKeepsOriginalQueryAndOnlyAddsVerifiedRows` | Missing |
 | Cancel a superseded search without changing its successor | `SearchPresentationTests.oldCancelAndLateCompletionCannotAlterASuccessorOrItsOfferedFields` | `SearchUITests.testCancelKeepsReplacementAfterLateCompletion` | `mixed-add`; `readd` (held late completion in the native WebView) |
 | Return an incoming like and open the matched chat | `TwoPeerChatTests.aMatchFromLikedYouOpensTheChatWhereEditDeleteAndBlockReachThePeer` | `ChatsUITests.testLikeBackFromLikedYouMatchesAndMessageOpensTheChat` | `presence-match` |
 | Reply to a first-message request | `TwoPeerChatTests.aRequestOpensFromItsRowAndTheReplyReachesThePeer` | `ChatsUITests.testPeerRequestRepliesEditsClearsAndBlocks` | `chat-first`; `chat-reply` |
@@ -3341,6 +3344,11 @@ The `native - ios launch` job runs `LaunchTests` from the same build with its ow
 In the search cancellation journey, the fixture releases a successful response with a distinct
 row after its replacement completes. The heading and first result must remain those of the
 replacement.
+The `native - ios search` job starts loopback providers for signed pagination, a completed empty
+sample, a malformed cursor and an unanswered request. The runner waits for each provider's ready
+report before launching XCTest. Each provider logs search request stages and response delivery events
+by request ID in its fixture log. The tests wait for completed search status and check the actions
+offered for each outcome.
 The first-run receive case stays in its isolated Main step, and altered link rejection
 stays in Conversations. Main runs `PersistenceNoticeUITests` and exports the identity
 persistence captures alongside the app lock and linked-device captures.
