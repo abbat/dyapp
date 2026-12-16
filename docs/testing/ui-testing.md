@@ -3464,9 +3464,10 @@ These run only in `ci.yml`; see [ci-matrix.md](../development/ci-matrix.md#ciyml
   coordinate clicks. Release builds omit these test hooks.
 - **iOS:** XcodeGen 2.46.0 generates `clients/ios/DYApp.xcodeproj` after
   `build-apple-core.sh ios-simulator-arm64`. `apple-test-in-ci.py` builds and ad-hoc signs
-  the ARM64 simulator products and builds the loopback node once. If it fails to listen, check
-  `node.log` for the store opening, network initialization, listener binding and service initialization
-  messages to locate the startup stage. Branch CI restores Cargo
+  the ARM64 simulator products and builds the loopback node once. The fixture waits for that
+  process to announce the expected TCP listener. If it exits or misses the readiness deadline,
+  check `node.log` for store opening, network initialization, listener binding and service
+  initialization. Branch CI restores Cargo
   and Xcode DerivedData build caches and still runs both build commands on a cache hit.
   Only `main` saves the caches.
   The Xcode cache key includes the Xcode version and build, Rust lockfile and XcodeGen project spec.

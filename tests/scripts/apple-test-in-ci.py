@@ -15,8 +15,8 @@ import socket
 import subprocess
 import sys
 import threading
-import time
 
+from apple_node_readiness import node_listener
 from apple_search_fixture import (
     BUILT_EXAMPLE,
     build_search_fixture,
@@ -90,38 +90,10 @@ def local_node(reports: Path) -> typing.Iterator[tuple[str, str]]:
     peer_id = (storage / "node.id").read_text().strip()
     metadata = {"address": address, "peer_id": peer_id}
     (reports / "node.json").write_text(json.dumps(metadata))
-    with (reports / "node.log").open("w") as log:
-        server = subprocess.Popen(
-            [node],
-            env=env,
-            stdout=log,
-            stderr=subprocess.STDOUT,
-        )
-    try:
-        deadline = time.monotonic() + 30
-        while time.monotonic() < deadline:
-            if server.poll() is not None:
-                break
-            try:
-                with socket.create_connection(("127.0.0.1", 33445), timeout=1):
-                    break
-            except OSError:
-                time.sleep(0.25)
-        else:
-            log_tail = (reports / "node.log").read_text()[-4096:]
-            raise RuntimeError(f"Local dyappd did not listen: {log_tail}")
-        if server.poll() is not None:
-            log_tail = (reports / "node.log").read_text()[-4096:]
-            raise RuntimeError(f"Local dyappd exited: {log_tail}")
+    with node_listener(
+        node, env, reports / "node.log", "/ip4/127.0.0.1/tcp/33445"
+    ):
         yield address, peer_id
-    finally:
-        if server.poll() is None:
-            server.terminate()
-            try:
-                server.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                server.kill()
-                server.wait(timeout=10)
 
 
 @contextmanager
