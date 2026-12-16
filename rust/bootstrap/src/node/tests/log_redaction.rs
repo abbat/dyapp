@@ -54,9 +54,8 @@ impl std::io::Write for ListenReport {
     }
 }
 
-fn capture(path: &Path, events: impl FnOnce()) -> String {
-    let writer_path = path.to_path_buf();
-    let subscriber = tracing_subscriber::fmt()
+fn log_subscriber(path: std::path::PathBuf) -> impl tracing::Subscriber {
+    tracing_subscriber::fmt()
         .without_time()
         .with_ansi(false)
         .with_target(false)
@@ -65,12 +64,47 @@ fn capture(path: &Path, events: impl FnOnce()) -> String {
             std::fs::OpenOptions::new()
                 .create(true)
                 .append(true)
-                .open(&writer_path)
+                .open(&path)
                 .unwrap()
         })
-        .finish();
-    tracing::subscriber::with_default(subscriber, events);
+        .finish()
+}
+
+fn capture(path: &Path, events: impl FnOnce()) -> String {
+    tracing::subscriber::with_default(log_subscriber(path.to_path_buf()), events);
     std::fs::read_to_string(path).unwrap()
+}
+
+#[tokio::test]
+async fn node_open_reports_startup_stages_in_order() {
+    let dir = dyapp_test_support::test_dir().unwrap();
+    let mut config = crate::NodeConfig::default();
+    config.storage.dir = dir.path().to_path_buf();
+    config.network.id_pow_bits = 0;
+    config.roles = vec![Role::Store, Role::Search];
+    config.listen = vec!["127.0.0.1:0".into()];
+    config.resolve_secrets().unwrap();
+    config.validate().unwrap();
+    config.keygen(None).unwrap();
+
+    let log_path = dir.path().join("startup.log");
+    crate::node::open(config)
+        .with_subscriber(log_subscriber(log_path.clone()))
+        .await
+        .expect("node startup");
+    let log = std::fs::read_to_string(log_path).unwrap_or_default();
+    let mut remaining = log.as_str();
+    for stage in [
+        "opening bootstrap stores",
+        "initializing bootstrap network",
+        "binding bootstrap listeners",
+        "bootstrap service initialized",
+    ] {
+        remaining = remaining
+            .split_once(stage)
+            .unwrap_or_else(|| panic!("missing or out-of-order startup stage {stage}: {log}"))
+            .1;
+    }
 }
 
 fn foreign_peer_logs(address: &Multiaddr, peer: PeerId) {
