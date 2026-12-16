@@ -108,6 +108,9 @@ These are separate workflows, not part of `ci.yml`.
 | `python-lint.yml` (python) | path-filtered pushes touching Python sources/stubs, configs, locks or checker/workflow paths; every PR | **flake8** (shared Python stage) | Ruff format, flake8 7.4.1, strict mypy 2.4.0 and exact `noqa` validation. Formatter and type-check libraries use shared SHA-256 installers; flake8 dependencies use `.github/requirements-lint.txt` with `pip --require-hashes`. |
 | `nightly-health.yml` (nightly-health) | `workflow_run` completed for codeql, fuzz, mutants, release-sizes, reproducible, scorecard and security, acting only on scheduled runs; manual `workflow_dispatch` with input `run_id` | **nightly-health** | `tools/scripts/nightly-health.py`: a failed scheduled run opens the issue `nightly: <workflow> failing` (label `nightly-failure`) with a reproduction checklist, or comments on the open one with the failed jobs and steps and the count of failures in a row; a green scheduled run closes it. The only workflow with `issues: write`. |
 
+Security and release retry transient downloads of the pinned `cargo-sbom` binary. Both workflows
+verify SHA-256 before executing the generator.
+
 A manual `codeql` dispatch with `seeded=true` creates uncommitted known-vulnerable Kotlin and Swift
 sources, builds them and requires `java/sensitive-log` and `swift/cleartext-logging` SARIF results
 at those paths. Seeded mobile runs keep SARIF on their runners. The Kotlin check prints counts for

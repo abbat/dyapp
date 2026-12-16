@@ -43,7 +43,9 @@ jobs:
       # Prebuilt release binary, pinned by checksum; the toolchain comes from rust-toolchain.toml.
       - name: install cargo-sbom
         run: |
-          curl -fsSLo "$HOME/.cargo/bin/cargo-sbom" https://github.com/psastras/sbom-rs/releases/download/cargo-sbom-v0.10.0/cargo-sbom-x86_64-unknown-linux-gnu
+          curl --retry 4 --retry-max-time 90 --connect-timeout 10 --max-time 25 -fsSLo \
+            "$HOME/.cargo/bin/cargo-sbom" \
+            https://github.com/psastras/sbom-rs/releases/download/cargo-sbom-v0.10.0/cargo-sbom-x86_64-unknown-linux-gnu
           echo "860a50d3e009c72fefc12506869cc11ea34d240c65da65cda2c491ed2aaa34f3  $HOME/.cargo/bin/cargo-sbom" | sha256sum -c
           chmod +x "$HOME/.cargo/bin/cargo-sbom"
       - run: cargo sbom --output-format spdx_json_2_3 > sbom.json
