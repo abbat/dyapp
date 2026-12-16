@@ -292,10 +292,10 @@ extension LaunchTests {
         let remove = reveal(app.buttons["settings-remove"], in: app)
         XCTAssertTrue(remove.waitForExistence(timeout: 10))
         remove.tap()
-        let alert = app.alerts["Remove identity?"]
+        let alert = app.alerts["Remove ID?"]
         XCTAssertTrue(alert.waitForExistence(timeout: 10))
         assertLastCopyWarning(in: alert, peerId: second)
-        alert.buttons["Keep identity"].tap()
+        alert.buttons["Keep ID"].tap()
         waitGone(alert, in: app)
         guard ready(remove) else { return }
         remove.tap()
@@ -324,7 +324,7 @@ extension LaunchTests {
             NSPredicate(
                 format: "label CONTAINS %@ AND label CONTAINS %@ AND label CONTAINS %@", peerId,
                 "cannot be recovered without a backup.",
-                "Its chats, matches and likes on this device are deleted with it. Other identities stay."
+                "Its chats, matches and likes on this device are deleted with it. Other IDs stay."
             )
         ).firstMatch
         XCTAssertTrue(warning.waitForExistence(timeout: 10))
@@ -343,11 +343,11 @@ extension LaunchTests {
         guard ready(remove, stableFrame: true) else { return }
         XCTAssertEqual(
             remove.label,
-            "\u{423}\u{434}\u{430}\u{43b}\u{438}\u{442}\u{44c} \u{44d}\u{442}\u{443} \u{438}\u{434}\u{435}\u{43d}\u{442}\u{438}\u{447}\u{43d}\u{43e}\u{441}\u{442}\u{44c}"
+            "\u{423}\u{434}\u{430}\u{43b}\u{438}\u{442}\u{44c} \u{44d}\u{442}\u{43e}\u{442} ID"
         )
         guard tapVisibleControl(remove, in: russian) else { return }
         let alert = russian.alerts[
-            "\u{423}\u{434}\u{430}\u{43b}\u{438}\u{442}\u{44c} \u{438}\u{434}\u{435}\u{43d}\u{442}\u{438}\u{447}\u{43d}\u{43e}\u{441}\u{442}\u{44c}?"
+            "\u{423}\u{434}\u{430}\u{43b}\u{438}\u{442}\u{44c} ID?"
         ]
         XCTAssertTrue(alert.waitForExistence(timeout: 10), russian.alerts.debugDescription)
         let backupWarning =
@@ -366,7 +366,7 @@ extension LaunchTests {
                 "\u{423}\u{434}\u{430}\u{43b}\u{438}\u{442}\u{44c} \u{43d}\u{430}\u{432}\u{441}\u{435}\u{433}\u{434}\u{430}"
             ].exists)
         alert.buttons[
-            "\u{41e}\u{441}\u{442}\u{430}\u{432}\u{438}\u{442}\u{44c} \u{438}\u{434}\u{435}\u{43d}\u{442}\u{438}\u{447}\u{43d}\u{43e}\u{441}\u{442}\u{44c}"
+            "\u{41e}\u{441}\u{442}\u{430}\u{432}\u{438}\u{442}\u{44c} ID"
         ].tap()
         XCTAssertTrue(remove.exists)
         russian.terminate()
@@ -384,12 +384,12 @@ extension LaunchTests {
         openSettingsCategory("settings-identities", in: pseudo)
         let pseudoRemove = reveal(pseudo.buttons["settings-remove"], in: pseudo, fullyVisible: true)
         guard ready(pseudoRemove, stableFrame: true) else { return }
-        XCTAssertTrue(pseudoRemove.label.hasPrefix("Remove this identity"))
-        XCTAssertTrue(pseudoRemove.label.count >= 2 * "Remove this identity".count)
+        XCTAssertTrue(pseudoRemove.label.hasPrefix("Remove this ID"))
+        XCTAssertTrue(pseudoRemove.label.count >= 2 * "Remove this ID".count)
         guard tapVisibleControl(pseudoRemove, in: pseudo) else { return }
         let cancel = pseudo.alerts.buttons.matching(
             NSPredicate(
-                format: "label BEGINSWITH %@", "Keep identity"
+                format: "label BEGINSWITH %@", "Keep ID"
             )
         ).firstMatch
         XCTAssertTrue(cancel.waitForExistence(timeout: 10))

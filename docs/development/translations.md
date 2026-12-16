@@ -74,7 +74,7 @@ platforms in Docker. Shared messages use one semantic entry; platform wording/co
 marked in `context` and scoped keys. Preserve native resource names and argument contracts.
 Desktop collection pagination uses a count label in English and Russian to keep the wording
 valid for any number of entries.
-In Russian, use «идентичность» for the key-backed identity and «профиль» for the editable profile.
+Use the [client glossary](client-glossary.md) for user-facing terminology in both languages.
 Use «Неважно» for the unset search choice shared by country and scale filters, whose
 labels have different grammatical genders. The profile's seeking editor and its summary use
 contextual direct-object choices. Standalone gender fields use their own labels.

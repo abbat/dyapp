@@ -99,21 +99,47 @@ class I18n(unittest.TestCase):
                     [f"profile_seeking_gender_{choice}"],
                 )
 
-    def test_russian_ui_uses_the_canonical_identity_term(self) -> None:
+    def test_ui_uses_id_for_the_key_backed_entity(self) -> None:
         obsolete = re.compile(
-            r"\bличност(?:ь|и|ью|ей|ям|ями|ях)\b", re.IGNORECASE
+            r"\b(?:identit(?:y|ies)|(?:идентичност|личност)\w*)\b",
+            re.IGNORECASE,
         )
-        for path in ("i18n/ru.json", "clients/android/prototype/strings.js"):
-            with self.subTest(path=path):
-                lines = (ROOT / path).read_text(encoding="utf-8").splitlines()
+        for lang in ("en", "ru"):
+            with self.subTest(language=lang):
+                catalogue = json.loads(
+                    (ROOT / f"i18n/{lang}.json").read_text()
+                )
+                self.assertEqual(
+                    [
+                        key
+                        for key, value in catalogue.items()
+                        if any(
+                            obsolete.search(text)
+                            for text in (
+                                value.values()
+                                if isinstance(value, dict)
+                                else (value,)
+                            )
+                        )
+                    ],
+                    [],
+                    "Use ID for the key-backed entity",
+                )
+
+        value_literal = re.compile(
+            r"^\s*(?:'[^']+':\s*)?'((?:[^'\\]|\\.)*)',?\s*$"
+        )
+        for client in ("android", "desktop"):
+            with self.subTest(prototype=client):
+                path = ROOT / f"clients/{client}/prototype/strings.js"
+                lines = path.read_text(encoding="utf-8").splitlines()
                 hits = [
                     number
                     for number, line in enumerate(lines, 1)
-                    if obsolete.search(line)
+                    if (value := value_literal.fullmatch(line))
+                    and obsolete.search(value[1])
                 ]
-                self.assertEqual(
-                    hits, [], "Use «идентичность» for a key-backed identity"
-                )
+                self.assertEqual(hits, [], "Use ID in prototype text")
 
     def test_desktop_clear_failure_describes_an_unconfirmed_result(
         self,
