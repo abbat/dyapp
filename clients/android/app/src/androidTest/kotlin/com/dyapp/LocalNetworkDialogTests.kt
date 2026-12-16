@@ -87,7 +87,9 @@ class LocalNetworkDialogTests {
     }
 
     private fun request(seed: String) {
-        compose.onNodeWithTag("network-seeds").performScrollTo().performTextReplacement(seed)
+        compose.awaitNode(hasTestTag("network-seeds") and isEnabled())
+            .performScrollTo()
+            .performTextReplacement(seed)
         // Exercise the real permission action independently of the IME and the button's viewport.
         compose.awaitNode(hasTestTag("check-and-connect") and isEnabled())
             .performSemanticsAction(SemanticsActions.OnClick) { click ->
