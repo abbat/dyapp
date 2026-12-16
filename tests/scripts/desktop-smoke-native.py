@@ -15,6 +15,7 @@ from pathlib import Path
 import re
 from queue import Empty, Queue
 import signal
+import socket
 import sqlite3
 import subprocess
 import sys
@@ -761,6 +762,49 @@ def require_release_journeys(
         raise RuntimeError(
             f"Missing passed desktop release journeys: {', '.join(missing)}"
         )
+
+
+def search_without_provider(
+    case: dc.CaseRunner, node: Path, profile: str
+) -> None:
+    """Exercise real search with an answering store-only node."""
+    storage = Path(profile)
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        seed = f"127.0.0.1:{probe.getsockname()[1]}"
+    env = dict(
+        os.environ,
+        DYAPPD_LISTEN=json.dumps([seed]),
+        DYAPPD_EXTERNAL=json.dumps([seed]),
+        DYAPPD_STORAGE_DIR=str(storage / "store-only-node"),
+        DYAPPD_ROLES='["store"]',
+        DYAPPD_NETWORK_ID_POW_BITS="8",
+    )
+    subprocess.run(
+        [node, "keygen"],
+        env=env,
+        check=True,
+        stdout=subprocess.DEVNULL,
+        timeout=600,
+    )
+    server = start_smoke_node(node, env, seed, storage / "store-only-node.log")
+    try:
+        flags = ["--ui-test-file"]
+        peer = case(
+            "store-only-connect",
+            [*flags, f"--ui-test-step=wizard-connect:{seed}"],
+            profile,
+        )
+        reopened = case(
+            "search-store-only",
+            [*flags, "--ui-test-step=search-store-only"],
+            profile,
+        )
+        if reopened != peer:
+            raise RuntimeError("store-only search changed the active identity")
+    finally:
+        server.terminate()
+        server.wait(timeout=30)
 
 
 def smoke_node(executable: Path) -> Path | None:

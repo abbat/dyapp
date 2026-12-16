@@ -184,6 +184,11 @@ class NativeSmoke(Protocol):
     def require_release_journeys(self, results: Sequence[CaseResult]) -> None:
         """Require passing results for the desktop release journey map."""
 
+    def search_without_provider(
+        self, case: CaseRunner, node: Path, profile: str
+    ) -> None:
+        """Check search against a store-only fixture."""
+
     def smoke_node(self, executable: Path) -> Path | None:
         """Resolve the required or adjacent smoke node."""
 

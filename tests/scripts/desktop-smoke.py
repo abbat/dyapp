@@ -763,7 +763,6 @@ class DesktopSmoke:
             timeout=600,
         )
         log = storage / "node.log"
-
         log.write_text("")
         server = start_smoke_node(node, env, seed, log)
         try:
@@ -914,8 +913,9 @@ class DesktopSmoke:
         if node is not None:
             with tempfile.TemporaryDirectory(dir=self.reports) as profile:
                 self.connect(profile, node)
+            with tempfile.TemporaryDirectory(dir=self.reports) as profile:
+                native.search_without_provider(self.case, node, profile)
         elif flows:
-            # The no-network start of connect(), which needs no node.
             with tempfile.TemporaryDirectory(dir=self.reports) as profile:
                 peer_id = self.case(
                     "offline-create", ["--ui-test-file"], profile

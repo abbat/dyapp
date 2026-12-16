@@ -2418,6 +2418,9 @@ The Linux debug UI smoke injects the synthetic raw-frame Canvas consumer, receiv
 Tauri channel frames each at 360p and 720p, checks the final Canvas dimensions and RGBA pixel,
 rejects malformed and oversized buffers, and records bounded frame counts and ages in
 `desktop-ui-results.json`. Xvfb checks correctness only; it is not a performance benchmark.
+The Desktop smoke also connects a fresh profile to a separate store-only loopback node.
+It waits for the connection and the real search result, then checks that search is unavailable,
+Retry is offered, and the empty-results panel and network-provided filters stay hidden.
 The native desktop smoke with a loopback node waits for a persisted proof cursor, kills the
 desktop process, and relaunches the same identity twice. It checks that the reviewed draft
 publishes as version 1 and compares the node's signed readback with the saved profile after
