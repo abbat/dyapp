@@ -69,6 +69,16 @@ fn small_transparent_image_is_metadata_free_and_flattens_to_white() {
 }
 
 #[test]
+fn preview_decodes_at_the_maximum_dimensions() {
+    let source = RgbImage::from_pixel(MAX_SIDE, MAX_SIDE, image::Rgb([80, 120, 160]));
+    let jpeg = preview_rgb(&source, MAX_BYTES).expect("encode a valid maximum-size preview");
+    let decoded = check_preview(&jpeg).expect("decode a valid maximum-size preview");
+
+    assert_eq!((decoded.width, decoded.height), (MAX_SIDE, MAX_SIDE));
+    assert_eq!(decoded.pixels.len(), (MAX_SIDE * MAX_SIDE * 4) as usize);
+}
+
+#[test]
 fn oversized_inputs_are_rejected_and_hostile_previews_do_not_panic() {
     assert!(check_preview(&vec![0; 24 * 1024 + 1]).is_err());
     let hostile = include_bytes!(
