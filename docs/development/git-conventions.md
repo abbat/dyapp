@@ -12,10 +12,13 @@
 
 ## Branch history
 
-Before a work branch is merged, its history may be amended, reordered, squashed and rebased onto the
-current `main`. Group commits by logical change and fold fixes for earlier commits or red CI into
-those commits instead of leaving a trail of repair-only commits. Verify the resulting head before
-merging. Never rewrite `main` or other history already published as the shared baseline.
+Before opening or updating a PR, rebase its branch onto the latest remote target branch. Use one
+commit by default and fold follow-up fixes into it. Keep multiple commits only when each serves a
+distinct purpose and the split has a concrete benefit, such as enabling independent review or revert.
+Explain that benefit in the PR description. Check the commit count against the target and verify the
+resulting head before pushing. Use `--force-with-lease` when updating a rebased PR branch. Follow the
+[small-batch policy](code-quality.md#small-batches) for each commit. Never rewrite `main` or other
+history already published as the shared baseline.
 
 ## Pull requests
 
