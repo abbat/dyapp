@@ -21,8 +21,8 @@ SMALL_MAX = 24
 BACKGROUND = "#12141F"  # iOS needs an opaque square; the system rounds it
 
 
-def render(size: int) -> Image.Image:
-    svg = SMALL if size <= SMALL_MAX else APP
+def render(size: int, master: Path | None = None) -> Image.Image:
+    svg = master or (SMALL if size <= SMALL_MAX else APP)
     png = subprocess.run(
         ["rsvg-convert", "-w", str(size), "-h", str(size), str(svg)],
         check=True,
@@ -37,7 +37,8 @@ def render(size: int) -> Image.Image:
 def main() -> None:
     if not shutil.which("rsvg-convert"):
         raise SystemExit("rsvg-convert not found (Debian: librsvg2-bin)")
-    render(32).save(ROOT / "clients/linux/icons/icon.png")
+    # Tauri uses this same image for the Linux window and tray.
+    render(32, SMALL).save(ROOT / "clients/linux/icons/icon.png")
     windows = ROOT / "clients/windows/icons"
     big = render(256)
     big.save(windows / "icon.png")
