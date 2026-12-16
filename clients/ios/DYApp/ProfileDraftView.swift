@@ -119,6 +119,12 @@ struct ProfileDraftView: View {
 
     private var form: some View {
         ScrollingForm {
+            #if os(iOS) && DEBUG && IOS_UI_FIXTURES
+                if ProcessInfo.processInfo.arguments.contains("--ui-test-resume-readiness") {
+                    Text(verbatim: resumedPublication.map { String($0.version) } ?? "pending")
+                        .accessibilityIdentifier("profile-publication-resume-readiness")
+                }
+            #endif
             ProfilePhotosSection(
                 candidate: candidate, peerId: peerId,
                 disabled: isLoading || readFailed || isSaving || isSolving,
