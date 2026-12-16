@@ -38,21 +38,71 @@ class KeyringReadiness(TestCase):
             self.assertEqual(run.call_args.args[0][0], "busctl")
 
     def test_failed_or_unknown_probe_cannot_admit_ui(self) -> None:
-        for response in (
-            result("", 1),
-            result("unknown"),
-            result("b true", 1),
+        for responses in (
+            [result("", 1), result("b true")],
+            [result("", 1), result("", 1)],
+            [result("unknown")],
         ):
             with (
-                self.subTest(response=response),
+                self.subTest(responses=responses),
                 mock.patch.dict(os.environ, DYAPP_TEST_SECRET_SERVICE="1"),
-                mock.patch("subprocess.run", return_value=response) as run,
+                mock.patch("subprocess.run", side_effect=responses) as run,
             ):
                 with self.assertRaisesRegex(
                     RuntimeError, "readiness probe failed"
                 ):
                     NATIVE["unlock_keyring"]()
-                self.assertEqual(run.call_count, 1)
+                self.assertEqual(run.call_count, len(responses))
+
+    def test_disconnected_provider_requires_owner_check_and_readback(
+        self,
+    ) -> None:
+        disconnected = subprocess.CompletedProcess(
+            [],
+            1,
+            "",
+            "Message recipient disconnected from message bus without replying",
+        )
+        for readback in (
+            [result("b false")],
+            [disconnected, result("b false")],
+        ):
+            with (
+                self.subTest(readback=readback),
+                mock.patch.dict(os.environ, DYAPP_TEST_SECRET_SERVICE="1"),
+                mock.patch(
+                    "subprocess.run",
+                    side_effect=[
+                        disconnected,
+                        result("b false"),
+                        result(""),
+                        result(""),
+                        *readback,
+                    ],
+                ) as run,
+            ):
+                if len(readback) == 1:
+                    NATIVE["unlock_keyring"]()
+                else:
+                    with self.assertRaisesRegex(
+                        RuntimeError, "unlocked collection"
+                    ):
+                        NATIVE["unlock_keyring"]()
+                self.assertIn("NameHasOwner", run.call_args_list[1].args[0])
+                start = run.call_args_list[2]
+                self.assertEqual(
+                    start.args[0],
+                    [
+                        "gnome-keyring-daemon",
+                        "--unlock",
+                        "--components=secrets",
+                    ],
+                )
+                self.assertTrue(start.kwargs["check"])
+                self.assertEqual(
+                    run.call_args_list[3].args[0][:2], ["gdbus", "wait"]
+                )
+                self.assertEqual(run.call_count, 4 + len(readback))
 
     def test_locked_provider_requires_successful_replacement_and_readback(
         self,
@@ -61,20 +111,31 @@ class KeyringReadiness(TestCase):
             mock.patch.dict(os.environ, DYAPP_TEST_SECRET_SERVICE="1"),
             mock.patch(
                 "subprocess.run",
-                side_effect=[result("b true"), result(""), result("b false")],
+                side_effect=[
+                    result("b true"),
+                    result(""),
+                    result(""),
+                    result("b false"),
+                ],
             ) as run,
         ):
             NATIVE["unlock_keyring"]()
-            self.assertEqual(run.call_count, 3)
+            self.assertEqual(run.call_count, 4)
             self.assertTrue(run.call_args_list[1].kwargs["check"])
+            self.assertTrue(run.call_args_list[2].kwargs["check"])
         with (
             mock.patch.dict(os.environ, DYAPP_TEST_SECRET_SERVICE="1"),
             mock.patch(
                 "subprocess.run",
-                side_effect=[result("b true"), result(""), result("b true")],
+                side_effect=[
+                    result("b true"),
+                    result(""),
+                    result(""),
+                    result("b true"),
+                ],
             ),
         ):
-            with self.assertRaisesRegex(RuntimeError, "remains locked"):
+            with self.assertRaisesRegex(RuntimeError, "unlocked collection"):
                 NATIVE["unlock_keyring"]()
 
     def test_replacement_process_failure_is_not_ignored(self) -> None:

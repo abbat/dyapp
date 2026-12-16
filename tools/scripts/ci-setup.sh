@@ -36,8 +36,15 @@ linux | linux-build)
     exit 2
     ;;
 esac
-sudo apt-get update -q
-sudo apt-get install -y -q --no-install-recommends "${packages[@]}"
+# All prerequisites come from Ubuntu. Keep runner-provisioned third-party sources
+# out of both operations so an unrelated repository failure cannot block setup.
+ubuntu_sources=(
+    -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources
+    -o Dir::Etc::sourceparts=-
+)
+test -s /etc/apt/sources.list.d/ubuntu.sources
+sudo apt-get "${ubuntu_sources[@]}" update -q
+sudo apt-get "${ubuntu_sources[@]}" install -y -q --no-install-recommends "${packages[@]}"
 if [[ $1 == linux ]]; then
     # axe-core 4.14.0 from npm for the UI test's accessibility audit, the same checksum as
     # tests/docker/Dockerfile.linux-test.

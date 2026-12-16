@@ -11,6 +11,7 @@ import unittest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+UBUNTU_SOURCES = "/etc/apt/sources.list.d/ubuntu.sources"
 STUB = """#!/usr/bin/env python3
 import json
 import os
@@ -38,6 +39,14 @@ class CiSetupTest(unittest.TestCase):
             path = binaries / name
             path.write_text(STUB)
             path.chmod(0o755)
+        source = directory / "ubuntu.sources"
+        source.write_text("Types: deb\n")
+        setup = directory / "ci-setup.sh"
+        setup.write_text(
+            (ROOT / "tools/scripts/ci-setup.sh")
+            .read_text()
+            .replace(UBUNTU_SOURCES, str(source))
+        )
         log = directory / "commands.jsonl"
         exports = directory / "github-env"
         search_path = str(binaries) + os.pathsep + os.environ["PATH"]
@@ -50,7 +59,7 @@ class CiSetupTest(unittest.TestCase):
         )
         env.pop("BASH_ENV", None)
         result = subprocess.run(
-            ["bash", str(ROOT / "tools/scripts/ci-setup.sh"), profile],
+            ["bash", str(setup), profile],
             env=env,
             capture_output=True,
             text=True,
@@ -78,7 +87,25 @@ class CiSetupTest(unittest.TestCase):
                 self.assertEqual(
                     [row[0] for row in commands], ["sudo", "sudo", "rustup"]
                 )
-                packages = set(commands[1][6:])
+                sources = exports.parent / "ubuntu.sources"
+                prefix = [
+                    "sudo",
+                    "apt-get",
+                    "-o",
+                    f"Dir::Etc::sourcelist={sources}",
+                    "-o",
+                    "Dir::Etc::sourceparts=-",
+                ]
+                self.assertEqual(commands[0], [*prefix, "update", "-q"])
+                install = [
+                    *prefix,
+                    "install",
+                    "-y",
+                    "-q",
+                    "--no-install-recommends",
+                ]
+                self.assertEqual(commands[1][: len(install)], install)
+                packages = set(commands[1][len(install) :])
                 self.assertLessEqual(
                     {"build-essential", "pkg-config", "libssl-dev"}, packages
                 )
