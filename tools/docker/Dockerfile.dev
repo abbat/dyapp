@@ -122,6 +122,7 @@ COPY --from=typescript-tools /opt/typescript /opt/typescript
 COPY --from=web-tools /usr/local/bin/node /usr/local/bin/node
 COPY --from=web-tools /opt/web-lint /opt/web-lint
 COPY --from=sccache-tools /usr/local/bin/sccache /usr/local/bin/sccache
+RUN python3 -B tools/scripts/fetch-vulture.py /opt/dyapp-vulture.whl
 ENV PATH="/opt/typescript:${PATH}"
 USER 1000:1000
 CMD ["cargo", "test", "--workspace", "--locked", "--offline"]
