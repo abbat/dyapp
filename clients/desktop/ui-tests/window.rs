@@ -185,6 +185,92 @@ pub(crate) async fn ui_test_key(key: String) -> Result<(), String> {
     Ok(())
 }
 
+#[cfg(target_os = "linux")]
+async fn registered_tray_item(bus: &zbus::Connection) -> Result<String, zbus::Error> {
+    use zbus::export::futures_core::Stream;
+    use zbus::proxy::{Builder, CacheProperties};
+
+    let watcher = Builder::<zbus::Proxy<'_>>::new(bus)
+        .destination("org.kde.StatusNotifierWatcher")
+        .path("/StatusNotifierWatcher")
+        .interface("org.kde.StatusNotifierWatcher")
+        .cache_properties(CacheProperties::No)
+        .build()
+        .await?;
+    let mut registrations = watcher
+        .receive_signal("StatusNotifierItemRegistered")
+        .await?;
+    loop {
+        let items: Vec<String> = watcher
+            .get_property("RegisteredStatusNotifierItems")
+            .await?;
+        match items.as_slice() {
+            [item] => return Ok(item.clone()),
+            [] => {
+                std::future::poll_fn(|cx| std::pin::Pin::new(&mut registrations).poll_next(cx))
+                    .await
+                    .ok_or_else(|| zbus::Error::Failure("tray watcher disconnected".into()))?;
+            }
+            _ => {
+                return Err(zbus::Error::Failure(format!(
+                    "expected one tray item: {items:?}"
+                )))
+            }
+        }
+    }
+}
+
+#[cfg(target_os = "linux")]
+async fn wait_for_tray_status(
+    bus: &zbus::Connection,
+    item: &str,
+    expected: &str,
+) -> Result<(), zbus::Error> {
+    use zbus::export::futures_core::Stream;
+    use zbus::proxy::{Builder, CacheProperties};
+
+    let (service, path) = item
+        .split_once('/')
+        .ok_or_else(|| zbus::Error::Failure(format!("invalid registered tray item: {item}")))?;
+    let path = format!("/{path}");
+    let icon = Builder::<zbus::Proxy<'_>>::new(bus)
+        .destination(service)
+        .path(path.as_str())
+        .interface("org.kde.StatusNotifierItem")
+        .cache_properties(CacheProperties::No)
+        .build()
+        .await?;
+    let mut changes = icon.receive_signal("NewStatus").await?;
+    // Subscribe before reading: a transition can complete either side of the IPC response.
+    loop {
+        let status: String = icon.get_property("Status").await?;
+        if status == expected {
+            return Ok(());
+        }
+        std::future::poll_fn(|cx| std::pin::Pin::new(&mut changes).poll_next(cx))
+            .await
+            .ok_or_else(|| zbus::Error::Failure("tray item disconnected".into()))?;
+    }
+}
+
+#[cfg(target_os = "linux")]
+#[tauri::command]
+pub(crate) async fn ui_test_tray_status(expected: String) -> Result<String, String> {
+    ensure_test()?;
+    if !matches!(expected.as_str(), "Active" | "Passive") {
+        return Err("unsupported tray status".into());
+    }
+    tokio::time::timeout(Duration::from_secs(20), async {
+        let bus = zbus::Connection::session().await?;
+        let item = registered_tray_item(&bus).await?;
+        wait_for_tray_status(&bus, &item, &expected).await?;
+        Ok::<_, zbus::Error>(item)
+    })
+    .await
+    .map_err(|_| format!("tray host did not report {expected} before deadline"))?
+    .map_err(|error| error.to_string())
+}
+
 /// Waits until the window is visible; the watch keeps the last state, so an earlier restore counts.
 #[tauri::command]
 pub(crate) async fn ui_test_restored(window: tauri::Window) -> Result<(), String> {
