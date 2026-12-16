@@ -235,8 +235,8 @@ Pages uses the **GitHub Actions** source and HTTPS enforcement. To recover the f
 already published release, run `recover update feed` from `main` with the published tag.
 It runs the current verifier against the tag checkout and verifies the published assets and
 their attestations before deploying through the `github-pages` environment. Tagged releases
-and recovery runs share the feed concurrency group. The environment must permit the ref of
-the publishing workflow, including `main` for recovery. After deployment, verify
+and recovery runs share the feed concurrency group. The `github-pages` environment allows
+`v*.*.*` tags for release publication and the `main` branch for recovery. After deployment, verify
 `https://abbat.github.io/dyapp/updates/v1/stable.json` over HTTPS, checking
 its schema, content and cache behaviour. Until this live setup and smoke test
 succeed, clients must treat the proposed URL as unavailable. See

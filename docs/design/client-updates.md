@@ -131,8 +131,8 @@ commit, downloads exact candidates, checks actual size and SHA-256, and requires
 Only then does it emit a trusted inventory for the feed generator. The tag
 workflow stages `stable-update-feed` only after release publication and
 verification. It packages the feed at `updates/v1/stable.json` for a dependent
-Pages deployment job, which is not live until a verified release deploys it.
-The `github-pages` environment already restricts deployment to release tags.
+Pages deployment job. The `github-pages` environment permits release tags matching
+`v*.*.*` and the `main` branch used by the recovery workflow.
 The workflow serializes tagged releases through Pages deployment so the next
 tag reads the last deployed feed. It reads the
 prior feed from the fixed HTTPS URL without redirects, with a 64 KiB limit.
@@ -352,9 +352,8 @@ artifact only after release publication, exact package verification, and feed
 validation. The Pages job depends on that step, has only `pages: write` and
 `id-token: write`, and names the `github-pages` environment. A failed gate
 prevents a new Pages deployment, leaving the last verified deployment in place.
-The `github-pages` environment allows only `v*.*.*` tags. The repository has
-Pages configured for GitHub Actions, with first publication still unverified; perform the live
-HTTPS smoke before enabling client checks ([deployment guide](../operations/deployment.md)).
+Pages uses GitHub Actions. After deployment, verify the live HTTPS feed before enabling
+client checks ([deployment guide](../operations/deployment.md)).
 GitHub documents [Pages workflow permissions](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages),
 [release API ordering](https://docs.github.com/en/rest/releases/releases) and
 [REST rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api).
