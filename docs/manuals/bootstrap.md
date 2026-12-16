@@ -255,7 +255,8 @@ container asks Docker's embedded DNS, which forwards from the host; with `--netw
 link-local resolver, mount a resolver list outside these ranges:
 `--mount type=bind,src=/etc/dyappd/resolv.conf,dst=/etc/resolv.conf,readonly`.
 
-The image is not published to a registry, and there are no Kubernetes manifests yet.
+See [Getting dyappd](#getting-dyappd) for the versioned GHCR image. Kubernetes manifests are
+not yet available.
 
 ### Tarball (manual install)
 
