@@ -99,8 +99,7 @@ gh attestation verify "oci://ghcr.io/abbat/dyappd:$version" --repo abbat/dyapp \
     --source-ref "refs/tags/v$version"
 ```
 
-Выпусков пока нет. До тех пор, или чтобы проверить выпуск, соберите пакет или образ сами из
-коммита, которому доверяете:
+Пакет или образ также можно собрать самостоятельно из коммита, которому вы доверяете.
 
 ```bash
 git clone https://github.com/abbat/dyapp && cd dyapp

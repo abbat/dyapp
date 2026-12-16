@@ -254,12 +254,12 @@ make deb      # → build/deb/dyapp_<version>_<arch>.deb and dyapp-<version>-<ma
 
 Both are built in Debian 12, so they run on Debian 12 and newer systems with glibc 2.36 or later.
 `make deb` installs each on a clean Debian 12 and opens and closes the window under Xvfb.
-The release workflow also extracts and launches the built tarball on Ubuntu 24.04 during
-rehearsals and before publishing the artifacts for a release tag.
+The [Linux package acceptance workflow](../../.github/workflows/linux-package-acceptance.yml)
+also extracts and launches the built tarball on Ubuntu 24.04.
 
 ## Download and verify
 
-When v0.0.1 is published, download the Debian package or tarball and `SHA256SUMS`
+Download the Debian package or tarball and `SHA256SUMS`
 from the same [GitHub release](https://github.com/abbat/dyapp/releases/tag/v0.0.1).
 The release packages are for x86-64. In the download directory, set `file` to the
 one you chose and run both checks before installing. The first must print `OK` for
