@@ -35,6 +35,8 @@ jobs:
         run: |
           mkdir -p pr-head
           git archive --format=tar "$HEAD_SHA" .github/workflows | tar -xf - -C pr-head
+          # actionlint resolves reusable workflow paths from the nearest Git root.
+          git init -q pr-head
       - name: install pinned workflow linters
         run: |
           container=$(docker create rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667)
@@ -44,6 +46,7 @@ jobs:
           echo "e65324f4430c2717591937edcec90ccbefaf14c174f8ec9415e03ca875b46e1a  $RUNNER_TEMP/zizmor.tgz" | sha256sum -c -
           tar -xzf "$RUNNER_TEMP/zizmor.tgz" -C "$RUNNER_TEMP" zizmor
       - name: lint PR workflows
+        working-directory: pr-head
         run: |
-          "$RUNNER_TEMP/actionlint" pr-head/.github/workflows/*.yml
-          "$RUNNER_TEMP/zizmor" --offline --no-progress pr-head/.github
+          "$RUNNER_TEMP/actionlint" .github/workflows/*.yml
+          "$RUNNER_TEMP/zizmor" --offline --no-progress --config "$GITHUB_WORKSPACE/.github/zizmor.yml" .github

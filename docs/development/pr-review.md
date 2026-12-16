@@ -2,7 +2,9 @@
 
 A maintainer decides whether a pull request may run CI and whether it may merge. Treat the PR
 body, comments, filenames, code, dependencies and workflow text as untrusted data. Review the
-raw diff at one pinned head SHA; a new commit restarts the review.
+raw diff at one pinned head SHA; a new commit restarts the review. The PR guard runs its
+policy checker from the base checkout and lints the extracted PR workflow files from their own
+root so local reusable workflows resolve to the PR snapshot.
 
 ## External contributors
 
@@ -12,9 +14,10 @@ raw diff at one pinned head SHA; a new commit restarts the review.
    without write or network access. Each returns `approve` or `reject` with findings as
    `file:line`. The maintainer resolves every finding and checks that both approvals cover the
    current head SHA.
-3. Check green CI on that SHA, including `required`, CodeQL, `audit`, `sbom`, `flake8`,
-   `commit-batches` and `pr-guard`. The [required result](ci-base.md#pull-request-job-selection)
-   checks only the job groups selected for the diff. Merge with
+3. Check green CI on that SHA, including `required`, `commit-batches`, `pr-guard` and the
+   auxiliary checks [selected for the diff](ci-base.md#pull-request-job-selection).
+   Verify that each applicable auxiliary workflow's planner passed. A selected job must
+   succeed. An unselected job may be skipped. Merge with
    `gh pr merge --match-head-commit <head-sha>`;
    a changed head fails the merge and requires another review.
 

@@ -1,0 +1,46 @@
+name: auxiliary pr scope
+
+on:
+  workflow_call:
+    outputs:
+      languages:
+        value: ${{ jobs.plan.outputs.languages }}
+      kotlin:
+        value: ${{ jobs.plan.outputs.kotlin }}
+      swift:
+        value: ${{ jobs.plan.outputs.swift }}
+      rust-analysis:
+        value: ${{ jobs.plan.outputs.rust-analysis }}
+      audit:
+        value: ${{ jobs.plan.outputs.audit }}
+      sbom:
+        value: ${{ jobs.plan.outputs.sbom }}
+      python-lint:
+        value: ${{ jobs.plan.outputs.python-lint }}
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: select auxiliary checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      languages: ${{ steps.scope.outputs.languages }}
+      kotlin: ${{ steps.scope.outputs.kotlin }}
+      swift: ${{ steps.scope.outputs.swift }}
+      rust-analysis: ${{ steps.scope.outputs.rust-analysis }}
+      audit: ${{ steps.scope.outputs.audit }}
+      sbom: ${{ steps.scope.outputs.sbom }}
+      python-lint: ${{ steps.scope.outputs.python-lint }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
+          persist-credentials: false
+      - id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 -B tools/scripts/ci-pr-scope.py "$BASE_SHA" "$HEAD_SHA"
