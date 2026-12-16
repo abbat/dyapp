@@ -1,7 +1,6 @@
 package com.dyapp
 
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
@@ -263,11 +262,13 @@ class ProfilePublishTests {
             compose.onNodeWithTag("profile-publish-error").assertDoesNotExist()
             compose.hideActivityIme(compose.activity)
             val readback = compose.onNodeWithTag("profile-published-readback")
-            compose.waitUntil(PUBLISH_WAIT_MS) {
+            compose.waitUntil(
+                conditionDescription = "the signed readback is visible in the profile editor",
+                timeoutMillis = PUBLISH_WAIT_MS,
+            ) {
                 readback.performScrollTo()
                 readback.isDisplayed()
             }
-            readback.assertIsDisplayed()
             compose.onNodeWithTag("profile-publish-confirm").assertDoesNotExist()
             compose.openPublish()
             compose.onNodeWithTag("profile-attested").performScrollTo().assertIsOff()

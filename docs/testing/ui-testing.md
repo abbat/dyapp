@@ -1910,8 +1910,9 @@ restart verifies the reply and hidden control-packet projection. Request/image c
 awaited through DOM changes and deadlines; native node passes complete before the next check.
 The post-restart recovery deadline covers the selection circuit's 60-second cooldown.
 The desktop accessibility width audit uses the configured minimum height so a narrow
-window can fit the current display. The Android signed readback assertion waits for the
-activity keyboard to close before scrolling the result into view.
+window can fit the current display. The Android signed readback assertion waits for publication
+and for the activity keyboard to close, then scrolls and observes the result in the current
+viewport under a separate deadline. The successful observation is the visibility assertion.
 These steps execute in the native desktop CI suites; prepared
 WebKit runs with mocked IPC establish controller behavior only. Release size comes from CI
 artifacts, not a local native build.
