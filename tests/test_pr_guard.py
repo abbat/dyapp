@@ -182,6 +182,18 @@ class PullRequestGuardTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertFalse(self.check(files | {path: "// other\n"})[0])
 
+    def test_desktop_search_runner_keeps_its_test_entry_point(self) -> None:
+        files = {
+            "tests/scripts/desktop-smoke.py": "# runner\n",
+            "clients/desktop/ui-tests/main.js": "// smoke dispatch\n",
+        }
+        self.assertTrue(self.check(files)[0])
+        ok, text = self.check(
+            files | {"clients/desktop/ui/search.js": "// production code\n"}
+        )
+        self.assertFalse(ok)
+        self.assertIn("separate pull request", text)
+
     def test_infra_with_code_fails(self) -> None:
         ok, text = self.check(
             {
