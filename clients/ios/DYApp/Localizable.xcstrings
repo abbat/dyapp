@@ -1174,13 +1174,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only the chats of this identity are shown."
+            "value": "Only the chats of this ID are shown."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Показаны только чаты этой идентичности."
+            "value": "Показаны только чаты этого ID."
           }
         }
       }
@@ -1734,13 +1734,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "It gets the key of this identity. It can read new chats, write as you, change your profile and disconnect your other devices, and you cannot take the key back."
+            "value": "It gets the key of this ID. It can read new chats, write as you, change your profile and disconnect your other devices, and you cannot take the key back."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Оно получит ключ этой идентичности. Сможет читать новые чаты, писать от вашего имени, менять профиль и отключать другие ваши устройства, а забрать ключ обратно нельзя."
+            "value": "Оно получит ключ этого ID. Сможет читать новые чаты, писать от вашего имени, менять профиль и отключать другие ваши устройства, а забрать ключ обратно нельзя."
           }
         }
       }
@@ -1980,7 +1980,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Анкета заблокирована. Разблокируйте её в настройках перед сохранением."
+            "value": "Профиль заблокирован. Разблокируйте его в настройках перед сохранением."
           }
         }
       }
@@ -1996,7 +1996,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось обновить сохранённые анкеты. Попробуйте ещё раз."
+            "value": "Не удалось обновить сохранённые профили. Попробуйте ещё раз."
           }
         }
       }
@@ -2012,7 +2012,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сохранённых анкет пока нет. Сохраните анкету на её странице."
+            "value": "Сохранённых профилей пока нет. Откройте профиль, чтобы сохранить его."
           }
         }
       }
@@ -2028,7 +2028,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скрыть сохранённые анкеты"
+            "value": "Скрыть сохранённые профили"
           }
         }
       }
@@ -2044,7 +2044,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отметка доступна только вашим устройствам. Владелец анкеты не получит ни симпатию, ни уведомление."
+            "value": "Отметка доступна только вашим устройствам. Владелец профиля не получит ни симпатию, ни уведомление."
           }
         }
       }
@@ -2060,7 +2060,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось прочитать сохранённые анкеты. Обновите список для повтора."
+            "value": "Не удалось прочитать сохранённые профили. Обновите список для повтора."
           }
         }
       }
@@ -2076,7 +2076,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Приватный список читается с устройства. Анкета загружается только после нажатия на её строку."
+            "value": "Приватный список читается с устройства. Профиль загружается, когда вы нажимаете на его строку."
           }
         }
       }
@@ -2092,7 +2092,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Читаем сохранённые анкеты…"
+            "value": "Читаем сохранённые профили…"
           }
         }
       }
@@ -2108,7 +2108,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось проверить, сохранена ли анкета. Нажмите «Проверить ещё раз»."
+            "value": "Не удалось проверить, сохранён ли профиль. Нажмите «Проверить ещё раз»."
           }
         }
       }
@@ -2140,7 +2140,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Обновить сохранённые анкеты"
+            "value": "Обновить сохранённые профили"
           }
         }
       }
@@ -2188,7 +2188,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Анкета убрана из сохранённых."
+            "value": "Профиль убран из сохранённых."
           }
         }
       }
@@ -2220,7 +2220,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Анкета сохранена приватно."
+            "value": "Профиль сохранён только для вас."
           }
         }
       }
@@ -2252,7 +2252,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Показать сохранённые анкеты"
+            "value": "Показать сохранённые профили"
           }
         }
       }
@@ -2262,13 +2262,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create identity"
+            "value": "Create ID"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Создать идентичность"
+            "value": "Создать ID"
           }
         }
       }
@@ -2278,13 +2278,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Losing every copy of this key loses this identity. Create a new one only if this is a new install or you accept that loss."
+            "value": "Losing every copy of this key loses this ID. Create a new one only if this is a new install or you accept that loss."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Потеря всех копий ключа означает потерю идентичности. Создавайте новую только при первой установке или если принимаете эту потерю."
+            "value": "Потеря всех копий ключа означает потерю ID. Создавайте новый ID только при первой установке или если принимаете эту потерю."
           }
         }
       }
@@ -2310,13 +2310,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The identity change completed, but its persistence could not be confirmed. After restarting the app, check which identity is selected."
+            "value": "The ID change completed, but its persistence could not be confirmed. After restarting the app, check which ID is selected."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Изменение идентичности выполнено, но не удалось подтвердить его сохранение. После перезапуска приложения проверьте, какая идентичность выбрана."
+            "value": "Изменение ID выполнено, но не удалось подтвердить его сохранение. После перезапуска приложения проверьте, какой ID выбран."
           }
         }
       }
@@ -2326,13 +2326,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose an identity to continue."
+            "value": "Choose an ID to continue."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Выберите идентичность, чтобы продолжить."
+            "value": "Выберите ID, чтобы продолжить."
           }
         }
       }
@@ -2342,13 +2342,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The saved identity cannot be opened. Restore its key or retry; a new key will not be created."
+            "value": "The saved ID cannot be opened. Restore its key or retry; a new key will not be created."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось открыть сохранённую идентичность. Восстановите ключ или повторите попытку; новый ключ не будет создан."
+            "value": "Не удалось открыть сохранённый ID. Восстановите ключ или повторите попытку; новый ключ не будет создан."
           }
         }
       }
@@ -2556,7 +2556,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Проверенная анкета не содержит это устройство. Выбор полей не восстанавливает его доступ."
+            "value": "Проверенный профиль не содержит это устройство. Выбор полей не восстанавливает его доступ."
           }
         }
       }
@@ -3084,7 +3084,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Анкета, устройство или привязка изменились. Загрузите новое сравнение перед продолжением."
+            "value": "Профиль, устройство или привязка изменились. Загрузите новое сравнение перед продолжением."
           }
         }
       }
@@ -3494,13 +3494,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A PIN of 6 to 64 digits hides your identities and chats until you enter it."
+            "value": "A PIN of 6 to 64 digits hides your IDs and chats until you enter it."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "PIN из 6–64 цифр скрывает ваши идентичности и чаты, пока вы его не введёте."
+            "value": "PIN из 6–64 цифр скрывает ваши ID и чаты, пока вы его не введёте."
           }
         }
       }
@@ -3926,13 +3926,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The saved network draft could not be read. Its file and identity were kept; fix the file before editing."
+            "value": "The saved network draft could not be read. Its file and ID were kept; fix the file before editing."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось прочитать сохранённый черновик сети. Файл и идентичность сохранены; исправьте файл перед редактированием."
+            "value": "Не удалось прочитать сохранённый черновик сети. Файл и ID сохранены; исправьте файл перед редактированием."
           }
         }
       }
@@ -4220,7 +4220,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Заметка передаётся только вашим устройствам. Она не попадает в публичную анкету, поиск, симпатии или сообщения."
+            "value": "Заметка передаётся только вашим устройствам. Она не попадает в публичный профиль, поиск, симпатии или сообщения."
           }
         }
       }
@@ -4742,13 +4742,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "For this identity on this device. Nobody stops new signals; already sent marks may remain for up to two hours. You can still see received activity. Enabling applies on the next foreground opening."
+            "value": "For this ID on this device. Nobody stops new signals; already sent marks may remain for up to two hours. You can still see received activity. Enabling applies on the next foreground opening."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Для этой идентичности на этом устройстве. «Никому» прекращает новые сигналы; отправленные отметки могут оставаться до двух часов. Входящая активность остаётся видна. Включение действует при следующем выходе на передний план."
+            "value": "Для этого ID на этом устройстве. «Никому» прекращает новые сигналы; отправленные отметки могут оставаться до двух часов. Входящая активность остаётся видна. Включение действует при следующем выходе на передний план."
           }
         }
       }
@@ -4908,7 +4908,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Здесь появятся люди, которые сообщили, что смотрели вашу анкету."
+            "value": "Здесь появятся люди, которые сообщили, что смотрели ваш профиль."
           }
         }
       }
@@ -5004,7 +5004,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Просмотры вашей анкеты"
+            "value": "Просмотры вашего профиля"
           }
         }
       }
@@ -6300,7 +6300,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось подготовить анкету к публикации. Нажмите «Повторить подготовку»."
+            "value": "Не удалось подготовить профиль к публикации. Нажмите «Повторить подготовку»."
           }
         }
       }
@@ -8620,7 +8620,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Найдите выборку опубликованных анкет. Фильтры появятся, когда их предложат узлы."
+            "value": "Найдите выборку опубликованных профилей. Фильтры появятся, когда их предложат узлы."
           }
         }
       }
@@ -8796,7 +8796,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Выборка неполная. Показано проверенных анкет: %1$lld"
+            "value": "Выборка неполная. Показано проверенных профилей: %1$lld"
           }
         }
       }
@@ -8828,7 +8828,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Проверенных анкет в этой выборке: %1$lld"
+            "value": "Проверенных профилей в этой выборке: %1$lld"
           }
         }
       }
@@ -8876,7 +8876,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Случайная выборка подходящих профилей, проверенная перед показом. Поля анкеты каждый человек указывает о себе сам."
+            "value": "Случайная выборка подходящих профилей, проверенная перед показом. Поля профиля каждый человек указывает о себе сам."
           }
         }
       }
@@ -9020,7 +9020,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Старый запрос скрытия требует вашего подтверждения. Личные правки анкеты и доступ устройств сохранятся."
+            "value": "Старый запрос скрытия требует вашего подтверждения. Личные правки профиля и доступ устройств сохранятся."
           }
         }
       }
@@ -9036,7 +9036,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Видимость анкеты требует проверки. Проверьте черновик перед повторной публикацией или скрытием."
+            "value": "Видимость профиля требует проверки. Проверьте черновик перед повторной публикацией или скрытием."
           }
         }
       }
@@ -9100,7 +9100,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Для восстановления нельзя повысить версию этой анкеты. Сохранённые данные остались на месте."
+            "value": "Для восстановления нельзя повысить версию этого профиля. Сохранённые данные остались на месте."
           }
         }
       }
@@ -9126,7 +9126,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The identity action failed. Check device storage and retry; your current key was not replaced."
+            "value": "The action for this ID failed. Check device storage and retry; your current key was not replaced."
           }
         },
         "ru": {
@@ -9430,13 +9430,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create another identity"
+            "value": "Create another ID"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Создать другую идентичность"
+            "value": "Создать другой ID"
           }
         }
       }
@@ -9446,13 +9446,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A new identity has a separate Peer ID and local key. A missing key cannot be replaced by creating another identity."
+            "value": "A new ID has a separate Peer ID and local key. A missing key cannot be replaced by creating another ID."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Новая идентичность получит отдельный Peer ID и локальный ключ. Создание другой идентичности не восстановит потерянный ключ."
+            "value": "У нового ID будут свой Peer ID и свой локальный ключ. Создание другого ID не восстановит потерянный ключ."
           }
         }
       }
@@ -9462,13 +9462,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not open this saved identity."
+            "value": "Could not open this saved ID."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось открыть сохранённую идентичность."
+            "value": "Не удалось открыть сохранённый ID."
           }
         }
       }
@@ -9494,13 +9494,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Identities on this device"
+            "value": "IDs on this device"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Идентичности на устройстве"
+            "value": "ID на устройстве"
           }
         }
       }
@@ -9542,13 +9542,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Loading identities…"
+            "value": "Loading IDs…"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Загрузка идентичностей…"
+            "value": "Загрузка ID…"
           }
         }
       }
@@ -9638,13 +9638,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The identity list could not be read. Retry after checking device storage."
+            "value": "The ID list could not be read. Retry after checking device storage."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось прочитать список идентичностей. Проверьте хранилище и повторите попытку."
+            "value": "Не удалось прочитать список ID. Проверьте хранилище и повторите попытку."
           }
         }
       }
@@ -9654,13 +9654,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove this identity"
+            "value": "Remove this ID"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Удалить эту идентичность"
+            "value": "Удалить этот ID"
           }
         }
       }
@@ -9686,13 +9686,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keep identity"
+            "value": "Keep ID"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Оставить идентичность"
+            "value": "Оставить ID"
           }
         }
       }
@@ -9718,13 +9718,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Its chats, matches and likes on this device are deleted with it. Other identities stay."
+            "value": "Its chats, matches and likes on this device are deleted with it. Other IDs stay."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вместе с ней с этого устройства удаляются её чаты, взаимные симпатии и отметки. Другие идентичности останутся на устройстве."
+            "value": "Вместе с этим ID с устройства удаляются его чаты, взаимные симпатии и отметки. Другие ID останутся на устройстве."
           }
         }
       }
@@ -9766,13 +9766,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t finish the checks before removal. Your identity is still on this device. Tap Retry to run the checks again."
+            "value": "Couldn’t finish the checks before removal. Your ID is still on this device. Tap Retry to run the checks again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось выполнить проверку перед удалением. Идентичность осталась на устройстве. Нажмите «Повторить», чтобы запустить проверку снова."
+            "value": "Не удалось выполнить проверку перед удалением. ID остался на устройстве. Нажмите «Повторить», чтобы запустить проверку снова."
           }
         }
       }
@@ -9782,13 +9782,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove identity?"
+            "value": "Remove ID?"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Удалить идентичность?"
+            "value": "Удалить ID?"
           }
         }
       }
@@ -9798,7 +9798,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Another identity entry on this device holds the same key. Check that you can open that entry before removing this one."
+            "value": "Another ID entry on this device holds the same key. Check that you can open that entry before removing this one."
           }
         },
         "ru": {
@@ -9830,13 +9830,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Switch to this identity"
+            "value": "Switch to this ID"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Переключиться на эту идентичность"
+            "value": "Переключиться на этот ID"
           }
         }
       }
@@ -9862,13 +9862,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not open this identity’s key. Check that device storage is available, then reload the list."
+            "value": "Could not open this ID’s key. Check that device storage is available, then reload the list."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось открыть ключ этой идентичности. Проверьте, доступно ли хранилище устройства, и обновите список."
+            "value": "Не удалось открыть ключ этого ID. Проверьте, доступно ли хранилище устройства, и обновите список."
           }
         }
       }
@@ -9942,13 +9942,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Updating identity…"
+            "value": "Updating ID…"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Обновление идентичности…"
+            "value": "Обновление ID…"
           }
         }
       }

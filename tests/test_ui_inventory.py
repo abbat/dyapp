@@ -24,7 +24,7 @@ class Inventory(unittest.TestCase):
         out = run()
         self.assertEqual(out, run())
         self.assertIn(
-            "| create-identity | button | setup.create | Create identity |",
+            "| create-identity | button | setup.create | Create ID |",
             out,
         )
         self.assertIn("| check-connection | button |", out)

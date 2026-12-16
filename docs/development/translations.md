@@ -72,7 +72,7 @@ new hand-written feature catalogues are refused rather than silently omitted or 
 Edit canonical language sources and their explicit native bindings, then generate the affected
 platforms in Docker. Shared messages use one semantic entry; platform wording/context is
 marked in `context` and scoped keys. Preserve native resource names and argument contracts.
-In Russian, use «идентичность» for the key-backed identity and «профиль» for the editable profile.
+Use the [client glossary](client-glossary.md) for user-facing terminology in both languages.
 Use «Неважно» for the unset search choice shared by country and scale filters, whose
 labels have different grammatical genders. The profile's seeking editor and its summary use
 contextual direct-object choices. Standalone gender fields use their own labels.

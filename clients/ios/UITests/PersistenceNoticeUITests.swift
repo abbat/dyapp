@@ -139,8 +139,8 @@
             }
             let cancel = alert.buttons[
                 language == "ru"
-                    ? "\u{41E}\u{441}\u{442}\u{430}\u{432}\u{438}\u{442}\u{44C} \u{438}\u{434}\u{435}\u{43D}\u{442}\u{438}\u{447}\u{43D}\u{43E}\u{441}\u{442}\u{44C}"
-                    : "Keep identity"]
+                    ? "\u{41E}\u{441}\u{442}\u{430}\u{432}\u{438}\u{442}\u{44C} ID"
+                    : "Keep ID"]
             guard ready(cancel, stableFrame: true) else { return }
             capture(
                 "settings-identity-removal-\(language)", control: alert, app: app, locale: locale,

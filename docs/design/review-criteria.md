@@ -44,8 +44,8 @@ Use a real clipboard and a Windows system palette for the remaining native check
 ## Error and empty-state copy
 
 Use plain language in English and Russian. Explain technical terms when the
-person needs them to act. Use the same term for the same concept across clients:
-in Russian, use «аккаунт» for the account and «профиль» for the public profile.
+person needs them to act. Use the [client glossary](../development/client-glossary.md)
+for the same concept across clients.
 
 - Say what happened in terms of the action the person just took.
 - Explain what was saved, sent or kept when that matters and the app can confirm it.
