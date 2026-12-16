@@ -68,7 +68,7 @@ final class ProfileUITests: XCTestCase {
         let base = app.launchArguments
         app.launch()
         createIdentity(app)
-        connectLocalNode(app)
+        guard connectLocalNode(app) else { return }
         openProfile(app)
         let name = app.textFields["profile-name"]
         revealEditable(name, in: app)
@@ -169,7 +169,7 @@ final class ProfileUITests: XCTestCase {
         let app = unlockedApp()
         app.launch()
         createIdentity(app)
-        connectLocalNode(app)
+        guard connectLocalNode(app) else { return }
         openProfile(app)
         reveal(app.buttons["profile-country"], in: app).tap()
         let search = app.searchFields.firstMatch
@@ -209,7 +209,7 @@ final class ProfileUITests: XCTestCase {
         let app = unlockedApp()
         app.launch()
         createIdentity(app)
-        connectLocalNode(app)
+        guard connectLocalNode(app) else { return }
         openProfile(app)
         let height = app.textFields["profile-height"]
         reveal(height, in: app).tap()
@@ -295,7 +295,7 @@ final class ProfileUITests: XCTestCase {
         app.launchArguments += ["--ui-test-pick-photo"]
         app.launch()
         createIdentity(app)
-        connectLocalNode(app)
+        guard connectLocalNode(app) else { return }
         openProfile(app)
         let add = app.buttons["profile-photo-add"]
         for index in 0..<2 {
@@ -339,7 +339,7 @@ extension ProfileUITests {
         app.launchArguments += ["--ui-test-fail-withdraw", "-AppleLanguages", "(en)"]
         app.launch()
         createIdentity(app)
-        connectLocalNode(app)
+        guard connectLocalNode(app) else { return }
         openProfile(app)
         guard saveDraftBeforePublication(app) else { return }
         publish(app)
@@ -400,38 +400,6 @@ extension ProfileUITests {
             XCTWaiter().wait(for: [enabled], timeout: 30), .completed, element.debugDescription)
     }
 
-    func connectLocalNode(_ app: XCUIApplication) {
-        openNetwork(app)
-        XCTAssertEqual(
-            XCTWaiter.wait(
-                for: [
-                    XCTNSPredicateExpectation(
-                        predicate: NSPredicate(format: "enabled == true"),
-                        object: app.buttons["network-save"]
-                    )
-                ], timeout: 10), .completed)
-        let rows = app.textViews["network-bootstrap"]
-        rows.tap()
-        typeSlowly("127.0.0.1:33445", into: rows)
-        reveal(app.buttons["network-check"], in: app).tap()
-        // Reveal Continue only after the check answers: its rows move Continue while they appear,
-        // and a hit test of a moving button fails the test. A slow simulator takes about 20 s.
-        let status = reveal(app.staticTexts["network-check-status"], in: app, readOnly: true)
-        XCTAssertEqual(
-            XCTWaiter.wait(
-                for: [
-                    XCTNSPredicateExpectation(
-                        predicate: NSPredicate(
-                            format: "label CONTAINS %@", "compatible node answered"),
-                        object: status
-                    )
-                ], timeout: 30), .completed)
-        let next = app.buttons["network-continue"]
-        reveal(next, in: app, fullyVisible: true, readOnly: true)
-        guard tapVisibleControl(next, in: app) else { return }
-        waitGone(next, in: app)
-    }
-
     func openProfile(_ app: XCUIApplication) {
         // Relaunch starts with identity/network loading; either the editor or its start link can win.
         let field = app.descendants(matching: .any)["profile-field-gender"]
@@ -457,14 +425,6 @@ extension ProfileUITests {
         let create = app.buttons["identity-create"]
         guard ready(create, timeout: 30, stableFrame: true) else { return }
         create.tap()
-    }
-
-    private func openNetwork(_ app: XCUIApplication) {
-        if app.buttons["network-save"].waitForExistence(timeout: 10) { return }
-        let link = app.buttons["network-edit"]
-        XCTAssertTrue(link.waitForExistence(timeout: 10), app.debugDescription)
-        link.tap()
-        XCTAssertTrue(app.buttons["network-save"].waitForExistence(timeout: 10))
     }
 }
 

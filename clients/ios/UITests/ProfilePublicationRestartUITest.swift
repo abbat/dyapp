@@ -7,7 +7,7 @@ extension ProfileUITests {
         app.launchArguments = base + ["--ui-test-hold-profile-proof"]
         app.launch()
         createIdentity(app)
-        connectLocalNode(app)
+        guard connectLocalNode(app) else { return }
         openProfile(app)
         guard saveDraftBeforePublication(app) else { return }
         publish(app)

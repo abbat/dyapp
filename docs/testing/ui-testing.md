@@ -592,7 +592,10 @@ outcome in both languages.
 The iOS Search artifact requires the initial form, sampled results and the
 country filter offered after sampling, in EN/RU at observed Accessibility Medium.
 The iOS Profile artifact also requires the withdrawal refusal with the visible
-Retry control, in both languages at observed Accessibility Medium.
+Retry control, in both languages at observed Accessibility Medium. Profile setup
+checks the entered loopback address, waits for the connection check to leave its
+ready state, and uses separate deadlines for the compatible response, keyboard
+dismissal and activation before continuing to the profile.
 
 Received-message prototype actions use the existing spacing token separately from compact message
 metadata. Empty received-menu holders are hidden; the normal/enlarged layout validator checks the

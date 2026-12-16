@@ -16,7 +16,7 @@ import XCTest
             app.launchArguments = base + ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
             app.launch()
             createIdentity(app)
-            connectLocalNode(app)
+            guard connectLocalNode(app) else { return }
             app.terminate()
             app.launchArguments =
                 base + [
