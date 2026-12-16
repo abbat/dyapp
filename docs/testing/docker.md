@@ -108,6 +108,9 @@ the same `tests/scripts/rust-check.sh` and `tests/scripts/linux-test.sh` directl
 `make prepare` once to build the images (it needs network access and is the only target that
 pulls anything). Pinned setup downloads preserve curl failures and print the failed public URL
 with its exit code; retain that line when investigating provider errors such as HTTP 429.
+In a linked worktree, Linux lint and smoke read the shared Git metadata through a read-only mount.
+The launcher prepares the nested Tauri mount point before starting the container and writes
+generated schemas to `build/linux-tauri-gen`.
 
 | Goal | Command | Runs |
 |------|---------|------|

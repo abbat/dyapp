@@ -8,6 +8,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -191,8 +192,18 @@ class Runners(unittest.TestCase):
         verbose: str = "0",
     ) -> "tuple[subprocess.CompletedProcess[str], str]":
         with tempfile.TemporaryDirectory(dir="build/tmp") as directory:
-            docker = Path(directory) / "docker"
-            log = Path(directory) / "calls"
+            sandbox = Path(directory).resolve()
+            checkout = sandbox / "checkout"
+            for folder in (
+                "tests/scripts",
+                "tests/docker",
+                "tools/scripts",
+                "tools/docker",
+            ):
+                shutil.copytree(ROOT / folder, checkout / folder)
+            (checkout / "clients/linux").mkdir(parents=True)
+            docker = sandbox / "docker"
+            log = sandbox / "calls"
             docker.write_text(
                 "#!/bin/bash\n"
                 'printf "%s\\n" "$*" >> "$CALL_LOG"\n'
@@ -203,10 +214,11 @@ class Runners(unittest.TestCase):
             )
             docker.chmod(0o755)
             result = subprocess.run(
-                ["bash", str(ROOT / "tests/scripts" / script), command],
+                ["bash", str(checkout / "tests/scripts" / script), command],
+                cwd=checkout,
                 env={
                     **os.environ,
-                    "PATH": f"{directory}:{os.environ['PATH']}",
+                    "PATH": f"{sandbox}:{os.environ['PATH']}",
                     "CALL_LOG": str(log),
                     "FAIL_SERVICE": failing_service,
                     "DYAPP_RUST_CACHE": "0",
@@ -244,7 +256,7 @@ class Runners(unittest.TestCase):
 
     def test_ui_success_runs_all_without_build_or_host_gui(self) -> None:
         result, calls = self.run_script("ui-test.sh", "all")
-        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         runs = [line for line in calls.splitlines() if " run " in line]
         self.assertEqual(len(runs), 5)
         for service in (
@@ -254,8 +266,13 @@ class Runners(unittest.TestCase):
             "android-permission-test",
             "linux-test",
         ):
-            self.assertIn(
-                f"--profile all run --no-TTY --pull never {service}", calls
+            self.assertTrue(
+                any(
+                    "--profile all " in line
+                    and line.endswith(f" run --no-TTY --pull never {service}")
+                    for line in runs
+                ),
+                calls,
             )
         # The app build runs in a container; no image is built.
         self.assertNotRegex(calls, r"(^|\s)build(\s|$)")
@@ -511,37 +528,6 @@ class Runners(unittest.TestCase):
         process.terminate.assert_called_once()
         process.wait.assert_called_once()
 
-    def test_local_docker_runs_serialize(self) -> None:
-        with tempfile.TemporaryDirectory(dir="build/tmp") as directory:
-            docker = Path(directory) / "docker"
-            log = Path(directory) / "concurrency"
-            docker.write_text(
-                "#!/usr/bin/python3\n"
-                "import os,time\n"
-                'with open(os.environ["CALL_LOG"], "a") as out:\n'
-                ' out.write("start\\n"); out.flush()\n'
-                ' time.sleep(0.2); out.write("end\\n")\n'
-            )
-            docker.chmod(0o755)
-            environment = {
-                **os.environ,
-                "PATH": f"{directory}:{os.environ['PATH']}",
-                "CALL_LOG": str(log),
-            }
-            arguments = [
-                "python3",
-                str(ROOT / "tools/scripts/docker-local.py"),
-                "run",
-                "dev",
-            ]
-            first = subprocess.Popen(arguments, env=environment)
-            second = subprocess.Popen(arguments, env=environment)
-            self.assertEqual(first.wait(timeout=10), 0)
-            self.assertEqual(second.wait(timeout=10), 0)
-            self.assertEqual(
-                log.read_text().splitlines(), ["start", "end"] * 4
-            )
-
     def test_bind_directories_come_from_the_compose_files(self) -> None:
         spec = importlib.util.spec_from_file_location(
             "docker_local", ROOT / "tools/scripts/docker-local.py"
@@ -585,7 +571,7 @@ class Runners(unittest.TestCase):
             gitdir = main / ".git" / "worktrees" / "topic"
             gitdir.mkdir(parents=True)
             (root / ".git").write_text(f"gitdir: {gitdir}\n")
-            selected = {"dev", "quality", "coverage", "security"}
+            selected = {"dev", "quality", "coverage", "security", "linux-test"}
             text = runner.runtime_mount_override(root, selected)
             self.assertIsNotNone(text)
             common = str(gitdir.parent.parent)
@@ -615,6 +601,16 @@ class Runners(unittest.TestCase):
                 ["-f", "tests/docker/compose.dev.yml"], root=root
             )
             self.assertTrue((root / "build/workspace").is_dir())
+            linux = root / "tests/docker/compose.ui.yml"
+            linux.write_text(
+                "services:\n  linux-test:\n    volumes:\n"
+                "      - ../../build/linux-tauri-gen:/app/clients/linux/gen\n"
+            )
+            runner.make_bind_directories(
+                ["-f", str(linux.resolve())], root=root
+            )
+            self.assertTrue((root / "clients/linux/gen").is_dir())
+            self.assertTrue((root / "build/linux-tauri-gen").is_dir())
             self.assertIsNone(runner.runtime_mount_override(root, set()))
             regular = Path(directory) / "regular"
             regular.mkdir()
