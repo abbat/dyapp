@@ -191,7 +191,7 @@ class PullRequestGuardTests(unittest.TestCase):
         }
         self.assertTrue(self.check(files)[0])
         for path in (
-            f"{tests}/photos.js",
+            f"{tests}/identity.js",
             "clients/desktop/ui/media-cache.js",
         ):
             with self.subTest(path=path):
@@ -208,6 +208,19 @@ class PullRequestGuardTests(unittest.TestCase):
         )
         self.assertFalse(ok)
         self.assertIn("separate pull request", text)
+
+    def test_desktop_profile_runner_keeps_its_test_paths(self) -> None:
+        tests = "clients/desktop/ui-tests"
+        files = {
+            f"{tests}/main.js": "// dispatch\n",
+            f"{tests}/criteria-modal.js": "// criteria smoke\n",
+            f"{tests}/foundation.js": "// fixture state\n",
+            f"{tests}/photos.js": "// photo smoke\n",
+        }
+        self.assertTrue(self.check(files)[0])
+        self.assertFalse(
+            self.check(files | {"clients/desktop/ui/profile-photos.js": ""})[0]
+        )
 
     def test_infra_with_code_fails(self) -> None:
         ok, text = self.check(
