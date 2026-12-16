@@ -57,11 +57,24 @@ class FinalChecks(unittest.TestCase):
         spec.loader.exec_module(planner)
         ios = b"clients/ios/DYApp/Settings.swift"
         android = b"clients/android/app/src/main/Settings.kt"
+        desktop = b"clients/desktop/ui-tests/photos.js"
         cases = [
             ([], "full"),
             ([ios], "ios"),
             ([android], "android"),
             ([ios, android], "mobile"),
+            ([desktop, b"docs/testing/ui-testing.md"], "linux+macos+windows"),
+            ([b"tests/scripts/desktop-smoke.py"], "linux+macos+windows"),
+            (
+                [b"tests/scripts/desktop-smoke-native.py"],
+                "linux+macos+windows",
+            ),
+            ([b"tools/scripts/desktop_contracts.py"], "linux+macos+windows"),
+            ([desktop, b"tests/scripts/other-smoke.py"], "full"),
+            ([desktop, ios], "ios+linux+macos+windows"),
+            ([desktop, android], "android+linux+macos+windows"),
+            ([desktop, ios, android], "android+ios+linux+macos+windows"),
+            ([desktop, b"clients/desktop/ui-tests-old/photos.js"], "full"),
             ([b"docs/development/pr-review.md"], "docs"),
             ([b"README.md"], "docs"),
             ([b"docs/security/controls.csv"], "full"),
@@ -225,7 +238,16 @@ class FinalChecks(unittest.TestCase):
             name: {"result": "success" if name == "plan" else "skipped"}
             for name in good
         }
+        desktop = lightweight | dict.fromkeys(
+            ("core", "linux", "apple-macos", "windows"), {"result": "success"}
+        )
         cases = [
+            ("linux+macos+windows", desktop, 0),
+            (
+                "linux+macos+windows",
+                desktop | {"apple-macos": {"result": "skipped"}},
+                1,
+            ),
             ("docs", lightweight, 0),
             ("guard", lightweight, 0),
             ("guard", dict(lightweight, plan={"result": "cancelled"}), 1),

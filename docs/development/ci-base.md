@@ -239,9 +239,10 @@ Desktop translation references. A diff confined to those documents and the PR gu
 also runs the guard regressions there. The separate trusted-base PR guard checks PR policy.
 
 For iOS Swift, Android app Kotlin or Java, and the exact platform scripts listed in
-`tools/scripts/ci-pr-scope.py`, CI runs the affected native job groups. Mixed platform
-diffs run the union. These PRs also run core checks, which cover Markdown and guard
-regressions. Shared or unclassified paths, empty diffs, and non-PR runs use full CI.
+`tools/scripts/ci-pr-scope.py`, CI runs the affected native job groups. Changes under
+`clients/desktop/ui-tests/` and the listed shared desktop smoke runner files select Linux,
+macOS and Windows. Mixed platform diffs run the union. These PRs also run core checks, which cover Markdown and guard regressions.
+Shared or unclassified paths, empty diffs, and non-PR runs use full CI.
 
 The `required` check verifies the planner and its selected lightweight checks succeeded and
 each job group has the expected result. A selected group must succeed. An unselected group

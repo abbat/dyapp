@@ -13,6 +13,9 @@ TOOL_SCOPES = {
     b"tools/scripts/build-apple-core.sh": "ios",
     b"tests/scripts/apple-test-in-ci.sh": "ios",
     b"tests/scripts/linux-test.sh": "linux",
+    b"tests/scripts/desktop-smoke.py": "desktop",
+    b"tests/scripts/desktop-smoke-native.py": "desktop",
+    b"tools/scripts/desktop_contracts.py": "desktop",
     b"tools/scripts/build-macos-client.py": "macos",
     b"tests/scripts/check-windows-icon.py": "windows",
 }
@@ -23,6 +26,8 @@ def path_scope(path: bytes) -> str:
         path.startswith(b"docs/") and path.endswith(b".md")
     ):
         return "docs"
+    if path.startswith(b"clients/desktop/ui-tests/"):
+        return "desktop"
     if path.startswith(b"clients/ios/") and path.endswith(b".swift"):
         return "ios"
     if path.startswith(b"clients/android/app/src/") and path.endswith(
@@ -36,7 +41,9 @@ def scope(paths: list[bytes]) -> str:
     affected = {path_scope(path) for path in paths}
     if not affected or "full" in affected:
         return "full"
-    platforms = affected - {"docs", "guard"}
+    platforms = affected - {"docs", "guard", "desktop"}
+    if "desktop" in affected:
+        platforms.update(("linux", "macos", "windows"))
     if platforms == {"ios", "android"}:
         return "mobile"
     if platforms:

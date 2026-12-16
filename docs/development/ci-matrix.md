@@ -9,8 +9,10 @@
 
 `ci.yml` (name **ci**) runs on pushes to `main`, every tag push, every `pull_request` and
 `workflow_dispatch`. An open PR uses its PR run rather than a duplicate branch-push matrix.
-Other branch heads need a PR or manual dispatch. All admitted events run the same full jobs;
-check names remain `ci / <job>`, e.g. `ci / native - ios`, `ci / core / quality`.
+Other branch heads need a PR or manual dispatch. Pull requests select jobs from the
+[complete diff](ci-base.md#pull-request-job-selection). Desktop smoke-only changes with Markdown
+run core and native Linux, macOS and Windows. Other events run the full matrix.
+Check names remain `ci / <job>`, e.g. `ci / native - ios`, `ci / core / quality`.
 The iOS build job compiles the device app and packages signed simulator tests and the
 loopback node once. Seven required simulator jobs run the main, unit, chats, settings, profile,
 conversations and search selections with `test-without-building`. The Chats job exports profile
