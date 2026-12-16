@@ -682,6 +682,9 @@ impl BootstrapStore {
 }
 
 #[cfg(test)]
+mod released_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use dyapp_identity::Identity;
