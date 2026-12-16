@@ -1,4 +1,4 @@
-"""Exercise unsigned-package export gates without Gradle or an SDK install."""
+"""Exercise Android release package gates without Gradle or an SDK install."""
 
 import json
 import os
@@ -146,6 +146,113 @@ class AndroidReleaseRunner(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse(self.receipt.exists())
         self.require_no_export()
+
+
+class AndroidSignedInstall(unittest.TestCase):
+    resources = (
+        "mipmap/ic_launcher",
+        "drawable/ic_launcher_background",
+        "drawable/ic_launcher_foreground",
+        "drawable/ic_launcher_monochrome",
+    )
+
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory(dir=ROOT / "build")
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.calls = self.root / "adb-arguments"
+        self.table = self.root / "resources"
+        self.command("bin/apkanalyzer", "echo 'com.dyapp 2 0.0.2'\n")
+        self.command(
+            "sdk/build-tools/36.0.0/aapt2",
+            '[[ "$*" == "dump resources candidate.apk" ]]\n'
+            'cat "$RESOURCE_TABLE"\n',
+        )
+        self.command(
+            "bin/adb",
+            'printf "%s\\n" "$*" >>"$ADB_CALLS"\n'
+            '[[ "$1" == -s && "$2" == fixture-device ]]\n'
+            "shift 2\n"
+            'case "$*" in\n'
+            '    "shell pm list packages com.dyapp" | '
+            '"install --no-streaming candidate.apk") ;;\n'
+            '    "shell dumpsys package com.dyapp")\n'
+            '        printf "%s\\n" "versionCode=2" "versionName=0.0.2" ;;\n'
+            '    "shell am start -W -n com.dyapp/com.dyapp.MainActivity")\n'
+            '        printf "%s\\n" "Status: ok" '
+            '"Activity: com.dyapp/.MainActivity" ;;\n'
+            "    *) exit 2 ;;\n"
+            "esac\n",
+        )
+
+    def command(self, relative: str, script: str) -> None:
+        path = self.root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("#!/usr/bin/env bash\nset -euo pipefail\n" + script)
+        path.chmod(0o755)
+
+    def verify_install(
+        self, missing: str | None = None
+    ) -> subprocess.CompletedProcess[str]:
+        rows = []
+        for index, resource in enumerate(self.resources):
+            name = resource if resource != missing else f"{resource}_other"
+            prefix = "com.dyapp:" if index % 2 == 0 else ""
+            rows.append(f"    resource 0x7f0100{index:02x} {prefix}{name}\n")
+        self.table.write_text("".join(rows))
+        return subprocess.run(
+            [
+                "bash",
+                str(ROOT / "tests/scripts/android-signed-install.sh"),
+                "candidate.apk",
+                "0.0.2",
+            ],
+            cwd=self.root,
+            env={
+                **os.environ,
+                "PATH": f"{self.root / 'bin'}{os.pathsep}{os.environ['PATH']}",
+                "ANDROID_SDK_ROOT": str(self.root / "sdk"),
+                "ANDROID_SERIAL": "fixture-device",
+                "RESOURCE_TABLE": str(self.table),
+                "ADB_CALLS": str(self.calls),
+            },
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=30,
+        )
+
+    def test_missing_resource_prevents_device_commands(self) -> None:
+        for missing in self.resources:
+            with self.subTest(missing=missing):
+                result = self.verify_install(missing)
+                self.assertEqual(
+                    result.returncode, 1, result.stdout + result.stderr
+                )
+                self.assertIn(
+                    f"missing launcher resource {missing}\n", result.stderr
+                )
+                self.assertFalse(self.calls.exists())
+
+    def test_complete_launcher_resources_allow_install_and_launch(
+        self,
+    ) -> None:
+        result = self.verify_install()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(
+            self.calls.read_text().splitlines(),
+            [
+                "-s fixture-device shell pm list packages com.dyapp",
+                "-s fixture-device install --no-streaming candidate.apk",
+                "-s fixture-device shell dumpsys package com.dyapp",
+                " ".join(
+                    (
+                        "-s fixture-device shell am start -W -n",
+                        "com.dyapp/com.dyapp.MainActivity",
+                    )
+                ),
+            ],
+        )
 
 
 if __name__ == "__main__":
