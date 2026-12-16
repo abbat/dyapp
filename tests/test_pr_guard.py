@@ -120,12 +120,25 @@ class PullRequestGuardTests(unittest.TestCase):
             "tests/test_macos_bundle.py": "# macOS builder regression\n",
             "tests/test_test_runners.py": "# Docker launcher regression\n",
             "tests/test_release_checklist.py": "# regression\n",
+            "tools/scripts/ci-setup.sh": "# CI setup\n",
+            "tests/test_ci_setup.py": "# CI setup regression\n",
+            "tools/scripts/check-hardening.py": "# hardening runner\n",
+            "tests/test_android_hardening.py": "# hardening regression\n",
         }
         self.assertTrue(self.check(files)[0])
         dependency_change = {"Cargo.toml": "[workspace]\n"}
         application_change = {"rust/example.rs": "fn main() {}\n"}
         self.assertFalse(self.check(files | dependency_change)[0])
         self.assertFalse(self.check(files | application_change)[0])
+
+    def test_desktop_keyring_runner_keeps_its_regression(self) -> None:
+        files = {
+            "tests/scripts/desktop-smoke-native.py": "# runner\n",
+            "tests/test_desktop_keyring_readiness.py": "# keyring test\n",
+        }
+        self.assertTrue(self.check(files)[0])
+        neighbor = {"tests/test_desktop_keyring_other.py": "# unrelated\n"}
+        self.assertFalse(self.check(files | neighbor)[0])
 
     def test_ci_summary_is_infrastructure(self) -> None:
         files = {
@@ -158,6 +171,8 @@ class PullRequestGuardTests(unittest.TestCase):
             "tests/scripts/apple-test-in-ci.py": "# runner\n",
             f"{ui_tests}/LocalCollectionUITests.swift": "// network fixture\n",
             f"{ui_tests}/SearchUITests.swift": "// search test\n",
+            f"{ui_tests}/Reveal.swift": "// control readiness\n",
+            f"{ui_tests}/RevealViewport.swift": "// control geometry\n",
         }
         self.assertTrue(self.check(files)[0])
         for path in (
