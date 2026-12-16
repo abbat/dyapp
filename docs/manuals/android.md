@@ -1,11 +1,11 @@
 # Android client
 
-After an interruption, opening the app resumes proof or publication for the selected identity when the
+After an interruption, opening the app resumes proof or publication for the selected ID when the
 saved confirmation still applies. The profile editor offers **Cancel pending publication** while
 the request can still be cancelled, before dispatch starts. After recovery succeeds, the editor
 shows the accepted version and signed public fields without replacing ongoing edits.
 
-In Settings → About, Diagnostics shows received and sent payload bytes for the active identity and
+In Settings → About, Diagnostics shows received and sent payload bytes for the active ID and
 the message-store size. Refresh rereads the measurements.
 
 Startup waits for the saved app-lock choice behind a protected loading screen. An unreadable
@@ -17,12 +17,12 @@ pending setup admission; OFF settings likewise serialize PIN and biometric chang
 show feedback and reread the saved mode rather than assuming an unprotected state. Protected
 replacement remains a separate freshly OS-authorized path tied to the current settings route.
 
-On first run, **Receive my existing profile** explicitly creates this phone’s initial identity,
+On first run, **Receive my existing profile** explicitly creates this phone’s initial ID,
 then opens network setup. Check and activate the same network as the other device; this step cannot
-be skipped for receiving. Cancel keeps the created identity and any saved network draft.
+be skipped for receiving. Cancel keeps the created ID and any saved network draft.
 After network activation the receiving screen waits for **Create link code**. Restoring the page
-does not create another identity or code. After successful linking, the core removes only an unused
-wizard identity; other saved identities stay.
+does not create another ID or code. After successful linking, the core removes only an unused
+wizard ID; other saved IDs stay.
 
 **Settings → Account → Receive a profile** starts a code only after **Create link code**.
 Configure the network first and approve the code on the device that already has the profile.
@@ -46,7 +46,7 @@ authorization for uncertain enrollments are deferred beyond v0.0.1.
 
 On the phone that already holds the profile, open **Settings → Account → Devices → Link a new
 device…** and paste the receiving device’s complete code. **Continue** only prepares confirmation;
-it sends no private data. Check the displayed original identity and recipient code, read the
+it sends no private data. Check the displayed original ID and recipient code, read the
 full-control warning, and approve only a device you hold and a link you started yourself.
 **Give full control** explicitly sends encrypted profile data. While sending, Cancel and Back are
 disabled. **Sent** confirms sending; the new device must still finish receiving and setup.
@@ -56,10 +56,10 @@ New operation feedback scrolls into view without moving focus from the safe dism
 long codes and the full warning remain available in the same scrollable body.
 Leaving the screen or switching profiles cannot redirect an admitted operation to another profile.
 
-**Settings → Account → Identities** and **Settings → Privacy → Blocked / Passed** lists have
+**Settings → Account → IDs on this device** and **Settings → Privacy → Blocked / Passed** lists have
 local search, entry counts, page navigation and **Refresh list**. Search checks complete local
-identifiers and identity Peer IDs without downloading profiles. A page
-contains at most 32 entries. Changing identity or reopening the list clears its search/navigation.
+identifiers and Peer IDs without downloading profiles. A page
+contains at most 32 entries. Changing ID or reopening the list clears its search/navigation.
 Failed refreshes retain the last known list; unblock, revocation retry and undo-pass keep their
 existing meanings.
 
@@ -74,23 +74,23 @@ continues the current search when a node has more pages, keeping verified profil
 Tap **Search** to apply changed filters to a new query.
 
 If a local list cannot display a page, go back and reopen the list.
-If the identity list in Settings cannot be read, tap **Refresh list**. If the identity switcher
+If the ID list in Settings cannot be read, tap **Refresh list**. If the ID switcher
 cannot read its list, close and reopen the switcher.
-If the app cannot complete the checks before removing an identity, nothing is removed. Close the
-dialog and try again. Removing a published identity first tries to withdraw its profile. If withdrawal cannot be
+If the app cannot complete the checks before removing an ID, nothing is removed. Close the
+dialog and try again. When removing an ID with a published profile, the app first tries to withdraw the profile. If withdrawal cannot be
 confirmed, you can retry, cancel or explicitly remove it anyway. Local removal does not guarantee
 immediate disappearance from search or a fixed expiry date: nodes expire records under their
 retention policy and another device can keep the profile published.
 
-If an identity change completes but its persistence cannot be confirmed, **Result** explains
+If an ID change completes but its persistence cannot be confirmed, **Result** explains
 that result. **Continue** keeps the current route and does not repeat the operation. After restarting,
-check which identity is selected.
+check which ID is selected.
 
 Who can see what about you: [Your privacy in dyapp](privacy.md).
 
 **Settings → Privacy** saves profile-view, read-receipt and typing choices independently.
 Unknown or pending values cannot be changed; after an unconfirmed result, **Read setting again**
-rereads storage before allowing another change. Switching identity retires the old controls.
+rereads storage before allowing another change. Switching ID retires the old controls.
 Profile views are off by default. When enabled, showing another person's actual profile page
 attempts one encrypted view per peer per UTC day. Lists, profile/photo refreshes and saving a setting
 do not send views. Leaving the page retires unadmitted work; a committed signal may still deliver
@@ -102,12 +102,12 @@ keeps the last known list and offers another read.
 Typing is deferred until a direct client path exists; its saved preference does not send typing
 through mailboxes.
 
-A chat's **Name this contact** sets a private contact name for this identity. The name is shared
+A chat's **Name this contact** sets a private contact name for this ID. The name is shared
 with your linked devices when they synchronize, and is not shown to the contact. An empty name
 removes it; Cancel changes nothing.
 
 Other people's profile pages offer **Save privately** and **Remove from saved**. The mark is stored
-for the active identity and shared only with its own devices; it sends no like or notification to
+for the active ID and shared only with its own devices; it sends no like or notification to
 the profile owner. While loading or saving, the action waits for native completion. A read failure
 offers Retry before any change. Your own profile has no save action.
 
@@ -115,14 +115,14 @@ In **Search**, **Show saved profiles** opens the private list using local IDs an
 Opening a row then fetches that profile through the ordinary profile page, with its loading and
 retry states. **Remove from saved** removes only the private mark and works without fetching the
 profile. **Refresh saved profiles** rereads the local list; a failure is shown instead of an empty
-list. Pending removal disables row actions, and identity replacement discards the old presentation.
+list. Pending removal disables row actions, and ID replacement discards the old presentation.
 
 Chat rows and the open chat heading show **Active recently** only for matches with a fresh
 received presence signal according to the common core. Refresh removes expired marks; a failed
 read hides them. There is no exact last-seen time. The unlocked app announces recent activity to
-allowed matches when resumed or an identity opens, subject to the core hourly limit. Mail refresh
+allowed matches when resumed or an ID opens, subject to the core hourly limit. Mail refresh
 never announces activity. **Settings → Privacy → Show recent activity to** selects **Matches**
-or **Nobody** for this identity on this device. Nobody stops new signals; already sent marks may
+or **Nobody** for this ID on this device. Nobody stops new signals; already sent marks may
 remain for up to two hours. Received activity remains visible. Enabling takes effect on the next
 foreground opening. Failed settings reads or saves require retry before another change.
 
@@ -150,7 +150,7 @@ Long-press your own sticker, choose **Delete** and confirm. It disappears here a
 app to delete its copy; copies saved elsewhere may remain. Saved packs stay. Cancel before
 confirmation changes nothing; closing an already started deletion cannot recall it.
 
-Chat photo messages appear in core history order. Incoming previews from people without an open conversation stay blurred until **Show preview**; showing a preview does not download the original. **Download photo** explicitly fetches the original, including on metered networks. Accepted chats also apply the core automatic-download policy and reevaluate it after network changes. Missing originals show an unavailable message; other failures keep retry available. The last-day retention hint is an estimate; a sealed local copy may remain available. In an open chat, **Attach photo…** uses the system picker. The app prepares a bare JPEG and shows its preview for confirmation. Cancel sends nothing; upload refusal retains the prepared photo for retry, while a saved queued send clears it to avoid duplicate delivery. Settings → Photos offers three immediate download choices for accepted contacts: unmetered networks, any network, or only after a tap. The common core still requires explicit requests for strangers. Unknown settings remain disabled until a successful read/retry; pending saves reject repeated changes and identity replacement cancels the old presentation. Photos also offers original retention, an exact numeric MiB cache limit, measured byte usage, refresh and cache clear. Turning retention off remembers the saved limit. Changes that may erase originals require confirmation; Cancel changes nothing. History and saved sticker packs remain separate. Invalid input keeps the draft editable; unconfirmed storage results disable changes until refresh succeeds.
+Chat photo messages appear in core history order. Incoming previews from people without an open conversation stay blurred until **Show preview**; showing a preview does not download the original. **Download photo** explicitly fetches the original, including on metered networks. Accepted chats also apply the core automatic-download policy and reevaluate it after network changes. Missing originals show an unavailable message; other failures keep retry available. The last-day retention hint is an estimate; a sealed local copy may remain available. In an open chat, **Attach photo…** uses the system picker. The app prepares a bare JPEG and shows its preview for confirmation. Cancel sends nothing; upload refusal retains the prepared photo for retry, while a saved queued send clears it to avoid duplicate delivery. Settings → Photos offers three immediate download choices for accepted contacts: unmetered networks, any network, or only after a tap. The common core still requires explicit requests for strangers. Unknown settings remain disabled until a successful read/retry; pending saves reject repeated changes and ID replacement cancels the old presentation. Photos also offers original retention, an exact numeric MiB cache limit, measured byte usage, refresh and cache clear. Turning retention off remembers the saved limit. Changes that may erase originals require confirmation; Cancel changes nothing. History and saved sticker packs remain separate. Invalid input keeps the draft editable; unconfirmed storage results disable changes until refresh succeeds.
 
 The Android app requires Android 12 or later. There is no Google developer account or Play Store listing. Users download the release APK directly from [GitHub Releases](https://github.com/abbat/dyapp/releases) and choose whether to install it on their own device. The first app version is still a minimal client; see [platform status](../architecture/overview.md).
 
@@ -165,11 +165,11 @@ the signing key.
 
 Other people's profile pages include a **Private note** editor, even when public profile loading
 fails. It reads and writes only the
-active identity's private storage and own-device sync, including for blocked contacts. Notes do not
+active ID's private storage and own-device sync, including for blocked contacts. Notes do not
 appear in public profiles, search, likes or chat messages. Loading failure keeps editing disabled
 until Retry succeeds; it is not treated as an empty note. Saving waits for native readback. A failed
 save retains the exact draft for retry; **Clear private note** clears the saved text only after a
-successful native operation. Changing identity or profile opening discards that private draft and
+successful native operation. Changing ID or profile opening discards that private draft and
 its old presentation continuations. Text validation remains in the common core.
 
 ## Release hardening
@@ -231,10 +231,10 @@ The signing job needs both secrets. It fails if either is missing, if the keysto
 
 ## Message notices
 
-Settings stores message-notice preferences separately for each identity: off, fixed **New message**,
+Settings stores message-notice preferences separately for each ID: off, fixed **New message**,
 the sender's short ID, or the ID and message text. Turning notices off keeps the content choice.
 The switch and content choices wait for each save to complete before accepting another change.
-A failed save restores the controls and shows an error. Replacing the identity or leaving the card
+A failed save restores the controls and shows an error. Replacing the ID or leaving the card
 cancels its presentation continuation, including any permission request following an old save;
 native persistence and message-content policy remain in the shared core.
 
@@ -246,15 +246,15 @@ access available, but LAN nodes can remain unreachable. A manual network check c
 again; system permission settings remain available after denial. Background jobs never display the
 permission dialog. Android 12–16 do not receive this request. A manual check rechecks the
 permission each time. Closing the network form discards its pending request continuation so a
-later permission result cannot act on another identity.
+later permission result cannot act on another ID.
 
 ## Background mail
 
-The app schedules a network-constrained background mail job for the active ready identity, requesting
+The app schedules a network-constrained background mail job for the active ready ID, requesting
 a 15-minute period. Each run retries due queued messages and receives mail through the shared core.
 A failed pass asks JobScheduler for a backoff retry instead of waiting for the next periodic run.
 This is not an exact delivery interval or a push wake-up service. The app lock protects the interface;
-it does not prevent this background receive. Missing or recovery identities are skipped. The job is
+it does not prevent this background receive. Missing or recovery IDs are skipped. The job is
 configured as persisted; delivery across reboot or app update still requires v0.0.1 verification.
 Doze/App Standby can defer jobs and network access until the platform permits them again; this
 policy's device verification is planned after v0.0.1. Foreground use remains available for catch-up.

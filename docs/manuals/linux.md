@@ -2,11 +2,11 @@
 
 Who can see what about you: [Your privacy in dyapp](privacy.md).
 
-When you reopen an identity, the app continues proof or publication from its saved confirmation.
+When you reopen an ID, the app continues proof or publication from its saved confirmation.
 If the network is unavailable, the app retries during sync.
 Use **Cancel pending publication** in the profile editor while the request can still be cancelled.
 
-The `dyapp` desktop client for Linux is a WebKitGTK window. It opens local identities,
+The `dyapp` desktop client for Linux is a WebKitGTK window. It opens local IDs,
 connects to bootstrap nodes, edits and publishes a public profile and searches published
 profiles and opens chat histories.
 
@@ -32,7 +32,7 @@ run it again on the active network.
 
 ## Save a profile privately
 
-On a loaded profile page, **Save privately** adds it to this identity's saved state;
+On a loaded profile page, **Save privately** adds it to this ID's saved state;
 **Remove from saved** reverses it. This sends no like or notification to its owner.
 Your own devices share the change. If saved status cannot be read, retry that read
 before changing anything. **Search → Saved profiles** lists saved peers from this
@@ -44,11 +44,11 @@ Blocked peers are hidden from this list.
 
 On a loaded profile, **Private note** is separate from the public profile. Enter up
 to 2000 characters; case and line breaks are kept. **Save note** stores the change
-for this identity and shares it only with your own devices when connected. The
+for this ID and shares it only with your own devices when connected. The
 person receives no note, like or notification. **Clear saved note** reverses a saved
 note. Failed writes keep your text for retry; failed reads require **Retry loading
 note** before editing. Save before leaving the profile: unsaved edits are discarded
-on Back or identity change.
+on Back or ID change.
 
 ## Sticker packs
 
@@ -90,21 +90,21 @@ spaces; leave it empty for no interest filter.
 
 ## First launch
 
-With no identity yet, the window explains what an identity is and offers the key storage: system
+With no ID yet, the window explains what an ID is and offers the key storage: system
 credential storage, preselected and recommended when the session has it (otherwise the reason is
 shown and the app-data file is preselected), or an app-data file, which keeps the key unencrypted. The app cannot back up the key for
-you. Nothing is created until **Create identity**. Restoring an existing identity is planned.
+you. Nothing is created until **Create ID**. Restoring an existing ID is planned.
 
 Step 2 shows the new full Peer ID with **Copy** and the Network form: check the bootstrap
 addresses you were given and press **Check and connect**, or **Skip for now** and connect later in
 **Settings → Network**.
 
-If the active identity cannot be opened, the window says why in plain words. **Details**, collapsed,
-holds the state code and the identity's folder and storage for a bug report, with **Copy**; below are
-**Remove this identity…** (where removal is safe), **Switch or add an identity** and **Retry**.
+If the active ID cannot be opened, the window says why in plain words. **Details**, collapsed,
+holds the state code and the ID's folder and storage for a bug report, with **Copy**; below are
+**Remove this ID…** (where removal is safe), **Switch or add an ID** and **Retry**.
 
-A chat's **Name this contact** sets a private name for the active identity. It is shared with
-that identity's linked devices when they synchronize, and is not shown to the contact. Leaving
+A chat's **Name this contact** sets a private name for the active ID. It is shared with
+that ID's linked devices when they synchronize, and is not shown to the contact. Leaving
 the name empty removes it; Cancel changes nothing.
 
 ## Window layout
@@ -131,7 +131,7 @@ window comes back.
 
 Settings opens a category menu. Appearance contains theme, language and tray options;
 Privacy links to separate Blocked and Passed lists. Notifications and Photos have their
-own preferences. Account contains identities and devices; Storage and node controls
+own preferences. Account contains IDs and devices; Storage and node controls
 remain together. Back returns to the parent menu and restores keyboard focus. Changes
 to switch controls apply immediately; node limits still use the explicit Save button.
 Photos shows a numeric cache budget (1–10240 MiB), measured usage and **Clear cache…**.
@@ -142,20 +142,20 @@ Collection links show totals. Their separate screens search local names and IDs
 (device keys for Devices), display up to 32 rows, and offer Previous/Next and Refresh.
 List errors appear on that screen; Refresh retries the read.
 
-**Settings → Account → Identities** lists local identities with their key storage kind and marks
-the active one. If the list cannot be read, use **Refresh list** before removing an identity.
+**Settings → Account → IDs on this device** lists local IDs with their key storage kind and marks
+the active one. If the list cannot be read, use **Refresh list** before removing an ID.
 The list and the picker show a short Peer ID like a git hash: "@" and the last 6
-characters, longer when another local identity ends the same way; hover a row for the full ID. **Add a new identity** opens the explicit key-storage choice with its backup
-warning; **Switch or add an identity** opens the existing picker. On both, **Cancel** returns to
-the open identity. These identity actions live only in Settings, and on the recovery screen for a
-key that cannot be opened. **Remove this identity…**, in the active identity's row, shows
+characters, longer when another local ID ends the same way; hover a row for the full ID. **Add a new ID** opens the explicit key-storage choice with its backup
+warning; **Switch or add an ID** opens the existing picker. On both, **Cancel** returns to
+the open ID. These ID actions live only in Settings, and on the recovery screen for a
+key that cannot be opened. **Remove this ID…**, in the active ID's row, shows
 the selected Peer ID and storage mode and explains the loss of local chats, matches and likes.
 It shows a backup warning when applicable and requires a separate checkbox before
 Remove is enabled. Before removing the last local file key, the dialog tells you how to back up
-the identity folder. If publication status cannot be checked, close the dialog and try again.
+the ID folder. If publication status cannot be checked, close the dialog and try again.
 Cancel closes the dialog and leaves Settings open without deleting anything.
 
-**Storage**, in the Node category, shows the identities folder, the open identity's message store
+**Storage**, in the Node category, shows the ID folder, the open ID's message store
 (`client.db`) and its size, the network-help node store against its disk limit with a bar, and
 the free space on that disk. It refreshes every 10 seconds while Settings is open. A size it cannot
 read says "Unavailable" rather than 0; the node store does so until the node first runs.
@@ -175,8 +175,8 @@ In **Settings → Network**, enter the bootstrap nodes you were given, one `host
 public network. **Check and connect** saves the rows and dials each one; every row shows its own
 result. When at least one node of that network answers, these become the active settings at once.
 Otherwise an error, with the rows in its collapsed **Details**, says nothing changed; a failed or
-cancelled check keeps the previous network. The rows and settings belong to the open identity and
-stay in its folder; checking never changes the identity key.
+cancelled check keeps the previous network. The rows and settings belong to the open ID and
+stay in its folder; checking never changes the ID key.
 
 At launch the app dials the active network. The indicator next to the network name in the sidebar
 header is green when connected and gray when offline. An unnamed active network shows **Public
@@ -192,7 +192,7 @@ optional. **Who you are looking for** takes the genders you seek and a partner a
 120, either end may stay empty), all public and optional. **Not looking now** publishes only that
 state: saving with it on clears these choices, and mutual searches leave you out. **Save draft**
 keeps the values for this
-identity across
+ID across
 restarts. **Preview public profile** lists the selected fields and exact birth-date parts,
 shows the possible age range (or **Age unknown**), and warns that others may copy published
 data. A full date has an additional disclosure warning.
@@ -234,12 +234,12 @@ matched profiles already shown.
 
 ## Run a node
 
-While the window is open, the app can run a store and search node for the open identity on its
+While the window is open, the app can run a store and search node for the open ID on its
 active network ([embedded node](../design/desktop-runtime-lifecycle.md#why-the-desktop-node-runs-in-the-app)). It is off by default. When
 on, it uses up to 1 GiB of disk by default (a quarter for profiles, half for mailboxes, a quarter
 for the search index) and 64 connections, and keeps its own node key and stores in the
-identity's folder. Switching identities stops the previous identity's node; removing an
-identity removes its node files too.
+ID's folder. Switching IDs stops the previous ID's node; removing an
+ID removes its node files too.
 
 Turn it on in **Settings → Help the network**: tick the box, set the disk limit in MB (at least 4)
 and the connection limit, then **Save node settings**. The status line shows the node ID while it

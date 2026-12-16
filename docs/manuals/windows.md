@@ -2,31 +2,31 @@
 
 Who can see what about you: [Your privacy in dyapp](privacy.md).
 
-When you reopen an identity, the app continues proof or publication from its saved confirmation.
+When you reopen an ID, the app continues proof or publication from its saved confirmation.
 If the network is unavailable, the app retries during sync.
 Use **Cancel pending publication** in the profile editor while the request can still be cancelled.
 
 The `dyapp` client for Windows is a portable ZIP with one EXE and no installer. This first version
-uses the shared desktop interface for identities, profiles, search and chats.
+uses the shared desktop interface for IDs, profiles, search and chats.
 
-In an open identity, **Settings** lists local identities. If the list cannot be read, use **Refresh
-list** before removing an identity. **Add a new identity** opens the
-key-storage choice, and **Switch or add an identity** opens the identity picker. Creating an
-identity still requires an explicit storage choice and shows the file-key backup warning.
-**Remove this identity** opens the confirmation screen and warns that local chats, matches and likes
-for that identity will be deleted. Before removing the last local file key, it tells you how to back
-up the identity folder. If publication status cannot be checked, close the dialog and try again.
+In an open ID, **Settings** lists local IDs. If the list cannot be read, use **Refresh
+list** before removing an ID. **Add a new ID** opens the
+key-storage choice, and **Switch or add an ID** opens the ID picker. Creating an
+ID still requires an explicit storage choice and shows the file-key backup warning.
+**Remove this ID** opens the confirmation screen and warns that local chats, matches and likes
+for that ID will be deleted. Before removing the last local file key, it tells you how to back
+up the ID folder. If publication status cannot be checked, close the dialog and try again.
 **Cancel** returns to Settings.
-Settings also displays the current identity's bootstrap-address editor and connection status;
+Settings also displays the current ID's bootstrap-address editor and connection status;
 Back returns the same editor to Ready with its edits intact.
 
 ## Optional node
 
 Settings → Node can enable the store/search node while the app is open and set its disk and
 connection limits. It is off by default. The node belongs to this installation: switching,
-adding or removing identities leaves it running. Saving enabled node settings or explicitly
+adding or removing IDs leaves it running. Saving enabled node settings or explicitly
 activating a network applies that network to the node. Relaunch restores its saved configuration;
-Quit stops it. Its `node.json` settings and `node/` data sit outside identity folders.
+Quit stops it. Its `node.json` settings and `node/` data sit outside ID folders.
 
 The shared Privacy interface includes [received profile views](linux.md#received-profile-views),
 with local search/pages and explicit profile opening.
@@ -44,7 +44,7 @@ run it again on the active network.
 
 ## Save a profile privately
 
-On a loaded profile page, **Save privately** adds it to this identity's saved state;
+On a loaded profile page, **Save privately** adds it to this ID's saved state;
 **Remove from saved** reverses it. This sends no like or notification to its owner.
 Your own devices share the change. If saved status cannot be read, retry that read
 before changing anything. **Search → Saved profiles** lists saved peers from this
@@ -56,11 +56,11 @@ Blocked peers are hidden from this list.
 
 On a loaded profile, **Private note** is separate from the public profile. Enter up
 to 2000 characters; case and line breaks are kept. **Save note** stores the change
-for this identity and shares it only with your own devices when connected. The
+for this ID and shares it only with your own devices when connected. The
 person receives no note, like or notification. **Clear saved note** reverses a saved
 note. Failed writes keep your text for retry; failed reads require **Retry loading
 note** before editing. Save before leaving the profile: unsaved edits are discarded
-on Back or identity change.
+on Back or ID change.
 
 ## Sticker packs
 
@@ -145,7 +145,7 @@ anyway", only for a ZIP whose checksum matched and whose build provenance was ve
 While the app runs, also with the window hidden, new messages and likes from people you did not
 mute post one toast unless the window has focus. A new one replaces the last, and a click on it
 shows the window. By default it says only "New message"; Settings can turn it off or add the name,
-or the name and the message, per identity. Windows settings decide whether toasts show and whether
+or the name and the message, per ID. Windows settings decide whether toasts show and whether
 they appear on the lock screen. So that Windows shows toasts from a folder app, each launch writes
 the sender name under `HKCU\Software\Classes\AppUserModelId\com.dyapp`.
 

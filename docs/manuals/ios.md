@@ -3,16 +3,16 @@
 Who can see what about you: [Your privacy in dyapp](privacy.md).
 
 In **Settings → Privacy**, select **Matches** or **Nobody** under **Show recent activity to**.
-The unlocked app can announce when it comes to the foreground or opens a connected identity.
+The unlocked app can announce when it comes to the foreground or opens a connected ID.
 Choosing Nobody stops new signals. Peers can still see an existing mark for up to two hours.
 Received activity stays visible in the chat list and open conversation.
-Settings also stores the typing indicator preference for this identity. Sending typing indicators
+Settings also stores the typing indicator preference for this ID. Sending typing indicators
 requires a direct client connection and is deferred. After an unconfirmed save, read the setting
 again before changing it.
 
-The `DYApp` client for iOS runs on iOS 15 or later. It covers identities, the network connection,
+The `DYApp` client for iOS runs on iOS 15 or later. It covers IDs, the network connection,
 the public profile, search, the Chats lists and the chat screen with message sending.
-On opening an identity with an active network, the app resumes proof or publication when the
+On opening an ID with an active network, the app resumes proof or publication when the
 saved confirmation still applies. The editor shows the accepted version and signed public fields
 while preserving edits. Cancelling proof or cancelling the pending publication discards the saved
 confirmation before dispatch.
@@ -22,9 +22,9 @@ confirmation before dispatch.
 so iOS offers a per-app language choice on that page. Select the language there and reopen DYApp.
 iOS controls the preferred language and its fallback.
 Settings opens six categories: **Appearance**, **Privacy**, **Notifications**, **Photos**,
-**Account** and **About**. In Account, **Identities on this device** and **Devices** show counts
-and open searchable lists. Create, select or remove an identity in its list. If the checks before
-removal fail, the identity stays on the device. Tap **Retry** to check again. Open **Devices**
+**Account** and **About**. In Account, **IDs on this device** and **Devices** show counts
+and open searchable lists. Create, select or remove an ID in its list. If the checks before
+removal fail, the ID stays on the device. Tap **Retry** to check again. Open **Devices**
 to refresh the list or disconnect a device. Tap **Close** in either list to return to Account.
 Network and link setup also open from Account.
 Blocked and passed profiles open from Privacy. Manage sticker packs in the chat picker.
@@ -38,7 +38,7 @@ app process and the current message-store size. **Refresh** updates the measurem
 In **Settings → Photos**, choose when to download originals from accepted contacts. All three
 options are listed on the screen. The checkmark shows the saved setting.
 
-In an active identity's settings, **Media cache** shows the local usage and the saved budget
+In an active ID's settings, **Media cache** shows the local usage and the saved budget
 (1–10,240 MiB). You can change whether originals are kept, adjust the budget, or clear cached
 originals after confirmation. Clearing the cache preserves chat history and saved sticker packs.
 If a change fails, refresh the cache state before making another change.
@@ -46,7 +46,7 @@ If a change fails, refresh the cache state before making another change.
 In **Settings → Privacy → Viewed you**, tap anywhere on a row to open that person's profile.
 
 **Chats** on the Ready screen lists Liked you, message requests and conversations of the current
-identity. Counts come from local data, and the app checks the mailbox once a minute while it runs.
+ID. Counts come from local data, and the app checks the mailbox once a minute while it runs.
 A row opens its chat; **Chats** at the top of the chat goes back. A first message waits for a reply
 before you can write more. Text that could not go out yet stays queued and is not sent twice. The
 **...** button beside your own message edits it, or deletes it for both sides after a confirmation.
@@ -74,12 +74,12 @@ the matches found stay and each node problem is listed. You can try the search a
 incomplete sample returned no verified matches. **Load more results** appends the next
 page to the current search. **Search** starts a new query with the selected filters.
 
-After creating or reopening an identity without an active network, the connection form opens
-automatically. An identity with an active network reaches Ready; **Network connection** opens
+After creating or reopening an ID without an active network, the connection form opens
+automatically. An ID with an active network reaches Ready; **Network connection** opens
 the form again. If the active file cannot be read, the app shows an error with Retry and keeps
-the identity intact. The form accepts bootstrap nodes
+the ID intact. The form accepts bootstrap nodes
 (one address per line) and an optional network name. **Save draft** keeps edits for this
-identity across restarts without changing the active connection.
+ID across restarts without changing the active connection.
 **Check connection** saves the draft and shows an outcome beside each address; it does not
 activate the network until you tap **Continue** after a compatible result. Cancel stops a running
 check; Retry reuses the draft. Continue opens the profile editor after activation succeeds.
@@ -87,7 +87,7 @@ check; Retry reuses the draft. Continue opens the profile editor after activatio
 The public profile draft editor has optional pickers; **Not published** leaves each one
 unset. Name, height, about, who you are looking for (genders and partner age) and the **Not
 looking now** switch are optional too, as are birth year, month and day. **Save draft** checks any
-supplied combination with the shared profile rules and stores it in this identity's `client.db`; an invalid
+supplied combination with the shared profile rules and stores it in this ID's `client.db`; an invalid
 value shows what to fix and leaves the prior draft unchanged. **Preview public profile** reads the saved draft, shows
 only selected public values, the exact birth parts and possible age, and warns that others may
 keep copies after deletion. A full date has an additional warning.
@@ -102,7 +102,7 @@ may already have started. After a publication, **Hide from search** takes the pr
 draft; publishing again shows it. Anyone with your Peer ID can still open it, and fetched copies remain.
 
 Another person's profile has a private save/remove action, independent of Like. It reads and writes
-this identity's favorites through the shared native session and stages synchronization only for its
+this ID's favorites through the shared native session and stages synchronization only for its
 own devices; saving sends no Like or message to that person. An unreadable saved flag offers Retry
 without guessing its value, and a failed change keeps the last confirmed state. Search also offers
 a collapsible saved-profile list. Expanding or refreshing reads local IDs only; a row opens the
@@ -111,7 +111,7 @@ reads remain errors rather than empty collections, and a failed removal keeps th
 The same page provides a clearly private multiline note, separate from public fields and Like.
 Save preserves exact valid text through the common note API; Clear explicitly saves an empty note.
 A failed read disables editing and offers Retry. Failed save/clear keeps the draft for correction or
-retry. Leaving the page or changing identity retires its private draft and old responses; admitted
+retry. Leaving the page or changing ID retires its private draft and old responses; admitted
 native writes still finish. Notes never enter the public profile, search result or peer message.
 Native runtime and rendered acceptance remain required.
 
@@ -119,39 +119,39 @@ The chat list shows a bounded preview of the newest item, including photos and s
 the shared core projection. A text message's menu offers **Forward**. Choose another chat from the list supplied by the
 core. If delivery is queued, the app retains that submission and shows its queued status.
 
-**Account** lists the device's identities, marks the current one, and opens its network form.
+**Account** lists the device's IDs, marks the current one, and opens its network form.
 Once the network is set up, open **Notifications** in Settings. When iOS lets the closed app receive, new
 messages and likes admitted by the common native mail pass post one replacing notice, and a tap opens the app behind its
 lock. iOS decides when that happens, at the earliest every 15 minutes and not while Background App
-Refresh is off, so a notice can come late. The section turns it off for this identity or adds the
+Refresh is off, so a notice can come late. The section turns it off for this ID or adds the
 sender's name and the message, which show only while Show Previews in iOS Settings is not Always, and
 says when iOS blocks notices, with **Allow** to ask or to open iOS Settings. **Privacy** holds
 **Send read receipts** and the **Blocked people** and
 **Passed people** lists: each row undoes the block or the pass, and a blocked row can retry a
-pending token revocation. Identity, device, blocked/passed and saved-profile lists search complete
+pending token revocation. ID, device, blocked/passed and saved-profile lists search complete
 local IDs and cached names, show at most 32 rows per page and offer Refresh. A failed read preserves
 known rows.
 **Updates** shows the check interval, the last check and that updates for this platform are not
 published yet; its controls stay disabled and it sends no request.
-**Create another identity** makes a separate Peer ID only after you tap it. **Switch to this
-identity** reopens an existing key before selecting it; an unreadable identity stays unavailable.
+**Create another ID** makes a separate Peer ID only after you tap it. **Switch to this
+ID** reopens an existing key before selecting it; an unreadable ID stays unavailable.
 A failed Create or Switch shows an error and keeps your current selection. For a selected UUID
-identity, **Remove this identity** shows its Peer ID and whether another local entry holds the same
-key. If this is the last local copy, the confirmation explains the need for a backup. **Keep identity**
+ID, **Remove this ID** shows its Peer ID and whether another local entry holds the same
+key. If this is the last local copy, the confirmation explains the need for a backup. **Keep ID**
 cancels. **Remove permanently** erases that local copy and its chats, matches and likes from this
-device, then returns to setup or the identity picker.
+device, then returns to setup or the ID picker.
 A published profile is withdrawn from search first; if no node takes the withdrawal, Settings shows
-an inline warning with **Retry**, **Keep identity** and **Remove anyway**. Only the last action
+an inline warning with **Retry**, **Keep ID** and **Remove anyway**. Only the last action
 removes the key without a confirmed withdrawal. The profile can remain searchable until nodes
 expire it, and another device can keep it published. The warning stays until you choose an action.
-Legacy identities cannot be removed here. In the picker, select a surviving Peer ID or create
-another identity explicitly; an unreadable or deleting entry cannot be selected.
+Legacy IDs cannot be removed here. In the picker, select a surviving Peer ID or create
+another ID explicitly; an unreadable or deleting entry cannot be selected.
 
 The birth year, month and day fields keep their labels visible after you enter a value.
 The profile editor accepts one public interest per line. The shared core normalizes tags on save.
 Search offers an interest filter when the network supports it.
 
-Identity settings show the originals cache usage and allow you to change retention or its exact
+ID settings show the originals cache usage and allow you to change retention or its exact
 MiB limit. Clearing cached originals requires confirmation and leaves chat history and saved
 sticker packs intact. If the result of a change is uncertain, refresh the cache state before
 making another change.
@@ -175,7 +175,7 @@ Confirm before disconnecting another device. You can start receiving a profile d
 or from **Settings → Account**. Once the network is active, create a link code and show its QR or copy the text to the device that already owns the profile. On that device, enter the code, choose its QR image, or scan it with the camera on a supported iPhone running iOS 16 or later, then confirm full control. Return to the receiving device and refresh the invitation to check for the transfer.
 
 If mailbox access fails on a disconnected device, the app verifies the revocation against the
-published profile before removing that device's local copy of the identity. An unavailable
+published profile before removing that device's local copy of the ID. An unavailable
 network leaves the local copy in place until the app can verify the revocation.
 
 ## Download and verify the IPA
