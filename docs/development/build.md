@@ -33,6 +33,9 @@ its own path and builds there.
 Workspace helper crates, including unpublished test support, inherit `license.workspace = true`.
 `cargo deny` checks license metadata even for crates with `publish = false`.
 
+The dev image downloads both Detekt JARs from the Google Cloud Maven Central mirror and
+checks their pinned SHA-256 digests before use.
+
 ## Cargo lockfiles
 
 - A sudden Apple IPA/ZIP size jump: grep the release-sizes `build.log` artifact for embedded
@@ -97,6 +100,8 @@ workflow uses `make deb-build-prepare` followed by `make deb-build image-build` 
 artifacts. The separate Linux package acceptance workflow prepares the test images with
 `make deb-prepare`, runs `make deb image`, and launches the Linux tarball on Ubuntu.
 The tarball and image node tests wait for a successful Info response before checking status.
+The tarball check runs implicit `dyappd status` outside the unpacked archive directory so
+the bundled example configuration cannot mask the installed system configuration.
 
 ### Why
 

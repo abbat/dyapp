@@ -16,6 +16,8 @@ install -d -o dyappd -g dyappd -m 0750 /var/lib/dyappd
 grep -qx "ExecStart=/usr/local/bin/dyappd --config /etc/dyappd/dyappd.toml" \
     /etc/systemd/system/dyappd.service
 grep -qx "User=dyappd" /etc/systemd/system/dyappd.service
+# Leave the unpacked example config behind before exercising implicit lookup.
+cd /tmp
 # A plain command, so "${node[@]} &" leaves the node itself in $!.
 node=(setpriv --reuid dyappd --regid dyappd --init-groups --no-new-privs
     env RUST_LOG=info DYAPPD_NETWORK_ID_POW_BITS=8
