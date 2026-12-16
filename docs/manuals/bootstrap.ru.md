@@ -261,7 +261,8 @@ done
 `--network host` и link-local DNS-сервером смонтируйте список серверов вне этих диапазонов:
 `--mount type=bind,src=/etc/dyappd/resolv.conf,dst=/etc/resolv.conf,readonly`.
 
-Образ не опубликован в реестре, манифестов Kubernetes пока нет.
+Имя образа GHCR для нужной версии указано в разделе [Где взять dyappd](#где-взять-dyappd).
+Манифестов Kubernetes пока нет.
 
 ### Архив tar (ручная установка)
 
