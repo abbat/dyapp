@@ -226,23 +226,37 @@ def display_diagnostics() -> "str":
     return "\n".join(lines)[:4096]
 
 
-def _keyring_locked() -> bool:
-    """Read CI provider state; a failed probe is not readiness."""
-    locked = subprocess.run(
-        [
-            "busctl",
-            "--user",
-            "get-property",
-            "org.freedesktop.secrets",
-            "/org/freedesktop/secrets/aliases/default",
-            "org.freedesktop.Secret.Collection",
-            "Locked",
-        ],
+def _keyring_bus(*arguments: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["busctl", "--user", *arguments],
         capture_output=True,
         text=True,
         timeout=30,
         check=False,
     )
+
+
+def _keyring_locked() -> bool | None:
+    """Read the collection or confirm that its D-Bus service has no owner."""
+    locked = _keyring_bus(
+        "get-property",
+        "org.freedesktop.secrets",
+        "/org/freedesktop/secrets/aliases/default",
+        "org.freedesktop.Secret.Collection",
+        "Locked",
+    )
+    if locked.returncode != 0:
+        owner = _keyring_bus(
+            "call",
+            "org.freedesktop.DBus",
+            "/org/freedesktop/DBus",
+            "org.freedesktop.DBus",
+            "NameHasOwner",
+            "s",
+            "org.freedesktop.secrets",
+        )
+        if owner.returncode == 0 and owner.stdout.strip() == "b false":
+            return None
     state = locked.stdout.strip()
     if locked.returncode != 0 or state not in ("b true", "b false"):
         detail = locked.stderr.strip()[-2048:]
@@ -253,20 +267,24 @@ def _keyring_locked() -> bool:
 
 
 def unlock_keyring() -> None:
-    """Replace a locked CI provider and require an unlocked readback."""
+    """Restore the private CI provider and require an unlocked readback."""
     if os.environ.get("DYAPP_TEST_SECRET_SERVICE") != "1":
         return
-    if not _keyring_locked():
+    locked = _keyring_locked()
+    if locked is False:
         return
-    print(
-        "Secret Service collection locked; replacing gnome-keyring",
-        file=sys.stderr,
+    action = (
+        "locked; replacing provider"
+        if locked
+        else "has no owner; starting provider"
     )
+    print(f"Secret Service {action}", file=sys.stderr)
+    replace = ["--replace"] if locked else []
     # The daemon it starts keeps any pipe open: no captured output.
     subprocess.run(
         [
             "gnome-keyring-daemon",
-            "--replace",
+            *replace,
             "--unlock",
             "--components=secrets",
         ],
@@ -276,9 +294,21 @@ def unlock_keyring() -> None:
         timeout=30,
         check=True,
     )
-    if _keyring_locked():
+    subprocess.run(
+        [
+            "gdbus",
+            "wait",
+            "--session",
+            "--timeout",
+            "25",
+            "org.freedesktop.secrets",
+        ],
+        timeout=30,
+        check=True,
+    )
+    if _keyring_locked() is not False:
         raise RuntimeError(
-            "Secret Service remains locked after provider replacement"
+            "Secret Service recovery did not yield an unlocked collection"
         )
 
 

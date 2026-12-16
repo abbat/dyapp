@@ -252,6 +252,8 @@ must be explicitly skipped.
 The [reusable core workflow](../../.github/workflows/ci-base.yml) defines the jobs and artifacts.
 [Runner setup](../../tools/scripts/ci-setup.sh) aligns native CI with the local dev image.
 Pinned tool downloads retry transient failures while checksum mismatches fail immediately.
+Native Ubuntu setup uses the runner's signed Ubuntu sources for both package index
+refresh and installation, without consulting the runner's third-party repositories.
 [Dependency update policy](code-quality.md#dependency-age) explains the cooldown.
 
 ### `quality` → **quality**
