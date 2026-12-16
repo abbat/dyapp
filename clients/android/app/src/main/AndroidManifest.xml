@@ -30,6 +30,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name="com.dyapp.UpdateReleaseActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.NoDisplay" />
         <service
             android:name="com.dyapp.MailJob"
             android:exported="false"

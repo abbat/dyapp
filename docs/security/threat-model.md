@@ -383,6 +383,10 @@ commit as the input or guard. Separate multiple same-kind guard references with 
 target or behavioral test for a new parser. The scanner recognizes the documented decoder families;
 it is not a semantic data-flow analysis of every possible Rust input.
 
+Android update notification taps target a non-exported activity through an immutable
+`PendingIntent`. The activity accepts only canonical stable release pages in the project's
+GitHub repository and opens an accepted page in the browser.
+
 Desktop network commands cap a webview-requested wait at 15 seconds, the longest wait the UI
 requests. This bounds how long a single connection attempt or network check can wait for a reply.
 The shared per-identity network settings apply the same 64 KiB limit when reading and saving.

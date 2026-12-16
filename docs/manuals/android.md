@@ -261,9 +261,10 @@ policy's device verification is planned after v0.0.1. Foreground use remains ava
 
 The same job can show a separate **Updates** notification for a newer release already verified
 and cached by the shared core. It does so only while the app is in the background and Android
-permits that channel. Its tap opens the official release information page; it never installs an
-update. Notification failures do not fail the mail pass. Live feed checking is not yet activated;
-without a verified cached offer this step stays quiet.
+permits that channel. Tapping the notification opens the official release information page in
+the browser after the app validates the address. Installation remains a separate action.
+Notification failures do not fail the mail pass. Live feed checking is not yet activated.
+Without a verified cached offer, this step stays quiet.
 When a supported newer release is available, update settings show whether Android permits update
 notifications. **Manage update notifications** requests permission or opens the relevant Android
 settings. This does not enable message notifications or dismiss the in-app update notice.
