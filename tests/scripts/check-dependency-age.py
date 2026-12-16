@@ -28,10 +28,6 @@ EXCEPTIONS: dict[tuple[str, str], tuple[str, str]] = {
         "2026-12-09",
         "Replace yanked 0.17.0; remove after 2026-12-23 20:37:03 UTC",
     ),
-    ("sew-mls-crypto", "0.11.7"): (
-        "2026-12-08",
-        "RUSTSEC-2026-0387 fix; remove after 2026-12-12 03:13:02 UTC",
-    ),
     ("serde_json", "1.0.157"): (
         "2026-12-07",
         "RUSTSEC-2026-0649 security fix; remove after 2026-12-21 03:08:15 UTC",
@@ -40,14 +36,6 @@ EXCEPTIONS: dict[tuple[str, str], tuple[str, str]] = {
         "2026-12-02",
         "Replace yanked 0.2.17 with the upstream drop-guarantee fix; "
         "remove after 2026-12-16 16:29 UTC",
-    ),
-    ("snow", "0.10.3"): (
-        "2026-12-01",
-        "RUSTSEC-2026-0626 security fix; remove after 2026-12-15",
-    ),
-    ("curve25519-dalek", "5.1.0"): (
-        "2026-12-01",
-        "required by snow 0.10.3 security fix; remove after 2026-12-13",
     ),
 }
 
