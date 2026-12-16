@@ -141,19 +141,23 @@ def export_failure_attachments(reports: Path, bundle: Path) -> None:
 
 
 def record_test_inventory(reports: Path, bundle: Path) -> None:
-    tests = subprocess.check_output(
-        [
-            "xcrun",
-            "xcresulttool",
-            "get",
-            "test-results",
-            "tests",
-            "--path",
-            str(bundle),
-        ],
-        text=True,
-        timeout=30,
-    )
+    command = [
+        "xcrun",
+        "xcresulttool",
+        "get",
+        "test-results",
+        "tests",
+        "--path",
+        str(bundle),
+    ]
+    try:
+        tests = subprocess.check_output(command, text=True, timeout=30)
+    except subprocess.TimeoutExpired:
+        print(
+            "XCTest inventory export timed out after 30s; retrying",
+            file=sys.stderr,
+        )
+        tests = subprocess.check_output(command, text=True, timeout=90)
     (reports / "tests.json").write_text(tests)
     try:
         export_failure_attachments(reports, bundle)

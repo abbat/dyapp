@@ -3566,6 +3566,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   summary, available per-test outcomes in `tests.json`, Swift assertion locations and up to 30
   events per failed attempt, including
   launch errors without a Swift source location and reports from isolated test subdirectories.
+  If the mandatory per-test export exceeds 30 seconds, CI retries the completed result bundle
+  once with a 90-second deadline. A second timeout or a tool error fails verification.
   Failed UI control waits and scrolls attach the screen and accessibility hierarchy to
   the XCTest result. Every iOS inventory exports only failure-associated PNG/TXT attachments to
   `attachments/failures/` with a test-ID manifest. This best-effort export runs on success and failure,
