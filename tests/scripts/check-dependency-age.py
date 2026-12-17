@@ -32,11 +32,6 @@ EXCEPTIONS: dict[tuple[str, str], tuple[str, str]] = {
         "2026-12-07",
         "RUSTSEC-2026-0649 security fix; remove after 2026-12-21 03:08:15 UTC",
     ),
-    ("pin-project-lite", "0.2.19"): (
-        "2026-12-02",
-        "Replace yanked 0.2.17 with the upstream drop-guarantee fix; "
-        "remove after 2026-12-16 16:29 UTC",
-    ),
 }
 
 

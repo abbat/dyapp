@@ -409,7 +409,7 @@ Remove an entry once the ordinary publication-age check accepts the version with
 An exception older than 14 days fails the check even if its pinned version is already mature.
 The exact `pin-project-lite 0.2.19` replaces the yanked 0.2.17 and restores the
 [upstream drop guarantee](https://github.com/taiki-e/pin-project-lite/releases/tag/v0.2.19).
-Remove its age exception on 2026-12-16 after 16:29 UTC.
+The pinned version now satisfies the ordinary dependency-age check.
 The exact `serde_json 1.0.157` patches RUSTSEC-2026-0649. Remove its age exception on
 2026-12-21 after 03:08:15 UTC. The lockfiles use `serde`, `serde_core` and `serde_derive`
 1.0.228 after 1.0.229 was yanked. This keeps the patched `serde_json` and satisfies the
