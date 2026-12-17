@@ -723,7 +723,12 @@
   "stickers.import": "Импортировать TAR…",
   "stickers.importFailed": "Не удалось импортировать набор. Откройте подробности, исправьте TAR-файл и повторите. Сохранённые наборы не изменились.",
   "stickers.importing": "Проверяем и сохраняем набор…",
-  "stickers.item": "{count} стикеров · {size}",
+  "stickers.item": {
+    "few": "{count} стикера · {size}",
+    "many": "{count} стикеров · {size}",
+    "one": "{count} стикер · {size}",
+    "other": "{count} стикера · {size}"
+  },
   "stickers.loading": "Читаем сохранённые наборы…",
   "stickers.message": "Стикер: {emoji}, набор {name}",
   "stickers.next": "Следующая страница",

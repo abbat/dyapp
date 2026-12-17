@@ -43,6 +43,12 @@ The source loader is `tools/scripts/translation_sources.py`. It reads `i18n/cata
 (schema 1: `default`, `languages`, `messages`) and one JSON text dictionary per configured
 language. `languages` maps language tags to Android qualifiers; the default uses `values`.
 Each message declares `arguments`, a semantic `context` and `bindings` from native keys to tokens.
+Desktop-only messages may declare `plural` with the name of an integer argument.
+Each language then supplies an object of CLDR cardinal forms with a required `other`
+fallback. Every form uses the message's declared placeholders. The Desktop renderer
+emits the form map and the client selects a form with `Intl.PluralRules` for the
+active catalogue language. Keeping the forms in each language source lets word
+order and inflection vary together. Android and Apple bindings still use strings.
 Aliases are explicit. Android native keys retain existing mixed-case enum suffixes
 (for example `profile_value_career_ambition_High`). Loading validates every language and placeholder:
 duplicate keys, non-finite numbers, unsupported schema/fields, unsafe qualifiers, symlink/oversized

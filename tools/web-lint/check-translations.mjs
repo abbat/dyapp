@@ -38,14 +38,25 @@ function validateDomains(domains) {
   }
 }
 
+function translationValue(value) {
+  return (
+    typeof value === 'string' ||
+    (dictionary(value) &&
+      Object.hasOwn(value, 'other') &&
+      Object.values(value).every((text) => typeof text === 'string'))
+  );
+}
+
 function validateInput(input) {
   if (!dictionary(input)) throw new Error('Invalid translation checker input');
   for (const field of ['sources', 'domains', 'english', 'russian'])
     if (!dictionary(input[field])) throw new Error(`Invalid translation field: ${field}`);
   if (!Array.isArray(input.direct) || input.direct.some((key) => typeof key !== 'string'))
     throw new Error('Invalid direct native translation references');
-  for (const field of ['sources', 'english', 'russian'])
-    if (Object.values(input[field]).some((value) => typeof value !== 'string'))
+  if (Object.values(input.sources).some((value) => typeof value !== 'string'))
+    throw new Error('Invalid translation source');
+  for (const field of ['english', 'russian'])
+    if (Object.values(input[field]).some((value) => !translationValue(value)))
       throw new Error(`Invalid translation strings: ${field}`);
   if (!Object.keys(input.english).length || !Object.keys(input.sources).length)
     throw new Error('Empty translation catalogue or source inventory');
@@ -116,7 +127,11 @@ export function checkTranslations(input) {
   const { used, errors } = sourceKeys(sources, domains, keys);
   for (const key of direct) used.add(key);
   for (const key of new Set([...keys, ...Object.keys(russian)])) {
-    if (!Object.hasOwn(english, key) || !Object.hasOwn(russian, key))
+    if (
+      !Object.hasOwn(english, key) ||
+      !Object.hasOwn(russian, key) ||
+      typeof english[key] !== typeof russian[key]
+    )
       errors.push(`Desktop catalogue parity differs: ${key}`);
     else if (!used.has(key)) errors.push(`Unused desktop translation key: ${key}`);
   }
