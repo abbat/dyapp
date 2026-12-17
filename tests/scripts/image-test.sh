@@ -48,7 +48,8 @@ fi
 docker exec "$name" dyappd deny add 203.0.113.9/24 image test >/dev/null
 docker exec "$name" dyappd status | grep -q "^deny_entries 1$"
 if docker exec "$name" sh -c true >/dev/null 2>&1; then exit 1; fi
-docker logs "$name" 2>&1 | grep -q "listening" || {
+# Drain the producer output so pipefail cannot turn a successful match into SIGPIPE.
+docker logs "$name" 2>&1 | grep "listening" >/dev/null || {
     docker logs "$name"
     exit 1
 }
