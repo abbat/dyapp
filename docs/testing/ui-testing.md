@@ -199,6 +199,11 @@ complete live/edited/deleted inventory, real native scale and PNG geometry. The 
 archive collector retains this phase. Authored fixtures and validator regressions do not prove
 captured or visually reviewed acceptance.
 
+The Android visual workflow's `suite=readme` selects `ReadmeVisualTests` from the exact
+main producer APKs. It validates the source SHA and four light-theme, normal-font frames
+per width: a fictional matched profile and chat in English and Russian. Verified frames and
+their manifest are retained under `readme-frames/` in the workflow artifact.
+
 `NativeClientUpdatesTests` checks the actual JNI metadata bridge: the native installed version
 matches `BuildConfig.VERSION_NAME`, fresh state never claims current, and all four installation
 intervals survive a separate native handle. This fixture performs no HTTP and does not enable
