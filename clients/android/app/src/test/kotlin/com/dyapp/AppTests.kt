@@ -8,7 +8,7 @@ class AppTests {
     @Test
     fun builtApplicationHasExpectedIdentity() {
         assertEquals("com.dyapp", BuildConfig.APPLICATION_ID)
-        assertEquals("0.0.1", BuildConfig.VERSION_NAME)
+        assertEquals("0.0.2", BuildConfig.VERSION_NAME)
         assertTrue(BuildConfig.VERSION_CODE > 0)
     }
 }
