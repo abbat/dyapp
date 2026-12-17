@@ -487,6 +487,8 @@ jobs:
             ${{ runner.temp }}/apple-results/*/summary.json
             ${{ runner.temp }}/apple-results/*/failure-locations.txt
             ${{ runner.temp }}/apple-results/*/last-xctest-events.txt
+            ${{ runner.temp }}/apple-results/loopback-transition.json
+            ${{ runner.temp }}/apple-results/*/loopback-transition.json
             ${{ runner.temp }}/apple-results/launch-assertion.log
             ${{ runner.temp }}/apple-results/*/launch-assertion.log
           if-no-files-found: ignore

@@ -66,6 +66,22 @@ private func switchSnapshot(
     return nil
 }
 
+@MainActor
+func visibleButtonFrame(
+    _ identifier: String, in screen: any XCUIElementSnapshot
+) -> CGRect? {
+    func matching(_ node: any XCUIElementSnapshot) -> [any XCUIElementSnapshot] {
+        let own = node.elementType == .button && node.identifier == identifier ? [node] : []
+        return own + node.children.flatMap(matching)
+    }
+
+    let matches = matching(screen)
+    guard matches.count == 1, let button = matches.first, button.isEnabled,
+        !button.frame.isEmpty, screen.frame.contains(button.frame)
+    else { return nil }
+    return button.frame
+}
+
 /// Read one accessibility snapshot; labels and buttons are safe outside editable subtrees.
 @MainActor
 func revealAnchors(_ snapshot: (any XCUIElementSnapshot)?, visible: CGRect) -> [RevealAnchor] {

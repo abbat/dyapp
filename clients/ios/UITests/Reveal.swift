@@ -175,6 +175,39 @@ func tapVisibleControl(_ element: XCUIElement, in app: XCUIApplication) -> Bool 
     return true
 }
 
+/// Reuse one accessibility observation for both control readiness and tap geometry.
+@MainActor
+func tapVisibleButton(_ identifier: String, in app: XCUIApplication) -> Bool {
+    var previousPoint: CGPoint?
+    var previousFrame: CGRect?
+    let visible = NSPredicate { _, _ in
+        guard let screen = try? app.snapshot(),
+            let frame = visibleButtonFrame(identifier, in: screen)
+        else {
+            previousPoint = nil
+            previousFrame = nil
+            return false
+        }
+        let point = CGPoint(x: frame.midX - screen.frame.minX, y: frame.midY - screen.frame.minY)
+        defer {
+            previousPoint = point
+            previousFrame = frame
+        }
+        return previousFrame == frame && previousPoint == point
+    }
+    let expectation = XCTNSPredicateExpectation(predicate: visible, object: nil)
+    guard XCTWaiter.wait(for: [expectation], timeout: 10) == .completed,
+        let point = previousPoint
+    else {
+        failControl(app.buttons[identifier], in: app, "Button never reached a stable enabled frame")
+        return false
+    }
+    app.coordinate(withNormalizedOffset: .zero).withOffset(
+        CGVector(dx: point.x, dy: point.y)
+    ).tap()
+    return true
+}
+
 @MainActor
 func failControl(
     _ control: XCUIElement, in app: XCUIApplication, _ message: String,
@@ -277,7 +310,7 @@ func flip(_ toggle: XCUIElement, in app: XCUIApplication, above: Bool = false) {
 func saveDraftBeforePublication(_ app: XCUIApplication) -> Bool {
     let save = app.buttons["profile-save"]
     reveal(save, in: app, fullyVisible: true, readOnly: true)
-    guard tapVisibleControl(save, in: app) else { return false }
+    guard tapVisibleButton("profile-save", in: app) else { return false }
     let status = reveal(app.staticTexts["profile-status"], in: app, readOnly: true)
     let russianSaved =
         "\u{427}\u{435}\u{440}\u{43D}\u{43E}\u{432}\u{438}\u{43A} "
