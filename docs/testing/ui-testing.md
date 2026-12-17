@@ -3859,3 +3859,39 @@ contains those reports and `build/platform-check-output` raw logs.
   image after changing tests (`ui-test.sh prepare`), since the inventory is created at image build.
 - **Stale results after code changes:** the Linux and Android suites build from the mounted
   checkout; other images copy their sources at build time, so rerun `prepare` for them.
+
+## Regenerate the README illustrations
+
+Run the capture command after the native fixtures and workflows are on `main`. It
+needs an authenticated GitHub CLI with permission to dispatch Actions workflows,
+plus Python and Pillow with WebP support.
+
+```bash
+python3 -B tools/scripts/capture-readme.py --repo abbat/dyapp --output build/readme-capture
+```
+
+The command waits for Linux Desktop capture and the Android APK build, then reuses
+that APK in the Android visual workflow. It checks job status at ten-minute
+intervals. Other jobs in the producer run can finish independently. The source
+SHA from the producer must match both capture inventories. The four locale and
+screen pairs and their digest manifest go in `illustrations/` under the new
+output directory. Review the rendered files before updating the README.
+
+The README compositor takes the Desktop receipt directory and both validated Android frame
+directories for one source SHA. It verifies the complete inputs and emits four WebP illustrations
+and a manifest with input and output digests. With Python 3 and Pillow with WebP support, run:
+
+```bash
+python3 -B tools/scripts/compose-readme-captures.py --source "$SOURCE_SHA" \
+  --desktop "$DESKTOP_FRAMES" --android-360 "$ANDROID_360_FRAMES" \
+  --android-412 "$ANDROID_412_FRAMES" --output build/readme-showcase
+```
+
+Use a new output directory. Review each illustration before adding it to a README.
+
+The Linux producer uses a fresh file-backed test ID per language and records the
+source SHA, executable digest and eight frame digests in `readme-shots-*/receipt.json`.
+The regular Android instrumentation excludes `ReadmeVisualTests`. The Android visual job
+selects it explicitly from the exact producer's APKs.
+It verifies four light-theme, normal-font frames per width and publishes them with
+their manifest under `readme-frames/` in each visual artifact.

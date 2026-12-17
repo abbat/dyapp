@@ -8,10 +8,108 @@ import socket
 from pathlib import Path
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+class ReadmeCapture(unittest.TestCase):
+    def test_readme_fixture_runs_only_in_the_explicit_capture_phase(
+        self,
+    ) -> None:
+        primary = (
+            ROOT / "tests/scripts/android-test-in-container.sh"
+        ).read_text()
+        capture = (
+            ROOT / "tests/scripts/android-visual-capture.sh"
+        ).read_text()
+        fixture = "ReadmeVisualTests"
+        self.assertIn(f",com.dyapp.{fixture}", primary)
+        self.assertIn('-e notClass "$phase_only"', primary)
+        self.assertIn(
+            f"visual_argument=readmeVisual visual_class={fixture}", capture
+        )
+
+    def test_android_showcase_requires_exact_source_and_four_frames(
+        self,
+    ) -> None:
+        Path("build/tmp").mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir="build/tmp") as directory:
+            output = Path(directory)
+            frames = []
+            for screen in ("matched-profile", "chat"):
+                for language in ("en", "ru"):
+                    name = f"{screen}-{language}-360-light-100-top.png"
+                    (output / name).write_bytes(
+                        bytes.fromhex(
+                            "89504e470d0a1a0a0000000d494844520000016800000280"
+                        )
+                    )
+                    frames.append(
+                        {
+                            "file": name,
+                            "viewport_width_dp": 360,
+                            "pixel_width": 360,
+                            "pixel_height": 640,
+                            "font_percent": 100,
+                            "actual_font_scale": 1,
+                            "actual_density": 1,
+                        }
+                    )
+            source = "a" * 40
+            manifest = {
+                "complete": True,
+                "source_sha": source,
+                "requested_width_dp": 360,
+                "frames": frames,
+            }
+            command = [
+                sys.executable,
+                "-B",
+                str(ROOT / "tests/scripts/android_visual_archive.py"),
+                "--kind",
+                "readme",
+                "--width",
+                "360",
+                "--source",
+                source,
+            ]
+            for complete, sha, inventory, accepted in (
+                (True, source, frames, True),
+                (True, "b" * 40, frames, False),
+                (False, source, frames, False),
+                (True, source, frames[:-1], False),
+            ):
+                target = output / f"case-{complete}-{sha[0]}-{len(inventory)}"
+                manifest.update(
+                    complete=complete, source_sha=sha, frames=inventory
+                )
+                path = output / "manifest.json"
+                path.write_text(json.dumps(manifest))
+                archive = target.with_suffix(".tar")
+                with tarfile.open(archive, "w") as bundle:
+                    for member in [path, *output.glob("*.png")]:
+                        bundle.add(
+                            member,
+                            arcname=f"files/readme-visual/360/{member.name}",
+                        )
+                result = subprocess.run(
+                    [
+                        *command,
+                        "--archive",
+                        str(archive),
+                        "--output",
+                        str(target),
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(
+                    result.returncode == 0, accepted, result.stderr
+                )
 
 
 class FinalChecks(unittest.TestCase):
