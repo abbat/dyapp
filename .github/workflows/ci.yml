@@ -351,7 +351,9 @@ jobs:
         run: bash tests/scripts/apple-test-in-ci.sh
       - name: package simulator products
         working-directory: ${{ runner.temp }}/apple-results/DerivedData/Build/Products
-        run: tar -cf "$RUNNER_TEMP/ios-test-products.tar" ./*.xctestrun ./*-iphonesimulator ./dyappd
+        run: |
+          tar -cf "$RUNNER_TEMP/ios-test-products.tar" ./*.xctestrun ./*-iphonesimulator \
+            ./dyappd ./android_search_pages
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-test-products

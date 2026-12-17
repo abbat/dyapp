@@ -1,4 +1,4 @@
-//! Loopback-only search provider for the Android pagination instrumentation.
+//! Loopback-only search provider for Android and iOS pagination tests.
 use dyapp_identity::{Identity, SignedRecord};
 use dyapp_p2p_net::proto::{
     node_request, search_request, NodeInfo, NodeResponse, Role, SearchHit, SearchResponse, Status,
@@ -18,6 +18,38 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>
 const CURSOR: [u8; 40] = [1; 40];
 const TEST_PROFILE_POW: u32 = 4;
 const TEST_NODE_POW: u32 = 8;
+
+#[derive(Clone, Copy)]
+enum Scenario {
+    Android,
+    Pages,
+    Empty,
+    Malformed,
+    Timeout,
+}
+
+impl Scenario {
+    fn from_args() -> Result<Self> {
+        match std::env::args().nth(1).as_deref() {
+            None => Ok(Self::Android),
+            Some("ios-pages") => Ok(Self::Pages),
+            Some("ios-empty") => Ok(Self::Empty),
+            Some("ios-malformed") => Ok(Self::Malformed),
+            Some("ios-timeout") => Ok(Self::Timeout),
+            Some(_) => Err("unknown search fixture scenario".into()),
+        }
+    }
+
+    fn listen_address(self) -> &'static str {
+        match self {
+            Self::Android => "/ip4/127.0.0.1/tcp/0",
+            Self::Pages => "/ip4/127.0.0.1/tcp/33449",
+            Self::Empty => "/ip4/127.0.0.1/tcp/33450",
+            Self::Malformed => "/ip4/127.0.0.1/tcp/33451",
+            Self::Timeout => "/ip4/127.0.0.1/tcp/33452",
+        }
+    }
+}
 
 struct Fixture {
     returning: Identity,
@@ -115,12 +147,15 @@ fn record(identity: &Identity, version: u64, country: &str) -> Result<SignedReco
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<()> {
     let fixture = Fixture::new()?;
-    let (mut server, address) = listen().await?;
+    let scenario = Scenario::from_args()?;
+    let (mut server, address) = listen(scenario).await?;
     report_ready(&fixture, &address)?;
-    serve(&mut server, &fixture).await
+    serve(&mut server, &fixture, scenario).await
 }
 
-async fn listen() -> Result<(
+async fn listen(
+    scenario: Scenario,
+) -> Result<(
     Box<libp2p::Swarm<dyapp_p2p_net::Behaviour>>,
     libp2p::Multiaddr,
 )> {
@@ -130,7 +165,7 @@ async fn listen() -> Result<(
     };
     let key = dyapp_p2p_net::generate_pow_keypair(TEST_NODE_POW)?;
     let mut server = Box::new(build_configured_swarm(key, options)?);
-    server.listen_on("/ip4/127.0.0.1/tcp/0".parse()?)?;
+    server.listen_on(scenario.listen_address().parse()?)?;
     let address = tokio::time::timeout(Duration::from_secs(10), async {
         loop {
             if let SwarmEvent::NewListenAddr { address, .. } = server.select_next_some().await {
@@ -139,10 +174,14 @@ async fn listen() -> Result<(
         }
     })
     .await?;
-    // The guest reaches the host loopback through the emulator router.
-    let advertised = std::iter::once(Protocol::Ip4(Ipv4Addr::new(10, 0, 2, 2)))
-        .chain(address.iter().skip(1))
-        .collect();
+    // Android reaches the host loopback through the emulator router.
+    let advertised = if matches!(scenario, Scenario::Android) {
+        std::iter::once(Protocol::Ip4(Ipv4Addr::new(10, 0, 2, 2)))
+            .chain(address.iter().skip(1))
+            .collect()
+    } else {
+        address.clone()
+    };
     server.add_external_address(advertised);
     server
         .behaviour_mut()
@@ -184,10 +223,55 @@ fn node_response(request: dyapp_p2p_net::proto::NodeRequest) -> NodeResponse {
     }
 }
 
+fn search_reply(
+    fixture: &Fixture,
+    scenario: Scenario,
+    request: Option<search_request::Request>,
+) -> Result<Option<SearchResponse>> {
+    let empty = SearchResponse {
+        status: Status::Ok.into(),
+        ..SearchResponse::default()
+    };
+    let reply = match request {
+        Some(search_request::Request::Query(query)) => match scenario {
+            Scenario::Android | Scenario::Pages => fixture.query(&query)?,
+            Scenario::Empty => empty,
+            Scenario::Malformed => SearchResponse {
+                next_cursor: Some(vec![1]),
+                ..empty
+            },
+            Scenario::Timeout => return Ok(None),
+        },
+        Some(search_request::Request::Get(get)) => fixture.records(&get)?,
+        _ => SearchResponse {
+            status: Status::Unsupported.into(),
+            ..SearchResponse::default()
+        },
+    };
+    Ok(Some(reply))
+}
+
+fn request_stage(request: Option<&search_request::Request>) -> &'static str {
+    match request {
+        Some(search_request::Request::Query(query))
+            if query.cursor.as_deref() == Some(CURSOR.as_slice()) =>
+        {
+            "continuation query"
+        }
+        Some(search_request::Request::Query(_)) => "initial query",
+        Some(search_request::Request::Get(_)) => "record fetch",
+        _ => "unknown request",
+    }
+}
+
 async fn serve(
     server: &mut libp2p::Swarm<dyapp_p2p_net::Behaviour>,
     fixture: &Fixture,
+    scenario: Scenario,
 ) -> Result<()> {
+    // Retain the response channel so the native request reaches its timeout,
+    // instead of completing immediately with a response-omission error.
+    let mut silent_query = None;
     loop {
         match server.select_next_some().await {
             SwarmEvent::Behaviour(BehaviourEvent::Node(Event::Message {
@@ -203,23 +287,35 @@ async fn serve(
             SwarmEvent::Behaviour(BehaviourEvent::Search(Event::Message {
                 message:
                     Message::Request {
-                        request, channel, ..
+                        request,
+                        channel,
+                        request_id,
                     },
                 ..
             })) => {
-                let response = match request.request {
-                    Some(search_request::Request::Query(query)) => fixture.query(&query)?,
-                    Some(search_request::Request::Get(get)) => fixture.records(&get)?,
-                    _ => SearchResponse {
-                        status: Status::Unsupported.into(),
-                        ..SearchResponse::default()
-                    },
-                };
-                let _ = server
-                    .behaviour_mut()
-                    .search
-                    .send_response(channel, response);
+                let stage = request_stage(request.request.as_ref());
+                eprintln!("search fixture received {stage}: {request_id}");
+                if let Some(response) = search_reply(fixture, scenario, request.request)? {
+                    let queued = server
+                        .behaviour_mut()
+                        .search
+                        .send_response(channel, response)
+                        .is_ok();
+                    eprintln!("search fixture response queued={queued}: {request_id}");
+                } else {
+                    eprintln!("search fixture held response: {request_id}");
+                    let _ = silent_query.replace(channel);
+                }
             }
+            SwarmEvent::Behaviour(BehaviourEvent::Search(Event::ResponseSent {
+                request_id,
+                ..
+            })) => eprintln!("search fixture sent response: {request_id}"),
+            SwarmEvent::Behaviour(BehaviourEvent::Search(Event::InboundFailure {
+                request_id,
+                error,
+                ..
+            })) => eprintln!("search fixture inbound failure: {request_id}: {error}"),
             _ => {}
         }
     }

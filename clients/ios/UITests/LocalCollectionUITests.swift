@@ -99,12 +99,125 @@ func runSearch(_ app: XCUIApplication, expecting expected: String? = nil) {
             timeout: 60), .completed, app.debugDescription)
 }
 
+#if IOS_UI_FIXTURES
+    extension SearchUITests {
+        @objc
+        func testEmptySearchExplainsWhatToChangeInEnglishAndRussian() {
+            assertSearchPresentation(
+                port: 33_450, language: "en", locale: "en_US",
+                status: "No verified matches in this sample",
+                detail: "Change a filter, then search again."
+            )
+            assertSearchPresentation(
+                port: 33_450, language: "ru", locale: "ru_RU",
+                status: "\u{412} \u{44D}\u{442}\u{43E}\u{439} "
+                    + "\u{432}\u{44B}\u{431}\u{43E}\u{440}\u{43A}\u{435} \u{43D}\u{435}\u{442} "
+                    + "\u{43F}\u{440}\u{43E}\u{432}\u{435}\u{440}\u{435}\u{43D}\u{43D}\u{44B}\u{445} "
+                    + "\u{441}\u{43E}\u{432}\u{43F}\u{430}\u{434}\u{435}\u{43D}\u{438}\u{439}",
+                detail: "\u{418}\u{437}\u{43C}\u{435}\u{43D}\u{438}\u{442}\u{435} "
+                    + "\u{43E}\u{434}\u{438}\u{43D} \u{438}\u{437} "
+                    + "\u{444}\u{438}\u{43B}\u{44C}\u{442}\u{440}\u{43E}\u{432} \u{438} "
+                    + "\u{43F}\u{43E}\u{432}\u{442}\u{43E}\u{440}\u{438}\u{442}\u{435} "
+                    + "\u{43F}\u{43E}\u{438}\u{441}\u{43A}."
+            )
+        }
+
+        @objc
+        func testMalformedSearchOffersRetryInEnglishAndRussian() {
+            assertSearchPresentation(
+                port: 33_451, language: "en", locale: "en_US",
+                status: "This sample is incomplete. Verified profiles shown: 0",
+                detail: "Some results couldn\u{2019}t be verified and were left out. "
+                    + "You can try searching again.",
+                retry: "Show another sample"
+            )
+            assertSearchPresentation(
+                port: 33_451, language: "ru", locale: "ru_RU",
+                status: incompleteSearchInRussian + "0",
+                detail: invalidSearchInRussian,
+                retry: retrySearchInRussian
+            )
+        }
+
+        @objc
+        func testTimedOutSearchOffersRetryInEnglishAndRussian() {
+            assertSearchPresentation(
+                port: 33_452, language: "en", locale: "en_US",
+                status: "This sample is incomplete. Verified profiles shown: 0",
+                detail: "Part of the search took too long. You can try searching again.",
+                retry: "Show another sample"
+            )
+            assertSearchPresentation(
+                port: 33_452, language: "ru", locale: "ru_RU",
+                status: incompleteSearchInRussian + "0",
+                detail:
+                    "\u{427}\u{430}\u{441}\u{442}\u{44C} \u{43F}\u{43E}\u{438}\u{441}\u{43A}\u{430} "
+                    + "\u{437}\u{430}\u{43D}\u{44F}\u{43B}\u{430} "
+                    + "\u{441}\u{43B}\u{438}\u{448}\u{43A}\u{43E}\u{43C} "
+                    + "\u{43C}\u{43D}\u{43E}\u{433}\u{43E} "
+                    + "\u{432}\u{440}\u{435}\u{43C}\u{435}\u{43D}\u{438}. \u{412}\u{44B} "
+                    + "\u{43C}\u{43E}\u{436}\u{435}\u{442}\u{435} "
+                    + "\u{43F}\u{43E}\u{432}\u{442}\u{43E}\u{440}\u{438}\u{442}\u{44C} "
+                    + "\u{43F}\u{43E}\u{438}\u{441}\u{43A}.",
+                retry: retrySearchInRussian
+            )
+        }
+    }
+#endif
+
+let invalidSearchInRussian =
+    "\u{41D}\u{435}\u{43A}\u{43E}\u{442}\u{43E}\u{440}\u{44B}\u{435} "
+    + "\u{440}\u{435}\u{437}\u{443}\u{43B}\u{44C}\u{442}\u{430}\u{442}\u{44B} "
+    + "\u{43D}\u{435} \u{443}\u{434}\u{430}\u{43B}\u{43E}\u{441}\u{44C} "
+    + "\u{43F}\u{440}\u{43E}\u{432}\u{435}\u{440}\u{438}\u{442}\u{44C}, "
+    + "\u{43F}\u{43E}\u{44D}\u{442}\u{43E}\u{43C}\u{443} \u{43E}\u{43D}\u{438} "
+    + "\u{43D}\u{435} \u{43F}\u{43E}\u{43A}\u{430}\u{437}\u{430}\u{43D}\u{44B}. "
+    + "\u{412}\u{44B} \u{43C}\u{43E}\u{436}\u{435}\u{442}\u{435} "
+    + "\u{43F}\u{43E}\u{432}\u{442}\u{43E}\u{440}\u{438}\u{442}\u{44C} "
+    + "\u{43F}\u{43E}\u{438}\u{441}\u{43A}."
+
+let incompleteSearchInRussian =
+    "\u{412}\u{44b}\u{431}\u{43e}\u{440}\u{43a}\u{430} "
+    + "\u{43d}\u{435}\u{43f}\u{43e}\u{43b}\u{43d}\u{430}\u{44f}. "
+    + "\u{41f}\u{43e}\u{43a}\u{430}\u{437}\u{430}\u{43d}\u{43e} "
+    + "\u{43f}\u{440}\u{43e}\u{432}\u{435}\u{440}\u{435}\u{43d}\u{43d}\u{44b}\u{445} "
+    + "\u{430}\u{43d}\u{43a}\u{435}\u{442}: "
+let retrySearchInRussian =
+    "\u{41f}\u{43e}\u{43a}\u{430}\u{437}\u{430}\u{442}\u{44c} "
+    + "\u{434}\u{440}\u{443}\u{433}\u{443}\u{44e} "
+    + "\u{432}\u{44b}\u{431}\u{43e}\u{440}\u{43a}\u{443}"
+
+@MainActor
+private func assertSearchPresentation(
+    port: Int, language: String, locale: String,
+    status: String, detail: String, retry: String? = nil
+) {
+    let app = XCUIApplication()
+    app.launchArguments = [
+        "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
+        "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
+    ]
+    app.launch()
+    defer { app.terminate() }
+    createIdentity(app)
+    connectLocalNode(app, address: "127.0.0.1:\(port)")
+    openSearch(app)
+    runSearch(app, expecting: status)
+    XCTAssertTrue(reveal(app.staticTexts[detail], in: app, readOnly: true).exists)
+    let again = app.buttons["search-again"]
+    if let retry {
+        XCTAssertEqual(reveal(again, in: app).label, retry)
+    } else {
+        XCTAssertFalse(again.exists)
+    }
+}
+
 /// The row's centre is its label; newer iOS nests the tappable switch inside the row, older
 /// iOS has none and the switch sits at the trailing edge.
 @MainActor
-func connectLocalNode(_ app: XCUIApplication) {
+func connectLocalNode(_ app: XCUIApplication, address: String = "127.0.0.1:33445") {
     guard openNetwork(app) else { return }
-    connectLoopbackEditor(app)
+    connectLoopbackEditor(app, address: address)
 }
 
 @MainActor
@@ -129,8 +242,8 @@ func enterBootstrapRows(_ text: String, in app: XCUIApplication, above: Bool = f
 }
 
 @MainActor
-func connectLoopbackEditor(_ app: XCUIApplication) {
-    guard enterBootstrapRows("127.0.0.1:33445", in: app) else { return }
+func connectLoopbackEditor(_ app: XCUIApplication, address: String = "127.0.0.1:33445") {
+    guard enterBootstrapRows(address, in: app) else { return }
     let check = reveal(app.buttons["network-check"], in: app, fullyVisible: true)
     guard ready(check) else { return }
     check.tap()

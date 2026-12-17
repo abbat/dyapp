@@ -17,6 +17,11 @@ import sys
 import threading
 import time
 
+from apple_search_fixture import (
+    BUILT_EXAMPLE,
+    build_search_fixture,
+    search_fixture,
+)
 from apple_simulator_bundle import (
     CHAT_CAPTURE_GROUPS,
     CONVERSATION_CAPTURE_GROUPS,
@@ -565,12 +570,14 @@ def verify_results(reports: Path, result_bundle: Path, isolated: bool) -> None:
         text=True,
     )
     (reports / "summary.json").write_text(summary)
+    search_shard = os.environ.get("DYAPP_IOS_SHARD") == "search"
     run(
         [
             "python3",
             "tests/scripts/check-apple-results.py",
             str(reports / "summary.json"),
             *(["--single"] if isolated else []),
+            *(["--search"] if search_shard else []),
         ],
         reports / "inventory.log",
     )
@@ -635,6 +642,8 @@ def prepare_ios(
         )
         if os.environ.get("DYAPP_IOS_UI_FIXTURES") == "1":
             verify_sticker_fixture_bundle(products)
+            build_search_fixture(reports)
+            shutil.copy2(BUILT_EXAMPLE, products)
         build_local_node(reports)
         shutil.copy2("build/debug/dyappd", products)
         return None
@@ -754,7 +763,14 @@ def main() -> None:
         else nullcontext()
     )
     try:
-        with local_node(reports), offline_fixture, sticker_fixture:
+        with (
+            local_node(reports),
+            offline_fixture,
+            sticker_fixture,
+            search_fixture(
+                reports, products if shared else None, platform, isolated
+            ),
+        ):
             # Ends before the job's limit, which would skip the upload of
             # everything that says why the tests ran so long.
             command = (

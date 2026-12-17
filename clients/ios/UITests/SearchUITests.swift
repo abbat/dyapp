@@ -293,7 +293,10 @@ final class SearchUITests: XCTestCase {
         XCTAssertTrue(search.isEnabled)
         runSearch(app)
         let sample = statusText(app)
-        XCTAssertTrue(reveal(app.buttons["result-1"], in: app).exists, app.debugDescription)
+        let first = reveal(app.buttons["result-1"], in: app)
+        XCTAssertTrue(first.exists, app.debugDescription)
+        let replacement = first.label
+        XCTAssertFalse(replacement.isEmpty)
         let release = reveal(app.buttons["search-release-fixture"], in: app, above: true)
         guard ready(release) else { return }
         release.tap()
@@ -305,7 +308,7 @@ final class SearchUITests: XCTestCase {
                     )
                 ], timeout: 10), .completed, app.debugDescription)
         XCTAssertEqual(statusText(app), sample)
-        XCTAssertTrue(reveal(app.buttons["result-1"], in: app).exists, app.debugDescription)
+        XCTAssertEqual(reveal(first, in: app).label, replacement)
         app.terminate()
     }
 
@@ -325,6 +328,83 @@ final class SearchUITests: XCTestCase {
 
 #if IOS_UI_FIXTURES
     extension SearchUITests {
+        #if IOS_UI_FIXTURES
+            @objc
+            func testContinuationKeepsOriginalQueryAndOnlyAddsVerifiedRows() {
+                checkContinuation(language: "en", locale: "en_US")
+            }
+
+            @objc
+            func testContinuationRejectsForgedRowsAndOffersRetryInRussian() {
+                checkContinuation(language: "ru", locale: "ru_RU")
+            }
+
+            private func checkContinuation(language: String, locale: String) {
+                let app = XCUIApplication()
+                app.launchArguments = [
+                    "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
+                    "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
+                ]
+                app.launch()
+                defer { app.terminate() }
+                createIdentity(app)
+                connectLocalNode(app, address: "127.0.0.1:33449")
+                openSearch(app)
+
+                let firstPage =
+                    language == "ru"
+                    ? oneSearchResultInRussian() : "Verified profiles in this sample: 1"
+                runSearch(app, expecting: firstPage)
+                let more = app.buttons["search-more-results"]
+                XCTAssertTrue(reveal(more, in: app).exists, app.debugDescription)
+                assertCountry(regionName("DE", locale: locale), row: 1, in: app)
+                XCTAssertFalse(app.buttons["result-2"].exists)
+
+                // New searches use this edit. The already-bound cursor still uses its original query.
+                type("50", into: "search-age-min", in: app)
+                let nextPage = reveal(more, in: app)
+                guard ready(nextPage) else { return }
+                nextPage.tap()
+
+                let status = app.descendants(matching: .any)["search-status"]
+                let partial =
+                    language == "ru"
+                    ? incompleteSearchInRussian + "2"
+                    : "This sample is incomplete. Verified profiles shown: 2"
+                let finished = XCTNSPredicateExpectation(
+                    predicate: NSPredicate(format: "label == %@", partial),
+                    object: status)
+                XCTAssertEqual(
+                    XCTWaiter.wait(for: [finished], timeout: 60), .completed, app.debugDescription)
+                assertCountry(regionName("FR", locale: locale), row: 1, in: app)
+                assertCountry(regionName("GB", locale: locale), row: 2, in: app)
+                XCTAssertFalse(app.buttons["result-3"].exists)
+                XCTAssertFalse(more.exists)
+                let retry = language == "ru" ? retrySearchInRussian : "Show another sample"
+                XCTAssertEqual(reveal(app.buttons["search-again"], in: app).label, retry)
+                let failure = reveal(
+                    app.staticTexts["search-failures"], in: app, above: true, readOnly: true)
+                XCTAssertEqual(
+                    failure.label,
+                    language == "ru"
+                        ? invalidSearchInRussian
+                        : "Some results couldn\u{2019}t be verified and were left out. "
+                            + "You can try searching again."
+                )
+            }
+
+            private func oneSearchResultInRussian() -> String {
+                "\u{41f}\u{440}\u{43e}\u{432}\u{435}\u{440}\u{435}\u{43d}\u{43d}\u{44b}\u{445} "
+                    + "\u{430}\u{43d}\u{43a}\u{435}\u{442} \u{432} "
+                    + "\u{44d}\u{442}\u{43e}\u{439} "
+                    + "\u{432}\u{44b}\u{431}\u{43e}\u{440}\u{43a}\u{435}: 1"
+            }
+
+            private func regionName(_ code: String, locale: String) -> String {
+                Locale(identifier: locale).localizedString(forRegionCode: code) ?? code
+            }
+        #endif
+
         @objc
         func testSearchScreensInEnglish() {
             captureSearchScreens(language: "en", locale: "en_US", button: "Search")
