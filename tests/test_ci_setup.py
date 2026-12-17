@@ -129,6 +129,60 @@ class CiSetupTest(unittest.TestCase):
                     exports.read_text(), f"RUSTUP_TOOLCHAIN={channel}\n"
                 )
 
+    def test_buildkit_fallback_keeps_the_digest_and_bounds_retries(
+        self,
+    ) -> None:
+        directory = ROOT / "build/tool-fixtures/ci-setup" / str(time.time_ns())
+        directory.mkdir(parents=True)
+        docker = directory / "docker"
+        docker.write_text(
+            "#!/bin/bash\n"
+            'printf "%s\\n" "$*" >> "$PULL_LOG"\n'
+            "[[ $1 == pull && $2 == mirror.gcr.io/* && $MIRROR == yes ]]\n"
+        )
+        docker.chmod(0o755)
+        log = directory / "pull.log"
+        digest = "sha256:" + "a" * 64
+        hub = f"docker.io/moby/buildkit@{digest}"
+        mirror = f"mirror.gcr.io/moby/buildkit@{digest}"
+        for state, status, pulls in (
+            ("yes", 0, [hub, mirror]),
+            ("no", 1, [hub, mirror, hub, mirror]),
+        ):
+            with self.subTest(state=state):
+                log.write_text("")
+                result = subprocess.run(
+                    [
+                        "bash",
+                        "tools/scripts/pull-pinned-ci-image.sh",
+                        "moby/buildkit",
+                        digest,
+                    ],
+                    cwd=ROOT,
+                    env=dict(
+                        os.environ,
+                        PATH=str(directory) + os.pathsep + os.environ["PATH"],
+                        PULL_LOG=str(log),
+                        MIRROR=state,
+                    ),
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                    timeout=10,
+                )
+                self.assertEqual(result.returncode, status, result.stderr)
+                self.assertEqual(
+                    result.stdout.strip(), mirror if not status else ""
+                )
+                self.assertEqual(
+                    [
+                        line[5:]
+                        for line in log.read_text().splitlines()
+                        if line.startswith("pull ")
+                    ],
+                    pulls,
+                )
+
     def test_quality_profile_keeps_its_tool_downloads(self) -> None:
         result, commands, _ = self.run_setup("rust")
         self.assertEqual(result.returncode, 94)
