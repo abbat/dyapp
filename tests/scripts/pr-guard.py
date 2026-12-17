@@ -25,6 +25,7 @@ INFRA_PREFIXES = (
     ".agents/",
     ".claude/",
     "docker/",
+    "packaging/debian/",
     "scripts/",
     "tools/docker/",
     "tests/docker/",
