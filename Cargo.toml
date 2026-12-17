@@ -46,7 +46,7 @@ cast_precision_loss = "deny"
 cast_lossless = "deny"
 
 [workspace.package]
-version = "0.0.1"
+version = "0.0.2"
 edition = "2021"
 authors = ["Anton Batenev <antonbatenev@yandex.ru>"]
 license = "MIT"

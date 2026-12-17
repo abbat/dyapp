@@ -87,7 +87,7 @@ final class AppTests: XCTestCase {
         XCTAssertEqual(Bundle.main.bundleIdentifier, "com.dyapp.ios")
         XCTAssertEqual(
             Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
-            "0.0.1")
+            "0.0.2")
     }
 }
 
