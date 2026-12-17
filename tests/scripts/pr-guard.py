@@ -53,6 +53,8 @@ INFRA_FILES = {
     "clients/desktop/ui-tests/main.js",
     "clients/desktop/ui-tests/media-cache.js",
     "clients/desktop/ui-tests/photos.js",
+    "clients/desktop/ui-tests/mod.rs",
+    "clients/desktop/ui-tests/readme-capture.js",
     "rust/client/examples/android_search_pages.rs",
     "tests/test_android_hardening.py",
     "tests/test_ci_setup.py",

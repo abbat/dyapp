@@ -261,6 +261,18 @@ class PullRequestGuardTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("separate pull request", text)
 
+    def test_desktop_readme_capture_keeps_its_test_paths(self) -> None:
+        tests = "clients/desktop/ui-tests"
+        files = {
+            f"{tests}/main.js": "// dispatch\n",
+            f"{tests}/mod.rs": "// test script registration\n",
+            f"{tests}/readme-capture.js": "// capture fixture\n",
+        }
+        self.assertTrue(self.check(files)[0])
+        self.assertFalse(
+            self.check(files | {"clients/desktop/ui/search.js": ""})[0]
+        )
+
     def test_infra_with_code_fails(self) -> None:
         ok, text = self.check(
             {
