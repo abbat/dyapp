@@ -15,6 +15,7 @@ from pathlib import Path
 import re
 from queue import Empty, Queue
 import signal
+import socket
 import sqlite3
 import subprocess
 import sys
@@ -25,6 +26,36 @@ import time
 
 if TYPE_CHECKING:
     import desktop_contracts as dc
+
+
+def media_cache(
+    case: dc.CaseRunner,
+    profile: Path,
+    flags: Sequence[str],
+    peer_id: str,
+    contact: str,
+) -> None:
+    def run_step(name: str) -> None:
+        if (
+            case(
+                name,
+                [*flags, f"--ui-test-step=peer:{name}:{contact}"],
+                profile,
+            )
+            != peer_id
+        ):
+            raise RuntimeError("Media cache smoke changed the active identity")
+
+    run_step("media-cache-configure")
+    slot = (profile / "active-profile").read_text().strip()
+    originals = profile / "profiles" / slot / "originals"
+    originals.mkdir(exist_ok=True)
+    cached = originals / "native-cache-fixture"
+    cached.write_bytes(b"cached original")
+    run_step("media-cache-clear")
+    if cached.exists():
+        raise RuntimeError("Confirmed clear did not remove the cached file")
+    run_step("media-cache-reopen")
 
 
 def sticker_packs(
@@ -166,6 +197,78 @@ def sticker_exchange(
             extra_env=sticker_peer_environment(),
         )
         answer.result()
+
+
+def contact_notice(
+    case: dc.CaseRunner,
+    observer: tuple[str | Path, str],
+    file: Sequence[str],
+    contact: str,
+    step: str,
+) -> None:
+    root, expected = observer
+    flags = [*file, f"--ui-test-step=peer:{step}:{contact}"]
+    if case(step, flags, root, timeout=180) != expected:
+        raise RuntimeError(f"{step} reopened another identity")
+
+
+def linked(
+    case: dc.CaseRunner,
+    reports: Path,
+    target: tuple[str | Path, str],
+    seed: str,
+    file: Sequence[str],
+    observer: tuple[str | Path, str] | None = None,
+) -> None:
+    """Link and revoke a device, optionally checking the contact notice."""
+    owner, owner_id = target
+    if observer:
+        contact_notice(
+            case, observer, file, owner_id, "device-notice-baseline"
+        )
+    with tempfile.TemporaryDirectory(dir=reports) as fresh_name:
+        fresh = Path(fresh_name)
+        written = fresh / "link-code"
+        with ThreadPoolExecutor(1) as pool:
+            joined = pool.submit(
+                case,
+                "link-wait",
+                [*file, f"--ui-test-step=link-wait:{seed}"],
+                fresh,
+                timeout=180,
+                launcher=isolated_peer_launcher(),
+            )
+            code = ""
+            while not code and not joined.done():
+                code = written.read_text() if written.is_file() else ""
+                time.sleep(0.5)
+            if code:
+                case(
+                    "link-send",
+                    [*file, f"--ui-test-step=link-send:{code}"],
+                    owner,
+                )
+            if joined.result() != owner_id:
+                raise RuntimeError("the client joined another identity")
+        if observer:
+            for step in ("device-notice-ack", "device-notice-reopen"):
+                contact_notice(case, observer, file, owner_id, step)
+        slots = fresh / "profiles"
+        if len(list(slots.iterdir())) != 1:
+            raise RuntimeError("the wizard's slot outlived the link")
+        case(
+            "link-disconnect",
+            [*file, "--ui-test-step=link-disconnect"],
+            owner,
+        )
+        case(
+            "link-wiped",
+            [*file, "--ui-test-step=link-wiped"],
+            fresh,
+            peer=False,
+        )
+        if any(slots.iterdir()):
+            raise RuntimeError("the wipe left the identity on disk")
 
 
 def tray_driver(executable: str, script: str) -> list[str]:
@@ -791,6 +894,49 @@ def require_release_journeys(
         raise RuntimeError(
             f"Missing passed desktop release journeys: {', '.join(missing)}"
         )
+
+
+def search_without_provider(
+    case: dc.CaseRunner, node: Path, profile: str
+) -> None:
+    """Exercise real search with an answering store-only node."""
+    storage = Path(profile)
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        seed = f"127.0.0.1:{probe.getsockname()[1]}"
+    env = dict(
+        os.environ,
+        DYAPPD_LISTEN=json.dumps([seed]),
+        DYAPPD_EXTERNAL=json.dumps([seed]),
+        DYAPPD_STORAGE_DIR=str(storage / "store-only-node"),
+        DYAPPD_ROLES='["store"]',
+        DYAPPD_NETWORK_ID_POW_BITS="8",
+    )
+    subprocess.run(
+        [node, "keygen"],
+        env=env,
+        check=True,
+        stdout=subprocess.DEVNULL,
+        timeout=600,
+    )
+    server = start_smoke_node(node, env, seed, storage / "store-only-node.log")
+    try:
+        flags = ["--ui-test-file"]
+        peer = case(
+            "store-only-connect",
+            [*flags, f"--ui-test-step=wizard-connect:{seed}"],
+            profile,
+        )
+        reopened = case(
+            "search-store-only",
+            [*flags, "--ui-test-step=search-store-only"],
+            profile,
+        )
+        if reopened != peer:
+            raise RuntimeError("store-only search changed the active identity")
+    finally:
+        server.terminate()
+        server.wait(timeout=30)
 
 
 def smoke_node(executable: Path) -> Path | None:

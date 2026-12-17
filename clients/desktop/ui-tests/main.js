@@ -713,6 +713,26 @@ const searchOnLoopback = (() => {
     await checkSearchFilters();
   };
 })();
+const searchWithoutProvider = async () => {
+  await appApi.connectionShown;
+  if (connection() !== 'connected') throw new Error('Store-only node did not connect');
+  await openArea('search-area');
+  const previous = appApi.searchDone;
+  byId('run-search').click();
+  const search = appApi.searchDone;
+  if (!search || search === previous) throw new Error('Store-only search did not start');
+  await search;
+  if (
+    !shown('search-error') ||
+    !shown('search-retry') ||
+    shown('search-empty') ||
+    shown('search-filters') ||
+    byId('search-error-text').textContent !== appApi.strings['search.failure.noNodes']
+  ) {
+    throw new Error('Store-only search did not report unavailable search');
+  }
+};
+
 // The fixture forged the signature of the published profile in the node's index: the search drops
 // it and explains the forged reply under Details instead of showing a person.
 const searchForged = async () => {
@@ -770,6 +790,7 @@ const readySmokeSteps = (mode) => ({
   'profile-hide': hideProfileOnLoopback,
   'profile-unhide': unhideProfileOnLoopback,
   'search-no-network': () => searchOnLoopback(false),
+  'search-store-only': searchWithoutProvider,
   search: () => searchOnLoopback(true),
 });
 const requireSmokeReady = (state) => {

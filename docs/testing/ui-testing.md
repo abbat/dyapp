@@ -2422,6 +2422,9 @@ The Linux debug UI smoke injects the synthetic raw-frame Canvas consumer, receiv
 Tauri channel frames each at 360p and 720p, checks the final Canvas dimensions and RGBA pixel,
 rejects malformed and oversized buffers, and records bounded frame counts and ages in
 `desktop-ui-results.json`. Xvfb checks correctness only; it is not a performance benchmark.
+The Desktop smoke also connects a fresh profile to a separate store-only loopback node.
+It waits for the connection and the real search result, then checks that search is unavailable,
+Retry is offered, and the empty-results panel and network-provided filters stay hidden.
 The native desktop smoke with a loopback node waits for a persisted proof cursor, kills the
 desktop process, and relaunches the same identity twice. It checks that the reviewed draft
 publishes as version 1 and compares the node's signed readback with the saved profile after
@@ -3295,14 +3298,14 @@ The iOS identity removal tests check the local chat-data and backup warnings in 
 | Search the complete saved-profile collection | `LocalCollectionViewTests.pagesAreBoundedAndSearchFindsTheCompleteTargetBeyondTheFirstPage` | `LocalCollectionUITests.testSavedCollectionSearchesTheCompletePeerID` | Missing |
 | Manage the blocked contact list | `IdentitySettingsTests.retryAndUnblockEmptyTheBlockedPeopleList` | `ChatsUITests.testPeerRequestRepliesEditsClearsAndBlocks` | `moderation-en` |
 | Restore a passed contact from Settings | Missing | `SearchUITests.testPassedProfileCanBeRestoredFromSettings` | Missing |
-| Save a private favorite without creating a public like | `NativePrivateContactTests.privateChangesPersistAndStaySeparateFromPublicDraftLikesAndChats` | `NativeFavoritesTests.testPrivateFavoritePersistsAcrossReopenAndDoesNotCreateALikeOrChat` | Missing |
-| Save and clear a private contact note | `NativePrivateContactTests.privateChangesPersistAndStaySeparateFromPublicDraftLikesAndChats` | `NativeContactNoteTests.testExactPrivateTextReopensWithoutLikeAndRemainsIsolatedAndClearableWhenBlocked` | Missing |
+| Save a private favorite without creating a public like | `NativePrivateContactTests.privateChangesPersistAndStaySeparateFromPublicDraftLikesAndChats` | `NativeFavoritesTests.testPrivateFavoritePersistsAcrossReopenAndDoesNotCreateALikeOrChat` | `private-contact-save`; `private-contact-clear`; `private-contact-untouched` |
+| Save and clear a private contact note | `NativePrivateContactTests.privateChangesPersistAndStaySeparateFromPublicDraftLikesAndChats` | `NativeContactNoteTests.testExactPrivateTextReopensWithoutLikeAndRemainsIsolatedAndClearableWhenBlocked` | `private-contact-save`; `private-contact-clear`; `private-contact-untouched` |
 | Compare contact safety and change the verified mark | Missing | `ChatsUITests.testVerifiedMarkUpdatesChatListAndCanBeRemoved` | `safety-number` |
-| Show and acknowledge a verified contact's new device | Missing | `ChatsUITests.testRealDevicePublicationRaisesOneNoticeAndClearsTheMark` | Missing |
+| Show and acknowledge a verified contact's new device | Missing | `ChatsUITests.testRealDevicePublicationRaisesOneNoticeAndClearsTheMark` | `device-notice-baseline`; `device-notice-ack`; `device-notice-reopen` |
 | Link, list and revoke an additional signed device | `NativeLinkJourneyTests.confirmedOwnerTransfersPrivateStateAndReceiverCompletesEnrollment` | `DeviceLinkUITests.testReceiveInstallListsAndRevokesTheOtherDevice` | `link-send`; `link-disconnect` |
 | Save a received sticker pack and send a sticker back | `NativeStickerPackUiTests.receivedPackCanBeSavedAndResentFromThePicker` | `ChatsUITests.testReceivedStickerPackCanBeSavedAndSentBack` | `sticker-send`; `sticker-request`; `sticker-answer`; `peers-sticker-save-reply`; `sticker-reply-seen` |
 | Browse and manage the saved sticker collection | `NativeSavedStickerCollectionTests.freshIdentityCanReadLocalPacksAndRejectedInputPreservesTheCollection` | `ChatsUITests.testSavedStickerFileImportSurvivesRelaunch` | `import`; `restart` |
-| Persist and clear the media cache budget | `NativeMediaCacheTests.actualClearRequiresConfirmationAndKeepsUnrelatedPrivateState` | `NativeMediaCacheTests.testConfirmedClearPreservesBudgetPrivateNoteAndFavorite` | Missing |
+| Persist and clear the media cache budget | `NativeMediaCacheTests.actualClearRequiresConfirmationAndKeepsUnrelatedPrivateState` | `NativeMediaCacheTests.testConfirmedClearPreservesBudgetPrivateNoteAndFavorite` | `media-cache-configure`; `media-cache-clear`; `media-cache-reopen` |
 | Navigate all settings categories independently of identity data | `SettingsHubTests.categoriesHideCollectionsAndRestoreShellOnBack` | `LaunchTests.testSettingsHubSeparatesEveryCategoryFromIdentityData` | `settings-english` |
 | Refresh diagnostics for the selected identity | `NativeClientDiagnosticsTests.refreshShowsMeasuredTrafficForOnlyTheSelectedIdentity` | `NativeMediaCacheTests.testDiagnosticReadsUseTheOpenedIdentity` | `search` |
 | Keep updates disabled until a verified feed is published | `UpdatesCardTests.updatesStayDisabledUntilTheFeedIsPublished` | `UpdatesSectionTests.testUpdatesStayDisabledUntilTheFeedIsPublished` | Missing |
@@ -3345,6 +3348,11 @@ Profile UI tests scroll to the recovery owner row at enlarged text and use the r
 visible geometry for text assertions, since a static label may have no activation point. The network
 failure journey waits for the completed check before scrolling to its result rows. Chat setup
 failures include the final connection check status in the XCTest assertion.
+
+The native Desktop two-peer journey runs `media-cache-configure`, `media-cache-clear` and
+`media-cache-reopen` after sticker exchange. It uses real IPC to check exact budget and retention
+readback after restart, invalid input, confirmation before clearing a seeded original, and
+preservation of the chat reply, private note, favorite and saved sticker pack.
 
 The `native - ios unit` job runs `DYAppTests` from the shared simulator build.
 The `native - ios launch` job runs `LaunchTests` from the same build with its own deadline.
