@@ -55,6 +55,8 @@ can include `tests/test_ci_setup.py`, `tests/test_desktop_keyring_readiness.py` 
 runner can include `clients/desktop/ui-tests/chats.js` and `clients/desktop/ui-tests/media-cache.js`.
 The Desktop smoke runner can also include its exact entry point, `clients/desktop/ui-tests/main.js`,
 and the profile smoke files `criteria-modal.js`, `foundation.js` and `photos.js` in the same directory.
+Desktop focus changes can include the two product UI regressions
+`tests/scripts/prototype_keyboard.py` and `tests/scripts/prototype_keyboard_fixtures.py`.
 The guard reports
 dependency changes and warns when its own workflow or script changes. The checker runs from
 the base commit. It fetches the PR commit for

@@ -112,6 +112,20 @@ class PullRequestGuardTests(unittest.TestCase):
         )
         self.assertFalse(ok)
 
+    def test_desktop_focus_can_keep_its_regression(self) -> None:
+        ok, summary = self.check(
+            {
+                "clients/desktop/ui/style.css": "input { color: inherit; }\n",
+                "tests/scripts/prototype_keyboard.py": "pass\n",
+                "tests/scripts/prototype_keyboard_fixtures.py": "pass\n",
+            }
+        )
+        self.assertTrue(ok, summary)
+        ok, summary = self.check(
+            {"tests/scripts/prototype_screens.py": "pass\n"}
+        )
+        self.assertFalse(ok, summary)
+
     def test_infrastructure_tooling_keeps_its_regression(self) -> None:
         files = {
             "tools/scripts/build-macos-client.py": "# macOS builder\n",
