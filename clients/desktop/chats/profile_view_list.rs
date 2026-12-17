@@ -33,7 +33,7 @@ struct Entry {
     label: String,
 }
 
-/// Bounded page DTO. Entry labels are core-formatted UTC dates, not profile names or exact times.
+/// Bounded local collection page. Received-view labels contain only core-formatted UTC dates.
 #[derive(serde::Serialize)]
 pub(crate) struct Page {
     total: usize,

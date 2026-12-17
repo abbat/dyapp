@@ -835,7 +835,7 @@ const GENERATED_COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = ta
     chats::commands::liked_you,
     chats::share::shared_profile,
     chats::share::share_profile,
-    favorites::favorite_peers,
+    favorites::saved_profile_page,
     favorites::favorite_state,
     favorites::set_favorite,
     contact_notes::contact_note,

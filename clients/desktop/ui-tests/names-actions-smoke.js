@@ -151,9 +151,22 @@
     fixture.peers = fixture.peers.filter((id) => id !== args.peerId);
     return Promise.resolve();
   };
+  const savedPage = (peers, { query = '', cursor = null } = {}) => {
+    const matched = peers.filter((id) => !query || id === query);
+    const offset = cursor?.offset ?? 0;
+    return {
+      total: peers.length,
+      matched: matched.length,
+      number: offset / 32 + 1,
+      pages: Math.max(1, Math.ceil(matched.length / 32)),
+      entries: matched.slice(offset, offset + 32).map((target) => ({ target, label: '' })),
+      previous: offset ? { query, offset: offset - 32 } : null,
+      next: offset + 32 < matched.length ? { query, offset: offset + 32 } : null,
+    };
+  };
   const savedProfileCall = (fixture) => {
     const handlers = {
-      favorite_peers: () => Promise.resolve(fixture.peers),
+      saved_profile_page: (args) => Promise.resolve(savedPage(fixture.peers, args)),
       contact_names: (args) =>
         Promise.resolve(
           args.peerIds.map((peerId) => ({
@@ -182,7 +195,7 @@
   const heldSavedList = (call) => {
     const held = {};
     held.call = (command, args) =>
-      command === 'favorite_peers'
+      command === 'saved_profile_page'
         ? new Promise((resolve) => {
             held.release = resolve;
           })
@@ -253,28 +266,49 @@
     const held = heldSavedList(call);
     const pendingList = appApi.showSaved(held.call);
     document.dispatchEvent(new Event('dyapp:identity-change'));
-    held.release([peer]);
+    held.release(savedPage([peer]));
     await pendingList;
     if (panel.open || rows.children.length) throw new Error('saved list crossed identity change');
   };
-  const checkSavedNameBatches = async (rows) => {
-    const peers = Array.from({ length: 257 }, (_, index) => index.toString(16).padStart(64, '0'));
+  const checkSavedPages = async (rows) => {
+    const peers = Array.from({ length: 33 }, (_, index) => index.toString(16).padStart(64, '0'));
+    const next = document.getElementById('saved-profile-next');
+    const previous = document.getElementById('saved-profile-previous');
+    const input = document.getElementById('saved-profile-query');
     const batches = [];
+    let fail = false;
     await appApi.showSaved(async (command, args) => {
-      if (command === 'favorite_peers') return peers;
+      if (command === 'saved_profile_page') {
+        if (fail) throw new Error('controlled local read failure');
+        return savedPage(peers, args);
+      }
       if (command !== 'contact_names') throw new Error(`unexpected command: ${command}`);
-      batches.push(args.peerIds);
+      batches.push(args.peerIds.length);
       return args.peerIds.map((peerId) => ({ peerId, name: `Saved ${peerId}`, verified: null }));
     });
+    if (rows.children.length !== 32 || !previous.disabled || next.disabled)
+      throw new Error('first saved page has wrong bounds');
+    next.click();
+    await appApi.savedShown;
+    if (rows.children.length !== 1 || previous.disabled || !next.disabled)
+      throw new Error('second saved page has wrong bounds');
+    previous.click();
+    await appApi.savedShown;
+    input.value = peers.at(-1);
+    input.dispatchEvent(new Event('input'));
+    await appApi.savedShown;
+    if (rows.firstElementChild?.dataset.peerId !== input.value || batches.join() !== '32,1,32,1')
+      throw new Error('saved search did not return the exact peer or loaded off-page names');
+    const lastGood = rows.firstElementChild;
+    fail = true;
+    document.getElementById('saved-profile-refresh').click();
+    await appApi.savedShown;
     if (
-      batches.length !== 2 ||
-      batches[0].length !== 256 ||
-      batches[1].length !== 1 ||
-      rows.children.length !== peers.length ||
-      !rows.lastElementChild.textContent.includes(`Saved ${peers.at(-1)}`)
-    ) {
-      throw new Error('saved profile names were not loaded in complete bounded batches');
-    }
+      rows.firstElementChild !== lastGood ||
+      document.getElementById('saved-profile-status').textContent !==
+        appApi.strings['favorites.listFailed']
+    )
+      throw new Error('failed refresh discarded the saved page or hid the error');
   };
   const checkSavedProfiles = async () => {
     await openArea('search-area');
@@ -303,7 +337,7 @@
     assertSavedEmpty(fixture, rows, status);
     await checkSavedProfileNavigation(fixture, panel, rows, buttons);
     panel.open = true;
-    await checkSavedNameBatches(rows);
+    await checkSavedPages(rows);
     document.dispatchEvent(new Event('dyapp:identity-change'));
   };
   const assertContactNotesUnknownNoteWasEditableOrFailedSilently = (text, writes, status) => {
