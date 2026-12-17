@@ -182,6 +182,18 @@ class PullRequestGuardTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertFalse(self.check(files | {path: "// other\n"})[0])
 
+    def test_country_picker_keeps_its_native_regressions(self) -> None:
+        files = {
+            "clients/ios/DYApp/PlacePicker.swift": "// picker\n",
+            "clients/ios/UITests/LocalCollectionUITests.swift": "// helper\n",
+            "clients/ios/UITests/SearchUITests.swift": "// search\n",
+            "clients/ios/UITests/ProfileUITests.swift": "// profile\n",
+        }
+        self.assertTrue(self.check(files)[0])
+        self.assertFalse(
+            self.check(files | {"tests/scripts/apple-test-in-ci.py": ""})[0]
+        )
+
     def test_desktop_cache_runner_keeps_its_test_paths(self) -> None:
         tests = "clients/desktop/ui-tests"
         files = {

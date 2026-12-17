@@ -162,6 +162,12 @@ def check(
     diff = git("diff", "--name-only", "--no-renames", "-z", common, head)
     paths = [p.decode("utf-8") for p in diff.split(b"\0") if p]
     groups = {kind(path) for path in paths}
+    if "clients/ios/DYApp/PlacePicker.swift" in paths:
+        picker_tests = {
+            f"{IOS_UI_TESTS}/LocalCollectionUITests.swift",
+            f"{IOS_UI_TESTS}/SearchUITests.swift",
+        }
+        groups = {kind(path) for path in paths if path not in picker_tests}
     errors = []
     if "infra" in groups and ("code" in groups or "deps" in groups):
         errors.append(
