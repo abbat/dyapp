@@ -146,13 +146,24 @@ done
 gh attestation verify oci://ghcr.io/abbat/dyappd:X.Y.Z --repo abbat/dyapp
 ```
 
+### Release tag policy
+
+The release owner chooses the commit and creates the version tag `vX.Y.Z`. The optional
+[candidate checklist](../development/build.md#release-candidate-and-tag-checks) collects CI and
+rehearsal evidence for that decision. The tag starts the release workflow independently of the
+ordinary CI result.
+
+- Retry a transient release failure with the same tag and commit.
+- If a fix requires a different commit, the release owner may move the tag only while the version
+  is unpublished. Cancel any active release run first and confirm that the version has no public
+  GitHub Release, container image or update-feed entry before moving the tag.
+- Once any of those outputs is public, keep the tag and source commit fixed. Ship code or artifact
+  fixes under a new patch version. If only Pages deployment failed, recover the feed from the
+  existing release using the procedure below.
+
 ### Release approval and checklist
 
-The release owner decides when to tag. The optional
-[candidate checklist](../development/build.md#release-candidate-and-tag-checks) collects CI and
-rehearsal evidence before tagging.
-
-The tag triggers the release builds and checks. Android signing verifies the signed APK's
+Android signing verifies the signed APK's
 hardening and alignment, then Android installation checks its launcher resources and launches it
 on the emulator. These jobs run before publication. The `release - checklist` job verifies the
 tag, checkout, package versions and changelog entry. Its JSON and Markdown reports list escape
