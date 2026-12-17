@@ -49,6 +49,7 @@ class Bounds(TypedDict):
 
 class Focused(Bounds):
     padding: float
+    indicators: int
     exposed: bool
     active: str
 
@@ -73,6 +74,7 @@ class KeyboardAudit:
         self.bounds: Bounds | None = None
         self.focused: Focused | None = None
         self.groups: deque[Radio] = deque()
+        self.pointer_groups: deque[Radio] = deque()
         self.group: Radio | None = None
         self.advanced = advanced
         self.deadline = Progress(
@@ -152,6 +154,7 @@ class KeyboardAudit:
             self.finish(self.plan["problems"])
             return
         self.groups = deque(self.plan["radios"])
+        self.pointer_groups = deque(self.plan["radios"])
         names = self.plan["forward"]
         if names:
             # Removed fixtures can leave a sequential navigation anchor
@@ -294,6 +297,9 @@ class KeyboardAudit:
                 ]
             )
             return
+        if self.focused["indicators"] > 1:
+            self.finish([f"multiple focus indicators: {self.current}"])
+            return
         self.waiting("snapshot after focus")
         self.view.get_snapshot(
             WebKit2.SnapshotRegion.VISIBLE,
@@ -359,12 +365,43 @@ class KeyboardAudit:
 
     def next_radio(self) -> None:
         if not self.groups:
-            self.escape()
+            self.next_pointer()
             return
         self.group = self.groups.popleft()
         names = self.group["names"]
         self.steps = deque(names[1:])
         self.js(f"await keys.focus({json.dumps(names[0])})", self.radio_ready)
+
+    def next_pointer(self) -> None:
+        if not self.pointer_groups:
+            self.escape()
+            return
+        self.group = self.pointer_groups.popleft()
+        self.js(
+            f"await keys.radioPointerTarget({json.dumps(self.group)})",
+            self.radio_pointer_ready,
+        )
+
+    def radio_pointer_ready(self, value: object) -> None:
+        assert self.group is not None, "Radio group must exist"
+        position = cast(dict[str, float], value)
+        event = Gdk.Event.new(Gdk.EventType.BUTTON_PRESS)
+        pointer = cast(Gdk.EventButton, event)
+        window = self.view.get_window()
+        assert window is not None, "Radio view must be mapped"
+        pointer.window = window
+        pointer.x, pointer.y, pointer.button = position["x"], position["y"], 1
+        seat = self.view.get_display().get_default_seat()
+        device = seat.get_pointer() if seat is not None else None
+        if device is not None:
+            event.set_device(device)
+        self.view.event(event)
+        event.type = Gdk.EventType.BUTTON_RELEASE
+        self.view.event(event)
+        self.js(
+            f"await keys.radioPointerResult({json.dumps(self.group)})",
+            lambda _value: self.next_pointer(),
+        )
 
     def radio_ready(self, value: object) -> None:
         self.current = cast(str, value)

@@ -3075,8 +3075,10 @@ The frozen matrix also walks real GDK Tab/Shift+Tab events in DOM order and uses
 for every native radio-group member. Rendered focused/unfocused pixels must meet WCAG 2.4.13:
 3:1 contrast over at least a two-CSS-pixel perimeter area. Entirely obscured focus fails
 SC 2.4.11. Escape closes dialogs and restores the declared opener; unsolicited revocation
-focuses the next screen heading. Counterexamples prove failures for traps, invisible focus
-and ignored Escape, in addition to axe, dialog and clipping fixtures. The same calibration path
+focuses the next screen heading. The screenshot audit compares focus styles before and after focus
+so persistent selection markers do not count as focus indicators. The keyboard audit rejects a double ring and
+checks the circular keyboard focus boundary on radios. Counterexamples cover traps, invisible
+and double focus, and ignored Escape, alongside axe, dialog and clipping fixtures. The same calibration path
 checks queued Refresh success and failure for all four prototype collections. A controlled thenable
 settles immediately before same-turn away-and-back navigation; original row identities must survive.
 Each case restores its records, loader, screen and focus and has its own completion deadline. A focus-area failure

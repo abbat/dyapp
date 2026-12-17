@@ -28,6 +28,8 @@ gives a measurable rule for them. The [Gaps](#gaps) section lists which ones.
 - **A4** Keep repeated help mechanisms in the same relative order across screens.
 - **A5** Respect `prefers-reduced-motion` and suppress nonessential transitions and animations.
 - **A6** In Windows Forced Colors, keep control boundaries and focus indicators visible.
+  Desktop controls use one visible keyboard focus indicator. A pointer-selected radio shows
+  its checked state, while keyboard focus adds a distinct circular outline.
 
 A1–A4 follow WCAG 2.2 criteria 3.3.8, 3.3.7, 2.5.7 and 3.2.6. A5 applies the
 intent of 2.3.3 to the system preference. A6 checks that controls and focus remain
