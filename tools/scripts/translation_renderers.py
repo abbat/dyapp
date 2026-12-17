@@ -99,21 +99,45 @@ def native_values(
     result = {}
     for key, message in sorted(catalogue.messages.items()):
         for target in message.bindings:
-            if target.platform != platform:
+            if target.platform != platform or message.plural is not None:
                 continue
             if target.key in result:
                 raise ValueError(
                     f"Duplicate rendered native key: {target.key}"
                 )
+            text = catalogue.texts[language][key]
+            if not isinstance(text, str):
+                raise ValueError(f"Expected a string for {key}")
             result[target.key] = render(
-                catalogue.texts[language][key],
+                text,
                 message.arguments,
                 platform,
                 target.tokens,
             )
-    if not result:
+    if not result and platform != "desktop":
         raise ValueError(f"No native resources selected for {platform}")
     return result
+
+
+def desktop(catalogue: Catalogue, language: str) -> bytes:
+    values: dict[str, str | dict[str, str]] = {}
+    values.update(native_values(catalogue, "desktop", language))
+    for key, message in catalogue.messages.items():
+        if message.plural is None:
+            continue
+        forms = catalogue.texts[language][key]
+        if isinstance(forms, str):
+            raise ValueError(f"Expected plural forms for {key}")
+        for target in message.bindings:
+            values[target.key] = {
+                category: render(
+                    text, message.arguments, "desktop", target.tokens
+                )
+                for category, text in sorted(forms.items())
+            }
+    if not values:
+        raise ValueError("No native resources selected for desktop")
+    return json_bytes(dict(sorted(values.items())))
 
 
 def plan(
@@ -127,7 +151,10 @@ def plan(
         result[ANDROID / "xml/app_languages.xml"] = android_languages(
             list(catalogue.languages)
         )
-    for platform in sorted(set(platforms)):
+    if "desktop" in platforms:
+        for tag in catalogue.languages:
+            result[DESKTOP / f"{tag}.json"] = desktop(catalogue, tag)
+    for platform in sorted(set(platforms) - {"desktop"}):
         locales = {
             tag: native_values(catalogue, platform, tag)
             for tag in sorted(catalogue.languages)
@@ -136,11 +163,6 @@ def plan(
             result[APPLE] = apple(locales, catalogue.default)
         else:
             for tag, values in locales.items():
-                if platform == "android":
-                    path = ANDROID / catalogue.languages[tag] / "strings.xml"
-                    result[path] = android(values)
-                else:
-                    result[DESKTOP / f"{tag}.json"] = json_bytes(
-                        dict(sorted(values.items()))
-                    )
+                path = ANDROID / catalogue.languages[tag] / "strings.xml"
+                result[path] = android(values)
     return result

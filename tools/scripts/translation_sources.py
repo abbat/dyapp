@@ -10,6 +10,8 @@ from typing import NoReturn
 from translation_templates import ArgumentType, checked_tokens, render
 
 MAX_BYTES = 500 * 1024
+PLURAL_CATEGORIES = {"zero", "one", "two", "few", "many", "other"}
+Text = str | dict[str, str]
 KEY = re.compile(r"[a-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+\Z")
 TAG = re.compile(r"[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\Z")
 QUALIFIER = re.compile(r"values(?:-[A-Za-z0-9+]+)*\Z")
@@ -29,6 +31,7 @@ class Message:
     arguments: dict[str, ArgumentType]
     bindings: tuple[Binding, ...]
     context: str
+    plural: str | None = None
 
 
 @dataclass(frozen=True)
@@ -36,7 +39,7 @@ class Catalogue:
     default: str
     languages: dict[str, str]
     messages: dict[str, Message]
-    texts: dict[str, dict[str, str]]
+    texts: dict[str, dict[str, Text]]
 
 
 def object_map(value: object, label: str) -> dict[str, object]:
@@ -129,6 +132,24 @@ def bindings(
     return tuple(result)
 
 
+def plural_selector(
+    entry: Mapping[str, object],
+    arguments: dict[str, ArgumentType],
+    targets: tuple[Binding, ...],
+    key: str,
+) -> str | None:
+    if "plural" not in entry:
+        return None
+    plural = entry["plural"]
+    if (
+        not isinstance(plural, str)
+        or arguments.get(plural) != "integer"
+        or any(target.platform != "desktop" for target in targets)
+    ):
+        raise ValueError(f"Invalid Desktop plural selector: {key}")
+    return plural
+
+
 def messages(value: object) -> dict[str, Message]:
     result = {}
     used = set()
@@ -136,7 +157,8 @@ def messages(value: object) -> dict[str, Message]:
         if KEY.fullmatch(key) is None:
             raise ValueError(f"Invalid canonical message key: {key}")
         entry = object_map(raw, key)
-        fields(entry, {"arguments", "bindings", "context"}, key)
+        required = {"arguments", "bindings", "context"}
+        fields(entry, required | ({"plural"} & entry.keys()), key)
         context = entry["context"]
         if not isinstance(context, str) or not context.strip():
             raise ValueError(f"Message context is required: {key}")
@@ -147,7 +169,12 @@ def messages(value: object) -> dict[str, Message]:
             if pair in used:
                 raise ValueError(f"Native resource is bound twice: {pair}")
             used.add(pair)
-        result[key] = Message(arguments, targets, context)
+        result[key] = Message(
+            arguments,
+            targets,
+            context,
+            plural_selector(entry, arguments, targets, key),
+        )
     if not result:
         raise ValueError("Catalogue messages must not be empty")
     return result
@@ -174,6 +201,32 @@ def languages(value: object, default: str) -> dict[str, str]:
     return result
 
 
+def language_text(
+    tag: str, raw: dict[str, object], entries: dict[str, Message]
+) -> dict[str, Text]:
+    if raw.keys() != entries.keys():
+        raise ValueError(f"Message inventory differs in language: {tag}")
+    result: dict[str, Text] = {}
+    for key, message in entries.items():
+        value: Text
+        item = raw[key]
+        if message.plural is None:
+            if not isinstance(item, str):
+                raise ValueError(f"{tag}.{key} must be a string")
+            value = item
+            forms = [value]
+        else:
+            value = string_map(item, f"{tag}.{key}")
+            if "other" not in value or value.keys() - PLURAL_CATEGORIES:
+                raise ValueError(f"Invalid plural categories: {tag}.{key}")
+            forms = list(value.values())
+        for target in message.bindings:
+            for form in forms:
+                render(form, message.arguments, target.platform, target.tokens)
+        result[key] = value
+    return result
+
+
 def load(root: Path) -> Catalogue:
     directory = root / "i18n"
     source = read(directory / "catalogue.json")
@@ -189,18 +242,8 @@ def load(root: Path) -> Catalogue:
     actual = {path.name for path in directory.glob("*.json")}
     if actual != expected:
         raise ValueError("Catalogue language source inventory differs")
-    texts = {}
-    for tag in locales:
-        text = string_map(read(directory / f"{tag}.json"), tag)
-        if set(text) != set(entries):
-            raise ValueError(f"Message inventory differs in language: {tag}")
-        for key, message in entries.items():
-            for target in message.bindings:
-                render(
-                    text[key],
-                    message.arguments,
-                    target.platform,
-                    target.tokens,
-                )
-        texts[tag] = text
+    texts = {
+        tag: language_text(tag, read(directory / f"{tag}.json"), entries)
+        for tag in locales
+    }
     return Catalogue(default, locales, entries, texts)

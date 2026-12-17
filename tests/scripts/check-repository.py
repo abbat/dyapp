@@ -498,6 +498,19 @@ def i18n_errors(texts: TextMap) -> list[str]:
     return errors
 
 
+def desktop_translation_present(source: object, translated: object) -> bool:
+    if isinstance(source, dict) and isinstance(translated, dict):
+        return "other" in translated and all(
+            isinstance(form, str) and bool(form.strip())
+            for form in translated.values()
+        )
+    return (
+        isinstance(source, str)
+        and isinstance(translated, str)
+        and bool(translated.strip())
+    )
+
+
 def translation_errors(texts: TextMap) -> list[str]:
     """Require Russian values for every source catalogue key."""
     errors = [
@@ -543,9 +556,8 @@ def translation_errors(texts: TextMap) -> list[str]:
     english_catalogue = json.loads(texts[CATALOGUES["desktop"]])
     russian_catalogue = json.loads(texts[RUSSIAN["desktop"]])
     for key in sorted(english_catalogue.keys() | russian_catalogue.keys()):
-        if (
-            key not in english_catalogue
-            or not russian_catalogue.get(key, "").strip()
+        if not desktop_translation_present(
+            english_catalogue.get(key), russian_catalogue.get(key)
         ):
             errors.append(f"{RUSSIAN['desktop']}: missing or extra {key}")
     return errors
