@@ -83,12 +83,11 @@ contract and cannot silently enter the stable feed.
 
 ## Chosen source
 
-A release job will publish a small static JSON feed through GitHub Pages at the
-URL `https://abbat.github.io/dyapp/updates/v1/stable.json`. Pages is enabled in
-GitHub Actions mode, but no release has been published and this feed is **not live yet**.
-Verify the live URL after the first release before turning on client
-checks. The job must run after release assets are uploaded and their provenance
-attestations are available. It derives entries from published `vX.Y.Z` GitHub
+GitHub Pages serves the stable JSON feed at
+`https://abbat.github.io/dyapp/updates/v1/stable.json`. The v0.0.1 deployment
+includes Android, Linux and Windows. Verify the intended platform's entry on the
+live URL before enabling its client checks. The publication job runs after release
+assets and their provenance attestations are available. It derives entries from published `vX.Y.Z` GitHub
 Releases and records a platform only after its installable artifact, store
 listing, or tested source-build path has been verified. Missing platforms keep
 their last verified version; they never inherit the newest server or another
@@ -118,7 +117,8 @@ contains no arbitrary URL, release-note HTML, script or executable command.
 ### Release candidate adapter checkpoint
 
 `tools/scripts/release-candidates.py RELEASE.json TAG COMMIT` parses the bounded
-GitHub REST get-by-tag response into exact Linux, Windows and Android package candidates.
+GitHub REST get-by-tag response into Linux, Windows and Android package candidates
+and macOS and iOS archive candidates.
 It rejects draft/prerelease, unpublished or mismatched tags, duplicate or wrong-
 version client assets, missing SHA-256 digests and invalid package sizes. The
 commit argument must come from a separately resolved, checked-out tag; GitHub's
@@ -187,8 +187,8 @@ requires `dyapp_<version>_amd64.deb`; Windows requires
 `dyapp-<version>-x86_64-windows.zip`, uploaded with matching attestation.
 `build-from-source` accepts only macOS and iOS with same-commit source-build
 records. These records are CI assertions, not proof supplied by the JSON.
-`store`, Android packages and unsigned Apple packages fail closed pending an
-installable artifact or pinned store destination policy.
+Android `package` claims require the signed APK and its verification evidence.
+The generator rejects `store` claims and unsigned Apple archives claimed as packages.
 
 Versions are compared numerically; server-only tags preserve platform entries.
 Draft/prerelease client claims, duplicate tags, missing or failed assets,
@@ -300,17 +300,18 @@ document these scheduling limits.
 
 The notice destination is pinned by the installed platform and `method`, never
 taken as an arbitrary URL from the feed. The publisher may advertise
-`build-from-source` only after CI built and tested that platform at the tag and
-the platform manual has usable signing/install steps. It must not call an
-unsigned build an installable update.
+`build-from-source` for macOS and iOS after verifying the published archive's bytes
+and release-workflow attestation for the exact tag and commit. The offer opens the
+official release page, whose notes link to the signing and installation manuals for that tag. An unsigned archive remains
+ineligible for package delivery.
 
-| Target | Current publication evidence | First valid destination |
+| Target | v0.0.1 publication | Notice destination |
 |---|---|---|
-| `linux-x86_64` | Tagged `release.yml` collects the installed and UI-smoked client `.deb` with provenance; no release tag exists yet. | `package` after the exact client asset and provenance join GitHub Releases; open the fixed release page and show verification instructions. |
-| `windows-x86_64` | Tagged `release.yml` collects a portable unsigned ZIP after native Windows UI smoke; no release tag exists yet. | `package` after that ZIP and checksum/provenance join GitHub Releases; warn that code signing is still pending. |
-| `macos-universal` | CI produces an unsigned, unnotarized ZIP; there is no Developer ID. | `build-from-source` with the macOS manual until a signed/notarized distribution exists; never imply the ZIP opens as downloaded. |
-| `android` | App ID is `com.dyapp`; release signing and a store listing are pending. | `package` for a verified, consistently signed APK, `store` only after a real listing, or `build-from-source` with explicit non-upgrade caveat for developer builds. |
-| `ios` | The CI IPA is unsigned and cannot be installed as published; no Apple Developer Program account exists. | `build-from-source` with the iOS self-signing manual. `store` requires an actual approved listing. |
+| `linux-x86_64` | The published client `.deb` is listed in the live feed. | `package` opens the fixed GitHub Release page with verification instructions. |
+| `windows-x86_64` | The published portable ZIP is listed in the live feed. | `package` opens the fixed GitHub Release page and warns that the ZIP is unsigned. |
+| `macos-universal` | GitHub Releases has the ad hoc signed, unnotarized ZIP. The initial feed omits macOS. | `build-from-source` opens the release page with the macOS signing and installation manual. |
+| `android` | The signed `com.dyapp` APK is listed in the live feed. | `package` opens the fixed GitHub Release page. `store` requires a verified listing. |
+| `ios` | GitHub Releases has the unsigned IPA. The initial feed omits iOS. | `build-from-source` opens the release page with the iOS self-signing manual. `store` requires a verified listing. |
 
 The Android publisher must also check a matching application ID, compatible
 signing certificate and increasing `versionCode`. The SDK verification helper
@@ -326,10 +327,8 @@ missing or incompatible evidence blocks staging without replacing the prior feed
 Before GitHub release publication, a fresh Docker emulator installs the signed APK,
 checks its installed package version and launches its main activity. This job
 downloads the signed artifact from the signing job and receives no signing secrets.
-The feed gate reuses completed-success Android emulator and permission jobs
-from the same exact-tag/commit CI run as the original Apple acceptance. Missing,
-running, cancelled or failed native results cannot publish.
-Without these compatibility gates, installing the
+Feed staging verifies the published Android APK and its upgrade compatibility.
+Without these compatibility checks, installing the
 candidate can fail or require uninstalling the existing app, which loses data.
 [Android's update rules](https://developer.android.com/google/play/app-updates)
 specify these conditions. The current Apple manuals describe the unsigned

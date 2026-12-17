@@ -1,5 +1,6 @@
 """Release admission covers every gate and every published artifact."""
 
+import hashlib
 import importlib.util
 import json
 import subprocess
@@ -44,6 +45,87 @@ def release_files(root: Path) -> None:
 
 
 class ReleaseChecklist(unittest.TestCase):
+    def test_apple_feed_requires_verified_release_archives(self) -> None:
+        verify = CHECKLIST.load_module("verify-release-packages.py")
+        build = CHECKLIST.load_module("build-update-feed.py")
+        payload = b"Apple release archive"
+        digest = hashlib.sha256(payload).hexdigest()
+        for target, suffix in (
+            ("macos-universal", "universal-macos-unsigned.zip"),
+            ("ios", "arm64-ios-unsigned.ipa"),
+        ):
+            name = f"dyapp-{TAG[1:]}-{suffix}"
+            release = {
+                "tag_name": TAG,
+                "draft": False,
+                "prerelease": False,
+                "published_at": "2026-10-23T00:00:00Z",
+                "assets": [
+                    {
+                        "name": name,
+                        "digest": "sha256:" + digest,
+                        "size": len(payload),
+                        "state": "uploaded",
+                    }
+                ],
+            }
+            for changed, attested, error in (
+                (False, True, None),
+                (True, True, "digest mismatch"),
+                (False, False, "attestation"),
+            ):
+
+                def run(
+                    args: Sequence[str],
+                    timeout: int = 120,
+                    *,
+                    release_metadata: str = json.dumps(release),
+                    archive_name: str = name,
+                    archive: bytes = payload.upper() if changed else payload,
+                    provenance: bytes = ATTESTED if attested else b"[]",
+                ) -> bytes:
+                    if args[0] == "git":
+                        return COMMIT.encode()
+                    if args[:2] == ["gh", "api"]:
+                        return release_metadata.encode()
+                    if args[:3] == ["gh", "release", "download"]:
+                        self.assertEqual(
+                            args[args.index("-p") + 1], archive_name
+                        )
+                        directory = Path(args[args.index("-D") + 1])
+                        (directory / archive_name).write_bytes(archive)
+                        return b""
+                    if args[:3] == ["gh", "attestation", "verify"]:
+                        self.assertIn(COMMIT, args)
+                        self.assertIn(f"refs/tags/{TAG}", args)
+                        return provenance
+                    raise AssertionError(args)
+
+                with self.subTest(target=target, error=error):
+                    if error is not None:
+                        with self.assertRaisesRegex(ValueError, error):
+                            verify.inventory(TAG, run)
+                    else:
+                        inventory = verify.inventory(TAG, run)
+                        feed = build.build(inventory)
+                        self.assertEqual(
+                            feed["targets"][target],
+                            {
+                                "version": TAG[1:],
+                                "tag": TAG,
+                                "method": "build-from-source",
+                            },
+                        )
+
+                        inventory["releases"][0]["targets"][target] = {
+                            "method": "package",
+                            "asset": name,
+                        }
+                        with self.assertRaisesRegex(
+                            ValueError, "unexpected package asset"
+                        ):
+                            build.build(inventory)
+
     def test_android_release_signer_formats_use_the_same_pin(self) -> None:
         sdk = CHECKLIST.load_module("android-release-package.py")
         pin = "a" * 64
