@@ -87,6 +87,19 @@
       }
     }
   };
+  const checkPageLabels = (name, items, row, reload, search, check) => {
+    const russian = document.documentElement.lang === 'ru';
+    const status = document.getElementById(`settings-${name}-status`);
+    for (const count of [1, 2]) {
+      appApi.renderSettingsRows(name, items.slice(0, count), row, String, reload);
+      search.value = '';
+      search.dispatchEvent(new Event('input', { bubbles: true }));
+      const expected = russian
+        ? `Страница 1 из 1 · записей: ${count}`
+        : `Page 1 of 1 · Entries: ${count}`;
+      check(status.textContent === expected, `Wrong ${name} page label`);
+    }
+  };
   const checkSettingsCollection = async (name, id, items, row, selected, check) => {
     await documentFocused();
     openSettings(name);
@@ -125,6 +138,7 @@
     );
     list.querySelector('button').click();
     check(selected() === 64, 'Filtered action targeted wrong item');
+    if (!appApi.pseudoLocale) checkPageLabels(name, items, row, reload, search, check);
     search.value = 'missing';
     search.dispatchEvent(new Event('input', { bubbles: true }));
     check(!list.children.length, 'Empty search retained rows');
