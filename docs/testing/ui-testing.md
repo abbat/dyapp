@@ -199,6 +199,18 @@ complete live/edited/deleted inventory, real native scale and PNG geometry. The 
 archive collector retains this phase. Authored fixtures and validator regressions do not prove
 captured or visually reviewed acceptance.
 
+The README compositor takes the Desktop receipt directory and both validated Android frame
+directories for one source SHA. It verifies the complete inputs and emits four WebP illustrations
+and a manifest with input and output digests. With Python 3 and Pillow with WebP support, run:
+
+```bash
+python3 -B tools/scripts/compose-readme-captures.py --source "$SOURCE_SHA" \
+  --desktop "$DESKTOP_FRAMES" --android-360 "$ANDROID_360_FRAMES" \
+  --android-412 "$ANDROID_412_FRAMES" --output build/readme-showcase
+```
+
+Use a new output directory. Review each illustration before adding it to a README.
+
 `NativeClientUpdatesTests` checks the actual JNI metadata bridge: the native installed version
 matches `BuildConfig.VERSION_NAME`, fresh state never claims current, and all four installation
 intervals survive a separate native handle. This fixture performs no HTTP and does not enable
