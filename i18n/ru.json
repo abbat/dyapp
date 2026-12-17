@@ -864,7 +864,12 @@
   "desktop.stickers.import": "Импортировать TAR…",
   "desktop.stickers.importFailed": "Не удалось импортировать набор. Откройте подробности, исправьте TAR-файл и повторите. Сохранённые наборы не изменились.",
   "desktop.stickers.importing": "Проверяем и сохраняем набор…",
-  "desktop.stickers.item": "{count} стикеров · {size}",
+  "desktop.stickers.item": {
+    "few": "{count} стикера · {size}",
+    "many": "{count} стикеров · {size}",
+    "one": "{count} стикер · {size}",
+    "other": "{count} стикера · {size}"
+  },
   "desktop.stickers.loading": "Читаем сохранённые наборы…",
   "desktop.stickers.packId": "ID набора",
   "desktop.stickers.quota": "Набор не помещается в лимит 300 MiB. Ничего не удалено. Выберите набор поменьше.",

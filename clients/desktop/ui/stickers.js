@@ -2,7 +2,7 @@ import { byId as domById } from './dom.js';
 import { sizeText } from './formatting.js';
 import { identityCurrent, identityState } from './identity-state.js';
 import { invoke } from './ipc.js';
-import { strings } from './locale.js';
+import { pluralText, strings } from './locale.js';
 import { progress } from './ui-progress.js';
 export const controller = {};
 /** @type {Promise<void> | undefined} */
@@ -60,14 +60,16 @@ const failure = (key, error) => {
 const row = (entry, target) => {
   const item = document.createElement('li');
   const name = document.createElement('strong');
-  name.textContent = entry.error ? text('unreadable') : entry.name;
+  const count = entry.error ? null : entry.stickers;
+  name.textContent = count === null ? text('unreadable') : entry.name;
   const info = document.createElement('p');
   info.className = 'caption';
-  info.textContent = entry.error
-    ? text('unreadableHint')
-    : text('item')
-        .replace('{count}', String(entry.stickers))
-        .replace('{size}', sizeText(entry.bytes));
+  info.textContent =
+    count === null
+      ? text('unreadableHint')
+      : pluralText('stickers.item', count)
+          .replace('{count}', String(count))
+          .replace('{size}', sizeText(entry.bytes));
   const idLabel = document.createElement('p');
   idLabel.className = 'caption';
   idLabel.textContent = text('packId');

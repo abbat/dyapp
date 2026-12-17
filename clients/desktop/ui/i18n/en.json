@@ -725,7 +725,10 @@
   "stickers.import": "Import TAR…",
   "stickers.importFailed": "Could not import this pack. Check Details, correct the TAR file and try again. Saved packs have been kept.",
   "stickers.importing": "Checking and saving the pack…",
-  "stickers.item": "{count} stickers · {size}",
+  "stickers.item": {
+    "one": "{count} sticker · {size}",
+    "other": "{count} stickers · {size}"
+  },
   "stickers.loading": "Reading saved packs…",
   "stickers.message": "Sticker: {emoji}, pack {name}",
   "stickers.next": "Next page",
