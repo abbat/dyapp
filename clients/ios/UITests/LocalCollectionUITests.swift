@@ -246,21 +246,47 @@ func connectLoopbackEditor(_ app: XCUIApplication, address: String = "127.0.0.1:
     guard enterBootstrapRows(address, in: app) else { return }
     let check = reveal(app.buttons["network-check"], in: app, fullyVisible: true)
     guard ready(check) else { return }
-    check.tap()
-    let status = reveal(app.staticTexts["network-check-status"], in: app, readOnly: true)
-    guard waitForLoopbackAnswer(app, status: status, check: check) else {
+    guard
+        loopbackTransition(
+            .answer,
+            {
+                check.tap()
+                let status = reveal(
+                    app.staticTexts["network-check-status"], in: app, readOnly: true)
+                return waitForLoopbackAnswer(app, status: status, check: check)
+            })
+    else {
         XCTFail("Bootstrap check did not report a compatible node: \(app.debugDescription)")
         return
     }
     let keyboard = app.keyboards.firstMatch
-    guard keyboard.waitForNonExistence(timeout: 15) else {
+    guard loopbackTransition(.keyboard, { keyboard.waitForNonExistence(timeout: 15) }) else {
         XCTFail("Bootstrap keyboard did not dismiss: \(app.debugDescription)")
         return
     }
     let next = app.buttons["network-continue"]
-    reveal(next, in: app, fullyVisible: true, readOnly: true)
-    guard tapVisibleControl(next, in: app) else { return }
-    waitGone(next, in: app)
+    _ = loopbackTransition(.continueSetup) {
+        reveal(next, in: app, fullyVisible: true, readOnly: true)
+        guard tapVisibleButton("network-continue", in: app) else { return false }
+        let dismissed = next.waitForNonExistence(timeout: 60)
+        XCTAssertTrue(dismissed, app.debugDescription)
+        return dismissed
+    }
+}
+
+private enum LoopbackTransition: String {
+    case answer = "loopback-answer"
+    case keyboard = "loopback-keyboard"
+    case continueSetup = "loopback-continue"
+}
+
+@MainActor
+private func loopbackTransition(_ transition: LoopbackTransition, _ action: () -> Bool) -> Bool {
+    XCTContext.runActivity(named: "UI_SMOKE_TRANSITION:\(transition.rawValue):start") { _ in }
+    let completed = action()
+    let phase = completed ? "done" : "error"
+    XCTContext.runActivity(named: "UI_SMOKE_TRANSITION:\(transition.rawValue):\(phase)") { _ in }
+    return completed
 }
 
 private func noCompatibleNodeMessage(language: String) -> String {
