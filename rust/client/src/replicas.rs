@@ -162,16 +162,7 @@ async fn add_new_holder(
         if connected.contains_key(&candidate.peer_id) {
             continue;
         }
-        if add_holder(
-            result,
-            connected,
-            index,
-            candidate.clone(),
-            protocols,
-            cache,
-        )
-        .await
-        {
+        if add_holder(result, connected, index, candidate, protocols, cache).await {
             return true;
         }
     }
@@ -196,7 +187,7 @@ async fn add_holder(
     result: &mut ReplicaSet,
     connected: &mut HashMap<PeerId, usize>,
     index: usize,
-    candidate: kad::PeerInfo,
+    candidate: &kad::PeerInfo,
     protocols: &Arc<Protocols>,
     cache: Option<&Cache>,
 ) -> bool {
@@ -210,7 +201,7 @@ async fn add_holder(
         *slot = Some(holder);
         return true;
     }
-    let Some(node) = connect(candidate.peer_id, candidate.addrs, protocols, cache).await else {
+    let Some(node) = connect(candidate.peer_id, &candidate.addrs, protocols, cache).await else {
         return false;
     };
     let holder = result.nodes.len();
@@ -225,13 +216,14 @@ async fn add_holder(
 
 async fn connect(
     peer: PeerId,
-    addresses: Vec<Multiaddr>,
+    addresses: &[Multiaddr],
     protocols: &Arc<Protocols>,
     cache: Option<&Cache>,
 ) -> Option<Node> {
     for address in addresses {
         let reached =
-            Node::connect_optional_cache(address, Arc::clone(protocols), cache.cloned()).await;
+            Node::connect_optional_cache(address.clone(), Arc::clone(protocols), cache.cloned())
+                .await;
         let Ok(node) = reached else {
             continue;
         };
