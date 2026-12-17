@@ -6,7 +6,7 @@ extension ProfileUITests {
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
         createIdentity(app)
-        connectLocalNode(app)
+        guard connectLocalNode(app) else { return }
         openProfile(app)
         let suffix = String(UUID().uuidString.prefix(6))
         let canonical = "\u{E9}cole \(suffix.lowercased())"

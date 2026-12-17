@@ -78,25 +78,59 @@ func openSearch(_ app: XCUIApplication) {
         app.navigationBars.buttons.element(boundBy: 0).tap()
     }
     let link = app.buttons["search-open"]
-    XCTAssertTrue(link.waitForExistence(timeout: 10), app.debugDescription)
-    link.tap()
+    reveal(link, in: app, fullyVisible: true, readOnly: true)
+    guard tapVisibleControl(link, in: app) else { return }
+    // The top of Search can materialize before the submit button lower in the form.
+    let destination = app.buttons["saved-profiles-toggle"]
+    guard destination.waitForExistence(timeout: 10) else {
+        failControl(destination, in: app, "Search did not open after tapping the entry")
+        return
+    }
     XCTAssertTrue(reveal(app.buttons["run-search"], in: app).exists, app.debugDescription)
 }
 
 /// Tap Search and wait for its finished status; a failed check is reported by the caller.
 @MainActor
 func runSearch(_ app: XCUIApplication, expecting expected: String? = nil) {
-    reveal(app.buttons["run-search"], in: app).tap()
-    let status = reveal(app.descendants(matching: .any)["search-status"], in: app)
+    let submit = app.buttons["run-search"]
+    reveal(submit, in: app, fullyVisible: true, readOnly: true)
+    guard tapVisibleControl(submit, in: app) else { return }
+    // A loading row can be replaced while the form resets its scroll position.
+    // Keep revealing the finished row until both its label and geometry are ready.
     let finished =
         expected.map { NSPredicate(format: "label == %@", $0) }
         ?? NSPredicate(
             format: "NOT (label CONTAINS %@) AND NOT (label CONTAINS %@)", "Search for a sample",
             "Asking search nodes")
-    XCTAssertEqual(
-        XCTWaiter.wait(
-            for: [XCTNSPredicateExpectation(predicate: finished, object: status)],
-            timeout: 60), .completed, app.debugDescription)
+    let statuses = app.descendants(matching: .any).matching(identifier: "search-status")
+    reveal(statuses.matching(finished).firstMatch, in: app, timeout: 60, readOnly: true)
+}
+
+@MainActor
+func selectGermany(in app: XCUIApplication, from country: XCUIElement, above: Bool = false)
+    -> Bool
+{
+    reveal(country, in: app, above: above, fullyVisible: true, readOnly: true)
+    guard tapVisibleControl(country, in: app) else { return false }
+    let filter = app.textFields["country-search"]
+    guard ready(filter) else { return false }
+    filter.tap()
+    filter.typeText("Germany")
+    let match = reveal(app.buttons["country-DE"], in: app, fullyVisible: true, readOnly: true)
+    guard tapVisibleControl(match, in: app) else { return false }
+    guard filter.waitForNonExistence(timeout: 15) else {
+        XCTFail("The country picker did not close: \(app.debugDescription)")
+        return false
+    }
+    guard app.keyboards.firstMatch.waitForNonExistence(timeout: 15) else {
+        XCTFail("The country filter keyboard did not dismiss: \(app.debugDescription)")
+        return false
+    }
+    guard country.waitForExistence(timeout: 15) else {
+        XCTFail("The form did not return after selecting a country: \(app.debugDescription)")
+        return false
+    }
+    return true
 }
 
 #if IOS_UI_FIXTURES

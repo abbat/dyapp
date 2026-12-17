@@ -6,7 +6,7 @@ extension ProfileUITests {
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
         createIdentity(app)
-        connectLocalNode(app)
+        guard connectLocalNode(app) else { return }
         openProfile(app)
         guard saveDraftBeforePublication(app) else { return }
 
