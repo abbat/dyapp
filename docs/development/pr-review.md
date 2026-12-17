@@ -44,7 +44,8 @@ Docker `make` targets, with network disabled after dependencies are fetched.
 `pr-guard` compares the PR head with its merge base, checks path separation, lockfile sources
 and the age of changed crates.io versions. The macOS builder, Docker launcher, release checklist,
 and CI summary regressions are infrastructure, so changes to those tools can include their
-respective tests. The Android pagination runner can include the native pagination test, the
+respective tests. Files under `packaging/debian/` can change with the Debian package acceptance
+scripts in the same infrastructure PR. The Android pagination runner can include the native pagination test, the
 shared test-only network helper, and its loopback provider by exact path. The iOS search runner
 can include `SearchUITests.swift`, `LocalCollectionUITests.swift`, `Reveal.swift` and
 `RevealViewport.swift` by exact path. The iOS country picker can include its native regressions

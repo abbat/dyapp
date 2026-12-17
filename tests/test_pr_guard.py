@@ -234,6 +234,19 @@ class PullRequestGuardTests(unittest.TestCase):
             self.check(files | {"clients/desktop/ui/profile-photos.js": ""})[0]
         )
 
+    def test_debian_packaging_keeps_its_acceptance_script(self) -> None:
+        files = {
+            "packaging/debian/dyappd.service": "[Service]\n",
+            "packaging/debian/postinst": "#!/bin/sh\n",
+            "tests/scripts/deb-test.sh": "#!/bin/sh\n",
+        }
+        self.assertTrue(self.check(files)[0])
+        ok, text = self.check(
+            files | {"rust/bootstrap/src/main.rs": "fn main() {}\n"}
+        )
+        self.assertFalse(ok)
+        self.assertIn("separate pull request", text)
+
     def test_infra_with_code_fails(self) -> None:
         ok, text = self.check(
             {
