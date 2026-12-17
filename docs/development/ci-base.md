@@ -9,6 +9,11 @@
 `core`), so its checks show as `ci / core / quality`, `ci / core / build`, `ci / core / mutants` and
 `ci / core / fuzz`. It has four jobs.
 
+Core quality and the trusted PR guard fetch actionlint from its official Linux x86-64 release.
+Both use bounded retries and check the pinned archive SHA-256 before extraction. The PR guard
+keeps the fetch in the workflow because the trusted base checkout may predate the fetch helper.
+The local dev image uses its own digest-pinned image for the same actionlint version.
+
 ## Reproducible builds
 
 Release check CLIs print one concise result and retain complete frontend logs.
