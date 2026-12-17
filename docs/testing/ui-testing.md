@@ -199,6 +199,13 @@ complete live/edited/deleted inventory, real native scale and PNG geometry. The 
 archive collector retains this phase. Authored fixtures and validator regressions do not prove
 captured or visually reviewed acceptance.
 
+`ReadmeVisualTests` supplies the Android README fixture. Explicit instrumentation arguments
+`readmeVisual=1`, `sourceSha` and `expectedWidth` enable it. It renders a matched profile and
+a short conversation with fictional data in the production Compose layouts. It waits for the
+profile match and name or both chat messages before saving each frame. Its
+`files/readme-visual/<width>/manifest.json` binds the four light-theme, normal-font frames to
+their source commit. The cross-platform capture command and README composition are still planned.
+
 `NativeClientUpdatesTests` checks the actual JNI metadata bridge: the native installed version
 matches `BuildConfig.VERSION_NAME`, fresh state never claims current, and all four installation
 intervals survive a separate native handle. This fixture performs no HTTP and does not enable
