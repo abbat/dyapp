@@ -15,6 +15,63 @@ const {
   checkChatLinkHosts,
   checkChatRead,
 } = smoke.uiSmokeChatMessages;
+const checkSavedProfilePage = async (peer, name) => {
+  const panel = document.getElementById('saved-profiles');
+  const rows = document.getElementById('saved-profile-rows');
+  const next = document.getElementById('saved-profile-next');
+  const previous = document.getElementById('saved-profile-previous');
+  const input = document.getElementById('saved-profile-query');
+  const advance = async (button) => {
+    if (button.disabled) throw new Error('Saved page navigation is unavailable');
+    button.click();
+    await appApi.savedShown;
+  };
+  await openArea('search-area');
+  panel.open = true;
+  await appApi.showSaved(appBindings.invoke);
+  if (rows.children.length !== 32 || liveRow(rows.id, peer))
+    throw new Error('Expected 32 saved profiles before the published target');
+  await advance(next);
+  if (rows.children.length !== 1 || !liveRow(rows.id, peer))
+    throw new Error('Expected the published target on the second saved page');
+  await advance(previous);
+  for (const [query, label] of [
+    [peer, 'Full Peer ID'],
+    [name, 'Local name'],
+  ]) {
+    input.value = query;
+    input.dispatchEvent(new Event('input'));
+    await appApi.savedShown;
+    if (rows.children.length !== 1 || !liveRow(rows.id, peer))
+      throw new Error(`${label} did not resolve uniquely`);
+  }
+  liveRow(rows.id, peer).querySelector('button').click();
+  await appApi.savedOpened;
+  if (appBindings.profileView.hidden || appBindings.viewed?.found.peerId !== peer)
+    throw new Error('Saved search did not open the verified target');
+};
+const checkLiveSavedPagination = async (peer) => {
+  const peers = Array.from({ length: 32 }, (_, index) =>
+    (index + 1).toString(16).padStart(64, '0'),
+  );
+  if (peer <= peers.at(-1))
+    throw new Error('Published test target must sort after the fixture IDs');
+  const changed = [];
+  const name = 'Saved pagination contact';
+  const save = (peerId, favorite) => appBindings.invoke('set_favorite', { peerId, favorite });
+  const rename = (name) => appBindings.invoke('set_contact_name', { peerId: peer, name });
+  await rename(name);
+  try {
+    for (const id of [...peers, peer]) {
+      await save(id, true);
+      changed.push(id);
+    }
+    await checkSavedProfilePage(peer, name);
+  } finally {
+    await rename('');
+    for (const id of changed) await save(id, false);
+  }
+};
 // Mail from the other client arrives on a later Chats refresh, so live checks poll for it.
 const livePoll = async (check, what) => {
   for (let attempt = 0; attempt < 30; attempt += 1) {
@@ -263,6 +320,7 @@ const peerSteps = {
     } while (performance.now() < deadline);
     throw new Error('Timed out waiting for the authenticated forward and its chat row');
   },
+  'saved-profile-pagination': checkLiveSavedPagination,
   'profile-view-send': async (peer) => {
     const privacy = await appBindings.invoke('privacy_settings');
     await appBindings.invoke('set_privacy', { privacy: { ...privacy, sendViews: true } });

@@ -640,7 +640,6 @@ class DesktopSmoke:
         env: Mapping[str, str],
         storage: Path,
     ) -> tuple[Path, str]:
-        # Keep the first identity intact for its later removal flow.
         peer_root = Path(
             tempfile.mkdtemp(prefix="like-peer-", dir=self.reports)
         )
@@ -687,6 +686,7 @@ class DesktopSmoke:
             (alice, "chat-first"),
             (bob, "chat-reply"),
             (alice, "chat-open"),
+            (alice, "saved-profile-pagination"),
             (bob, "catch-up"),
             (bob, "chat-clear"),
             (alice, "sticker-send"),
