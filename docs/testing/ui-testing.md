@@ -199,6 +199,11 @@ complete live/edited/deleted inventory, real native scale and PNG geometry. The 
 archive collector retains this phase. Authored fixtures and validator regressions do not prove
 captured or visually reviewed acceptance.
 
+Dispatch `ci` with `readme_capture=true` to collect Desktop README smoke frames at 440 and
+1280 pixels for English and Russian in the first Linux locale pass. The runner uses a fresh file-backed test ID per language and
+records the checked-out source SHA, executable digest and frame digests in
+`readme-shots-*/receipt.json` in the Linux artifact. A missing or empty frame fails the smoke.
+
 `NativeClientUpdatesTests` checks the actual JNI metadata bridge: the native installed version
 matches `BuildConfig.VERSION_NAME`, fresh state never claims current, and all four installation
 intervals survive a separate native handle. This fixture performs no HTTP and does not enable
