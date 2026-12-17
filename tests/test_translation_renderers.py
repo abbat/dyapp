@@ -75,6 +75,42 @@ class TranslationRenderers(unittest.TestCase):
                 outputs, PLAN(catalogue, ["apple", "android", "desktop"])
             )
 
+    def test_desktop_plural_forms_project_each_template(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            directory = prepare(root)
+            path = directory / "catalogue.json"
+            source = json.loads(path.read_text())
+            message = source["messages"]["common.total"]
+            message["bindings"] = {"desktop": message["bindings"]["desktop"]}
+            message["plural"] = "count"
+            path.write_text(json.dumps(source))
+            for tag in ("en", "ru", "fr"):
+                (directory / f"{tag}.json").write_text(
+                    json.dumps(
+                        {
+                            "common.total": {
+                                "one": "{count} entry",
+                                "other": "{count} entries",
+                            }
+                        }
+                    )
+                )
+            outputs = PLAN(LOAD(root), ["desktop"])
+            expected = {
+                "total": {"one": "{number} entry", "other": "{number} entries"}
+            }
+            self.assertTrue(outputs)
+            for output in outputs.values():
+                self.assertEqual(json.loads(output), expected)
+            (directory / "en.json").write_text(
+                json.dumps({"common.total": {"one": "{count} entry"}})
+            )
+            with self.assertRaisesRegex(
+                ValueError, "Invalid plural categories"
+            ):
+                LOAD(root)
+
     def test_android_aapt_escaping_has_independent_literal_witnesses(
         self,
     ) -> None:

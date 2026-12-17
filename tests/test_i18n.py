@@ -359,9 +359,11 @@ class I18n(unittest.TestCase):
         for key, message in messages.items():
             bindings = message["bindings"].values()
             native_keys = [name for platform in bindings for name in platform]
+            text = english[key]
+            forms = text.values() if isinstance(text, dict) else [text]
             if any(identifier.search(name) for name in [key, *native_keys]):
                 candidates.add(key)
-            elif wording.search(english[key]):
+            elif any(wording.search(form) for form in forms):
                 candidates.add(key)
         self.assertEqual(
             reviewed - candidates, set(), "Stale copy audit exemptions"

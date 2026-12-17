@@ -32,16 +32,44 @@ export let pseudoLocale;
 /** @type {Record<string, string>} */
 export let strings;
 
+/** @type {Record<string, Record<string, string>>} */
+let plurals;
+
+/** @param {string} key @param {number} count */
+export const pluralText = (key, count) => {
+  const forms = plurals[key];
+  const category = new Intl.PluralRules(locale).select(count);
+  return forms[category] ?? forms.other;
+};
+
+/** @param {unknown} value @param {(text: string) => string} translate */
+const translateForms = (value, translate) => {
+  if (!value || typeof value !== 'object' || Array.isArray(value))
+    throw new Error('Invalid translation forms');
+  /** @type {Record<string, string>} */
+  const forms = {};
+  for (const [category, text] of Object.entries(value)) {
+    if (typeof text !== 'string') throw new Error('Invalid translation form');
+    forms[category] = translate(text);
+  }
+  if (!Object.hasOwn(forms, 'other')) throw new Error('Missing default translation form');
+  return forms;
+};
+
 /** @param {unknown} catalogue @param {boolean} pseudoEnabled */
 const translateCatalogue = (catalogue, pseudoEnabled) => {
   if (!catalogue || typeof catalogue !== 'object' || Array.isArray(catalogue))
     throw new Error('Invalid translation catalogue');
-  return Object.fromEntries(
-    Object.entries(catalogue).map(([key, text]) => {
-      if (typeof text !== 'string') throw new Error('Invalid translation string');
-      return [key, pseudoEnabled ? pseudo(text) : text];
-    }),
-  );
+  /** @type {Record<string, string>} */
+  const plain = {};
+  /** @type {Record<string, Record<string, string>>} */
+  const counted = {};
+  const translate = pseudoEnabled ? pseudo : (/** @type {string} */ text) => text;
+  for (const [key, text] of Object.entries(catalogue)) {
+    if (typeof text === 'string') plain[key] = translate(text);
+    else counted[key] = translateForms(text, translate);
+  }
+  return { plain, counted };
 };
 
 /** @param {Element} element @param {string} attribute */
@@ -68,7 +96,8 @@ export const loadLocale = async (invoke) => {
   locale = language;
   pseudoLocale = pseudoEnabled;
   document.documentElement.lang = language;
-  strings = translated;
+  strings = translated.plain;
+  plurals = translated.counted;
   for (const element of domAll(document, '[data-i18n]', HTMLElement)) {
     element.textContent = translationFor(element, 'data-i18n');
   }
