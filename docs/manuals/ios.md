@@ -184,11 +184,10 @@ network leaves the local copy in place until the app can verify the revocation.
 CI builds `dyapp-<version>-arm64-ios-unsigned.ipa` on `macos-15`. The project has no Apple
 Developer Program account, so the release IPA is unsigned. iOS requires a signature for
 installation. To run the app on an iPhone, build it from the release tag and sign it in Xcode
-using the instructions below. Publication requires the unit and UI tests on the iOS Simulator
-to pass for the same tag.
+using the instructions below.
 
-No release has been published yet. Once v0.0.1 is available, download the IPA and `SHA256SUMS` from
-the same release on the [release page](https://github.com/abbat/dyapp/releases). Run these commands
+Download the IPA and `SHA256SUMS` together from
+[v0.0.1](https://github.com/abbat/dyapp/releases/tag/v0.0.1). Run these commands
 in the download folder. Compare the digest from the first command with the IPA entry in
 `SHA256SUMS`. The second command checks the attestation against the release workflow and the v0.0.1 tag.
 

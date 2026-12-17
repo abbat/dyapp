@@ -90,7 +90,7 @@ check whether the profile is published, close the dialog and try again. The **St
 
 This project has no Apple Developer ID. The published
 `dyapp-<version>-universal-macos-unsigned.zip` contains an **ad-hoc signed** bundle without Developer ID or notarization. It is the exact
-output of the native macOS CI build; the release waits for the unit and UI tests of the same tag.
+output of the native macOS build in the tagged release workflow.
 A Mac does not open it as downloaded. An Apple Developer Program member can build and sign
 a copy from the same tag; that signed copy is theirs, not an upstream release.
 
@@ -104,8 +104,8 @@ executable stack and no `LC_RPATH`, and that the bundled C code imports the stac
 hardened runtime is a signing flag, and this ad-hoc signature does not enable it. CI extracts the ZIP and verifies the bundle with
 `codesign --verify --deep --strict`, then checks that modifying the extracted bundle breaks verification. The workflow then
 publishes the ZIP on the [release page](https://github.com/abbat/dyapp/releases) with
-`SHA256SUMS` and build provenance. No release has been published yet. Once v0.0.1 is available,
-download the ZIP and `SHA256SUMS` from the same release. Run these commands in the download
+`SHA256SUMS` and build provenance. Download the ZIP and `SHA256SUMS` together from
+[v0.0.1](https://github.com/abbat/dyapp/releases/tag/v0.0.1). Run these commands in the download
 folder. Compare the digest from the first command with the archive entry in `SHA256SUMS`.
 The second command checks the attestation against the release workflow and the v0.0.1 tag.
 

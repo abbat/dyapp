@@ -230,8 +230,9 @@ The Linux client SBOM lists Rust packages from the separate `clients/linux` Carg
 It does not inventory native system libraries such as WebKitGTK or Debian package dependencies.
 
 The release owner decides when to create the tag. Publication waits for the release builds,
-package and install checks, and the protected release approval. The Apple archives stay out of the
-update feed. The macOS and iOS manuals describe signing and installation for account holders.
+package and install checks, and the protected release approval. The feed advertises verified
+Apple release versions as `build-from-source`. The official release page links to the macOS and
+iOS manuals for signing and installation at the published tag.
 
 The tagged release workflow verifies published client packages, stages a
 `stable-update-feed` workflow artifact, then packages only the verified JSON
