@@ -3574,6 +3574,10 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   summary, available per-test outcomes in `tests.json`, Swift assertion locations and up to 30
   events per failed attempt, including
   launch errors without a Swift source location and reports from isolated test subdirectories.
+  `loopback-transition.json` records the last fixed-name checkpoint from the current XCTest case.
+  It distinguishes waiting for a compatible node, keyboard dismissal and Continue. A timeout can
+  leave the final checkpoint at `start`. The report retains the final checkpoint from the last
+  failed case separately, even if a later case starts.
   If the mandatory per-test export exceeds 30 seconds, CI retries the completed result bundle
   once with a 90-second deadline. A second timeout or a tool error fails verification.
   Failed UI control waits and scrolls attach the screen and accessibility hierarchy to
