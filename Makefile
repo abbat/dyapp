@@ -3,9 +3,12 @@
 .SILENT:
 
 DOCKER = python3 tools/scripts/docker-local.py
-TEST_COMPOSE = $(DOCKER) -f tools/docker/compose.dev.yml -f tests/docker/compose.dev.yml
-DEV = $(TEST_COMPOSE) --profile test run --no-deps --pull never dev
-CHECK = $(DEV) python3 -B tools/scripts/run-check.py --log-dir build/check-output
+TEST_FILES = -f tools/docker/compose.dev.yml -f tests/docker/compose.dev.yml
+TEST_COMPOSE = $(DOCKER) $(TEST_FILES)
+DEV_RUN = --profile test run --no-deps --pull never dev
+DEV = $(DOCKER) --disposable-check-output $(TEST_FILES) $(DEV_RUN)
+CHECK_CMD = python3 -B tools/scripts/run-check.py --log-dir build/check-output
+CHECK = $(DEV) $(CHECK_CMD)
 
 help:
 	@echo "prepare | test | test-integration | test-all | coverage | mutants | fuzz | quality | build | deb | image | ui-test"
@@ -30,7 +33,7 @@ test:
 	bash tests/scripts/docker-test.sh test
 
 test-integration:
-	$(CHECK) rust-test -- cargo test -p dyapp-bootstrap --test integration_tests --all-features --locked --offline
+	$(TEST_COMPOSE) $(DEV_RUN) $(CHECK_CMD) rust-test -- cargo test -p dyapp-bootstrap --test integration_tests --all-features --locked --offline
 	bash tests/scripts/docker-test.sh network
 	$(DEV) bash tests/scripts/rust-check.sh memory
 
@@ -124,7 +127,7 @@ msrv:
 	$(CHECK) rust-build -- cargo check --workspace --all-features --all-targets --locked --offline
 
 doc:
-	$(DEV) bash tests/scripts/rust-check.sh rustdoc
+	$(TEST_COMPOSE) $(DEV_RUN) bash tests/scripts/rust-check.sh rustdoc
 
 lint-android:
 	bash tests/scripts/docker-test.sh lint-android
