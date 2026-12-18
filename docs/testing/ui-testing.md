@@ -3804,6 +3804,11 @@ Desktop smoke scripts are embedded by `clients/desktop/ui-tests/mod.rs`; add a n
 that inventory and expose it through `smoke`. Native asset URLs serve production `ui/`, so an
 HTTP-only dynamic import of `../ui-tests/...` does not prove native smoke availability. Web
 unused checks deliberately validate imports against the shipped asset root.
+The Desktop prototype runner calibrates the reduced-motion audit before capturing screens. It
+disables GTK animations, requires WebKit to report reduced motion, and verifies that the audit
+accepts a static page and rejects a running animation. It restores the original GTK setting before
+capture. A missing media preference or failed calibration fails the run.
+
 Shared accessibility helpers need both native `SCRIPTS` registration and prototype `CRITERIA`
 registration. Prototype-only calibration modules are imported by the Python keyboard-fixture
 runner, with a fresh completion deadline per case; its audit bridge is test-only.
