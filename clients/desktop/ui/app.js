@@ -14,7 +14,7 @@ import { placePicker } from './places.js';
 import { resumePendingPublication, showPendingCancellation } from './profile-cancellation.js';
 import * as profileFieldsModule from './profile-fields.js';
 import { profileForm as profileFormModule_profileForm } from './profile-form.js';
-import { showProfileInterests } from './profile-interests.js';
+import { profileInterestRevision, showProfileInterests } from './profile-interests.js';
 import { profileTextInput, resetProfileInput } from './profile-input.js';
 import { controller as profilePhotosController } from './profile-photos.js';
 import { showSeeking, profileFormValid } from './profile-seeking.js';
@@ -623,6 +623,7 @@ const listItems = (values) =>
 const saveProfile = async (call = invoke, readDraft = profileDraft) => {
   if (!profileFormValid()) return null;
   const generation = identityState.generation;
+  const interests = profileInterestRevision();
   const view = await readDraft()
     .then((draft) => (identityCurrent(generation) ? call('save_profile', { draft }) : null))
     .catch((error) => {
@@ -639,7 +640,7 @@ const saveProfile = async (call = invoke, readDraft = profileDraft) => {
     });
   if (!identityCurrent(generation) || !view) return null;
   showSidebarProfile(view.draft.name);
-  showProfileInterests(view.draft.interests);
+  if (interests === profileInterestRevision()) showProfileInterests(view.draft.interests);
   showAge(view);
   profileMessage(view.problem ? `profile.problem.${view.problem}` : 'profile.saved');
   return view;

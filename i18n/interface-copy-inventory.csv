@@ -82,7 +82,7 @@ android.privacy.preference.unknown,android,Privacy switch accessibility state,Us
 android.profile.age.unknown,android,Public profile preview,Add a birth date if an age should be shown,compliant
 android.profile.birth.invalid,android,Public profile draft,Enter a possible date or leave a part empty,compliant
 android.profile.cancelPendingPublicationFailed,android ios desktop,Public profile draft,Retry from the editor if cancellation is still offered,compliant
-android.profile.interests.invalid,android,Public profile draft,Enter one interest per line within the shown limits,compliant
+android.profile.interests.invalid,android,Public profile draft,Correct the addition within the shown limits and remove hidden symbols,compliant
 android.profile.preview.empty,android,Public profile and draft preview,Empty public details indicator,compliant
 android.profile.share.empty,android,Share profile,Start a conversation and return to share,compliant
 android.profile.views.empty,android ios,Received profile views,Wait for someone to share a view,compliant

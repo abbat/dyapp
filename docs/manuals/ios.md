@@ -148,7 +148,8 @@ Legacy IDs cannot be removed here. In the picker, select a surviving Peer ID or 
 another ID explicitly; an unreadable or deleting entry cannot be selected.
 
 The birth year, month and day fields keep their labels visible after you enter a value.
-The profile editor accepts one public interest per line. The shared core normalizes tags on save.
+Add public interests individually or paste a list with one interest per line. The shared core
+validates and normalizes the entire addition at once. Remove items individually and save the draft.
 Search offers an interest filter when the network supports it.
 
 ID settings show the originals cache usage and allow you to change retention or its exact
@@ -167,6 +168,11 @@ On the other person's profile, **Mark verified** confirms the currently publishe
 comparison; **Remove verified mark** removes only that local trust mark. The mark is visible in the
 chat list and the open chat. A changed device produces a separate notice in the chat; acknowledging
 it does not restore the verified mark.
+
+In the employer filter, add and remove companies individually. To add several names,
+paste one per line and choose **Add**. Semicolons remain part of a name. For an old
+semicolon-separated list, choose **Import semicolon list**. The filter hides results
+on your device.
 
 ## Linked devices
 

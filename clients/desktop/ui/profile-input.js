@@ -3,6 +3,7 @@ import { identityState, identityCurrent } from './identity-state.js';
 import { invoke } from './ipc.js';
 import { strings } from './locale.js';
 import { seekingDraft } from './profile-seeking.js';
+import { profileInterestItems, bindProfileInterestEdits } from './profile-interests.js';
 
 const form = byId('profile', HTMLFormElement);
 /** @param {string} id */
@@ -12,7 +13,7 @@ export const profileTextInput = () => ({
   birthMonth: read('birth-month'),
   birthDay: read('birth-day'),
   height: read('profile-height'),
-  interests: byId('profile-interests', HTMLTextAreaElement).value,
+  interests: profileInterestItems(),
   ...seekingDraft(),
 });
 
@@ -20,7 +21,7 @@ export const profileTextInput = () => ({
 const errors = {
   'invalid birth date': [byId('birth-day', HTMLInputElement), 'profile.problem.invalidBirthDate'],
   invalidHeight: [byId('profile-height', HTMLInputElement), 'profile.heightInvalid'],
-  invalidInterests: [byId('profile-interests', HTMLTextAreaElement), 'profile.interestsInvalid'],
+  invalidInterests: [byId('profile-interests', HTMLInputElement), 'profile.interestsInvalid'],
   'invalid profile seeking': [
     byId('profile-seeking-age-to', HTMLInputElement),
     'search.rangeReversed',
@@ -62,6 +63,23 @@ export const assessProfileInput = (call = invoke) => {
   );
   return pending;
 };
+
+bindProfileInterestEdits((interestEdit) =>
+  invoke('profile_editor_input', {
+    input: {
+      birthYear: '',
+      birthMonth: '',
+      birthDay: '',
+      height: '',
+      interests: profileInterestItems(),
+      interestEdit,
+      seekingGenders: [],
+      seekingAgeFrom: '',
+      seekingAgeTo: '',
+      notLooking: false,
+    },
+  }),
+);
 
 form.addEventListener('input', () => assessProfileInput(), true);
 form.addEventListener('change', () => assessProfileInput(), true);

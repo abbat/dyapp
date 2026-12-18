@@ -63,9 +63,9 @@ contains at most 32 entries. Changing ID or reopening the list clears its search
 Failed refreshes retain the last known list; unblock, revocation retry and undo-pass keep their
 existing meanings.
 
-The profile editor accepts one **Interest** per line. The hint shows the limits supplied by the
-common core. Save validates the whole list; a blank edited field clears saved interests. Changing
-another field leaves untouched interests in storage. Saved publication previews and loaded profiles
+In the profile editor, add public interests one at a time or paste a list with one interest per
+line. The whole paste is accepted together within the limits shown below the field. Remove items
+individually and save the draft to persist the list. Saved publication previews and loaded profiles
 show the canonical list. When reached nodes offer it, Search shows an **Interest** filter for
 one complete tag. Case and Unicode normalization follow the common core; commas and semicolons
 remain part of that tag. Blank input means any interest. Invalid input must be corrected before
@@ -160,6 +160,11 @@ Before publication, the release job checks the adaptive launcher icon in the sig
 installs the APK on a clean Android emulator, checks the installed version, and waits for
 the main activity to launch. The install job uses the signed artifact and has no access to
 the signing key.
+
+In the employer filter, add and remove companies individually. To add several names,
+paste one per line and choose **Add**. Semicolons remain part of a name. For an old
+semicolon-separated list, choose **Import semicolon list**. The filter hides results
+on your device.
 
 ## Private contact notes
 

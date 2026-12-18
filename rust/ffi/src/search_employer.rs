@@ -2,7 +2,9 @@
 
 use crate::SearchEmployer;
 use dyapp_client::search::Employer;
-use dyapp_client::search_input::{employer_filter, EmployerMode};
+use dyapp_client::search_input::{
+    employer_filter, excluded_employers, pasted_employer_names, EmployerMode,
+};
 
 /// The employer choice before interpreting the form's raw company text.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
@@ -28,7 +30,33 @@ pub fn search_employer_filter(mode: SearchEmployerMode, text: String) -> SearchE
         SearchEmployerMode::Same => EmployerMode::Same,
         SearchEmployerMode::Exclude => EmployerMode::Exclude,
     };
-    match employer_filter(mode, &text) {
+    convert(employer_filter(mode, &text))
+}
+
+/// Split an explicitly pasted list of companies using the selected format.
+#[uniffi::export]
+#[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI lifts owned arguments"
+)]
+pub fn search_pasted_employer_names(text: String, legacy: bool) -> Vec<String> {
+    pasted_employer_names(&text, legacy)
+}
+
+/// Build a filter from individual company names.
+#[uniffi::export]
+#[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI lifts owned arguments"
+)]
+pub fn search_excluded_employers(names: Vec<String>) -> SearchEmployer {
+    convert(excluded_employers(&names))
+}
+
+fn convert(employer: Employer) -> SearchEmployer {
+    match employer {
         Employer::Any => SearchEmployer::Any,
         Employer::Same(company) => SearchEmployer::Same { company },
         Employer::Exclude(companies) => SearchEmployer::Exclude { companies },
@@ -52,6 +80,27 @@ mod tests {
             SearchEmployer::Exclude {
                 companies: vec!["Acme".into(), "Globex".into(), "Acme".into()]
             }
+        );
+    }
+
+    #[test]
+    fn list_input_preserves_punctuation_until_explicit_legacy_import() {
+        let input = " Acme; Inc\r\nOther ";
+        let entries = search_pasted_employer_names(input.into(), false);
+        assert_eq!(entries, ["Acme; Inc", "Other"]);
+        assert_eq!(
+            search_pasted_employer_names(input.into(), true),
+            ["Acme", "Inc", "Other"]
+        );
+        assert_eq!(
+            search_excluded_employers(entries),
+            SearchEmployer::Exclude {
+                companies: vec!["Acme; Inc".into(), "Other".into()]
+            }
+        );
+        assert_eq!(
+            search_excluded_employers(vec![" ".into()]),
+            SearchEmployer::Any
         );
     }
 

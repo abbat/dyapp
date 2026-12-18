@@ -54,7 +54,6 @@ mod profile_photos;
 mod safety;
 #[path = "sealing.rs"]
 mod sealing;
-#[path = "search.rs"]
 mod search;
 mod search_recovery;
 mod search_recovery_state;
@@ -769,6 +768,7 @@ const GENERATED_COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = ta
     connect_network,
     profile_scales,
     profile_editor_input,
+    search::pasted_employer_names,
     places::place_countries,
     places::place_name,
     places::search_places,

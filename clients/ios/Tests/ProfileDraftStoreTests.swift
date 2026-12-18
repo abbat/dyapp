@@ -143,19 +143,17 @@ final class ProfileDraftStoreTests: XCTestCase {
         var inputs = ProfileExtraInputs(draft: saved)
         XCTAssertNil(try inputs.inserted(into: ProfileDraft()).interests)
 
-        inputs.interests = ""
+        inputs.removeInterest(at: 0)
         XCTAssertEqual(try inputs.inserted(into: ProfileDraft()).interests, [])
 
-        inputs.interests = " Music, Art; Books \nE\u{301}COLE"
+        XCTAssertTrue(inputs.addInterests(" Music, Art; Books \nE\u{301}COLE", pasted: true))
         let updated = try inputs.inserted(into: ProfileDraft())
         XCTAssertEqual(updated.interests, ["music, art; books", "\u{E9}cole"])
         let record = try ProfileRustDraftStore.record(from: updated)
         XCTAssertEqual(ProfileRustDraftStore.values(from: record).interests, updated.interests)
 
-        inputs.interests = "hidden\u{200B}symbol"
-        XCTAssertThrowsError(try inputs.inserted(into: ProfileDraft())) { error in
-            XCTAssertEqual(error as? ProfileInputError, .interests)
-        }
+        XCTAssertFalse(inputs.addInterests("valid\nhidden\u{200B}symbol", pasted: true))
+        XCTAssertEqual(try inputs.inserted(into: ProfileDraft()).interests, updated.interests)
     }
 
     func testHeightInputUsesCoreBoundsBeforeSaving() throws {

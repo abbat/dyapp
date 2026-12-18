@@ -5617,6 +5617,54 @@
         }
       }
     },
+    "profile.interestAdd": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add interest"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить интерес"
+          }
+        }
+      }
+    },
+    "profile.interestListHint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add up to 32 public interests of up to 64 characters each. Paste a list with one interest per line."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавьте до 32 публичных интересов, до 64 символов каждый. При вставке списка указывайте по одному интересу на строку."
+          }
+        }
+      }
+    },
+    "profile.interestRemove": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove interest: %1$@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить интерес: %1$@"
+          }
+        }
+      }
+    },
     "profile.interests": {
       "localizations": {
         "en": {
@@ -5629,22 +5677,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Интересы"
-          }
-        }
-      }
-    },
-    "profile.interestsHint": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "One interest per line, up to 32 interests and 64 characters each. These are public. Saving removes surrounding spaces and uses lowercase. Clear all lines to remove them."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "По одному интересу в строке: до 32 интересов, до 64 символов каждый. Они публичны. При сохранении убираются пробелы по краям и используется нижний регистр. Удалите все строки, чтобы очистить список."
           }
         }
       }
@@ -8326,13 +8358,61 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Company names (separate several with ;)"
+            "value": "Company name"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Названия компаний (несколько через ;)"
+            "value": "Название компании"
+          }
+        }
+      }
+    },
+    "search.companyAdd": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить"
+          }
+        }
+      }
+    },
+    "search.companyImport": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import semicolon list"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импортировать список через точку с запятой"
+          }
+        }
+      }
+    },
+    "search.companyRemove": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %1$@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить %1$@"
           }
         }
       }

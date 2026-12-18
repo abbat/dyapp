@@ -970,6 +970,9 @@ line, preserving punctuation/duplicates and delegating canonicalization/validati
 boundary. It allocates at most one excess nonempty tag before refusing the count.
 Native `parse_profile_interests` returns None for invalid input and a successful empty list for clear;
 `profile_interest_limits` exposes authoritative count/canonical-character limits for presentation.
+`append_profile_interests` validates an edit to a proposed list before returning its canonical
+replacement. Typed input is a single tag with literal punctuation. Pasted input uses the shared
+line parser. An invalid addition or a paste exceeding the remaining capacity returns None.
 Android interest controls are being developed one screen at a time; full native/release review
 remains required, and iOS interest UI is still planned.
 The common native draft adapter converts
@@ -1442,16 +1445,13 @@ including malformed saved input. Offered malformed or impossible ranges retain t
 UTC date and the existing core `Filter` validator. Swift retains the raw form strings and error-key
 presentation; it does not parse numbers, trim range inputs or supply numeric defaults.
 
-`dyapp_client::search_input::employer_filter` interprets raw Any/Same/Exclude company text using
-the Linux desktop contract. Same preserves semicolons; Exclude splits on them, drops blank names
-and preserves order/duplicates. Matching remains local through `Employer::retain`, never node
-conditions. Raw search ranges, composer and employer inputs share
-`dyapp_profile::text_input::trim`, the ECMAScript predicate: BOM is blank, NEL is retained.
-The same predicate controls numeric parsing and blank detection; hidden invalid ranges remain
-ignored. The common native `search_employer_filter(SearchEmployerMode, text)` only converts
-enums and delegates to the core. Android and iOS pass raw field text through it, retaining mode
-labels and rendering only. Employer tests crossing the native boundary belong in Android
-instrumentation. Desktop adoption remains planned under the shared-query extraction.
+Same-company search treats its text as one literal name. Desktop, iOS and Android pass individual
+excluded company names to the shared core, which drops blanks and preserves punctuation, order
+and duplicates. Adding multiline text splits only at line endings. The explicit semicolon list
+import also splits on semicolons. `Employer::retain` applies these filters to verified results
+locally. Raw search ranges, composer and employer inputs share `dyapp_profile::text_input::trim`,
+the ECMAScript predicate: BOM is blank, NEL is retained. The same predicate controls numeric
+parsing and blank detection. Hidden invalid ranges are ignored.
 
 `dyapp_client::search_input::SearchChoiceInputs` builds offered categorical, country,
 interest and selected-place equality conditions. It uses canonical scale order, ignores unknown

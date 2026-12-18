@@ -45,6 +45,21 @@ pub fn parse_profile_interests(typed: String) -> Option<Vec<String>> {
     dyapp_client::profile_editor::parse_interest_lines(&typed).ok()
 }
 
+/// Append a typed interest or a pasted list, returning `None` if the whole edit is invalid.
+#[uniffi::export]
+#[must_use]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "UniFFI lifts owned native inputs"
+)]
+pub fn append_profile_interests(
+    current: Vec<String>,
+    input: String,
+    pasted: bool,
+) -> Option<Vec<String>> {
+    dyapp_client::profile_editor::append_interests(&current, &input, pasted).ok()
+}
+
 /// Shared normalized seeking fields for native profile editors.
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct ParsedProfileSeeking {

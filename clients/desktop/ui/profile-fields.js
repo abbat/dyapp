@@ -12,7 +12,7 @@ import { locale, strings } from './locale.js';
  *   country: string, place: string, seekingGenders: number[], seekingAgeFrom: number | null,
  *   seekingAgeTo: number | null, notLooking: boolean, photos: number[][] }} ProfileDraft
  * @typedef {{ birthYear: string, birthMonth: string, birthDay: string, height: string,
- *   interests: string, seekingGenders: string[], seekingAgeFrom: string,
+ *   interests: string[], interestEdit?: {text: string, pasted: boolean}, seekingGenders: string[], seekingAgeFrom: string,
  *   seekingAgeTo: string, notLooking: boolean }} ProfileTextInput
  * @typedef {Pick<ProfileDraft, 'birthYear' | 'birthMonth' | 'birthDay' | 'height' |
  *   'interests' | 'seekingGenders' | 'seekingAgeFrom' | 'seekingAgeTo' | 'notLooking'>} ProfileParsedInput

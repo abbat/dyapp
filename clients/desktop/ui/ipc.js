@@ -67,7 +67,7 @@ import { invoke as invokeNative } from './vendor/tauri-2.12.0/core.js';
  * @typedef {'any' | 'same' | 'exclude'} EmployerChoice
  * @typedef {Partial<{ offered: number[], picked: Record<string, number>, country: string,
  *   interest: string, place: number | null, ageMin: string, ageMax: string, heightMin: string,
- *   heightMax: string, employer: EmployerChoice, company: string, limit: number,
+ *   heightMax: string, employer: EmployerChoice, company: string, excludedCompanies: string[], limit: number,
  *   mutual: boolean, request: number, nextPage: boolean }>} SearchQuery
  * @typedef {{ age: boolean, height: boolean, interest: boolean, country: boolean,
  *   place: boolean, mutual: boolean }} SearchFilters
@@ -122,6 +122,7 @@ import { invoke as invokeNative } from './vendor/tauri-2.12.0/core.js';
  *   load_profile: Command<[], import('./profile-fields.js').ProfileView>,
  *   cancel_pending_publication: Command<[{ id: number[] }], boolean>,
  *   save_profile: Command<[{ draft: import('./profile-fields.js').ProfileDraftInput }], import('./profile-fields.js').ProfileView>,
+ *   pasted_employer_names: Command<[{ text: string, legacy: boolean }], string[]>,
  *   profile_editor_input: Command<[{ input: import('./profile-fields.js').ProfileTextInput }], import('./profile-fields.js').ProfileParsedInput>,
  *   solve_profile: Command<[{ attested: boolean, revision: number[] }], number[]>,
  *   cancel_profile_solve: Command<[], void>,
