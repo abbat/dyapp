@@ -111,6 +111,27 @@ const checkRussianNetworkCopy = () => {
       throw new Error(`Russian network recovery copy for ${status} has the wrong action label`);
   }
 };
+const checkNativeSetupTextMenu = async () => {
+  const hint = document.querySelector('#wizard-network [data-i18n="setup.network.intro"]');
+  const range = document.createRange();
+  range.selectNodeContents(hint);
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  try {
+    const rect = [...range.getClientRects()].find(({ width, height }) => width > 0 && height > 0);
+    const expected = selection.toString();
+    if (!rect || !expected) throw new Error('Network setup text is not selectable');
+    const scale = window.devicePixelRatio;
+    const copied = await invokeTest('ui_test_text_menu', {
+      x: Math.round((rect.left + rect.width / 2) * scale),
+      y: Math.round((rect.top + rect.height / 2) * scale),
+    });
+    if (copied !== expected) throw new Error('Native Copy changed the selected text');
+  } finally {
+    selection.removeAllRanges();
+  }
+};
 const chooseStorage = async (mode, seed) => {
   const choice = document.getElementById(`${mode}-choice`);
   if (!choice || choice.disabled || choice.hidden) throw new Error('storage choice unavailable');
@@ -136,6 +157,13 @@ const chooseStorage = async (mode, seed) => {
   )
     throw new Error('wizard network step incomplete');
   if (appApi.locale === 'ru' && !appApi.pseudoLocale) checkRussianNetworkCopy();
+  if (
+    navigator.platform.startsWith('Linux') &&
+    !appApi.pseudoLocale &&
+    (await invokeTest('ui_test_step')) === 'settings-language'
+  ) {
+    await checkNativeSetupTextMenu();
+  }
   const rendered2 = hiddenRendered();
   if (rendered2.length) throw new Error(`hidden but rendered: ${rendered2}`);
   await checkCopy('copy-peer-id', peerCode.textContent);

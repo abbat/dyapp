@@ -121,7 +121,7 @@ prost,rust/profile/src/lib.rs#verify_historical,fuzz,tests/fuzz/fuzz_targets/pro
 prost,rust/profile/src/search_withdrawal.rs#verify_search,allow-list,rust/profile/src/search_withdrawal.rs#verify_search
 qr,rust/client/src/qr/scan.rs#scan_frame,fuzz,tests/fuzz/fuzz_targets/safety_qr.rs
 tauri,clients/desktop/main.rs#activate_connection,test,clients/desktop/network.rs#failed_checks_keep_drafts_without_allowing_activation
-tauri,clients/desktop/main.rs#app_version,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#context_menu_smoke::ui_test_text_menu,allow-list,clients/desktop/ui-tests/window.rs#ensure_test
 tauri,clients/desktop/main.rs#cancel_connection_check,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#cancel_profile_solve,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#chat_photos::auto_download_mode,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
@@ -188,7 +188,9 @@ tauri,clients/desktop/main.rs#link_review::resume_link_review,allow-list,clients
 tauri,clients/desktop/main.rs#list_identities,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#load_network,test,clients/desktop/network.rs#failed_checks_keep_drafts_without_allowing_activation
 tauri,clients/desktop/main.rs#load_profile,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
-tauri,clients/desktop/main.rs#locale_options,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#locale_commands::app_version,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#locale_commands::locale_options,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#locale_commands::set_text_menu_language,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#node_usage_commands::apply_node,test,clients/desktop/node.rs#the_node_runs_only_when_on_and_stops_with_its_stores_closed
 tauri,clients/desktop/main.rs#node_usage_commands::load_node_settings,test,clients/desktop/file_store.rs#shell_settings_reject_a_file_one_byte_over_the_limit
 tauri,clients/desktop/main.rs#node_usage_commands::node_status,test,clients/desktop/node.rs#the_node_runs_only_when_on_and_stops_with_its_stores_closed

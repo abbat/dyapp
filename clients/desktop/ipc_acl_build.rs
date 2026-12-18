@@ -134,6 +134,7 @@ const WEBVIEW_COMMANDS: &[&str] = &[
     "storage_usage",
     "status",
     "locale_options",
+    "set_text_menu_language",
     "app_version",
     #[cfg(feature = "ui-smoke")]
     "ui_test_mode",
@@ -157,6 +158,8 @@ const WEBVIEW_COMMANDS: &[&str] = &[
     "ui_test_focus",
     #[cfg(all(feature = "ui-smoke", target_os = "linux"))]
     "ui_test_key",
+    #[cfg(all(feature = "ui-smoke", target_os = "linux"))]
+    "ui_test_text_menu",
     #[cfg(feature = "ui-smoke")]
     "ui_test_result",
     #[cfg(all(feature = "ui-smoke", target_os = "linux", debug_assertions))]

@@ -14,6 +14,11 @@ mod chat_photos;
 mod chats;
 mod clipboard;
 mod contact_notes;
+#[cfg(target_os = "linux")]
+mod context_menu;
+#[cfg(all(feature = "ui-smoke", target_os = "linux"))]
+#[path = "ui-tests/context_menu.rs"]
+mod context_menu_smoke;
 mod favorites;
 #[path = "file_store.rs"]
 mod file_store;
@@ -28,6 +33,9 @@ use identity_runtime::{describe, respond, respond_durable, with_durability, Iden
 #[path = "link.rs"]
 mod link;
 mod link_review;
+mod locale_commands;
+#[cfg(feature = "ui-smoke")]
+use locale_commands::ui_test_russian;
 #[cfg(target_os = "macos")]
 #[path = "macos.rs"]
 mod macos;
@@ -595,33 +603,6 @@ async fn search_profiles(
     .map_err(|e| e.to_string())?
 }
 
-/// Locale flags: pseudo-localization (`--pseudo-locale`), then the smoke-only Russian override.
-#[tauri::command]
-fn locale_options() -> [bool; 2] {
-    let pseudo = std::env::args().any(|arg| arg == "--pseudo-locale");
-    #[cfg(feature = "ui-smoke")]
-    let russian = ui_test_russian();
-    #[cfg(not(feature = "ui-smoke"))]
-    let russian = false;
-    [pseudo, russian]
-}
-
-/// The bundle version from `tauri.conf.json`, the same string as the release artifact.
-#[tauri::command]
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "Tauri extracts command state and request values by value"
-)]
-fn app_version(app: tauri::AppHandle) -> String {
-    app.package_info().version.to_string()
-}
-
-#[cfg(feature = "ui-smoke")]
-fn ui_test_russian() -> bool {
-    std::env::args().any(|arg| arg == "--ui-test")
-        && std::env::args().any(|arg| arg == "--ui-test-ru")
-}
-
 #[cfg(feature = "ui-smoke")]
 #[tauri::command]
 fn ui_test_mode() -> String {
@@ -885,8 +866,9 @@ const GENERATED_COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = ta
     node_usage_commands::node_status,
     node_usage_commands::storage_usage,
     node_usage_commands::status,
-    locale_options,
-    app_version,
+    locale_commands::locale_options,
+    locale_commands::set_text_menu_language,
+    locale_commands::app_version,
     #[cfg(feature = "ui-smoke")]
     ui_test_mode,
     #[cfg(feature = "ui-smoke")]
@@ -909,6 +891,8 @@ const GENERATED_COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = ta
     ui_smoke::window::ui_test_focus,
     #[cfg(all(feature = "ui-smoke", target_os = "linux"))]
     ui_smoke::window::ui_test_key,
+    #[cfg(all(feature = "ui-smoke", target_os = "linux"))]
+    context_menu_smoke::ui_test_text_menu,
     #[cfg(feature = "ui-smoke")]
     ui_test_result,
     #[cfg(feature = "ui-smoke")]
@@ -937,7 +921,9 @@ fn main() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tray::one_instance());
     #[cfg(target_os = "linux")]
-    let builder = builder.on_permission_request(safety::camera_permission);
+    let builder = builder
+        .manage(context_menu::Language::default())
+        .on_permission_request(safety::camera_permission);
     #[cfg(target_os = "macos")]
     let builder = builder.plugin(tauri_plugin_notification::init());
     let builder = builder.manage(node::NodeState::default());
@@ -957,6 +943,8 @@ fn main() {
             #[cfg(target_os = "macos")]
             macos::setup(app.handle())?;
             if let Some(main) = app.get_webview_window("main") {
+                #[cfg(target_os = "linux")]
+                context_menu::attach(&main)?;
                 window::restore(&main, config_dir(app.handle()).ok().as_deref());
             }
             node_usage_commands::start(app.handle().clone());
