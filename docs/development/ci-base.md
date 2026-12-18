@@ -263,6 +263,11 @@ must be explicitly skipped.
 The [reusable core workflow](../../.github/workflows/ci-base.yml) defines the jobs and artifacts.
 [Runner setup](../../tools/scripts/ci-setup.sh) aligns native CI with the local dev image.
 Pinned tool downloads retry transient failures while checksum mismatches fail immediately.
+Hosted Docker jobs acquire the same digest-pinned BuildKit image from Docker Hub or its public
+Google mirror. A failed pull gets a bounded retry from each registry. The selected image
+starts the existing Docker container driver and retains GHA cache import and export settings.
+The Android visual and Gradle verification dispatch workflows use separate source
+checkouts and keep their existing builder setup.
 Native Ubuntu setup uses the runner's signed Ubuntu sources for both package index
 refresh and installation, without consulting the runner's third-party repositories.
 [Dependency update policy](code-quality.md#dependency-age) explains the cooldown.

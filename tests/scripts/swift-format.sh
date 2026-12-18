@@ -26,8 +26,13 @@ fi
 if [[ -f /.dockerenv ]]; then
     exec swift-format "${args[@]}"
 fi
+digest=sha256:042765b8f0014cc3b43c7a00e55f6cd450e37b1b2ac4ff70171b0bfaa597e3bf
+image="swift@$digest"
+if [[ ${GITHUB_ACTIONS:-} == true ]]; then
+    image=$(bash tools/scripts/pull-pinned-ci-image.sh library/swift "$digest")
+fi
 exec docker run --rm --network none --read-only --cap-drop ALL \
     --security-opt no-new-privileges --user "$(id -u):$(id -g)" \
     -v "$PWD:/workspace:$access" -w /workspace \
-    swift@sha256:042765b8f0014cc3b43c7a00e55f6cd450e37b1b2ac4ff70171b0bfaa597e3bf \
+    "$image" \
     swift-format "${args[@]}"
