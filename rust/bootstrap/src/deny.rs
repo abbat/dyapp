@@ -338,6 +338,55 @@ mod tests {
     }
 
     #[test]
+    fn released_deny_store_preserves_local_and_signed_received_lists() {
+        let dir = dyapp_test_support::test_dir().unwrap();
+        let path = dir.path().join("deny.db");
+        let key = Identity::from_secret(&[7; 32]);
+        let entry = "203.0.113.0/24";
+        let record = sign_at(&key, &[entry.into()].into(), 42);
+        let public = ed25519::PublicKey::try_from_bytes(&record.public_key).unwrap();
+        let peer = PublicKey::from(public).to_peer_id();
+
+        let db = Connection::open(&path).unwrap();
+        // DDL from the v0.0.1 tag (83d448678).
+        db.execute_batch(
+            "CREATE TABLE IF NOT EXISTS `deny` (
+                 `entry` TEXT PRIMARY KEY,
+                 `note` TEXT NOT NULL,
+                 `added` INTEGER NOT NULL
+             );
+             CREATE TABLE IF NOT EXISTS `received` (
+                 `peer` TEXT PRIMARY KEY,
+                 `time` INTEGER NOT NULL,
+                 `record` BLOB NOT NULL,
+                 `received` INTEGER NOT NULL
+             );",
+        )
+        .unwrap();
+        db.execute(
+            "INSERT INTO `deny` (`entry`, `note`, `added`) VALUES (?, ?, ?)",
+            params![entry, "fixture", 41],
+        )
+        .unwrap();
+        db.execute(
+            "INSERT INTO `received` (`peer`, `time`, `record`, `received`)
+             VALUES (?, ?, ?, ?)",
+            params![peer.to_string(), 42, record.encode_to_vec(), 43],
+        )
+        .unwrap();
+        drop(db);
+
+        let store = DenyStore::open(&path).unwrap();
+        assert_eq!(
+            store.list().unwrap(),
+            [(entry.into(), "fixture".into(), 41)]
+        );
+        let received = store.received().unwrap();
+        assert_eq!(received, [(peer.to_string(), 42, record)]);
+        assert_eq!(verify(&received[0].2, &peer).unwrap().entries, [entry]);
+    }
+
+    #[test]
     fn received_lists_are_checked_and_only_newer_ones_kept() {
         let test_dir = dyapp_test_support::test_dir().unwrap();
         let dir = test_dir

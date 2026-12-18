@@ -2,6 +2,76 @@
 use super::*;
 use dyapp_identity::Identity;
 
+const RELEASED_SEARCH_DDL: &str = "
+CREATE TABLE IF NOT EXISTS `profile` (`key` BLOB PRIMARY KEY, `topic` INTEGER NOT NULL,
+  `version` INTEGER NOT NULL, `country` TEXT, `income_from` INTEGER,
+  `income_to` INTEGER, `has_kids` INTEGER, `wants_more_kids` INTEGER, `relationship_goal` INTEGER,
+  `career_ambition` INTEGER, `education_level` INTEGER, `orientation` INTEGER, `role_preference` INTEGER,
+  `zodiac` INTEGER, `financial_philosophy` INTEGER, `employment_status` INTEGER, `fitness_level` INTEGER,
+  `place` TEXT, `gender` INTEGER, `photo_count` INTEGER, `r` INTEGER NOT NULL,
+  `birth_earliest` INTEGER, `birth_latest` INTEGER, `height` INTEGER, `smoking` INTEGER, `drinking` INTEGER,
+  `tattoos` INTEGER, `marital_status` INTEGER, `pets` INTEGER, `seeking_age_from` INTEGER,
+  `seeking_age_to` INTEGER) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS `profile_place` ON `profile` (`country`, `place`, `r`);
+CREATE INDEX IF NOT EXISTS `profile_country` ON `profile` (`country`, `r`);
+CREATE INDEX IF NOT EXISTS `profile_r` ON `profile` (`r`);
+CREATE TABLE IF NOT EXISTS `interest` (`key` BLOB, `interest` TEXT,
+  PRIMARY KEY (`key`, `interest`)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS `seeking_gender` (`key` BLOB, `gender` INTEGER,
+  PRIMARY KEY (`key`, `gender`)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS `record` (`key` BLOB PRIMARY KEY, `record` BLOB NOT NULL) WITHOUT ROWID;
+-- Every known key, tombstones too: version, limits and heartbeat for expiry and eviction.
+CREATE TABLE IF NOT EXISTS `key` (`key` BLOB PRIMARY KEY, `topic` INTEGER NOT NULL,
+  `version` INTEGER NOT NULL, `deleted` INTEGER NOT NULL, `updated` INTEGER NOT NULL,
+  `heartbeat` INTEGER NOT NULL, `beat_day` INTEGER NOT NULL, `beats` INTEGER NOT NULL,
+  `first_seen` INTEGER NOT NULL DEFAULT 0, `bytes` INTEGER NOT NULL DEFAULT 0)
+  WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS `key_heartbeat` ON `key` (`heartbeat`);
+CREATE INDEX IF NOT EXISTS `key_topic` ON `key` (`topic`, `key`);
+CREATE INDEX IF NOT EXISTS `key_first_seen` ON `key` (`first_seen`, `bytes`);
+CREATE TABLE IF NOT EXISTS `digest` (`topic` INTEGER, `bucket` INTEGER, `hash` BLOB,
+  PRIMARY KEY (`topic`, `bucket`)) WITHOUT ROWID;
+-- Newcomer and place-count bookkeeping.
+CREATE TABLE IF NOT EXISTS `place_count` (`country` TEXT NOT NULL, `place` TEXT NOT NULL,
+  `n` INTEGER NOT NULL, PRIMARY KEY (`country`, `place`)) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS `place_count_n` ON `place_count` (`n`);
+CREATE TABLE IF NOT EXISTS `meta` (`name` TEXT PRIMARY KEY, `value` INTEGER NOT NULL)
+  WITHOUT ROWID;
+INSERT OR IGNORE INTO `meta` (`name`, `value`)
+  VALUES ('created', CAST(strftime('%s', 'now') AS INTEGER));
+";
+
+#[test]
+fn released_search_index_preserves_signed_record_and_place_count() {
+    let dir = dyapp_test_support::test_dir().unwrap();
+    let path = dir.path().join("profiles-idx.db");
+    // DDL from the v0.0.1 tag (83d448678).
+    Connection::open(&path)
+        .unwrap()
+        .execute_batch(RELEASED_SEARCH_DDL)
+        .unwrap();
+    let config = crate::config::Search::default();
+    let index = SearchIndex::open(&path, &config).unwrap();
+    let identity = Identity::from_secret(&[7; 32]);
+    let (key, profile, signed) = signed(&identity, profile(1));
+    assert_eq!(
+        index.put(&key, &profile, &signed, 42, false).unwrap(),
+        Put::Stored
+    );
+    drop(index);
+
+    let index = SearchIndex::open(&path, &config).unwrap();
+    let encoded: Vec<u8> = index.column("SELECT `record` FROM `record` WHERE `key` = ?", &key);
+    assert_eq!(encoded, signed.encode_to_vec());
+    let record = SignedRecord::decode(encoded.as_slice()).unwrap();
+    assert_eq!(
+        dyapp_profile::verify_historical(&record).unwrap().peer_id,
+        identity.peer_id()
+    );
+    assert_eq!(index.place_counts(), [(profile.country, profile.place, 1)]);
+    assert_eq!(index.recount(), index.place_counts());
+}
+
 pub(super) fn index() -> (dyapp_test_support::TestDir, SearchIndex) {
     sized(1 << 40)
 }
