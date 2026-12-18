@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -262,6 +263,31 @@ def reboot_simulator(simulator: str, reports: Path) -> None:
         reports / "boot.log",
         timeout=180,
     )
+
+
+_LOOPBACK_TRANSITION = re.compile(
+    r"^\s*t =\s+[0-9.]+s\s+UI_SMOKE_TRANSITION:"
+    r"(loopback-answer|loopback-keyboard|loopback-continue):"
+    r"(start|done|error)\s*$"
+)
+
+
+def record_loopback_transition(log: Path, report: Path) -> None:
+    if not log.is_file():
+        return
+    latest = failed = None
+    with log.open(errors="replace") as events:
+        for line in events:
+            if line.startswith("Test Case "):
+                outcome = line.rsplit("' ", 1)[-1]
+                if outcome.startswith("started"):
+                    latest = None
+                if outcome.startswith(("failed", "exceeded execution time")):
+                    failed = latest
+            if match := _LOOPBACK_TRANSITION.fullmatch(line):
+                latest = {"operation": match[1], "phase": match[2]}
+    result = {"last_transition": latest, "last_failed_transition": failed}
+    report.write_text(json.dumps(result) + "\n")
 
 
 def run_apple_tests(
