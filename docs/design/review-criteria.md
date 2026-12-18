@@ -106,6 +106,8 @@ WCAG 2.2 SC 2.5.8 requires targets of at least 24 x 24 CSS px.
 
 A Desktop caption that describes a control immediately above it uses the `--space-1` gap.
 Use the shared field caption rule or `control-hint` for captions outside a field wrapper.
+The prototype layout check applies the 4 px minimum when the caption immediately below a control
+has `control-hint` and the control references it through `aria-describedby`.
 
 ## Identifiers (I1-I4)
 

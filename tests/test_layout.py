@@ -73,6 +73,20 @@ class Layout(unittest.TestCase):
             },
         )
 
+    def test_associated_desktop_control_hint_needs_four_pixels(self) -> None:
+        layout = {
+            "touching": [{**gap("button", "p", 0), "controlHint": True}],
+            "associated": [{**gap("button", "p", 4), "controlHint": True}],
+            "unassociated": [gap("button", "p", 4)],
+        }
+        key = "L2 #s button | p"
+        self.assertEqual(
+            LAYOUT.findings(layout, "desktop"),
+            {key: ["touching (0 px)", "unassociated (4 px)"]},
+        )
+        android = LAYOUT.findings(layout, "android")
+        self.assertIn("associated (4 px)", android[key])
+
     def test_new_findings_fail_and_fixed_ones_are_stale(self) -> None:
         found = {"L2 #s a | b": ["one (0 px)"]}
         self.assertEqual(LAYOUT.errors(found, ["L2 #s a | b"]), ([], []))
