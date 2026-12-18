@@ -19,7 +19,13 @@ permissions:
   contents: read
 
 jobs:
+  plan:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/auxiliary-pr-scope.yml
   flake8:
+    needs: plan
+    if: github.event_name != 'pull_request' || needs.plan.outputs.python-lint == 'true'
     runs-on: ubuntu-latest
     name: flake8
 

@@ -277,8 +277,10 @@ docker run --rm --user 1000:1000 -e GRADLE_USER_HOME=/tmp/gradle \
 ## Unsigned Android Release
 
 `build-android-release.sh` also wraps argument/startup failures with mapped
-results; `--raw` bypasses this frontend and `--help` prints usage without an SDK
-build. The captured Gradle build log remains in the report directory.
+results. A missing report directory argument prints the usage line and exits
+with status 1 before SDK setup, regardless of the shell locale. `--raw` bypasses
+the frontend and `--help` prints usage with status 0. The captured Gradle build
+log remains in the report directory.
 Release builds require `SOURCE_DATE_EPOCH` from the source commit, disable Rust
 wrappers/incremental output and remap Rust/C/C++ source paths through the shared
 `android_release_environment.py` helper. Its C/C++ flags enable

@@ -15,6 +15,41 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class FinalChecks(unittest.TestCase):
+    def test_kotlin_preflight_only_retries_central_failures(self) -> None:
+        central = "https://repo.maven.apache.org/maven2/"
+        alternate = "https://dl.google.com/dl/android/maven2/"
+        cases = (
+            (
+                f"Could not GET {central}gson.pom\n"
+                "Received status code 429 from server",
+                0,
+            ),
+            (f"Resource missing. [HTTP GET: {central}gson.pom]", 0),
+            (f"Resource missing. [HTTP HEAD: {central}gson.pom]", 0),
+            (f"Resource missing. [HTTP GET: {alternate}gson.pom]", 1),
+            (
+                f"Downloading {central}gson.pom\nChecksum verification failed",
+                1,
+            ),
+        )
+        scratch = ROOT / "build" / "tmp"
+        scratch.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=scratch) as directory:
+            log = Path(directory) / "preflight.log"
+            for message, expected in cases:
+                with self.subTest(message=message):
+                    log.write_text(message + "\n", encoding="utf-8")
+                    result = subprocess.run(
+                        [
+                            "bash",
+                            ROOT
+                            / "tools/scripts/codeql-kotlin-central-retry.sh",
+                            log,
+                        ],
+                        check=False,
+                    )
+                    self.assertEqual(result.returncode, expected)
+
     def test_advisory_scorecard_reports_low_scores_and_rejects_bad_json(
         self,
     ) -> None:
@@ -57,13 +92,27 @@ class FinalChecks(unittest.TestCase):
         spec.loader.exec_module(planner)
         ios = b"clients/ios/DYApp/Settings.swift"
         android = b"clients/android/app/src/main/Settings.kt"
+        desktop = b"clients/desktop/ui-tests/photos.js"
         cases = [
             ([], "full"),
             ([ios], "ios"),
             ([android], "android"),
             ([ios, android], "mobile"),
+            ([desktop, b"docs/testing/ui-testing.md"], "linux+macos+windows"),
+            ([b"tests/scripts/desktop-smoke.py"], "linux+macos+windows"),
+            (
+                [b"tests/scripts/desktop-smoke-native.py"],
+                "linux+macos+windows",
+            ),
+            ([b"tools/scripts/desktop_contracts.py"], "linux+macos+windows"),
+            ([desktop, b"tests/scripts/other-smoke.py"], "full"),
+            ([desktop, ios], "ios+linux+macos+windows"),
+            ([desktop, android], "android+linux+macos+windows"),
+            ([desktop, ios, android], "android+ios+linux+macos+windows"),
+            ([desktop, b"clients/desktop/ui-tests-old/photos.js"], "full"),
             ([b"docs/development/pr-review.md"], "docs"),
             ([b"README.md"], "docs"),
+            ([b".github/SECURITY.md"], "docs"),
             ([b"docs/security/controls.csv"], "full"),
             (
                 [
@@ -93,6 +142,43 @@ class FinalChecks(unittest.TestCase):
         for paths, expected in cases:
             with self.subTest(paths=paths):
                 self.assertEqual(planner.scope(paths), expected)
+
+    def test_auxiliary_scope_selects_only_known_inputs(self) -> None:
+        script = ROOT / "tools/scripts/ci-pr-scope.py"
+        spec = importlib.util.spec_from_file_location("ci_pr_scope", script)
+        assert spec is not None and spec.loader is not None
+        planner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(planner)
+        ios = b"clients/ios/Search.swift"
+        android = b"clients/android/app/src/main/Search.kt"
+        guard = b"tests/scripts/pr-guard.py"
+        docs = b"docs/development/pr-review.md"
+        for paths, expected in (
+            ([docs], set()),
+            ([b".github/SECURITY.md"], set()),
+            ([b".github/workflows/codeql.yml"], planner.AUXILIARY_CHECKS),
+            ([guard, docs], {"actions", "python", "python-lint"}),
+            (
+                [
+                    b"tests/scripts/desktop-smoke.py",
+                    b"clients/desktop/ui-tests/chats.js",
+                ],
+                {"python", "python-lint", "javascript-typescript"},
+            ),
+            ([b"clients/desktop/ui-tests/mod.rs"], planner.AUXILIARY_CHECKS),
+            ([b"tests/scripts/unknown-smoke.py"], planner.AUXILIARY_CHECKS),
+            ([ios], {"swift"}),
+            ([android], {"kotlin"}),
+            (
+                [ios, android, guard],
+                {"swift", "kotlin", "python", "actions", "python-lint"},
+            ),
+            ([ios, b"rust/ffi/src/lib.rs"], planner.AUXILIARY_CHECKS),
+            ([b"tools/scripts/unknown.py"], planner.AUXILIARY_CHECKS),
+            ([], planner.AUXILIARY_CHECKS),
+        ):
+            with self.subTest(paths=paths):
+                self.assertEqual(planner.auxiliary_checks(paths), expected)
 
     def test_pr_scope_uses_both_paths_of_a_rename_and_deleted_paths(
         self,
@@ -126,8 +212,9 @@ class FinalChecks(unittest.TestCase):
             base = git("rev-parse", "HEAD")
             (root / "docs").mkdir()
 
-            def check_scope(expected: str) -> None:
+            def check_scope(event: str, expected: str) -> dict[str, str]:
                 output = root / "scope-output"
+                output.write_text("", encoding="utf-8")
                 subprocess.run(
                     [
                         sys.executable,
@@ -140,21 +227,44 @@ class FinalChecks(unittest.TestCase):
                     check=True,
                     env=dict(
                         os.environ,
-                        GITHUB_EVENT_NAME="pull_request",
+                        GITHUB_EVENT_NAME=event,
                         GITHUB_OUTPUT=str(output),
                     ),
                 )
-                self.assertEqual(
-                    output.read_text(encoding="utf-8").splitlines()[-1],
-                    f"scope={expected}",
+                outputs = dict(
+                    line.split("=", 1)
+                    for line in output.read_text(encoding="utf-8").splitlines()
                 )
+                self.assertEqual(outputs["scope"], expected)
+                return outputs
 
             git("mv", "clients/ios/Search.swift", "docs/search.md")
             git("commit", "--quiet", "-m", "Move fixture")
-            check_scope("ios")
+            self.assertEqual(
+                check_scope("pull_request", "ios")["swift"], "true"
+            )
             git("rm", "--quiet", "docs/search.md")
             git("commit", "--quiet", "-m", "Delete Swift fixture")
-            check_scope("ios")
+            self.assertEqual(
+                check_scope("pull_request", "ios")["swift"], "true"
+            )
+
+            for event in ("push", "schedule", "workflow_dispatch"):
+                with self.subTest(event=event):
+                    outputs = check_scope(event, "full")
+                    self.assertEqual(
+                        json.loads(outputs["languages"]),
+                        ["rust", "python", "actions", "javascript-typescript"],
+                    )
+                    for name in (
+                        "swift",
+                        "kotlin",
+                        "audit",
+                        "sbom",
+                        "python-lint",
+                        "rust-analysis",
+                    ):
+                        self.assertEqual(outputs[name], "true")
 
     def test_summary_rejects_empty_missing_cancelled_and_skipped_jobs(
         self,
@@ -225,7 +335,16 @@ class FinalChecks(unittest.TestCase):
             name: {"result": "success" if name == "plan" else "skipped"}
             for name in good
         }
+        desktop = lightweight | dict.fromkeys(
+            ("core", "linux", "apple-macos", "windows"), {"result": "success"}
+        )
         cases = [
+            ("linux+macos+windows", desktop, 0),
+            (
+                "linux+macos+windows",
+                desktop | {"apple-macos": {"result": "skipped"}},
+                1,
+            ),
             ("docs", lightweight, 0),
             ("guard", lightweight, 0),
             ("guard", dict(lightweight, plan={"result": "cancelled"}), 1),
@@ -335,18 +454,22 @@ class FinalChecks(unittest.TestCase):
         ]
         with tempfile.TemporaryDirectory() as directory:
             for command in commands:
-                result = subprocess.run(
-                    command,
-                    capture_output=True,
-                    text=True,
-                    check=False,
-                    env=dict(os.environ, DYAPP_CHECK_LOG_DIR=directory),
-                )
-                self.assertEqual(result.returncode, 1, result.stdout)
-                self.assertTrue(result.stdout.startswith("FAIL "))
-                self.assertIn(
-                    "Usage:", result.stdout.replace("usage:", "Usage:")
-                )
+                for locale in ("C", "ru_RU.UTF-8"):
+                    with self.subTest(command=command, locale=locale):
+                        result = subprocess.run(
+                            command,
+                            capture_output=True,
+                            text=True,
+                            check=False,
+                            env=dict(
+                                os.environ,
+                                LC_ALL=locale,
+                                DYAPP_CHECK_LOG_DIR=directory,
+                            ),
+                        )
+                        self.assertEqual(result.returncode, 1, result.stdout)
+                        self.assertTrue(result.stdout.startswith("FAIL "))
+                        self.assertIn("Usage:", result.stdout)
 
     def test_ascii_terminal_keeps_unicode_raw_evidence_and_child_status(
         self,

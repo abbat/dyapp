@@ -232,16 +232,27 @@ unsafe-location listing remain data outputs for their report consumers.
 
 ## Pull request job selection
 
+CodeQL, Python lint and security audit/SBOM use the same complete merge-base diff as
+the main CI planner. Markdown-only PRs skip these analyses. PR guard changes
+run CodeQL for Python and Actions plus Python lint. Swift-only and Android Kotlin/Java-only
+PRs select their respective CodeQL build. Desktop smoke runner Python files select Python
+CodeQL and lint, and desktop smoke JavaScript selects JavaScript/TypeScript CodeQL.
+Changes outside these known groups select all auxiliary checks, and mixed known changes
+select the union of their groups. Pushes
+(including tags), scheduled runs and manual runs keep the full selection for the workflows
+that already handle those events. Commit batch policy and PR guard check every applicable PR.
+
 The planner reads the complete merge-base diff and treats a rename as a removal and an addition.
-A diff confined to `README.md` and Markdown under `docs/` runs repository and Markdown checks
-on the planner runner. The repository check uses the locked web lint dependencies to validate
+A diff confined to `README.md`, `.github/SECURITY.md`, or Markdown under `docs/` runs
+repository and Markdown checks on the planner runner. The repository check uses the locked web lint dependencies to validate
 Desktop translation references. A diff confined to those documents and the PR guard script or its test
 also runs the guard regressions there. The separate trusted-base PR guard checks PR policy.
 
 For iOS Swift, Android app Kotlin or Java, and the exact platform scripts listed in
-`tools/scripts/ci-pr-scope.py`, CI runs the affected native job groups. Mixed platform
-diffs run the union. These PRs also run core checks, which cover Markdown and guard
-regressions. Shared or unclassified paths, empty diffs, and non-PR runs use full CI.
+`tools/scripts/ci-pr-scope.py`, CI runs the affected native job groups. Changes under
+`clients/desktop/ui-tests/` and the listed shared desktop smoke runner files select Linux,
+macOS and Windows. Mixed platform diffs run the union. These PRs also run core checks, which cover Markdown and guard regressions.
+Shared or unclassified paths, empty diffs, and non-PR runs use full CI.
 
 The `required` check verifies the planner and its selected lightweight checks succeeded and
 each job group has the expected result. A selected group must succeed. An unselected group

@@ -9,8 +9,10 @@
 
 `ci.yml` (name **ci**) runs on pushes to `main`, every tag push, every `pull_request` and
 `workflow_dispatch`. An open PR uses its PR run rather than a duplicate branch-push matrix.
-Other branch heads need a PR or manual dispatch. All admitted events run the same full jobs;
-check names remain `ci / <job>`, e.g. `ci / native - ios`, `ci / core / quality`.
+Other branch heads need a PR or manual dispatch. Pull requests select jobs from the
+[complete diff](ci-base.md#pull-request-job-selection). Desktop smoke-only changes with Markdown
+run core and native Linux, macOS and Windows. Other events run the full matrix.
+Check names remain `ci / <job>`, e.g. `ci / native - ios`, `ci / core / quality`.
 The iOS build job compiles the device app and packages signed simulator tests and the
 loopback node once. Seven required simulator jobs run the main, unit, chats, settings, profile,
 conversations and search selections with `test-without-building`. The Chats job exports profile
@@ -84,8 +86,9 @@ separate obligations; a debug APK or native smoke result cannot satisfy them. Se
 
 Kotlin CodeQL resolves dependencies before compiler tracing. That preflight keeps Gradle `--info`
 and `--stacktrace` in its captured raw log so cold repository, metadata and plugin-resolution
-failures retain their causes. On Maven Central HTTP 429, the preflight retries with the same
-Google Cloud mirror as Android CI and carries that repository setting into traced compilation.
+failures retain their causes. If Maven Central throttles a request or reports a missing resource
+and resolution fails, the preflight retries once through the same Google Cloud mirror as Android
+CI. The successful repository setting carries into traced compilation.
 Both failure logs are available as workflow artifacts.
 The pinned Java setup caches Gradle dependencies across jobs using build-script, wrapper and
 verification-metadata inputs. Traced compilation disables build-cache reuse and reruns tasks; cache
@@ -107,6 +110,9 @@ These are separate workflows, not part of `ci.yml`.
 | `scorecard.yml` (scorecard) | weekly Monday 04:37 UTC; push to `main`; manual `workflow_dispatch` | **scorecard - publish**, **scorecard - score** | OpenSSF Scorecard to code scanning and the Scorecard API; `check-scorecard.py` reports the score against the advisory `[scorecard] score` reference. [Scorecard](../security/assurance.md#openssf-scorecard). |
 | `python-lint.yml` (python) | path-filtered pushes touching Python sources/stubs, configs, locks or checker/workflow paths; every PR | **flake8** (shared Python stage) | Ruff format, flake8 7.4.1, strict mypy 2.4.0 and exact `noqa` validation. Formatter and type-check libraries use shared SHA-256 installers; flake8 dependencies use `.github/requirements-lint.txt` with `pip --require-hashes`. |
 | `nightly-health.yml` (nightly-health) | `workflow_run` completed for codeql, fuzz, mutants, release-sizes, reproducible, scorecard and security, acting only on scheduled runs; manual `workflow_dispatch` with input `run_id` | **nightly-health** | `tools/scripts/nightly-health.py`: a failed scheduled run opens the issue `nightly: <workflow> failing` (label `nightly-failure`) with a reproduction checklist, or comments on the open one with the failed jobs and steps and the count of failures in a row; a green scheduled run closes it. The only workflow with `issues: write`. |
+
+Security and release retry transient downloads of the pinned `cargo-sbom` binary. Both workflows
+verify SHA-256 before executing the generator.
 
 A manual `codeql` dispatch with `seeded=true` creates uncommitted known-vulnerable Kotlin and Swift
 sources, builds them and requires `java/sensitive-log` and `swift/cleartext-logging` SARIF results
