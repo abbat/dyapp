@@ -184,6 +184,7 @@ const pickReady = async (mode) => {
   await smoke.shot('picker');
   pick.click();
   await waitFor('identity');
+  if ((await invokeTest('ui_test_step')) === 'pick') await checkUnconfirmedPersistence();
 };
 const checkSettingsInventory = async (peerId, mode) => {
   await openArea('settings', 'identities');
@@ -232,6 +233,17 @@ const switchFromSettings = async (mode) => {
   document.getElementById('settings-switch').click();
   await waitFor('picker');
   await pickReady(mode);
+};
+const checkUnconfirmedPersistence = async () => {
+  await waitFor('identity-durability');
+  const notice = document.getElementById('identity-durability');
+  const acknowledge = document.getElementById('identity-durability-ack');
+  const peer = document.getElementById('peer-id').textContent;
+  if (!peer || notice.querySelectorAll('button').length !== 1 || !notice.contains(acknowledge))
+    throw new Error('the committed selection must offer exactly one acknowledgement');
+  acknowledge.click();
+  if (!notice.hidden || document.getElementById('peer-id').textContent !== peer)
+    throw new Error('acknowledging the notice changed the selected identity');
 };
 const checkDurabilityNotice = async (readyState) => {
   const notice = document.getElementById('identity-durability');
