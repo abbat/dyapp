@@ -103,6 +103,78 @@ class CiSetupTest(unittest.TestCase):
                                 "needs.plan.result == 'success'", job["if"]
                             )
 
+    def test_gradle_verification_binds_source_and_isolates_cache(self) -> None:
+        workflow = yaml.safe_load(
+            (ROOT / ".github/workflows/gradle-verification.yml").read_text()
+        )
+        self.assertEqual(workflow["permissions"], {"contents": "read"})
+        tooling_job = workflow["jobs"]["tooling"]
+        self.assertEqual(tooling_job["if"], "github.ref == 'refs/heads/main'")
+        job = workflow["jobs"]["generate"]
+        self.assertEqual(job["needs"], "tooling")
+        steps = {step["name"]: step for step in job["steps"] if "name" in step}
+        validate = steps["validate reviewed SHA"]
+        for source, accepted in (
+            ("a" * 40, True),
+            ("a" * 39, False),
+            ("dependabot/gradle/candidate", False),
+            ("refs/heads/main", False),
+        ):
+            with self.subTest(source=source):
+                process = subprocess.run(
+                    ["bash", "-c", validate["run"]],
+                    env=dict(os.environ, REVIEWED_SHA=source),
+                    capture_output=True,
+                    check=False,
+                )
+                self.assertEqual(process.returncode, 0 if accepted else 1)
+
+        names = list(steps)
+        self.assertLess(
+            names.index("verify and load trusted image"),
+            names.index("fetch reviewed source"),
+        )
+        tooling = steps["checkout trusted tooling"]["with"]
+        self.assertEqual(tooling["ref"], "${{ github.sha }}")
+        self.assertFalse(tooling["persist-credentials"])
+        tooling_steps = {
+            step["name"]: step
+            for step in tooling_job["steps"]
+            if "name" in step
+        }
+        prepare = tooling_steps["prepare existing Android toolchain"]["run"]
+        self.assertNotIn("cache", str(job))
+        self.assertNotIn("fetch reviewed source", tooling_steps)
+        fetch = steps["fetch reviewed source"]
+        self.assertEqual(fetch["env"], validate["env"])
+        self.assertIn('git archive "$REVIEWED_SHA"', fetch["run"])
+        self.assertIn(
+            '"$(git rev-parse FETCH_HEAD)" == "$REVIEWED_SHA"', fetch["run"]
+        )
+        load = steps["verify and load trusted image"]["run"]
+        self.assertLess(
+            load.index("sha256sum --check"), load.index("docker load")
+        )
+        self.assertIn("--cache-from type=gha", prepare)
+        self.assertNotIn("--cache-to", prepare)
+
+        generate = steps["generate candidate"]
+        self.assertEqual(generate["env"], validate["env"])
+        run = generate["run"]
+        self.assertLess(
+            names.index("fetch reviewed source"),
+            names.index("generate candidate"),
+        )
+        self.assertIn(
+            "GRADLE_USER_HOME=/app/build/verification-gradle-home", run
+        )
+        self.assertEqual(run.count('-v "$source_dir:/app"'), 2)
+        self.assertEqual(run.count("-v "), 5)
+        self.assertNotIn("docker.sock", run)
+        self.assertNotIn("--cache-to", run)
+        self.assertIn('> "$report_dir/source-head.txt"', run)
+        self.assertIn('> "$report_dir/metadata.diff"', run)
+
     def run_setup(
         self, profile: "str", *, invalid_actionlint: bool = False
     ) -> "tuple[subprocess.CompletedProcess[str], list[list[str]], Path]":
