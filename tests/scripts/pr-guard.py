@@ -157,6 +157,39 @@ def dependency_changes(
     return errors, changed
 
 
+def native_regressions(paths: list[str]) -> set[str]:
+    ui_regressions = set()
+    if "clients/ios/DYApp/PlacePicker.swift" in paths:
+        ui_regressions.update(
+            {
+                f"{IOS_UI_TESTS}/LocalCollectionUITests.swift",
+                f"{IOS_UI_TESTS}/SearchUITests.swift",
+            }
+        )
+    interest_editor = {
+        "clients/ios/DYApp/ProfileExtraFields.swift",
+        f"{IOS_UI_TESTS}/ProfileInterestUITests.swift",
+    }
+    if interest_editor.issubset(paths):
+        ui_regressions.add(f"{IOS_UI_TESTS}/SearchUITests.swift")
+    if "clients/ios/DYApp/SearchView.swift" in paths:
+        ui_regressions.add(f"{IOS_UI_TESTS}/SearchUITests.swift")
+    if "clients/desktop/ui/search-employers.js" in paths:
+        ui_regressions.add("clients/desktop/ui-tests/main.js")
+    android_editor = {
+        "clients/android/app/src/main/kotlin/com/dyapp/EmployerFilter.kt",
+        f"{ANDROID_TESTS}/EmployerSearchTests.kt",
+    }
+    if android_editor.issubset(paths):
+        ui_regressions.update(
+            {
+                "rust/client/examples/android_search_pages.rs",
+                "tests/scripts/android-test-in-container.sh",
+            }
+        )
+    return ui_regressions
+
+
 def check(
     base: "str",
     head: "str",
@@ -170,13 +203,8 @@ def check(
     common = git("merge-base", base, head).decode().strip()
     diff = git("diff", "--name-only", "--no-renames", "-z", common, head)
     paths = [p.decode("utf-8") for p in diff.split(b"\0") if p]
-    groups = {kind(path) for path in paths}
-    if "clients/ios/DYApp/PlacePicker.swift" in paths:
-        picker_tests = {
-            f"{IOS_UI_TESTS}/LocalCollectionUITests.swift",
-            f"{IOS_UI_TESTS}/SearchUITests.swift",
-        }
-        groups = {kind(path) for path in paths if path not in picker_tests}
+    ui_regressions = native_regressions(paths)
+    groups = {kind(path) for path in paths if path not in ui_regressions}
     errors = []
     if "infra" in groups and ("code" in groups or "deps" in groups):
         errors.append(

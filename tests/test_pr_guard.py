@@ -208,6 +208,50 @@ class PullRequestGuardTests(unittest.TestCase):
             self.check(files | {"tests/scripts/apple-test-in-ci.py": ""})[0]
         )
 
+    def test_profile_interest_editor_keeps_its_search_regression(self) -> None:
+        ui_tests = "clients/ios/UITests"
+        files = {
+            "clients/ios/DYApp/ProfileExtraFields.swift": "// editor\n",
+            f"{ui_tests}/ProfileInterestUITests.swift": "// regression\n",
+            f"{ui_tests}/SearchUITests.swift": "// editor fixture\n",
+        }
+        self.assertTrue(self.check(files)[0])
+        self.assertFalse(
+            self.check(files | {"tests/scripts/apple-test-in-ci.py": ""})[0]
+        )
+
+    def test_employer_editor_keeps_its_native_regressions(self) -> None:
+        files = {
+            "clients/ios/DYApp/SearchView.swift": "// editor\n",
+            "clients/ios/UITests/SearchUITests.swift": "// search test\n",
+            "clients/desktop/ui/search-employers.js": "// editor\n",
+            "clients/desktop/ui-tests/main.js": "// search test\n",
+        }
+        self.assertTrue(self.check(files)[0])
+        workflow = {".github/workflows/ci.yml": "on: push\n"}
+        self.assertFalse(self.check(files | workflow)[0])
+
+    def test_android_employer_editor_keeps_its_signed_search_fixture(
+        self,
+    ) -> None:
+        android = "clients/android/app/src"
+        editor = f"{android}/main/kotlin/com/dyapp/EmployerFilter.kt"
+        regression = (
+            f"{android}/androidTest/kotlin/com/dyapp/EmployerSearchTests.kt"
+        )
+        fixtures = {
+            "rust/client/examples/android_search_pages.rs": "// fixture\n",
+            "tests/scripts/android-test-in-container.sh": "# runner\n",
+        }
+        product = {editor: "// editor\n", regression: "// regression\n"}
+        self.assertFalse(self.check({editor: "// editor\n"} | fixtures)[0])
+        self.assertTrue(self.check(product | fixtures)[0])
+        self.assertFalse(
+            self.check(product | fixtures | {".github/workflows/ci.yml": ""})[
+                0
+            ]
+        )
+
     def test_desktop_cache_runner_keeps_its_test_paths(self) -> None:
         tests = "clients/desktop/ui-tests"
         files = {
