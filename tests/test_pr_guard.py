@@ -126,6 +126,20 @@ class PullRequestGuardTests(unittest.TestCase):
         )
         self.assertFalse(ok, summary)
 
+    def test_desktop_prototype_can_keep_its_layout_regression(self) -> None:
+        files = {
+            "clients/desktop/prototype/index.html": "<p>Example</p>\n",
+            "tests/scripts/check-layout.py": "pass\n",
+            "tests/scripts/prototype-shots.py": "pass\n",
+            "tests/test_layout.py": "pass\n",
+        }
+        ok, summary = self.check(files)
+        self.assertTrue(ok, summary)
+        ok, summary = self.check(
+            {**files, "tests/scripts/ui-test.sh": "exit 0\n"}
+        )
+        self.assertFalse(ok, summary)
+
     def test_infrastructure_tooling_keeps_its_regression(self) -> None:
         files = {
             "tools/scripts/build-macos-client.py": "# macOS builder\n",

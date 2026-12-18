@@ -62,6 +62,8 @@ and the profile smoke files `criteria-modal.js`, `foundation.js` and `photos.js`
 The README smoke fixture can include `mod.rs` and `readme-capture.js` from that directory.
 Desktop focus changes can include the two product UI regressions
 `tests/scripts/prototype_keyboard.py` and `tests/scripts/prototype_keyboard_fixtures.py`.
+Desktop prototype layout changes can include the measurement and layout check at the exact
+paths `tests/scripts/prototype-shots.py` and `tests/scripts/check-layout.py`.
 The guard reports
 dependency changes and warns when its own workflow or script changes. The checker runs from
 the base commit. It fetches the PR commit for
