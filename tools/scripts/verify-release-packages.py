@@ -183,6 +183,7 @@ def inventory(
     assets: list[rc.Asset] = []
     attestations: list[rc.Attestation] = []
     targets: dict[str, rc.Claim] = {}
+    source_builds: list[rc.SourceBuild] = []
     with tempfile.TemporaryDirectory(prefix="dyapp-release-") as temporary:
         directory = Path(temporary)
         for target, package in sorted(found["packages"].items()):
@@ -206,10 +207,14 @@ def inventory(
                     "sha256": package["sha256"],
                 }
             )
-            targets[target] = {
-                "method": "package",
-                "asset": package["name"],
-            }
+            if target in {"macos-universal", "ios"}:
+                source_builds.append({"target": target, "commit": commit})
+                targets[target] = {"method": "build-from-source"}
+            else:
+                targets[target] = {
+                    "method": "package",
+                    "asset": package["name"],
+                }
     return {
         "schema": 1,
         "releases": [
@@ -220,7 +225,7 @@ def inventory(
                 "prerelease": False,
                 "assets": assets,
                 "attestations": attestations,
-                "source_builds": [],
+                "source_builds": source_builds,
                 "targets": targets,
             }
         ],

@@ -83,6 +83,8 @@ def check_client_name(name: str, expected: Mapping[str, str]) -> None:
         ("dyapp_", "_amd64.deb"),
         ("dyapp-", "-windows.zip"),
         ("dyapp-", "-android.apk"),
+        ("dyapp-", "-universal-macos-unsigned.zip"),
+        ("dyapp-", "-arm64-ios-unsigned.ipa"),
     )
     if any(
         name.startswith(prefix) and name.endswith(suffix)
@@ -99,6 +101,8 @@ def candidates(release: object, tag: str, commit: str) -> rc.Candidates:
         f"dyapp_{version}_amd64.deb": "linux-x86_64",
         f"dyapp-{version}-x86_64-windows.zip": "windows-x86_64",
         f"dyapp-{version}-android.apk": "android",
+        f"dyapp-{version}-universal-macos-unsigned.zip": "macos-universal",
+        f"dyapp-{version}-arm64-ios-unsigned.ipa": "ios",
     }
     packages = {}
     names = set()
