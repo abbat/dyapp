@@ -312,7 +312,7 @@ pub(crate) fn marker(app: &tauri::AppHandle, name: &str) -> Result<(), String> {
         .map_err(|error| error.to_string())
 }
 
-fn ensure_test() -> Result<(), String> {
+pub(crate) fn ensure_test() -> Result<(), String> {
     if std::env::args().any(|arg| arg == "--ui-test")
         && std::env::var_os("DYAPP_TEST_CONFIG_DIR").is_some()
     {

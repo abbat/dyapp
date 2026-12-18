@@ -22,7 +22,7 @@ final class UpdatesSectionTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = [
             "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
-            "-AppleLanguages", "(\(language))",
+            "--ui-test-report-problem", "-AppleLanguages", "(\(language))",
         ]
         app.launch()
         createIdentity(app)
@@ -33,6 +33,11 @@ final class UpdatesSectionTests: XCTestCase {
         let link = app.descendants(matching: .any)["settings-report-problem"].firstMatch
         reveal(link, in: app)
         XCTAssertEqual(link.label, expected)
+        link.tap()
+        let destination = "https://github.com/abbat/dyapp/issues/new/choose"
+        let opened = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value == %@", destination), object: link)
+        XCTAssertEqual(XCTWaiter.wait(for: [opened], timeout: 10), .completed)
     }
 
     func testUpdatesStayDisabledUntilTheFeedIsPublished() {

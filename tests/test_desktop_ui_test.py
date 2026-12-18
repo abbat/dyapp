@@ -167,7 +167,9 @@ for (const refuse of [false, true]) {
       click = callback;
     },
   };
+  const controller = {};
   vm.runInNewContext(source, {
+    controller,
     domById(id) {
       if (id === 'settings-report-status') return status;
       assert.equal(id, 'settings-report-problem');
@@ -179,10 +181,13 @@ for (const refuse of [false, true]) {
     async invoke(...args) {
       calls.push(args);
       if (refuse) throw new Error('opener refused');
+      return 'fixture destination';
     },
   });
   assert.equal(typeof click, 'function');
-  await click();
+  click();
+  const destination = await controller.reportProblemOpened;
+  assert.equal(destination, refuse ? null : 'fixture destination');
   assert.deepEqual(calls, [['open_report_problem']]);
   assert.equal(status.hidden, !refuse);
   assert.equal(status.textContent, refuse ? 'localized error' : '');

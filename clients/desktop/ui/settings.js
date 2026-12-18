@@ -150,14 +150,20 @@ const showSettingsIdentities = async (call = invoke) => {
   }
 };
 const reportStatus = domById('settings-report-status', HTMLParagraphElement);
-domById('settings-report-problem', HTMLButtonElement).addEventListener('click', async () => {
+/** @type {Promise<string | null> | undefined} */
+controller.reportProblemOpened = undefined;
+const openReportProblem = async () => {
   reportStatus.hidden = true;
   try {
-    await invoke('open_report_problem');
+    return await invoke('open_report_problem');
   } catch {
     reportStatus.textContent = strings['settings.reportProblemFailed'];
     reportStatus.hidden = false;
+    return null;
   }
+};
+domById('settings-report-problem', HTMLButtonElement).addEventListener('click', () => {
+  controller.reportProblemOpened = openReportProblem();
 });
 
 controller.showSettings = () => {
