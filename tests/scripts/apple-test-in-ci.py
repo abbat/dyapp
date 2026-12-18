@@ -38,6 +38,7 @@ from apple_test_logs import (
     failed_test_summary,
     keep_launch_failure_log,
     keep_log,
+    keep_termination_failure_log,
     record_test_inventory,
     retain_ios_diagnostic,
     run,
@@ -811,6 +812,7 @@ def main() -> None:
         )
         raise RuntimeError("\n".join([*failures, str(error)])) from error
     finally:
+        retain_ios_diagnostic(keep_termination_failure_log, reports, simulator)
         # Native fixture NSLog reaches neither tests.log nor the xcresult.
         keep_log(
             reports,
