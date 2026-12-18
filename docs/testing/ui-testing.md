@@ -3807,7 +3807,9 @@ unused checks deliberately validate imports against the shipped asset root.
 The Desktop prototype runner calibrates the reduced-motion audit before capturing screens. It
 disables GTK animations, requires WebKit to report reduced motion, and verifies that the audit
 accepts a static page and rejects a running animation. It restores the original GTK setting before
-capture. A missing media preference or failed calibration fails the run.
+capture. A missing media preference or failed calibration fails the run. The capture log records
+the WebKit version and container memory counters at startup, on a phase deadline and on a WebKit
+process termination. It also records available shared memory and the number of saved screenshots.
 
 Shared accessibility helpers need both native `SCRIPTS` registration and prototype `CRITERIA`
 registration. Prototype-only calibration modules are imported by the Python keyboard-fixture

@@ -428,7 +428,37 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 origin = f"http://127.0.0.1:{server.server_port}"
 
 
+def report_webkit_resources(event: str) -> None:
+    report: dict[str, object] = {
+        "event": event,
+        "saved": saved_count,
+        "webkit": [
+            WebKit2.get_major_version(),
+            WebKit2.get_minor_version(),
+            WebKit2.get_micro_version(),
+        ],
+    }
+    try:
+        shm = os.statvfs("/dev/shm")
+        report["shm_free_bytes"] = shm.f_bavail * shm.f_frsize
+        report["shm_total_bytes"] = shm.f_blocks * shm.f_frsize
+    except OSError as error:
+        report["shm_error"] = str(error)
+    counters = ("memory.current", "memory.peak", "memory.max", "memory.events")
+    for name in counters:
+        try:
+            report[name] = (Path("/sys/fs/cgroup") / name).read_text().strip()
+        except OSError as error:
+            report[name] = str(error)
+    print(
+        f"prototype resources: {json.dumps(report)}",
+        file=sys.stderr,
+        flush=True,
+    )
+
+
 def stalled(phase: str) -> None:
+    report_webkit_resources("deadline")
     failed.append(f"{phase}: completion deadline")
     Gtk.main_quit()
 
@@ -713,6 +743,7 @@ def load_failed(
 
 def terminated(_view: WebKit2.WebView, reason: object) -> None:
     progress.close()
+    report_webkit_resources("web-process-terminated")
     failed.append(f"{shot_name()}: web process terminated: {reason}")
     Gtk.main_quit()
 
@@ -760,6 +791,7 @@ def calibrate_motion() -> bool:
 
 
 view.connect("web-process-terminated", terminated)
+report_webkit_resources("startup")
 GLib.idle_add(calibrate_motion if CRITERIA else start_captures)
 Gtk.main()
 progress.close()
