@@ -194,11 +194,8 @@ final class ProfileUITests: XCTestCase {
         waitForProfileKeyboardDismissal(app)
         guard saveDraftBeforePublication(app) else { return }
         let preview = app.buttons["profile-preview"]
-        reveal(preview, in: app, above: true, fullyVisible: true)
-        guard ready(preview, stableFrame: true) else { return }
-        preview.tap()
-        let previewTitle = app.navigationBars["Profile preview"]
-        XCTAssertTrue(previewTitle.waitForExistence(timeout: 15), app.debugDescription)
+        reveal(preview, in: app, above: true, fullyVisible: true, readOnly: true)
+        guard tapVisibleControl(preview, in: app) else { return }
         assertSavedPlacePreview("Berlin", in: app)
         app.terminate()
     }

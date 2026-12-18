@@ -15,6 +15,8 @@ struct NetworkDraftView: View {
     var onActivated: (() -> Void)?
     #if DEBUG && IOS_UI_FIXTURES
         @Environment(\.sizeCategory) private var sizeCategory
+        @State private var testCancelGate: AsyncStream<Void>.Continuation?
+        @State private var testCancelGateUsed = false
     #endif
     @State private var bootstrapRows = ""
     @State private var networkName = ""
@@ -177,6 +179,9 @@ struct NetworkDraftView: View {
                     }
                     .disabled(cancelRequested)
                     .accessibilityIdentifier("network-cancel")
+                    #if DEBUG && IOS_UI_FIXTURES
+                        .accessibilityValue(testCancelGate == nil ? "" : "ready")
+                    #endif
                 }
                 Text(checkStatusKey).accessibilityIdentifier("network-check-status")
                 if showingCheck {
@@ -230,6 +235,9 @@ struct NetworkDraftView: View {
             opening = UUID()
             cancelRequested = true
             checker?.cancel()
+            #if DEBUG && IOS_UI_FIXTURES
+                releaseTestCancelGate()
+            #endif
             checker = nil
             isChecking = false
             isSaving = false
@@ -352,7 +360,7 @@ extension NetworkDraftView {
             checker = nil
             return
         }
-        let result = await session.runAsync(rows: rows, name: name)
+        let result = await runCheck(session, rows: rows, name: name)
         guard !Task.isCancelled, opening == currentOpening else { return }
         isChecking = false
         if cancelRequested || session.isCancelled {
@@ -361,6 +369,19 @@ extension NetworkDraftView {
             return
         }
         finishCheck(result, session: session, rowsText: rowsText, name: name)
+    }
+
+    @MainActor
+    private func runCheck(_ session: NetworkConnectionSession, rows: [String], name: String) async
+        -> NetworkCheckAttempt
+    {
+        #if DEBUG && IOS_UI_FIXTURES
+            async let worker = session.runAsync(rows: rows, name: name)
+            await waitForTestCancellation()
+            return await worker
+        #else
+            return await session.runAsync(rows: rows, name: name)
+        #endif
     }
 
     private func beginCheck() {
@@ -401,7 +422,30 @@ extension NetworkDraftView {
         guard isChecking && !cancelRequested else { return }
         cancelRequested = true
         checker?.cancel()
+        #if DEBUG && IOS_UI_FIXTURES
+            releaseTestCancelGate()
+        #endif
     }
+
+    #if DEBUG && IOS_UI_FIXTURES
+        /// Let the first check reach its cancellable UI state regardless of simulator load.
+        @MainActor
+        private func waitForTestCancellation() async {
+            guard !testCancelGateUsed,
+                ProcessInfo.processInfo.arguments.contains("--ui-test-hold-network-check")
+            else { return }
+            testCancelGateUsed = true
+            let (events, gate) = AsyncStream<Void>.makeStream()
+            testCancelGate = gate
+            for await _ in events {}
+        }
+
+        @MainActor
+        private func releaseTestCancelGate() {
+            testCancelGate?.finish()
+            testCancelGate = nil
+        }
+    #endif
 
     @MainActor
     private func invalidateCheck() {

@@ -339,17 +339,17 @@ extension LaunchTests {
         russian.buttons["settings-open"].tap()
         openSettingsCategory("settings-account", in: russian)
         openSettingsCategory("settings-identities", in: russian)
-        let remove = reveal(russian.buttons["settings-remove"], in: russian)
-        XCTAssertTrue(remove.waitForExistence(timeout: 10))
+        let remove = reveal(russian.buttons["settings-remove"], in: russian, fullyVisible: true)
+        guard ready(remove, stableFrame: true) else { return }
         XCTAssertEqual(
             remove.label,
             "\u{423}\u{434}\u{430}\u{43b}\u{438}\u{442}\u{44c} \u{44d}\u{442}\u{443} \u{438}\u{434}\u{435}\u{43d}\u{442}\u{438}\u{447}\u{43d}\u{43e}\u{441}\u{442}\u{44c}"
         )
-        remove.tap()
+        guard tapVisibleControl(remove, in: russian) else { return }
         let alert = russian.alerts[
             "\u{423}\u{434}\u{430}\u{43b}\u{438}\u{442}\u{44c} \u{438}\u{434}\u{435}\u{43d}\u{442}\u{438}\u{447}\u{43d}\u{43e}\u{441}\u{442}\u{44c}?"
         ]
-        XCTAssertTrue(alert.waitForExistence(timeout: 10))
+        XCTAssertTrue(alert.waitForExistence(timeout: 10), russian.alerts.debugDescription)
         let backupWarning =
             "\u{411}\u{435}\u{437} \u{440}\u{435}\u{437}\u{435}\u{440}\u{432}\u{43d}\u{43e}\u{439} \u{43a}\u{43e}\u{43f}\u{438}\u{438} "
             + "\u{43a}\u{43b}\u{44e}\u{447} \u{43d}\u{435}\u{43b}\u{44c}\u{437}\u{44f} \u{432}\u{43e}\u{441}\u{441}\u{442}\u{430}\u{43d}\u{43e}\u{432}\u{438}\u{442}\u{44c}."
@@ -382,12 +382,11 @@ extension LaunchTests {
         pseudo.buttons["settings-open"].tap()
         openSettingsCategory("settings-account", in: pseudo)
         openSettingsCategory("settings-identities", in: pseudo)
-        let pseudoRemove = reveal(pseudo.buttons["settings-remove"], in: pseudo)
-        XCTAssertTrue(pseudoRemove.waitForExistence(timeout: 10))
+        let pseudoRemove = reveal(pseudo.buttons["settings-remove"], in: pseudo, fullyVisible: true)
+        guard ready(pseudoRemove, stableFrame: true) else { return }
         XCTAssertTrue(pseudoRemove.label.hasPrefix("Remove this identity"))
         XCTAssertTrue(pseudoRemove.label.count >= 2 * "Remove this identity".count)
-        XCTAssertTrue(pseudoRemove.isHittable)
-        pseudoRemove.tap()
+        guard tapVisibleControl(pseudoRemove, in: pseudo) else { return }
         let cancel = pseudo.alerts.buttons.matching(
             NSPredicate(
                 format: "label BEGINSWITH %@", "Keep identity"
