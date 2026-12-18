@@ -56,10 +56,9 @@ if [[ $1 == linux ]]; then
     rm -rf "$tmp"
 fi
 if [[ $1 == rust ]]; then
-    # Official actionlint 1.7.12, the same image digest as tools/docker/Dockerfile.dev.
-    container=$(docker create rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667)
-    sudo docker cp "$container:/usr/local/bin/actionlint" /usr/local/bin/actionlint
-    docker rm "$container" >/dev/null
+    tmp=$(mktemp -d)
+    bash tools/scripts/fetch-actionlint.sh "$tmp"
+    sudo install -m 755 "$tmp/actionlint" /usr/local/bin/actionlint
     # Official gitleaks 8.30.1, the same image digest as tools/docker/Dockerfile.dev.
     container=$(docker create zricethezav/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f)
     sudo docker cp "$container:/usr/bin/gitleaks" /usr/local/bin/gitleaks
@@ -70,7 +69,6 @@ if [[ $1 == rust ]]; then
     # typos 1.50.3, taplo 0.10.0, cargo-shear 1.14.0, SwiftLint 0.65.1, detekt 1.23.8, zizmor 1.30.1, age 1.3.2,
     # Biome 2.6.3, rumdl 0.3.1, hadolint 2.15.1, buf 1.75.0 and shfmt 3.11.0 release binaries, the same checksums as
     # tools/docker/Dockerfile.dev. detekt runs on the runner's Java.
-    tmp=$(mktemp -d)
     curl -fsSL -o "$tmp/biome" https://github.com/biomejs/biome/releases/download/%40biomejs%2Fbiome%402.6.3/biome-linux-x64-musl
     curl -fsSL -o "$tmp/rumdl.tgz" https://github.com/rvben/rumdl/releases/download/v0.3.1/rumdl-v0.3.1-x86_64-unknown-linux-musl.tar.gz
     curl -fsSL -o "$tmp/hadolint" https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-linux-x86_64

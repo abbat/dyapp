@@ -20,6 +20,10 @@ import sys
 name = Path(sys.argv[0]).name
 with open(os.environ["DYAPP_SETUP_COMMAND_LOG"], "a") as stream:
     stream.write(json.dumps([name, *sys.argv[1:]]) + "\\n")
+if name == "curl" and os.environ.get("DYAPP_SETUP_INVALID_ACTIONLINT"):
+    output = Path(sys.argv[sys.argv.index("-o") + 1])
+    output.write_bytes(b"invalid archive")
+    sys.exit(0)
 if name in ("docker", "curl"):
     sys.exit(94)
 if name == "sudo" and sys.argv[1] != "apt-get":
@@ -29,7 +33,7 @@ if name == "sudo" and sys.argv[1] != "apt-get":
 
 class CiSetupTest(unittest.TestCase):
     def run_setup(
-        self, profile: "str"
+        self, profile: "str", *, invalid_actionlint: bool = False
     ) -> "tuple[subprocess.CompletedProcess[str], list[list[str]], Path]":
         directory = ROOT / "build/tool-fixtures/ci-setup"
         directory = directory / str(time.time_ns())
@@ -47,19 +51,27 @@ class CiSetupTest(unittest.TestCase):
             .read_text()
             .replace(UBUNTU_SOURCES, str(source))
         )
+        (directory / "tools/scripts").mkdir(parents=True)
+        helper = Path("tools/scripts/fetch-actionlint.sh")
+        (directory / helper).write_text((ROOT / helper).read_text())
         log = directory / "commands.jsonl"
         exports = directory / "github-env"
         search_path = str(binaries) + os.pathsep + os.environ["PATH"]
         env = dict(
             os.environ,
             PATH=search_path,
+            LC_ALL="C",
             GITHUB_ENV=str(exports),
             DYAPP_SETUP_COMMAND_LOG=str(log),
             TMPDIR=str(directory),
         )
         env.pop("BASH_ENV", None)
+        env.pop("DYAPP_SETUP_INVALID_ACTIONLINT", None)
+        if invalid_actionlint:
+            env["DYAPP_SETUP_INVALID_ACTIONLINT"] = "1"
         result = subprocess.run(
             ["bash", str(setup), profile],
+            cwd=directory,
             env=env,
             capture_output=True,
             text=True,
@@ -131,10 +143,33 @@ class CiSetupTest(unittest.TestCase):
 
     def test_quality_profile_keeps_its_tool_downloads(self) -> None:
         result, commands, _ = self.run_setup("rust")
-        self.assertEqual(result.returncode, 94)
+        self.assertEqual(result.returncode, 1)
         self.assertIn("python3-flake8", commands[1])
-        self.assertEqual(commands[2][:2], ["docker", "create"])
-        self.assertTrue(commands[2][2].startswith("rhysd/actionlint@sha256:"))
+        self.assertEqual(
+            commands[2][:7],
+            [
+                "curl",
+                "--retry",
+                "5",
+                "--retry-all-errors",
+                "--retry-max-time",
+                "120",
+                "--max-time",
+            ],
+        )
+        self.assertTrue(
+            commands[2][-1].endswith("actionlint_1.7.12_linux_amd64.tar.gz")
+        )
+        self.assertEqual(len(commands), 3)
+        self.assertIn(commands[2][-1], result.stderr)
+
+    def test_actionlint_rejects_bad_bytes_before_installation(self) -> None:
+        result, commands, _ = self.run_setup("rust", invalid_actionlint=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("actionlint.tar.gz: FAILED", result.stdout)
+        self.assertEqual(
+            [row[0] for row in commands], ["sudo", "sudo", "curl"]
+        )
 
     def test_failed_download_names_the_public_url_and_preserves_failure(
         self,
