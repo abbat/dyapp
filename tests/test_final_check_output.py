@@ -611,6 +611,59 @@ class FinalChecks(unittest.TestCase):
             self.assertNotIn("UP-TO-DATE", result.stdout)
             self.assertNotIn("--stacktrace", result.stdout)
 
+    def test_image_smoke_drains_container_logs(self) -> None:
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=build) as directory:
+            docker = Path(directory) / "docker"
+            docker.write_text(
+                """#!/usr/bin/env python3
+import os
+import sys
+command, *args = sys.argv[1:]
+if command == 'run' and '-d' not in args and args[-1] != 'keygen':
+    sys.exit(1)
+if command == 'exec' and 'sh' in args:
+    sys.exit(1)
+if command == 'exec' and 'status' in args:
+    print('deny_entries 1')
+if command == 'inspect':
+    print('true')
+if command == 'logs':
+    if os.environ['IMAGE_LOG_MODE'] != 'missing':
+        os.write(1, b'listening\\n')
+    try:
+        for _ in range(256):
+            os.write(1, b'x' * 4095 + b'\\n')
+    except BrokenPipeError:
+        sys.exit(141)
+    sys.exit(1 if os.environ['IMAGE_LOG_MODE'] == 'error' else 0)
+"""
+            )
+            docker.chmod(0o755)
+            search_path = f"{directory}{os.pathsep}{os.environ['PATH']}"
+            for mode, expected in (("ready", 0), ("missing", 1), ("error", 1)):
+                with self.subTest(mode=mode):
+                    result = subprocess.run(
+                        [
+                            "bash",
+                            str(ROOT / "tests/scripts/image-test.sh"),
+                            "--raw",
+                        ],
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                        timeout=15,
+                        env=dict(
+                            os.environ,
+                            PATH=search_path,
+                            IMAGE_LOG_MODE=mode,
+                        ),
+                    )
+                    self.assertEqual(
+                        result.returncode, expected, result.stderr[:256]
+                    )
+
 
 if __name__ == "__main__":
     unittest.main()
