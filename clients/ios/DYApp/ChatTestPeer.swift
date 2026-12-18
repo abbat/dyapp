@@ -238,11 +238,30 @@
                             throw CocoaError(.fileReadNoSuchFile)
                         }
                     }
-                    try retrying("forward destination photo acknowledgement") {
-                        _ = try session.submitText(peerId: me, text: "Forwarded photo received")
-                    }
+                    try acknowledgeForwardedPhoto(to: me, session: session)
                 } catch {
                     NSLog("ChatTestPeer forward destination stopped: %@", String(describing: error))
+                }
+            }
+        }
+
+        private static func acknowledgeForwardedPhoto(to peer: String, session: ChatSession) throws
+        {
+            let submission = try retrying("forward destination photo acknowledgement") {
+                try session.submitText(peerId: peer, text: "Forwarded photo received")
+            }
+            guard case let .queued(id, _) = submission else { return }
+            // The final send has no later receive stage to drive its committed outbox entry.
+            try retrying("forward destination photo acknowledgement delivery") {
+                _ = try session.receive()
+                let messages = try session.chatHistory(peerId: peer).messages
+                guard
+                    messages.contains(where: {
+                        $0.id == id
+                            && ($0.delivery == .nodeAccepted || $0.delivery == .deviceReceived)
+                    })
+                else {
+                    throw CocoaError(.fileWriteUnknown)
                 }
             }
         }
@@ -375,7 +394,9 @@
         }
 
         /// Native IO completion drives the next check; every protocol transition gets a new deadline.
-        private static func retrying(_ stage: String, _ action: () throws -> Void) throws {
+        private static func retrying<Value>(_ stage: String, _ action: () throws -> Value) throws
+            -> Value
+        {
             let deadline = ProcessInfo.processInfo.systemUptime + 150
             var failure: Error = CocoaError(.fileReadNoSuchFile)
             repeat {
