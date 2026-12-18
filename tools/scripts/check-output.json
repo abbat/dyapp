@@ -6,6 +6,7 @@
   "gitleaks": {"fix":"docs/development/ci-base.md#quality--quality","format":"lines","pattern":"^\\s*(?:Finding|Secret|RuleID|File|Line|Commit):|\\b(?:ERR|FTL)\\b"},
   "typos": {"fix":"docs/development/linting.md#common-fixes","format":"lines","pattern":"^(?:error:|\\s*(?:-->|╭▸)\\s)"},
   "taplo": {"fix":"docs/development/ci-base.md#quality--quality","format":"lines","pattern":"\\bERROR\\b|^error:"},
+  "python-unused": {"fix":"docs/development/linting.md#python","format":"lines","pattern":"^.+:[0-9]+: unused |Error:|^Traceback"},
   "ruff-format": {"fix":"docs/development/linting.md#python","format":"lines","pattern":"^unformatted:|^\\s*--> |^[0-9]+ files? would be reformatted|^error:"},
   "web-css": {"fix":"docs/development/linting.md#web-biomejsonc","format":"lines","pattern":"^clients/desktop/|^L2 spacing|^Remove stale CSS|^Repeated value"},
   "web-css-fixtures": {"fix":"docs/development/linting.md#web-biomejsonc","format":"lines","pattern":"AssertionError|^Expected|^actual:|^expected:"},

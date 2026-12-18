@@ -249,10 +249,16 @@ bash tests/scripts/rust-check.sh python-check  # provisioned native CI runner
 `.flake8`: `max-line-length = 79`, empty `ignore`, standard excludes (`.git`, `__pycache__`,
 `.venv`, `venv`, `build`, `dist`, …). McCabe complexity (`C901`) is limited to 10 for every
 Python function, including test helpers; there are no complexity baselines or suppressions.
-`make lint-python` checks Ruff formatting, flake8, strict mypy and exact `noqa` reasons in Docker; quality, CI and
+`make lint-python` checks Ruff formatting, flake8, strict mypy, exact `noqa` reasons and unused
+Python definitions in Docker. Quality, CI and
 `make quick-check` share that stage. The fast pre-commit hook checks staged Python syntax and
 complexity 10 in one offline Docker batch, using index blobs under `build/pre-commit/`. Real-tool
 fixtures check the 10/11 boundary, partial staging, syntax failures and suppression rejection.
+Vulture 2.16 runs from a SHA-256-verified wheel in Docker and native CI. The definition check
+covers classes, functions, methods and properties in `tests/` and `tools/`. It recognizes unittest
+discovery and lists exact standard-library callbacks and quoted type references with reasons in
+`tests/scripts/check-python-unused.py`. Script reachability is checked separately.
+
 Ruff 0.17.2 is provisioned from the same SHA-256-verified wheel in Docker and native CI.
 `.ruff.toml` fixes 79 columns, double quotes and Python 3.11-compatible syntax, preserving
 host-side script compatibility. `make fmt-python` formats all Python in `tests/` and `tools/`

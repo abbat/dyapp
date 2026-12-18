@@ -130,6 +130,7 @@ step() {
         check flake8 python3 -m flake8 tests tools
         check mypy python3 -B tools/scripts/check-python-types.py
         check noqa python3 -B tests/scripts/check-noqa.py tests tools
+        check python-unused python3 -B tests/scripts/check-python-unused.py
         ;;
     proto-check)
         check buf buf lint proto

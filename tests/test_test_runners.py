@@ -963,5 +963,38 @@ class Runners(unittest.TestCase):
             self.assertEqual(calls, "")
 
 
+class PythonUnusedDefinitions(unittest.TestCase):
+    def test_reports_unused_defs_and_keeps_discovered_tests(self) -> None:
+        (ROOT / "build").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=ROOT / "build") as directory:
+            root = Path(directory)
+            (root / "tools").mkdir()
+            (root / "tools/example.py").write_text(
+                "def unused_entry():\n    pass\n\n"
+                "class UnusedClass:\n    pass\n"
+            )
+            (root / "tests").mkdir()
+            (root / "tests/test_example.py").write_text(
+                "from unittest import TestCase, skip\n\n"
+                "@skip('fixture')\n"
+                "class Collected(TestCase):\n"
+                "    def test_case(self):\n"
+                "        pass\n"
+            )
+            check = ROOT / "tests/scripts/check-python-unused.py"
+            result = subprocess.run(
+                [sys.executable, "-B", str(check)],
+                cwd=root,
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=15,
+            )
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("unused function 'unused_entry'", result.stdout)
+        self.assertIn("unused class 'UnusedClass'", result.stdout)
+        self.assertNotIn("Collected", result.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
