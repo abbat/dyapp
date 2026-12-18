@@ -1419,7 +1419,7 @@ checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
 
 [[package]]
 name = "dyapp-bootstrap"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -1455,7 +1455,7 @@ dependencies = [
 
 [[package]]
 name = "dyapp-client"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "aes-gcm 0.10.3",
  "argon2",
@@ -1489,7 +1489,7 @@ dependencies = [
 
 [[package]]
 name = "dyapp-identity"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "ed25519-dalek 3.0.0",
  "getrandom 0.4.3",
@@ -1503,7 +1503,7 @@ dependencies = [
 
 [[package]]
 name = "dyapp-linux"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "cairo-rs",
  "dbus-secret-service",
@@ -1528,7 +1528,7 @@ dependencies = [
 
 [[package]]
 name = "dyapp-messaging"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "dyapp-identity",
  "dyapp-profile",
@@ -1543,7 +1543,7 @@ dependencies = [
 
 [[package]]
 name = "dyapp-p2p-net"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "anyhow",
  "dyapp-identity",
@@ -1561,7 +1561,7 @@ dependencies = [
 
 [[package]]
 name = "dyapp-profile"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "argon2",
  "dyapp-identity",
