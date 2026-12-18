@@ -680,7 +680,65 @@ def moderation_panels(
     )
 
 
+def readme_capture(
+    case: dc.CaseRunner, reports: Path, executable: str, source: str
+) -> None:
+    if re.fullmatch(r"[a-f0-9]{40}", source) is None:
+        raise ValueError("README capture requires the exact source SHA")
+    output = Path(tempfile.mkdtemp(prefix="readme-shots-", dir=reports))
+    captures = {}
+    for language in ("en", "ru"):
+        flags = ["--ui-test-file"]
+        if language == "ru":
+            flags.append("--ui-test-ru")
+        env = {"DYAPP_SMOKE_RU": "0"}
+        with tempfile.TemporaryDirectory(dir=reports) as profile:
+            setup_shots = Path(profile) / "setup-shots"
+            setup_shots.mkdir()
+            peer_id = case(
+                f"readme-setup-{language}",
+                flags,
+                profile,
+                extra_env={**env, "DYAPP_UI_SHOTS": str(setup_shots)},
+            )
+            reopened = case(
+                f"readme-capture-{language}",
+                [*flags, "--ui-test-step=readme-capture"],
+                profile,
+                extra_env={**env, "DYAPP_UI_SHOTS": str(output)},
+            )
+            if reopened != peer_id:
+                raise RuntimeError(
+                    f"README capture changed the active ID ({language})"
+                )
+        for screen, width in product(("search", "chat"), (440, 1280)):
+            image = output / f"readme-{screen}-{language}-{width}.png"
+            if image.stat().st_size == 0:
+                raise RuntimeError(f"Empty README capture: {image}")
+            captures[image.name] = _file_sha256(image)
+    (output / "receipt.json").write_text(
+        json.dumps(
+            {
+                "source_sha": source,
+                "executable_sha256": _file_sha256(Path(executable)),
+                "theme": "light",
+                "font_percent": 100,
+                "captures": captures,
+            },
+            indent=2,
+        )
+        + "\n"
+    )
+
+
 def client_panels(case: dc.CaseRunner, reports: Path, executable: str) -> None:
+    source = os.environ.get("DYAPP_README_CAPTURE_SOURCE")
+    if (
+        source
+        and sys.platform.startswith("linux")
+        and os.environ.get("DYAPP_SMOKE_RU") != "1"
+    ):
+        readme_capture(case, reports, executable, source)
     moderation_panels(case, reports, executable)
     received_views(case, reports, executable)
     received_views(case, reports, executable, panel="link-review")
