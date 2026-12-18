@@ -716,6 +716,7 @@
     <string name="settings_passed_none">"Вы никого не пропускали."</string>
     <string name="settings_photos_title">"Фото"</string>
     <string name="settings_privacy_title">"Приватность"</string>
+    <string name="settings_report_problem">"Сообщить о проблеме"</string>
     <string name="settings_theme">"Тема"</string>
     <string name="settings_theme_dark">"Тёмная"</string>
     <string name="settings_theme_light">"Светлая"</string>

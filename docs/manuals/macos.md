@@ -86,6 +86,7 @@ the last local file key, the dialog explains how to back up the ID folder. If th
 check whether the profile is published, close the dialog and try again. The **Storage** card in
 **Help the network** shows the ID folder, the message database and available disk space.
 **About** shows the installed version.
+**Report a problem** opens the GitHub issue form in your browser.
 
 This project has no Apple Developer ID. The published
 `dyapp-<version>-universal-macos-unsigned.zip` contains an **ad-hoc signed** bundle without Developer ID or notarization. It is the exact

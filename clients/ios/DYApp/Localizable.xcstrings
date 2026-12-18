@@ -1,6 +1,22 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "about.reportProblem": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report a problem"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сообщить о проблеме"
+          }
+        }
+      }
+    },
     "about.title": {
       "localizations": {
         "en": {

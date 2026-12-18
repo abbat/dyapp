@@ -4,6 +4,7 @@ from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 import re
+import subprocess
 import unittest
 
 UI = Path(__file__).resolve().parents[1] / "clients/desktop"
@@ -145,6 +146,56 @@ class SmokeScopeTest(unittest.TestCase):
         self.assertEqual(
             sorted(name for name, count in names.items() if count > 1), []
         )
+
+
+class ReportProblemTest(unittest.TestCase):
+    def test_click_dispatches_fixed_command_and_reports_refusal(self) -> None:
+        source = (UI / "ui/settings.js").read_text()
+        start = source.index("const reportStatus = ")
+        end = source.index("\ncontroller.showSettings", start)
+        harness = """
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+const source = process.argv[1];
+for (const refuse of [false, true]) {
+  const calls = [];
+  const status = { hidden: false, textContent: '' };
+  let click;
+  const button = {
+    addEventListener(event, callback) {
+      assert.equal(event, 'click');
+      click = callback;
+    },
+  };
+  vm.runInNewContext(source, {
+    domById(id) {
+      if (id === 'settings-report-status') return status;
+      assert.equal(id, 'settings-report-problem');
+      return button;
+    },
+    HTMLParagraphElement: class {},
+    HTMLButtonElement: class {},
+    strings: { 'settings.reportProblemFailed': 'localized error' },
+    async invoke(...args) {
+      calls.push(args);
+      if (refuse) throw new Error('opener refused');
+    },
+  });
+  assert.equal(typeof click, 'function');
+  await click();
+  assert.deepEqual(calls, [['open_report_problem']]);
+  assert.equal(status.hidden, !refuse);
+  assert.equal(status.textContent, refuse ? 'localized error' : '');
+}
+"""
+        result = subprocess.run(
+            ["node", "--input-type=module", "-e", harness, source[start:end]],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=10,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 if __name__ == "__main__":

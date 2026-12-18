@@ -126,6 +126,30 @@ extension IdentitySettingsView {
     #endif
 }
 
+struct AboutSettingsSection: View {
+    var body: some View {
+        UpdatesSection()
+        ReportProblemLink()
+        if let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
+            let format = NSLocalizedString("settings.version", comment: "")
+            Text(verbatim: String(format: format, version))
+                .font(.caption)
+                .accessibilityIdentifier("settings-version")
+        }
+    }
+}
+
+struct ReportProblemLink: View {
+    static let issueForm = URL(string: "https://github.com/abbat/dyapp/issues/new/choose")
+
+    var body: some View {
+        if let url = Self.issueForm {
+            Link("about.reportProblem", destination: url)
+                .accessibilityIdentifier("settings-report-problem")
+        }
+    }
+}
+
 #if os(iOS)
     struct AppearanceSection: View {
         @Environment(\.openURL) private var openURL

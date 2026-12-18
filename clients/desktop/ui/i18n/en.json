@@ -646,6 +646,8 @@
   "settings.passed.none": "You have not passed on anyone.",
   "settings.photos": "Photos",
   "settings.privacy": "Privacy",
+  "settings.reportProblem": "Report a problem",
+  "settings.reportProblemFailed": "Could not open the browser.",
   "settings.theme": "Theme",
   "settings.theme.dark": "Dark",
   "settings.theme.light": "Light",

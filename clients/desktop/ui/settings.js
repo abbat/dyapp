@@ -149,6 +149,17 @@ const showSettingsIdentities = async (call = invoke) => {
     );
   }
 };
+const reportStatus = domById('settings-report-status', HTMLParagraphElement);
+domById('settings-report-problem', HTMLButtonElement).addEventListener('click', async () => {
+  reportStatus.hidden = true;
+  try {
+    await invoke('open_report_problem');
+  } catch {
+    reportStatus.textContent = strings['settings.reportProblemFailed'];
+    reportStatus.hidden = false;
+  }
+});
+
 controller.showSettings = () => {
   controller.nodeShown = appController.showNode();
   controller.usageShown = appController.showUsage();

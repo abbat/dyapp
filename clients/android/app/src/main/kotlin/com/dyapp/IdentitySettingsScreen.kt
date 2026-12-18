@@ -11,9 +11,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -121,6 +123,18 @@ private fun AccountSettings(
 private fun AboutSettings() {
     UpdatesCard()
     Caption(stringResource(R.string.settings_version, BuildConfig.VERSION_NAME))
+    ReportProblemLink()
+}
+
+@Composable
+internal fun ReportProblemLink() {
+    val browser = LocalUriHandler.current
+    TextButton(
+        onClick = { browser.openUri("https://github.com/abbat/dyapp/issues/new/choose") },
+        modifier = Modifier.testTag("settings-report-problem")
+    ) {
+        Text(stringResource(R.string.settings_report_problem))
+    }
 }
 
 @Composable
