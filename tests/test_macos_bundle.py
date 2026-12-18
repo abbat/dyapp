@@ -1,9 +1,11 @@
 """Exercise macOS application assembly without native compilation."""
 
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
 import plistlib
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -91,11 +93,54 @@ class MacBundleTests(unittest.TestCase):
                     BUILD, "compile_app", return_value=root / "binary"
                 ),
                 patch.object(
-                    BUILD.subprocess, "check_output", return_value="arm64"
+                    BUILD.subprocess,
+                    "run",
+                    return_value=subprocess.CompletedProcess(
+                        [], 0, "arm64", ""
+                    ),
                 ),
             ):
-                with self.assertRaisesRegex(ValueError, "architectures"):
+                with self.assertRaisesRegex(
+                    ValueError, "architecture check failed"
+                ):
                     BUILD.build("release", True, "", root / "DYApp.app", root)
+            self.assertFalse((root / "DYApp.app").exists())
+
+    def test_build_retains_evidence_for_unreadable_native_binary(self) -> None:
+        temporary = ROOT / "build"
+        temporary.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=temporary) as directory:
+            root = Path(directory)
+            binary = root / "dyapp-macos"
+            truncated = bytes.fromhex("cffaedfe")
+            binary.write_bytes(truncated)
+            with (
+                patch.object(BUILD.platform, "system", return_value="Darwin"),
+                patch.object(BUILD.platform, "machine", return_value="arm64"),
+                patch.object(BUILD, "compile_app", return_value=binary),
+                patch.object(
+                    BUILD.subprocess,
+                    "run",
+                    return_value=subprocess.CompletedProcess(
+                        [], 1, "", "can't figure out the architecture type"
+                    ),
+                ),
+            ):
+                with self.assertRaisesRegex(
+                    ValueError, "architecture check failed"
+                ):
+                    BUILD.build("debug", False, "", root / "DYApp.app", root)
+            evidence = json.loads(
+                (root / "executable-architecture.json").read_text()
+            )
+            self.assertEqual(evidence["magic"], "cffaedfe")
+            self.assertEqual(evidence["size"], len(truncated))
+            self.assertEqual(
+                evidence["sha256"], hashlib.sha256(truncated).hexdigest()
+            )
+            self.assertEqual(evidence["expected"], ["arm64"])
+            self.assertEqual(evidence["lipo_exit"], 1)
+            self.assertIn("architecture type", evidence["lipo_stderr"])
             self.assertFalse((root / "DYApp.app").exists())
 
 
