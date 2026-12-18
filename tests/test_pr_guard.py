@@ -317,6 +317,17 @@ class PullRequestGuardTests(unittest.TestCase):
             self.check(files | {"clients/desktop/ui/search.js": ""})[0]
         )
 
+    def test_android_readme_capture_keeps_its_fixture_with_the_runner(
+        self,
+    ) -> None:
+        tests = "clients/android/app/src/androidTest/kotlin/com/dyapp"
+        files = {
+            f"{tests}/ReadmeVisualTests.kt": "",
+            "tests/scripts/android-visual-capture.sh": "",
+        }
+        self.assertTrue(self.check(files)[0])
+        self.assertFalse(self.check(files | {f"{tests}/OtherTests.kt": ""})[0])
+
     def test_infra_with_code_fails(self) -> None:
         ok, text = self.check(
             {

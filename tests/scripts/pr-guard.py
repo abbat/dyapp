@@ -42,6 +42,7 @@ INFRA_FILES = {
     "deny.toml",
     ".pre-commit-config.yaml",
     f"{ANDROID_TESTS}/NetworkDraftTests.kt",
+    f"{ANDROID_TESTS}/ReadmeVisualTests.kt",
     f"{ANDROID_TESTS}/SearchPaginationTests.kt",
     f"{IOS_UI_TESTS}/LocalCollectionUITests.swift",
     f"{IOS_UI_TESTS}/Reveal.swift",
