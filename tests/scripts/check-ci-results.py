@@ -20,6 +20,7 @@ SCOPES = {
     "full": REQUIRED,
     "docs": set(),
     "guard": set(),
+    "core": {"core"},
     "mobile": {"core", "ios-build", "apple", "docker", "docker-emulators"},
 }
 
