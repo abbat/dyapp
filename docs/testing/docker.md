@@ -33,6 +33,16 @@ This lets checks read commit history and validate batches. For a `git clone --sh
 use a normal local clone created with `git clone --no-local` under `build/clones`. The container
 cannot read the shared clone’s object alternates.
 
+For direct `docker run` probes, verify the intended checkout with `git -C <checkout> rev-parse
+--show-toplevel` and use that absolute root for source mounts. Resolve it once before changing
+directories. Create writable output directories under `build/` as the host user before starting
+Docker. Use `--mount type=bind,source=…,target=…,readonly` for existing inputs and omit
+`readonly` for the prepared output directory.
+
+`--mount` rejects a missing source. The short `-v` form creates a missing host directory
+even for a read-only mount, so a wrong relative path can leave root-owned directories inside
+a disposable worktree and prevent its removal.
+
 ## Run individual check stages
 
 `tests/scripts/rust-check.sh` runs one stage per invocation. Use separate invocations to
@@ -448,12 +458,9 @@ docker volume prune
 error: Permission denied
 ```
 
-**Fix:** Adjust permissions:
-
-```bash
-chmod 755 $(pwd)
-docker run --rm -v $(pwd):/app dyapp:dev cargo test
-```
+Check the bind source and the UID of the container process. For a missing source or
+unexpected root-owned directory, follow [Linked worktrees](#linked-worktrees).
+For writable output, use a host-owned directory and run the check with the host UID and GID.
 
 ## Dockerfile Customization
 
