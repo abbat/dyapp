@@ -165,6 +165,20 @@
     await controller.profilePhotoChanged;
     if (writes() !== 1) throw new Error('Current photo confirmation did not remove exactly once');
   };
+  const restoreProfilePhotos = async (controller, owner) => {
+    if (owner?.status !== 'ready') {
+      controller.showProfilePhotos();
+      return;
+    }
+    const { invoke } = await import(new URL('ipc.js', document.baseURI).href);
+    const view = await invoke('load_profile');
+    controller.showProfilePhotos(
+      view.draft.photos,
+      invoke,
+      view.photoRevision,
+      view.maxProfilePhotos,
+    );
+  };
   const checkPhotoRemovalOwner = async () => {
     const { identityState } = await import(new URL('identity-state.js', document.baseURI).href);
     const app = await import(new URL('app.js', document.baseURI).href);
@@ -210,10 +224,10 @@
       await checkCurrentPhotoRemoval(controller, grid, call, () => writes);
     } finally {
       document.getElementById('photo-remove-dialog').close();
-      controller.showProfilePhotos([], call, [], 6);
-      app.setProfileBusy(before.busy);
       identityState.current = before.current;
       identityState.generation = before.generation;
+      await restoreProfilePhotos(controller, before.current);
+      app.setProfileBusy(before.busy);
     }
   };
   const checkChatRow = (build, strings) => {
