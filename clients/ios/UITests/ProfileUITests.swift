@@ -154,7 +154,7 @@ final class ProfileUITests: XCTestCase {
         let remove = reveal(app.buttons["settings-remove"], in: app)
         guard ready(remove) else { return }
         remove.tap()
-        let confirmation = app.alerts["Remove identity?"]
+        let confirmation = app.alerts["Remove ID?"]
         XCTAssertTrue(confirmation.waitForExistence(timeout: 10))
         XCTAssertTrue(
             confirmation.staticTexts.matching(
@@ -384,7 +384,7 @@ extension ProfileUITests {
 
     private func openWithdrawalFailure(_ app: XCUIApplication) {
         reveal(app.buttons["settings-remove"], in: app).tap()
-        let alert = app.alerts["Remove identity?"]
+        let alert = app.alerts["Remove ID?"]
         XCTAssertTrue(alert.waitForExistence(timeout: 10))
         alert.buttons["Remove permanently"].tap()
         XCTAssertTrue(reveal(app.staticTexts["settings-remove-offline"], in: app).exists)
