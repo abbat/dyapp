@@ -32,7 +32,7 @@ ndk-context = "0.1"
 [dev-dependencies]
 dyapp-test-support = { path = "../test-support" }
 libp2p = "0.57"
-rusqlite = { version = "0.41", features = ["bundled", "limits"] }
+rusqlite = { version = "0.43", features = ["bundled", "limits"] }
 
 [build-dependencies]
 uniffi = { version = "0.32", features = ["build"] }
