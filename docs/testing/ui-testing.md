@@ -1383,7 +1383,9 @@ Unknown non-empty smoke steps fail explicitly; the runner checks that rejection 
 Linux, Windows and macOS CI retain `desktop-ui-results.json` with named case results
 even when the suite fails. It records completed cases and an unexpected exit or
 missing marker for the case that stopped the suite, plus a non-negative `duration_ms` for every
-completed or handled-failure case. CI uploads the report alongside
+completed or handled-failure case. Sticker import, sticker reopen, peer sticker fetch and
+chat flood checks emit fixed operation markers at start, completion or failure.
+CI uploads the report alongside
 the captured diagnostic output; a green job alone does not establish coverage of a named case.
 Native keyboard checks request native focus when inactive, then wait for actual document focus
 through the window focus event and a deadline;

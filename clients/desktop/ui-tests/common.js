@@ -62,6 +62,18 @@ smoke.timedChecks = (checks) =>
   );
 // Each observed transition gets the existing check deadline; completion cancels that deadline.
 smoke.waitForSignal = (name, signal) => smoke.timedChecks({ [name]: () => signal })[name]();
+smoke.withTransition = async (operation, work) => {
+  const mark = (phase) => invokeTest('ui_test_transition', { operation, phase });
+  await mark('start');
+  try {
+    const value = await work();
+    await mark('done');
+    return value;
+  } catch (error) {
+    await mark('error').catch(() => {});
+    throw error;
+  }
+};
 // Create each held promise at invocation time; started acknowledges the first real invocation.
 smoke.pendingSmokeCall = () => {
   const pending = {};

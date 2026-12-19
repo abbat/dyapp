@@ -180,7 +180,10 @@
       // This is a fresh sender process: the request arrived while it was stopped.
       const packId = await smoke.stickerFileChecks.readback();
       // Keep durable response retries alive until the recipient saves and replies.
-      metadata(await received(peer, 90000), packId);
+      metadata(
+        await smoke.withTransition('sticker-peer-fetch', () => received(peer, 90000)),
+        packId,
+      );
       check(
         (await history(peer)).filter((message) => message.sticker).length === 2,
         'Reply or hidden request changed visible history',

@@ -312,6 +312,25 @@ pub(crate) fn marker(app: &tauri::AppHandle, name: &str) -> Result<(), String> {
         .map_err(|error| error.to_string())
 }
 
+/// Emit a structured marker with only fixed test-operation labels.
+#[tauri::command]
+pub(crate) async fn ui_test_transition(operation: String, phase: String) -> Result<(), String> {
+    ensure_test()?;
+    if !matches!(
+        operation.as_str(),
+        "sticker-import"
+            | "sticker-reopen"
+            | "sticker-peer-fetch"
+            | "flood-accept"
+            | "flood-receive"
+    ) || !matches!(phase.as_str(), "start" | "done" | "error")
+    {
+        return Err("unsupported smoke transition".into());
+    }
+    println!("UI_SMOKE_TRANSITION:{operation}:{phase}");
+    Ok(())
+}
+
 fn ensure_test() -> Result<(), String> {
     if std::env::args().any(|arg| arg == "--ui-test")
         && std::env::var_os("DYAPP_TEST_CONFIG_DIR").is_some()

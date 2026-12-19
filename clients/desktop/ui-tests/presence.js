@@ -221,27 +221,33 @@ const presenceSteps = {
     for (const text of await missingFloodTexts(peer)) {
       if (performance.now() >= stop) break;
       const { queued } = await appBindings.invoke('send_chat_text', { peerId: peer, text });
-      if (queued) await waitForFloodAcceptance(peer, [text], queued);
+      if (queued) {
+        await smoke.withTransition('flood-accept', () =>
+          waitForFloodAcceptance(peer, [text], queued),
+        );
+      }
     }
   },
-  'flood-sent': (peer) => waitForFloodAcceptance(peer, floodSeries),
-  'flood-received': async (peer) => {
-    await openArea('chats-area');
-    await appApi.chatsDone;
-    let missing = await missingFloodTexts(peer);
-    let deadline = performance.now() + 30_000;
-    while (missing.length && performance.now() < deadline) {
-      await appApi.showChats();
-      const current = await missingFloodTexts(peer);
-      if (current.length < missing.length) deadline = performance.now() + 30_000;
-      missing = current;
-    }
-    if (missing.length) {
-      throw new Error(
-        `recipient history is missing ${missing.length} texts, starting with ${missing[0]}`,
-      );
-    }
-  },
+  'flood-sent': (peer) =>
+    smoke.withTransition('flood-accept', () => waitForFloodAcceptance(peer, floodSeries)),
+  'flood-received': (peer) =>
+    smoke.withTransition('flood-receive', async () => {
+      await openArea('chats-area');
+      await appApi.chatsDone;
+      let missing = await missingFloodTexts(peer);
+      let deadline = performance.now() + 30_000;
+      while (missing.length && performance.now() < deadline) {
+        await appApi.showChats();
+        const current = await missingFloodTexts(peer);
+        if (current.length < missing.length) deadline = performance.now() + 30_000;
+        missing = current;
+      }
+      if (missing.length) {
+        throw new Error(
+          `recipient history is missing ${missing.length} texts, starting with ${missing[0]}`,
+        );
+      }
+    }),
   'notice-send': (peer) =>
     appBindings.invoke('send_chat_text', { peerId: peer, text: '<b>notice</b> text' }),
   // Linux uses the D-Bus notification fixture; macOS and Windows inject activation at delivery.
