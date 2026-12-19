@@ -24,6 +24,10 @@ quorum-approved; open cells stay visible and accepted risks still need human A10
 post-release blocker requires independent C1 review before the temporary annotation can be
 removed. This preserves an auditable completeness gate without fabricating consensus.
 
+The [v0.0.2 client data inventory](privacy.md#v002-distribution-and-client-data-controls)
+records distribution, operator roles, access, export, erasure and retention. The clients
+non-compliance cell stays open while applicability and any risk acceptance are pending.
+
 ## Assets
 
 | Asset | Property we want |
