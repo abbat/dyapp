@@ -86,6 +86,13 @@ In Python SQLite fixtures, use `with closing(sqlite3.connect(path)) as db, db:` 
 close the connection after the transaction. An unclosed connection can emit a Python 3.13
 resource warning during another test's stderr capture.
 
+Historical SQLite fixtures store the released schema, version metadata and synthetic
+rows in SQL. Reconstruct the database in a disposable directory before calling the
+current store opener. Preserve captured binary record values as SQL BLOB literals.
+The bootstrap released-schema suite checks for the SQLite file header recursively
+under `rust/bootstrap/tests/fixtures` and `rust/client/tests/fixtures`, even when
+an entry has a text extension.
+
 A native media fetch holds the `ChatSession` mutex. While a controlled response is paused,
 inspect or change durable state through a separate `Store`. Calling another method on the same
 session would wait for the fetch that the test is holding open.
