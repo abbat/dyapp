@@ -5,6 +5,7 @@ on:
     branches: [main]
     tags: ['**']
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   workflow_dispatch:
 
 # A newer push makes the older run's answer useless; a tag or a manual run has a group of its own.
@@ -20,6 +21,7 @@ env:
 
 jobs:
   plan:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: select ci job groups
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -632,7 +634,7 @@ jobs:
     name: required
     runs-on: ubuntu-24.04
     needs: [plan, core, docker, docker-emulators, linux, ios-build, apple, apple-macos, windows]
-    if: always()
+    if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

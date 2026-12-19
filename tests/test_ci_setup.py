@@ -34,6 +34,66 @@ if name == "sudo" and sys.argv[1] != "apt-get":
 
 
 class CiSetupTest(unittest.TestCase):
+    def test_pull_request_jobs_follow_draft_transitions(self) -> None:
+        roots = {
+            "batch-policy": "batches",
+            "ci": "plan",
+            "codeql": "plan",
+            "linux-package-acceptance": "package",
+            "pr-guard": "guard",
+            "python-lint": "plan",
+            "security": "plan",
+        }
+        active_pr = "github.event.pull_request.draft == false"
+        gate = f"github.event_name != 'pull_request' || {active_pr}"
+        for workflow, root in roots.items():
+            with self.subTest(workflow=workflow):
+                path = ROOT / ".github" / "workflows" / f"{workflow}.yml"
+                raw = yaml.safe_load(path.read_text())
+                events = raw[True]  # PyYAML reads the workflow key on as bool.
+                self.assertEqual(
+                    set(events["pull_request"]["types"]),
+                    {
+                        "opened",
+                        "synchronize",
+                        "reopened",
+                        "ready_for_review",
+                        "converted_to_draft",
+                    },
+                )
+                jobs = raw["jobs"]
+                auxiliary = {"codeql", "python-lint", "security"}
+                expected = active_pr if root == "guard" else gate
+                if workflow in auxiliary:
+                    expected = f"({gate}) && (github.event_name != 'push' || "
+                    expected += "github.ref == 'refs/heads/main' || "
+                    expected += "github.ref_type == 'tag')"
+                self.assertEqual(jobs[root]["if"], expected)
+                for name, job in jobs.items():
+                    if name != root and name != "review-dates":
+                        self.assertIn("needs", job)
+                    elif name == "review-dates":
+                        self.assertEqual(
+                            job["if"], "github.event_name == 'schedule'"
+                        )
+                self.assertIn("github.ref", raw["concurrency"]["group"])
+                self.assertIn(
+                    raw["concurrency"]["cancel-in-progress"],
+                    (True, "${{ github.event_name == 'pull_request' }}"),
+                )
+                if workflow == "ci":
+                    self.assertIn("workflow_dispatch", events)
+                    self.assertEqual(
+                        jobs["summary"]["if"], f"always() && ({gate})"
+                    )
+                if workflow in auxiliary:
+                    self.assertIn("push", events)
+                    for job in jobs.values():
+                        if job.get("needs") == root:
+                            self.assertIn(
+                                "needs.plan.result == 'success'", job["if"]
+                            )
+
     def run_setup(
         self, profile: "str", *, invalid_actionlint: bool = False
     ) -> "tuple[subprocess.CompletedProcess[str], list[list[str]], Path]":
