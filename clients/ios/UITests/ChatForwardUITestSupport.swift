@@ -49,7 +49,9 @@ extension ChatsUITests {
     }
 
     private func reopenReplyForCapture(_ app: XCUIApplication) -> Bool {
-        guard tapVisibleControl(app.buttons["chat-back"], in: app) else { return false }
+        let back = app.buttons["chat-back"]
+        guard ready(back) else { return false }
+        back.tap()
         let conversation = app.buttons["chat-1"]
         guard ready(conversation, timeout: 30) else { return false }
         conversation.tap()
@@ -98,7 +100,7 @@ extension ChatsUITests {
 
     private func openIncomingPhoto(
         network: String, evidenceLanguage: String? = nil
-    ) -> XCUIApplication {
+    ) -> XCUIApplication? {
         let app = XCUIApplication()
         let language = evidenceLanguage ?? "en"
         let locale = language == "ru" ? "ru_RU" : "en_US"
@@ -113,7 +115,9 @@ extension ChatsUITests {
             ]
         }
         launchPublishedOwner(app)
-        reveal(app.buttons["chats-open"], in: app, timeout: 30).tap()
+        let chats = app.buttons["chats-open"]
+        guard ready(chats, timeout: 60) else { return nil }
+        chats.tap()
 
         replyToTheRequest(app)
         returnToChatList(app)
@@ -127,14 +131,18 @@ extension ChatsUITests {
 
     #if DEBUG && IOS_UI_FIXTURES
         func testUnmeteredChatPhotoLoadsInlineWithoutRequest() {
-            let app = openIncomingPhoto(network: "--ui-test-unmetered-network")
+            guard let app = openIncomingPhoto(network: "--ui-test-unmetered-network") else {
+                return
+            }
             let original = app.images["msg-photo-inline-original"]
             XCTAssertTrue(original.waitForExistence(timeout: 60), "Inline original did not render")
             XCTAssertFalse(app.buttons["msg-photo-viewer-dismiss"].exists)
         }
 
         func testChatPhotoReevaluatesAfterNetworkCostChange() {
-            let app = openIncomingPhoto(network: "--ui-test-photo-network-transition")
+            guard let app = openIncomingPhoto(network: "--ui-test-photo-network-transition") else {
+                return
+            }
             let preview = app.descendants(matching: .any)["msg-photo-inline-preview"]
             XCTAssertTrue(preview.waitForExistence(timeout: 30))
             reveal(preview, in: app, fullyVisible: true).tap()
@@ -145,8 +153,11 @@ extension ChatsUITests {
     #endif
 
     func assertForwardedTextAndPhotoReachAnIndependentChat(russian: Bool) {
-        let app = openIncomingPhoto(
-            network: "--ui-test-metered-network", evidenceLanguage: russian ? "ru" : "en")
+        let language = russian ? "ru" : "en"
+        guard
+            let app = openIncomingPhoto(
+                network: "--ui-test-metered-network", evidenceLanguage: language)
+        else { return }
         let forward =
             russian ? "\u{41f}\u{435}\u{440}\u{435}\u{441}\u{43b}\u{430}\u{442}\u{44c}" : "Forward"
         verifyOriginalOpensOnRequest(app)

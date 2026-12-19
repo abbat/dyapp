@@ -59,7 +59,12 @@ extension ChatsUITests {
     func assertForegroundPresenceDelivered(_ app: XCUIApplication) {
         let acknowledgement = shownText("Foreground presence received", in: app)
         XCTAssertFalse(acknowledgement.exists, "Matching alone must not announce activity")
-        XCUIDevice.shared.press(.home)
+        let systemSettings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        systemSettings.activate()
+        guard systemSettings.wait(for: .runningForeground, timeout: 15) else {
+            XCTFail("Expected System Settings to take the foreground, got \(systemSettings.state)")
+            return
+        }
         let backgrounded = NSPredicate { _, _ in
             let state = app.state
             return state == .runningBackground || state == .runningBackgroundSuspended
@@ -69,6 +74,10 @@ extension ChatsUITests {
         XCTAssertEqual(result, .completed, "Expected background state, got \(app.state)")
         guard result == .completed else { return }
         app.activate()
+        guard app.wait(for: .runningForeground, timeout: 15) else {
+            XCTFail("Expected DYApp to return to the foreground, got \(app.state)")
+            return
+        }
         XCTAssertTrue(acknowledgement.waitForExistence(timeout: 60), app.debugDescription)
     }
 
