@@ -20,6 +20,15 @@ TOOL_SCOPES = {
     b"tools/scripts/build-macos-client.py": "macos",
     b"tests/scripts/check-windows-icon.py": "windows",
     b"clients/desktop/ui/shell.css": "desktop",
+    b"clients/desktop/context_menu.rs": "linux",
+    b"clients/desktop/ipc_acl_build.rs": "desktop",
+    b"clients/desktop/locale_commands.rs": "desktop",
+    b"clients/desktop/main.rs": "desktop",
+    b"clients/desktop/tray.rs": "desktop",
+    b"clients/desktop/ui/ipc.js": "desktop",
+    b"clients/desktop/ui/locale.js": "desktop",
+    b"docs/security/untrusted-inputs.csv": "desktop",
+    b"tests/test_desktop_smoke_feature.py": "desktop",
     b"tests/scripts/android-test-in-container.sh": "android",
     b"tests/test_macos_bundle.py": "macos",
 }
@@ -32,6 +41,9 @@ def path_scope(path: bytes) -> str:
         return "docs"
     if path.startswith(b"clients/desktop/ui-tests/"):
         return "desktop"
+    for platform in ("linux", "macos", "windows"):
+        if path.startswith(f"clients/{platform}/".encode()):
+            return platform
     if path.startswith(b"clients/ios/") and path.endswith(b".swift"):
         return "ios"
     if path.startswith(b"clients/android/app/src/") and path.endswith(
@@ -75,10 +87,8 @@ def auxiliary_path_checks(path: bytes) -> frozenset[str]:
         return frozenset()
     if group == "guard":
         return frozenset(("python", "actions", "python-lint"))
-    if group in {"desktop", "macos"} and path.endswith(b".py"):
-        return frozenset(("python", "python-lint"))
-    if group == "desktop" and path.endswith((b".js", b".css")):
-        return frozenset(("javascript-typescript",))
+    if group in {"desktop", "linux", "macos", "windows"}:
+        return desktop_auxiliary_checks(path)
     if path == b"tests/scripts/android-test-in-container.sh":
         return frozenset(("kotlin",))
     if path.startswith(b"clients/ios/") and path.endswith(b".swift"):
@@ -87,6 +97,22 @@ def auxiliary_path_checks(path: bytes) -> frozenset[str]:
         (b".kt", b".java")
     ):
         return frozenset(("kotlin",))
+    return AUXILIARY_CHECKS
+
+
+def desktop_auxiliary_checks(path: bytes) -> frozenset[str]:
+    if path.endswith(b".py"):
+        return frozenset(("python", "python-lint"))
+    if path.endswith((b".js", b".css")):
+        return frozenset(("javascript-typescript",))
+    if path.endswith(b".rs"):
+        return frozenset(("rust", "rust-analysis"))
+    if path.endswith((b"Cargo.lock", b"Cargo.toml")):
+        return frozenset(("rust", "rust-analysis", "audit", "sbom"))
+    if path == b"docs/security/untrusted-inputs.csv":
+        return frozenset(("rust-analysis",))
+    if path == b"clients/linux/icons/icon.png":
+        return frozenset()
     return AUXILIARY_CHECKS
 
 

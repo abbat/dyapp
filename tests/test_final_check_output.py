@@ -159,6 +159,59 @@ class FinalChecks(unittest.TestCase):
             with self.subTest(paths=paths):
                 self.assertEqual(planner.scope(paths), expected)
 
+    def test_desktop_context_menu_diff_skips_mobile(self) -> None:
+        script = ROOT / "tools/scripts/ci-pr-scope.py"
+        spec = importlib.util.spec_from_file_location("ci_pr_scope", script)
+        assert spec is not None and spec.loader is not None
+        planner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(planner)
+        paths = [
+            b"clients/desktop/context_menu.rs",
+            b"clients/desktop/ipc_acl_build.rs",
+            b"clients/desktop/locale_commands.rs",
+            b"clients/desktop/main.rs",
+            b"clients/desktop/ui-tests/context_menu.rs",
+            b"clients/desktop/ui-tests/identity.js",
+            b"clients/desktop/ui-tests/window.rs",
+            b"clients/desktop/ui/ipc.js",
+            b"clients/desktop/ui/locale.js",
+            b"clients/linux/Cargo.lock",
+            b"clients/linux/Cargo.toml",
+            b"docs/manuals/linux.md",
+            b"docs/manuals/linux.ru.md",
+            b"docs/security/untrusted-inputs.csv",
+            b"tests/test_desktop_smoke_feature.py",
+        ]
+        self.assertEqual(planner.scope(paths), "linux+macos+windows")
+        self.assertEqual(
+            planner.auxiliary_checks(paths),
+            {
+                "audit",
+                "javascript-typescript",
+                "python",
+                "python-lint",
+                "rust",
+                "rust-analysis",
+                "sbom",
+            },
+        )
+        self.assertEqual(planner.scope([b"clients/linux/Cargo.toml"]), "linux")
+        icon_paths = [
+            b"clients/desktop/tray.rs",
+            b"clients/linux/icons/icon.png",
+        ]
+        self.assertEqual(planner.scope(icon_paths), "linux+macos+windows")
+        self.assertEqual(
+            planner.auxiliary_checks(icon_paths), {"rust", "rust-analysis"}
+        )
+        self.assertEqual(
+            planner.scope([*paths, b"rust/ffi/src/lib.rs"]), "full"
+        )
+        self.assertEqual(
+            planner.scope([*paths, b"clients/ios/DYApp/SearchView.swift"]),
+            "ios+linux+macos+windows",
+        )
+
     def test_auxiliary_scope_selects_only_known_inputs(self) -> None:
         script = ROOT / "tools/scripts/ci-pr-scope.py"
         spec = importlib.util.spec_from_file_location("ci_pr_scope", script)
@@ -194,7 +247,7 @@ class FinalChecks(unittest.TestCase):
                 ],
                 {"python", "python-lint", "javascript-typescript"},
             ),
-            ([b"clients/desktop/ui-tests/mod.rs"], planner.AUXILIARY_CHECKS),
+            ([b"clients/desktop/ui-tests/mod.rs"], {"rust", "rust-analysis"}),
             ([b"tests/scripts/unknown-smoke.py"], planner.AUXILIARY_CHECKS),
             ([ios], {"swift"}),
             ([android], {"kotlin"}),
