@@ -3521,7 +3521,9 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   comparison guidance, verified mark and removal confirmation. The iOS comparison sheet scrolls
   at large text sizes while Done stays visible. The verification and new-device journeys start
   from the published owner fixture on the loopback node. The verification tests check the mark in
-  the chat header and list, remove it, then verify that it disappears from the header. A signed
+  the chat header and list, remove it, then verify that it disappears from the header. The removal
+  journey waits for the destination after each chat or profile navigation, scrolls the profile
+  until its removal button is visible, and uses the button's stable accessibility frame. A signed
   device addition also produces localized originals of the notice and its acknowledgement button.
   The native test checks the mark clears and the notice stays gone after acknowledgement. The Chats
   diagnostics journeys capture the localized metric labels and Refresh in the About pane.
