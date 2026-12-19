@@ -232,6 +232,14 @@ unsafe-location listing remain data outputs for their report consumers.
 
 ## Pull request job selection
 
+Draft PRs skip automatic jobs. Moving a PR back to draft cancels an active
+automatic PR run. Marking it Ready for review runs the checks selected for the
+current diff, as do subsequent pushes while the PR is ready. Main and tag
+pushes keep their existing coverage. Feature-branch pushes use the PR event
+for CodeQL, Python lint and security, so a separate push run cannot start
+those checks for a draft. Use the existing manual `ci` workflow on the draft
+branch for early feedback.
+
 CodeQL, Python lint and security audit/SBOM use the same complete merge-base diff as
 the main CI planner. Markdown-only PRs skip these analyses. PR guard changes
 run CodeQL for Python and Actions plus Python lint. Swift-only and Android Kotlin/Java-only
