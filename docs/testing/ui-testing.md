@@ -3174,8 +3174,9 @@ CI publishes report files, APK/native SHA-256 inventories and captured Docker lo
 in `android-check-output`, including evidence collected after a test failure.
 
 The iOS place-picker journey sends each query in one native typing call and waits for exact field
-readback before checking refusal or selecting a suggestion. It waits for the full-width preview
-link to be hittable, then checks the saved place as read-only accessibility content.
+readback before checking refusal or selecting a suggestion. It taps the preview link after
+XCTest reports a stable, hittable control. It then waits separately for the preview navigation
+bar and the saved place rows, so a failed navigation produces its own screenshot and hierarchy.
 The Android identity-removal journey waits for the cancelled dialog to close before reopening.
 It checks the removal read result before interacting with the confirmation checkbox.
 The iOS sticker import journey waits for each hittable Files entry along the route from the

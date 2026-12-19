@@ -195,8 +195,7 @@ final class ProfileUITests: XCTestCase {
         guard saveDraftBeforePublication(app) else { return }
         let preview = app.buttons["profile-preview"]
         reveal(preview, in: app, above: true, fullyVisible: true, readOnly: true)
-        guard tapVisibleControl(preview, in: app) else { return }
-        assertSavedPlacePreview("Berlin", in: app)
+        checkSavedPlaceAfterOpeningPreview("Berlin", button: preview, in: app)
         app.terminate()
     }
 

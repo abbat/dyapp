@@ -105,12 +105,13 @@ while any other keep or unexpired attachment holds them
 (if an operator adds them) keep their own copies.
 
 Node caches and moderation metadata have separate retention. `peers` and `anchors` contain
-multiaddrs with Peer IDs/IP addresses and are overwritten from live state during hourly
-maintenance only when nonempty; after a nonempty-to-empty transition, the previous files remain
-until a later nonempty save or operator cleanup. `deny.db` keeps operator entries and free-form
-operator notes until explicit removal. Received signed lists keep peer/time/record/received and
-are bounded to 1,000 by recency, not age. Follow-up work covers empty-cache clearing and a
-received-list retention/clear policy; neither cache nor received list is proof of current activity.
+multiaddrs with Peer IDs/IP addresses. After the first full maintenance interval (one hour by
+default), each maintenance run replaces both snapshots, writing an empty file when the corresponding
+routing table or anchor list is empty. Only outbound peers that confirm their role in the current
+run enter the anchor list. `deny.db` keeps operator entries and free-form operator notes until
+explicit removal. Received signed lists keep peer/time/record/received and are bounded to 1,000
+by recency, not age. Follow-up work covers a received-list retention/clear policy. Cache entries
+and received lists do not establish current activity.
 `abuse.db` is written on a clean shutdown with request budgets for one second, reputation strikes
 for `limits.ban_minutes` and byte counters for the current second. It stores HMAC-SHA256 values of
 peer/sender keys and IP groups under a separate random key in the same database, not raw IP
