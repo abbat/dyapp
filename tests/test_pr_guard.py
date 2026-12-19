@@ -245,6 +245,30 @@ class PullRequestGuardTests(unittest.TestCase):
         workflow = {".github/workflows/ci.yml": "on: push\n"}
         self.assertFalse(self.check(files | workflow)[0])
 
+    def test_saved_profiles_keeps_its_native_pagination_regression(
+        self,
+    ) -> None:
+        files = {
+            "clients/desktop/ui/saved-profiles.js": "// saved profiles\n",
+            "clients/desktop/ui-tests/names-actions-smoke.js": "// step\n",
+            "clients/desktop/ui-tests/chats.js": "// smoke\n",
+            "tests/scripts/desktop-smoke.py": "# runner\n",
+        }
+        self.assertTrue(self.check(files)[0])
+        self.assertFalse(
+            self.check(files | {"tests/scripts/desktop-smoke-native.py": ""})[
+                0
+            ]
+        )
+        self.assertFalse(
+            self.check(
+                {
+                    "clients/desktop/ui/index.html": "<p>Saved profiles</p>\n",
+                    "tests/scripts/desktop-smoke.py": "# other\n",
+                }
+            )[0]
+        )
+
     def test_android_employer_editor_keeps_its_signed_search_fixture(
         self,
     ) -> None:
