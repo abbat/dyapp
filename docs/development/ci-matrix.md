@@ -65,6 +65,12 @@ pull-request runs retain their existing restore behavior.
 | `windows` → **native - windows** | windows-2022 | Rust 1.99.0; `cargo build` + `cargo test` with `--features ui-smoke` of `clients/windows/Cargo.toml`; full `desktop-smoke.py` on the test-enabled exe | `windows-app-and-ui` (exe + `desktop-ui-results.json`) | Shell app |
 | `summary` → **required** | ubuntu-24.04 | Requires every job to succeed | — | Working |
 
+If macOS executable architecture validation fails after Cargo builds, the `apple-macos`
+artifact retains `executable-architecture.json`. It includes the path, expected and detected
+architectures, `lipo` exit status and diagnostics, and the file's size, mode, signature bytes
+and SHA-256 when readable. Use this evidence to distinguish a missing or invalid executable
+from an architecture mismatch.
+
 The Android, Linux, Windows, iOS and macOS UI suites exercise Russian strings as well as their
 existing English or pseudo-locale cases. The `quality` job checks Russian catalogue parity with
 English, so adding a visible UI key without its translation fails before release.

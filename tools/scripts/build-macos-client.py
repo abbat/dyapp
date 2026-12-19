@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -174,6 +175,48 @@ def compile_app(
     return merged
 
 
+def executable_evidence(binary: Path) -> dict[str, object]:
+    evidence: dict[str, object] = {"path": str(binary)}
+    try:
+        metadata = binary.stat()
+        evidence.update(size=metadata.st_size, mode=oct(metadata.st_mode))
+        if not binary.is_file():
+            return evidence
+        with binary.open("rb") as stream:
+            evidence["magic"] = stream.read(4).hex()
+            stream.seek(0)
+            evidence["sha256"] = hashlib.file_digest(
+                stream, "sha256"
+            ).hexdigest()
+    except OSError as error:
+        evidence["read_error"] = str(error)
+    return evidence
+
+
+def verify_architectures(binary: Path, wanted: set[str], logs: Path) -> None:
+    result = subprocess.run(
+        ["xcrun", "lipo", "-archs", str(binary)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    actual = set(result.stdout.split())
+    if result.returncode == 0 and actual == wanted:
+        return
+    report = logs / "executable-architecture.json"
+    evidence = executable_evidence(binary)
+    evidence.update(
+        expected=sorted(wanted),
+        actual=sorted(actual),
+        lipo_exit=result.returncode,
+        lipo_stderr=result.stderr,
+    )
+    report.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
+    raise ValueError(
+        f"macOS executable architecture check failed; see {report}"
+    )
+
+
 def build(
     profile: str, universal: bool, features: str, destination: Path, logs: Path
 ) -> None:
@@ -183,14 +226,8 @@ def build(
         raise ValueError("App output exists; choose a fresh --output path")
     config = settings()
     binary = compile_app(profile, universal, features, logs)
-    actual = set(
-        subprocess.check_output(
-            ["xcrun", "lipo", "-archs", str(binary)], text=True
-        ).split()
-    )
     wanted = {"arm64", "x86_64"} if universal else {platform.machine()}
-    if actual != wanted:
-        raise ValueError(f"macOS architectures {actual}, expected {wanted}")
+    verify_architectures(binary, wanted, logs)
     bundle(binary, destination, config)
 
 
