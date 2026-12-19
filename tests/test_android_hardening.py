@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import shutil
 import struct
 import subprocess
 import sys
@@ -11,6 +12,7 @@ import warnings
 import zipfile
 from typing import Unpack
 
+from test_android_reproducible import packages
 from test_hardening_output import elf, ElfOptions, GOOD
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -180,6 +182,78 @@ class AndroidHardening(unittest.TestCase):
         self.assertEqual(diagnostic.stat().st_uid, self.root.stat().st_uid)
         self.assertIn("lib/x86_64/libdyapp_ffi.so", diagnostic.read_text())
         self.assertIn(str(diagnostic), bad.stdout)
+
+    def test_release_hardening_output_uses_only_the_private_stream(
+        self,
+    ) -> None:
+        work = self.root
+        (work / "tools").symlink_to(ROOT / "tools", target_is_directory=True)
+        gradle = work / "clients/android/gradlew"
+        gradle.parent.mkdir(parents=True)
+        gradle.write_text('exit "${TEST_GRADLE_STATUS:-0}"\n')
+        packages(work)
+        outputs = work / "build/android/app/outputs"
+        for kind, name in (
+            ("apk", "app-release-unsigned.apk"),
+            ("bundle", "app-release.aab"),
+        ):
+            output = outputs / kind / "release" / name
+            output.parent.mkdir(parents=True)
+            shutil.copyfile(work / name, output)
+        apk = outputs / "apk/release/app-release-unsigned.apk"
+        expected = subprocess.run(
+            [
+                "python3",
+                str(ROOT / "tools/scripts/check-hardening.py"),
+                "--raw",
+                "--android-apk",
+                str(apk),
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            check=False,
+            timeout=10,
+        )
+        logs = work / "logs"
+        command = [
+            "bash",
+            str(work / "tools/scripts/build-android-release.sh"),
+            "--ci",
+            str(work / "reports"),
+        ]
+        env = dict(
+            os.environ,
+            SOURCE_DATE_EPOCH="0",
+            DYAPP_CHECK_LOG_DIR=str(logs),
+            TEST_GRADLE_STATUS="0",
+        )
+        failed = subprocess.run(
+            command, env=env, capture_output=True, check=False, timeout=10
+        )
+        self.assertEqual(expected.returncode, 1)
+        self.assertEqual(failed.returncode, expected.returncode)
+        self.assertEqual(failed.stdout, expected.stdout)
+        self.assertIn(b"Android release hardening check failed", failed.stderr)
+        self.assertNotIn(expected.stdout, failed.stderr)
+        self.assertEqual(list((work / "reports").glob("*.apk")), [])
+        public_logs = list(logs.glob("*.log"))
+        self.assertEqual(len(public_logs), 2)
+        self.assertCountEqual(
+            [log.stem.rsplit("-", 1)[0] for log in public_logs],
+            ["android-build", "android-release"],
+        )
+        for log in public_logs:
+            self.assertNotIn(expected.stdout, log.read_bytes())
+
+        before_hardening = subprocess.run(
+            command,
+            env=dict(env, TEST_GRADLE_STATUS="7"),
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(before_hardening.returncode, 7)
+        self.assertEqual(before_hardening.stdout, b"")
+        self.assertIn(b"Gradle exited with 7", before_hardening.stderr)
 
     def test_shared_profile_rejects_each_protection_regression(self) -> None:
         changes: dict[str, tuple[ElfOptions, str]] = {

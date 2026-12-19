@@ -140,11 +140,16 @@ jobs:
         run: |
           python3 tools/scripts/docker-local.py -f tests/docker/compose.ui.yml --profile release build android-release
           mkdir -p build/android-release && chmod 777 build/android-release
-          docker run --rm --network none --user 1000:1000 \
-            -e DYAPP_CHECK_LOG_DIR=/reports/check-output \
-            -e SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)" \
-            -v "$PWD/build/android-release:/reports" \
-            dyapp:android-test bash /app/tools/scripts/build-android-release.sh /reports
+          (
+            umask 077
+            set -o noclobber
+            docker run --rm --network none --user 1000:1000 \
+              -e DYAPP_CHECK_LOG_DIR=/reports/check-output \
+              -e SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)" \
+              -v "$PWD/build/android-release:/reports" \
+              dyapp:android-test bash /app/tools/scripts/build-android-release.sh --ci /reports \
+              > build/android-hardening.log
+          )
           for package in apk:app-release-unsigned.apk aab:app-release.aab; do
             kind=${package%%:*}
             python3 tools/scripts/report-artifact-size.py "android-$kind-release-unsigned" \
@@ -168,6 +173,7 @@ jobs:
           path: |
             build/release-check-output/
             build/android-release/check-output/
+            build/android-hardening.log
             build/android-release/*.json
             build/android-release/build.log
             build/release-size-android-*.json
