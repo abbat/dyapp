@@ -54,29 +54,26 @@ pub async fn open(config: NodeConfig) -> anyhow::Result<Opened> {
         .share_deny_list
         .then(|| crate::deny::signer(&keypair))
         .flatten();
-    let store = BootstrapStore::open(
-        &config.storage.profiles_path(),
-        &config.storage.messages_path(),
-    )?;
+    let store = open_stores(&config)?;
     let wire = Arc::new(dyapp_p2p_net::WireBytes::default());
     let protocols = Arc::new(dyapp_p2p_net::Protocols::new(&config.network.name)?);
     let dial_filter = config.network.dial_filter()?;
-    let mut swarm = swarm_with_protocols(
+    let swarm = open_swarm(
+        &config,
         keypair,
-        &config.limits,
-        &config.roles,
         wire.clone(),
         protocols.clone(),
-        config.network.guard_dials,
         dial_filter.clone(),
-        config.relay_hop(),
     )?;
-    listen(&mut swarm, &config.listen)?;
-    connect(&mut swarm, &config)?;
     let peer_id = *swarm.local_peer_id();
-    tracing::info!(roles = ?config.roles, "node started");
-    let service = build_service(config, store, wire, protocols, dial_filter, deny_signer)?;
-    let service = Arc::new(service);
+    let service = Arc::new(build_service(
+        config,
+        store,
+        wire,
+        protocols,
+        dial_filter,
+        deny_signer,
+    )?);
     if let Some(scrapes) = scrapes {
         metrics::spawn_snapshots(&service);
         tokio::spawn(listener::serve(scrapes, service.clone()));
@@ -87,6 +84,43 @@ pub async fn open(config: NodeConfig) -> anyhow::Result<Opened> {
         swarm,
         _lock: lock,
     })
+}
+
+fn startup_stage(stage: &str) {
+    tracing::info!("{stage}");
+}
+
+fn open_stores(config: &NodeConfig) -> anyhow::Result<BootstrapStore> {
+    startup_stage("opening bootstrap stores");
+    Ok(BootstrapStore::open(
+        &config.storage.profiles_path(),
+        &config.storage.messages_path(),
+    )?)
+}
+
+fn open_swarm(
+    config: &NodeConfig,
+    keypair: Keypair,
+    wire: Arc<dyapp_p2p_net::WireBytes>,
+    protocols: Arc<dyapp_p2p_net::Protocols>,
+    dial_filter: dyapp_p2p_net::DialFilter,
+) -> anyhow::Result<Swarm<Behaviour>> {
+    startup_stage("initializing bootstrap network");
+    let mut swarm = swarm_with_protocols(
+        keypair,
+        &config.limits,
+        &config.roles,
+        wire,
+        protocols,
+        config.network.guard_dials,
+        dial_filter,
+        config.relay_hop(),
+    )?;
+    startup_stage("binding bootstrap listeners");
+    listen(&mut swarm, &config.listen)?;
+    connect(&mut swarm, config)?;
+    tracing::info!(roles = ?config.roles, "node started");
+    Ok(swarm)
 }
 
 // A host without IPv6 cannot open [::]; the node runs on whatever does open.
@@ -142,6 +176,7 @@ fn build_service(
     service.media = media;
     service.search = open_search(&service.config)?;
     service.deny_signer = deny_signer;
+    startup_stage("bootstrap service initialized");
     Ok(service)
 }
 
