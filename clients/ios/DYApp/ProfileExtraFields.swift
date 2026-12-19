@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Who the owner is looking for; a saved `notLooking` comes without the other three.
 struct ProfileSeeking: Equatable, Sendable {
@@ -32,8 +33,8 @@ struct ProfileExtraInputs: Equatable {
     var name = ""
     var height = ""
     var about = ""
-    var interests = ""
-    private var savedInterests = ""
+    private(set) var interests: [String] = []
+    private var savedInterests: [String] = []
     var genders: Set<UInt32> = []
     var ageFrom = ""
     var ageTo = ""
@@ -51,16 +52,27 @@ struct ProfileExtraInputs: Equatable {
 
     init() {}
 
-    init(draft: ProfileDraft, unchangedInterests: String = "") {
+    init(draft: ProfileDraft, unchangedInterests: [String] = []) {
         name = draft.name
         height = draft.height.map(String.init) ?? ""
         about = draft.about
-        interests = draft.interests?.joined(separator: "\n") ?? unchangedInterests
+        interests = draft.interests ?? unchangedInterests
         savedInterests = interests
         genders = Set(draft.seeking.genders)
         ageFrom = draft.seeking.ageFrom.map(String.init) ?? ""
         ageTo = draft.seeking.ageTo.map(String.init) ?? ""
         notLooking = draft.seeking.notLooking
+    }
+
+    mutating func addInterests(_ input: String, pasted: Bool) -> Bool {
+        guard let updated = appendProfileInterests(current: interests, input: input, pasted: pasted)
+        else { return false }
+        interests = updated
+        return true
+    }
+
+    mutating func removeInterest(at index: Int) {
+        interests.remove(at: index)
     }
 
     /// `draft` with these fields as the store keeps them.
@@ -77,10 +89,7 @@ struct ProfileExtraInputs: Equatable {
         draft.height = parsedHeight["height"].map(UInt32.init)
         draft.about = about.trimmingCharacters(in: .whitespacesAndNewlines)
         if interests != savedInterests {
-            guard let parsed = parseProfileInterests(typed: interests) else {
-                throw ProfileInputError.interests
-            }
-            draft.interests = parsed
+            draft.interests = interests
         }
         draft.seeking = ProfileSeeking(
             genders: seeking.genders, ageFrom: seeking.ageFrom, ageTo: seeking.ageTo,
@@ -116,13 +125,7 @@ struct ProfileExtraFields: View {
                     .accessibilityIdentifier("profile-about")
                 Text("profile.aboutHint").font(.caption)
             }
-            Section(header: Text("profile.interests")) {
-                TextEditor(text: $inputs.interests)
-                    .frame(minHeight: 80)
-                    .accessibilityLabel(Text("profile.interests"))
-                    .accessibilityIdentifier("profile-interests")
-                Text("profile.interestsHint").font(.caption)
-            }
+            ProfileInterestList(inputs: $inputs)
             Section(header: Text("profile.seekingTitle")) {
                 Toggle("profile.notLooking", isOn: $inputs.notLooking)
                     .accessibilityIdentifier("profile-not-looking")
@@ -155,6 +158,128 @@ struct ProfileExtraFields: View {
             }
         }
         .disabled(disabled)
+    }
+}
+
+private struct ProfileInterestList: View {
+    @Binding var inputs: ProfileExtraInputs
+    @State private var typed = ""
+    @State private var invalid = false
+    @State private var focusRequest = 0
+
+    var body: some View {
+        Section(header: Text("profile.interests")) {
+            ForEach(inputs.interests.indices, id: \.self) { index in
+                let interest = inputs.interests[index]
+                HStack {
+                    Text(verbatim: interest)
+                        .accessibilityIdentifier("profile-interest-item-\(index)")
+                    Spacer()
+                    Button {
+                        inputs.removeInterest(at: index)
+                        invalid = false
+                        focusRequest += 1
+                    } label: {
+                        Image(systemName: "xmark")
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(Text(verbatim: removeInterestLabel(interest)))
+                    .accessibilityIdentifier("profile-interest-remove-\(index)")
+                }
+            }
+            InterestTextField(
+                typed: typed, focusRequest: focusRequest,
+                change: {
+                    typed = $0
+                    invalid = false
+                }, append: append)
+            Button("profile.interestAdd") { append(typed, pasted: false) }
+                .disabled(typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .accessibilityIdentifier("profile-interest-add")
+            if invalid {
+                Text("profile.interestsInvalid").font(.caption)
+                    .accessibilityIdentifier("profile-interest-error")
+            } else {
+                Text("profile.interestListHint").font(.caption)
+            }
+        }
+    }
+
+    private func removeInterestLabel(_ interest: String) -> String {
+        String(format: NSLocalizedString("profile.interestRemove", comment: ""), interest)
+    }
+
+    private func append(_ input: String, pasted: Bool) {
+        guard !input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        if inputs.addInterests(input, pasted: pasted) {
+            typed = ""
+        } else {
+            invalid = true
+        }
+        focusRequest += 1
+    }
+}
+
+/// A single-line field whose paste path can inspect a list before UIKit drops line breaks.
+private struct InterestTextField: UIViewRepresentable {
+    final class Field: UITextField {
+        var pasteList: ((String) -> Void)?
+
+        override func paste(_ sender: Any?) {
+            if let text = UIPasteboard.general.string, text.contains(where: \.isNewline) {
+                pasteList?(text)
+            } else {
+                super.paste(sender)
+            }
+        }
+    }
+
+    final class Coordinator: NSObject, UITextFieldDelegate {
+        var change: ((String) -> Void)?
+        var submit: ((String) -> Void)?
+        var focusRequest = 0
+
+        @objc func edit(_ field: UITextField) {
+            if field.markedTextRange == nil { change?(field.text ?? "") }
+        }
+
+        func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+            if textField.markedTextRange == nil { submit?(textField.text ?? "") }
+            return false
+        }
+    }
+
+    let typed: String
+    let focusRequest: Int
+    let change: (String) -> Void
+    let append: (String, Bool) -> Void
+    @Environment(\.isEnabled) private var enabled
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> Field {
+        let field = Field()
+        field.placeholder = NSLocalizedString("profile.interestAdd", comment: "")
+        field.accessibilityIdentifier = "profile-interests"
+        field.returnKeyType = .done
+        field.font = .preferredFont(forTextStyle: .body)
+        field.adjustsFontForContentSizeCategory = true
+        field.delegate = context.coordinator
+        field.addTarget(
+            context.coordinator, action: #selector(Coordinator.edit(_:)), for: .editingChanged)
+        return field
+    }
+
+    func updateUIView(_ field: Field, context: Context) {
+        field.isEnabled = enabled
+        if field.text != typed && field.markedTextRange == nil { field.text = typed }
+        field.pasteList = { append($0, true) }
+        context.coordinator.change = change
+        context.coordinator.submit = { append($0, false) }
+        if context.coordinator.focusRequest != focusRequest {
+            context.coordinator.focusRequest = focusRequest
+            if enabled { field.becomeFirstResponder() }
+        }
     }
 }
 

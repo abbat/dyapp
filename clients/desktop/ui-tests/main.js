@@ -489,6 +489,35 @@ const checkHeightFilter = async () => {
   if (above !== appApi.strings['search.empty']) throw new Error(`height search above: ${above}`);
   await search('', '');
 };
+const addExcludedCompanies = async (text) => {
+  byId('search-company-entry').value = text;
+  const items = byId('search-company-items');
+  const rendered = new Promise((resolve, reject) => {
+    const observer = new MutationObserver(() => {
+      clearTimeout(deadline);
+      observer.disconnect();
+      resolve(undefined);
+    });
+    const deadline = setTimeout(() => {
+      observer.disconnect();
+      reject(new Error('Excluded companies did not render'));
+    }, 10000);
+    observer.observe(items, { childList: true });
+  });
+  byId('search-company-add').click();
+  await rendered;
+  if (
+    items.children.length !== 2 ||
+    !items.firstElementChild.textContent.includes('Unlisted employer; Inc')
+  )
+    throw new Error('Excluded company punctuation or multiline input was lost');
+};
+const fillEmployerFilter = async (mode, text, company) => {
+  if (mode !== 'exclude') company.value = text;
+  else if (text) await addExcludedCompanies(text);
+  else byId('search-company-items').querySelectorAll('button')[1].click();
+};
+
 const checkEmployerFilter = async () => {
   const filters = byId('search-more');
   const wasOpen = filters.open;
@@ -512,11 +541,12 @@ const checkEmployerFilter = async () => {
       ['any', 'Unlisted employer', 1],
       ['same', ' acme  corp ', 1],
       ['same', 'Unlisted employer', 0],
-      ['exclude', 'Unlisted employer; ACME CORP', 0],
-      ['exclude', 'Unlisted employer', 1],
+      ['exclude', 'Unlisted employer; Inc\nACME CORP', 0],
+      ['exclude', '', 1],
     ]) {
       choice.value = mode;
-      company.value = text;
+      choice.dispatchEvent(new Event('change'));
+      await fillEmployerFilter(mode, text, company);
       if (choice.value !== mode) throw new Error(`Employer mode unavailable: ${mode}`);
       const previousSearch = appApi.searchDone;
       byId('run-search').click();
@@ -532,7 +562,9 @@ const checkEmployerFilter = async () => {
         );
     }
   } finally {
+    byId('search-company-items').querySelector('button')?.click();
     choice.value = 'any';
+    choice.dispatchEvent(new Event('change'));
     company.value = '';
     filters.open = wasOpen;
   }

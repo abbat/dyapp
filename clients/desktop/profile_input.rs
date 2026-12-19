@@ -9,11 +9,31 @@ pub(crate) struct Input {
     birth_month: String,
     birth_day: String,
     height: String,
-    interests: String,
+    interests: Interests,
+    interest_edit: Option<InterestEdit>,
     seeking_genders: Vec<String>,
     seeking_age_from: String,
     seeking_age_to: String,
     not_looking: bool,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(untagged)]
+enum Interests {
+    Items(Vec<String>),
+    Lines(String),
+}
+
+impl Default for Interests {
+    fn default() -> Self {
+        Self::Items(Vec::new())
+    }
+}
+
+#[derive(serde::Deserialize)]
+struct InterestEdit {
+    text: String,
+    pasted: bool,
 }
 
 #[derive(Debug, Default, PartialEq, Eq, serde::Serialize)]
@@ -62,13 +82,27 @@ fn seeking(input: &Input) -> Option<editor_input::Seeking> {
     )
 }
 
+fn interests(input: &Input) -> Result<Vec<String>, dyapp_client::profile_editor::DraftError> {
+    use dyapp_client::profile_editor::{
+        append_interests, normalize_interests, parse_interest_lines,
+    };
+
+    let current = match &input.interests {
+        Interests::Items(items) => normalize_interests(items),
+        Interests::Lines(lines) => parse_interest_lines(lines),
+    }?;
+    match &input.interest_edit {
+        Some(edit) => append_interests(&current, &edit.text, edit.pasted),
+        None => Ok(current),
+    }
+}
+
 pub(crate) fn parse(input: &Input) -> Result<Fields, &'static str> {
     let birth =
         birth_input::parse_birth_parts(&input.birth_year, &input.birth_month, &input.birth_day)
             .ok_or("invalid birth date")?;
     let height = editor_input::parse_height(&input.height).ok_or("invalidHeight")?;
-    let interests = dyapp_client::profile_editor::parse_interest_lines(&input.interests)
-        .map_err(|_| "invalidInterests")?;
+    let interests = interests(input).map_err(|_| "invalidInterests")?;
     let seeking = seeking(input).ok_or("invalid profile seeking")?;
     Ok(Fields {
         birth_year: unsigned(&birth, "birth_year"),
@@ -171,7 +205,7 @@ mod tests {
         );
         assert_eq!(
             parse(&Input {
-                interests: "tag\n".repeat(dyapp_profile::MAX_INTERESTS + 1),
+                interests: Interests::Lines("tag\n".repeat(dyapp_profile::MAX_INTERESTS + 1)),
                 ..Input::default()
             }),
             Err("invalidInterests")

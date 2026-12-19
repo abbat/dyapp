@@ -23,6 +23,15 @@ use crate::profile::{self, Draft};
 mod cache;
 pub(crate) use cache::{ProfileCache, SearchState};
 
+#[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri receives owned IPC input"
+)]
+pub(crate) fn pasted_employer_names(text: String, legacy: bool) -> Vec<String> {
+    dyapp_client::search_input::pasted_employer_names(&text, legacy)
+}
+
 const COUNTRY_FIELD: u32 = 4;
 const INTEREST_FIELD: u32 = 19;
 const PLACE_FIELD: u32 = 20;
@@ -100,6 +109,7 @@ pub struct Query {
     pub height_max: String,
     pub employer: EmployerChoice,
     pub company: String,
+    pub excluded_companies: Vec<String>,
     /// Hits per node; 0 means 50.
     pub limit: u32,
     /// Also ask for profiles that seek the saved profile's gender and age.
@@ -146,7 +156,11 @@ impl Query {
     }
 
     fn employer(&self) -> Employer {
-        employer_filter(self.employer.into(), &self.company)
+        if self.employer == EmployerChoice::Exclude {
+            dyapp_client::search_input::excluded_employers(&self.excluded_companies)
+        } else {
+            employer_filter(self.employer.into(), &self.company)
+        }
     }
 }
 
@@ -877,12 +891,13 @@ mod tests {
 
     #[test]
     fn the_page_employer_filter_reaches_the_core_filter() {
-        let query: Query =
-            serde_json::from_str(r#"{"employer": "exclude", "company": " Acme; Other ;"}"#)
-                .unwrap();
+        let query: Query = serde_json::from_str(
+            r#"{"employer":"exclude","excludedCompanies":[" Acme; Inc ","Other"]}"#,
+        )
+        .unwrap();
         assert_eq!(
             query.employer(),
-            Employer::Exclude(vec!["Acme".into(), "Other".into()])
+            Employer::Exclude(vec!["Acme; Inc".into(), "Other".into()])
         );
         let same: Query =
             serde_json::from_str(r#"{"employer": "same", "company": "Acme"}"#).unwrap();

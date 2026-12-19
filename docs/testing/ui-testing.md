@@ -3282,7 +3282,7 @@ The iOS identity removal tests check the local chat-data and backup warnings in 
 | Publish a profile and receive signed readback | `ProfilePublishTests.publishThroughTheLocalNodeShowsTheSignedReadback` | `ProfileUITests.testProfileDraftRestartFailedPublishAndSignedReadback` | `profile-publish-retry` |
 | Resume an interrupted confirmed publication | `ProfilePublicationRestartTests.savedPublicationSurvivesProcessRestart` | `ProfileUITests.testTerminationDuringProofResumesTheConfirmedPublication` | `profile-recover` |
 | Apply offered search filters and reject bad ranges | `SearchTests.offeredFiltersCheckTheAgeAndNarrowTheSample` | `SearchUITests.testSampleOffersFiltersThatRefuseBadRanges` | `search` |
-| Filter search by employer with a privacy notice | `EmployerSearchTests.employerFilterRemovesAndRestoresAProfileWithoutCompany` | `SearchUITests.testEmployerModesFilterTheVerifiedSampleAndShowThePrivacyNotice` | `search` |
+| Filter search by employer with a privacy notice | `EmployerSearchTests.employerFilterRemovesAndRestoresAProfileWithLiteralPunctuation` | `SearchUITests.testEmployerModesFilterTheVerifiedSampleAndShowThePrivacyNotice` | `search` |
 | Find and open a verified profile | `SearchTests.searchThroughTheLocalNodeShowsAVerifiedSample` | `SearchUITests.testInterestFromPublicationMatchesCanonicalSearch` | `search` |
 | Continue a signed search without resubmitting changed filters | `SearchPaginationTests.continuationKeepsTheOriginalQueryAndOnlyAddsVerifiedResults` | `SearchUITests.testContinuationKeepsOriginalQueryAndOnlyAddsVerifiedRows` | Missing |
 | Cancel a superseded search without changing its successor | `SearchPresentationTests.oldCancelAndLateCompletionCannotAlterASuccessorOrItsOfferedFields` | `SearchUITests.testCancelKeepsReplacementAfterLateCompletion` | `mixed-add`; `readd` (held late completion in the native WebView) |
@@ -3393,6 +3393,8 @@ the check with an IPA fixture whose icon resource is missing and one that includ
 The shared desktop search smoke publishes a fixture with a company, checks the localized
 visibility notice and waits for each employer search to complete. It verifies both matching
 and nonmatching company names, including case and whitespace normalization.
+The Android employer journey uses the signed pagination fixture. It checks that adding `Acme; Inc`
+removes the fixture row from a fresh sample and removing the item restores that row.
 
 iOS photo download settings show a loading row until the current policy is read. The profile
 editor dismisses the keyboard when the owner submits the name field, and a chat's profile

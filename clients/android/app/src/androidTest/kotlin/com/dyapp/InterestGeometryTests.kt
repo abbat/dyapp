@@ -9,7 +9,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -37,11 +36,11 @@ class InterestGeometryTests {
             )
             val public = compose.onNodeWithTag("preview-interests").assertTextEquals(expected)
             readable(public)
-            val editor = compose.onNodeWithTag("profile-interests")
-            editor.performScrollTo()
-            val layout = editor.textLayout()
-            assertEquals(fixture.tags.joinToString("\n"), layout.layoutInput.text.text)
-            assertTrue("All multiline input must fit its current layout", layout.textFitsLayout())
+            for ((index, tag) in fixture.tags.withIndex()) {
+                val row = compose.onNodeWithTag("profile-interest-item-$index", useUnmergedTree = true)
+                row.assertTextEquals(tag)
+                readable(row)
+            }
         }
     }
 

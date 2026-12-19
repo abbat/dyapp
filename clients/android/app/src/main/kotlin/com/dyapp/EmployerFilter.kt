@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,6 +15,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import uniffi.dyapp.SearchEmployerMode
 import uniffi.dyapp.searchEmployerFilter
+import uniffi.dyapp.searchExcludedEmployers
+import uniffi.dyapp.searchPastedEmployerNames
 
 /** The employer choices with their test tags and labels. */
 internal enum class EmployerKind(val tag: String, val label: Int, val mode: SearchEmployerMode) {
@@ -26,9 +29,20 @@ internal enum class EmployerKind(val tag: String, val label: Int, val mode: Sear
 internal class EmployerFilter {
     var kind by mutableStateOf(EmployerKind.ANY)
     var company by mutableStateOf("")
+    var excluded by mutableStateOf(emptyList<String>())
+    var entry by mutableStateOf("")
+
+    fun submit(legacy: Boolean) {
+        excluded = excluded + searchPastedEmployerNames(entry, legacy)
+        entry = ""
+    }
 
     /** The shared core interprets raw text; the platform owns only fields and labels. */
-    fun employer() = searchEmployerFilter(kind.mode, company)
+    fun employer() = if (kind == EmployerKind.EXCLUDE) {
+        searchExcludedEmployers(excluded)
+    } else {
+        searchEmployerFilter(kind.mode, company)
+    }
 }
 
 @Composable
@@ -37,12 +51,43 @@ internal fun EmployerFilterFields(filter: EmployerFilter) {
         Text(stringResource(R.string.search_employer))
         EmployerKind.entries.forEach { ChoiceRow(it.tag, it.label, filter.kind == it) { filter.kind = it } }
     }
-    OutlinedTextField(
-        filter.company,
-        { filter.company = it },
-        Modifier.fillMaxWidth().testTag("search-company"),
-        label = { Text(stringResource(R.string.search_company)) },
-        singleLine = true
-    )
+    if (filter.kind == EmployerKind.EXCLUDE) {
+        ExcludedCompanyFields(filter)
+    } else if (filter.kind == EmployerKind.SAME) {
+        OutlinedTextField(
+            filter.company,
+            { filter.company = it },
+            Modifier.fillMaxWidth().testTag("search-company"),
+            label = { Text(stringResource(R.string.search_company)) },
+            singleLine = true
+        )
+    }
     Caption(stringResource(R.string.search_employer_notice), Modifier.testTag("search-employer-notice"))
+}
+
+@Composable
+private fun ExcludedCompanyFields(filter: EmployerFilter) {
+    filter.excluded.forEachIndexed { index, company ->
+        TextButton(
+            onClick = { filter.excluded = filter.excluded.filterIndexed { position, _ -> position != index } },
+            modifier = Modifier.testTag("search-company-remove-$index")
+        ) { Text(stringResource(R.string.search_company_remove, company)) }
+    }
+    OutlinedTextField(
+        filter.entry,
+        { filter.entry = it },
+        Modifier.fillMaxWidth().testTag("search-company-entry"),
+        label = { Text(stringResource(R.string.search_company)) },
+        maxLines = 4
+    )
+    TextButton(
+        onClick = { filter.submit(false) },
+        enabled = filter.entry.isNotBlank(),
+        modifier = Modifier.testTag("search-company-add")
+    ) { Text(stringResource(R.string.search_company_add)) }
+    TextButton(
+        onClick = { filter.submit(true) },
+        enabled = filter.entry.isNotBlank(),
+        modifier = Modifier.testTag("search-company-import")
+    ) { Text(stringResource(R.string.search_company_import)) }
 }

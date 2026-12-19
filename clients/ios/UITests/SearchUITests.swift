@@ -183,20 +183,29 @@ final class SearchUITests: XCTestCase {
                 reveal(notice, in: app, above: true).label.contains(
                     "only hides results on your device"))
 
+            selectEmployer("Same company as typed below", in: app)
             type(" acme corp ", into: "search-company", in: app)
             app.textFields["search-company"].typeText("\n")
             waitForProfileKeyboardDismissal(app)
-            selectEmployer("Same company as typed below", in: app)
             runSearch(app)
             XCTAssertEqual(statusText(app), "Verified profiles in this sample: 1")
             assertCountry("Germany", row: 1, in: app)
 
             selectEmployer("Hide companies typed below", in: app)
+            let field = app.textViews["search-company-entry"]
+            let entry = reveal(field, in: app, above: true)
+            entry.tap()
+            entry.typeText("Unlisted; Inc\nAcme Corp")
+            reveal(app.buttons["search-company-add"], in: app).tap()
+            waitForProfileKeyboardDismissal(app)
             runSearch(app)
             XCTAssertEqual(statusText(app), "Verified profiles in this sample: 2")
             assertCountry("Italy", row: 1, in: app)
             assertCountry("France", row: 2, in: app)
 
+            reveal(app.buttons["search-company-remove-1"], in: app, above: true).tap()
+            runSearch(app)
+            XCTAssertEqual(statusText(app), "Verified profiles in this sample: 3")
             selectEmployer("Any employer", in: app)
             runSearch(app)
             XCTAssertEqual(statusText(app), "Verified profiles in this sample: 3")
@@ -251,10 +260,7 @@ final class SearchUITests: XCTestCase {
     }
 
     private func publishInterest(_ text: String, in app: XCUIApplication) {
-        let field = app.textViews["profile-interests"]
-        revealEditable(field, in: app)
-        field.tap()
-        typeSlowly(text, into: field)
+        addProfileInterest(text, in: app)
         guard saveDraftBeforePublication(app) else { return }
         publish(app)
         let readback = app.descendants(matching: .any).matching(

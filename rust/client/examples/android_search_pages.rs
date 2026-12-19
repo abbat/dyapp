@@ -90,7 +90,11 @@ impl Fixture {
         })
     }
 
-    fn records(&self, get: &dyapp_p2p_net::proto::SearchGet) -> Result<SearchResponse> {
+    fn records(
+        &self,
+        get: &dyapp_p2p_net::proto::SearchGet,
+        scenario: Scenario,
+    ) -> Result<SearchResponse> {
         let mut requested = get.keys.clone();
         requested.sort_unstable();
         let mut continuation = [
@@ -100,13 +104,18 @@ impl Fixture {
         ];
         continuation.sort_unstable();
         let records = if requested == [key(&self.returning)] {
-            vec![record(&self.returning, 1, "DE")?]
+            let company = if matches!(scenario, Scenario::Android) {
+                "Acme; Inc"
+            } else {
+                ""
+            };
+            vec![record(&self.returning, 1, "DE", company)?]
         } else if requested == continuation {
-            let mut invalid = record(&self.invalid, 1, "US")?;
+            let mut invalid = record(&self.invalid, 1, "US", "")?;
             invalid.signature.fill(0);
             vec![
-                record(&self.returning, 2, "FR")?,
-                record(&self.newcomer, 1, "GB")?,
+                record(&self.returning, 2, "FR", "")?,
+                record(&self.newcomer, 1, "GB", "")?,
                 invalid,
             ]
         } else {
@@ -131,12 +140,13 @@ fn hit(identity: &Identity, version: u64) -> SearchHit {
     }
 }
 
-fn record(identity: &Identity, version: u64, country: &str) -> Result<SignedRecord> {
+fn record(identity: &Identity, version: u64, country: &str, company: &str) -> Result<SignedRecord> {
     let nonce = dyapp_profile::solve(&identity.public_key(), TEST_PROFILE_POW, 0, 65_536)
         .map_err(|_| "fixture profile proof exhausted")?;
     Ok(Profile {
         version,
         country: country.to_owned(),
+        company: company.to_owned(),
         pow_bits: TEST_PROFILE_POW,
         pow_nonce: nonce,
         ..Profile::default()
@@ -242,7 +252,7 @@ fn search_reply(
             },
             Scenario::Timeout => return Ok(None),
         },
-        Some(search_request::Request::Get(get)) => fixture.records(&get)?,
+        Some(search_request::Request::Get(get)) => fixture.records(&get, scenario)?,
         _ => SearchResponse {
             status: Status::Unsupported.into(),
             ..SearchResponse::default()

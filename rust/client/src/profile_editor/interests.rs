@@ -38,6 +38,31 @@ pub fn parse_interest_lines(typed: &str) -> Result<Vec<String>, DraftError> {
     normalize_interests(&tags)
 }
 
+/// Append one typed tag or a pasted list, accepting the combined edit atomically.
+///
+/// # Errors
+/// Refuses multiline typed entries, invalid tags or excess combined tags.
+pub fn append_interests(
+    current: &[String],
+    input: &str,
+    pasted: bool,
+) -> Result<Vec<String>, DraftError> {
+    if !pasted && input.contains(['\r', '\n']) {
+        return Err(DraftError::Interests);
+    }
+    let additions = if pasted {
+        parse_interest_lines(input)?
+    } else {
+        normalize_interests(&[input.to_owned()])?
+    };
+    if additions.len() > MAX_INTERESTS.saturating_sub(current.len()) {
+        return Err(DraftError::Interests);
+    }
+    let mut combined = normalize_interests(current)?;
+    combined.extend(additions);
+    Ok(combined)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -88,6 +113,36 @@ mod tests {
         ] {
             assert_eq!(parse_interest_lines(&typed), Err(DraftError::Interests));
         }
+    }
+
+    #[test]
+    fn typed_interest_keeps_punctuation_and_only_paste_splits_lines() {
+        let current = vec!["jazz".into()];
+        assert_eq!(
+            append_interests(&current, " Music; Art, Books ", false).unwrap(),
+            ["jazz", "music; art, books"]
+        );
+        assert_eq!(
+            append_interests(&current, "jazz\r\n\nE\u{301}COLE", true).unwrap(),
+            ["jazz", "jazz", "école"]
+        );
+        assert_eq!(
+            append_interests(&current, "jazz\nécole", false),
+            Err(DraftError::Interests)
+        );
+    }
+
+    #[test]
+    fn paste_must_fit_the_remaining_capacity() {
+        let current = vec!["music".into(); MAX_INTERESTS - 1];
+        assert_eq!(
+            append_interests(&current, "jazz", true).unwrap().len(),
+            MAX_INTERESTS
+        );
+        assert_eq!(
+            append_interests(&current, "jazz\nbooks", true),
+            Err(DraftError::Interests)
+        );
     }
 
     #[test]

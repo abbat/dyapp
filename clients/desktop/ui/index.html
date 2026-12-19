@@ -218,8 +218,10 @@
               <textarea id="profile-about" rows="4" maxlength="500" aria-describedby="profile-about-hint"></textarea>
               <p id="profile-about-hint" class="caption" data-i18n="profile.aboutHint"></p></div>
             <div class="field"><label for="profile-interests" data-i18n="profile.interests"></label>
-              <textarea id="profile-interests" rows="3" aria-describedby="profile-interests-hint"></textarea>
-              <p id="profile-interests-hint" class="caption" data-i18n="profile.interestsHint"></p></div>
+              <ul id="profile-interest-items"></ul>
+               <input id="profile-interests" type="text" aria-describedby="profile-interests-hint">
+               <button id="profile-interest-add" class="btn" type="button" data-i18n="profile.interestAdd"></button>
+              <p id="profile-interests-hint" class="caption" data-i18n="profile.interestListHint"></p></div>
             <h2 data-i18n="profile.birth"></h2>
             <div class="grid">
               <div class="field"><label for="birth-year" data-i18n="profile.birthYear"></label>
@@ -330,6 +332,13 @@
                 </select></div>
               <div class="field"><label for="search-company" data-i18n="search.company"></label>
                 <input id="search-company" type="text" spellcheck="false"></div>
+              <div id="search-company-list" class="field" hidden>
+                <ul id="search-company-items"></ul>
+                <label for="search-company-entry" data-i18n="search.company"></label>
+                <textarea id="search-company-entry" rows="2" spellcheck="false"></textarea>
+                <button type="button" class="btn" id="search-company-add" data-i18n="search.companyAdd"></button>
+                <button type="button" class="btn" id="search-company-import" data-i18n="search.companyImport"></button>
+              </div>
               <div id="search-scales" class="contents"></div>
             </div>
             <p class="caption" data-i18n="search.employerNotice"></p>
