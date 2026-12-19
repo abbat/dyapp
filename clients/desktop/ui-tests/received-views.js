@@ -56,6 +56,29 @@
     byId('received-views-query').dispatchEvent(new Event('input'));
     await appApi.receivedViews.viewsShown;
   };
+  const checkPageLabels = async (test) => {
+    const russian = document.documentElement.lang === 'ru';
+    const entries = [test.reply.entries[0], { target: '8'.repeat(64), label: '2024-02-28' }];
+    for (const count of [1, 2]) {
+      test.setRead(() =>
+        Promise.resolve({
+          ...test.reply,
+          entries: entries.slice(0, count),
+          total: count,
+          matched: count,
+          pages: 1,
+          next: null,
+        }),
+      );
+      await appApi.receivedViews.showReceivedViews(test.call);
+      const expected = russian
+        ? `Страница 1 из 1 · записей: ${count}`
+        : `Page 1 of 1 · Entries: ${count}`;
+      check(byId('received-views-page').textContent === expected, 'Wrong views page label');
+    }
+    test.setRead(() => Promise.resolve(test.reply));
+    await appApi.receivedViews.showReceivedViews(test.call);
+  };
   const checkReceivedViews = async () => {
     await openArea('settings', 'views');
     const test = fixture();
@@ -77,6 +100,7 @@
       test.calls.at(-1)[1].query === 'exact-target-query' && test.calls.at(-1)[1].cursor === null,
       'search did not reset the core cursor',
     );
+    if (!appApi.pseudoLocale) await checkPageLabels(test);
     await checkFailedOpening(test);
     test.setRead(() => Promise.reject(new Error('controlled read failure')));
     byId('received-views-refresh').click();

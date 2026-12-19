@@ -799,7 +799,7 @@
   "desktop.settings.about.reportProblemFailed": "Could not open the browser.",
   "desktop.settings.collection.empty": "No matching entries. Try a different search.",
   "desktop.settings.collection.failed": "Could not read this list. Refresh to retry.",
-  "desktop.settings.collection.page": "Page {page} of {pages} · {count} entries",
+  "desktop.settings.collection.page": "Page {page} of {pages} · Entries: {count}",
   "desktop.settings.collection.search": "Search this list",
   "desktop.settings.hub.account": "Account",
   "desktop.settings.hub.product": "dyapp",

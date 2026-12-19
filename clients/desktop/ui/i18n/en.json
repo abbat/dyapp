@@ -627,7 +627,7 @@
   "settings.collection.empty": "No matching entries. Try a different search.",
   "settings.collection.failed": "Could not read this list. Refresh to retry.",
   "settings.collection.next": "Next page",
-  "settings.collection.page": "Page {page} of {pages} · {count} entries",
+  "settings.collection.page": "Page {page} of {pages} · Entries: {count}",
   "settings.collection.previous": "Previous page",
   "settings.collection.refresh": "Refresh list",
   "settings.collection.search": "Search this list",

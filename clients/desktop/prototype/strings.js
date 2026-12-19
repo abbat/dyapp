@@ -58,7 +58,7 @@ const STRINGS = {
     'settings.collection.refresh': 'Refresh list',
     'settings.collection.empty': 'No matching entries.',
     'settings.collection.failed': 'Could not read this list. Refresh to retry.',
-    'settings.collection.page': 'Page {page} of {pages} · {count} entries',
+    'settings.collection.page': 'Page {page} of {pages} · Entries: {count}',
     'identifier.label': 'Identifier',
     'app.name': 'DYApp',
     'action.copy': 'Copy',
