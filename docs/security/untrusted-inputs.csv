@@ -255,7 +255,9 @@ tauri,clients/desktop/main.rs#notify::ui_test_click_notice,allow-list,clients/de
 tauri,clients/desktop/main.rs#tray::quit,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#report_problem::open_report_problem,test,clients/desktop/report_problem.rs#reports_use_only_the_project_issue_form
 tauri,clients/desktop/main.rs#ui_smoke::window::ui_test_focus,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#ui_smoke::window::ui_test_forced_colors,allow-list,clients/desktop/ui-tests/window.rs#ui_test_forced_colors
 tauri,clients/desktop/main.rs#ui_smoke::window::ui_test_key,allow-list,clients/desktop/ui-tests/window.rs#ui_test_key
+tauri,clients/desktop/main.rs#ui_smoke::window::ui_test_paste_fixture,allow-list,clients/desktop/ui-tests/window.rs#ui_test_paste_fixture
 tauri,clients/desktop/main.rs#ui_smoke::window::ui_test_hide,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#ui_smoke::window::ui_test_restored,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#ui_smoke::window::ui_test_tray_status,allow-list,clients/desktop/ui-tests/window.rs#ui_test_tray_status
