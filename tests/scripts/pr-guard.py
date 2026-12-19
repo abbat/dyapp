@@ -67,6 +67,8 @@ INFRA_FILES = {
     "tests/test_test_runners.py",
 }
 UI_TEST_FILES = {
+    "tests/scripts/check-layout.py",
+    "tests/scripts/prototype-shots.py",
     "tests/scripts/prototype_keyboard.py",
     "tests/scripts/prototype_keyboard_fixtures.py",
 }
