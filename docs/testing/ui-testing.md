@@ -3580,8 +3580,20 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   verify the Peer ID is hidden, and measure the title, PIN field, unlock and recovery controls.
   The linked-profile comparison allows the preview and save labels to wrap at accessibility
   text sizes, including the longer Russian labels.
+  The Profile shard requires one passing case for each `ProfileUITests` ID in
+  `apple_profile_inventory.py`. A runner regression checks that list against the Swift declarations.
+  Unexpected and duplicate cases fail validation. The shard has no built-in XCTest retries. A
+  RunningBoard assertion timeout during launch, or the recognized runner exit before test execution,
+  permits one simulator reboot and one selection of the launch-failed and unstarted cases. Recovery
+  uses the original 60-minute deadline and rejects actual assertions, a second launch failure, skipped
+  cases and missing results. It retains the first log and result bundle under `launch-recovery/`, the
+  retry at the original paths, and `profile-inventory.json` with the passing bundle for each case.
+  **Why.** Repeating the Profile class can spend the remaining deadline on finished tests.
+  Explicit case selection preserves those results, and disabling automatic XCTest retries keeps
+  product assertions visible.
   The Profile shard exports EN/RU search recovery, draft editor, public preview and signed
-  publication and populated profile photos screenshots to `ios-screen-evidence-profile`.
+  publication and populated profile photos screenshots to `ios-screen-evidence-profile`. Each
+  localized evidence test supplies its screenshots and geometry from the bundle in which it passed.
   The signed publication test checks that the preparation counter is gone when the verified
   profile appears. Each receipt records current geometry
   and the Accessibility Medium setting observed by the app.
@@ -3598,8 +3610,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   before tapping its measured center. Sticker import follows the hittable native Browse tab,
   local-storage row, app folder and TAR file as needed. Each transition waits for its next
   entry. The saved-pack row or unconfirmed status witnesses completion after file selection.
-  The iOS shard or isolated
-  test reboots the simulator and repeats the same selection once if every failure is XCTest's
+  Outside the Profile shard, the iOS shard or isolated test reboots the simulator and repeats the
+  same selection once if every failure is XCTest's
   background assertion timeout, or if XCTest reports that the UI runner was killed during
   bootstrapping before any test case executed. This also applies when XCTest's internal retries
   return success after launch timeouts. The repeat shares the original deadline and goes through the

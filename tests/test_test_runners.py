@@ -7,6 +7,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -14,6 +15,10 @@ import tempfile
 import time
 import unittest
 from unittest.mock import Mock, patch
+
+from apple_profile_recovery_tests import AppleProfileRecovery
+
+__all__ = ["AppleProfileRecovery"]
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools/scripts"), str(ROOT / "tests/scripts")]
@@ -52,6 +57,47 @@ class Captures(unittest.TestCase):
         os.close(output)
         drain.join(timeout=10)
         self.assertEqual(captured.getvalue(), b"out\nerr\n")
+
+
+class AppleProfileInventory(unittest.TestCase):
+    def test_profile_requires_the_complete_source_inventory(self) -> None:
+        spec = importlib.util.spec_from_file_location(
+            "apple_results", ROOT / "tests/scripts/check-apple-results.py"
+        )
+        assert spec is not None and spec.loader is not None
+        apple = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(apple)
+        declared = []
+        for source in (ROOT / "clients/ios/UITests").glob("*.swift"):
+            contents = source.read_text()
+            if re.search(r"\b(?:class|extension) ProfileUITests\b", contents):
+                declared.extend(
+                    re.findall(r"^\s*func (test\w+)\(", contents, re.M)
+                )
+        from apple_profile_inventory import PROFILE_SCENARIOS
+
+        self.assertCountEqual(declared, PROFILE_SCENARIOS)
+        cases = [
+            {
+                "nodeType": "Test Case",
+                "nodeIdentifier": f"ProfileUITests/{name}()",
+                "result": "Passed",
+            }
+            for name in declared
+        ]
+        apple.validate_profile_inventory({"testNodes": cases})
+        for bad, reason in (
+            (cases[1:], "missing="),
+            ([*cases, cases[0]], "Duplicate"),
+            (
+                [*cases, {**cases[0], "nodeIdentifier": "Other/testExtra()"}],
+                "unexpected=",
+            ),
+            ([{**cases[0], "result": "Failed"}, *cases[1:]], "passing"),
+        ):
+            with self.subTest(reason=reason):
+                with self.assertRaisesRegex(ValueError, reason):
+                    apple.validate_profile_inventory({"testNodes": bad})
 
 
 class AppleSearchInventory(unittest.TestCase):
