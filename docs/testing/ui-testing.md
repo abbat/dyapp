@@ -1828,7 +1828,9 @@ completion and package-manager readiness with fresh deadlines, and probes produc
 instrumentation launch can reschedule it. Its JSON report records the before/after boot IDs and job
 states. The build suite preserves `app-base.apk` and `app-upgrade.apk` under `build/android/lifecycle/`
 (outside Gradle's replaceable output directories). It assembles the upgrade with
-`-Pdyapp.testUpgradeVersionCode=2 -Pdyapp.prebuiltRust` in the same container/signing context.
+`-Pdyapp.testUpgradeVersionCode` set to the base APK's `versionCode` plus one and
+`-Pdyapp.prebuiltRust` in the same container/signing context. The runner verifies the
+replacement APK's version before publishing the two APKs.
 Only debug variant output versioning changes. Both emulator builds must pass
 `-Pdyapp.debugAbis=x86_64`: skipping Rust compilation without retaining that selection can package
 arm64 dependency libraries without an arm64 core. While the node remains offline, the UI runner installs
