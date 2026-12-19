@@ -402,6 +402,64 @@ fn database_failure_after_sync_does_not_publish_blob_metadata() {
     );
 }
 
+const RELEASED_MEDIA_DDL: &str = "CREATE TABLE IF NOT EXISTS `owners` (
+            `owner` TEXT PRIMARY KEY, `version` INTEGER NOT NULL,
+            `last_seen` INTEGER NOT NULL, `record` BLOB,
+            `history_bytes` INTEGER NOT NULL DEFAULT 0 CHECK (`history_bytes` >= 0)
+         );
+         CREATE TABLE IF NOT EXISTS `blobs` (
+            `owner` TEXT NOT NULL, `hash` BLOB NOT NULL, `size` INTEGER, `cost` INTEGER,
+            PRIMARY KEY (`owner`, `hash`)
+         );";
+
+#[test]
+fn released_media_store_preserves_signed_keep_and_blob() {
+    use dyapp_identity::{Domain, Identity};
+
+    let dir = dyapp_test_support::test_dir().unwrap();
+    let data = b"released media fixture";
+    let hash = dyapp_identity::sha256(data).to_vec();
+    let key = Identity::from_secret(&[7; 32]);
+    let owner = key.peer_id();
+    let keep = proto::MediaKeep {
+        version: 1,
+        hashes: vec![hash.clone()],
+        time: 42,
+    };
+    let record = key.sign(Domain::MediaKeep, keep.encode_to_vec());
+    let filename = hex(&hash);
+    let blob_dir = dir
+        .path()
+        .join("data")
+        .join(&filename[..2])
+        .join(&filename[2..4]);
+    fs::create_dir_all(&blob_dir).unwrap();
+    fs::write(blob_dir.join(&filename), data).unwrap();
+
+    let db = Connection::open(dir.path().join("media.db")).unwrap();
+    // v0.0.1 (83d448678) owner and blob tables before the remaining schema setup.
+    db.execute_batch(RELEASED_MEDIA_DDL).unwrap();
+    db.execute(
+        "INSERT INTO `owners` (`owner`, `version`, `last_seen`, `record`) VALUES (?, ?, ?, ?)",
+        rusqlite::params![owner, 1, 42, record.encode_to_vec()],
+    )
+    .unwrap();
+    let size = i64::try_from(data.len()).unwrap();
+    db.execute(
+        "INSERT INTO `blobs` (`owner`, `hash`, `size`, `cost`) VALUES (?, ?, ?, ?)",
+        rusqlite::params![owner, hash, size, size],
+    )
+    .unwrap();
+    drop(db);
+
+    let media = MediaStore::open(dir.path()).unwrap();
+    let keeps = media.keeps_after("", 2).unwrap();
+    assert_eq!(keeps, [(owner.clone(), record)]);
+    assert_eq!(keeps[0].1.verify(Domain::MediaKeep).unwrap(), owner);
+    assert_eq!(media.get(&hash).unwrap(), Some(data.to_vec()));
+    assert_eq!(media.usage().unwrap().0, u64::try_from(size).unwrap());
+}
+
 #[test]
 fn reopen_clears_missing_blob_accounting_and_requests_reupload() {
     let test_dir = dyapp_test_support::test_dir().unwrap();

@@ -555,9 +555,42 @@ mod tests {
         assert_eq!(unlimited.second(), 0);
     }
 
+    const RELEASED_ABUSE_DDL: &str = "CREATE TABLE IF NOT EXISTS `meta` (
+                     `name` TEXT PRIMARY KEY,
+                     `value` BLOB NOT NULL
+                 ) WITHOUT ROWID;
+                 CREATE TABLE IF NOT EXISTS `buckets` (
+                     `namespace` TEXT NOT NULL,
+                     `key` BLOB NOT NULL,
+                     `available` INTEGER NOT NULL,
+                     `refill_at` INTEGER NOT NULL,
+                     `expires_at` INTEGER NOT NULL,
+                     PRIMARY KEY (`namespace`, `key`)
+                 ) WITHOUT ROWID;
+                 CREATE INDEX IF NOT EXISTS `buckets_expiry` ON `buckets` (`expires_at`);
+                 CREATE TABLE IF NOT EXISTS `reputation` (
+                     `namespace` TEXT NOT NULL,
+                     `key` BLOB NOT NULL,
+                     `strikes` INTEGER NOT NULL,
+                     `last_at` INTEGER NOT NULL,
+                     `expires_at` INTEGER NOT NULL,
+                     PRIMARY KEY (`namespace`, `key`)
+                 ) WITHOUT ROWID;
+                 CREATE INDEX IF NOT EXISTS `reputation_expiry` ON `reputation` (`expires_at`);
+                 CREATE TABLE IF NOT EXISTS `traffic` (
+                     `namespace` TEXT PRIMARY KEY,
+                     `second` INTEGER NOT NULL,
+                     `bytes` INTEGER NOT NULL
+                 ) WITHOUT ROWID;";
+
     #[test]
-    fn request_budget_restart_preserves_deadlines_without_raw_keys() {
+    fn released_abuse_store_preserves_request_budget_deadlines_without_raw_keys() {
         let dir = dyapp_test_support::test_dir().unwrap();
+        // DDL from the v0.0.1 tag (83d448678).
+        rusqlite::Connection::open(dir.path().join("abuse.db"))
+            .unwrap()
+            .execute_batch(RELEASED_ABUSE_DDL)
+            .unwrap();
         let clock = Manual::at(100_000);
         {
             let store = AbuseStore::open(dir.path()).unwrap();
