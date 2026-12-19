@@ -189,13 +189,26 @@ def sticker_exchange(
             launcher=isolated_peer_launcher(),
             extra_env=sticker_peer_environment(),
         )
-        case(
-            "peers-sticker-save-reply",
-            [*file, f"--ui-test-step=peer:sticker-save-reply:{recipient[1]}"],
-            recipient[0],
-            timeout=180,
-            extra_env=sticker_peer_environment(),
-        )
+        try:
+            case(
+                "peers-sticker-save-reply",
+                [
+                    *file,
+                    f"--ui-test-step=peer:sticker-save-reply:{recipient[1]}",
+                ],
+                recipient[0],
+                timeout=180,
+                extra_env=sticker_peer_environment(),
+            )
+        except Exception as recipient_error:
+            try:
+                answer.result()
+            except Exception as sender_error:
+                raise RuntimeError(
+                    f"Sticker sender failed: {sender_error}\n"
+                    f"Sticker recipient failed: {recipient_error}"
+                ) from None
+            raise
         answer.result()
 
 
