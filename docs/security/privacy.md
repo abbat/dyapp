@@ -16,6 +16,26 @@
 | Peer you connect to | Your IP address and whatever you send (direct P2P/WebRTC reveals IPs by design) |
 | Local device | Everything stored on it: the MLS state is sealed under a key the platform key store wraps, but the client store (messages, contacts, profiles) is plain SQLite |
 
+## v0.0.2 distribution and client data controls
+
+The tagged release workflow publishes project builds on GitHub Releases. Android users can
+install the APK directly. The iOS release build produces an unsigned IPA and the manual describes
+signing the release source for device installation. The project publishes the software. The user
+chooses which nodes the app contacts. Operators decide how they run their own nodes and handle
+logs, replicas and backups. Desktop can also run a node local to the installation, whose data
+is separate from the selected identity's store.
+
+| Control | Current behavior |
+|---------|------------------|
+| Access | The selected ID can see its local profile, chats, contacts, saved profiles and privacy preferences through the app. A published profile can also be fetched by Peer ID. |
+| Export | There is no general in-app personal-data export. Desktop file-key backup instructions cover the key file. Android and iOS exclude the identity directory from platform backups. |
+| Erasure | Managed ID removal clears the local slot. Desktop legacy and damaged slots have separate recovery rules. Clear chat and profile withdrawal have the limits described under [Retention](#retention). |
+| Retention | Node defaults are 24 hours for envelopes, 168 hours for attachments and 30 days for profiles. Repair, fresh publication or heartbeat, and independently held copies affect how long specific data remains. |
+
+See the [desktop storage contract](../development/desktop-identity-storage.md#multiple-identity-layout)
+and the [Android](../manuals/android.md) and [iOS](../manuals/ios.md) manuals for each platform's
+removal and distribution behavior.
+
 ## Field visibility
 
 Source: `rust/bootstrap/src/service.rs`, `rust/bootstrap/src/storage.rs`,
