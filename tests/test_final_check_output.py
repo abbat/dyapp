@@ -99,6 +99,22 @@ class FinalChecks(unittest.TestCase):
             ([android], "android"),
             ([ios, android], "mobile"),
             ([desktop, b"docs/testing/ui-testing.md"], "linux+macos+windows"),
+            ([b"docs/testing/docker.md"], "docs"),
+            ([b"clients/desktop/ui/shell.css"], "linux+macos+windows"),
+            (
+                [
+                    b"tests/scripts/android-test-in-container.sh",
+                    b"docs/testing/ui-testing.md",
+                ],
+                "android",
+            ),
+            (
+                [
+                    b"tests/test_macos_bundle.py",
+                    b"tools/scripts/build-macos-client.py",
+                ],
+                "macos",
+            ),
             ([b"tests/scripts/desktop-smoke.py"], "linux+macos+windows"),
             (
                 [b"tests/scripts/desktop-smoke-native.py"],
@@ -158,6 +174,19 @@ class FinalChecks(unittest.TestCase):
             ([b".github/SECURITY.md"], set()),
             ([b".github/workflows/codeql.yml"], planner.AUXILIARY_CHECKS),
             ([guard, docs], {"actions", "python", "python-lint"}),
+            ([b"clients/desktop/ui/shell.css"], {"javascript-typescript"}),
+            (
+                [
+                    b"tests/test_macos_bundle.py",
+                    b"tools/scripts/build-macos-client.py",
+                ],
+                {"python", "python-lint"},
+            ),
+            ([b"tests/scripts/android-test-in-container.sh"], {"kotlin"}),
+            (
+                [b"clients/desktop/ui/shell.css", ios],
+                {"javascript-typescript", "swift"},
+            ),
             (
                 [
                     b"tests/scripts/desktop-smoke.py",
@@ -215,22 +244,52 @@ class FinalChecks(unittest.TestCase):
             def check_scope(event: str, expected: str) -> dict[str, str]:
                 output = root / "scope-output"
                 output.write_text("", encoding="utf-8")
-                subprocess.run(
-                    [
-                        sys.executable,
-                        "-B",
-                        str(ROOT / "tools/scripts/ci-pr-scope.py"),
-                        base,
-                        git("rev-parse", "HEAD"),
-                    ],
-                    cwd=root,
-                    check=True,
-                    env=dict(
-                        os.environ,
-                        GITHUB_EVENT_NAME=event,
-                        GITHUB_OUTPUT=str(output),
-                    ),
+                head = git("rev-parse", "HEAD")
+                candidate = git(
+                    "commit-tree",
+                    "HEAD^{tree}",
+                    "-p",
+                    base,
+                    "-p",
+                    head,
+                    "-m",
+                    "Merge candidate",
                 )
+                git("checkout", "--quiet", "--detach", candidate)
+                arguments = [
+                    sys.executable,
+                    "-B",
+                    str(ROOT / "tools/scripts/ci-pr-scope.py"),
+                ]
+                environment = dict(
+                    os.environ,
+                    GITHUB_EVENT_NAME=event,
+                    GITHUB_OUTPUT=str(output),
+                )
+                try:
+                    result = subprocess.run(
+                        [*arguments, base, head],
+                        cwd=root,
+                        check=True,
+                        text=True,
+                        capture_output=True,
+                        env=environment,
+                    )
+                    if event == "pull_request":
+                        self.assertIn(f"merge={candidate}", result.stdout)
+                        stale = subprocess.run(
+                            [*arguments, head, base],
+                            cwd=root,
+                            text=True,
+                            capture_output=True,
+                            env=environment,
+                        )
+                        self.assertNotEqual(stale.returncode, 0)
+                        self.assertIn(
+                            "does not match the PR base", stale.stderr
+                        )
+                finally:
+                    git("checkout", "--quiet", "--detach", head)
                 outputs = dict(
                     line.split("=", 1)
                     for line in output.read_text(encoding="utf-8").splitlines()
@@ -320,6 +379,20 @@ class FinalChecks(unittest.TestCase):
                     self.assertNotIn("'success'", result.stdout)
                     self.assertNotIn('"outputs"', result.stdout)
 
+    def test_repository_gate_precedes_platform_jobs(self) -> None:
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text()
+        plan, execution = workflow.split("\n  core:\n", 1)
+        self.assertIn(
+            "      - name: repository and Markdown checks\n"
+            "        if: github.event_name == 'pull_request'\n",
+            plan,
+        )
+        self.assertIn("tests/scripts/check-repository.py", plan)
+        for job in ("docker", "linux", "ios-build", "apple-macos", "windows"):
+            with self.subTest(job=job):
+                self.assertIn(f"\n  {job}:\n    needs: plan\n", execution)
+        self.assertTrue(execution.startswith("    needs: plan\n"))
+
     def test_selective_summary_enforces_the_plan(self) -> None:
         selected = {"plan", "core", "ios-build", "apple"}
         skipped = {
@@ -377,6 +450,8 @@ class FinalChecks(unittest.TestCase):
                     check=False,
                 )
                 self.assertEqual(result.returncode, exit_code, result.stdout)
+                if results.get("plan") != {"result": "success"}:
+                    self.assertIn("CI planner did not succeed", result.stdout)
 
     def test_isolation_default_raw_and_root_rejection_bind_to_map(
         self,

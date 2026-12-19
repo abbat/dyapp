@@ -37,17 +37,23 @@ the resulting tree with the tested tree and run the checks required by the new t
    without write or network access. Each returns `approve` or `reject` with findings as
    `file:line`. The maintainer resolves every finding and checks that both approvals cover the
    current head SHA.
-3. Check green CI on that SHA, including `required`, `commit-batches`, `pr-guard` and the
-   auxiliary checks [selected for the diff](ci-base.md#pull-request-job-selection).
-   Verify that each applicable auxiliary workflow's planner passed. A selected job must
-   succeed. An unselected job may be skipped. Merge with
-   `gh pr merge --match-head-commit <head-sha>`;
-   a changed head fails the merge and requires another review.
+3. Follow [CI evidence before merging](#ci-evidence-before-merging).
 
 Reviewers do not build or run untrusted PR code on the maintainer's machine: Cargo build scripts,
 proc macros and test scripts execute code. CI runs the build in its isolated runner. If a local
 reproduction is necessary, use a separate clone without host secrets mounted and run only the
 Docker `make` targets, with network disabled after dependencies are fetched.
+
+## CI evidence before merging
+
+Require green CI on the current integration candidate, including `required`, `commit-batches`,
+`pr-guard` and the auxiliary checks [selected for the diff](ci-base.md#pull-request-job-selection).
+Compare the base and head SHAs in the planner logs with the current target branch and PR head.
+Verify each applicable auxiliary planner and every selected job. A successful feature-branch
+push or a PR run on an older base cannot satisfy this check. If the base changed, obtain a
+fresh PR run on the new base. Recheck the target immediately before merging with
+`gh pr merge --match-head-commit <head-sha>`. This command guards the head only.
+Use strict required checks or a merge queue for server-side enforcement of base freshness.
 
 ## Checklist
 

@@ -248,8 +248,9 @@ select the union of their groups. Pushes
 that already handle those events. Commit batch policy and PR guard check every applicable PR.
 
 The planner reads the complete merge-base diff and treats a rename as a removal and an addition.
-A diff confined to `README.md`, `.github/SECURITY.md`, or Markdown under `docs/` runs
-repository and Markdown checks on the planner runner. The repository check uses the locked web lint dependencies to validate
+Every PR runs repository and Markdown checks on its merge candidate in the planner job, before
+the platform jobs get runners. A diff confined to `README.md`, `.github/SECURITY.md`, or Markdown
+under `docs/` needs no platform jobs. The repository check uses the locked web lint dependencies to validate
 Desktop translation references. A diff confined to those documents and the PR guard script or its test
 also runs the guard regressions there. The separate trusted-base PR guard checks PR policy.
 
@@ -257,7 +258,16 @@ For iOS Swift, Android app Kotlin or Java, and the exact platform scripts listed
 `tools/scripts/ci-pr-scope.py`, CI runs the affected native job groups. Changes under
 `clients/desktop/ui-tests/` and the listed shared desktop smoke runner files select Linux,
 macOS and Windows. Mixed platform diffs run the union. These PRs also run core checks, which cover Markdown and guard regressions.
+Desktop shell CSS uses the three Desktop lanes and the JavaScript analysis group.
+The macOS bundle regression and builder select macOS and Python checks; the standalone
+Android container test driver selects the Android build and emulator lanes. These
+narrow rules apply to the named inputs, with mixed diffs taking the union.
 Shared or unclassified paths, empty diffs, and non-PR runs use full CI.
+
+The PR planners verify that the checked-out synthetic merge has exactly the event's base and
+head as parents, and log all three SHAs. The Git diff still uses the merge base to identify the
+PR changes. See [the merge review steps](pr-review.md#ci-evidence-before-merging) for checking a receipt
+against the current target branch.
 
 The `required` check verifies the planner and its selected lightweight checks succeeded and
 each job group has the expected result. A selected group must succeed. An unselected group

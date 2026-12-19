@@ -36,7 +36,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: python3 -B tools/scripts/ci-pr-scope.py "$BASE_SHA" "$HEAD_SHA"
       - name: repository and Markdown checks
-        if: steps.scope.outputs.scope == 'docs' || steps.scope.outputs.scope == 'guard'
+        if: github.event_name == 'pull_request'
         run: |
           if ! /usr/bin/python3 -c 'import yaml'; then
             sudo apt-get update -q

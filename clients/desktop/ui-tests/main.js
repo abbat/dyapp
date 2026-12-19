@@ -951,36 +951,7 @@ const runSmokeFallbackStep = async (state, mode, existing, step, readySteps) => 
 const checkModuleStartup = async () => {
   await smoke.checkDomContracts();
   await smoke.checkFoundationContracts();
-  const [localization, interests, pixels, fields, form, seeking, peers, input] = await Promise.all([
-    import(new URL('locale.js', document.baseURI).href),
-    import(new URL('profile-interests.js', document.baseURI).href),
-    import(new URL('sticker-pixels.js', document.baseURI).href),
-    import(new URL('profile-fields.js', document.baseURI).href),
-    import(new URL('profile-form.js', document.baseURI).href),
-    import(new URL('profile-seeking.js', document.baseURI).href),
-    import(new URL('peer-labels.js', document.baseURI).href),
-    import(new URL('profile-input.js', document.baseURI).href),
-  ]);
-  if (
-    localization.strings !== appApi.strings ||
-    localization.locale !== appApi.locale ||
-    localization.pseudoLocale !== appApi.pseudoLocale ||
-    typeof input.profileTextInput !== 'function' ||
-    input.profileTextInput !== appBindings.profileTextInput ||
-    input.profileInputReady !== appBindings.profileInputReady ||
-    input.assessProfileInput !== appBindings.assessProfileInput ||
-    interests.showProfileInterests !== appApi.showProfileInterests ||
-    pixels.stickerPixels !== appApi.stickerPixels ||
-    pixels.stickerBinaryPixels !== appApi.stickerBinaryPixels ||
-    fields !== appApi.profileFields ||
-    form.profileForm !== appApi.profileForm ||
-    seeking.seekingDraft !== appApi.seekingDraft ||
-    seeking.showSeeking !== appApi.showSeeking ||
-    seeking.seekingFacts !== appApi.seekingFacts ||
-    seeking.profileFormValid !== appApi.profileFormValid ||
-    peers.shortPeerId !== appApi.shortPeerId
-  )
-    throw new Error('Desktop module startup bridge is inconsistent');
+  await smoke.checkModuleBindings();
 };
 const interClientLinkStep = (step) =>
   ['link-disconnect', 'link-wiped'].includes(step) ||
