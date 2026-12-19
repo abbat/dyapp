@@ -10,8 +10,95 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+APPLE_LOGS_SPEC = importlib.util.spec_from_file_location(
+    "apple_test_logs", ROOT / "tests/scripts/apple_test_logs.py"
+)
+assert APPLE_LOGS_SPEC is not None and APPLE_LOGS_SPEC.loader is not None
+apple_test_logs = importlib.util.module_from_spec(APPLE_LOGS_SPEC)
+APPLE_LOGS_SPEC.loader.exec_module(apple_test_logs)
+
+
+class AppleTestInventory(unittest.TestCase):
+    def test_termination_failure_collects_logs_without_recovery(self) -> None:
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=build) as temporary:
+            reports = Path(temporary)
+            log = reports / "tests.log"
+            log.write_text("Test Case '-[Test test]' failed.\n")
+            with patch.object(apple_test_logs, "keep_log") as collect:
+                apple_test_logs.keep_termination_failure_log(reports, "SIM")
+                collect.assert_not_called()
+                log.write_text(
+                    "<unknown>:0: error: -[Test test] : "
+                    "Failed to terminate com.dyapp.ios:5129: "
+                    "Failed to terminate com.dyapp.ios:0\n"
+                )
+                apple_test_logs.keep_termination_failure_log(reports, "SIM")
+                collect.assert_called_once()
+                self.assertEqual(
+                    collect.call_args.args[:3],
+                    (reports, "SIM", "termination-failure.log"),
+                )
+                self.assertFalse(apple_test_logs.only_launch_failures(log))
+
+    def test_inventory_retries_before_publishing_results(self) -> None:
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        slow = subprocess.TimeoutExpired("xcresulttool", 30)
+        with (
+            tempfile.TemporaryDirectory(dir=build) as temporary,
+            patch.object(
+                subprocess,
+                "check_output",
+                side_effect=[slow, '{"testNodes": []}'],
+            ) as export,
+            patch.object(
+                apple_test_logs, "export_failure_attachments"
+            ) as attachments,
+        ):
+            reports = Path(temporary)
+            bundle = reports / "ios.xcresult"
+            apple_test_logs.record_test_inventory(reports, bundle)
+            self.assertEqual(
+                (reports / "tests.json").read_text(), '{"testNodes": []}'
+            )
+        self.assertEqual(
+            [item.kwargs["timeout"] for item in export.call_args_list],
+            [30, 90],
+        )
+        self.assertEqual(
+            export.call_args_list[0].args, export.call_args_list[1].args
+        )
+        attachments.assert_called_once_with(reports, bundle)
+
+    def test_inventory_timeout_never_publishes_partial_results(self) -> None:
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        timeouts = [
+            subprocess.TimeoutExpired("xcresulttool", seconds, output=b"{")
+            for seconds in (30, 90)
+        ]
+        with (
+            tempfile.TemporaryDirectory(dir=build) as temporary,
+            patch.object(subprocess, "check_output", side_effect=timeouts),
+            patch.object(
+                apple_test_logs, "export_failure_attachments"
+            ) as attachments,
+        ):
+            reports = Path(temporary)
+            with self.assertRaises(subprocess.TimeoutExpired) as failure:
+                apple_test_logs.record_test_inventory(
+                    reports, reports / "ios.xcresult"
+                )
+            self.assertEqual(failure.exception.timeout, 90)
+            self.assertFalse((reports / "tests.json").exists())
+            attachments.assert_not_called()
 
 
 class FinalChecks(unittest.TestCase):
