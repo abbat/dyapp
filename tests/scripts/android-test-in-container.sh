@@ -55,9 +55,20 @@ build)
     lifecycle_dir=build/android/lifecycle
     mkdir -p "$lifecycle_dir"
     cp -f "$apk_dir/app-debug.apk" "$lifecycle_dir/app-base.apk"
+    base_code=$(timeout 60 apkanalyzer manifest version-code "$lifecycle_dir/app-base.apk")
+    if ! [[ "$base_code" =~ ^[1-9][0-9]*$ ]]; then
+        echo "Invalid Android lifecycle base APK versionCode: $base_code" >&2
+        exit 1
+    fi
+    upgrade_code=$((base_code + 1))
     (cd clients/android && ./gradlew --offline --no-daemon -Pdyapp.prebuiltRust \
-        -Pdyapp.debugAbis=x86_64 -Pdyapp.testUpgradeVersionCode=2 :app:assembleDebug)
+        -Pdyapp.debugAbis=x86_64 "-Pdyapp.testUpgradeVersionCode=$upgrade_code" :app:assembleDebug)
     cp -f "$apk_dir/app-debug.apk" "$lifecycle_dir/app-upgrade.apk"
+    actual_code=$(timeout 60 apkanalyzer manifest version-code "$lifecycle_dir/app-upgrade.apk")
+    if [[ "$actual_code" != "$upgrade_code" ]]; then
+        echo "Android lifecycle upgrade APK versionCode is $actual_code, expected $upgrade_code" >&2
+        exit 1
+    fi
     # Host dyappd for the emulator runner's loopback node.
     cargo build --locked -p dyapp-bootstrap --bin dyappd
     cargo build --locked -p dyapp-client --example android_photo_fixture --example android_search_pages
