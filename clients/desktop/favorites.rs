@@ -5,6 +5,7 @@ use dyapp_client::chat::PeerChange;
 use dyapp_identity::Identity;
 use std::path::Path;
 
+#[cfg(test)]
 fn list(dir: &Path, identity: &Identity) -> Result<Vec<String>, String> {
     chats::open(dir, identity)?
         .favorite_peers()
@@ -16,18 +17,24 @@ fn saved(dir: &Path, identity: &Identity, peer: &str) -> Result<bool, String> {
         .map_err(|error| error.to_string())
 }
 
-/// Saved Peer IDs of the active identity, without blocked peers or network requests.
+/// Reads a saved page from the active ID without sending any peer request.
 #[tauri::command]
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "Tauri extracts command state and request values by value"
-)]
-pub(crate) fn favorite_peers(
+pub(crate) async fn saved_profile_page(
     state: tauri::State<'_, IdentityState>,
-) -> Result<Vec<String>, String> {
+    query: String,
+    cursor: Option<chats::profile_view_list::Cursor>,
+) -> Result<chats::profile_view_list::Page, String> {
     let lease = state.lease()?;
-    let (identity, dir) = lease.active();
-    list(dir, identity)
+    let (identity, dir) = lease.active().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let _lease = lease;
+        chats::open(&dir, &identity)?
+            .saved_profile_page(&query, cursor.map(Into::into).as_ref())
+            .map(Into::into)
+            .map_err(|error| error.to_string())
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }
 
 /// Whether a peer is saved, including a blocked one so removal remains possible.
