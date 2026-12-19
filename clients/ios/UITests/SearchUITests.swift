@@ -143,12 +143,9 @@ final class SearchUITests: XCTestCase {
             openSearch(app)
             runSearch(app)
 
-            reveal(app.buttons["search-country"], in: app, above: true).tap()
-            let countrySearch = app.searchFields.firstMatch
-            XCTAssertTrue(countrySearch.waitForExistence(timeout: 10), app.debugDescription)
-            countrySearch.tap()
-            countrySearch.typeText("Germany")
-            app.buttons["country-DE"].tap()
+            guard selectGermany(in: app, from: app.buttons["search-country"], above: true) else {
+                return
+            }
             runSearch(app)
             XCTAssertTrue(statusText(app).hasSuffix(": 2"))
 

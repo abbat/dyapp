@@ -16,7 +16,7 @@ import XCTest
             app.launchArguments = base + ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
             app.launch()
             createIdentity(app)
-            connectLocalNode(app)
+            guard connectLocalNode(app) else { return }
             app.terminate()
             app.launchArguments =
                 base + [
@@ -44,23 +44,36 @@ import XCTest
             attachProfileState(
                 app, name: "profile-editor-\(language)", control: save, sizeSource: save)
 
-            let preview = reveal(app.buttons["profile-preview"], in: app, fullyVisible: true)
-            guard ready(preview) else { return }
-            preview.tap()
+            guard capturePreview(app, language: language) else { return }
+            publish(app)
+            captureSignedReadback(app, language: language, textSize: editorTextSize)
+            captureProfilePhotos(app, language: language)
+            captureWithdrawalRefusal(app, language: language)
+        }
+
+        private func capturePreview(_ app: XCUIApplication, language: String) -> Bool {
+            let preview = app.buttons["profile-preview"]
+            reveal(preview, in: app, above: true, fullyVisible: true, readOnly: true)
+            guard tapVisibleControl(preview, in: app) else { return false }
+            let title =
+                language == "ru"
+                ? "\u{41f}\u{440}\u{435}\u{434}\u{43f}\u{440}\u{43e}\u{441}\u{43c}\u{43e}\u{442}\u{440} \u{43f}\u{440}\u{43e}\u{444}\u{438}\u{43b}\u{44f}"
+                : "Profile preview"
+            let destination = app.navigationBars[title]
+            guard destination.waitForExistence(timeout: 15) else {
+                failControl(destination, in: app, "Profile preview did not open")
+                return false
+            }
             let disclosure = app.staticTexts["profile-preview-disclosure"]
             reveal(disclosure, in: app, fullyVisible: true, readOnly: true)
             attachProfileState(
                 app, name: "profile-preview-\(language)", control: disclosure,
                 sizeSource: disclosure)
             let back = app.navigationBars.buttons.firstMatch
-            guard ready(back) else { return }
+            guard ready(back) else { return false }
             back.tap()
             waitGone(disclosure, in: app)
-
-            publish(app)
-            captureSignedReadback(app, language: language, textSize: editorTextSize)
-            captureProfilePhotos(app, language: language)
-            captureWithdrawalRefusal(app, language: language)
+            return true
         }
 
         private func captureWithdrawalRefusal(_ app: XCUIApplication, language: String) {
