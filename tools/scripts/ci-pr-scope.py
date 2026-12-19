@@ -19,6 +19,9 @@ TOOL_SCOPES = {
     b"tools/scripts/desktop_contracts.py": "desktop",
     b"tools/scripts/build-macos-client.py": "macos",
     b"tests/scripts/check-windows-icon.py": "windows",
+    b"clients/desktop/ui/shell.css": "desktop",
+    b"tests/scripts/android-test-in-container.sh": "android",
+    b"tests/test_macos_bundle.py": "macos",
 }
 
 
@@ -72,11 +75,12 @@ def auxiliary_path_checks(path: bytes) -> frozenset[str]:
         return frozenset()
     if group == "guard":
         return frozenset(("python", "actions", "python-lint"))
-    if group == "desktop":
-        if path.endswith(b".py"):
-            return frozenset(("python", "python-lint"))
-        if path.endswith(b".js"):
-            return frozenset(("javascript-typescript",))
+    if group in {"desktop", "macos"} and path.endswith(b".py"):
+        return frozenset(("python", "python-lint"))
+    if group == "desktop" and path.endswith((b".js", b".css")):
+        return frozenset(("javascript-typescript",))
+    if path == b"tests/scripts/android-test-in-container.sh":
+        return frozenset(("kotlin",))
     if path.startswith(b"clients/ios/") and path.endswith(b".swift"):
         return frozenset(("swift",))
     if path.startswith(b"clients/android/app/src/") and path.endswith(
@@ -109,15 +113,25 @@ def changed_paths(base: str, head: str) -> list[bytes]:
     return changed.split(b"\0")[:-1]
 
 
-def pull_request_scope(base: str, head: str) -> str:
-    return scope(changed_paths(base, head))
+def verify_merge_candidate(base: str, head: str) -> None:
+    parents = subprocess.check_output(
+        ["git", "show", "-s", "--format=%P", "HEAD"], text=True
+    ).split()
+    if parents != [base, head]:
+        raise ValueError("CI checkout does not match the PR base and head")
+    candidate = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], text=True
+    ).strip()
+    print(f"PR merge candidate: base={base} head={head} merge={candidate}")
 
 
 def main() -> None:
     result = "full"
     selected = AUXILIARY_CHECKS
     if os.environ["GITHUB_EVENT_NAME"] == "pull_request":
-        paths = changed_paths(*sys.argv[1:])
+        base, head = sys.argv[1:]
+        verify_merge_candidate(base, head)
+        paths = changed_paths(base, head)
         result = scope(paths)
         selected = auxiliary_checks(paths)
     output_path = Path(os.environ["GITHUB_OUTPUT"])

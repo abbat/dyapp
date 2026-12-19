@@ -44,11 +44,17 @@ def selected_jobs(scope: str) -> set[str]:
 def validate(results: object, scope: str | None = None) -> None:
     if not isinstance(results, dict) or not results:
         raise ValueError("Missing or invalid CI job inventory")
+    states = {
+        name: value.get("result") if isinstance(value, dict) else value
+        for name, value in results.items()
+    }
+    if scope is not None and states.get("plan") != "success":
+        plan = states.get("plan", "missing")
+        raise ValueError(f"CI planner did not succeed: {plan}")
     selected = selected_jobs("full" if scope is None else scope)
     expected = REQUIRED | {"plan"} if scope is not None else REQUIRED
-    errors = [f"{name}: missing" for name in sorted(expected - results.keys())]
-    for name, value in sorted(results.items()):
-        state = value.get("result") if isinstance(value, dict) else value
+    errors = [f"{name}: missing" for name in sorted(expected - states.keys())]
+    for name, state in sorted(states.items()):
         wanted = "success" if name in selected or name == "plan" else "skipped"
         if name not in expected or state != wanted:
             errors.append(f"{name}: {state!r}, expected {wanted}")
