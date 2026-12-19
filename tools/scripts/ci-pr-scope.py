@@ -8,6 +8,15 @@ import sys
 from pathlib import Path
 
 
+PROTOTYPE_SCOPES = {
+    b"clients/desktop/prototype/index.html": "desktop",
+    b"clients/android/prototype/index.html": "android",
+    b"tests/scripts/check-layout.py": "shared-prototype",
+    b"tests/scripts/prototype-shots.py": "shared-prototype",
+    b"tests/test_layout.py": "shared-prototype",
+}
+
+
 TOOL_SCOPES = {
     b"tests/scripts/pr-guard.py": "guard",
     b"tests/test_pr_guard.py": "guard",
@@ -50,15 +59,17 @@ def path_scope(path: bytes) -> str:
         (b".kt", b".java")
     ):
         return "android"
-    return TOOL_SCOPES.get(path, "full")
+    return PROTOTYPE_SCOPES.get(path) or TOOL_SCOPES.get(path, "full")
 
 
 def scope(paths: list[bytes]) -> str:
     affected = {path_scope(path) for path in paths}
     if not affected or "full" in affected:
         return "full"
-    platforms = affected - {"docs", "guard", "desktop"}
-    if "desktop" in affected:
+    platforms = affected - {"docs", "guard", "desktop", "shared-prototype"}
+    if "shared-prototype" in affected:
+        platforms.add("android")
+    if affected & {"desktop", "shared-prototype"}:
         platforms.update(("linux", "macos", "windows"))
     if platforms == {"ios", "android"}:
         return "mobile"
@@ -83,6 +94,10 @@ AUXILIARY_CHECKS = frozenset(
 
 def auxiliary_path_checks(path: bytes) -> frozenset[str]:
     group = path_scope(path)
+    if group == "shared-prototype":
+        return frozenset(("python", "python-lint"))
+    if path in PROTOTYPE_SCOPES:
+        return frozenset(("javascript-typescript",))
     if group == "docs":
         return frozenset()
     if group == "guard":

@@ -277,7 +277,11 @@ CSS select JavaScript/TypeScript CodeQL. Shared Rust and unknown paths still sel
 The macOS bundle regression and builder select macOS and Python checks; the standalone
 Android container test driver selects the Android build and emulator lanes. These
 narrow rules apply to the named inputs, with mixed diffs taking the union.
-Shared or unclassified paths, empty diffs, and non-PR runs use full CI.
+The Desktop and Android prototype entry points select their respective native groups
+and JavaScript/TypeScript CodeQL. The shared prototype capture, layout checker and
+layout regression select both groups and the Python checks. Both prototype capture
+targets use the same Python scripts, so changes to them affect both platforms.
+Shared production inputs, unclassified paths, empty diffs, and non-PR runs use full CI.
 
 The PR planners verify that the checked-out synthetic merge has exactly the event's base and
 head as parents, and log all three SHAs. The Git diff still uses the merge base to identify the
