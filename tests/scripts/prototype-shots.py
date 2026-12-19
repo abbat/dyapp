@@ -326,6 +326,24 @@ CRITERIA = (
     if PLATFORM == "desktop"
     else ""
 )
+MOTION_CHECK = """
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  throw new Error('Reduced motion is inactive');
+if (smoke.prototypeInputAndMotion().length)
+  throw new Error('Static fixture failed the preferences audit');
+const animation = document.body.animate([{opacity: 1}, {opacity: 0.5}], {
+  duration: 1000, iterations: Infinity,
+});
+await animation.ready;
+const findings = smoke.prototypeInputAndMotion();
+animation.cancel();
+const expected = 'A5: animation runs in reduced motion';
+if (findings.length !== 1 || findings[0] !== expected)
+  throw new Error('Running animation did not trigger the preferences audit');
+if (smoke.prototypeInputAndMotion().length)
+  throw new Error('Stopped animation failed the preferences audit');
+return true;
+"""
 SELF_CHECK = (
     "smoke.criteria.selfCheck(); smoke.textClippingSelfCheck(); "
     "await smoke.accessibilitySelfCheck(); "
@@ -699,10 +717,50 @@ def terminated(_view: WebKit2.WebView, reason: object) -> None:
     Gtk.main_quit()
 
 
+def start_captures() -> bool:
+    view.connect("load-changed", loaded)
+    view.connect("load-failed", load_failed)
+    return advance()
+
+
+def calibrate_motion() -> bool:
+    settings = Gtk.Settings.get_default()
+    if settings is None:
+        failed.append("Reduced-motion calibration: GTK settings unavailable")
+        Gtk.main_quit()
+        return False
+    original = settings.get_property("gtk-enable-animations")
+    settings.set_property("gtk-enable-animations", False)
+
+    def done(webview: WebKit2.WebView, result: Gio.AsyncResult) -> None:
+        settings.set_property("gtk-enable-animations", original)
+        try:
+            webview.call_async_javascript_function_finish(result)
+        except GLib.Error as error:
+            failed.append(f"Reduced-motion calibration: {error.message}")
+            Gtk.main_quit()
+            return
+        print("prototype: reduced-motion calibration passed", file=sys.stderr)
+        start_captures()
+
+    def fixture_loaded(
+        webview: WebKit2.WebView, event: WebKit2.LoadEvent
+    ) -> None:
+        if event == WebKit2.LoadEvent.FINISHED:
+            webview.disconnect(handler)
+            progress.begin("reduced-motion fixture audit")
+            webview.call_async_javascript_function(
+                CRITERIA + MOTION_CHECK, -1, None, None, None, None, done
+            )
+
+    handler = view.connect("load-changed", fixture_loaded)
+    progress.begin("reduced-motion fixture load")
+    view.load_uri("data:text/html,%3Cbody%3EReduced-motion%20fixture")
+    return False
+
+
 view.connect("web-process-terminated", terminated)
-view.connect("load-changed", loaded)
-view.connect("load-failed", load_failed)
-GLib.idle_add(advance)
+GLib.idle_add(calibrate_motion if CRITERIA else start_captures)
 Gtk.main()
 progress.close()
 server.shutdown()
