@@ -266,7 +266,12 @@ For iOS Swift, Android app Kotlin or Java, and the exact platform scripts listed
 `tools/scripts/ci-pr-scope.py`, CI runs the affected native job groups. Changes under
 `clients/desktop/ui-tests/` and the listed shared desktop smoke runner files select Linux,
 macOS and Windows. Mixed platform diffs run the union. These PRs also run core checks, which cover Markdown and guard regressions.
-Desktop shell CSS uses the three Desktop lanes and the JavaScript analysis group.
+Paths in the Linux, macOS and Windows client crates select their own native lane.
+Shared Desktop entry, locale and IPC paths, their smoke coverage and the untrusted-input
+inventory select the three Desktop lanes. A Linux-only context menu implementation selects
+Linux when its diff has no shared Desktop inputs. Desktop Rust selects Rust analysis and
+CodeQL, native crate manifests and locks also select audit/SBOM, and Desktop JavaScript and
+CSS select JavaScript/TypeScript CodeQL. Shared Rust and unknown paths still select full CI.
 The macOS bundle regression and builder select macOS and Python checks; the standalone
 Android container test driver selects the Android build and emulator lanes. These
 narrow rules apply to the named inputs, with mixed diffs taking the union.
