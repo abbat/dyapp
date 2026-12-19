@@ -4,6 +4,22 @@ use std::sync::Arc;
 use std::time::Instant;
 use tokio::sync::oneshot;
 
+#[cfg(unix)]
+#[path = "limits/sigterm.rs"]
+mod sigterm;
+
+pub(super) async fn while_node_runs<T>(
+    running: &mut tokio::task::JoinHandle<()>,
+    phase: &str,
+    operation: impl std::future::Future<Output = T>,
+) -> T {
+    tokio::select! {
+        result = running => panic!("opened node exited during {phase}: {result:?}"),
+        result = tokio::time::timeout(Duration::from_secs(10), operation) =>
+            result.unwrap_or_else(|_| panic!("opened node did not complete {phase}")),
+    }
+}
+
 #[tokio::test]
 async fn challenge_is_bound_to_its_connection() {
     let addr = start(100).await;

@@ -779,6 +779,10 @@ Neither setup is installed or tested by this project; the exposition itself is c
 
 ## Operations
 
+A normal Unix service stop sends `SIGTERM`. `dyappd` finishes active storage work and
+saves request budgets before releasing its data directory. Wait for the process to exit
+before reopening or copying that directory.
+
 ### Config changes
 
 Edit `/etc/dyappd/dyappd.toml` (or a drop-in's `Environment=`) and `sudo systemctl restart dyappd`. A

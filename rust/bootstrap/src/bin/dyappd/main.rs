@@ -60,15 +60,20 @@ fn usage() -> (&'static str, &'static str) {
 }
 
 fn main() -> anyhow::Result<()> {
-    tokio::runtime::Builder::new_multi_thread()
+    let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
-        .build()?
-        .block_on(run())
+        .build()?;
+    let stopped = runtime.block_on(run())?;
+    // The node retains the storage lock while shutdown cancels async tasks and waits
+    // for started blocking requests. Its service then saves the final quota state.
+    drop(runtime);
+    drop(stopped);
+    Ok(())
 }
 
-async fn run() -> anyhow::Result<()> {
+async fn run() -> anyhow::Result<Option<node::Opened>> {
     let Some(arguments) = parse_args()? else {
-        return Ok(());
+        return Ok(None);
     };
     let Arguments {
         file,
@@ -82,20 +87,31 @@ async fn run() -> anyhow::Result<()> {
         tracing::warn!("unknown config key ignored: {key}");
     }
     let command: Vec<&str> = command.iter().map(String::as_str).collect();
-    execute(config, file, &command).await
+    Box::pin(execute(config, file, &command)).await
 }
 
 async fn execute(
     mut config: NodeConfig,
     file: Option<PathBuf>,
     command: &[&str],
-) -> anyhow::Result<()> {
+) -> anyhow::Result<Option<node::Opened>> {
     if run_subcommand(&mut config, command).await? {
-        return Ok(());
+        return Ok(None);
     }
     tracing::info!(file = ?file, "config");
-    node::open(config).await?.run().await;
-    Ok(())
+
+    #[cfg(unix)]
+    let mut terminate = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?;
+    #[cfg(unix)]
+    let stop = async {
+        let _ = terminate.recv().await;
+    };
+    #[cfg(not(unix))]
+    let stop = std::future::pending();
+
+    let mut node = node::open(config).await?;
+    node.run_until(stop).await;
+    Ok(Some(node))
 }
 
 fn init_tracing(command: &[String]) {
