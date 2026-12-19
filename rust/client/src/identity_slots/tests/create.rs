@@ -91,6 +91,37 @@ fn selection_reopens_the_named_identity_and_rejects_missing_or_incomplete_slots(
     assert_eq!(active(&root, Layout::Desktop), Active::Selected(first.id));
 }
 
+#[cfg(feature = "ui-smoke")]
+#[test]
+fn unconfirmed_sync_after_selection_still_commits_the_requested_identity() {
+    let directory = dyapp_test_support::test_dir().unwrap();
+    let registry = Registry::new(directory.to_path_buf(), Layout::Desktop);
+    let keys = Writer::default();
+    let (first, original, _) = registry.create(Storage::File, &keys).unwrap();
+    let (second, _, _) = registry.create(Storage::File, &keys).unwrap();
+    assert_eq!(
+        active(&directory, Layout::Desktop),
+        Active::Selected(second.id)
+    );
+
+    let (selected, identity, durability) = registry
+        .select_without_confirmed_sync(&first.id, &keys)
+        .unwrap();
+    assert_eq!(selected.id, first.id);
+    assert_eq!(identity.peer_id(), original.peer_id());
+    assert!(matches!(
+        durability,
+        SelectionDurability::Unconfirmed { .. }
+    ));
+
+    let reopened = Registry::new(directory.to_path_buf(), Layout::Desktop);
+    let Resolution::Ready(slot, identity) = reopened.resolve(&keys).unwrap() else {
+        panic!("committed identity must reopen");
+    };
+    assert_eq!(slot.id, first.id);
+    assert_eq!(identity.peer_id(), original.peer_id());
+}
+
 #[test]
 fn denial_or_reopen_mismatch_preserves_the_previous_selection_and_pending_state() {
     for keys in [
