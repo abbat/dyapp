@@ -27,6 +27,29 @@ if typing.TYPE_CHECKING:
 
 
 class AppleTestInventory(unittest.TestCase):
+    def test_termination_failure_collects_logs_without_recovery(self) -> None:
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=build) as temporary:
+            reports = Path(temporary)
+            log = reports / "tests.log"
+            log.write_text("Test Case '-[Test test]' failed.\n")
+            with patch.object(apple_test_logs, "keep_log") as collect:
+                apple_test_logs.keep_termination_failure_log(reports, "SIM")
+                collect.assert_not_called()
+                log.write_text(
+                    "<unknown>:0: error: -[Test test] : "
+                    "Failed to terminate com.dyapp.ios:5129: "
+                    "Failed to terminate com.dyapp.ios:0\n"
+                )
+                apple_test_logs.keep_termination_failure_log(reports, "SIM")
+                collect.assert_called_once()
+                self.assertEqual(
+                    collect.call_args.args[:3],
+                    (reports, "SIM", "termination-failure.log"),
+                )
+                self.assertFalse(apple_test_logs.only_launch_failures(log))
+
     def test_inventory_retries_before_publishing_results(self) -> None:
         build = ROOT / "build"
         build.mkdir(exist_ok=True)
