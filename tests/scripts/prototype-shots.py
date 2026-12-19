@@ -25,6 +25,7 @@ import threading
 
 from prototype_progress import Progress
 from prototype_screens import ANDROID, DESKTOP
+from prototype_webkit_exit import WebProcessExits
 
 from typing import TYPE_CHECKING, cast
 
@@ -490,6 +491,7 @@ print("prototype: constructing GTK window", file=sys.stderr, flush=True)
 window = Gtk.Window()
 print("prototype: constructing WebKit view", file=sys.stderr, flush=True)
 view = WebKit2.WebView()
+web_process_exits = WebProcessExits()
 window.add(view)
 window.show_all()
 
@@ -719,6 +721,8 @@ def keyboard_done(errors: list[str]) -> None:
 def loaded(_view: WebKit2.WebView, event: WebKit2.LoadEvent) -> None:
     # WebKit emits FINISHED even after load-failed has aborted the run.
     if event == WebKit2.LoadEvent.FINISHED and not load_aborted:
+        if CRITERIA:
+            web_process_exits.discover()
         phase("layout")
         window.present()
         view.grab_focus()
@@ -748,12 +752,15 @@ def load_failed(
 
 def terminated(_view: WebKit2.WebView, reason: object) -> None:
     progress.close()
+    web_process_exits.collect()
     report_webkit_resources("web-process-terminated")
     failed.append(f"{shot_name()}: web process terminated: {reason}")
     Gtk.main_quit()
 
 
 def start_captures() -> bool:
+    if CRITERIA:
+        web_process_exits.discover()
     view.connect("load-changed", loaded)
     view.connect("load-failed", load_failed)
     return advance()

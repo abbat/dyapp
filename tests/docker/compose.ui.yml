@@ -177,6 +177,7 @@ services:
       - ../../tests/scripts/prototype-shots.py:/app/prototype-shots.py:ro
       - ../../tests/scripts/prototype_progress.py:/app/prototype_progress.py:ro
       - ../../tests/scripts/prototype_screens.py:/app/prototype_screens.py:ro
+      - ../../tests/scripts/prototype_webkit_exit.py:/app/prototype_webkit_exit.py:ro
       - ../../tests/scripts/prototype_keyboard.py:/app/prototype_keyboard.py:ro
       - ../../tests/scripts/prototype_keyboard_fixtures.py:/app/prototype_keyboard_fixtures.py:ro
       - ../../tests/scripts/focus_pixels.py:/app/focus_pixels.py:ro
@@ -204,6 +205,7 @@ services:
       - ../../tests/scripts/prototype-shots.py:/app/prototype-shots.py:ro
       - ../../tests/scripts/prototype_progress.py:/app/prototype_progress.py:ro
       - ../../tests/scripts/prototype_screens.py:/app/prototype_screens.py:ro
+      - ../../tests/scripts/prototype_webkit_exit.py:/app/prototype_webkit_exit.py:ro
     command: [bash, /app/prototype-run.sh, android]
 
 networks:
