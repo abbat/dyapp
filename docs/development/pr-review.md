@@ -76,7 +76,10 @@ scripts in the same infrastructure PR. The Android pagination runner can include
 shared test-only network helper, and its loopback provider by exact path. The iOS search runner
 can include `SearchUITests.swift`, `LocalCollectionUITests.swift`, `Reveal.swift` and
 `RevealViewport.swift` by exact path. The iOS country picker can include its native regressions
-in `LocalCollectionUITests.swift` and `SearchUITests.swift` when `PlacePicker.swift` changes. Native runner setup, keyring readiness and Android hardening
+in `LocalCollectionUITests.swift` and `SearchUITests.swift` when `PlacePicker.swift` changes. Desktop
+saved-profile pagination can include its regression in `ui-tests/chats.js` and
+`tests/scripts/desktop-smoke.py` when both `saved-profiles.js` and `names-actions-smoke.js` change. Native runner setup, keyring
+readiness and Android hardening
 can include `tests/test_ci_setup.py`, `tests/test_desktop_keyring_readiness.py` and
 `tests/test_android_hardening.py` respectively. The Desktop cache
 runner can include `clients/desktop/ui-tests/chats.js` and `clients/desktop/ui-tests/media-cache.js`.
