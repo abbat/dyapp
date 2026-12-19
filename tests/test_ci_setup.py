@@ -1,5 +1,7 @@
-"""Build-only CI setup must not fetch unrelated quality or UI tools."""
+"""Verify CI tool setup, workflow routing and build evidence."""
 
+import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -90,6 +92,55 @@ class CiSetupTest(unittest.TestCase):
             self.assertEqual(
                 (reports / "phases.txt").read_text(),
                 "worker catchUpScheduled\n",
+            )
+
+    def test_android_link_maps_are_limited_to_android_ffi(self) -> None:
+        maps = "/reports/jni-diagnostics"
+        wrapper = ROOT / "tools/scripts/android-linker-map.sh"
+        for crate, target, instrumented in (
+            ("dyapp_ffi", "aarch64-linux-android", True),
+            ("dyapp_ffi", "x86_64-linux-android", True),
+            ("dyapp_ffi", "x86_64-unknown-linux-gnu", False),
+            ("dependency", "aarch64-linux-android", False),
+        ):
+            with self.subTest(crate=crate, target=target):
+                arguments = ["--crate-name", crate, "--target", target]
+                output = subprocess.check_output(
+                    [str(wrapper), "/bin/echo", *arguments],
+                    env={"DYAPP_ANDROID_LINK_MAPS": maps},
+                    text=True,
+                )
+                expected = " ".join(arguments)
+                if instrumented:
+                    expected += f" -C link-arg=-Wl,-Map,{maps}/{target}.map"
+                self.assertEqual(output.strip(), expected)
+
+    def test_android_link_evidence_records_staged_jni(self) -> None:
+        script = ROOT / "tests/scripts/android_reproducible_container.py"
+        spec = importlib.util.spec_from_file_location("android_pair", script)
+        assert spec is not None and spec.loader is not None
+        producer = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(producer)
+        with tempfile.TemporaryDirectory(dir=ROOT / "build") as temporary:
+            root = Path(temporary)
+            reports = root / "reports"
+            maps = reports / "jni-diagnostics"
+            maps.mkdir(parents=True)
+            jni = root / "build/android/app/rust/release/jniLibs"
+            for abi, target in (
+                ("arm64-v8a", "aarch64-linux-android"),
+                ("x86_64", "x86_64-linux-android"),
+            ):
+                (maps / f"{target}.map").write_text(".gcc_except_table")
+                (jni / abi).mkdir(parents=True)
+                (jni / abi / "libdyapp_ffi.so").write_bytes(b"abc")
+            producer.retain_jni_evidence(root, reports)
+            evidence = json.loads(
+                (maps / "jni-before-packaging.json").read_text()
+            )
+            checksum = hashlib.sha256(b"abc").hexdigest()
+            self.assertEqual(
+                evidence, {"arm64-v8a": checksum, "x86_64": checksum}
             )
 
     def test_pull_request_jobs_follow_draft_transitions(self) -> None:
