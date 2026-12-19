@@ -33,6 +33,13 @@ if name == "sudo" and sys.argv[1] != "apt-get":
 """
 
 
+DRAFT_UPDATE_GROUP_SUFFIX = (
+    "${{ github.event_name == 'pull_request' && "
+    "github.event.pull_request.draft && "
+    "github.event.action != 'converted_to_draft' && '-draft' || '' }}"
+)
+
+
 class CiSetupTest(unittest.TestCase):
     def test_pull_request_jobs_follow_draft_transitions(self) -> None:
         roots = {
@@ -76,7 +83,9 @@ class CiSetupTest(unittest.TestCase):
                         self.assertEqual(
                             job["if"], "github.event_name == 'schedule'"
                         )
-                self.assertIn("github.ref", raw["concurrency"]["group"])
+                group = raw["concurrency"]["group"]
+                self.assertIn("github.ref", group)
+                self.assertTrue(group.endswith(DRAFT_UPDATE_GROUP_SUFFIX))
                 self.assertIn(
                     raw["concurrency"]["cancel-in-progress"],
                     (True, "${{ github.event_name == 'pull_request' }}"),

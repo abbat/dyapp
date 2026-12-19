@@ -16,7 +16,8 @@ on:
 
 # The event keeps a push from cancelling the weekly run, which nightly-health reports on.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  # Draft updates must not cancel an eligible Ready run. An explicit draft conversion still can.
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}${{ github.event_name == 'pull_request' && github.event.pull_request.draft && github.event.action != 'converted_to_draft' && '-draft' || '' }}
   cancel-in-progress: true
 
 permissions: {}
