@@ -3,6 +3,7 @@ import { identityCurrent, identityState } from './identity-state.js';
 import { invoke } from './ipc.js';
 import { strings } from './locale.js';
 import { loadPeerNames, controller as peerNamesController } from './peer-names.js';
+import { receivedViewState as collectionState } from './received-view-state.js';
 import { withPlaces, searchMain, openFound } from './search.js';
 export const controller = {};
 /** @type {Promise<void> | undefined} */
@@ -17,6 +18,14 @@ const savedPanel = domById('saved-profiles', HTMLDetailsElement);
 const savedRows = domById('saved-profile-rows', HTMLUListElement);
 const savedStatus = domById('saved-profile-status', HTMLParagraphElement);
 const savedRefresh = domById('saved-profile-refresh', HTMLButtonElement);
+const query = domById('saved-profile-query', HTMLInputElement);
+const previous = domById('saved-profile-previous', HTMLButtonElement);
+const next = domById('saved-profile-next', HTMLButtonElement);
+const pageLabel = domById('saved-profile-page', HTMLParagraphElement);
+/** @type {ReturnType<typeof collectionState> | undefined} */
+let model;
+/** @type {import('./ipc.js').ReceivedViewPage | null} */
+let rendered = null;
 /**
  * @typedef {{ run: number, generation: number, call: import('./ipc.js').Invoke }} SavedContext
  * @typedef {{ peerId: string, context: SavedContext, row: HTMLLIElement }} SavedRow
@@ -63,7 +72,7 @@ const savedRowAction = ({ peerId, context, row, open, remove }) => {
   let busy = false;
   /** @param {boolean} opening */
   const run = async (opening) => {
-    if (busy || !savedCurrent(context) || !row.isConnected) return;
+    if (busy || model?.state.busy || !savedCurrent(context) || !row.isConnected) return;
     const selection = opening ? ++savedSelection : savedSelection;
     busy = true;
     open.disabled = true;
@@ -114,44 +123,105 @@ const savedRow = (peerId, context) => {
   row.append(open, remove);
   return row;
 };
-controller.showSaved = async (call = savedCall) => {
-  savedCall = call;
-  const context = { run: ++savedRun, generation: identityState.generation, call };
-  savedRows.replaceChildren();
-  savedRefresh.disabled = true;
-  savedMessage('listLoading');
-  try {
-    const peers = await call('favorite_peers');
-    if (!savedCurrent(context)) return;
-    await loadPeerNames(peers, call);
-    if (!savedCurrent(context)) return;
-    savedRows.replaceChildren(...peers.map((peer) => savedRow(peer, context)));
-    savedMessage(peers.length ? '' : 'empty');
-  } catch {
-    if (savedCurrent(context)) savedMessage('listFailed');
-  } finally {
-    if (savedCurrent(context)) savedRefresh.disabled = false;
+/**
+ * @param {import('./ipc.js').ReceivedViewPage | null} page
+ * @param {number} generation
+ * @param {import('./ipc.js').Invoke} call
+ */
+const replacePageRows = (page, generation, call) => {
+  rendered = page;
+  const context = { run: ++savedRun, generation, call };
+  const restoreFocus = savedRows.contains(document.activeElement);
+  savedRows.replaceChildren(
+    ...(page?.entries.map(({ target }) => savedRow(target, context)) ?? []),
+  );
+  if (restoreFocus) query.focus();
+};
+
+/** @param {number} generation @param {import('./ipc.js').Invoke} call */
+const renderPage = (generation, call) => {
+  if (!model) return;
+  const { page, busy, failed } = model.state;
+  if (page !== rendered) replacePageRows(page, generation, call);
+  for (const button of savedRows.querySelectorAll('button')) {
+    if (busy) button.setAttribute('aria-disabled', 'true');
+    else button.removeAttribute('aria-disabled');
   }
+  previous.disabled = busy || page?.previous == null;
+  next.disabled = busy || page?.next == null;
+  savedRefresh.disabled = busy;
+  if (failed) savedMessage('listFailed');
+  else if (busy) savedMessage('listLoading');
+  else savedMessage(page?.matched ? '' : 'empty');
+  pageLabel.textContent = page
+    ? strings['settings.collection.page']
+        .replace('{page}', String(page.number))
+        .replace('{pages}', String(page.pages))
+        .replace('{count}', String(page.matched))
+    : '';
+};
+
+controller.showSaved = async (call = savedCall) => {
+  if (call !== savedCall || !model) {
+    model?.cancel();
+    savedCall = call;
+    const generation = identityState.generation;
+    model = collectionState(
+      async (query, cursor) => {
+        const page = await call('saved_profile_page', { query, cursor });
+        if (identityCurrent(generation) && savedPanel.open)
+          await loadPeerNames(
+            page.entries.map(({ target }) => target),
+            call,
+          );
+        return page;
+      },
+      () => identityCurrent(generation) && savedPanel.open,
+      () => renderPage(generation, call),
+    );
+  }
+  ++savedSelection;
+  await model.load(query.value, model.state.cursor);
 };
 controller.refreshSaved = () => {
   if (savedPanel.open && !searchMain.hidden && !domById('search-area', HTMLElement).hidden) {
     controller.savedShown = controller.showSaved();
   }
 };
-const closeSaved = () => {
+const resetSaved = () => {
   ++savedRun;
-  savedPanel.open = false;
+  const previousModel = model;
+  model = undefined;
+  previousModel?.cancel();
+  rendered = null;
+  query.value = '';
   savedRows.replaceChildren();
+  pageLabel.textContent = '';
   savedMessage('');
+  previous.disabled = true;
+  next.disabled = true;
   savedRefresh.disabled = false;
 };
+const closeSaved = () => {
+  savedPanel.open = false;
+  resetSaved();
+};
+query.addEventListener('input', () => {
+  ++savedSelection;
+  controller.savedShown = model ? model.load(query.value, null) : controller.showSaved();
+});
+previous.addEventListener('click', () => {
+  ++savedSelection;
+  controller.savedShown = model?.load(query.value, model.state.page?.previous ?? null);
+});
+next.addEventListener('click', () => {
+  ++savedSelection;
+  controller.savedShown = model?.load(query.value, model.state.page?.next ?? null);
+});
 savedPanel.addEventListener('toggle', () => {
   if (savedPanel.open) {
     if (!savedRefresh.disabled) controller.savedShown = controller.showSaved();
-  } else {
-    ++savedRun;
-    savedRefresh.disabled = false;
-  }
+  } else resetSaved();
 });
 savedRefresh.addEventListener('click', () => {
   controller.savedShown = controller.showSaved();
