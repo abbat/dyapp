@@ -898,6 +898,8 @@ const GENERATED_COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = ta
     #[cfg(feature = "ui-smoke")]
     ui_smoke::window::ui_test_window,
     #[cfg(feature = "ui-smoke")]
+    ui_smoke::window::ui_test_transition,
+    #[cfg(feature = "ui-smoke")]
     ui_smoke::window::ui_test_hide,
     #[cfg(all(feature = "ui-smoke", target_os = "linux"))]
     ui_smoke::window::ui_test_tray_status,
