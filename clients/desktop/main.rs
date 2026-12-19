@@ -18,6 +18,7 @@ mod file_store;
 #[path = "identity_gate.rs"]
 mod identity_gate;
 mod identity_runtime;
+mod lifecycle;
 mod stickers;
 #[cfg(feature = "ui-smoke")]
 #[path = "ui-tests/mod.rs"]
@@ -974,27 +975,7 @@ fn main() {
     builder
         .build(tauri::generate_context!())
         .expect("launch DYApp")
-        .run(|app, event| run_event(app, &event));
-}
-
-fn run_event(app: &tauri::AppHandle, event: &tauri::RunEvent) {
-    #[cfg(target_os = "macos")]
-    if let tauri::RunEvent::Reopen { .. } = event {
-        #[cfg(feature = "ui-smoke")]
-        let _ = ui_smoke::window::marker(app, "dock-reopened");
-        tray::show(app);
-    }
-    if let tauri::RunEvent::Resumed = event {
-        tauri::async_runtime::spawn(async {
-            let _ = dyapp_client::contact_verification::resume_all().await;
-        });
-    }
-    if let tauri::RunEvent::Exit = event {
-        node_usage_commands::shutdown(app);
-        if let Ok(config) = config_dir(app) {
-            window::save(&app.state::<window::WindowState>(), &config);
-        }
-    }
+        .run(|app, event| lifecycle::run_event(app, &event));
 }
 
 #[cfg(test)]
