@@ -1,7 +1,7 @@
 // Counterexamples for axe's opaque-modal background isolation.
 (() => {
   const fixture = () => {
-    // Keep actual page content from masking the controlled normal-flow underlay.
+    // Keep actual page content from masking the controlled viewport underlay.
     const restore = calibrationBackground();
     const modal = document.createElement('dialog');
     modal.className = 'modal';
@@ -14,8 +14,7 @@
     modal.showModal();
     modal.querySelector('button').focus();
     const label = modal.querySelector('span');
-    const at = label.getBoundingClientRect();
-    underlay.style.cssText = `height:${at.top + at.height / 2}px;background:var(--accent)`;
+    underlay.style.cssText = 'position:fixed;inset:0;background:var(--accent)';
     return { modal, underlay, label, restore };
   };
   const contrastFinding = (findings) =>
@@ -72,15 +71,22 @@
     const { modal, underlay, label, restore } = fixture();
     try {
       await paintReady();
-      const raw = await window.axe.run(document, smoke.accessibilityOptions());
-      const reproduced = raw.incomplete.some(
-        (finding) =>
-          finding.id === 'color-contrast' &&
-          finding.nodes.some((node) => node.target.includes('#criteria-modal-label')),
-      );
-      if (!reproduced) throw new Error('modal underlay counterexample did not reproduce');
-      if (contrastFinding(await smoke.accessibility()))
-        throw new Error('opaque modal still depends on covered page paint');
+      if (getComputedStyle(underlay).visibility !== 'visible')
+        throw new Error('modal fixture underlay was already hidden');
+      const run = window.axe.run;
+      window.axe.run = (...args) => {
+        if (getComputedStyle(underlay).visibility !== 'hidden')
+          throw new Error('opaque modal audit did not isolate the covered page');
+        return run.apply(window.axe, args);
+      };
+      try {
+        if (contrastFinding(await smoke.accessibility()))
+          throw new Error('opaque modal still depends on covered page paint');
+      } finally {
+        window.axe.run = run;
+      }
+      if (getComputedStyle(underlay).visibility !== 'visible')
+        throw new Error('opaque modal audit left the covered page hidden');
       await checkForeground(modal, label);
       await checkRestoration();
     } finally {

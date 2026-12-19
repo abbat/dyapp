@@ -142,7 +142,9 @@ Scrollable contrast rechecks center a text block when it fits the current nested
 including measured container padding. Oversized text keeps start alignment. This avoids testing
 ordinary text against rounded scroll edges while retaining same-node axe pass/fail requirements,
 real foreground-overlap negative controls and scroll/focus restoration. Scrollable calibration uses
-the actual modal class for both ordinary and oversized text.
+the actual modal class for both ordinary and oversized text. The modal calibration checks the
+background's hidden state during the axe call and its restoration afterward. It also checks that
+axe still reports unreadable modal text and foreground overlap.
 
 Focused `link-review:`, `publication:` and `received-views:` captures use ordinary initialized
 scenario dispatch. Only `link-send:`, `link-wait:`, `link-disconnect` and `link-wiped` enter the
@@ -3276,8 +3278,8 @@ The iOS identity removal tests check the local chat-data and backup warnings in 
 | Persist language and appearance choices | `AppearanceTests.aPickedLanguageReturnsToSettingsAndSurvivesARelaunch` | `LaunchTests.testAppearancePersistsAcrossRelaunchInEnglish` | `settings-english` |
 | Validate and recover a saved network draft | `NetworkDraftTests.savedDraftSurvivesRestartAndFailedRowsBlockContinue` | `LaunchTests.testNetworkDraftSurvivesRelaunch` | `network-restart` |
 | Edit and validate profile fields across restart | `ProfilePublishTests.aHeightIsShownClearedAndARefusedOneSaysWhy` | `ProfileUITests.testTypedFieldsRefuseBadHeightAndSurviveRestart` | `profile-restart` |
-| Edit canonical profile interests without unrelated data loss | `NativeProfileInterestDraftTests.unrelatedSavePreservesTagsAndExplicitEmptyClearsAfterReopening` | `ProfileUITests.testInterestEditingSurvivesUnrelatedSaveAndRestart` | Missing |
-| Add, reorder and remove profile photos | `ProfilePhotosTests.sixPhotosDisableAddAndTheEditorMovesAndRemovesThem` | `ProfileUITests.testPhotosAddMoveRemoveSurviveRestart` | Missing |
+| Edit canonical profile interests without unrelated data loss | `NativeProfileInterestDraftTests.unrelatedSavePreservesTagsAndExplicitEmptyClearsAfterReopening` | `ProfileUITests.testInterestEditingSurvivesUnrelatedSaveAndRestart` | `profile-save`; `profile-restart` |
+| Add, reorder and remove profile photos | `ProfilePhotosTests.sixPhotosDisableAddAndTheEditorMovesAndRemovesThem` | `ProfileUITests.testPhotosAddMoveRemoveSurviveRestart` | `profile-save`; `profile-backup-restore`; `profile-restart` |
 | Select a suggested profile place | `ProfileDraftTests.placePickerSavesOnlyASuggestedPlace` | `ProfileUITests.testPlacePickerSavesOnlyASuggestedPlace` | `profile-save` |
 | Publish a profile and receive signed readback | `ProfilePublishTests.publishThroughTheLocalNodeShowsTheSignedReadback` | `ProfileUITests.testProfileDraftRestartFailedPublishAndSignedReadback` | `profile-publish-retry` |
 | Resume an interrupted confirmed publication | `ProfilePublicationRestartTests.savedPublicationSurvivesProcessRestart` | `ProfileUITests.testTerminationDuringProofResumesTheConfirmedPublication` | `profile-recover` |

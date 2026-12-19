@@ -151,21 +151,38 @@ const checkEmptyProfilePreview = async () => {
   await openPublishForTest();
   await closePublishDialog();
 };
+const saveProfileAndWait = async () => {
+  const { controller } = appBindings;
+  const previous = controller.profileSaveDone;
+  byId('profile-save').click();
+  const saved = controller.profileSaveDone;
+  if (!saved || saved === previous) throw new Error('profile save was not submitted');
+  await smoke.waitForSignal('profile save completion', saved);
+  const status = byId('profile-status');
+  if (status.dataset.statusKey !== 'profile.saved')
+    throw new Error(
+      `profile save completed with ${status.dataset.statusKey}: ${status.textContent}`,
+    );
+};
 const waitForProfileStatus = (key, detail = '', ms = 10000) =>
   new Promise((resolve, reject) => {
     const status = document.getElementById('profile-status');
     const expected = `${appApi.strings[key]}${detail ? ` ${detail}` : ''}`;
     const observer = new MutationObserver(() => {
-      if (status.textContent === expected) {
+      if (status.dataset.statusKey === key && status.textContent === expected) {
         observer.disconnect();
         clearTimeout(timeout);
         resolve();
       }
     });
-    observer.observe(status, { childList: true });
+    observer.observe(status, {
+      attributes: true,
+      attributeFilter: ['data-status-key'],
+      childList: true,
+    });
     const timeout = setTimeout(() => {
       observer.disconnect();
-      reject(new Error(`profile status: ${status.textContent}`));
+      reject(new Error(`expected new profile status ${key}: ${status.textContent}`));
     }, ms);
   });
 // Picks Germany and the first suggestion for "Berl", the largest match: Berlin.
@@ -186,6 +203,30 @@ const pickPlace = async (form = 'profile') => {
   if (!place.checkValidity()) throw new Error('picked place rejected');
 };
 const PROFILE_NAME = 'Sidebar profile';
+const CANONICAL_INTERESTS = ['музыка', 'jazz, blues'];
+const editProfileInterests = async (value) => {
+  const input = byId('profile-interests');
+  input.value = value;
+  input.dispatchEvent(new Event('input'));
+  await smoke.waitForSignal('native interest input assessment', appBindings.profileInputReady());
+};
+const requireProfileInterests = async (expected) => {
+  const { draft } = await smoke.waitForSignal(
+    'native interest readback',
+    appBindings.invoke('load_profile'),
+  );
+  if (
+    JSON.stringify(draft.interests) !== JSON.stringify(expected) ||
+    byId('profile-interests').value !== expected.join('\n')
+  ) {
+    throw new Error(`Profile interests did not retain ${JSON.stringify(expected)}`);
+  }
+};
+const clearProfileInterests = async () => {
+  await editProfileInterests('');
+  await saveProfileAndWait();
+  await requireProfileInterests([]);
+};
 const saveProfileForRestart = async () => {
   byId('profile-name').value = PROFILE_NAME;
   document.getElementById('profile-gender').value = '1';
@@ -212,12 +253,12 @@ const saveProfileForRestart = async () => {
     throw new Error('unsaved profile fields changed after section navigation');
   }
   await pickPlace();
-  const saved = waitForProfileStatus('profile.saved');
-  document.getElementById('profile-save').click();
-  await saved;
+  await editProfileInterests('  Музыка  \nJazz, blues\n\n');
+  await saveProfileAndWait();
   if (byId('sidebar-profile-name').textContent !== PROFILE_NAME) {
     throw new Error('Sidebar did not show the saved profile name');
   }
+  await requireProfileInterests(CANONICAL_INTERESTS);
 };
 const ABOUT = 'First line\n<b>not bold</b>';
 const fillSeeking = () => {
@@ -269,9 +310,7 @@ const preparePublishDraft = (saved) => {
 };
 const saveEmployerFixture = async () => {
   preparePublishDraft(false);
-  const saved = waitForProfileStatus('profile.saved');
-  byId('profile-save').click();
-  await saved;
+  await saveProfileAndWait();
 };
 const publishProfileOnLoopback = async (saved = false, fails = false, photos = 0) => {
   preparePublishDraft(saved);
@@ -379,11 +418,10 @@ const checkSeekingForm = async () => {
   to.value = '60';
   to.dispatchEvent(new Event('input', { bubbles: true }));
   await appBindings.profileInputReady();
-  const saved = waitForProfileStatus('profile.saved');
-  byId('profile-save').click();
-  await saved;
+  await saveProfileAndWait();
 };
-const checkSavedProfile = async () => {
+const checkSavedProfile = async (photos) => {
+  await requireProfileInterests(CANONICAL_INTERESTS);
   if (
     byId('sidebar-profile-name').textContent !== PROFILE_NAME ||
     byId('profile-gender').value !== '1' ||
@@ -422,11 +460,12 @@ const checkSavedProfile = async () => {
   country.dispatchEvent(new Event('input', { bubbles: true }));
   if (byId('profile-place').value !== '') throw new Error('place outlived its country');
   byId('profile-name').value = '';
-  const cleared = waitForProfileStatus('profile.saved');
-  byId('profile-save').click();
-  await cleared;
+  await saveProfileAndWait();
+  await requireProfileInterests(CANONICAL_INTERESTS);
+  await clearProfileInterests();
   const fields = await openPublishForTest();
-  if (fields.join('|') !== expectedFields()) throw new Error(`profile preview changed: ${fields}`);
+  if (fields.join('|') !== expectedFields(photos))
+    throw new Error(`profile preview changed: ${fields}`);
   await closePublishDialog();
   if (!byId('profile-age').textContent.startsWith(`${appApi.strings['profile.age']}: `)) {
     throw new Error('known age hidden after restart');
@@ -760,8 +799,14 @@ const readySmokeSteps = (mode) => ({
   'settings-privacy-restart': () => checkPrivacy(true),
   'remove-offline': smoke.identityRemovalChecks.offline,
   'remove-tombstone': () => smoke.identityRemovalChecks.tombstone(mode),
-  'profile-save': saveProfileForRestart,
-  'profile-restart': checkSavedProfile,
+  'profile-save': async () => {
+    await saveProfileForRestart();
+    await photoChecks.exerciseDraftPhotos();
+  },
+  'profile-restart': async () => {
+    await photoChecks.checkSavedDraftPhoto();
+    await checkSavedProfile(1);
+  },
   'safety-number': smoke.checkOfflineSafetyNumber,
   'sticker-import': smoke.stickerFileChecks.importPack,
   'sticker-restart': smoke.stickerFileChecks.restart,
