@@ -237,8 +237,10 @@ unsafe-location listing remain data outputs for their report consumers.
 
 ## Pull request job selection
 
-Draft PRs skip automatic jobs. Moving a PR back to draft cancels an active
-automatic PR run. Marking it Ready for review runs the checks selected for the
+Draft PRs skip automatic jobs. Open, reopen and synchronize events for existing
+drafts use a separate concurrency group so they cannot cancel a Ready run even
+when GitHub queues the events out of order. Moving a PR back to draft shares
+the active group and cancels its automatic run. Marking it Ready for review runs the checks selected for the
 current diff, as do subsequent pushes while the PR is ready. Main and tag
 pushes keep their existing coverage. Feature-branch pushes use the PR event
 for CodeQL, Python lint and security, so a separate push run cannot start
