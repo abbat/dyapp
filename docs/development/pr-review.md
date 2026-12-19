@@ -6,6 +6,29 @@ raw diff at one pinned head SHA; a new commit restarts the review. The PR guard 
 policy checker from the base checkout and lints the extracted PR workflow files from their own
 root so local reusable workflows resolve to the PR snapshot.
 
+## Avoid duplicate PRs and CI runs
+
+Before opening or updating a PR or rerunning CI, check for overlapping changes in the current
+target branch and open PRs. Pin the relevant head SHAs. To verify that one tree already contains
+the complete candidate patch, run `git merge-tree --write-tree <containing-head> <candidate-head>`
+and compare the result with `git rev-parse '<containing-head>^{tree}'`. A successful merge with
+the same tree confirms containment. For partial overlap, check which changes still need review
+and CI before scheduling a run.
+
+Record the compared SHAs, the result, and the PR that owns verification in the tracking bead or
+issue. Run CI once for the complete change on that PR. After it merges, confirm containment on
+the target branch and close the duplicate PR.
+
+### Dependent PRs
+
+When a separate PR supplies a shared fix, rebase each dependent branch onto the fix branch
+and temporarily target that branch in the dependent PR. Keep the dependent diff scoped to its
+own change. Check which workflows run against that base before scheduling CI. For example,
+the hosted PR guard runs only for PRs targeting `main`.
+
+After the shared fix merges, retarget the dependent PR to `main` and rebase as needed. Compare
+the resulting tree with the tested tree and run the checks required by the new target.
+
 ## External contributors
 
 1. Read the diff, especially `.github/`, build scripts and dependency files, **before** approving

@@ -122,7 +122,9 @@ def with_symbol_table(body: bytearray, hash_style: str) -> bytes:
 
 class AndroidHardening(unittest.TestCase):
     def setUp(self) -> None:
-        self.temp = tempfile.TemporaryDirectory(dir=ROOT / "build")
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        self.temp = tempfile.TemporaryDirectory(dir=build)
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
 
@@ -165,7 +167,7 @@ class AndroidHardening(unittest.TestCase):
         self.assertIn("libjnidispatch.so: executable stack", bad.stdout)
         self.assertIn("raw captured output", bad.stdout)
 
-    @unittest.skipUnless(os.name == "posix", "cross-UID Docker artifact reads")
+    @unittest.skipUnless(os.name == "posix", "POSIX file modes")
     def test_failure_diagnostic_is_readable_by_the_artifact_collector(
         self,
     ) -> None:
@@ -174,7 +176,8 @@ class AndroidHardening(unittest.TestCase):
         logs = list((self.root / "logs").glob("hardening-*.log"))
         self.assertEqual(len(logs), 1)
         diagnostic = logs[0]
-        self.assertEqual(diagnostic.stat().st_mode & 0o444, 0o444)
+        self.assertEqual(diagnostic.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(diagnostic.stat().st_uid, self.root.stat().st_uid)
         self.assertIn("lib/x86_64/libdyapp_ffi.so", diagnostic.read_text())
         self.assertIn(str(diagnostic), bad.stdout)
 
