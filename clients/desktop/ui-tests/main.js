@@ -879,7 +879,11 @@ const checkInitialSettingsStep = async (state, mode, step) => {
   } else await smoke.checkModerationHints();
 };
 const runSmokeFallbackStep = async (state, mode, existing, step, readySteps) => {
-  if (
+  if (step === 'readme-capture') {
+    if (state.status !== 'ready')
+      throw new Error('README capture requires a reopened test identity');
+    await smoke.captureReadme();
+  } else if (
     ['settings-language', 'settings-moderation'].includes(step) ||
     step.startsWith('received-views:') ||
     step.startsWith('publication:') ||

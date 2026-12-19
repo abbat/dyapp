@@ -1328,6 +1328,12 @@ reduced proof-of-work settings, video fixtures and screenshot/failure injection.
 `locale_options` query returns pseudo-localization and a feature-only Russian override together;
 ordinary builds ignore test flags. Native macOS CI enables the same desktop feature.
 
+The Desktop smoke step `readme-capture` renders two fictional results and a fictional chat through
+the production renderer. Run it on a reopened identity in a disposable profile with
+`DYAPP_UI_SHOTS` set. Select English or Russian with the normal smoke locale flags.
+It saves `readme-search` and `readme-chat` in light appearance. The combined capture command
+and README composition are still planned.
+
 Release packages are checked externally: `production-desktop-smoke.py` uses Linux AT-SPI,
 and the shared `production-windows-smoke` action uses Windows UI Automation. A fresh profile
 must expose a visible setup heading and an enabled Create identity button from the same locale.
