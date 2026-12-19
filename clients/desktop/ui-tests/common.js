@@ -196,20 +196,35 @@ const audit = (() => {
       }
     }
   };
+  const focusPaint = (element) => {
+    const style = getComputedStyle(element);
+    return {
+      outline:
+        style.outlineStyle !== 'none' && Number.parseFloat(style.outlineWidth) > 0
+          ? style.outline
+          : 'none',
+      shadow: style.boxShadow,
+    };
+  };
+  const hasSingleFocusRing = (element, before) => {
+    const after = focusPaint(element);
+    const outline = after.outline !== 'none' && after.outline !== before.outline;
+    const shadow = after.shadow !== 'none' && after.shadow !== before.shadow;
+    return outline !== shadow;
+  };
   const auditFocusRing = (problems) => {
     const focusable = 'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
-    for (const element of document.querySelectorAll(focusable)) {
-      if (element.disabled || !visible(element)) continue;
+    const check = (element) => {
+      if (element.disabled || !visible(element)) return;
+      if (document.activeElement === element) element.blur();
+      const before = focusPaint(element);
       element.focus();
-      const style = getComputedStyle(element);
-      if (
-        document.activeElement === element &&
-        style.boxShadow === 'none' &&
-        style.outlineStyle === 'none'
-      ) {
-        problems.push(`no focus ring ${element.id || element.tagName}`);
+      if (document.activeElement !== element || !element.matches(':focus-visible')) return;
+      if (!hasSingleFocusRing(element, before)) {
+        problems.push(`expected one focus indicator on ${element.id || element.tagName}`);
       }
-    }
+    };
+    document.querySelectorAll(focusable).forEach(check);
   };
   const auditKeyboard = (problems) => {
     auditTabOrder(problems);
