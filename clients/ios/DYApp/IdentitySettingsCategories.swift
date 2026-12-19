@@ -146,9 +146,34 @@ struct ReportProblemLink: View {
         if let url = Self.issueForm {
             Link("about.reportProblem", destination: url)
                 .accessibilityIdentifier("settings-report-problem")
+                #if DEBUG && IOS_UI_FIXTURES
+                    .modifier(ReportProblemURLEvidence())
+                #endif
         }
     }
 }
+
+#if DEBUG && IOS_UI_FIXTURES
+    private struct ReportProblemURLEvidence: ViewModifier {
+        @State private var opened = ""
+
+        func body(content: Content) -> some View {
+            if ProcessInfo.processInfo.arguments.contains("--ui-test-report-problem") {
+                content
+                    .environment(
+                        \.openURL,
+                        OpenURLAction { url in
+                            opened = url.absoluteString
+                            return .handled
+                        }
+                    )
+                    .accessibilityValue(Text(verbatim: opened))
+            } else {
+                content
+            }
+        }
+    }
+#endif
 
 #if os(iOS)
     struct AppearanceSection: View {

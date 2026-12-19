@@ -625,6 +625,9 @@ const appApi = {
   get noteShown() {
     return progressModule.progress.noteShown;
   },
+  get reportProblemOpened() {
+    return settingsModule.controller.reportProblemOpened;
+  },
   get openSettingsPane() {
     return settingsNavModule.controller.openSettingsPane;
   },
