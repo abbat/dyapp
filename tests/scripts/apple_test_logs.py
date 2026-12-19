@@ -347,3 +347,27 @@ def keep_launch_failure_log(reports: Path, simulator: str | None) -> None:
             'eventMessage CONTAINS[c] "com.dyapp.ios"',
             window="70m",
         )
+
+
+def keep_termination_failure_log(reports: Path, simulator: str | None) -> None:
+    if simulator is None:
+        return
+    test_log = reports / "tests.log"
+    if not test_log.is_file():
+        return
+    with test_log.open(errors="replace") as source:
+        failed = any(
+            ": error: -[" in line
+            and "Failed to terminate com.dyapp.ios:" in line
+            for line in source
+        )
+    if failed:
+        keep_log(
+            reports,
+            simulator,
+            "termination-failure.log",
+            '(process == "runningboardd" OR process == "SpringBoard" OR '
+            'process == "testmanagerd" OR process == "launchd") AND '
+            'eventMessage CONTAINS[c] "com.dyapp.ios"',
+            window="70m",
+        )

@@ -2139,8 +2139,9 @@ The invalid-network evidence test captures the result before scrolling to check 
 is disabled.
 
 On an XCTest background-assertion timeout, `launch-assertion.log` captures simulator
-RunningBoard, SpringBoard and test manager events for the app. CI includes the log in the
-small iOS failure summary artifact. The same artifact records
+RunningBoard, SpringBoard and test manager events for the app. An XCTest failure to terminate
+`com.dyapp.ios` captures related simulator events in `termination-failure.log`, including launchd.
+CI includes both logs in the small iOS failure summary artifact. The same artifact records
 fixture-only invitation Start and retired-opening events without including invitation codes.
 
 Android `AppPinInputTests` exercise the actual secure field through the common native PIN-input
