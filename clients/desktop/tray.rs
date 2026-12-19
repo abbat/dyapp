@@ -420,6 +420,25 @@ pub fn watch(app: AppHandle) {
 mod tests {
     use super::{validate_labels, MAX_LABEL_BYTES};
 
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn linux_window_and_tray_icon_has_no_backdrop() {
+        let icon = image::load_from_memory(include_bytes!("../linux/icons/icon.png"))
+            .expect("Linux icon must decode")
+            .to_rgba8();
+        let (width, height) = icon.dimensions();
+        assert_eq!((width, height), (32, 32));
+        assert!(icon.get_pixel(width / 2, height / 2)[3] > 0);
+        for (x, y) in [
+            (width / 2, 0),
+            (0, height / 2),
+            (width - 1, height / 2),
+            (width / 2, height - 1),
+        ] {
+            assert_eq!(icon.get_pixel(x, y)[3], 0);
+        }
+    }
+
     #[test]
     fn tray_labels_are_bounded_by_utf8_bytes() {
         let labels = [
