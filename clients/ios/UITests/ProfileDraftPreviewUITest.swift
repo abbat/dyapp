@@ -1,6 +1,12 @@
 import XCTest
 
 extension ProfileUITests {
+    func assertOrdinaryHideAvailable(_ app: XCUIApplication) {
+        let hide = reveal(app.buttons["profile-hide"], in: app)
+        XCTAssertTrue(ready(hide), app.debugDescription)
+        XCTAssertFalse(app.buttons["search-recovery-action"].exists)
+    }
+
     func testEmptySavedDraftPreviewPointsBackToTheEditor() {
         let app = unlockedApp()
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
