@@ -188,6 +188,110 @@
     check(fixture.writes.length === count, 'Stale confirmation wrote cache');
     await smoke.waitForSignal('retired cache dialog close', finished);
   };
+  const nativeBudget = '384.5';
+  const nativeLimit = 384.5 * 1048576;
+  const nativeElement = (name) => byId(`media-cache-${name}`);
+  const nativeRead = () =>
+    appBindings.invoke('media_cache', { identityId: appBindings.current.peerId });
+  const nativeSaved = (phase) => smoke.waitForSignal(phase, appApi.mediaCacheSaved);
+  const nativeOpen = async () => {
+    await openArea('settings', 'photos');
+    await smoke.waitForSignal('native cache loaded', appApi.mediaCacheShown);
+  };
+  const nativeEdit = async (value) => {
+    const limit = nativeElement('limit');
+    limit.value = value;
+    limit.dispatchEvent(new Event('change', { bubbles: true }));
+    await nativeSaved('native cache budget');
+  };
+  const checkNativeConfig = async (enabled) => {
+    const snapshot = await nativeRead();
+    if (
+      snapshot.enabled !== enabled ||
+      snapshot.limitBytes !== nativeLimit ||
+      nativeElement('enabled').checked !== enabled ||
+      nativeElement('limit').value !== nativeBudget
+    ) {
+      throw new Error('Native cache settings differ from saved preferences');
+    }
+    return snapshot;
+  };
+  const checkChatHistory = async (peerId) => {
+    const { state, messages } = await appBindings.invoke('chat_history', { peerId });
+    if (state !== 'open' || !messages.some((message) => message.text === 'reply text')) {
+      throw new Error('The saved chat reply is missing');
+    }
+  };
+  const cacheNote = 'Private note retained after cache clear';
+  const checkPrivateContact = async (peerId) => {
+    const cacheContact = { peerId };
+    const [note, favorite] = await Promise.all([
+      appBindings.invoke('contact_note', cacheContact),
+      appBindings.invoke('favorite_state', cacheContact),
+    ]);
+    if (note !== cacheNote || !favorite)
+      throw new Error('Cache clear changed private contact data');
+  };
+  smoke.nativeMediaCache = {
+    'media-cache-configure': async (peerId) => {
+      await checkChatHistory(peerId);
+      const cacheContact = { peerId };
+      await appBindings.invoke('set_contact_note', { ...cacheContact, note: cacheNote });
+      await appBindings.invoke('set_favorite', { ...cacheContact, favorite: true });
+      await checkPrivateContact(peerId);
+      await nativeOpen();
+      await nativeEdit(nativeBudget);
+      await checkNativeConfig(true);
+      await nativeEdit('0');
+      const snapshot = await nativeRead();
+      const invalid = appApi.strings['photos.cache.invalid']
+        .replace('{min}', snapshot.minMib)
+        .replace('{max}', snapshot.maxMib);
+      if (nativeElement('status').textContent !== invalid || byId('photo-keep-dialog').open) {
+        throw new Error('Invalid budget did not report a refusal');
+      }
+      if (!snapshot.enabled || snapshot.limitBytes !== nativeLimit) {
+        throw new Error('Invalid budget persisted');
+      }
+    },
+    'media-cache-clear': async (peerId) => {
+      await nativeOpen();
+      const { usedBytes } = await checkNativeConfig(true);
+      if (!usedBytes) throw new Error('Cached originals fixture was not read');
+
+      const dialog = byId('photo-keep-dialog');
+      nativeElement('clear').click();
+      await nativeSaved('native clear confirmation requested');
+      if (!dialog.open || (await nativeRead()).usedBytes !== usedBytes) {
+        throw new Error('Unconfirmed clear changed cached originals');
+      }
+      await closeCacheDialog(dialog, byId('photo-keep-confirm'));
+      await nativeSaved('native clear confirmed');
+      if ((await checkNativeConfig(true)).usedBytes || !nativeElement('clear').disabled) {
+        throw new Error('Confirmed clear retained cached originals');
+      }
+
+      nativeElement('enabled').click();
+      await nativeSaved('native retention confirmation requested');
+      if (!dialog.open || !(await nativeRead()).enabled) {
+        throw new Error('Unconfirmed retention change overwrote preferences');
+      }
+      await closeCacheDialog(dialog, byId('photo-keep-confirm'));
+      await nativeSaved('native retention confirmed');
+      await checkNativeConfig(false);
+      await checkPrivateContact(peerId);
+      await checkChatHistory(peerId);
+    },
+    'media-cache-reopen': async (peerId) => {
+      await nativeOpen();
+      if ((await checkNativeConfig(false)).usedBytes) {
+        throw new Error('Restart restored cleared originals');
+      }
+      await checkPrivateContact(peerId);
+      await checkChatHistory(peerId);
+      await smoke.stickerFileChecks.readback();
+    },
+  };
   smoke.checkMediaCache = async () => {
     await openArea('settings', 'photos');
     await smoke.waitForSignal('initial cache state', appApi.mediaCacheShown);

@@ -104,8 +104,110 @@ const liveState = (state) => {
   if (appBindings.activeChat?.state !== state)
     throw new Error(`chat is ${appBindings.activeChat?.state}, not ${state}`);
 };
+const privateContactNote = 'Моя заметка\n<mark>Private</mark>';
+const openPrivateContact = async (peer) => {
+  await smoke.waitForSignal('verified contact profile', liveFound(peer));
+  await smoke.waitForSignal('saved favorite readback', appApi.favoriteShown);
+  await smoke.waitForSignal('private note readback', appApi.noteShown);
+};
+const requirePrivateContact = async (peer, saved, note) => {
+  const args = { peerId: peer };
+  const expected = appApi.strings[saved ? 'favorites.remove' : 'favorites.add'];
+  const favorite = document.getElementById('view-favorite-toggle');
+  const text = document.getElementById('view-note-text');
+  if (
+    favorite.disabled ||
+    favorite.textContent !== expected ||
+    text.disabled ||
+    text.value !== note ||
+    (await appBindings.invoke('favorite_state', args)) !== saved ||
+    (await appBindings.invoke('contact_note', args)) !== note
+  ) {
+    throw new Error('Private contact controls or native readback show the wrong state');
+  }
+};
+const requireNoPublicContactAction = async (peer) => {
+  await smoke.waitForSignal('contact mail receipt', appBindings.invoke('receive_mail'));
+  await liveLikes(peer, false);
+  const history = await appBindings.invoke('chat_history', { peerId: peer });
+  if (history.state !== 'none' || history.messages.length) {
+    throw new Error('A private contact action created chat state');
+  }
+  await openArea('chats-area');
+  await smoke.waitForSignal('contact Chats refresh', appApi.chatsDone);
+  if (
+    liveRow('chats-liked-list', peer) ||
+    liveRow('chat-list', peer) ||
+    liveRow('chats-requests', peer)
+  ) {
+    throw new Error('A private contact action created an incoming like or chat row');
+  }
+};
+const openDeviceNoticeChat = async (peer, expected) => {
+  const found = await smoke.waitForSignal(
+    'verified device directory readback',
+    appBindings.invoke('shared_profile', { peerId: peer }),
+  );
+  if (found.peerId !== peer) throw new Error('Device directory returned another contact');
+  await openArea('chats-area');
+  await smoke.waitForSignal('contact chat opening', appBindings.openChat(peer));
+  const notice = document.getElementById('chat-new-device-notice');
+  if (appBindings.activeChat?.peerId !== peer || notice.hidden === expected) {
+    throw new Error(`Device notice for the selected contact should be ${expected}`);
+  }
+};
 // One step of the two-client scenario; each runs in a fresh process against the same node.
 const peerSteps = {
+  'device-notice-baseline': async (peer) => {
+    await smoke.waitForSignal(
+      'contact verification',
+      appBindings.invoke('confirm_contact', { peerId: peer }),
+    );
+    await openDeviceNoticeChat(peer, false);
+    if (!(await appBindings.invoke('contact_verified', { peerId: peer }))) {
+      throw new Error('The original device was not verified');
+    }
+  },
+  'device-notice-ack': async (peer) => {
+    await openDeviceNoticeChat(peer, true);
+    if (await appBindings.invoke('contact_verified', { peerId: peer })) {
+      throw new Error('Adding a device did not clear the old verification mark');
+    }
+    await smoke.waitForSignal('device notice acknowledgement', appBindings.acknowledgeDevice());
+    if (!document.getElementById('chat-new-device-notice').hidden) {
+      throw new Error('Acknowledging the intended notice left it visible');
+    }
+  },
+  'device-notice-reopen': (peer) => openDeviceNoticeChat(peer, false),
+  'private-contact-save': async (peer) => {
+    await openPrivateContact(peer);
+    await requirePrivateContact(peer, false, '');
+    const text = document.getElementById('view-note-text');
+    text.value = privateContactNote;
+    text.dispatchEvent(new Event('input'));
+    await smoke.waitForSignal('native private note save', appApi.saveContactNote());
+    await smoke.waitForSignal('native favorite save', appApi.toggleFavorite());
+    await requirePrivateContact(peer, true, privateContactNote);
+    await requireNoPublicContactAction(peer);
+  },
+  'private-contact-clear': async (peer) => {
+    await openPrivateContact(peer);
+    await requirePrivateContact(peer, true, privateContactNote);
+    await smoke.waitForSignal('native private note clear', appApi.saveContactNote(true));
+    await smoke.waitForSignal('native favorite remove', appApi.toggleFavorite());
+    await requirePrivateContact(peer, false, '');
+    await requireNoPublicContactAction(peer);
+  },
+  'private-contact-untouched': async (peer) => {
+    const args = { peerId: peer };
+    if (
+      (await appBindings.invoke('favorite_state', args)) ||
+      (await appBindings.invoke('contact_note', args)) !== ''
+    ) {
+      throw new Error('The receiving identity sees the other identity’s private contact state');
+    }
+    await requireNoPublicContactAction(peer);
+  },
   like: async (peer) => {
     await liveFound(peer);
     await liveLikes(peer, false);
@@ -430,7 +532,8 @@ const checkPeerStep = (kind, peer) =>
     peerSteps[kind] ||
     smoke.uiSmokePresence.presenceSteps[kind] ||
     smoke.uiSmokePhotos.photoSteps[kind] ||
-    smoke.stickerPeerChecks.steps[kind]
+    smoke.stickerPeerChecks.steps[kind] ||
+    smoke.nativeMediaCache[kind]
   )(peer);
 smoke.uiSmokeChats = Object.freeze({
   checkChatProjection,

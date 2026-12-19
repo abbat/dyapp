@@ -56,6 +56,16 @@ class NativeSmoke(Protocol):
     ) -> subprocess.CompletedProcess[str]:
         """Run and time one case, preserving its report on failure."""
 
+    def media_cache(
+        self,
+        case: CaseRunner,
+        profile: Path,
+        flags: Sequence[str],
+        peer_id: str,
+        contact: str,
+    ) -> None:
+        """Verify cache settings and confirmed clearing across restarts."""
+
     def sticker_packs(
         self,
         case: CaseRunner,
@@ -91,6 +101,17 @@ class NativeSmoke(Protocol):
         file: Sequence[str],
     ) -> None:
         """Await both clients through the saved-pack reply."""
+
+    def linked(
+        self,
+        case: CaseRunner,
+        reports: Path,
+        target: tuple[str | Path, str],
+        seed: str,
+        file: Sequence[str],
+        observer: tuple[str | Path, str] | None = None,
+    ) -> None:
+        """Link and revoke a device and optionally check the notice."""
 
     def tray_driver(self, executable: str, script: str) -> list[str]:
         """Select the platform tray automation command."""
@@ -183,6 +204,11 @@ class NativeSmoke(Protocol):
 
     def require_release_journeys(self, results: Sequence[CaseResult]) -> None:
         """Require passing results for the desktop release journey map."""
+
+    def search_without_provider(
+        self, case: CaseRunner, node: Path, profile: str
+    ) -> None:
+        """Check search against a store-only fixture."""
 
     def smoke_node(self, executable: Path) -> Path | None:
         """Resolve the required or adjacent smoke node."""
