@@ -8,7 +8,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import androidx.core.net.toUri
 import uniffi.dyapp.MobileClientUpdates
 import uniffi.dyapp.MobileUpdateOffer
 import uniffi.dyapp.MobileUpdatePlatform
@@ -68,13 +67,15 @@ internal fun updateNotificationChannel(context: Context): NotificationManager {
     return manager
 }
 
-internal fun updateNotificationIntent(offer: MobileUpdateOffer): Intent =
-    Intent(Intent.ACTION_VIEW, offer.releasePage.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+internal fun updateNotificationIntent(context: Context, offer: MobileUpdateOffer): Intent =
+    Intent(context, UpdateReleaseActivity::class.java)
+        .putExtra(UPDATE_RELEASE_PAGE, offer.releasePage)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
 /** The immutable tap opens exactly the core-provided official information page, never an installer. */
 internal fun updateNotification(context: Context, offer: MobileUpdateOffer): Notification {
     updateNotificationChannel(context)
-    val open = updateNotificationIntent(offer)
+    val open = updateNotificationIntent(context, offer)
     val tap = PendingIntent.getActivity(
         context,
         UPDATE_NOTICE_ID,
