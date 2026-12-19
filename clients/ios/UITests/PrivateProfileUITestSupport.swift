@@ -53,7 +53,7 @@ extension ChatsUITests {
         XCTAssertTrue(reveal(app.buttons["view-like"], in: app, above: true).isEnabled)
         reveal(app.buttons["view-back"], in: app, above: true).tap()
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        openSavedCollection(app)
+        guard openSavedCollection(app, russian: russian) else { return }
         let saved = app.buttons.matching(
             NSPredicate(
                 format: "identifier BEGINSWITH %@", "saved-open-")
@@ -67,7 +67,7 @@ extension ChatsUITests {
         favoriteButton(app, label: add).tap()
         _ = favoriteButton(app, label: removeSaved)
         reveal(app.buttons["view-back"], in: app, above: true).tap()
-        reveal(app.buttons["saved-profiles-toggle"], in: app, above: true).tap()
+        guard expandSavedProfiles(app, russian: russian) else { return }
         let remove = app.buttons.matching(
             NSPredicate(
                 format: "identifier BEGINSWITH %@", "saved-remove-")
@@ -82,6 +82,34 @@ extension ChatsUITests {
         reveal(app.buttons["liked-1"], in: app).tap()
         XCTAssertTrue(app.staticTexts["view-peer"].waitForExistence(timeout: 30))
         XCTAssertEqual(app.staticTexts["view-peer"].label, peer)
+    }
+
+    private func expandSavedProfiles(_ app: XCUIApplication, russian: Bool) -> Bool {
+        let toggle = reveal(
+            app.buttons["saved-profiles-toggle"], in: app, above: true, fullyVisible: true,
+            readOnly: true)
+        guard toggle.exists, toggle.isEnabled else {
+            XCTFail("Saved profiles toggle did not become available")
+            return false
+        }
+        // Search can retain the expanded list when returning from profile details.
+        let list =
+            russian
+            ? "\u{441}\u{43e}\u{445}\u{440}\u{430}\u{43d}\u{451}\u{43d}\u{43d}\u{44b}\u{435} \u{430}\u{43d}\u{43a}\u{435}\u{442}\u{44b}"
+            : "saved profiles"
+        let show =
+            (russian ? "\u{41f}\u{43e}\u{43a}\u{430}\u{437}\u{430}\u{442}\u{44c} " : "Show ") + list
+        let hide = (russian ? "\u{421}\u{43a}\u{440}\u{44b}\u{442}\u{44c} " : "Hide ") + list
+        if toggle.label == show {
+            guard tapVisibleButton("saved-profiles-toggle", in: app) else { return false }
+        }
+        let expanded = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label == %@", hide), object: toggle)
+        guard XCTWaiter.wait(for: [expanded], timeout: 10) == .completed else {
+            XCTFail("Saved profiles did not expand: \(app.debugDescription)")
+            return false
+        }
+        return true
     }
 
     func assertPrivateNoteRoundTrip(
@@ -149,12 +177,14 @@ extension ChatsUITests {
         return button
     }
 
-    private func openSavedCollection(_ app: XCUIApplication) {
+    private func openSavedCollection(_ app: XCUIApplication, russian: Bool) -> Bool {
         let search = app.buttons["search-open"]
-        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        guard ready(search) else { return false }
         search.tap()
-        let toggle = reveal(app.buttons["saved-profiles-toggle"], in: app)
-        XCTAssertTrue(toggle.waitForExistence(timeout: 10))
-        toggle.tap()
+        guard search.waitForNonExistence(timeout: 10) else {
+            XCTFail("Search did not open: \(app.debugDescription)")
+            return false
+        }
+        return expandSavedProfiles(app, russian: russian)
     }
 }

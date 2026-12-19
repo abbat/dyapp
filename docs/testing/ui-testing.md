@@ -116,6 +116,13 @@ that own profile into the distinct established conversation through the common n
 and waits for the peer's acknowledgement of exactly one matching owner-authored link. Its fixture
 uses native IO completions and persisted readiness predicates with a fresh failure deadline per
 protocol stage; Accepted/Queued are committed and never retried as new text.
+The iOS forwarding fixture waits for the destination to store the forwarded photo before sending
+its final acknowledgement. If that reply enters the durable outbox, the fixture drives native
+receive passes until the same message ID reaches node acceptance or device receipt. The UI
+journey still waits for the destination acknowledgement to appear in the sender's chat list.
+The localized iOS chat-actions journey waits for the mute menu item to have a stable, hittable
+frame, then waits separately for the chat header Back button to become hittable. The list row
+must show the saved contact name and muted state before the test captures evidence.
 Fresh-identity chat and receive fixtures use an owned `NativeSlotFixture` storage context;
 `skipNetworkEntry` alone reuses existing device identities and cannot establish empty storage.
 The chat empty-state test checks its native registry and chat rows, retains the no-badge assertion,
@@ -598,7 +605,8 @@ import of a rejected file in both languages at the same text size.
 The `private-profile` manifests cover a saved profile, the empty saved
 collection, the saved private note and the mutual match in both languages. XCTest records the
 conversations loopback check as an activity and reads the private-note save and clear status
-without hit-testing the status label. The `chat-actions`
+without hit-testing the status label. Before removing the saved profile, XCTest confirms the list
+is expanded and opens it only if necessary. The `chat-actions`
 manifests cover the renamed and muted row, the local clear status and the block
 outcome in both languages.
 
@@ -2666,7 +2674,9 @@ actual Accessibility Medium category from its visible sticker control. The same 
 `chat-incoming-request` in both locales after the received message and request notice appear.
 It captures `chat-composer-draft` after the reply appears in the field and Send is enabled.
 The same test records `chat-reply-edited` and `chat-reply-deleted` after the thread shows the
-edited reply and the deletion marker, respectively.
+edited reply and the deletion marker, respectively. After committing the edit, the test waits
+for the chat header button and the conversation row in sequence, then waits for the keyboard
+to disappear before capturing the edited reply.
 The receipt records the input, Send and keyboard frames and verifies the keyboard leaves both
 composer controls visible. The incoming request notice keeps its full height so the reply
 instruction can wrap above the composer.
@@ -3207,7 +3217,8 @@ in `android-check-output`, including evidence collected after a test failure.
 
 The iOS place-picker journey sends each query in one native typing call and waits for exact field
 readback before checking refusal or selecting a suggestion. It waits for the full-width preview
-link to be hittable, then checks the saved place as read-only accessibility content.
+link to be hittable with a stable frame, taps it, then waits for preview navigation before
+checking the saved place as read-only accessibility content.
 The Android identity-removal journey waits for the cancelled dialog to close before reopening.
 It checks the removal read result before interacting with the confirmation checkbox.
 The iOS sticker import journey waits for each hittable Files entry along the route from the
@@ -3224,6 +3235,10 @@ starting a check. The shared loopback setup waits for the check response and key
 Continue, waits for an enabled row with a stable frame inside the current viewport, taps its
 measured center, and waits for Continue to disappear. The linked-device revocation
 journey uses the same measured-center activation for Disconnect before awaiting its confirmation dialog.
+The incoming-photo journeys wait for the Chats button to become actionable before opening the list.
+The unmetered and network-cost-change tests check the source thread directly after replying.
+Only forwarding prepares a second recipient. It waits separately for a stable, hittable Back
+button, disappearance of the current thread and appearance of the chat list.
 Photo forwarding activates the photo menu by its measured center and selects Forward from the already-open
 menu. Safety-number opening likewise activates the chat menu and its item by their measured centers in
 the application frame, including fixed header controls outside the scroll viewport.
@@ -3245,11 +3260,16 @@ to complete before granting consent. After relaunch, the profile opener waits fo
 or the ready start link instead of assuming that identity and network loading have already completed.
 The one-line interest fixture clears through native keyboard
 deletion and asserts the resulting field value before saving.
+The iOS private favorite journey waits for Search navigation before revealing the saved profiles
+toggle from the top of the form. It opens a collapsed list by a measured tap and waits for the
+expanded label before interacting with its rows.
 The iOS matched-chat fixture waits for the conversation to open before beginning the peer
-presence exchange. The test observes the incoming status before backgrounding and reopening
-the app, then waits for the peer to acknowledge the foreground announcement.
+presence exchange. The test observes the incoming status, activates System Settings and verifies
+that DYApp moved to the background. It reactivates DYApp and waits for the peer to acknowledge
+the foreground announcement.
 The device notice fixture updates the verified signed device directory and waits for the open
-chat to report the change.
+chat to report the change. The iOS audience persistence test starts from a fixture-published owner,
+changes the audience in Privacy Settings, then reads it back after a fresh launch.
 
 ## Release journey test map
 

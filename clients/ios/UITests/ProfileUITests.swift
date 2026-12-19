@@ -134,12 +134,6 @@ final class ProfileUITests: XCTestCase {
         app.terminate()
     }
 
-    private func assertOrdinaryHideAvailable(_ app: XCUIApplication) {
-        let hide = reveal(app.buttons["profile-hide"], in: app)
-        XCTAssertTrue(ready(hide), app.debugDescription)
-        XCTAssertFalse(app.buttons["search-recovery-action"].exists)
-    }
-
     private func removePublishedIdentity(_ app: XCUIApplication) {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         let settings = app.buttons["settings-open"]
@@ -167,6 +161,7 @@ final class ProfileUITests: XCTestCase {
     /// Only a suggested place saves; the preview names the country and the picked place.
     func testPlacePickerSavesOnlyASuggestedPlace() {
         let app = unlockedApp()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
         createIdentity(app)
         connectLocalNode(app)
@@ -195,7 +190,13 @@ final class ProfileUITests: XCTestCase {
         guard saveDraftBeforePublication(app) else { return }
         let preview = app.buttons["profile-preview"]
         reveal(preview, in: app, above: true, fullyVisible: true, readOnly: true)
-        guard tapVisibleControl(preview, in: app) else { return }
+        guard ready(preview, stableFrame: true) else { return }
+        preview.tap()
+        let destination = app.navigationBars["Profile preview"]
+        guard destination.waitForExistence(timeout: 15) else {
+            failControl(destination, in: app, "Profile preview did not open")
+            return
+        }
         assertSavedPlacePreview("Berlin", in: app)
         app.terminate()
     }
