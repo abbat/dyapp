@@ -177,6 +177,17 @@ def native_regressions(paths: list[str]) -> set[str]:
         ui_regressions.add(f"{IOS_UI_TESTS}/SearchUITests.swift")
     if "clients/desktop/ui/search-employers.js" in paths:
         ui_regressions.add("clients/desktop/ui-tests/main.js")
+    saved_profiles = {
+        "clients/desktop/ui/saved-profiles.js",
+        "clients/desktop/ui-tests/names-actions-smoke.js",
+    }
+    if saved_profiles.issubset(paths):
+        ui_regressions.update(
+            {
+                "clients/desktop/ui-tests/chats.js",
+                "tests/scripts/desktop-smoke.py",
+            }
+        )
     android_editor = {
         "clients/android/app/src/main/kotlin/com/dyapp/EmployerFilter.kt",
         f"{ANDROID_TESTS}/EmployerSearchTests.kt",
