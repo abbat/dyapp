@@ -1902,7 +1902,8 @@ blob files to model completed expiry, without waiting for node maintenance or ch
 messages. The other client clicks Add pack while the sender process is stopped, verifies durable
 waiting, then saves the answer after the sender relaunches and sends from that pack. Both clients
 stay running during this exchange: the sender completes only after receiving the saved-pack reply,
-so a deferred response can retry through completed native mailbox passes. Linux launches the sender
+so a deferred response can retry through completed native mailbox passes. If both peers fail,
+the runner reports both errors, with the sender's failure first. Linux launches the sender
 in a separate D-Bus session. On macOS and Windows the UI-smoke sticker answer and link-wait
 processes bypass single-instance registration so a second client can launch alongside them. On
 Windows both processes also receive test-only WebView2 switches that disable background timer,
