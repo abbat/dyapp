@@ -35,7 +35,9 @@ class WebProcessExits:
         if previous is not None and previous.is_alive():
             return
         try:
-            if Path(f"/proc/{pid}/comm").read_text().strip() != "WebKitWebProces":
+            # Linux comm truncates executable names to 15 bytes.
+            process_name = "WebKitWebProcess"[:15]
+            if Path(f"/proc/{pid}/comm").read_text().strip() != process_name:
                 return
             descriptor = os.pidfd_open(pid)
         except OSError:

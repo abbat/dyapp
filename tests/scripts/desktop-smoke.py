@@ -191,54 +191,6 @@ class DesktopSmoke:
             peer=False,
         )
 
-    def linked(
-        self, owner: str | Path, owner_id: str, seed: str, file: Sequence[str]
-    ) -> None:
-        """A new client joins the identity of `owner` through the node, both
-        list two devices, and a disconnect wipes the new client. It waits on
-        a bus of its own: on a shared one the single-instance check would
-        hand its launch to the running owner."""
-        with tempfile.TemporaryDirectory(dir=self.reports) as fresh_name:
-            fresh = Path(fresh_name)
-            written = fresh / "link-code"
-            with ThreadPoolExecutor(1) as pool:
-                joined = pool.submit(
-                    self.case,
-                    "link-wait",
-                    [*file, f"--ui-test-step=link-wait:{seed}"],
-                    fresh,
-                    timeout=180,
-                    launcher=native.isolated_peer_launcher(),
-                )
-                code = ""
-                while not code and not joined.done():
-                    code = written.read_text() if written.is_file() else ""
-                    time.sleep(0.5)
-                if code:
-                    self.case(
-                        "link-send",
-                        [*file, f"--ui-test-step=link-send:{code}"],
-                        owner,
-                    )
-                if joined.result() != owner_id:
-                    raise RuntimeError("the client joined another identity")
-            slots = fresh / "profiles"
-            if len(list(slots.iterdir())) != 1:
-                raise RuntimeError("the wizard's slot outlived the link")
-            self.case(
-                "link-disconnect",
-                [*file, "--ui-test-step=link-disconnect"],
-                owner,
-            )
-            self.case(
-                "link-wiped",
-                [*file, "--ui-test-step=link-wiped"],
-                fresh,
-                peer=False,
-            )
-            if any(slots.iterdir()):
-                raise RuntimeError("the wipe left the identity on disk")
-
     def single(self, profile: "str") -> None:
         """A second launch shows the hidden window of the running one and
         exits."""
@@ -647,14 +599,8 @@ class DesktopSmoke:
         other_peer = self.case("peer-create", file, peer_root)
         if other_peer == peer_id:
             raise RuntimeError("two client roots generated the same Peer ID")
-        if (
-            self.case(
-                "peer-connect",
-                [*file, f"--ui-test-step=connect:{seed}"],
-                peer_root,
-            )
-            != other_peer
-        ):
+        connect_args = [*file, f"--ui-test-step=connect:{seed}"]
+        if self.case("peer-connect", connect_args, peer_root) != other_peer:
             raise RuntimeError(
                 "connecting the second client changed its Peer ID"
             )
@@ -679,6 +625,9 @@ class DesktopSmoke:
             (alice, "photo-seen"),
             (alice, "profile-view-send"),
             (bob, "profile-view-receive"),
+            (alice, "private-contact-save"),
+            (bob, "private-contact-untouched"),
+            (alice, "private-contact-clear"),
             (alice, "like"),
             (alice, "like-restart"),
             (bob, "liked-you"),
@@ -735,6 +684,8 @@ class DesktopSmoke:
                 )
             if step == "sticker-send":
                 expire_sticker_media(storage / "fixture-node", peer_id)
+            if step == "sticker-reply-seen":
+                native.media_cache(self.case, Path(root), file, peer_id, peer)
         return peer_root, other_peer
 
     def connect(self, profile: str, node: Path) -> None:
@@ -763,7 +714,6 @@ class DesktopSmoke:
             timeout=600,
         )
         log = storage / "node.log"
-
         log.write_text("")
         server = start_smoke_node(node, env, seed, log)
         try:
@@ -797,7 +747,14 @@ class DesktopSmoke:
                     env,
                 )
             for language in ([], ["--pseudo-locale"]):
-                self.linked(peer_root, other_peer, seed, [*file, *language])
+                native.linked(
+                    self.case,
+                    self.reports,
+                    (peer_root, other_peer),
+                    seed,
+                    [*file, *language],
+                    None if language else (profile, peer_id),
+                )
             # Removal sends the tombstone first: with no node it keeps the
             # identity, with the node back it removes it.
             server.terminate()
@@ -914,8 +871,9 @@ class DesktopSmoke:
         if node is not None:
             with tempfile.TemporaryDirectory(dir=self.reports) as profile:
                 self.connect(profile, node)
+            with tempfile.TemporaryDirectory(dir=self.reports) as profile:
+                native.search_without_provider(self.case, node, profile)
         elif flows:
-            # The no-network start of connect(), which needs no node.
             with tempfile.TemporaryDirectory(dir=self.reports) as profile:
                 peer_id = self.case(
                     "offline-create", ["--ui-test-file"], profile
