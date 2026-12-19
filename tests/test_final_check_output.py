@@ -381,7 +381,9 @@ class FinalChecks(unittest.TestCase):
             base = git("rev-parse", "HEAD")
             (root / "docs").mkdir()
 
-            def check_scope(event: str, expected: str) -> dict[str, str]:
+            def check_scope(
+                event: str, expected: str, actual_base: str = base
+            ) -> dict[str, str]:
                 output = root / "scope-output"
                 output.write_text("", encoding="utf-8")
                 head = git("rev-parse", "HEAD")
@@ -389,7 +391,7 @@ class FinalChecks(unittest.TestCase):
                     "commit-tree",
                     "HEAD^{tree}",
                     "-p",
-                    base,
+                    actual_base,
                     "-p",
                     head,
                     "-m",
@@ -404,6 +406,7 @@ class FinalChecks(unittest.TestCase):
                 environment = dict(
                     os.environ,
                     GITHUB_EVENT_NAME=event,
+                    GITHUB_SHA=candidate,
                     GITHUB_OUTPUT=str(output),
                 )
                 try:
@@ -416,6 +419,7 @@ class FinalChecks(unittest.TestCase):
                         env=environment,
                     )
                     if event == "pull_request":
+                        self.assertIn(f"base={actual_base}", result.stdout)
                         self.assertIn(f"merge={candidate}", result.stdout)
                         stale = subprocess.run(
                             [*arguments, head, base],
@@ -426,8 +430,56 @@ class FinalChecks(unittest.TestCase):
                         )
                         self.assertNotEqual(stale.returncode, 0)
                         self.assertIn(
-                            "does not match the PR base", stale.stderr
+                            "does not match the PR head", stale.stderr
                         )
+                        if actual_base != base:
+                            unrelated = git(
+                                "commit-tree", "HEAD^{tree}", "-m", "Unrelated"
+                            )
+                            cases = (
+                                (
+                                    candidate,
+                                    base,
+                                    head,
+                                    "does not match GITHUB_SHA",
+                                ),
+                                (
+                                    candidate,
+                                    unrelated,
+                                    candidate,
+                                    "not an ancestor",
+                                ),
+                                (
+                                    head,
+                                    base,
+                                    head,
+                                    "does not match the PR head",
+                                ),
+                            )
+                            for (
+                                checkout,
+                                event_base,
+                                pinned_sha,
+                                error,
+                            ) in cases:
+                                with self.subTest(error=error):
+                                    git(
+                                        "checkout",
+                                        "--quiet",
+                                        "--detach",
+                                        checkout,
+                                    )
+                                    invalid = subprocess.run(
+                                        [*arguments, event_base, head],
+                                        cwd=root,
+                                        text=True,
+                                        capture_output=True,
+                                        env=dict(
+                                            environment, GITHUB_SHA=pinned_sha
+                                        ),
+                                    )
+                                    self.assertNotEqual(invalid.returncode, 0)
+                                    self.assertIn(error, invalid.stderr)
                 finally:
                     git("checkout", "--quiet", "--detach", head)
                 outputs = dict(
@@ -464,6 +516,18 @@ class FinalChecks(unittest.TestCase):
                         "rust-analysis",
                     ):
                         self.assertEqual(outputs[name], "true")
+
+            actual_base = git("rev-parse", "HEAD")
+            (root / "docs").mkdir()
+            (root / "docs" / "new.md").write_text(
+                "# Docs only\n", encoding="utf-8"
+            )
+            git("add", "docs/new.md")
+            git("commit", "--quiet", "-m", "Add docs above the advanced base")
+            self.assertEqual(
+                check_scope("pull_request", "docs", actual_base)["swift"],
+                "false",
+            )
 
     def test_summary_rejects_empty_missing_cancelled_and_skipped_jobs(
         self,

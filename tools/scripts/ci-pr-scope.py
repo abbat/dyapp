@@ -139,24 +139,46 @@ def changed_paths(base: str, head: str) -> list[bytes]:
     return changed.split(b"\0")[:-1]
 
 
-def verify_merge_candidate(base: str, head: str) -> None:
-    parents = subprocess.check_output(
-        ["git", "show", "-s", "--format=%P", "HEAD"], text=True
+def verify_merge_candidate(event_base: str, head: str, event_sha: str) -> str:
+    if not all(
+        re.fullmatch(r"[a-f0-9]{40}", sha)
+        for sha in (event_base, head, event_sha)
+    ):
+        raise ValueError(
+            "Expected complete PR base, head and merge commit IDs"
+        )
+    candidate, *parents = subprocess.check_output(
+        ["git", "show", "-s", "--format=%H %P", "HEAD"], text=True
     ).split()
-    if parents != [base, head]:
-        raise ValueError("CI checkout does not match the PR base and head")
-    candidate = subprocess.check_output(
-        ["git", "rev-parse", "HEAD"], text=True
-    ).strip()
+    if candidate != event_sha:
+        raise ValueError("CI checkout does not match GITHUB_SHA")
+    if len(parents) != 2 or parents[1] != head:
+        raise ValueError("CI merge candidate does not match the PR head")
+    base = parents[0]
+    if (
+        base != event_base
+        and subprocess.run(
+            ["git", "merge-base", "--is-ancestor", event_base, base],
+            check=False,
+        ).returncode
+    ):
+        raise ValueError(
+            "PR event base is not an ancestor of the first parent"
+        )
     print(f"PR merge candidate: base={base} head={head} merge={candidate}")
+    if base != event_base:
+        print(f"PR event base advanced: {event_base} -> {base}")
+    return base
 
 
 def main() -> None:
     result = "full"
     selected = AUXILIARY_CHECKS
     if os.environ["GITHUB_EVENT_NAME"] == "pull_request":
-        base, head = sys.argv[1:]
-        verify_merge_candidate(base, head)
+        event_base, head = sys.argv[1:]
+        base = verify_merge_candidate(
+            event_base, head, os.environ["GITHUB_SHA"]
+        )
         paths = changed_paths(base, head)
         result = scope(paths)
         selected = auxiliary_checks(paths)

@@ -279,10 +279,17 @@ Android container test driver selects the Android build and emulator lanes. Thes
 narrow rules apply to the named inputs, with mixed diffs taking the union.
 Shared or unclassified paths, empty diffs, and non-PR runs use full CI.
 
-The PR planners verify that the checked-out synthetic merge has exactly the event's base and
-head as parents, and log all three SHAs. The Git diff still uses the merge base to identify the
-PR changes. See [the merge review steps](pr-review.md#ci-evidence-before-merging) for checking a receipt
+The PR planners verify that the checkout equals the event's `GITHUB_SHA` and is a
+two-parent merge with the event's PR head as its second parent. The event's base must
+be the first parent or its ancestor. The planners classify the PR changes using the
+merge base of the first parent and the PR head. They report the actual base, head,
+and merge SHAs, plus the event base when it has advanced. Follow the
+[merge review steps](pr-review.md#ci-evidence-before-merging) to check the receipt
 against the current target branch.
+
+GitHub can generate the pinned merge candidate after advancing the target branch
+without updating the event's base field. Checking ancestry admits that candidate
+while requiring the planner to report the base that CI actually tests.
 
 The `required` check verifies the planner and its selected lightweight checks succeeded and
 each job group has the expected result. A selected group must succeed. An unselected group
