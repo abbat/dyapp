@@ -12,7 +12,23 @@ extension ChatsUITests {
         let message = reveal(app.buttons["view-message-match"], in: app, fullyVisible: true)
         guard ready(message) else { return false }
         message.tap()
+        return waitForVerificationDestination(app.buttons["chat-back"], in: app)
+    }
+
+    private func waitForVerificationDestination(
+        _ marker: XCUIElement, in app: XCUIApplication
+    ) -> Bool {
+        guard marker.waitForExistence(timeout: 10) else {
+            failControl(marker, in: app, "Verification navigation did not reach its destination")
+            return false
+        }
         return true
+    }
+
+    private func openVerificationProfile(_ app: XCUIApplication) -> Bool {
+        guard tapVisibleControl(app.buttons["chat-profile"], in: app) else { return false }
+        let peer = app.staticTexts["view-peer"]
+        return waitForVerificationDestination(peer, in: app)
     }
 
     func testVerifiedMarkUpdatesChatListAndCanBeRemoved() {
@@ -50,8 +66,9 @@ extension ChatsUITests {
     private func verifyAndCheckChatList(
         _ app: XCUIApplication, label: String, russian: Bool
     ) -> Bool {
-        reveal(app.buttons["chat-profile"], in: app).tap()
-        guard tapVerificationConfirmation(in: app) else { return false }
+        guard openVerificationProfile(app), tapVerificationConfirmation(in: app) else {
+            return false
+        }
         let verified = app.staticTexts["view-verified"]
         guard verified.waitForExistence(timeout: 60) else {
             XCTFail("The verified mark did not appear")
@@ -75,14 +92,14 @@ extension ChatsUITests {
             return false
         }
         row.tap()
-        return true
+        return waitForVerificationDestination(app.buttons["chat-back"], in: app)
     }
 
     private func removeMark(_ app: XCUIApplication, label: String, russian: Bool) {
-        reveal(app.buttons["chat-profile"], in: app).tap()
-        let remove = reveal(app.buttons["view-unverify"], in: app, fullyVisible: true)
-        guard ready(remove) else { return }
-        remove.tap()
+        guard openVerificationProfile(app) else { return }
+        let remove = app.buttons["view-unverify"]
+        reveal(remove, in: app, fullyVisible: true, readOnly: true)
+        guard tapVisibleControl(remove, in: app) else { return }
         let status = app.staticTexts["view-verification-status"]
         let removedLabel =
             russian
