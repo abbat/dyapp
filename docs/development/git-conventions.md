@@ -22,6 +22,12 @@ history already published as the shared baseline.
 
 ## Pull requests
 
+Agents complete the [PR template](../../.github/PULL_REQUEST_TEMPLATE.md) before marking a
+PR ready for review. Explain the problem, consequence of leaving it, and resulting behavior
+or workflow. Record the kind, verification evidence and pending checks, applicable screenshots,
+and the checklist. Use a public issue or explain its absence. Keep local tracker IDs private.
+Refresh the description when the patch, verification or status changes.
+
 External PRs require maintainer approval before CI runs, two independent local AI reviews of a
 pinned head SHA, and green checks on that SHA. The maintainer merges with
 `gh pr merge --match-head-commit <head-sha>`. Keep infrastructure changes separate from code and
@@ -36,7 +42,11 @@ The summary starts with a capitalized imperative verb; the local `commit-msg` ho
 - Types: `feat`, `fix`, `docs`, `test`, `build`, `ci`, `refactor`, `perf`, `chore`.
 - Scope: a crate (`bootstrap`, `messaging`, `ffi`, …), a platform (`android`,
   `ios`, …) or an area (`security`, `ci`).
-- Reference the GitHub issue in the subject or body: `(#42)`.
+- Reference the GitHub issue in the subject or body when one exists, for example `(#42)`.
+- For a substantive change, write a body that explains the reason and the resulting behavior,
+  with material compatibility or verification context where useful. A self-explanatory
+  typo fix can use the subject alone. Preserve the rationale and effect in the final commit
+  after squashing, together with the applicable references and trailers.
 - Use `WIP:` only for checkpoints whose verification is still pending.
 - AI agents add a `Co-Authored-By:` trailer (see [AGENTS.md](../../AGENTS.md)).
 

@@ -3,11 +3,19 @@ Thank you for the pull request. Write in English or Russian; the reply follows y
 An AI agent reviews first; the maintainer approves CI and merges. See CONTRIBUTING.md.
 -->
 
-Issue: <!-- #123; for anything larger than a typo, open an issue first -->
+Issue: <!-- Link the public issue or explain why there is no public link. Omit local IDs. -->
 
-## What and why
+## What problem does this solve?
 
-<!-- What changes for the person using dyapp, and why. -->
+<!-- Describe the current problem and how you observed it. -->
+
+## What happens if we leave it?
+
+<!-- Describe the consequence of deferral. Say if there is no immediate harm. -->
+
+## What changes?
+
+<!-- Describe changes to application behavior, a workflow or a developer-facing contract. -->
 
 ## Kind
 
@@ -19,13 +27,15 @@ Issue: <!-- #123; for anything larger than a typo, open an issue first -->
 
 ## How I tested it
 
-<!-- Commands you ran (make quality, make test, ...) and what you checked by hand. -->
+<!-- Report commands, outcomes and applicable evidence. Say which checks are pending. -->
 
 ## Screenshots
 
-<!-- For UI changes: before and after. Use test data only. -->
+<!-- For UI changes, show before and after with test data. Explain if unavailable or inapplicable. -->
 
 ## Checklist
+
+<!-- Check only verified items. Explain any unverified or inapplicable items. -->
 
 - [ ] `make quality` passes, including commit subjects and `Co-Authored-By` trailers
 - [ ] Each commit has at most 400 changed lines or a `Large-Change:` trailer
