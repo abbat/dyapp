@@ -3,8 +3,13 @@ name: security
 on:
   push:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   schedule:
     - cron: '0 0 * * 0'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -14,12 +19,15 @@ env:
 
 jobs:
   plan:
+    if: >-
+      (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+      && (github.event_name != 'push' || github.ref == 'refs/heads/main' || github.ref_type == 'tag')
     permissions:
       contents: read
     uses: ./.github/workflows/auxiliary-pr-scope.yml
   audit:
     needs: plan
-    if: github.event_name != 'pull_request' || needs.plan.outputs.audit == 'true'
+    if: needs.plan.result == 'success' && (github.event_name != 'pull_request' || needs.plan.outputs.audit == 'true')
     name: audit
     runs-on: ubuntu-latest
     steps:
@@ -41,7 +49,7 @@ jobs:
 
   sbom:
     needs: plan
-    if: github.event_name != 'pull_request' || needs.plan.outputs.sbom == 'true'
+    if: needs.plan.result == 'success' && (github.event_name != 'pull_request' || needs.plan.outputs.sbom == 'true')
     name: sbom
     runs-on: ubuntu-latest
     steps:

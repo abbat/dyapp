@@ -2,6 +2,7 @@ name: linux-package-acceptance
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
     branches: [main]
     paths:
       - '.github/workflows/linux-package-acceptance.yml'
@@ -34,6 +35,7 @@ concurrency:
 
 jobs:
   package:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: linux package acceptance
     runs-on: ubuntu-24.04
     timeout-minutes: 60

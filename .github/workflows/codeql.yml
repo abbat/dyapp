@@ -10,6 +10,7 @@ on:
         default: false
   push:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   schedule:
     - cron: '0 0 * * 6'
 
@@ -25,12 +26,15 @@ env:
 
 jobs:
   plan:
+    if: >-
+      (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+      && (github.event_name != 'push' || github.ref == 'refs/heads/main' || github.ref_type == 'tag')
     permissions:
       contents: read
     uses: ./.github/workflows/auxiliary-pr-scope.yml
   analyze:
     needs: plan
-    if: github.event_name != 'pull_request' || needs.plan.outputs.languages != '[]'
+    if: needs.plan.result == 'success' && (github.event_name != 'pull_request' || needs.plan.outputs.languages != '[]')
     name: codeql - ${{ matrix.language }}
     runs-on: ubuntu-24.04
     permissions:
@@ -64,7 +68,7 @@ jobs:
 
   kotlin:
     needs: plan
-    if: github.event_name != 'pull_request' || needs.plan.outputs.kotlin == 'true'
+    if: needs.plan.result == 'success' && (github.event_name != 'pull_request' || needs.plan.outputs.kotlin == 'true')
     name: codeql - kotlin
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -196,7 +200,7 @@ jobs:
 
   swift:
     needs: plan
-    if: github.event_name != 'pull_request' || needs.plan.outputs.swift == 'true'
+    if: needs.plan.result == 'success' && (github.event_name != 'pull_request' || needs.plan.outputs.swift == 'true')
     name: codeql - swift
     runs-on: macos-15
     timeout-minutes: 60
@@ -275,7 +279,7 @@ jobs:
   # custom rust analysis (using clippy for static analysis)
   rust-analysis:
     needs: plan
-    if: github.event_name != 'pull_request' || needs.plan.outputs.rust-analysis == 'true'
+    if: needs.plan.result == 'success' && (github.event_name != 'pull_request' || needs.plan.outputs.rust-analysis == 'true')
     name: analyze - rust
     runs-on: ubuntu-24.04
     permissions:
