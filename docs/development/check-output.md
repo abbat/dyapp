@@ -153,8 +153,10 @@ can retrieve the job log while other jobs are still running.
 Docker, Linux, Apple, Windows and required-summary checks. Native logs are
 archived alongside their existing JSON/XML/screenshots. Desktop case reports can retain the final
 recognized smoke transition in `last_transition` even if the native process times out. This field
-contains only a fixed operation label and phase from a complete marker. `python-lint.yml` and
-the audit job in `security.yml` use mapped checks and archive full logs.
+contains only a fixed operation label and phase from a complete marker. The iOS failure summary
+includes `loopback-transition.json`, with the last fixed-name loopback checkpoint for the current
+case and for the latest failed case. `python-lint.yml` and the audit job in `security.yml` use mapped
+checks and archive full logs.
 `codeql.yml` captures Kotlin/Gradle and Swift/Xcode compilation and Clippy stderr, in addition
 to cargo-deny, without changing tracing or advisory policy. Compiler stdout for SARIF stays in
 `clippy.json`; the original JSON and captured logs are archived. Kotlin and Swift retain their

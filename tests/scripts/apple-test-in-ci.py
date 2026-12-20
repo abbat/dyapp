@@ -39,6 +39,7 @@ from apple_test_logs import (
     keep_launch_failure_log,
     keep_log,
     keep_termination_failure_log,
+    record_loopback_transition,
     record_test_inventory,
     retain_ios_diagnostic,
     run,
@@ -813,6 +814,12 @@ def main() -> None:
         raise RuntimeError("\n".join([*failures, str(error)])) from error
     finally:
         retain_ios_diagnostic(keep_termination_failure_log, reports, simulator)
+        if platform == "ios":
+            retain_ios_diagnostic(
+                record_loopback_transition,
+                reports / "tests.log",
+                reports / "loopback-transition.json",
+            )
         # Native fixture NSLog reaches neither tests.log nor the xcresult.
         keep_log(
             reports,
