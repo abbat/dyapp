@@ -27,19 +27,12 @@ class GuestFingerprintEnrollmentTests {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         check(context.biometrics() == Biometrics.NOT_ENROLLED) { "Guest already has a fingerprint" }
 
-        val resources = context.packageManager.getResourcesForApplication(SETTINGS)
-        val agreement = resources.getIdentifier(
-            "security_settings_fingerprint_enroll_introduction_agree",
-            "string",
-            SETTINGS,
-        )
-        check(agreement != 0) { "Android Settings fingerprint agreement resource is missing" }
         AppLockSystemPrompt(SETTINGS).use { settings ->
             context.startActivity(
                 Intent("android.settings.FINGERPRINT_ENROLL").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
             settings.enterPin(pin, "password_entry")
-            settings.clickText(resources.getString(agreement))
+            settings.clickText("I agree")
             settings.awaitNode("fingerprint_sensor_location_animation")
             progress.completed()
             settings.awaitNode(PROGRESS_BAR)

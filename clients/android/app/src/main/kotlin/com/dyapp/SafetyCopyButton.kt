@@ -1,7 +1,6 @@
 package com.dyapp
 
 import android.content.ClipData
-import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Handler
@@ -23,6 +22,9 @@ import java.util.UUID
 private const val SAFETY_CLIP_KEY = "com.dyapp.safety_copy"
 private const val COPY_TAG = "safety-copy"
 private const val SAFETY_CLIP_MS = 60_000L
+
+// Android's documented equivalent of the API 33 field also works on API 31 and 32.
+private const val SENSITIVE_CLIP_KEY = "android.content.extra.IS_SENSITIVE"
 
 @Composable
 internal fun SafetyCopyButton(
@@ -59,7 +61,7 @@ private fun copySafetyNumber(context: Context, number: String, scheduleExpiry: (
     val token = UUID.randomUUID().toString()
     val clip = ClipData.newPlainText(context.getString(R.string.safety_title), number)
     clip.description.extras = PersistableBundle().apply {
-        putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
+        putBoolean(SENSITIVE_CLIP_KEY, true)
         putString(SAFETY_CLIP_KEY, token)
     }
     return runCatching {

@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.net.Uri
+import androidx.core.graphics.createBitmap
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -50,7 +51,7 @@ class ContactSafetyImageTests {
 
     private fun scan(vararg matrices: MobileQrMatrix): SafetyQrScan {
         val side = (matrices.maxOf { it.size } + 2 * QUIET_MODULES) * PIXELS_PER_MODULE
-        val image = Bitmap.createBitmap(side * matrices.size, side, Bitmap.Config.ARGB_8888)
+        val image = createBitmap(side * matrices.size, side, Bitmap.Config.ARGB_8888)
         val file = File.createTempFile("contact-safety-", ".png", context.cacheDir)
         try {
             image.eraseColor(Color.WHITE)

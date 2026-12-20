@@ -1,7 +1,6 @@
 package com.dyapp
 
 import android.content.ClipData
-import android.content.ClipDescription
 import android.content.ClipboardManager
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertTextEquals
@@ -53,7 +52,7 @@ class SafetyCopyClipboardTests {
     private fun checkOwnedClipExpires(clipboard: ClipboardManager, number: String, expiry: Runnable) {
         val original = checkNotNull(clipboard.primaryClip)
         assertEquals(number, original.getItemAt(0).text.toString())
-        assertTrue(original.description.extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE) == true)
+        assertTrue(original.description.extras?.getBoolean("android.content.extra.IS_SENSITIVE") == true)
         expiry.run()
         assertFalse(clipboard.hasPrimaryClip())
     }
