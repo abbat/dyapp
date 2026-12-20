@@ -3368,8 +3368,8 @@ Bootstrap-node operation, account-free release packaging, operator manuals and r
 practices have their own acceptance checks and do not require a client UI journey.
 
 The iOS `PeopleSettingsUITests` journey seeds two blocked and two passed fixture peers through
-the active identity's native session. An explicit blocked-list refresh fails once after seeding
-and leaves the visible rows intact. The journey retries the read, undoes one row from each list,
+the active identity's native session. The fixture injects a read error inside the session call for
+the first explicit blocked-list refresh after seeding. The visible rows stay intact. The journey retries the read, undoes one row from each list,
 reopens the identities and checks ownership. The fixture is compiled only in debug UI test builds.
 Contact-list operations capture the selected session before asynchronous work and discard results
 when ownership changes.
@@ -3427,8 +3427,8 @@ and that removing the matching company from a multiline addition restores the or
 | Open and reshare a profile received in chat | `TwoPeerChatTests.aRequestOpensFromItsRowAndTheReplyReachesThePeer` | `ChatsUITests.testSharedProfileOpensFromItsCardAndSharesToAChat` | `share-profile-send`; `share-profile-open` |
 | Open the exact peer from received views | `NativeReceivedViewsUiTests.incomingViewOpensTheExactPeerWhileSendingIsDisabled` | `ChatsUITests.testReceivedViewFromDistinctPeerWhileSendingDisabled` | `profile-view-send`; `profile-view-receive` |
 | Search the complete saved-profile collection (Desktop also verifies the local contact name) | `LocalCollectionViewTests.pagesAreBoundedAndSearchFindsTheCompleteTargetBeyondTheFirstPage` | `LocalCollectionUITests.testSavedCollectionSearchesTheCompletePeerID` | `saved-profile-pagination` |
-| Manage the blocked contact list | `IdentitySettingsTests.retryAndUnblockEmptyTheBlockedPeopleList` | `ChatsUITests.testPeerRequestRepliesEditsClearsAndBlocks` | `moderation-en` |
-| Restore a passed contact from Settings | Missing | `SearchUITests.testPassedProfileCanBeRestoredFromSettings` | Missing |
+| Manage the blocked contact list | `IdentitySettingsTests.retryAndUnblockEmptyTheBlockedPeopleList` | `PeopleSettingsUITests.testContactListsRetainRowsOnFailureAndStayWithTheirOwner` | `moderation-en` |
+| Restore a passed contact from Settings | Missing | `PeopleSettingsUITests.testContactListsRetainRowsOnFailureAndStayWithTheirOwner` | Missing |
 | Save a private favorite without creating a public like | `NativePrivateContactTests.privateChangesPersistAndStaySeparateFromPublicDraftLikesAndChats` | `NativeFavoritesTests.testPrivateFavoritePersistsAcrossReopenAndDoesNotCreateALikeOrChat` | `private-contact-save`; `private-contact-clear`; `private-contact-untouched` |
 | Save and clear a private contact note | `NativePrivateContactTests.privateChangesPersistAndStaySeparateFromPublicDraftLikesAndChats` | `NativeContactNoteTests.testExactPrivateTextReopensWithoutLikeAndRemainsIsolatedAndClearableWhenBlocked` | `private-contact-save`; `private-contact-clear`; `private-contact-untouched` |
 | Compare contact safety and change the verified mark | Missing | `ChatsUITests.testVerifiedMarkUpdatesChatListAndCanBeRemoved` | `safety-number` |

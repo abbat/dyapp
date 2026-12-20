@@ -402,14 +402,7 @@ struct PeopleSection: View {
 
     private func beginRefresh(undoing peer: String? = nil) {
         guard let context = feed.context, !busy else { return }
-        #if DEBUG && IOS_UI_FIXTURES
-            if peer == nil, failNextRefresh {
-                failNextRefresh = false
-                failed = true
-                return
-            }
-        #endif
-        Task { await refresh(undoing: peer, in: context) }
+        Task { await refresh(undoing: peer, in: context, explicit: true) }
     }
 
     #if DEBUG && IOS_UI_FIXTURES
@@ -442,11 +435,20 @@ struct PeopleSection: View {
     #endif
 
     /// The change and the new list run together, as the rows then match what was stored.
-    private func refresh(undoing peer: String?, in context: ChatFeed.Context) async {
+    private func refresh(
+        undoing peer: String?, in context: ChatFeed.Context, explicit: Bool = false
+    ) async {
         guard !Task.isCancelled, feed.isCurrent(context) else { return }
         busy = true
+        #if DEBUG && IOS_UI_FIXTURES
+            let failRead = explicit && peer == nil && failNextRefresh
+            if failRead { failNextRefresh = false }
+        #endif
         let (list, change) = (list, change)
         let result = await feed.call(context) { session -> [String] in
+            #if DEBUG && IOS_UI_FIXTURES
+                if failRead { throw CocoaError(.fileReadUnknown) }
+            #endif
             if let peer { try change(session, peer) }
             return try list(session)
         }
