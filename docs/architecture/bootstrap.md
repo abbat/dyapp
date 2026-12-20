@@ -1276,12 +1276,18 @@ The current protocol replies are:
   switches stay off). With `network.share_deny_list` on, a
   `/dyapp/node` `deny_list` request gets the entries (no notes), sorted, cut at 20 000 so they fit
   one message, with the signing time, as a `SignedRecord` signed by the node's Ed25519 libp2p key
-  (domain `dyapp/deny-list/v1`); the node signs anew whenever it reloads its list. Off, it answers
-  `NOT_FOUND`; old nodes answer `UNSUPPORTED`. With `network.accept_deny_lists` on, every
-  maintenance run asks each connected routed peer and stores a list whose key is the peer's own
-  in the `received` table of `deny.db`, replacing an older one of the same node; lists of the
-  1000 nodes heard from last are kept. The node takes no action on them: `dyappd deny received`
-  shows them to the operator. A unit test checks the signature, the signer and the replacement.
+  (domain `dyapp/deny-list/v1`); the node signs on reload and refreshes the cached signature on
+  request after one day. With sharing disabled it answers `NOT_FOUND`; old nodes answer
+  `UNSUPPORTED`. With `network.accept_deny_lists` enabled, maintenance asks connected routed peers.
+  The node verifies the sender and accepts only a newer signed version within the freshness
+  window. A received payload expires 30 days after its first local receipt. Pruning keeps its
+  version marker while the signature remains eligible. Payloads and markers share a 1,000-sender
+  cap. At capacity, existing senders can still update. The node stores received lists for
+  operator review through `dyappd deny received` and never applies them to local policy.
+
+  **Why.** Keeping eligible version markers avoids extending retention on replay. Deferring a new
+  sender under capacity pressure preserves that guarantee. An effective clock persisted with
+  each update keeps the freshness cutoff from moving backwards.
 - <a id="turn-credentials"></a>**TURN credentials.** A node with the `turn` role (it needs
   `store`) hands out credentials for the coturn relay its operator runs, in coturn's
   `use-auth-secret` scheme: username `<expires>:<group>`, password base64(HMAC-SHA1(`turn.secret`,

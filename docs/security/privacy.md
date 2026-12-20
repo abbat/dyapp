@@ -129,9 +129,11 @@ multiaddrs with Peer IDs/IP addresses. After the first full maintenance interval
 default), each maintenance run replaces both snapshots, writing an empty file when the corresponding
 routing table or anchor list is empty. Only outbound peers that confirm their role in the current
 run enter the anchor list. `deny.db` keeps operator entries and free-form operator notes until
-explicit removal. Received signed lists keep peer/time/record/received and are bounded to 1,000
-by recency, not age. Follow-up work covers a received-list retention/clear policy. Cache entries
-and received lists do not establish current activity.
+explicit removal. Received signed lists expire 30 days after first local receipt of each accepted
+version. Startup, maintenance and operator reads prune expired payloads. A bounded version marker
+remains while that signature could still be accepted. A persisted clock high-water mark prevents a
+wall-clock rollback from reopening an expired interval. The payloads and markers share 1,000 slots.
+Neither cache nor a received list establishes current activity.
 `abuse.db` is written on a clean shutdown with request budgets for one second, reputation strikes
 for `limits.ban_minutes` and byte counters for the current second. It stores HMAC-SHA256 values of
 peer/sender keys and IP groups under a separate random key in the same database, not raw IP

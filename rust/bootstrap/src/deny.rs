@@ -2,6 +2,8 @@
 //! runs. An entry is a libp2p peer ID, an IP group as the node computes it (`203.0.113.0/24`) or
 //! the lowercase hex SHA-256 of an identity or device key or of a media blob.
 
+mod retention;
+
 use crate::config::Limits;
 use crate::error::Result;
 use crate::node::ip_group;
@@ -46,7 +48,7 @@ pub fn normalize(entry: &str, limits: &Limits) -> Option<String> {
 /// Most entries a shared list carries, so that it fits one 2 MiB message.
 pub const MAX_SHARED: usize = 20_000;
 
-/// Lists of at most this many other nodes are kept, the most recently received ones.
+/// Maximum received lists and replay markers, combined.
 pub const MAX_RECEIVED: u32 = 1000;
 
 /// The node's own list as it shares it: sorted entries, cut at [`MAX_SHARED`], signed by `key`.
@@ -78,6 +80,17 @@ pub fn sign_at<S: std::hash::BuildHasher>(
     key.sign(Domain::DenyList, list.encode_to_vec())
 }
 
+pub(crate) fn refresh(key: &Identity, record: &mut SignedRecord, now: u64) {
+    const DAY: u64 = 86_400;
+    let Ok(mut list) = proto::DenyList::decode(record.payload.as_slice()) else {
+        return;
+    };
+    if now.saturating_sub(list.time) >= DAY {
+        list.time = now;
+        *record = key.sign(Domain::DenyList, list.encode_to_vec());
+    }
+}
+
 /// The list in `record` when `peer`'s own node key signed it.
 #[must_use]
 pub fn verify(record: &SignedRecord, peer: &PeerId) -> Option<proto::DenyList> {
@@ -107,7 +120,8 @@ impl DenyStore {
         Ok(Self {
             db: open(
                 path,
-                &["CREATE TABLE IF NOT EXISTS `deny` (
+                &[
+                    "CREATE TABLE IF NOT EXISTS `deny` (
                      `entry` TEXT PRIMARY KEY,
                      `note` TEXT NOT NULL,
                      `added` INTEGER NOT NULL
@@ -117,7 +131,9 @@ impl DenyStore {
                      `time` INTEGER NOT NULL,
                      `record` BLOB NOT NULL,
                      `received` INTEGER NOT NULL
-                 );"],
+                 );",
+                    retention::SCHEMA,
+                ],
             )?,
         })
     }
@@ -149,28 +165,43 @@ impl DenyStore {
         record: &SignedRecord,
         now: i64,
     ) -> Result<bool> {
-        let db = lock(&self.db)?;
-        let kept = db
-            .execute(
+        let mut db = lock(&self.db)?;
+        let tx = db
+            .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
+            .map_err(storage_error)?;
+        let now = retention::prune(&tx, now).map_err(storage_error)?;
+        let Ok(time) = i64::try_from(time) else {
+            tx.commit().map_err(storage_error)?;
+            return Ok(false);
+        };
+        let kept = retention::admits(&tx, peer, time, now).map_err(storage_error)?;
+        if kept {
+            tx.execute(
                 "INSERT INTO `received` (`peer`, `time`, `record`, `received`) VALUES (?, ?, ?, ?)
                  ON CONFLICT (`peer`) DO UPDATE SET `time` = `excluded`.`time`,
-                     `record` = `excluded`.`record`, `received` = `excluded`.`received`
-                 WHERE `excluded`.`time` > `received`.`time`",
-                params![
-                    peer,
-                    i64::try_from(time).unwrap_or(i64::MAX),
-                    record.encode_to_vec(),
-                    now
-                ],
+                     `record` = `excluded`.`record`, `received` = `excluded`.`received`",
+                params![peer, time, record.encode_to_vec(), now],
             )
             .map_err(storage_error)?;
-        db.execute(
-            "DELETE FROM `received` WHERE `peer` NOT IN
-                 (SELECT `peer` FROM `received` ORDER BY `received` DESC, `peer` LIMIT ?)",
-            [MAX_RECEIVED],
-        )
-        .map_err(storage_error)?;
-        Ok(kept > 0)
+            tx.execute("DELETE FROM `received_markers` WHERE `peer` = ?", [peer])
+                .map_err(storage_error)?;
+        }
+        tx.commit().map_err(storage_error)?;
+        Ok(kept)
+    }
+
+    /// Prunes received versions using the persisted effective clock.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if pruning cannot be committed.
+    pub(crate) fn prune_received_at(&self, now: i64) -> Result<()> {
+        let mut db = lock(&self.db)?;
+        let tx = db
+            .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
+            .map_err(storage_error)?;
+        retention::prune(&tx, now).map_err(storage_error)?;
+        tx.commit().map_err(storage_error)
     }
 
     /// Every stored list: the node that signed it, the signing time and the signed record.
@@ -179,6 +210,11 @@ impl DenyStore {
     ///
     /// Returns an error if database locking, reading stored lists or signed-record decoding fails.
     pub fn received(&self) -> Result<Vec<(String, i64, SignedRecord)>> {
+        self.received_at(crate::clock::Clock::system().timestamp())
+    }
+
+    pub(crate) fn received_at(&self, now: i64) -> Result<Vec<(String, i64, SignedRecord)>> {
+        self.prune_received_at(now)?;
         let db = lock(&self.db)?;
         let mut statement = db
             .prepare("SELECT `peer`, `time`, `record` FROM `received` ORDER BY `peer`")
@@ -327,14 +363,14 @@ mod tests {
         tx.commit().unwrap();
         drop(db);
         assert_eq!(
-            store.received().unwrap().len(),
+            store.received_at(43).unwrap().len(),
             usize::try_from(MAX_RECEIVED).unwrap()
         );
         lock(&store.db)
             .unwrap()
             .execute("INSERT INTO `received` VALUES ('over', 1, x'', 1)", [])
             .unwrap();
-        assert!(store.received().is_err());
+        assert!(store.received_at(43).is_err());
     }
 
     #[test]
@@ -381,9 +417,85 @@ mod tests {
             store.list().unwrap(),
             [(entry.into(), "fixture".into(), 41)]
         );
-        let received = store.received().unwrap();
+        let received = store.received_at(43).unwrap();
         assert_eq!(received, [(peer.to_string(), 42, record)]);
         assert_eq!(verify(&received[0].2, &peer).unwrap().entries, [entry]);
+    }
+
+    #[test]
+    fn replay_cannot_renew_expired_received_list_after_clock_rollback() {
+        let dir = dyapp_test_support::test_dir().unwrap();
+        let db = dir.path().join("deny.db");
+        let store = DenyStore::open(&db).unwrap();
+        let key = Identity::from_secret(&[9; 32]);
+        let now = 4_000_000;
+        let version = u64::try_from(now + 60).unwrap();
+        let record = sign_at(&key, &HashSet::<String>::new(), version);
+        assert!(store
+            .keep_received_at("peer", version, &record, now)
+            .unwrap());
+        assert!(store.add("203.0.113.0/24", "local").unwrap());
+        let expiry = now + 30 * 86_400;
+        assert_eq!(store.received_at(expiry - 1).unwrap().len(), 1);
+        assert_eq!(store.received_at(expiry).unwrap(), []);
+        drop(store);
+        let store = DenyStore::open(&db).unwrap();
+        assert!(!store
+            .keep_received_at("peer", version, &record, now)
+            .unwrap());
+        let newer = u64::try_from(expiry).unwrap();
+        let record = sign_at(&key, &HashSet::<String>::new(), newer);
+        assert!(store.keep_received_at("peer", newer, &record, now).unwrap());
+        assert_eq!(store.received_at(now).unwrap().len(), 1);
+        assert_eq!(store.list().unwrap()[0].1, "local");
+    }
+
+    #[test]
+    fn receive_capacity_preserves_tracked_senders_and_rejects_future_versions() {
+        let dir = dyapp_test_support::test_dir().unwrap();
+        let store = DenyStore::open(&dir.path().join("deny.db")).unwrap();
+        let db = lock(&store.db).unwrap();
+        let tx = db.unchecked_transaction().unwrap();
+        let now = 4_000_000;
+        for peer in 0..MAX_RECEIVED {
+            tx.execute(
+                "INSERT INTO `received_markers` VALUES (?, ?)",
+                params![peer.to_string(), now],
+            )
+            .unwrap();
+        }
+        tx.commit().unwrap();
+        drop(db);
+        let key = Identity::from_secret(&[9; 32]);
+        let version = u64::try_from(now + 1).unwrap();
+        let record = sign_at(&key, &HashSet::<String>::new(), version);
+        assert!(!store
+            .keep_received_at("new", version, &record, now)
+            .unwrap());
+        assert!(!store.keep_received_at("0", u64::MAX, &record, now).unwrap());
+        assert!(!store
+            .keep_received_at("0", version + 300, &record, now)
+            .unwrap());
+        let latest = version + 299;
+        let record = sign_at(&key, &HashSet::<String>::new(), latest);
+        assert!(store.keep_received_at("0", latest, &record, now).unwrap());
+        assert_eq!(
+            store.received_at(now).unwrap(),
+            [("0".into(), i64::try_from(latest).unwrap(), record)]
+        );
+    }
+
+    #[test]
+    fn cached_signature_refreshes_after_a_day_without_changing_entries() {
+        let key = Identity::from_secret(&[9; 32]);
+        let signed = sign_at(&key, &["a".into()].into(), 100);
+        let mut current = signed.clone();
+        for now in [99, 86_499] {
+            refresh(&key, &mut current, now);
+            assert_eq!(current, signed);
+        }
+        refresh(&key, &mut current, 86_500);
+        assert_eq!(current, sign_at(&key, &["a".into()].into(), 86_500));
     }
 
     #[test]
