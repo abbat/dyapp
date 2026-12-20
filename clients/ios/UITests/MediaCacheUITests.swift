@@ -155,6 +155,7 @@ extension ChatsUITests {
         captureCacheState(
             "media-cache-settings-\(language)", app: app, control: budget,
             locale: locale, textSize: textSize)
+        auditAccessibility(app, state: "settings-photos-\(language)")
         let target = old == "10239" ? "10240" : "10239"
         guard enterCacheBudget(target, replacing: old, in: budget, app: app) else { return }
         let save = reveal(app.buttons["media-cache-save"], in: app, fullyVisible: true)
@@ -267,6 +268,7 @@ extension ChatsUITests {
             captureCacheState(
                 "\(pane)-\(language)", app: app, control: control, locale: locale,
                 textSize: back.value as? String ?? "")
+            auditAccessibility(app, state: "\(pane)-\(language)")
             if pane == "settings-privacy" {
                 captureAudienceOptions(app, language: language, locale: locale, back: back)
             } else {

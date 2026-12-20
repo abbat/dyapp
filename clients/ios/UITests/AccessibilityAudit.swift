@@ -1,0 +1,69 @@
+import XCTest
+
+extension XCTestCase {
+    @MainActor
+    func auditAccessibility(_ app: XCUIApplication, state: String) {
+        #if IOS_UI_FIXTURES
+            guard #available(iOS 17.0, *) else {
+                return XCTFail("The native accessibility audit requires iOS 17 or later")
+            }
+            let started = ProcessInfo.processInfo.systemUptime
+            do {
+                try app.performAccessibilityAudit()
+            } catch {
+                return XCTFail("Accessibility audit for \(state) did not complete: \(error)")
+            }
+            add(accessibilityReceipt(state, started: started, result: "completed"))
+        #endif
+    }
+}
+
+#if IOS_UI_FIXTURES
+    private func accessibilityReceipt(
+        _ state: String, started: TimeInterval, result: String
+    ) -> XCTAttachment {
+        let process = ProcessInfo.processInfo
+        let elapsed = process.systemUptime - started
+        let runtime = process.operatingSystemVersionString
+        let summary = "runtime=\(runtime) elapsed=\(elapsed) result=\(result)"
+        let receipt = XCTAttachment(string: summary)
+        receipt.name = "accessibility-audit-\(state)"
+        receipt.lifetime = .keepAlways
+        return receipt
+    }
+
+    @MainActor
+    final class AccessibilityAuditFixtureTests: XCTestCase {
+        override func setUp() {
+            super.setUp()
+            continueAfterFailure = false
+        }
+
+        func testNativeAuditorReportsSmallHitRegion() throws {
+            guard #available(iOS 17.0, *) else {
+                return XCTFail("The native accessibility audit requires iOS 17 or later")
+            }
+            let app = XCUIApplication()
+            app.launchArguments = ["--ui-test-accessibility-audit"]
+            app.launch()
+            defer { app.terminate() }
+            let identifier = "accessibility-audit-small-button"
+            let button = app.buttons[identifier]
+            guard ready(button, stableFrame: true) else { return }
+            XCTAssertEqual(button.frame.size, CGSize(width: 12, height: 12))
+
+            let started = ProcessInfo.processInfo.systemUptime
+            var matches = 0
+            try app.performAccessibilityAudit(for: .hitRegion) { issue in
+                guard issue.auditType == .hitRegion, issue.element?.identifier == identifier else {
+                    return false
+                }
+                matches += 1
+                return true
+            }
+            XCTAssertEqual(matches, 1, "Expected the fixture's small hit region")
+            let finding = "hitRegion:\(identifier)"
+            add(accessibilityReceipt("fixture", started: started, result: finding))
+        }
+    }
+#endif

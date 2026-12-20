@@ -1,6 +1,32 @@
 import SwiftUI
 
 #if DEBUG && IOS_UI_FIXTURES
+    import UIKit
+
+    private struct AccessibilityAuditFixture: ViewModifier {
+        private struct SmallButton: UIViewRepresentable {
+            func makeUIView(context: Context) -> UIButton {
+                let button = UIButton(type: .custom)
+                button.backgroundColor = .label
+                button.isAccessibilityElement = true
+                button.accessibilityIdentifier = "accessibility-audit-small-button"
+                button.accessibilityLabel = button.accessibilityIdentifier
+                button.addAction(UIAction { _ in }, for: .touchUpInside)
+                return button
+            }
+
+            func updateUIView(_ uiView: UIButton, context: Context) {}
+        }
+
+        @ViewBuilder func body(content: Content) -> some View {
+            if ProcessInfo.processInfo.arguments.contains("--ui-test-accessibility-audit") {
+                SmallButton().frame(width: 12, height: 12)
+            } else {
+                content
+            }
+        }
+    }
+
     private func stageStickerImportDocuments() {
         let environment = ProcessInfo.processInfo.environment
         guard let input = environment["DYAPP_UI_TEST_IMPORT_STICKER_TAR"],
@@ -67,6 +93,9 @@ struct DYAppApp: App {
                 .preferredColorScheme(appearance.colorScheme)
                 #if DEBUG
                     .overlay(alignment: .topLeading) { appearanceEvidence }
+                #endif
+                #if DEBUG && IOS_UI_FIXTURES
+                    .modifier(AccessibilityAuditFixture())
                 #endif
         }
         .onChange(of: phase) {
