@@ -414,7 +414,7 @@ pub(crate) async fn ui_test_transition(operation: String, phase: String) -> Resu
     Ok(())
 }
 
-fn ensure_test() -> Result<(), String> {
+pub(crate) fn ensure_test() -> Result<(), String> {
     if std::env::args().any(|arg| arg == "--ui-test")
         && std::env::var_os("DYAPP_TEST_CONFIG_DIR").is_some()
     {

@@ -118,4 +118,8 @@ export const loadLocale = async (invoke) => {
   return { locale, pseudoLocale, strings };
 };
 
-export const stringsShown = loadLocale(invoke);
+export const stringsShown = loadLocale(invoke).then(async (catalogue) => {
+  const language = catalogue.locale === 'ru' ? 'ru' : 'en';
+  await invoke('set_text_menu_language', { language });
+  return catalogue;
+});
