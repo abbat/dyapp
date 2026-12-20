@@ -105,12 +105,20 @@ def run_one(
         "--epoch",
         epoch,
     ]
-    with log.open("w") as stream:
+    with (
+        log.open("w") as stream,
+        tempfile.NamedTemporaryFile(
+            prefix=f"hardening-{destination.name}-",
+            suffix=".log",
+            dir=log.parent,
+            delete=False,
+        ) as diagnostic,
+    ):
         return subprocess.run(
             command,
             cwd=ROOT,
-            stdout=stream,
-            stderr=subprocess.STDOUT,
+            stdout=diagnostic,
+            stderr=stream,
             check=False,
         ).returncode
 

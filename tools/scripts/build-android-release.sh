@@ -2,7 +2,11 @@
 # Build unsigned Release packages in a writable source copy with prepared caches.
 set -euo pipefail
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
-if [[ ${1:-} == --raw ]]; then
+if [[ ${1:-} == --ci ]]; then
+    shift
+    exec python3 "$root/tools/scripts/android_release_diagnostics.py" \
+        bash "$root/tools/scripts/build-android-release.sh" "$@"
+elif [[ ${1:-} == --raw ]]; then
     shift
 elif [[ ${1:-} != --help && ${1:-} != -h ]]; then
     exec python3 "$root/tools/scripts/run-check.py" \
@@ -37,7 +41,24 @@ if python3 "$root/tools/scripts/android_release_environment.py" "$root" \
     aab="$root/build/android/app/outputs/bundle/release/app-release.aab"
     python3 "$root/tools/scripts/check-android-release.py" --apk "$apk" --aab "$aab" \
         --report "$reports/packages.json"
-    python3 "$root/tools/scripts/check-hardening.py" --android-apk "$apk"
+    if [[ -n ${DYAPP_ANDROID_HARDENING_LOG:-} ]]; then
+        if (
+            umask 077
+            python3 "$root/tools/scripts/check-hardening.py" --raw --android-apk "$apk" \
+                >"$DYAPP_ANDROID_HARDENING_LOG" 2>&1
+        ); then
+            echo 'OK hardening'
+        else
+            code=$?
+            echo 'FAIL hardening: Android release hardening check failed'
+            echo 'FIX: docs/development/build.md#unsigned-android-release'
+            echo 'DETAILS:'
+            echo 'See the host Android hardening report.'
+            exit "$code"
+        fi
+    else
+        python3 "$root/tools/scripts/check-hardening.py" --android-apk "$apk"
+    fi
     zipalign=$(find "${ANDROID_SDK_ROOT:?}/build-tools" -mindepth 2 -maxdepth 2 \
         -type f -name zipalign | sort -V | tail -n 1)
     test -x "$zipalign"

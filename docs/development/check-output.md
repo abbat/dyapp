@@ -12,14 +12,25 @@ Its package output is retained in `package.log` in the Apple release evidence.
 The expected flags are documented in the [iOS manual](../manuals/ios.md).
 
 Standalone hardening failure logs are owner-only. Native Actions steps and local Docker
-package checks write under the collector's UID. BuildKit checks run in an image layer and
-report their failure details through the captured build output.
+package checks write under the collector's UID. Android tagged, size and reproducibility
+builds reserve container stdout for raw hardening diagnostics and keep ordinary build output
+on stderr. The host captures the diagnostic stream in a mode-0600 file outside the container
+report mount and includes it in the job's evidence. The tagged build uploads it on failure.
+BuildKit checks run in an image layer and report their failure details through the captured
+build output.
 Docker capture recognizes BuildKit terminal `ERROR:` lines, including numbered build-step
 prefixes, so artifact-export failures retain their cause without replaying compiler progress.
 
 The authoritative ID, parser and documentation-anchor map is
 `tools/scripts/check-output.json`; repository validation checks it. The tables below
 identify entry points and data consumers without maintaining a second map.
+
+## Why Android hardening uses a separate stream
+
+The Android image prepares writable build caches for UID 1000. The host runner can have a
+different UID, so it opens the diagnostic file itself and owns its private mode. The container
+spools the hardening check's raw output separately so the normal build wrapper can capture
+the public failure summary.
 
 ## Make and shell entry points
 

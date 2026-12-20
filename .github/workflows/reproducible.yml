@@ -241,6 +241,7 @@ jobs:
             build/release-check-output/
             build/reproducible-android.json
             build/reproducible/android-*/build-*.log
+            build/reproducible/android-*/hardening-*.log
             build/reproducible/android-*/difference.json
             build/reproducible/android-*/diffoscope.*
             build/reproducible/android-*/[12]/

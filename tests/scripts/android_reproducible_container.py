@@ -64,6 +64,7 @@ def main() -> int:
         [
             "bash",
             str(args.workspace / "tools/scripts/build-android-release.sh"),
+            "--ci",
             "--raw",
             str(args.reports),
         ],
