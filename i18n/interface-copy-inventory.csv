@@ -308,6 +308,7 @@ desktop.settings.about.reportProblemFailed,desktop,About,Select Report a problem
 desktop.settings.blocked.pending,desktop,Blocked people,Retry token revocation when connected,compliant
 desktop.settings.collection.empty,ios desktop,Local collection,Try a different search,compliant
 desktop.settings.collection.failed,desktop,Local collection,Refresh the list,compliant
+desktop.settings.privacy.manualFailed,desktop,Privacy,Select Your privacy in dyapp again to retry,compliant
 desktop.status.recovery,desktop,Identity recovery,Follow the recovery controls below the heading,compliant
 desktop.statusbar.noMessages,desktop,Status bar,Unavailable message count indicator,compliant
 desktop.statusbar.noTraffic,desktop,Status bar,Connect to a network before expecting traffic metrics,compliant

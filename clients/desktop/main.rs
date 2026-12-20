@@ -52,6 +52,7 @@ mod photo_prepare;
 mod places;
 #[path = "privacy.rs"]
 mod privacy;
+mod privacy_manual;
 #[path = "profile.rs"]
 mod profile;
 #[path = "profile_input.rs"]
@@ -870,6 +871,7 @@ const GENERATED_COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = ta
     locale_commands::locale_options,
     locale_commands::set_text_menu_language,
     locale_commands::app_version,
+    privacy_manual::open_privacy_manual,
     report_problem::open_report_problem,
     #[cfg(feature = "ui-smoke")]
     ui_test_mode,

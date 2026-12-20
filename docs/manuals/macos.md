@@ -1,6 +1,6 @@
 # macOS client
 
-Who can see what about you: [Your privacy in dyapp](privacy.md).
+**Settings → Privacy → [Your privacy in dyapp](privacy.md)** opens the guide in your browser.
 
 When you reopen an ID, the app continues proof or publication from its saved confirmation.
 If the network is unavailable, the app retries during sync.

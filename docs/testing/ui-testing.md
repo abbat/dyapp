@@ -654,6 +654,11 @@ Native desktop Settings smoke captures the actual blocked and passed panels afte
 load completes, before replacing their rows with pagination/error fixtures. These named capture
 points run the existing text/accessibility checks on the synchronization hints in all desktop clients.
 The focused `settings-moderation` step runs independently in EN/RU on all three native desktops.
+It checks that Privacy settings opens the language-matched project guide only when selected.
+The native IPC receipt returns the exact URL without launching the browser in the smoke fixture.
+The step also checks unchanged privacy preferences and rejects unsupported IPC languages.
+Android records the Compose URI handler calls and verifies the link from the Settings route.
+The iOS main shard records the SwiftUI open action after navigating to Privacy in EN/RU.
 Linux additionally retains the loaded panels at 440/1280 widths in a fresh `moderation-shots-*`
 directory; a receipt binds all eight required PNG files to their hashes and the executable hash.
 Missing or empty captures fail the exposure. CI uploads this directory with native diagnostics.
@@ -1201,6 +1206,8 @@ isolation; these cases require actual CI execution rather than binding/lint-only
 
 `SettingsHubTests` checks the native category root has no collection/removal actions, detail panes
 hide shell bars, collection Back returns to its category, and system Back restores the root.
+The Privacy case scrolls to the manual link, then scrolls the enabled Back button into view
+before tapping it and waits for the category root.
 Existing settings tests enter explicit categories and await native values/rows after navigation.
 After Activity recreation, the helper enters Settings before returning a restored detail route to
 its category root; tests do not assume that selecting the tab resets its remembered route.

@@ -6,6 +6,18 @@
 > lists who can see each piece of data now, and what the target design would
 > change. Even the target design does not hide all metadata.
 
+## Privacy guide
+
+On Linux, Windows, macOS, Android and iOS, **Settings → Privacy → Your privacy in dyapp**
+opens the [English](../manuals/privacy.md) or [Russian](../manuals/privacy.ru.md) guide in
+the system browser. The app selects the guide from its current language and uses English
+for other languages. It opens the fixed project URL only when the user selects the action.
+
+### Why
+
+The shared guide keeps the disclosure current across clients. Opening it requires the browser
+and a network connection. The app passes only the selected manual URL to the browser.
+
 ## Observers
 
 | Observer | When |

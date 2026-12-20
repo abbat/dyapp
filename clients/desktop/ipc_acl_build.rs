@@ -138,6 +138,7 @@ const WEBVIEW_COMMANDS: &[&str] = &[
     "locale_options",
     "set_text_menu_language",
     "app_version",
+    "open_privacy_manual",
     "open_report_problem",
     #[cfg(feature = "ui-smoke")]
     "ui_test_mode",

@@ -724,6 +724,7 @@
     <string name="settings_passed_hint">"A pass hides someone from your search and Liked you. They are not told."</string>
     <string name="settings_passed_none">"You have not passed on anyone."</string>
     <string name="settings_photos_title">"Photos"</string>
+    <string name="settings_privacy_manual">"Your privacy in dyapp"</string>
     <string name="settings_privacy_title">"Privacy"</string>
     <string name="settings_report_problem">"Report a problem"</string>
     <string name="settings_theme">"Theme"</string>

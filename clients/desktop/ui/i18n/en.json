@@ -652,6 +652,8 @@
   "settings.passed.none": "You have not passed on anyone.",
   "settings.photos": "Photos",
   "settings.privacy": "Privacy",
+  "settings.privacy.manual": "Your privacy in dyapp",
+  "settings.privacy.manualFailed": "Could not open the privacy guide. Try again.",
   "settings.reportProblem": "Report a problem",
   "settings.reportProblemFailed": "Could not open the browser.",
   "settings.theme": "Theme",
