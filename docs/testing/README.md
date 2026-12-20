@@ -857,6 +857,11 @@ on a rehearsal records evidence for that rehearsal's files. The release rehearsa
 provenance and checksums of `linux-client-release`, then uses those exact packages for the Linux
 row. The `linux-release-qa` receipt records the source, run and attempt, package SHA-256 digests,
 and the passing install or extraction, setup visibility, and clean exit on each system.
+The macOS rehearsal checks the extracted universal ZIP. Its accessibility probe waits for
+`Create ID`, requests normal app termination, and requires a zero exit status. The
+`macos-release-qa.json` receipt in `release-evidence-macos` records the source, ZIP digest,
+runner version, both architectures, and the launch result. A runner that cannot inspect
+accessibility, or an app that exits before showing setup, fails the rehearsal.
 
 | Platform | Checks on the release artifacts |
 |---|---|

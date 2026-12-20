@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 import argparse
+import hashlib
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -12,7 +14,9 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def run(command: Sequence[str], log: Path) -> None:
+def run(
+    command: Sequence[str], log: Path, *, timeout: float | None = None
+) -> None:
     with log.open("w") as stream:
         result = subprocess.run(
             command,
@@ -20,6 +24,7 @@ def run(command: Sequence[str], log: Path) -> None:
             stdout=stream,
             stderr=subprocess.STDOUT,
             check=False,
+            timeout=timeout,
         )
     if result.returncode:
         raise ValueError(f"Command exited {result.returncode}; see {log}")
@@ -97,6 +102,8 @@ def verify_macos_signature(
     unpacked = extracted / app_name
     verify = ["codesign", "--verify", "--deep", "--strict", str(unpacked)]
     run(verify, reports / "signature-verify.log")
+    if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
+        verify_macos_launch(archive, unpacked, reports)
     plist = unpacked / "Contents/Info.plist"
     plist.write_bytes(plist.read_bytes() + b"\n")
     with (reports / "signature-tampered.log").open("wb") as log:
@@ -105,6 +112,41 @@ def verify_macos_signature(
         )
     if result.returncode == 0:
         raise ValueError("codesign accepted a modified macOS bundle")
+
+
+def verify_macos_launch(archive: Path, unpacked: Path, reports: Path) -> None:
+    executable = unpacked / "Contents/MacOS/dyapp-macos"
+    run(
+        ["lipo", "-verify_arch", "arm64", "x86_64", str(executable)],
+        reports / "release-architectures.log",
+    )
+    run(
+        [
+            "xcrun",
+            "swift",
+            str(ROOT / "tools/scripts/macos-release-smoke.swift"),
+            str(executable),
+        ],
+        reports / "release-launch.log",
+        timeout=120,
+    )
+    with archive.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    receipt = {
+        "source": os.environ["GITHUB_SHA"],
+        "run": os.environ["GITHUB_RUN_ID"],
+        "attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+        "runner": subprocess.check_output(
+            ["sw_vers", "-productVersion"], text=True
+        ).strip(),
+        "sha256": digest,
+        "architectures": ["arm64", "x86_64"],
+        "setup": "Create ID",
+        "exit": 0,
+    }
+    (reports / "macos-release-qa.json").write_text(
+        json.dumps(receipt, indent=2) + "\n"
+    )
 
 
 def main() -> "int":
@@ -201,7 +243,7 @@ def main() -> "int":
         OSError,
         ValueError,
         KeyError,
-        subprocess.CalledProcessError,
+        subprocess.SubprocessError,
     ) as error:
         print("FAIL apple-release: native producer failed")
         print("FIX: docs/development/build.md#unsigned-apple-release-packages")

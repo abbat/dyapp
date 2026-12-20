@@ -147,7 +147,10 @@ corresponding pre-release blockers. Each Apple artifact contains only the named 
 macOS ZIP. For pre-tag verification, use `SHA256SUMS` from `apple-rehearsal-checksums` in the
 same run. The rehearsal attests both archives and the checksum manifest. When verifying them
 with `gh attestation verify`, use the rehearsal's source ref (for main, `refs/heads/main`)
-and exact commit with `--source-ref` and `--source-digest`. The tagged workflow verifies the files
+and exact commit with `--source-ref` and `--source-digest`. The macOS rehearsal launches the
+extracted Release bundle on its fresh runner account and records the ZIP digest, visible
+`Create ID` button, and clean exit in `release-evidence-macos`. The native accessibility probe
+checks the packaged app without enabling UI smoke hooks. The tagged workflow verifies the files
 and image it will publish.
 The candidate report also links the retained `android-release-unsigned` APK for rehearsing
 the Android manual's checksum procedure. The tag workflow signs and verifies the release APK.
