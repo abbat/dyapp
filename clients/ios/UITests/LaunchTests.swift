@@ -192,7 +192,7 @@ final class LaunchTests: XCTestCase {
         openSettingsCategory("settings-about", in: app)
         let version = app.staticTexts["settings-version"]
         reveal(version, in: app)
-        XCTAssertEqual(version.label, "Version 0.0.1")
+        XCTAssertEqual(version.label, "Version 0.0.2")
         app.terminate()
     }
 }

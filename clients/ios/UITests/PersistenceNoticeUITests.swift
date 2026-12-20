@@ -179,7 +179,7 @@
             }
             let russianVersion = "\u{412}\u{435}\u{440}\u{441}\u{438}\u{44f}"
             XCTAssertEqual(
-                version.label, language == "ru" ? "\(russianVersion) 0.0.1" : "Version 0.0.1")
+                version.label, language == "ru" ? "\(russianVersion) 0.0.2" : "Version 0.0.2")
             let back = app.buttons["settings-category-back"]
             guard ready(back) else { return false }
             capture(
