@@ -12,6 +12,11 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from ci_pr_scope_tests import CiPrScope
+from core_ci_results_tests import CoreResults
+
+__all__ = ["CiPrScope", "CoreResults"]
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -208,8 +213,8 @@ class FinalChecks(unittest.TestCase):
                 "linux+macos+windows",
             ),
             ([b"tools/scripts/desktop_contracts.py"], "linux+macos+windows"),
-            ([b"clients/desktop/prototype/index.html"], "linux+macos+windows"),
-            ([b"clients/android/prototype/index.html"], "android"),
+            ([b"clients/desktop/prototype/index.html"], "core"),
+            ([b"clients/android/prototype/index.html"], "core"),
             (
                 [
                     b"clients/desktop/prototype/index.html",
@@ -218,11 +223,11 @@ class FinalChecks(unittest.TestCase):
                     b"tests/scripts/prototype-shots.py",
                     b"tests/test_layout.py",
                 ],
-                "android+linux+macos+windows",
+                "core",
             ),
             (
                 [b"tests/scripts/check-layout.py", ios],
-                "android+ios+linux+macos+windows",
+                "ios",
             ),
             ([b"tests/scripts/check-layout.py", b"tools/unknown.py"], "full"),
             ([desktop, b"tests/scripts/other-smoke.py"], "full"),
@@ -540,10 +545,18 @@ class FinalChecks(unittest.TestCase):
                         "sbom",
                         "python-lint",
                         "rust-analysis",
+                        "core-quality",
+                        "core-build",
+                        "core-fuzz",
+                        "core-mutants",
                     ):
                         self.assertEqual(outputs[name], "true")
 
             actual_base = git("rev-parse", "HEAD")
+            # The same removal landed in base under a different commit.
+            git("checkout", "--quiet", "--detach", f"{actual_base}^")
+            git("cherry-pick", "--no-commit", actual_base)
+            git("commit", "--quiet", "-m", "Independently delete fixture")
             (root / "docs").mkdir()
             (root / "docs" / "new.md").write_text(
                 "# Docs only\n", encoding="utf-8"
@@ -649,6 +662,8 @@ class FinalChecks(unittest.TestCase):
                 1,
             ),
             ("docs", lightweight, 0),
+            ("core", dict(lightweight, core={"result": "success"}), 0),
+            ("core", lightweight, 1),
             ("guard", lightweight, 0),
             ("guard", dict(lightweight, plan={"result": "cancelled"}), 1),
             ("guard", dict(lightweight, core={"result": "success"}), 1),

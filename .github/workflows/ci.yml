@@ -28,6 +28,10 @@ jobs:
     timeout-minutes: 10
     outputs:
       scope: ${{ steps.scope.outputs.scope }}
+      core-quality: ${{ steps.scope.outputs.core-quality }}
+      core-build: ${{ steps.scope.outputs.core-build }}
+      core-mutants: ${{ steps.scope.outputs.core-mutants }}
+      core-fuzz: ${{ steps.scope.outputs.core-fuzz }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -56,6 +60,20 @@ jobs:
           (cd "$RUNNER_TEMP" && echo '81a389a894f3e22233b9e94f385d784744362ee7ed3fffde532ea6f1c9b392fd  rumdl.tgz' | sha256sum -c -)
           tar -xzf "$RUNNER_TEMP/rumdl.tgz" -C "$RUNNER_TEMP" rumdl
           "$RUNNER_TEMP/rumdl" check --color never --no-cache .
+      - name: CI selector regression tests
+        if: github.event_name == 'pull_request'
+        run: |
+          if git diff --quiet --no-ext-diff "$GITHUB_SHA^1" "$GITHUB_SHA" -- \
+              tools/scripts/ci-pr-scope.py tests/scripts/check-ci-results.py \
+              tests/scripts/check-core-ci-results.py tests/scripts/ci_pr_scope_tests.py \
+              tests/scripts/core_ci_results_tests.py tests/scripts/ci-pr-scope-cases.jsonl \
+              tests/test_final_check_output.py; then
+            exit 0
+          else
+            status=$?
+            test "$status" -eq 1 || exit "$status"
+          fi
+          PYTHONPATH=tests/scripts /usr/bin/python3 -B -m unittest discover -s tests -p test_final_check_output.py
       - name: PR guard regression tests
         if: steps.scope.outputs.scope == 'guard'
         run: python3 -B -m unittest discover -s tests -p test_pr_guard.py
@@ -64,6 +82,11 @@ jobs:
     needs: plan
     if: needs.plan.outputs.scope != 'docs' && needs.plan.outputs.scope != 'guard'
     uses: ./.github/workflows/ci-base.yml
+    with:
+      quality: ${{ fromJSON(needs.plan.outputs.core-quality) }}
+      build: ${{ fromJSON(needs.plan.outputs.core-build) }}
+      mutants: ${{ fromJSON(needs.plan.outputs.core-mutants) }}
+      fuzz: ${{ fromJSON(needs.plan.outputs.core-fuzz) }}
   # Build once, then run the two independent emulator lanes on separate runners.
   docker:
     needs: plan

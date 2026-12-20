@@ -10,11 +10,12 @@
 `ci.yml` (name **ci**) runs on pushes to `main`, every tag push, every `pull_request` and
 `workflow_dispatch`. An open PR uses its PR run rather than a duplicate branch-push matrix.
 Other branch heads need a PR or manual dispatch. Pull requests select jobs from the
-[complete diff](ci-base.md#pull-request-job-selection). Desktop smoke-only changes with Markdown
-run core and native Linux, macOS and Windows. Other events run the full matrix.
+[candidate-tree diff](ci-base.md#pull-request-job-selection). Desktop smoke changes with Markdown
+select Core and native Linux, macOS and Windows. Known prototype, tooling and test inputs can
+select individual Core jobs. Main, tag and manual CI runs select the full matrix.
 Check names remain `ci / <job>`, e.g. `ci / native - ios`, `ci / core / quality`.
 The iOS build job compiles the device app and packages signed simulator tests and the
-loopback node once. Seven required simulator jobs run the main, unit, chats, settings, profile,
+loopback node once. Eight simulator jobs run the main, launch, unit, chats, settings, profile,
 conversations and search selections with `test-without-building`. The Chats job exports profile
 sharing, stickers and incoming profile views to `ios-screen-evidence-chats`. If XCTest fails, the
 job attempts each capture group independently and retains any exports for diagnosis. Full evidence
@@ -29,9 +30,9 @@ steps skip on cancel, so a long burst of pushes reuses the older cache until one
 
 ```text
 ci.yml ("ci")
-  ├─ core     ──▶ ci-base.yml ──▶ quality, build
+  ├─ core     ──▶ ci-base.yml ──▶ quality, build, mutants, fuzz, required
   ├─ docker   (Android build and unit)
-  ├─ docker-emulators (matrix: API 31, API 37; needs docker)
+  ├─ docker-emulators (primary, permissions, lifecycle; needs docker)
   ├─ linux
   ├─ apple    (matrix: ios, macos)
   ├─ windows
@@ -128,12 +129,11 @@ to Code Scanning.
 
 ## Required checks
 
-The `main` ruleset requires a PR, an up-to-date `commit-batches` status and rebase merge for
-non-owner writers. Account `abbat` has an `always` bypass and can push directly to `main`;
-`commit-batches` then reports violations after the push. The policy workflow is a separate quick
-check. The `required` job
-still aggregates `core`, `docker`, `linux`, `apple` and `windows`, but is not a required
-branch status. CodeQL, security and Python lint are also not required statuses.
+The `required` job validates the primary CI plan and the results of its selected job groups.
+The reusable Core workflow checks its own child results. PR guard and commit-batch policy, CodeQL,
+Python lint, security, and Linux package acceptance report separately. Manual prototype captures
+and release workflows supply their own source-bound receipts. Check effective required statuses
+and branch rules in GitHub before delivery.
 
 ## MSRV
 

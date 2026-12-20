@@ -8,13 +8,41 @@ import sys
 from pathlib import Path
 
 
-PROTOTYPE_SCOPES = {
-    b"clients/desktop/prototype/index.html": "desktop",
-    b"clients/android/prototype/index.html": "android",
-    b"tests/scripts/check-layout.py": "shared-prototype",
-    b"tests/scripts/prototype-shots.py": "shared-prototype",
-    b"tests/test_layout.py": "shared-prototype",
+PROTOTYPE_PATHS = {
+    b"clients/desktop/prototype/index.html",
+    b"clients/android/prototype/index.html",
+    b"tests/scripts/check-layout.py",
+    b"tests/scripts/prototype-shots.py",
+    b"tests/test_layout.py",
+    b"tools/scripts/webkit2_contracts.pyi",
 }
+IOS_TOOLING_PATHS = {
+    b"tests/scripts/apple-test-in-ci.py",
+    b"tests/scripts/apple_node_readiness.py",
+    b"tests/scripts/apple_profile_inventory.py",
+    b"tests/scripts/apple_profile_recovery.py",
+    b"tests/scripts/apple_profile_recovery_tests.py",
+    b"tests/scripts/apple_test_logs.py",
+    b"tests/scripts/check-apple-results.py",
+}
+PYTHON_TEST_PATHS = {
+    b"tests/scripts/ci-pr-scope-cases.jsonl",
+    b"tests/scripts/check-ci-results.py",
+    b"tests/scripts/check-core-ci-results.py",
+    b"tests/scripts/ci_pr_scope_tests.py",
+    b"tests/scripts/core_ci_results_tests.py",
+    b"tests/test_final_check_output.py",
+    b"tests/test_test_runners.py",
+    b"tools/scripts/ci-pr-scope.py",
+}
+RUST_TEST_PATHS = {
+    b"rust/bootstrap/src/storage/released_tests.rs",
+    b"rust/client/src/store/boundary_tests.rs",
+    b"rust/client/src/store/fixtures/v0.0.1.sql",
+    b"rust/client/src/updates/availability/tests.rs",
+}
+QUALITY_GROUPS = frozenset(("prototype", "python-test", "ios-tooling"))
+CORE_JOBS = frozenset(("quality", "build", "mutants", "fuzz"))
 
 
 TOOL_SCOPES = {
@@ -44,10 +72,26 @@ TOOL_SCOPES = {
 
 
 def path_scope(path: bytes) -> str:
-    if path in {b"README.md", b".github/SECURITY.md"} or (
-        path.startswith(b"docs/") and path.endswith(b".md")
-    ):
+    if path in {
+        b"README.md",
+        b".github/SECURITY.md",
+        b".github/PULL_REQUEST_TEMPLATE.md",
+    } or (path.startswith(b"docs/") and path.endswith(b".md")):
         return "docs"
+    if path in PROTOTYPE_PATHS:
+        return "prototype"
+    if path in IOS_TOOLING_PATHS:
+        return "ios-tooling"
+    if path in PYTHON_TEST_PATHS:
+        return "python-test"
+    if path in RUST_TEST_PATHS or path.startswith(
+        b"rust/bootstrap/tests/fixtures/bootstrap-v0.0.1/"
+    ):
+        return "rust-test"
+    return platform_path_scope(path)
+
+
+def platform_path_scope(path: bytes) -> str:
     if path.startswith(b"clients/desktop/ui-tests/"):
         return "desktop"
     for platform in ("linux", "macos", "windows"):
@@ -59,23 +103,38 @@ def path_scope(path: bytes) -> str:
         (b".kt", b".java")
     ):
         return "android"
-    return PROTOTYPE_SCOPES.get(path) or TOOL_SCOPES.get(path, "full")
+    return TOOL_SCOPES.get(path, "full")
 
 
 def scope(paths: list[bytes]) -> str:
     affected = {path_scope(path) for path in paths}
     if not affected or "full" in affected:
         return "full"
-    platforms = affected - {"docs", "guard", "desktop", "shared-prototype"}
-    if "shared-prototype" in affected:
-        platforms.add("android")
-    if affected & {"desktop", "shared-prototype"}:
+    platforms = (
+        affected - QUALITY_GROUPS - {"docs", "guard", "desktop", "rust-test"}
+    )
+    if "ios-tooling" in affected:
+        platforms.add("ios")
+    if "desktop" in affected:
         platforms.update(("linux", "macos", "windows"))
     if platforms == {"ios", "android"}:
         return "mobile"
     if platforms:
         return "+".join(sorted(platforms))
+    if affected & QUALITY_GROUPS or "rust-test" in affected:
+        return "core"
     return "guard" if "guard" in affected else "docs"
+
+
+def core_jobs(paths: list[bytes]) -> frozenset[str]:
+    affected = {path_scope(path) for path in paths} - {"docs", "guard"}
+    if not paths or affected - QUALITY_GROUPS - {"rust-test"}:
+        return CORE_JOBS
+    if "rust-test" in affected:
+        return frozenset(("quality", "build"))
+    if affected:
+        return frozenset(("quality",))
+    return frozenset()
 
 
 CODEQL_LANGUAGES = ("rust", "python", "actions", "javascript-typescript")
@@ -94,10 +153,12 @@ AUXILIARY_CHECKS = frozenset(
 
 def auxiliary_path_checks(path: bytes) -> frozenset[str]:
     group = path_scope(path)
-    if group == "shared-prototype":
+    if group in QUALITY_GROUPS:
+        if path.endswith(b".html"):
+            return frozenset(("javascript-typescript",))
         return frozenset(("python", "python-lint"))
-    if path in PROTOTYPE_SCOPES:
-        return frozenset(("javascript-typescript",))
+    if group == "rust-test":
+        return frozenset(("rust", "rust-analysis"))
     if group == "docs":
         return frozenset()
     if group == "guard":
@@ -137,17 +198,21 @@ def auxiliary_checks(paths: list[bytes]) -> frozenset[str]:
     return frozenset().union(*(auxiliary_path_checks(path) for path in paths))
 
 
-def changed_paths(base: str, head: str) -> list[bytes]:
-    if not all(re.fullmatch(r"[a-f0-9]{40}", sha) for sha in (base, head)):
-        raise ValueError("Expected complete PR base and head commit IDs")
+def changed_paths(base: str, candidate: str) -> list[bytes]:
+    if not all(
+        re.fullmatch(r"[a-f0-9]{40}", sha) for sha in (base, candidate)
+    ):
+        raise ValueError("Expected complete PR base and merge commit IDs")
     changed = subprocess.check_output(
         [
             "git",
             "diff",
             "--name-only",
             "--no-renames",
+            "--no-ext-diff",
             "-z",
-            f"{base}...{head}",
+            base,
+            candidate,
             "--",
         ]
     )
@@ -189,17 +254,22 @@ def verify_merge_candidate(event_base: str, head: str, event_sha: str) -> str:
 def main() -> None:
     result = "full"
     selected = AUXILIARY_CHECKS
+    selected_core = CORE_JOBS
     if os.environ["GITHUB_EVENT_NAME"] == "pull_request":
         event_base, head = sys.argv[1:]
-        base = verify_merge_candidate(
-            event_base, head, os.environ["GITHUB_SHA"]
-        )
-        paths = changed_paths(base, head)
+        candidate = os.environ["GITHUB_SHA"]
+        base = verify_merge_candidate(event_base, head, candidate)
+        paths = changed_paths(base, candidate)
         result = scope(paths)
         selected = auxiliary_checks(paths)
+        selected_core = core_jobs(paths)
     output_path = Path(os.environ["GITHUB_OUTPUT"])
     with output_path.open("a", encoding="utf-8") as output:
         print(f"scope={result}", file=output)
+        for job in sorted(CORE_JOBS):
+            print(
+                f"core-{job}={str(job in selected_core).lower()}", file=output
+            )
         languages = [
             language for language in CODEQL_LANGUAGES if language in selected
         ]

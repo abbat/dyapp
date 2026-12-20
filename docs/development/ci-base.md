@@ -247,7 +247,7 @@ for CodeQL, Python lint and security, so a separate push run cannot start
 those checks for a draft. Use the existing manual `ci` workflow on the draft
 branch for early feedback.
 
-CodeQL, Python lint and security audit/SBOM use the same complete merge-base diff as
+CodeQL, Python lint and security audit/SBOM use the same candidate-tree diff as
 the main CI planner. Markdown-only PRs skip these analyses. PR guard changes
 run CodeQL for Python and Actions plus Python lint. Swift-only and Android Kotlin/Java-only
 PRs select their respective CodeQL build. Desktop smoke runner Python files select Python
@@ -257,11 +257,12 @@ select the union of their groups. Pushes
 (including tags), scheduled runs and manual runs keep the full selection for the workflows
 that already handle those events. Commit batch policy and PR guard check every applicable PR.
 
-The planner reads the complete merge-base diff and treats a rename as a removal and an addition.
-Every PR runs repository and Markdown checks on its merge candidate in the planner job, before
-the platform jobs get runners. A diff confined to `README.md`, `.github/SECURITY.md`, or Markdown
-under `docs/` needs no platform jobs. The repository check uses the locked web lint dependencies to validate
-Desktop translation references. A diff confined to those documents and the PR guard script or its test
+The planner compares the complete merge candidate tree with its first parent and treats a rename as
+a removal and an addition. Every ready PR runs repository and Markdown checks in the planner before
+the platform jobs get runners. Changes confined to `README.md`, `.github/SECURITY.md`,
+`.github/PULL_REQUEST_TEMPLATE.md`, or Markdown under `docs/` run those checks and the applicable
+PR policy jobs. The repository check uses locked web lint dependencies to validate Desktop
+translation references. A diff confined to those documents and the PR guard script or its test
 also runs the guard regressions there. The separate trusted-base PR guard checks PR policy.
 
 For iOS Swift, Android app Kotlin or Java, and the exact platform scripts listed in
@@ -277,23 +278,39 @@ CSS select JavaScript/TypeScript CodeQL. Shared Rust and unknown paths still sel
 The macOS bundle regression and builder select macOS and Python checks; the standalone
 Android container test driver selects the Android build and emulator lanes. These
 narrow rules apply to the named inputs, with mixed diffs taking the union.
-The Desktop and Android prototype entry points select their respective native groups
-and JavaScript/TypeScript CodeQL. The shared prototype capture, layout checker and
-layout regression select both groups and the Python checks. Both prototype capture
-targets use the same Python scripts, so changes to them affect both platforms.
-Shared production inputs, unclassified paths, empty diffs, and non-PR runs use full CI.
+The named Desktop and Android prototype inputs and capture helpers select Core quality and the
+applicable JavaScript/TypeScript or Python checks. Core quality checks both prototype sources and
+runs the layout and capture unit fixtures. Rendered review evidence comes from the manual
+`prototype-review` workflow on the matching source. Capture the affected prototype platform, and
+review both Desktop and Android when a shared capture input changes.
+
+The named Python planner and test inputs select Core quality and Python checks. The main planner
+runs its selector and result regressions on changes to those inputs even when its output omits Core.
+The named iOS runner inputs add the iOS build and simulator shards. The enumerated Rust test modules and their
+fixture paths select Core quality and build, Rust CodeQL and Rust analysis. The workspace Core
+build runs those Rust tests. Their `cfg(test)` modules and historical fixtures are outside the
+differential production mutant and fuzz target inputs.
+
+The Core planner selects quality, build, differential mutants and fuzz independently. The reusable
+workflow checks each child's result against that plan. A selected job must succeed, and an
+unselected job must report a skip. Mixed diffs take the union of affected risks. Shared production
+inputs, unclassified paths, empty diffs, and non-PR runs retain the full selection.
 
 The PR planners verify that the checkout equals the event's `GITHUB_SHA` and is a
 two-parent merge with the event's PR head as its second parent. The event's base must
-be the first parent or its ancestor. The planners classify the PR changes using the
-merge base of the first parent and the PR head. They report the actual base, head,
+be the first parent or its ancestor. The planners classify the change to the tested tree from
+that first parent. They report the actual base, head,
 and merge SHAs, plus the event base when it has advanced. Follow the
 [merge review steps](pr-review.md#ci-evidence-before-merging) to check the receipt
 against the current target branch.
 
-GitHub can generate the pinned merge candidate after advancing the target branch
-without updating the event's base field. Checking ancestry admits that candidate
-while requiring the planner to report the base that CI actually tests.
+### Why
+
+GitHub can advance the target branch before generating the pinned merge candidate. The ancestry
+check admits that candidate while recording the base under test. Comparing the tested trees keeps
+a patch already present on the target branch out of the platform selection. Core quality covers
+source and fixture checks for the named prototype paths. The actual screenshots and geometry
+come from the existing capture workflow, with far less unrelated application work.
 
 The `required` check verifies the planner and its selected lightweight checks succeeded and
 each job group has the expected result. A selected group must succeed. An unselected group
