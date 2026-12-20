@@ -130,13 +130,18 @@ const exerciseDraftPhotos = async () => {
     checkDraftPhotoPixels([png, jpeg]),
   );
 
+  const beforeMove = appApi.profilePhotoChanged;
   photoTiles()[0].querySelector('.right').click();
-  await appApi.profilePhotoChanged;
+  const moved = appApi.profilePhotoChanged;
+  if (!moved || moved === beforeMove) throw new Error('profile photo move was not submitted');
+  await smoke.waitForSignal('profile photo move', moved);
   await checkDraftPhotoPixels([jpeg, png]);
 
   photoTiles()[0].querySelector('.remove').click();
   byId('photo-remove-confirm').click();
-  await appApi.profilePhotoChanged;
+  const removed = appApi.profilePhotoChanged;
+  if (!removed || removed === moved) throw new Error('profile photo removal was not submitted');
+  await smoke.waitForSignal('profile photo removal', removed);
   await requireSavedPhoto('before restart');
 };
 const shownSide = () => document.querySelector('#view-photos .main canvas')?.width ?? 0;

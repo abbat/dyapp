@@ -3393,6 +3393,8 @@ The Desktop profile restart case waits for the over-limit paste rejection, then 
 rendered interest rows and the draft returned by `load_profile` before any further save. The
 Desktop employer search case checks that a manually added company keeps its semicolon and comma,
 and that removing the matching company from a multiline addition restores the original profile.
+The Desktop profile-photo journey waits for a new completion signal from each move and confirmed
+removal before checking the preview or saved draft.
 
 | User scenario | Android native evidence | iOS native evidence | Desktop native evidence |
 | --- | --- | --- | --- |
