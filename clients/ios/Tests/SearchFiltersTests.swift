@@ -120,7 +120,7 @@ final class SearchFiltersTests: XCTestCase {
         XCTAssertTrue(inputs.mutualWanted)
     }
 
-    func testEmployerSplitsCompaniesAndIgnoresABlankOne() {
+    func testEmployerUsesIndividualExcludedCompaniesAndIgnoresBlankRows() {
         var inputs = SearchFilterInputs()
         inputs.company = " Acme ; ;Globex"
         XCTAssertEqual(
@@ -130,10 +130,11 @@ final class SearchFiltersTests: XCTestCase {
             String(describing: inputs.employer()),
             String(describing: SearchEmployer.same(company: "Acme ; ;Globex")))
         inputs.employerKind = .exclude
+        inputs.excludedCompanies = [" Acme; Inc ", " ", "Globex"]
         XCTAssertEqual(
             String(describing: inputs.employer()),
-            String(describing: SearchEmployer.exclude(companies: ["Acme", "Globex"])))
-        inputs.company = "  "
+            String(describing: SearchEmployer.exclude(companies: ["Acme; Inc", "Globex"])))
+        inputs.excludedCompanies = ["  "]
         XCTAssertEqual(
             String(describing: inputs.employer()), String(describing: SearchEmployer.any))
     }
@@ -149,10 +150,10 @@ final class SearchFiltersTests: XCTestCase {
             String(describing: inputs.employer()),
             String(describing: SearchEmployer.same(company: "\u{85}")))
         inputs.employerKind = .exclude
-        inputs.company = "; ;"
+        inputs.excludedCompanies = ["\u{feff}\u{a0}", "\u{85}"]
         XCTAssertEqual(
             String(describing: inputs.employer()),
-            String(describing: SearchEmployer.exclude(companies: [])))
+            String(describing: SearchEmployer.exclude(companies: ["\u{85}"])))
     }
 
     func testCoreErrorsMapToStatusTexts() {
