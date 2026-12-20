@@ -67,6 +67,11 @@ internal fun ProfileViewScreen(
         val result = withContext(Dispatchers.IO) { runCatching { feed.likes(peer) } }
         form.finishRead(request, result)
     }
+    var checkingSafety by remember(peer, feed) { mutableStateOf(false) }
+    if (checkingSafety && peer != opened.peerId) {
+        ContactSafetyScreen(feed, peer) { checkingSafety = false }
+        return
+    }
     BackHandler(onBack = actions.back)
     val onLike = { liked: Boolean -> scope.sendLike(form, feed, peer, liked) }
     val onPass = { passed: Boolean -> scope.sendPass(form, feed, peer, passed) }
@@ -75,7 +80,8 @@ internal fun ProfileViewScreen(
         peer, peer == opened.peerId, load, form, actions, onLike, onPass, onBlock,
         favorite = { FavoriteAction(form, favoriteCalls(opened, peer)) },
         note = { ContactNote(form, contactNoteCalls(opened, peer)) },
-        share = { ProfileShareButton(peer, feed, onShared) }
+        share = { ProfileShareButton(peer, feed, onShared) },
+        safety = { ContactSafetyEntry(feed, peer) { checkingSafety = true } },
     ) { attempt += 1 }
 }
 
@@ -94,6 +100,7 @@ internal fun ProfileViewContent(
     favorite: @Composable () -> Unit = {},
     note: @Composable () -> Unit = {},
     share: @Composable () -> Unit = {},
+    safety: @Composable () -> Unit = {},
     onRetry: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().safeDrawingPadding().testTag("profile-view")) {
@@ -113,6 +120,7 @@ internal fun ProfileViewContent(
             if (!own) {
                 favorite()
                 note()
+                if (load is ProfileLoad.Shown) safety()
             }
             if (load is ProfileLoad.Shown) share()
             if (!own) QuietActions(form, onPass)
