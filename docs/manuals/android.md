@@ -288,7 +288,8 @@ On a loaded profile page, **Share profile…** offers existing open chats, exclu
 
 Open a contact’s profile and choose **Safety check**. Compare the full number using a trusted
 channel or choose a PNG or JPEG with the system image picker. Image selection accepts up to
-2 MiB and 16 million source pixels. Compare the result and explicitly choose **Mark verified**.
+2 MiB and 16 million source pixels. If the code does not match, check the selected IDs on both
+devices. Compare the result and explicitly choose **Mark verified**.
 The profile, chat and chat list show a verified mark or a pending device change. A device change
 clears the mark. Acknowledge it and compare again before marking the contact verified.
 

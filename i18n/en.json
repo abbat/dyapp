@@ -348,7 +348,7 @@
   "android.safety.copy.failed": "Could not copy the safety number. Try again.",
   "android.safety.copy.warning": "Other apps can read the number when you paste it. Copy only if you need to share it.",
   "android.safety.failed": "Could not read or update this contact’s safety status. Try again.",
-  "android.safety.foreign": "This QR code belongs to a different contact. Choose the code for this person.",
+  "android.safety.foreign": "This QR code is for a different pair of IDs. Check that you and your contact selected the right IDs.",
   "android.safety.invalid": "Could not read a safety QR code. Choose another PNG or JPEG.",
   "android.safety.match": "The code matches. You can mark the contact verified after confirming your comparison.",
   "android.safety.new.device": "This contact has a new device. Their verified mark was removed.",

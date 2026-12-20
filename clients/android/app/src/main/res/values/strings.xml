@@ -647,7 +647,7 @@
     <string name="safety_copy_failed">"Could not copy the safety number. Try again."</string>
     <string name="safety_copy_warning">"Other apps can read the number when you paste it. Copy only if you need to share it."</string>
     <string name="safety_failed">"Could not read or update this contact’s safety status. Try again."</string>
-    <string name="safety_foreign">"This QR code belongs to a different contact. Choose the code for this person."</string>
+    <string name="safety_foreign">"This QR code is for a different pair of IDs. Check that you and your contact selected the right IDs."</string>
     <string name="safety_invalid">"Could not read a safety QR code. Choose another PNG or JPEG."</string>
     <string name="safety_match">"The code matches. You can mark the contact verified after confirming your comparison."</string>
     <string name="safety_new_device">"This contact has a new device. Their verified mark was removed."</string>

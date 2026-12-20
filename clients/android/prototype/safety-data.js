@@ -26,7 +26,8 @@ export const copy = {
     'scan-match':
       'The QR code matches Anna. You can mark her verified after confirming your comparison.',
     'scan-invalid': 'No safety QR code was found. Choose another PNG or JPEG.',
-    'scan-foreign': 'This safety QR code belongs to a different contact. Choose Anna’s code.',
+    'scan-foreign':
+      'This QR code is for a different pair of IDs. Check that you and your contact selected the right IDs.',
     copied: 'Safety number copied. The app attempts to clear it if the clipboard is unchanged.',
     'copy-error': 'Couldn’t copy the safety number. Try again.',
   },
@@ -47,7 +48,8 @@ export const copy = {
     'scan-match':
       'QR-код совпадает с кодом Анны. После подтверждения сравнения можно отметить контакт как проверенный.',
     'scan-invalid': 'QR-код безопасности не найден. Выберите другой файл PNG или JPEG.',
-    'scan-foreign': 'Этот QR-код безопасности принадлежит другому контакту. Выберите код Анны.',
+    'scan-foreign':
+      'Этот QR-код предназначен для другой пары ID. Проверьте, что у вас и у контакта выбраны нужные ID.',
     copied:
       'Номер безопасности скопирован. Приложение попытается очистить буфер обмена, если он не изменится.',
     'copy-error': 'Не удалось скопировать номер безопасности. Повторите попытку.',
