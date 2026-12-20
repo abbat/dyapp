@@ -191,18 +191,20 @@
     },
     'sticker-save-reply': async (peer) => {
       const message = await received(peer);
-      const deadline = performance.now() + 90000;
-      let status;
-      do {
-        await appBindings.invoke('receive_mail');
-        status = await requestState(peer, message);
-        if (status.state === 'saved') break;
-        check(status.state !== 'failed', `Pack download failed: ${status.failure}`);
-      } while (performance.now() < deadline);
-      check(
-        status.state === 'saved' && status.generation === null,
-        `Requested pack did not save after sender restart: ${JSON.stringify(status)}`,
-      );
+      await smoke.withTransition('sticker-peer-fetch', async () => {
+        const deadline = performance.now() + 90000;
+        let status;
+        do {
+          await appBindings.invoke('receive_mail');
+          status = await requestState(peer, message);
+          if (status.state === 'saved') break;
+          check(status.state !== 'failed', `Pack download failed: ${status.failure}`);
+        } while (performance.now() < deadline);
+        check(
+          status.state === 'saved' && status.generation === null,
+          `Requested pack did not save after sender restart: ${status.state}`,
+        );
+      });
       const packId = await smoke.stickerFileChecks.readback();
       metadata(message, packId);
       await open(peer);

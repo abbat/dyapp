@@ -3300,6 +3300,8 @@ The macOS test step has a 60-minute deadline, including its fixture build. The j
 for setup and diagnostic uploads outside that step. The macOS accessibility audit fits the saved
 window to the current monitor work area using native frame insets before restoring it, and still
 checks the 440-pixel layout against actual window and WebView readiness.
+The paired sticker smoke records `sticker-peer-fetch` separately for the restarted sender waiting
+for the reply and the recipient waiting for the saved pack. The case name identifies the endpoint.
 The desktop runner checkpoints completed cases in its result manifest so a runner stop can
 retain earlier results. With a configured node, the runner fails if any required desktop step
 lacks a passing case. The harness waits for the node's TCP listening event for the configured loopback address, with a
