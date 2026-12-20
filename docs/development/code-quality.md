@@ -87,6 +87,18 @@ pushing. The published-history cutoff was moved to `834083c` on 2026-10-23 becau
 had already reached `main` with a lowercase subject. Commits after it still follow the same
 rules. A clone without the baseline commit (shallow) fails the check.
 
+### Binary additions
+
+The fast staged hook and the trusted PR guard reject newly introduced opaque
+Git blobs. The staged hook reads the index. The PR guard checks every introduced
+commit, including a blob added and deleted before the tip. It uses the base
+tree's binary attributes and checks actual bytes, including text with embedded
+control bytes and Git LFS pointers. Existing untouched blobs and deletions pass.
+
+Use reviewable text sources or generate assets at build time. An automated
+provenance rule for committed generated blobs must be established in the trusted
+base before a contribution can use it. The gate does not request signatures.
+
 ### Flow metrics
 
 `tools/scripts/flow_metrics.py` provides deterministic A7 calculations over local snapshots.

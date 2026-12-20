@@ -11,6 +11,8 @@ import sys
 from tempfile import TemporaryDirectory
 from typing import cast
 
+from binary_policy import staged_failures
+
 
 ENV_CLEAR = re.compile(r"\.env_clear\s*\(\s*\)")
 PROFILE_FORWARD = re.compile(
@@ -205,6 +207,11 @@ def main() -> int:
         )
         staged = staged_files()
         if not check_scope([path for _, path in staged]):
+            return 1
+        trusted = os.environ.get("DYAPP_PR_BASE") or "HEAD"
+        opaque = staged_failures(trusted)
+        if opaque:
+            print("\n".join(opaque), file=sys.stderr)
             return 1
         paths = [
             path for status, path in staged if status in {"A", "C", "M", "R"}
