@@ -7,10 +7,8 @@ extension ChatsUITests {
             "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
         ]
-        app.launch()
-        createIdentity(app)
-        connectLocalNode(app)
-        app.navigationBars.buttons.firstMatch.tap()
+        launchPublishedOwner(app)
+        defer { app.terminate() }
         openMediaCacheSettings(app, category: "settings-privacy")
         let matches = reveal(app.buttons["presence-matches"], in: app, fullyVisible: true)
         guard ready(matches) else { return }
@@ -30,8 +28,11 @@ extension ChatsUITests {
             return
         }
         app.terminate()
+        guard app.wait(for: .notRunning, timeout: 15) else {
+            XCTFail("DYApp did not stop before restarting the audience test")
+            return
+        }
         app.launch()
-        defer { app.terminate() }
         openMediaCacheSettings(app, category: "settings-privacy")
         reveal(nobody, in: app, fullyVisible: true)
         guard ready(nobody) else { return }

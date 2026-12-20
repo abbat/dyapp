@@ -87,8 +87,12 @@ extension ChatsUITests {
         save.tap()
         waitGone(input, in: app)
 
-        menuItem("chat-mute", label: labels.mute, opener: "chat-more", in: app).tap()
-        guard tapVisibleControl(app.buttons["chat-back"], in: app) else { return false }
+        let mute = menuItem("chat-mute", label: labels.mute, opener: "chat-more", in: app)
+        guard ready(mute, stableFrame: true) else { return false }
+        mute.tap()
+        let back = app.buttons["chat-back"]
+        guard ready(back) else { return false }
+        back.tap()
         let row = app.buttons.matching(identifier: "chat-1").matching(
             NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Riley", labels.muted)
         ).firstMatch

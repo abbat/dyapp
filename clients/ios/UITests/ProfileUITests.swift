@@ -134,12 +134,6 @@ final class ProfileUITests: XCTestCase {
         app.terminate()
     }
 
-    private func assertOrdinaryHideAvailable(_ app: XCUIApplication) {
-        let hide = reveal(app.buttons["profile-hide"], in: app)
-        XCTAssertTrue(ready(hide), app.debugDescription)
-        XCTAssertFalse(app.buttons["search-recovery-action"].exists)
-    }
-
     private func removePublishedIdentity(_ app: XCUIApplication) {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         let settings = app.buttons["settings-open"]
