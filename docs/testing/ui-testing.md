@@ -3990,10 +3990,10 @@ plus Python and Pillow with WebP support.
 python3 -B tools/scripts/capture-readme.py --repo abbat/dyapp --output build/readme-capture
 ```
 
-The command waits for Linux Desktop capture and the Android APK build, then reuses
-that APK in the Android visual workflow. It checks job status at ten-minute
-intervals. Other jobs in the producer run can finish independently. The source
-SHA from the producer must match both capture inventories. The four locale and
+The command starts a capture-only CI run for Linux Desktop and the Android APK build. It checks
+job status at ten-minute intervals and waits for both producers and the `README capture` summary
+before reusing the APK in the Android visual workflow. The producer source SHA must match both
+capture inventories. The four locale and
 screen pairs and their digest manifest go in `illustrations/` under the new
 output directory. Review the rendered files before updating the README.
 

@@ -92,6 +92,22 @@ class CiSetupTest(unittest.TestCase):
                 "worker catchUpScheduled\n",
             )
 
+    def test_readme_capture_keeps_its_summary_and_producer_lanes(self) -> None:
+        workflow = ROOT / ".github/workflows/ci.yml"
+        jobs = yaml.safe_load(workflow.read_text())["jobs"]
+        for lane in ("docker", "linux"):
+            with self.subTest(lane=lane):
+                self.assertIn("== 'readme-capture'", jobs[lane]["if"])
+        self.assertIn("!= 'readme-capture'", jobs["core"]["if"])
+        self.assertEqual(jobs["docker-emulators"]["needs"], "docker")
+        self.assertIn("!inputs.readme_capture", jobs["docker-emulators"]["if"])
+        for lane in ("apple-macos", "ios-build", "windows"):
+            with self.subTest(lane=lane):
+                self.assertNotIn("readme-capture", jobs[lane]["if"])
+        self.assertIn("inputs.readme_capture", jobs["summary"]["name"])
+        summary_name = jobs["summary"]["name"]
+        self.assertIn("'README capture' || 'required'", summary_name)
+
     def test_pull_request_jobs_follow_draft_transitions(self) -> None:
         roots = {
             "batch-policy": "batches",
