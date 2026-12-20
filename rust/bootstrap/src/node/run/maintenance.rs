@@ -121,6 +121,9 @@ pub(super) fn catch_up(state: &mut State, swarm: &mut Swarm<Behaviour>, service:
 }
 
 pub(super) fn tick(state: &mut State, swarm: &mut Swarm<Behaviour>, service: &Arc<Service>) {
+    if let Err(error) = state.deny.prune_received_at(service.clock.timestamp()) {
+        tracing::error!(%error, "received deny lists not pruned during maintenance");
+    }
     service.maintain(state.maintenance.vacuum_pages);
     service.report();
     service.rebuild_budget.report();

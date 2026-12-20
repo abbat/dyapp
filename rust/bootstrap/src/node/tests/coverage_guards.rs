@@ -8,11 +8,11 @@ fn a_valid_received_deny_list_is_stored_and_counted() {
     let peer = keypair.public().to_peer_id();
     let identity = crate::deny::signer(&keypair).unwrap();
     let entries = HashSet::from(["ab".repeat(32)]);
-    let record = crate::deny::sign(&identity, &entries);
+    let record = crate::deny::sign_at(&identity, &entries, 42);
 
     keep_deny_list(&deny, &peer, &record, 42);
 
-    let stored = deny.received().unwrap();
+    let stored = deny.received_at(42).unwrap();
     assert_eq!(stored.len(), 1);
     assert_eq!(stored[0].0, peer.to_string());
     assert_eq!(

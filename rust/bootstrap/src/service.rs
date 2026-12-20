@@ -364,11 +364,14 @@ impl Service {
                 node_status(Status::Refused)
             }
             Some(node_request::Request::DenyList(_)) => {
-                let shared = self
+                let mut shared = self
                     .shared_deny
-                    .read()
-                    .unwrap_or_else(PoisonError::into_inner)
-                    .clone();
+                    .write()
+                    .unwrap_or_else(PoisonError::into_inner);
+                if let (Some(key), Some(record)) = (&self.deny_signer, shared.as_mut()) {
+                    crate::deny::refresh(key, record, self.clock.unix_secs());
+                }
+                let shared = shared.clone();
                 NodeResponse {
                     status: match shared {
                         Some(_) => Status::Ok,

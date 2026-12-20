@@ -255,13 +255,12 @@ fn hangup() -> Option<Hangup> {
 
 fn open(service: &Service) -> Option<(Hangup, DenyStore, Option<i64>)> {
     let hangup = hangup()?;
-    let deny = match DenyStore::open(&service.config.storage.deny_path()) {
-        Ok(deny) => deny,
-        Err(error) => {
-            tracing::error!(%error, "deny list not opened");
-            return None;
-        }
-    };
+    let deny = DenyStore::open(&service.config.storage.deny_path())
+        .map_err(|error| tracing::error!(%error, "deny list not opened"))
+        .ok()?;
+    deny.prune_received_at(service.clock.timestamp())
+        .map_err(|error| tracing::error!(%error, "received deny lists not pruned at startup"))
+        .ok()?;
     let mut deny_version = None;
     reload_deny(service, &deny, &mut deny_version);
     Some((hangup, deny, deny_version))

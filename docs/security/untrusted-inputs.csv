@@ -24,7 +24,8 @@ prost,rust/bootstrap/src/bin/dyappd/client.rs#replicate,allow-list,rust/bootstra
 prost,rust/bootstrap/src/bin/dyappd/client.rs#watch,allow-list,rust/bootstrap/src/bin/dyappd/client.rs#watch
 prost,rust/bootstrap/src/bin/dyappd/main.rs#deny_received,allow-list,rust/bootstrap/src/bin/dyappd/main.rs#deny_received
 prost,rust/bootstrap/src/config.rs#load,allow-list,rust/bootstrap/src/config.rs#load
-prost,rust/bootstrap/src/deny.rs#received,allow-list,rust/bootstrap/src/deny.rs#received
+prost,rust/bootstrap/src/deny.rs#received_at,allow-list,rust/bootstrap/src/deny.rs#received_at
+prost,rust/bootstrap/src/deny.rs#refresh,allow-list,rust/bootstrap/src/deny.rs#refresh
 prost,rust/bootstrap/src/deny.rs#verify,fuzz,tests/fuzz/fuzz_targets/deny_reply.rs
 prost,rust/bootstrap/src/media.rs#authorization_at,allow-list,rust/bootstrap/src/media.rs#authorization_at
 prost,rust/bootstrap/src/media.rs#keep_of,allow-list,rust/bootstrap/src/media.rs#keep_of

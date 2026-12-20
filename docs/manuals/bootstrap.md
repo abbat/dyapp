@@ -872,7 +872,12 @@ hash and increments `purged_blobs` in `dyappd status`. Removing the entry does n
 blob; its owner may upload it again. The list is local to the node and kept in `deny.db`. Deny-list
 exchange between nodes (`share_deny_list`, `accept_deny_lists`) is not part of the first release:
 a shared list tells other operators what you refuse, and received lists are only stored, to be
-reviewed with `dyappd deny received`. Details: [deny list](../architecture/bootstrap.md#deny-list).
+reviewed with `dyappd deny received`. Versions signed at least 30 days ago or more than five
+minutes in the future are rejected. At capacity (1,000 retained senders), the node accepts newer
+eligible versions from tracked senders and defers new senders until a slot expires. Updated
+sharing nodes refresh their signature on request after one day, so upgraded peers can still
+accept an unchanged operator list. A legacy sender may need to reload its local list.
+See the [deny-list contract](../architecture/bootstrap.md#deny-list).
 
 ### Retiring a node
 
