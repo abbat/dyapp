@@ -236,6 +236,7 @@ ui)
         phase_only+=,com.dyapp.ChatLinksVisualTests
         phase_only+=,com.dyapp.ProfileShareVisualTests
         phase_only+=,com.dyapp.DeviceDirectoryVisualTests,com.dyapp.ReadmeVisualTests
+        phase_only+=,com.dyapp.SystemAppLockTests,com.dyapp.GuestFingerprintEnrollmentTests
         failed=() only=() minimum=3
         for attempt in 1 2 3; do
             # Retry only finished JUnit failures, never an uncertain remote invocation.
