@@ -75,8 +75,11 @@ Use strict required checks or a merge queue for server-side enforcement of base 
   changed lines excluding generated files so every change remains reviewable.
 
 `pr-guard` compares the PR head with its merge base, checks path separation, lockfile sources
-and the age of changed crates.io versions. The exact Android README capture fixture path is
-infrastructure so the fixture can change with the capture runner. The macOS builder, Docker launcher, release checklist,
+and the age of changed crates.io versions. Both fast commit hooks use the same path policy offline.
+Set [`DYAPP_PR_BASE`](git-conventions.md#fast-path-separation) to check the full prospective
+contribution before committing. Registry and dependency-age checks run in hosted PR guard.
+The exact Android README capture fixture path is infrastructure so the fixture can change with the
+capture runner. The macOS builder, Docker launcher, release checklist,
 and CI summary regressions are infrastructure, so changes to those tools can include their
 respective tests. Files under `packaging/debian/` can change with the Debian package acceptance
 scripts in the same infrastructure PR. The Android pagination runner can include the native pagination test, the

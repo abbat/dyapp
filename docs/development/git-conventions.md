@@ -20,6 +20,17 @@ resulting head before pushing. Use `--force-with-lease` when updating a rebased 
 [small-batch policy](code-quality.md#small-batches) for each commit. Never rewrite `main` or other
 history already published as the shared baseline.
 
+## Fast path separation
+
+Set `DYAPP_PR_BASE` to the intended locally available PR target when committing, for example
+`DYAPP_PR_BASE=origin/main git commit`. For a stacked PR, use the parent contribution's ref or
+commit. The hook compares that target's unique merge base with `HEAD` against Git's index, so the
+check covers prior commits plus staged changes, including deletions and both sides of renames.
+
+Why this needs an explicit base: Git's upstream can be the published topic branch and cannot
+reliably identify the intended PR target. Without a usable explicit base, the hook reports mixed
+staged paths as advice. The [trusted PR guard](pr-review.md#checklist) verifies the hosted diff.
+
 ## Pull requests
 
 External PRs require maintainer approval before CI runs, two independent local AI reviews of a
