@@ -125,16 +125,20 @@ pub(super) fn tick(state: &mut State, swarm: &mut Swarm<Behaviour>, service: &Ar
     service.report();
     service.rebuild_budget.report();
     let peers = dyapp_p2p_net::known_peers(swarm);
-    save(
-        &service.config.storage.peers_path(),
-        &peers,
-        "peer cache not saved",
-    );
-    save(
-        &service.config.storage.anchors_path(),
-        &state.anchors,
-        "anchors not saved",
-    );
+    // The first tick dials seeds immediately. Keep startup snapshots until the next
+    // tick so cached anchors have a chance to identify before we replace the file.
+    if std::mem::replace(&mut state.maintenance_started, true) {
+        save(
+            &service.config.storage.peers_path(),
+            &peers,
+            "peer cache not saved",
+        );
+        save(
+            &service.config.storage.anchors_path(),
+            &state.anchors,
+            "anchors not saved",
+        );
+    }
     let routed = routed(&peers);
     state
         .replicas
@@ -160,10 +164,6 @@ pub(super) fn tick(state: &mut State, swarm: &mut Swarm<Behaviour>, service: &Ar
 }
 
 fn save(path: &std::path::Path, peers: &[Multiaddr], message: &str) {
-    if peers.is_empty() {
-        return;
-    }
-    // shortcut: saved hourly, not on shutdown; add shutdown persistence if an hour of churn matters.
     if let Err(error) = save_peers(path, peers) {
         tracing::error!(%error, "{message}");
     }
@@ -223,5 +223,92 @@ fn search_providers(swarm: &mut Swarm<Behaviour>, service: &Service) {
             .behaviour_mut()
             .kad
             .get_providers(kad::RecordKey::new(&SEARCH_KEY));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{node, BootstrapStore, NodeConfig};
+    use libp2p::identity::Keypair;
+
+    fn swarm(service: &Service) -> Swarm<Behaviour> {
+        node::swarm(
+            Keypair::generate_ed25519(),
+            &service.config.limits,
+            &service.config.roles,
+        )
+        .unwrap()
+    }
+
+    // This public fixture ID satisfies the dial gate at the production PoW difficulty.
+    fn startup_snapshot(service: &Service) -> Multiaddr {
+        let peer: PeerId = "QmNLei78zWmzUdbeRB3CiUfAizWUrbeeZh5K1rhAQKReu9"
+            .parse()
+            .unwrap();
+        let startup: Multiaddr = "/ip4/127.0.0.1/tcp/1".parse().unwrap();
+        let saved = startup.with(Protocol::P2p(peer));
+        save_peers(
+            &service.config.storage.peers_path(),
+            std::slice::from_ref(&saved),
+        )
+        .unwrap();
+        save_peers(
+            &service.config.storage.anchors_path(),
+            std::slice::from_ref(&saved),
+        )
+        .unwrap();
+        saved
+    }
+
+    fn assert_startup_cache(service: &Service, expected: &[Multiaddr], pending: u32) {
+        let mut opened = swarm(service);
+        node::open::connect(&mut opened, &service.config).unwrap();
+        assert_eq!(dyapp_p2p_net::known_peers(&mut opened), expected);
+        assert_eq!(
+            opened
+                .network_info()
+                .connection_counters()
+                .num_pending_outgoing(),
+            pending
+        );
+    }
+
+    #[tokio::test]
+    async fn empty_maintenance_snapshots_do_not_repopulate_a_restarted_swarm() {
+        let directory = dyapp_test_support::test_dir().unwrap();
+        let dir = directory.path();
+        let mut config = NodeConfig::default();
+        config.storage.dir = dir.into();
+        let peers = config.storage.peers_path();
+        let anchors = config.storage.anchors_path();
+        let service = Arc::new(
+            Service::new(BootstrapStore::new(dir.to_str().unwrap()).unwrap(), config).unwrap(),
+        );
+        let saved = startup_snapshot(&service);
+        assert_startup_cache(&service, std::slice::from_ref(&saved), 1);
+
+        let mut running = swarm(&service);
+        let mut state = State::new(&mut running, &service).unwrap();
+        tick(&mut state, &mut running, &service);
+        assert_eq!(node::cached_peers(&peers), std::slice::from_ref(&saved));
+        assert_eq!(node::cached_peers(&anchors), std::slice::from_ref(&saved));
+        assert_eq!(state.anchors, [] as [Multiaddr; 0]);
+
+        let peer = PeerId::random();
+        let address: Multiaddr = "/ip4/127.0.0.1/tcp/2".parse().unwrap();
+        let confirmed = address.clone().with(Protocol::P2p(peer));
+        running.behaviour_mut().kad.add_address(&peer, address);
+        node::remember_anchor(&mut state.anchors, peer, &confirmed);
+        tick(&mut state, &mut running, &service);
+        assert_eq!(node::cached_peers(&peers), std::slice::from_ref(&confirmed));
+        assert_eq!(node::cached_peers(&anchors), [confirmed]);
+
+        running.behaviour_mut().kad.remove_peer(&peer);
+        state.anchors.clear();
+        tick(&mut state, &mut running, &service);
+        assert_eq!(std::fs::read(peers).unwrap(), Vec::<u8>::new());
+        assert_eq!(std::fs::read(anchors).unwrap(), Vec::<u8>::new());
+        assert_startup_cache(&service, &[], 0);
     }
 }
