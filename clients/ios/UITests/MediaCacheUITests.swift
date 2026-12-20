@@ -154,6 +154,7 @@ extension ChatsUITests {
         captureCacheState(
             "media-cache-settings-\(language)", app: app, control: budget,
             locale: locale, textSize: textSize)
+        auditAccessibility(app, state: "settings-photos-\(language)")
         budget.tap()
         budget.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
         let target = old == "10239" ? "10240" : "10239"
@@ -237,6 +238,7 @@ extension ChatsUITests {
             captureCacheState(
                 "\(pane)-\(language)", app: app, control: control, locale: locale,
                 textSize: back.value as? String ?? "")
+            auditAccessibility(app, state: "\(pane)-\(language)")
             if pane == "settings-privacy" {
                 captureAudienceOptions(app, language: language, locale: locale, back: back)
             } else {

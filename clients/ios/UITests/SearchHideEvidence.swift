@@ -43,6 +43,7 @@ import XCTest
             let editorTextSize = save.value as? String ?? "unknown"
             attachProfileState(
                 app, name: "profile-editor-\(language)", control: save, sizeSource: save)
+            auditAccessibility(app, state: "profile-editor-\(language)")
 
             let preview = reveal(app.buttons["profile-preview"], in: app, fullyVisible: true)
             guard ready(preview) else { return }
@@ -52,6 +53,7 @@ import XCTest
             attachProfileState(
                 app, name: "profile-preview-\(language)", control: disclosure,
                 sizeSource: disclosure)
+            auditAccessibility(app, state: "profile-preview-\(language)")
             let back = app.navigationBars.buttons.firstMatch
             guard ready(back) else { return }
             back.tap()

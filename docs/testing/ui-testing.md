@@ -2982,7 +2982,8 @@ notice is visible and the initial hint is hidden.
   affected element. Contrast/target-size results requiring review also fail. At the first
   checkpoint it verifies that low-contrast text and adjacent undersized buttons are rejected.
   The existing native checks also reject positive `tabindex`, missing focus rings and
-  horizontal overflow at 440 px. Mobile native accessibility audits remain deferred.
+  horizontal overflow at 440 px. The iOS Profile and Settings journeys also run
+  [native accessibility audits](#native-ios-accessibility-audits).
 
 Desktop cache UI fixtures script native verdicts rather than copying cache admission policy.
 They await admission before inspecting confirmations and preserve the existing cancellation,
@@ -3506,6 +3507,26 @@ failure messages in the CI log.
 
 Desktop smoke reports a case as failed with a null exit code if its launcher raises
 before returning a result, including when the per-case deadline expires.
+
+### Native iOS accessibility audits
+
+The existing EN/RU iOS Profile and Settings journeys run the native XCTest accessibility
+audit after editor, preview, Photos, Privacy and Notifications controls become ready. XCTest
+keeps an `accessibility-audit-<state>-<language>` text attachment in the result bundle after
+each completed call. The receipt includes the actual simulator OS version and elapsed time.
+Use the retained iOS 18.5 runner for release acceptance and verify its version in the receipt.
+The audits require iOS 17 or later in fixture-enabled tests. The production app supports iOS 15.
+
+A fixture-only launch presents one 12 × 12 point UIKit button. The main iOS shard checks that
+the native hit-region audit finds that button by identifier and records the finding. The fixture
+handles only that specific expected finding. The ordinary audits report every finding through
+XCTest. Search audits remain planned.
+
+#### Why
+
+The existing journeys supply a ready screen and language without launching the app again.
+The negative fixture verifies the native auditor separately from those journeys. Recording the
+runner's OS avoids assuming that an available simulator matched the release acceptance runtime.
 
 ### Writing Apple clients without a Mac
 
