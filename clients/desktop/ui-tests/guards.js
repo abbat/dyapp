@@ -602,25 +602,26 @@ const nativeDevicePaste = async (field, blocked) => {
   }
 };
 
-const checkContrastTab = async (button, options) => {
+const checkContrastTab = async (control, options) => {
   const focused = new Promise((resolve) => {
     document.addEventListener('focusin', resolve, { ...options, once: true });
   });
   const tab = new Promise((resolve) => {
-    document.addEventListener(
-      'keydown',
-      (event) => {
-        if (event.isTrusted && event.key === 'Tab') resolve();
-      },
-      { ...options, capture: true },
-    );
+    const onTab = (event) => {
+      if (!event.isTrusted || event.key !== 'Tab') return;
+      document.removeEventListener('keydown', onTab, true);
+      resolve();
+    };
+    document.addEventListener('keydown', onTab, { ...options, capture: true });
   });
   await deviceTransition('device-code-contrast-tab', () =>
     Promise.all([tab, invokeTest('ui_test_key', { key: 'Tab' })]),
   );
   const focusEvent = await deviceTransition('device-code-forced-colors-focus', () => focused);
-  if (focusEvent.target !== button) {
-    throw new Error(`native Tab focused ${document.activeElement?.id || 'unnamed control'}`);
+  if (focusEvent.target !== control) {
+    throw new Error(
+      `native Tab expected ${control.id}, focused ${focusEvent.target.id || 'unnamed control'}`,
+    );
   }
 };
 
@@ -679,17 +680,39 @@ const visibleContrastOutline = (control) => {
 const checkDeviceForcedColors = (field) =>
   withForcedColors(async (options) => {
     const button = document.getElementById('device-code-cancel');
-    field.focus();
-    if (document.activeElement !== field) throw new Error('device code field did not regain focus');
-    await checkContrastTab(button, options);
-    const boundary = getComputedStyle(field);
-    if (
-      !visibleContrastOutline(button) ||
-      boundary.borderTopStyle === 'none' ||
-      parseFloat(boundary.borderTopWidth) === 0 ||
-      boundary.borderTopColor === boundary.backgroundColor
-    ) {
-      throw new Error('Forced Colors must show textarea boundaries and keyboard focus');
+    const start = document.createElement('button');
+    start.type = 'button';
+    start.textContent = 'Start focus check';
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.id = 'contrast-text';
+    input.setAttribute('aria-label', 'Text focus fixture');
+    const select = document.createElement('select');
+    select.id = 'contrast-select';
+    select.setAttribute('aria-label', 'Select focus fixture');
+    select.append(new Option('Option'));
+    field.before(start, input, select);
+    try {
+      start.focus();
+      if (document.activeElement !== start) throw new Error('contrast fixture could not seed Tab');
+      for (const control of [input, select, field, button]) {
+        await checkContrastTab(control, options);
+        if (!visibleContrastOutline(control)) {
+          throw new Error(`Forced Colors must show keyboard focus on ${control.id}`);
+        }
+      }
+      const boundary = getComputedStyle(field);
+      if (
+        boundary.borderTopStyle === 'none' ||
+        parseFloat(boundary.borderTopWidth) === 0 ||
+        boundary.borderTopColor === boundary.backgroundColor
+      ) {
+        throw new Error('Forced Colors must show the device-code textarea boundary');
+      }
+    } finally {
+      start.remove();
+      input.remove();
+      select.remove();
     }
   });
 
