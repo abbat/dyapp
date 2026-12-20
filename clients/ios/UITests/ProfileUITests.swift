@@ -214,7 +214,8 @@ final class ProfileUITests: XCTestCase {
 
         reveal(height, in: app, timeout: 60, above: true).tap()
         height.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "tall".count))
-        height.typeText("170")
+        height.typeText("170\n")
+        waitForProfileKeyboardDismissal(app)
         guard fillAboutAndSeeking(app) else { return }
         reveal(app.buttons["profile-save"], in: app).tap()
         reveal(status, in: app)

@@ -3389,6 +3389,10 @@ The iOS identity removal tests check the local chat-data and backup warnings in 
 (`LaunchTests.testSettingsRemoveCancelThenSelectSurvivorAfterConfirm`) and Russian
 (`LaunchTests.testRemovalConfirmationRussianAndPseudoLanguage`).
 
+The iOS typed-profile journey submits the corrected height and waits for its keyboard to dismiss
+before editing About. When clearing interests, the journey reveals each remaining row above the
+refocused editor and checks its value before removing it.
+
 The Desktop profile restart case waits for the over-limit paste rejection, then checks the
 rendered interest rows and the draft returned by `load_profile` before any further save. The
 Desktop employer search case checks that a manually added company keeps its semicolon and comma,

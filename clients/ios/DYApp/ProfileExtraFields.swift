@@ -108,6 +108,7 @@ struct ProfileExtraFields: View {
     @Binding var inputs: ProfileExtraInputs
     let disabled: Bool
     @FocusState private var nameFocused: Bool
+    @FocusState private var heightFocused: Bool
 
     var body: some View {
         Group {
@@ -117,6 +118,9 @@ struct ProfileExtraFields: View {
                 .accessibilityIdentifier("profile-name")
             Text("profile.nameHint").font(.caption)
             TextField("profile.height", text: $inputs.height)
+                .focused($heightFocused)
+                .submitLabel(.done)
+                .onSubmit { heightFocused = false }
                 .accessibilityIdentifier("profile-height")
             Section(header: Text("profile.about")) {
                 TextEditor(text: $inputs.about)

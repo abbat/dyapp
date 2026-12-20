@@ -38,8 +38,14 @@ extension ProfileUITests {
         openProfile(app)
         assertInterest(canonical, index: 0, in: app)
 
-        for _ in 0..<3 {
-            reveal(app.buttons["profile-interest-remove-0"], in: app).tap()
+        let first = app.staticTexts["profile-interest-item-0"]
+        let remove = app.buttons["profile-interest-remove-0"]
+        for expected in [canonical, "jazz, blues", "books; art"] {
+            // Removing a row refocuses the interest editor below the remaining rows.
+            reveal(remove, in: app, above: true, fullyVisible: true)
+            guard ready(remove) else { return }
+            XCTAssertEqual(first.label, expected)
+            remove.tap()
         }
         XCTAssertTrue(saveDraftBeforePublication(app))
         app.terminate()
