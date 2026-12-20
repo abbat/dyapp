@@ -217,6 +217,32 @@
       throw error;
     }
   };
+  const checkPluralCounts = async ({ ui, page }) => {
+    const counts = [1, 2, 5, 11, 21];
+    const expected =
+      document.documentElement.lang === 'ru'
+        ? ['стикер', 'стикера', 'стикеров', 'стикеров', 'стикер']
+        : ['sticker', 'stickers', 'stickers', 'stickers', 'stickers'];
+    await ui.open(async () => ({
+      ...page,
+      entries: counts.map((count) => ({
+        id: Array(32).fill(count),
+        name: String(count),
+        stickers: count,
+        bytes: 12,
+      })),
+    }));
+    const rows = [...get('list').children];
+    check(
+      rows.length === counts.length &&
+        rows.every((row, i) =>
+          row
+            .querySelector('code + .caption')
+            ?.textContent.startsWith(`${counts[i]} ${expected[i]} · `),
+        ),
+      'Sticker pack captions use the wrong plural forms',
+    );
+  };
   const checkImportBinding = async (fixture) => {
     try {
       const { ui, call, calls } = fixture;
@@ -316,6 +342,7 @@
       await checkStaleImport(fixture);
       await checkStaleListing(fixture);
       await checkCollectionPaging(fixture);
+      if (!appApi.pseudoLocale) await checkPluralCounts(fixture);
       await checkImportBinding(fixture);
       await checkImportFailures(fixture);
       await checkCollectionReadFailure(fixture);
