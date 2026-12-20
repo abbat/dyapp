@@ -44,6 +44,15 @@ proc macros and test scripts execute code. CI runs the build in its isolated run
 reproduction is necessary, use a separate clone without host secrets mounted and run only the
 Docker `make` targets, with network disabled after dependencies are fetched.
 
+## PR description before review
+
+Require the [complete PR template](../../.github/PULL_REQUEST_TEMPLATE.md) for agent-authored
+PRs. Check that the rationale, consequence and effect describe the pinned change. A heading
+alone is insufficient. Verify the body distinguishes completed checks from pending or failed
+checks and explains inapplicable screenshots or checklist items. Send incomplete descriptions
+back to the author before accepting CI evidence for merge. When squashing, verify that the
+final commit preserves the rationale and effect.
+
 ## CI evidence before merging
 
 Require green CI on the current integration candidate, including `required`, `commit-batches`,
