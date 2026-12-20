@@ -2,7 +2,9 @@ import XCTest
 
 extension ProfileUITests {
     func connectLocalNode(_ app: XCUIApplication) -> Bool {
-        guard openNetwork(app), enterBootstrapRows("127.0.0.1:33445", in: app) else {
+        guard loopbackTransition(.editor, { openNetwork(app) }),
+            enterBootstrapRows("127.0.0.1:33445", in: app)
+        else {
             return false
         }
         let check = reveal(app.buttons["network-check"], in: app, fullyVisible: true)

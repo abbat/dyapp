@@ -273,7 +273,7 @@ def reboot_simulator(
 
 _LOOPBACK_TRANSITION = re.compile(
     r"^\s*t =\s+[0-9.]+s\s+UI_SMOKE_TRANSITION:"
-    r"(loopback-answer|loopback-keyboard|loopback-continue):"
+    r"(loopback-editor|loopback-answer|loopback-keyboard|loopback-continue):"
     r"(start|done|error)\s*$"
 )
 

@@ -308,14 +308,15 @@ func connectLoopbackEditor(_ app: XCUIApplication, address: String = "127.0.0.1:
     }
 }
 
-private enum LoopbackTransition: String {
+enum LoopbackTransition: String {
+    case editor = "loopback-editor"
     case answer = "loopback-answer"
     case keyboard = "loopback-keyboard"
     case continueSetup = "loopback-continue"
 }
 
 @MainActor
-private func loopbackTransition(_ transition: LoopbackTransition, _ action: () -> Bool) -> Bool {
+func loopbackTransition(_ transition: LoopbackTransition, _ action: () -> Bool) -> Bool {
     XCTContext.runActivity(named: "UI_SMOKE_TRANSITION:\(transition.rawValue):start") { _ in }
     let completed = action()
     let phase = completed ? "done" : "error"

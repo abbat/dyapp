@@ -21,17 +21,17 @@ class AppleLoopbackTransitions(unittest.TestCase):
                 "Test Case 'first' started.\n"
                 "    t = 10.00s UI_SMOKE_TRANSITION:loopback-answer:done\n"
                 "Test Case 'second' started (Iteration 2 of 3).\n"
-                "    t = 12.30s UI_SMOKE_TRANSITION:loopback-continue:start\n"
+                "    t = 12.30s UI_SMOKE_TRANSITION:loopback-editor:start\n"
                 "    t = 13.00s UI_SMOKE_TRANSITION:unknown:done\n"
                 "    t = 15.00s UI_SMOKE_TRANSITION:"
-                "loopback-continue:done secret\n"
+                "loopback-editor:done secret\n"
             )
             apple_test_logs.record_loopback_transition(log, report)
             self.assertEqual(
                 json.loads(report.read_text()),
                 {
                     "last_transition": {
-                        "operation": "loopback-continue",
+                        "operation": "loopback-editor",
                         "phase": "start",
                     },
                     "last_failed_transition": None,
@@ -48,7 +48,7 @@ class AppleLoopbackTransitions(unittest.TestCase):
                 {
                     "last_transition": None,
                     "last_failed_transition": {
-                        "operation": "loopback-continue",
+                        "operation": "loopback-editor",
                         "phase": "start",
                     },
                 },
