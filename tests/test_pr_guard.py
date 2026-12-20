@@ -342,6 +342,8 @@ class PullRequestGuardTests(unittest.TestCase):
             "tests/test_ci_setup.py": "# CI setup regression\n",
             "tools/scripts/check-hardening.py": "# hardening runner\n",
             "tests/test_android_hardening.py": "# hardening regression\n",
+            ".github/workflows/android-visual.yml": "# visual runner\n",
+            "tests/test_android_visual_producer.py": "# producer test\n",
         }
         self.assertTrue(self.check(files)[0])
         dependency_change = {"Cargo.toml": "[workspace]\n"}
