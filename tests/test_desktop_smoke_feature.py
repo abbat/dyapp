@@ -69,9 +69,7 @@ class DesktopSmokeFeatureTest(unittest.TestCase):
             manifest = ROOT / "clients" / platform / "Cargo.toml"
             data = tomllib.loads(manifest.read_text())
             features = data["features"]
-            dependencies = (
-                ("cairo-rs", "webkit2gtk") if platform == "linux" else ()
-            )
+            dependencies = ("cairo-rs",) if platform == "linux" else ()
             self.assertEqual(
                 features["ui-smoke"],
                 [f"dep:{name}" for name in dependencies]
@@ -139,10 +137,10 @@ class DesktopSmokeFeatureTest(unittest.TestCase):
     def test_actual_locale_query_ignores_smoke_flags_without_feature(
         self,
     ) -> None:
-        main = (ROOT / "clients/desktop/main.rs").read_text()
-        source = function(main, "locale_options") + "\n"
+        commands = (ROOT / "clients/desktop/locale_commands.rs").read_text()
+        source = function(commands, "locale_options") + "\n"
         source += '#[cfg(feature = "ui-smoke")]\n'
-        source += function(main, "ui_test_russian")
+        source += function(commands, "ui_test_russian")
         source += '\nfn main() { println!("{:?}", locale_options()); }\n'
         for enabled in (False, True):
             binary = self.compile(

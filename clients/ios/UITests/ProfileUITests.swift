@@ -195,7 +195,11 @@ final class ProfileUITests: XCTestCase {
         guard saveDraftBeforePublication(app) else { return }
         let preview = app.buttons["profile-preview"]
         reveal(preview, in: app, above: true, fullyVisible: true, readOnly: true)
-        guard tapVisibleControl(preview, in: app) else { return }
+        guard tapVisibleButton("profile-preview", in: app) else { return }
+        let previewScreen = app.navigationBars["Profile preview"]
+        guard previewScreen.waitForExistence(timeout: 10) else {
+            return XCTFail("Profile preview did not open: \(app.debugDescription)")
+        }
         assertSavedPlacePreview("Berlin", in: app)
         app.terminate()
     }

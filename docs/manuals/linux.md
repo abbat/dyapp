@@ -111,6 +111,8 @@ the name empty removes it; Cancel changes nothing.
 
 ## Window layout
 
+The selection menu follows the app language for **Copy** and **Copy Link with Highlight**.
+
 The sidebar shows your avatar, saved profile name and active network above **Profile**, **Search**,
 **Chats** and **Settings**. A profile with no saved name shows **Unnamed**. Below 1008 px the
 sidebar shrinks to icons. Below 641 px it hides behind the **Menu** button in the top bar and
