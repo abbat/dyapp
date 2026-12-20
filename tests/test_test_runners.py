@@ -735,25 +735,26 @@ class Runners(unittest.TestCase):
                     ),
                     0,
                 )
-                self.assertEqual(
-                    runner.build_images(
-                        ["build"],
-                        {
-                            "DYAPP_BUILD_CACHE": "gha",
-                            "GITHUB_REF": "refs/heads/feature",
-                        },
-                    ),
-                    0,
-                )
-        remote, local, pull, _ = (
+                for environment in (
+                    {
+                        "DYAPP_BUILD_CACHE": "gha",
+                        "GITHUB_REF": "refs/heads/feature",
+                    },
+                    {"DYAPP_BUILD_CACHE": "gha"},
+                ):
+                    self.assertEqual(
+                        runner.build_images(["build"], environment), 0
+                    )
+        remote, local, pull, _, visual, _ = (
             call.args[0] for call in invoke.call_args_list
         )
         self.assertEqual(remote[:3], ["docker", "buildx", "build"])
         self.assertIn("type=gha,scope=test-remote", remote)
         self.assertIn("--cache-to", remote)
         self.assertEqual(local[:2], ["docker", "build"])
-        self.assertIn("--cache-from", pull)
-        self.assertNotIn("--cache-to", pull)
+        for read_only in (pull, visual):
+            self.assertIn("--cache-from", read_only)
+            self.assertNotIn("--cache-to", read_only)
 
     def test_desktop_signed_profile_payload(self) -> None:
         spec = importlib.util.spec_from_file_location(

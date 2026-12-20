@@ -11,8 +11,7 @@ x-runtime: &runtime
     - /tmp:rw,exec,nosuid,nodev,mode=1777
     - /home/appuser:rw,nosuid,nodev,uid=${DYAPP_UID:-1000},gid=${DYAPP_GID:-1000},mode=0700
   volumes:
-    - ${DYAPP_VISUAL_CHECKOUT:?}:/app:ro
-    - ../..:/runner:ro
+    - ../../tests/scripts:/runner/tests/scripts:ro
     - ${DYAPP_VISUAL_PACKAGES:?}:/app/build:ro
     - ../../build/android-visual-reports:/reports
     - ../../build/android-visual-runtime:/visual-runtime
@@ -31,9 +30,7 @@ services:
     devices: ["/dev/kvm:/dev/kvm"]
     group_add: ["${DYAPP_KVM_GID:?}"]
     volumes:
-      - ${DYAPP_VISUAL_CHECKOUT:?}:/app:ro
-      - ../..:/runner:ro
-      - ${DYAPP_VISUAL_PACKAGES:?}:/app/build:ro
+      - ../../tests/scripts:/runner/tests/scripts:ro
       - ../../build/android-visual-runtime:/visual-runtime
       - ../../build/android-visual-avd:/avd
     command: [bash, /runner/tests/scripts/android-visual-emulator.sh]
