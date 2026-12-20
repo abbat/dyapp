@@ -2556,6 +2556,9 @@ classic scripts have established their shared page scope.
 The chat photo smoke sends a JPEG with an added EXIF segment and checks that neither the photo nor
 the preview given to `send_chat_photo` holds it, then checks the full, offline and unsupported
 states and that a request offers no Attach photo.
+The native desktop draft-photo journey samples rendered pixels after adding a PNG and an asymmetric
+EXIF-rotated JPEG and after reopening Profile. The two JPEG color bands distinguish a correctly
+rotated preview from an unrotated or blank tile.
 The same case reopens a peer card and checks that old
 likes and block responses cannot change the new card or its controls. It also delays the old
 safety panel, camera capture and sensitive copy across a switch; an already active camera stream

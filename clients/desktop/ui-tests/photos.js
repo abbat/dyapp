@@ -53,10 +53,14 @@ const checkDraftPhotoPixels = async (expected) => {
     if (!context || canvas.hidden || !canvas.getBoundingClientRect().width) {
       throw new Error(`profile photo ${index + 1} has no visible preview`);
     }
-    const pixel = context.getImageData(canvas.width >> 1, canvas.height >> 1, 1, 1).data;
-    const channel = expected[index] === 'red' ? 0 : 2;
-    if (pixel[3] !== 255 || pixel[channel] <= pixel[2 - channel]) {
-      throw new Error(`profile photo ${index + 1} did not render the ${expected[index]} fixture`);
+    const bands = expected[index];
+    for (const [band, color] of bands.entries()) {
+      const y = Math.floor((canvas.height * (band + 0.5)) / bands.length);
+      const pixel = context.getImageData(canvas.width >> 1, y, 1, 1).data;
+      const channel = color === 'red' ? 0 : 2;
+      if (pixel[3] !== 255 || pixel[channel] <= pixel[2 - channel] + 64) {
+        throw new Error(`profile photo ${index + 1} did not render ${color} in band ${band + 1}`);
+      }
     }
   }
 };
@@ -69,7 +73,7 @@ const requireSavedPhoto = async (phase) => {
   if (count !== 1)
     throw new Error(`${phase}: native draft has ${count} photo references; expected one`);
   await openArea('profile-area');
-  await smoke.waitForSignal(`photo preview: ${phase}`, checkDraftPhotoPixels(['red']));
+  await smoke.waitForSignal(`photo preview: ${phase}`, checkDraftPhotoPixels([['red']]));
 };
 const draftFixture = async (color) => {
   const image = document.createElement('canvas');
@@ -81,18 +85,54 @@ const draftFixture = async (color) => {
   if (!png) throw new Error('could not encode the draft photo fixture');
   return new File([png], `${color}.png`, { type: 'image/png' });
 };
+const orientedJpeg = async () => {
+  const image = document.createElement('canvas');
+  image.width = image.height = 64;
+  const context = image.getContext('2d');
+  context.fillStyle = 'red';
+  context.fillRect(0, 0, 32, 64);
+  context.fillStyle = 'blue';
+  context.fillRect(32, 0, 32, 64);
+  const jpeg = await new Promise((resolve) => image.toBlob(resolve, 'image/jpeg'));
+  if (!jpeg) throw new Error('could not encode an oriented profile photo');
+  // Insert an APP1 segment after JPEG SOI. TIFF IFD0 has one SHORT: Orientation = 6.
+  const exif = new Uint8Array(36);
+  exif.set([0xff, 0xe1, 0, 34]);
+  exif.set(new TextEncoder().encode('Exif'), 4);
+  const tiff = new DataView(exif.buffer, 10);
+  tiff.setUint16(0, 0x4d4d); // Big endian.
+  tiff.setUint16(2, 42); // TIFF magic.
+  tiff.setUint32(4, 8); // IFD0 offset.
+  tiff.setUint16(8, 1); // One entry.
+  tiff.setUint16(10, 0x0112); // Orientation tag.
+  tiff.setUint16(12, 3); // SHORT.
+  tiff.setUint32(14, 1); // One value.
+  tiff.setUint16(18, 6); // Rotate clockwise.
+  return new File([jpeg.slice(0, 2), exif, jpeg.slice(2)], 'rotate-right.jpg', {
+    type: 'image/jpeg',
+  });
+};
 const exerciseDraftPhotos = async () => {
+  const png = ['red'];
+  const jpeg = ['red', 'blue'];
   await appBindings.addProfilePhoto(await draftFixture('red'));
-  await checkDraftPhotoPixels(['red']);
+  await checkDraftPhotoPixels([png]);
+  await appBindings.addProfilePhoto(await orientedJpeg());
+  await smoke.waitForSignal(
+    'oriented JPEG preview after upload',
+    checkDraftPhotoPixels([png, jpeg]),
+  );
+
   await openArea('settings', 'network');
   await openArea('profile-area');
-  await checkDraftPhotoPixels(['red']);
+  await smoke.waitForSignal(
+    'oriented JPEG preview after reopening',
+    checkDraftPhotoPixels([png, jpeg]),
+  );
 
-  await appBindings.addProfilePhoto(await draftFixture('blue'));
-  await checkDraftPhotoPixels(['red', 'blue']);
   photoTiles()[0].querySelector('.right').click();
   await appApi.profilePhotoChanged;
-  await checkDraftPhotoPixels(['blue', 'red']);
+  await checkDraftPhotoPixels([jpeg, png]);
 
   photoTiles()[0].querySelector('.remove').click();
   byId('photo-remove-confirm').click();
