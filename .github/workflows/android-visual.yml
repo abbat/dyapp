@@ -12,7 +12,7 @@ on:
         required: true
         type: choice
         default: standard
-        options: [standard, comparison, views, updates, activity, recovery, links, devices, readme]
+        options: [standard, comparison, views, updates, activity, recovery, links, devices, readme, system-app-lock]
 
 permissions:
   contents: read
@@ -63,7 +63,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        width: [360, 412]
+        width: ${{ fromJSON(inputs.suite == 'system-app-lock' && '[360]' || '[360,412]') }}
     env:
       DYAPP_VISUAL_SOURCE: ${{ needs.producer.outputs.source_sha }}
       DYAPP_VISUAL_WIDTH: ${{ matrix.width }}
@@ -129,7 +129,15 @@ jobs:
           env -u GITHUB_REF python3 tools/scripts/docker-local.py \
             -f tests/docker/compose.ui.yml --profile all build android-build
           docker image inspect --format '{{.Id}}' dyapp:android-tools > build/android-visual-reports/tools-image.txt
+      - name: check native system app lock
+        if: inputs.suite == 'system-app-lock'
+        run: |
+          compose=(docker compose -f tests/docker/compose.android-visual.yml)
+          "${compose[@]}" up --wait emulator
+          trap '"${compose[@]}" stop emulator' EXIT
+          "${compose[@]}" exec -T emulator bash /runner/tests/scripts/android-system-app-lock.sh
       - name: capture native dialogs
+        if: inputs.suite != 'system-app-lock'
         run: |
           docker compose -f tests/docker/compose.android-visual.yml up \
             --abort-on-container-exit --exit-code-from capture capture

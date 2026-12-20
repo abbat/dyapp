@@ -11,6 +11,11 @@ Localized native hosts wrap their context to supply actual configuration to chil
 Theme and appearance code resolve the Activity through AndroidX `LocalActivity`, never by
 casting a View context. `LocalizedDialogScaleTests` exercises the real wrapped host and
 checks both Activity ownership and the native View font scale before accepting themed content.
+The manual Android visual workflow also offers `system-app-lock`. It reuses the exact Android
+build producer's APKs and one disposable API 31 emulator with no host node. It runs the native
+Settings enrollment and SystemUI checks, retaining the APK digests and instrumentation receipts.
+Choose a producer that contains the app-lock scenario. Ordinary visual suites keep both widths.
+
 The app-lock restoration fixture creates one controlled IO gate per startup owner, waits for
 actual read entry before releasing it, then asserts the exact initialization history and retained
 private saveable state. Every owner/read/completion transition receives a fresh failure deadline.
