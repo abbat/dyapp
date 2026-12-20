@@ -2567,7 +2567,9 @@ launch must exit and the hidden window must come back.
 On Linux the tray cases run `fake-tray.py`, a StatusNotifierItem host on the session bus that clicks
 the tray menu by position: without a host the tray settings are off; the host's Quit exits the app;
 close-to-tray hides the window until the host's Open, and `tray.json` keeps the setting across a
-relaunch; a host that exits brings the hidden window back.
+relaunch. In the host-loss case, the fake host acknowledges registration calls, keeps its registry
+empty, and exits on the hidden-window marker. The app must restore the window after the D-Bus host
+disappears.
 The two-client steps run `fake-notify.py`, a notification server on the session bus, on Linux: with
 the window hidden and the Name and text setting on, a real mail pass must send a notice with the
 escaped text, and only the server's click on it brings the window back. The summary's name is
