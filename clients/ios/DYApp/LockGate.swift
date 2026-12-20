@@ -51,9 +51,17 @@ struct LockGate: View {
             } else {
                 VStack {
                     ContentView(identities: identities)
-                    Button("lock.settings") { lock.openSettings(true) }
-                        .accessibilityIdentifier("lock-settings")
-                        .padding()
+                    Button {
+                        lock.openSettings(true)
+                    } label: {
+                        Text("lock.settings")
+                            .font(.body)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .multilineTextAlignment(.center)
+                    }
+                    .accessibilityLabel(Text("lock.settings"))
+                    .accessibilityIdentifier("lock-settings")
+                    .padding()
                 }
             }
 

@@ -144,6 +144,7 @@ extension ChatsUITests {
         guard assertCacheFailureRecovery(app, russian: language == "ru") else { return }
         let textSize = capturePhotoDownloadPolicy(app, language: language, locale: locale)
         captureRetentionNote(app, language: language, locale: locale, textSize: textSize)
+        guard checkPhotoAuditControls(app) else { return }
 
         let budget = reveal(app.textFields["media-cache-budget"], in: app, fullyVisible: true)
         guard ready(budget), let old = budget.value as? String else {
@@ -372,6 +373,22 @@ extension ChatsUITests {
                 locale: locale, textSize: option.value as? String ?? "unknown")
         }
         return size
+    }
+
+    private func checkPhotoAuditControls(_ app: XCUIApplication) -> Bool {
+        let lock = app.buttons["lock-settings"]
+        guard ready(lock, stableFrame: true), revealFits(lock.frame, in: app.frame) else {
+            XCTFail("The App lock footer must fit its full control")
+            return false
+        }
+        let retention = app.descendants(matching: .any)["media-cache-retention"].firstMatch
+        reveal(retention, in: app, fullyVisible: true, readOnly: true)
+        guard retention.exists, revealFits(retention.frame, in: revealViewport(try? app.snapshot()))
+        else {
+            XCTFail("The cache retention switch must fit its full row")
+            return false
+        }
+        return true
     }
 
     private func captureRetentionNote(

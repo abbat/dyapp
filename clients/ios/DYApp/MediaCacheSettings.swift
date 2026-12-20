@@ -187,12 +187,14 @@ struct MediaCacheSettings: View {
     private func controls(_ settings: ChatMediaCacheSettings) -> some View {
         Group {
             Toggle(
-                "cache.keep",
                 isOn: Binding(
                     get: { settings.state.enabled },
                     set: { change(.retention(enabled: $0)) }
                 )
-            )
+            ) {
+                Text("cache.keep").font(.body).fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityLabel(Text("cache.keep"))
             .accessibilityIdentifier("media-cache-retention")
             TextField("cache.limit", text: $draft)
                 .focused($budgetFocused)

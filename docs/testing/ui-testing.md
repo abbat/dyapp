@@ -3692,7 +3692,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   waits for the Settings control after launch and restart. It also runs the download-policy
   restart test.
   The Photos journey scrolls to the loaded download-policy option after cache recovery and checks
-  its selection and localized label before capturing evidence.
+  its selection and localized label before capturing evidence. It also checks the fully visible
+  cache retention switch and App lock footer before running the native accessibility audit.
   Its `ios-screen-evidence-settings` artifact requires eleven original PNG and geometry pairs per
   locale. These show the cache budget and clear confirmation, three download policies, the Privacy
   pane, both activity-audience selections, the complete activity privacy explanation, and two
