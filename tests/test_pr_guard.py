@@ -100,7 +100,11 @@ class PullRequestGuardTests(unittest.TestCase):
     ) -> subprocess.CompletedProcess[str]:
         scripts = self.root / "tests/scripts"
         scripts.mkdir(parents=True, exist_ok=True)
-        for name in ("check-fast-precommit.py", "pr-guard.py"):
+        for name in (
+            "binary_policy.py",
+            "check-fast-precommit.py",
+            "pr-guard.py",
+        ):
             shutil.copyfile(SCRIPT.with_name(name), scripts / name)
         config = (ROOT / ".pre-commit-config.yaml").read_text()
         entry = next(
@@ -618,6 +622,52 @@ class PullRequestGuardTests(unittest.TestCase):
         ok, text = self.check({"Cargo.lock": lock()}, OSError("unreachable"))
         self.assertFalse(ok)
         self.assertIn("cannot verify age", text)
+
+    def test_staged_bytes_reject_opaque_content_in_both_hooks(self) -> None:
+        path = self.root / "looks-like-text.txt"
+        path.write_bytes(b"ordinary prefix" + b"x" * 70000 + b"\x00")
+        self.git("add", "--", path.name)
+        path.write_text("working copy is text")
+        for beads in (False, True):
+            with self.subTest(beads=beads):
+                result = self.fast(self.base, beads=beads)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Unverified binary blob", result.stderr)
+                self.assertIn(path.name, result.stderr)
+
+    def test_opaque_commit_is_rejected_after_tip_deletion(self) -> None:
+        self.write(".gitattributes", "*.txt diff\n")
+        path = self.root / "removed.txt"
+        path.write_bytes(b"\xff\x00")
+        self.commit()
+        path.unlink()
+        ok, summary = self.check({"README.md": "ordinary text\n"})
+        self.assertFalse(ok)
+        self.assertIn("removed.txt", summary)
+
+    def test_base_attributes_and_lfs_mark_text_as_binary_bearing(self) -> None:
+        self.write(".gitattributes", "*.raw binary\n")
+        self.write("old.raw", "opaque fixture\n")
+        self.base = self.commit()
+        self.git("mv", "old.raw", "renamed.raw")
+        ok, summary = self.check(
+            {
+                ".gitattributes": "*.raw diff\n",
+                "pointer": "version https://git-lfs.github.com/spec/v1\n",
+            }
+        )
+        self.assertFalse(ok)
+        self.assertIn("renamed.raw", summary)
+        self.assertIn("pointer", summary)
+
+    def test_unchanged_legacy_binary_and_deletion_pass(self) -> None:
+        self.write(".gitattributes", "*.raw binary\n")
+        self.write("old.raw")
+        self.write("obsolete.raw")
+        self.base = self.commit()
+        self.git("rm", "--", "obsolete.raw")
+        ok, summary = self.check({"README.md": "ordinary UTF-8: café\n"})
+        self.assertTrue(ok, summary)
 
     def test_guard_change_warns(self) -> None:
         ok, text = self.check({"tests/scripts/pr-guard.py": "changed\n"})

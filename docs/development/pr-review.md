@@ -87,6 +87,11 @@ Use strict required checks or a merge queue for server-side enforcement of base 
 and the age of changed crates.io versions. Both fast commit hooks use the same path policy offline.
 Set [`DYAPP_PR_BASE`](git-conventions.md#fast-path-separation) to check the full prospective
 contribution before committing. Registry and dependency-age checks run in hosted PR guard.
+The guard also rejects new opaque blobs anywhere in the introduced commit
+range. It takes the [binary policy](code-quality.md#binary-additions) and Git
+attributes from the trusted base. Changes to the shared binary checker or fast
+hook run core quality and Python auxiliary checks alongside the guard.
+
 The exact Android README capture fixture path is infrastructure so the fixture can change with the
 capture runner. The macOS builder, Docker launcher, release checklist,
 and CI summary regressions are infrastructure, so changes to those tools can include their

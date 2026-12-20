@@ -14,12 +14,18 @@ import tomllib
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
+from binary_policy import history_failures
+
 if TYPE_CHECKING:
     import policy_contracts as pc
 
 CRATES_IO = "registry+https://github.com/rust-lang/crates.io-index"
 CRATES_API = "https://crates.io/api/v1/crates"
-GUARD_FILES = {".github/workflows/pr-guard.yml", "tests/scripts/pr-guard.py"}
+GUARD_FILES = {
+    ".github/workflows/pr-guard.yml",
+    "tests/scripts/pr-guard.py",
+    "tests/scripts/binary_policy.py",
+}
 INFRA_PREFIXES = (
     ".github/",
     ".agents/",
@@ -234,7 +240,9 @@ def check(
     common = git("merge-base", base, head).decode().strip()
     diff = git("diff", "--name-only", "--no-renames", "-z", common, head)
     paths = [p.decode("utf-8") for p in diff.split(b"\0") if p]
-    errors = [PATH_CONFLICT] if path_conflicts(paths) else []
+    errors = history_failures(base, head)
+    if path_conflicts(paths):
+        errors.append(PATH_CONFLICT)
     warning = bool(GUARD_FILES.intersection(paths))
     changed = []
     for path in sorted(p for p in paths if p.endswith("Cargo.lock")):
@@ -274,6 +282,7 @@ if __name__ == "__main__":
             print("usage: pr-guard.py BASE_SHA HEAD_SHA", file=sys.stderr)
     except (
         OSError,
+        subprocess.SubprocessError,
         ValueError,
         UnicodeError,
         tomllib.TOMLDecodeError,

@@ -68,6 +68,17 @@ class CiPrScope(unittest.TestCase):
                 PYTHON,
             ),
             (
+                [
+                    b"tests/scripts/binary_policy.py",
+                    b"tests/scripts/check-fast-precommit.py",
+                    b"tests/scripts/pr-guard.py",
+                    b"tests/test_pr_guard.py",
+                ],
+                "core",
+                QUALITY,
+                PYTHON | {"actions"},
+            ),
+            (
                 [b"clients/android/prototype/index.html"],
                 "core",
                 QUALITY,

@@ -26,6 +26,8 @@ IOS_TOOLING_PATHS = {
     b"tests/scripts/check-apple-results.py",
 }
 PYTHON_TEST_PATHS = {
+    b"tests/scripts/binary_policy.py",
+    b"tests/scripts/check-fast-precommit.py",
     b"tests/scripts/ci-pr-scope-cases.jsonl",
     b"tests/scripts/check-ci-results.py",
     b"tests/scripts/check-core-ci-results.py",
