@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools/scripts"), str(ROOT / "tests/scripts")]
 
 import apple_test_logs  # noqa: E402 -- path set above
-from apple_loopback_transition_tests import (  # noqa: E402
+from apple_loopback_transition_tests import (  # noqa: E402 -- path set above
     AppleLoopbackTransitions,
 )
 
