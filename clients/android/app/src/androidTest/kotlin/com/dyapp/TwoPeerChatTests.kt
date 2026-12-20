@@ -41,6 +41,24 @@ internal fun ownPeerId(): String {
     return (slots.open() as Opened.Ready).peerId
 }
 
+// The like back from the peer's page makes the match.
+internal fun ComposeTestRule.matchFromLikedYou(peer: TestPeer) {
+    openLiked(peer)
+    waitUntil(CHECK_WAIT_MS) { shown(hasTestTag("view-like") and isEnabled()) }
+    onNodeWithTag("view-like").performClick()
+    waitUntil(CHECK_WAIT_MS) { shown(hasTestTag("view-match")) }
+}
+
+// Liked you lists the peer once a receive brings the like; its row opens the peer's page.
+internal fun ComposeTestRule.openLiked(peer: TestPeer) {
+    onNodeWithTag("nav-chats").performClick()
+    onNodeWithTag("chats-liked").performClick()
+    val row = hasText(shortPeerId(peer.peerId)) and hasAnyAncestor(hasTestTag("chats-liked-list"))
+    runCatching { waitUntil(RECEIVE_WAIT_MS) { shown(row) } }
+        .onFailure { throw AssertionError("Liked you shows ${textsIn("chats-liked-list")}", it) }
+    onNode(row).performClick()
+}
+
 private fun ComposeTestRule.taggedBounds() = runCatching {
     onAllNodes(
         SemanticsMatcher("tagged") { SemanticsProperties.TestTag in it.config },
@@ -169,7 +187,7 @@ class TwoPeerChatTests {
                 peer.awaitMessage(me, "the reply") { it.text == "Hello back" }
                 shareOwnProfile(peer, me)
                 openUnavailableProfile(peer, me)
-                compose.checkProfileShareAfterSwitch(peer, me, ::openLiked)
+                compose.checkProfileShareAfterSwitch(peer, me, compose::openLiked)
             }
         } finally {
             forgetNetworks()
@@ -185,7 +203,7 @@ class TwoPeerChatTests {
             val me = ownPeerId()
             TestPeer("match").use { peer ->
                 peer.session.like(me, true)
-                matchFromLikedYou(peer)
+                compose.matchFromLikedYou(peer)
                 compose.onNodeWithTag("view-message-match").performClick()
                 // Navigation renders before the IO history load enables the composer.
                 compose.awaitOpenChatSnapshot()
@@ -210,7 +228,7 @@ class TwoPeerChatTests {
             val me = ownPeerId()
             TestPeer("photo", photo = true).use { peer ->
                 peer.session.like(me, true)
-                openLiked(peer)
+                compose.openLiked(peer)
                 // The description is on the drawn photo only; the letters placeholder has none.
                 val label = compose.activity.getString(R.string.profile_photo_label, 1, 1)
                 val photo = hasContentDescription(label) and hasAnyAncestor(hasTestTag("view-photo"))
@@ -248,24 +266,6 @@ class TwoPeerChatTests {
         compose.reopenSharedCard(peer, me, card)
         compose.onNodeWithTag("view-back").performClick()
         compose.waitForThreadText("Hello back")
-    }
-
-    // The like back from the peer's page makes the match.
-    private fun matchFromLikedYou(peer: TestPeer) {
-        openLiked(peer)
-        compose.waitUntil(CHECK_WAIT_MS) { compose.shown(hasTestTag("view-like") and isEnabled()) }
-        compose.onNodeWithTag("view-like").performClick()
-        compose.waitUntil(CHECK_WAIT_MS) { compose.shown(hasTestTag("view-match")) }
-    }
-
-    // Liked you lists the peer once a receive brings the like; its row opens the peer's page.
-    private fun openLiked(peer: TestPeer) {
-        compose.onNodeWithTag("nav-chats").performClick()
-        compose.onNodeWithTag("chats-liked").performClick()
-        val row = hasText(shortPeerId(peer.peerId)) and hasAnyAncestor(hasTestTag("chats-liked-list"))
-        runCatching { compose.waitUntil(RECEIVE_WAIT_MS) { compose.shown(row) } }
-            .onFailure { throw AssertionError("Liked you shows ${compose.textsIn("chats-liked-list")}", it) }
-        compose.onNode(row).performClick()
     }
 
     private fun press(text: String) =
