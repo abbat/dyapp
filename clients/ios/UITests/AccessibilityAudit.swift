@@ -69,6 +69,9 @@ extension XCTestCase {
             let started = ProcessInfo.processInfo.systemUptime
             var matches = 0
             try app.performAccessibilityAudit(for: .hitRegion) { issue in
+                self.add(
+                    accessibilityReceipt(
+                        "fixture-observed", started: started, result: accessibilityFinding(issue)))
                 guard issue.auditType == .hitRegion, issue.element?.identifier == identifier else {
                     return false
                 }

@@ -3639,10 +3639,10 @@ those journeys from Xcode.
 Use the retained iOS 18.5 runner for release acceptance and verify its version in the receipt.
 The audits require iOS 17 or later in fixture-enabled tests. The production app supports iOS 15.
 
-A fixture-only launch lays out one UIKit button at 12 × 12 points. The main iOS shard checks
-that its measured accessibility frame has a dimension below 44 points and that the native
-hit-region audit finds that button by identifier. The fixture
-handles only that specific expected finding. The ordinary audits report every finding through
+A fixture-only launch uses a UIKit container with one 16 × 16 point system button. The main iOS
+shard checks that the button's measured accessibility frame has a dimension below 44 points
+and that the native hit-region audit finds it by identifier. The fixture records every audit
+callback and handles the specific expected finding. The ordinary audits report every finding through
 XCTest. Search audits remain planned.
 
 #### Why

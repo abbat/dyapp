@@ -5,22 +5,31 @@ import SwiftUI
 
     private struct AccessibilityAuditFixture: ViewModifier {
         private struct SmallButton: UIViewRepresentable {
-            func makeUIView(context: Context) -> UIButton {
-                let button = UIButton(type: .custom)
-                button.backgroundColor = .label
+            func makeUIView(context: Context) -> UIView {
+                let container = UIView()
+                let button = UIButton(type: .system)
+                button.setTitle("+", for: .normal)
                 button.isAccessibilityElement = true
                 button.accessibilityIdentifier = "accessibility-audit-small-button"
-                button.accessibilityLabel = button.accessibilityIdentifier
+                button.accessibilityLabel = "Small button"
                 button.addAction(UIAction { _ in }, for: .touchUpInside)
-                return button
+                container.addSubview(button)
+                button.translatesAutoresizingMaskIntoConstraints = false
+                NSLayoutConstraint.activate([
+                    button.centerXAnchor.constraint(equalTo: container.centerXAnchor),
+                    button.centerYAnchor.constraint(equalTo: container.centerYAnchor),
+                    button.widthAnchor.constraint(equalToConstant: 16),
+                    button.heightAnchor.constraint(equalToConstant: 16),
+                ])
+                return container
             }
 
-            func updateUIView(_ uiView: UIButton, context: Context) {}
+            func updateUIView(_ uiView: UIView, context: Context) {}
         }
 
         @ViewBuilder func body(content: Content) -> some View {
             if ProcessInfo.processInfo.arguments.contains("--ui-test-accessibility-audit") {
-                SmallButton().frame(width: 12, height: 12)
+                SmallButton().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 content
             }
