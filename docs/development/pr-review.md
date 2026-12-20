@@ -48,7 +48,8 @@ Docker `make` targets, with network disabled after dependencies are fetched.
 
 Require green CI on the current integration candidate, including `required`, `commit-batches`,
 `pr-guard` and the auxiliary checks [selected for the diff](ci-base.md#pull-request-job-selection).
-Compare the base and head SHAs in the planner logs with the current target branch and PR head.
+Compare the merge candidate's actual base and head SHAs in the planner logs with the
+current target branch and PR head. The event's base metadata can lag the actual base.
 Verify each applicable auxiliary planner and every selected job. A successful feature-branch
 push or a PR run on an older base cannot satisfy this check. If the base changed, obtain a
 fresh PR run on the new base. Recheck the target immediately before merging with
