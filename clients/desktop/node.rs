@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use dyapp_bootstrap::config::Role;
 use dyapp_bootstrap::{node, NodeConfig};
 use dyapp_identity::network::{self, Settings as NetworkFile};
-use tokio::sync::Mutex;
+use tokio::sync::{oneshot, Mutex};
 use tokio::task::JoinHandle;
 
 /// The node settings as the page sends and receives them.
@@ -33,9 +33,14 @@ impl Default for Settings {
     }
 }
 
-type Running = (PathBuf, String, JoinHandle<()>);
+struct Running {
+    dir: PathBuf,
+    peer_id: Option<String>,
+    stop: Option<oneshot::Sender<()>>,
+    task: JoinHandle<()>,
+}
 
-/// The running node: its installation root, peer ID and serving task.
+/// The running node and its installation root.
 #[derive(Default)]
 #[expect(unreachable_pub, reason = "Retained module API visibility")]
 pub struct NodeState(Mutex<Option<Running>>);
@@ -103,9 +108,12 @@ pub async fn stop(state: &NodeState) {
 }
 
 async fn stop_running(running: &mut Option<Running>) {
-    if let Some((_, _, task)) = running.take() {
-        task.abort();
-        let _ = task.await;
+    if let Some(node) = running.as_mut() {
+        if let Some(stop) = node.stop.take() {
+            let _ = stop.send(());
+        }
+        let _ = (&mut node.task).await;
+        *running = None;
     }
 }
 
@@ -149,32 +157,84 @@ async fn restart(
         return Ok(HashMap::from([("status", "noNetwork".into())]));
     };
     let config = config(dir, &settings, &network);
-    let blocking = config.clone();
-    // The key's proof of work takes a while once, so it runs off the async threads.
-    tokio::task::spawn_blocking(move || {
-        blocking.validate().map_err(|e| e.to_string())?;
-        if !blocking.storage.key_path().exists() {
-            blocking.keygen(None).map_err(|e| e.to_string())?;
+    let (ready, opened) = oneshot::channel();
+    let (stop, stopped) = oneshot::channel();
+    let task = tokio::task::spawn_blocking(move || {
+        run_node(config, stopped, |result| {
+            let _ = ready.send(result.map(|node| node.peer_id.to_string()));
+        });
+    });
+    let node = running.insert(Running {
+        dir: dir.to_owned(),
+        peer_id: None,
+        stop: Some(stop),
+        task,
+    });
+    let peer_id = opened.await.map_err(|error| error.to_string()).flatten();
+    let peer_id = match peer_id {
+        Ok(peer_id) => peer_id,
+        Err(error) => {
+            stop_running(running).await;
+            return Err(error);
         }
-        Ok::<_, String>(())
-    })
-    .await
-    .map_err(|e| e.to_string())??;
-    let opened = node::open(config).await.map_err(|e| e.to_string())?;
-    let peer_id = opened.peer_id.to_string();
-    let task = tokio::spawn(opened.run());
-    *running = Some((dir.to_owned(), peer_id.clone(), task));
+    };
+    node.peer_id = Some(peer_id.clone());
     Ok(HashMap::from([
         ("status", "running".into()),
         ("peerId", peer_id),
     ]))
 }
 
+fn run_node(
+    config: NodeConfig,
+    stop: oneshot::Receiver<()>,
+    ready: impl FnOnce(Result<&node::Opened, String>),
+) {
+    let runtime = match tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+    {
+        Ok(runtime) => runtime,
+        Err(error) => return ready(Err(error.to_string())),
+    };
+    let stopped = runtime.block_on(async {
+        let mut node = match open_node(config).await {
+            Ok(node) => node,
+            Err(error) => {
+                ready(Err(error));
+                return None;
+            }
+        };
+        ready(Ok(&node));
+        node.run_until(async {
+            let _ = stop.await;
+        })
+        .await;
+        Some(node)
+    });
+    // The node keeps its storage lock while background work is drained.
+    drop(runtime);
+    drop(stopped);
+}
+
+async fn open_node(config: NodeConfig) -> Result<node::Opened, String> {
+    config.validate().map_err(|error| error.to_string())?;
+    if !config.storage.key_path().exists() {
+        config.keygen(None).map_err(|error| error.to_string())?;
+    }
+    node::open(config).await.map_err(|error| error.to_string())
+}
+
 /// `running` with its `peerId` for this installation root, otherwise `off`.
 #[expect(unreachable_pub, reason = "Retained module API visibility")]
 pub async fn status(state: &NodeState, dir: &Path) -> HashMap<&'static str, String> {
     match &*state.0.lock().await {
-        Some((running, peer_id, task)) if running == dir && !task.is_finished() => {
+        Some(Running {
+            dir: running,
+            peer_id: Some(peer_id),
+            task,
+            ..
+        }) if running == dir && !task.is_finished() => {
             HashMap::from([("status", "running".into()), ("peerId", peer_id.clone())])
         }
         _ => HashMap::from([("status", "off".into())]),
@@ -255,7 +315,7 @@ mod tests {
         profile: &Path,
         started: &HashMap<&'static str, String>,
     ) {
-        let task_id = state.0.lock().await.as_ref().unwrap().2.id();
+        let task_id = state.0.lock().await.as_ref().unwrap().task.id();
         let changed = network::Network {
             seeds: vec![],
             name: "other".into(),
@@ -266,10 +326,71 @@ mod tests {
             .unwrap();
         assert_eq!(persisted.name, "");
         assert_eq!(status(state, dir).await, *started);
-        assert_eq!(state.0.lock().await.as_ref().unwrap().2.id(), task_id);
+        assert_eq!(state.0.lock().await.as_ref().unwrap().task.id(), task_id);
         fs::remove_dir_all(profile).unwrap();
         assert_eq!(status(state, dir).await, *started);
-        assert_eq!(state.0.lock().await.as_ref().unwrap().2.id(), task_id);
+        assert_eq!(state.0.lock().await.as_ref().unwrap().task.id(), task_id);
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn node_shutdown_drains_a_blocking_index_holder_before_restart() {
+        use std::time::Duration;
+
+        let deadline = Duration::from_secs(10);
+        let dir = temp_dir("drain");
+        let mut config = config(
+            &dir,
+            &Settings::default(),
+            &network::Network {
+                seeds: vec![],
+                name: String::new(),
+            },
+        );
+        config.network.id_pow_bits = 0;
+        let (stop, stopped) = oneshot::channel();
+        let (entered, working) = oneshot::channel();
+        let (cancelled, draining) = oneshot::channel();
+        let (release, released) = std::sync::mpsc::channel();
+        let worker_config = config.clone();
+        let task = tokio::task::spawn_blocking(move || {
+            run_node(worker_config, stopped, |result| {
+                let service = result.unwrap().service.clone();
+                let cancel_signal = CancelSignal(Some(cancelled));
+                tokio::spawn(async move {
+                    let _cancelled = cancel_signal;
+                    std::future::pending::<()>().await;
+                });
+                tokio::task::spawn_blocking(move || {
+                    entered.send(()).unwrap();
+                    released.recv_timeout(deadline).unwrap();
+                    drop(service);
+                });
+            });
+        });
+        tokio::time::timeout(deadline, working)
+            .await
+            .unwrap()
+            .unwrap();
+        stop.send(()).unwrap();
+        tokio::time::timeout(deadline, draining)
+            .await
+            .unwrap()
+            .unwrap();
+        assert!(!task.is_finished());
+        assert!(config.storage.lock().is_err());
+        release.send(()).unwrap();
+        tokio::time::timeout(deadline, task).await.unwrap().unwrap();
+        assert!(node::open(config).await.is_ok());
+    }
+
+    struct CancelSignal(Option<oneshot::Sender<()>>);
+
+    impl Drop for CancelSignal {
+        fn drop(&mut self) {
+            if let Some(sender) = self.0.take() {
+                let _ = sender.send(());
+            }
+        }
     }
 
     #[tokio::test(flavor = "multi_thread")]

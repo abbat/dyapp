@@ -15,20 +15,31 @@
       );
     }
   };
-  const checkAbout = async (check) => {
+  smoke.checkAboutReportProblem = async (check) => {
     appApi.openSettingsPane('about');
-    await appApi.versionShown;
+    await smoke.waitForSignal('About version', appApi.versionShown);
+    const version = await smoke.waitForSignal('App version', invokeTest('app_version'));
+    const expectedVersion = appApi.strings['settings.version'].replace('{version}', version);
     check(
-      /^(Version|Версия) \d+\.\d+\.\d+/.test(
-        document.getElementById('settings-version').textContent,
-      ),
-      'About lacks the app version',
+      typeof version === 'string' &&
+        /^\d+\.\d+\.\d+/.test(version) &&
+        document.getElementById('settings-version').textContent === expectedVersion,
+      'About lacks the localized app version',
     );
     const report = document.getElementById('settings-report-problem');
     check(
       report.getClientRects().length > 0 &&
         report.textContent === appApi.strings['settings.reportProblem'],
       'About report action is missing',
+    );
+    const previous = appApi.reportProblemOpened;
+    report.click();
+    const completion = appApi.reportProblemOpened;
+    check(completion && completion !== previous, 'About report action did not dispatch');
+    const destination = await smoke.waitForSignal('About report URL', completion);
+    check(
+      destination === 'https://github.com/abbat/dyapp/issues/new/choose',
+      'About report action opened the wrong destination',
     );
   };
   const checkCategoryRows = (root, back, panes, check) => {
@@ -138,6 +149,6 @@
       'Identity change retained a category',
     );
     checkPreferenceSwitches(check);
-    await checkAbout(check);
+    await smoke.checkAboutReportProblem(check);
   };
 })();

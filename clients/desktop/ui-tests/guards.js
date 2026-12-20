@@ -516,6 +516,9 @@ const checkSettingsLanguage = async () => {
       throw new Error(`Settings control ${id} is not localized`);
     }
   }
+  await smoke.checkAboutReportProblem((ok, reason) => {
+    if (!ok) throw new Error(reason);
+  });
   await checkNetwork();
   if (document.getElementById('network-status').textContent !== strings['network.invalidAddress']) {
     throw new Error('Network status is not localized');

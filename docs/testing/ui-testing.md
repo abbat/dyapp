@@ -3653,8 +3653,11 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   attachments show the Settings hub, Account, local identity inventory, Appearance with the
   localized Language control, and About with the localized release version. At accessibility
   text sizes the iOS identity inventory uses its wrapping form heading and About displays
-  the fixed update interval on its own line. The Main exporter also requires the localized
-  identity-removal confirmation and its geometry. The test dismisses it with Keep ID.
+  the fixed update interval on its own line. The About smoke tests tap the localized
+  problem-reporting action and check the fixed project issue URL at the platform opener
+  boundary. The smoke fixtures capture the URL without launching a browser.
+  The Main exporter also requires the localized identity-removal confirmation and its geometry.
+  The test dismisses it with Keep ID.
   Receipts use the Dynamic Type size reported by the app. The linked-device
   journey adds EN/RU evidence of the device list before and after revocation, using the same
   Dynamic Type check. At accessibility sizes the iOS collection pager stacks its actions, and
