@@ -240,7 +240,8 @@ not in the app runtime.
 
 Dependabot does not update the verification file, so a Gradle replacement-target update PR fails
 the Android build until the file is regenerated on its branch. Run the manual
-`gradle-verification` GitHub Actions workflow with `source_ref` set to the reviewed PR head SHA:
+`gradle-verification` GitHub Actions workflow on `main` with `source_ref` set to the full,
+lowercase SHA of the reviewed PR head from this repository:
 
 ```bash
 gh workflow run gradle-verification.yml -f source_ref=<reviewed-head-sha>
@@ -253,9 +254,11 @@ It does not compile or package the app, and uploads
 `gradle-verification`: candidate XML, before/after diff, exact source SHA, checksum and resolution
 log. It neither commits the candidate nor merges the PR. Review new coordinates and publisher
 artifacts before committing the XML to the dependency branch, then require ordinary CI; successful
-generation alone does not prove compatibility. Only dispatch reviewed same-repository source:
-Gradle configuration executes its build scripts. The workflow has read-only repository permissions,
-no persisted checkout credentials and no cache writes. Configuration resolution does not cover
+generation alone does not prove compatibility. Dispatch records the operator's choice of reviewed
+source. The tooling job builds from the dispatched main commit and imports the existing Android
+toolchain cache. The separate generation job verifies and loads the image by SHA-256, verifies
+the fetched commit, then archives the reviewed tree into a disposable Gradle working directory.
+Gradle runs without checkout credentials, a Docker socket or access to the tooling job's cache. Configuration resolution does not cover
 artifacts downloaded only inside task actions; ordinary CI may identify additional entries.
 
 For local regeneration, the old requested versions must
