@@ -398,7 +398,7 @@ final class SearchUITests: XCTestCase {
 
             private func oneSearchResultInRussian() -> String {
                 "\u{41f}\u{440}\u{43e}\u{432}\u{435}\u{440}\u{435}\u{43d}\u{43d}\u{44b}\u{445} "
-                    + "\u{430}\u{43d}\u{43a}\u{435}\u{442} \u{432} "
+                    + "\u{43f}\u{440}\u{43e}\u{444}\u{438}\u{43b}\u{435}\u{439} \u{432} "
                     + "\u{44d}\u{442}\u{43e}\u{439} "
                     + "\u{432}\u{44b}\u{431}\u{43e}\u{440}\u{43a}\u{435}: 1"
             }
