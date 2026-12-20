@@ -6,6 +6,8 @@ import sys
 from collections.abc import Mapping
 from typing import TypedDict, cast
 
+from apple_profile_inventory import XCTestNode, validate_profile_inventory
+
 
 class XCTestCounts(TypedDict):
     totalTestCount: int
@@ -49,14 +51,6 @@ SEARCH_SCENARIOS = (
 )
 
 
-class XCTestNode(TypedDict, total=False):
-    nodeType: str
-    nodeIdentifier: str
-    result: str
-    children: list["XCTestNode"]
-    testNodes: list["XCTestNode"]
-
-
 def passed_cases(node: XCTestNode) -> set[str]:
     if node.get("nodeType") == "Test Case":
         if node.get("result") == "Passed":
@@ -85,4 +79,7 @@ if __name__ == "__main__":
     if "--search" in sys.argv[2:]:
         report = Path(sys.argv[1]).with_name("tests.json")
         validate_search_inventory(json.loads(report.read_text()))
+    if "--profile" in sys.argv[2:]:
+        report = Path(sys.argv[1]).with_name("tests.json")
+        validate_profile_inventory(json.loads(report.read_text()))
     print(f"{count} native tests passed")

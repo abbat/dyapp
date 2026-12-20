@@ -17,6 +17,7 @@ import sys
 import threading
 import time
 
+from apple_profile_recovery import PROFILE_SELECTOR, execute_tests
 from apple_search_fixture import (
     BUILT_EXAMPLE,
     build_search_fixture,
@@ -46,6 +47,9 @@ from apple_test_logs import (
     run_apple_tests,
 )
 from sticker_media_fixture import sticker_expiry_endpoint
+
+# The runner's launch-recovery tests call this entry point directly.
+__all__ = ["run_apple_tests"]
 
 
 def build_local_node(reports: Path) -> None:
@@ -217,7 +221,7 @@ def evidence_file(
 
 
 def export_search_hide_evidence(
-    attachments: Path, result_bundle: Path
+    attachments: Path, result_bundle: Path | dict[str, Path]
 ) -> dict[str, str]:
     return export_localized_evidence(
         attachments,
@@ -234,7 +238,7 @@ def export_search_hide_evidence(
 
 
 def export_profile_evidence(
-    attachments: Path, result_bundle: Path
+    attachments: Path, result_bundle: Path | dict[str, Path]
 ) -> dict[str, str]:
     return export_localized_evidence(
         attachments,
@@ -317,7 +321,7 @@ def export_chat_group(
 
 def export_localized_evidence(
     attachments: Path,
-    result_bundle: Path,
+    result_bundle: Path | dict[str, Path],
     scope: str,
     tests: tuple[str, str],
     states: tuple[str, ...],
@@ -495,6 +499,7 @@ def export_ios_evidence(
     apps: list[Path],
     destination: str,
     isolated: str | None = None,
+    profile_bundles: dict[str, Path] | None = None,
 ) -> None:
     attachments = reports / "attachments"
     attachments.mkdir(exist_ok=True)
@@ -531,7 +536,9 @@ def export_ios_evidence(
             export_received_view_evidence(attachments, result_bundle, "ru")
         )
     if not isolated and os.environ.get("DYAPP_IOS_UI_FIXTURES") == "1":
-        export_ios_fixture_evidence(attachments, result_bundle, shard, digests)
+        export_ios_fixture_evidence(
+            attachments, result_bundle, shard, digests, profile_bundles
+        )
     record_simulator_provenance(attachments, apps, destination, digests)
 
 
@@ -540,10 +547,12 @@ def export_ios_fixture_evidence(
     result_bundle: Path,
     shard: str | None,
     digests: dict[str, str],
+    profile_bundles: dict[str, Path] | None = None,
 ) -> None:
     if shard in (None, "profile"):
-        digests.update(export_search_hide_evidence(attachments, result_bundle))
-        digests.update(export_profile_evidence(attachments, result_bundle))
+        source = profile_bundles or result_bundle
+        digests.update(export_search_hide_evidence(attachments, source))
+        digests.update(export_profile_evidence(attachments, source))
     if shard in (None, "main", "search"):
         digests.update(
             export_main_search_evidence(
@@ -572,14 +581,14 @@ def verify_results(reports: Path, result_bundle: Path, isolated: bool) -> None:
         text=True,
     )
     (reports / "summary.json").write_text(summary)
-    search_shard = os.environ.get("DYAPP_IOS_SHARD") == "search"
+    shard = os.environ.get("DYAPP_IOS_SHARD")
     run(
         [
             "python3",
             "tests/scripts/check-apple-results.py",
             str(reports / "summary.json"),
             *(["--single"] if isolated else []),
-            *(["--search"] if search_shard else []),
+            *([f"--{shard}"] if shard in ("profile", "search") else []),
         ],
         reports / "inventory.log",
     )
@@ -747,9 +756,10 @@ def main() -> None:
         destination = f"platform=macOS,arch={os.uname().machine}"
     result_bundle = reports / f"{platform}.xcresult"
     selection, deadline = test_selection(platform, isolated)
+    profile_bundles = None
     retries = (
         []
-        if isolated
+        if isolated or PROFILE_SELECTOR in selection
         else ["-retry-tests-on-failure", "-test-iterations", "3"]
     )
     offline_fixture = (
@@ -797,13 +807,8 @@ def main() -> None:
                     "test-without-building" if shared else "test",
                 ]
             )
-            run_apple_tests(
-                command,
-                reports,
-                result_bundle,
-                simulator,
-                deadline,
-                recover=platform == "ios",
+            profile_bundles = execute_tests(
+                command, reports, result_bundle, simulator, deadline, platform
             )
     except RuntimeError as error:
         failures = failed_test_summary(result_bundle, reports)
@@ -839,11 +844,18 @@ def main() -> None:
                 "messageType == fault OR "
                 'eventMessage CONTAINS[c] "exception")',
             )
-    verify_results_with_evidence(
-        reports, result_bundle, bool(isolated), platform
-    )
+    if not profile_bundles:
+        verify_results_with_evidence(
+            reports, result_bundle, bool(isolated), platform
+        )
     record_products(
-        products, reports, result_bundle, destination, isolated, platform
+        products,
+        reports,
+        result_bundle,
+        destination,
+        isolated,
+        platform,
+        profile_bundles,
     )
 
 
@@ -854,6 +866,7 @@ def record_products(
     destination: str,
     isolated: str | None,
     platform: str,
+    profile_bundles: dict[str, Path] | None = None,
 ) -> None:
     apps = list(products.glob("*/DYApp.app"))
     if not apps:
@@ -868,7 +881,12 @@ def record_products(
         and isolated in (None, "incoming-profile-view")
     ):
         export_ios_evidence(
-            reports, result_bundle, apps, destination, isolated
+            reports,
+            result_bundle,
+            apps,
+            destination,
+            isolated,
+            profile_bundles,
         )
     print(f"{platform}: application artifacts and native tests verified")
 

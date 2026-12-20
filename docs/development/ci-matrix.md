@@ -20,8 +20,10 @@ conversations and search selections with `test-without-building`. The Chats job 
 sharing, stickers and incoming profile views to `ios-screen-evidence-chats`. If XCTest fails, the
 job attempts each capture group independently and retains any exports for diagnosis. Full evidence
 still requires the provenance manifest from a successful job. The main job runs the two isolated
-scenarios and exports identity persistence evidence. The Profile job exports search recovery
-evidence in `ios-screen-evidence-profile`.
+scenarios and exports identity persistence evidence. The Profile job exports EN/RU Profile and
+search recovery evidence in `ios-screen-evidence-profile`. Its XCTest recovery runs only the
+launch-failed and unstarted Profile scenarios, once within the existing 60-minute job deadline.
+`apple-ios-profile` retains both attempts and the per-scenario bundle inventory after recovery.
 
 A newer run of the same event and ref cancels the older one, so `ci` and `codeql` spend no runners
 on a commit that has been superseded. A commit that was pushed over therefore shows `cancelled`

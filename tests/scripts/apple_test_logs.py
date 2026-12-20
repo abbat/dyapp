@@ -54,11 +54,15 @@ def run(
 
 
 def export_localized_attachments(
-    attachments: Path, bundle: Path, scope: str, tests: tuple[str, str]
+    attachments: Path,
+    bundle: Path | dict[str, Path],
+    scope: str,
+    tests: tuple[str, str],
 ) -> None:
     errors = []
     for language, test in zip(("en", "ru"), tests, strict=True):
         stem = f"{scope}-{language}"
+        source = bundle[test] if isinstance(bundle, dict) else bundle
         try:
             run(
                 [
@@ -67,7 +71,7 @@ def export_localized_attachments(
                     "export",
                     "attachments",
                     "--path",
-                    str(bundle),
+                    str(source),
                     "--output-path",
                     str(attachments / stem),
                     "--test-id",
@@ -252,16 +256,18 @@ def xctest_timeout(deadline: str | None, now: float) -> float:
     return remaining
 
 
-def reboot_simulator(simulator: str, reports: Path) -> None:
+def reboot_simulator(
+    simulator: str, reports: Path, deadline: str | None = None
+) -> None:
     run(
         ["xcrun", "simctl", "shutdown", simulator],
         reports / "shutdown.log",
-        timeout=30,
+        timeout=min(30, xctest_timeout(deadline, time.time())),
     )
     run(
         ["xcrun", "simctl", "bootstatus", simulator, "-b"],
         reports / "boot.log",
-        timeout=180,
+        timeout=min(180, xctest_timeout(deadline, time.time())),
     )
 
 
@@ -309,14 +315,23 @@ def run_apple_tests(
             raise launch_error
         return
 
+    first = retain_launch_attempt(reports, result_bundle, simulator)
+    reboot_simulator(simulator, first)
+    run(command, test_log, timeout=xctest_timeout(deadline, time.time()))
+
+
+def retain_launch_attempt(reports: Path, bundle: Path, simulator: str) -> Path:
     keep_launch_failure_log(reports, simulator)
     first = reports / "launch-recovery"
     first.mkdir()
-    for path in (test_log, result_bundle, reports / "launch-assertion.log"):
+    for path in (
+        reports / "tests.log",
+        bundle,
+        reports / "launch-assertion.log",
+    ):
         if path.exists():
             shutil.move(str(path), str(first / path.name))
-    reboot_simulator(simulator, first)
-    run(command, test_log, timeout=xctest_timeout(deadline, time.time()))
+    return first
 
 
 def keep_log(
