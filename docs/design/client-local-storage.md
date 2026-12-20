@@ -197,7 +197,15 @@ ledger metadata is pruned. Session sends from saved packs now use the shared nod
 only the owner ledger retains the release capability. `sticker_shared_packs` records the exact
 peer/PackID pairs this owner shared, atomically with own sticker projection. Incoming stickers do
 not grant permission. Historical proof survives Clear/Delete but alone cannot authorize a response;
-open/block checks and saved-pack existence are still required.
+open/block checks and saved-pack existence are still required. Versioned records in `settings` link
+each staged response to its sharing peer by the exact outbox mailbox and envelope ID. This works
+with the v0.0.1 schema as it stands. Outbox maintenance prunes links when writes are accepted or gone.
+The shared forget operation removes the peer's historical proof, pending jobs and response writes
+that have no recorded node acceptance in one transaction. It retains accepted
+writes and their rolling cooldown. The native session serializes the operation with active delivery.
+The chat action **Forget shared packs** asks for confirmation on Android, iOS and desktop.
+The Desktop prototype exposes the same confirmation state. The action affects only the
+active ID on this device. The recipient retains copies already delivered.
 `sticker_pack_requests` bounds outstanding intent to 64 peer/PackID pairs per identity. It keeps
 the clicked received sticker's hash and a random generation token. Staging rechecks the exact
 received row, catalog, block and open state under an immediate writer transaction, then commits

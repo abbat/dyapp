@@ -38,7 +38,13 @@ export const updateComposer = () => {
     chatState.activeChat?.state !== 'requestReceived';
   domById('chat-block', HTMLButtonElement).hidden =
     chatState.activeChat?.state === 'requestReceived';
-  for (const id of ['chat-block', 'request-block', 'chat-clear', 'chat-mute']) {
+  for (const id of [
+    'chat-block',
+    'request-block',
+    'chat-clear',
+    'chat-mute',
+    'chat-forget-packs',
+  ]) {
     domById(id, HTMLButtonElement).disabled = chatSending || chatBlocking;
   }
   const mute = domById('chat-mute', HTMLButtonElement);

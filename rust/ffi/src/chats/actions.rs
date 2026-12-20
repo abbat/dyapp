@@ -78,6 +78,24 @@ impl ChatSession {
         u32::try_from(cleared).map_err(failed)
     }
 
+    /// Forget historical sticker sharing for this peer on the active ID.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the session cannot be locked, the peer is not visible,
+    /// or the database refuses the operation.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI lifts owned arguments across the native language boundary"
+    )]
+    pub fn forget_shared_sticker_packs(&self, peer_id: String) -> Result<(), CoreError> {
+        let mut session = self.session.lock().map_err(failed)?;
+        Self::check_visible(&session, &peer_id)?;
+        session
+            .forget_shared_sticker_packs(&peer_id)
+            .map_err(failed)
+    }
+
     /// Mark the texts from `peer_id` read here and return how many were unread. Local only:
     /// `send_reads` sends the receipts. Errors as in [`Self::clear_chat`].
     ///

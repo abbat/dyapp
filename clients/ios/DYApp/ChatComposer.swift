@@ -1,5 +1,42 @@
 import SwiftUI
 
+func chatWritable(_ state: ChatState?) -> Bool {
+    chatComposerPolicy(state: state, text: "").writable
+}
+
+func chatSendable(_ state: ChatState?, _ text: String) -> Bool {
+    chatComposerPolicy(state: state, text: text).sendable
+}
+
+/// Localized presentation of an authoritative native commitment, never inferred from history.
+func chatSendStatus(
+    _ result: Result<ChatSubmission, Error>, queued: String = "chat.queued",
+    failed: String = "chat.sendFailed"
+) -> ChatStatus? {
+    switch result {
+    case .success(.accepted):
+        return nil
+
+    case .success(.queued):
+        return ChatStatus(key: queued, details: nil)
+
+    case let .failure(error):
+        return chatSendFailure(error, failed: failed)
+    }
+}
+
+private func chatSendFailure(_ error: Error, failed: String) -> ChatStatus {
+    let details = String(describing: error)
+    if details.contains("notConnected") {
+        return ChatStatus(key: "search.notConnected", details: details)
+    }
+    if details.contains("unpublished") {
+        return ChatStatus(key: "chat.unpublished", details: details)
+    }
+    return ChatStatus(key: failed, details: details)
+}
+
+
 /// Presentation ownership only: native submission results decide whether anything committed.
 @MainActor
 final class ChatComposer: ObservableObject {

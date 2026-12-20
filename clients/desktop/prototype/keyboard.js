@@ -54,6 +54,7 @@ const contracts = {
   'photo-keep-dialog': ['settings-photos', '#keep-photos'],
   'link-review-dialog': ['settings-account', '#settings-account h1', true],
   'chat-clear-dialog': ['chat-menu', '#chat-clear'],
+  'chat-forget-packs-dialog': ['chat-menu', '#chat-forget-packs'],
   'verify-dialog': ['profile-view-safety', '#view-confirm'],
   'unlike-dialog': ['profile-view-match', '#view-unlike'],
   'delete-dialog': ['chat', '#msg-delete'],

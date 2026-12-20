@@ -30,6 +30,7 @@ class ChatMenuTests {
 
     private var mutes = 0
     private var renames = 0
+    private var forgotPacks = 0
 
     private fun show(state: ChatState, messages: List<ChatMessage> = emptyList(), muted: Boolean = false) =
         compose.setContent {
@@ -40,7 +41,8 @@ class ChatMenuTests {
                 { clears += 1 },
                 { blocks += 1 },
                 onMute = { mutes += 1 },
-                onRename = { renames += 1 }
+                onRename = { renames += 1 },
+                onForgetPacks = { forgotPacks += 1 },
             )
             val calls = remember { ChatClearCalls { ChatClearTarget("me", "peer-abcdef") } }
             CompositionLocalProvider(LocalChatClearCalls provides calls) {
@@ -63,6 +65,7 @@ class ChatMenuTests {
         show(ChatState.NONE)
         compose.onNodeWithTag("chat-more").performClick()
         compose.onNodeWithTag("chat-mute").assertDoesNotExist()
+        compose.onNodeWithTag("chat-forget-packs").assertDoesNotExist()
     }
 
     @Test
@@ -81,6 +84,23 @@ class ChatMenuTests {
             form.cleared = true
         }
         compose.onNodeWithTag("chat-cleared-note").assertExists()
+    }
+
+    @Test
+    fun forgettingPacksRequiresItsOwnConfirmation() {
+        show(ChatState.OPEN)
+        compose.onNodeWithTag("chat-more").performClick()
+        compose.onNodeWithTag("chat-forget-packs").performClick()
+        compose.onNodeWithTag("chat-forget-packs-cancel").performClick()
+        compose.runOnIdle { assertEquals(0, forgotPacks) }
+
+        compose.onNodeWithTag("chat-more").performClick()
+        compose.onNodeWithTag("chat-forget-packs").performClick()
+        compose.onNodeWithTag("chat-forget-packs-confirm").performClick()
+        compose.runOnIdle {
+            assertEquals(1, forgotPacks)
+            assertEquals(0, clears)
+        }
     }
 
     @Test

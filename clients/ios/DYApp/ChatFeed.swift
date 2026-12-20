@@ -284,6 +284,12 @@ extension ChatFeed {
         return ChatStatus(key: "chat.clearFailed", details: String(describing: error))
     }
 
+    func forgetPacks(_ peer: String, in context: Context) async -> ChatStatus? {
+        let changed = await call(context) { try $0.forgetSharedStickerPacks(peerId: peer) }
+        guard case let .failure(error) = changed else { return nil }
+        return ChatStatus(key: "chat.forgetPacksFailed", details: String(describing: error))
+    }
+
     func setMuted(_ muted: Bool, peer: String, in context: Context? = nil) async -> ChatStatus? {
         guard let context = context ?? self.context else {
             return ChatStatus(

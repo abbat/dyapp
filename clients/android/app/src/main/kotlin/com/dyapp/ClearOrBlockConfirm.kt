@@ -21,6 +21,17 @@ internal fun ClearOrBlockConfirm(form: ChatForm, actions: ChatActions, name: Con
             cancel()
             actions.onBlock()
         }
+        ChatDialog.FORGET_PACKS -> Confirm(
+            "chat-forget-packs",
+            R.string.chat_forget_packs,
+            listOf(R.string.chat_forget_packs_message),
+            R.string.chat_forget_packs,
+            cancel,
+            admitted = { !form.busy && form.dialog.value == ChatDialog.FORGET_PACKS }
+        ) {
+            cancel()
+            actions.onForgetPacks()
+        }
         null -> Unit
     }
 }

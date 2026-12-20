@@ -28,6 +28,9 @@ removal fail, the ID stays on the device. Tap **Retry** to check again. Open **D
 to refresh the list or disconnect a device. Tap **Close** in either list to return to Account.
 Network and link setup also open from Account.
 Blocked and passed profiles open from Privacy. Manage sticker packs in the chat picker.
+
+**Forget shared packs** in the chat revokes this contact’s permission to request previously
+shared packs from this device. Saved packs, messages and replies already accepted by a node remain.
 Check the full Pack ID before confirming removal. Chat history and copies on other devices stay.
 If the picker cannot load its sticker page or saved packs, use **Retry** next to that list.
 A failed received pack shows the reason in the chat. If the saved-pack storage is full,

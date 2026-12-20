@@ -22,6 +22,15 @@ impl Session {
         Ok(self.store.clear_chat_pair(peer_id)?)
     }
 
+    /// Revoke this peer's sticker sharing permission under the session's writer lock.
+    ///
+    /// # Errors
+    ///
+    /// Returns storage errors from [`crate::store::Store::forget_shared_sticker_packs`].
+    pub fn forget_shared_sticker_packs(&mut self, peer_id: &str) -> Result<(), Error> {
+        Ok(self.store.forget_shared_sticker_packs(peer_id)?)
+    }
+
     /// [`crate::store::Store::mark_chat_read`]: no read receipt is sent.
     ///
     /// # Errors

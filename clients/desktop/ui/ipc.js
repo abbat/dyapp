@@ -143,6 +143,7 @@ import { invoke as invokeNative } from './vendor/tauri-2.12.0/core.js';
  *   chat_history: Command<[{ peerId: string }], import('./chat-state.js').ChatHistory>,
  *   mark_chat_read: Command<[{ peerId: string }], number>,
  *   clear_chat: Command<[{ peerId: string }], number>,
+ *   forget_shared_sticker_packs: Command<[{ peerId: string }], void>,
  *   send_read_receipts: Command<[{ peerId: string }], number>,
  *   send_chat_text: Command<[{ peerId: string, text: string }], Submitted>,
  *   peer_likes: Command<[{ peerId: string }], Likes>,

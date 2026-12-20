@@ -6,6 +6,7 @@ import { statusMessage, peerLabel, showArea } from './app.js';
 import { controller as chatMessageController } from './chat-message.js';
 import { controller as chatPhotosController } from './chat-photos.js';
 import { chatState } from './chat-state.js';
+import { closePackPermissions } from './chat-pack-permissions.js';
 import { showForwardDialog, controller as chatsShareController } from './chats-share.js';
 import {
   chatInput,
@@ -380,6 +381,7 @@ const closeChat = () => {
   chatPhotosController.chatPhotos.resetPeer(null, true);
   showNewDevice(null);
   closeClear();
+  closePackPermissions();
   closeEdit();
   closeRename();
   closeDelete();
@@ -474,6 +476,7 @@ const renderOpenedChat = (peerId, history, previous, generation, call) => {
   chatState.activeChat = { peerId, ...history };
   if (history.state !== 'open') stickerPickerController.stickerPicker?.leave(null);
   domById('chat-clear', HTMLButtonElement).hidden = history.state === 'none';
+  domById('chat-forget-packs', HTMLButtonElement).hidden = history.state === 'none';
   domById('chat-rename', HTMLButtonElement).hidden = history.state === 'none';
   domById('chat-mute', HTMLButtonElement).hidden = history.state === 'none';
   updateComposer();

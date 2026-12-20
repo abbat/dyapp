@@ -214,6 +214,7 @@ DESKTOP_SURFACES = {
     "chat-edit-form",
     "chat-forward-dialog",
     "chat-forward-form",
+    "chat-forget-packs-dialog",
     "chat-rename-dialog",
     "chat-rename-form",
     "chats-area",
