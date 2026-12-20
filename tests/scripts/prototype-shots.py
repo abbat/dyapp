@@ -265,7 +265,12 @@ MEASURE = """JSON.stringify((() => {
       found.push({scope: scope(a), a: name(a), b: name(b),
                   gap: Math.round(gap), framed: framed(a) || framed(b),
                   identifier: ident(a) || ident(b),
-                  label: /^(LABEL|LEGEND)$/.test(a.tagName)});
+                  label: /^(LABEL|LEGEND)$/.test(a.tagName),
+                  controlHint: across > 0 && rb.top >= ra.bottom
+                    && b.matches('p.caption.control-hint[id]')
+                    && control(a)
+                    && (a.getAttribute('aria-describedby') || '')
+                         .split(/\\s+/).includes(b.id)});
     }
   }
   return found;
