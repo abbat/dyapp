@@ -726,7 +726,9 @@ section label. The EN/RU media-cache journeys assert the full selected text at o
 Accessibility Medium and attach the original policy screenshot and geometry.
 The iOS simulator fixture fails the first media-cache read and the first edit. Each journey
 checks that the localized failure text names the enabled recovery button and uses that button
-to reload before continuing with the ordinary cache settings checks.
+to reload before continuing with the ordinary cache settings checks. Budget entry waits for
+field focus, taps the enabled localized Done key, then waits for the keyboard to disappear
+before saving.
 Those journeys also capture the blocked message-notifications state. They wait for the recovery
 action and check that the localized message and its enabled button are fully in view together.
 
@@ -3249,7 +3251,8 @@ The iOS matched-chat fixture waits for the conversation to open before beginning
 presence exchange. The test observes the incoming status before backgrounding and reopening
 the app, then waits for the peer to acknowledge the foreground announcement.
 The device notice fixture updates the verified signed device directory and waits for the open
-chat to report the change.
+chat to report the change. The iOS audience persistence test starts from a fixture-published owner,
+changes the audience in Privacy Settings, then reads it back after a fresh launch.
 
 ## Release journey test map
 
@@ -3564,7 +3567,11 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   diagnostics journeys capture the localized metric labels and Refresh in the About pane.
   Native iOS jobs retry a failed shared simulator product download once. A second failure
   stops the job before XCTest.
-  The iOS Settings shard runs the EN/RU Photos journeys and the download-policy restart test.
+  The iOS Settings shard runs the EN/RU Photos journeys from a fixture-published owner and
+  waits for the Settings control after launch and restart. It also runs the download-policy
+  restart test.
+  The Photos journey scrolls to the loaded download-policy option after cache recovery and checks
+  its selection and localized label before capturing evidence.
   Its `ios-screen-evidence-settings` artifact requires eleven original PNG and geometry pairs per
   locale. These show the cache budget and clear confirmation, three download policies, the Privacy
   pane, both activity-audience selections, the complete activity privacy explanation, and two

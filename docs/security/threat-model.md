@@ -410,8 +410,9 @@ accepts exactly 32 bytes from a regular file and requires private permissions on
 The desktop profile, chat and safety QR pickers check encoded PNG/JPEG frame dimensions in Rust
 before creating a WebView bitmap. Profile and chat photo commands check the raw RGBA length and
 purpose-specific dimensions before
-copying the IPC body for background preparation. The shared encoder applies the same checks. Received profile JPEGs also have a source-height
-limit that keeps the decoder's row calculations within its integer range.
+copying the IPC body for background preparation. The shared encoder applies the same checks.
+Received profile JPEGs limit both source dimensions to 65,528 pixels so the decoder's scan
+coordinates fit its 16-bit arithmetic.
 The tray settings command takes two Boolean preferences and four localized labels. It rejects
 any label over 256 UTF-8 bytes before changing preferences or updating native menu and notice state.
 The desktop safety-number copy resolves its Peer ID through the shared parser. Clipboard clearing
