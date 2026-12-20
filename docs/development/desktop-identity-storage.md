@@ -151,6 +151,11 @@ silently. Confirmed cleanup includes the identity's `originals/` photo cache and
 still blocks cleanup and leaves the slot marked deleting for recovery. Local removal does not
 guarantee erasure of a published profile from the network.
 
+The shared client store compatibility test reopens a database created from the SQL
+schema of the published v0.0.1 tag. It checks owner binding, the stored preference,
+and the exact signed outbox bytes. It also verifies that rejecting a future schema
+version leaves the database file byte-for-byte identical.
+
 On the first launch after an upgrade, discover the legacy marker and expose `legacy-primary`
 without moving the key or credential. If no active pointer exists, select it only when it is
 the sole slot. A missing key, locked provider, or root key without a mode marker is a recovery

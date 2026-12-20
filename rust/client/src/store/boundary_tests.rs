@@ -110,6 +110,79 @@ fn binds_database_to_one_identity_across_reopens() {
     drop(Store::open(&path, &alice).unwrap());
 }
 
+fn released_client_database(path: &Path, owner: &Identity) -> crate::PreparedEnvelope {
+    let db = Connection::open(path).unwrap();
+    db.execute_batch(include_str!("fixtures/v0.0.1.sql"))
+        .unwrap();
+    db.execute(
+        "INSERT INTO `profile_binding` (`slot`, `peer_id`) VALUES (1, ?1)",
+        [owner.peer_id()],
+    )
+    .unwrap();
+    db.execute(
+        "INSERT INTO `settings` (`key`, `format_version`, `value`) VALUES (?1, 1, ?2)",
+        rusqlite::params!["send_profile_views", [1_u8]],
+    )
+    .unwrap();
+    let write = crate::prepare_put(&[7; 32], vec![5]).unwrap();
+    db.execute(
+        "INSERT INTO `outbox` (`mailbox`, `envelope_id`, `signed_envelope`, `retry_at_ms`, `attempts`)
+         VALUES (?1, ?2, ?3, 0, 0)",
+        rusqlite::params![write.mailbox(), write.id(), write.as_bytes()],
+    )
+    .unwrap();
+    write
+}
+
+#[test]
+fn reopens_released_client_store_with_owner_and_data_intact() {
+    let directory = dyapp_test_support::test_dir().unwrap();
+    let path = directory.path().join("released.db");
+    let owner = Identity::try_generate().unwrap();
+    let stranger = Identity::try_generate().unwrap();
+    let write = released_client_database(&path, &owner);
+
+    assert!(matches!(
+        Store::open_existing(&path, &stranger),
+        Err(Error::WrongIdentity)
+    ));
+    let store = Store::open_existing(&path, &owner).unwrap();
+    assert!(store.send_profile_views().unwrap());
+    assert_eq!(
+        store
+            .db
+            .query_row("SELECT COUNT(*) FROM `settings`", [], |row| row
+                .get::<_, i64>(0))
+            .unwrap(),
+        1
+    );
+    let queued = store.due_outbound(0).unwrap();
+    assert_eq!(queued.len(), 1);
+    assert_eq!(queued[0].as_bytes(), write.as_bytes());
+    let version: i64 = store
+        .db
+        .pragma_query_value(None, "user_version", |row| row.get(0))
+        .unwrap();
+    assert_eq!(version, 1);
+}
+
+#[test]
+fn refuses_future_client_store_without_writing() {
+    let directory = dyapp_test_support::test_dir().unwrap();
+    let path = directory.path().join("future.db");
+    let owner = Identity::try_generate().unwrap();
+    released_client_database(&path, &owner);
+    let db = Connection::open(&path).unwrap();
+    db.pragma_update(None, "user_version", VERSION + 1).unwrap();
+    drop(db);
+    let before = std::fs::read(&path).unwrap();
+    assert!(matches!(
+        Store::open_existing(&path, &owner),
+        Err(Error::FutureVersion(v)) if v == VERSION + 1
+    ));
+    assert_eq!(std::fs::read(&path).unwrap(), before);
+}
+
 #[test]
 fn refuses_future_and_unknown_schemas_without_replacing_them() {
     let test_dir = dyapp_test_support::test_dir().unwrap();
