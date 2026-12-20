@@ -43,6 +43,8 @@ jobs:
           shared-key: ios-analyze-core
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: prepare bindings and simulator core
+        env:
+          DYAPP_IOS_UI_FIXTURES: '1'
         run: bash tools/scripts/build-apple-core.sh ios-simulator-arm64
       - name: prepare pinned native tools
         run: |

@@ -27,8 +27,12 @@ class IosAnalyzerCoverage(unittest.TestCase):
         for source in (self.first, self.second):
             source.write_text("", encoding="utf-8")
 
-    def verify(self, log: str) -> subprocess.CompletedProcess[str]:
+    def verify(
+        self, log: str, diagnostic: str = ""
+    ) -> subprocess.CompletedProcess[str]:
         self.log.write_text(log, encoding="utf-8")
+        analyzer_log = self.log.with_name("analyzer.log")
+        analyzer_log.write_text(diagnostic, encoding="utf-8")
         return subprocess.run(
             [
                 sys.executable,
@@ -37,6 +41,7 @@ class IosAnalyzerCoverage(unittest.TestCase):
                 str(self.log),
                 str(self.derived),
                 str(self.sources),
+                str(analyzer_log),
             ],
             capture_output=True,
             text=True,
@@ -62,6 +67,26 @@ class IosAnalyzerCoverage(unittest.TestCase):
         self.assertIn(
             "Missing iOS app compiler arguments: Second.swift", result.stderr
         )
+
+    def test_complete_arguments_do_not_hide_skipped_rules(self) -> None:
+        compiler = "/xcode/usr/bin/swiftc -module-name DYApp"
+        log = f'{compiler} "{self.first}" "{self.second}"\n'
+        issues = (
+            "Cannot index file",
+            "Cannot open or read file",
+            "Cannot get cursor info from file",
+            "Attempted to lint file",
+        )
+        for issue in issues:
+            for rule in ("unused_declaration", "unused_import"):
+                with self.subTest(issue=issue, rule=rule):
+                    result = self.verify(
+                        log,
+                        f"warning: {issue} at path 'Second.swift'"
+                        f" within '{rule}' rule.",
+                    )
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn("Rule evaluation was skipped", result.stderr)
 
     def test_external_response_is_refused(self) -> None:
         result = self.verify(

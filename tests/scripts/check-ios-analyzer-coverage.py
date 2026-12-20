@@ -2,7 +2,16 @@
 
 import argparse
 from pathlib import Path
+import re
 import shlex
+
+
+# SwiftLint issues are warnings and can leave the rule with no findings.
+SKIPPED_RULE = re.compile(
+    r"^warning: (?:Cannot (?:index|open or read|get cursor info from) file"
+    r"|Attempted to lint file) at path .* within "
+    r"'unused_(?:declaration|import)' rule\b"
+)
 
 
 def expand_responses(
@@ -64,14 +73,22 @@ def verify(log: Path, derived: Path, source: Path) -> int:
     return len(expected)
 
 
+def verify_analyzer_log(log: Path) -> None:
+    for line in log.read_text(encoding="utf-8").splitlines():
+        if SKIPPED_RULE.match(line):
+            raise ValueError(f"Rule evaluation was skipped: {line}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("log", type=Path)
     parser.add_argument("derived_data", type=Path)
     parser.add_argument("source", type=Path)
+    parser.add_argument("analyzer_log", type=Path)
     args = parser.parse_args()
     try:
         count = verify(args.log, args.derived_data, args.source)
+        verify_analyzer_log(args.analyzer_log)
     except (OSError, ValueError) as error:
         parser.exit(1, f"FAIL iOS SwiftLint coverage: {error}\n")
     print(f"OK iOS SwiftLint compiler coverage ({count} source files)")

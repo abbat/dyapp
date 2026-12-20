@@ -360,9 +360,10 @@ CI uses that same digest through `tests/scripts/swift-format.sh`, without host S
 The `ios-analyze` workflow runs SwiftLint 0.65.1 analysis on GitHub macOS when handwritten
 iOS app Swift sources, the XcodeGen project, or the analyzer runner change. It first requires
 the intentionally unused import and declaration to fail a standalone fixture. It then builds the
-app with fresh simulator DerivedData and verifies every handwritten app Swift source has native
-compiler arguments. This check is needed because SwiftLint can silently skip files whose compiler
-arguments are missing. The run retains compiler output, rule diagnostics and its fixture results.
+app with fresh simulator DerivedData and the native test configuration so fixture-only Swift
+files compile as well. It verifies native compiler arguments for every handwritten app Swift
+source. The job fails when either analyzer rule reports a file it could not read, index or
+analyze. The run retains compiler output, rule diagnostics and its fixture results.
 The regular SwiftLint and simulator test workflows retain their existing jobs.
 If Docker Hub fails, the hosted runner tries the public Google mirror with the same digest.
 Swift-format owns brace and closure layout and collection commas; the conflicting SwiftLint

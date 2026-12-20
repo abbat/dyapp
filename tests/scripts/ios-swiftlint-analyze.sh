@@ -27,9 +27,13 @@ derived="$reports/DerivedData"
 test ! -e "$derived"
 xcodebuild -project clients/ios/DYApp.xcodeproj -scheme DYApp -configuration Debug \
     -destination 'generic/platform=iOS Simulator' -derivedDataPath "$derived" \
-    ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build \
+    ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO \
+    "OTHER_SWIFT_FLAGS=\$(inherited) -DIOS_UI_FIXTURES" build \
     >"$reports/compiler.log" 2>&1
-python3 -B tests/scripts/check-ios-analyzer-coverage.py "$reports/compiler.log" "$derived" "$source"
+analysis_status=0
 "$lint" analyze --config "$config" --strict --reporter json \
     --compiler-log-path "$reports/compiler.log" "$source" \
-    >"$reports/analyzer.json" 2>"$reports/analyzer.log"
+    >"$reports/analyzer.json" 2>"$reports/analyzer.log" || analysis_status=$?
+python3 -B tests/scripts/check-ios-analyzer-coverage.py \
+    "$reports/compiler.log" "$derived" "$source" "$reports/analyzer.log"
+exit "$analysis_status"
