@@ -3222,7 +3222,9 @@ and sends the OS paste shortcut to the focused device-code field. It checks that
 cancelled paste leaves the field empty, then requires trusted input and the exact code from an
 ordinary paste. On a GitHub-hosted Windows runner it also enables system High Contrast
 through `SystemParametersInfoW`, waits for the webview to report active Forced Colors,
-and reacquires document focus before sending a native Tab. The audit records trusted Tab delivery
+and reacquires document focus before sending a native Tab. Setup also checks that a trusted Tab
+focuses the checked, enabled storage radio and that its outline stays visible in the system palette.
+The audit records trusted Tab delivery
 and the focused control separately, then checks the link dialog's textarea border and cancel
 button focus outline with the current palette. The restore transition waits for both the Windows
 command and the webview's return to its previous Forced Colors state before later palette audits.

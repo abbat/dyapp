@@ -635,7 +635,7 @@ const waitForForcedColors = (query, expected, signal) =>
     ready();
   });
 
-const checkDeviceForcedColors = async (field) => {
+const withForcedColors = async (check) => {
   if (!navigator.platform.startsWith('Win')) return;
   const previous = await deviceTransition('device-code-force-colors-enable', () =>
     invokeTest('ui_test_forced_colors', { enable: true }),
@@ -649,25 +649,8 @@ const checkDeviceForcedColors = async (field) => {
       waitForForcedColors(query, true, listeners.signal),
     );
     await deviceTransition('device-code-contrast-document-focus', documentFocused);
-    const button = document.getElementById('device-code-cancel');
-    field.focus();
-    if (document.activeElement !== field) throw new Error('device code field did not regain focus');
-    await checkContrastTab(button, options);
-    const focus = getComputedStyle(button);
-    const boundary = getComputedStyle(field);
-    if (
-      !query.matches ||
-      document.activeElement !== button ||
-      !button.matches(':focus-visible') ||
-      focus.outlineStyle === 'none' ||
-      parseFloat(focus.outlineWidth) === 0 ||
-      focus.outlineColor === focus.backgroundColor ||
-      boundary.borderTopStyle === 'none' ||
-      parseFloat(boundary.borderTopWidth) === 0 ||
-      boundary.borderTopColor === boundary.backgroundColor
-    ) {
-      throw new Error('Forced Colors must show textarea boundaries and keyboard focus');
-    }
+    await check(options);
+    if (!query.matches) throw new Error('Windows Forced Colors disappeared during focus check');
   } finally {
     try {
       await deviceTransition('device-code-force-colors-restore', () =>
@@ -681,6 +664,53 @@ const checkDeviceForcedColors = async (field) => {
     }
   }
 };
+
+const visibleContrastOutline = (control) => {
+  const style = getComputedStyle(control);
+  return (
+    document.activeElement === control &&
+    control.matches(':focus-visible') &&
+    style.outlineStyle !== 'none' &&
+    parseFloat(style.outlineWidth) > 0 &&
+    style.outlineColor !== style.backgroundColor
+  );
+};
+
+const checkDeviceForcedColors = (field) =>
+  withForcedColors(async (options) => {
+    const button = document.getElementById('device-code-cancel');
+    field.focus();
+    if (document.activeElement !== field) throw new Error('device code field did not regain focus');
+    await checkContrastTab(button, options);
+    const boundary = getComputedStyle(field);
+    if (
+      !visibleContrastOutline(button) ||
+      boundary.borderTopStyle === 'none' ||
+      parseFloat(boundary.borderTopWidth) === 0 ||
+      boundary.borderTopColor === boundary.backgroundColor
+    ) {
+      throw new Error('Forced Colors must show textarea boundaries and keyboard focus');
+    }
+  });
+
+const checkStorageForcedColors = () =>
+  withForcedColors(async (options) => {
+    const storage = document.getElementById('storage');
+    const radio = storage.querySelector('input[type="radio"]:checked:not(:disabled)');
+    if (!radio) throw new Error('setup has no checked enabled storage radio');
+    storage.tabIndex = -1;
+    try {
+      storage.focus();
+      if (document.activeElement !== storage) throw new Error('storage could not seed native Tab');
+      await checkContrastTab(radio, options);
+      if (!visibleContrastOutline(radio)) {
+        throw new Error('Forced Colors must show keyboard focus on the storage radio');
+      }
+    } finally {
+      storage.removeAttribute('tabindex');
+      radio.blur();
+    }
+  });
 
 smoke.checkNativeDeviceCode = async () => {
   if (!/^(Linux|Win)/.test(navigator.platform)) return;
@@ -894,6 +924,7 @@ smoke.uiSmokeGuards = Object.freeze({
   checkDeviceRevoked,
   checkDevices,
   checkLinkCode,
+  checkStorageForcedColors,
   checkStaleLaunchConnection,
   checkSidebarNetwork,
   checkStaleNetworkForm: smoke.uiSmokeNetworkGuards.form,
