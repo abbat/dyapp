@@ -97,13 +97,22 @@ code {
 }
 
 /* Layout stand-in; native Android renders the shared core's actual QR matrix. */
-.receive-qr {
+.receive-qr,
+.safety-qr {
   width: min(100%, 294px);
   aspect-ratio: 1;
   border: 24px solid var(--qr-light);
   background: repeating-conic-gradient(var(--qr-ink) 0 25%, var(--qr-light) 0 50%);
   background-size: 12px 12px;
   background-clip: content-box;
+}
+
+.safety-number {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.safety-qr {
+  align-self: center;
 }
 
 /* Full-screen first-run and lock pages: text on top, full-width buttons at the bottom. */

@@ -24,7 +24,11 @@ const shown = [
             : ['identity-durability-dialog', 'photo-remove-dialog'].includes(screen)
               ? 'profile'
               : screen;
-const base = screen.startsWith('profile-share-') ? 'profile-view' : shown;
+const base = screen.startsWith('profile-safety-')
+  ? 'profile-safety'
+  : screen.startsWith('profile-share-')
+    ? 'profile-view'
+    : shown;
 const has = (el, name) =>
   el.dataset[name].split(' ').some((state) => state === screen || state === base);
 document.documentElement.lang = lang;

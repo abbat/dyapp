@@ -303,9 +303,20 @@ The IDs inside each section are the desktop ones; only the frame differs.
   the mailbox every minute while it is in the foreground, on every section and in a chat, and a
   background job about every 15 minutes otherwise ([privacy](../security/privacy.md#local-notices)); failures
   stay quiet.
-- Full Android contact-safety comparison, QR scanning, sensitive safety-number copy,
-  verified contact marks and new-device notices are planned for v0.0.2. Existing core/FFI
-  exports do not provide these Android screens by themselves.
+- The Android profile prototype opens a separate contact-safety screen. Back returns to the
+  profile state from which the screen opened. The screen shows the grouped number and sample QR
+  code with loading and read-error states. It models the system
+  image picker and distinguishes a matching image, an invalid image and another contact’s QR code.
+  Showing or scanning the code leaves the verified mark unchanged. A separate confirmation starts
+  verification and presents progress, failure and success. Removing the mark or showing a new-device
+  notice clears it. Acknowledging the notice leaves the contact unverified. The copy states model
+  sensitive clipboard feedback. Native Android presentation and integration with the existing
+  core/FFI are planned for v0.0.2.
+
+  **Why.** A separate screen keeps the comparison and its result associated with the selected
+  contact at large text sizes. A system image picker fits the approved scanning scope and keeps
+  camera access out of this flow. Explicit confirmation preserves the same trust decision as
+  Desktop after a manual or QR comparison.
 - Profile receiving, Devices and owner approval have native implementations described below.
   The desktop defines the shared linking contract, see
   [desktop-screens.md](desktop-screens.md#linking-this-computer).
