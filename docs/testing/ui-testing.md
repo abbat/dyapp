@@ -2307,11 +2307,15 @@ The keyboard-disabled baseline does not establish real IME or internal editor sc
 authorization, transfer, or completed visual acceptance. The manual `android-visual` workflow
 consumes the exact producer APK artifact; source-bound native image review still requires an actual
 completed run. Source lint cannot establish runtime success.
-`tests/scripts/android_visual_producer.py` validates saved GitHub producer/job/artifact API metadata
-before the visual runner installs anything. It requires a same-repository main push/manual
-`ci.yml` run, exactly one successful matching Android build and an unexpired source-matching runtime
-artifact with its digest. Unrelated queued Apple jobs do not prevent this validation; the whole
-workflow need not have finished. Keep the API receipts beside `validated.json` for provenance.
+`tests/scripts/android_visual_producer.py` validates saved GitHub producer/job/artifact API metadata.
+It requires a same-repository main push/manual `ci.yml` run, exactly one successful matching Android
+build and an unexpired source-matching runtime artifact with its digest. Unrelated queued Apple jobs
+do not prevent this validation. Keep the API receipts beside `validated.json` for provenance.
+Each visual runner checks the raw ZIP against that digest before opening it and stages only the
+application and instrumentation APKs. `verified-apks.json` records the producer run, source commit,
+artifact ID, archive digest and both APK digests. `runner-head.txt` records the main tooling commit
+separately. The APKs execute inside the isolated emulator. If trusted tooling is incompatible with a
+historical APK, obtain a compatible main producer run.
 `android-visual-collect.sh` first completes `tar` through `adb shell` with its remote exit
 status, keeping shell diagnostics separate, then transfers the completed file through `exec-out cat`.
 A remote SHA-256 record must match the exact transferred bytes: `exec-out` itself does not carry the

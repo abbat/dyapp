@@ -103,7 +103,13 @@ The pinned Java setup caches Gradle dependencies across jobs using build-script,
 verification-metadata inputs. Traced compilation disables build-cache reuse and reruns tasks; cache
 restoration cannot replace real compiler extraction or bypass strict dependency verification.
 
-These are separate workflows, not part of `ci.yml`.
+These workflows run separately from `ci.yml`. The manual `android-visual.yml` workflow accepts
+dispatches from `main` and uses that dispatch commit for its tooling and emulator image. The
+tooling build imports the shared BuildKit cache and disables export. The visual runner downloads
+the exact runtime artifact selected by the producer validator, verifies the archive digest and
+stages only two APKs before Compose starts. Capture containers mount the trusted test scripts
+read-only and leave the ZIP on the host. See the
+[capture provenance contract](../testing/ui-testing.md#what-is-tested) for source and artifact receipts.
 
 | Workflow | Triggers | Jobs | Notes |
 |----------|----------|------|-------|

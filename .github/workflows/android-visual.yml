@@ -20,14 +20,17 @@ permissions:
 
 jobs:
   producer:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     outputs:
       source_sha: ${{ steps.validate.outputs.source_sha }}
+      producer_run: ${{ steps.validate.outputs.producer_run }}
       artifact_id: ${{ steps.validate.outputs.artifact_id }}
+      artifact_digest: ${{ steps.validate.outputs.artifact_digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
+          ref: ${{ github.sha }}
           persist-credentials: false
       - name: validate exact producer
         id: validate
@@ -65,18 +68,47 @@ jobs:
       DYAPP_VISUAL_SOURCE: ${{ needs.producer.outputs.source_sha }}
       DYAPP_VISUAL_WIDTH: ${{ matrix.width }}
       DYAPP_VISUAL_SUITE: ${{ inputs.suite }}
-      DYAPP_BUILD_CACHE: gha
+      DYAPP_VISUAL_PACKAGES: ${{ github.workspace }}/build/android-visual-apks
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
+          ref: ${{ github.sha }}
           persist-credentials: false
-      - name: checkout exact APK source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.producer.outputs.source_sha }}
-          path: build/android-visual-source
-          persist-credentials: false
+      - name: record runner and source
+        run: |
+          mkdir -p build/android-visual-reports build/android-visual-avd build/android-visual-runtime
+          git rev-parse HEAD > build/android-visual-reports/runner-head.txt
+          printf '%s\n' "$DYAPP_VISUAL_SOURCE" > build/android-visual-reports/source-head.txt
+      - name: download exact producer artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.producer.outputs.artifact_id }}
+        run: |
+          set -euo pipefail
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]{0,19}$ ]]
+          redirect=$(curl --disable --silent --show-error --fail --proto '=https' \
+            --header 'Accept: application/vnd.github+json' \
+            --header "Authorization: Bearer $GH_TOKEN" --output /dev/null \
+            --write-out '%{http_code} %{redirect_url}' \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip")
+          if [[ "$redirect" != '302 https://'* ]]; then
+            echo "Android visual artifact download requires an HTTPS redirect" >&2
+            exit 1
+          fi
+          env -u GH_TOKEN curl --disable --silent --show-error --fail --location \
+            --proto '=https' --proto-redir '=https' --output build/android-visual-artifact.zip \
+            "${redirect#302 }"
+      - name: verify artifact and stage APKs
+        env:
+          PRODUCER_RUN: ${{ needs.producer.outputs.producer_run }}
+          ARTIFACT_ID: ${{ needs.producer.outputs.artifact_id }}
+          ARTIFACT_DIGEST: ${{ needs.producer.outputs.artifact_digest }}
+        run: |
+          python3 -B tests/scripts/android_visual_apks.py \
+            --archive build/android-visual-artifact.zip --packages "$DYAPP_VISUAL_PACKAGES" \
+            --source "$DYAPP_VISUAL_SOURCE" --run "$PRODUCER_RUN" \
+            --artifact-id "$ARTIFACT_ID" --digest "$ARTIFACT_DIGEST" \
+            --receipt build/android-visual-reports/verified-apks.json
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: crazy-max/ghaction-github-runtime@04d248b84655b509d8c44dc1d6f990c879747487 # v4.0.0
       - name: kvm
@@ -88,22 +120,14 @@ jobs:
             echo "DYAPP_KVM_GID=$(stat -c %g /dev/kvm)"
             echo "DYAPP_UID=$(id -u)"
             echo "DYAPP_GID=$(id -g)"
-            echo "DYAPP_VISUAL_CHECKOUT=$GITHUB_WORKSPACE/build/android-visual-source"
-            echo "DYAPP_VISUAL_PACKAGES=$GITHUB_WORKSPACE/build/android-build"
           } >> "$GITHUB_ENV"
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          artifact-ids: ${{ needs.producer.outputs.artifact_id }}
-          merge-multiple: true
-          run-id: ${{ inputs.producer_run }}
-          github-token: ${{ github.token }}
-          path: build/android-build
       - name: prepare emulator tools
+        env:
+          DYAPP_BUILD_CACHE: gha
         run: |
-          (cd build/android-visual-source && python3 tools/scripts/docker-local.py -f tests/docker/compose.ui.yml --profile all build android-build)
-          mkdir -p build/android-visual-reports build/android-visual-avd build/android-visual-runtime
-          git rev-parse HEAD > build/android-visual-reports/runner-head.txt
-          git -C build/android-visual-source rev-parse HEAD > build/android-visual-reports/source-head.txt
+          # docker-local exports to GHA only when GITHUB_REF is main.
+          env -u GITHUB_REF python3 tools/scripts/docker-local.py \
+            -f tests/docker/compose.ui.yml --profile all build android-build
           docker image inspect --format '{{.Id}}' dyapp:android-tools > build/android-visual-reports/tools-image.txt
       - name: capture native dialogs
         run: |
