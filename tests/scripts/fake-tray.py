@@ -80,11 +80,14 @@ def click(position: "int") -> None:
 
 
 def tick() -> "bool":
-    if not items or (mode != "quit" and not trigger.exists()):
-        return True
     if mode == "vanish":
+        # Host loss only waits for the window to be hidden.
+        if not trigger.exists():
+            return True
         loop.quit()
         return False
+    if not items or (mode == "open" and not trigger.exists()):
+        return True
     # Clicks again until stopped: a click before the menu is wired up is lost.
     try:
         click(0 if mode == "open" else 1)
@@ -102,7 +105,8 @@ def method(
     params: GLib.Variant,
     invocation: Gio.DBusMethodInvocation,
 ) -> None:
-    if name == "RegisterStatusNotifierItem":
+    # The vanish case exercises host loss with an empty registry.
+    if name == "RegisterStatusNotifierItem" and mode != "vanish":
         service = params.unpack()[0]
         # appindicator registers an object path on its own connection.
         item = (
