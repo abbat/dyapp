@@ -56,17 +56,23 @@ fn every_platform_uses_its_own_numeric_version_and_fixed_release_page() {
         (Platform::Android, "android"),
         (Platform::Ios, "ios"),
     ] {
+        let (method, expected_method) = match platform {
+            Platform::MacosUniversal | Platform::Ios => {
+                ("build-from-source", Method::BuildFromSource)
+            }
+            _ => ("package", Method::Package),
+        };
         let mut targets = serde_json::Map::new();
         for other in Platform::ALL {
             targets.insert(other.key().into(), release("99.0.0", "package"));
         }
-        targets.insert(key.into(), release("1.10.0", "package"));
+        targets.insert(key.into(), release("1.10.0", method));
         let state = snapshot(&serde_json::Value::Object(targets), true);
         let Availability::Available(offer) = project(&state, platform, version("1.9.0")) else {
             panic!("newer installed target")
         };
         assert_eq!(offer.version(), version("1.10.0"));
-        assert_eq!(offer.method(), Method::Package);
+        assert_eq!(offer.method(), expected_method);
         assert_eq!(
             offer.release_page(),
             "https://github.com/abbat/dyapp/releases/tag/v1.10.0"
