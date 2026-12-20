@@ -3664,7 +3664,9 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   diagnostics journeys capture the localized metric labels and Refresh in the About pane.
   Native iOS jobs retry a failed shared simulator product download once. A second failure
   stops the job before XCTest.
-  The iOS Settings shard runs the EN/RU Photos journeys and the download-policy restart test.
+  The iOS Settings shard runs the EN/RU Photos journeys from a fixture-published owner and
+  waits for the Settings control after launch and restart. It also runs the download-policy
+  restart test.
   The Photos journey scrolls to the loaded download-policy option after cache recovery and checks
   its selection and localized label before capturing evidence.
   Its `ios-screen-evidence-settings` artifact requires eleven original PNG and geometry pairs per

@@ -65,11 +65,21 @@ fn profile_pixel_and_editor_bounds_are_distinct_and_inclusive() {
 }
 
 #[test]
-fn profile_originals_respect_the_decoder_height_limit() {
-    // A tall valid header must fit the decoder's row counter before decoding begins.
-    let results = [65_528, 65_529]
-        .map(|height| profile_acceptable(&frame(32, height), ProfileImage::Original));
-    assert_eq!(results, [true, false]);
+fn profile_originals_respect_each_decoder_dimension_limit() {
+    for (width, height) in [(65_528, 32), (32, 65_528)] {
+        assert!(profile_acceptable(
+            &frame(width, height),
+            ProfileImage::Original
+        ));
+    }
+    for (width, height) in [(65_529, 32), (32, 65_529)] {
+        let jpeg = frame(width, height);
+        assert!(!profile_acceptable(&jpeg, ProfileImage::Original));
+        assert!(matches!(
+            decode_profile_original(&jpeg),
+            Err(super::PhotoError::Invalid("invalid profile original"))
+        ));
+    }
 }
 
 #[test]

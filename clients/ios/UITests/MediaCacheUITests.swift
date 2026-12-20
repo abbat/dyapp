@@ -139,10 +139,8 @@ extension ChatsUITests {
             "--ui-test-photo-policy-evidence", "--ui-test-notifications-blocked",
             "--ui-test-media-cache-failures",
         ]
-        app.launch()
-        createIdentity(app)
-        connectLocalNode(app)
-        app.navigationBars.buttons.firstMatch.tap()
+        launchPublishedOwner(app)
+        defer { app.terminate() }
         openMediaCacheSettings(app)
         guard assertCacheFailureRecovery(app, russian: language == "ru") else { return }
         let textSize = capturePhotoDownloadPolicy(app, language: language, locale: locale)
@@ -448,8 +446,8 @@ extension ChatsUITests {
     private func openMediaCacheSettings(
         _ app: XCUIApplication, category: String = "settings-photos"
     ) {
-        let settings = reveal(app.buttons["settings-open"], in: app, fullyVisible: true)
-        guard ready(settings) else { return }
+        let settings = app.buttons["settings-open"]
+        guard ready(settings, timeout: 30) else { return }
         settings.tap()
         openSettingsCategory(category, in: app)
     }
