@@ -292,6 +292,7 @@ wrappers/incremental output and remap Rust/C/C++ source paths through the shared
 `-fstack-protector-strong` and `_FORTIFY_SOURCE=2` for bundled native dependencies;
 the build system retains control of optimization levels. The nightly reproducibility job uses
 this same runner and compares complete unsigned packages without normalization.
+
 The Gradle release dependency inventory lists each resolved module once and sorts
 entries by group, module name and version before generating the SPDX SBOM.
 The release workflow rejects an empty inventory, missing or non-string coordinates, and duplicate
@@ -338,6 +339,19 @@ resource in turn and verifies that the check stops before invoking ADB. The work
 fails closed until the maintainer provisions the signing key and secrets. See the
 [Android release manual](../manuals/android.md). Store distribution is not planned
 for v0.0.1.
+
+### Why UniFFI binding generation runs on the host
+
+Gradle generates Kotlin bindings with a host build of `uniffi-bindgen` and the FFI library.
+The Android JNI library uses UniFFI's default features. Cargo enables UniFFI's `cli`
+feature only for non-Android targets. Android all-target checks can still compile the binary
+entry point, which exits with an explanation if invoked there. Build-time scaffolding uses
+the separate `uniffi/build` host dependency.
+
+Keeping the generator out of Android's normal dependency graph removes the bindgen object
+that contributed the first differing exception-table bytes in paired release builds.
+A clean Cargo dependency tree verifies this boundary. The nightly byte comparison verifies
+reproducibility of the complete packages and both JNI libraries.
 
 ## iOS sticker import fixtures
 

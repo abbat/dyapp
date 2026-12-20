@@ -11,7 +11,7 @@ ios-ui-fixtures = []
 
 [dependencies]
 getrandom = "0.4"
-uniffi = { version = "0.32", features = ["cli"] }
+uniffi = "0.32"
 dyapp-client = { path = "../client" }
 dyapp-identity = { path = "../identity" }
 dyapp-messaging = { path = "../messaging" }
@@ -28,6 +28,9 @@ zeroize = "1.9"
 [target.'cfg(target_os = "android")'.dependencies]
 jni-sys = "0.4"
 ndk-context = "0.1"
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+uniffi = { version = "0.32", features = ["cli"] }
 
 [dev-dependencies]
 dyapp-test-support = { path = "../test-support" }
