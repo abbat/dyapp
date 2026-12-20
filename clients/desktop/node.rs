@@ -352,21 +352,10 @@ mod tests {
         let (cancelled, draining) = oneshot::channel();
         let (release, released) = std::sync::mpsc::channel();
         let worker_config = config.clone();
-        let task = tokio::task::spawn_blocking(move || {
-            run_node(worker_config, stopped, |result| {
-                let service = result.unwrap().service.clone();
-                let cancel_signal = CancelSignal(Some(cancelled));
-                tokio::spawn(async move {
-                    let _cancelled = cancel_signal;
-                    std::future::pending::<()>().await;
-                });
-                tokio::task::spawn_blocking(move || {
-                    entered.send(()).unwrap();
-                    released.recv_timeout(deadline).unwrap();
-                    drop(service);
-                });
-            });
-        });
+        let ready = move |result: Result<&node::Opened, String>| {
+            start_blocking_index_holder(result.unwrap(), entered, cancelled, released, deadline);
+        };
+        let task = tokio::task::spawn_blocking(move || run_node(worker_config, stopped, ready));
         tokio::time::timeout(deadline, working)
             .await
             .unwrap()
@@ -381,6 +370,26 @@ mod tests {
         release.send(()).unwrap();
         tokio::time::timeout(deadline, task).await.unwrap().unwrap();
         assert!(node::open(config).await.is_ok());
+    }
+
+    fn start_blocking_index_holder(
+        node: &node::Opened,
+        entered: oneshot::Sender<()>,
+        cancelled: oneshot::Sender<()>,
+        released: std::sync::mpsc::Receiver<()>,
+        deadline: std::time::Duration,
+    ) {
+        let service = node.service.clone();
+        let cancel_signal = CancelSignal(Some(cancelled));
+        tokio::spawn(async move {
+            let _cancelled = cancel_signal;
+            std::future::pending::<()>().await;
+        });
+        tokio::task::spawn_blocking(move || {
+            entered.send(()).unwrap();
+            released.recv_timeout(deadline).unwrap();
+            drop(service);
+        });
     }
 
     struct CancelSignal(Option<oneshot::Sender<()>>);

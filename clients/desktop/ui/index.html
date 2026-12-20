@@ -32,8 +32,7 @@
   <p id="app-ready" class="sr-only" role="status" data-i18n="status.loading"></p>
   <div id="identity-durability" class="notice warn" role="status" aria-live="polite" hidden>
     <span data-i18n="identity.persistence.notice"></span>
-    <button id="identity-durability-ack" class="btn quiet" type="button"
-      data-i18n="identity.persistence.ack"></button>
+    <button id="identity-durability-ack" class="btn quiet" type="button" data-i18n="identity.persistence.ack"></button>
   </div>
   <main id="boot" class="page" data-prototype-key="boot">
     <div class="card">
@@ -83,15 +82,12 @@
       <div class="notice error" role="alert"><p id="recovery-reason"></p>
         <details id="recovery-more"><summary data-i18n="recovery.details"></summary>
           <pre id="recovery-details"></pre>
-          <button id="copy-recovery-details" class="btn quiet" type="button"
-            data-i18n="action.copy"></button></details></div>
+          <button id="copy-recovery-details" class="btn quiet" type="button" data-i18n="action.copy"></button></details></div>
       <p id="recovery-peer-row" class="caption"><span data-i18n="storage.peerId"></span>
         <code id="recovery-peer" class="full-id"></code></p>
-      <button id="remove-identity" class="btn quiet link" type="button" data-i18n="identity.remove"
-        hidden></button>
+      <button id="remove-identity" class="btn quiet link" type="button" data-i18n="identity.remove" hidden></button>
       <div class="actions">
-        <button id="switch-identity" class="btn" type="button" data-i18n="identity.switch"
-          hidden></button>
+        <button id="switch-identity" class="btn" type="button" data-i18n="identity.switch" hidden></button>
         <button id="retry" class="btn primary" type="button" data-i18n="recovery.retry"></button>
       </div>
     </div>
@@ -179,8 +175,7 @@
         <p id="profile-status" class="muted" role="status"></p>
         <p id="profile-search-wait" class="caption" role="status" hidden></p>
         <div class="actions">
-          <button id="profile-open-network" class="btn" type="button" data-i18n="network.open"
-            hidden></button>
+          <button id="profile-open-network" class="btn" type="button" data-i18n="network.open" hidden></button>
         </div>
         <div class="card">
           <div class="switch-row">
@@ -198,16 +193,14 @@
             <div id="profile-photos" class="photo-grid"></div>
             <input id="profile-photo-input" type="file" accept="image/png,image/jpeg" hidden>
             <button id="profile-photo-add" class="btn" type="button"
-              aria-describedby="profile-photo-hint profile-photo-limit"
-              data-i18n="profile.photoAdd"></button>
+              aria-describedby="profile-photo-hint profile-photo-limit" data-i18n="profile.photoAdd"></button>
             <p id="profile-photo-hint" class="caption control-hint" data-i18n="profile.photoHint"></p>
             <p id="profile-photo-limit" class="caption control-hint" data-i18n="profile.photoLimit" hidden></p>
           </div>
           <div class="card">
             <h2 data-i18n="profile.basics"></h2>
             <div class="field"><label for="profile-name" data-i18n="profile.name"></label>
-              <input id="profile-name" type="text" maxlength="64" autocomplete="off"
-                aria-describedby="profile-name-hint">
+              <input id="profile-name" type="text" maxlength="64" autocomplete="off" aria-describedby="profile-name-hint">
               <p id="profile-name-hint" class="caption" data-i18n="profile.nameHint"></p></div>
             <div id="profile-basics" class="grid"></div>
             <div class="grid">
@@ -267,8 +260,7 @@
             <div id="profile-scales" class="grid"></div></details>
           <div class="actions">
             <button id="profile-save" class="btn" type="submit" data-i18n="profile.save"></button>
-            <button id="profile-publish" class="btn primary" type="button"
-              data-i18n="profile.publish"></button>
+            <button id="profile-publish" class="btn primary" type="button" data-i18n="profile.publish"></button>
             <button id="profile-cancel-pending" class="btn" type="button" hidden
               data-i18n="profile.cancelPendingPublication"></button>
           </div>
@@ -315,13 +307,11 @@
             </div>
             <div id="search-country-row" class="field" hidden>
               <label for="search-country" data-i18n="search.country"></label>
-              <input id="search-country" type="text" maxlength="2" pattern="[A-Za-z]{2}"
-                spellcheck="false">
+              <input id="search-country" type="text" maxlength="2" pattern="[A-Za-z]{2}" spellcheck="false">
             </div>
             <div id="search-place-row" class="field" hidden>
               <label for="search-place" data-i18n="profile.place"></label>
-              <input id="search-place" type="text" list="search-places" autocomplete="off"
-                spellcheck="false">
+              <input id="search-place" type="text" list="search-places" autocomplete="off" spellcheck="false">
               <datalist id="search-places"></datalist>
             </div>
           </div>
@@ -372,11 +362,9 @@
           <p id="search-error-text"></p>
           <details><summary data-i18n="search.details"></summary>
             <pre id="search-failures"></pre>
-            <button id="copy-search-details" class="btn quiet" type="button"
-              data-i18n="action.copy"></button></details>
+            <button id="copy-search-details" class="btn quiet" type="button" data-i18n="action.copy"></button></details>
           <div class="actions">
-            <button id="search-open-network" class="btn" type="button" data-i18n="network.open"
-              hidden></button>
+            <button id="search-open-network" class="btn" type="button" data-i18n="network.open" hidden></button>
             <button id="search-retry" class="btn" type="button" data-i18n="search.retry"></button>
           </div>
         </div>
@@ -393,8 +381,7 @@
           <div id="view-photos" class="gallery">
             <div class="main avatar" tabindex="-1" aria-hidden="true"></div>
             <div class="thumbs"></div>
-            <button id="view-photo-load" class="btn quiet" type="button" data-i18n="view.photoLoad"
-              hidden></button>
+            <button id="view-photo-load" class="btn quiet" type="button" data-i18n="view.photoLoad" hidden></button>
           </div>
           <h1 id="view-title"></h1>
           <p id="view-summary" class="muted"></p>
@@ -406,21 +393,18 @@
           <div id="view-safety-panel" class="card" hidden>
             <p id="view-safety-state" class="caption" data-i18n="view.safety.unverified"></p>
             <p id="view-safety-number" class="safety-number"></p>
-            <button id="copy-safety-number" class="btn quiet" type="button"
-              data-i18n="view.safety.copy"></button>
+            <button id="copy-safety-number" class="btn quiet" type="button" data-i18n="view.safety.copy"></button>
             <canvas id="view-safety-qr" class="safety-qr" role="img" data-i18n-label="view.safety.qr"></canvas>
             <div class="actions"><button id="view-safety-select" class="btn" type="button"
               data-i18n="view.safety.image"></button>
-              <button id="view-safety-camera" class="btn" type="button"
-                data-i18n="view.safety.camera.start"></button>
+              <button id="view-safety-camera" class="btn" type="button" data-i18n="view.safety.camera.start"></button>
               <input id="view-safety-image" type="file" accept="image/png,image/jpeg" hidden></div>
             <video id="view-safety-preview" class="safety-preview" autoplay muted playsinline hidden></video>
             <p id="view-safety-scan-status" class="notice" role="status" aria-live="polite" hidden></p>
             <p class="caption" data-i18n="view.safety.compare"></p>
             <div class="actions"><button id="view-confirm" class="btn" type="button"
               data-i18n="view.safety.confirm.action"></button>
-              <button id="view-unverify" class="btn" type="button"
-                data-i18n="view.safety.unverify" hidden></button></div>
+              <button id="view-unverify" class="btn" type="button" data-i18n="view.safety.unverify" hidden></button></div>
           </div>
           <p id="view-match" class="notice" data-i18n="view.match" hidden></p>
           <div class="actions view-actions">
@@ -466,8 +450,7 @@
         <h1 data-i18n="nav.chats"></h1>
         <p id="chats-status" class="muted" role="status"></p>
         <div class="actions">
-          <button id="chats-open-network" class="btn" type="button" data-i18n="network.open"
-            hidden></button>
+          <button id="chats-open-network" class="btn" type="button" data-i18n="network.open" hidden></button>
         </div>
         <div id="chats-overview">
           <button id="chats-liked" class="list-button" type="button" aria-expanded="false"
@@ -543,8 +526,7 @@
                 <button id="copy-network-details" class="btn quiet" type="button"
                   data-i18n="action.copy"></button></details></div>
             <div class="field"><label for="network-name" data-i18n="network.name"></label>
-              <input id="network-name" type="text" spellcheck="false"
-                data-i18n-placeholder="network.name.public">
+              <input id="network-name" type="text" spellcheck="false" data-i18n-placeholder="network.name.public">
               <p class="caption" data-i18n="network.name.hint"></p></div>
             <div class="field"><label for="seeds" data-i18n="network.seeds"></label>
               <textarea id="seeds" rows="3" spellcheck="false"></textarea>
@@ -813,8 +795,7 @@
         <span data-i18n="remove.confirm"></span></label>
       <div class="actions">
         <button id="remove-cancel" class="btn" type="button" data-i18n="remove.cancel"></button>
-        <button id="remove-action" class="btn danger" type="button" data-i18n="remove.action"
-          disabled></button>
+        <button id="remove-action" class="btn danger" type="button" data-i18n="remove.action" disabled></button>
       </div>
     </div>
     <div id="remove-offline" hidden>
@@ -981,8 +962,7 @@
     </div>
     <div class="actions">
       <button id="profile-cancel" class="btn" type="button" data-i18n="profile.cancel"></button>
-      <button id="profile-publish-confirm" class="btn primary" type="button"
-        data-i18n="publish.confirm" disabled></button>
+      <button id="profile-publish-confirm" class="btn primary" type="button" data-i18n="publish.confirm" disabled></button>
     </div>
   </dialog>
   <dialog id="sticker-remove-dialog" data-prototype-key="stickers-remove-dialog" class="modal" aria-labelledby="sticker-remove-title" aria-describedby="sticker-remove-hint" hidden>

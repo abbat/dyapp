@@ -132,6 +132,18 @@ const checkNativeSetupTextMenu = async () => {
     selection.removeAllRanges();
   }
 };
+const assertWizardNetworkStep = () => {
+  // Step 2: the full Peer ID with Copy and the Network form, which can be skipped.
+  const peerCode = document.getElementById('peer-id');
+  if (
+    !/^[0-9a-f]{64}$/.test(peerCode.textContent) ||
+    !document.getElementById('wizard-peer').contains(peerCode) ||
+    !document.getElementById('wizard-form').contains(document.getElementById('network')) ||
+    document.getElementById('skip-network').hidden
+  )
+    throw new Error('wizard network step incomplete');
+  return peerCode;
+};
 const chooseStorage = async (mode, seed) => {
   const choice = document.getElementById(`${mode}-choice`);
   if (!choice || choice.disabled || choice.hidden) throw new Error('storage choice unavailable');
@@ -150,15 +162,7 @@ const chooseStorage = async (mode, seed) => {
     throw new Error('storage choice created an identity');
   document.getElementById('create-identity').click();
   await waitFor('wizard-network');
-  // Step 2: the full Peer ID with Copy and the Network form, which can be skipped.
-  const peerCode = document.getElementById('peer-id');
-  if (
-    !/^[0-9a-f]{64}$/.test(peerCode.textContent) ||
-    !document.getElementById('wizard-peer').contains(peerCode) ||
-    !document.getElementById('wizard-form').contains(document.getElementById('network')) ||
-    document.getElementById('skip-network').hidden
-  )
-    throw new Error('wizard network step incomplete');
+  const peerCode = assertWizardNetworkStep();
   if (appApi.locale === 'ru' && !appApi.pseudoLocale) checkRussianNetworkCopy();
   if (
     navigator.platform.startsWith('Linux') &&

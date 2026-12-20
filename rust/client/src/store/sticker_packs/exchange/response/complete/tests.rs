@@ -187,7 +187,7 @@ fn forgetting_cancels_pending_and_unsent_answers_but_preserves_other_writes() {
     assert_eq!(last(&store), Some(100));
 }
 
-fn response_write_count(store: &Store) -> usize {
+fn response_write_count(store: &Store) -> i64 {
     store
         .db
         .query_row(

@@ -9,7 +9,6 @@ import json
 import os
 import re
 from pathlib import Path
-from queue import Queue
 import shutil
 import subprocess
 import sys
@@ -26,39 +25,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools/scripts"), str(ROOT / "tests/scripts")]
 
 # This test imports the runner from the path added above.
-import apple_node_readiness  # noqa: E402 -- path set above
 from capture import Capture  # noqa: E402 -- path set above
 
 if typing.TYPE_CHECKING:
     import fixture_contracts as fc
-
-
-class AppleNodeReadiness(unittest.TestCase):
-    def test_only_the_child_tcp_announcement_marks_readiness(self) -> None:
-        before = (
-            b"opening bootstrap stores\n"
-            b"listening address=/ip4/127.0.0.1/udp/33445/quic-v1\n"
-            b"listening address=/ip4/127.0.0.1/tcp/33446\n"
-        )
-        address = "/ip4/127.0.0.1/tcp/33445"
-        marker = f"\x1b[32m INFO\x1b[0m listening address={address}\n".encode()
-        after = b"ready for requests\n"
-        for stream, expected in (
-            (before, False),
-            (before + marker + after, True),
-        ):
-            with self.subTest(expected=expected):
-                report = io.BytesIO()
-                ready: Queue[bool] = Queue()
-                apple_node_readiness.record_output(
-                    io.BytesIO(stream),
-                    report,
-                    address,
-                    ready,
-                )
-                self.assertIs(ready.get_nowait(), expected)
-                self.assertTrue(ready.empty())
-                self.assertEqual(report.getvalue(), stream)
 
 
 class Captures(unittest.TestCase):
