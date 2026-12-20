@@ -3621,6 +3621,8 @@ The existing EN/RU iOS Profile and Settings journeys run the native XCTest acces
 audit after editor, preview, Photos, Privacy and Notifications controls become ready. XCTest
 keeps an `accessibility-audit-<state>-<language>` text attachment in the result bundle after
 each completed call. The receipt includes the actual simulator OS version and elapsed time.
+On an audit finding, an attachment also records the audit type and any available element type
+and frame. XCTest still fails the test for the finding.
 Use the retained iOS 18.5 runner for release acceptance and verify its version in the receipt.
 The audits require iOS 17 or later in fixture-enabled tests. The production app supports iOS 15.
 

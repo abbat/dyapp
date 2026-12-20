@@ -9,7 +9,11 @@ extension XCTestCase {
             }
             let started = ProcessInfo.processInfo.systemUptime
             do {
-                try app.performAccessibilityAudit()
+                try app.performAccessibilityAudit { issue in
+                    let finding = accessibilityFinding(issue)
+                    self.add(accessibilityReceipt(state, started: started, result: finding))
+                    return false
+                }
             } catch {
                 return XCTFail("Accessibility audit for \(state) did not complete: \(error)")
             }
@@ -19,6 +23,14 @@ extension XCTestCase {
 }
 
 #if IOS_UI_FIXTURES
+    @available(iOS 17.0, *)
+    @MainActor
+    private func accessibilityFinding(_ issue: XCUIAccessibilityAuditIssue) -> String {
+        let audit = "auditType=\(issue.auditType.rawValue)"
+        guard let element = issue.element else { return audit }
+        return "\(audit) elementType=\(element.elementType.rawValue) frame=\(element.frame)"
+    }
+
     private func accessibilityReceipt(
         _ state: String, started: TimeInterval, result: String
     ) -> XCTAttachment {
