@@ -624,6 +624,17 @@ const checkContrastTab = async (button, options) => {
   }
 };
 
+const waitForForcedColors = (query, expected, signal) =>
+  new Promise((resolve) => {
+    const ready = () => {
+      if (query.matches !== expected) return;
+      query.removeEventListener('change', ready);
+      resolve();
+    };
+    query.addEventListener('change', ready, { signal });
+    ready();
+  });
+
 const checkDeviceForcedColors = async (field) => {
   if (!navigator.platform.startsWith('Win')) return;
   const previous = await deviceTransition('device-code-force-colors-enable', () =>
@@ -634,16 +645,8 @@ const checkDeviceForcedColors = async (field) => {
   const listeners = new AbortController();
   const options = { signal: listeners.signal };
   try {
-    await deviceTransition(
-      'device-code-forced-colors-active',
-      () =>
-        new Promise((resolve) => {
-          const ready = () => {
-            if (query.matches) resolve();
-          };
-          query.addEventListener('change', ready, options);
-          ready();
-        }),
+    await deviceTransition('device-code-forced-colors-active', () =>
+      waitForForcedColors(query, true, listeners.signal),
     );
     await deviceTransition('device-code-contrast-document-focus', documentFocused);
     const button = document.getElementById('device-code-cancel');
@@ -666,10 +669,16 @@ const checkDeviceForcedColors = async (field) => {
       throw new Error('Forced Colors must show textarea boundaries and keyboard focus');
     }
   } finally {
-    listeners.abort();
-    await deviceTransition('device-code-force-colors-restore', () =>
-      invokeTest('ui_test_forced_colors', { enable: previous }),
-    );
+    try {
+      await deviceTransition('device-code-force-colors-restore', () =>
+        Promise.all([
+          waitForForcedColors(query, previous, listeners.signal),
+          invokeTest('ui_test_forced_colors', { enable: previous }),
+        ]),
+      );
+    } finally {
+      listeners.abort();
+    }
   }
 };
 

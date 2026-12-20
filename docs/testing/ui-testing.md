@@ -3256,7 +3256,8 @@ ordinary paste. On a GitHub-hosted Windows runner it also enables system High Co
 through `SystemParametersInfoW`, waits for the webview to report active Forced Colors,
 and reacquires document focus before sending a native Tab. The audit records trusted Tab delivery
 and the focused control separately, then checks the link dialog's textarea border and cancel
-button focus outline with the current palette, then restores the previous contrast state.
+button focus outline with the current palette. The restore transition waits for both the Windows
+command and the webview's return to its previous Forced Colors state before later palette audits.
 Focus, clipboard writes, trusted paste/input, contrast changes and dialog closure each have their
 own completion deadline and a native transition receipt. The separate link command guard runs
 after the native dialog closes.
