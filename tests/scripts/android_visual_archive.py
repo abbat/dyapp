@@ -142,6 +142,7 @@ def unpack(
         "recovery",
         "links",
         "devices",
+        "readme",
         "profile-share",
     ):
         raise ValueError("Unknown native evidence kind")
@@ -155,6 +156,7 @@ def unpack(
         "recovery": "search-recovery-visual",
         "links": "chat-links-visual",
         "devices": "devices-visual",
+        "readme": "readme-visual",
         "profile-share": "profile-share-visual",
     }[kind]
     prefix = f"files/{folder}/{width}"
@@ -167,6 +169,7 @@ def unpack(
         "recovery": r"search-recovery-[a-z-]+",
         "links": r"chat-links-[a-z-]+",
         "devices": r"devices-[a-z-]+",
+        "readme": r"(?:matched-profile|chat)",
         "profile-share": r"profile-share-[a-z-]+",
     }.get(kind, r"owner-[a-z-]+")
     suffix = r"[0-9]{1,4}" if kind == "ime" else r"(top|bottom)"
@@ -206,22 +209,15 @@ def unpack(
                     target.write(stream.read())
 
 
-def validate(
-    output: Path,
-    width: int,
-    source: str,
-    screens: tuple[str, ...] = SCREENS,
-    *,
-    dialog: bool = False,
-) -> int:
-    manifest = json.loads((output / "manifest.json").read_text())
-    if (
-        manifest.get("source_sha") != source
-        or manifest.get("requested_width_dp") != width
-        or manifest.get("complete") is not True
-    ):
-        raise ValueError("Incomplete or mismatched native visual manifest")
-    expected = {
+def expected_frames(
+    width: int, screens: tuple[str, ...], *, dialog: bool, readme: bool
+) -> set[str]:
+    if readme:
+        return {
+            f"{screen}-{language}-{width}-light-100-top.png"
+            for screen, language in product(screens, ("en", "ru"))
+        }
+    return {
         f"{screen}-{language}-{width}-{theme}-{font}-{edge}.png"
         for screen, language, theme, font, edge in product(
             screens,
@@ -231,6 +227,25 @@ def validate(
             ("dialog",) if dialog else ("top", "bottom"),
         )
     }
+
+
+def validate(
+    output: Path,
+    width: int,
+    source: str,
+    screens: tuple[str, ...] = SCREENS,
+    *,
+    dialog: bool = False,
+    readme: bool = False,
+) -> int:
+    manifest = json.loads((output / "manifest.json").read_text())
+    if (
+        manifest.get("source_sha") != source
+        or manifest.get("requested_width_dp") != width
+        or manifest.get("complete") is not True
+    ):
+        raise ValueError("Incomplete or mismatched native visual manifest")
+    expected = expected_frames(width, screens, dialog=dialog, readme=readme)
     frames = manifest.get("frames")
     if not isinstance(frames, list):
         raise ValueError("Missing native frame inventory")
@@ -372,6 +387,7 @@ def main() -> None:
             "recovery",
             "links",
             "devices",
+            "readme",
             "profile-share",
         ),
         default="visual",
@@ -391,6 +407,7 @@ def main() -> None:
             "recovery": RECOVERY_SCREENS,
             "links": LINK_SCREENS,
             "devices": DEVICE_SCREENS,
+            "readme": ("matched-profile", "chat"),
             "profile-share": (
                 "profile-share-empty",
                 "profile-share-eligible",
@@ -405,6 +422,7 @@ def main() -> None:
             args.source,
             screens,
             dialog=args.kind == "profile-share",
+            readme=args.kind == "readme",
         )
     print(f"OK native visual matrix: {count} frames")
 

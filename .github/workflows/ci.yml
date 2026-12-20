@@ -7,6 +7,11 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   workflow_dispatch:
+    inputs:
+      readme_capture:
+        description: Collect Desktop README screenshots in the Linux smoke job
+        type: boolean
+        default: false
 
 # A newer push makes the older run's answer useless; a tag or a manual run has a group of its own.
 concurrency:
@@ -311,6 +316,7 @@ jobs:
         env:
           COMPLEXITY_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           DYAPP_UI_SHOTS: ${{ runner.temp }}/linux-smoke-shots
+          DYAPP_README_CAPTURE_SOURCE: ${{ inputs.readme_capture && github.sha || '' }}
         run: |
           mkdir -p "$DYAPP_UI_SHOTS"
           bash tests/scripts/linux-test.sh
@@ -326,6 +332,7 @@ jobs:
             ${{ runner.temp }}/received-views-shots-*/
             ${{ runner.temp }}/link-review-shots-*/
             ${{ runner.temp }}/publication-shots-*/
+            ${{ runner.temp }}/readme-shots-*/
             build/complexity/linux/*/clippy.stderr
             build/complexity/linux/*/clippy.jsonl
             build/complexity/linux/*/report.json
