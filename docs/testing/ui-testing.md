@@ -3876,7 +3876,10 @@ without changing the persisted mark, explicit confirmation through JNI, removal 
 and a device-change notice in the profile, chat and list. Visual acceptance uses the native
 runtime in both supported languages. The prototype alone supplies reference states. `ContactSafetyImageTests` renders the shared QR
 matrices as PNG images and exercises the production Android decoder and JNI classifier for matching,
-foreign, malformed and multiple-code files.
+foreign, malformed and multiple-code files. `SafetyCopyClipboardTests` confirms the copy in the
+production Compose dialog, checks Android's sensitive flag and exercises the scheduled expiry
+against the actual clipboard. It checks that expiry clears the original and preserves a
+replacement with identical text. The test drives the scheduled callback on the main thread.
 
 ## Cold-start measurement contract (D6)
 

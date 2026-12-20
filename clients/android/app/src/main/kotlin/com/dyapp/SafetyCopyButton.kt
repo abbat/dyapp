@@ -25,7 +25,10 @@ private const val COPY_TAG = "safety-copy"
 private const val SAFETY_CLIP_MS = 60_000L
 
 @Composable
-internal fun SafetyCopyButton(number: String) {
+internal fun SafetyCopyButton(
+    number: String,
+    scheduleExpiry: (Runnable, Long) -> Unit = ::postSafetyClipboardExpiry,
+) {
     val context = LocalContext.current
     var confirming by remember(number) { mutableStateOf(false) }
     var outcome by remember(number) { mutableStateOf<Int?>(null) }
@@ -38,12 +41,20 @@ internal fun SafetyCopyButton(number: String) {
             confirming = false
         }) {
             confirming = false
-            outcome = if (copySafetyNumber(context, number)) R.string.safety_copied else R.string.safety_copy_failed
+            outcome = if (copySafetyNumber(context, number, scheduleExpiry)) {
+                R.string.safety_copied
+            } else {
+                R.string.safety_copy_failed
+            }
         }
     }
 }
 
-private fun copySafetyNumber(context: Context, number: String): Boolean {
+private fun postSafetyClipboardExpiry(expire: Runnable, delayMillis: Long) {
+    Handler(Looper.getMainLooper()).postDelayed(expire, delayMillis)
+}
+
+private fun copySafetyNumber(context: Context, number: String, scheduleExpiry: (Runnable, Long) -> Unit): Boolean {
     val clipboard = context.applicationContext.getSystemService(ClipboardManager::class.java) ?: return false
     val token = UUID.randomUUID().toString()
     val clip = ClipData.newPlainText(context.getString(R.string.safety_title), number)
@@ -53,7 +64,7 @@ private fun copySafetyNumber(context: Context, number: String): Boolean {
     }
     return runCatching {
         clipboard.setPrimaryClip(clip)
-        Handler(Looper.getMainLooper()).postDelayed({
+        scheduleExpiry({
             runCatching {
                 if (clipboard.primaryClipDescription?.extras?.getString(SAFETY_CLIP_KEY) == token) {
                     val current = clipboard.primaryClip
