@@ -46,5 +46,7 @@ func revealFits(_ frame: CGRect, in visible: CGRect) -> Bool {
     if frame.height > visible.height || frame.width > visible.width {
         return visible.contains(CGPoint(x: frame.midX, y: frame.midY))
     }
-    return visible.contains(frame)
+    // Separate native snapshots can round the same fractional edge differently.
+    return frame.minX >= visible.minX.nextDown && frame.minY >= visible.minY.nextDown
+        && frame.maxX <= visible.maxX.nextUp && frame.maxY <= visible.maxY.nextUp
 }

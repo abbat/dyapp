@@ -1365,6 +1365,8 @@ native iOS CI. A real settings-screen calibration also requires its native Netwo
 provide a noneditable drag anchor and reveals the initially virtual Create control.
 `reveal` accepts native hit-test readiness before planning a scroll, including
 partially visible rows. Fully visible controls await readiness instead of unnecessary dragging.
+Containment treats adjacent floating-point values from separate native snapshots as the same
+viewport edge. The first Search row and a clipped negative case exercise that boundary.
 For each completed native drag it recalculates the viewport and noneditable accessibility-label
 or native-button anchors, resets its failure deadline only after changed geometry, and
 rejects repeated/no-progress states. Switch helpers reveal the actual native control separately

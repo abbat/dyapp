@@ -79,9 +79,8 @@ func reveal(
         {
             deadline = ProcessInfo.processInfo.systemUptime + timeout
         } else {
-            failControl(
-                row, in: app, "Form made no scroll progress revealing \(name), viewport=\(visible)"
-            )
+            let geometry = "frame=\(String(describing: frame)), viewport=\(visible)"
+            failControl(row, in: app, "Form made no scroll progress revealing \(name), \(geometry)")
             return element
         }
     }

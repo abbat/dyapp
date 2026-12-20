@@ -71,6 +71,13 @@ final class RevealGeometryTests: XCTestCase {
         XCTAssertFalse(revealFits(CGRect(x: 40, y: 500, width: 120, height: 800), in: viewport))
     }
 
+    func testFractionalTopBoundaryAllowsAdjacentNativeCoordinates() {
+        let visible = CGRect(x: 0, y: 149.66666666666669, width: 393, height: 608)
+        let first = CGRect(x: 20, y: visible.minY.nextDown, width: 353, height: 44)
+        XCTAssertTrue(revealFits(first, in: visible))
+        XCTAssertFalse(revealFits(first.offsetBy(dx: 0, dy: -1), in: visible))
+    }
+
     func testViewportHeightWarningCanRevealTheRetryBelowIt() throws {
         let visible = CGRect(x: 0, y: 125, width: 393, height: 727)
         let warning = CGRect(x: 40, y: 75, width: 312, height: 747.7)
