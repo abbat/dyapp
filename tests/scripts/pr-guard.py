@@ -71,6 +71,7 @@ UI_TEST_FILES = {
     "tests/scripts/prototype-shots.py",
     "tests/scripts/prototype_keyboard.py",
     "tests/scripts/prototype_keyboard_fixtures.py",
+    "tests/scripts/prototype_screens.py",
 }
 SHA = re.compile(r"[0-9a-f]{40}\Z")
 

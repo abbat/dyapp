@@ -122,9 +122,24 @@ class PullRequestGuardTests(unittest.TestCase):
         )
         self.assertTrue(ok, summary)
         ok, summary = self.check(
-            {"tests/scripts/prototype_screens.py": "pass\n"}
+            {"tests/scripts/prototype_progress.py": "pass\n"}
         )
         self.assertFalse(ok, summary)
+
+    def test_prototype_ui_can_keep_its_capture_inventory(self) -> None:
+        files = {
+            "clients/android/prototype/index.html": "<p>Example</p>\n",
+            "tests/scripts/prototype_screens.py": "raise RuntimeError\n",
+        }
+        ok, summary = self.check(files)
+        self.assertTrue(ok, summary)
+        ok, summary = self.check(
+            {**files, "tests/scripts/prototype_progress.py": "pass\n"}
+        )
+        self.assertFalse(ok, summary)
+        self.assertIn(
+            "Infrastructure changes need a separate pull request", summary
+        )
 
     def test_desktop_prototype_can_keep_its_layout_regression(self) -> None:
         files = {
