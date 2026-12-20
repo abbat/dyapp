@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -65,6 +66,7 @@ def source_snapshot(run: Path, revision: str) -> tuple[Path, str]:
 def run_one(
     image: str, source: Path, destination: Path, log: Path, epoch: str
 ) -> int:
+    link_maps = os.environ.get("DYAPP_ANDROID_LINK_MAPS", "0")
     command = [
         "docker",
         "run",
@@ -89,6 +91,8 @@ def run_one(
         "LANG=C.UTF-8",
         "-e",
         "LC_ALL=C.UTF-8",
+        "-e",
+        f"DYAPP_ANDROID_LINK_MAPS={link_maps}",
         "-v",
         f"{source}:/source:ro",
         "-v",

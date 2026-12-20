@@ -29,6 +29,10 @@ def environment(root: Path, original: Mapping[str, str]) -> dict[str, str]:
             ),
         }
     )
+    if result.get("DYAPP_ANDROID_LINK_MAPS"):
+        result["RUSTC_WRAPPER"] = str(
+            root / "tools/scripts/android-linker-map.sh"
+        )
     remaps = [
         f"-ffile-prefix-map={root}=/build/source",
         f"-ffile-prefix-map={root / 'build'}=/build/target",

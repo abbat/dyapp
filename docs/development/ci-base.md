@@ -106,6 +106,12 @@ resolving it is planned for v0.0.2 and does not block v0.0.1. The comparison and
 nightly failure remain visible. Resume the investigation only after owner approval
 and a fresh cost estimate. Two actual clean builds and a green nightly remain
 necessary to claim reproducibility; fixture tests alone do not establish it.
+A manual `reproducible` run with `android_link_maps=true` runs only the Android pair.
+Each producer archives one linker map per ABI and hashes the JNI libraries staged for Gradle.
+Compare the staged hashes with the APK/AAB member hashes and use the maps to locate the inputs
+that contributed the differing ELF sections. These hashes cover the linker-stripped output
+before packaging. The workflow retains its exact-byte comparison and release flags.
+
 APK hardening, signing and native runtime acceptance remain required for v0.0.1.
 D8 is exercised; R8 is currently disabled in Gradle.
 
