@@ -15,6 +15,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -103,6 +104,19 @@ private fun PrivacySettings(active: Opened.Ready, route: androidx.compose.runtim
     PresenceCard(active)
     SettingsLink(SettingsPane.BLOCKED, route)
     SettingsLink(SettingsPane.PASSED, route)
+    PrivacyManualLink()
+}
+
+@Composable
+internal fun PrivacyManualLink() {
+    val browser = LocalUriHandler.current
+    val manual = if (LocalConfiguration.current.locales[0].language == "ru") "privacy.ru.md" else "privacy.md"
+    TextButton(
+        onClick = { browser.openUri("https://github.com/abbat/dyapp/blob/main/docs/manuals/$manual") },
+        modifier = Modifier.testTag("settings-privacy-manual")
+    ) {
+        Text(stringResource(R.string.settings_privacy_manual))
+    }
 }
 
 @Composable

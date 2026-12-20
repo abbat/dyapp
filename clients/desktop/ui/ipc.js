@@ -109,6 +109,7 @@ import { invoke as invokeNative } from './vendor/tauri-2.12.0/core.js';
  * @typedef {{
  *   locale_options: Command<[], [boolean, boolean]>,
  *   app_version: Command<[], string>,
+ *   open_privacy_manual: Command<[{ language: 'en' | 'ru' }], string | null>,
  *   open_report_problem: Command<[], null>,
  *   identity_state: Command<[], IdentityResponse>,
  *   storage_options: Command<[], SetupIdentity>,

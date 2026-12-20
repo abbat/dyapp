@@ -1,6 +1,6 @@
 # iOS client
 
-Who can see what about you: [Your privacy in dyapp](privacy.md).
+**Settings → Privacy → [Your privacy in dyapp](privacy.md)** opens the guide in your browser.
 
 In **Settings → Privacy**, select **Matches** or **Nobody** under **Show recent activity to**.
 The unlocked app can announce when it comes to the foreground or opens a connected ID.

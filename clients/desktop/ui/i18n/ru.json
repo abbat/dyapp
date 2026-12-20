@@ -646,6 +646,8 @@
   "settings.passed.none": "Вы никого не пропускали.",
   "settings.photos": "Фото",
   "settings.privacy": "Приватность",
+  "settings.privacy.manual": "Ваша приватность в dyapp",
+  "settings.privacy.manualFailed": "Не удалось открыть руководство по приватности. Попробуйте ещё раз.",
   "settings.reportProblem": "Сообщить о проблеме",
   "settings.reportProblemFailed": "Не удалось открыть браузер.",
   "settings.theme": "Тема",

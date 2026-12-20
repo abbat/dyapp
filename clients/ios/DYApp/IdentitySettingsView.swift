@@ -108,6 +108,7 @@ struct IdentitySettingsView: View {
                     #else
                         PeopleSections(feed: feed)
                     #endif
+                    PrivacyManualLink()
 
                 case .some(.photos):
                     PhotoDownloadSection(feed: feed)

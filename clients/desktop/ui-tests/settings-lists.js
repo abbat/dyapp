@@ -152,9 +152,37 @@
       'Read error is not visible on list',
     );
   };
+  const checkPrivacyManual = async () => {
+    openSettings('privacy');
+    const before = await smoke.waitForSignal('privacy settings', invokeTest('privacy_settings'));
+    const previous = appApi.privacyManualOpened;
+    const link = document.getElementById('settings-privacy-manual');
+    if (previous !== undefined || link.textContent !== appApi.strings['settings.privacy.manual']) {
+      throw Error('Privacy manual opened without a click or has the wrong label');
+    }
+    link.click();
+    const completion = appApi.privacyManualOpened;
+    if (!completion || completion === previous) throw Error('Privacy manual did not dispatch');
+    const destination = await smoke.waitForSignal('privacy manual URL', completion);
+    const manual = appApi.locale === 'ru' ? 'privacy.ru.md' : 'privacy.md';
+    if (destination !== `https://github.com/abbat/dyapp/blob/main/docs/manuals/${manual}`) {
+      throw Error('Privacy manual opened the wrong destination');
+    }
+    const after = await smoke.waitForSignal('privacy readback', invokeTest('privacy_settings'));
+    if (JSON.stringify(after) !== JSON.stringify(before)) throw Error('Privacy settings changed');
+    const invalid = invokeTest('open_privacy_manual', { language: 'https://example.invalid' }).then(
+      () => false,
+      (error) => String(error) === 'unsupported privacy manual language',
+    );
+    if (!(await smoke.waitForSignal('invalid privacy language', invalid))) {
+      throw Error('Native opener accepted an invalid language');
+    }
+  };
+
   smoke.checkModerationHints = async () => {
     await openArea('settings');
     await Promise.all([appApi.devicesShown, appApi.blockedShown, appApi.passedShown]);
+    await checkPrivacyManual();
     for (const name of ['blocked', 'passed']) {
       openSettings(name);
       await smoke.shot(`settings-${name}`);

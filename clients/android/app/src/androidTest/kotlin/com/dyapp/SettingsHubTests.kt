@@ -27,6 +27,10 @@ class SettingsHubTests {
         for (tag in listOf("settings-create", "settings-remove", "settings-identities", "unblock-1", "unpass-1")) {
             compose.onNodeWithTag(tag).assertDoesNotExist()
         }
+        click("open-settings-privacy")
+        compose.awaitNode(hasTestTag("settings-privacy-manual")).performScrollTo().assertExists()
+        click("settings-back")
+        compose.awaitNode(hasTestTag("settings-root"))
         click("open-settings-photos")
         compose.onNodeWithTag("app-ready").assertDoesNotExist()
         compose.onNodeWithTag("nav-profile").assertDoesNotExist()

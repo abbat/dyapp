@@ -5,6 +5,8 @@ saved confirmation still applies. The profile editor offers **Cancel pending pub
 the request can still be cancelled, before dispatch starts. After recovery succeeds, the editor
 shows the accepted version and signed public fields without replacing ongoing edits.
 
+**Settings → Privacy → [Your privacy in dyapp](privacy.md)** opens the guide in your browser.
+
 In **Settings → About**, **Report a problem** opens the GitHub issue form in your browser.
 Diagnostics shows received and sent payload bytes for the active ID and
 the message-store size. Refresh rereads the measurements.

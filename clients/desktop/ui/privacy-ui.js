@@ -1,9 +1,22 @@
 import { byId as domById } from './dom.js';
 import { identityState, identityCurrent } from './identity-state.js';
 import { invoke } from './ipc.js';
+import { locale } from './locale.js';
 export const controller = {};
 /** @type {Promise<void> | undefined} */
 controller.privacySaved = undefined;
+/** @type {Promise<string | null> | undefined} */
+controller.privacyManualOpened = undefined;
+
+const manualStatus = domById('settings-privacy-manual-status', HTMLParagraphElement);
+domById('settings-privacy-manual', HTMLButtonElement).addEventListener('click', () => {
+  manualStatus.hidden = true;
+  const request = invoke('open_privacy_manual', { language: locale === 'ru' ? 'ru' : 'en' });
+  controller.privacyManualOpened = request;
+  void request.catch(() => {
+    manualStatus.hidden = false;
+  });
+});
 
 // Settings → Privacy: stored per identity on this device, saved on every change.
 const privacyInputs = {

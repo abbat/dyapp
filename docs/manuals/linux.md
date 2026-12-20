@@ -1,6 +1,6 @@
 # Linux desktop client
 
-Who can see what about you: [Your privacy in dyapp](privacy.md).
+**Settings → Privacy → [Your privacy in dyapp](privacy.md)** opens the guide in your browser.
 
 In **Settings → About**, **Report a problem** opens the GitHub issue form in your browser.
 

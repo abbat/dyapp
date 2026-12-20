@@ -391,6 +391,10 @@ Android update notification taps target a non-exported activity through an immut
 `PendingIntent`. The activity accepts only canonical stable release pages in the project's
 GitHub repository and opens an accepted page in the browser.
 
+The desktop privacy guide command accepts only `en` or `ru` and resolves the language
+to one of two fixed project URLs before invoking the browser. The bilingual native smoke
+checks both destinations and rejects an arbitrary URL supplied as the language.
+
 Desktop network commands cap a webview-requested wait at 15 seconds, the longest wait the UI
 requests. This bounds how long a single connection attempt or network check can wait for a reply.
 The shared per-identity network settings apply the same 64 KiB limit when reading and saving.

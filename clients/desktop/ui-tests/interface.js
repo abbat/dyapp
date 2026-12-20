@@ -658,6 +658,9 @@ const appApi = {
   get placesShown() {
     return placesModule.controller.placesShown;
   },
+  get privacyManualOpened() {
+    return privacyUiModule.controller.privacyManualOpened;
+  },
   get privacySaved() {
     return privacyUiModule.controller.privacySaved;
   },
