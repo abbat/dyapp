@@ -105,7 +105,7 @@ ASLR and DEP, and keeps its relocations; Control Flow Guard is off, as Rust leav
 
 A tagged release builds the same ZIP and publishes it on the
 [release page](https://github.com/abbat/dyapp/releases/tag/v0.0.1) with `SHA256SUMS` and build
-provenance. Once v0.0.1 is published, download the ZIP and `SHA256SUMS` into one folder.
+provenance. Download the ZIP and `SHA256SUMS` into one folder.
 In PowerShell, verify both the checksum and the attestation before extracting the ZIP.
 
 ```powershell

@@ -297,7 +297,7 @@ preview. The app attempts to clear that same copy after one minute when it can a
 
 ## Install
 
-Once v0.0.1 is published, download the signed APK and `SHA256SUMS` from the same
+Download the signed APK and `SHA256SUMS` from the same
 [GitHub release](https://github.com/abbat/dyapp/releases/tag/v0.0.1). Run these commands
 in the download folder. They require a single matching entry in `SHA256SUMS`, check the
 APK's bytes against it and verify its provenance against the release workflow and tag.
