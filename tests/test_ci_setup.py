@@ -42,6 +42,56 @@ DRAFT_UPDATE_GROUP_SUFFIX = (
 
 
 class CiSetupTest(unittest.TestCase):
+    def test_worker_network_probe_retains_the_original_failure(self) -> None:
+        scratch = ROOT / "build" / "ci-setup"
+        scratch.mkdir(parents=True, exist_ok=True)
+        helper = ROOT / "tests/scripts/android-worker-network.sh"
+        with tempfile.TemporaryDirectory(dir=scratch) as directory:
+            result = subprocess.run(
+                [
+                    "bash",
+                    "-eu",
+                    "-c",
+                    """
+                    source "$1"
+                    timeout() {
+                        echo 'Network unreachable'
+                        return 2
+                    }
+                    node_action() {
+                        echo 'loopback tcp-open' >"$REPORTS/$2-loopback.txt"
+                    }
+                    peer_phase() {
+                        printf '%s\\n' "$*" >>"$REPORTS/phases.txt"
+                        return 7
+                    }
+                    worker_catch_up "$2"
+                    """,
+                    "test-worker-network",
+                    str(helper),
+                    directory,
+                ],
+                cwd=directory,
+                env={**os.environ, "REPORTS": directory},
+                capture_output=True,
+                timeout=5,
+                check=False,
+            )
+            reports = Path(directory)
+            self.assertEqual(result.returncode, 7, result.stderr)
+            for phase in ("before", "failed"):
+                prefix = reports / f"worker-network-{phase}"
+                self.assertIn(
+                    "guest-route-exit=2",
+                    prefix.with_suffix(".txt").read_text(),
+                )
+                host = reports / (prefix.name + "-loopback.txt")
+                self.assertEqual(host.read_text(), "loopback tcp-open\n")
+            self.assertEqual(
+                (reports / "phases.txt").read_text(),
+                "worker catchUpScheduled\n",
+            )
+
     def test_pull_request_jobs_follow_draft_transitions(self) -> None:
         roots = {
             "batch-policy": "batches",
