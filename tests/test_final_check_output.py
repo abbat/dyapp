@@ -15,65 +15,15 @@ from unittest.mock import patch
 from ci_pr_scope_tests import CiPrScope
 from core_ci_results_tests import CoreResults
 
-__all__ = ["CiPrScope", "CoreResults"]
-
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools/scripts"), str(ROOT / "tests/scripts")]
 
 import apple_test_logs  # noqa: E402 -- path set above
-
-
-class AppleLoopbackTransitions(unittest.TestCase):
-    def test_only_the_latest_case_and_known_markers_are_reported(self) -> None:
-        build = ROOT / "build"
-        build.mkdir(exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=build) as directory:
-            log = Path(directory) / "tests.log"
-            report = Path(directory) / "loopback-transition.json"
-            log.write_text(
-                "Test Case 'first' started.\n"
-                "    t = 10.00s UI_SMOKE_TRANSITION:loopback-answer:done\n"
-                "Test Case 'second' started (Iteration 2 of 3).\n"
-                "    t = 12.30s UI_SMOKE_TRANSITION:loopback-continue:start\n"
-                "    t = 13.00s UI_SMOKE_TRANSITION:unknown:done\n"
-                "    t = 15.00s UI_SMOKE_TRANSITION:"
-                "loopback-continue:done secret\n"
-            )
-            apple_test_logs.record_loopback_transition(log, report)
-            self.assertEqual(
-                json.loads(report.read_text()),
-                {
-                    "last_transition": {
-                        "operation": "loopback-continue",
-                        "phase": "start",
-                    },
-                    "last_failed_transition": None,
-                },
-            )
-            with log.open("a") as output:
-                output.write(
-                    "Test Case 'second' exceeded execution time allowance.\n"
-                    "Test Case 'third' started.\n"
-                )
-            apple_test_logs.record_loopback_transition(log, report)
-            self.assertEqual(
-                json.loads(report.read_text()),
-                {
-                    "last_transition": None,
-                    "last_failed_transition": {
-                        "operation": "loopback-continue",
-                        "phase": "start",
-                    },
-                },
-            )
-
-
-APPLE_LOGS_SPEC = importlib.util.spec_from_file_location(
-    "apple_test_logs", ROOT / "tests/scripts/apple_test_logs.py"
+from apple_loopback_transition_tests import (  # noqa: E402
+    AppleLoopbackTransitions,
 )
-assert APPLE_LOGS_SPEC is not None and APPLE_LOGS_SPEC.loader is not None
-apple_test_logs = importlib.util.module_from_spec(APPLE_LOGS_SPEC)
-APPLE_LOGS_SPEC.loader.exec_module(apple_test_logs)
+
+__all__ = ["AppleLoopbackTransitions", "CiPrScope", "CoreResults"]
 
 
 class AppleTestInventory(unittest.TestCase):
