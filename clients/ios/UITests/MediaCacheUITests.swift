@@ -154,13 +154,8 @@ extension ChatsUITests {
         captureCacheState(
             "media-cache-settings-\(language)", app: app, control: budget,
             locale: locale, textSize: textSize)
-        budget.tap()
-        budget.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
         let target = old == "10239" ? "10240" : "10239"
-        typeSlowly(target, into: budget)
-        XCTAssertEqual(budget.value as? String, target)
-        budget.typeText("\n")
-        waitForProfileKeyboardDismissal(app)
+        guard enterCacheBudget(target, replacing: old, in: budget, app: app) else { return }
         let save = reveal(app.buttons["media-cache-save"], in: app, fullyVisible: true)
         guard ready(save) else { return }
         save.tap()
@@ -181,6 +176,40 @@ extension ChatsUITests {
         guard ready(reopened) else { return }
         XCTAssertEqual(reopened.value as? String, target)
         captureConnectedSettings(app, language: language, locale: locale)
+    }
+
+    private func enterCacheBudget(
+        _ target: String, replacing old: String, in budget: XCUIElement, app: XCUIApplication
+    ) -> Bool {
+        budget.tap()
+        let focused = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: budget)
+        guard XCTWaiter.wait(for: [focused], timeout: 15) == .completed else {
+            XCTFail("The cache budget field did not receive keyboard focus")
+            return false
+        }
+        budget.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
+        typeSlowly(target, into: budget)
+        guard budget.value as? String == target else {
+            XCTFail("The cache budget field did not contain the requested value")
+            return false
+        }
+        return submitCacheBudget(in: app)
+    }
+
+    private func submitCacheBudget(in app: XCUIApplication) -> Bool {
+        let keyboard = app.keyboards.firstMatch
+        // The simulator keyboard language can differ from the app locale.
+        let russianDone = "\u{413}\u{43E}\u{442}\u{43E}\u{432}\u{43E}"
+        let label = NSPredicate(format: "label ==[c] %@ OR label ==[c] %@", "Done", russianDone)
+        let done = keyboard.buttons.matching(label).firstMatch
+        guard ready(done, timeout: 15) else { return false }
+        done.tap()
+        guard keyboard.waitForNonExistence(timeout: 15) else {
+            XCTFail("The cache budget keyboard stayed open after Done")
+            return false
+        }
+        return true
     }
 
     private func assertCacheFailureRecovery(_ app: XCUIApplication, russian: Bool) -> Bool {
@@ -316,12 +345,10 @@ extension ChatsUITests {
     private func capturePhotoDownloadPolicy(
         _ app: XCUIApplication, language: String, locale: String
     ) -> String {
-        let section = app.descendants(matching: .any)["photo-download-section"].firstMatch
-        reveal(section, in: app, above: true, fullyVisible: true, readOnly: true)
-        let loading = app.descendants(matching: .any)["photo-download-loading"].firstMatch
-        waitGone(loading, in: app)
         let policy = app.buttons["photo-policy-by-network"].firstMatch
-        reveal(policy, in: app, fullyVisible: true)
+        // Cache recovery leaves the form below the policy rows. The option itself
+        // materializes only after the policy has loaded.
+        reveal(policy, in: app, above: true, fullyVisible: true, readOnly: true)
         guard ready(policy) else { return "unknown" }
         let expected =
             language == "ru"
