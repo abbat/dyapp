@@ -118,9 +118,14 @@ private struct CountryList: View {
             .padding()
             .frame(minWidth: 320, minHeight: 420)
         #else
-            list
-                .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always))
-                .navigationTitle("profile.country")
+            VStack {
+                TextField("search.title", text: $query)
+                    .textFieldStyle(.roundedBorder)
+                    .accessibilityIdentifier("country-search")
+                    .padding(.horizontal)
+                list
+            }
+            .navigationTitle("profile.country")
         #endif
     }
 
@@ -140,25 +145,17 @@ private struct CountryList: View {
     }
 }
 
-/// The country rows, inside the search so they can end it: a pop with the search field still
-/// active was followed in UI tests by an app that never again reported its animations complete.
 private struct CountryRows: View {
     let anyLabel: LocalizedStringKey
     let countries: [(code: String, name: String)]
     let choose: (String) -> Void
-    @Environment(\.dismissSearch) private var dismissSearch
 
     var body: some View {
-        Button(anyLabel) { pick("") }
+        Button(anyLabel) { choose("") }
             .accessibilityIdentifier("country-none")
         ForEach(countries, id: \.code) { country in
-            Button(country.name) { pick(country.code) }
+            Button(country.name) { choose(country.code) }
                 .accessibilityIdentifier("country-\(country.code)")
         }
-    }
-
-    private func pick(_ code: String) {
-        dismissSearch()
-        choose(code)
     }
 }

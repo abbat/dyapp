@@ -608,8 +608,19 @@ before tapping Continue or Save. Their existing completion checks run after the 
 
 The iOS Search artifact requires the initial form, sampled results and the
 country filter offered after sampling, in EN/RU at observed Accessibility Medium.
+The native Search journeys tap the settled entry and wait for the Saved Profiles control
+before scrolling to the search form's submit button and tapping its settled frame. After
+submit, the test reveals the row that matches the finished status. It keeps checking current
+form geometry during completion so a scroll reset can be recovered within the reveal deadline.
+The iOS country picker has an inline text filter. The profile and search place journeys select
+Germany from the filtered list and wait for the picker and its keyboard to close before editing
+the place.
 The iOS Profile artifact also requires the withdrawal refusal with the visible
-Retry control, in both languages at observed Accessibility Medium.
+Retry control, in both languages at observed Accessibility Medium. Profile setup
+checks the entered loopback address, waits for the connection check to leave its
+ready state, and uses separate deadlines for the compatible response, keyboard
+dismissal and activation before continuing to the profile. The localized publication evidence tests
+wait for preview navigation before revealing its disclosure.
 
 Received-message prototype actions use the existing spacing token separately from compact message
 metadata. Empty received-menu holders are hidden; the normal/enlarged layout validator checks the
@@ -1222,12 +1233,12 @@ focus capture checks that the ring does not overlap the disclosure marker. Contr
 and focus come from completed callbacks and the current DOM, with no timing or positional
 assumptions.
 
-The iOS typed-profile journey awaits editable/hittable field readiness and measured containment
-above the current keyboard. A partially exposed hittable field is insufficient for native entry.
-It then performs native text entry,
-and then observes the exact seeking-age value in that field. It does not gate typing on a KVC focus
-flag; native entry failures and wrong-target values remain failures. Existing invalid-height,
-persistence, preview and relaunch checks stay part of the same journey.
+The iOS typed-profile journey seeks the virtual age field with bounded drags from current visible
+labels. If a later save or publication row is visible, it scrolls back toward the field. Each drag
+awaits a changed viewport or the field's appearance. Editable/hittable readiness and measured
+containment above the current keyboard precede native text entry. The About editor must report
+keyboard focus before typing. The age field is checked through native entry and exact value
+readback. The journey also checks invalid height, persistence, preview and relaunch.
 
 Android v0.0.1 background acceptance retains exact-message ownership, offline reopen, reboot and
 APK-upgrade/job-restoration phases. Doze/App Standby policy verification is planned after v0.0.1;
@@ -3207,7 +3218,8 @@ in `android-check-output`, including evidence collected after a test failure.
 
 The iOS place-picker journey sends each query in one native typing call and waits for exact field
 readback before checking refusal or selecting a suggestion. It waits for the full-width preview
-link to be hittable, then checks the saved place as read-only accessibility content.
+link to be hittable with a stable frame, taps it, then waits for preview navigation before
+checking the saved place as read-only accessibility content.
 The Android identity-removal journey waits for the cancelled dialog to close before reopening.
 It checks the removal read result before interacting with the confirmation checkbox.
 The iOS sticker import journey waits for each hittable Files entry along the route from the
@@ -3240,8 +3252,9 @@ Focus, clipboard writes, trusted paste/input, contrast changes and dialog closur
 own completion deadline and a native transition receipt. The separate link command guard runs
 after the native dialog closes.
 
-Profile setup, draft saving and place preview use the same measured tap, then wait for the connection screen
-to close or for the saved preview rows to appear. The publication restart test waits for the draft save
+Profile setup, draft saving and place preview use the same measured tap and wait for the
+connection screen to close, the saved draft status or the saved preview rows, as applicable.
+The publication restart test waits for the draft save
 to complete before granting consent. After relaunch, the profile opener waits for either the restored editor
 or the ready start link instead of assuming that identity and network loading have already completed.
 The one-line interest fixture clears through native keyboard
