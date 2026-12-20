@@ -45,6 +45,72 @@ if TYPE_CHECKING:
 else:
     from gi.repository import WebKit2
 
+
+class WebProcessExits:
+    """Track direct WebKit children using stable Linux process descriptors."""
+
+    def __init__(self) -> None:
+        self.observers: dict[int, threading.Thread] = {}
+
+    def discover(self) -> None:
+        for task in Path("/proc/self/task").iterdir():
+            try:
+                children = (task / "children").read_text().split()
+            except OSError:
+                continue
+            for child in children:
+                self.attach(int(child))
+
+    def collect(self) -> None:
+        # A terminated process is already waitable or has been reaped. Bound
+        # the handoff so another still-running child cannot stall shutdown.
+        for observer in self.observers.values():
+            observer.join(timeout=0.25)
+
+    def attach(self, pid: int) -> None:
+        previous = self.observers.get(pid)
+        if previous is not None and previous.is_alive():
+            return
+        try:
+            # Linux comm truncates executable names to 15 bytes.
+            process_name = "WebKitWebProcess"[:15]
+            if Path(f"/proc/{pid}/comm").read_text().strip() != process_name:
+                return
+            descriptor = os.pidfd_open(pid)
+        except OSError:
+            return
+
+        observer = threading.Thread(
+            target=self.observe, args=(pid, descriptor), daemon=True
+        )
+        self.observers[pid] = observer
+        report_webkit_exit(pid, event="observing")
+        observer.start()
+
+    @staticmethod
+    def observe(pid: int, descriptor: int) -> None:
+        try:
+            status = os.waitid(os.P_PIDFD, descriptor, os.WEXITED | os.WNOWAIT)
+            if status is not None:
+                report_webkit_exit(
+                    pid, code=status.si_code, status=status.si_status
+                )
+        except ChildProcessError:
+            report_webkit_exit(pid, missing="already reaped or not a child")
+        except OSError as error:
+            report_webkit_exit(pid, missing=str(error))
+        finally:
+            os.close(descriptor)
+
+
+def report_webkit_exit(pid: int, **fields: int | str) -> None:
+    print(
+        f"prototype WebKit child exit: {json.dumps({'pid': pid, **fields})}",
+        file=sys.stderr,
+        flush=True,
+    )
+
+
 # Neighbouring visible blocks of one parent, stacked or side by side, closer
 # than 12 px: the raw input of the layout criteria in check-layout.py.
 MEASURE = """JSON.stringify((() => {
@@ -490,6 +556,7 @@ print("prototype: constructing GTK window", file=sys.stderr, flush=True)
 window = Gtk.Window()
 print("prototype: constructing WebKit view", file=sys.stderr, flush=True)
 view = WebKit2.WebView()
+web_process_exits = WebProcessExits()
 window.add(view)
 window.show_all()
 
@@ -719,6 +786,8 @@ def keyboard_done(errors: list[str]) -> None:
 def loaded(_view: WebKit2.WebView, event: WebKit2.LoadEvent) -> None:
     # WebKit emits FINISHED even after load-failed has aborted the run.
     if event == WebKit2.LoadEvent.FINISHED and not load_aborted:
+        if CRITERIA:
+            web_process_exits.discover()
         phase("layout")
         window.present()
         view.grab_focus()
@@ -748,12 +817,15 @@ def load_failed(
 
 def terminated(_view: WebKit2.WebView, reason: object) -> None:
     progress.close()
+    web_process_exits.collect()
     report_webkit_resources("web-process-terminated")
     failed.append(f"{shot_name()}: web process terminated: {reason}")
     Gtk.main_quit()
 
 
 def start_captures() -> bool:
+    if CRITERIA:
+        web_process_exits.discover()
     view.connect("load-changed", loaded)
     view.connect("load-failed", load_failed)
     return advance()
