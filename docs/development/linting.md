@@ -333,6 +333,19 @@ a stale installation fails with `make prepare` as the repair command. Fixtures e
 archive traversal, size, API-version and stale-lock failures, and prove that real Linux and Windows
 type regressions both fail the same gate.
 
+## Design token generator
+
+`python3 -B tools/scripts/design_tokens.py --root <checkout>` reads one
+`design/tokens.json` source and generates the Compose typography, SwiftUI
+spacing and Desktop custom properties. `--check` compares the generated
+bytes with the checkout and reports missing or stale outputs without writes.
+
+The D8 generator is exercised with synthetic sources and outputs under
+`build/`. The fixtures compare byte-for-byte output from two offline
+generations and reject a manually modified output. The client bindings and
+literal checks are planned. Use native dynamic colors and text styles for
+choices the operating system already supplies.
+
 ## Swift (`.swiftlint.yml`)
 
 `make lint-swift` runs SwiftLint and strict swift-format checks in the dev container.
