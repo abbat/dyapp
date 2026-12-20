@@ -208,6 +208,23 @@ class FinalChecks(unittest.TestCase):
                 "linux+macos+windows",
             ),
             ([b"tools/scripts/desktop_contracts.py"], "linux+macos+windows"),
+            ([b"clients/desktop/prototype/index.html"], "linux+macos+windows"),
+            ([b"clients/android/prototype/index.html"], "android"),
+            (
+                [
+                    b"clients/desktop/prototype/index.html",
+                    b"docs/design/review-criteria.md",
+                    b"tests/scripts/check-layout.py",
+                    b"tests/scripts/prototype-shots.py",
+                    b"tests/test_layout.py",
+                ],
+                "android+linux+macos+windows",
+            ),
+            (
+                [b"tests/scripts/check-layout.py", ios],
+                "android+ios+linux+macos+windows",
+            ),
+            ([b"tests/scripts/check-layout.py", b"tools/unknown.py"], "full"),
             ([desktop, b"tests/scripts/other-smoke.py"], "full"),
             ([desktop, ios], "ios+linux+macos+windows"),
             ([desktop, android], "android+linux+macos+windows"),
@@ -315,6 +332,15 @@ class FinalChecks(unittest.TestCase):
             ([b".github/workflows/codeql.yml"], planner.AUXILIARY_CHECKS),
             ([guard, docs], {"actions", "python", "python-lint"}),
             ([b"clients/desktop/ui/shell.css"], {"javascript-typescript"}),
+            (
+                [
+                    b"clients/desktop/prototype/index.html",
+                    b"tests/scripts/check-layout.py",
+                    b"tests/scripts/prototype-shots.py",
+                    b"tests/test_layout.py",
+                ],
+                {"javascript-typescript", "python", "python-lint"},
+            ),
             (
                 [
                     b"tests/test_macos_bundle.py",
