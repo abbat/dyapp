@@ -851,7 +851,10 @@ Use the artifacts named by the release owner. Record the source commit, tag or r
 artifact names and digests, operating system version, and each result in the platform's QA task.
 Use the linked manual to verify checksums and provenance before installing. For each failed
 step, link a defect. Record account or device steps that still need an operator. A smoke run
-on a rehearsal records evidence for that rehearsal's files.
+on a rehearsal records evidence for that rehearsal's files. The release rehearsal verifies the
+provenance and checksums of `linux-client-release`, then uses those exact packages for the Linux
+row. The `linux-release-qa` receipt records the source, run and attempt, package SHA-256 digests,
+and the passing install or extraction, setup visibility, and clean exit on each system.
 
 | Platform | Checks on the release artifacts |
 |---|---|

@@ -239,6 +239,63 @@ jobs:
           path: build/rehearsal-apple/SHA256SUMS
           if-no-files-found: error
 
+  rehearsal-linux-smoke:
+    name: release - verify exact Linux client packages
+    needs: rehearsal-sboms
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: linux-client-release
+          path: build/rehearsal-linux
+      - name: verify the exact package inventory
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' clients/linux/Cargo.toml | head -n 1)
+          bash tests/scripts/verify-linux-release-inputs.sh build/rehearsal-linux "$version"
+          echo "LINUX_CLIENT_VERSION=$version" >> "$GITHUB_ENV"
+      - name: Install DEB and launch both packages on Debian 12
+        run: |
+          DYAPP_CLIENT_DEB_DIR="$PWD/build/rehearsal-linux" \
+            docker compose -f tests/docker/compose.dev.yml run --rm --no-deps client-deb-test
+      - name: Extract and launch the tarball on Ubuntu 24.04
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            libwebkit2gtk-4.1-0 libayatana-appindicator3-1 \
+            xvfb xauth dbus-x11 gnome-keyring python3 python3-gi \
+            gir1.2-atspi-2.0 at-spi2-core gir1.2-webkit2-4.1 xdotool
+          mkdir -p build/rehearsal-linux-ubuntu
+          stem="dyapp-${LINUX_CLIENT_VERSION}-x86_64-linux-gnu"
+          tar -xzf "build/rehearsal-linux/$stem.tar.gz" -C build/rehearsal-linux-ubuntu
+          RUNNER_TEMP="$PWD/build/rehearsal-linux-ubuntu" \
+            xvfb-run -a -s '-screen 0 1024x768x24' dbus-run-session -- \
+            bash tests/scripts/client-deb-test.sh --session "$PWD/build/rehearsal-linux-ubuntu/$stem/dyapp"
+      - name: Record Linux release QA receipt
+        run: |
+          mkdir -p build/linux-release-qa
+          jq -n --arg source "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" \
+            --arg attempt "$GITHUB_RUN_ATTEMPT" \
+            --rawfile checksums build/rehearsal-linux/SHA256SUMS \
+            '{
+              source: $source, run: $run, attempt: $attempt,
+              artifact: "linux-client-release", sha256sums: $checksums,
+              checks: [
+                {os: "Debian 12", package: "deb", install: "pass", setup: "pass", exit: "pass"},
+                {os: "Debian 12", package: "tarball", extract: "pass", setup: "pass", exit: "pass"},
+                {os: "Ubuntu 24.04", package: "tarball", extract: "pass", setup: "pass", exit: "pass"}
+              ]
+            }' > build/linux-release-qa/receipt.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-release-qa
+          path: build/linux-release-qa/receipt.json
+          if-no-files-found: error
+
   windows:
     name: release - windows
     runs-on: windows-2022
