@@ -284,6 +284,17 @@ settings. This does not enable message notifications or dismiss the in-app updat
 
 On a loaded profile page, **Share profile…** offers existing open chats, excluding the profile owner. Choosing a chat sends a profile link; it never creates a message request. The dialog distinguishes a sent link from one saved locally pending network delivery. After success, **Message** opens the destination chat. Cancel before choosing a chat sends nothing. Reopening starts a new choice; actions or completions retained from a cancelled or closed page cannot send or change the new dialog. An exact profile link in a live message appears as a profile button. Press it to load the verified profile; no linked profile is fetched before that press. If unavailable, the profile page offers retry. Back returns to the original chat.
 
+## Check contact safety
+
+Open a contact’s profile and choose **Safety check**. Compare the full number using a trusted
+channel or choose a PNG or JPEG with the system image picker. Image selection accepts up to
+2 MiB and 16 million source pixels. Compare the result and explicitly choose **Mark verified**.
+The profile, chat and chat list show a verified mark or a pending device change. A device change
+clears the mark. Acknowledge it and compare again before marking the contact verified.
+
+Copying asks for confirmation. Android 13 and later hide the sensitive content in the clipboard
+preview. The app attempts to clear that same copy after one minute when it can access the clipboard.
+
 ## Install
 
 Once v0.0.1 is published, download the signed APK and `SHA256SUMS` from the same

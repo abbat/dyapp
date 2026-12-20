@@ -3846,6 +3846,17 @@ changing its rows does not retire the opening that owns the native invitation.
   Missing safe anchors, repeated geometry and transitions with no scroll progress fail explicitly;
   each successful move starts a fresh failure deadline.
 
+## Android contact safety
+
+`ContactSafetyStateTests` checks that reading a code is passive, a device change blocks
+confirmation until acknowledged, and cancellation prevents a retired opening from publishing a
+late result. Native acceptance must exercise a matching, foreign and malformed selected image
+without changing the persisted mark, explicit confirmation through JNI, removal of verification,
+and a device-change notice in the profile, chat and list. Visual acceptance uses the native
+runtime in both supported languages. The prototype alone supplies reference states. `ContactSafetyImageTests` renders the shared QR
+matrices as PNG images and exercises the production Android decoder and JNI classifier for matching,
+foreign, malformed and multiple-code files.
+
 ## Cold-start measurement contract (D6)
 
 Use Release builds of the Android, iOS and macOS clients. Prepare the fixed fixture with an

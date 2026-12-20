@@ -311,8 +311,11 @@ The IDs inside each section are the desktop ones; only the frame differs.
   Showing or scanning the code leaves the verified mark unchanged. A separate confirmation starts
   verification and presents progress, failure and success. Removing the mark or showing a new-device
   notice clears it. Acknowledging the notice leaves the contact unverified. The copy states model
-  sensitive clipboard feedback. Native Android presentation and integration with the existing
-  core/FFI are planned for v0.0.2.
+  sensitive clipboard feedback. The native Android profile opens the same separate screen and
+  uses the selected identity's core state for displaying, comparing, and confirming the code.
+  A verified mark or a pending device-change notice appears on the profile, in the chat and
+  in the list. The system picker accepts PNG and JPEG images. Copy marks the clip as sensitive on Android 13
+  and later, and attempts to clear that same clip after one minute when the app can access it.
 
   **Why.** A separate screen keeps the comparison and its result associated with the selected
   contact at large text sizes. A system image picker fits the approved scanning scope and keeps

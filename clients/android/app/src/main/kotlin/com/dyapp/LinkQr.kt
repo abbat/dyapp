@@ -20,10 +20,13 @@ private const val QR_QUIET_MODULES = 4
 
 /** Paints core-provided modules at integer pixel boundaries with the standard quiet zone. */
 @Composable
-internal fun LinkQr(matrix: MobileQrMatrix) {
-    val description = stringResource(R.string.link_receive_qr)
+internal fun LinkQr(matrix: MobileQrMatrix) =
+    CoreQr(matrix, stringResource(R.string.link_receive_qr), "link-receive-qr")
+
+@Composable
+internal fun CoreQr(matrix: MobileQrMatrix, description: String, tag: String) {
     Canvas(
-        Modifier.widthIn(max = 320.dp).fillMaxWidth().aspectRatio(1f).testTag("link-receive-qr")
+        Modifier.widthIn(max = 320.dp).fillMaxWidth().aspectRatio(1f).testTag(tag)
             .semantics { contentDescription = description }
     ) {
         drawRect(Color.White)

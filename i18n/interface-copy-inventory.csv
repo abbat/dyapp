@@ -93,6 +93,9 @@ android.recovery.missing,android,Identity recovery,Retry after restoring the loc
 android.recovery.selection,android,Identity picker,Choose an identity,compliant
 android.recovery.unavailable,android,Identity recovery,Unlock storage and retry,compliant
 android.remove.read.failed,android,Identity removal,Close the dialog and retry,compliant
+android.safety.copy.failed,android,Contact safety,Try copying the safety number again,compliant
+android.safety.failed,android,Contact safety,Retry reading or updating the safety status,compliant
+android.safety.invalid,android,Contact safety,Choose another PNG or JPEG,compliant
 android.search.interest.invalid,android ios,Search filters,Enter one complete tag within the limit,compliant
 android.search.recovery.link.pending,android ios,Restore search hiding,Complete setup on this linked device first,compliant
 android.search.recovery.pending,android ios,Restore search hiding,Retry delivery of the saved request,compliant

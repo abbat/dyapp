@@ -52,8 +52,9 @@ internal fun ChatsScreen(feed: ChatFeed, onOpen: (String) -> Unit, onProfile: (F
             }
         }
     }
-    FetchPeerProfiles(feed.rows.map { it.peerId }.sorted())
-    ChatsContent(feed.rows, liked, lists, onOpen, onProfile)
+    val peers = feed.rows.map { it.peerId }.sorted()
+    FetchPeerProfiles(peers)
+    ContactSafetyMarks(feed, peers) { ChatsContent(feed.rows, liked, lists, onOpen, onProfile) }
 }
 
 /** Liked you and message requests with counts from local data, then the conversations. */
@@ -179,6 +180,7 @@ internal fun ChatListRow(
         Column(Modifier.weight(1f)) {
             Text(contactLabel(row.peerId, name), style = MaterialTheme.typography.titleSmall)
             ChatPresenceLabel(row.peerId)
+            ContactSafetyMark(row.peerId)
             Text(
                 chatListPreview(row.preview, sharedName),
                 Modifier.testTag("chat-preview"),

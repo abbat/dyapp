@@ -927,6 +927,11 @@ intent. Native Android CI verification remains pending.
 known snapshot. A different owner recreates remembered state immediately; retries restart only
 the current fetch and preserve an already shown profile. Blocking bridge calls stay on IO.
 A fetch completion must still belong to an active producer before it can publish a value.
+The Android contact safety screen uses the current owner's `ChatSession` for the selected
+peer's verification state and explicit confirmation against the latest trusted profile. The same
+session removes verification or acknowledges a device change. The Android
+picker delivers a bounded grayscale frame to the shared QR decoder. The comparison validates the
+payload for the selected peer, and leaves persisted verification unchanged.
 
 Shared profile-operation policy lives in the core: `search::SEARCH_NODES` selects three providers
 per search, while `publish::SEARCH_NODES` sends held publications to two. Desktop and UniFFI also

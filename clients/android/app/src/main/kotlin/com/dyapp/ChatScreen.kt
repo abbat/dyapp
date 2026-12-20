@@ -141,7 +141,7 @@ internal fun ChatScreen(
         },
     )
     ChatClearScope(opened, peer) {
-        MediaChatContent(snapshot, peer, opened.peerId, form, actions)
+        ContactSafetyMarks(feed, listOf(peer)) { MediaChatContent(snapshot, peer, opened.peerId, form, actions) }
     }
 }
 
@@ -193,6 +193,7 @@ private fun ChatBackBar(peer: String, name: ContactNameView?, actions: ChatActio
                     style = MaterialTheme.typography.titleMedium
                 )
                 ChatPresenceLabel(peer)
+                ContactSafetyMark(peer)
             }
         }
         menu()
