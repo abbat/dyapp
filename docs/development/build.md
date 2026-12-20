@@ -228,6 +228,8 @@ The Compose 2.4.21 plugin marker POM has two reviewed byte representations, from
 and the Gradle Plugin Portal. Both declare only the same pinned compiler-plugin dependency;
 Central includes additional descriptive publication metadata. Both exact SHA-256 values are
 listed for that POM only. This does not relax compiler JAR or other dependency checks.
+The Compose BOM can advance independently of the Kotlin compiler. Keep the compiler plugin and
+the AGP Kotlin substitution on the same version supported by the hosted CodeQL Kotlin extractor.
 The root `settings.gradle` substitutes fixed versions for vulnerable AGP build-classpath and
 project configurations, including the separate release lint tool, before Gradle reads their
 metadata. The requested vulnerable versions are split across string literals so Dependabot
