@@ -480,6 +480,7 @@
             <button id="chat-mute" class="btn quiet" type="button" data-i18n="chats.mute"></button>
             <button id="chat-block" class="btn quiet" type="button" data-i18n="view.block"></button>
             <button id="chat-clear" class="btn quiet" type="button" data-i18n="chats.clear"></button>
+            <button id="chat-forget-packs" class="btn quiet" type="button" data-i18n="chats.forgetPacks" hidden></button>
           </div>
           <p id="chat-state" class="caption"></p>
           <div id="chat-messages" class="thread" role="log" aria-live="polite"></div>
@@ -898,6 +899,13 @@
         <button id="chat-forward-confirm" class="btn primary" type="submit" data-i18n="chats.forward"></button>
       </div>
     </form>
+  </dialog>
+  <dialog id="chat-forget-packs-dialog" data-prototype-key="chat-forget-packs-dialog" class="modal" aria-labelledby="chat-forget-packs-title">
+    <h2 id="chat-forget-packs-title"></h2>
+    <p data-i18n="chats.forgetPacksMessage"></p>
+    <p id="chat-forget-packs-error" class="notice error" role="alert" data-i18n="chats.forgetPacksFailed" hidden></p>
+    <button id="chat-forget-packs-cancel" class="btn" type="button" data-i18n="remove.cancel"></button>
+    <button id="chat-forget-packs-confirm" class="btn danger" type="button" data-i18n="chats.forgetPacks"></button>
   </dialog>
   <dialog id="chat-clear-dialog" data-prototype-key="chat-clear-dialog" class="modal" aria-labelledby="chat-clear-title" hidden>
     <h2 id="chat-clear-title" data-i18n="chats.clearTitle"></h2>

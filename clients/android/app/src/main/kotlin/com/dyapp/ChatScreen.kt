@@ -135,6 +135,7 @@ internal fun ChatScreen(
         onBlock = { scope.blockPeer(form, feed, peer, onBack) },
         onMute = { history?.let { scope.mutePeer(form, feed, peer, !it.muted) } },
         onRename = { scope.renamePeer(form, feed, peer, photos) },
+        onForgetPacks = { scope.forgetSharedPacks(form, feed, peer) },
         onDelete = {
             history?.messages.orEmpty().byKey(form.deleting.value)?.let { scope.deleteMessage(form, feed, peer, it) }
         },

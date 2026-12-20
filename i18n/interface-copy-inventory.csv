@@ -385,6 +385,7 @@ shared.chat.editFailed,android ios,Chat message,Try editing the message again,co
 shared.chat.editQueued,android ios,Chat editor,Wait for the saved edit to be delivered,compliant
 shared.chat.firstNotice,android ios desktop,Chat composer,Send one message and wait for a reply or match,compliant
 shared.chat.firstWait,android ios,Chat composer,Wait for a reply or a match to open the chat,compliant
+shared.chat.forgetPacksFailed,android ios desktop,Forget shared packs,Retry from the chat menu,compliant
 shared.chat.loadFailed,android ios,Chat opening,Go back and reopen the conversation,compliant
 shared.chat.muteFailed,android ios,Chat menu,Retry changing notifications from the menu,compliant
 shared.chat.pending,android ios,Chat message,Wait for network delivery,compliant

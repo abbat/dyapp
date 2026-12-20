@@ -29,6 +29,10 @@ internal fun ChatFeed.shareProfile(
 internal fun ChatFeed.clear(peer: String): Result<UInt> =
     runCatching { RustBridge.withChats(opened) { it.clearChat(peer) } }.also { read() }
 
+/** Revokes this device's sharing permission for the active ID and peer. */
+internal fun ChatFeed.forgetSharedPacks(peer: String): Result<Unit> =
+    runCatching { RustBridge.withChats(opened) { it.forgetSharedStickerPacks(peer) } }
+
 /** Mutes the peer's new-mail notices, or ends the mute. */
 internal fun ChatFeed.mute(peer: String, muted: Boolean): Result<Unit> =
     runCatching { RustBridge.withChats(opened) { it.setMuted(peer, muted) } }.also { read() }

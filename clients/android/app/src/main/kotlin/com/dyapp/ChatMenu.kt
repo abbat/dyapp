@@ -53,10 +53,11 @@ internal class ChatActions(
     val onDelete: () -> Unit = {},
     val onMute: () -> Unit = {},
     val onRename: () -> Unit = {},
+    val onForgetPacks: () -> Unit = {},
 )
 
 /** Which confirmation the chat shows; saved, so a rotation keeps it open. */
-internal enum class ChatDialog { CLEAR, BLOCK }
+internal enum class ChatDialog { CLEAR, BLOCK, FORGET_PACKS }
 
 private val chatDraftSaver = Saver<String, String>(
     save = { it.takeUnless(::chatTooLong) },

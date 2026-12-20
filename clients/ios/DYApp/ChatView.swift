@@ -23,6 +23,7 @@ struct ChatView: View {
     @State private var forwarding: ForwardOpening?
     @State private var viewingPhoto: PhotoOpening?
     @State private var confirmClear = false
+    @State private var forgetOpening: ChatFeed.Context?
     @State private var confirmBlock = false
     @State private var renaming = false
     @State private var comparing = false
@@ -76,6 +77,7 @@ struct ChatView: View {
         }
         .task(id: peer) { await feed.loadNames([peer]) }
         .onDisappear {
+            forgetOpening = nil
             composer.retire()
             busy = false
         }
@@ -114,6 +116,16 @@ struct ChatView: View {
             .accessibilityIdentifier("chat-profile")
             Spacer()
             moreMenu
+                .confirmationDialog(
+                    "chat.forgetPacks",
+                    isPresented: Binding(
+                        get: { forgetOpening != nil }, set: { if !$0 { forgetOpening = nil } }),
+                    presenting: forgetOpening
+                ) { context in
+                    Button("chat.forgetPacks", role: .destructive) { forgetPacks(context) }
+                } message: { _ in
+                    Text("chat.forgetPacksMessage")
+                }
         }
         .confirmationDialog("clear.title", isPresented: $confirmClear, titleVisibility: .visible) {
             Button("clear.action", role: .destructive, action: clear)
@@ -142,6 +154,8 @@ struct ChatView: View {
             }
             // A peer with no chat yet has nothing to mute.
             if let history, history.state != ChatState.none {
+                Button("chat.forgetPacks") { forgetOpening = feed.context }
+                    .accessibilityIdentifier("chat-forget-packs")
                 Button(LocalizedStringKey(history.muted ? "chat.unmute" : "chat.mute")) {
                     setMuted(!history.muted)
                 }
@@ -431,46 +445,23 @@ extension ChatItem {
     }
 }
 
+extension ChatView {
+    private func forgetPacks(_ context: ChatFeed.Context) {
+        guard !busy, !sending, feed.isCurrent(context) else { return }
+        let opening = composer.opening
+        busy = true
+        Task {
+            let status = await feed.forgetPacks(peer, in: context)
+            guard feed.isCurrent(context), composer.opening == opening else { return }
+            composer.status = status
+            busy = false
+        }
+    }
+}
+
 extension ChatMessage {
     /// Its group and ID: a rotation keeps the ID under another group.
     var threadKey: Data { groupId + id }
-}
-
-/// The common native policy projects controls; send operations still authorize each action.
-func chatWritable(_ state: ChatState?) -> Bool {
-    chatComposerPolicy(state: state, text: "").writable
-}
-
-func chatSendable(_ state: ChatState?, _ text: String) -> Bool {
-    chatComposerPolicy(state: state, text: text).sendable
-}
-
-/// Localized presentation of an authoritative native commitment, never inferred from history.
-func chatSendStatus(
-    _ result: Result<ChatSubmission, Error>, queued: String = "chat.queued",
-    failed: String = "chat.sendFailed"
-) -> ChatStatus? {
-    switch result {
-    case .success(.accepted):
-        return nil
-
-    case .success(.queued):
-        return ChatStatus(key: queued, details: nil)
-
-    case let .failure(error):
-        return chatSendFailure(error, failed: failed)
-    }
-}
-
-private func chatSendFailure(_ error: Error, failed: String) -> ChatStatus {
-    let details = String(describing: error)
-    if details.contains("notConnected") {
-        return ChatStatus(key: "search.notConnected", details: details)
-    }
-    if details.contains("unpublished") {
-        return ChatStatus(key: "chat.unpublished", details: details)
-    }
-    return ChatStatus(key: failed, details: details)
 }
 
 /// Node acceptance reads as Sent: only a device of the peer makes it Delivered, its receipt Read.

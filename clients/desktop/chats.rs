@@ -24,6 +24,8 @@ pub(crate) mod names;
 pub(crate) mod operations;
 #[path = "chats/own.rs"]
 pub(crate) mod own;
+#[path = "chats/pack_permissions.rs"]
+pub(crate) mod pack_permissions;
 #[path = "chats/presence.rs"]
 pub(crate) mod presence;
 #[path = "chats/profile_view.rs"]

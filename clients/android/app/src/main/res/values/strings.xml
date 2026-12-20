@@ -47,6 +47,9 @@
     <string name="chat_editing">"Editing a message. Send saves the change."</string>
     <string name="chat_first_notice">"You have not matched yet, so you can send one message until they reply."</string>
     <string name="chat_first_wait">"Waiting for a reply. A like from them also opens the chat."</string>
+    <string name="chat_forget_packs">"Forget shared packs"</string>
+    <string name="chat_forget_packs_failed">"Could not forget the shared sticker packs. Try again from the chat menu."</string>
+    <string name="chat_forget_packs_message">"This person will no longer be able to request sticker packs you shared before. Saved packs and messages stay."</string>
     <string name="chat_forward">"Forward"</string>
     <string name="chat_forward_empty">"No other open chats are available. Close this dialog and open the destination chat first."</string>
     <string name="chat_forward_failed">"The message could not be forwarded. Try again."</string>

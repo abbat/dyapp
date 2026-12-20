@@ -9,6 +9,9 @@ use rusqlite::{params, OptionalExtension};
 /// An accepted write with no receipt for this long is given up.
 const GIVE_UP_MS: i64 = 30 * 86_400_000;
 
+// Versioned settings point to exact, still-revocable response writes in schema 1.
+pub(super) const RESPONSE_WRITE_KEY: &str = "sticker_response_outbox:";
+
 /// Replication lag allowed before a receipt for a later write proves an earlier one was dropped.
 const GRACE_MS: i64 = 60_000;
 type RecoveryText = (PreparedEnvelope, MessageKey, Option<u64>, Vec<u8>);
@@ -246,10 +249,23 @@ impl Store {
     ///
     /// Returns an error if deleting expired outbox entries from the database fails.
     pub fn expire_outbound(&self, now_ms: i64) -> Result<usize, Error> {
-        Ok(self.db.execute(
+        let tx = self.db.unchecked_transaction()?;
+        let expired = tx.execute(
             "DELETE FROM `outbox` WHERE `accepted_at_ms` <= ?1 OR `expires_at_ms` <= ?2",
             [now_ms.saturating_sub(GIVE_UP_MS), now_ms],
-        )?)
+        )?;
+        tx.execute(
+            "DELETE FROM `settings` WHERE `key` GLOB ?1 || '*' AND `format_version` = 1
+             AND NOT EXISTS (
+                 SELECT 1 FROM `outbox`
+                 WHERE `mailbox` = unhex(substr(`settings`.`key`, length(?1) + 1, 64))
+                   AND `envelope_id` = unhex(substr(`settings`.`key`, length(?1) + 65, 32))
+                   AND `accepted_at_ms` IS NULL
+             )",
+            [RESPONSE_WRITE_KEY],
+        )?;
+        tx.commit()?;
+        Ok(expired)
     }
 }
 

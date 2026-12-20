@@ -62,6 +62,7 @@ DESKTOP = [
     "chat-forward-received-menu",
     "chat-rename-dialog",
     "chat-clear-dialog",
+    "chat-forget-packs-dialog",
     "chat-cleared",
     "delete-dialog",
     "settings",

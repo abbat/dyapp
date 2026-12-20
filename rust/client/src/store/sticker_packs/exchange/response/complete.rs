@@ -1,6 +1,7 @@
 //! Advance cooldown only with the current job's exact durable response outbox.
 use super::{time, PackResponseJob, COOLDOWN_MS};
 use crate::chat::pack_control::PackAnswer;
+use crate::store::outbox::RESPONSE_WRITE_KEY;
 use crate::store::{sticker_packs, Error, Store};
 use crate::PreparedEnvelope;
 use rusqlite::{params, OptionalExtension, Transaction, TransactionBehavior};
@@ -21,7 +22,79 @@ fn last_answered(tx: &Transaction<'_>, job: &PackResponseJob) -> Result<Option<i
     .ok_or(Error::InboxConflict)
 }
 
+fn stage_response_writes(
+    tx: &Transaction<'_>,
+    sealed: &[u8],
+    job: &PackResponseJob,
+    writes: &[PreparedEnvelope],
+) -> Result<(), Error> {
+    super::super::stage_outbox(tx, sealed, writes, &job.group)?;
+    for write in writes {
+        let changed = tx.execute(
+            "INSERT INTO `settings` (`key`, `format_version`, `value`)
+             VALUES (?1 || hex(?2) || hex(?3), 1, ?4)
+             ON CONFLICT (`key`) DO UPDATE SET `value` = excluded.`value`
+             WHERE `settings`.`format_version` = 1 AND `settings`.`value` = excluded.`value`",
+            params![
+                RESPONSE_WRITE_KEY,
+                write.mailbox().as_slice(),
+                write.id().as_slice(),
+                job.peer.as_bytes()
+            ],
+        )?;
+        if changed != 1 {
+            return Err(Error::OutboxConflict);
+        }
+    }
+    Ok(())
+}
+
 impl Store {
+    /// Revoke this peer's historical sticker sharing permission and unsent answers.
+    ///
+    /// Callers must serialize this operation with the active session's delivery.
+    /// Accepted writes and the daily response cooldown are retained.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error for an empty or self target or a database failure.
+    pub fn forget_shared_sticker_packs(&mut self, peer: &str) -> Result<(), Error> {
+        if peer.is_empty() || peer == self.owner_peer_id {
+            return Err(Error::InboxConflict);
+        }
+        let tx = self
+            .db
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        tx.execute(
+            "DELETE FROM `sticker_shared_packs` WHERE `peer_id` = ?1",
+            [peer],
+        )?;
+        tx.execute(
+            "DELETE FROM `sticker_pack_responses` WHERE `peer_id` = ?1 AND `last_answered_ms` IS NULL",
+            [peer],
+        )?;
+        tx.execute(
+            "UPDATE `sticker_pack_responses` SET `pending_group` = NULL, `job_token` = NULL,
+             `retry_at_ms` = 0, `attempts` = 0 WHERE `peer_id` = ?1 AND `job_token` IS NOT NULL",
+            [peer],
+        )?;
+        tx.execute(
+            "DELETE FROM `outbox` WHERE `accepted_at_ms` IS NULL
+             AND (`mailbox`, `envelope_id`) IN (
+                 SELECT unhex(substr(`key`, length(?1) + 1, 64)),
+                        unhex(substr(`key`, length(?1) + 65, 32))
+                 FROM `settings` WHERE `key` GLOB ?1 || '*' AND `format_version` = 1 AND `value` = ?2
+             )",
+            params![RESPONSE_WRITE_KEY, peer.as_bytes()],
+        )?;
+        tx.execute(
+            "DELETE FROM `settings` WHERE `key` GLOB ?1 || '*' AND `format_version` = 1 AND `value` = ?2",
+            params![RESPONSE_WRITE_KEY, peer.as_bytes()],
+        )?;
+        tx.commit()?;
+        Ok(())
+    }
+
     /// Commit one current response generation and its rolling daily cooldown with exact writes.
     /// Recheck saved-file presence under the pack writer lock: Remove may run during upload.
     ///
@@ -68,7 +141,7 @@ impl Store {
         if !metadata.is_file() || metadata.is_symlink() {
             return Err(Error::StickerPackUnavailable);
         }
-        super::super::stage_outbox(&tx, sealed, writes, &job.group)?;
+        stage_response_writes(&tx, sealed, job, writes)?;
         tx.execute(
             "UPDATE `sticker_pack_responses` SET `last_answered_ms` = ?5,
              `pending_group` = NULL, `job_token` = NULL, `retry_at_ms` = 0, `attempts` = 0

@@ -147,6 +147,9 @@ means local queuing, not delivery; mailbox refresh updates its status. **Sticker
 opens saved packs and recent choices. Back and Next navigate bounded pages; Refresh retries reads.
 Choose a thumbnail to send one sticker while keeping your text draft. Cancel returns to the composer;
 Manage packs returns to a fresh picker when closed. Closing a pending send cannot recall it.
+**Forget shared packs** in the chat revokes this contact’s permission to request previously
+shared packs from this device. Saved packs, messages and replies already accepted by a node remain.
+
 Long-press your own sticker, choose **Delete** and confirm. It disappears here and asks the peer
 app to delete its copy; copies saved elsewhere may remain. Saved packs stay. Cancel before
 confirmation changes nothing; closing an already started deletion cannot recall it.

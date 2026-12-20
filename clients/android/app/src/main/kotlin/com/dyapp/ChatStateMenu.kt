@@ -31,6 +31,10 @@ internal fun ChatStateMenu(form: ChatForm, history: ChatHistory?, onMute: () -> 
             Modifier.testTag("chat-block")
         )
     }
+    ForgetPacksMenuItem(history) {
+        dismiss()
+        form.dialog.value = ChatDialog.FORGET_PACKS
+    }
     MuteMenuItem(history) {
         dismiss()
         onMute()

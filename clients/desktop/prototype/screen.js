@@ -3,6 +3,9 @@ const screen = location.hash.slice(1) || 'profile';
 const requestedLanguage = new URLSearchParams(location.search).get('lang');
 const lang = ['ru', 'en-XA'].includes(requestedLanguage) ? requestedLanguage : 'en';
 Object.assign(STRINGS.en, {
+  'chat.forgetPacks': 'Forget shared packs',
+  'chat.forgetPacksMessage':
+    'This person will no longer be able to request sticker packs you shared before. Saved packs and messages stay.',
   'settings.reportProblem': 'Report a problem',
   'linkReview.authority': 'These choices cannot approve a device or restore a revoked device.',
   'linkReview.intro': 'Choose a value for every differing field. Nothing is chosen for you.',
@@ -18,6 +21,9 @@ Object.assign(STRINGS.en, {
     'Originals that no longer fit will be erased from this computer, the longest unopened first. After 7 days the nodes no longer hold them, so they cannot be downloaded again.',
 });
 Object.assign(STRINGS.ru, {
+  'chat.forgetPacks': 'Забыть общие наборы',
+  'chat.forgetPacksMessage':
+    'Этот человек больше не сможет запросить наборы стикеров, которыми вы уже поделились. Сохранённые наборы и сообщения останутся.',
   'settings.reportProblem': 'Сообщить о проблеме',
   'linkReview.authority':
     'Этим выбором нельзя подтвердить устройство или вернуть доступ отозванному устройству.',

@@ -721,6 +721,54 @@
         }
       }
     },
+    "chat.forgetPacks": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forget shared packs"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Забыть общие наборы"
+          }
+        }
+      }
+    },
+    "chat.forgetPacksFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not forget the shared sticker packs. Try again from the chat menu."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось забыть общие наборы стикеров. Повторите попытку через меню чата."
+          }
+        }
+      }
+    },
+    "chat.forgetPacksMessage": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This person will no longer be able to request sticker packs you shared before. Saved packs and messages stay."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот человек больше не сможет запросить наборы стикеров, которыми вы уже поделились. Сохранённые наборы и сообщения останутся."
+          }
+        }
+      }
+    },
     "chat.forward": {
       "localizations": {
         "en": {

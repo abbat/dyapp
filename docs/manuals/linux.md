@@ -82,6 +82,9 @@ notification still hides sender and content; stickers do not trigger a media dow
 computer's messages/originals and cancels pending pack requests. Saved packs and local recent
 stickers stay. Already accepted mailbox packets cannot be recalled.
 
+**Forget shared packs** in the chat revokes this contact’s permission to request previously
+shared packs from this device. Saved packs, messages and replies already accepted by a node remain.
+
 ## Interests
 
 In **Interests**, add or remove individual tags (up to 32 tags, 64 characters each).
