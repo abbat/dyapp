@@ -4,7 +4,7 @@ Status: required for v0.0.1. The bounded in-memory TAR reader exists in
 `rust/client/src/sticker_tar.rs`. `sticker_webp::check_header` bounds the RIFF envelope,
 canvas, embedded frame dimensions, animation count and duration, and rejects EXIF/XMP.
 The header check alone neither validates compressed pixels nor makes input safe to
-render. `sticker_webp::decode::first_frame` runs it before image-webp 0.2.4, rechecks
+render. `sticker_webp::decode::first_frame` runs it before image-webp 0.2.5, rechecks
 decoder dimensions/frame count/duration/output size, applies a 16 MiB decoder budget,
 catches decoder panics, rejects a fully transparent first canvas and returns RGBA8.
 It decodes only the first frame; later compressed frames are not decoded for playback.
