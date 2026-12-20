@@ -21,10 +21,7 @@ import XCTest
             app.launchArguments =
                 base + [
                     "--ui-test-profile-evidence", "--ui-test-pick-photo",
-                    "-AppleLanguages", "(\(language))",
-                    "-AppleLocale",
-                    locale, "-UIPreferredContentSizeCategoryName",
-                    "UICTContentSizeCategoryAccessibilityM",
+                    "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
                 ]
             app.launch()
             openProfile(app)

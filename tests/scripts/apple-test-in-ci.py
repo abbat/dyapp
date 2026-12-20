@@ -655,6 +655,20 @@ def prepare_ios(
     shard = os.environ.get("DYAPP_IOS_SHARD")
     if shared and shard == "launch":
         configure_simulator_languages(simulator, reports)
+    if shard in ("profile", "settings"):
+        # XCTest needs to be able to change Dynamic Type during its audit.
+        run(
+            [
+                "xcrun",
+                "simctl",
+                "ui",
+                simulator,
+                "content_size",
+                "accessibility-medium",
+            ],
+            reports / "simulator-text-size.log",
+            timeout=120,
+        )
     if shared and shard in ("chats", "conversations", "search", "settings"):
         install_simulator_app(products, reports, simulator)
     return test, simulator, destination

@@ -135,7 +135,6 @@ extension ChatsUITests {
         app.launchArguments = [
             "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
             "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
-            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM",
             "--ui-test-photo-policy-evidence", "--ui-test-notifications-blocked",
             "--ui-test-media-cache-failures",
         ]

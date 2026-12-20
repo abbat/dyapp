@@ -3628,6 +3628,11 @@ keeps an `accessibility-audit-<state>-<language>` text attachment in the result 
 each completed call. The receipt includes the actual simulator OS version and elapsed time.
 On an audit finding, an attachment also records the audit type and any available element type
 and frame. XCTest still fails the test for the finding.
+The Profile and Settings CI shards set the simulator Dynamic Type to `accessibility-medium`
+before running XCTest. The audited journeys use the simulator preference and assert the
+rendered category in their screenshot geometry. Use
+`xcrun simctl ui <device> content_size accessibility-medium` to prepare a simulator for running
+those journeys from Xcode.
 Use the retained iOS 18.5 runner for release acceptance and verify its version in the receipt.
 The audits require iOS 17 or later in fixture-enabled tests. The production app supports iOS 15.
 
@@ -3640,6 +3645,7 @@ XCTest. Search audits remain planned.
 #### Why
 
 The existing journeys supply a ready screen and language without launching the app again.
+The system preference lets the native auditor vary the category when checking whether text scales.
 The negative fixture verifies the native auditor separately from those journeys. Recording the
 runner's OS avoids assuming that an available simulator matched the release acceptance runtime.
 
