@@ -3631,7 +3631,9 @@ On an audit finding, an attachment also records the audit type and any available
 and frame. XCTest still fails the test for the finding.
 The Profile and Settings CI shards set the simulator Dynamic Type to `accessibility-medium`
 before running XCTest. The audited journeys use the simulator preference and assert the
-rendered category in their screenshot geometry. Use
+rendered category in their screenshot geometry. Profile waits for the editable Bootstrap nodes
+row before entering an address. The Photos journey records the fully visible retention note,
+which takes its ideal multiline height at the available width. Use
 `xcrun simctl ui <device> content_size accessibility-medium` to prepare a simulator for running
 those journeys from Xcode.
 Use the retained iOS 18.5 runner for release acceptance and verify its version in the receipt.

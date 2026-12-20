@@ -143,6 +143,7 @@ extension ChatsUITests {
         openMediaCacheSettings(app)
         guard assertCacheFailureRecovery(app, russian: language == "ru") else { return }
         let textSize = capturePhotoDownloadPolicy(app, language: language, locale: locale)
+        captureRetentionNote(app, language: language, locale: locale, textSize: textSize)
 
         let budget = reveal(app.textFields["media-cache-budget"], in: app, fullyVisible: true)
         guard ready(budget), let old = budget.value as? String else {
@@ -371,6 +372,17 @@ extension ChatsUITests {
                 locale: locale, textSize: option.value as? String ?? "unknown")
         }
         return size
+    }
+
+    private func captureRetentionNote(
+        _ app: XCUIApplication, language: String, locale: String, textSize: String
+    ) {
+        let note = reveal(
+            app.staticTexts["photo-retention-note"], in: app, fullyVisible: true, readOnly: true)
+        guard note.exists else { return }
+        captureCacheState(
+            "photo-retention-note-\(language)", app: app, control: note,
+            locale: locale, textSize: textSize, viewport: revealViewport(try? app.snapshot()))
     }
 
     private func selectForCapture(_ option: XCUIElement) -> Bool {

@@ -31,7 +31,11 @@ struct PhotoDownloadSection: View {
                 policyAction(.byNetwork, selected: mode, id: "photo-policy-by-network")
                 policyAction(.always, selected: mode, id: "photo-policy-always")
                 policyAction(.onTap, selected: mode, id: "photo-policy-on-tap")
-                Text("photos.retention").font(.caption)
+                Text("photos.retention")
+                    .font(.caption)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel(Text("photos.retention"))
+                    .accessibilityIdentifier("photo-retention-note")
             } else if failed {
                 Text("photos.preferenceFailed").font(.caption)
                 Button("search.retry") { Task { await load() } }.disabled(busy)

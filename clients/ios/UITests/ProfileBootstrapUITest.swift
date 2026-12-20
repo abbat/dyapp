@@ -44,22 +44,22 @@ extension ProfileUITests {
     }
 
     private func openNetwork(_ app: XCUIApplication) -> Bool {
-        let save = app.buttons["network-save"]
+        let editor = app.textViews["network-bootstrap"]
         let link = app.buttons["network-edit"]
         let entry = XCTNSPredicateExpectation(
-            predicate: NSPredicate { _, _ in save.exists || link.exists }, object: nil)
+            predicate: NSPredicate { _, _ in editor.exists || link.exists }, object: nil)
         guard XCTWaiter.wait(for: [entry], timeout: 30) == .completed else {
             failControl(link, in: app, "No bootstrap editor or network entry appeared")
             return false
         }
-        if !save.exists {
+        if !editor.exists {
             guard ready(link, stableFrame: true) else { return false }
             link.tap()
         }
-        let loaded = app.buttons.matching(identifier: "network-save")
-            .matching(NSPredicate(format: "enabled == true")).firstMatch
-        guard loaded.waitForExistence(timeout: 10) else {
-            failControl(save, in: app, "Bootstrap draft did not finish loading")
+        let loaded = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == true AND enabled == true"), object: editor)
+        guard XCTWaiter.wait(for: [loaded], timeout: 10) == .completed else {
+            failControl(editor, in: app, "Bootstrap draft did not finish loading")
             return false
         }
         return true
