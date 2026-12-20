@@ -37,6 +37,14 @@ serve() {
             printf '%s stopped\n' "$action" >&"$reply_fd"
             [[ $action != shutdown ]] || return 0
             ;;
+        loopback)
+            # Guest 10.0.2.2 terminates in this emulator container.
+            if timeout 3 bash -c 'exec 3<>/dev/tcp/127.0.0.1/33445' 2>/dev/null; then
+                printf 'loopback tcp-open\n' >&"$reply_fd"
+            else
+                printf 'loopback tcp-unreachable\n' >&"$reply_fd"
+            fi
+            ;;
         status)
             if [[ -n $node_pid ]] && kill -0 "$node_pid" 2>/dev/null; then
                 printf 'status running %s\n' "$node_pid" >&"$reply_fd"
@@ -53,7 +61,7 @@ serve() {
 command() {
     local action=${1:?expected lifecycle action} reply
     case "$action" in
-    start | stop | status | shutdown) ;;
+    start | stop | status | loopback | shutdown) ;;
     *)
         echo "Unknown node action: $action" >&2
         return 2

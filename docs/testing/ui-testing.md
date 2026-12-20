@@ -1830,7 +1830,10 @@ SQLite SHM writes do not reset or satisfy readiness. This checks service dispatc
 periodic job's timing or idle policy. The host reboot helper requires a changed kernel boot ID, boot
 completion and package-manager readiness with fresh deadlines, and probes production job 1 before any
 instrumentation launch can reschedule it. Its JSON report records the before/after boot IDs and job
-states. The build suite preserves `app-base.apk` and `app-upgrade.apk` under `build/android/lifecycle/`
+states. Before worker catch-up and on activation failure, the lifecycle artifact records the guest
+route to the emulator gateway and a separate host-loopback TCP probe. Compare both receipts with
+the instrumentation output and node listener log. The probes do not alter the catch-up verdict
+or its deadline. The build suite preserves `app-base.apk` and `app-upgrade.apk` under `build/android/lifecycle/`
 (outside Gradle's replaceable output directories). It assembles the upgrade with
 `-Pdyapp.testUpgradeVersionCode` set to the base APK's `versionCode` plus one and
 `-Pdyapp.prebuiltRust` in the same container/signing context. The runner verifies the

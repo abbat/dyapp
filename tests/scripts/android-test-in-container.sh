@@ -332,7 +332,9 @@ ui)
                 peer_phase worker verifySearchOutbox verifySearchOutbox-after-reboot &&
                 upgrade_worker; then
                 node_action start || return
-                peer_phase worker catchUpScheduled && peer_phase worker catchUpSearchOutbox
+                # shellcheck source=tests/scripts/android-worker-network.sh
+                source /app/tests/scripts/android-worker-network.sh
+                worker_catch_up "$report_dir"
             else
                 node_action start || true
                 return 1
