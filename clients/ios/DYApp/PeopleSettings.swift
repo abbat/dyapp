@@ -277,58 +277,8 @@ extension LinkedDevicesSection {
     }
 }
 
-/// The people this identity blocked, then those it passed on.
-struct PeopleSections: View {
-    @ObservedObject var feed: ChatFeed
-    var open: ((PeopleCollection) -> Void)?
-
-    var body: some View {
-        section(.blocked, open: open)
-        section(.passed, open: open)
-    }
-
-    func detail(_ collection: PeopleCollection) -> some View {
-        ScrollingForm { section(collection, linked: false) }
-    }
-
-    @ViewBuilder private func section(
-        _ collection: PeopleCollection, linked: Bool = true,
-        open: ((PeopleCollection) -> Void)? = nil
-    ) -> some View {
-        switch collection {
-        case .blocked:
-            PeopleSection(
-                feed: feed, tag: "blocked", undoTag: "unblock", title: "settings.blocked",
-                hint: "settings.blockedHint",
-                none: "settings.blockedNone", failure: "settings.blockedFailed",
-                undo: "settings.unblock",
-                canRetry: true, list: { try $0.blockedPeers() },
-                change: { try $0.unblock(peerId: $1) },
-                linked: linked, open: open.map { action in { action(collection) } }
-            )
-
-        case .passed:
-            PeopleSection(
-                feed: feed, tag: "passed", undoTag: "unpass", title: "settings.passed",
-                hint: "settings.passedHint",
-                none: "settings.passedNone", failure: "settings.passedFailed",
-                undo: "settings.unpass",
-                canRetry: false, list: { try $0.passedPeers() },
-                change: { _ = try $0.setPassed(peerId: $1, passed: false) }, linked: linked,
-                open: open.map { action in { action(collection) } }
-            )
-        }
-    }
-}
-
-enum PeopleCollection: String, Identifiable {
-    case blocked, passed
-
-    var id: String { rawValue }
-}
-
 /// One list of people with an undo on each row. A failure keeps the last rows and says so.
-private struct PeopleSection: View {
+struct PeopleSection: View {
     @ObservedObject var feed: ChatFeed
     let tag: String
     let undoTag: String
@@ -346,6 +296,9 @@ private struct PeopleSection: View {
     @State private var busy = false
     @State private var failed = false
     @State private var status: ChatStatus?
+    #if DEBUG && IOS_UI_FIXTURES
+        @State private var failNextRefresh = false
+    #endif
 
     var body: some View {
         if linked {
@@ -360,11 +313,11 @@ private struct PeopleSection: View {
                     .accessibilityIdentifier("settings-\(tag)")
                 }
             }
-            .task(id: feed.me) { await refresh(undoing: nil) }
+            .task(id: feed.owner) { await load() }
             if failed { Text(failure).font(.caption) }
         } else {
             Section {
-                Text(hint).font(.caption).task(id: feed.me) { await refresh(undoing: nil) }
+                Text(hint).font(.caption).task(id: feed.owner) { await load() }
                 if peers?.isEmpty == true {
                     Text(none).accessibilityIdentifier("\(tag)-none")
                 }
@@ -374,9 +327,16 @@ private struct PeopleSection: View {
                         LocalCollectionEntry(
                             target: $0, label: contactLabel($0, feed.names[$0]))
                     },
-                    refresh: { Task { await refresh(undoing: nil) } },
+                    refresh: { beginRefresh() },
                     row: { row($0, number: $1) }
                 )
+                #if DEBUG && IOS_UI_FIXTURES
+                    if ProcessInfo.processInfo.arguments.contains("--ui-test-contact-lists") {
+                        Button("Seed contact list fixture") { beginFixture() }
+                            .accessibilityIdentifier("\(tag)-fixture-seed")
+                            .disabled(busy)
+                    }
+                #endif
                 if failed {
                     Text(failure).font(.caption).accessibilityIdentifier("\(tag)-error")
                 }
@@ -419,11 +379,14 @@ private struct PeopleSection: View {
         VStack(alignment: .leading) {
             Text(verbatim: contactLabel(peer, feed.names[peer]))
             HStack {
-                Button(undo) { Task { await refresh(undoing: peer) } }
+                Button(undo) { beginRefresh(undoing: peer) }
                     .accessibilityIdentifier("\(undoTag)-\(number)")
                 if canRetry {
-                    Button("settings.blockedRetry") { Task { await retry(peer) } }
-                        .accessibilityIdentifier("retry-revocation-\(number)")
+                    Button("settings.blockedRetry") {
+                        guard let context = feed.context else { return }
+                        Task { await retry(peer, in: context) }
+                    }
+                    .accessibilityIdentifier("retry-revocation-\(number)")
                 }
             }
             // An iOS form row fires every default-styled button in it on any tap.
@@ -432,15 +395,62 @@ private struct PeopleSection: View {
         }
     }
 
+    private func load() async {
+        guard let context = feed.context else { return }
+        await refresh(undoing: nil, in: context)
+    }
+
+    private func beginRefresh(undoing peer: String? = nil) {
+        guard let context = feed.context, !busy else { return }
+        #if DEBUG && IOS_UI_FIXTURES
+            if peer == nil, failNextRefresh {
+                failNextRefresh = false
+                failed = true
+                return
+            }
+        #endif
+        Task { await refresh(undoing: peer, in: context) }
+    }
+
+    #if DEBUG && IOS_UI_FIXTURES
+        private func beginFixture() {
+            guard let context = feed.context, !busy else { return }
+            let blocked = tag == "blocked"
+            busy = true
+            Task {
+                let result = await feed.call(context) { session in
+                    for digit in (blocked ? ["a", "b"] : ["c", "d"]) {
+                        let peer = String(repeating: digit, count: 64)
+                        if blocked {
+                            _ = try session.block(peerId: peer)
+                        } else {
+                            _ = try session.setPassed(peerId: peer, passed: true)
+                        }
+                    }
+                    return true
+                }
+                guard feed.isCurrent(context) else { return }
+                guard case .success = result else {
+                    busy = false
+                    failed = true
+                    return
+                }
+                failNextRefresh = blocked
+                await refresh(undoing: nil, in: context)
+            }
+        }
+    #endif
+
     /// The change and the new list run together, as the rows then match what was stored.
-    private func refresh(undoing peer: String?) async {
-        guard feed.me != nil else { return }
+    private func refresh(undoing peer: String?, in context: ChatFeed.Context) async {
+        guard !Task.isCancelled, feed.isCurrent(context) else { return }
         busy = true
         let (list, change) = (list, change)
-        let result = await feed.call { session -> [String] in
+        let result = await feed.call(context) { session -> [String] in
             if let peer { try change(session, peer) }
             return try list(session)
         }
+        guard !Task.isCancelled, feed.isCurrent(context) else { return }
         busy = false
         guard case let .success(read) = result else {
             failed = true
@@ -449,13 +459,16 @@ private struct PeopleSection: View {
         peers = read
         failed = false
         if peer != nil { await feed.read() }
+        guard !Task.isCancelled, feed.isCurrent(context) else { return }
         await feed.loadNames(read)
     }
 
     /// Blocking again asks the network to revoke the tokens once more.
-    private func retry(_ peer: String) async {
+    private func retry(_ peer: String, in context: ChatFeed.Context) async {
+        guard !Task.isCancelled, feed.isCurrent(context) else { return }
         busy = true
-        let result = await feed.call { try $0.block(peerId: peer) }
+        let result = await feed.call(context) { try $0.block(peerId: peer) }
+        guard !Task.isCancelled, feed.isCurrent(context) else { return }
         busy = false
         switch result {
         case let .success(block):

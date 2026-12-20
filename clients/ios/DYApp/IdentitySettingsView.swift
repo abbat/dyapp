@@ -104,9 +104,9 @@ struct IdentitySettingsView: View {
                     PrivacyToggleSection(feed: feed, preference: .typing).id(feed.owner)
                     PresenceAudienceSection(feed: feed).id(feed.owner)
                     #if os(iOS)
-                        PeopleSections(feed: feed) { peopleCollection = $0 }
+                        PeopleSections(feed: feed) { peopleCollection = $0 }.id(feed.owner)
                     #else
-                        PeopleSections(feed: feed)
+                        PeopleSections(feed: feed).id(feed.owner)
                     #endif
 
                 case .some(.photos):

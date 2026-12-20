@@ -3280,6 +3280,13 @@ column.
 Bootstrap-node operation, account-free release packaging, operator manuals and repository
 practices have their own acceptance checks and do not require a client UI journey.
 
+The iOS `PeopleSettingsUITests` journey seeds two blocked and two passed fixture peers through
+the active identity's native session. An explicit blocked-list refresh fails once after seeding
+and leaves the visible rows intact. The journey retries the read, undoes one row from each list,
+reopens the identities and checks ownership. The fixture is compiled only in debug UI test builds.
+Contact-list operations capture the selected session before asynchronous work and discard results
+when ownership changes.
+
 ## Advisory native parity inventory
 
 This broader inventory maps user-facing scenarios to representative mobile native tests and desktop
