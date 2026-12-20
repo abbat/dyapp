@@ -248,7 +248,9 @@ extension ChatsUITests {
             XCTFail("Chat preview did not appear: \(preview)")
             return
         }
-        guard ready(reveal(row, in: app)) else { return }
-        row.tap()
+        reveal(row, in: app, fullyVisible: true, readOnly: true)
+        guard tapVisibleControl(row, in: app) else { return }
+        XCTAssertTrue(
+            app.textFields["chat-input"].waitForExistence(timeout: 10), app.debugDescription)
     }
 }

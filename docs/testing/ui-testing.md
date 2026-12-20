@@ -3224,8 +3224,9 @@ starting a check. The shared loopback setup waits for the check response and key
 Continue, waits for an enabled row with a stable frame inside the current viewport, taps its
 measured center, and waits for Continue to disappear. The linked-device revocation
 journey uses the same measured-center activation for Disconnect before awaiting its confirmation dialog.
-Photo forwarding activates the photo menu by its measured center and selects Forward from the already-open
-menu. Safety-number opening likewise activates the chat menu and its item by their measured centers in
+Photo forwarding activates the photo menu by its measured center and selects Forward from the open
+menu. The test reveals the destination chat row, taps its measured center, and waits for the chat
+composer before checking the forwarded messages. Safety-number opening likewise taps the chat menu and item in
 the application frame, including fixed header controls outside the scroll viewport.
 The Linux and Windows Desktop link-code smoke writes a fixed dummy code to the system clipboard
 and sends the OS paste shortcut to the focused device-code field. It checks that a trusted,
@@ -3580,7 +3581,7 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   localized Language control, and About with the localized release version. At accessibility
   text sizes the iOS identity inventory uses its wrapping form heading and About displays
   the fixed update interval on its own line. The Main exporter also requires the localized
-  identity-removal confirmation and its geometry. The test dismisses it with Keep identity.
+  identity-removal confirmation and its geometry. The test dismisses it with Keep ID.
   Receipts use the Dynamic Type size reported by the app. The linked-device
   journey adds EN/RU evidence of the device list before and after revocation, using the same
   Dynamic Type check. At accessibility sizes the iOS collection pager stacks its actions, and
