@@ -1,0 +1,35 @@
+#!/bin/bash
+# Called on the hosted macOS runner after XcodeGen and simulator core preparation.
+set -euo pipefail
+
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+cd "$root"
+reports="$root/build/ios-swiftlint-analyze"
+mkdir -p "$reports"
+lint="$1"
+source="$root/clients/ios/DYApp"
+fixture="$reports/AnalyzerProbe.swift"
+config="$reports/swiftlint.yml"
+printf 'analyzer_rules:\n  - unused_declaration\n  - unused_import\n' >"$config"
+printf 'import Foundation\n\nprivate func unusedAnalyzerProbe() -> Int { 42 }\n' >"$fixture"
+swiftc=$(xcrun --find swiftc)
+"$swiftc" -module-name AnalyzerProbe -parse-as-library -c "$fixture" -o "$reports/AnalyzerProbe.o"
+printf '%s -module-name AnalyzerProbe "%s"\n' "$swiftc" "$fixture" >"$reports/probe-compiler.log"
+
+probe_status=0
+"$lint" analyze --config "$config" --strict --reporter json \
+    --compiler-log-path "$reports/probe-compiler.log" "$fixture" \
+    >"$reports/probe.json" 2>"$reports/probe.log" || probe_status=$?
+test "$probe_status" -ne 0
+jq -e '[.[].rule_id] | sort == ["unused_declaration", "unused_import"]' "$reports/probe.json"
+
+derived="$reports/DerivedData"
+test ! -e "$derived"
+xcodebuild -project clients/ios/DYApp.xcodeproj -scheme DYApp -configuration Debug \
+    -destination 'generic/platform=iOS Simulator' -derivedDataPath "$derived" \
+    ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build \
+    >"$reports/compiler.log" 2>&1
+python3 -B tests/scripts/check-ios-analyzer-coverage.py "$reports/compiler.log" "$derived" "$source"
+"$lint" analyze --config "$config" --strict --reporter json \
+    --compiler-log-path "$reports/compiler.log" "$source" \
+    >"$reports/analyzer.json" 2>"$reports/analyzer.log"

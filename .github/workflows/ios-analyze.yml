@@ -1,0 +1,69 @@
+name: ios-analyze
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+    paths:
+      - 'clients/ios/DYApp/**/*.swift'
+      - 'clients/ios/project.yml'
+      - '.github/workflows/ios-analyze.yml'
+      - 'tests/scripts/*ios*analy*'
+  push:
+    branches: [main]
+    paths:
+      - 'clients/ios/DYApp/**/*.swift'
+      - 'clients/ios/project.yml'
+      - '.github/workflows/ios-analyze.yml'
+      - 'tests/scripts/*ios*analy*'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}${{ github.event_name == 'pull_request' && github.event.pull_request.draft && github.event.action != 'converted_to_draft' && '-draft' || '' }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    name: native - ios analyzer
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: '1.99.0'
+          targets: aarch64-apple-ios-sim
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: ". -> build"
+          shared-key: ios-analyze-core
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: prepare bindings and simulator core
+        run: bash tools/scripts/build-apple-core.sh ios-simulator-arm64
+      - name: prepare pinned native tools
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 3 --retry-all-errors --retry-max-time 60 https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip -o xcodegen.zip
+          curl -fL --retry 3 --retry-all-errors --retry-max-time 60 https://github.com/realm/SwiftLint/releases/download/0.65.1/portable_swiftlint.zip -o swiftlint.zip
+          echo '4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  xcodegen.zip' | shasum -a 256 -c
+          echo 'c1e429b0599cf1b516f369a2d9ec04eaf0e436f3c12b637df8851fa52ff694d0  swiftlint.zip' | shasum -a 256 -c
+          unzip -q xcodegen.zip -d xcodegen
+          unzip -q swiftlint.zip -d swiftlint
+          test "$(swiftlint/swiftlint version)" = '0.65.1'
+      - name: generate clean Xcode project
+        run: |
+          "$RUNNER_TEMP/xcodegen/xcodegen/bin/xcodegen" generate --spec clients/ios/project.yml --project clients/ios
+      - name: verify both analyzer rules and analyze the app
+        run: bash tests/scripts/ios-swiftlint-analyze.sh "$RUNNER_TEMP/swiftlint/swiftlint"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ios-analyzer
+          path: |
+            build/ios-swiftlint-analyze/*.json
+            build/ios-swiftlint-analyze/*.log
+          if-no-files-found: warn

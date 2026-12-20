@@ -14,6 +14,7 @@ from unittest.mock import patch
 
 from ci_pr_scope_tests import CiPrScope
 from core_ci_results_tests import CoreResults
+from ios_analyzer_coverage_tests import IosAnalyzerCoverage
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools/scripts"), str(ROOT / "tests/scripts")]
@@ -23,7 +24,12 @@ from apple_loopback_transition_tests import (  # noqa: E402 -- path set above
     AppleLoopbackTransitions,
 )
 
-__all__ = ["AppleLoopbackTransitions", "CiPrScope", "CoreResults"]
+__all__ = [
+    "AppleLoopbackTransitions",
+    "CiPrScope",
+    "CoreResults",
+    "IosAnalyzerCoverage",
+]
 
 
 class AppleTestInventory(unittest.TestCase):

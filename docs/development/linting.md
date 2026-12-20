@@ -356,6 +356,14 @@ mount the source read-only. Review the resulting diff.
 `.swift-format` selects four spaces and 100 columns. The formatter comes from the official
 Swift 6.4.0 Jammy image, pinned by digest in the dev Dockerfile and shared runner script.
 CI uses that same digest through `tests/scripts/swift-format.sh`, without host Swift.
+
+The `ios-analyze` workflow runs SwiftLint 0.65.1 analysis on GitHub macOS when handwritten
+iOS app Swift sources, the XcodeGen project, or the analyzer runner change. It first requires
+the intentionally unused import and declaration to fail a standalone fixture. It then builds the
+app with fresh simulator DerivedData and verifies every handwritten app Swift source has native
+compiler arguments. This check is needed because SwiftLint can silently skip files whose compiler
+arguments are missing. The run retains compiler output, rule diagnostics and its fixture results.
+The regular SwiftLint and simulator test workflows retain their existing jobs.
 If Docker Hub fails, the hosted runner tries the public Google mirror with the same digest.
 Swift-format owns brace and closure layout and collection commas; the conflicting SwiftLint
 `opening_brace`, `closure_parameter_position` and `trailing_comma` rules are disabled.
