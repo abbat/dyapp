@@ -124,27 +124,28 @@ def rustOut = layout.buildDirectory.dir('rust').get().asFile
 // The Docker unit-test run reuses the outputs of its image build: the Rust sources are read-only there.
 def prebuiltRust = providers.gradleProperty('dyapp.prebuiltRust').isPresent()
 
-// Library mode reads the interface from a host build of the library; `cargo run` of the bin
-// alone does not produce the cdylib.
-def cargoHost = tasks.register('cargoHost', Exec) {
-    onlyIf { !prebuiltRust }
-    workingDir rustRoot
-    commandLine 'cargo', 'build', '--locked', '-p', 'dyapp-ffi'
-}
-def uniffiBindgen = tasks.register('uniffiBindgen', Exec) {
-    onlyIf { !prebuiltRust }
-    dependsOn cargoHost
-    workingDir rustRoot
-    commandLine 'build/debug/uniffi-bindgen', 'generate', '--library', 'build/debug/libdyapp_ffi.so',
-        '--language', 'kotlin', '--config', 'clients/android/uniffi.toml', '--no-format', '--out-dir', "$rustOut/kotlin"
-}
-android.sourceSets.main.kotlin.srcDir("$rustOut/kotlin")
-
 // Emulator test builds pass -Pdyapp.debugAbis=x86_64 to compile the debug core once.
 def debugAbis = providers.gradleProperty('dyapp.debugAbis').map { it.split(',') as List }
     .getOrElse(['arm64-v8a', 'x86_64'])
 ['debug', 'release'].each { buildType ->
     def jniLibs = "$rustOut/$buildType/jniLibs"
+    def kotlinBindings = "$rustOut/$buildType/kotlin"
+    def cargoProfile = buildType == 'release' ? ['--release'] : []
+
+    // Library-mode bindgen reads the same conditional exports as the packaged JNI library.
+    def cargoHost = tasks.register("cargoHost${buildType.capitalize()}", Exec) {
+        onlyIf { !prebuiltRust }
+        workingDir rustRoot
+        commandLine(['cargo', 'build', '--locked', '-p', 'dyapp-ffi'] + cargoProfile)
+    }
+    def uniffiBindgen = tasks.register("uniffiBindgen${buildType.capitalize()}", Exec) {
+        onlyIf { !prebuiltRust }
+        dependsOn cargoHost
+        workingDir rustRoot
+        commandLine "build/$buildType/uniffi-bindgen", 'generate', '--library', "build/$buildType/libdyapp_ffi.so",
+            '--language', 'kotlin', '--config', 'clients/android/uniffi.toml', '--no-format', '--out-dir', kotlinBindings
+    }
+
     def abis = buildType == 'debug' ? debugAbis : ['arm64-v8a', 'x86_64']
     // Dependency AARs must not advertise architectures without the selected Rust core.
     android.buildTypes.getByName(buildType).ndk.abiFilters.addAll(abis)
@@ -156,8 +157,9 @@ def debugAbis = providers.gradleProperty('dyapp.debugAbis').map { it.split(',') 
         // AGP cannot strip libraries without an NDK of its own, so the linker strips them.
         environment 'CARGO_PROFILE_RELEASE_STRIP', 'symbols'
         commandLine(['cargo', 'ndk', '--platform', '31'] + abis.collectMany { ['-t', it] } + ['-o', jniLibs,
-            'build', '--locked', '-p', 'dyapp-ffi', '--lib'] + (buildType == 'release' ? ['--release'] : []))
+            'build', '--locked', '-p', 'dyapp-ffi', '--lib'] + cargoProfile)
     }
+    android.sourceSets[buildType].kotlin.srcDir(kotlinBindings)
     android.sourceSets[buildType].jniLibs.srcDir(jniLibs)
     tasks.matching { it.name == "pre${buildType.capitalize()}Build" }.configureEach {
         dependsOn cargoNdk, uniffiBindgen

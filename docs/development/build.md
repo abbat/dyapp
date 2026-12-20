@@ -276,7 +276,8 @@ docker run --rm --user 1000:1000 -e GRADLE_USER_HOME=/tmp/gradle \
   dyapp:android-test bash -c 'cd clients/android && ./gradlew --no-daemon \
   --write-verification-metadata sha256 :app:assembleDebug :app:assembleDebugAndroidTest \
   :app:compileDebugUnitTestKotlin :app:testDebugUnitTest :app:assembleRelease :app:bundleRelease \
-  -x cargoNdkRelease -x cargoNdkDebug -x cargoHost -x uniffiBindgen'
+  -x cargoNdkRelease -x cargoNdkDebug -x cargoHostRelease -x cargoHostDebug \
+  -x uniffiBindgenRelease -x uniffiBindgenDebug'
 ```
 
 ## Unsigned Android Release
@@ -344,7 +345,9 @@ for v0.0.1.
 
 ### Why UniFFI binding generation runs on the host
 
-Gradle generates Kotlin bindings with a host build of `uniffi-bindgen` and the FFI library.
+Gradle generates separate Kotlin bindings for Debug and Release. Each variant builds the
+host FFI library with the same Cargo profile as its Android JNI library. This keeps debug-only
+fixture methods out of the Release bindings.
 The Android JNI library uses UniFFI's default features. Cargo enables UniFFI's `cli`
 feature only for non-Android targets. Android all-target checks can still compile the binary
 entry point, which exits with an explanation if invoked there. Build-time scaffolding uses

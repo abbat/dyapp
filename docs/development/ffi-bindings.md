@@ -61,7 +61,8 @@ needs a restart.
 
 | Task | Runs | Output |
 |------|------|--------|
-| `cargoHost`, `uniffiBindgen` | the two commands above | `build/rust/kotlin`, added as a Kotlin source directory |
+| `cargoHostDebug` / `cargoHostRelease` | Build the host FFI library and generator with the matching Cargo profile | Host library and generator under `build/debug` or `build/release` |
+| `uniffiBindgenDebug` / `uniffiBindgenRelease` | Generate Kotlin from the matching host library | `build/android/app/rust/<buildType>/kotlin`, added to that variant's Kotlin sources |
 | `cargoNdkDebug` / `cargoNdkRelease` | `cargo ndk --platform 31 -t arm64-v8a -t x86_64 -o … build --locked -p dyapp-ffi --lib` (`--release` for release; debug builds drop debuginfo) | `build/rust/<buildType>/jniLibs/<abi>/libdyapp_ffi.so` |
 
 Both run before `preDebugBuild`/`preReleaseBuild`. They need Rust 1.99.0 with the
