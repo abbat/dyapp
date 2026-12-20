@@ -58,7 +58,7 @@ private fun copySafetyNumber(context: Context, number: String): Boolean {
                 if (clipboard.primaryClipDescription?.extras?.getString(SAFETY_CLIP_KEY) == token) {
                     val current = clipboard.primaryClip
                     val owned = current?.description?.extras?.getString(SAFETY_CLIP_KEY) == token
-                    if (owned && current?.getItemAt(0)?.text?.toString() == number) clipboard.clearPrimaryClip()
+                    if (owned && current.getItemAt(0)?.text?.toString() == number) clipboard.clearPrimaryClip()
                 }
             }
         }, SAFETY_CLIP_MS)
