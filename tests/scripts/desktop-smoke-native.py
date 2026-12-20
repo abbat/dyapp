@@ -23,6 +23,7 @@ import tempfile
 from threading import Thread
 import time
 
+import desktop_readme_capture
 import desktop_smoke_node
 
 smoke_node = desktop_smoke_node.smoke_node
@@ -800,7 +801,22 @@ def moderation_panels(
     )
 
 
+def readme_capture(
+    case: dc.CaseRunner, reports: Path, executable: str, source: str
+) -> None:
+    desktop_readme_capture.capture(
+        case, reports, executable, source, _file_sha256
+    )
+
+
 def client_panels(case: dc.CaseRunner, reports: Path, executable: str) -> None:
+    source = os.environ.get("DYAPP_README_CAPTURE_SOURCE")
+    if (
+        source
+        and sys.platform.startswith("linux")
+        and os.environ.get("DYAPP_SMOKE_RU") != "1"
+    ):
+        readme_capture(case, reports, executable, source)
     moderation_panels(case, reports, executable)
     received_views(case, reports, executable)
     received_views(case, reports, executable, panel="link-review")

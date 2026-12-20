@@ -201,6 +201,13 @@ complete live/edited/deleted inventory, real native scale and PNG geometry. The 
 archive collector retains this phase. Authored fixtures and validator regressions do not prove
 captured or visually reviewed acceptance.
 
+`ReadmeVisualTests` supplies the Android README fixture. Explicit instrumentation arguments
+`readmeVisual=1`, `sourceSha` and `expectedWidth` enable it. It renders a matched profile and
+a short conversation with fictional data in the production Compose layouts. It waits for the
+profile match and name or both chat messages before saving each frame. Its
+`files/readme-visual/<width>/manifest.json` binds the four light-theme, normal-font frames to
+their source commit. See [Regenerate the README illustrations](#regenerate-the-readme-illustrations).
+
 `NativeClientUpdatesTests` checks the actual JNI metadata bridge: the native installed version
 matches `BuildConfig.VERSION_NAME`, fresh state never claims current, and all four installation
 intervals survive a separate native handle. This fixture performs no HTTP and does not enable
@@ -1335,8 +1342,8 @@ ordinary builds ignore test flags. Native macOS CI enables the same desktop feat
 The Desktop smoke step `readme-capture` renders two fictional results and a fictional chat through
 the production renderer. Run it on a reopened identity in a disposable profile with
 `DYAPP_UI_SHOTS` set. Select English or Russian with the normal smoke locale flags.
-It saves `readme-search` and `readme-chat` in light appearance. The combined capture command
-and README composition are still planned.
+It saves `readme-search` and `readme-chat` in light appearance. See
+[Regenerate the README illustrations](#regenerate-the-readme-illustrations).
 
 Release packages are checked externally: `production-desktop-smoke.py` uses Linux AT-SPI,
 and the shared `production-windows-smoke` action uses Windows UI Automation. A fresh profile
@@ -3905,3 +3912,39 @@ contains those reports and `build/platform-check-output` raw logs.
   image after changing tests (`ui-test.sh prepare`), since the inventory is created at image build.
 - **Stale results after code changes:** the Linux and Android suites build from the mounted
   checkout; other images copy their sources at build time, so rerun `prepare` for them.
+
+## Regenerate the README illustrations
+
+Run the capture command after the native fixtures and workflows are on `main`. It
+needs an authenticated GitHub CLI with permission to dispatch Actions workflows,
+plus Python and Pillow with WebP support.
+
+```bash
+python3 -B tools/scripts/capture-readme.py --repo abbat/dyapp --output build/readme-capture
+```
+
+The command waits for Linux Desktop capture and the Android APK build, then reuses
+that APK in the Android visual workflow. It checks job status at ten-minute
+intervals. Other jobs in the producer run can finish independently. The source
+SHA from the producer must match both capture inventories. The four locale and
+screen pairs and their digest manifest go in `illustrations/` under the new
+output directory. Review the rendered files before updating the README.
+
+The README compositor takes the Desktop receipt directory and both validated Android frame
+directories for one source SHA. It verifies the complete inputs and emits four WebP illustrations
+and a manifest with input and output digests. With Python 3 and Pillow with WebP support, run:
+
+```bash
+python3 -B tools/scripts/compose-readme-captures.py --source "$SOURCE_SHA" \
+  --desktop "$DESKTOP_FRAMES" --android-360 "$ANDROID_360_FRAMES" \
+  --android-412 "$ANDROID_412_FRAMES" --output build/readme-showcase
+```
+
+Use a new output directory. Review each illustration before adding it to a README.
+
+The Linux producer uses a fresh file-backed test ID per language and records the
+source SHA, executable digest and eight frame digests in `readme-shots-*/receipt.json`.
+The regular Android instrumentation excludes `ReadmeVisualTests`. The Android visual job
+selects it explicitly from the exact producer's APKs.
+It verifies four light-theme, normal-font frames per width and publishes them with
+their manifest under `readme-frames/` in each visual artifact.
