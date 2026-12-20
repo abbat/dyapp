@@ -181,6 +181,13 @@ class AndroidSignedInstall(unittest.TestCase):
             '    "shell am start -W -n com.dyapp/com.dyapp.MainActivity")\n'
             '        printf "%s\\n" "Status: ok" '
             '"Activity: com.dyapp/.MainActivity" ;;\n'
+            '    "shell uiautomator dump "*)\n'
+            "        package=com.android.systemui\n"
+            '        marker="$ADB_CALLS.seen"\n'
+            '        if [[ -e "$marker" ]]; then package=com.dyapp; fi\n'
+            '        touch "$marker"\n'
+            """        printf '<node text="%s" package="%s" />\\n' """
+            '"Protect the app" "$package" ;;\n'
             "    *) exit 2 ;;\n"
             "esac\n",
         )
@@ -239,6 +246,14 @@ class AndroidSignedInstall(unittest.TestCase):
     ) -> None:
         result = self.verify_install()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(
+            "Android release reached first-run lock setup", result.stdout
+        )
+        hierarchy = "/data/local/tmp/dyapp-release-startup.xml"
+        dump = (
+            f"-s fixture-device shell uiautomator dump {hierarchy} >/dev/null"
+            f" && cat {hierarchy}"
+        )
         self.assertEqual(
             self.calls.read_text().splitlines(),
             [
@@ -251,6 +266,8 @@ class AndroidSignedInstall(unittest.TestCase):
                         "com.dyapp/com.dyapp.MainActivity",
                     )
                 ),
+                dump,
+                dump,
             ],
         )
 

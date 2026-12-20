@@ -35,3 +35,17 @@ launch=$(timeout 60 "${adb_device[@]}" shell am start -W -n "$app/$app.MainActiv
 printf '%s\n' "$launch"
 grep -Fxq 'Status: ok' <<<"$launch"
 grep -Fxq -e "Activity: $app/.MainActivity" -e "Activity: $app/$app.MainActivity" <<<"$launch"
+
+# The first-run lock setup is rendered only after AppLockStore.mode succeeds through UniFFI.
+hierarchy_path=/data/local/tmp/dyapp-release-startup.xml
+deadline=$((SECONDS + 60))
+while ((SECONDS < deadline)); do
+    if hierarchy=$(timeout "$((deadline - SECONDS + 1))" "${adb_device[@]}" shell \
+        "uiautomator dump $hierarchy_path >/dev/null && cat $hierarchy_path") &&
+        grep -Eq '<node [^>]*text="(Protect the app|Защитите приложение)"[^>]*package="com[.]dyapp"' <<<"$hierarchy"; then
+        echo 'Android release reached first-run lock setup'
+        exit 0
+    fi
+done
+echo 'Android release did not reach first-run lock setup after reading the core lock mode' >&2
+exit 1

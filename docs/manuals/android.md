@@ -164,8 +164,8 @@ The tagged release workflow builds an unsigned APK without secrets, then signs i
 
 Before publication, the release job checks the adaptive launcher icon in the signed APK,
 installs the APK on a clean Android emulator, checks the installed version, and waits for
-the main activity to launch. The install job uses the signed artifact and has no access to
-the signing key.
+the first-run app-lock screen to appear after the Rust core responds. The install job uses the
+signed artifact and has no access to the signing key.
 
 In the employer filter, add and remove companies individually. To add several names,
 paste one per line and choose **Add**. Semicolons remain part of a name. For an old
