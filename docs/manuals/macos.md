@@ -41,6 +41,10 @@ fields with the same actions, and **Back to results** returns to the same sample
 the matches found stay and each node problem is listed. You can try the search again even if an
 incomplete sample returned no verified matches.
 
+**Search → Saved profiles** shows the local list in pages of up to 32. Search by full Peer ID
+or private local name. Refresh keeps the previous page on a read error. The verified profile
+is fetched only when you open its row.
+
 Open **Settings → Network** to enter the addresses of your bootstrap nodes and an optional network
 name. **Check and connect** tests each address and activates the settings once a compatible node
 answers. A failed or cancelled check keeps your previous connection settings. See
