@@ -47,7 +47,6 @@
   --scrim-overlay: #0007;
   --safety-preview-background: #111;
   --focus-color: #1f5fbf;
-  --focus: 0 0 0 3px var(--focus-color);
   color-scheme: light;
 }
 
@@ -179,16 +178,21 @@ button {
 :where(button, input, select, textarea, summary, a[href], [tabindex]) {
   scroll-margin-block: var(--space-2);
 }
-/* WebKit drops box-shadow on native selects, radios and checkboxes, so they get an outline. */
-:focus-visible,
-.focus {
+/* An outline works on native controls in WebKit and in forced colors. */
+:focus-visible {
   outline: 3px solid var(--focus-color);
-  outline-offset: -3px;
-  box-shadow: var(--focus);
+  outline-offset: 2px;
 }
-:is(select, input[type="radio"], input[type="checkbox"]):focus {
-  outline: 3px solid var(--focus-color);
-  outline-offset: 0;
+input[type="radio"] {
+  border-radius: 50%;
+}
+input[type="radio"]:focus:not(:focus-visible) {
+  outline: none;
+}
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
 }
 .actions {
   display: flex;

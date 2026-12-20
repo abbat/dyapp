@@ -7,8 +7,22 @@ const element = (name) => {
   if (!found) throw new Error(`Keyboard control disappeared: ${name}`);
   return found;
 };
+const focusPaint = (style) => {
+  const outline = style.outlineStyle !== 'none' && Number.parseFloat(style.outlineWidth) > 0;
+  const shadow = style.boxShadow !== 'none';
+  return Number(outline) + Number(shadow);
+};
 export const afterKey = async () => {
   await frames();
+  const target = document.activeElement;
+  if (
+    target instanceof HTMLInputElement &&
+    target.type === 'radio' &&
+    target.matches(':focus-visible')
+  ) {
+    if (getComputedStyle(target).borderRadius !== '50%')
+      throw new Error('Keyboard focus on a radio must follow its circular boundary');
+  }
   return active();
 };
 export const active = () =>
@@ -139,6 +153,7 @@ export const focused = async (name) => {
   return {
     ...bounds(node),
     padding: paintPadding(getComputedStyle(node)),
+    indicators: focusPaint(getComputedStyle(node)),
     exposed: exposed(node),
     active: active(),
   };
@@ -248,6 +263,9 @@ const mountFixture = async (mode) => {
     fixture.append(button);
   }
   if (mode === 'focus') fixture.firstElementChild.style.cssText = 'outline:none;box-shadow:none';
+  if (mode === 'double-focus')
+    fixture.firstElementChild.style.cssText =
+      'outline:3px solid var(--focus-color);box-shadow:0 0 0 3px var(--focus-color)';
   fixture.addEventListener('keydown', (event) => {
     if ((mode === 'trap' && event.key === 'Tab') || (mode === 'escape' && event.key === 'Escape')) {
       event.preventDefault();
@@ -404,6 +422,29 @@ export const checkForwardFailure = async () => {
     if (feedback && next) next.before(feedback);
     endFixture();
   }
+};
+
+const pointerRadio = (group) =>
+  element(group.names.find((_, index) => index !== group.checked) ?? group.names[0]);
+export const radioPointerTarget = async (group) => {
+  const node = pointerRadio(group);
+  document.activeElement?.blur();
+  restoreRadios(group);
+  node.scrollIntoView({ block: 'center', inline: 'nearest' });
+  await frames();
+  const rect = node.getBoundingClientRect();
+  const x = (rect.left + rect.right) / 2;
+  const y = (rect.top + rect.bottom) / 2;
+  if (document.elementFromPoint(x, y) !== node) throw new Error('Radio pointer target is obscured');
+  return { x, y };
+};
+export const radioPointerResult = async (group) => {
+  await frames();
+  const node = pointerRadio(group);
+  if (!node.checked || node.matches(':focus-visible') || focusPaint(getComputedStyle(node)) !== 0)
+    throw new Error('Pointer-selected radio must show only its checked state');
+  restoreRadios(group);
+  return null;
 };
 
 export const restoreRadios = (group) => {
