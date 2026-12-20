@@ -3204,6 +3204,18 @@ journey uses the same measured-center activation for Disconnect before awaiting 
 Photo forwarding activates the photo menu by its measured center and selects Forward from the already-open
 menu. Safety-number opening likewise activates the chat menu and its item by their measured centers in
 the application frame, including fixed header controls outside the scroll viewport.
+The Linux and Windows Desktop link-code smoke writes a fixed dummy code to the system clipboard
+and sends the OS paste shortcut to the focused device-code field. It checks that a trusted,
+cancelled paste leaves the field empty, then requires trusted input and the exact code from an
+ordinary paste. On a GitHub-hosted Windows runner it also enables system High Contrast
+through `SystemParametersInfoW`, waits for the webview to report active Forced Colors,
+and reacquires document focus before sending a native Tab. The audit records trusted Tab delivery
+and the focused control separately, then checks the link dialog's textarea border and cancel
+button focus outline with the current palette, then restores the previous contrast state.
+Focus, clipboard writes, trusted paste/input, contrast changes and dialog closure each have their
+own completion deadline and a native transition receipt. The separate link command guard runs
+after the native dialog closes.
+
 Profile setup, draft saving and place preview use the same measured tap, then wait for the connection screen
 to close or for the saved preview rows to appear. The publication restart test waits for the draft save
 to complete before granting consent. After relaunch, the profile opener waits for either the restored editor

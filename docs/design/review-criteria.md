@@ -39,7 +39,9 @@ accessibility context.
 
 The desktop prototype audit checks whether visible editable secret fields cancel
 paste events. It reports running animations if the browser reports reduced motion.
-Use a real clipboard and a Windows system palette for the remaining native checks.
+The native Desktop link-code smoke uses the system clipboard on Linux and Windows.
+Its Windows hosted run checks a visible border and keyboard focus with active
+Windows Forced Colors. See [native UI checks](../testing/ui-testing.md).
 
 ## Error and empty-state copy
 

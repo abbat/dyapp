@@ -103,6 +103,7 @@
     await guardChecks.checkStaleWithdrawal();
     await guardChecks.checkDeviceRevoked();
     await guardChecks.checkDevices();
+    await smoke.checkNativeDeviceCode();
     await guardChecks.checkLinkCode();
     await guardChecks.checkLinkScreen();
     await guardChecks.checkLinkedNotice();

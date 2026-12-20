@@ -163,26 +163,96 @@ pub(crate) fn ui_test_focus(window: tauri::Window) -> Result<(), String> {
     window.set_focus().map_err(|error| error.to_string())
 }
 
-/// Sends one X11 keyboard event through the same input path as a physical keyboard.
-#[cfg(target_os = "linux")]
+/// Send an allowlisted keystroke through the native input path.
+#[cfg(any(target_os = "linux", target_os = "windows"))]
 #[tauri::command]
 pub(crate) async fn ui_test_key(key: String) -> Result<(), String> {
     ensure_test()?;
-    if !matches!(key.as_str(), "Tab" | "Return") {
-        return Err("unsupported smoke key".into());
+    let status = tauri::async_runtime::spawn_blocking(move || native_key(&key))
+        .await
+        .map_err(|error| error.to_string())??;
+    if !status.success() {
+        return Err(format!("native smoke key failed: {status}"));
     }
-    let status = tauri::async_runtime::spawn_blocking(move || {
-        std::process::Command::new("xdotool")
-            .args(["key", "--clearmodifiers", &key])
-            .status()
+    Ok(())
+}
+
+#[cfg(target_os = "linux")]
+fn native_key(key: &str) -> Result<std::process::ExitStatus, String> {
+    let code = match key {
+        "Tab" | "Return" => key,
+        "Paste" => "ctrl+v",
+        _ => return Err("unsupported smoke key".into()),
+    };
+    std::process::Command::new("xdotool")
+        .args(["key", "--clearmodifiers", code])
+        .status()
+        .map_err(|error| error.to_string())
+}
+
+#[cfg(target_os = "windows")]
+fn native_key(key: &str) -> Result<std::process::ExitStatus, String> {
+    use std::os::windows::process::CommandExt;
+
+    let keys = match key {
+        "Tab" => "{TAB}",
+        "Paste" => "^v",
+        _ => return Err("unsupported smoke key".into()),
+    };
+    let command = format!(
+        "Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.SendKeys]::SendWait('{keys}')"
+    );
+    std::process::Command::new("powershell.exe")
+        .creation_flags(0x0800_0000) // CREATE_NO_WINDOW: retain focus in the webview.
+        .args(["-NoProfile", "-NonInteractive", "-Command", &command])
+        .status()
+        .map_err(|error| error.to_string())
+}
+
+#[cfg(any(target_os = "linux", target_os = "windows"))]
+#[tauri::command]
+pub(crate) async fn ui_test_paste_fixture(app: tauri::AppHandle) -> Result<(), String> {
+    use tauri_plugin_clipboard_manager::ClipboardExt;
+
+    ensure_test()?;
+    tauri::async_runtime::spawn_blocking(move || {
+        app.clipboard()
+            .write_secret("dyapp-link:1:code".to_owned())
+            .map_err(|error| error.to_string())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[cfg(target_os = "windows")]
+#[tauri::command]
+pub(crate) async fn ui_test_forced_colors(enable: bool) -> Result<Option<bool>, String> {
+    use std::os::windows::process::CommandExt;
+
+    ensure_test()?;
+    if std::env::var("RUNNER_ENVIRONMENT").as_deref() != Ok("github-hosted") {
+        return Ok(None);
+    }
+    let script = include_str!("forced-colors.ps1");
+    let mode = if enable { "enable" } else { "restore" };
+    let command = format!("& {{\n{script}\n}} -Mode {mode}");
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        std::process::Command::new("powershell.exe")
+            .creation_flags(0x0800_0000)
+            .args(["-NoProfile", "-NonInteractive", "-Command", &command])
+            .output()
     })
     .await
     .map_err(|error| error.to_string())?
     .map_err(|error| error.to_string())?;
-    if !status.success() {
-        return Err(format!("xdotool key failed: {status}"));
+    if !result.status.success() {
+        return Err(String::from_utf8_lossy(&result.stderr).into_owned());
     }
-    Ok(())
+    match String::from_utf8_lossy(&result.stdout).trim() {
+        "True" => Ok(Some(true)),
+        "False" => Ok(Some(false)),
+        _ => Err("Invalid Windows contrast state".into()),
+    }
 }
 
 #[cfg(target_os = "linux")]
@@ -323,6 +393,19 @@ pub(crate) async fn ui_test_transition(operation: String, phase: String) -> Resu
             | "sticker-peer-fetch"
             | "flood-accept"
             | "flood-receive"
+            | "device-code-document-focus"
+            | "device-code-clipboard-seed"
+            | "device-code-blocked-paste"
+            | "device-code-after-blocked-paste"
+            | "device-code-paste"
+            | "device-code-trusted-input"
+            | "device-code-force-colors-enable"
+            | "device-code-forced-colors-active"
+            | "device-code-contrast-document-focus"
+            | "device-code-contrast-tab"
+            | "device-code-forced-colors-focus"
+            | "device-code-force-colors-restore"
+            | "device-code-dialog-close"
     ) || !matches!(phase.as_str(), "start" | "done" | "error")
     {
         return Err("unsupported smoke transition".into());

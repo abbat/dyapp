@@ -910,8 +910,12 @@ const GENERATED_COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = ta
     notify::ui_test_click_notice,
     #[cfg(feature = "ui-smoke")]
     ui_smoke::window::ui_test_focus,
-    #[cfg(all(feature = "ui-smoke", target_os = "linux"))]
+    #[cfg(all(feature = "ui-smoke", any(target_os = "linux", target_os = "windows")))]
     ui_smoke::window::ui_test_key,
+    #[cfg(all(feature = "ui-smoke", any(target_os = "linux", target_os = "windows")))]
+    ui_smoke::window::ui_test_paste_fixture,
+    #[cfg(all(feature = "ui-smoke", target_os = "windows"))]
+    ui_smoke::window::ui_test_forced_colors,
     #[cfg(feature = "ui-smoke")]
     ui_test_result,
     #[cfg(feature = "ui-smoke")]

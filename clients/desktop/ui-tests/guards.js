@@ -540,7 +540,163 @@ const expectPrivacy = async (expected) => {
 };
 const checkPrivacy = smoke.uiSmokeSettingsGuards.privacy;
 const checkDevices = smoke.uiSmokeSettingsGuards.devices;
-// A pasted code with stubbed commands: nothing is sent before the confirmation.
+const deviceTransition = (name, action) =>
+  smoke.withTransition(name, () => smoke.waitForSignal(name, action()));
+
+const nativeDevicePaste = async (field, blocked) => {
+  field.value = '';
+  field.focus();
+  const listeners = new AbortController();
+  const options = { signal: listeners.signal };
+  try {
+    const paste = new Promise((resolve) => {
+      field.addEventListener(
+        'paste',
+        (event) => {
+          if (!event.isTrusted) return;
+          if (blocked) event.preventDefault();
+          resolve(event);
+        },
+        options,
+      );
+    });
+    let inserted = false;
+    const input = new Promise((resolve) => {
+      field.addEventListener(
+        'input',
+        (event) => {
+          if (!event.isTrusted) return;
+          inserted = true;
+          resolve();
+        },
+        options,
+      );
+    });
+    const [event] = await deviceTransition(
+      blocked ? 'device-code-blocked-paste' : 'device-code-paste',
+      () => Promise.all([paste, invokeTest('ui_test_key', { key: 'Paste' })]),
+    );
+    if (blocked) {
+      // The next native keyboard event follows the paste default action.
+      const tab = new Promise((resolve) => {
+        document.addEventListener(
+          'keydown',
+          (event) => {
+            if (event.isTrusted && event.key === 'Tab') resolve();
+          },
+          { ...options, capture: true },
+        );
+      });
+      await deviceTransition('device-code-after-blocked-paste', () =>
+        Promise.all([tab, invokeTest('ui_test_key', { key: 'Tab' })]),
+      );
+      if (!event.defaultPrevented || inserted || field.value !== '')
+        throw new Error('Blocked system paste changed the device code');
+    } else {
+      await deviceTransition('device-code-trusted-input', () => input);
+      if (event.defaultPrevented || field.value !== 'dyapp-link:1:code')
+        throw new Error('System paste did not insert the exact device code');
+    }
+  } finally {
+    listeners.abort();
+  }
+};
+
+const checkContrastTab = async (button, options) => {
+  const focused = new Promise((resolve) => {
+    document.addEventListener('focusin', resolve, { ...options, once: true });
+  });
+  const tab = new Promise((resolve) => {
+    document.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.isTrusted && event.key === 'Tab') resolve();
+      },
+      { ...options, capture: true },
+    );
+  });
+  await deviceTransition('device-code-contrast-tab', () =>
+    Promise.all([tab, invokeTest('ui_test_key', { key: 'Tab' })]),
+  );
+  const focusEvent = await deviceTransition('device-code-forced-colors-focus', () => focused);
+  if (focusEvent.target !== button) {
+    throw new Error(`native Tab focused ${document.activeElement?.id || 'unnamed control'}`);
+  }
+};
+
+const checkDeviceForcedColors = async (field) => {
+  if (!navigator.platform.startsWith('Win')) return;
+  const previous = await deviceTransition('device-code-force-colors-enable', () =>
+    invokeTest('ui_test_forced_colors', { enable: true }),
+  );
+  if (previous === null) return;
+  const query = matchMedia('(forced-colors: active)');
+  const listeners = new AbortController();
+  const options = { signal: listeners.signal };
+  try {
+    await deviceTransition(
+      'device-code-forced-colors-active',
+      () =>
+        new Promise((resolve) => {
+          const ready = () => {
+            if (query.matches) resolve();
+          };
+          query.addEventListener('change', ready, options);
+          ready();
+        }),
+    );
+    await deviceTransition('device-code-contrast-document-focus', documentFocused);
+    const button = document.getElementById('device-code-cancel');
+    field.focus();
+    if (document.activeElement !== field) throw new Error('device code field did not regain focus');
+    await checkContrastTab(button, options);
+    const focus = getComputedStyle(button);
+    const boundary = getComputedStyle(field);
+    if (
+      !query.matches ||
+      document.activeElement !== button ||
+      !button.matches(':focus-visible') ||
+      focus.outlineStyle === 'none' ||
+      parseFloat(focus.outlineWidth) === 0 ||
+      focus.outlineColor === focus.backgroundColor ||
+      boundary.borderTopStyle === 'none' ||
+      parseFloat(boundary.borderTopWidth) === 0 ||
+      boundary.borderTopColor === boundary.backgroundColor
+    ) {
+      throw new Error('Forced Colors must show textarea boundaries and keyboard focus');
+    }
+  } finally {
+    listeners.abort();
+    await deviceTransition('device-code-force-colors-restore', () =>
+      invokeTest('ui_test_forced_colors', { enable: previous }),
+    );
+  }
+};
+
+smoke.checkNativeDeviceCode = async () => {
+  if (!/^(Linux|Win)/.test(navigator.platform)) return;
+  const dialog = document.getElementById('device-code-dialog');
+  const field = appBindings.codeField;
+  document.getElementById('device-link').click();
+  if (!dialog.open) throw new Error('native device code dialog did not open');
+  try {
+    await deviceTransition('device-code-document-focus', documentFocused);
+    await deviceTransition('device-code-clipboard-seed', () => invokeTest('ui_test_paste_fixture'));
+    await nativeDevicePaste(field, true);
+    await nativeDevicePaste(field, false);
+    await checkDeviceForcedColors(field);
+  } finally {
+    if (dialog.open) {
+      await deviceTransition('device-code-dialog-close', () => {
+        const completed = closed(dialog);
+        dialog.close();
+        return completed;
+      });
+    }
+  }
+};
+
+// Stub only the link commands: nothing is sent before the confirmation.
 const checkLinkCode = async () => {
   const code = document.getElementById('device-code-dialog');
   const confirm = document.getElementById('device-confirm-dialog');
