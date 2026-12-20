@@ -64,9 +64,10 @@ opening or identity. A committed result blocks repeats even before a history ref
 
 The Android profile-draft adapter carries optional canonical interests through JNI: an absent
 edit preserves stored tags, an explicit empty list clears them, and loaded drafts expose the
-stored list. The native editor provides one interest per line, with authoritative limits and
-canonicalization from the core. Blank edited input explicitly clears the list; untouched tags
-remain unmentioned on unrelated saves. A late save retains newer input and updates the accepted
+stored list. The native editors allow adding and removing individual items. The shared core
+validates and canonicalizes a pasted multiline list as one addition. Removing every item clears
+the list after save. Untouched tags remain unmentioned on unrelated saves. A late save retains
+newer input and updates the accepted
 baseline so a subsequent explicit undo is persisted. Fetched profiles and the saved publication
 preview display all canonical tags in their original order, separated by semicolons like Linux;
 an interest-only profile does not show the empty-profile fallback. Rendered/native editor

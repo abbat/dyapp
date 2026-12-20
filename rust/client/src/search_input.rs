@@ -63,5 +63,31 @@ pub fn employer_filter(mode: EmployerMode, input: &str) -> Employer {
     }
 }
 
+/// Parse entries from an explicit paste, with semicolon splitting only in legacy mode.
+#[must_use]
+pub fn pasted_employer_names(text: &str, legacy: bool) -> Vec<String> {
+    text.split(|character| matches!(character, '\r' | '\n') || (legacy && character == ';'))
+        .map(trim)
+        .filter(|name| !name.is_empty())
+        .map(str::to_owned)
+        .collect()
+}
+
+/// Build the local exclusion from individual items, preserving punctuation and order.
+#[must_use]
+pub fn excluded_employers(names: &[String]) -> Employer {
+    let names: Vec<_> = names
+        .iter()
+        .map(|name| trim(name))
+        .filter(|name| !name.is_empty())
+        .map(str::to_owned)
+        .collect();
+    if names.is_empty() {
+        Employer::Any
+    } else {
+        Employer::Exclude(names)
+    }
+}
+
 #[cfg(test)]
 mod tests;

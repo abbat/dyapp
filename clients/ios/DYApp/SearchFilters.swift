@@ -41,6 +41,7 @@ struct SearchFilterInputs {
     var moreOpen = false
     var employerKind = SearchEmployerKind.any
     var company = ""
+    var excludedCompanies: [String] = []
     var mutual = false
 
     var ageOffered: Bool { offered.contains(SearchField.birthAge) }
@@ -68,7 +69,8 @@ struct SearchFilterInputs {
     }
 
     func employer() -> SearchEmployer {
-        searchEmployerFilter(mode: employerKind.coreMode, text: company)
+        if employerKind == .exclude { return searchExcludedEmployers(names: excludedCompanies) }
+        return searchEmployerFilter(mode: employerKind.coreMode, text: company)
     }
 
 }

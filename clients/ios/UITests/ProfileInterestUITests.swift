@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 extension ProfileUITests {
@@ -10,13 +11,22 @@ extension ProfileUITests {
         openProfile(app)
         let suffix = String(UUID().uuidString.prefix(6))
         let canonical = "\u{E9}cole \(suffix.lowercased())"
-        replaceInterest("  E\u{301}COLE \(suffix)  ", in: app)
+        addProfileInterest("  E\u{301}COLE \(suffix)  ", in: app)
+        pasteInterests(" Jazz, Blues \nBooks; Art", in: app)
+        assertInterest("jazz, blues", index: 1, in: app)
+        assertInterest("books; art", index: 2, in: app)
+        let overLimit = String(repeating: "x", count: 65)
+        pasteInterests("valid\n\(overLimit)", in: app)
+        XCTAssertTrue(app.staticTexts["profile-interest-error"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.staticTexts["profile-interest-item-3"].exists)
         XCTAssertTrue(saveDraftBeforePublication(app))
 
         app.terminate()
         app.launch()
         openProfile(app)
-        XCTAssertEqual(interestValue(app), canonical)
+        assertInterest(canonical, index: 0, in: app)
+        assertInterest("jazz, blues", index: 1, in: app)
+        assertInterest("books; art", index: 2, in: app)
 
         let name = revealEditable(app.textFields["profile-name"], in: app)
         name.tap()
@@ -26,44 +36,45 @@ extension ProfileUITests {
         app.terminate()
         app.launch()
         openProfile(app)
-        XCTAssertEqual(interestValue(app), canonical)
+        assertInterest(canonical, index: 0, in: app)
 
-        replaceInterest("", in: app)
+        for _ in 0..<3 {
+            reveal(app.buttons["profile-interest-remove-0"], in: app).tap()
+        }
         XCTAssertTrue(saveDraftBeforePublication(app))
         app.terminate()
         app.launch()
         openProfile(app)
-        XCTAssertEqual(interestValue(app), "")
+        _ = revealEditable(app.textFields["profile-interests"], in: app)
+        XCTAssertFalse(app.staticTexts["profile-interest-item-0"].exists)
         XCTAssertEqual(
             revealEditable(app.textFields["profile-name"], in: app).value as? String,
             "Unrelated edit")
         app.terminate()
     }
 
-    private func replaceInterest(_ text: String, in app: XCUIApplication) {
-        let field = revealEditable(app.textViews["profile-interests"], in: app)
-        if text.isEmpty {
-            guard let value = field.value as? String, !value.isEmpty else {
-                return XCTFail("Expected the saved interest before clearing it")
-            }
-            // This fixture contains one short line. Tapping the empty space below it
-            // puts the insertion point at the end of the document.
-            let frame = field.frame
-            let origin = app.frame.origin
-            app.coordinate(withNormalizedOffset: .zero).withOffset(
-                CGVector(dx: frame.midX - origin.x, dy: (frame.midY + frame.maxY) / 2 - origin.y)
-            ).tap()
-            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
-            let deletion = String(repeating: XCUIKeyboardKey.delete.rawValue, count: value.count)
-            typeSlowly(deletion, into: field)
-            XCTAssertEqual(field.value as? String ?? "", "")
-        } else {
-            field.tap()
-            typeSlowly(text, into: field)
-        }
+    private func pasteInterests(_ text: String, in app: XCUIApplication) {
+        UIPasteboard.general.string = text
+        let field = revealEditable(app.textFields["profile-interests"], in: app)
+        field.press(forDuration: 1)
+        let paste = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label == %@", "Paste")
+        ).firstMatch
+        guard ready(paste, timeout: 10) else { return }
+        paste.tap()
     }
 
-    private func interestValue(_ app: XCUIApplication) -> String {
-        revealEditable(app.textViews["profile-interests"], in: app).value as? String ?? ""
+    private func assertInterest(_ expected: String, index: Int, in app: XCUIApplication) {
+        let row = app.staticTexts["profile-interest-item-\(index)"]
+        XCTAssertEqual(reveal(row, in: app).label, expected)
     }
+}
+
+@MainActor
+func addProfileInterest(_ text: String, in app: XCUIApplication) {
+    let field = revealEditable(app.textFields["profile-interests"], in: app)
+    field.tap()
+    typeSlowly(text, into: field)
+    field.typeText(XCUIKeyboardKey.return.rawValue)
+    XCTAssertTrue(app.staticTexts["profile-interest-item-0"].waitForExistence(timeout: 10))
 }

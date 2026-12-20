@@ -67,6 +67,30 @@ fn unicode_boundaries_match_linux_instead_of_platform_trim_variants() {
     );
 }
 
+#[test]
+fn exclusion_list_preserves_punctuation_and_only_explicit_legacy_import_splits_semicolons() {
+    let literal = " Acme; Inc, GmbH\r\nGlobex\n";
+    let items = pasted_employer_names(literal, false);
+    assert_eq!(items, ["Acme; Inc, GmbH", "Globex"]);
+    assert_eq!(excluded_employers(&items), Employer::Exclude(items.clone()));
+    assert_eq!(
+        pasted_employer_names(literal, true),
+        ["Acme", "Inc, GmbH", "Globex"]
+    );
+    assert_eq!(excluded_employers(&[]), Employer::Any);
+
+    let mut values = profiles();
+    values[0].profile.company = items[0].clone();
+    excluded_employers(&items[..1]).retain(&mut values);
+    assert_eq!(
+        values
+            .into_iter()
+            .map(|profile| profile.peer_id)
+            .collect::<Vec<_>>(),
+        ["second", "unknown"]
+    );
+}
+
 fn profiles() -> Vec<VerifiedProfile> {
     [
         ("first", "acme corp"),

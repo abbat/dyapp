@@ -454,9 +454,12 @@
     <string name="profile_hidden_notice">"Your profile is hidden. Turn the switch off to publish the saved draft again."</string>
     <string name="profile_hide">"Hide from search"</string>
     <string name="profile_hide_hint">"Take a break without losing your draft. Anyone with your Peer ID can still open your profile, and copies already fetched remain."</string>
+    <string name="profile_interest_add">"Add interest"</string>
+    <string name="profile_interest_delete">"Remove"</string>
+    <string name="profile_interest_remove">"Remove interest: %1$s"</string>
     <string name="profile_interests">"Interests"</string>
-    <string name="profile_interests_hint">"One interest per line. Up to %1$s interests, %2$s characters each."</string>
-    <string name="profile_interests_invalid">"Check your interests: use one per line and stay within the displayed limits."</string>
+    <string name="profile_interests_hint">"Add up to %1$s public interests of up to %2$s characters each. Paste a list with one interest per line."</string>
+    <string name="profile_interests_invalid">"Use the displayed limits and avoid hidden symbols."</string>
     <string name="profile_more">"More about you (optional)"</string>
     <string name="profile_name">"Public name (optional)"</string>
     <string name="profile_name_hint">"Anyone who finds your profile sees this name. It is never proof of who you are."</string>
@@ -639,7 +642,10 @@
     <string name="search_age_min">"Age from"</string>
     <string name="search_any">"Any"</string>
     <string name="search_cancel">"Cancel"</string>
-    <string name="search_company">"Company names (separate several with ;)"</string>
+    <string name="search_company">"Company name"</string>
+    <string name="search_company_add">"Add"</string>
+    <string name="search_company_import">"Import semicolon list"</string>
+    <string name="search_company_remove">"Remove %1$s"</string>
     <string name="search_employer">"Employer"</string>
     <string name="search_employer_any">"Any employer"</string>
     <string name="search_employer_exclude">"Hide companies typed below"</string>

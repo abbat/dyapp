@@ -40,7 +40,8 @@ class SearchIntentTests {
         filters.heightMin = "170"
         filters.heightMax = "200"
         filters.employer.kind = EmployerKind.EXCLUDE
-        filters.employer.company = "Later Co"
+        filters.employer.entry = "Later Co"
+        filters.employer.submit(legacy = false)
         filters.mutual = false
         assertEquals(expected, admitted.choices)
         assertEquals(SearchEmployer.Same("Original Co"), admitted.employer)

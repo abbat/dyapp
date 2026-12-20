@@ -140,8 +140,8 @@ mod profile_publish;
 pub use profile_publish::{profile_publish_block, ProfileSolve, ProfileWorkStep};
 mod editor_input;
 pub use editor_input::{
-    parse_profile_height, parse_profile_interests, parse_profile_seeking, profile_interest_limits,
-    ParsedProfileSeeking, ProfileInterestLimits,
+    append_profile_interests, parse_profile_height, parse_profile_interests, parse_profile_seeking,
+    profile_interest_limits, ParsedProfileSeeking, ProfileInterestLimits,
 };
 mod birth_input;
 pub use birth_input::{parse_profile_birth_parts, valid_profile_birth_parts};
@@ -150,7 +150,10 @@ pub use search_input::{
     search_filter_conditions, search_range_conditions, search_visible_fields, SearchRangeInputs,
 };
 mod search_employer;
-pub use search_employer::{search_employer_filter, SearchEmployerMode};
+pub use search_employer::{
+    search_employer_filter, search_excluded_employers, search_pasted_employer_names,
+    SearchEmployerMode,
+};
 mod search_choices;
 pub use search_choices::{
     search_checked_choice_conditions, search_choice_conditions, SearchChoiceInputs,

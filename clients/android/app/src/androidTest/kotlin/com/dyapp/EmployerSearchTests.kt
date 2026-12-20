@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -19,28 +20,30 @@ class EmployerSearchTests {
     private fun click(tag: String) = compose.onNodeWithTag(tag).performScrollTo().performClick()
 
     @Test
-    fun employerFilterRemovesAndRestoresAProfileWithoutCompany() {
+    fun employerFilterRemovesAndRestoresAProfileWithLiteralPunctuation() {
+        val arguments = InstrumentationRegistry.getArguments()
+        val address = requireNotNull(arguments.getString("searchPagesNode"))
+        val returning = requireNotNull(arguments.getString("returningPeer"))
+        val row = compose.onNodeWithText(shortPeerId(returning), useUnmergedTree = true)
         compose.skipNetworkEntry()
         try {
-            compose.activateLocalNode()
-            TestPeer("employer-filter").use { peer ->
-                val row = compose.onNodeWithText(shortPeerId(peer.peerId), useUnmergedTree = true)
-                compose.onNodeWithTag("nav-search").performClick()
-                click("run-search")
-                compose.checkLocalSample(compose.activity)
-                row.assertExists()
+            compose.activateLocalNode(address, retryUnreachable = false)
+            compose.onNodeWithTag("nav-search").performClick()
+            click("run-search")
+            compose.checkLocalSample(compose.activity)
+            row.assertExists()
 
-                click("search-employer-same")
-                compose.onNodeWithTag("search-company").performScrollTo().performTextInput("Acme Corp")
-                click("run-search")
-                compose.checkLocalSample(compose.activity)
-                row.assertDoesNotExist()
+            click("search-employer-exclude")
+            compose.onNodeWithTag("search-company-entry").performScrollTo().performTextInput("Acme; Inc")
+            click("search-company-add")
+            click("run-search")
+            compose.checkLocalSample(compose.activity)
+            row.assertDoesNotExist()
 
-                click("search-employer-exclude")
-                click("run-search")
-                compose.checkLocalSample(compose.activity)
-                row.assertExists()
-            }
+            click("search-company-remove-0")
+            click("run-search")
+            compose.checkLocalSample(compose.activity)
+            row.assertExists()
         } finally {
             forgetNetworks()
         }

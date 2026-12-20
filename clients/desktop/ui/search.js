@@ -6,6 +6,7 @@ import { controller as favoritesController } from './favorites.js';
 import { identityState, identityCurrent } from './identity-state.js';
 import { invoke } from './ipc.js';
 import { strings } from './locale.js';
+import { excludedCompanies, resetEmployerFilter } from './search-employers.js';
 import { mergeSearchRows, searchPresentation, summaryText } from './search-result-display.js';
 import { shortPeerId } from './peer-labels.js';
 import { loadPeerNames, controller as peerNamesController } from './peer-names.js';
@@ -159,6 +160,7 @@ const searchQuery = () => {
       domById('search-employer', HTMLSelectElement).value
     ),
     company: domById('search-company', HTMLInputElement).value,
+    excludedCompanies: excludedCompanies(),
     limit: 0,
     mutual: mutual.checked && !mutual.disabled,
   };
@@ -954,6 +956,7 @@ controller.resetSearch = () => {
   searchRows = [];
   setSearchBusy(false);
   searchForm.reset();
+  resetEmployerFilter();
   searchPlace.set(null);
   showSearchFilters([], {});
   closeFound();

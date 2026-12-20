@@ -19,6 +19,7 @@ const WEBVIEW_COMMANDS: &[&str] = &[
     "connect_network",
     "profile_scales",
     "profile_editor_input",
+    "pasted_employer_names",
     "place_countries",
     "place_name",
     "search_places",

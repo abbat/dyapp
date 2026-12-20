@@ -454,9 +454,12 @@
     <string name="profile_hidden_notice">"Профиль скрыт. Выключите переключатель, чтобы снова опубликовать сохранённый черновик."</string>
     <string name="profile_hide">"Скрыть из поиска"</string>
     <string name="profile_hide_hint">"Можно сделать перерыв, черновик сохранится. Кто знает ваш Peer ID, сможет открыть профиль, а уже полученные копии останутся."</string>
+    <string name="profile_interest_add">"Добавить интерес"</string>
+    <string name="profile_interest_delete">"Удалить"</string>
+    <string name="profile_interest_remove">"Удалить интерес: %1$s"</string>
     <string name="profile_interests">"Интересы"</string>
-    <string name="profile_interests_hint">"Один интерес на строку. Не более %1$s интересов, до %2$s символов каждый."</string>
-    <string name="profile_interests_invalid">"Проверьте интересы: один на строку, в пределах указанных ограничений."</string>
+    <string name="profile_interests_hint">"Добавьте до %1$s публичных интересов, до %2$s символов каждый. При вставке списка указывайте по одному интересу на строку."</string>
+    <string name="profile_interests_invalid">"Соблюдайте указанные ограничения и не используйте скрытые символы."</string>
     <string name="profile_more">"Ещё о себе (необязательно)"</string>
     <string name="profile_name">"Публичное имя (необязательно)"</string>
     <string name="profile_name_hint">"Это имя видит каждый, кто найдёт ваш профиль. Оно не подтверждает, кто вы."</string>
@@ -639,7 +642,10 @@
     <string name="search_age_min">"Возраст от"</string>
     <string name="search_any">"Неважно"</string>
     <string name="search_cancel">"Отмена"</string>
-    <string name="search_company">"Названия компаний (несколько через ;)"</string>
+    <string name="search_company">"Название компании"</string>
+    <string name="search_company_add">"Добавить"</string>
+    <string name="search_company_import">"Импортировать список через точку с запятой"</string>
+    <string name="search_company_remove">"Удалить %1$s"</string>
     <string name="search_employer">"Работодатель"</string>
     <string name="search_employer_any">"Любой работодатель"</string>
     <string name="search_employer_exclude">"Скрыть компании, указанные ниже"</string>
