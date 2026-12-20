@@ -88,7 +88,7 @@ services:
     cpus: ${DYAPP_CPUS:-4}
     security_opt: [no-new-privileges:true]
     volumes:
-      - ../../build/deb:/deb:ro
+      - ${DYAPP_CLIENT_DEB_DIR:-../../build/deb}:/deb:ro
       - ../../tests:/tests:ro
       - ../../tools/scripts:/tools/scripts:ro
       - ../../clients/desktop/ui/i18n:/clients/desktop/ui/i18n:ro

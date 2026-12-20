@@ -92,6 +92,48 @@ class CiSetupTest(unittest.TestCase):
                 "worker catchUpScheduled\n",
             )
 
+    def test_linux_release_input_inventory(self) -> None:
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        verifier = ROOT / "tests/scripts/verify-linux-release-inputs.sh"
+        deb = "dyapp_0.0.2_amd64.deb"
+        archive = "dyapp-0.0.2-x86_64-linux-gnu.tar.gz"
+        for scenario in (
+            "exact",
+            "version",
+            "substituted",
+            "missing",
+            "extra",
+        ):
+            with (
+                self.subTest(scenario=scenario),
+                tempfile.TemporaryDirectory(dir=build) as temporary,
+            ):
+                directory = Path(temporary)
+                (directory / deb).write_bytes(b"package")
+                (directory / archive).write_bytes(b"archive")
+                manifest = subprocess.check_output(
+                    ["sha256sum", "--", deb, archive], cwd=directory
+                )
+                (directory / "SHA256SUMS").write_bytes(manifest)
+                if scenario == "substituted":
+                    (directory / archive).write_bytes(b"other")
+                if scenario == "missing":
+                    (directory / archive).unlink()
+                if scenario == "extra":
+                    (directory / "extra.deb").write_bytes(b"duplicate")
+                version = "0.0.3" if scenario == "version" else "0.0.2"
+                result = subprocess.run(
+                    ["bash", str(verifier), temporary, version],
+                    capture_output=True,
+                    check=False,
+                )
+                self.assertEqual(
+                    result.returncode == 0,
+                    scenario == "exact",
+                    result.stderr,
+                )
+
     def test_pull_request_jobs_follow_draft_transitions(self) -> None:
         roots = {
             "batch-policy": "batches",
