@@ -233,8 +233,8 @@
 </main>
 <!-- App shell: every screen after first run. Detail screens (a found profile, a chat, the app
      lock settings) bring their own back bar and hide the navigation bar. -->
-<div class="app" data-on="settings-views settings-views-loading settings-views-empty settings-views-error settings-views-stale profile profile-hidden profile-goal-dialog publish-dialog publish-progress network network-checking network-error search search-loading search-empty search-error profile-view profile-view-match unlike-dialog chats chat chat-closed chat-first chat-request chat-menu chat-clear-dialog chat-rename-dialog chat-cleared delete-dialog chat-forward-dialog chat-forward-loading chat-forward-empty chat-forward-error chat-forward-send-error chat-forward-pending chat-forward-sent chat-forward-queued chat-forward-received-menu settings settings-language-dialog switcher remove-dialog remove-offline remove-loading remove-read-failed lock-settings settings-appearance settings-privacy settings-notifications settings-photos settings-account settings-about settings-identities-screen settings-blocked settings-passed settings-devices">
-  <header class="appbar" data-off="settings-views settings-views-loading settings-views-empty settings-views-error settings-views-stale profile-view profile-view-match unlike-dialog chat chat-closed chat-first chat-request chat-menu chat-clear-dialog chat-rename-dialog chat-cleared delete-dialog chat-forward-dialog chat-forward-loading chat-forward-empty chat-forward-error chat-forward-send-error chat-forward-pending chat-forward-sent chat-forward-queued chat-forward-received-menu lock-settings settings-appearance settings-privacy settings-notifications settings-photos settings-account settings-about settings-identities-screen settings-blocked settings-passed settings-devices settings-language-dialog remove-dialog remove-offline remove-loading remove-read-failed">
+<div class="app" data-on="profile-safety settings-views settings-views-loading settings-views-empty settings-views-error settings-views-stale profile profile-hidden profile-goal-dialog publish-dialog publish-progress network network-checking network-error search search-loading search-empty search-error profile-view profile-view-match unlike-dialog chats chat chat-closed chat-first chat-request chat-menu chat-clear-dialog chat-rename-dialog chat-cleared delete-dialog chat-forward-dialog chat-forward-loading chat-forward-empty chat-forward-error chat-forward-send-error chat-forward-pending chat-forward-sent chat-forward-queued chat-forward-received-menu settings settings-language-dialog switcher remove-dialog remove-offline remove-loading remove-read-failed lock-settings settings-appearance settings-privacy settings-notifications settings-photos settings-account settings-about settings-identities-screen settings-blocked settings-passed settings-devices">
+  <header class="appbar" data-off="profile-safety settings-views settings-views-loading settings-views-empty settings-views-error settings-views-stale profile-view profile-view-match unlike-dialog chat chat-closed chat-first chat-request chat-menu chat-clear-dialog chat-rename-dialog chat-cleared delete-dialog chat-forward-dialog chat-forward-loading chat-forward-empty chat-forward-error chat-forward-send-error chat-forward-pending chat-forward-sent chat-forward-queued chat-forward-received-menu lock-settings settings-appearance settings-privacy settings-notifications settings-photos settings-account settings-about settings-identities-screen settings-blocked settings-passed settings-devices settings-language-dialog remove-dialog remove-offline remove-loading remove-read-failed">
     <span class="title"><span data-on="profile profile-hidden profile-goal-dialog publish-dialog publish-progress switcher" data-t="nav.profile"></span>
       <span data-on="search search-loading search-empty search-error" data-t="nav.search"></span>
       <span data-on="chats" data-t="nav.chats"></span>
@@ -391,7 +391,6 @@ search providers asked: 0 of 3</pre>
           <button type="button" class="btn" id="search-retry" data-t="action.retry"></button></div>
       </div>
     </section>
-    <!-- Found profile: opened from a result; the full photos load now. -->
     <section id="profile-view" class="content" style="padding:0" data-on="profile-view profile-view-match unlike-dialog">
       <div class="backbar"><button type="button" class="icon-btn" id="view-back" data-ta="view.back"><svg aria-hidden="true" class="icon"><use href="#i-back"/></svg></button></div>
       <div class="gallery" id="view-photos">
@@ -422,12 +421,13 @@ search providers asked: 0 of 3</pre>
           </dl>
           <p class="caption" id="view-claims" data-t="view.claims"></p>
         </div>
+        <button type="button" class="btn" id="view-safety" data-t="view.safety.action"></button>
         <!-- Pass and Block sit apart from Like so a slip does not hit them; Settings can undo both. Pass
              is not offered while a like stands. -->
         <div class="actions"><button type="button" class="btn text" id="view-pass" data-on="profile-view" data-t="view.pass"></button><button type="button" class="btn text" id="view-unpass" data-t="view.unpass" hidden></button><button type="button" class="btn text danger" id="view-block" data-t="view.block"></button></div>
       </div>
     </section>
-    <!-- Chats: likes, message requests and conversations of the active identity only. -->
+    <section id="profile-safety" class="content" data-on="profile-safety" aria-labelledby="contact-safety-title"></section>
     <section id="chats" class="content" style="padding:0" data-on="chats">
       <button type="button" class="list-item" id="chats-liked"><span class="avatar photo p3" aria-hidden="true"></span>
         <span class="grow"><b data-t="chats.liked"></b><span class="caption" data-t="chats.liked.text"></span></span><span class="badge">2</span></button>
@@ -684,7 +684,7 @@ search providers asked: 0 of 3</pre>
       </div>
     </section>
   </main>
-  <nav class="navbar" aria-label="Main" data-off="settings-views settings-views-loading settings-views-empty settings-views-error settings-views-stale profile-view profile-view-match unlike-dialog chat chat-closed chat-first chat-request chat-menu chat-clear-dialog chat-rename-dialog chat-cleared delete-dialog chat-forward-dialog chat-forward-loading chat-forward-empty chat-forward-error chat-forward-send-error chat-forward-pending chat-forward-sent chat-forward-queued chat-forward-received-menu lock-settings settings-appearance settings-privacy settings-notifications settings-photos settings-account settings-about settings-identities-screen settings-blocked settings-passed settings-devices settings-language-dialog remove-dialog remove-offline remove-loading remove-read-failed">
+  <nav class="navbar" aria-label="Main" data-off="profile-safety settings-views settings-views-loading settings-views-empty settings-views-error settings-views-stale profile-view profile-view-match unlike-dialog chat chat-closed chat-first chat-request chat-menu chat-clear-dialog chat-rename-dialog chat-cleared delete-dialog chat-forward-dialog chat-forward-loading chat-forward-empty chat-forward-error chat-forward-send-error chat-forward-pending chat-forward-sent chat-forward-queued chat-forward-received-menu lock-settings settings-appearance settings-privacy settings-notifications settings-photos settings-account settings-about settings-identities-screen settings-blocked settings-passed settings-devices settings-language-dialog remove-dialog remove-offline remove-loading remove-read-failed">
     <button type="button" class="nav-item" id="nav-profile" data-current="profile profile-hidden profile-goal-dialog publish-dialog publish-progress switcher">
       <span class="pill"><svg aria-hidden="true" class="icon"><use href="#i-profile"/></svg></span><span data-t="nav.profile"></span></button>
     <button type="button" class="nav-item" id="nav-search" data-current="search search-loading search-empty search-error">

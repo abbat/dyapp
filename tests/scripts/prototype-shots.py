@@ -562,6 +562,7 @@ def android_fixture(screen: str) -> tuple[str, str] | None:
         ),
         ("update-notice-", "update", "checkUpdateFixture"),
         ("search-recovery-", "search-recovery", "checkSearchRecoveryFixture"),
+        ("profile-safety-", "safety", "checkSafetyFixture"),
         ("owner-", "owner", "checkOwnerFixture"),
         ("devices-", "devices", "checkDevicesFixture"),
         ("settings-views", "views", "checkViewsFixture"),

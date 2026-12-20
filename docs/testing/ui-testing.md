@@ -3132,6 +3132,11 @@ including an HTTP error page. After font readiness, it rejects horizontal page o
 actual root scroll and client widths; full-document PNG dimensions alone are not viewport evidence.
 The standard runner serves Android at `/assets/android/prototype`;
 custom paired probes may use a different prefix, which must match their requested URL.
+The Android contact-safety capture covers number and QR availability, explicit comparison,
+verification progress and outcomes, removal of the local mark, new-device acknowledgement,
+QR image outcomes and sensitive-copy feedback. The browser fixture checks current geometry and
+focus reachability. It also checks that reading, copying, scanning and acknowledging do not mark a
+contact verified. Named completions exercise the prototype presentation before native integration.
 All Settings categories and the three collection detail screens are in the capture inventory.
 Collection probes also exercise more than 32 records, search/page bounds, counts and stale refresh
 completion through the shared desktop/Android prototype fixture; static fixtures are not native proof.
