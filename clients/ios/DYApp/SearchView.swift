@@ -295,11 +295,15 @@ private struct SearchFilterFields: View {
         } else {
             employerPicker
         }
-        TextField("search.company", text: $inputs.company)
-            .focused($editingCompany)
-            .submitLabel(.done)
-            .onSubmit { editingCompany = false }
-            .accessibilityIdentifier("search-company")
+        if inputs.employerKind == .exclude {
+            ExcludedCompanyFields(companies: $inputs.excludedCompanies)
+        } else if inputs.employerKind == .same {
+            TextField("search.company", text: $inputs.company)
+                .focused($editingCompany)
+                .submitLabel(.done)
+                .onSubmit { editingCompany = false }
+                .accessibilityIdentifier("search-company")
+        }
         Text("search.employerNotice").font(.caption).accessibilityIdentifier(
             "search-employer-notice")
     }
@@ -330,5 +334,49 @@ private struct SearchFilterFields: View {
             }
             .accessibilityIdentifier("search-field-" + scale.key)
         }
+    }
+}
+
+private struct ExcludedCompanyFields: View {
+    @Binding var companies: [String]
+    @State private var entry = ""
+    @FocusState private var editing: Bool
+
+    var body: some View {
+        ForEach(companies.indices, id: \.self) { index in
+            Button {
+                companies.remove(at: index)
+            } label: {
+                Label(companies[index], systemImage: "minus.circle")
+            }
+            .accessibilityLabel(
+                Text(
+                    verbatim: String(
+                        format: NSLocalizedString("search.companyRemove", comment: ""),
+                        companies[index]
+                    ))
+            )
+            .accessibilityIdentifier("search-company-remove-\(index)")
+        }
+        Text("search.company")
+            .font(.caption)
+            .accessibilityHidden(true)
+        TextEditor(text: $entry)
+            .focused($editing)
+            .frame(minHeight: 80)
+            .accessibilityLabel(Text("search.company"))
+            .accessibilityIdentifier("search-company-entry")
+        Button("search.companyAdd") { append(legacy: false) }
+            .disabled(entry.isEmpty)
+            .accessibilityIdentifier("search-company-add")
+        Button("search.companyImport") { append(legacy: true) }
+            .disabled(entry.isEmpty)
+            .accessibilityIdentifier("search-company-import")
+    }
+
+    private func append(legacy: Bool) {
+        companies += searchPastedEmployerNames(text: entry, legacy: legacy)
+        entry = ""
+        editing = false
     }
 }

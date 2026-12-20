@@ -22,7 +22,7 @@ internal class InterestGeometryFixture(private val compose: ComposeContentTestRu
     val limits = profileInterestLimits()
     val longTag = "live music ".repeat(limits.maxTagChars.toInt()).take(limits.maxTagChars.toInt()).trimEnd()
     val tags = listOf(longTag, "tea, coffee; music")
-    private val typed = mutableStateOf(tags.joinToString("\n"))
+    private val typed = mutableStateOf(tags)
     private val search = SearchFilters(emptyList()).apply { interest = "Tea, Coffee" }
 
     fun show(language: String): Context {

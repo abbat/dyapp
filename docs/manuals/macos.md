@@ -5,6 +5,8 @@ Who can see what about you: [Your privacy in dyapp](privacy.md).
 When you reopen an ID, the app continues proof or publication from its saved confirmation.
 If the network is unavailable, the app retries during sync.
 Use **Cancel pending publication** in the profile editor while the request can still be cancelled.
+In **Interests**, add or remove items individually. To add several at once, paste one interest
+per line. Save the draft to persist the list.
 
 The shared Privacy interface includes [received profile views](linux.md#received-profile-views),
 with local search/pages and explicit profile opening.
@@ -93,6 +95,11 @@ This project has no Apple Developer ID. The published
 output of the native macOS CI build; the release waits for the unit and UI tests of the same tag.
 A Mac does not open it as downloaded. An Apple Developer Program member can build and sign
 a copy from the same tag; that signed copy is theirs, not an upstream release.
+
+In the employer filter, add and remove companies individually. To add several names,
+paste one per line and choose **Add**. Semicolons remain part of a name. For an old
+semicolon-separated list, choose **Import semicolon list**. The filter hides results
+on your device.
 
 ## Where the ZIP comes from
 

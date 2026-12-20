@@ -228,6 +228,7 @@ ui)
         phase_only=com.dyapp.LocalNetworkPermissionPhaseTests
         phase_only+=,com.dyapp.RetainedPeerPhaseTests,com.dyapp.WorkerPeerPhaseTests
         phase_only+=,com.dyapp.SearchTests#forgedResultsAreDroppedAndListed,com.dyapp.SearchPaginationTests
+        phase_only+=,com.dyapp.EmployerSearchTests
         phase_only+=,com.dyapp.NativeIncomingPngPhaseTests,com.dyapp.ProfilePublicationRestartTests
         phase_only+=,com.dyapp.OwnerApprovalVisualTests,com.dyapp.OwnerApprovalImeTests,com.dyapp.ReceiveVisualTests
         phase_only+=,com.dyapp.LinkReviewVisualTests,com.dyapp.ReceivedViewsVisualTests
@@ -380,6 +381,9 @@ print(f"10.0.2.2:{int(port)}", *peers)
             -e returningPeer "$returning" -e newcomerPeer "$newcomer" -e invalidPeer "$invalid" \
             -e class com.dyapp.SearchPaginationTests
         python3 /app/tests/scripts/check-instrumentation-results.py "$report_dir/search-pages.txt" 1
+        run_instrumentation "$report_dir/search-employer.txt" 300 -e searchPagesNode "$search_pages_node" \
+            -e returningPeer "$returning" -e class com.dyapp.EmployerSearchTests
+        python3 /app/tests/scripts/check-instrumentation-results.py "$report_dir/search-employer.txt" 1
         # Forged-result fixture: with every indexed signature flipped, a search must list no profile.
         python3 /app/tests/scripts/forge-search-index.py /reports/node/storage
         run_instrumentation "$report_dir/forged.txt" 300 -e forged 1 \

@@ -1,5 +1,18 @@
 //! Native limits are checked against actual parsing, not another copied policy constant.
-use super::{parse_profile_interests, profile_interest_limits};
+use super::{append_profile_interests, parse_profile_interests, profile_interest_limits};
+
+#[test]
+fn native_append_keeps_existing_tags_and_rejects_an_invalid_paste() {
+    let current = vec!["music".into()];
+    assert_eq!(
+        append_profile_interests(current.clone(), "Art; Books\nÉcole".into(), true),
+        Some(vec!["music".into(), "art; books".into(), "école".into()])
+    );
+    assert_eq!(
+        append_profile_interests(current, "art\n\u{202e}".into(), true),
+        None
+    );
+}
 
 #[test]
 fn native_multiline_interests_keep_canonical_punctuation_order_and_clear_intent() {

@@ -84,7 +84,8 @@ stickers stay. Already accepted mailbox packets cannot be recalled.
 
 ## Interests
 
-Enter **Interests** with one tag per line (up to 32 tags, 64 characters each).
+In **Interests**, add or remove individual tags (up to 32 tags, 64 characters each).
+Press Enter or select **Add interest** to add the typed tag. Paste multiple tags one per line.
 Saving shows their canonical lowercase spelling; clearing all lines removes them.
 Interests appear in the public preview and profile page. When the connected search
 providers support it, **Interest** filters by one tag, ignoring case and surrounding
@@ -212,6 +213,11 @@ active network answered, the error shows **Open Network**, which opens **Setting
 birth date must be valid and, when it includes a year, must not allow an age under 18.
 
 ## Find people
+
+In the employer filter, add and remove companies individually. To add several names,
+paste one per line and choose **Add**. Semicolons remain part of a name. For an old
+semicolon-separated list, choose **Import semicolon list**. The filter hides results
+on your device.
 
 **Search** asks up to three search nodes of the active network for a sample of published
 profiles. A sample is not a complete list, and profile fields are what each person states about

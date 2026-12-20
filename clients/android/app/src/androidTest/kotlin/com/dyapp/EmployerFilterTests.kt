@@ -30,15 +30,19 @@ class EmployerFilterTests {
             .assertTextEquals(context.getString(R.string.search_employer_notice))
         val any = compose.onNodeWithTag("search-employer-any")
         any.assertIsSelected()
-        compose.onNodeWithTag("search-company").performTextInput("Acme; Globex")
         val same = compose.onNodeWithTag("search-employer-same")
         same.performClick().assertIsSelected()
+        compose.onNodeWithTag("search-company").performTextInput("Acme; Globex")
         compose.runOnIdle { assertEquals(SearchEmployer.Same("Acme; Globex"), filter.employer()) }
         val exclude = compose.onNodeWithTag("search-employer-exclude")
         exclude.performClick().assertIsSelected()
+        compose.onNodeWithTag("search-company-entry").performTextInput("Acme; Inc\nGlobex")
+        compose.onNodeWithTag("search-company-add").performClick()
         compose.runOnIdle {
-            assertEquals(SearchEmployer.Exclude(listOf("Acme", "Globex")), filter.employer())
+            assertEquals(SearchEmployer.Exclude(listOf("Acme; Inc", "Globex")), filter.employer())
         }
+        compose.onNodeWithTag("search-company-remove-0").performClick()
+        compose.runOnIdle { assertEquals(SearchEmployer.Exclude(listOf("Globex")), filter.employer()) }
         any.performClick().assertIsSelected()
         compose.runOnIdle { assertEquals(SearchEmployer.Any, filter.employer()) }
     }
@@ -59,12 +63,16 @@ class EmployerFilterTests {
     fun unicodeInputUsesTheLinuxCoreContractThroughNativeBindings() {
         assertEquals(SearchEmployer.Any, employer(EmployerKind.SAME, "\uFEFF\u00A0"))
         assertEquals(SearchEmployer.Same("\u0085"), employer(EmployerKind.SAME, "\u0085"))
-        assertEquals(SearchEmployer.Exclude(emptyList()), employer(EmployerKind.EXCLUDE, "; ;"))
+        assertEquals(SearchEmployer.Any, employer(EmployerKind.EXCLUDE, ""))
     }
 
     @Test
-    fun sameKeepsOneCompanyAndExcludeSplitsOnSemicolons() {
-        assertEquals(SearchEmployer.Same("Acme; Inc"), employer(EmployerKind.SAME, " Acme; Inc "))
-        assertEquals(SearchEmployer.Exclude(listOf("Acme", "Globex")), employer(EmployerKind.EXCLUDE, "Acme; ;Globex;"))
+    fun explicitLegacyImportSplitsSemicolons() {
+        val filter = EmployerFilter().apply {
+            kind = EmployerKind.EXCLUDE
+            entry = "Acme; ;Globex;"
+            submit(true)
+        }
+        assertEquals(SearchEmployer.Exclude(listOf("Acme", "Globex")), filter.employer())
     }
 }

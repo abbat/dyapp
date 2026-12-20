@@ -375,17 +375,17 @@
   };
   const checkReplacedInputAssessment = async () => {
     const input = document.getElementById('profile-interests');
-    const original = input.value;
+    const original = appBindings.profileTextInput().interests;
     const held = smoke.pendingSmokeCall();
     const pending = appBindings.assessProfileInput(() => held.call());
     try {
       await smoke.waitForSignal('input assessment admission', held.started);
-      input.value = `${original}\nreplacement`;
+      appApi.showProfileInterests([...original, 'replacement']);
       held.reject('invalidInterests');
       await smoke.waitForSignal('replaced input assessment', pending);
       if (!input.checkValidity()) throw new Error('old assessment invalidated replacement input');
     } finally {
-      input.value = original;
+      appApi.showProfileInterests(original);
       held.resolve({});
     }
   };
@@ -409,21 +409,50 @@
       held.resolve({});
     }
   };
+  const checkInterestListEdits = async () => {
+    const input = document.getElementById('profile-interests');
+    appApi.showProfileInterests([]);
+    /** @param {string} text */
+    const paste = (text) => {
+      const transfer = new DataTransfer();
+      transfer.setData('text/plain', text);
+      input.dispatchEvent(
+        new ClipboardEvent('paste', { clipboardData: transfer, cancelable: true }),
+      );
+    };
+    const accepted = new Promise((resolve) =>
+      input.addEventListener('change', resolve, { once: true }),
+    );
+    paste('  Музыка  \nJazz, blues\n\n');
+    await smoke.waitForSignal('interest paste', accepted);
+    const added = new Promise((resolve) =>
+      input.addEventListener('change', resolve, { once: true }),
+    );
+    input.value = 'Books; Art';
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
+    await smoke.waitForSignal('typed interest', added);
+    if ((await appBindings.profileDraft()).interests.join('|') !== 'музыка|jazz, blues|books; art')
+      throw new Error('interest editor lost tags or punctuation');
+    const list = document.getElementById('profile-interest-items');
+    list.querySelector('li:last-child button').click();
+    if (!list.contains(document.activeElement))
+      throw new Error('focus left the list after removing an interest');
+    const rejected = new Promise((resolve) =>
+      input.addEventListener('invalid', resolve, { once: true }),
+    );
+    paste(Array(33).fill('music').join('\n'));
+    await smoke.waitForSignal('rejected interest paste', rejected);
+    if (appBindings.profileTextInput().interests.join('|') !== 'музыка|jazz, blues')
+      throw new Error('over-limit paste partially changed the list');
+  };
   const checkInterests = async () => {
     await openArea('profile-area');
     await checkLoadedProfileInput();
     await checkReplacedInputAssessment();
     await checkRetiredInputAssessment();
+    const before = appBindings.profileTextInput().interests;
+    await checkInterestListEdits();
     const input = document.getElementById('profile-interests');
-    const before = input.value;
-    input.value = '  Музыка  \nJazz, blues\n\n';
-    const tags = (await appBindings.profileDraft()).interests;
-    if (tags.join('|') !== 'музыка|jazz, blues')
-      throw new Error('interest lines lost tags or punctuation');
-    input.value = Array(33).fill('music').join('\n');
-    input.dispatchEvent(new Event('input'));
-    await smoke.waitForSignal('core interest assessment', appBindings.profileInputReady());
-    if (input.checkValidity()) throw new Error('too many interests passed the form');
     appApi.showProfileInterests(['Музыка', 'Jazz, blues']);
     if (!input.checkValidity()) throw new Error('loaded interests retained an old error');
     const canonical = ['музыка', 'jazz, blues'];
@@ -434,7 +463,7 @@
         ages: null,
       }),
     );
-    if (input.value !== canonical.join('\n'))
+    if (appBindings.profileTextInput().interests.join('|') !== canonical.join('|'))
       throw new Error('save did not show canonical interests');
     const fields = appBindings.publicFields({
       ...(await appBindings.profileDraft()),
@@ -455,7 +484,7 @@
     appApi.showProfileInterests([]);
     if ((await appBindings.profileDraft()).interests.length)
       throw new Error('clearing interests retained tags');
-    input.value = before;
+    appApi.showProfileInterests(before);
     await checkInterestSearchInput();
   };
   const checkInterestSearchInput = async () => {
@@ -474,6 +503,93 @@
     }
     search.value = '';
   };
+  const canonicalInterests = ['музыка', 'jazz, blues'];
+  const pasteInterests = async (text, signalName) => {
+    const input = byId('profile-interests');
+    const listener = new AbortController();
+    const completed = new Promise((resolve) =>
+      input.addEventListener(signalName, resolve, { once: true, signal: listener.signal }),
+    );
+    try {
+      const transfer = new DataTransfer();
+      transfer.setData('text/plain', text);
+      input.dispatchEvent(
+        new ClipboardEvent('paste', { clipboardData: transfer, cancelable: true }),
+      );
+      await smoke.waitForSignal(`interest paste ${signalName}`, completed);
+    } finally {
+      listener.abort();
+    }
+  };
+  const pasteProfileInterests = () => pasteInterests('  Музыка  \nJazz, blues\n\n', 'change');
+  const requireProfileInterests = async (expected = canonicalInterests) => {
+    const { draft } = await smoke.waitForSignal(
+      'native interest readback',
+      appBindings.invoke('load_profile'),
+    );
+    const rendered = Array.from(
+      byId('profile-interest-items').querySelectorAll('li > span'),
+      (label) => label.textContent,
+    );
+    if (JSON.stringify(draft.interests) !== JSON.stringify(expected)) {
+      throw new Error(`Stored interests did not retain ${JSON.stringify(expected)}`);
+    }
+    if (JSON.stringify(rendered) !== JSON.stringify(expected)) {
+      throw new Error(`Rendered interests did not retain ${JSON.stringify(expected)}`);
+    }
+  };
+  const rejectOverLimitProfileInterests = async () => {
+    const input = byId('profile-interests');
+    const overflow = Array.from({ length: 33 }, (_, index) => `overflow ${index}`).join('\n');
+    await pasteInterests(overflow, 'invalid');
+    if (input.validationMessage !== appApi.strings['profile.interestsInvalid']) {
+      throw new Error(`Unexpected interest rejection: ${input.validationMessage}`);
+    }
+    await requireProfileInterests();
+    input.dispatchEvent(new Event('input'));
+  };
+  const removeProfileInterests = () => {
+    const list = byId('profile-interest-items');
+    const count = list.children.length;
+    for (let removed = 0; removed < count; removed++) list.querySelector('button').click();
+  };
+  const addExcludedCompanies = async (text, expected) => {
+    byId('search-company-entry').value = text;
+    const items = byId('search-company-items');
+    const rendered = new Promise((resolve, reject) => {
+      const observer = new MutationObserver(() => {
+        clearTimeout(deadline);
+        observer.disconnect();
+        resolve(undefined);
+      });
+      const deadline = setTimeout(() => {
+        observer.disconnect();
+        reject(new Error('Excluded companies did not render'));
+      }, 10000);
+      observer.observe(items, { childList: true });
+    });
+    byId('search-company-add').click();
+    await rendered;
+    const names = Array.from(items.children, (row) => row.firstChild?.textContent?.trim());
+    if (JSON.stringify(names) !== JSON.stringify(expected)) {
+      throw new Error(`Excluded companies changed: ${JSON.stringify(names)}`);
+    }
+  };
+  const fillEmployerFilter = async (mode, text, company) => {
+    if (mode !== 'exclude') company.value = text;
+    else if (text) {
+      const literal = 'Unlisted employer; Inc, LLC';
+      await addExcludedCompanies(literal, [literal]);
+      await addExcludedCompanies(text, [literal, 'Another, Inc', 'ACME CORP']);
+    } else byId('search-company-items').lastElementChild.querySelector('button').click();
+  };
+  smoke.uiSmokeNativeListEdits = Object.freeze({
+    pasteProfileInterests,
+    requireProfileInterests,
+    rejectOverLimitProfileInterests,
+    removeProfileInterests,
+    fillEmployerFilter,
+  });
   smoke.uiSmokeNamesPublic = Object.freeze({
     checkPublicName,
     checkChatMute,

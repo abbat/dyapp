@@ -4,6 +4,7 @@ const chatChecks = smoke.timedChecks(smoke.uiSmokeChats);
 const presenceChecks = smoke.timedChecks(smoke.uiSmokePresence);
 const nameChecks = smoke.timedChecks(smoke.uiSmokeNames);
 const photoChecks = smoke.timedChecks(smoke.uiSmokePhotos);
+const nativeListChecks = smoke.timedChecks(smoke.uiSmokeNativeListEdits);
 const guardChecks = smoke.timedChecks(smoke.uiSmokeGuards);
 // Saves the node form and returns the status it ends on.
 const saveNode = async (enabled, disk) => {
@@ -203,30 +204,6 @@ const pickPlace = async (form = 'profile') => {
   if (!place.checkValidity()) throw new Error('picked place rejected');
 };
 const PROFILE_NAME = 'Sidebar profile';
-const CANONICAL_INTERESTS = ['музыка', 'jazz, blues'];
-const editProfileInterests = async (value) => {
-  const input = byId('profile-interests');
-  input.value = value;
-  input.dispatchEvent(new Event('input'));
-  await smoke.waitForSignal('native interest input assessment', appBindings.profileInputReady());
-};
-const requireProfileInterests = async (expected) => {
-  const { draft } = await smoke.waitForSignal(
-    'native interest readback',
-    appBindings.invoke('load_profile'),
-  );
-  if (
-    JSON.stringify(draft.interests) !== JSON.stringify(expected) ||
-    byId('profile-interests').value !== expected.join('\n')
-  ) {
-    throw new Error(`Profile interests did not retain ${JSON.stringify(expected)}`);
-  }
-};
-const clearProfileInterests = async () => {
-  await editProfileInterests('');
-  await saveProfileAndWait();
-  await requireProfileInterests([]);
-};
 const saveProfileForRestart = async () => {
   byId('profile-name').value = PROFILE_NAME;
   document.getElementById('profile-gender').value = '1';
@@ -253,12 +230,12 @@ const saveProfileForRestart = async () => {
     throw new Error('unsaved profile fields changed after section navigation');
   }
   await pickPlace();
-  await editProfileInterests('  Музыка  \nJazz, blues\n\n');
+  await nativeListChecks.pasteProfileInterests();
   await saveProfileAndWait();
   if (byId('sidebar-profile-name').textContent !== PROFILE_NAME) {
     throw new Error('Sidebar did not show the saved profile name');
   }
-  await requireProfileInterests(CANONICAL_INTERESTS);
+  await nativeListChecks.requireProfileInterests();
 };
 const ABOUT = 'First line\n<b>not bold</b>';
 const fillSeeking = () => {
@@ -421,7 +398,7 @@ const checkSeekingForm = async () => {
   await saveProfileAndWait();
 };
 const checkSavedProfile = async (photos) => {
-  await requireProfileInterests(CANONICAL_INTERESTS);
+  await nativeListChecks.rejectOverLimitProfileInterests();
   if (
     byId('sidebar-profile-name').textContent !== PROFILE_NAME ||
     byId('profile-gender').value !== '1' ||
@@ -461,8 +438,10 @@ const checkSavedProfile = async (photos) => {
   if (byId('profile-place').value !== '') throw new Error('place outlived its country');
   byId('profile-name').value = '';
   await saveProfileAndWait();
-  await requireProfileInterests(CANONICAL_INTERESTS);
-  await clearProfileInterests();
+  await nativeListChecks.requireProfileInterests();
+  nativeListChecks.removeProfileInterests();
+  await saveProfileAndWait();
+  await nativeListChecks.requireProfileInterests([]);
   const fields = await openPublishForTest();
   if (fields.join('|') !== expectedFields(photos))
     throw new Error(`profile preview changed: ${fields}`);
@@ -551,18 +530,19 @@ const checkEmployerFilter = async () => {
       ['any', 'Unlisted employer', 1],
       ['same', ' acme  corp ', 1],
       ['same', 'Unlisted employer', 0],
-      ['exclude', 'Unlisted employer; ACME CORP', 0],
-      ['exclude', 'Unlisted employer', 1],
+      ['exclude', 'Another, Inc\nACME CORP', 0],
+      ['exclude', '', 1],
     ]) {
       choice.value = mode;
-      company.value = text;
+      choice.dispatchEvent(new Event('change'));
+      await nativeListChecks.fillEmployerFilter(mode, text, company);
       if (choice.value !== mode) throw new Error(`Employer mode unavailable: ${mode}`);
       const previousSearch = appApi.searchDone;
       byId('run-search').click();
       const currentSearch = appApi.searchDone;
       if (!currentSearch || currentSearch === previousSearch)
         throw new Error(`Employer mode ${mode} did not start a search`);
-      await currentSearch;
+      await smoke.waitForSignal(`employer mode ${mode} results`, currentSearch);
       const peers = resultPeers();
       if (peers.length !== count || (count === 1 && peers[0] !== publishedPeer))
         throw new Error(
@@ -571,7 +551,11 @@ const checkEmployerFilter = async () => {
         );
     }
   } finally {
+    const items = byId('search-company-items');
+    const count = items.children.length;
+    for (let index = 0; index < count; index++) items.querySelector('button')?.click();
     choice.value = 'any';
+    choice.dispatchEvent(new Event('change'));
     company.value = '';
     filters.open = wasOpen;
   }
