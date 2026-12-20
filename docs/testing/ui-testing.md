@@ -14,6 +14,11 @@ checks both Activity ownership and the native View font scale before accepting t
 The app-lock restoration fixture creates one controlled IO gate per startup owner, waits for
 actual read entry before releasing it, then asserts the exact initialization history and retained
 private saveable state. Every owner/read/completion transition receives a fresh failure deadline.
+The opt-in Android `SystemAppLockTests` scenario exercises the real SystemUI prompt on a
+disposable API 31 emulator with an enrolled test fingerprint and device PIN. It waits for the
+prompt's accessibility state before each input, checks rejection and cancellation, and then
+requires both enrolled fingerprint and correct credential to reopen the same local ID. The
+instrumentation needs a host coordinator for fingerprint events. Ordinary suites leave it skipped.
 The iOS `AppLockReadinessTests` hold real native storage reads behind explicit entry/release
 signals. They verify protected loading, read failure and Retry on the same handle, confirmed
 absence/off, and disposal before completion. XCTest callbacks end each wait immediately;
