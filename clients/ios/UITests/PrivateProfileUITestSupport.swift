@@ -95,7 +95,7 @@ extension ChatsUITests {
         // Search can retain the expanded list when returning from profile details.
         let list =
             russian
-            ? "\u{441}\u{43e}\u{445}\u{440}\u{430}\u{43d}\u{451}\u{43d}\u{43d}\u{44b}\u{435} \u{430}\u{43d}\u{43a}\u{435}\u{442}\u{44b}"
+            ? "\u{441}\u{43e}\u{445}\u{440}\u{430}\u{43d}\u{451}\u{43d}\u{43d}\u{44b}\u{435} \u{43f}\u{440}\u{43e}\u{444}\u{438}\u{43b}\u{438}"
             : "saved profiles"
         let show =
             (russian ? "\u{41f}\u{43e}\u{43a}\u{430}\u{437}\u{430}\u{442}\u{44c} " : "Show ") + list

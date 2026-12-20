@@ -1,6 +1,18 @@
 import XCTest
 
 @MainActor
+func connectPrivacyFixture(_ app: XCUIApplication) -> Bool {
+    connectLoopbackEditor(app)
+    let editor = app.buttons["profile-photo-add"]
+    guard editor.waitForExistence(timeout: 30) else {
+        failControl(editor, in: app, "The connected profile editor did not open")
+        return false
+    }
+    app.navigationBars.buttons.firstMatch.tap()
+    return ready(app.buttons["settings-open"])
+}
+
+@MainActor
 final class PrivacyManualUITests: XCTestCase {
     override func setUp() {
         super.setUp()
@@ -26,7 +38,9 @@ final class PrivacyManualUITests: XCTestCase {
             "--ui-test-privacy-manual", "-AppleLanguages", "(\(language))",
         ]
         app.launch()
+        defer { app.terminate() }
         createIdentity(app)
+        guard connectPrivacyFixture(app) else { return }
         let settings = app.buttons["settings-open"]
         guard ready(settings) else { return }
         settings.tap()

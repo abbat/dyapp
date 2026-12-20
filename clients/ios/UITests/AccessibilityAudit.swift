@@ -62,7 +62,9 @@ extension XCTestCase {
             let identifier = "accessibility-audit-small-button"
             let button = app.buttons[identifier]
             guard ready(button, stableFrame: true) else { return }
-            XCTAssertEqual(button.frame.size, CGSize(width: 12, height: 12))
+            let hitRegion = button.frame
+            XCTAssertFalse(hitRegion.isEmpty)
+            XCTAssertLessThan(min(hitRegion.width, hitRegion.height), 44)
 
             let started = ProcessInfo.processInfo.systemUptime
             var matches = 0

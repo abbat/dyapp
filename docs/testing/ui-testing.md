@@ -3367,7 +3367,8 @@ column.
 Bootstrap-node operation, account-free release packaging, operator manuals and repository
 practices have their own acceptance checks and do not require a client UI journey.
 
-The iOS `PeopleSettingsUITests` journey seeds two blocked and two passed fixture peers through
+The iOS contact-list and Privacy manual journeys complete loopback network setup before opening
+Privacy. The `PeopleSettingsUITests` journey seeds two blocked and two passed fixture peers through
 the active identity's native session. The fixture injects a read error inside the session call for
 the first explicit blocked-list refresh after seeding. The visible rows stay intact. The journey retries the read, undoes one row from each list,
 reopens the identities and checks ownership. The fixture is compiled only in debug UI test builds.
@@ -3630,8 +3631,9 @@ and frame. XCTest still fails the test for the finding.
 Use the retained iOS 18.5 runner for release acceptance and verify its version in the receipt.
 The audits require iOS 17 or later in fixture-enabled tests. The production app supports iOS 15.
 
-A fixture-only launch presents one 12 × 12 point UIKit button. The main iOS shard checks that
-the native hit-region audit finds that button by identifier and records the finding. The fixture
+A fixture-only launch lays out one UIKit button at 12 × 12 points. The main iOS shard checks
+that its measured accessibility frame has a dimension below 44 points and that the native
+hit-region audit finds that button by identifier. The fixture
 handles only that specific expected finding. The ordinary audits report every finding through
 XCTest. Search audits remain planned.
 

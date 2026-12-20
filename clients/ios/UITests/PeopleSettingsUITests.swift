@@ -15,6 +15,7 @@ import XCTest
             defer { app.terminate() }
             createIdentityFromLaunchScreen(app)
             let first = shownPeerId(app)
+            guard connectPrivacyFixture(app) else { return }
 
             exerciseBlockedRefresh(in: app)
 
@@ -30,6 +31,7 @@ import XCTest
             tap("settings-create", in: app)
             waitForIdentity(app, where: NSPredicate(format: "label != %@", first))
             let second = shownPeerId(app)
+            guard connectPrivacyFixture(app) else { return }
             assertEmpty("blocked", in: app)
             seed("blocked", in: app, last: "@bbbbbb")
             tap("unblock-1", in: app)
