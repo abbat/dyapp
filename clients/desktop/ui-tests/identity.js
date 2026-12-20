@@ -117,6 +117,9 @@ const chooseStorage = async (mode, seed) => {
   assertSetupIdentityActions();
   assertStorageRecommendation();
   await smoke.shot('setup');
+  if (navigator.platform.startsWith('Win') && !(await invokeTest('ui_test_step'))) {
+    await smoke.uiSmokeGuards.checkStorageForcedColors();
+  }
   const before = (await invokeTest('list_identities')).length;
   choice.click();
   if (
