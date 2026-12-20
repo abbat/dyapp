@@ -1,7 +1,10 @@
 """Verify CI tool setup, workflow routing and build evidence."""
 
+from __future__ import annotations
+
 import hashlib
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
@@ -11,7 +14,9 @@ import tarfile
 import tempfile
 import time
 import tomllib
+import typing
 import unittest
+from unittest.mock import patch
 
 import yaml
 
@@ -41,6 +46,117 @@ DRAFT_UPDATE_GROUP_SUFFIX = (
     "github.event.pull_request.draft && "
     "github.event.action != 'converted_to_draft' && '-draft' || '' }}"
 )
+
+
+sys.path.insert(0, str(ROOT / "tools/scripts"))
+if typing.TYPE_CHECKING:
+    import fixture_contracts as fc
+
+
+class DockerCheckLifecycle(unittest.TestCase):
+    def test_disposable_checks_retain_only_run_reports(self) -> None:
+        spec = importlib.util.spec_from_file_location(
+            "docker_local", ROOT / "tools/scripts/docker-local.py"
+        )
+        assert spec is not None and spec.loader is not None
+        runner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runner)
+        for exit_code, stop_code, expected in (
+            (0, 0, 0),
+            (23, 0, 23),
+            (130, 0, 130),
+            (23, 19, 23),
+        ):
+            with self.subTest(exit_code=exit_code, stop_code=stop_code):
+                with tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    scratch, reports = runner.check_directories(root)
+                    concurrent, _ = runner.check_directories(root)
+                    persistent = root / "build/workspace"
+                    persistent.mkdir()
+                    (scratch / "batches.json").write_text("report")
+                    (scratch / "debug").mkdir()
+
+                    def execute(
+                        command: "typing.Sequence[str]",
+                        **kwargs: typing.Unpack[fc.ProcessOptions],
+                    ) -> "subprocess.CompletedProcess[bytes]":
+                        self.assertTrue(scratch.is_dir())
+                        if command == ["run"] and exit_code == 130:
+                            raise KeyboardInterrupt
+                        status = exit_code if command == ["run"] else stop_code
+                        return subprocess.CompletedProcess(command, status)
+
+                    with (
+                        patch.object(
+                            runner.subprocess, "run", side_effect=execute
+                        ),
+                        patch.object(runner.sys, "stdout", io.StringIO()),
+                        patch.object(runner.sys, "stderr", io.StringIO()),
+                    ):
+                        status = runner.run_logged(
+                            ["run"],
+                            {"DYAPP_VERBOSE": "1"},
+                            "stage",
+                            ["stop"],
+                            after_stop=lambda: runner.retain_check_output(
+                                scratch, reports
+                            ),
+                        )
+                    self.assertEqual(status, expected)
+                    self.assertEqual(scratch.is_dir(), bool(stop_code))
+                    if not stop_code:
+                        self.assertEqual(
+                            (reports / "batches.json").read_text(), "report"
+                        )
+                        self.assertFalse((reports / "debug").exists())
+                    self.assertTrue(concurrent.is_dir())
+                    self.assertTrue(persistent.is_dir())
+
+    def test_local_docker_runs_serialize(self) -> None:
+        temporary = ROOT / "build/tmp"
+        temporary.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=temporary) as directory:
+            docker = Path(directory) / "docker"
+            log = Path(directory) / "concurrency"
+            docker.write_text(
+                "#!/usr/bin/python3\n"
+                "import fcntl,os\n"
+                'with open("build/tmp/dyapp-docker.lock", "a") as lock:\n'
+                " try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)\n"
+                " except BlockingIOError: pass\n"
+                ' else: raise SystemExit("Docker ran without the lock")\n'
+                'with open(os.environ["CALL_LOG"], "a") as out:\n'
+                ' out.write("locked\\n")\n'
+            )
+            docker.chmod(0o755)
+            environment = {
+                **os.environ,
+                "PATH": f"{directory}:{os.environ['PATH']}",
+                "CALL_LOG": str(log),
+            }
+            arguments = [
+                "python3",
+                str(ROOT / "tools/scripts/docker-local.py"),
+                "run",
+                "dev",
+            ]
+            with subprocess.Popen(
+                arguments, env=environment, cwd=directory
+            ) as first:
+                try:
+                    subprocess.run(
+                        arguments,
+                        env=environment,
+                        cwd=directory,
+                        timeout=10,
+                        check=True,
+                    )
+                    self.assertEqual(first.wait(timeout=10), 0)
+                finally:
+                    if first.poll() is None:
+                        first.kill()
+            self.assertEqual(log.read_text().splitlines(), ["locked"] * 4)
 
 
 class CiSetupTest(unittest.TestCase):

@@ -128,6 +128,14 @@ tools. User permission for preparation remains a separate requirement.
 Interactive shells already stream, and quiet Compose checks disable the TTY. A failed stage
 keeps its original failure if cleanup also fails. Failed mandatory cleanup fails a successful stage.
 
+Local Rust checks run in a private host directory under `build/docker-checks/`. The launcher
+removes its one-off container before reclaiming this directory. It retains check logs, coverage
+and other diagnostic reports under `build/docker-check-reports/<run>/`. The Valkey socket and
+cache live outside the run directory. The launcher leaves the run directory available for
+diagnosis if container removal fails. The integration build uses `build/workspace/` to supply
+binaries to the network containers. Release, package and Rust API documentation builds retain
+their own outputs.
+
 Use IDs registered in `tools/scripts/check-output.json`. Workflow display names do not register
 new IDs. Prototype image builds use `docker` and rendering uses `ui-tests`; `tests/test_ci_output.py`
 checks the actual runner dispatch with fixture tools.

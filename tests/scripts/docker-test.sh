@@ -12,7 +12,7 @@ elif [[ ${DYAPP_VERBOSE:-0} != 1 ]]; then
     esac
 fi
 run() {
-    python3 tools/scripts/docker-local.py -f tools/docker/compose.dev.yml -f tests/docker/compose.dev.yml --profile "$1" run --no-deps --pull never "${@:2}"
+    python3 tools/scripts/docker-local.py --disposable-check-output -f tools/docker/compose.dev.yml -f tests/docker/compose.dev.yml --profile "$1" run --no-deps --pull never "${@:2}"
 }
 case "${1:-test}" in
 test) run test dev ;;

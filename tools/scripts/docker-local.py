@@ -1,16 +1,19 @@
 """Serialize local Docker work; share one build budget of at most 4 CPUs."""
 
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 import fcntl
+from functools import partial
 from hashlib import sha256
 import json
 import os
 import re
 import shutil
+import signal
 from pathlib import Path
 import subprocess
 import sys
+from tempfile import mkdtemp
 import traceback
 from threading import Thread
 from typing import NotRequired, TypedDict
@@ -81,6 +84,25 @@ def startup_error(
         captured.write(message.encode())
 
 
+def stop_container(
+    command: Sequence[str],
+    environment: Mapping[str, str],
+    output: int | None,
+    error_stream: int | None,
+    after_stop: Callable[[], None] | None,
+) -> int:
+    result = subprocess.run(
+        command,
+        env=environment,
+        stdout=output,
+        stderr=error_stream,
+        check=False,
+    )
+    if result.returncode == 0 and after_stop is not None:
+        after_stop()
+    return result.returncode
+
+
 def run_logged(
     command: Sequence[str],
     environment: Mapping[str, str],
@@ -88,6 +110,7 @@ def run_logged(
     cleanup: Sequence[str] | None = None,
     log_file: str | os.PathLike[str] | None = None,
     quiet_failure: bool = False,
+    after_stop: Callable[[], None] | None = None,
 ) -> int:
     """Capture quiet stages with retained logs and concise diagnostics."""
     verbose = environment.get("DYAPP_VERBOSE") == "1"
@@ -121,15 +144,10 @@ def run_logged(
         except KeyboardInterrupt:
             status = 130
         if cleanup is not None:
-            result = subprocess.run(
-                cleanup,
-                env=environment,
-                stdout=output,
-                stderr=error_stream,
-                check=False,
+            stop_status = stop_container(
+                cleanup, environment, output, error_stream, after_stop
             )
-            if status == 0:
-                status = result.returncode
+            status = status or stop_status
     except KeyboardInterrupt:
         status = status or 130
     except OSError as error:
@@ -396,6 +414,9 @@ def make_bind_directories(
         for name in re.findall(r"\.\./\.\./(build/[^:\s]+):", text):
             directory = root / name
             directory.mkdir(parents=True, exist_ok=True)
+        if "    - ../../build/linux-tauri-gen:/app/clients/linux/gen" in text:
+            # The read-only app bind must already contain the nested target.
+            (root / "clients/linux/gen").mkdir(parents=True, exist_ok=True)
 
 
 def compose_files(root: Path, arguments: Sequence[str]) -> list[Path]:
@@ -439,33 +460,38 @@ def runtime_mount_override(
     root: Path, services: set[str], cargo_git_cache: str = ""
 ) -> str | None:
     """Mount worktree metadata and an explicitly selected Cargo Git cache."""
-    selected = sorted(services & {"dev", "quality", "coverage", "security"})
-    volumes: list[dict[str, object]] = []
+    dev_services = services & {"dev", "quality", "coverage", "security"}
+    mounts: dict[str, list[dict[str, object]]] = {}
     common = worktree_git_directory(root)
     if common is not None:
-        volumes.append(
-            {
-                "type": "bind",
-                "source": str(common).replace("$", "$$"),
-                "target": str(common).replace("$", "$$"),
-                "read_only": True,
-                "bind": {"create_host_path": False},
-            }
-        )
+        git_mount: dict[str, object] = {
+            "type": "bind",
+            "source": str(common).replace("$", "$$"),
+            "target": str(common).replace("$", "$$"),
+            "read_only": True,
+            "bind": {"create_host_path": False},
+        }
+        for service in sorted(dev_services | (services & {"linux-test"})):
+            mounts[service] = [git_mount]
     if cargo_git_cache:
         cache = (root / cargo_git_cache).resolve()
-        volumes.append(
-            {
-                "type": "bind",
-                "source": str(cache).replace("$", "$$"),
-                "target": "/usr/local/cargo/git",
-                "bind": {"create_host_path": False},
-            }
-        )
-    if not selected or not volumes:
+        cargo_mount: dict[str, object] = {
+            "type": "bind",
+            "source": str(cache).replace("$", "$$"),
+            "target": "/usr/local/cargo/git",
+            "bind": {"create_host_path": False},
+        }
+        for service in sorted(dev_services):
+            mounts.setdefault(service, []).append(cargo_mount)
+    if not mounts:
         return None
     return json.dumps(
-        {"services": {service: {"volumes": volumes} for service in selected}}
+        {
+            "services": {
+                service: {"volumes": volumes}
+                for service, volumes in mounts.items()
+            }
+        }
     )
 
 
@@ -567,10 +593,68 @@ def start_rust_cache(root: Path, environment: Mapping[str, str]) -> Path:
     return directory
 
 
+CHECK_ARTIFACTS = {
+    "batches.json",
+    "check-output",
+    "complexity",
+    "fuzz-artifacts",
+    "fuzz-corpus",
+    "fuzz-output",
+    "mutants.diff",
+    "mutants.out",
+    "mutants.out.old",
+    "nextest",
+    "panics.json",
+    "unused-public.json",
+    "unused-public.stderr",
+}
+
+
+def retain_check_output(scratch: Path, reports: Path) -> None:
+    if scratch.is_symlink() or reports.parent.is_symlink():
+        raise ValueError("Check scratch or report directory was replaced")
+    for output in scratch.iterdir():
+        if not output.is_symlink() and (
+            output.name in CHECK_ARTIFACTS
+            or output.name.startswith("coverage.")
+        ):
+            reports.mkdir(parents=True, exist_ok=True)
+            output.rename(reports / output.name)
+    shutil.rmtree(scratch)
+
+
+def check_directories(root: Path) -> tuple[Path, Path]:
+    build = root / "build"
+    parent = build / "docker-checks"
+    reports = build / "docker-check-reports"
+    for path in (build, parent, reports):
+        if path.is_symlink():
+            raise ValueError(f"Check output directory is a symlink: {path}")
+        path.mkdir(exist_ok=True)
+    scratch = Path(mkdtemp(prefix="run-", dir=parent))
+    return scratch, reports / scratch.name
+
+
+def interrupt_check(_signum: int, _frame: object) -> None:
+    raise KeyboardInterrupt
+
+
 def main() -> int:
     temporary = Path("build/tmp")
     temporary.mkdir(parents=True, exist_ok=True)
     arguments = sys.argv[1:]
+    disposable = arguments[:1] == ["--disposable-check-output"]
+    if disposable:
+        arguments = arguments[1:]
+        if (
+            "run" not in arguments
+            or "--no-deps" not in arguments
+            or any(flag in arguments for flag in ("--rm", "--detach", "-d"))
+        ):
+            raise ValueError(
+                "Disposable output requires an attached Compose run "
+                "--no-deps without --rm"
+            )
     log_file: str | None = None
     if arguments[:1] == ["--log-file"]:
         log_file, arguments = arguments[1], arguments[2:]
@@ -600,9 +684,23 @@ def main() -> int:
         if "build" in arguments and "run" not in arguments:
             return build_images(arguments, environment, log_file)
         cleanup = None
+        after_stop: Callable[[], None] | None = None
         if "run" in arguments:
             prefix = arguments[: arguments.index("run")]
             cleanup = ["docker", "compose", *prefix, "stop"]
+            if disposable:
+                signal.signal(signal.SIGTERM, interrupt_check)
+                scratch, reports = check_directories(root)
+                name = f"dyapp-check-{uuid.uuid4().hex}"
+                cleanup = ["docker", "container", "rm", "--force", name]
+                index = arguments.index("run") + 1
+                arguments[index:index] = [
+                    "--name",
+                    name,
+                    "--volume",
+                    f"{scratch}:/workspace/build",
+                ]
+                after_stop = partial(retain_check_output, scratch, reports)
             # Captured checks must not allocate a pseudo-terminal.
             if environment.get("DYAPP_VERBOSE") != "1":
                 index = arguments.index("run") + 1
@@ -616,6 +714,7 @@ def main() -> int:
             label,
             cleanup,
             log_file,
+            after_stop=after_stop,
         )
 
 

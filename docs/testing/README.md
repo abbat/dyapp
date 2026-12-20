@@ -606,7 +606,8 @@ are covered by the mailbox, keypackage and replication targets rather than dupli
 Seed replay does not establish fuzz coverage.
 libFuzzer first runs every
 input in `tests/fuzz/corpus/<target>/`, then mutates them; new inputs go to `build/fuzz-corpus/` and a
-crash to `build/fuzz-artifacts/<target>/`, with the panic in the log. Every target also writes
+crash to `build/fuzz-artifacts/<target>/`, with the panic in the log. Local Docker runs retain
+those directories under `build/docker-check-reports/<run>/`. Every target also writes
 `build/fuzz-output/<target>.log`; a nonzero exit or a missing final `Done N runs in …` marker fails
 closed, so a silent or truncated run cannot pass. `tests/test_fuzz_runner.py` rejects synthetic
 panic, out-of-memory and incomplete-output fixtures and pins the existing 4096-MiB RSS cap.
@@ -720,8 +721,9 @@ JaCoCo/Kover or `test:coverage` script is wired into any gate. Any UI coverage p
 
 ### Saved report
 
-None is kept in the repository. Reports go to `build/coverage[.<run id>]/`. A local Docker run
-writes them into `build/workspace` on the host, and `tests/scripts/export-coverage.py` copies them out.
+In CI, reports go to `build/coverage[.<run id>]/`. A local Docker run retains them under
+`build/docker-check-reports/<run>/coverage.<run id>/`. The command
+`python3 tests/scripts/export-coverage.py DESTINATION` copies the latest complete local report.
 When splitting inline Rust unit tests, keep their previously measured coverage:
 `cargo-llvm-cov` excludes files named `tests.rs` or `*_tests.rs` by default.
 Use ordinary module filenames for these moves; do not change the coverage filter

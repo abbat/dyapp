@@ -21,6 +21,9 @@ Prefer these Make targets: each Docker stage prints one `OK` line, or its captur
 64 KiB and last 256 KiB) followed by an `ERROR` line. Set `DYAPP_VERBOSE=1` for live output.
 Interactive shell targets stream automatically.
 
+Use the project launcher for local Docker checks. It discards its private build outputs
+after the run and retains reports under `build/docker-check-reports/`.
+
 Run long checks in the background and wait for the completion notice: do not poll with
 `sleep`, `tail` or `grep`. Read the output only after `ERROR`, and only the failing lines
 (`grep -E 'Error|FAILED|panicked'`), never the whole output or progress.
