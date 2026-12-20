@@ -86,7 +86,7 @@ const WEBVIEW_COMMANDS: &[&str] = &[
     "liked_you",
     "shared_profile",
     "share_profile",
-    "favorite_peers",
+    "saved_profile_page",
     "favorite_state",
     "set_favorite",
     "contact_note",

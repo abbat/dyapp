@@ -178,7 +178,7 @@ import { invoke as invokeNative } from './vendor/tauri-2.12.0/core.js';
  *   pass_peer: Command<[{ peerId: string, passed: boolean }], Likes>,
  *   contact_note: Command<[{ peerId: string }], string>,
  *   set_contact_note: Command<[{ peerId: string, note: string }], void>,
- *   favorite_peers: Command<[], string[]>,
+ *   saved_profile_page: Command<[{ query: string, cursor: CollectionCursor | null }], ReceivedViewPage>,
  *   favorite_state: Command<[{ peerId: string }], boolean>,
  *   set_favorite: Command<[{ peerId: string, favorite: boolean }], void>,
  *   contact_names: Command<[{ peerIds: string[] }], PeerName[]>,

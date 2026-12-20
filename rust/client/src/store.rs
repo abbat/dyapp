@@ -54,6 +54,7 @@ pub use profile_work::{ProfileWork, ProfileWorkResult};
 mod reactions;
 pub mod read_projection;
 mod reads;
+mod saved_profiles;
 mod search_projection;
 mod search_publish;
 pub use search_publish::SearchVisibility;

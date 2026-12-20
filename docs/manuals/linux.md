@@ -38,7 +38,9 @@ On a loaded profile page, **Save privately** adds it to this ID's saved state;
 **Remove from saved** reverses it. This sends no like or notification to its owner.
 Your own devices share the change. If saved status cannot be read, retry that read
 before changing anything. **Search → Saved profiles** lists saved peers from this
-device; **Refresh saved profiles** retries loading. A row fetches the verified
+device in pages of up to 32. Search by full Peer ID or private local name.
+**Refresh saved profiles** retries loading and keeps the previous page on a read error.
+A row fetches the verified
 profile only when opened. An unavailable or deleted profile can still be removed.
 Blocked peers are hidden from this list.
 
