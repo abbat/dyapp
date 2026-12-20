@@ -20,6 +20,7 @@ SCOPES = {
     "full": REQUIRED,
     "docs": set(),
     "guard": set(),
+    "readme-capture": {"docker", "linux"},
     "core": {"core"},
     "mobile": {"core", "ios-build", "apple", "docker", "docker-emulators"},
 }

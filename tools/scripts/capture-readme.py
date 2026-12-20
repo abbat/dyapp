@@ -105,7 +105,9 @@ def capture(repository: str, output: Path) -> None:
     output.mkdir(parents=True, exist_ok=False)
     producer = dispatch(repository, "ci.yml", readme_capture="true")
     source = wait_for_jobs(
-        repository, producer, {"native - linux", "docker - android"}
+        repository,
+        producer,
+        {"native - linux", "docker - android", "README capture"},
     )
     visual = dispatch(
         repository,

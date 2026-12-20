@@ -9,14 +9,14 @@ on:
   workflow_dispatch:
     inputs:
       readme_capture:
-        description: Collect Desktop README screenshots in the Linux smoke job
+        description: Run the Linux and Android producers for README illustrations
         type: boolean
         default: false
 
 # A newer push makes the older run's answer useless; a tag or a manual run has a group of its own.
 concurrency:
   # Draft updates must not cancel an eligible Ready run. An explicit draft conversion still can.
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}${{ github.event_name == 'pull_request' && github.event.pull_request.draft && github.event.action != 'converted_to_draft' && '-draft' || '' }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}${{ github.event_name == 'workflow_dispatch' && inputs.readme_capture && '-readme' || '' }}${{ github.event_name == 'pull_request' && github.event.pull_request.draft && github.event.action != 'converted_to_draft' && '-draft' || '' }}
   cancel-in-progress: true
 
 permissions:
@@ -46,6 +46,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          README_CAPTURE: ${{ inputs.readme_capture }}
         run: python3 -B tools/scripts/ci-pr-scope.py "$BASE_SHA" "$HEAD_SHA"
       - name: repository and Markdown checks
         if: github.event_name == 'pull_request'
@@ -85,7 +86,7 @@ jobs:
 
   core:
     needs: plan
-    if: needs.plan.outputs.scope != 'docs' && needs.plan.outputs.scope != 'guard'
+    if: needs.plan.outputs.scope != 'docs' && needs.plan.outputs.scope != 'guard' && needs.plan.outputs.scope != 'readme-capture'
     uses: ./.github/workflows/ci-base.yml
     with:
       quality: ${{ fromJSON(needs.plan.outputs.core-quality) }}
@@ -95,7 +96,7 @@ jobs:
   # Build once, then run the two independent emulator lanes on separate runners.
   docker:
     needs: plan
-    if: needs.plan.outputs.scope == 'full' || needs.plan.outputs.scope == 'mobile' || contains(needs.plan.outputs.scope, 'android')
+    if: needs.plan.outputs.scope == 'full' || needs.plan.outputs.scope == 'mobile' || needs.plan.outputs.scope == 'readme-capture' || contains(needs.plan.outputs.scope, 'android')
     name: docker - android
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -186,6 +187,7 @@ jobs:
   docker-emulators:
     name: docker - ${{ matrix.lane }}
     needs: docker
+    if: github.event_name != 'workflow_dispatch' || !inputs.readme_capture
     runs-on: ubuntu-24.04
     # The primary job also needs time for emulator setup and report upload.
     timeout-minutes: ${{ matrix.phase == 'primary' && 55 || 45 }}
@@ -295,7 +297,7 @@ jobs:
 
   linux:
     needs: plan
-    if: needs.plan.outputs.scope == 'full' || contains(needs.plan.outputs.scope, 'linux')
+    if: needs.plan.outputs.scope == 'full' || needs.plan.outputs.scope == 'readme-capture' || contains(needs.plan.outputs.scope, 'linux')
     name: native - linux
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -666,7 +668,7 @@ jobs:
           if-no-files-found: error
 
   summary:
-    name: required
+    name: ${{ github.event_name == 'workflow_dispatch' && inputs.readme_capture && 'README capture' || 'required' }}
     runs-on: ubuntu-24.04
     needs: [plan, core, docker, docker-emulators, linux, ios-build, apple, apple-macos, windows]
     if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)

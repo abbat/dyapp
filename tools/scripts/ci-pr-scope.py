@@ -257,7 +257,13 @@ def main() -> None:
     result = "full"
     selected = AUXILIARY_CHECKS
     selected_core = CORE_JOBS
-    if os.environ["GITHUB_EVENT_NAME"] == "pull_request":
+    event = os.environ["GITHUB_EVENT_NAME"]
+    capture = os.environ.get("README_CAPTURE") == "true"
+    if event == "workflow_dispatch" and capture:
+        result = "readme-capture"
+        selected = frozenset()
+        selected_core = frozenset()
+    elif event == "pull_request":
         event_base, head = sys.argv[1:]
         candidate = os.environ["GITHUB_SHA"]
         base = verify_merge_candidate(event_base, head, candidate)

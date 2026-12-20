@@ -2,8 +2,11 @@
 
 import importlib.util
 import json
+import os
 from pathlib import Path
+import tempfile
 import unittest
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -13,6 +16,13 @@ SPEC = importlib.util.spec_from_file_location(
 assert SPEC is not None and SPEC.loader is not None
 PLANNER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(PLANNER)
+
+RESULT_SPEC = importlib.util.spec_from_file_location(
+    "ci_results", ROOT / "tests/scripts/check-ci-results.py"
+)
+assert RESULT_SPEC is not None and RESULT_SPEC.loader is not None
+RESULTS = importlib.util.module_from_spec(RESULT_SPEC)
+RESULT_SPEC.loader.exec_module(RESULTS)
 
 QUALITY = {"quality"}
 BUILD = {"quality", "build"}
@@ -35,6 +45,46 @@ HISTORICAL_DB = b"rust/bootstrap/tests/fixtures/bootstrap-v0.0.1/"
 
 
 class CiPrScope(unittest.TestCase):
+    def test_manual_readme_capture_selects_producers(self) -> None:
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        for event, capture, scope in (
+            ("workflow_dispatch", "true", "readme-capture"),
+            ("workflow_dispatch", "false", "full"),
+            ("push", "true", "full"),
+        ):
+            with self.subTest(event=event, capture=capture):
+                with tempfile.TemporaryDirectory(dir=build) as directory:
+                    output = Path(directory) / "output"
+                    with patch.dict(
+                        os.environ,
+                        GITHUB_EVENT_NAME=event,
+                        README_CAPTURE=capture,
+                        GITHUB_OUTPUT=str(output),
+                    ):
+                        PLANNER.main()
+                    result = dict(
+                        line.split("=", 1)
+                        for line in output.read_text().splitlines()
+                    )
+                self.assertEqual(result["scope"], scope)
+                for name in PLANNER.CORE_JOBS:
+                    self.assertEqual(
+                        result[f"core-{name}"], str(scope == "full").lower()
+                    )
+
+    def test_readme_capture_requires_exact_producers(self) -> None:
+        capture = dict.fromkeys(RESULTS.REQUIRED, "skipped")
+        capture.update(plan="success", docker="success", linux="success")
+        RESULTS.validate(capture, "readme-capture")
+        with self.assertRaisesRegex(ValueError, "linux"):
+            RESULTS.validate(dict(capture, linux="failure"), "readme-capture")
+        with self.assertRaisesRegex(ValueError, "core"):
+            RESULTS.validate(dict(capture, core="success"), "readme-capture")
+        del capture["docker"]
+        with self.assertRaisesRegex(ValueError, "docker"):
+            RESULTS.validate(capture, "readme-capture")
+
     def test_audited_pr_paths_select_the_expected_jobs(self) -> None:
         fixtures = Path(__file__).with_name("ci-pr-scope-cases.jsonl")
         cases = [

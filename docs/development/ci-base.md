@@ -260,8 +260,10 @@ PRs select their respective CodeQL build. Desktop smoke runner Python files sele
 CodeQL and lint, and desktop smoke JavaScript selects JavaScript/TypeScript CodeQL.
 Changes outside these known groups select all auxiliary checks, and mixed known changes
 select the union of their groups. Pushes
-(including tags), scheduled runs and manual runs keep the full selection for the workflows
-that already handle those events. Commit batch policy and PR guard check every applicable PR.
+(including tags), scheduled runs and ordinary manual runs keep the full selection for the
+workflows that already handle those events. The manual `ci` input `readme_capture=true` runs only
+the Linux smoke and Android APK producers, with its own concurrency group and `README capture`
+summary. Commit batch policy and PR guard check every applicable PR.
 
 The planner compares the complete merge candidate tree with its first parent and treats a rename as
 a removal and an addition. Every ready PR runs repository and Markdown checks in the planner before
