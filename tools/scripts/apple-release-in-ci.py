@@ -117,7 +117,7 @@ def verify_macos_signature(
 def verify_macos_launch(archive: Path, unpacked: Path, reports: Path) -> None:
     executable = unpacked / "Contents/MacOS/dyapp-macos"
     run(
-        ["lipo", "-verify_arch", "arm64", "x86_64", str(executable)],
+        ["lipo", str(executable), "-verify_arch", "arm64", "x86_64"],
         reports / "release-architectures.log",
     )
     run(

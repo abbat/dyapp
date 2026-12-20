@@ -148,7 +148,8 @@ macOS ZIP. For pre-tag verification, use `SHA256SUMS` from `apple-rehearsal-chec
 same run. The rehearsal attests both archives and the checksum manifest. When verifying them
 with `gh attestation verify`, use the rehearsal's source ref (for main, `refs/heads/main`)
 and exact commit with `--source-ref` and `--source-digest`. The macOS rehearsal launches the
-extracted Release bundle on its fresh runner account and records the ZIP digest, visible
+extracted Release bundle on its fresh runner account after `lipo <executable> -verify_arch arm64 x86_64`
+verifies both slices. It records the ZIP digest, visible
 `Create ID` button, and clean exit in `release-evidence-macos`. The native accessibility probe
 checks the packaged app without enabling UI smoke hooks. The tagged workflow verifies the files
 and image it will publish.
