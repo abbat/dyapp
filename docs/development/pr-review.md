@@ -91,7 +91,9 @@ saved-profile pagination can include its regression in `ui-tests/chats.js` and
 `tests/scripts/desktop-smoke.py` when both `saved-profiles.js` and `names-actions-smoke.js` change. Native runner setup, keyring
 readiness and Android hardening
 can include `tests/test_ci_setup.py`, `tests/test_desktop_keyring_readiness.py` and
-`tests/test_android_hardening.py` respectively. The Desktop cache
+`tests/test_android_hardening.py` respectively. The Android visual runner can include
+`tests/test_android_visual_producer.py` so the workflow and its producer regressions land together.
+The Desktop cache
 runner can include `clients/desktop/ui-tests/chats.js` and `clients/desktop/ui-tests/media-cache.js`.
 The Desktop smoke runner can also include its exact entry point, `clients/desktop/ui-tests/main.js`,
 and the profile smoke files `criteria-modal.js`, `foundation.js` and `photos.js` in the same directory.

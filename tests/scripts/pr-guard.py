@@ -58,6 +58,7 @@ INFRA_FILES = {
     "clients/desktop/ui-tests/readme-capture.js",
     "rust/client/examples/android_search_pages.rs",
     "tests/test_android_hardening.py",
+    "tests/test_android_visual_producer.py",
     "tests/test_ci_setup.py",
     "tests/test_desktop_keyring_readiness.py",
     "tests/test_final_check_output.py",
