@@ -1505,8 +1505,10 @@ Scope and limits:
 - Buckets idle for a second (refilled, so dropping them changes nothing) are removed once a
   second and at the 10 000-bucket cap. A new key is refused while 10 000 unexpired buckets fill
   the map, rather than evicting an active budget.
-- A clean shutdown writes the remaining request budgets and refill deadlines to `abuse.db`.
-  Startup restores only unexpired, partially consumed buckets, caps their refill wait at one
+- On Unix, `dyappd` handles `SIGTERM` by stopping the request loop and waiting for running
+  blocking jobs before writing remaining budgets and refill deadlines to `abuse.db`.
+  It holds the storage lock until the write completes. Startup restores only unexpired,
+  partially consumed buckets, caps their refill wait at one
   second and expires them on the wall clock. Keys are HMAC-SHA256 values under a separate random
   key in that database, so raw peer, sender and IP-group keys are not persisted. SQLite writes
   happen at shutdown, not on the swarm loop; an unclean exit can lose the latest window.

@@ -172,17 +172,22 @@ async fn an_opened_node_answers_and_frees_its_storage_when_dropped() {
     let opened = node::open(config.clone()).await.unwrap();
     assert_eq!(opened.peer_id, peer);
     assert!(opened.service.search.is_some());
-    let running = tokio::spawn(opened.run());
+    let mut running = tokio::spawn(opened.run());
     // The running node holds the storage lock.
     assert!(node::open(config.clone()).await.is_err());
     let addr = format!("/ip4/127.0.0.1/tcp/{port}/p2p/{peer}")
         .parse()
         .unwrap();
-    let reply = Client::connect(&addr).await.info().await;
+    let connect = Client::connect(&addr);
+    let mut client = Box::pin(limits::while_node_runs(&mut running, "connect", connect)).await;
+    let reply = limits::while_node_runs(&mut running, "info", client.info()).await;
     assert_eq!(status(reply.status), Status::Ok);
     assert!(reply.info.is_some());
     running.abort();
-    assert!(running.await.unwrap_err().is_cancelled());
+    let stopped = tokio::time::timeout(Duration::from_secs(10), running)
+        .await
+        .expect("opened node did not stop");
+    assert!(stopped.unwrap_err().is_cancelled());
     config.storage.lock().unwrap();
 }
 

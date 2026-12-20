@@ -20,14 +20,18 @@ pub struct Opened {
 
 impl Opened {
     /// Serves requests until the future is dropped; see [`run`].
-    pub async fn run(self) {
-        let Self {
-            swarm,
-            service,
-            _lock,
-            ..
-        } = self;
-        Box::pin(run(swarm, service)).await;
+    pub async fn run(mut self) {
+        Box::pin(super::run::serve(&mut self.swarm, &self.service)).await;
+    }
+
+    /// Stops admitting requests once `stop` resolves. The caller retains the service
+    /// and storage lock while shutting down the runtime and draining blocking workers.
+    pub async fn run_until(&mut self, stop: impl std::future::Future<Output = ()>) {
+        tokio::select! {
+            biased;
+            () = stop => {}
+            () = Box::pin(super::run::serve(&mut self.swarm, &self.service)) => {}
+        }
     }
 }
 
