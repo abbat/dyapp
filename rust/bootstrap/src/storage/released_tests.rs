@@ -3,6 +3,71 @@ use dyapp_identity::Identity;
 use dyapp_profile::Profile;
 
 #[test]
+fn released_schema_fixture_directories_contain_no_sqlite_files() {
+    let bootstrap = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let client = bootstrap.join("../client/tests/fixtures");
+    let fixtures = bootstrap.join("tests/fixtures");
+    assert!(fixtures.join("bootstrap-v0.0.1").is_dir());
+    for directory in [&fixtures, &client] {
+        assert_eq!(
+            find_sqlite_fixture(directory).unwrap(),
+            None,
+            "use a SQL dump for historical fixtures under {}",
+            directory.display()
+        );
+    }
+}
+
+fn find_sqlite_fixture(directory: &Path) -> std::io::Result<Option<std::path::PathBuf>> {
+    use std::io::{ErrorKind, Read};
+
+    let entries = match std::fs::read_dir(directory) {
+        Ok(entries) => entries,
+        Err(error) if error.kind() == ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(error),
+    };
+    let signature = b"SQLite format 3\0";
+    for entry in entries {
+        let entry = entry?;
+        let path = entry.path();
+        let kind = entry.file_type()?;
+        if kind.is_dir() {
+            if let Some(binary) = find_sqlite_fixture(&path)? {
+                return Ok(Some(binary));
+            }
+            continue;
+        }
+        if kind.is_file() {
+            let mut prefix = Vec::with_capacity(signature.len());
+            std::fs::File::open(&path)?
+                .take(signature.len() as u64)
+                .read_to_end(&mut prefix)?;
+            if prefix == signature {
+                return Ok(Some(path));
+            }
+        }
+    }
+    Ok(None)
+}
+
+#[test]
+fn sqlite_fixture_guard_detects_a_nested_database_renamed_to_sql() {
+    let dir = dyapp_test_support::test_dir().unwrap();
+    let fixture = dir.path().join("v0.0.2");
+    assert_eq!(find_sqlite_fixture(&fixture).unwrap(), None);
+    std::fs::create_dir(&fixture).unwrap();
+    std::fs::write(fixture.join("schema.sql"), "SELECT X'0001';\n").unwrap();
+    assert_eq!(find_sqlite_fixture(dir.path()).unwrap(), None);
+
+    let renamed = fixture.join("snapshot.sql");
+    Connection::open(&renamed)
+        .unwrap()
+        .execute_batch("CREATE TABLE `history` (`record` BLOB);")
+        .unwrap();
+    assert_eq!(find_sqlite_fixture(dir.path()).unwrap(), Some(renamed));
+}
+
+#[test]
 fn published_bootstrap_databases_reopen_with_signed_records_intact() {
     use crate::rate_limit::AbuseStore;
 
@@ -25,11 +90,11 @@ fn published_bootstrap_databases_reopen_with_signed_records_intact() {
         "abuse.db",
         "media.db",
     ] {
-        std::fs::copy(
-            fixture.join(format!("{name}.sqlite")),
-            dir.path().join(name),
-        )
-        .unwrap();
+        let sql = std::fs::read_to_string(fixture.join(format!("{name}.sql"))).unwrap();
+        Connection::open(dir.path().join(name))
+            .unwrap()
+            .execute_batch(&sql)
+            .unwrap();
     }
 
     let store = BootstrapStore::open(
@@ -47,14 +112,7 @@ fn published_bootstrap_databases_reopen_with_signed_records_intact() {
 fn check_published_profiles_and_mail(store: &BootstrapStore, fixture: &Path) {
     use dyapp_identity::Domain;
 
-    let source_profiles = Connection::open_with_flags(
-        fixture.join("profiles.db.sqlite"),
-        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
-    )
-    .unwrap();
-    let encoded: Vec<u8> = source_profiles
-        .query_row("SELECT `record` FROM `profiles`", [], |row| row.get(0))
-        .unwrap();
+    let encoded = fixture_sql_record(fixture, "profiles.db", "SELECT `record` FROM `profiles`");
     let profiles = store.list_profiles(0, 2).unwrap();
     let [profile] = profiles.as_slice() else {
         panic!("expected exactly one published fixture profile");
@@ -73,11 +131,7 @@ fn check_published_profiles_and_mail(store: &BootstrapStore, fixture: &Path) {
     assert!(!more);
     assert_eq!(
         envelope.encode_to_vec(),
-        fixture_record(
-            fixture,
-            "messages.db.sqlite",
-            "SELECT `record` FROM `envelopes`"
-        )
+        fixture_sql_record(fixture, "messages.db", "SELECT `record` FROM `envelopes`")
     );
     envelope.verify(Domain::Envelope).unwrap();
     let payload = dyapp_p2p_net::proto::Envelope::decode(envelope.payload.as_slice()).unwrap();
@@ -118,7 +172,7 @@ fn check_published_search(dir: &Path, fixture: &Path) {
     let search_record = fixture_record(dir, "profiles-idx.db", query);
     assert_eq!(
         search_record,
-        fixture_record(fixture, "profiles-idx.db.sqlite", query)
+        fixture_sql_record(fixture, "profiles-idx.db", query)
     );
     let signed = SignedRecord::decode(search_record.as_slice()).unwrap();
     let profile = dyapp_profile::verify_search(&signed).unwrap().profile;
@@ -133,6 +187,13 @@ fn check_published_search(dir: &Path, fixture: &Path) {
         )
         .unwrap();
     assert_eq!(count, 1);
+}
+
+fn fixture_sql_record(directory: &Path, name: &str, query: &str) -> Vec<u8> {
+    let source = Connection::open_in_memory().unwrap();
+    let sql = std::fs::read_to_string(directory.join(format!("{name}.sql"))).unwrap();
+    source.execute_batch(&sql).unwrap();
+    source.query_row(query, [], |row| row.get(0)).unwrap()
 }
 
 fn fixture_record(directory: &Path, file: &str, query: &str) -> Vec<u8> {

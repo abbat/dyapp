@@ -239,6 +239,7 @@ assertion changes.
 | Install and upgrade warn about a link-local nameserver in `/etc/resolv.conf` and stay quiet otherwise | Package | `deb-test.sh` | exists, local only |
 | The tarball installs by hand on Debian 12 as in the manual; `status` tells the running node from the stopped one | Package | `tarball-test.sh` | exists, local only |
 | Each store file (profiles, messages, media, deny, search index) newer than the binary is refused with its name and format, and its bytes stay unchanged | Unit | `storage.rs::a_newer_store_file_is_refused_and_left_untouched` | exists |
+| The current bootstrap reopens the six v0.0.1 stores materialized from pinned SQL, preserving signed records, media contents, deny entries and search counts | Unit | `storage/released_tests.rs::published_bootstrap_databases_reopen_with_signed_records_intact` | exists |
 | Mailbox pages left unacked before a restart come back once from the old cursor and from the head; acked pages stay gone | Unit | `storage/tests/records.rs::unacked_mailbox_pages_resume_after_reopen_without_loss_or_duplicates` | exists |
 | A half-done repair window resumes after reopen | Unit | `media_repair/tests/ancestry/recovery.rs::resume_after_reopen` | exists |
 | A restart keeps the highest complete search generation and drops an unfinished later one | Unit | `search/generations.rs::rebuild_switches_and_restart_keeps_the_highest_complete_generation` | exists |
