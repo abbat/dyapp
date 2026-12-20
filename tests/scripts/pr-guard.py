@@ -74,6 +74,10 @@ UI_TEST_FILES = {
     "tests/scripts/prototype_screens.py",
 }
 SHA = re.compile(r"[0-9a-f]{40}\Z")
+PATH_CONFLICT = (
+    "Infrastructure changes need a separate pull request "
+    "from code and dependencies"
+)
 
 
 def git(*args: str) -> bytes:
@@ -205,6 +209,17 @@ def native_regressions(paths: list[str]) -> set[str]:
     return ui_regressions
 
 
+def path_conflicts(paths: list[str]) -> dict[str, list[str]]:
+    """Group conflicting paths without Git or registry calls."""
+    regressions = native_regressions(paths)
+    groups: dict[str, list[str]] = {}
+    for path in sorted(paths):
+        group = kind(path)
+        if path not in regressions and group != "docs":
+            groups.setdefault(group, []).append(path)
+    return groups if "infra" in groups and len(groups) > 1 else {}
+
+
 def check(
     base: "str",
     head: "str",
@@ -218,14 +233,7 @@ def check(
     common = git("merge-base", base, head).decode().strip()
     diff = git("diff", "--name-only", "--no-renames", "-z", common, head)
     paths = [p.decode("utf-8") for p in diff.split(b"\0") if p]
-    ui_regressions = native_regressions(paths)
-    groups = {kind(path) for path in paths if path not in ui_regressions}
-    errors = []
-    if "infra" in groups and ("code" in groups or "deps" in groups):
-        errors.append(
-            "Infrastructure changes need a separate pull request "
-            "from code and dependencies"
-        )
+    errors = [PATH_CONFLICT] if path_conflicts(paths) else []
     warning = bool(GUARD_FILES.intersection(paths))
     changed = []
     for path in sorted(p for p in paths if p.endswith("Cargo.lock")):

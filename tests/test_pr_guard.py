@@ -9,7 +9,10 @@ import importlib.util
 import io
 import os
 from pathlib import Path
+import shlex
+import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 import unittest.mock as mock
@@ -17,7 +20,8 @@ import unittest.mock as mock
 if typing.TYPE_CHECKING:
     import fixture_contracts as fc
 
-SCRIPT = Path(__file__).parent / "scripts/pr-guard.py"
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "tests/scripts/pr-guard.py"
 spec = importlib.util.spec_from_file_location("pr_guard", SCRIPT)
 assert spec is not None and spec.loader is not None, (
     "Python source loader is unavailable"
@@ -90,6 +94,177 @@ class PullRequestGuardTests(unittest.TestCase):
             with mock.patch.object(guard, "published", side_effect=published):
                 ok = guard.check(self.base, head, now=NOW)
         return ok, output.getvalue()
+
+    def fast(
+        self, base: str | None, *, beads: bool = False
+    ) -> subprocess.CompletedProcess[str]:
+        scripts = self.root / "tests/scripts"
+        scripts.mkdir(parents=True, exist_ok=True)
+        for name in ("check-fast-precommit.py", "pr-guard.py"):
+            shutil.copyfile(SCRIPT.with_name(name), scripts / name)
+        config = (ROOT / ".pre-commit-config.yaml").read_text()
+        entry = next(
+            line for line in config.splitlines() if "fast-precommit.py" in line
+        )
+        command = shlex.split(entry.split("entry: ", 1)[1])
+        if beads:
+            command = ["sh", str(ROOT / ".beads/hooks/pre-commit")]
+        with tempfile.TemporaryDirectory(
+            dir=self.previous / "build/tmp"
+        ) as directory:
+            isolated = Path(directory)
+            tools = {
+                "git": shutil.which("git"),
+                "python3": sys.executable,
+                "sh": shutil.which("sh"),
+            }
+            for name, executable in tools.items():
+                assert executable is not None
+                (isolated / name).symlink_to(executable)
+            (isolated / "sitecustomize.py").write_text(
+                "import socket\n"
+                "def blocked(*args, **kwargs):\n"
+                "    raise RuntimeError('unexpected network in fast hook')\n"
+                "socket.create_connection = blocked\n"
+            )
+            environment = dict(
+                os.environ, PATH=directory, PYTHONPATH=directory
+            )
+            environment.pop("DYAPP_PR_BASE", None)
+            if base is not None:
+                environment["DYAPP_PR_BASE"] = base
+            return subprocess.run(
+                command,
+                env=environment,
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=15,
+            )
+
+    def test_both_fast_hooks_block_mixed_staged_paths(self) -> None:
+        self.write("rust/example.rs")
+        self.write("tests/scripts/a runner.sh")
+        self.git("add", "-A")
+        for beads in (False, True):
+            with self.subTest(beads=beads):
+                result = self.fast(self.base, beads=beads)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn("FAIL PR path scope", result.stderr)
+                self.assertIn(
+                    "infra: 'tests/scripts/a runner.sh'", result.stderr
+                )
+                self.assertIn("code: 'rust/example.rs'", result.stderr)
+
+    def test_dependency_scope_has_no_registry_lookup(self) -> None:
+        self.write("Cargo.lock", lock())
+        self.write("docs/fixture.md")
+        self.git("add", "-A")
+        self.assertEqual(self.fast(self.base).returncode, 0)
+        runner = "tests/scripts/runner.sh"
+        self.write(runner)
+        self.git("add", "--", runner)
+        self.assertIn("deps: 'Cargo.lock'", self.fast(self.base).stderr)
+        self.git("reset", "--", runner)
+        self.git("commit", "-qm", "dependencies")
+        self.git("add", "--", runner)
+        result = self.fast(self.base)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("deps: 'Cargo.lock'", result.stderr)
+
+    def test_explicit_stacked_base_and_unstaged_changes(self) -> None:
+        self.write("rust/example.rs")
+        stacked = self.commit()
+        self.write("tests/scripts/runner.sh")
+        self.git("add", "--", "tests/scripts/runner.sh")
+        self.write("rust/example.rs", "unstaged change\n")
+        result = self.fast(self.base)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("code: 'rust/example.rs'", result.stderr)
+        result = self.fast(stacked)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_partial_commit_uses_the_index_supplied_by_git(self) -> None:
+        self.write("rust/example.rs")
+        runner = "tests/scripts/runner.sh"
+        self.write(runner)
+        self.git("add", "-A")
+        index = str(self.root / ".git" / "partial-index")
+        with mock.patch.dict(os.environ, {"GIT_INDEX_FILE": index}):
+            self.git("read-tree", "HEAD")
+            self.git("add", "--", runner)
+            result = self.fast(self.base)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.fast(self.base).returncode, 1)
+
+    def test_rename_and_staged_revert_use_the_net_diff(self) -> None:
+        self.write("rust/example.rs")
+        first = self.commit()
+        runner = "tests/scripts/runner.sh"
+        moved = "tests/scripts/moved.sh"
+        self.write(runner)
+        self.git("mv", "rust/example.rs", moved)
+        self.git("add", "--", runner)
+        result = self.fast(first)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("code: 'rust/example.rs'", result.stderr)
+        self.assertIn(f"infra: {moved!r}", result.stderr)
+        self.git("rm", "-f", "--", moved)
+        result = self.fast(self.base)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_native_regression_and_documentation_remain_allowed(self) -> None:
+        for path in (
+            "clients/ios/DYApp/SearchView.swift",
+            "clients/ios/UITests/SearchUITests.swift",
+            "docs/fixture.md",
+        ):
+            self.write(path)
+        self.git("add", "-A")
+        result = self.fast(self.base)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_staged_prototype_keeps_its_capture_inventory(self) -> None:
+        inventory = "tests/scripts/prototype_screens.py"
+        self.write(inventory, "raise RuntimeError\n")
+        self.commit()
+        prototype = "clients/android/prototype/index.html"
+        self.write(prototype, "<p>Example</p>\n")
+        self.git("add", "--", prototype)
+        result = self.fast(self.base)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+        progress = "tests/scripts/prototype_progress.py"
+        self.write(progress, "pass\n")
+        self.git("add", "--", progress)
+        result = self.fast(self.base)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn(f"code: {inventory!r}", result.stderr)
+        self.assertIn(f"infra: {progress!r}", result.stderr)
+
+    def test_missing_and_ambiguous_bases_warn_without_blocking(self) -> None:
+        tree = self.git("rev-parse", "HEAD^{tree}")
+        left = self.git("commit-tree", tree, "-p", self.base, "-m", "left")
+        right = self.git("commit-tree", tree, "-p", self.base, "-m", "right")
+        head = self.git(
+            "commit-tree", tree, "-p", left, "-p", right, "-m", "a"
+        )
+        other = self.git(
+            "commit-tree", tree, "-p", right, "-p", left, "-m", "b"
+        )
+        self.git("checkout", "-q", "--detach", head)
+        self.write("rust/example.rs")
+        self.write("tests/scripts/runner.sh")
+        self.git("add", "-A")
+        for base in (None, "missing-local-ref", other):
+            with self.subTest(base=base):
+                result = self.fast(base)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("WARN PR path scope", result.stderr)
+                self.assertIn("code: 'rust/example.rs'", result.stderr)
+                self.assertIn("DYAPP_PR_BASE", result.stderr)
+                if base is not None:
+                    self.assertIn("no usable local PR base", result.stderr)
 
     def test_diverged_base_does_not_count_base_changes(self) -> None:
         self.git("checkout", "-b", "base-branch")

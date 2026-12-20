@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Fast staged Python complexity and Rust coverage-forwarding checks."""
+"""Check staged changes and the offline pull request path policy."""
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 import os
 from pathlib import Path, PurePosixPath
 import re
+import runpy
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from typing import cast
 
 
 ENV_CLEAR = re.compile(r"\.env_clear\s*\(\s*\)")
@@ -28,8 +30,76 @@ def missing_profile_lines(source: str) -> list[int]:
     return missing
 
 
+def git_environment() -> dict[str, str]:
+    return dict(os.environ, GIT_ALLOW_PROTOCOL="", GIT_NO_LAZY_FETCH="1")
+
+
 def git(*args: str) -> bytes:
-    return subprocess.check_output(("git", *args), stderr=subprocess.STDOUT)
+    return subprocess.check_output(
+        ("git", *args), env=git_environment(), stderr=subprocess.STDOUT
+    )
+
+
+def staged_files() -> list[tuple[str, str]]:
+    fields = git(
+        "diff", "--cached", "--name-status", "--no-renames", "-z", "--"
+    ).split(b"\0")[:-1]
+    return [
+        (os.fsdecode(status), os.fsdecode(path))
+        for status, path in zip(fields[::2], fields[1::2], strict=True)
+    ]
+
+
+def contribution_paths(base: str) -> list[str] | None:
+    try:
+        common = git("merge-base", "--all", "--", base, "HEAD").splitlines()
+        if len(common) != 1:
+            return None
+        diff = git(
+            "diff",
+            "--cached",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            common[0].decode("ascii"),
+            "--",
+        )
+    except subprocess.CalledProcessError:
+        return None
+    return [os.fsdecode(path) for path in diff.split(b"\0") if path]
+
+
+def check_scope(staged: list[str]) -> bool:
+    base = os.environ.get("DYAPP_PR_BASE", "").strip()
+    contribution = contribution_paths(base) if base else None
+    if base and contribution is None:
+        print(
+            f"pre-commit: no usable local PR base for {base!r}; "
+            "path scope advisory uses staged changes only.",
+            file=sys.stderr,
+        )
+    paths = contribution if contribution is not None else staged
+    if len(paths) < 2:
+        return True
+    policy = runpy.run_path(str(Path(__file__).with_name("pr-guard.py")))
+    classify = cast(
+        Callable[[list[str]], dict[str, list[str]]], policy["path_conflicts"]
+    )
+    conflicts = classify(paths)
+    if not conflicts:
+        return True
+    level = "WARN" if contribution is None else "FAIL"
+    print(f"{level} PR path scope: {policy['PATH_CONFLICT']}", file=sys.stderr)
+    for group, names in conflicts.items():
+        for name in names:
+            print(f"  {group}: {name!r}", file=sys.stderr)
+    if contribution is None:
+        print(
+            "Set DYAPP_PR_BASE to the intended local PR target to check "
+            "the full contribution.",
+            file=sys.stderr,
+        )
+    return contribution is None
 
 
 def python_command(directory: str | Path) -> list[str]:
@@ -128,13 +198,16 @@ def profile_failures(paths: Sequence[str]) -> list[str]:
 
 def main() -> int:
     try:
-        subprocess.run(("git", "diff", "--cached", "--check"), check=True)
+        subprocess.run(
+            ("git", "diff", "--cached", "--check"),
+            env=git_environment(),
+            check=True,
+        )
+        staged = staged_files()
+        if not check_scope([path for _, path in staged]):
+            return 1
         paths = [
-            os.fsdecode(path)
-            for path in git(
-                "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"
-            ).split(b"\0")
-            if path
+            path for status, path in staged if status in {"A", "C", "M", "R"}
         ]
         failures = profile_failures(paths)
         if not failures and not check_python(paths):
