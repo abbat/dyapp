@@ -92,8 +92,12 @@ background time and battery. Dedicated nodes handle media and TURN.
 The embedded node is installation-scoped. It owns a key and stores under `node/` and an
 independent saved network under `node-config/network`. Keep the stores' distinct `node/network`
 binding marker in the bootstrap format. Profile transitions leave the node running. Startup
-restores its saved settings before opening an identity, and application exit waits for its stores
-to close. Node settings and status work without an open identity.
+restores its saved settings before opening an identity. On exit or restart, the embedded node stops
+serving and shuts down its own Tokio runtime while retaining the storage lock. Shutdown cancels
+async workers and waits for started blocking work before closing the stores. That includes work
+holding the search index, so the next start can reopen it. Node settings and status work without
+an open identity. Owning the runtime covers tasks started indirectly by the shared node library
+without requiring the desktop shell to track each worker.
 
 In Linux smoke tests, keep the external daemon fixture in `fixture-node/` so `node/` stays
 owned by the embedded node. Write network-setting fixtures as exact LF bytes on every platform.
