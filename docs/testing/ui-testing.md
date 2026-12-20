@@ -3702,6 +3702,44 @@ changing its rows does not retire the opening that owns the native invitation.
   Missing safe anchors, repeated geometry and transitions with no scroll progress fail explicitly;
   each successful move starts a fresh failure deadline.
 
+## Cold-start measurement contract (D6)
+
+Use Release builds of the Android, iOS and macOS clients. Prepare the fixed fixture with an
+existing local identity and keep that fixture consistent across the series and its baseline.
+Record the source and build identity, runner and runtime with the samples.
+
+Confirm that the app process has terminated before each launch. Run one excluded warm-up,
+then nine measured cold launches for each baseline or candidate series on each platform.
+Measure elapsed milliseconds from process start until the main screen is rendered and its
+readiness is observable. Record first-frame timing as a diagnostic only.
+
+Use the median of the nine measured launches. The budget passes at or below 110% of the
+reviewed baseline for the same configuration. Reject incomplete series and mismatches in
+the expected build, runner or runtime. A budget result requires a reviewed baseline.
+
+### Android emulator lane
+
+Use a fixed KVM emulator profile on GitHub Actions with the system image, ABI and tool versions
+pinned. Measure the reviewed baseline Release build and the candidate Release build on the same
+runner, with the same emulator configuration, fixture and reset sequence. Each build has its own
+excluded warm-up and nine measured launches. Use the baseline median measured on that runner
+for the 110% comparison.
+
+The result measures relative regressions on the specified emulator. Physical-device launch
+performance is outside this lane. The Android collector is planned to use a pinned
+Macrobenchmark dependency and a verified Gradle dependency cache prepared for the run.
+Only the Macrobenchmark `EMULATOR` environment warning may be suppressed in this lane.
+
+### Why
+
+Rendered main-screen readiness measures when the client presents the destination for an
+existing account. First frame helps locate rendering delays. The median limits the
+effect of a single slow launch while keeping the series to nine measured launches. Measuring
+both Android builds on one runner limits variation between hosted machines.
+
+The collectors and measured baselines are planned. Existing native launch readiness tests
+continue to check that the app reaches its expected screen.
+
 ## Not covered
 
 - UI coverage (JaCoCo, Xcode coverage) is not collected; see
