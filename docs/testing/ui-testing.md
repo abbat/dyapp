@@ -3658,8 +3658,9 @@ revealing the result row, which can be virtualized while the keyboard is open. T
 readback journey scrolls back to Save from the pending changes note and verifies that the accepted
 version still contains the original name. The Photos journey records the fully visible retention note,
 which takes its ideal multiline height at the available width. At accessibility sizes the retention
-label spans the row above the native switch. The switch exposes the same localized label to
-VoiceOver. Use
+label spans the row above the native switch. On iOS 16 and later, the same label and switch stay
+in the row when Dynamic Type changes its arrangement. The switch exposes the same localized
+label to VoiceOver. Use
 `xcrun simctl ui <device> content_size accessibility-medium` to prepare a simulator for running
 those journeys from Xcode.
 Use the retained iOS 18.5 runner for release acceptance and verify its version in the receipt.

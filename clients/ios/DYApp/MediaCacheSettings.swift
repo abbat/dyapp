@@ -213,25 +213,60 @@ struct MediaCacheSettings: View {
 
     @ViewBuilder
     private func retentionControl(_ settings: ChatMediaCacheSettings) -> some View {
-        let control = Toggle(
-            isOn: Binding(
-                get: { settings.state.enabled },
-                set: { change(.retention(enabled: $0)) }
-            )
-        ) {
-            Text("cache.keep").font(.body).fixedSize(horizontal: false, vertical: true)
+        let enabled = Binding(
+            get: { settings.state.enabled },
+            set: { change(.retention(enabled: $0)) }
+        )
+        let label = Text("cache.keep").font(.body).fixedSize(horizontal: false, vertical: true)
+        let control = Toggle(isOn: enabled) { label }
+            .accessibilityLabel(Text("cache.keep"))
+            .accessibilityIdentifier("media-cache-retention")
+        #if os(iOS)
+            if #available(iOS 16.0, *) {
+                adaptiveRetention(label, switchControl: control.labelsHidden(), enabled: enabled)
+            } else {
+                legacyRetention(label, switchControl: control)
+            }
+        #else
+            legacyRetention(label, switchControl: control)
+        #endif
+    }
+
+    #if os(iOS)
+        @available(iOS 16.0, *)
+        private func adaptiveRetention(
+            _ label: some View, switchControl: some View, enabled: Binding<Bool>
+        ) -> some View {
+            let stacked = sizeCategory.isAccessibilityCategory
+            let layout =
+                stacked
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                : AnyLayout(HStackLayout(spacing: 8))
+            return layout {
+                Button {
+                    enabled.wrappedValue.toggle()
+                } label: {
+                    label
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .allowsHitTesting(!stacked)
+                .accessibilityHidden(true)
+                switchControl
+            }
         }
-        .accessibilityLabel(Text("cache.keep"))
-        .accessibilityIdentifier("media-cache-retention")
+    #endif
+
+    @ViewBuilder
+    private func legacyRetention(_ label: some View, switchControl: some View) -> some View {
         if sizeCategory.isAccessibilityCategory {
             VStack(alignment: .leading, spacing: 8) {
-                Text("cache.keep")
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityHidden(true)
-                control.labelsHidden()
+                label.accessibilityHidden(true)
+                switchControl.labelsHidden()
             }
         } else {
-            control
+            switchControl
         }
     }
 
