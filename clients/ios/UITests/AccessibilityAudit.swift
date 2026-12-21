@@ -36,6 +36,40 @@ extension XCTestCase {
 }
 
 #if IOS_UI_FIXTURES
+    extension XCTestCase {
+        @available(iOS 17.0, *)
+        @MainActor
+        func captureAccessibilityProbe(
+            _ app: XCUIApplication, type: XCUIAccessibilityAuditType, state: String
+        ) {
+            let started = ProcessInfo.processInfo.systemUptime
+            let before = accessibilityViewport(app)
+            var found = false
+            do {
+                try app.performAccessibilityAudit(for: type) { issue in
+                    let finding = accessibilityFinding(issue)
+                    let detail = String(issue.detailedDescription.prefix(1_024))
+                    let viewport = accessibilityViewport(app)
+                    let result = "\(finding)\n\(detail)\nbefore: \(before)\nat finding: \(viewport)"
+                    self.add(accessibilityReceipt(state, started: started, result: result))
+                    if !found {
+                        found = true
+                        let image = XCTAttachment(screenshot: app.screenshot())
+                        image.name = "accessibility-audit-\(state)-first-finding"
+                        image.lifetime = .keepAlways
+                        self.add(image)
+                    }
+                    // The unchanged full audit reports failures after the comparison.
+                    return true
+                }
+                let result = found ? "completed with findings" : "clean"
+                add(accessibilityReceipt(state, started: started, result: result))
+            } catch {
+                add(accessibilityReceipt(state, started: started, result: "probe error: \(error)"))
+            }
+        }
+    }
+
     @available(iOS 17.0, *)
     @MainActor
     private func accessibilityFinding(_ issue: XCUIAccessibilityAuditIssue) -> String {

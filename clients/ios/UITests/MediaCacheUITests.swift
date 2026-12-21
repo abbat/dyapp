@@ -154,7 +154,7 @@ extension ChatsUITests {
         captureCacheState(
             "media-cache-settings-\(language)", app: app, control: budget,
             locale: locale, textSize: textSize)
-        auditAccessibility(app, state: "settings-photos-\(language)")
+        guard auditPhotos(app, budget: budget, language: language) else { return }
         let target = old == "10239" ? "10240" : "10239"
         guard enterCacheBudget(target, replacing: old, in: budget, app: app) else { return }
         let save = reveal(app.buttons["media-cache-save"], in: app, fullyVisible: true)
@@ -248,6 +248,22 @@ extension ChatsUITests {
         let result = XCTWaiter.wait(for: [recovered], timeout: 30)
         XCTAssertEqual(result, .completed, "Cache recovery did not clear \(action)")
         return result == .completed
+    }
+
+    private func auditPhotos(
+        _ app: XCUIApplication, budget: XCUIElement, language: String
+    ) -> Bool {
+        #if IOS_UI_FIXTURES
+            if #available(iOS 17.0, *) {
+                captureAccessibilityProbe(
+                    app, type: language == "ru" ? .dynamicType : .contrast,
+                    state: "settings-photos-isolated-\(language)")
+                reveal(budget, in: app, fullyVisible: true)
+                guard ready(budget, stableFrame: true) else { return false }
+            }
+        #endif
+        auditAccessibility(app, state: "settings-photos-\(language)")
+        return true
     }
 
     private func captureConnectedSettings(
