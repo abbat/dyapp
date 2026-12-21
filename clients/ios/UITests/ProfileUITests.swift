@@ -261,8 +261,16 @@ final class ProfileUITests: XCTestCase {
             app.staticTexts["profile-publish-error"], in: app, timeout: 180, fullyVisible: true,
             readOnly: true)
         XCTAssertTrue(expected((try? error.snapshot())?.label ?? ""), app.debugDescription)
-        XCTAssertFalse(app.buttons["profile-prepare-publish"].isEnabled)
-        XCTAssertEqual(app.switches["profile-confirm-adult"].value as? String, "0")
+        let prepare = reveal(
+            app.buttons["profile-prepare-publish"], in: app, above: true, fullyVisible: true,
+            readOnly: true)
+        XCTAssertTrue(prepare.exists)
+        XCTAssertFalse(prepare.isEnabled)
+        let adult = reveal(
+            app.switches["profile-confirm-adult"], in: app, above: true, fullyVisible: true,
+            readOnly: true)
+        XCTAssertTrue(adult.exists)
+        XCTAssertEqual(adult.value as? String, "0")
         app.terminate()
     }
 

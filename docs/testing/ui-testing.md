@@ -2051,7 +2051,9 @@ country and checks both are gone from the dialog. The iOS `testPlacePickerSavesO
 Germany, refuses unlisted text and picks Berlin from the "Berl" suggestions. After the save
 acknowledgment, it measures the preview button and window in one accessibility snapshot.
 It waits for preview navigation, then checks the loaded country and place rows. Reveal only renews
-its scroll deadline when it observes a new accessibility layout.
+its scroll deadline when it observes a new accessibility layout. The iOS failed-publication
+journey reveals the current Prepare action and reset adult confirmation separately after it reads
+the localized error.
 Android profile tests also check exact retained input after native rejection: invalid/nonnumeric
 height, overlong or bidi-control About text, and reversed/nonnumeric seeking ages. Publishing stays
 disabled for these unsaved edits; assertions follow the completed-save signal rather than elapsed time.
