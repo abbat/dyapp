@@ -63,8 +63,8 @@ extension IdentitySlotStoreTests {
             root: path, candidate: firstCandidate, peerId: first.peerId)
         let secondDraft = ProfileDraftStore(
             root: path, candidate: secondCandidate, peerId: second.peerId)
-        try firstDraft.save(["gender": 1])
-        try secondDraft.save(["orientation": 2])
+        try firstDraft.writeLegacyFixture(["gender": 1])
+        try secondDraft.writeLegacyFixture(["orientation": 2])
         XCTAssertNotEqual(firstDraft.file, secondDraft.file)
         XCTAssertEqual(try firstDraft.load(), ["gender": 1])
         XCTAssertEqual(try secondDraft.load(), ["orientation": 2])

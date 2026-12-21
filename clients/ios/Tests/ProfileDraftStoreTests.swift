@@ -2,7 +2,7 @@
 import Foundation
 import XCTest
 
-private extension ProfileDraftStore {
+extension ProfileDraftStore {
     func writeLegacyFixture(_ values: [String: UInt32]) throws {
         try JSONEncoder().encode(values).write(to: file, options: .atomic)
     }
