@@ -324,8 +324,17 @@ pub async fn search(
     )
     .await;
     pages.employer.retain(&mut results.profiles);
-    let has_more = continuation.has_more();
     compatibility::rank(&own, &mut results.profiles);
+    project_results(cache, epoch, reached, results, continuation.has_more())
+}
+
+fn project_results(
+    cache: &Mutex<ProfileCache>,
+    epoch: u64,
+    reached: search::SearchNodes,
+    results: search::SearchResults,
+    has_more: bool,
+) -> Result<Results, String> {
     let profiles = project_current(cache, epoch, results.profiles)?;
     let partial = results.partial || !reached.failures.is_empty();
     let failures = reached
