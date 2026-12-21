@@ -121,6 +121,67 @@ mod tests {
     use std::time::Duration;
 
     #[test]
+    fn the_registered_sink_receives_local_persistence_on_the_calling_thread() {
+        let current = std::thread::current().id();
+        let (send, receive) = std::sync::mpsc::sync_channel(1);
+        enable(move |line| {
+            if std::thread::current().id() == current {
+                let _ = send.try_send(line);
+            }
+        });
+        Observation::start(Stage::Persist).finish(Outcome::Completed);
+        let line = receive.try_recv().expect("synchronous native stage record");
+        let duration = line
+            .strip_prefix("stage=local_persistence elapsed_ms=")
+            .and_then(|value| value.strip_suffix(" result=completed"));
+        assert!(duration
+            .and_then(|value| value.parse::<u32>().ok())
+            .is_some());
+    }
+
+    #[test]
+    fn storage_refusal_and_replaced_retry_have_distinct_codes() {
+        let cases = [
+            (
+                Stage::Retry,
+                Outcome::from_retry(&Ok(())),
+                "outbox_retry",
+                "completed",
+            ),
+            (
+                Stage::Retry,
+                Outcome::from_retry(&Err(crate::store::Error::OutboxConflict)),
+                "outbox_retry",
+                "replaced",
+            ),
+            (
+                Stage::Retry,
+                Outcome::from_retry(&Err(crate::store::Error::ClockRange)),
+                "outbox_retry",
+                "storage",
+            ),
+            (
+                Stage::Receive,
+                Outcome::from_session(&Err::<(), _>(super::super::Error::MissingSnapshot)),
+                "mailbox_receive",
+                "invalid",
+            ),
+            (
+                Stage::Accept,
+                Outcome::from_client(&crate::Error::Status(dyapp_p2p_net::proto::Status::Refused)),
+                "node_acceptance",
+                "refused",
+            ),
+        ];
+        for (stage, outcome, name, code) in cases {
+            assert_eq!(
+                render(stage, Duration::ZERO, outcome),
+                format!("stage={name} elapsed_ms=0 result={code}"),
+            );
+        }
+    }
+
+    #[test]
     fn native_records_use_only_bounded_fields_and_never_format_the_error() {
         let failure = crate::Error::Request("sentinel peer id message profile key address".into());
         let outcome = Outcome::from_client(&failure);
