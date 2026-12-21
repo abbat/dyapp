@@ -122,11 +122,15 @@ impl Server {
         swarm
             .listen_on("/ip4/127.0.0.1/tcp/0".parse().unwrap())
             .unwrap();
-        let address = loop {
-            if let SwarmEvent::NewListenAddr { address, .. } = swarm.select_next_some().await {
-                break address;
+        let address = tokio::time::timeout(std::time::Duration::from_secs(5), async {
+            loop {
+                if let SwarmEvent::NewListenAddr { address, .. } = swarm.select_next_some().await {
+                    break address;
+                }
             }
-        };
+        })
+        .await
+        .expect("mailbox fixture did not publish its listening address");
         let envelopes = Arc::new(envelopes);
         let served = Arc::clone(&envelopes);
         let ack_status = Arc::new(std::sync::atomic::AtomicI32::new(proto::Status::Ok.into()));
@@ -249,6 +253,70 @@ async fn complete_withholding_is_scored_and_the_union_is_committed_and_acked() {
             .penalty(second_node.peer(), crate::now()),
         0
     );
+}
+
+#[tokio::test]
+async fn node_acceptance_records_the_peer_for_a_durable_write() {
+    let mut fixture = fixture();
+    let seal_key = [5; 32];
+    let write = crate::prepare_put(
+        &crate::mailbox(&fixture.bob_device.public_key()),
+        fixture.text,
+    )
+    .unwrap();
+    let sealed = fixture
+        .session
+        .device
+        .as_ref()
+        .unwrap()
+        .seal(&seal_key)
+        .unwrap();
+    fixture
+        .session
+        .store
+        .stage_outbound(&sealed, std::slice::from_ref(&write))
+        .unwrap();
+
+    let server = Server::new(Vec::new(), false).await;
+    let node = server.node().await;
+    let peer = node.peer().to_string();
+    fixture
+        .session
+        .deliver(&mut [node], write.clone(), 0, &seal_key)
+        .await
+        .unwrap();
+
+    let committed = Store::open(&fixture.path, &fixture.bob_id).unwrap();
+    assert_eq!(
+        committed.accepted_by(&write).unwrap().as_deref(),
+        Some(peer.as_str())
+    );
+}
+
+#[tokio::test]
+async fn receive_page_commits_the_envelope_and_the_continuation() {
+    let mut fixture = fixture();
+    let welcome = envelope(&fixture.bob_device, 1, fixture.welcome);
+    let server = Server::new(vec![welcome], true).await;
+    let node = server.node().await;
+    let peer = node.peer();
+    let (events, more) = fixture
+        .session
+        .receive_page(
+            &mut [node],
+            &fixture.bob_device,
+            &fixture.profiles,
+            &[5; 32],
+        )
+        .await
+        .unwrap();
+
+    assert_eq!(events.len(), 1);
+    assert!(more);
+    let committed = Store::open(&fixture.path, &fixture.bob_id).unwrap();
+    let (cursor, _) = committed.mailbox_cursor_state(peer).unwrap().unwrap();
+    assert_eq!(cursor, vec![1; 10]);
+    assert_eq!(committed.pending_acks().unwrap().len(), 0);
 }
 
 #[tokio::test]
