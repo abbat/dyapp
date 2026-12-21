@@ -60,8 +60,11 @@ def desktop_errors(texts: dict[str, str]) -> list[str]:
         check=False,
     )
     if result.returncode:
-        detail = result.stderr.strip()
-        raise ValueError(f"Desktop translation analysis failed: {detail}")
+        detail = result.stderr.strip() or "no diagnostic output"
+        raise ValueError(
+            "Desktop translation analysis failed with process status "
+            f"{result.returncode}: {detail}"
+        )
     errors = json.loads(result.stdout)
     if not isinstance(errors, list):
         raise ValueError("Invalid desktop translation checker report")

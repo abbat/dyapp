@@ -1,8 +1,10 @@
 """Native translation domains stay finite and isolated."""
 
 from pathlib import Path
+import subprocess
 import sys
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests/scripts"))
@@ -12,7 +14,10 @@ from desktop_translation_domains import (  # noqa: E402 -- script modules
     native_domains,
     typedef_values,
 )
-from desktop_translations import read_texts  # noqa: E402 -- script modules
+from desktop_translations import (  # noqa: E402 -- script modules
+    desktop_errors,
+    read_texts,
+)
 
 
 class NativeTranslationDomains(unittest.TestCase):
@@ -73,6 +78,24 @@ class NativeTranslationDomains(unittest.TestCase):
             with self.subTest(source=source):
                 with self.assertRaises(ValueError):
                     documented_errors(source, "wanted")
+
+    def test_failed_translation_process_keeps_its_status(self) -> None:
+        texts = read_texts(ROOT)
+        for status, stderr, detail in (
+            (-9, "", "no diagnostic output"),
+            (2, "invalid translation input", "invalid translation input"),
+        ):
+            with self.subTest(status=status):
+                result = subprocess.CompletedProcess(
+                    ["node"], status, stdout="", stderr=stderr
+                )
+                with patch(
+                    "desktop_translations.subprocess.run", return_value=result
+                ):
+                    with self.assertRaisesRegex(
+                        ValueError, f"process status {status}: {detail}"
+                    ):
+                        desktop_errors(texts)
 
     def test_real_problem_type_must_match_native_mapping(self) -> None:
         texts = read_texts(ROOT)

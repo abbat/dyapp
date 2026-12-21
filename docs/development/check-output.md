@@ -93,6 +93,8 @@ Shell aggregate raw mode uses the first argument.
 with `schema_version: 1`, `check`, `exit_code` and non-negative `duration_ms`. The report contains
 no command arguments and uses the raw log's UUID basename with a `.json` suffix, so existing raw
 logs and artifact collection stay unchanged. A hard runner kill can leave only the raw log.
+The repository's Desktop translation diagnostic also preserves the Node process status when the
+checker fails without writing to stderr.
 `check_dispatch.py`, `capture.py`, `memory_report.py` and `flow_metrics.py` are libraries, not
 additional public check commands. Existing import users remain quiet.
 
