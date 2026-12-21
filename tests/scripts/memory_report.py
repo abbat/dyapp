@@ -60,3 +60,25 @@ def write_report(
     with path.open("x") as output:
         output.write(json.dumps(report, indent=2) + "\n")
     return path, report
+
+
+def report_plateau(
+    path: Path, report: nc.MemoryReport, profiled: bool
+) -> None:
+    print(f"Memory plateau report: {path}")
+    for node in report["nodes"]:
+        print(
+            f"Node {node['node']} RSS peak: "
+            f"{node['first_peak_kib']} kB, then "
+            f"{node['second_peak_kib']} kB "
+            f"over {report['rounds']} rounds"
+        )
+    if profiled:
+        print("Profiled RSS is diagnostic")
+        return
+    if report["failed_nodes"]:
+        raise RuntimeError(
+            f"Nodes {report['failed_nodes']} memory still grows; "
+            f"RSS report: {path}"
+        )
+    print("Memory plateau: every node levels off")

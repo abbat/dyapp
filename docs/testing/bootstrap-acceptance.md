@@ -67,6 +67,21 @@ still fail and do not produce a completed observation. This evidence helps
 separate warmup from retained growth; a passing rerun alone proves neither a
 root cause nor a fix. The RSS investigation (observed gate failures and open
 attribution questions) lives in the tracker under "RSS plateau".
+
+Dispatch `dyappd-rss` with the run ID of a completed main release rehearsal that verified the
+daemon packages. It checks the tarball's attestation against that source and extracts the
+attested `dyappd`. Four fresh loopback windows run on one x86-64 Ubuntu runner. The two
+uninstrumented windows each enforce the existing 300-second, 10% RSS limit. The other two
+measure glibc's live allocated bytes and RSS after each workload round, with the preload
+applied only to the fixture daemons. Their RSS figures are diagnostic. The workload keeps the
+daemon's process protections enabled and runs without a route outside the namespace.
+
+The `dyappd-rss-observations` artifact contains the rehearsal and harness commits, tarball
+and binary hashes, glibc/runner information and each window's raw outcome and samples.
+Each live-allocation trace is capped at 512 MiB and discarded with the fixture storage.
+Glibc samples cover intercepted heap allocations. They do not identify allocation sites,
+attribute anonymous mappings directly, or measure allocator overhead and cached freed pages.
+
 On failure, open the retained raw log named by `DETAILS` to identify the failed
 protocol assertion or RSS sample, then use the corresponding coverage-map row
 to find its implementation. Reproduce with the command in the Layers table;

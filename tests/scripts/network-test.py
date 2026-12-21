@@ -33,7 +33,8 @@ import tempfile
 import time
 
 from check_wrapper import Capture
-from memory_report import write_report
+from memory_heap import PROFILE, TRACE, daemon_command, live_bytes
+from memory_report import report_plateau, write_report
 from network_checks import (
     POW_BITS,
     TURN_SECRET,
@@ -80,14 +81,15 @@ def start_node(
     bin_dir: str, environment: Mapping[str, str]
 ) -> subprocess.Popen[bytes]:
     """Capture every incarnation of a local node in its port's buffer."""
+    command = daemon_command(f"{bin_dir}/dyappd", environment)
     if environment.get("DYAPP_VERBOSE") == "1":
-        return subprocess.Popen([f"{bin_dir}/dyappd"], env=environment)
+        return subprocess.Popen(command, env=environment)
     port = Path(environment["DYAPPD_STORAGE_DIR"]).name
     output, drain = LOGS.setdefault(port, Capture()).pipe()
     DRAINS.append(drain)
     try:
         return subprocess.Popen(
-            [f"{bin_dir}/dyappd"],
+            command,
             env=environment,
             stdout=output,
             stderr=subprocess.STDOUT,
@@ -356,17 +358,22 @@ def plateau(bin_dir: "str") -> None:
                     media(client, tcp, quic)
 
             load()
+            profiled = PROFILE in os.environ
             samples: list[nc.MemorySample] = []
             started = time.monotonic()
             end = started + PLATEAU_SECONDS
             while time.monotonic() < end:
                 load()
-                samples.append(
-                    {
-                        "elapsed_seconds": time.monotonic() - started,
-                        "rss_kib": [rss(process) for process in processes],
-                    }
-                )
+                sample: nc.MemorySample = {
+                    "elapsed_seconds": time.monotonic() - started,
+                    "rss_kib": [rss(process) for process in processes],
+                }
+                if profiled:
+                    sample["live_glibc_bytes"] = [
+                        live_bytes(Path(env["DYAPPD_STORAGE_DIR"]) / TRACE)
+                        for env in environments
+                    ]
+                samples.append(sample)
             path, report = write_report(
                 samples,
                 time.monotonic() - started,
@@ -375,20 +382,7 @@ def plateau(bin_dir: "str") -> None:
                 Path(bin_dir) / "dyappd",
                 os.environ.get("DYAPP_MEMORY_REPORT_DIR", "build"),
             )
-            print(f"Memory plateau report: {path}")
-            for node in report["nodes"]:
-                print(
-                    f"Node {node['node']} RSS peak: "
-                    f"{node['first_peak_kib']} kB, then "
-                    f"{node['second_peak_kib']} kB "
-                    f"over {len(samples)} rounds"
-                )
-            if report["failed_nodes"]:
-                raise RuntimeError(
-                    f"Nodes {report['failed_nodes']} memory still grows; "
-                    f"RSS report: {path}"
-                )
-            print("Memory plateau: every node levels off")
+            report_plateau(path, report, profiled)
         except BaseException:
             failed = True
             raise

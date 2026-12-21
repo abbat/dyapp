@@ -1,0 +1,83 @@
+name: dyappd-rss
+
+on:
+  workflow_dispatch:
+    inputs:
+      rehearsal_run:
+        description: Completed main release rehearsal with verified dyappd packages
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+  attestations: read
+
+jobs:
+  observe:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      REHEARSAL_RUN: ${{ inputs.rehearsal_run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: resolve the exact rehearsal source
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$REHEARSAL_RUN" =~ ^[1-9][0-9]{0,19}$ ]]
+          endpoint="repos/$GITHUB_REPOSITORY/actions/runs/$REHEARSAL_RUN"
+          mkdir -p build/dyappd-rss
+          gh api "$endpoint" | jq '
+            {id, run_attempt, path, event, status, head_branch, head_sha,
+             repository: .head_repository.full_name}
+          ' > build/dyappd-rss/rehearsal.json
+          source=$(jq -er --arg repo "$GITHUB_REPOSITORY" --arg run "$REHEARSAL_RUN" '
+            select((.id | tostring) == $run and .path == ".github/workflows/release.yml"
+              and .repository == $repo and .event == "workflow_dispatch"
+              and .status == "completed" and .head_branch == "main")
+            | .head_sha | select(test("^[0-9a-f]{40}$"))
+          ' build/dyappd-rss/rehearsal.json)
+          attempt=$(jq -er '.run_attempt' build/dyappd-rss/rehearsal.json)
+          [[ "$attempt" =~ ^[1-9][0-9]*$ ]]
+          gh api --paginate --slurp "$endpoint/attempts/$attempt/jobs?per_page=100" | jq -e '
+            [.[].jobs[] | select(.name == "release - verify exact dyappd packages and image")
+                        | .conclusion] == ["success"]
+          '
+          printf 'sha=%s\nrun=%s\n' "$source" "$REHEARSAL_RUN" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dyappd-release
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.source.outputs.run }}
+          path: build/dyappd-rss-input
+      - name: verify and extract the attested daemon
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SOURCE: ${{ steps.source.outputs.sha }}
+        run: |
+          shopt -s nullglob
+          archives=(build/dyappd-rss-input/release/dyappd-*-x86_64-linux-gnu.tar.gz)
+          test "${#archives[@]}" -eq 1
+          archive="${archives[0]}"
+          gh attestation verify "$archive" --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+            --source-ref refs/heads/main --source-digest "$RELEASE_SOURCE" --deny-self-hosted-runners
+          folder=${archive##*/}
+          mkdir -p build/dyappd-rss-bin
+          tar -xOf "$archive" "${folder%.tar.gz}/dyappd" > build/dyappd-rss-bin/dyappd
+          test -s build/dyappd-rss-bin/dyappd
+          chmod 755 build/dyappd-rss-bin/dyappd
+          sha256sum "$archive" build/dyappd-rss-bin/dyappd > build/dyappd-rss/artifacts.sha256
+      - name: run two baseline and two profiled loopback windows
+        run: bash tests/scripts/dyappd-rss-windows.sh build/dyappd-rss build/dyappd-rss-bin
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: dyappd-rss-observations
+          path: build/dyappd-rss/
+          if-no-files-found: warn
