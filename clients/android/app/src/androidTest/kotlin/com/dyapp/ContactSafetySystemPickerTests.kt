@@ -30,7 +30,7 @@ import uniffi.dyapp.safetyQrPayload
 import java.util.UUID
 
 /** The API 31/default runner has SDK extension 1 and uses AOSP DocumentsUI. */
-@SdkSuppress(minSdkVersion = 31, maxSdkVersion = 31)
+@SdkSuppress(maxSdkVersion = 31)
 class ContactSafetySystemPickerTests {
     @get:Rule
     val compose = createComposeRule()
