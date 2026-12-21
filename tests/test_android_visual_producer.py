@@ -225,6 +225,13 @@ class AndroidVisualWorkflow(TestCase):
         self.assertNotIn(":/runner:ro", compose)
         self.assertEqual(compose.count(":/app/build:ro"), 1)
         self.assertEqual(compose.count(":/runner/tests/scripts:ro"), 2)
+        self.assertEqual(compose.count(":/runner/tools/scripts:ro"), 2)
+        document = yaml.safe_load(compose)
+        checker_tools = "../../tools/scripts:/runner/tools/scripts:ro"
+        for service in ("emulator", "capture"):
+            self.assertIn(
+                checker_tools, document["services"][service]["volumes"]
+            )
 
     def test_system_lock_mounts_verified_apks_only_for_its_guest(self) -> None:
         workflow = (ROOT / ".github/workflows/android-visual.yml").read_text()

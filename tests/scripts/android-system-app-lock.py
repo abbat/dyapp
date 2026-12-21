@@ -3,6 +3,7 @@
 import argparse
 from pathlib import Path
 import subprocess
+import sys
 
 from android_instrumentation import ProgressEvent, run, write_event
 
@@ -94,6 +95,20 @@ def verify(report: Path) -> None:
     )
 
 
+def retain_enrollment_screen(report: Path) -> None:
+    try:
+        screenshot = subprocess.run(
+            [*ADB, "exec-out", "screencap", "-p"],
+            check=True,
+            capture_output=True,
+            timeout=15,
+        ).stdout
+        if screenshot.startswith(b"\x89PNG\r\n\x1a\n"):
+            report.with_suffix(".failure.png").write_bytes(screenshot)
+    except (OSError, subprocess.SubprocessError) as error:
+        print(f"Fingerprint enrollment screenshot: {error}", file=sys.stderr)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path, required=True)
@@ -114,7 +129,16 @@ def main() -> int:
     device("locksettings", "set-pin", pin)
     try:
         enrollment = args.report.with_name("fingerprint-enrollment.txt")
-        if instrument(pin, enrollment, ENROLL_CLASS, ENROLL_METHOD, (1,) * 13):
+        enrolled = False
+        try:
+            result = instrument(
+                pin, enrollment, ENROLL_CLASS, ENROLL_METHOD, (1,) * 13
+            )
+            enrolled = result == 0
+        finally:
+            if not enrolled:
+                retain_enrollment_screen(enrollment)
+        if not enrolled:
             return 1
         if instrument(pin, args.report, TEST_CLASS, TEST_METHOD, (2, 1)):
             return 1
