@@ -411,7 +411,7 @@ def make_bind_directories(
     ]
     for file in files:
         text = (root / file).read_text()
-        for name in re.findall(r"\.\./\.\./(build/[^:\s]+):", text):
+        for name in re.findall(r"\.\./\.\./(build/[^}:\s]+)\}?:", text):
             directory = root / name
             directory.mkdir(parents=True, exist_ok=True)
         if "    - ../../build/linux-tauri-gen:/app/clients/linux/gen" in text:

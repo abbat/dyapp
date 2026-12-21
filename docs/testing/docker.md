@@ -319,6 +319,8 @@ bind-mounted directories under `build/` (`workspace`, `linux`, `*-reports`, `and
 `android-avd`), so `rm -rf build/workspace` clears the Rust build cache and
 `rm -rf build/android-build` the Android build, Gradle and cargo caches. The `workspace` bind mount
 also keeps compiler and complexity diagnostics readable in the same checkout or linked worktree.
+When the launcher pre-creates bind directories from Compose files, it recognizes literal
+`build/` paths and default paths inside Compose variable expressions.
 Offline Rust checks use the Git dependencies fetched into the prepared image. An empty host
 cache would hide those dependencies. Set `DYAPP_CARGO_GIT_CACHE` to an existing populated directory
 to explicitly mount it with the Docker launcher. For a linked worktree, the launcher mounts the main

@@ -543,9 +543,15 @@ class Runners(unittest.TestCase):
                     "run",
                 ]
             )
-        self.assertIn(ROOT / "build/linux-reports", made)
-        self.assertIn(ROOT / "build/ux-research/current", made)
-        self.assertNotIn(ROOT / "build/workspace", made)
+            self.assertIn(ROOT / "build/linux-reports", made)
+            self.assertIn(ROOT / "build/ux-research/current", made)
+            self.assertNotIn(ROOT / "build/workspace", made)
+            made.clear()
+            runner.make_bind_directories(
+                ["-f", "tests/docker/compose.dev.yml"]
+            )
+        self.assertIn(ROOT / "build/deb", made)
+        self.assertNotIn(ROOT / "build/deb}", made)
 
     def test_worktree_mounts_common_git_metadata(self) -> None:
         spec = importlib.util.spec_from_file_location(
