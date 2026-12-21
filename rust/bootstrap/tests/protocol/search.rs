@@ -228,6 +228,99 @@ async fn a_client_finds_a_lone_search_node() {
     assert_eq!(node.providers(dyapp_p2p_net::SEARCH_KEY, 3).await.len(), 1);
 }
 
+#[tokio::test]
+async fn named_search_without_a_confirmed_address() {
+    check_named_search(false).await;
+}
+
+#[tokio::test]
+async fn named_search_with_a_confirmed_address() {
+    check_named_search(true).await;
+}
+
+async fn check_named_search(advertise: bool) {
+    dyapp_p2p_net::set_id_pow_bits(0);
+    let dir = dyapp_test_support::test_dir().unwrap();
+    let port = std::net::TcpListener::bind("127.0.0.1:0")
+        .unwrap()
+        .local_addr()
+        .unwrap()
+        .port();
+    let mut config = NodeConfig::default();
+    config.network.name = "search-fixture".into();
+    config.network.id_pow_bits = 0;
+    config.roles = vec![Role::Store, Role::Search];
+    config.listen = vec![format!("127.0.0.1:{port}")];
+    if advertise {
+        config.external.clone_from(&config.listen);
+    }
+    config.storage.dir = dir.path().to_path_buf();
+    config.search.min_profile_pow_bits = 2;
+    config.limits.min_free_mb = 0;
+    config.resolve_secrets().unwrap();
+    config.validate().unwrap();
+    let peer = config.keygen(None).unwrap();
+    let opened = node::open(config).await.unwrap();
+    let running = tokio::spawn(opened.run());
+    let outcome = tokio::time::timeout(
+        Duration::from_secs(60),
+        Box::pin(query_named_search(port, peer, advertise)),
+    )
+    .await;
+    running.abort();
+    assert!(running.await.unwrap_err().is_cancelled());
+    outcome.expect("named search did not complete");
+}
+
+async fn query_named_search(port: u16, peer: PeerId, advertise: bool) {
+    use dyapp_client::{profiles::Profiles, search, Node};
+    let address = format!("/ip4/127.0.0.1/tcp/{port}/p2p/{peer}")
+        .parse()
+        .unwrap();
+    let protocols = std::sync::Arc::new(dyapp_p2p_net::Protocols::new("search-fixture").unwrap());
+    let mut entry = Node::connect(address, protocols.clone()).await.unwrap();
+    let info = entry.info().await.unwrap();
+    assert!(info.roles.contains(&(proto::Role::Search as i32)));
+    assert_eq!(
+        entry.providers(dyapp_p2p_net::SEARCH_KEY, 3).await.len(),
+        usize::from(advertise),
+        "only a node with a confirmed address is discoverable in this fixture"
+    );
+    let owner = Identity::try_generate().unwrap();
+    let profile = Profile {
+        version: 1,
+        birth_year: Some(1990),
+        pow_bits: 2,
+        pow_nonce: dyapp_profile::solve(&owner.public_key(), 2, 0, 100_000).unwrap(),
+        ..Profile::default()
+    };
+    let record = profile.sign(&owner);
+    entry.publish_profile(record.clone()).await.unwrap();
+    entry.search_publish(record).await.unwrap();
+    let mut providers = search::connect_search_nodes(&mut entry, protocols, 3).await;
+    assert!(!providers.offered.is_empty(), "{:?}", providers.failures);
+    let cache = Profiles::default();
+    let matches = search::search(&mut providers.nodes, &[], 0, 2, &cache, &[]).await;
+    let [profile] = matches.profiles.as_slice() else {
+        panic!(
+            "expected exactly one verified profile: {:?}",
+            matches.failures
+        )
+    };
+    assert_eq!(profile.peer_id, owner.peer_id());
+    let empty = search::search(
+        &mut providers.nodes,
+        &[nobody_condition()],
+        0,
+        2,
+        &cache,
+        &[],
+    )
+    .await;
+    assert!(empty.profiles.is_empty(), "{:?}", empty.profiles);
+    assert!(empty.failures.is_empty(), "{:?}", empty.failures);
+}
+
 fn nobody_condition() -> proto::Condition {
     proto::Condition {
         field: dyapp_p2p_net::search_results::BIRTH_AGE,

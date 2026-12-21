@@ -576,6 +576,25 @@ async fn classifies_failures_and_drops_forged_records() {
     assert_eq!(none.failures, [SearchFailure::NoNodes]);
 }
 
+#[tokio::test]
+async fn provider_selection_distinguishes_connection_and_info_failures() {
+    let (entry, _) = fake(|_| unreachable!("search is not sent during provider selection")).await;
+    let (peer, address, _) = entry.describe();
+    let mut scores = Scores::default();
+    let reached = Box::pin(connect_search_addresses(
+        &entry,
+        Arc::new(Protocols::public()),
+        &mut scores,
+        [(None, "/memory/1".parse().unwrap()), (Some(peer), address)],
+    ))
+    .await;
+    assert!(reached.nodes.is_empty());
+    assert_eq!(
+        reached.diagnostics,
+        [ProviderFailure::Connection, ProviderFailure::Info]
+    );
+}
+
 #[test]
 fn maps_node_errors_to_search_failures() {
     for (error, failure) in [

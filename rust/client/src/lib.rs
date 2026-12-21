@@ -281,16 +281,25 @@ impl Node {
     /// set order; fewer when the lookup or [`TIMEOUT`] ends first. Each is dialed once to learn
     /// a working address, since the DHT keeps a provider's addresses only during the lookup.
     pub async fn providers(&mut self, key: &[u8], max: usize) -> Vec<Multiaddr> {
+        self.provider_lookup(key, max).await.found
+    }
+
+    async fn provider_lookup(&mut self, key: &[u8], max: usize) -> providers::Providers {
         let query = self
             .swarm
             .behaviour_mut()
             .kad
             .get_providers(kad::RecordKey::new(&key));
         let mut providers = providers::Providers::default();
-        let _ = tokio::time::timeout(TIMEOUT, providers.collect(&mut self.swarm, query, max)).await;
+        if tokio::time::timeout(TIMEOUT, providers.collect(&mut self.swarm, query, max))
+            .await
+            .is_err()
+        {
+            providers.deadline_elapsed();
+        }
         // Dials may still connect while the others close.
         providers.found.truncate(max);
-        providers.found
+        providers
     }
 
     /// Publishes a signed profile.

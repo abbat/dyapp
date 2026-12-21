@@ -692,8 +692,12 @@ maximum, from a newer client, stored as NULL),
   `dyapp_client::search::connect_search_nodes` picks those nodes: it asks an entry node for up
   to a given number of search providers, connects to each, asks for its `NodeInfo` and drops a
   provider that fails or does not list the search role, with one typed failure per dropped
-  provider. It also returns the fields a search may offer: those every kept node lists and the
-  client can check.
+  provider. Selection failures distinguish discovery, connection, Info and a missing search role.
+  If discovery yields no reachable provider, the client tries its connected entry at
+  the same address. It checks the peer ID and applies the same admission and Info role
+  checks. The entry can serve search while Kademlia still awaits confirmation of its external
+  address. The result also lists the fields supported by every selected node that the client can
+  check.
 - **Capacity.** [search-capacity.md](search-capacity.md) checks this design up to 50M users: it
   holds once 2 search nodes exist. An `in` on `place` runs as one ordered scan per place merged
   by `r`: a single SQLite query sorts every row of the places in a temporary B-tree and

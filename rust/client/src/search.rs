@@ -221,6 +221,19 @@ pub fn offered_fields(infos: &[proto::NodeInfo]) -> Vec<u32> {
     fields
 }
 
+/// The stage at which a search provider lookup failed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ProviderFailure {
+    /// Provider discovery failed or found no eligible provider.
+    Discovery,
+    /// The client could not connect to a candidate.
+    Connection,
+    /// A connected candidate did not return usable node information.
+    Info,
+    /// A connected candidate did not advertise the search role.
+    MissingSearchRole,
+}
+
 /// Search nodes reached through one entry node, ready for [`search`].
 pub struct SearchNodes {
     /// Connected nodes that list the search role.
@@ -229,11 +242,13 @@ pub struct SearchNodes {
     pub offered: Vec<u32>,
     /// Why a provider was dropped, one entry per dropped provider.
     pub failures: Vec<SearchFailure>,
+    /// Stages observed when selecting providers.
+    pub diagnostics: Vec<ProviderFailure>,
 }
 
-/// Up to `max` search providers that `entry` finds ([`dyapp_p2p_net::SEARCH_KEY`]), each
-/// connected and asked for its info. A provider that fails or does not list the search role is
-/// dropped.
+/// Up to `max` search providers that `entry` finds ([`dyapp_p2p_net::SEARCH_KEY`]). If none
+/// are reachable through discovery, try the entry node itself. Each candidate must answer Info
+/// and list the search role.
 pub async fn connect_search_nodes(
     entry: &mut Node,
     protocols: Arc<Protocols>,
@@ -249,14 +264,33 @@ pub async fn connect_search_nodes_with_scores(
     max: usize,
     scores: &mut Scores,
 ) -> SearchNodes {
-    let addresses = entry.providers(dyapp_p2p_net::SEARCH_KEY, max).await;
-    Box::pin(connect_search_addresses(
-        entry,
-        protocols,
-        scores,
-        addresses.into_iter().map(|address| (None, address)),
+    let lookup = entry.provider_lookup(dyapp_p2p_net::SEARCH_KEY, max).await;
+    let mut candidates: Vec<_> = lookup
+        .found
+        .into_iter()
+        .map(|address| (None, address))
+        .collect();
+    if candidates.is_empty()
+        && max > 0
+        && dyapp_p2p_net::id_has_pow(&entry.peer(), dyapp_p2p_net::id_pow_bits())
+    {
+        // The connected entry can serve Search before it has a confirmed DHT address.
+        let (peer, address, _) = entry.describe();
+        candidates.push((Some(peer), address));
+    }
+    let mut reached = Box::pin(connect_search_addresses(
+        entry, protocols, scores, candidates,
     ))
-    .await
+    .await;
+    if max > 0 && reached.nodes.is_empty() {
+        if lookup.dial_failed && !reached.diagnostics.contains(&ProviderFailure::Connection) {
+            reached.diagnostics.insert(0, ProviderFailure::Connection);
+        }
+        if lookup.lookup_failed || reached.diagnostics.is_empty() {
+            reached.diagnostics.insert(0, ProviderFailure::Discovery);
+        }
+    }
+    reached
 }
 
 impl SearchContinuation {
@@ -286,27 +320,37 @@ async fn connect_search_addresses(
     addresses: impl IntoIterator<Item = (Option<libp2p::PeerId>, libp2p::Multiaddr)>,
 ) -> SearchNodes {
     let (mut nodes, mut infos, mut failures) = (Vec::new(), Vec::new(), Vec::new());
+    let mut diagnostics = Vec::new();
     for (expected, addr) in addresses {
         let started = Instant::now();
         let connection = Node::connect_optional_cache(addr, protocols.clone(), entry.cache()).await;
-        let reached = match connection {
-            Ok(mut node) if expected.is_none_or(|peer| peer == node.peer()) => {
-                node.info().await.map(|info| (node, info))
-            }
+        let mut node = match connection {
+            Ok(node) if expected.is_none_or(|peer| peer == node.peer()) => node,
             Ok(_) => {
                 failures.push(SearchFailure::Unavailable);
+                diagnostics.push(ProviderFailure::Connection);
                 continue;
             }
-            Err(error) => Err(error),
+            Err(error) => {
+                failures.push((&error).into());
+                diagnostics.push(ProviderFailure::Connection);
+                continue;
+            }
         };
-        match reached {
-            Ok((node, info)) if info.roles.contains(&(proto::Role::Search as i32)) => {
+        match node.info().await {
+            Ok(info) if info.roles.contains(&(proto::Role::Search as i32)) => {
                 scores.success(node.peer(), Operation::Search, started.elapsed());
                 nodes.push(node);
                 infos.push(info);
             }
-            Ok(_) => failures.push(SearchFailure::Unavailable),
-            Err(error) => failures.push((&error).into()),
+            Ok(_) => {
+                failures.push(SearchFailure::Unavailable);
+                diagnostics.push(ProviderFailure::MissingSearchRole);
+            }
+            Err(error) => {
+                failures.push((&error).into());
+                diagnostics.push(ProviderFailure::Info);
+            }
         }
     }
     let offered = offered_fields(&infos);
@@ -314,6 +358,7 @@ async fn connect_search_addresses(
         nodes,
         offered,
         failures,
+        diagnostics,
     }
 }
 

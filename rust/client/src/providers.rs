@@ -12,6 +12,8 @@ use std::collections::HashSet;
 #[derive(Default)]
 pub(super) struct Providers {
     pub(super) found: Vec<Multiaddr>,
+    pub(super) dial_failed: bool,
+    pub(super) lookup_failed: bool,
     seen: HashSet<PeerId>,
     dials: HashSet<ConnectionId>,
     closing: HashSet<ConnectionId>,
@@ -34,6 +36,11 @@ impl Providers {
         }
     }
 
+    pub(super) fn deadline_elapsed(&mut self) {
+        self.lookup_failed |= !self.done;
+        self.dial_failed |= !self.dials.is_empty();
+    }
+
     fn event(
         &mut self,
         swarm: &mut Swarm<Behaviour>,
@@ -47,6 +54,7 @@ impl Providers {
                 step,
                 ..
             })) if id == query => {
+                self.lookup_failed |= result.is_err();
                 self.dial(swarm, result);
                 self.done |= step.last;
             }
@@ -63,7 +71,7 @@ impl Providers {
                 self.closing.remove(&connection_id);
             }
             SwarmEvent::OutgoingConnectionError { connection_id, .. } => {
-                self.dials.remove(&connection_id);
+                self.dial_failed |= self.dials.remove(&connection_id);
             }
             _ => {}
         }
@@ -88,6 +96,8 @@ impl Providers {
             let connection = dial.connection_id();
             if swarm.dial(dial).is_ok() {
                 self.dials.insert(connection);
+            } else {
+                self.dial_failed = true;
             }
         }
     }
