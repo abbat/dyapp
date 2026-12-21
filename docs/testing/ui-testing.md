@@ -3125,7 +3125,12 @@ job builds the existing capture image, then requires a real `stickers-ready` cap
 the full desktop matrix and canonical layout/criteria checks. The preflight uses the same capture
 script with a separate `build/prototype-preflight` output mount; a startup timeout fails the job,
 never admits the full matrix. The workflow retains `prototype-review` for seven days, including
-preflight images and failed-capture diagnostics.
+preflight images and failed-capture diagnostics. With `compare_processes=true`, the same
+checkout and image run the full Desktop matrix again in eight fresh processes partitioned
+by theme, text scale and language. The merge requires a screenshot and criteria entry for
+every expected state, including the expanded English locale, plus every canonical layout
+entry exactly once.
+Both captures retain their verdicts and use the same layout and criteria checks.
 The image includes Git for the criteria baseline ratchet; checkout retains full history.
 The artifact includes screenshots, measured/expected criteria, layout, bounded diagnostic logs,
 source commit, tracked input hashes and image ID. A successful capture supplies evidence for

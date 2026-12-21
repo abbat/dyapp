@@ -8,6 +8,10 @@ on:
         type: choice
         options: [desktop, android]
         default: desktop
+      compare_processes:
+        description: Compare one Desktop WebKit process with fresh capture processes
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -16,7 +20,7 @@ jobs:
   capture:
     name: docker - prototypes
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: ${{ inputs.compare_processes && 240 || 120 }}
     env:
       DYAPP_CHECK_LOG_DIR: build/prototype-review/check-output
       PROTOTYPE_PLATFORM: ${{ inputs.platform || 'desktop' }}
@@ -51,6 +55,7 @@ jobs:
             docker compose -f tests/docker/compose.ui.yml --profile prototype build prototype-shots
           docker image inspect --format '{{.Id}}' dyapp:prototype > build/prototype-review/image-id.txt
       - name: verify capture readiness
+        id: preflight
         timeout-minutes: 5
         run: |
           mkdir -p build/prototype-preflight
@@ -67,16 +72,45 @@ jobs:
             python3 tools/scripts/run-check.py --log-dir "$DYAPP_CHECK_LOG_DIR" ui-tests -- \
               docker compose -f tests/docker/compose.ui.yml --profile prototype run --no-TTY --pull never \
                 "$CAPTURE_SERVICE" bash /app/prototype-run.sh "$PROTOTYPE_PLATFORM"
+      - name: capture Desktop matrix in fresh processes
+        if: ${{ !cancelled() && steps.preflight.outcome == 'success' && inputs.compare_processes && inputs.platform == 'desktop' }}
+        run: |
+          status=0
+          parts=()
+          for theme in light dark; do
+            for scale in 100 200; do
+              for language in en ru; do
+                part="build/prototype-review/shards/$theme-$scale-$language"
+                mkdir -p "$part"
+                parts+=("$part")
+                DYAPP_UID="$(id -u)" DYAPP_GID="$(id -g)" \
+                  DYAPP_PROTOTYPE_THEME="$theme" DYAPP_PROTOTYPE_TEXT_SCALE="$scale" \
+                  DYAPP_PROTOTYPE_LANGUAGE="$language" \
+                  python3 tools/scripts/run-check.py --log-dir "$DYAPP_CHECK_LOG_DIR" ui-tests -- \
+                    docker compose -f tests/docker/compose.ui.yml --profile prototype run --no-TTY --pull never \
+                      -v "$PWD/$part:/shots" "$CAPTURE_SERVICE" bash /app/prototype-run.sh desktop || status=1
+              done
+            done
+          done
+          test "$status" -eq 0
+          python3 -B tests/scripts/prototype-review-shards.py build/prototype-review/combined "${parts[@]}"
       - name: validate in capture image
+        if: ${{ !cancelled() && steps.preflight.outcome == 'success' }}
         run: |
           validator=(docker run --pull never --network none --read-only
             --user "$(id -u):$(id -g)" --cap-drop ALL --security-opt no-new-privileges
             -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/app
             -v "$PWD:/app:ro" --workdir /app dyapp:prototype python3 -B)
-          "${validator[@]}" tests/scripts/check-layout.py "$PROTOTYPE_PLATFORM" "$CAPTURE_PATH/layout.json"
-          if [[ "$PROTOTYPE_PLATFORM" == desktop ]]; then
-            "${validator[@]}" tests/scripts/check-ui-criteria.py "$CAPTURE_PATH/criteria.json"
+          status=0
+          if [[ -d build/prototype-review/combined ]]; then
+            "${validator[@]}" tests/scripts/check-layout.py desktop build/prototype-review/combined/layout.json || status=1
+            "${validator[@]}" tests/scripts/check-ui-criteria.py build/prototype-review/combined/criteria.json || status=1
           fi
+          "${validator[@]}" tests/scripts/check-layout.py "$PROTOTYPE_PLATFORM" "$CAPTURE_PATH/layout.json" || status=1
+          if [[ "$PROTOTYPE_PLATFORM" == desktop ]]; then
+            "${validator[@]}" tests/scripts/check-ui-criteria.py "$CAPTURE_PATH/criteria.json" || status=1
+          fi
+          exit "$status"
       - name: screenshots and diagnostics
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
