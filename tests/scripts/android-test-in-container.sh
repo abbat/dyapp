@@ -227,6 +227,7 @@ ui)
         phase_only+=,com.dyapp.ProfileShareVisualTests
         phase_only+=,com.dyapp.DeviceDirectoryVisualTests,com.dyapp.ReadmeVisualTests
         phase_only+=,com.dyapp.SystemAppLockTests,com.dyapp.GuestFingerprintEnrollmentTests
+        phase_only+=,com.dyapp.MailNetworkValidationTests
         failed=() only=() minimum=3
         safety_capture_started=1
         for attempt in 1 2 3; do
@@ -357,6 +358,10 @@ ui)
                 -e class com.dyapp.ProfilePublicationRestartTests
             python3 /app/tests/scripts/check-instrumentation-results.py "$report" 1
         done
+        report="$report_dir/worker-mail-network.txt"
+        run_instrumentation "$report" 360 -e workerMailNetwork true \
+            -e class com.dyapp.MailNetworkValidationTests
+        python3 /app/tests/scripts/check-instrumentation-results.py "$report" 1
     fi
     if [[ $phase != lifecycle ]]; then
         # Start the separate signed search fixture and read its bound port and public test IDs.
