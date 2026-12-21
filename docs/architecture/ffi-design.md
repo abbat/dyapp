@@ -929,7 +929,9 @@ the current fetch and preserve an already shown profile. Blocking bridge calls s
 A fetch completion must still belong to an active producer before it can publish a value.
 The Android contact safety screen uses the current owner's `ChatSession` for the selected
 peer's verification state and explicit confirmation against the latest trusted profile. The same
-session removes verification or acknowledges a device change. The Android
+session removes verification or acknowledges a device change. A refresh triggered by newer feed
+state waits for the canceled blocking read to finish. Only the active refresh can publish its
+result. The Android
 picker delivers a bounded grayscale frame to the shared QR decoder. The comparison validates the
 payload for the selected peer, and leaves persisted verification unchanged.
 

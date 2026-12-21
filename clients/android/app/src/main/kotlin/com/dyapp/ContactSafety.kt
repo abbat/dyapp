@@ -6,6 +6,8 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import uniffi.dyapp.ContactVerificationState
 import uniffi.dyapp.MobileQrMatrix
@@ -50,6 +52,7 @@ internal fun ChatFeed.contactSafetyMarks(peers: List<String>): Map<String, Conta
 
 /** A single opening keeps native results bound to its retained owner and selected peer. */
 internal class ContactSafetyState(private val calls: ContactSafetyCalls) {
+    private val refreshAdmission = Mutex()
     var verification by mutableStateOf<ContactVerificationState?>(null)
         private set
     var code by mutableStateOf<ContactSafetyCode?>(null)
@@ -62,22 +65,25 @@ internal class ContactSafetyState(private val calls: ContactSafetyCalls) {
         private set
 
     suspend fun refresh() {
-        if (loading || action != null) return
-        loading = true
-        failed = false
-        try {
-            val result = withContext(Dispatchers.IO) { runCatching { calls.read() to calls.display() } }
-            currentCoroutineContext().ensureActive()
-            result.onSuccess { (status, shown) ->
-                verification = status
-                code = shown
-            }.onFailure {
-                verification = null
-                code = null
-                failed = true
+        // A replaced effect can start while its canceled native read is still draining.
+        refreshAdmission.withLock {
+            if (action != null) return@withLock
+            loading = true
+            failed = false
+            try {
+                val result = withContext(Dispatchers.IO) { runCatching { calls.read() to calls.display() } }
+                currentCoroutineContext().ensureActive()
+                result.onSuccess { (status, shown) ->
+                    verification = status
+                    code = shown
+                }.onFailure {
+                    verification = null
+                    code = null
+                    failed = true
+                }
+            } finally {
+                loading = false
             }
-        } finally {
-            loading = false
         }
     }
 

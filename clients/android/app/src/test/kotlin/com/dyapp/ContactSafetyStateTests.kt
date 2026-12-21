@@ -1,7 +1,9 @@
 package com.dyapp
 
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -14,6 +16,7 @@ import uniffi.dyapp.ContactVerificationState
 import uniffi.dyapp.MobileQrMatrix
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 private val unverified = ContactVerificationState(verified = false, newDevice = false)
 private val changed = ContactVerificationState(verified = false, newDevice = true)
@@ -98,5 +101,36 @@ class ContactSafetyStateTests {
         withTimeout(5_000) { reading.cancelAndJoin() }
         assertNull(state.verification)
         assertFalse(state.loading)
+    }
+
+    @Test
+    fun replacementRefreshWaitsForCancelledRead() = runBlocking {
+        val entered = CompletableDeferred<Unit>()
+        val release = CountDownLatch(1)
+        val first = AtomicBoolean(true)
+        val state = ContactSafetyState(
+            ContactSafetyCalls(
+                read = read@{
+                    if (!first.getAndSet(false)) return@read unverified
+                    entered.complete(Unit)
+                    check(release.await(5, TimeUnit.SECONDS))
+                    verified
+                },
+                display = { sample },
+                apply = { error("Unrequested mutation") },
+            ),
+        )
+        val old = launch { state.refresh() }
+        try {
+            withTimeout(5_000) { entered.await() }
+            old.cancel()
+            val replacement = launch(start = CoroutineStart.UNDISPATCHED) { state.refresh() }
+            release.countDown()
+            withTimeout(5_000) { joinAll(old, replacement) }
+        } finally {
+            release.countDown()
+        }
+        assertEquals(unverified, state.verification)
+        assertEquals(sample, state.code)
     }
 }
