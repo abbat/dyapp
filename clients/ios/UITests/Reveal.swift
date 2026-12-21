@@ -37,7 +37,8 @@ func assertSettingsCollectionCount(_ id: String, count: Int, in app: XCUIApplica
 @discardableResult
 func reveal(
     _ element: XCUIElement, in app: XCUIApplication, timeout: TimeInterval = 30,
-    above: Bool = false, fullyVisible: Bool = false, readOnly: Bool = false
+    above: Bool = false, fullyVisible: Bool = false, readOnly: Bool = false,
+    onVisible: ((any XCUIElementSnapshot) -> Void)? = nil
 ) -> XCUIElement {
     let row = element.firstMatch
     var deadline = ProcessInfo.processInfo.systemUptime + timeout
@@ -54,9 +55,10 @@ func reveal(
         }
         // Hittability may describe only an exposed fragment. Editable controls must also
         // expose their actual tap area above the current keyboard before native entry.
-        if let frame, !frame.isEmpty, frame.intersects(visible),
+        if let snapshot, let frame, !frame.isEmpty, frame.intersects(visible),
             !fullyVisible || revealFits(frame, in: visible), readOnly || row.isHittable
         {
+            onVisible?(snapshot)
             return element
         }
         if !readOnly, let frame, revealFits(frame, in: visible) {

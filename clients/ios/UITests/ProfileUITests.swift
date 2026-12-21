@@ -257,10 +257,15 @@ final class ProfileUITests: XCTestCase {
         reveal(month, in: app)
         XCTAssertEqual(month.value as? String, "5")
         publish(app)
-        let error = reveal(
+        var refusalLabel: String?
+        reveal(
             app.staticTexts["profile-publish-error"], in: app, timeout: 180, fullyVisible: true,
-            readOnly: true)
-        XCTAssertTrue(expected((try? error.snapshot())?.label ?? ""), app.debugDescription)
+            readOnly: true
+        ) { refusalLabel = $0.label }
+        guard let refusalLabel else {
+            return XCTFail("No full publication refusal row was observed")
+        }
+        XCTAssertTrue(expected(refusalLabel), "Unexpected publication refusal: \(refusalLabel)")
         let prepare = reveal(
             app.buttons["profile-prepare-publish"], in: app, above: true, fullyVisible: true,
             readOnly: true)

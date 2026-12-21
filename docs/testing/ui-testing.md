@@ -3745,6 +3745,9 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   diagnostics journeys capture the localized metric labels and Refresh in the About pane.
   Native iOS jobs retry a failed shared simulator product download once. A second failure
   stops the job before XCTest.
+  The iOS Profile refusal check reads the localized label from the same accessibility snapshot
+  that verifies the entire row is visible. The test reports the actual label and then checks that
+  consent was cleared and the signed profile remains readable.
   The iOS Settings shard runs the EN/RU Photos journeys from a fixture-published owner and
   waits for the Settings control after launch and restart. It also runs the download-policy
   restart test.
