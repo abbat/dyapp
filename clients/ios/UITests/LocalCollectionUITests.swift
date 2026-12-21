@@ -107,6 +107,44 @@ func runSearch(_ app: XCUIApplication, expecting expected: String? = nil) {
 }
 
 @MainActor
+func replaceSearchRange(
+    _ text: String, in identifier: String, app: XCUIApplication, above: Bool = false
+) {
+    let field = revealEditable(app.textFields[identifier], in: app, above: above)
+    field.tap()
+    let focused = XCTNSPredicateExpectation(
+        predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: field)
+    guard XCTWaiter.wait(for: [focused], timeout: 15) == .completed else {
+        return failControl(field, in: app, "Range field did not receive keyboard focus")
+    }
+
+    let old = field.value as? String ?? ""
+    if !old.isEmpty, old != field.placeholderValue {
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
+        guard verifyRangeValue("", field: field, app: app) else { return }
+    }
+    if !text.isEmpty { typeSlowly(text, into: field) }
+    _ = verifyRangeValue(text, field: field, app: app)
+}
+
+@MainActor
+private func verifyRangeValue(
+    _ expected: String, field: XCUIElement, app: XCUIApplication
+) -> Bool {
+    let entered = XCTNSPredicateExpectation(
+        predicate: NSPredicate { _, _ in
+            guard field.exists else { return false }
+            let value = field.value as? String ?? ""
+            return value == expected || (expected.isEmpty && value == field.placeholderValue)
+        }, object: field)
+    guard XCTWaiter.wait(for: [entered], timeout: 15) == .completed else {
+        failControl(field, in: app, "Range field did not contain the requested value")
+        return false
+    }
+    return true
+}
+
+@MainActor
 func selectGermany(in app: XCUIApplication, from country: XCUIElement, above: Bool = false)
     -> Bool
 {

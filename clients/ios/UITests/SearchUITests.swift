@@ -5,9 +5,11 @@ import XCTest
 final class SearchUITests: XCTestCase {
     private let idle = "Search for a sample"
     private let loading = "Asking search nodes"
-    private let ageInvalid = "Enter an age range"
-    private let heightInvalid = "Enter a height range"
-    private let mutualUnavailable = "Mutual search needs"
+    private let ageInvalid = "Enter an age range from 18 that can match a birth date."
+    private let heightInvalid = "Enter a height range within 50 to 272 cm, the lower value first."
+    private let mutualUnavailable =
+        "Mutual search needs your gender and a birth date that gives your exact age. "
+        + "Add them to your saved profile."
 
     override func setUp() {
         super.setUp()
@@ -29,32 +31,28 @@ final class SearchUITests: XCTestCase {
         runSearch(app)
         XCTAssertFalse(statusText(app).contains("No search node"), statusText(app))
 
-        type("30", into: "search-age-min", in: app)
-        type("20", into: "search-age-max", in: app)
-        runSearch(app)
-        XCTAssertTrue(statusText(app).contains(ageInvalid), statusText(app))
+        replaceSearchRange("30", in: "search-age-min", app: app, above: true)
+        replaceSearchRange("20", in: "search-age-max", app: app)
+        runSearch(app, expecting: ageInvalid)
         XCTAssertFalse(app.buttons["search-retry"].exists)
 
-        type("", into: "search-age-min", in: app)
-        type("60", into: "search-age-max", in: app)
-        type("190", into: "search-height-min", in: app)
-        type("170", into: "search-height-max", in: app)
-        runSearch(app)
-        XCTAssertTrue(statusText(app).contains(heightInvalid), statusText(app))
+        replaceSearchRange("", in: "search-age-min", app: app, above: true)
+        replaceSearchRange("60", in: "search-age-max", app: app)
+        replaceSearchRange("190", in: "search-height-min", app: app)
+        replaceSearchRange("170", in: "search-height-max", app: app)
+        runSearch(app, expecting: heightInvalid)
 
-        type("", into: "search-height-min", in: app)
-        type("200", into: "search-height-max", in: app)
+        replaceSearchRange("", in: "search-height-min", app: app, above: true)
+        replaceSearchRange("200", in: "search-height-max", app: app)
         runSearch(app)
-        XCTAssertFalse(statusText(app).contains(ageInvalid), statusText(app))
-        XCTAssertFalse(statusText(app).contains(heightInvalid), statusText(app))
+        verifyRangeResult(app)
 
         flip(app.switches["search-more"], in: app, above: false)
         let smoking = app.descendants(matching: .any)["search-field-smoking"]
         XCTAssertTrue(reveal(smoking, in: app).exists, app.debugDescription)
 
         flip(app.switches["search-mutual"], in: app, above: true)
-        runSearch(app)
-        XCTAssertTrue(statusText(app).contains(mutualUnavailable), statusText(app))
+        runSearch(app, expecting: mutualUnavailable)
         XCTAssertFalse(app.buttons["search-retry"].exists)
         app.terminate()
     }
@@ -326,6 +324,16 @@ final class SearchUITests: XCTestCase {
         // An empty field reports its placeholder, and deleting past the start does nothing.
         let old = field.value as? String ?? ""
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count) + text)
+    }
+}
+
+private extension SearchUITests {
+    func verifyRangeResult(_ app: XCUIApplication) {
+        let finished = NSPredicate(
+            format: "label == %@ OR label BEGINSWITH %@",
+            "No verified matches in this sample", "Verified profiles in this sample:")
+        let status = app.descendants(matching: .any).matching(identifier: "search-status")
+        reveal(status.matching(finished).firstMatch, in: app, timeout: 60, readOnly: true)
     }
 }
 

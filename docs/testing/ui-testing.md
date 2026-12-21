@@ -2212,7 +2212,9 @@ The native traffic test checks the loopback node's NotFound response for a fresh
 identity before comparing the measured request and response bytes across identity slots.
 The enlarged chat-list test waits for the Back button on the chat screen before tapping it.
 The employer search test submits the company field and waits for keyboard dismissal before
-selecting the filter. The cache confirmation test reveals Clear again after dismissing its alert.
+selecting the filter. The range validation test observes keyboard focus and the empty or replaced
+value before each submission, then waits for that query's expected error or verified sample.
+The cache confirmation test reveals Clear again after dismissing its alert.
 The invalid-network evidence test captures the result before scrolling to check that Continue
 is disabled.
 
