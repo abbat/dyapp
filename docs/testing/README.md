@@ -432,7 +432,9 @@ own crate's tests, rather than comparison only with the constant that implements
 Receiver receipt regressions also belong in `dyapp-client`: drive the real retained installer after
 a controlled received-record handoff and check success, failure and interrupted outcomes there.
 Mailbox integration in `dyapp-bootstrap` supplements those tests but does not replace them in
-the mutation command's package scope.
+the mutation command's package scope. The search provider tests in `dyapp-client` also exercise
+lookup and dial diagnostics, the bounded entry fallback, and peer and Info role admission.
+The named-network end-to-end search remains in `dyapp-bootstrap`.
 
 **Exceptions.** Fix a missed mutant with a test. When a mutant cannot be caught, for example
 because it makes the code hang, mark the item `#[mutants::skip]` (or narrower,

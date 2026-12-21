@@ -226,8 +226,13 @@ async fn suspended_node_does_not_keep_the_next_page_available() {
 type Requests = Arc<Mutex<Vec<Request>>>;
 
 // A search node that answers each request with `answer` and keeps what it was asked.
-async fn fake(
-    mut answer: impl FnMut(&Request) -> SearchResponse + Send + 'static,
+async fn fake(answer: impl FnMut(&Request) -> SearchResponse + Send + 'static) -> (Node, Requests) {
+    fake_with_info(answer, None).await
+}
+
+async fn fake_with_info(
+    answer: impl FnMut(&Request) -> SearchResponse + Send + 'static,
+    role: Option<proto::Role>,
 ) -> (Node, Requests) {
     let options = SwarmOptions {
         search: true,
@@ -238,23 +243,39 @@ async fn fake(
     server
         .listen_on("/ip4/127.0.0.1/tcp/0".parse().unwrap())
         .unwrap();
-    let address = loop {
-        if let SwarmEvent::NewListenAddr { address, .. } = server.select_next_some().await {
-            break address;
+    let address = tokio::time::timeout(Duration::from_secs(10), async {
+        loop {
+            if let SwarmEvent::NewListenAddr { address, .. } = server.select_next_some().await {
+                break address;
+            }
         }
-    };
+    })
+    .await
+    .expect("search fixture did not start listening");
     let requests = Requests::default();
     let seen = Arc::clone(&requests);
-    tokio::spawn(async move {
-        loop {
-            if let SwarmEvent::Behaviour(BehaviourEvent::Search(Event::Message {
+    tokio::spawn(serve_fake_search(server, answer, seen, role));
+    let node = Node::connect(address, Arc::new(Protocols::public()))
+        .await
+        .unwrap();
+    (node, requests)
+}
+
+async fn serve_fake_search(
+    mut server: Box<libp2p::Swarm<dyapp_p2p_net::Behaviour>>,
+    mut answer: impl FnMut(&Request) -> SearchResponse,
+    seen: Requests,
+    role: Option<proto::Role>,
+) {
+    loop {
+        match server.select_next_some().await {
+            SwarmEvent::Behaviour(BehaviourEvent::Search(Event::Message {
                 message:
                     Message::Request {
                         request, channel, ..
                     },
                 ..
-            })) = server.select_next_some().await
-            {
+            })) => {
                 let request = request.request.unwrap();
                 let response = answer(&request);
                 seen.lock().unwrap().push(request);
@@ -263,12 +284,34 @@ async fn fake(
                     .search
                     .send_response(channel, response);
             }
+            SwarmEvent::Behaviour(BehaviourEvent::Node(Event::Message {
+                message:
+                    Message::Request {
+                        request, channel, ..
+                    },
+                ..
+            })) if role.is_some() => {
+                assert!(matches!(
+                    request.request,
+                    Some(proto::node_request::Request::Info(_))
+                ));
+                let response = proto::NodeResponse {
+                    status: Status::Ok.into(),
+                    info: Some(proto::NodeInfo {
+                        roles: role.into_iter().map(i32::from).collect(),
+                        ..proto::NodeInfo::default()
+                    }),
+                    ..proto::NodeResponse::default()
+                };
+                server
+                    .behaviour_mut()
+                    .node
+                    .send_response(channel, response)
+                    .unwrap();
+            }
+            _ => {}
         }
-    });
-    let node = Node::connect(address, Arc::new(Protocols::public()))
-        .await
-        .unwrap();
-    (node, requests)
+    }
 }
 
 fn gets(requests: &Requests) -> Vec<Vec<Vec<u8>>> {
@@ -593,6 +636,97 @@ async fn provider_selection_distinguishes_connection_and_info_failures() {
         reached.diagnostics,
         [ProviderFailure::Connection, ProviderFailure::Info]
     );
+}
+
+#[tokio::test]
+async fn entry_fallback_respects_discovery_limit_and_admission() {
+    let (entry, _) = fake(|_| unreachable!()).await;
+    let (peer, address, _) = entry.describe();
+    let discovered = "/ip4/127.0.0.1/tcp/1234"
+        .parse::<libp2p::Multiaddr>()
+        .unwrap();
+    assert_eq!(
+        search_candidates(&entry, vec![discovered.clone()], 3, 0),
+        [(None, discovered)]
+    );
+    assert_eq!(search_candidates(&entry, vec![], 0, 0), []);
+    assert_eq!(search_candidates(&entry, vec![], 3, 257), []);
+    assert_eq!(
+        search_candidates(&entry, vec![], 3, 0),
+        [(Some(peer), address)]
+    );
+}
+
+#[tokio::test]
+async fn provider_selection_checks_expected_peer_and_search_role() {
+    let (search, _) = fake_with_info(|_| unreachable!(), Some(proto::Role::Search)).await;
+    let (store, _) = fake_with_info(|_| unreachable!(), Some(proto::Role::Store)).await;
+    let (search_peer, search_address, _) = search.describe();
+    let (store_peer, store_address, _) = store.describe();
+    let mut scores = Scores::default();
+    let reached = Box::pin(connect_search_addresses(
+        &search,
+        Arc::new(Protocols::public()),
+        &mut scores,
+        [
+            (Some(store_peer), search_address.clone()),
+            (None, store_address),
+            (Some(search_peer), search_address),
+        ],
+    ))
+    .await;
+    let [accepted] = reached.nodes.as_slice() else {
+        panic!("expected exactly one admitted search node");
+    };
+    assert_eq!(accepted.peer(), search_peer);
+    assert_eq!(
+        reached.diagnostics,
+        [
+            ProviderFailure::Connection,
+            ProviderFailure::MissingSearchRole
+        ]
+    );
+}
+
+#[tokio::test]
+async fn reachable_entry_with_search_role_clears_discovery_diagnostics() {
+    dyapp_p2p_net::set_id_pow_bits(0);
+    let (mut entry, _) = fake_with_info(|_| unreachable!(), Some(proto::Role::Search)).await;
+    let protocols = Arc::new(Protocols::public());
+    let reached = connect_search_nodes(&mut entry, protocols, 3).await;
+    let [accepted] = reached.nodes.as_slice() else {
+        panic!("expected entry as the only search provider");
+    };
+    assert_eq!(accepted.peer(), entry.peer());
+    assert_eq!(reached.failures, []);
+    assert_eq!(reached.diagnostics, []);
+}
+
+#[tokio::test]
+async fn zero_provider_limit_does_not_report_discovery_failure() {
+    let (mut entry, _) = fake(|_| unreachable!()).await;
+    let reached = connect_search_nodes(&mut entry, Arc::new(Protocols::public()), 0).await;
+    assert!(reached.nodes.is_empty());
+    assert_eq!(reached.diagnostics, []);
+}
+
+#[test]
+fn lookup_diagnostics_are_ordered_and_deduplicated() {
+    use ProviderFailure::{Connection, Discovery, Info};
+
+    for (prior, lookup_failed, dial_failed, expected) in [
+        (vec![], false, false, vec![Discovery]),
+        (vec![], false, true, vec![Connection]),
+        (vec![], true, true, vec![Discovery, Connection]),
+        (vec![Connection], false, true, vec![Connection]),
+        (vec![Info], false, false, vec![Info]),
+        (vec![Info], true, false, vec![Discovery, Info]),
+        (vec![Info], true, true, vec![Discovery, Connection, Info]),
+    ] {
+        let mut diagnostics = prior;
+        add_lookup_diagnostics(&mut diagnostics, lookup_failed, dial_failed);
+        assert_eq!(diagnostics, expected);
+    }
 }
 
 #[test]

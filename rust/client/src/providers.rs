@@ -41,6 +41,15 @@ impl Providers {
         self.dial_failed |= !self.dials.is_empty();
     }
 
+    fn note_lookup_progress(&mut self, failed: bool, last: bool) {
+        self.lookup_failed |= failed;
+        self.done |= last;
+    }
+
+    fn note_dial_error(&mut self, connection: ConnectionId) {
+        self.dial_failed |= self.dials.remove(&connection);
+    }
+
     fn event(
         &mut self,
         swarm: &mut Swarm<Behaviour>,
@@ -54,9 +63,8 @@ impl Providers {
                 step,
                 ..
             })) if id == query => {
-                self.lookup_failed |= result.is_err();
+                self.note_lookup_progress(result.is_err(), step.last);
                 self.dial(swarm, result);
-                self.done |= step.last;
             }
             SwarmEvent::ConnectionEstablished {
                 connection_id,
@@ -71,7 +79,7 @@ impl Providers {
                 self.closing.remove(&connection_id);
             }
             SwarmEvent::OutgoingConnectionError { connection_id, .. } => {
-                self.dial_failed |= self.dials.remove(&connection_id);
+                self.note_dial_error(connection_id);
             }
             _ => {}
         }
@@ -100,5 +108,61 @@ impl Providers {
                 self.dial_failed = true;
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn deadline_distinguishes_unfinished_lookup_and_dials() {
+        for (done, dialing) in [(false, false), (false, true), (true, false), (true, true)] {
+            let mut providers = Providers {
+                done,
+                ..Providers::default()
+            };
+            if dialing {
+                providers.dials.insert(ConnectionId::new_unchecked(1));
+            }
+            providers.deadline_elapsed();
+            assert_eq!(providers.lookup_failed, !done);
+            assert_eq!(providers.dial_failed, dialing);
+        }
+    }
+
+    #[test]
+    fn lookup_error_survives_later_progress_and_deadline() {
+        let mut providers = Providers::default();
+        providers.note_lookup_progress(true, false);
+        assert!(providers.lookup_failed);
+        assert!(!providers.done);
+
+        providers.note_lookup_progress(false, true);
+        assert!(providers.lookup_failed);
+        assert!(providers.done);
+        providers.deadline_elapsed();
+        assert!(providers.lookup_failed);
+        assert!(!providers.dial_failed);
+    }
+
+    #[test]
+    fn only_a_tracked_dial_marks_dial_failure() {
+        let mut providers = Providers::default();
+        let pending = ConnectionId::new_unchecked(1);
+        let unrelated = ConnectionId::new_unchecked(2);
+        providers.dials.insert(pending);
+
+        providers.note_dial_error(unrelated);
+        assert!(!providers.dial_failed);
+        assert!(providers.dials.contains(&pending));
+
+        providers.note_dial_error(pending);
+        assert!(providers.dial_failed);
+        assert!(providers.dials.is_empty());
+
+        providers.note_dial_error(unrelated);
+        providers.deadline_elapsed();
+        assert!(providers.dial_failed);
     }
 }

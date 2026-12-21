@@ -265,32 +265,49 @@ pub async fn connect_search_nodes_with_scores(
     scores: &mut Scores,
 ) -> SearchNodes {
     let lookup = entry.provider_lookup(dyapp_p2p_net::SEARCH_KEY, max).await;
-    let mut candidates: Vec<_> = lookup
-        .found
-        .into_iter()
-        .map(|address| (None, address))
-        .collect();
-    if candidates.is_empty()
-        && max > 0
-        && dyapp_p2p_net::id_has_pow(&entry.peer(), dyapp_p2p_net::id_pow_bits())
-    {
-        // The connected entry can serve Search before it has a confirmed DHT address.
-        let (peer, address, _) = entry.describe();
-        candidates.push((Some(peer), address));
-    }
+    let candidates = search_candidates(entry, lookup.found, max, dyapp_p2p_net::id_pow_bits());
     let mut reached = Box::pin(connect_search_addresses(
         entry, protocols, scores, candidates,
     ))
     .await;
-    if max > 0 && reached.nodes.is_empty() {
-        if lookup.dial_failed && !reached.diagnostics.contains(&ProviderFailure::Connection) {
-            reached.diagnostics.insert(0, ProviderFailure::Connection);
-        }
-        if lookup.lookup_failed || reached.diagnostics.is_empty() {
-            reached.diagnostics.insert(0, ProviderFailure::Discovery);
-        }
+    if reached.nodes.is_empty() && max != 0 {
+        add_lookup_diagnostics(
+            &mut reached.diagnostics,
+            lookup.lookup_failed,
+            lookup.dial_failed,
+        );
     }
     reached
+}
+
+fn search_candidates(
+    entry: &Node,
+    discovered: Vec<libp2p::Multiaddr>,
+    max: usize,
+    required_pow: u32,
+) -> Vec<(Option<libp2p::PeerId>, libp2p::Multiaddr)> {
+    if discovered.is_empty() && max != 0 && dyapp_p2p_net::id_has_pow(&entry.peer(), required_pow) {
+        // The connected entry can serve Search before it has a confirmed DHT address.
+        let (peer, address, _) = entry.describe();
+        return vec![(Some(peer), address)];
+    }
+    discovered
+        .into_iter()
+        .map(|address| (None, address))
+        .collect()
+}
+
+fn add_lookup_diagnostics(
+    diagnostics: &mut Vec<ProviderFailure>,
+    lookup_failed: bool,
+    dial_failed: bool,
+) {
+    if dial_failed && !diagnostics.contains(&ProviderFailure::Connection) {
+        diagnostics.insert(0, ProviderFailure::Connection);
+    }
+    if lookup_failed || diagnostics.is_empty() {
+        diagnostics.insert(0, ProviderFailure::Discovery);
+    }
 }
 
 impl SearchContinuation {
