@@ -75,6 +75,27 @@ class I18n(unittest.TestCase):
         errors = CHECK.translation_errors(texts)
         self.assertIn("status.ready", " ".join(errors))
 
+    def test_russian_disabling_terms_cover_copy_and_manuals(self) -> None:
+        message = "Выключить сохранение оригиналов"
+        source = json.dumps(
+            {"android.cache.disable.request": message}, ensure_ascii=False
+        )
+        errors = CHECK.russian_disabling_errors(
+            {
+                "i18n/ru.json": source,
+                "clients/desktop/prototype/strings.js": "Превью отключено",
+                "docs/manuals/ios.ru.md": "Выключите хранение оригиналов",
+                "docs/manuals/ios.md": source,
+            }
+        )
+        self.assertEqual(
+            errors,
+            [
+                "docs/manuals/ios.ru.md:1: use отключ- for disabling",
+                "i18n/ru.json:1: use отключ- for disabling",
+            ],
+        )
+
     def test_russian_seeking_choices_are_contextual(self) -> None:
         canonical = json.loads((ROOT / "i18n/ru.json").read_text())
         messages = json.loads((ROOT / "i18n/catalogue.json").read_text())[

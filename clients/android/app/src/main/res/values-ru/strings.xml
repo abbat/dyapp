@@ -13,10 +13,10 @@
     <string name="cache_confirm">"Применить"</string>
     <string name="cache_confirm_body">"%1$s. Оригиналы на этом устройстве могут быть удалены. История и наборы стикеров останутся. Некоторые оригиналы уже нельзя будет загрузить снова."</string>
     <string name="cache_confirm_title">"Удалить оригиналы из кэша?"</string>
-    <string name="cache_disable_request">"Выключить сохранение оригиналов"</string>
+    <string name="cache_disable_request">"Отключить сохранение оригиналов"</string>
     <string name="cache_enable_request">"Включить сохранение оригиналов"</string>
     <string name="cache_failed">"Не удалось подтвердить состояние кэша. Черновик лимита сохранён. Нажмите «Повторить чтение кэша»."</string>
-    <string name="cache_hint">"При выключении сохранения лимит остаётся. История и сохранённые наборы стикеров хранятся отдельно."</string>
+    <string name="cache_hint">"При отключении сохранения лимит остаётся. История и сохранённые наборы стикеров хранятся отдельно."</string>
     <string name="cache_invalid">"Введите значение MiB в указанном диапазоне без дробной части байта."</string>
     <string name="cache_keep">"Сохранять открытые оригиналы"</string>
     <string name="cache_limit">"Лимит кэша (MiB)"</string>
@@ -275,7 +275,7 @@
     <string name="lock_enroll_failed">"Не удалось установить PIN. Введите и подтвердите его ещё раз, затем нажмите «Установить PIN»."</string>
     <string name="lock_failed">"Не удалось проверить PIN. Попробуйте ещё раз."</string>
     <string name="lock_mode_biometric">"Блокировка приложения: биометрия"</string>
-    <string name="lock_mode_off">"Блокировка приложения: выключена"</string>
+    <string name="lock_mode_off">"Блокировка приложения: отключена"</string>
     <string name="lock_mode_pin">"Блокировка приложения: PIN"</string>
     <string name="lock_no_screen_lock">"Чтобы использовать PIN, включите блокировку экрана в настройках устройства."</string>
     <string name="lock_pin">"PIN"</string>
@@ -286,7 +286,7 @@
     <string name="lock_pin_short">"PIN должен содержать не меньше 6 цифр."</string>
     <string name="lock_pin_wrong">"Неверный PIN."</string>
     <string name="lock_recovery">"Забытый PIN восстанавливается блокировкой экрана устройства."</string>
-    <string name="lock_recovery_unavailable">"Блокировка экрана устройства выключена. Включите её в настройках устройства, чтобы восстановить забытый PIN."</string>
+    <string name="lock_recovery_unavailable">"Блокировка экрана устройства отключена. Включите её в настройках устройства, чтобы восстановить забытый PIN."</string>
     <string name="lock_reset">"Блокировка экрана подтверждена. Задайте новый PIN или отключите его."</string>
     <string name="lock_set">"Установить PIN"</string>
     <string name="lock_settings">"Блокировка приложения"</string>
@@ -454,7 +454,7 @@
     <string name="profile_full_date_disclosure">"Полная дата рождения раскрывает больше, чем неполная."</string>
     <string name="profile_height">"Рост, см"</string>
     <string name="profile_height_invalid">"Укажите рост от 50 до 272 см или оставьте поле пустым."</string>
-    <string name="profile_hidden_notice">"Профиль скрыт. Выключите переключатель, чтобы снова опубликовать сохранённый черновик."</string>
+    <string name="profile_hidden_notice">"Профиль скрыт. Отключите скрытие из поиска, чтобы снова опубликовать сохранённый черновик."</string>
     <string name="profile_hide">"Скрыть из поиска"</string>
     <string name="profile_hide_hint">"Можно сделать перерыв, черновик сохранится. Кто знает ваш Peer ID, сможет открыть профиль, а уже полученные копии останутся."</string>
     <string name="profile_interest_add">"Добавить интерес"</string>
@@ -610,7 +610,7 @@
     <string name="publish_title">"Опубликовать профиль?"</string>
     <string name="publish_working">"Готовим публикацию. Это займёт около минуты."</string>
     <string name="receipts_failed">"Не удалось проверить настройку отметок о прочтении. Перед изменением нажмите «Проверить ещё раз»."</string>
-    <string name="receipts_hint">"Показывает, что вы прочитали сообщение. Выключение скрывает только ваши."</string>
+    <string name="receipts_hint">"Показывает, что вы прочитали сообщение. Отключение скрывает только ваши."</string>
     <string name="receipts_toggle">"Отправлять отметки о прочтении"</string>
     <string name="recovery_damaged">"Её локальные файлы не читаются или были изменены."</string>
     <string name="recovery_deleting">"Удаление этого ID было прервано."</string>

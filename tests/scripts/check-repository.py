@@ -511,6 +511,24 @@ def desktop_translation_present(source: object, translated: object) -> bool:
     )
 
 
+def russian_disabling_errors(texts: TextMap) -> list[str]:
+    """Use отключ- for disabling in shipped Russian copy and its manuals."""
+    obsolete = re.compile(r"\bвыключ\w*", re.IGNORECASE)
+    sources = (
+        "i18n/ru.json",
+        "clients/android/prototype/strings.js",
+        "clients/desktop/prototype/strings.js",
+    )
+    return [
+        f"{path}:{number}: use отключ- for disabling"
+        for path, body in sorted(texts.items())
+        if path in sources
+        or (path.startswith("docs/manuals/") and path.endswith(".ru.md"))
+        for number, line in enumerate(body.splitlines(), 1)
+        if obsolete.search(line)
+    ]
+
+
 def translation_errors(texts: TextMap) -> list[str]:
     """Require Russian values for every source catalogue key."""
     errors = [
@@ -825,6 +843,7 @@ def validate_clients(texts: "dict[str, str]") -> None:
     from issue_forms import form_errors
 
     errors = i18n_errors(texts) + translation_errors(texts)
+    errors.extend(russian_disabling_errors(texts))
     errors.extend(android_string_errors(texts))
     errors.extend(unused_apple_errors(texts))
     errors.extend(desktop_errors(texts))

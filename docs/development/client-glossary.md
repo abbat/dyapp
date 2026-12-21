@@ -13,6 +13,11 @@ Distinguish creating an ID, editing its profile and copying its Peer ID. Name th
 explicitly when an action stores, copies or deletes it. A profile can be hidden from
 search without removing its ID.
 
+Use «включить» and «отключить» for features and preferences in Russian. Use
+«остановить» when describing the action of stopping a running process. The repository
+check scans the canonical Russian catalogue, prototype strings and Russian manuals
+for the old disabling term. The translation generator check covers the native outputs.
+
 ## Why
 
 The same ID can have local chats, settings and a profile. Naming the three concepts
