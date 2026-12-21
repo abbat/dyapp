@@ -89,6 +89,11 @@
       'Scoped formatter changed an outside identifier',
     );
   };
+  const isLiteralPath = (path) =>
+    path.childNodes.length === 1 &&
+    path.firstChild.nodeType === Node.TEXT_NODE &&
+    !path.classList.contains('identifier') &&
+    !path.hasAttribute('aria-label');
   const checkFilePath = async (path, raw, box, selection, check) => {
     const sample = path.cloneNode();
     sample.removeAttribute('id');
@@ -101,17 +106,12 @@
       range.selectNodeContents(sample);
       selection.removeAllRanges();
       selection.addRange(range);
-      const lines = [...range.getClientRects()].filter((rect) => rect.width > 0);
-      check(lines.length > 1, 'The fixture path did not wrap');
-      check(
-        lines.every((rect, index) => !index || lines[index - 1].top < rect.top),
-        'Path selection has multiple fragments on the same line',
+      // WebView2 can report multiple selection rectangles on one visual line.
+      const rows = new Set(
+        [...range.getClientRects()].filter((rect) => rect.width > 0).map((rect) => rect.top),
       );
-      check(
-        sample.childNodes.length === 1 && sample.firstChild.nodeType === Node.TEXT_NODE,
-        'Path was split into grouped identifiers',
-      );
-      check(!sample.classList.contains('identifier'), 'Path was labeled as an identifier');
+      check(rows.size > 1, 'The fixture path did not wrap');
+      check(isLiteralPath(sample), 'Path has identifier formatting');
       check(getComputedStyle(sample).whiteSpace === 'pre-wrap', 'Path collapsed repeated spaces');
       check(sample.scrollWidth <= sample.clientWidth, 'Path overflowed its narrow container');
       check(selection.toString() === raw, 'Selecting a path changed its text');
@@ -123,11 +123,7 @@
     for (const id of ['usage-identity-dir', 'usage-messages-path', 'usage-node-path']) {
       const value = document.getElementById(id);
       if (value.closest('tr')?.hidden) continue;
-      if (
-        value.childNodes.length !== 1 ||
-        value.firstChild.nodeType !== Node.TEXT_NODE ||
-        value.hasAttribute('aria-label')
-      ) {
+      if (!isLiteralPath(value)) {
         throw new Error(`Storage path has identifier formatting: ${id}`);
       }
     }
@@ -180,6 +176,11 @@
       ]) {
         await checkFilePath(document.getElementById(id), storage + suffix, box, selection, check);
       }
+      const groupedPath = document.createElement('code');
+      groupedPath.textContent = storage + 'client.db';
+      box.append(groupedPath);
+      await formatted(groupedPath.textContent, groupedPath);
+      check(!isLiteralPath(groupedPath), 'The old grouped path escaped the path check');
     } finally {
       selection.removeAllRanges();
       for (const range of savedRanges) selection.addRange(range);

@@ -2627,7 +2627,8 @@ the Storage card:
 the message store path sits in the shown identity folder and has a size, no size reads as a zero,
 free space shows, and the node row shows on Linux and is hidden on Windows. Each visible storage
 path is one text node with its original characters. The native identifier tests also select
-and wrap the storage path markup at narrow width using spaces and Windows separators.
+the storage path markup and measure wrap across distinct rendered rows at narrow width, using
+spaces and Windows separators. A legacy grouped path verifies that the check rejects grouping.
 The status bar then shows no traffic before any network, shows the message store size, and wraps
 without overflow at the 400 px minimum window width.
 The window cases move the window, quit with Ctrl+Q, check `window.json`, relaunch to the same
