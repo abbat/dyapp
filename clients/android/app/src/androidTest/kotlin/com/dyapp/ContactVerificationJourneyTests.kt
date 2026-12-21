@@ -80,6 +80,8 @@ class ContactVerificationJourneyTests {
 
     private fun openContactSafety() {
         compose.awaitNode(hasTestTag("chat-profile")).performClick()
+        // The asynchronous likes read inserts the match card above the safety action.
+        compose.awaitNode(hasTestTag("view-match"))
         compose.awaitNode(hasTestTag("view-safety") and isEnabled())
             .performScrollTo()
             .assertIsDisplayed()
