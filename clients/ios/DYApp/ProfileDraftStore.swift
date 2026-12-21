@@ -42,13 +42,4 @@ struct ProfileDraftStore {
         }
         return bytes
     }
-
-    func save(_ values: [String: UInt32]) throws {
-        try JSONEncoder().encode(values).write(to: file, options: .atomic)
-    }
-
-    func save(_ values: [String: UInt32], birth: ProfileBirthParts) throws {
-        try birth.validate()
-        try save(birth.inserted(into: values))
-    }
 }

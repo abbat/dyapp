@@ -42,7 +42,8 @@ final class BoundProofTests: XCTestCase {
     private func step(_ session: ProfileSolveSession) async -> ProfileWorkAttempt? {
         let finished = NativeTestSignal("Actual proof step completion")
         let work = Task {
-            let result = await session.runStep(attested: true)
+            // Native slot admission happens before looking up this well-formed review ID.
+            let result = await session.runSavedStep(id: Data(repeating: 0, count: 16))
             finished.signal()
             return result
         }

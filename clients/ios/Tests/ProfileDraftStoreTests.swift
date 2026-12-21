@@ -2,6 +2,12 @@
 import Foundation
 import XCTest
 
+private extension ProfileDraftStore {
+    func writeLegacyFixture(_ values: [String: UInt32]) throws {
+        try JSONEncoder().encode(values).write(to: file, options: .atomic)
+    }
+}
+
 final class ProfileDraftStoreTests: XCTestCase {
     func testRustImportKeepsLegacyJSONAndPrefersClientDatabase() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -25,9 +31,8 @@ final class ProfileDraftStoreTests: XCTestCase {
                     RustBridge.networkDirectory(root: root, candidate: candidate)
                     .appendingPathComponent("client.db").path))
 
-        try ProfileDraftStore(root: root, candidate: candidate, peerId: first.peerId).save([
-            "gender": 2
-        ])
+        let legacy = ProfileDraftStore(root: root, candidate: candidate, peerId: first.peerId)
+        try legacy.writeLegacyFixture(["gender": 2])
         XCTAssertEqual(try store.load(), imported)
         try store.save(ProfileDraft(values: ["gender": 3]))
         XCTAssertEqual(try store.load(), ProfileDraft(values: ["gender": 3]))
@@ -205,7 +210,7 @@ final class ProfileDraftStoreTests: XCTestCase {
         let slot = try slots.create()
         let candidate = IdentityCandidate(location: .slot(slot.slot.id), state: .ready)
         let json = ProfileDraftStore(root: root, candidate: candidate, peerId: slot.peerId)
-        try json.save(["birthYear": 1_900, "birthMonth": 2, "birthDay": 29])
+        try json.writeLegacyFixture(["birthYear": 1_900, "birthMonth": 2, "birthDay": 29])
         let saved = try Data(contentsOf: json.file)
         let rust = ProfileRustDraftStore(
             root: root, candidate: candidate, peerId: slot.peerId,
@@ -222,7 +227,7 @@ final class ProfileDraftStoreTests: XCTestCase {
         let slot = try slots.create()
         let candidate = IdentityCandidate(location: .slot(slot.slot.id), state: .ready)
         let draft = ProfileDraftStore(root: root, candidate: candidate, peerId: slot.peerId)
-        try draft.save(["gender": 1])
+        try draft.writeLegacyFixture(["gender": 1])
         let unsavedEditorValues: [String: UInt32] = ["gender": 2]
         let savedPreview = try ProfilePublicPreview(draft: XCTUnwrap(draft.load()))
         let unsavedPreview = try ProfilePublicPreview(draft: unsavedEditorValues)
@@ -292,7 +297,7 @@ final class ProfileDraftStoreTests: XCTestCase {
 
         XCTAssertEqual(try draft.load(), ["zodiac": 3])
         XCTAssertTrue(FileManager.default.fileExists(atPath: draft.file.path))
-        try draft.save(["zodiac": 4])
+        try draft.writeLegacyFixture(["zodiac": 4])
         XCTAssertEqual(try draft.load(), ["zodiac": 4])
         XCTAssertEqual(
             try JSONDecoder().decode([String: UInt32].self, from: Data(contentsOf: old)),
@@ -308,12 +313,17 @@ final class ProfileDraftStoreTests: XCTestCase {
         let slots = IdentitySlotStore(root: root, legacyStore: PlatformKeyStore.forSlot(UUID()))
         let slot = try slots.create()
         let candidate = IdentityCandidate(location: .slot(slot.slot.id), state: .ready)
-        let draft = ProfileDraftStore(root: root, candidate: candidate, peerId: slot.peerId)
-        try draft.save([:], birth: ProfileBirthParts(year: nil, month: nil, day: nil))
-        XCTAssertEqual(try draft.load(), [:])
-        let saved = try Data(contentsOf: draft.file)
+        let store = ProfileRustDraftStore(
+            root: root, candidate: candidate, peerId: slot.peerId,
+            key: try slots.open(candidate.location))
+        let saved = ProfileDraft()
+        try store.save(saved)
+        XCTAssertEqual(try store.load(), saved)
         let impossible = ProfileBirthParts(year: 1_900, month: 2, day: 29)
-        XCTAssertThrowsError(try draft.save(["gender": 1], birth: impossible))
-        XCTAssertEqual(try Data(contentsOf: draft.file), saved)
+        let refused = ProfileDraft(values: impossible.inserted(into: ["gender": 1]))
+        XCTAssertThrowsError(try store.save(refused)) { error in
+            XCTAssertEqual(error as? ProfileBirthError, .invalid)
+        }
+        XCTAssertEqual(try store.load(), saved)
     }
 }

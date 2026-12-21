@@ -142,13 +142,6 @@ final class IdentitySlotStore: Sendable {
             keys: keys ?? NativeSlotKeys(legacy: legacyStore, eraseKey: eraseWrappingKey))
     }
 
-    func slots() throws -> [IdentitySlot] {
-        try candidates().compactMap {
-            guard case let .slot(id) = $0.location else { return nil }
-            return IdentitySlot(id: id, state: $0.state)
-        }
-    }
-
     func candidates() throws -> [IdentityCandidate] {
         try registry.list().map { try IdentityCandidate(native: $0) }
     }
@@ -184,8 +177,6 @@ final class IdentitySlotStore: Sendable {
         }
         return key
     }
-
-    func open(_ slot: IdentitySlot) throws -> IdentityKey { try open(.slot(slot.id)) }
 
     /// Retain actual admission through blocking completion; never return an escaping native worker.
     func withIdentity<Value>(

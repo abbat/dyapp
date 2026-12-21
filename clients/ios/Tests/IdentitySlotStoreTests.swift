@@ -9,6 +9,17 @@ func identitySlotTestRoot() throws -> URL {
     return path
 }
 
+extension IdentitySlotStore {
+    func slots() throws -> [IdentitySlot] {
+        try candidates().compactMap {
+            guard case let .slot(id) = $0.location else { return nil }
+            return IdentitySlot(id: id, state: $0.state)
+        }
+    }
+
+    func open(_ slot: IdentitySlot) throws -> IdentityKey { try open(.slot(slot.id)) }
+}
+
 final class IdentitySlotStoreTests: XCTestCase {
     func testNetworkDirectoryFollowsSelectedIdentityWithoutCreatingIt() throws {
         let root = try identitySlotTestRoot()

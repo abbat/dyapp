@@ -33,20 +33,10 @@ final class ProfileSolveSession: @unchecked Sendable {
         return false
     }
 
-    func runStep(attested: Bool) async -> ProfileWorkAttempt {
-        await run { try $0.runStep(attested: attested) }
-    }
-
     func runSavedStep(id: Data) async -> ProfileWorkAttempt {
-        await run { try $0.runSavedStep(id: id) }
-    }
-
-    private func run(
-        _ step: @escaping @Sendable (ProfileSolve) throws -> ProfileWorkStep
-    ) async -> ProfileWorkAttempt {
         await IdentityIO.performBlocking { [self] () -> ProfileWorkAttempt in
             do {
-                let step = try step(solver)
+                let step = try solver.runSavedStep(id: id)
                 return .progress(
                     ProfileWorkProgress(
                         solved: step.solved, cancelled: step.cancelled,

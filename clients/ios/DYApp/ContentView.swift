@@ -79,10 +79,12 @@ struct ContentView: View {
         #endif
     }
 
-    private var selectedCandidate: IdentityCandidate? {
-        if case let .ready(candidate, _)? = identity { return candidate }
-        return nil
-    }
+    #if os(macOS)
+        private var selectedCandidate: IdentityCandidate? {
+            if case let .ready(candidate, _)? = identity { return candidate }
+            return nil
+        }
+    #endif
 
     private var navigation: some View {
         VStack(spacing: 0) {

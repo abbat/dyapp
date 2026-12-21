@@ -1360,7 +1360,10 @@ covering Accepted and Queued outcomes, exact destination, dialog close and no se
 Swift `ProfileDraftStoreTests` exercise raw profile inputs through the real shared parsers:
 optional and impossible birth parts, height bounds, numeric overflow, seeking normalization,
 unknown gender refusal and clearing disabled malformed fields. These deterministic input cases
-need native iOS CI; Swift formatting/lint alone does not prove binding execution.
+need native iOS CI; Swift formatting/lint alone does not prove binding execution. The invalid
+birth test attempts to replace the saved draft through the Rust-backed store, and the migration
+fixtures write legacy JSON directly. The bound-proof tests use the shipping saved-review step to
+check slot refusal before opening storage.
 
 `RevealGeometryTests` checks form-scroll planning against actual label rectangles, viewport edges,
 keyboard-reduced space and partially covered or oversized rows. These pure geometry cases run in
