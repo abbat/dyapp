@@ -317,8 +317,21 @@ messaging,disclosure-of-information,accepted,Metadata is visible
                 str(directory / ios_sbom), [call[3] for call in calls[2:]]
             )
             self.assertIn(f"dyapp-{TAG[1:]}-android.spdx.json", names)
-            self.assertEqual(len(names), 15)
-            self.assertEqual(len(calls), 18)
+            readme = {
+                "dyapp-readme-chat-en.webp",
+                "dyapp-readme-chat-ru.webp",
+                "dyapp-readme-search-en.webp",
+                "dyapp-readme-search-ru.webp",
+                "dyapp-readme-manifest.json",
+            }
+            self.assertEqual(
+                {name for name in names if name.startswith("dyapp-readme-")},
+                readme,
+            )
+            verified = {Path(call[3]).name for call in calls[2:-1]}
+            self.assertTrue(readme <= verified)
+            self.assertEqual(len(names), 20)
+            self.assertEqual(len(calls), 23)
             for call in calls[2:]:
                 for option, expected in (
                     ("--source-ref", "refs/tags/" + TAG),
@@ -338,6 +351,13 @@ messaging,disclosure-of-information,accepted,Metadata is visible
             with self.assertRaisesRegex(ValueError, "inventory mismatch"):
                 CHECKLIST.attest(TAG, directory, IMAGE, lambda _: ATTESTED)
             (directory / "SHA256SUMS").write_bytes(b"checksums")
+            image = directory / "dyapp-readme-chat-ru.webp"
+            image.unlink()
+            with self.assertRaisesRegex(
+                ValueError, "missing=.*dyapp-readme-chat-ru.webp"
+            ):
+                CHECKLIST.attest(TAG, directory, IMAGE, lambda _: ATTESTED)
+            image.write_bytes(b"artifact")
             (directory / "unexpected").write_bytes(b"extra")
             with self.assertRaisesRegex(ValueError, "inventory mismatch"):
                 CHECKLIST.attest(TAG, directory, IMAGE, lambda _: ATTESTED)
@@ -428,6 +448,7 @@ messaging,disclosure-of-information,accepted,Metadata is visible
                             "apple-macos-unsigned": 22,
                             "apple-rehearsal-checksums": 27,
                             "dyappd-release-qa": 29,
+                            "release-readme": 30,
                             "release-rehearsal-sboms": 23,
                             "linux-client-release": 24,
                             "windows-rehearsal-checksums": 25,
@@ -486,6 +507,7 @@ messaging,disclosure-of-information,accepted,Metadata is visible
                     "apple-macos-unsigned": 22,
                     "apple-rehearsal-checksums": 27,
                     "dyappd-release-qa": 29,
+                    "release-readme": 30,
                     "release-rehearsal-sboms": 23,
                     "linux-client-release": 24,
                     "windows-rehearsal-checksums": 25,

@@ -54,6 +54,7 @@ REHEARSAL_ARTIFACTS = (
     "apple-rehearsal-checksums",
     "dyappd-release-qa",
     "linux-client-release",
+    "release-readme",
     "release-rehearsal-sboms",
     "windows-rehearsal-checksums",
     "windows-release-zip",
@@ -393,6 +394,11 @@ def release_names(version: str) -> set[str]:
         f"dyapp-{version}-android.apk",
         f"dyapp-{version}-arm64-ios-unsigned.ipa",
         f"dyapp-{version}-universal-macos-unsigned.zip",
+        "dyapp-readme-chat-en.webp",
+        "dyapp-readme-chat-ru.webp",
+        "dyapp-readme-search-en.webp",
+        "dyapp-readme-search-ru.webp",
+        "dyapp-readme-manifest.json",
         "SHA256SUMS",
     }
 

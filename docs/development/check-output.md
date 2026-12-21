@@ -91,6 +91,7 @@ message, profile or key data.
 | `check-no-ui-smoke.py` | reject empty/missing production artifacts and injected test hooks |
 | `check-artifact-size.py`, `report-artifact-size.py`, `check-reproducible.py` | release validation/measurement; JSON files retain their schemas |
 | `check-android-release.py`, `package-apple-release.py`, `apple-release-in-ci.py` | package/producer validation |
+| `release-readme.py` | verify the source-bound visual producer and per-file attestations before staging the README release assets |
 | `export-coverage.py`, `export-ui-results.py`, `export-ui-reports.py` | artifact copies; successful payloads are files, not stdout |
 | `check-ci-results.py` | required-job results; missing, cancelled and skipped jobs fail |
 | `search-model.py --self-check` | finite model assertions; default capacity report is separate data mode |

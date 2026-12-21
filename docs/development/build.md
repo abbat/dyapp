@@ -91,7 +91,12 @@ the tag. It collects `dyapp_X.Y.Z_amd64.deb`, includes it in `SHA256SUMS`,
 attests its provenance and publishes it with the server package. A Windows
 2022 job builds and smoke-tests the portable ZIP. Tagged releases include it
 in the checksums, provenance attestation and GitHub Release. Manual
-workflow runs only build artifacts.
+workflow runs only build artifacts. The release includes the four `dyapp-readme-*.webp`
+files and `dyapp-readme-manifest.json` in the exact inventory, checksums and provenance.
+Run the [native README capture](../testing/ui-testing.md#regenerate-the-readme-illustrations)
+on the exact candidate before tagging. With `readme_bundle=true`, a manual rehearsal
+also checks the selected bundle and uploads its checksum list as Actions evidence.
+Release preflight requires that artifact from the exact selected rehearsal.
 `tools/docker/Dockerfile.linux-base` holds the shared Linux client build
 requirements. `tests/docker/Dockerfile.linux-test` adds Xvfb and test binaries;
 the packaging image uses the shared base without test-only packages.

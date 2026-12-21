@@ -197,7 +197,14 @@ class AndroidVisualApks(TestCase):
 class AndroidVisualWorkflow(TestCase):
     def test_capture_uses_trusted_tools_and_import_only_cache(self) -> None:
         workflow = (ROOT / ".github/workflows/android-visual.yml").read_text()
-        producer, capture = workflow.split("\n  capture:", maxsplit=1)
+        producer, capture_and_bundle = workflow.split(
+            "\n  capture:", maxsplit=1
+        )
+        capture, bundle = capture_and_bundle.split(
+            "\n  readme-bundle:", maxsplit=1
+        )
+        self.assertIn('test "$CAPTURE_SOURCE" = "$GITHUB_SHA"', bundle)
+        self.assertIn("uses: actions/attest-build-provenance@", bundle)
         self.assertIn(
             "github.event_name == 'workflow_dispatch' "
             "&& github.ref == 'refs/heads/main'",

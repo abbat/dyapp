@@ -4250,6 +4250,12 @@ python3 -B tools/scripts/compose-readme-captures.py --source "$SOURCE_SHA" \
   --verify-illustrations build/readme-showcase
 ```
 
+For release staging, dispatch the Android README visual suite while `main` still points at
+the capture producer SHA. Its bundle job reuses the already validated 360dp and 412dp
+frames and exact Linux receipt, decodes all four WebPs and attests the resulting files
+and manifest. The tagged release checks the main workflow's source and attestations;
+a manual release rehearsal enables the same check with `readme_bundle=true`.
+
 Record the versioned download URLs and the GitHub asset digests when the release is available.
 Versioned assets remain available after Actions artifacts expire. Review all four embedded
 images on GitHub before accepting them in the README.

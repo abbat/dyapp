@@ -6,6 +6,11 @@ on:
   push:
     tags: ["v*.*.*"]
   workflow_dispatch:
+    inputs:
+      readme_bundle:
+        description: Rehearse the same-source README release bundle
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -656,9 +661,55 @@ jobs:
           path: ${{ runner.temp }}/release-${{ matrix.platform }}/dyapp-*-${{ matrix.suffix }}
           if-no-files-found: error
 
+  readme:
+    name: release - verify README bundle
+    if: github.event_name == 'push' || inputs.readme_bundle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: stage the exact attested captures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -B tools/scripts/release-readme.py --repo "$GITHUB_REPOSITORY" \
+            --source "$GITHUB_SHA" --download build/readme-input --output build/release-readme
+          (cd build/release-readme && LC_ALL=C sha256sum -- dyapp-readme-* > ../readme.SHA256SUMS)
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          subject-path: |
+            build/release-readme/*
+            build/readme.SHA256SUMS
+      - name: verify rehearsal checksums and attestations
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd build/release-readme && sha256sum --strict -c ../readme.SHA256SUMS)
+          for asset in build/release-readme/* build/readme.SHA256SUMS; do
+            gh attestation verify "$asset" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+              --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA" --deny-self-hosted-runners
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-readme
+          path: |
+            build/release-readme
+            build/readme.SHA256SUMS
+          if-no-files-found: error
+
   readiness:
     name: release - checklist
-    needs: [build, windows, android-install, apple]
+    needs: [build, windows, android-install, apple, readme]
     if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -718,13 +769,19 @@ jobs:
         with:
           name: apple-macos-unsigned
           path: build/release
-      - name: include client packages in checksums
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-readme
+          path: build
+      - name: include client packages and README in checksums
         run: |
           test -f "build/release/dyapp-${GITHUB_REF_NAME#v}-x86_64-windows.zip"
           test -f "build/release/dyapp-${GITHUB_REF_NAME#v}-android.apk"
           test -f "build/release/dyapp-${GITHUB_REF_NAME#v}-arm64-ios-unsigned.ipa"
           test -f "build/release/dyapp-${GITHUB_REF_NAME#v}-universal-macos-unsigned.zip"
-          (cd build/release && sha256sum -- dyapp* > SHA256SUMS)
+          (cd build/release-readme && sha256sum --strict -c ../readme.SHA256SUMS)
+          cp -f build/release-readme/dyapp-readme-* build/release/
+          (cd build/release && LC_ALL=C sha256sum -- dyapp* > SHA256SUMS)
       - name: push image
         id: image
         env:
