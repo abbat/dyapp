@@ -2635,6 +2635,11 @@ The window cases move the window, quit with Ctrl+Q, check `window.json`, relaunc
 bounds, then relaunch with an off-screen saved position and expect the window centred on the
 primary display. The single-instance case hides the window and launches the app again: the second
 launch must exit and the hidden window must come back.
+On Linux, WebKitGTK keeps the native text-selection menu actions. When the application changes
+a label, GTK recomputes the popup size and position at its original anchor. The English and
+Russian native smoke waits for a painted frame, verifies that the highlight-link label fits
+inside both the popup and monitor, checks a clipped boundary as a negative control and compares
+the result of the native Copy action to the original selection.
 On Linux the tray cases run `fake-tray.py`, a StatusNotifierItem host on the session bus that clicks
 the tray menu by position: without a host the tray settings are off; the host's Quit exits the app;
 close-to-tray hides the window until the host's Open, and `tray.json` keeps the setting across a

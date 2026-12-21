@@ -59,10 +59,35 @@ async fn click(window: &tauri::WebviewWindow, x: u32, y: u32) -> Result<(), Stri
 }
 
 fn check_menu(view: &webkit2gtk::WebView, complete: oneshot::Sender<Result<String, String>>) {
-    let Some(copy) = copy_item(view) else {
+    let Some((copy, highlight)) = selection_items(view) else {
         let _ = complete.send(Err("Native selection menu has unexpected labels".into()));
         return;
     };
+    let Some(clock) = highlight.frame_clock() else {
+        let _ = complete.send(Err("Native selection menu has no frame clock".into()));
+        return;
+    };
+    let repaint = highlight.clone();
+    let pending = RefCell::new(Some((copy, complete)));
+    let handler = Rc::new(RefCell::new(None));
+    let registered = Rc::clone(&handler);
+    *handler.borrow_mut() = Some(clock.connect_after_paint(move |clock| {
+        if let Some(id) = registered.borrow_mut().take() {
+            clock.disconnect(id);
+        }
+        let Some((copy, complete)) = pending.borrow_mut().take() else {
+            return;
+        };
+        if let Err(error) = check_label_fit(&highlight) {
+            let _ = complete.send(Err(error));
+        } else {
+            gtk::glib::idle_add_local_once(move || activate_copy(&copy, complete));
+        }
+    }));
+    repaint.queue_draw();
+}
+
+fn activate_copy(copy: &gtk::MenuItem, complete: oneshot::Sender<Result<String, String>>) {
     let clipboard = gtk::Clipboard::get(&gtk::gdk::SELECTION_CLIPBOARD);
     let complete = RefCell::new(Some(complete));
     let handler = Rc::new(RefCell::new(None));
@@ -85,11 +110,11 @@ fn check_menu(view: &webkit2gtk::WebView, complete: oneshot::Sender<Result<Strin
         }),
     );
     if let Some(menu) = copy.parent().and_downcast::<gtk::MenuShell>() {
-        menu.activate_item(&copy, true);
+        menu.activate_item(copy, true);
     }
 }
 
-fn copy_item(view: &webkit2gtk::WebView) -> Option<gtk::MenuItem> {
+fn selection_items(view: &webkit2gtk::WebView) -> Option<(gtk::MenuItem, gtk::MenuItem)> {
     let russian = crate::ui_test_russian();
     let (copy, highlight) = if russian {
         ("Копировать", "Копировать ссылку с выделением")
@@ -97,14 +122,61 @@ fn copy_item(view: &webkit2gtk::WebView) -> Option<gtk::MenuItem> {
         ("Copy", "Copy Link with Highlight")
     };
     let items: Vec<_> = crate::context_menu::popup_items(view).collect();
-    if !items.iter().any(|item| {
-        item.label()
-            .is_some_and(|label| label.as_str() == highlight)
-    }) {
-        return None;
-    }
-    items.into_iter().find(|item| {
+    let highlight = items
+        .iter()
+        .find(|item| {
+            item.label()
+                .is_some_and(|label| label.as_str() == highlight)
+        })?
+        .clone();
+    let copy = items.into_iter().find(|item| {
         item.label()
             .is_some_and(|label| label.trim_start_matches('_') == copy)
-    })
+    })?;
+    Some((copy, highlight))
+}
+
+fn check_label_fit(item: &gtk::MenuItem) -> Result<(), String> {
+    let label = item
+        .child()
+        .and_downcast::<gtk::Label>()
+        .ok_or("Selection menu row has no GTK label")?;
+    let layout = label
+        .layout()
+        .ok_or("Selection label has no Pango layout")?;
+    let draw_window = label.window().ok_or("Selection label is not realized")?;
+    let popup = item
+        .parent()
+        .and_downcast::<gtk::Menu>()
+        .and_then(|menu| menu.window())
+        .ok_or("Selection label has no popup window")?;
+    let monitor = popup
+        .display()
+        .monitor_at_window(&popup)
+        .ok_or("Selection popup has no monitor")?;
+    let workarea = monitor.workarea();
+    let (_, draw_x, _) = draw_window.origin();
+    let (_, popup_x, _) = popup.origin();
+    let (layout_x, _) = label.layout_offsets();
+    let (ink, _) = layout.pixel_extents();
+    let ink_left = draw_x + layout_x + ink.x();
+    let ink_right = ink_left + ink.width();
+    let visible_left = popup_x.max(workarea.x());
+    let visible_right = (popup_x + popup.width()).min(workarea.x() + workarea.width());
+    let fits = |right| {
+        !layout.is_ellipsized()
+            && ink_left < ink_right
+            && ink_left >= visible_left
+            && ink_right <= right
+    };
+    if !fits(visible_right) {
+        return Err(format!(
+            "Selection label clipped: ink {ink_left}..{ink_right}, visible {visible_left}..{visible_right}, ellipsized={}",
+            layout.is_ellipsized(),
+        ));
+    }
+    if fits(ink_right - 1) {
+        return Err("Selection label fit check accepted a clipped boundary".into());
+    }
+    Ok(())
 }

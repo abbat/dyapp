@@ -54,24 +54,45 @@ fn relabel_popup(view: &webkit2gtk::WebView, russian: bool) {
             glib::dgettext(Some("WebKitGTK-4.1"), english),
         )
     });
-    for item in popup_items(view) {
-        let Some(label) = item.label() else { continue };
-        if let Some((english, translated, _)) = translations.iter().find(|(english, _, system)| {
-            label.as_str() == *english || label.as_str() == system.as_str()
-        }) {
+    for menu in popup_menus(view) {
+        let mut changed = false;
+        for item in menu_items(&menu) {
+            let Some(label) = item.label() else { continue };
+            let Some((english, translated, _)) =
+                translations.iter().find(|(english, _, system)| {
+                    label.as_str() == *english || label.as_str() == system.as_str()
+                })
+            else {
+                continue;
+            };
             let replacement = if russian { translated } else { english };
             if label.as_str() != *replacement {
                 item.set_label(replacement);
+                changed = true;
             }
+        }
+        if changed {
+            // GTK positioned the popup using the old label widths. Recompute its size
+            // and placement at the original anchor after updating all of its items.
+            menu.reposition();
         }
     }
 }
 
-pub(super) fn popup_items(view: &webkit2gtk::WebView) -> impl Iterator<Item = gtk::MenuItem> {
+fn popup_menus(view: &webkit2gtk::WebView) -> impl Iterator<Item = gtk::Menu> {
     gtk::Menu::for_attach_widget(view)
         .into_iter()
         .filter_map(|widget| widget.downcast::<gtk::Menu>().ok())
         .filter(WidgetExt::is_mapped)
-        .flat_map(|menu| menu.children())
+}
+
+fn menu_items(menu: &gtk::Menu) -> impl Iterator<Item = gtk::MenuItem> {
+    menu.children()
+        .into_iter()
         .filter_map(|item| item.downcast::<gtk::MenuItem>().ok())
+}
+
+#[cfg(feature = "ui-smoke")]
+pub(super) fn popup_items(view: &webkit2gtk::WebView) -> impl Iterator<Item = gtk::MenuItem> {
+    popup_menus(view).flat_map(|menu| menu_items(&menu))
 }
