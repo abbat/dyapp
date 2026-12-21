@@ -2625,9 +2625,11 @@ copy label or selection; an old label reset timer is ignored. A late place sugge
 same text cannot replace the newer identity's suggestion ID or validity. That relaunch checks
 the Storage card:
 the message store path sits in the shown identity folder and has a size, no size reads as a zero,
-free space shows, and the node row shows on Linux and is hidden on Windows. The status bar then
-shows no traffic before any network, the message store size, and wraps without overflow at the
-400 px minimum window width.
+free space shows, and the node row shows on Linux and is hidden on Windows. Each visible storage
+path is one text node with its original characters. The native identifier tests also select
+and wrap the storage path markup at narrow width using spaces and Windows separators.
+The status bar then shows no traffic before any network, shows the message store size, and wraps
+without overflow at the 400 px minimum window width.
 The window cases move the window, quit with Ctrl+Q, check `window.json`, relaunch to the same
 bounds, then relaunch with an off-screen saved position and expect the window centred on the
 primary display. The single-instance case hides the window and launches the app again: the second

@@ -362,6 +362,7 @@ code.identifier,
 }
 .file-path {
   overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 .identifier-chunk {
   display: inline-block;

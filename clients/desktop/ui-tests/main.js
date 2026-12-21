@@ -56,6 +56,7 @@ const checkStorageCard = async () => {
   const sep = dir.includes('\\') ? '\\' : '/';
   const path = text('usage-messages-path');
   const sizes = ['usage-messages', 'usage-node', 'usage-free'];
+  smoke.checkStoragePathFormatting();
   if (
     !/^(\/|[A-Za-z]:\\)/.test(dir) ||
     !path.startsWith(`${dir}${sep}`) ||

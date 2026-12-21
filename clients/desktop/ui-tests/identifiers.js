@@ -89,8 +89,7 @@
       'Scoped formatter changed an outside identifier',
     );
   };
-  const checkBackupPath = async (path, box, selection, check) => {
-    const raw = `/${'backup-directory/'.repeat(6)}identity.key`;
+  const checkFilePath = async (path, raw, box, selection, check) => {
     const sample = path.cloneNode();
     sample.removeAttribute('id');
     sample.textContent = raw;
@@ -106,15 +105,31 @@
       check(lines.length > 1, 'The fixture path did not wrap');
       check(
         lines.every((rect, index) => !index || lines[index - 1].top < rect.top),
-        'Backup path selection has multiple fragments on the same line',
+        'Path selection has multiple fragments on the same line',
       );
       check(
         sample.childNodes.length === 1 && sample.firstChild.nodeType === Node.TEXT_NODE,
-        'Backup path was split into grouped identifiers',
+        'Path was split into grouped identifiers',
       );
-      check(selection.toString() === raw, 'Backup path selection changed the file name');
+      check(!sample.classList.contains('identifier'), 'Path was labeled as an identifier');
+      check(getComputedStyle(sample).whiteSpace === 'pre-wrap', 'Path collapsed repeated spaces');
+      check(sample.scrollWidth <= sample.clientWidth, 'Path overflowed its narrow container');
+      check(selection.toString() === raw, 'Selecting a path changed its text');
     } finally {
       sample.remove();
+    }
+  };
+  smoke.checkStoragePathFormatting = () => {
+    for (const id of ['usage-identity-dir', 'usage-messages-path', 'usage-node-path']) {
+      const value = document.getElementById(id);
+      if (value.closest('tr')?.hidden) continue;
+      if (
+        value.childNodes.length !== 1 ||
+        value.firstChild.nodeType !== Node.TEXT_NODE ||
+        value.hasAttribute('aria-label')
+      ) {
+        throw new Error(`Storage path has identifier formatting: ${id}`);
+      }
     }
   };
   smoke.checkIdentifiers = async () => {
@@ -153,9 +168,18 @@
     try {
       await checkIdentifierContent(code, selection, formatted, check);
       await checkScopedIdentifiers(formatted, check);
-      await checkBackupPath(document.getElementById('key-path'), box, selection, check);
+      const backup = `/${'backup-directory/'.repeat(6)}identity.key`;
+      await checkFilePath(document.getElementById('key-path'), backup, box, selection, check);
       const removePath = document.querySelector('#remove-path > :first-child');
-      await checkBackupPath(removePath, box, selection, check);
+      await checkFilePath(removePath, backup, box, selection, check);
+      const storage = 'C:\\Users\\Test  User\\' + 'Long folder\\'.repeat(6);
+      for (const [id, suffix] of [
+        ['usage-identity-dir', 'identity'],
+        ['usage-messages-path', 'client.db'],
+        ['usage-node-path', 'node'],
+      ]) {
+        await checkFilePath(document.getElementById(id), storage + suffix, box, selection, check);
+      }
     } finally {
       selection.removeAllRanges();
       for (const range of savedRanges) selection.addRange(range);

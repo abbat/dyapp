@@ -125,9 +125,9 @@ link, file name or path.
 | I3 | Chunking: a long opaque identifier is shown in fixed groups (for example 4 or 8 characters), with breaks between the groups and not at arbitrary points. Copying it yields the raw string. | NN/g chunking |
 | I4 | Confirmation order: a destructive confirmation names the object first (its name, then its identifier), then the consequence, then the actions. | NN/g confirmation dialogs |
 
-Desktop key backup paths use the shared monospace presentation with normal path wrapping and
-continuous selection within each line. Keep each path as a single text node so selecting and
-copying it preserves the exact file name. Fixed groups are for opaque identifiers such as Peer IDs.
+Desktop key backup, removal, and Storage paths use the shared monospace presentation with
+continuous selection within each line. Keep each path as a single text node so selection and
+copy preserve every character. Fixed groups are for opaque identifiers such as Peer IDs.
 
 ## Dialogs and text
 
