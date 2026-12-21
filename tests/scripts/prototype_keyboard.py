@@ -60,8 +60,11 @@ class KeyboardAudit:
         view: WebKit2.WebView,
         done: Callable[[list[str]], None],
         advanced: Callable[[str], None] | None = None,
+        *,
+        focus_evidence: Path | None = None,
     ) -> None:
         self.view, self.done = view, done
+        self.focus_evidence = focus_evidence
         self.pending: Callable[[object], None] = lambda _value: None
         self.plan: Plan | None = None
         self.steps: deque[str] = deque()
@@ -333,15 +336,16 @@ class KeyboardAudit:
             area = contrasting_area(before_pixels, after_pixels)
             required = required_area(a["width"], a["height"], a["scale"])
             if area < required:
-                if Path("/shots").is_dir():
+                if self.focus_evidence is not None:
                     self.before.write_to_png(
-                        "/shots/keyboard-focus-before.png"
+                        f"{self.focus_evidence}-before.png"
                     )
-                    after.write_to_png("/shots/keyboard-focus-after.png")
+                    after.write_to_png(f"{self.focus_evidence}-after.png")
                 self.finish(
                     [
                         f"focus indicator {self.current}: {area}px at 3:1; "
-                        f"requires {required:g}px (WCAG 2.4.13)"
+                        f"requires {required:g}px (WCAG 2.4.13); "
+                        f"bounds={rect}; scale={b['scale']}"
                     ]
                 )
                 return

@@ -718,11 +718,10 @@ def saved(_view: WebKit2.WebView, result: Gio.AsyncResult) -> None:
         and scale == 100
     ):
         phase("keyboard")
-        from prototype_keyboard import KeyboardAudit
         from prototype_keyboard_fixtures import KeyboardFixtures
 
         if keyboard_checked:
-            KeyboardAudit(view, keyboard_done, keyboard_progress).start()
+            audit_keyboard()
         else:
             KeyboardFixtures(
                 view, keyboard_calibrated, keyboard_progress
@@ -773,10 +772,19 @@ def keyboard_calibrated(errors: list[str]) -> None:
     if errors:
         keyboard_done(errors)
         return
+    keyboard_checked = True
+    audit_keyboard()
+
+
+def audit_keyboard() -> None:
     from prototype_keyboard import KeyboardAudit
 
-    keyboard_checked = True
-    KeyboardAudit(view, keyboard_done, keyboard_progress).start()
+    KeyboardAudit(
+        view,
+        keyboard_done,
+        keyboard_progress,
+        focus_evidence=Path(OUT) / f"keyboard-focus-{shot_name()}",
+    ).start()
 
 
 def keyboard_done(errors: list[str]) -> None:

@@ -3194,9 +3194,10 @@ checks the circular keyboard focus boundary on radios. Counterexamples cover tra
 and double focus, and ignored Escape, alongside axe, dialog and clipping fixtures. The same calibration path
 checks queued Refresh success and failure for all four prototype collections. A controlled thenable
 settles immediately before same-turn away-and-back navigation; original row identities must survive.
-Each case restores its records, loader, screen and focus and has its own completion deadline. A focus-area failure
-also saves the last compared frames as `keyboard-focus-before.png` and
-`keyboard-focus-after.png` beside the captures. The prototype models
+Each case restores its records, loader, screen and focus and has its own completion deadline. A
+focus-area failure logs the target geometry and pixel scale and saves the compared frames as
+`keyboard-focus-<shot>-before.png` and `keyboard-focus-<shot>-after.png` beside the captures.
+The prototype models
 these keyboard/dialog transitions without backend actions. A dialog declaring `data-initial-focus`
 is checked before the keyboard walker sets its first anchor, so traversal cannot hide an incorrect
 initial focus target. Device-code variants declare the code field; contact naming declares its
