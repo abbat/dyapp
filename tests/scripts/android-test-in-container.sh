@@ -214,9 +214,9 @@ ui)
     timeout 300 adb -s emulator-5554 shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
     phase=${DYAPP_ANDROID_UI_PHASE:-all}
     case "$phase" in all | primary | lifecycle) ;; *) exit 2 ;; esac
-    if [[ $phase == lifecycle ]] &&
-        ! timeout 15 adb -s emulator-5554 shell ip route get 10.0.2.2 \
-            >"$report_dir/lifecycle-initial-route.txt" 2>&1; then
+    if ! timeout 15 adb -s emulator-5554 shell ip route get 10.0.2.2 \
+        >"$report_dir/initial-route.txt" 2>&1; then
+        # Boot completion can precede guest networking in either API 31 lane.
         timeout 30 adb -s emulator-5554 shell svc wifi disable
         timeout 30 adb -s emulator-5554 shell svc wifi enable
     fi

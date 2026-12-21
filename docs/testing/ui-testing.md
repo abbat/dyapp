@@ -1700,9 +1700,9 @@ planned. Host SDK compilation does not execute them.
 
 `LocalNetworkPermissionPhaseTests` uses an isolated native identity and real Rust connection checks.
 Both API 31 lanes execute the `legacy` phase before their suites to prove that the guest can
-reach the loopback node. If the lifecycle guest starts without a route, the runner cycles Wi-Fi
-once before the probe. Native
-connection completion admits the suite; a failed phase stops immediately with the guest-to-node
+reach the loopback node. If the guest starts without a route, the runner cycles Wi-Fi once before
+the probe in either lane. Native connection completion admits the suite. A failed phase stops
+immediately with the guest-to-node
 address, last native connection result and guest route lookup, without bulk-suite retries or emulator
 restart guesses. Successful-connection readiness gives each native operation the transition's remaining
 failure budget; it does not repeatedly discard an unfinished handshake after an arbitrary five seconds.
