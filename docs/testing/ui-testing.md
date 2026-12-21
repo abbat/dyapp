@@ -1649,6 +1649,8 @@ the photo hint class must fail that check.
 
 Prototype screenshots serve the mounted assets through an ephemeral loopback HTTP origin,
 including the shared identifier ES module. No external network access is needed.
+The classic screen setup publishes a readiness promise for each profile search recovery scene.
+The native load observer requires that promise and waits for its render before measuring layout.
 A visible native or ARIA modal is captured in the current viewport: WebKit's full-document
 snapshot can reflow its scrollable content and change its scroll position. Pages without a
 visible modal retain full-document captures. Snapshot selection completes through the JavaScript

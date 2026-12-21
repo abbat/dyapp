@@ -113,3 +113,9 @@ if (screen === 'device-send-error')
   document.getElementById('device-code').value = document.getElementById('link-code').textContent;
 if (['stickers-remove-dialog', 'stickers-remove-unreadable'].includes(screen))
   document.getElementById('sticker-remove-cancel').focus();
+if (screen.startsWith('profile-recovery-')) {
+  // Publish readiness during setup so the native load observer can wait for the fixture.
+  window.searchRecoveryReady = import('./search-recovery-fixture.js').then((module) =>
+    module.showSearchRecoveryFixture(),
+  );
+}
