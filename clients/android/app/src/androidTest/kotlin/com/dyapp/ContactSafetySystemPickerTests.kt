@@ -29,6 +29,8 @@ import uniffi.dyapp.safetyQrMatrix
 import uniffi.dyapp.safetyQrPayload
 import java.util.UUID
 
+private const val PICKER_ALBUM = "DYAppSafety"
+
 /** The API 31/default runner has SDK extension 1 and uses AOSP DocumentsUI. */
 @SdkSuppress(maxSdkVersion = 31)
 class ContactSafetySystemPickerTests {
@@ -54,7 +56,9 @@ class ContactSafetySystemPickerTests {
             PickerFixtureImage(context, matrix).use { image ->
                 AppLockSystemPrompt("com.android.documentsui").use { picker ->
                     compose.awaitNode(hasTestTag("safety-scan") and isEnabled()).performScrollTo().performClick()
-                    picker.showDocumentNames()
+                    picker.clickDescription("Show roots")
+                    picker.clickItem("Images")
+                    picker.clickItem(PICKER_ALBUM)
                     picker.clickItem(image.name)
                 }
                 val matched = context.getString(R.string.safety_match)
@@ -77,7 +81,7 @@ private class PickerFixtureImage(context: Context, matrix: MobileQrMatrix) : Aut
         val values = ContentValues().apply {
             put(MediaColumns.DISPLAY_NAME, name)
             put(MediaColumns.MIME_TYPE, "image/png")
-            put(MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/DYAppSafety")
+            put(MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/$PICKER_ALBUM")
             put(MediaColumns.IS_PENDING, 1)
         }
         uri = checkNotNull(resolver.insert(Media.EXTERNAL_CONTENT_URI, values))

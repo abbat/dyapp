@@ -80,8 +80,8 @@ class ContactVerificationJourneyTests {
     }
 
     private fun closeContactSafety() {
-        compose.awaitNode(hasTestTag("safety-back")).performClick()
-        compose.awaitNode(hasTestTag("view-back")).performClick()
+        compose.awaitNode(hasTestTag("safety-back")).performScrollTo().assertIsDisplayed().performClick()
+        compose.awaitNode(hasTestTag("view-back")).assertIsDisplayed().performClick()
     }
 
     private fun confirmSafety() {

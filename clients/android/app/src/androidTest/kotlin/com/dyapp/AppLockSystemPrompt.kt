@@ -39,27 +39,29 @@ internal class AppLockSystemPrompt(
     }
 
     fun clickItem(name: String) = await("system picker item $name") {
-        val label = root()?.findAccessibilityNodeInfosByText(name)?.singleOrNull {
-            it.isVisibleToUser && it.text?.toString() == name
-        }
-        val row = label?.let { item ->
-            generateSequence(item) { it.parent }.firstOrNull {
-                it.packageName?.toString() == packageName && it.isEnabled && it.isVisibleToUser && it.isClickable
-            }
-        }
+        val row = root()?.findAccessibilityNodeInfosByText(name)?.asSequence()
+            ?.filter { it.isVisibleToUser && it.text?.toString() == name }
+            ?.mapNotNull { label -> generateSequence(label) { it.parent }.firstOrNull(::clickable) }
+            ?.distinct()
+            ?.singleOrNull()
         row?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
     }
 
-    fun showDocumentNames() {
-        var switched = false
-        await("DocumentsUI list view") {
-            if (node("option_menu_grid") != null) {
-                true
-            } else {
-                if (!switched) {
-                    switched = node("option_menu_list")?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
-                }
-                false
+    fun clickDescription(description: String) = await("system picker action $description") {
+        val button = root()?.visibleNodes()?.singleOrNull {
+            it.contentDescription?.toString() == description && clickable(it)
+        }
+        button?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
+    }
+
+    private fun clickable(node: AccessibilityNodeInfo): Boolean =
+        node.packageName?.toString() == packageName && node.isEnabled && node.isVisibleToUser && node.isClickable
+
+    private fun AccessibilityNodeInfo.visibleNodes(): Sequence<AccessibilityNodeInfo> = sequence {
+        if (isVisibleToUser) {
+            yield(this@visibleNodes)
+            for (index in 0 until childCount) {
+                getChild(index)?.let { yieldAll(it.visibleNodes()) }
             }
         }
     }
@@ -99,7 +101,9 @@ internal class AppLockSystemPrompt(
         while (!condition()) {
             val remaining = deadline - System.nanoTime()
             check(remaining > 0 && events.poll(remaining, TimeUnit.NANOSECONDS) != null) {
-                "Timed out waiting for $step; active package=${automation.rootInActiveWindow?.packageName}"
+                val ids = root()?.visibleNodes()?.mapNotNull { it.viewIdResourceName }?.distinct()?.take(24)
+                "Timed out waiting for $step; active package=${automation.rootInActiveWindow?.packageName}; " +
+                    "visible IDs=${ids?.joinToString()}"
             }
         }
     }
