@@ -7,7 +7,7 @@ authors.workspace = true
 license.workspace = true
 
 [features]
-ios-ui-fixtures = []
+ios-ui-fixtures = ["dyapp-client/ui-smoke"]
 
 [dependencies]
 getrandom = "0.4"

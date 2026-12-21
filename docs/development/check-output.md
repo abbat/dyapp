@@ -74,6 +74,12 @@ Check scripts below are under `tests/scripts/`; shared runners and release scrip
 explicit `--raw` retains direct output. Help is direct and read-only where offered.
 Shell aggregate raw mode uses the first argument.
 
+Native messaging smoke runs can retain `DYAPP_MAIL_STAGE` lines in Desktop process output,
+Android Logcat and the Apple simulator's `chat-peer.log`. Use the fixed stage, nonnegative
+elapsed milliseconds and bounded result code to locate the last observed transition.
+The sink is enabled only by native smoke fixtures and receives no identity, address,
+message, profile or key data.
+
 | Entry points | Role |
 |---|---|
 | `check-repository.py`, `check-batches.py`, `docs-sync.py`, `triggers.py` validation, `check-panics.py`, `check-clock.py`, `check-unused-public.py`, `check-dependency-age.py`, `check-advisory-ignores.py`, `check-security-evidence.py`, `check-sql-format.py` | repository and policy validation |

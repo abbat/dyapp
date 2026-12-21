@@ -1896,7 +1896,9 @@ instrumentation launch can reschedule it. Its JSON report records the before/aft
 states. Before worker catch-up and on activation failure, the lifecycle artifact records the guest
 route to the emulator gateway and a separate host-loopback TCP probe. Compare both receipts with
 the instrumentation output and node listener log. The probes do not alter the catch-up verdict
-or its deadline. The API 31 lifecycle lane also runs a guest-local NetworkMonitor
+or its deadline. The worker fixture registers the shared mail stage sink before opening
+the registry. It records local persistence, node acceptance, retry scheduling and
+mailbox processing through cursor commit in the existing native reports. The API 31 lifecycle lane also runs a guest-local NetworkMonitor
 probe after its delivery and publication phases. It waits for the platform to retry
 an HTTP 503, then serves a 204 and waits for a Wi-Fi capability callback matching
 production job 1's network request. It records that job's connectivity constraint

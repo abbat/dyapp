@@ -1,6 +1,12 @@
 #if DEBUG
     import Foundation
 
+    #if IOS_UI_FIXTURES
+        private final class MailStageLog: MobileMailDiagnostics {
+            func record(line: String) { NSLog("DYAPP_MAIL_STAGE %@", line) }
+        }
+    #endif
+
     /// A second identity on the local node for the two-peer UI tests. XCUITest runs out of process and
     /// cannot reach the FFI, so the app under test hosts the peer behind a launch argument.
     enum ChatTestPeer {
@@ -69,6 +75,9 @@
         /// the likes argument it likes `me` and stops instead; with the shares argument its confirmation
         /// is an ordinary link naming the app owner, followed by an acknowledgement after receipt.
         static func start(me: String) {
+            #if IOS_UI_FIXTURES
+                enableMailDiagnostics(sink: MailStageLog())
+            #endif
             Task.detached {
                 do {
                     if viewsFirst { NSLog("ChatTestPeer incoming view fixture started") }

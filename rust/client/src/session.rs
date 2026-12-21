@@ -13,6 +13,8 @@ use dyapp_p2p_net::proto::{EnvelopeClass, Status};
 use dyapp_profile::VerifiedProfile;
 use std::sync::Arc;
 
+use self::diagnostics::{Observation, Outcome, Stage};
+
 /// A last-resort `KeyPackage` is replaced this long after its publication, ahead of its 30-day
 /// expiry, so a person who opens the app monthly never leaves an expired one behind.
 const LAST_RESORT_ROTATE_SECONDS: u64 = 20 * 86_400;
@@ -233,6 +235,7 @@ impl Session {
             .iter_mut()
             .find(|group| group.id() == group_id)
             .ok_or(Error::UnknownGroup)?;
+        let observation = Observation::start(Stage::Persist);
         let staged = (|| {
             let deliveries = chat::message(group, device, body)?;
             let class = match body {
@@ -254,6 +257,7 @@ impl Session {
             )?;
             Ok(writes)
         })();
+        observation.finish(Outcome::from_session(&staged));
         if staged.is_err() {
             self.device = None;
             self.groups.clear();
@@ -710,11 +714,16 @@ impl Session {
         self.store.expire_outbound(now_ms)?;
         for write in self.store.due_outbound(now_ms)? {
             match self.deliver(nodes, write.clone(), now_ms, seal_key).await {
-                Err(Error::Client(_)) => match self.store.schedule_retry(&write, now_ms) {
-                    // A token swap replaced the row, so it is due again at once.
-                    Err(crate::store::Error::OutboxConflict) => {}
-                    other => other?,
-                },
+                Err(Error::Client(_)) => {
+                    let observation = Observation::start(Stage::Retry);
+                    let retry = self.store.schedule_retry(&write, now_ms);
+                    observation.finish(Outcome::from_retry(&retry));
+                    match retry {
+                        // A token swap replaced the row, so it is due again at once.
+                        Err(crate::store::Error::OutboxConflict) => {}
+                        other => other?,
+                    }
+                }
                 other => other?,
             }
         }
@@ -788,7 +797,14 @@ impl Session {
         seal_key: &[u8; 32],
     ) -> Result<Option<crate::Error>, Error> {
         loop {
-            match node.put_prepared(write).await {
+            let observation = Observation::start(Stage::Accept);
+            let accepted = node.put_prepared(write).await;
+            observation.finish(
+                accepted
+                    .as_ref()
+                    .map_or_else(Outcome::from_client, |()| Outcome::Completed),
+            );
+            match accepted {
                 Ok(()) => {
                     self.store
                         .accepted(write, now_ms, &node.peer().to_string())?;
@@ -956,6 +972,7 @@ mod local;
 mod mailbox_failure;
 pub use mailbox_failure::MailboxFailure;
 mod device_maintenance;
+pub mod diagnostics;
 mod operations;
 mod profile_share;
 pub use profile_share::profile_share_target;

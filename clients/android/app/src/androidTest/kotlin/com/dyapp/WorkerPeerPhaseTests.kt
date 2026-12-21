@@ -14,6 +14,7 @@ class WorkerPeerPhaseTests {
     fun runRequestedPhase() {
         val phase = InstrumentationRegistry.getArguments().getString("workerPeerPhase")
         assumeTrue(phase != null)
+        NativeMailDiagnostics.enable()
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val fixture = WorkerMailPair(context)
         when (phase) {

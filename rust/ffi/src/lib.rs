@@ -55,6 +55,10 @@ mod local_collection;
 pub use local_collection::{
     local_collection_page, LocalCollectionCursor, LocalCollectionEntry, LocalCollectionPage,
 };
+#[cfg(any(debug_assertions, feature = "ios-ui-fixtures"))]
+mod mail_diagnostics;
+#[cfg(any(debug_assertions, feature = "ios-ui-fixtures"))]
+pub use mail_diagnostics::{enable_mail_diagnostics, MobileMailDiagnostics};
 mod mls;
 pub use mls::{MlsDevice, MlsGroup, MlsNewGroup, MlsReceived};
 mod network;

@@ -60,6 +60,21 @@ impl Session {
         profiles: &[VerifiedProfile],
         seal_key: &[u8; 32],
     ) -> Result<(Vec<Event>, bool), Error> {
+        let observation = super::Observation::start(super::Stage::Receive);
+        let result = self
+            .receive_page_inner(nodes, device_key, profiles, seal_key)
+            .await;
+        observation.finish(super::Outcome::from_session(&result));
+        result
+    }
+
+    async fn receive_page_inner(
+        &mut self,
+        nodes: &mut [Node],
+        device_key: &Identity,
+        profiles: &[VerifiedProfile],
+        seal_key: &[u8; 32],
+    ) -> Result<(Vec<Event>, bool), Error> {
         const PAGE_LIMIT: u32 = 20;
         let now = crate::now();
         let peers: Vec<_> = nodes.iter().map(Node::peer).collect();

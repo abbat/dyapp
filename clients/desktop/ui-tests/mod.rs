@@ -92,6 +92,7 @@ pub(crate) fn attach(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<taur
     let test_mode = std::env::args().any(|arg| arg == "--ui-test");
     // The isolated loopback smoke uses a cheap node ID and profile proof on both ends.
     if test_mode && std::env::var_os("DYAPP_TEST_CONFIG_DIR").is_some() {
+        dyapp_client::session::diagnostics::enable(|line| eprintln!("DYAPP_MAIL_STAGE {line}"));
         dyapp_p2p_net::set_id_pow_bits(8);
         // The interruption case must commit an unfinished cursor before the harness stops it.
         dyapp_profile::set_required_pow_bits(if crate::ui_test_step() == "profile-interrupt" {

@@ -28,6 +28,7 @@ class ContactVerificationJourneyTests {
 
     @Test
     fun verifyUnverifyAndAcknowledgeARealDeviceChange() {
+        NativeMailDiagnostics.enable()
         compose.skipNetworkEntry()
         try {
             compose.activateLocalNode()

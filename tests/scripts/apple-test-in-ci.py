@@ -817,7 +817,8 @@ def main() -> None:
             simulator,
             "chat-peer.log",
             'eventMessage CONTAINS "ChatTestPeer" OR '
-            'eventMessage BEGINSWITH "LinkReceive "',
+            'eventMessage BEGINSWITH "LinkReceive " OR '
+            'eventMessage BEGINSWITH "DYAPP_MAIL_STAGE "',
             window="10m" if isolated else "3h",
         )
         # A crash report lacks an uncaught exception's reason; the log has it.
