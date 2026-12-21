@@ -4226,6 +4226,18 @@ contains those reports and `build/platform-check-output` raw logs.
 - **Stale results after code changes:** the Linux and Android suites build from the mounted
   checkout; other images copy their sources at build time, so rerun `prepare` for them.
 
+## Android periodic mail in Doze and App Standby
+
+Dispatch `android-mail-idle.yml` on main with the completed `ci.yml` Android package producer
+for the same commit. Both jobs use those exact APKs, daemon and external synthetic peer binary.
+Each job creates its own API 31 emulator and restores its network, battery and idle controls.
+Preparation uses the real host peer to submit one message, records its ID and checks it is absent
+from the Android store. The runner then observes the production persisted 15-minute mail job
+through its scheduled window with Doze or App Standby active. After releasing the OS policy it
+requires exactly one natural periodic start and stop in JobScheduler history. A separate native
+readback confirms the same message was committed once. No Activity starts and no job is forced
+during the scheduler observation.
+
 ## Regenerate the README illustrations
 
 Run the capture command after the native fixtures and workflows are on `main`. It

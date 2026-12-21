@@ -11,7 +11,6 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import uniffi.dyapp.ChatPhoto
 import uniffi.dyapp.ChatSession
-import uniffi.dyapp.ChatState
 import uniffi.dyapp.CoreException
 import uniffi.dyapp.PhotoPurpose
 import java.io.ByteArrayOutputStream
@@ -22,7 +21,7 @@ import java.security.MessageDigest
 internal class IncomingPngChecks(private val session: ChatSession, private val directory: File) {
     fun run(host: HostPhotoPeer): ChatPhoto {
         session.setMediaCache(true, session.mediaCache().limitBytes)
-        establish(host)
+        host.establish(session, "incoming PNG invitation")
         IncomingTextChecks(session).verify(host)
         val bytes = png()
         var saved: ChatPhoto? = null
@@ -61,25 +60,6 @@ internal class IncomingPngChecks(private val session: ChatSession, private val d
         assertEquals(OVERSIZED_PNG_HEIGHT, bounds.outHeight)
         // The refusal assertion never passes this hostile frame to the allocating decoder.
         rejectPhoto(host, oversized, 0u to 0u)
-    }
-
-    private fun establish(host: HostPhotoPeer) {
-        session.sendText(host.peerId, "incoming PNG invitation")
-        var requestReceived = false
-        PeerTransition("host PNG invitation").await({ requestReceived }) {
-            requestReceived = host.receive().getBoolean("requestReceived")
-        }
-        host.text()
-        PeerTransition("host PNG reply").await(
-            ready = {
-                session.chatHistory(host.peerId).messages.any {
-                    it.author == host.peerId && it.text == "Android photo fixture"
-                }
-            },
-            advance = { session.receive() }
-        )
-        assertEquals(ChatState.OPEN, session.state(host.peerId))
-        assertTrue(host.receive().getBoolean("open"))
     }
 
     private fun png(): ByteArray {

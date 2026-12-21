@@ -2,6 +2,8 @@ package com.dyapp
 
 import org.json.JSONArray
 import org.json.JSONObject
+import uniffi.dyapp.ChatSession
+import uniffi.dyapp.ChatState
 import java.io.ByteArrayOutputStream
 import java.net.ConnectException
 import java.net.InetSocketAddress
@@ -37,6 +39,25 @@ internal class HostPhotoPeer(owner: String) : AutoCloseable {
         check(ready.getBoolean("ready"))
         ready.getString("peer")
     }.onFailure { socket.close() }.getOrThrow()
+
+    fun establish(session: ChatSession, invitation: String) {
+        session.sendText(peerId, invitation)
+        var requestReceived = false
+        PeerTransition("host invitation").await({ requestReceived }) {
+            requestReceived = receive().getBoolean("requestReceived")
+        }
+        text()
+        PeerTransition("host reply").await(
+            ready = {
+                session.chatHistory(peerId).messages.any {
+                    it.author == peerId && it.text == "Android photo fixture"
+                }
+            },
+            advance = { session.receive() }
+        )
+        check(session.state(peerId) == ChatState.OPEN)
+        check(receive().getBoolean("open"))
+    }
 
     fun receive(): JSONObject = command(JSONObject().put("op", "receive"))
 

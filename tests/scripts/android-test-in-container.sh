@@ -145,6 +145,9 @@ emulator)
     mkfifo /reports/node/search-pages-ready
     /app/build/debug/examples/android_search_pages >/reports/node/search-pages-ready \
         2>/reports/node/search-pages.log &
+    if [[ -n ${DYAPP_ANDROID_IDLE_POLICY:-} ]]; then
+        python3 -B /app/tests/scripts/android-mail-idle.py probe >/reports/idle-network-probe.txt 2>&1 &
+    fi
     exec emulator -avd test_device -port 5554 -accel "${EMULATOR_ACCEL:-off}" -no-window -no-audio -no-metrics \
         -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 -cores 2 \
         -feature -Vulkan
@@ -210,6 +213,10 @@ ui)
         timeout 30 adb -s emulator-5554 shell svc wifi disable
         timeout 30 adb -s emulator-5554 shell svc wifi enable
     fi
+    if [[ -n ${DYAPP_ANDROID_IDLE_POLICY:-} ]]; then
+        bash /app/tests/scripts/android-mail-idle-phases.sh "$DYAPP_ANDROID_IDLE_POLICY" "$report_dir"
+        exit 0
+    fi
     bash /app/tests/scripts/android-lan-permission-phases.sh legacy "$report_dir" "10.0.2.2:33445"
     if [[ $phase != lifecycle ]]; then
         # am instrument has no retries: rerun the failed tests twice; failures before a passing
@@ -227,7 +234,7 @@ ui)
         phase_only+=,com.dyapp.ProfileShareVisualTests
         phase_only+=,com.dyapp.DeviceDirectoryVisualTests,com.dyapp.ReadmeVisualTests
         phase_only+=,com.dyapp.SystemAppLockTests,com.dyapp.GuestFingerprintEnrollmentTests
-        phase_only+=,com.dyapp.MailNetworkValidationTests
+        phase_only+=,com.dyapp.MailNetworkValidationTests,com.dyapp.MailIdlePolicyTests
         failed=() only=() minimum=3
         safety_capture_started=1
         for attempt in 1 2 3; do

@@ -67,6 +67,7 @@ services:
       <<: *android-environment
       DYAPP_TEST_NODE_KEY_ID_POW_BITS: "22"
       DYAPP_ANDROID_RELEASE_INSTALL: ${DYAPP_ANDROID_RELEASE_INSTALL:-0}
+      DYAPP_ANDROID_IDLE_POLICY: ${DYAPP_ANDROID_IDLE_POLICY:-}
     command: [bash, /app/tests/scripts/android-test-in-container.sh, emulator]
     healthcheck: &android-emulator-health
       test: [CMD-SHELL, 'test "$$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d "\\r")" = 1 && adb -s emulator-5554 shell cmd package path android >/dev/null']
@@ -93,6 +94,7 @@ services:
     environment:
       <<: *android-environment
       ADB_SERVER_SOCKET: tcp:android-emulator:5037
+      DYAPP_ANDROID_IDLE_POLICY: ${DYAPP_ANDROID_IDLE_POLICY:-}
     command: [bash, /app/tests/scripts/android-test-in-container.sh, ui]
 
   # Reuse the APK/daemon build; API 37 owns its AVD, node storage and report namespace.
