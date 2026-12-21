@@ -8,10 +8,14 @@ extension XCTestCase {
                 return XCTFail("The native accessibility audit requires iOS 17 or later")
             }
             let started = ProcessInfo.processInfo.systemUptime
+            let before = accessibilityViewport(app)
             do {
                 try app.performAccessibilityAudit { issue in
                     let detail = String(issue.detailedDescription.prefix(1_024))
-                    let finding = accessibilityFinding(issue) + "\n" + detail
+                    var finding = accessibilityFinding(issue) + "\n" + detail
+                    if issue.element == nil {
+                        finding += "\nbefore: \(before)\nat finding: \(accessibilityViewport(app))"
+                    }
                     self.add(accessibilityReceipt(state, started: started, result: finding))
                     return false
                 }
@@ -32,6 +36,16 @@ extension XCTestCase {
         let identifier = element.identifier
         return "\(audit) elementType=\(element.elementType.rawValue) frame=\(element.frame)"
             + " identifier=\(identifier)"
+    }
+
+    @MainActor
+    private func accessibilityViewport(_ app: XCUIApplication) -> String {
+        guard let screen = try? app.snapshot() else { return "snapshot unavailable" }
+        let viewport = revealViewport(screen)
+        let anchors = revealAnchors(screen, visible: viewport)
+        let first = anchors.first.map { String(describing: $0.frame) } ?? "none"
+        let last = anchors.last.map { String(describing: $0.frame) } ?? "none"
+        return "viewport=\(viewport) anchors=\(anchors.count) first=\(first) last=\(last)"
     }
 
     private func accessibilityReceipt(

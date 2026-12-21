@@ -2205,7 +2205,8 @@ can like back from Liked you. The presence test observes System Settings taking 
 reactivates DYApp, and waits for the matched peer to acknowledge the new presence.
 With `--ui-test-chat-peer-shares` the peer confirms with the link to its own profile.
 `--ui-test-metered-network` and `--ui-test-unmetered-network` replace the real network report,
-because a runner's network must not decide whether the offer to load a full photo appears. Release builds compile none of this. The peer's `NSLog` lines reach neither `tests.log` nor the
+because a runner's network must not decide whether the offer to load a full photo appears.
+Release builds compile none of this. The peer's `NSLog` lines reach neither `tests.log` nor the
 result bundle, so `apple-test-in-ci.py` saves them as `chat-peer.log`.
 The native traffic test checks the loopback node's NotFound response for a fresh unpublished
 identity before comparing the measured request and response bytes across identity slots.
@@ -3646,7 +3647,9 @@ audit after editor, preview, Photos, Privacy and Notifications controls become r
 keeps an `accessibility-audit-<state>-<language>` text attachment in the result bundle after
 each completed call. The receipt includes the actual simulator OS version and elapsed time.
 On an audit finding, an attachment also records the audit type, the native explanation and any
-available element identifier, type and frame. XCTest still fails the test for the finding.
+available element identifier, type and frame. When XCTest supplies no element, the receipt compares
+the visible form geometry before the audit and at the finding using frame and count data.
+XCTest still fails the test for the finding.
 The Profile and Settings CI shards set the simulator Dynamic Type to `accessibility-medium`
 before running XCTest. The audited journeys use the simulator preference and assert the
 rendered category in their screenshot geometry. Profile waits for the editable Bootstrap nodes
