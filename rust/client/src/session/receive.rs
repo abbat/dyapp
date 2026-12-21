@@ -1,6 +1,6 @@
 //! The receive path: fetch, apply and commit each new envelope, then acknowledge and receipt.
 
-use super::{Error, Session, StoredMessage};
+use super::{Error, Observation, Outcome, Session, Stage, StoredMessage};
 use crate::chat::{self, Body, Event, Receipt, MAX_RECEIPT_IDS};
 use crate::scores;
 use crate::selection::Operation;
@@ -9,8 +9,16 @@ use crate::store::{Conversation, InboxKey, InboxKind};
 use crate::Node;
 use dyapp_identity::Identity;
 use dyapp_profile::VerifiedProfile;
+use std::future::Future;
 
 type GroupReceipts = Vec<(Vec<u8>, Vec<Vec<u8>>)>;
+
+async fn observe_receive<T>(operation: impl Future<Output = Result<T, Error>>) -> Result<T, Error> {
+    let observation = Observation::start(Stage::Receive);
+    let result = operation.await;
+    observation.finish(Outcome::from_session(&result));
+    result
+}
 
 impl Session {
     /// Fetch the mailbox of `device_key` from the first of `nodes` by score that answers, commit each new envelope before returning it, then
@@ -31,18 +39,21 @@ impl Session {
         profiles: &[VerifiedProfile],
         seal_key: &[u8; 32],
     ) -> Result<Vec<Event>, Error> {
-        let mut scores = self.scores.lock().await;
-        let (at, (envelopes, _more)) = scores::first(
-            &mut scores,
-            nodes,
-            Node::describe,
-            Operation::MailboxRead,
-            async |node| Ok((node.peer(), node.fetch(device_key).await?)),
-        )
-        .await?;
-        drop(scores);
-        self.process_page(nodes, device_key, profiles, seal_key, Some(at), envelopes)
-            .await
+        observe_receive(async {
+            let mut scores = self.scores.lock().await;
+            let (at, (envelopes, _more)) = scores::first(
+                &mut scores,
+                nodes,
+                Node::describe,
+                Operation::MailboxRead,
+                async |node| Ok((node.peer(), node.fetch(device_key).await?)),
+            )
+            .await?;
+            drop(scores);
+            self.process_page(nodes, device_key, profiles, seal_key, Some(at), envelopes)
+                .await
+        })
+        .await
     }
 
     /// Process one bounded page and report whether another page is due on this same node.
@@ -60,12 +71,7 @@ impl Session {
         profiles: &[VerifiedProfile],
         seal_key: &[u8; 32],
     ) -> Result<(Vec<Event>, bool), Error> {
-        let observation = super::Observation::start(super::Stage::Receive);
-        let result = self
-            .receive_page_inner(nodes, device_key, profiles, seal_key)
-            .await;
-        observation.finish(super::Outcome::from_session(&result));
-        result
+        observe_receive(self.receive_page_inner(nodes, device_key, profiles, seal_key)).await
     }
 
     async fn receive_page_inner(

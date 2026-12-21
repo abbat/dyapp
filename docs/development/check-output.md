@@ -76,9 +76,10 @@ Shell aggregate raw mode uses the first argument.
 
 Native messaging smoke runs can retain `DYAPP_MAIL_STAGE` lines in Desktop process output,
 Android Logcat and the Apple simulator's `chat-peer.log`. Use the fixed stage, nonnegative
-elapsed milliseconds and bounded result code to locate the last observed transition.
-The sink is enabled only by native smoke fixtures and receives no identity, address,
-message, profile or key data.
+elapsed milliseconds and bounded result code to locate the last observed transition. The
+`mailbox_receive` stage covers both the mobile mailbox pass and the Desktop paged receive,
+including errors before inbox work finishes. The sink is enabled only by native smoke fixtures
+and receives no identity, address, message, profile or key data.
 
 | Entry points | Role |
 |---|---|

@@ -44,7 +44,7 @@ mod tests {
         enable_mail_diagnostics(Arc::new(Collector(thread::current().id(), send)));
 
         assert!(session
-            .receive_page(&mut [], &device, &[], &[5; 32])
+            .receive(&mut [], &device, &[], &[5; 32])
             .await
             .is_err());
         let line = receive
