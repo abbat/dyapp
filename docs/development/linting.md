@@ -362,8 +362,9 @@ iOS app Swift sources, the XcodeGen project, or the analyzer runner change. It f
 the intentionally unused Foundation import and private declaration to fail a standalone fixture.
 The fixture also exercises used clock and view APIs. The analyzer recognizes the SDK modules
 re-exported by Darwin and SwiftUI when a symbol from those modules is referenced, so required
-public imports survive analysis without exempting unused imports. The fixture build and its
-analyzer invocation both use the same selected macOS SDK. The workflow then builds the
+public imports survive analysis without exempting unused imports. The search session imports
+UIKit on iOS and AppKit on macOS for its native accessibility announcements. The fixture build
+and its analyzer invocation both use the same selected macOS SDK. The workflow then builds the
 app with fresh simulator DerivedData and the native test configuration so fixture-only Swift
 files compile as well. It verifies native compiler arguments for every handwritten app Swift
 source. The job fails when either analyzer rule reports a file it could not read, index or
