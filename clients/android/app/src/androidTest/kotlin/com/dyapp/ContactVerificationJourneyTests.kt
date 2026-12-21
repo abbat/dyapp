@@ -62,6 +62,7 @@ class ContactVerificationJourneyTests {
         compose.onNodeWithTag("chat-input").performTextInput(preview)
         compose.onNodeWithTag("chat-send").performClick()
         peer.awaitMessage(owner.peerId, "the contact check") { it.text == preview }
+        compose.hideActivityIme(compose.activity)
         return preview
     }
 
@@ -83,7 +84,9 @@ class ContactVerificationJourneyTests {
             .performScrollTo()
             .assertIsDisplayed()
             .performClick()
-        compose.awaitNode(hasTestTag("contact-safety")).assertIsDisplayed()
+        assertSafetySemantics("the contact safety screen") {
+            compose.awaitNode(hasTestTag("contact-safety")).assertIsDisplayed()
+        }
     }
 
     private fun closeContactSafety() {
@@ -102,10 +105,16 @@ class ContactVerificationJourneyTests {
 
     private fun awaitSafetyStatus(label: Int) {
         val expected = compose.activity.getString(label)
-        try {
+        assertSafetySemantics(expected) {
             compose.awaitNode(hasTestTag("safety-status") and hasText(expected))
                 .performScrollTo()
                 .assertIsDisplayed()
+        }
+    }
+
+    private fun assertSafetySemantics(expected: String, assertion: () -> Unit) {
+        try {
+            assertion()
         } catch (failure: ComposeTimeoutException) {
             val state = runCatching { compose.onRoot().printToString().take(4_096) }.getOrNull()
             throw AssertionError("Contact safety did not show $expected. Visible semantics:\n$state", failure)
