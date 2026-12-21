@@ -26,8 +26,10 @@ The opt-in Android `SystemAppLockTests` scenario exercises the real SystemUI pro
 disposable API 31 emulator with an enrolled test fingerprint and device PIN. It waits for the
 prompt's accessibility state before each input, checks rejection and cancellation, and then
 requires both enrolled fingerprint and correct credential to reopen the same local ID. The
-instrumentation needs a host coordinator for fingerprint events. Enrollment selects the English
-`I agree` action in AOSP Settings on the API 31 guest. Ordinary suites leave it skipped.
+instrumentation needs a host coordinator for fingerprint events. Enrollment advances the AOSP
+Settings reading gate with More or the consent scroll action and waits for the real I agree
+button before starting sensor input. The host checks the instrumentation result before counting
+expected sensor phases. Ordinary suites leave enrollment skipped.
 The iOS `AppLockReadinessTests` hold real native storage reads behind explicit entry/release
 signals. They verify protected loading, read failure and Retry on the same handle, confirmed
 absence/off, and disposal before completion. XCTest callbacks end each wait immediately;

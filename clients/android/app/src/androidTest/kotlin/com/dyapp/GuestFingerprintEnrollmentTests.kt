@@ -32,7 +32,7 @@ class GuestFingerprintEnrollmentTests {
                 Intent("android.settings.FINGERPRINT_ENROLL").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
             settings.enterPin(pin, "password_entry")
-            settings.clickText("I agree")
+            settings.agreeToFingerprintEnrollment()
             settings.awaitNode("fingerprint_sensor_location_animation")
             progress.completed()
             settings.awaitNode(PROGRESS_BAR)

@@ -31,12 +31,30 @@ internal class AppLockSystemPrompt(
         root()?.findAccessibilityNodeInfosByViewId("$packageName:id/$id")
             ?.singleOrNull { it.isVisibleToUser }
 
-    fun clickText(label: String) = await("Settings action $label") {
-        val button = root()?.findAccessibilityNodeInfosByText(label)?.singleOrNull {
-            it.text?.toString() == label && it.isVisibleToUser && it.isEnabled && it.isClickable
+    fun agreeToFingerprintEnrollment() {
+        await("fingerprint consent scroll or agreement") {
+            val agree = textButton("I agree")
+            val more = textButton("More")
+            when {
+                agree != null -> {
+                    agree.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                }
+                more != null -> {
+                    more.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                    false
+                }
+                else -> {
+                    node("sud_scroll_view")?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
+                    false
+                }
+            }
         }
-        button?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
     }
+
+    private fun textButton(label: String): AccessibilityNodeInfo? =
+        root()?.findAccessibilityNodeInfosByText(label)?.singleOrNull {
+            it.text?.toString() == label && clickable(it)
+        }
 
     fun clickItem(name: String) = await("system picker item $name") {
         val row = root()?.findAccessibilityNodeInfosByText(name)?.asSequence()

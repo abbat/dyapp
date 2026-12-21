@@ -72,9 +72,12 @@ def instrument(
         rc = run(
             command, output, timeout=150, emit=record, phase_callbacks=True
         )
+    if rc:
+        return rc
+    verify(report)
     if completed < (len(fingers) if test_class == TEST_CLASS else 2):
         raise ValueError("Missing fingerprint phases")
-    return rc
+    return 0
 
 
 def verify(report: Path) -> None:
@@ -113,10 +116,8 @@ def main() -> int:
         enrollment = args.report.with_name("fingerprint-enrollment.txt")
         if instrument(pin, enrollment, ENROLL_CLASS, ENROLL_METHOD, (1,) * 13):
             return 1
-        verify(enrollment)
         if instrument(pin, args.report, TEST_CLASS, TEST_METHOD, (2, 1)):
             return 1
-        verify(args.report)
     finally:
         try:
             device("am", "force-stop", "com.android.settings")
