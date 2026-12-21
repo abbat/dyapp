@@ -3235,12 +3235,15 @@ contract. The test verifies the three localized results and the unchanged stored
 The primary instrumentation report requires six native result screenshots at 200% text size.
 The exit collector keeps each completed PNG even if another case fails, preserving the original
 failure status. A successful run with a missing or incomplete frame fails collection.
-The API 31 system test opens the real AOSP DocumentsUI window, navigates through the Images root
-to the fixture album, selects the PNG by name, and checks the comparison and stored mark. The
-callback test also verifies that a result from a closed safety screen does not reach the next
-contact. The Android contact-verification journey scrolls the action and Back controls into view
-and verifies that the confirmation dialog is displayed before tapping its confirm button. The
-profile-interest recovery test observes the recovered item before sending the next invalid paste.
+The API 31 system test opens the real AOSP DocumentsUI window and follows the Images root to the
+fixture album. It confirms the album breadcrumb, selects list view when the picker shows photo
+thumbnails, and checks the comparison and stored mark after selecting the PNG by name. The callback
+test also verifies that a result from a closed safety screen does not reach the next contact.
+The Android contact-verification journey identifies the conversation by a delivered message unique
+to the fixture peer. It waits for the safety screen, reports visible controls on a status timeout,
+scrolls the action and Back controls into view, and observes the confirmation dialog before tapping
+its confirm button. The profile-interest recovery test observes the recovered item before sending
+the next invalid paste.
 All Settings categories and the three collection detail screens are in the capture inventory.
 Collection probes also exercise more than 32 records, search/page bounds, counts and stale refresh
 completion through the shared desktop/Android prototype fixture; static fixtures are not native proof.

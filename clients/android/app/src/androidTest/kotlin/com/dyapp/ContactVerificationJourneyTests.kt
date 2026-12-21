@@ -1,6 +1,7 @@
 package com.dyapp
 
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
@@ -8,9 +9,11 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.printToString
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -55,7 +58,7 @@ class ContactVerificationJourneyTests {
         compose.matchFromLikedYou(peer)
         compose.onNodeWithTag("view-message-match").performClick()
         compose.awaitOpenChatSnapshot()
-        val preview = "Contact check"
+        val preview = "Contact check ${peer.peerId}"
         compose.onNodeWithTag("chat-input").performTextInput(preview)
         compose.onNodeWithTag("chat-send").performClick()
         peer.awaitMessage(owner.peerId, "the contact check") { it.text == preview }
@@ -76,7 +79,11 @@ class ContactVerificationJourneyTests {
 
     private fun openContactSafety() {
         compose.awaitNode(hasTestTag("chat-profile")).performClick()
-        compose.awaitNode(hasTestTag("view-safety")).performScrollTo().performClick()
+        compose.awaitNode(hasTestTag("view-safety") and isEnabled())
+            .performScrollTo()
+            .assertIsDisplayed()
+            .performClick()
+        compose.awaitNode(hasTestTag("contact-safety")).assertIsDisplayed()
     }
 
     private fun closeContactSafety() {
@@ -94,9 +101,15 @@ class ContactVerificationJourneyTests {
     }
 
     private fun awaitSafetyStatus(label: Int) {
-        compose.awaitNode(hasTestTag("safety-status") and hasText(compose.activity.getString(label)))
-            .performScrollTo()
-            .assertIsDisplayed()
+        val expected = compose.activity.getString(label)
+        try {
+            compose.awaitNode(hasTestTag("safety-status") and hasText(expected))
+                .performScrollTo()
+                .assertIsDisplayed()
+        } catch (failure: ComposeTimeoutException) {
+            val state = runCatching { compose.onRoot().printToString().take(4_096) }.getOrNull()
+            throw AssertionError("Contact safety did not show $expected. Visible semantics:\n$state", failure)
+        }
     }
 
     private fun applySafetyAction(label: Int) {

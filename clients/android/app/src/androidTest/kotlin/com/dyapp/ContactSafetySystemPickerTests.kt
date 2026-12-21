@@ -56,10 +56,7 @@ class ContactSafetySystemPickerTests {
             PickerFixtureImage(context, matrix).use { image ->
                 AppLockSystemPrompt("com.android.documentsui").use { picker ->
                     compose.awaitNode(hasTestTag("safety-scan") and isEnabled()).performScrollTo().performClick()
-                    picker.clickDescription("Show roots")
-                    picker.clickItem("Images")
-                    picker.clickItem(PICKER_ALBUM)
-                    picker.clickItem(image.name)
+                    picker.selectImage(PICKER_ALBUM, image.name)
                 }
                 val matched = context.getString(R.string.safety_match)
                 compose.awaitNode(hasTestTag("safety-scan-result") and hasText(matched))
@@ -70,6 +67,19 @@ class ContactSafetySystemPickerTests {
             assertEquals(ContactVerificationState(verified = false, newDevice = false), status)
         }
     }
+}
+
+private fun AppLockSystemPrompt.selectImage(album: String, name: String) {
+    clickDescription("Show roots")
+    clickItem("Images")
+    clickItem(album)
+    awaitNamedNode("breadcrumb_text", album)
+    await("DocumentsUI view mode") { node("sub_menu_list") != null || node("sub_menu_grid") != null }
+    if (node("sub_menu_list") != null) {
+        click("sub_menu_list")
+        awaitNode("sub_menu_grid")
+    }
+    clickItem(name)
 }
 
 private class PickerFixtureImage(context: Context, matrix: MobileQrMatrix) : AutoCloseable {

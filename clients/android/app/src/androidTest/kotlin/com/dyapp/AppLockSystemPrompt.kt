@@ -68,6 +68,12 @@ internal class AppLockSystemPrompt(
 
     fun awaitNode(id: String) = await("system prompt resource $id") { node(id) != null }
 
+    fun awaitNamedNode(id: String, name: String) = await("system resource $id named $name") {
+        root()?.findAccessibilityNodeInfosByViewId("$packageName:id/$id")?.any {
+            it.isVisibleToUser && it.text?.toString() == name
+        } == true
+    }
+
     fun text(id: String): String? = node(id)?.text?.toString()
 
     fun awaitTextChange(id: String, previous: String?) = await("system prompt rejection") {
