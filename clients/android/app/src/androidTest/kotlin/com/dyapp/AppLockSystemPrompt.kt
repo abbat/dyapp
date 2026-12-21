@@ -53,7 +53,8 @@ internal class AppLockSystemPrompt(
 
     private fun textButton(label: String): AccessibilityNodeInfo? =
         root()?.findAccessibilityNodeInfosByText(label)?.singleOrNull {
-            it.text?.toString() == label && clickable(it)
+            // Settings exposes the displayed all-caps text of its native footer buttons.
+            label.equals(it.text?.toString(), ignoreCase = true) && clickable(it)
         }
 
     fun clickItem(name: String) = await("system picker item $name") {

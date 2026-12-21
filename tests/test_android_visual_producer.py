@@ -229,8 +229,13 @@ class AndroidVisualWorkflow(TestCase):
         document = yaml.safe_load(compose)
         checker_tools = "../../tools/scripts:/runner/tools/scripts:ro"
         for service in ("emulator", "capture"):
+            options = document["services"][service]
+            self.assertIn(checker_tools, options["volumes"])
+            check_logs = options["environment"]["DYAPP_CHECK_LOG_DIR"]
+            self.assertEqual(check_logs, "/visual-runtime/check-output")
             self.assertIn(
-                checker_tools, document["services"][service]["volumes"]
+                "../../build/android-visual-runtime:/visual-runtime",
+                options["volumes"],
             )
 
     def test_system_lock_mounts_verified_apks_only_for_its_guest(self) -> None:

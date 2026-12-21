@@ -17,8 +17,9 @@ system app-lock PIN. The manual Android visual workflow runs those classes expli
 build producer's APKs and one disposable API 31 emulator with no host node. A Compose override
 mounts those verified APKs read-only in the emulator for this suite. It runs the native Settings
 enrollment and SystemUI checks, retaining the APK digests and instrumentation receipts.
-When enrollment fails, the host attempts to capture the Settings screen before clearing
-the disposable credential and stopping Settings.
+Settings exposes uppercase footer labels through accessibility. The fixture accepts the
+case transformation while requiring a visible clickable button in Settings. On failure,
+the host captures the Settings screen before clearing the disposable credential.
 Choose a producer that contains the app-lock scenario. Ordinary visual suites keep both widths.
 
 The app-lock restoration fixture creates one controlled IO gate per startup owner, waits for
@@ -4272,6 +4273,7 @@ source SHA, executable digest and eight frame digests in `readme-shots-*/receipt
 The regular Android instrumentation excludes `ReadmeVisualTests`. The Android visual job
 selects it explicitly from the exact producer's APKs. The capture container and SystemUI
 emulator mount the standalone instrumentation checker and its shared check runner from
-the same read-only workflow checkout.
+the same read-only workflow checkout. Check receipts go in the writable visual runtime
+mount on both services.
 It verifies four light-theme, normal-font frames per width and publishes them with
 their manifest under `readme-frames/` in each visual artifact.

@@ -19,6 +19,7 @@ x-runtime: &runtime
   environment: &environment
     HOME: /home/appuser
     ANDROID_USER_HOME: /home/appuser/.android
+    DYAPP_CHECK_LOG_DIR: /visual-runtime/check-output
     DYAPP_VISUAL_SOURCE: ${DYAPP_VISUAL_SOURCE:?}
     DYAPP_VISUAL_WIDTH: ${DYAPP_VISUAL_WIDTH:?}
     DYAPP_VISUAL_SUITE: ${DYAPP_VISUAL_SUITE:-standard}
