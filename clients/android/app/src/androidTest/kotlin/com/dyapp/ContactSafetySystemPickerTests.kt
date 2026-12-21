@@ -40,7 +40,33 @@ class ContactSafetySystemPickerTests {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test
-    fun selectingAnImageFromDocumentsUiLeavesTheContactUnverified() {
+    fun selectingAnImageFromDocumentsUiLeavesTheContactUnverified() =
+        selectThroughDocumentsUi(R.string.safety_match) { owner, peer ->
+            arrayOf(safetyImage(peer, owner))
+        }
+
+    @Test
+    fun aForeignImageShowsThePairMismatch() =
+        selectThroughDocumentsUi(R.string.safety_foreign) { _, peer ->
+            val other = IdentityKey.generate().use { it.peerId() }
+            arrayOf(safetyImage(peer, other))
+        }
+
+    @Test
+    fun aMalformedImageIsRejected() =
+        selectThroughDocumentsUi(R.string.safety_invalid) { owner, peer ->
+            val payload = checkNotNull(safetyQrPayload(peer, owner)).apply { this[0] = 0x7f }
+            arrayOf(checkNotNull(safetyQrMatrix(payload)))
+        }
+
+    @Test
+    fun anImageWithTwoCodesIsRejected() =
+        selectThroughDocumentsUi(R.string.safety_invalid) { owner, peer ->
+            val other = IdentityKey.generate().use { it.peerId() }
+            arrayOf(safetyImage(peer, owner), safetyImage(peer, other))
+        }
+
+    private fun selectThroughDocumentsUi(expected: Int, images: (String, String) -> Array<MobileQrMatrix>) {
         val request = PickVisualMediaRequest(PickVisualMedia.ImageOnly)
         assertEquals(Intent.ACTION_OPEN_DOCUMENT, PickVisualMedia().createIntent(context, request).action)
         NativeSlotFixture().use { slots ->
@@ -51,15 +77,13 @@ class ContactSafetySystemPickerTests {
                 MaterialTheme { ContactSafetyScreen(feed, peer) {} }
             }
 
-            val payload = checkNotNull(safetyQrPayload(peer, owner.peerId))
-            val matrix = checkNotNull(safetyQrMatrix(payload))
-            PickerFixtureImage(context, matrix).use { image ->
+            PickerFixtureImage(context, *images(owner.peerId, peer)).use { image ->
                 AppLockSystemPrompt("com.android.documentsui").use { picker ->
                     compose.awaitNode(hasTestTag("safety-scan") and isEnabled()).performScrollTo().performClick()
                     picker.selectImage(PICKER_ALBUM, image.name)
                 }
-                val matched = context.getString(R.string.safety_match)
-                compose.awaitNode(hasTestTag("safety-scan-result") and hasText(matched))
+                val result = context.getString(expected)
+                compose.awaitNode(hasTestTag("safety-scan-result") and hasText(result))
                     .performScrollTo()
                     .assertIsDisplayed()
             }
@@ -68,6 +92,9 @@ class ContactSafetySystemPickerTests {
         }
     }
 }
+
+private fun safetyImage(peer: String, owner: String): MobileQrMatrix =
+    checkNotNull(safetyQrMatrix(checkNotNull(safetyQrPayload(peer, owner))))
 
 private fun AppLockSystemPrompt.selectImage(album: String, name: String) {
     clickDescription("Show roots")
@@ -82,7 +109,7 @@ private fun AppLockSystemPrompt.selectImage(album: String, name: String) {
     clickItem(name)
 }
 
-private class PickerFixtureImage(context: Context, matrix: MobileQrMatrix) : AutoCloseable {
+private class PickerFixtureImage(context: Context, vararg matrices: MobileQrMatrix) : AutoCloseable {
     val name = "dyapp-safety-${UUID.randomUUID().toString().take(8)}.png"
     private val resolver = context.contentResolver
     private val uri: Uri
@@ -96,7 +123,7 @@ private class PickerFixtureImage(context: Context, matrix: MobileQrMatrix) : Aut
         }
         uri = checkNotNull(resolver.insert(Media.EXTERNAL_CONTENT_URI, values))
         try {
-            checkNotNull(resolver.openOutputStream(uri)).use { writeSafetyQrPng(it, matrix) }
+            checkNotNull(resolver.openOutputStream(uri)).use { writeSafetyQrPng(it, *matrices) }
             val ready = ContentValues().apply { put(MediaColumns.IS_PENDING, 0) }
             check(resolver.update(uri, ready, null, null) == 1)
         } catch (failure: Exception) {
