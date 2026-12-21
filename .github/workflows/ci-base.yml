@@ -15,6 +15,12 @@ on:
       fuzz:
         type: boolean
         default: true
+  workflow_dispatch:
+    inputs:
+      mutation_base:
+        description: Exact older main commit for rechecking changed Rust code
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -134,7 +140,7 @@ jobs:
           if-no-files-found: warn
 
   mutants:
-    if: inputs.mutants
+    if: inputs.mutants || inputs.mutation_base != ''
     name: mutants
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -142,7 +148,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0 # the mutants come from the diff against the push or PR base
+          fetch-depth: 0 # the mutants come from the diff against the selected base
+      - name: verify the manual mutation range
+        if: inputs.mutation_base != ''
+        env:
+          REQUESTED_BASE: ${{ inputs.mutation_base }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/main
+          [[ "$REQUESTED_BASE" =~ ^[0-9a-f]{40}$ ]]
+          test "$REQUESTED_BASE" != "$GITHUB_SHA"
+          git merge-base --is-ancestor "$REQUESTED_BASE" "$GITHUB_SHA"
+          test -n "$(git diff --name-only "$REQUESTED_BASE" "$GITHUB_SHA" -- '*.rs')"
+          mkdir -p build
+          printf 'base=%s\nhead=%s\n' "$REQUESTED_BASE" "$GITHUB_SHA" > build/mutation-range.txt
       - name: setup
         run: bash tools/scripts/ci-setup.sh rust
       - uses: taiki-e/install-action@b4a0145386adfac90a0e85917a881f5755a52721 # v2.90.15
@@ -153,8 +171,7 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: mutants
         env:
-          # Empty for workflow_dispatch: rust-check.sh then uses origin/main.
-          MUTANTS_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          MUTANTS_BASE: ${{ inputs.mutation_base || github.event.pull_request.base.sha || github.event.before }}
         run: bash tests/scripts/rust-check.sh mutants
       - name: outcomes
         if: always()
@@ -163,6 +180,7 @@ jobs:
           name: mutants-diff
           path: |
             build/mutants.diff
+            build/mutation-range.txt
             build/mutants.out/*.txt
             build/mutants.out/outcomes.json
           if-no-files-found: warn
@@ -202,7 +220,7 @@ jobs:
   summary:
     name: Verify selected Core jobs
     needs: [quality, core, mutants, fuzz]
-    if: always()
+    if: always() && inputs.mutation_base == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

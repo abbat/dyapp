@@ -424,6 +424,11 @@ its error propagation remains covered. A typical failure looks like this:
 MISSED   rust/messaging/src/mls.rs:79:5: replace verify_member -> Result<String, Error> with Ok(String::new())
 ```
 
+After a fix lands, recheck the original push's Rust mutations with
+`gh workflow run ci-base.yml --ref main -f mutation_base=BASE_SHA`. The manual run requires
+an exact earlier ancestor with a nonempty Rust diff and retains both commit SHAs in
+`mutants-diff`. Push and pull request runs still use their event base.
+
 Locally, run it after committing and before pushing, since it diffs against `origin/main`. Each
 mutant rebuilds the package and runs its tests (about a minute in `dyapp-bootstrap`). Changes to
 test code alone produce no mutants. Platform JNI/UI tests do not run in cargo-mutants' Rust

@@ -130,11 +130,16 @@ class CoreResults(unittest.TestCase):
         jobs = workflow["jobs"]
         self.assertCountEqual(jobs, [*JOBS.values(), "summary"])
         for name, job in JOBS.items():
-            self.assertEqual(jobs[job]["if"], f"inputs.{name}")
+            condition = f"inputs.{name}"
+            if name == "mutants":
+                condition += " || inputs.mutation_base != ''"
+            self.assertEqual(jobs[job]["if"], condition)
             self.assertNotIn("continue-on-error", jobs[job])
         summary = jobs["summary"]
         self.assertCountEqual(summary["needs"], JOBS.values())
-        self.assertEqual(summary["if"], "always()")
+        self.assertEqual(
+            summary["if"], "always() && inputs.mutation_base == ''"
+        )
         check = summary["steps"][1]
         self.assertEqual(
             check["run"], "python3 -B tests/scripts/check-core-ci-results.py"
@@ -145,6 +150,27 @@ class CoreResults(unittest.TestCase):
                 "CORE_SELECTION": "${{ toJSON(inputs) }}",
                 "CORE_RESULTS": "${{ toJSON(needs) }}",
             },
+        )
+
+    def test_manual_mutants_pin_the_original_range(self) -> None:
+        path = ROOT / ".github/workflows/ci-base.yml"
+        workflow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
+        manual = workflow["on"]["workflow_dispatch"]["inputs"]
+        self.assertEqual(set(manual), {"mutation_base"})
+        self.assertEqual(manual["mutation_base"]["required"], "true")
+        steps = workflow["jobs"]["mutants"]["steps"]
+        guard = next(
+            step for step in steps if step.get("env", {}).get("REQUESTED_BASE")
+        )
+        self.assertIn('test "$GITHUB_REF" = refs/heads/main', guard["run"])
+        ancestor = 'git merge-base --is-ancestor "$REQUESTED_BASE"'
+        self.assertIn(ancestor, guard["run"])
+        self.assertIn("build/mutation-range.txt", guard["run"])
+        command = next(step for step in steps if step.get("name") == "mutants")
+        self.assertEqual(
+            command["env"]["MUTANTS_BASE"],
+            "${{ inputs.mutation_base || github.event.pull_request.base.sha "
+            "|| github.event.before }}",
         )
 
 
