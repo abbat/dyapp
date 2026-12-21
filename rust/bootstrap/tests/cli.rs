@@ -16,16 +16,20 @@ fn command(dir: &Path, args: &[&str]) -> Output {
 }
 
 fn command_locale(dir: &Path, args: &[&str], locale: &str) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_dyappd"))
+    cli(dir, args, locale).output().unwrap()
+}
+
+fn cli(dir: &Path, args: &[&str], locale: &str) -> Command {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_dyappd"));
+    command
         .env_clear()
         .env("LC_ALL", locale)
         .envs(std::env::var_os("LLVM_PROFILE_FILE").map(|path| ("LLVM_PROFILE_FILE", path)))
         .current_dir(dir)
         .arg("--storage.dir")
         .arg(dir)
-        .args(args)
-        .output()
-        .unwrap()
+        .args(args);
+    command
 }
 
 fn success(dir: &Path, args: &[&str]) -> String {
@@ -444,6 +448,25 @@ fn assert_running_status(running: &str) {
     assert!(!running.contains("\nrequests 0\n"), "{running}");
 }
 
+fn assert_info_tracing(dir: &Path, listen: &str) {
+    for log in [None, Some("info")] {
+        let mut probe = cli(dir, &["info", listen], "C");
+        if let Some(level) = log {
+            probe.env("RUST_LOG", level);
+        }
+        let output = probe.output().unwrap();
+        assert!(output.status.success(), "{output:?}");
+        let reply: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(reply["status"], "STATUS_OK");
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        if log.is_some() {
+            assert!(stderr.contains("libp2p_swarm"), "{stderr}");
+        } else {
+            assert_eq!(stderr, "");
+        }
+    }
+}
+
 #[test]
 fn status_tells_a_running_node_and_its_traffic_from_a_stopped_one() {
     let dir = directory();
@@ -460,6 +483,7 @@ fn status_tells_a_running_node_and_its_traffic_from_a_stopped_one() {
         serde_json::from_str(&success(&dir, &["media-get", listen, &hash_hex])).unwrap();
     assert_eq!(fetched["status"], "STATUS_OK");
     assert_eq!(fetched["data"], dyapp_identity::hex(blob));
+    assert_info_tracing(&dir, listen);
 
     assert_running_status(&String::from_utf8(status(&[]).stdout).unwrap());
     let output = status(&["--metrics.port", "0"]);

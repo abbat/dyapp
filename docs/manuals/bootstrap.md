@@ -660,6 +660,9 @@ dyappd info [2001:db8::7]:33445      # an IPv6 address goes in brackets
 dyappd info 192.0.2.7:33445          # an IPv4 address
 ```
 
+`dyappd info` writes its JSON result to stdout. By default it keeps warnings and errors on stderr.
+Set `RUST_LOG=info` or `RUST_LOG=debug` to also see connection diagnostics on stderr.
+
 A new node answers `STATUS_FULL` to writes until it has trusted peers for
 `network.storage_trust_minutes`; reads work at once.
 

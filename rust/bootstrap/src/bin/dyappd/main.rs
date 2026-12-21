@@ -118,10 +118,17 @@ fn init_tracing(command: &[String]) {
     // A subcommand prints its result to stdout, so its logs go to stderr.
     if command.is_empty() {
         tracing_subscriber::fmt::init();
+        return;
+    }
+    let subscriber = tracing_subscriber::fmt().with_writer(std::io::stderr);
+    if command.first().is_some_and(|name| name == "info") {
+        let level = std::env::var("RUST_LOG")
+            .ok()
+            .and_then(|value| value.parse().ok())
+            .unwrap_or(tracing_subscriber::filter::LevelFilter::WARN);
+        subscriber.with_max_level(level).init();
     } else {
-        tracing_subscriber::fmt()
-            .with_writer(std::io::stderr)
-            .init();
+        subscriber.init();
     }
 }
 
