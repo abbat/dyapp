@@ -400,7 +400,7 @@ const STRINGS = {
     'recovery.remove': 'Remove this ID…',
     'remove.title': 'Remove this ID?',
     'remove.text':
-      'Its profile is withdrawn from search first. The key is deleted from this computer.',
+      'Its profile is withdrawn from search first. The key is deleted from this device.',
     'remove.confirm': 'I understand this key cannot be recovered',
     'remove.action': 'Remove ID',
     'remove.offline':
@@ -901,7 +901,7 @@ const STRINGS = {
     'recovery.remove': 'Удалить этот ID…',
     'remove.title': 'Удалить ID?',
     'remove.text':
-      'Сначала её профиль снимается с поиска. Затем ключ удаляется с этого компьютера.',
+      'Сначала профиль этого ID снимается с поиска. Затем ключ удаляется с этого устройства.',
     'remove.confirm': 'Я понимаю, что этот ключ нельзя восстановить',
     'remove.action': 'Удалить ID',
     'remove.offline':

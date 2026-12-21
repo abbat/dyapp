@@ -21,5 +21,7 @@ for the old disabling term. The translation generator check covers the native ou
 ## Why
 
 The same ID can have local chats, settings and a profile. Naming the three concepts
-separately helps users understand which data an action affects. The Latin label ID
-stays the same when users change the app language.
+separately helps users understand which data an action affects. The Latin labels ID
+and Peer ID stay the same when users change the app language. In Russian recovery
+and removal dialogs, name the affected data directly, for example «ключ этого ID»
+or «профиль этого ID».

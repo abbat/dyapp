@@ -612,14 +612,14 @@
     <string name="receipts_failed">"Не удалось проверить настройку отметок о прочтении. Перед изменением нажмите «Проверить ещё раз»."</string>
     <string name="receipts_hint">"Показывает, что вы прочитали сообщение. Отключение скрывает только ваши."</string>
     <string name="receipts_toggle">"Отправлять отметки о прочтении"</string>
-    <string name="recovery_damaged">"Её локальные файлы не читаются или были изменены."</string>
+    <string name="recovery_damaged">"Локальные файлы этого ID не читаются или были изменены."</string>
     <string name="recovery_deleting">"Удаление этого ID было прервано."</string>
     <string name="recovery_incomplete">"Создание этого ID было прервано."</string>
     <string name="recovery_missing">"Её локальный ключ отсутствует. Новый ключ не создан."</string>
     <string name="recovery_remove">"Удалить этот ID…"</string>
     <string name="recovery_retry">"Повторить"</string>
     <string name="recovery_selection">"Не удалось определить выбранный ID. Выберите его заново."</string>
-    <string name="recovery_unavailable">"Её ключ сейчас не удаётся открыть. Проверьте, разблокировано ли хранилище, и попробуйте ещё раз."</string>
+    <string name="recovery_unavailable">"Не удаётся открыть ключ этого ID. Проверьте, разблокировано ли хранилище, и попробуйте ещё раз."</string>
     <string name="remove_action">"Удалить ID"</string>
     <string name="remove_anyway">"Всё равно удалить"</string>
     <string name="remove_cancel">"Отмена"</string>
@@ -631,8 +631,8 @@
     <string name="remove_read_failed">"Не удалось проверить, можно ли удалить этот ID. Ничего не удалено. Закройте окно и попробуйте снова."</string>
     <string name="remove_retry">"Повторить"</string>
     <string name="remove_title">"Удалить ID?"</string>
-    <string name="remove_warning">"Ключ удаляется с этого устройства, и без резервной копии этот идентификатор узла не восстановить."</string>
-    <string name="remove_withdraws">"Сначала её профиль снимается с поиска."</string>
+    <string name="remove_warning">"Ключ удаляется с этого устройства. Без резервной копии ключа этот Peer ID не восстановить."</string>
+    <string name="remove_withdraws">"Сначала профиль этого ID снимается с поиска."</string>
     <string name="rename">"Назвать контакт"</string>
     <string name="rename_failed">"Не удалось сохранить имя. Введённый текст остался в поле. Попробуйте ещё раз."</string>
     <string name="rename_hint">"Это имя видите только вы. Оно передаётся вашим связанным устройствам при синхронизации. Оставьте поле пустым, чтобы убрать его."</string>
@@ -818,7 +818,7 @@
     <string name="storage_android">"Ключ хранится в хранилище ключей Android на этом устройстве."</string>
     <string name="storage_error">"Перезапустите приложение. Ваш ключ не был заменён."</string>
     <string name="storage_os_loss">"Удаление приложения или очистка его данных стирает ключ этого ID без предупреждения. Резервную копию пока сделать нельзя."</string>
-    <string name="storage_peer_id">"Ваш идентификатор узла"</string>
+    <string name="storage_peer_id">"Ваш Peer ID"</string>
     <string name="typing_toggle">"Показывать, что я печатаю"</string>
     <string name="unlike_action">"Отменить симпатию"</string>
     <string name="unlike_text">"Если симпатия взаимна, переписка закроется у обоих и ваша копия удалится; копия собеседника останется. Отметить снова можно позже."</string>

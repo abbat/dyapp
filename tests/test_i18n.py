@@ -122,7 +122,8 @@ class I18n(unittest.TestCase):
 
     def test_ui_uses_id_for_the_key_backed_entity(self) -> None:
         obsolete = re.compile(
-            r"\b(?:identit(?:y|ies)|(?:идентичност|личност)\w*)\b",
+            r"\b(?:identit(?:y|ies)|(?:идентичност|личност)\w*|"
+            r"её (?:ключ|профиль|локальные файлы))\b",
             re.IGNORECASE,
         )
         for lang in ("en", "ru"):
@@ -161,6 +162,14 @@ class I18n(unittest.TestCase):
                     and obsolete.search(value[1])
                 ]
                 self.assertEqual(hits, [], "Use ID in prototype text")
+
+    def test_russian_copy_preserves_peer_id(self) -> None:
+        english = json.loads((ROOT / "i18n/en.json").read_text())
+        russian = json.loads((ROOT / "i18n/ru.json").read_text())
+        for key, value in english.items():
+            if isinstance(value, str) and "Peer ID" in value:
+                with self.subTest(key=key):
+                    self.assertIn("Peer ID", russian[key])
 
     def test_desktop_clear_failure_describes_an_unconfirmed_result(
         self,
