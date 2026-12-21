@@ -185,6 +185,7 @@ permissions)
 ui)
     report_dir="/reports/$HOSTNAME"
     mkdir -p "$report_dir"
+    safety_capture_started=0
     collect_ui_reports() {
         code=$?
         if [[ $code != 0 ]]; then
@@ -198,6 +199,11 @@ ui)
         fi
         timeout 30 adb -s emulator-5554 logcat -d \
             >"$report_dir/logcat.txt" 2>&1 || true
+        if [[ $safety_capture_started == 1 ]] &&
+            ! python3 -B /app/tests/scripts/android_safety_evidence.py "$report_dir" "$code" &&
+            [[ $code == 0 ]]; then
+            code=1
+        fi
         exit "$code"
     }
     trap collect_ui_reports EXIT
@@ -240,6 +246,7 @@ ui)
         phase_only+=,com.dyapp.DeviceDirectoryVisualTests,com.dyapp.ReadmeVisualTests
         phase_only+=,com.dyapp.SystemAppLockTests,com.dyapp.GuestFingerprintEnrollmentTests
         failed=() only=() minimum=3
+        safety_capture_started=1
         for attempt in 1 2 3; do
             # Retry only finished JUnit failures, never an uncertain remote invocation.
             run_instrumentation "$report_dir/instrumentation.txt" 900 -e notClass "$phase_only" "${only[@]}"
@@ -396,14 +403,6 @@ print(f"10.0.2.2:{int(port)}", *peers)
         python3 /app/tests/scripts/check-instrumentation-results.py "$report_dir/forged.txt" 1
         timeout 60 adb -s emulator-5554 exec-out run-as com.dyapp cat files/ui-ready.png >"$report_dir/ready.png"
         test -s "$report_dir/ready.png"
-        for language in en ru; do
-            for state in foreign matched invalid; do
-                frame="contact-safety-$state-$language.png"
-                timeout 60 adb -s emulator-5554 exec-out run-as com.dyapp cat "files/$frame" \
-                    >"$report_dir/$frame"
-                test -s "$report_dir/$frame"
-            done
-        done
     fi
     ;;
 *)

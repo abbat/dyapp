@@ -1,17 +1,24 @@
 """Separate completed native archives from remote shell diagnostics."""
 
+import base64
 import io
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tarfile
 import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tests/scripts/android-visual-collect.sh"
+SAFETY = ROOT / "tests/scripts/android_safety_evidence.py"
+PNG = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8"
+    "AAwMCAO+a0uUAAAAASUVORK5CYII="
+)
 ADB = """#!/usr/bin/env python3
 import hashlib
 import json
@@ -22,7 +29,14 @@ args = sys.argv[1:]
 with open(os.environ["COMMAND_LOG"], "a") as log:
     log.write(json.dumps(args) + "\\n")
 mode = os.environ["EXPORT_MODE"]
-if args[2:6] == ["shell", "run-as", "com.dyapp", "sha256sum"]:
+if args[2:7] == ["shell", "-T", "run-as", "com.dyapp", "cat"]:
+    if mode == "safety-mixed" and args[-1].endswith("foreign-ru.png"):
+        print("frame did not complete", file=sys.stderr)
+        sys.exit(1)
+    sys.stdout.buffer.write(Path(os.environ["PAYLOAD"]).read_bytes())
+    if mode == "safety-mixed" and args[-1].endswith("matched-ru.png"):
+        sys.stdout.buffer.write(b"unexpected raw output")
+elif args[2:6] == ["shell", "run-as", "com.dyapp", "sha256sum"]:
     if mode == "invalid-digest":
         print("not a checksum")
     else:
@@ -78,13 +92,22 @@ class AndroidVisualCollection(unittest.TestCase):
         directory: str = "files/owner-approval-visual",
         name: str = "native",
     ) -> subprocess.CompletedProcess[str]:
-        return subprocess.run(
+        return self.run_adb_fixture(
             ["bash", str(SCRIPT), str(self.report), directory, name],
+            mode,
+            self.payload,
+        )
+
+    def run_adb_fixture(
+        self, command: list[str], mode: str, payload: Path
+    ) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            command,
             env={
                 **os.environ,
                 "PATH": str(self.root) + os.pathsep + os.environ["PATH"],
                 "COMMAND_LOG": str(self.commands),
-                "PAYLOAD": str(self.payload),
+                "PAYLOAD": str(payload),
                 "EXPORT_MODE": mode,
             },
             capture_output=True,
@@ -97,6 +120,43 @@ class AndroidVisualCollection(unittest.TestCase):
         return [
             json.loads(line) for line in self.commands.read_text().splitlines()
         ]
+
+    def run_safety_export(
+        self, mode: str, status: int
+    ) -> subprocess.CompletedProcess[str]:
+        frame = self.root / "frame.png"
+        frame.write_bytes(PNG)
+        return self.run_adb_fixture(
+            [sys.executable, "-B", str(SAFETY), str(self.report), str(status)],
+            mode,
+            frame,
+        )
+
+    def test_successful_safety_collection_keeps_all_six_images(self) -> None:
+        result = self.run_safety_export("success", 0)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        images = sorted(self.report.glob("contact-safety-*.png"))
+        self.assertEqual(len(images), 6)
+        self.assertEqual(len(self.calls()), 6)
+        self.assertTrue(all(path.read_bytes() == PNG for path in images))
+
+    def test_partial_safety_collection_preserves_primary_failure(self) -> None:
+        for original, expected in ((17, 17), (0, 1)):
+            with self.subTest(original=original):
+                result = self.run_safety_export("safety-mixed", original)
+                self.assertEqual(result.returncode, expected, result.stderr)
+                self.assertIn("foreign-ru.png", result.stderr)
+                self.assertIn("matched-ru.png", result.stderr)
+                images = sorted(self.report.glob("contact-safety-*.png"))
+                self.assertEqual(len(images), 4)
+                self.assertFalse(
+                    (self.report / "contact-safety-foreign-ru.png").exists()
+                )
+                self.assertFalse(
+                    (self.report / "contact-safety-matched-ru.png").exists()
+                )
+                for path in images:
+                    self.assertEqual(path.read_bytes(), PNG, path.name)
 
     def test_remote_diagnostics_cannot_contaminate_completed_archive(
         self,
