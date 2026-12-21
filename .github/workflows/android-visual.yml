@@ -132,7 +132,8 @@ jobs:
       - name: check native system app lock
         if: inputs.suite == 'system-app-lock'
         run: |
-          compose=(docker compose -f tests/docker/compose.android-visual.yml)
+          compose=(docker compose -f tests/docker/compose.android-visual.yml
+            -f tests/docker/compose.android-system-app-lock.yml)
           "${compose[@]}" up --wait emulator
           trap '"${compose[@]}" stop emulator' EXIT
           "${compose[@]}" exec -T emulator bash /runner/tests/scripts/android-system-app-lock.sh

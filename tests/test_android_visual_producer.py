@@ -10,6 +10,8 @@ from typing import cast
 from unittest import TestCase, main
 import zipfile
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -216,6 +218,31 @@ class AndroidVisualWorkflow(TestCase):
         self.assertNotIn(":/runner:ro", compose)
         self.assertEqual(compose.count(":/app/build:ro"), 1)
         self.assertEqual(compose.count(":/runner/tests/scripts:ro"), 2)
+
+    def test_system_lock_mounts_verified_apks_only_for_its_guest(self) -> None:
+        workflow = (ROOT / ".github/workflows/android-visual.yml").read_text()
+        steps = yaml.safe_load(workflow)["jobs"]["capture"]["steps"]
+        overlay = "tests/docker/compose.android-system-app-lock.yml"
+        system_lock = next(
+            step
+            for step in steps
+            if step.get("name") == "check native system app lock"
+        )
+        self.assertIn(f"-f {overlay}", system_lock["run"])
+        self.assertEqual(workflow.count(overlay), 1)
+        self.assertEqual(
+            system_lock["if"], "inputs.suite == 'system-app-lock'"
+        )
+
+        base = ROOT / "tests/docker/compose.android-visual.yml"
+        services = yaml.safe_load(base.read_text())["services"]
+        verified_apks = "${DYAPP_VISUAL_PACKAGES:?}:/app/build:ro"
+        self.assertIn(verified_apks, services["capture"]["volumes"])
+        self.assertNotIn(verified_apks, services["emulator"]["volumes"])
+        self.assertEqual(
+            yaml.safe_load((ROOT / overlay).read_text()),
+            {"services": {"emulator": {"volumes": [verified_apks]}}},
+        )
 
     def test_verifies_exact_artifact_and_does_not_forward_token(self) -> None:
         workflow = (ROOT / ".github/workflows/android-visual.yml").read_text()

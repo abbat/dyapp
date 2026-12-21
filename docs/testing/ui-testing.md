@@ -14,8 +14,9 @@ checks both Activity ownership and the native View font scale before accepting t
 The general Android instrumentation runner excludes the two fixture classes requiring the
 system app-lock PIN. The manual Android visual workflow runs those classes explicitly in
 `system-app-lock`. It reuses the exact Android
-build producer's APKs and one disposable API 31 emulator with no host node. It runs the native
-Settings enrollment and SystemUI checks, retaining the APK digests and instrumentation receipts.
+build producer's APKs and one disposable API 31 emulator with no host node. A Compose override
+mounts those verified APKs read-only in the emulator for this suite. It runs the native Settings
+enrollment and SystemUI checks, retaining the APK digests and instrumentation receipts.
 Choose a producer that contains the app-lock scenario. Ordinary visual suites keep both widths.
 
 The app-lock restoration fixture creates one controlled IO gate per startup owner, waits for

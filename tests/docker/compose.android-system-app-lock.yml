@@ -1,0 +1,4 @@
+services:
+  emulator:
+    volumes:
+      - ${DYAPP_VISUAL_PACKAGES:?}:/app/build:ro
