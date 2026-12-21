@@ -1,6 +1,7 @@
+import Darwin
+
 /// Owns the common timer and forwards platform events; no Swift expiry or unlock policy.
 struct AppLockSession {
-    private static let clockOrigin = ContinuousClock.now
     private var timer: MobileAppLockTimer
     private var backgrounded = false
 
@@ -9,8 +10,7 @@ struct AppLockSession {
     }
 
     static func uptime() -> UInt64 {
-        let elapsed = clockOrigin.duration(to: .now).components
-        return UInt64(elapsed.seconds) * 1_000 + UInt64(elapsed.attoseconds) / 1_000_000_000_000_000
+        Darwin.clock_gettime_nsec_np(CLOCK_MONOTONIC) / 1_000_000
     }
 
     /// An observed stored mode may enable only a locked timer, never authorize a session.

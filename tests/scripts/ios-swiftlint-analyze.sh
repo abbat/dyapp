@@ -21,10 +21,13 @@ unused_import:
         - SwiftUICore
 YAML
 cat >"$fixture" <<'SWIFT'
+import Darwin
 import Foundation
 import SwiftUI
 
 private func unusedAnalyzerProbe() -> Int { 42 }
+
+public func analyzerClockProbe() -> UInt64 { Darwin.clock_gettime_nsec_np(CLOCK_MONOTONIC) }
 
 @MainActor public func analyzerViewProbe() -> some View { Color.clear }
 SWIFT
@@ -36,11 +39,12 @@ printf '%s -sdk "%s" -module-name AnalyzerProbe -parse-as-library "%s"\n' \
     -c "$fixture" -o "$reports/AnalyzerProbe.o" >"$reports/probe-build.log" 2>&1
 
 probe_status=0
-"$lint" analyze --config "$config" --strict --reporter json \
+SWIFTLINT_LOG_MODULE_USAGE=Darwin \
+    "$lint" analyze --config "$config" --strict --reporter json \
     --compiler-log-path "$reports/probe-compiler.log" "$fixture" \
     >"$reports/probe.json" 2>"$reports/probe.log" || probe_status=$?
 test "$probe_status" -ne 0
-jq -e 'map([.rule_id, .line]) | sort == [["unused_declaration", 4], ["unused_import", 1]]' \
+jq -e 'map([.rule_id, .line]) | sort == [["unused_declaration", 5], ["unused_import", 2]]' \
     "$reports/probe.json"
 
 derived="$reports/DerivedData"
