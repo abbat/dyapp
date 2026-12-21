@@ -82,8 +82,9 @@ grep -qx "node running" /tmp/status.txt || {
     cat /tmp/node.log /tmp/status.txt
     exit 1
 }
-kill "$pid"
-wait "$pid" || true
+kill -TERM "$pid"
+timeout 30s tail --pid="$pid" -f /dev/null
+wait "$pid"
 trap - EXIT
 exec {node_log}<&-
 grep -q "listening" /tmp/node.log || {

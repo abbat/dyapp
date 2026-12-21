@@ -355,7 +355,7 @@ messaging,disclosure-of-information,accepted,Metadata is visible
             self.assertEqual(len(calls), 3)
 
     def test_rehearsal_requires_current_nonempty_artifacts(self) -> None:
-        name = "release-rehearsal-sboms"
+        name = "dyappd-release-qa"
         artifact: dict[str, object] = {
             "name": name,
             "id": 21,
@@ -427,6 +427,7 @@ messaging,disclosure-of-information,accepted,Metadata is visible
                             "apple-ios-unsigned": 21,
                             "apple-macos-unsigned": 22,
                             "apple-rehearsal-checksums": 27,
+                            "dyappd-release-qa": 29,
                             "release-rehearsal-sboms": 23,
                             "linux-client-release": 24,
                             "windows-rehearsal-checksums": 25,
@@ -484,6 +485,7 @@ messaging,disclosure-of-information,accepted,Metadata is visible
                     "apple-ios-unsigned": 21,
                     "apple-macos-unsigned": 22,
                     "apple-rehearsal-checksums": 27,
+                    "dyappd-release-qa": 29,
                     "release-rehearsal-sboms": 23,
                     "linux-client-release": 24,
                     "windows-rehearsal-checksums": 25,

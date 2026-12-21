@@ -70,8 +70,9 @@ alternate_status=0
 as_node --config /tmp/alternate-dyappd.toml status >/tmp/alternate-status.txt || alternate_status=$?
 test "$alternate_status" = 3
 grep -qx "node stopped" /tmp/alternate-status.txt
-kill "$pid"
-wait "$pid" || true
+kill -TERM "$pid"
+timeout 30s tail --pid="$pid" -f /dev/null
+wait "$pid"
 trap - EXIT
 exec {node_log}<&-
 status=0

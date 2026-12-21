@@ -78,7 +78,7 @@ services:
     security_opt: [no-new-privileges:true]
     network_mode: none
     volumes:
-      - ../../build/deb:/deb:ro
+      - ${DYAPP_DAEMON_DEB_DIR:-../../build/deb}:/deb:ro
       - ../../tests/scripts/deb-test.sh:/deb-test.sh:ro
     command: [bash, /deb-test.sh]
     profiles: [deb]
@@ -103,7 +103,7 @@ services:
     security_opt: [no-new-privileges:true]
     network_mode: none
     volumes:
-      - ../../build/deb:/deb:ro
+      - ${DYAPP_DAEMON_DEB_DIR:-../../build/deb}:/deb:ro
       - ../../tests/scripts/tarball-test.sh:/tarball-test.sh:ro
     command: [bash, /tarball-test.sh]
     profiles: [deb]

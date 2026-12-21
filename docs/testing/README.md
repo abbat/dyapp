@@ -867,6 +867,12 @@ The macOS rehearsal checks the extracted universal ZIP. Its accessibility probe 
 `macos-release-qa.json` receipt in `release-evidence-macos` records the source, ZIP digest,
 runner version, both architectures, and the launch result. A runner that cannot inspect
 accessibility, or an app that exits before showing setup, fails the rehearsal.
+The daemon rehearsal verifies provenance and checksums for the DEB, tarball, and Docker image
+archive in `dyappd-release`. It installs the packages in clean Debian 12 containers and starts
+the loaded image with a fresh volume and no external network. Each check requires a running
+status, exit code zero after SIGTERM, and a stopped status. The `dyappd-release-qa` receipt
+records the source, run and attempt, artifact SHA-256 values, and the tested Docker image ID.
+The released GHCR image is checked separately by manifest digest after publication.
 
 | Platform | Checks on the release artifacts |
 |---|---|
@@ -876,6 +882,12 @@ accessibility, or an app that exits before showing setup, fails the rehearsal.
 | [Android](../manuals/android.md) | Verify the signed APK and signing certificate, install it on a clean supported Android device or emulator, confirm the installed version and launcher icon, and open the app to setup. Record the OS installation prompt if present. |
 | [iOS](../manuals/ios.md) | Verify the unsigned IPA and inspect the app bundle, device architecture and version. If an account holder is available, follow the manual to sign and install on a supported device, then open the app to setup. Record the separate signed-device result. |
 | [Bootstrap node](../manuals/bootstrap.md) | Install the DEB and run the tarball on the hosts covered by the manual. Pull the published GHCR image by its verified digest and start it with a fresh data directory. For each channel, confirm startup, a successful status check and clean shutdown. |
+
+### Why
+
+The rehearsal uses the bytes from the release build so acceptance covers its packaging and
+entrypoint. A candidate Docker archive identifies the image by config ID. The published GHCR
+manifest digest identifies the image distributed through the registry.
 
 ## Deployment Checklist
 

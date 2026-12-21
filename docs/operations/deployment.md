@@ -167,8 +167,10 @@ Android signing verifies the signed APK's
 hardening and alignment, then Android installation checks its launcher resources and launches it
 on the emulator. These jobs run before publication. The `release - checklist` job verifies the
 tag, checkout, package versions and changelog entry. Its JSON and Markdown reports list escape
-hatches since the previous release and accepted C1/C2 risks. The protected `release` environment
-requires maintainer approval before `release - publish` can start.
+hatches since the previous release and accepted C1/C2 risks. The candidate report requires a
+current `dyappd-release-qa` receipt from the rehearsal of the selected commit. It links the
+exact daemon bytes exercised by the Debian 12 and Docker tests.
+The protected `release` environment requires maintainer approval before `release - publish` can start.
 
 The publish job creates attestations for the complete release inventory and the GHCR image, then
 runs `release-checklist.py attest` with the GHCR repository and the same pushed digest before

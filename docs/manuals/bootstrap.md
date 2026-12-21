@@ -68,6 +68,10 @@ Releases of `abbat/dyapp`, and the image as `ghcr.io/abbat/dyappd:X.Y.Z`
 Sigstore-signed SLSA build provenance attestation; check it before installing
 ([supply chain](../security/threat-model.md#supply-chain)):
 
+The [release rehearsal](../testing/README.md#manual-release-qa) checks the DEB, tarball, and
+candidate image from the same build. Its receipt includes each artifact digest and the results
+of startup, status, and graceful shutdown. For the published image use the verified GHCR digest.
+
 For v0.0.2, see the [GitHub release](https://github.com/abbat/dyapp/releases/tag/v0.0.2)
 for `dyappd_0.0.2_amd64.deb`, `dyappd-0.0.2-x86_64-linux-gnu.tar.gz`, the SPDX SBOM and
 `SHA256SUMS`. The image is `ghcr.io/abbat/dyappd:0.0.2`. The

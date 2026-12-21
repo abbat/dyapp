@@ -9,9 +9,13 @@ elif [[ ${DYAPP_VERBOSE:-0} != 1 ]]; then
         --log-dir "${DYAPP_CHECK_LOG_DIR:-build/check-output}" \
         image-test -- bash "$root/tests/scripts/image-test.sh" --raw "$@"
 fi
+image=dyappd:latest
 if (($#)); then
-    echo "Unknown option: $1" >&2
-    exit 2
+    if [[ $# != 2 || $1 != --image || -z $2 ]]; then
+        echo "Usage: image-test.sh [--image IMAGE]" >&2
+        exit 2
+    fi
+    image=$2
 fi
 name=dyappd-image-test-$$
 cleanup() {
@@ -24,12 +28,12 @@ cleanup() {
 trap cleanup EXIT
 # A low proof of work keeps keygen fast.
 run() {
-    docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges:true \
+    docker run --read-only --cap-drop ALL --security-opt no-new-privileges:true \
         --network none -v "$name:/var/lib/dyappd" -e DYAPPD_NETWORK_ID_POW_BITS=8 "$@"
 }
-if run dyappd:latest >/dev/null 2>&1; then exit 1; fi
-run dyappd:latest keygen >/dev/null
-run -d --name "$name" dyappd:latest >/dev/null
+if run --rm "$image" >/dev/null 2>&1; then exit 1; fi
+run --rm "$image" keygen >/dev/null
+run -d --name "$name" "$image" >/dev/null
 deadline=$((SECONDS + 30))
 ready=false
 while remaining=$((deadline - SECONDS)) && ((remaining > 0)) &&
@@ -46,7 +50,9 @@ if [[ $ready != true ]]; then
 fi
 # Subcommands run in the container as the volume's owner.
 docker exec "$name" dyappd deny add 203.0.113.9/24 image test >/dev/null
-docker exec "$name" dyappd status | grep -q "^deny_entries 1$"
+status=$(docker exec "$name" dyappd status)
+grep -qx 'node running' <<<"$status"
+grep -qx 'deny_entries 1' <<<"$status"
 if docker exec "$name" sh -c true >/dev/null 2>&1; then exit 1; fi
 # Drain the producer output so pipefail cannot turn a successful match into SIGPIPE.
 docker logs "$name" 2>&1 | grep "listening" >/dev/null || {
@@ -54,4 +60,10 @@ docker logs "$name" 2>&1 | grep "listening" >/dev/null || {
     exit 1
 }
 test "$(docker inspect -f '{{.State.Running}}' "$name")" = true
-echo "dyappd image runs read-only as 65532 with one volume and no shell"
+docker stop --timeout 30 "$name" >/dev/null
+test "$(docker inspect -f '{{.State.ExitCode}}' "$name")" = 0
+stopped=0
+status=$(run --rm "$image" status) || stopped=$?
+test "$stopped" = 3
+grep -qx 'node stopped' <<<"$status"
+echo "dyappd image runs read-only as 65532 and shuts down cleanly"

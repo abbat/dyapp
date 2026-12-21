@@ -52,6 +52,7 @@ REHEARSAL_ARTIFACTS = (
     "apple-ios-unsigned",
     "apple-macos-unsigned",
     "apple-rehearsal-checksums",
+    "dyappd-release-qa",
     "linux-client-release",
     "release-rehearsal-sboms",
     "windows-rehearsal-checksums",
