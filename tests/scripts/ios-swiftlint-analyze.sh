@@ -12,9 +12,12 @@ fixture="$reports/AnalyzerProbe.swift"
 config="$reports/swiftlint.yml"
 printf 'analyzer_rules:\n  - unused_declaration\n  - unused_import\n' >"$config"
 printf 'import Foundation\n\nprivate func unusedAnalyzerProbe() -> Int { 42 }\n' >"$fixture"
-swiftc=$(xcrun --find swiftc)
-"$swiftc" -module-name AnalyzerProbe -parse-as-library -c "$fixture" -o "$reports/AnalyzerProbe.o"
-printf '%s -module-name AnalyzerProbe "%s"\n' "$swiftc" "$fixture" >"$reports/probe-compiler.log"
+sdk=$(xcrun --sdk macosx --show-sdk-path)
+swiftc=$(xcrun --sdk macosx --find swiftc)
+printf '%s -sdk "%s" -module-name AnalyzerProbe -parse-as-library "%s"\n' \
+    "$swiftc" "$sdk" "$fixture" >"$reports/probe-compiler.log"
+"$swiftc" -sdk "$sdk" -module-name AnalyzerProbe -parse-as-library \
+    -c "$fixture" -o "$reports/AnalyzerProbe.o" >"$reports/probe-build.log" 2>&1
 
 probe_status=0
 "$lint" analyze --config "$config" --strict --reporter json \

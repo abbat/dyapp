@@ -359,7 +359,8 @@ CI uses that same digest through `tests/scripts/swift-format.sh`, without host S
 
 The `ios-analyze` workflow runs SwiftLint 0.65.1 analysis on GitHub macOS when handwritten
 iOS app Swift sources, the XcodeGen project, or the analyzer runner change. It first requires
-the intentionally unused import and declaration to fail a standalone fixture. It then builds the
+the intentionally unused import and declaration to fail a standalone fixture. The fixture compile
+and its analyzer invocation both use the same selected macOS SDK. The workflow then builds the
 app with fresh simulator DerivedData and the native test configuration so fixture-only Swift
 files compile as well. It verifies native compiler arguments for every handwritten app Swift
 source. The job fails when either analyzer rule reports a file it could not read, index or
