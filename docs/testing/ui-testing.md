@@ -3210,6 +3210,9 @@ verification progress and outcomes, removal of the local mark, new-device acknow
 QR image outcomes and sensitive-copy feedback. The browser fixture checks current geometry and
 focus reachability. It also checks that reading, copying, scanning and acknowledging do not mark a
 contact verified. Named completions exercise the prototype presentation before native integration.
+The Android emulator also delivers real image URIs through the safety screen's activity-result
+contract. The test verifies the three localized results and the unchanged stored mark in each case.
+The primary instrumentation report retains six native result screenshots at 200% text size.
 All Settings categories and the three collection detail screens are in the capture inventory.
 Collection probes also exercise more than 32 records, search/page bounds, counts and stale refresh
 completion through the shared desktop/Android prototype fixture; static fixtures are not native proof.

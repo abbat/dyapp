@@ -14,6 +14,7 @@ import uniffi.dyapp.SafetyQrScan
 import uniffi.dyapp.safetyQrMatrix
 import uniffi.dyapp.safetyQrPayload
 import java.io.File
+import java.io.OutputStream
 
 private const val PIXELS_PER_MODULE = 6
 private const val QUIET_MODULES = 4
@@ -50,35 +51,42 @@ class ContactSafetyImageTests {
         checkNotNull(safetyQrMatrix(checkNotNull(safetyQrPayload(peer, destination))))
 
     private fun scan(vararg matrices: MobileQrMatrix): SafetyQrScan {
-        val side = (matrices.maxOf { it.size } + 2 * QUIET_MODULES) * PIXELS_PER_MODULE
-        val image = createBitmap(side * matrices.size, side, Bitmap.Config.ARGB_8888)
         val file = File.createTempFile("contact-safety-", ".png", context.cacheDir)
         try {
-            image.eraseColor(Color.WHITE)
-            val canvas = Canvas(image)
-            matrices.forEachIndexed { index, matrix -> drawCode(canvas, matrix, index * side) }
-            file.outputStream().use { check(image.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+            file.outputStream().use { writeSafetyQrPng(it, *matrices) }
             return contactSafetyScan(context, Uri.fromFile(file), owner, peer)
         } finally {
-            image.recycle()
             file.delete()
         }
     }
+}
 
-    private fun drawCode(canvas: Canvas, matrix: MobileQrMatrix, offset: Int) {
-        val paint = Paint().apply { color = Color.BLACK }
-        matrix.modules.forEachIndexed { index, dark ->
-            if (dark) {
-                val x = offset + (index % matrix.size + QUIET_MODULES) * PIXELS_PER_MODULE
-                val y = (index / matrix.size + QUIET_MODULES) * PIXELS_PER_MODULE
-                canvas.drawRect(
-                    x.toFloat(),
-                    y.toFloat(),
-                    (x + PIXELS_PER_MODULE).toFloat(),
-                    (y + PIXELS_PER_MODULE).toFloat(),
-                    paint,
-                )
-            }
+internal fun writeSafetyQrPng(output: OutputStream, vararg matrices: MobileQrMatrix) {
+    val side = (matrices.maxOf { it.size } + 2 * QUIET_MODULES) * PIXELS_PER_MODULE
+    val image = createBitmap(side * matrices.size, side, Bitmap.Config.ARGB_8888)
+    try {
+        image.eraseColor(Color.WHITE)
+        val canvas = Canvas(image)
+        matrices.forEachIndexed { index, matrix -> drawCode(canvas, matrix, index * side) }
+        check(image.compress(Bitmap.CompressFormat.PNG, 100, output))
+    } finally {
+        image.recycle()
+    }
+}
+
+private fun drawCode(canvas: Canvas, matrix: MobileQrMatrix, offset: Int) {
+    val paint = Paint().apply { color = Color.BLACK }
+    matrix.modules.forEachIndexed { index, dark ->
+        if (dark) {
+            val x = offset + (index % matrix.size + QUIET_MODULES) * PIXELS_PER_MODULE
+            val y = (index / matrix.size + QUIET_MODULES) * PIXELS_PER_MODULE
+            canvas.drawRect(
+                x.toFloat(),
+                y.toFloat(),
+                (x + PIXELS_PER_MODULE).toFloat(),
+                (y + PIXELS_PER_MODULE).toFloat(),
+                paint,
+            )
         }
     }
 }

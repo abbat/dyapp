@@ -394,6 +394,14 @@ print(f"10.0.2.2:{int(port)}", *peers)
         python3 /app/tests/scripts/check-instrumentation-results.py "$report_dir/forged.txt" 1
         timeout 60 adb -s emulator-5554 exec-out run-as com.dyapp cat files/ui-ready.png >"$report_dir/ready.png"
         test -s "$report_dir/ready.png"
+        for language in en ru; do
+            for state in foreign matched invalid; do
+                frame="contact-safety-$state-$language.png"
+                timeout 60 adb -s emulator-5554 exec-out run-as com.dyapp cat "files/$frame" \
+                    >"$report_dir/$frame"
+                test -s "$report_dir/$frame"
+            done
+        done
     fi
     ;;
 *)
