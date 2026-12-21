@@ -4,9 +4,11 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -101,7 +103,14 @@ class ProfileInterestUiTests {
         compose.onNodeWithTag("profile-interest-item-0").assertDoesNotExist()
         assertInput(invalid)
         replace("recovered")
-        compose.onNodeWithTag("profile-interest-add").performScrollTo().performClick()
+        assertInput("recovered")
+        compose.awaitNode(hasTestTag("profile-interest-add") and isEnabled())
+            .performScrollTo()
+            .assertIsDisplayed()
+            .performClick()
+        compose.awaitNode(hasTestTag("profile-interest-item-0") and hasText("recovered"))
+            .performScrollTo()
+            .assertIsDisplayed()
         paste("valid\n$invalid")
         compose.onNodeWithTag("profile-interest-item-0").assertTextEquals("recovered")
         compose.onNodeWithTag("profile-interest-item-1").assertDoesNotExist()

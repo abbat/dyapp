@@ -3224,9 +3224,12 @@ contact verified. Named completions exercise the prototype presentation before n
 The Android emulator also delivers real image URIs through the safety screen's activity-result
 contract. The test verifies the three localized results and the unchanged stored mark in each case.
 The primary instrumentation report retains six native result screenshots at 200% text size.
-The API 31 system test selects a fixture PNG from the real AOSP DocumentsUI window and checks the
-comparison and stored mark. The callback test also verifies that a result from a closed safety
-screen does not reach the next contact.
+The API 31 system test opens the real AOSP DocumentsUI window, waits for list mode to expose
+document names, selects the fixture PNG, and checks the comparison and stored mark. The callback
+test also verifies that a result from a closed safety screen does not reach the next contact.
+The Android contact-verification journey scrolls the action into view and verifies that the
+confirmation dialog is displayed before tapping its confirm button. The profile-interest recovery
+test observes the recovered item before sending the next invalid paste.
 All Settings categories and the three collection detail screens are in the capture inventory.
 Collection probes also exercise more than 32 records, search/page bounds, counts and stale refresh
 completion through the shared desktop/Android prototype fixture; static fixtures are not native proof.

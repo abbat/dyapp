@@ -50,6 +50,20 @@ internal class AppLockSystemPrompt(
         row?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
     }
 
+    fun showDocumentNames() {
+        var switched = false
+        await("DocumentsUI list view") {
+            if (node("option_menu_grid") != null) {
+                true
+            } else {
+                if (!switched) {
+                    switched = node("option_menu_list")?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
+                }
+                false
+            }
+        }
+    }
+
     fun awaitNode(id: String) = await("system prompt resource $id") { node(id) != null }
 
     fun text(id: String): String? = node(id)?.text?.toString()

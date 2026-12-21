@@ -86,7 +86,10 @@ class ContactVerificationJourneyTests {
 
     private fun confirmSafety() {
         applySafetyAction(R.string.safety_confirm)
-        compose.awaitNode(hasTestTag("safety-confirm-confirm") and isEnabled()).performClick()
+        compose.awaitNode(hasTestTag("safety-confirm-dialog")).assertIsDisplayed()
+        compose.awaitNode(hasTestTag("safety-confirm-confirm") and isEnabled())
+            .assertIsDisplayed()
+            .performClick()
         awaitSafetyStatus(R.string.safety_verified)
     }
 
@@ -98,6 +101,8 @@ class ContactVerificationJourneyTests {
 
     private fun applySafetyAction(label: Int) {
         compose.awaitNode(hasTestTag("safety-apply") and hasText(compose.activity.getString(label)) and isEnabled())
+            .performScrollTo()
+            .assertIsDisplayed()
             .performClick()
     }
 

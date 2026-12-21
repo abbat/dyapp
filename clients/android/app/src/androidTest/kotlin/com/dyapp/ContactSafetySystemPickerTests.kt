@@ -54,6 +54,7 @@ class ContactSafetySystemPickerTests {
             PickerFixtureImage(context, matrix).use { image ->
                 AppLockSystemPrompt("com.android.documentsui").use { picker ->
                     compose.awaitNode(hasTestTag("safety-scan") and isEnabled()).performScrollTo().performClick()
+                    picker.showDocumentNames()
                     picker.clickItem(image.name)
                 }
                 val matched = context.getString(R.string.safety_match)
