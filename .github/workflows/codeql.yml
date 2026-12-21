@@ -8,6 +8,10 @@ on:
         required: false
         type: boolean
         default: false
+      cold_kotlin_cache:
+        description: Run only Kotlin CodeQL with an empty Gradle user home
+        type: boolean
+        default: false
   push:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
@@ -35,7 +39,9 @@ jobs:
     uses: ./.github/workflows/auxiliary-pr-scope.yml
   analyze:
     needs: plan
-    if: needs.plan.result == 'success' && (github.event_name != 'pull_request' || needs.plan.outputs.languages != '[]')
+    if: >-
+      needs.plan.result == 'success' && !inputs.cold_kotlin_cache
+      && (github.event_name != 'pull_request' || needs.plan.outputs.languages != '[]')
     name: codeql - ${{ matrix.language }}
     runs-on: ubuntu-24.04
     permissions:
@@ -125,12 +131,21 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-          cache: gradle
+          cache: ${{ !inputs.cold_kotlin_cache && 'gradle' || '' }}
           cache-dependency-path: |
             clients/android/**/*.gradle
             clients/android/gradle.properties
             clients/android/gradle/wrapper/gradle-wrapper.properties
             clients/android/gradle/verification-metadata.xml
+      - name: select a fresh Gradle user home
+        if: ${{ inputs.cold_kotlin_cache }}
+        run: |
+          test -z "${GRADLE_RO_DEP_CACHE:-}"
+          fresh="$GITHUB_WORKSPACE/build/codeql-cold-gradle"
+          mkdir -p build/check-output
+          mkdir "$fresh"
+          printf 'GRADLE_USER_HOME=%s\n' "$fresh" >> "$GITHUB_ENV"
+          printf '%s\n' "Gradle user home created empty" > build/check-output/codeql-kotlin-cold-cache.txt
       # Resolve only dependencies before tracing; no app compiler or native build runs here.
       # Keep cold repository failures separate from extraction and avoid tracing dependency setup.
       - name: resolve kotlin dependencies
@@ -201,7 +216,9 @@ jobs:
 
   swift:
     needs: plan
-    if: needs.plan.result == 'success' && (github.event_name != 'pull_request' || needs.plan.outputs.swift == 'true')
+    if: >-
+      needs.plan.result == 'success' && !inputs.cold_kotlin_cache
+      && (github.event_name != 'pull_request' || needs.plan.outputs.swift == 'true')
     name: codeql - swift
     runs-on: macos-15
     timeout-minutes: 60
@@ -280,7 +297,9 @@ jobs:
   # custom rust analysis (using clippy for static analysis)
   rust-analysis:
     needs: plan
-    if: needs.plan.result == 'success' && (github.event_name != 'pull_request' || needs.plan.outputs.rust-analysis == 'true')
+    if: >-
+      needs.plan.result == 'success' && !inputs.cold_kotlin_cache
+      && (github.event_name != 'pull_request' || needs.plan.outputs.rust-analysis == 'true')
     name: analyze - rust
     runs-on: ubuntu-24.04
     permissions:

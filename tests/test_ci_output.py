@@ -229,6 +229,55 @@ class CiOutputTests(unittest.TestCase):
             self.assertNotIn(":app:compileDebugKotlin", arguments)
             self.assertNotIn("assembleDebug", arguments)
 
+    def test_kotlin_cold_cache_requires_a_new_gradle_home(self) -> None:
+        workflow = yaml.safe_load((WORKFLOWS / "codeql.yml").read_text())
+        steps = workflow["jobs"]["kotlin"]["steps"]
+        java = next(
+            item for item in steps if item.get("name") == "install java"
+        )
+        self.assertEqual(
+            java["with"]["cache"],
+            "${{ !inputs.cold_kotlin_cache && 'gradle' || '' }}",
+        )
+        names = [item.get("name") for item in steps]
+        self.assertLess(
+            names.index("select a fresh Gradle user home"),
+            names.index("resolve kotlin dependencies"),
+        )
+        command, directory = step("kotlin", "select a fresh Gradle user home")
+        scratch = ROOT / "build" / "tmp"
+        scratch.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=scratch) as temporary:
+            root = Path(temporary)
+            env_file = root / "github-env"
+            env = {
+                "PATH": os.environ["PATH"],
+                "GITHUB_WORKSPACE": str(root),
+                "GITHUB_ENV": str(env_file),
+            }
+            args = ["bash", "-ec", command]
+            first = subprocess.run(
+                args,
+                cwd=root / directory,
+                env=env,
+                capture_output=True,
+                check=False,
+            )
+            self.assertEqual(first.returncode, 0, first.stderr)
+            home = root / "build/codeql-cold-gradle"
+            self.assertEqual(list(home.iterdir()), [])
+            assignment = f"GRADLE_USER_HOME={home}\n"
+            self.assertEqual(env_file.read_text(), assignment)
+            reused = subprocess.run(
+                args,
+                cwd=root / directory,
+                env=env,
+                capture_output=True,
+                check=False,
+            )
+            self.assertNotEqual(reused.returncode, 0)
+            self.assertEqual(env_file.read_text(), assignment)
+
     def test_tagged_native_artifacts_do_not_restore_mutable_caches(
         self,
     ) -> None:

@@ -261,7 +261,9 @@ CodeQL and lint, and desktop smoke JavaScript selects JavaScript/TypeScript Code
 Changes outside these known groups select all auxiliary checks, and mixed known changes
 select the union of their groups. Pushes
 (including tags), scheduled runs and ordinary manual runs keep the full selection for the
-workflows that already handle those events. The manual `ci` input `readme_capture=true` runs only
+workflows that already handle those events. The CodeQL input `cold_kotlin_cache=true` selects
+only Kotlin, with a new Gradle user home and dependency cache restoration disabled.
+The manual `ci` input `readme_capture=true` runs only
 the Linux smoke and Android APK producers, with its own concurrency group and `README capture`
 summary. Commit batch policy and PR guard check every applicable PR.
 

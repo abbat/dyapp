@@ -102,6 +102,9 @@ Both failure logs are available as workflow artifacts.
 The pinned Java setup caches Gradle dependencies across jobs using build-script, wrapper and
 verification-metadata inputs. Traced compilation disables build-cache reuse and reruns tasks; cache
 restoration cannot replace real compiler extraction or bypass strict dependency verification.
+Run `gh workflow run codeql.yml --ref main -f cold_kotlin_cache=true` to prove Kotlin resolution
+from an empty Gradle user home. The dispatch skips other languages and leaves the Rust and JNA
+caches available. The Kotlin output artifact records creation of the empty home before resolution.
 
 These workflows run separately from `ci.yml`. The manual `android-visual.yml` workflow accepts
 dispatches from `main` and uses that dispatch commit for its tooling and emulator image. The
