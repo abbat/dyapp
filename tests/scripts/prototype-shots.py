@@ -458,6 +458,7 @@ selectors = {
     "DYAPP_PROTOTYPE_THEME": ["light", "dark"],
     "DYAPP_PROTOTYPE_TEXT_SCALE": ["100", "200"],
     "DYAPP_PROTOTYPE_LANGUAGE": ["en", "ru"],
+    "DYAPP_PROTOTYPE_WIDTH": [str(width) for width in WIDTHS],
 }
 selected = {key: os.environ.get(key, "all") for key in selectors}
 for key, choices in selectors.items():
@@ -472,6 +473,7 @@ jobs = [
         or (
             selected["DYAPP_PROTOTYPE_THEME"] in ("all", job[3])
             and selected["DYAPP_PROTOTYPE_TEXT_SCALE"] in ("all", str(job[4]))
+            and selected["DYAPP_PROTOTYPE_WIDTH"] in ("all", str(job[2]))
             and selected["DYAPP_PROTOTYPE_LANGUAGE"]
             in ("all", "en" if job[1] == "en-XA" else job[1])
         )

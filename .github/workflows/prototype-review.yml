@@ -79,16 +79,20 @@ jobs:
           parts=()
           for theme in light dark; do
             for scale in 100 200; do
+              widths=(all)
+              if [[ "$theme" == light && "$scale" == 100 ]]; then widths=(320 440 1280); fi
               for language in en ru; do
-                part="build/prototype-review/shards/$theme-$scale-$language"
-                mkdir -p "$part"
-                parts+=("$part")
-                DYAPP_UID="$(id -u)" DYAPP_GID="$(id -g)" \
-                  DYAPP_PROTOTYPE_THEME="$theme" DYAPP_PROTOTYPE_TEXT_SCALE="$scale" \
-                  DYAPP_PROTOTYPE_LANGUAGE="$language" \
-                  python3 tools/scripts/run-check.py --log-dir "$DYAPP_CHECK_LOG_DIR" ui-tests -- \
-                    docker compose -f tests/docker/compose.ui.yml --profile prototype run --no-TTY --pull never \
-                      -v "$PWD/$part:/shots" "$CAPTURE_SERVICE" bash /app/prototype-run.sh desktop || status=1
+                for width in "${widths[@]}"; do
+                  part="build/prototype-review/shards/$theme-$scale-$language-$width"
+                  mkdir -p "$part"
+                  parts+=("$part")
+                  DYAPP_UID="$(id -u)" DYAPP_GID="$(id -g)" \
+                    DYAPP_PROTOTYPE_THEME="$theme" DYAPP_PROTOTYPE_TEXT_SCALE="$scale" \
+                    DYAPP_PROTOTYPE_LANGUAGE="$language" DYAPP_PROTOTYPE_WIDTH="$width" \
+                    python3 tools/scripts/run-check.py --log-dir "$DYAPP_CHECK_LOG_DIR" ui-tests -- \
+                      docker compose -f tests/docker/compose.ui.yml --profile prototype run --no-TTY --pull never \
+                        -v "$PWD/$part:/shots" "$CAPTURE_SERVICE" bash /app/prototype-run.sh desktop || status=1
+                done
               done
             done
           done

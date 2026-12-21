@@ -3129,10 +3129,11 @@ the full desktop matrix and canonical layout/criteria checks. The preflight uses
 script with a separate `build/prototype-preflight` output mount; a startup timeout fails the job,
 never admits the full matrix. The workflow retains `prototype-review` for seven days, including
 preflight images and failed-capture diagnostics. With `compare_processes=true`, the same
-checkout and image run the full Desktop matrix again in eight fresh processes partitioned
-by theme, text scale and language. The merge requires a screenshot and criteria entry for
-every expected state, including the expanded English locale, plus every canonical layout
-entry exactly once.
+checkout and image run the full Desktop matrix again in twelve fresh processes partitioned
+by theme, text scale and language. The light, 100% font captures also start a fresh process
+at each viewport width because they run the pixel keyboard audit. The 440 px English capture
+includes the expanded English locale. The merge requires a screenshot and criteria entry for
+every expected state, plus every canonical layout entry exactly once.
 Both captures retain their verdicts and use the same layout and criteria checks.
 The image includes Git for the criteria baseline ratchet; checkout retains full history.
 The artifact includes screenshots, measured/expected criteria, layout, bounded diagnostic logs,

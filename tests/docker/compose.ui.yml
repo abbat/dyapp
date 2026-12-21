@@ -185,6 +185,7 @@ services:
       DYAPP_PROTOTYPE_THEME: ${DYAPP_PROTOTYPE_THEME:-all}
       DYAPP_PROTOTYPE_TEXT_SCALE: ${DYAPP_PROTOTYPE_TEXT_SCALE:-all}
       DYAPP_PROTOTYPE_LANGUAGE: ${DYAPP_PROTOTYPE_LANGUAGE:-all}
+      DYAPP_PROTOTYPE_WIDTH: ${DYAPP_PROTOTYPE_WIDTH:-all}
     command: [bash, /app/prototype-run.sh]
 
   # The Android prototype loads the desktop strings through ../../desktop, so both are mounted.
