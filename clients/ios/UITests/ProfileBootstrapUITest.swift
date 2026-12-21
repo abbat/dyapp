@@ -8,30 +8,19 @@ extension ProfileUITests {
             return false
         }
         let check = reveal(app.buttons["network-check"], in: app, fullyVisible: true)
-        let statuses = app.staticTexts.matching(identifier: "network-check-status")
-        let readyLabel = "Check the saved or edited addresses before continuing."
-        let idle = statuses.matching(NSPredicate(format: "label == %@", readyLabel)).firstMatch
-        guard idle.waitForExistence(timeout: 10) else {
-            failControl(statuses.firstMatch, in: app, "Bootstrap check was not ready")
-            return false
-        }
         guard tapVisibleControl(check, in: app) else { return false }
 
-        let admitted = statuses.matching(NSPredicate(format: "label != %@", readyLabel)).firstMatch
-        guard admitted.waitForExistence(timeout: 10) else {
-            failControl(check, in: app, "Bootstrap check did not start")
-            return false
-        }
-        let answered = statuses.matching(
-            NSPredicate(format: "label CONTAINS %@", "compatible node answered")
-        ).firstMatch
-        guard answered.waitForExistence(timeout: 30) else {
-            failControl(
-                statuses.firstMatch, in: app, "Bootstrap check did not report a compatible node")
-            return false
-        }
+        // The following status row can be virtualized while the keyboard is still open.
         guard app.keyboards.firstMatch.waitForNonExistence(timeout: 15) else {
             failControl(check, in: app, "Bootstrap keyboard did not dismiss")
+            return false
+        }
+        let status = reveal(app.staticTexts["network-check-status"], in: app, readOnly: true)
+        let answered = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@", "compatible node answered"),
+            object: status)
+        guard XCTWaiter.wait(for: [answered], timeout: 30) == .completed else {
+            failControl(status, in: app, "Bootstrap check did not report a compatible node")
             return false
         }
 

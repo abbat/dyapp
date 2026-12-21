@@ -25,7 +25,7 @@ func assertPublishedReadbackSurvivesDraftEdit(_ app: XCUIApplication) {
     waitForProfileKeyboardDismissal(app)
     XCTAssertTrue(reveal(pending, in: app, readOnly: true).exists)
 
-    guard saveDraftBeforePublication(app) else { return }
+    guard saveDraftBeforePublication(app, above: true) else { return }
     XCTAssertTrue(reveal(pending, in: app, readOnly: true).exists)
     XCTAssertTrue(reveal(acceptedName, in: app, readOnly: true).label.contains("Published fixture"))
     XCTAssertFalse(acceptedName.label.contains(" edited"))

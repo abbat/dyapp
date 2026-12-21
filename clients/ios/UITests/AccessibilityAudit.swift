@@ -10,7 +10,8 @@ extension XCTestCase {
             let started = ProcessInfo.processInfo.systemUptime
             do {
                 try app.performAccessibilityAudit { issue in
-                    let finding = accessibilityFinding(issue)
+                    let detail = String(issue.detailedDescription.prefix(1_024))
+                    let finding = accessibilityFinding(issue) + "\n" + detail
                     self.add(accessibilityReceipt(state, started: started, result: finding))
                     return false
                 }
@@ -28,7 +29,9 @@ extension XCTestCase {
     private func accessibilityFinding(_ issue: XCUIAccessibilityAuditIssue) -> String {
         let audit = "auditType=\(issue.auditType.rawValue)"
         guard let element = issue.element else { return audit }
+        let identifier = element.identifier
         return "\(audit) elementType=\(element.elementType.rawValue) frame=\(element.frame)"
+            + " identifier=\(identifier)"
     }
 
     private func accessibilityReceipt(

@@ -133,6 +133,7 @@ struct MediaCacheSettings: View {
     }
 
     @ObservedObject var feed: ChatFeed
+    @Environment(\.sizeCategory) private var sizeCategory
     @State private var settings: ChatMediaCacheSettings?
     @State private var draft = ""
     @State private var busy = true
@@ -186,16 +187,7 @@ struct MediaCacheSettings: View {
 
     private func controls(_ settings: ChatMediaCacheSettings) -> some View {
         Group {
-            Toggle(
-                isOn: Binding(
-                    get: { settings.state.enabled },
-                    set: { change(.retention(enabled: $0)) }
-                )
-            ) {
-                Text("cache.keep").font(.body).fixedSize(horizontal: false, vertical: true)
-            }
-            .accessibilityLabel(Text("cache.keep"))
-            .accessibilityIdentifier("media-cache-retention")
+            retentionControl(settings)
             TextField("cache.limit", text: $draft)
                 .focused($budgetFocused)
                 .submitLabel(.done)
@@ -216,6 +208,30 @@ struct MediaCacheSettings: View {
             Text(verbatim: formatted("cache.usage", String(settings.state.usedBytes)))
                 .accessibilityIdentifier("media-cache-usage")
             Text("cache.hint").font(.caption)
+        }
+    }
+
+    @ViewBuilder
+    private func retentionControl(_ settings: ChatMediaCacheSettings) -> some View {
+        let control = Toggle(
+            isOn: Binding(
+                get: { settings.state.enabled },
+                set: { change(.retention(enabled: $0)) }
+            )
+        ) {
+            Text("cache.keep").font(.body).fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityLabel(Text("cache.keep"))
+        .accessibilityIdentifier("media-cache-retention")
+        if sizeCategory.isAccessibilityCategory {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("cache.keep")
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityHidden(true)
+                control.labelsHidden()
+            }
+        } else {
+            control
         }
     }
 

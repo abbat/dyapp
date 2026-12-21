@@ -3642,13 +3642,18 @@ The existing EN/RU iOS Profile and Settings journeys run the native XCTest acces
 audit after editor, preview, Photos, Privacy and Notifications controls become ready. XCTest
 keeps an `accessibility-audit-<state>-<language>` text attachment in the result bundle after
 each completed call. The receipt includes the actual simulator OS version and elapsed time.
-On an audit finding, an attachment also records the audit type and any available element type
-and frame. XCTest still fails the test for the finding.
+On an audit finding, an attachment also records the audit type, the native explanation and any
+available element identifier, type and frame. XCTest still fails the test for the finding.
 The Profile and Settings CI shards set the simulator Dynamic Type to `accessibility-medium`
 before running XCTest. The audited journeys use the simulator preference and assert the
 rendered category in their screenshot geometry. Profile waits for the editable Bootstrap nodes
-row before entering an address. The Photos journey records the fully visible retention note,
-which takes its ideal multiline height at the available width. Use
+row, enters the address and activates Check connection. It waits for keyboard dismissal before
+revealing the result row, which can be virtualized while the keyboard is open. The signed Profile
+readback journey scrolls back to Save from the pending changes note and verifies that the accepted
+version still contains the original name. The Photos journey records the fully visible retention note,
+which takes its ideal multiline height at the available width. At accessibility sizes the retention
+label spans the row above the native switch. The switch exposes the same localized label to
+VoiceOver. Use
 `xcrun simctl ui <device> content_size accessibility-medium` to prepare a simulator for running
 those journeys from Xcode.
 Use the retained iOS 18.5 runner for release acceptance and verify its version in the receipt.
