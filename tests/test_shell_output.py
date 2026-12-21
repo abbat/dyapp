@@ -133,6 +133,71 @@ if command == 'logs':
                         result.returncode, expected, result.stderr[:256]
                     )
 
+    def test_gradle_retry_reports_the_terminal_failure(self) -> None:
+        retry = ROOT / "tests/scripts/android-gradle-retry.sh"
+        runner = """
+            set -euo pipefail
+            sleep() { test "$1" = 15; }
+            source "$1"
+            shift
+            run_gradle_with_mirror "$@"
+        """
+        gradle = """
+            printf 'mirror=%s\n' "$DYAPP_GRADLE_CENTRAL_MIRROR"
+            if [[ $DYAPP_GRADLE_CENTRAL_MIRROR == 1 ]]; then
+                echo 'error: terminal Android lint failure' >&2
+                exit 17
+            fi
+            printf 'Received status code 429 from server: %s\n' "$1" >&2
+            exit 79
+        """
+        with tempfile.TemporaryDirectory(dir=ROOT / "build") as directory:
+            root = Path(directory)
+            for repository, code in (
+                ("https://repo.maven.apache.org/maven2/", 17),
+                ("https://other.invalid/maven2/", 79),
+            ):
+                with self.subTest(repository=repository):
+                    logs = root / f"attempt logs {code}"
+                    result = subprocess.run(
+                        [
+                            "bash",
+                            "-c",
+                            runner,
+                            "--",
+                            str(retry),
+                            str(logs),
+                            str(root),
+                            "bash",
+                            "-c",
+                            gradle,
+                            "--",
+                            repository,
+                        ],
+                        capture_output=True,
+                        text=True,
+                        timeout=10,
+                        check=False,
+                    )
+                    self.assertEqual(result.returncode, code, result.stderr)
+                    first = (logs / "gradle-build-1.log").read_text()
+                    self.assertIn("mirror=0", first)
+                    self.assertIn("429 from server", first)
+                    second = logs / "gradle-build-2.log"
+                    if code == 17:
+                        self.assertEqual(
+                            second.read_text(),
+                            "mirror=1\nerror: terminal Android lint failure\n",
+                        )
+                        self.assertIn(
+                            "terminal Android lint failure", result.stdout
+                        )
+                        self.assertEqual(result.stdout.count("retrying"), 1)
+                        self.assertNotIn("429 from server", result.stdout)
+                    else:
+                        self.assertFalse(second.exists())
+                        self.assertEqual(result.stdout, first)
+
     def test_ui_cli_errors_and_help_do_not_probe_kvm(self) -> None:
         for args, status in [
             (["--help"], 0),

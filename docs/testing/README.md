@@ -839,7 +839,9 @@ priming and subsequent Gradle runs so the repository identity stays consistent.
 The Android build container retries Gradle up to twice for Maven Central HTTP 429, preferring
 its Google Cloud mirror on retry. The dependency cache, pins and verification still apply.
 The Android build artifact keeps every attempt under `build-provenance/`. The console reports the
-retry and prints the final attempt output. Other failures exit immediately.
+retry and prints the final attempt output. Other failures exit immediately. The shell fixture
+runs the same retry function with a Maven Central HTTP 429 followed by terminal lint failure and
+checks the mirror, retained logs and final status.
 
 | Platform | Command | Runs where |
 |----------|---------|------------|
