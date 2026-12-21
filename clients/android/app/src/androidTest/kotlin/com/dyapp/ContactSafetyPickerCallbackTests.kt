@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.testTag
@@ -31,6 +34,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.core.app.ActivityOptionsCompat
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Rule
 import org.junit.Test
 import uniffi.dyapp.ContactVerificationState
@@ -54,6 +58,46 @@ class ContactSafetyPickerCallbackTests {
 
     @Test
     fun selectedImagesGiveDistinctPassiveResultsInRussian() = checkSelectedImages("ru")
+
+    @Test
+    fun aResultForTheRetiredScreenCannotReachTheNextContact() {
+        NativeSlotFixture().use { slots ->
+            val owner = slots.slots.create()
+            val oldPeer = IdentityKey.generate().use { it.peerId() }
+            val newPeer = IdentityKey.generate().use { it.peerId() }
+            val feed = ChatFeed(owner)
+            var shownPeer by mutableStateOf<String?>(oldPeer)
+            compose.setContent {
+                MaterialTheme {
+                    CompositionLocalProvider(LocalActivityResultRegistryOwner provides registry) {
+                        shownPeer?.let { ContactSafetyScreen(feed, it) { shownPeer = null } }
+                    }
+                }
+            }
+
+            val retired = launchPicker()
+            compose.awaitNode(hasTestTag("safety-back")).performScrollTo().performClick()
+            compose.onNodeWithTag("contact-safety").assertDoesNotExist()
+            compose.runOnIdle { shownPeer = newPeer }
+            val active = launchPicker()
+            assertNotEquals(retired, active)
+            receiveAfterNavigation(owner, newPeer, retired, active)
+        }
+    }
+
+    private fun receiveAfterNavigation(owner: Opened.Ready, peer: String, retired: Int, active: Int) {
+        val payload = checkNotNull(safetyQrPayload(peer, owner.peerId))
+        withImage(payload) { image ->
+            deliver(retired, image)
+            compose.onNodeWithTag("safety-scan-result").assertDoesNotExist()
+            deliver(active, image)
+            compose.awaitNode(hasTestTag("safety-scan-result") and hasText(context.getString(R.string.safety_match)))
+                .performScrollTo()
+                .assertIsDisplayed()
+            val status = RustBridge.withChats(owner) { it.contactVerification(peer) }
+            assertEquals(ContactVerificationState(verified = false, newDevice = false), status)
+        }
+    }
 
     private fun checkSelectedImages(language: String) {
         NativeSlotFixture().use { fixture ->
@@ -107,22 +151,30 @@ class ContactSafetyPickerCallbackTests {
         }
     }
 
-    private fun deliverImage(payload: ByteArray) {
+    private fun deliverImage(payload: ByteArray) = withImage(payload) { image ->
+        deliver(launchPicker(), image)
+        // The picker is re-enabled only after the actual decoder finished consuming the URI.
+        compose.awaitNode(hasTestTag("safety-scan") and isEnabled())
+    }
+
+    private fun launchPicker(): Int {
+        val previousCount = registry.requests.size
+        compose.awaitNode(hasTestTag("safety-scan") and isEnabled()).performScrollTo().performClick()
+        compose.waitUntil(CHECK_WAIT_MS) { registry.requests.size > previousCount }
+        return registry.requests.last()
+    }
+
+    private fun deliver(request: Int, image: File) {
+        compose.runOnIdle {
+            registry.dispatchResult(request, Activity.RESULT_OK, Intent().setData(Uri.fromFile(image)))
+        }
+    }
+
+    private fun withImage(payload: ByteArray, use: (File) -> Unit) {
         val image = File.createTempFile("contact-safety-picker-", ".png", context.cacheDir)
         try {
             image.outputStream().use { writeSafetyQrPng(it, checkNotNull(safetyQrMatrix(payload))) }
-            val previousCount = registry.requests.size
-            compose.awaitNode(hasTestTag("safety-scan") and isEnabled()).performScrollTo().performClick()
-            compose.waitUntil(CHECK_WAIT_MS) { registry.requests.size > previousCount }
-            compose.runOnIdle {
-                registry.dispatchResult(
-                    registry.requests.last(),
-                    Activity.RESULT_OK,
-                    Intent().setData(Uri.fromFile(image)),
-                )
-            }
-            // The picker is re-enabled only after the actual decoder finished consuming the URI.
-            compose.awaitNode(hasTestTag("safety-scan") and isEnabled())
+            use(image)
         } finally {
             check(image.delete())
         }

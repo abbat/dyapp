@@ -3213,6 +3213,9 @@ contact verified. Named completions exercise the prototype presentation before n
 The Android emulator also delivers real image URIs through the safety screen's activity-result
 contract. The test verifies the three localized results and the unchanged stored mark in each case.
 The primary instrumentation report retains six native result screenshots at 200% text size.
+The API 31 system test selects a fixture PNG from the real AOSP DocumentsUI window and checks the
+comparison and stored mark. The callback test also verifies that a result from a closed safety
+screen does not reach the next contact.
 All Settings categories and the three collection detail screens are in the capture inventory.
 Collection probes also exercise more than 32 records, search/page bounds, counts and stale refresh
 completion through the shared desktop/Android prototype fixture; static fixtures are not native proof.

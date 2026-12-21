@@ -8,7 +8,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 
-/** Observes the AOSP API 31 Settings or SystemUI window in the disposable guest. */
+/** Observes a named AOSP system window in the disposable API 31 guest. */
 internal class AppLockSystemPrompt(
     private val packageName: String = "com.android.systemui",
 ) : AutoCloseable {
@@ -36,6 +36,18 @@ internal class AppLockSystemPrompt(
             it.text?.toString() == label && it.isVisibleToUser && it.isEnabled && it.isClickable
         }
         button?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
+    }
+
+    fun clickItem(name: String) = await("system picker item $name") {
+        val label = root()?.findAccessibilityNodeInfosByText(name)?.singleOrNull {
+            it.isVisibleToUser && it.text?.toString() == name
+        }
+        val row = label?.let { item ->
+            generateSequence(item) { it.parent }.firstOrNull {
+                it.packageName?.toString() == packageName && it.isEnabled && it.isVisibleToUser && it.isClickable
+            }
+        }
+        row?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
     }
 
     fun awaitNode(id: String) = await("system prompt resource $id") { node(id) != null }
