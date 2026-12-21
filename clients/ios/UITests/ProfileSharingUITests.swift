@@ -65,14 +65,8 @@ extension ChatsUITests {
             XCTFail("Expected System Settings to take the foreground, got \(systemSettings.state)")
             return
         }
-        let backgrounded = NSPredicate { _, _ in
-            let state = app.state
-            return state == .runningBackground || state == .runningBackgroundSuspended
-        }
-        let transition = XCTNSPredicateExpectation(predicate: backgrounded, object: nil)
-        let result = XCTWaiter.wait(for: [transition], timeout: 15)
-        XCTAssertEqual(result, .completed, "Expected background state, got \(app.state)")
-        guard result == .completed else { return }
+        // The presence task follows the scene's active phase, which can change while XCTest
+        // still reports the process as running in the foreground.
         app.activate()
         guard app.wait(for: .runningForeground, timeout: 15) else {
             XCTFail("Expected DYApp to return to the foreground, got \(app.state)")

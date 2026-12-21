@@ -38,15 +38,7 @@ extension ProfileUITests {
         openProfile(app)
         assertInterest(canonical, index: 0, in: app)
 
-        let first = app.staticTexts["profile-interest-item-0"]
-        let remove = app.buttons["profile-interest-remove-0"]
-        for expected in [canonical, "jazz, blues", "books; art"] {
-            // Removing a row refocuses the interest editor below the remaining rows.
-            reveal(remove, in: app, above: true, fullyVisible: true)
-            guard ready(remove) else { return }
-            XCTAssertEqual(first.label, expected)
-            remove.tap()
-        }
+        guard removeInterests([canonical, "jazz, blues", "books; art"], in: app) else { return }
         XCTAssertTrue(saveDraftBeforePublication(app))
         app.terminate()
         app.launch()
@@ -57,6 +49,21 @@ extension ProfileUITests {
             revealEditable(app.textFields["profile-name"], in: app).value as? String,
             "Unrelated edit")
         app.terminate()
+    }
+
+    private func removeInterests(_ interests: [String], in app: XCUIApplication) -> Bool {
+        let first = app.staticTexts["profile-interest-item-0"]
+        let remove = app.buttons["profile-interest-remove-0"]
+        let editor = app.textFields["profile-interests"]
+        for expected in interests {
+            // Refocus can leave the collection at its top with the editor far below.
+            revealEditable(editor, in: app)
+            reveal(remove, in: app, above: true, fullyVisible: true)
+            guard ready(remove) else { return false }
+            XCTAssertEqual(first.label, expected)
+            remove.tap()
+        }
+        return true
     }
 
     private func pasteInterests(_ text: String, in app: XCUIApplication) {

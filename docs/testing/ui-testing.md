@@ -1269,6 +1269,8 @@ awaits a changed viewport or the field's appearance. Editable/hittable readiness
 containment above the current keyboard precede native text entry. The About editor must report
 keyboard focus before typing. The age field is checked through native entry and exact value
 readback. The journey also checks invalid height, persistence, preview and relaunch.
+The interest removal journey reveals the editor from its measured frame after refocus.
+Once the editor is visible, the test reveals the next earlier row before removing it.
 
 Android v0.0.1 background acceptance retains exact-message ownership, offline reopen, reboot and
 APK-upgrade/job-restoration phases. Doze/App Standby policy verification is planned after v0.0.1;
@@ -2199,10 +2201,11 @@ through the app's network observer, and wait for the original to render on the s
 The chat photo and forwarding tests share the published-owner setup. The fixture publishes
 on the local node, leaving the editor consent flow to the dedicated Profile tests.
 With `--ui-test-chat-peer-likes` the peer likes the app's identity instead and stops, so the test
-can like back from Liked you. With `--ui-test-chat-peer-shares` its confirmation is the link to its own
-profile. `--ui-test-metered-network` and `--ui-test-unmetered-network` replace the
-real network report, because a runner's network must not decide whether the offer to load a full photo
-appears. Release builds compile none of this. The peer's `NSLog` lines reach neither `tests.log` nor the
+can like back from Liked you. The presence test observes System Settings taking the foreground,
+reactivates DYApp, and waits for the matched peer to acknowledge the new presence.
+With `--ui-test-chat-peer-shares` the peer confirms with the link to its own profile.
+`--ui-test-metered-network` and `--ui-test-unmetered-network` replace the real network report,
+because a runner's network must not decide whether the offer to load a full photo appears. Release builds compile none of this. The peer's `NSLog` lines reach neither `tests.log` nor the
 result bundle, so `apple-test-in-ci.py` saves them as `chat-peer.log`.
 The native traffic test checks the loopback node's NotFound response for a fresh unpublished
 identity before comparing the measured request and response bytes across identity slots.
