@@ -71,7 +71,8 @@ import { invoke as invokeNative } from './vendor/tauri-2.12.0/core.js';
  *   mutual: boolean, request: number, nextPage: boolean }>} SearchQuery
  * @typedef {{ age: boolean, height: boolean, interest: boolean, country: boolean,
  *   place: boolean, mutual: boolean }} SearchFilters
- * @typedef {{ kind: 'noNodes' | 'unavailable' | 'timeout' | 'puzzle' | 'invalid' } |
+ * @typedef {{ kind: 'noNodes' | 'discovery' | 'providerConnection' | 'providerInfo' |
+ * 'missingSearchRole' | 'unavailable' | 'timeout' | 'puzzle' | 'invalid' } |
  *   { kind: 'rateLimited', retryAfterMs: number }} SearchFailure
  * @typedef {{ peerId: string, draft: import('./profile-fields.js').ProfileDraft,
  *   fullPhotos: number[][], version: number, age?: [number, number] | null }} FoundProfile

@@ -11,8 +11,14 @@ const failureText = (failure) => {
 };
 /** @param {import('./ipc.js').SearchResults} result @param {number} count */
 export const searchPresentation = (result, count) => {
-  const failures = result.failures.map(failureText).join('\n');
-  if (count === 0 && result.failures.some(({ kind }) => kind === 'noNodes')) {
+  const noNodes = result.failures.some(({ kind }) => kind === 'noNodes');
+  const details = result.failures.filter(({ kind }) => kind !== 'noNodes');
+  const failures = details.length
+    ? [...new Set(details.map(failureText))].join('\n')
+    : noNodes
+      ? strings['search.failure.unknownProviderCause']
+      : '';
+  if (count === 0 && noNodes) {
     return {
       status: 'search.failed',
       detail: '',
@@ -33,6 +39,23 @@ export const searchPresentation = (result, count) => {
   return count === 0
     ? { status: 'search.empty', detail: '', error: null, empty: true, failures }
     : { status: 'search.results', detail: String(count), error: null, empty: false, failures };
+};
+
+/** @param {string} code */
+export const searchFailurePresentation = (code) => {
+  const offline = code === 'notConnected' || code === 'providerConnection';
+  const error =
+    code === 'mutualUnavailable'
+      ? 'search.mutualUnavailable'
+      : code === 'invalidInterests'
+        ? 'search.interestInvalid'
+        : 'search.error';
+  const detail = code === 'providerConnection' ? 'search.failure.providerConnection' : error;
+  return {
+    status: offline ? 'search.notConnected' : 'search.failed',
+    error: offline ? 'search.offline' : error,
+    details: strings[code === 'notConnected' ? 'search.notConnected' : detail],
+  };
 };
 
 // The core's possible age today, a range while the birthday may be ahead.

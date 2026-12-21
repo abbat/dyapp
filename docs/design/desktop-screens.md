@@ -266,10 +266,10 @@ keeps the prior network.
 | Status | `search-status` | "2 profiles" |
 | Results | `search-results` | Cards `result-1`, `result-2` |
 | Show another sample | `search-again` | Not in the empty state; the advice points at the filters |
-| Failures | `search-failures` | Collapsed details |
-| Copy details | `copy-search-details` | |
-| Open Network | `search-open-network` | Offline only |
-| Retry | `search-retry` | Hidden when no network is active; Open Network is offered instead. Restored for other retryable or partial failures |
+| Failures | `search-failures` | Collapsed details show discovery, connection, node information or missing search role when providers are unavailable |
+| Copy details | `copy-search-details` | Copies the localized failure text without network settings or addresses |
+| Open Network | `search-open-network` | No active network or no entry node answered |
+| Retry | `search-retry` | Offered for retryable provider failures and partial results |
 
 ## Found profile
 

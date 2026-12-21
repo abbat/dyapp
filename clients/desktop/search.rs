@@ -184,6 +184,10 @@ fn node_conditions(
 #[expect(unreachable_pub, reason = "Retained module API visibility")]
 pub enum Failure {
     NoNodes,
+    Discovery,
+    ProviderConnection,
+    ProviderInfo,
+    MissingSearchRole,
     Unavailable,
     Timeout,
     #[serde(rename_all = "camelCase")]
@@ -205,6 +209,17 @@ impl From<SearchFailure> for Failure {
             },
             SearchFailure::Puzzle => Self::Puzzle,
             SearchFailure::Invalid => Self::Invalid,
+        }
+    }
+}
+
+impl From<search::ProviderFailure> for Failure {
+    fn from(failure: search::ProviderFailure) -> Self {
+        match failure {
+            search::ProviderFailure::Discovery => Self::Discovery,
+            search::ProviderFailure::Connection => Self::ProviderConnection,
+            search::ProviderFailure::Info => Self::ProviderInfo,
+            search::ProviderFailure::MissingSearchRole => Self::MissingSearchRole,
         }
     }
 }
@@ -263,8 +278,9 @@ pub struct Results {
 /// network, with the publish proof-of-work minimum and without blocked or passed peers; an age
 /// range is checked against public birth dates today; no conditions asks for a sample; the
 /// employer filter then narrows the verified results on this device. Each call connects
-/// again, so retry is a new call. Errors are `notConnected` (no active network or no answering
-/// node), `mutualUnavailable`, those of `check` or a storage message.
+/// again, so retry is a new call. Errors include `notConnected` (no active network),
+/// `providerConnection` (no answering entry), `mutualUnavailable`, those of `check` or a storage
+/// message.
 #[expect(unreachable_pub, reason = "Retained module API visibility")]
 pub async fn search(
     cache: &Mutex<ProfileCache>,
@@ -286,7 +302,9 @@ pub async fn search(
     let protocols = Arc::new(Protocols::new(&active.name).map_err(|e| e.to_string())?);
     let scores = dyapp_client::contact_verification::scores(dir).map_err(|e| e.to_string())?;
     let mut scores = scores.lock().await;
-    let mut entry = profile::connect_at(dir, &active).await?;
+    let mut entry = profile::connect_at(dir, &active)
+        .await
+        .map_err(|_| "providerConnection")?;
     let mut continuation = pages.continuation.lock().await;
     let mut reached = if query.next_page {
         continuation.connect(&entry, protocols, &mut scores).await
@@ -310,13 +328,18 @@ pub async fn search(
     compatibility::rank(&own, &mut results.profiles);
     let profiles = project_current(cache, epoch, results.profiles)?;
     let partial = results.partial || !reached.failures.is_empty();
-    reached.failures.extend(results.failures);
+    let failures = reached
+        .diagnostics
+        .into_iter()
+        .map(Failure::from)
+        .chain(results.failures.into_iter().map(Failure::from))
+        .collect();
     Ok(Results {
         filters: Filters::offered(&reached.offered),
         offered: reached.offered,
         profiles,
         partial,
-        failures: reached.failures.into_iter().map(Failure::from).collect(),
+        failures,
         has_more,
     })
 }

@@ -601,7 +601,8 @@ const checkMutualFilter = async () => {
     throw new Error(`mutual search: ${status}`);
 };
 const searchOnLoopback = (() => {
-  const checkRecoveryActions = async (offline, partial = false) => {
+  const checkRecoveryActions = async (code, partial = false) => {
+    const offline = code === 'notConnected' || code === 'providerConnection';
     await appBindings.runSearch((command) => {
       if (command === 'contact_names') return Promise.resolve([]);
       if (partial)
@@ -612,14 +613,20 @@ const searchOnLoopback = (() => {
           partial: true,
           failures: [],
         });
-      return Promise.reject(offline ? 'notConnected' : 'nodeFailed');
+      return Promise.reject(code);
     });
     const expected = partial ? 'search.partialError' : offline ? 'search.offline' : 'search.error';
+    const details =
+      {
+        notConnected: 'search.notConnected',
+        providerConnection: 'search.failure.providerConnection',
+      }[code] || expected;
     if (
       !shown('search-error') ||
       byId('search-error-text').textContent !== appApi.strings[expected] ||
       shown('search-retry') === offline ||
-      shown('search-open-network') !== offline
+      shown('search-open-network') !== offline ||
+      (!partial && searchFailures() !== appApi.strings[details])
     ) {
       throw new Error('Search recovery actions retained another failure state');
     }
@@ -630,35 +637,41 @@ const searchOnLoopback = (() => {
       !shown('search-error') ||
       !shown('search-open-network') ||
       shown('search-retry') ||
-      searchFailures() !== 'notConnected'
+      searchFailures() !== appApi.strings['search.notConnected']
     ) {
       throw new Error(`search without a network: ${status}, details ${searchFailures()}`);
     }
     await smoke.shot('search-not-connected');
-    await checkRecoveryActions(false);
-    await checkRecoveryActions(true);
-    await checkRecoveryActions(false, true);
-    await appBindings.runSearch((command) =>
-      Promise.resolve(
-        command === 'contact_names'
-          ? []
-          : {
-              profiles: [],
-              offered: [],
-              filters: {},
-              partial: true,
-              failures: [{ kind: 'noNodes' }],
-            },
-      ),
-    );
-    if (
-      shown('search-empty') ||
-      !shown('search-error') ||
-      !shown('search-retry') ||
-      byId('search-error-text').textContent !== appApi.strings['search.failure.noNodes']
-    )
-      throw new Error('Search with no providers was shown as an empty sample');
-    await checkRecoveryActions(true);
+    await checkRecoveryActions('unexpected error from fixture 192.0.2.1:1234');
+    await checkRecoveryActions('providerConnection');
+    await checkRecoveryActions('', true);
+    for (const kind of ['discovery', 'providerConnection', 'providerInfo']) {
+      const expected = appApi.strings[`search.failure.${kind}`];
+      await appBindings.runSearch((command) =>
+        Promise.resolve(
+          command === 'contact_names'
+            ? []
+            : {
+                profiles: [],
+                offered: [],
+                filters: {},
+                partial: true,
+                failures: [{ kind }, { kind: 'noNodes' }],
+              },
+        ),
+      );
+      if (
+        shown('search-empty') ||
+        !shown('search-error') ||
+        !shown('search-retry') ||
+        searchFailures() !== expected ||
+        byId('search-error-text').textContent !== appApi.strings['search.failure.noNodes']
+      )
+        throw new Error(`Search details did not identify ${kind}`);
+      document.querySelector('#search-error details').open = true;
+      await identityChecks.checkCopy('copy-search-details', expected);
+    }
+    await checkRecoveryActions('notConnected');
     await openArea('chats-area');
     await appApi.chatsDone;
     if (
@@ -725,7 +738,7 @@ const searchOnLoopback = (() => {
     document.getElementById('search-country').value = '';
     document.getElementById('search-country').dispatchEvent(new Event('input', { bubbles: true }));
   };
-  return async (connected) => {
+  return async (connected, checkFilters = connected) => {
     await checkStatus(false);
     await openArea('search-area');
     document.getElementById('run-search').click();
@@ -733,7 +746,7 @@ const searchOnLoopback = (() => {
     const status = document.getElementById('search-status').textContent;
     if (!connected) return checkDisconnectedSearch(status);
     await checkSearchResult(status);
-    await checkSearchFilters();
+    if (checkFilters) await checkSearchFilters();
   };
 })();
 const searchWithoutProvider = async () => {
@@ -754,6 +767,11 @@ const searchWithoutProvider = async () => {
   ) {
     throw new Error('Store-only search did not report unavailable search');
   }
+  const expected = appApi.strings['search.failure.missingSearchRole'];
+  if (searchFailures() !== expected)
+    throw new Error('Search details did not identify the missing role');
+  document.querySelector('#search-error details').open = true;
+  await identityChecks.checkCopy('copy-search-details', expected);
 };
 
 // The fixture forged the signature of the published profile in the node's index: the search drops
@@ -820,6 +838,7 @@ const readySmokeSteps = (mode) => ({
   'profile-unhide': unhideProfileOnLoopback,
   'search-no-network': () => searchOnLoopback(false),
   'search-store-only': searchWithoutProvider,
+  'search-named': () => searchOnLoopback(true, false),
   search: () => searchOnLoopback(true),
 });
 const requireSmokeReady = (state) => {
@@ -844,6 +863,9 @@ const runSmokeIdentityStep = async (state, mode, step) => {
   if (step.startsWith('wizard-connect:')) {
     if (state.status !== 'setup') throw new Error('storage picker not shown');
     await chooseStorage(mode, step.slice('wizard-connect:'.length));
+  } else if (step.startsWith('wizard-connect-named:')) {
+    if (state.status !== 'setup') throw new Error('storage picker not shown');
+    await chooseStorage(mode, step.slice('wizard-connect-named:'.length), 'search-fixture');
   } else if (step === 'add') {
     await smoke.uiSmokeAddStep(state, mode, {
       identityChecks,

@@ -297,6 +297,11 @@ desktop.search.blocked.pending,desktop,Profile page,Retry unconfirmed token revo
 desktop.search.empty,desktop,Search results,Change a filter and search again,compliant
 desktop.search.error,desktop,Search results,Run the search again,compliant
 desktop.search.failed,desktop,Search results,Run the search again,compliant
+desktop.search.failure.discovery,desktop,Search details,Check the active network and retry using the summary action,compliant
+desktop.search.failure.missingSearchRole,desktop,Search details,Check the active network for a search node and retry,compliant
+desktop.search.failure.providerConnection,desktop,Search details,Retry after a search candidate becomes reachable,compliant
+desktop.search.failure.providerInfo,desktop,Search details,Retry after the node provides service information,compliant
+desktop.search.failure.unknownProviderCause,desktop,Search details,Check the active network and retry using the summary action,compliant
 desktop.search.interestInvalid,desktop,Search filters,Enter one interest within the shown limits,compliant
 desktop.search.offline,desktop,Search results,Open Network and check the connection before searching again,compliant
 desktop.search.partial,desktop,Search results,Read the specific failure details,compliant

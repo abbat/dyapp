@@ -19,6 +19,7 @@ import sys
 import tempfile
 import time
 
+from desktop_smoke_node import search_named_provider
 from sticker_media_fixture import expire_sticker_media
 
 if TYPE_CHECKING:
@@ -873,6 +874,8 @@ class DesktopSmoke:
                 self.connect(profile, node)
             with tempfile.TemporaryDirectory(dir=self.reports) as profile:
                 native.search_without_provider(self.case, node, profile)
+            with tempfile.TemporaryDirectory(dir=self.reports) as profile:
+                search_named_provider(self.case, node, profile)
         elif flows:
             with tempfile.TemporaryDirectory(dir=self.reports) as profile:
                 peer_id = self.case(

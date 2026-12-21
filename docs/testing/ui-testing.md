@@ -2963,7 +2963,12 @@ read-only root, `cap_drop: ALL`, the host user's UID/GID (`DYAPP_UID`/`DYAPP_GID
   empty list, a refused and a malformed seed row, and that the draft survives a restart unactivated.
   The loopback cases start `build/debug/dyappd` (built by the image, or by the script when
   missing), connect the form, activate the network, publish the profile and find it as the only
-  search result. The fixture saves the same employer before the first publication attempt
+  search result. A separate named-network case opens the wizard against a search node without
+  a configured external address, publishes a profile and checks that Desktop offers filters and
+  returns the profile. The shared smoke runs this case on Linux, macOS and Windows. An answering
+  store-only node must show its missing search role in Details and Copy details. Injected discovery,
+  connection and Info failures exercise the same localized controls. The fixture for the employer
+  filter saves the same employer before the first publication attempt
   and its retry, so the local employer filter can exercise the indexed result during the
   search update window. Then the script flips the
   signature byte of that record in the node's search index: the next search shows no person

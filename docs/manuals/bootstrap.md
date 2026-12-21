@@ -1235,7 +1235,8 @@ network grows, so lower it on a small disk) and 1 GiB of memory
 | `dyappd` exits at startup about a directory | The storage directory is not writable by the node's user; fix permissions or `ReadWritePaths=` |
 | `run as the owner of ...` | Run commands as the service user: `sudo -u dyappd dyappd ...` |
 | `dyappd` exits with `storage belongs to ...` | `storage.dir` was bound to another `network.name`; restore that name or use a new directory |
-| `dyappd info` fails against a named-network node | The client speaks its config's `network.name`; run it with the node's config or add `--network.name <name>` |
+| `dyappd info` fails against a named-network node | Use the node's config or add `--network.name <name>` so the client speaks the same network |
+| Desktop reports Search unavailable | Open Details to see whether discovery, connection, Info or the search role failed. Check `dyappd info` using the active network name and confirm it advertises `ROLE_SEARCH`. A reachable entry with this role can serve search while the DHT awaits confirmation of its external address. |
 | `dyappd` exits with `has store format N, this dyappd knows up to M` | A newer `dyappd` upgraded that file; run that version or restore the backup taken before it ([Updates](#updates)) |
 | `dyappd` exits with `has search index format N, this dyappd knows up to M` | A newer `dyappd` rebuilt the search index; run that version, or delete the named `profiles-idx-vN.db`: catch-up refills it |
 | `dyappd` exits with `search.lock: ...; another dyappd uses this search index` | Two nodes share one `storage.dir`; give each its own directory |

@@ -144,7 +144,7 @@ const assertWizardNetworkStep = () => {
     throw new Error('wizard network step incomplete');
   return peerCode;
 };
-const chooseStorage = async (mode, seed) => {
+const chooseStorage = async (mode, seed, name = '') => {
   const choice = document.getElementById(`${mode}-choice`);
   if (!choice || choice.disabled || choice.hidden) throw new Error('storage choice unavailable');
   assertSetupIdentityActions();
@@ -175,8 +175,10 @@ const chooseStorage = async (mode, seed) => {
   if (rendered2.length) throw new Error(`hidden but rendered: ${rendered2}`);
   await checkCopy('copy-peer-id', peerCode.textContent);
   await smoke.shot('wizard-network');
-  if (seed) await connectNetwork(seed);
-  else document.getElementById('skip-network').click();
+  if (seed) {
+    document.getElementById('network-name').value = name;
+    await connectNetwork(seed);
+  } else document.getElementById('skip-network').click();
   await waitFor('identity');
   if (
     !document.getElementById('profile-area').contains(peerCode) ||

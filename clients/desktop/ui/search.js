@@ -7,7 +7,12 @@ import { identityState, identityCurrent } from './identity-state.js';
 import { invoke } from './ipc.js';
 import { strings } from './locale.js';
 import { excludedCompanies, resetEmployerFilter } from './search-employers.js';
-import { mergeSearchRows, searchPresentation, summaryText } from './search-result-display.js';
+import {
+  mergeSearchRows,
+  searchFailurePresentation,
+  searchPresentation,
+  summaryText,
+} from './search-result-display.js';
 import { shortPeerId } from './peer-labels.js';
 import { loadPeerNames, controller as peerNamesController } from './peer-names.js';
 import { controller as peerPhotosController } from './peer-photos.js';
@@ -888,16 +893,9 @@ const showRangeError = (field, restore) => {
 };
 /** @param {string} code */
 const showSearchFailure = (code) => {
-  if (code === 'notConnected') searchMessage('search.notConnected');
-  else searchMessage('search.failed', '');
-  showSearchError(
-    {
-      notConnected: 'search.offline',
-      mutualUnavailable: 'search.mutualUnavailable',
-      invalidInterests: 'search.interestInvalid',
-    }[code] || 'search.error',
-    code,
-  );
+  const { status, error, details } = searchFailurePresentation(code);
+  searchMessage(status, '');
+  showSearchError(error, details);
 };
 /** @param {boolean} nextPage */
 const canSearch = (nextPage) => nextPage || searchForm.reportValidity();
