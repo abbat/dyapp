@@ -1,5 +1,5 @@
+import Combine
 import Foundation
-import SwiftUI
 
 private struct ChatOutcome<T>: @unchecked Sendable {
     let result: Result<T, Error>

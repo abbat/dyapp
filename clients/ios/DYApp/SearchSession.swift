@@ -1,5 +1,5 @@
+import Combine
 import Foundation
-import SwiftUI
 
 /// One immutable sample request copied before native IO starts.
 struct SearchRequest: @unchecked Sendable {

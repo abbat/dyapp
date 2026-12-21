@@ -1,4 +1,5 @@
-import SwiftUI
+import Combine
+import Foundation
 
 func chatWritable(_ state: ChatState?) -> Bool {
     chatComposerPolicy(state: state, text: "").writable

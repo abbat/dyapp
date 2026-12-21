@@ -10,8 +10,32 @@ lint="$1"
 source="$root/clients/ios/DYApp"
 fixture="$reports/AnalyzerProbe.swift"
 config="$reports/swiftlint.yml"
-printf 'analyzer_rules:\n  - unused_declaration\n  - unused_import\n' >"$config"
-printf 'import Foundation\n\nprivate func unusedAnalyzerProbe() -> Int { 42 }\n' >"$fixture"
+cat >"$config" <<'YAML'
+analyzer_rules:
+  - unused_declaration
+  - unused_import
+unused_import:
+  allowed_transitive_imports:
+    - module: Darwin
+      allowed_transitive_imports:
+        - _DarwinFoundation1
+        - _DarwinFoundation2
+        - _DarwinFoundation3
+    - module: SwiftUI
+      allowed_transitive_imports:
+        - SwiftUICore
+YAML
+cat >"$fixture" <<'SWIFT'
+import Darwin
+import Foundation
+import SwiftUI
+
+private func unusedAnalyzerProbe() -> Int { 42 }
+
+public func analyzerClockProbe() -> UInt64 { clock_gettime_nsec_np(CLOCK_MONOTONIC) }
+
+@MainActor public func analyzerViewProbe() -> some View { Color.clear }
+SWIFT
 sdk=$(xcrun --sdk macosx --show-sdk-path)
 swiftc=$(xcrun --sdk macosx --find swiftc)
 printf '%s -sdk "%s" -module-name AnalyzerProbe -parse-as-library "%s"\n' \
@@ -24,7 +48,8 @@ probe_status=0
     --compiler-log-path "$reports/probe-compiler.log" "$fixture" \
     >"$reports/probe.json" 2>"$reports/probe.log" || probe_status=$?
 test "$probe_status" -ne 0
-jq -e '[.[].rule_id] | sort == ["unused_declaration", "unused_import"]' "$reports/probe.json"
+jq -e 'map([.rule_id, .line]) | sort == [["unused_declaration", 5], ["unused_import", 2]]' \
+    "$reports/probe.json"
 
 derived="$reports/DerivedData"
 test ! -e "$derived"
