@@ -45,6 +45,7 @@ TYPE_REFERENCES = {
 
 # These methods are called by the standard library's parser or HTTP dispatch.
 CALLBACKS = {
+    "tests/scripts/android-mail-idle.py": {("Probe", "do_GET")},
     "tests/scripts/check-repository.py": {
         ("_Visible", "handle_data"),
         ("_Visible", "handle_endtag"),
