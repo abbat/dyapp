@@ -4230,7 +4230,17 @@ python3 -B tools/scripts/compose-readme-captures.py --source "$SOURCE_SHA" \
   --android-412 "$ANDROID_412_FRAMES" --output build/readme-showcase
 ```
 
-Use a new output directory. Review each illustration before adding it to a README.
+Use a new output directory. Verify the four WebP files against their source and exact capture
+manifest before staging them as versioned GitHub Release assets.
+
+```bash
+python3 -B tools/scripts/compose-readme-captures.py --source "$SOURCE_SHA" \
+  --verify-illustrations build/readme-showcase
+```
+
+Record the versioned download URLs and the GitHub asset digests when the release is available.
+Versioned assets remain available after Actions artifacts expire. Review all four embedded
+images on GitHub before accepting them in the README.
 
 The Linux producer uses a fresh file-backed test ID per language and records the
 source SHA, executable digest and eight frame digests in `readme-shots-*/receipt.json`.

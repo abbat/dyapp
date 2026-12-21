@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Verify native screenshot receipts and compose README illustrations."""
 
+from __future__ import annotations
+
 import argparse
 import hashlib
 from io import BytesIO
@@ -8,8 +10,10 @@ from itertools import product
 import json
 from pathlib import Path
 import re
+from typing import TYPE_CHECKING
 
-from PIL import Image
+if TYPE_CHECKING:
+    from PIL import Image
 
 LANGUAGES = ("en", "ru")
 DESKTOP_SCREENS = ("search", "chat")
@@ -24,6 +28,8 @@ def digest(data: bytes) -> str:
 
 
 def png(data: bytes) -> Image.Image:
+    from PIL import Image
+
     with Image.open(BytesIO(data), formats=["PNG"]) as image:
         return image.convert("RGB")
 
@@ -99,6 +105,8 @@ def android_frames(root: Path, source: str, width: int) -> dict[str, str]:
 
 
 def resized(path: Path, width: int) -> Image.Image:
+    from PIL import Image
+
     image = png(path.read_bytes())
     return image.resize(
         (width, round(image.height * width / image.width)),
@@ -107,6 +115,8 @@ def resized(path: Path, width: int) -> Image.Image:
 
 
 def pair(desktop: Path, android: Path, output: Path) -> None:
+    from PIL import Image
+
     wide, narrow = resized(desktop, 768), resized(android, 288)
     padding = 12
     canvas = Image.new(
@@ -165,25 +175,91 @@ def compose(
     )
 
 
+def verify_illustrations(source: str, root: Path) -> None:
+    manifest = json.loads((root / "manifest.json").read_text())
+    if (
+        re.fullmatch(r"[a-f0-9]{40}", source) is None
+        or manifest.get("source_sha") != source
+    ):
+        raise ValueError("Illustrations do not match the requested source")
+    expected = {
+        f"{desktop}-{language}.webp": (
+            f"readme-{desktop}-{language}-1280.png",
+            f"{android}-{language}-412-light-100-top.png",
+        )
+        for language, (desktop, android) in product(
+            LANGUAGES, zip(DESKTOP_SCREENS, ANDROID_SCREENS, strict=True)
+        )
+    }
+    recorded = manifest.get("illustrations")
+    members = {entry.name for entry in root.iterdir()}
+    if (
+        not isinstance(recorded, dict)
+        or set(recorded) != set(expected)
+        or members != expected.keys() | {"manifest.json"}
+    ):
+        raise ValueError("Unexpected release illustration inventory")
+    for name, (desktop_frame, android_frame) in expected.items():
+        record = recorded[name]
+        data = (root / name).read_bytes()
+        if (
+            not isinstance(record, dict)
+            or record.get("desktop") != desktop_frame
+            or record.get("android") != android_frame
+            or record.get("sha256") != digest(data)
+        ):
+            raise ValueError(f"Illustration differs from its manifest: {name}")
+        if (
+            len(data) < 20
+            or data[:4] != b"RIFF"
+            or data[8:12] != b"WEBP"
+            or int.from_bytes(data[4:8], "little") + 8 != len(data)
+        ):
+            raise ValueError(f"Invalid WebP container: {name}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--source", required=True, help="exact source commit SHA"
     )
     parser.add_argument(
-        "--desktop", type=Path, required=True, help="Desktop receipt directory"
+        "--verify-illustrations", type=Path, help="existing output to verify"
+    )
+    parser.add_argument(
+        "--desktop", type=Path, help="Desktop receipt directory"
     )
     for width in ANDROID_WIDTHS:
         parser.add_argument(
             f"--android-{width}",
             type=Path,
-            required=True,
             help="validated frame directory",
         )
-    parser.add_argument(
-        "--output", type=Path, required=True, help="new output directory"
-    )
+    parser.add_argument("--output", type=Path, help="new output directory")
     args = parser.parse_args()
+    compose_inputs = (
+        args.desktop,
+        args.android_360,
+        args.android_412,
+        args.output,
+    )
+    if args.verify_illustrations is not None:
+        if any(compose_inputs):
+            parser.error(
+                "Use --verify-illustrations without compose arguments"
+            )
+        from PIL import Image
+
+        verify_illustrations(args.source, args.verify_illustrations)
+        for path in sorted(args.verify_illustrations.glob("*.webp")):
+            with Image.open(path, formats=["WEBP"]) as image:
+                image.load()
+        return
+    if not all(compose_inputs):
+        parser.error(
+            "Compose requires --desktop, --android-360, "
+            "--android-412 and --output"
+        )
     compose(
         args.source,
         args.desktop,
