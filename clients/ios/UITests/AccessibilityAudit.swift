@@ -9,12 +9,20 @@ extension XCTestCase {
             }
             let started = ProcessInfo.processInfo.systemUptime
             let before = accessibilityViewport(app)
+            var capturedUnattributedTypes: Set<UInt64> = []
             do {
                 try app.performAccessibilityAudit { issue in
                     let detail = String(issue.detailedDescription.prefix(1_024))
                     var finding = accessibilityFinding(issue) + "\n" + detail
                     if issue.element == nil {
+                        let type = issue.auditType.rawValue
                         finding += "\nbefore: \(before)\nat finding: \(accessibilityViewport(app))"
+                        if capturedUnattributedTypes.insert(type).inserted {
+                            let image = XCTAttachment(screenshot: app.screenshot())
+                            image.name = "accessibility-audit-\(state)-type-\(type)"
+                            image.lifetime = .keepAlways
+                            self.add(image)
+                        }
                     }
                     self.add(accessibilityReceipt(state, started: started, result: finding))
                     return false

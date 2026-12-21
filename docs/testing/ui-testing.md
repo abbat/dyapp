@@ -3656,7 +3656,9 @@ each completed call. The receipt includes the actual simulator OS version and el
 On an audit finding, an attachment also records the audit type, the native explanation and any
 available element identifier, type and frame. When XCTest supplies no element, the receipt compares
 the visible form geometry before the audit and at the finding using frame and count data.
-XCTest still fails the test for the finding.
+The first unattributed finding of each audit type also retains a screenshot of the current app
+viewport as `accessibility-audit-<state>-<language>-type-<raw value>`. XCTest still fails the
+test for the finding.
 The Profile and Settings CI shards set the simulator Dynamic Type to `accessibility-medium`
 before running XCTest. The audited journeys use the simulator preference and assert the
 rendered category in their screenshot geometry. Profile waits for the editable Bootstrap nodes
