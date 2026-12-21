@@ -360,10 +360,11 @@ CI uses that same digest through `tests/scripts/swift-format.sh`, without host S
 The `ios-analyze` workflow runs SwiftLint 0.65.1 analysis on GitHub macOS when handwritten
 iOS app Swift sources, the XcodeGen project, or the analyzer runner change. It first requires
 the intentionally unused Foundation import and private declaration to fail a standalone fixture.
-The fixture also exercises used clock and view APIs. The analyzer recognizes the SDK modules
-re-exported by Darwin and SwiftUI when a symbol from those modules is referenced, so required
-public imports survive analysis without exempting unused imports. The search session imports
-UIKit on iOS and AppKit on macOS for its native accessibility announcements. The fixture build
+The fixture also uses a SwiftUI view. The analyzer recognizes a symbol from the re-exported
+`SwiftUICore` module, so the required SwiftUI import survives analysis. The app-lock adapter
+uses the Swift standard library's `ContinuousClock` to measure elapsed time across system sleep.
+The search session imports UIKit on iOS and AppKit on macOS for its native accessibility
+announcements. The fixture build
 and its analyzer invocation both use the same selected macOS SDK. The workflow then builds the
 app with fresh simulator DerivedData and the native test configuration so fixture-only Swift
 files compile as well. It verifies native compiler arguments for every handwritten app Swift

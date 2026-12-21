@@ -1926,8 +1926,9 @@ The boundary is **not** secure today; see
   including while locked. Reading an enabled stored mode can create only a locked timer;
   background state is replayed when replacing a disabled handle. Only successful credential
   completion forwards `Unlocked`, which the core can refuse in the background. Swift supplies
-  monotonic time and reschedules its production wakeup from native `remainingMs`; it does not
-  reproduce grace/idle constants, add deadlines or revive the session on a late touch.
+  monotonic milliseconds from a process-local Swift `ContinuousClock`, which advances during
+  system sleep. It reschedules its production wakeup from native `remainingMs`. The core applies
+  the grace and idle deadlines before processing late touches.
 - Core app-lock storage preserves both existing layouts: Android's 51-byte PIN record and separate
   Skip/biometric markers, and iOS's 52-byte PIN or 3-byte Off/biometric record. It does not migrate
   or reset stored locks. Android PIN presence takes precedence over markers after an interrupted

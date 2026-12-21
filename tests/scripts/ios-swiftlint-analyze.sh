@@ -16,23 +16,15 @@ analyzer_rules:
   - unused_import
 unused_import:
   allowed_transitive_imports:
-    - module: Darwin
-      allowed_transitive_imports:
-        - _DarwinFoundation1
-        - _DarwinFoundation2
-        - _DarwinFoundation3
     - module: SwiftUI
       allowed_transitive_imports:
         - SwiftUICore
 YAML
 cat >"$fixture" <<'SWIFT'
-import Darwin
 import Foundation
 import SwiftUI
 
 private func unusedAnalyzerProbe() -> Int { 42 }
-
-public func analyzerClockProbe() -> UInt64 { clock_gettime_nsec_np(CLOCK_MONOTONIC) }
 
 @MainActor public func analyzerViewProbe() -> some View { Color.clear }
 SWIFT
@@ -48,7 +40,7 @@ probe_status=0
     --compiler-log-path "$reports/probe-compiler.log" "$fixture" \
     >"$reports/probe.json" 2>"$reports/probe.log" || probe_status=$?
 test "$probe_status" -ne 0
-jq -e 'map([.rule_id, .line]) | sort == [["unused_declaration", 5], ["unused_import", 2]]' \
+jq -e 'map([.rule_id, .line]) | sort == [["unused_declaration", 4], ["unused_import", 1]]' \
     "$reports/probe.json"
 
 derived="$reports/DerivedData"
