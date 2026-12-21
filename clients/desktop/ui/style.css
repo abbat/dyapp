@@ -663,7 +663,8 @@ details > summary {
   justify-content: center;
 }
 .view-actions {
-  margin-top: 0;
+  /* Leave room for the contact safety button's outline above this row. */
+  margin-top: var(--space-2);
 }
 /* Own photos in the profile editor. */
 .photo-grid {
