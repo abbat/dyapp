@@ -3751,6 +3751,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   The Photos journey scrolls to the loaded download-policy option after cache recovery and checks
   its selection and localized label before capturing evidence. It also checks the fully visible
   cache retention switch and App lock footer before running the native accessibility audit.
+  Save limit and Clear cached originals use body text that can grow vertically in their form rows.
+  The native audit checks the two labels during Dynamic Type changes in English and Russian.
   Its `ios-screen-evidence-settings` artifact requires eleven original PNG and geometry pairs per
   locale. These show the cache budget and clear confirmation, three download policies, the Privacy
   pane, both activity-audience selections, the complete activity privacy explanation, and two

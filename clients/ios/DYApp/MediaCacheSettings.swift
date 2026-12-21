@@ -201,10 +201,18 @@ struct MediaCacheSettings: View {
             .font(.caption)
             .accessibilityIdentifier("media-cache-saved-limit")
             if invalid { Text("cache.invalid").font(.caption) }
-            Button("cache.save") { change(.budget(mib: draft)) }
-                .accessibilityIdentifier("media-cache-save")
-            Button("cache.clear", role: .destructive) { change(.clear) }
-                .accessibilityIdentifier("media-cache-clear")
+            Button {
+                change(.budget(mib: draft))
+            } label: {
+                Text("cache.save").font(.body).fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityIdentifier("media-cache-save")
+            Button(role: .destructive) {
+                change(.clear)
+            } label: {
+                Text("cache.clear").font(.body).fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityIdentifier("media-cache-clear")
             Text(verbatim: formatted("cache.usage", String(settings.state.usedBytes)))
                 .accessibilityIdentifier("media-cache-usage")
             Text("cache.hint").font(.caption)
