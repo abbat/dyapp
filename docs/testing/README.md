@@ -434,6 +434,8 @@ a controlled received-record handoff and check success, failure and interrupted 
 Mailbox integration in `dyapp-bootstrap` supplements those tests but does not replace them in
 the mutation command's package scope. The search provider tests in `dyapp-client` also exercise
 lookup and dial diagnostics, the bounded entry fallback, and peer and Info role admission.
+A local Kademlia test delivers the previous lookup's completion while a new query is pending
+and verifies that only the matching completion can finish it.
 The named-network end-to-end search remains in `dyapp-bootstrap`.
 
 **Exceptions.** Fix a missed mutant with a test. When a mutant cannot be caught, for example

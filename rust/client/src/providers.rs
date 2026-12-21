@@ -62,7 +62,10 @@ impl Providers {
                 result: kad::QueryResult::GetProviders(result),
                 step,
                 ..
-            })) if id == query => {
+            })) => {
+                if id != query {
+                    return;
+                }
                 self.note_lookup_progress(result.is_err(), step.last);
                 self.dial(swarm, result);
             }
@@ -114,6 +117,58 @@ impl Providers {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use dyapp_p2p_net::{build_configured_swarm, SwarmOptions};
+    use libp2p::identity::Keypair;
+    use std::time::Duration;
+
+    #[tokio::test]
+    async fn stale_provider_completion_does_not_finish_the_current_lookup() {
+        let mut swarm = Box::new(
+            build_configured_swarm(Keypair::generate_ed25519(), SwarmOptions::default())
+                .expect("local Kademlia swarm"),
+        );
+        let previous = swarm
+            .behaviour_mut()
+            .kad
+            .get_providers(kad::RecordKey::new(b"previous"));
+        let previous_completion = query_completion(&mut swarm, previous).await;
+        let current = swarm
+            .behaviour_mut()
+            .kad
+            .get_providers(kad::RecordKey::new(b"current"));
+
+        let mut providers = Providers::default();
+        providers.event(&mut swarm, current, previous_completion);
+        assert!(!providers.done, "the current query has not completed");
+
+        let current_completion = query_completion(&mut swarm, current).await;
+        providers.event(&mut swarm, current, current_completion);
+        assert!(providers.done, "the current query completed");
+    }
+
+    async fn query_completion(
+        swarm: &mut Swarm<Behaviour>,
+        query: kad::QueryId,
+    ) -> SwarmEvent<BehaviourEvent> {
+        tokio::time::timeout(Duration::from_secs(5), async {
+            loop {
+                let event = swarm.select_next_some().await;
+                if matches!(
+                    &event,
+                    SwarmEvent::Behaviour(BehaviourEvent::Kad(kad::Event::OutboundQueryProgressed {
+                        id,
+                        result: kad::QueryResult::GetProviders(_),
+                        step,
+                        ..
+                    })) if *id == query && step.last
+                ) {
+                    return event;
+                }
+            }
+        })
+        .await
+        .expect("local provider query completion")
+    }
 
     #[test]
     fn deadline_distinguishes_unfinished_lookup_and_dials() {

@@ -20,10 +20,6 @@ exclude_re = [
     "(in|replace) (own_profile|apply_mailbox)\\b",
     # Any other error needs a client.db the owner cannot stat, which root in CI always can.
     "replace match guard .* with true in profile_visibility",
-    # `<=` only waits longer: the result is truncated to `max`. The guard matters only for a late
-    # event of an earlier lookup, which a unit test cannot time.
-    "replace < with <= in Node::providers",
-    "replace match guard id == query with true in Node::providers",
     # Equal versions: the fetched record and the cached one are equally valid answers.
     "replace > with >= in search\\b",
     # These OpenFlags occupy disjoint bits, so bitwise OR and XOR produce the same flag set.
