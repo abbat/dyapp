@@ -44,7 +44,7 @@ fn relabel_popup(view: &webkit2gtk::WebView, russian: bool) {
     let labels = [
         ("_Copy", "_Копировать"),
         ("Copy", "Копировать"),
-        ("Copy Link with Highlight", "Копировать ссылку с выделением"),
+        ("Copy Link with Highlight", "Копировать как ссылку"),
     ];
     // The host may already have translated WebKit's labels using its own locale.
     let translations = labels.map(|(english, translated)| {
@@ -55,7 +55,6 @@ fn relabel_popup(view: &webkit2gtk::WebView, russian: bool) {
         )
     });
     for menu in popup_menus(view) {
-        let mut changed = false;
         for item in menu_items(&menu) {
             let Some(label) = item.label() else { continue };
             let Some((english, translated, _)) =
@@ -68,13 +67,7 @@ fn relabel_popup(view: &webkit2gtk::WebView, russian: bool) {
             let replacement = if russian { translated } else { english };
             if label.as_str() != *replacement {
                 item.set_label(replacement);
-                changed = true;
             }
-        }
-        if changed {
-            // GTK positioned the popup using the old label widths. Recompute its size
-            // and placement at the original anchor after updating all of its items.
-            menu.reposition();
         }
     }
 }

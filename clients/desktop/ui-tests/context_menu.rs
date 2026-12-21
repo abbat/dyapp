@@ -117,7 +117,7 @@ fn activate_copy(copy: &gtk::MenuItem, complete: oneshot::Sender<Result<String, 
 fn selection_items(view: &webkit2gtk::WebView) -> Option<(gtk::MenuItem, gtk::MenuItem)> {
     let russian = crate::ui_test_russian();
     let (copy, highlight) = if russian {
-        ("Копировать", "Копировать ссылку с выделением")
+        ("Копировать", "Копировать как ссылку")
     } else {
         ("Copy", "Copy Link with Highlight")
     };
