@@ -122,7 +122,8 @@ final class PlatformKeyStore: KeyStore {
         } catch let error as WrapError {
             throw error
         } catch {
-            throw WrapError.Failed(reason: "\(type(of: error)): \(error)")
+            let native = error as NSError
+            throw WrapError.Failed(reason: "\(native.domain): \(native.code)")
         }
     }
 }

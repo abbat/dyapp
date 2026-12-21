@@ -471,6 +471,9 @@ still require IO dispatch with cancellation-safe resource ownership.
 | `clients/ios/DYApp/RustBridge.swift` | Swift bridge for stored opaque keys and the iOS profile/network flows. |
 | `clients/ios/DYApp/PlatformKeyStore.swift` | The Swift `KeyStore` adapter: CryptoKit AES-256-GCM with a random key in the Keychain, this device only. |
 
+The Apple `PlatformKeyStore` passes typed `WrapError` values through and reports unexpected
+native errors by their system domain and numeric code. These reasons are for diagnostics.
+
 The Android, iOS and macOS apps link the library. Linux and Windows call
 `dyapp-identity` directly; their [storage choice and capability checks](../development/desktop-identity-storage.md)
 are implemented in the Tauri shell, outside this UniFFI contract.
