@@ -109,7 +109,7 @@ final class ChatFeed: ObservableObject {
         #if DEBUG
             if ChatTestPeer.enabled, !testPeerStarted {
                 testPeerStarted = true
-                ChatTestPeer.start(me: identity.peerId)
+                ChatTestPeer.start(identity: identity)
             }
         #endif
         await read()

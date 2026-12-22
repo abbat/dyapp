@@ -38,6 +38,7 @@ enum RustBridge {
     }
 
     #if DEBUG && IOS_UI_FIXTURES
+        static var usesUITestSlot: Bool { uiTestSlotID != nil }
         private static let placeFixture = Result { try seedIosPlaceProfiles() }
     #endif
 

@@ -998,7 +998,9 @@ received pack ID and frame digest on the other peer. `NativeStickerPermissionTes
 from the real app owner to two contacts, cancels in one native chat and confirms in the other.
 Read-only queries on the isolated client databases identify each request by its exact outbox and
 inbox keys and check the matching permission and response. The contact whose permission remains
-also saves the requested pack.
+also saves the requested pack. iOS drives the same native confirmation in the conversations shard.
+Its simulator-only fixture signals completion after matching the test slot’s inbox entry and
+permission, checks the other contact’s permission, and completes a real late save after Cancel.
 `NativeStickerExchangeTests` reuses its real peer pair for own deletion, foreign and
 duplicate refusal, remote removal after native receive completion, and retained original sticker/packs.
 `StickerDeletePresentationTests` controls Cancel/reopen tokens, duplicate admission, precommit refusal

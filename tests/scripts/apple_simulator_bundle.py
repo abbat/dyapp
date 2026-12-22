@@ -57,6 +57,7 @@ IOS_CONVERSATION_TESTS = (
     "testPrivateProfileEvidenceInRussian",
     STICKER_IMPORT_TEST,
     f"{STICKER_IMPORT_TEST}InRussian",
+    "testForgettingSharedPacksRefusesOnlyTheSelectedContactsLateRequest",
 )
 IOS_ALTERED_LINK_TEST = (
     "DYAppUITests/LaunchTests/"

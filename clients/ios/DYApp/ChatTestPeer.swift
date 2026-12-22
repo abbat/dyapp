@@ -25,7 +25,10 @@
         static let sharedProfileReceived = "Shared profile received"
 
         static var enabled: Bool {
-            ProcessInfo.processInfo.arguments.contains("--ui-test-chat-peer") || likesFirst
+            #if IOS_UI_FIXTURES && os(iOS)
+                if StickerPermissionTestPeer.enabled { return true }
+            #endif
+            return ProcessInfo.processInfo.arguments.contains("--ui-test-chat-peer") || likesFirst
                 || viewsFirst
                 || sharesProfile || forwardsToPeer
         }
@@ -76,7 +79,14 @@
         /// Sends the first message once `me` has published, waits for the reply and confirms it. With
         /// the likes argument it likes `me` and stops instead; with the shares argument its confirmation
         /// is an ordinary link naming the app owner, followed by an acknowledgement after receipt.
-        static func start(me: String) {
+        static func start(identity: ChatIdentity) {
+            #if IOS_UI_FIXTURES && os(iOS)
+                if StickerPermissionTestPeer.enabled {
+                    StickerPermissionTestPeer.start(owner: identity)
+                    return
+                }
+            #endif
+            let me = identity.peerId
             #if IOS_UI_FIXTURES
                 enableMailDiagnostics(sink: MailStageLog())
             #endif
@@ -342,9 +352,11 @@
             }
         }
 
-        static func published() throws -> Published {
-            let dir = FileManager.default.temporaryDirectory.appendingPathComponent(
-                "peer-\(UUID().uuidString)")
+        static func published(directory: URL? = nil) throws -> Published {
+            let dir =
+                directory
+                ?? FileManager.default.temporaryDirectory.appendingPathComponent(
+                    "peer-\(UUID().uuidString)")
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             let key = try IdentityKey.generate()
             var draft = ProfileDraft(values: [
