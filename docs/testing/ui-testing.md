@@ -3487,14 +3487,18 @@ when ownership changes.
 
 ## Advisory native parity inventory
 
-This broader inventory maps user-facing scenarios to representative mobile native tests and desktop
-smoke steps. Unlike the required release journey map above, `Missing` is an accepted advisory state
-and does not fail `make quality`; `Excluded. <reason>` records an intentional platform difference.
-A reference in backticks claims that the test or step exists and is checked by
-`tests/test_release_journeys.py`. The table is an inventory, not a claim that referenced tests have
-identical assertion depth or that native CI has passed. Add newly discovered scenarios here without
-making their absence a release gate. Mobile user scenarios need desktop evidence or an explicit
-exclusion; desktop-only scenarios do not require reciprocal mobile rows.
+This inventory maps user-facing scenarios to mobile native tests and Desktop smoke steps.
+`tests/test_release_journeys.py` checks that each backtick reference exists. It requires the
+promoted Desktop mappings for profile interests and photos, the identity persistence notice,
+search cancellation, saved-profile collection search, private favorites and notes, device notices,
+and the media cache. It also requires the promoted iOS mappings for blocked contacts, passed
+contacts and saved sticker management. Missing rows, exclusions and removed required references
+fail the gate for those platform cells.
+
+For unpromoted cells, `Missing` records work outstanding and `Excluded. <reason>` records an
+intentional platform difference. Promote a cell in the same change that records accepted native
+evidence and adds its exact test or smoke steps to the required set. Local inventory validation
+checks references. The native jobs execute the scenarios and record their own results.
 The Android identity removal test scrolls the local chat-data warning into view before confirmation.
 The iOS identity removal tests check the local chat-data and backup warnings in English
 (`LaunchTests.testSettingsRemoveCancelThenSelectSurvivorAfterConfirm`) and Russian
