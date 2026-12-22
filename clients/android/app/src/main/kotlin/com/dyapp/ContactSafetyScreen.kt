@@ -5,7 +5,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -13,54 +12,26 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import uniffi.dyapp.ContactVerificationState
-
-@Composable
-internal fun ContactSafetyEntry(feed: ChatFeed, peer: String, onOpen: () -> Unit) {
-    ContactSafetyMarks(feed, listOf(peer)) { ContactSafetyMark(peer) }
-    TextButton(onOpen, Modifier.testTag("view-safety")) { Text(stringResource(R.string.safety_title)) }
-}
-
-private val LocalSafetyMarks = staticCompositionLocalOf<Map<String, ContactVerificationState>> { emptyMap() }
-
-@Composable
-internal fun ContactSafetyMarks(feed: ChatFeed, peers: List<String>, content: @Composable () -> Unit) {
-    val version = feed.version to LocalPeerPhotos.current?.fetched
-    var marks by remember(feed, peers, version) { mutableStateOf(emptyMap<String, ContactVerificationState>()) }
-    LaunchedEffect(feed, peers, version) {
-        if (peers.isEmpty()) return@LaunchedEffect
-        marks = withContext(Dispatchers.IO) { feed.contactSafetyMarks(peers) }
-    }
-    CompositionLocalProvider(LocalSafetyMarks provides marks, content = content)
-}
-
-@Composable
-internal fun ContactSafetyMark(peer: String) {
-    val status = LocalSafetyMarks.current[peer] ?: return
-    val label = when {
-        status.newDevice -> R.string.safety_new_device
-        status.verified -> R.string.safety_verified
-        else -> return
-    }
-    Caption(stringResource(label), Modifier.testTag("contact-safety-mark"))
-}
 
 @Composable
 @PrototypeKey("profile-safety")
 internal fun ContactSafetyScreen(feed: ChatFeed, peer: String, onBack: () -> Unit) {
     val state = remember(feed, peer) { ContactSafetyState(contactSafetyCalls(feed, peer)) }
+    LaunchedEffect(state, feed.version, LocalPeerPhotos.current?.fetched) { state.refresh() }
+    ContactSafetyPage(state, feed.opened.peerId, peer, onBack)
+}
+
+@Composable
+internal fun ContactSafetyPage(state: ContactSafetyState, owner: String, peer: String, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     var confirming by remember(state) { mutableStateOf(false) }
     val apply: (ContactSafetyAction) -> Unit = { scope.launch { state.perform(it) } }
-    LaunchedEffect(state, feed.version, LocalPeerPhotos.current?.fetched) { state.refresh() }
     BackHandler(onBack = onBack)
 
     Page(
@@ -70,7 +41,7 @@ internal fun ContactSafetyScreen(feed: ChatFeed, peer: String, onBack: () -> Uni
     ) {
         PageTitle(R.string.safety_title, Modifier.testTag("contact-safety"))
         ContactSafetyContent(state, { scope.launch { state.refresh() } }) { code ->
-            key(state) { ContactSafetyTools(feed.opened.peerId, peer, code) }
+            key(state) { ContactSafetyTools(owner, peer, code) }
         }
     }
     if (confirming) {

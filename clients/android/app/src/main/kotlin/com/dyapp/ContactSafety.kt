@@ -26,12 +26,7 @@ internal class ContactSafetyCalls(
 
 internal fun contactSafetyCalls(feed: ChatFeed, peer: String) = ContactSafetyCalls(
     read = { RustBridge.withChats(feed.opened) { it.contactVerification(peer) } },
-    display = {
-        val mine = feed.opened.peerId
-        val number = checkNotNull(safetyNumberText(mine, peer))
-        val payload = checkNotNull(safetyQrPayload(mine, peer))
-        ContactSafetyCode(number, checkNotNull(safetyQrMatrix(payload)))
-    },
+    display = { contactSafetyCode(feed.opened.peerId, peer) },
     apply = { action ->
         RustBridge.withChats(feed.opened) { session ->
             when (action) {
@@ -43,6 +38,12 @@ internal fun contactSafetyCalls(feed: ChatFeed, peer: String) = ContactSafetyCal
         }.also { runCatching { feed.read() } }
     },
 )
+
+internal fun contactSafetyCode(owner: String, peer: String): ContactSafetyCode {
+    val number = checkNotNull(safetyNumberText(owner, peer))
+    val payload = checkNotNull(safetyQrPayload(owner, peer))
+    return ContactSafetyCode(number, checkNotNull(safetyQrMatrix(payload)))
+}
 
 internal fun ChatFeed.contactSafetyMarks(peers: List<String>): Map<String, ContactVerificationState> = runCatching {
     RustBridge.withChats(opened) { session ->
