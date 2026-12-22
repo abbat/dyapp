@@ -253,7 +253,7 @@
   "android.profile.views.title": "Просмотры вашего профиля",
   "android.recovery.deleting": "Удаление этого ID было прервано.",
   "android.recovery.incomplete": "Создание этого ID было прервано.",
-  "android.recovery.missing": "Её локальный ключ отсутствует. Новый ключ не создан.",
+  "android.recovery.missing": "Локальный ключ этого ID отсутствует. Новый ключ не создан.",
   "android.recovery.remove": "Удалить этот ID…",
   "android.recovery.selection": "Не удалось определить выбранный ID. Выберите его заново.",
   "android.recovery.unavailable": "Не удаётся открыть ключ этого ID. Проверьте, разблокировано ли хранилище, и попробуйте ещё раз.",

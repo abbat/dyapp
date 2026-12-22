@@ -615,7 +615,7 @@
     <string name="recovery_damaged">"Локальные файлы этого ID не читаются или были изменены."</string>
     <string name="recovery_deleting">"Удаление этого ID было прервано."</string>
     <string name="recovery_incomplete">"Создание этого ID было прервано."</string>
-    <string name="recovery_missing">"Её локальный ключ отсутствует. Новый ключ не создан."</string>
+    <string name="recovery_missing">"Локальный ключ этого ID отсутствует. Новый ключ не создан."</string>
     <string name="recovery_remove">"Удалить этот ID…"</string>
     <string name="recovery_retry">"Повторить"</string>
     <string name="recovery_selection">"Не удалось определить выбранный ID. Выберите его заново."</string>

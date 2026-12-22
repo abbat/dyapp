@@ -81,6 +81,8 @@ marked in `context` and scoped keys. Preserve native resource names and argument
 Desktop collection pagination uses a count label in English and Russian to keep the wording
 valid for any number of entries.
 Use the [client glossary](client-glossary.md) for user-facing terminology in both languages.
+Android missing-key recovery names the selected ID explicitly in Russian and tells the user that
+the app did not create a replacement key.
 Use «Неважно» for the unset search choice shared by country and scale filters, whose
 labels have different grammatical genders. The profile's seeking editor and its summary use
 contextual direct-object choices. Standalone gender fields use their own labels.
