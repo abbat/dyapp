@@ -4237,6 +4237,9 @@ contains those reports and `build/platform-check-output` raw logs.
 Dispatch `android-mail-idle.yml` on main with the completed `ci.yml` Android package producer
 for the same commit. Both jobs use those exact APKs, daemon and external synthetic peer binary.
 Each job creates its own API 31 emulator and restores its network, battery and idle controls.
+Android NetworkMonitor validates the emulator using a local HTTP 204 probe over ADB reverse.
+The runner renews the probe URL's guest-clock expiry within Android's ten-minute limit while
+waiting for the scheduler and removes the reverse mapping on exit.
 Preparation uses the real host peer to submit one message, records its ID and checks it is absent
 from the Android store. The runner then observes the production persisted 15-minute mail job
 through its scheduled window with Doze or App Standby active. After releasing the OS policy it

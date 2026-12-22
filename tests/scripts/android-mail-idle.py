@@ -14,7 +14,14 @@ import time
 ADB = ("adb", "-s", "emulator-5554")
 APP = "com.dyapp"
 SERVICE = f"{APP}/.MailJob"
-PROBE_URL = "http://10.0.2.2:33449/dyapp-validated"
+PROBE_PORT = 33449
+PROBE_SOCKET = f"tcp:{PROBE_PORT}"
+PROBE_PATH = "/dyapp-validated"
+PROBE_URL = f"http://localhost:{PROBE_PORT}{PROBE_PATH}"
+PROBE_RECEIPT = re.compile(rf'"GET {re.escape(PROBE_PATH)} HTTP/\d\.\d" 204 ')
+PROBE_EXPIRATION = "test_url_expiration_time"
+PROBE_LIFETIME = 9 * 60
+PROBE_RENEW_AFTER = 8 * 60
 JOB_HEADER = re.compile(rf"^JOB #\S+/1:.* {re.escape(SERVICE)}\s*$")
 OTHER_JOB = re.compile(r"^JOB #\S+:")
 JOB_EVENT = re.compile(
@@ -25,7 +32,7 @@ DURATION = re.compile(
     r"([+-])(?:(\d+)d)?(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?(?:(\d+)ms)?$"
 )
 PROBE_KEYS = (
-    "test_url_expiration_time",
+    PROBE_EXPIRATION,
     "test_captive_portal_http_url",
     "captive_portal_use_https",
 )
@@ -84,18 +91,22 @@ def read_job(dump: str) -> Job:
 
 class Probe(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
-        self.send_response(204 if self.path == "/dyapp-validated" else 404)
+        self.send_response(204 if self.path == PROBE_PATH else 404)
         self.end_headers()
 
 
-def shell(*args: str) -> str:
+def adb_command(*args: str) -> str:
     return subprocess.run(
-        (*ADB, "shell", *args),
+        (*ADB, *args),
         check=True,
         capture_output=True,
         text=True,
         timeout=15,
     ).stdout.strip()
+
+
+def shell(*args: str) -> str:
+    return adb_command("shell", *args)
 
 
 def snapshot(report: Path, label: str) -> Job:
@@ -104,30 +115,52 @@ def snapshot(report: Path, label: str) -> Job:
     return read_job(dump)
 
 
+def write_probe_setting(key: str, value: str) -> None:
+    verb = "delete" if value == "null" else "put"
+    args = () if value == "null" else (value,)
+    shell("device_config", verb, "connectivity", key, *args)
+    if shell("device_config", "get", "connectivity", key) != value:
+        raise RuntimeError(f"NetworkMonitor did not apply {key}")
+
+
+def renew_probe_url() -> float:
+    renew_at = time.monotonic() + PROBE_RENEW_AFTER
+    # Android caps test URL expiry at ten minutes on the guest clock.
+    guest_now = int(shell("date", "+%s"))
+    expiration = (guest_now + PROBE_LIFETIME) * 1000
+    write_probe_setting(PROBE_EXPIRATION, str(expiration))
+    return renew_at
+
+
+def reconnect_wifi() -> None:
+    shell("svc", "wifi", "disable")
+    shell("svc", "wifi", "enable")
+
+
 @contextmanager
-def validated_network() -> Iterator[None]:
-    originals = {
-        key: shell("device_config", "get", "connectivity", key)
-        for key in PROBE_KEYS
-    }
-    values = (str(int(time.time() * 1000) + 35 * 60_000), PROBE_URL, "0")
-    try:
-        for key, value in zip(PROBE_KEYS, values, strict=True):
-            shell("device_config", "put", "connectivity", key, value)
-            if shell("device_config", "get", "connectivity", key) != value:
-                raise RuntimeError(f"NetworkMonitor did not accept {key}")
-        shell("svc", "wifi", "disable")
-        shell("svc", "wifi", "enable")
-        yield
-    finally:
-        for key, value in originals.items():
-            verb = "delete" if value == "null" else "put"
-            args = () if value == "null" else (value,)
-            shell("device_config", verb, "connectivity", key, *args)
-            if shell("device_config", "get", "connectivity", key) != value:
-                raise RuntimeError(f"NetworkMonitor did not restore {key}")
-        shell("svc", "wifi", "disable")
-        shell("svc", "wifi", "enable")
+def validated_network() -> Iterator[float]:
+    with ExitStack() as stack:
+        # NetworkMonitor requires a literal localhost test URL.
+        adb_command("reverse", "--no-rebind", PROBE_SOCKET, PROBE_SOCKET)
+        stack.callback(adb_command, "reverse", "--remove", PROBE_SOCKET)
+        stack.callback(reconnect_wifi)
+        for key in PROBE_KEYS:
+            original = shell("device_config", "get", "connectivity", key)
+            stack.callback(write_probe_setting, key, original)
+        write_probe_setting("test_captive_portal_http_url", PROBE_URL)
+        write_probe_setting("captive_portal_use_https", "0")
+        renew_at = renew_probe_url()
+        reconnect_wifi()
+        yield renew_at
+
+
+def wait_for_job_window(latest: float, renew_at: float) -> None:
+    deadline = time.monotonic() + latest
+    waiting = threading.Event()
+    while renew_at < deadline:
+        waiting.wait(max(0, renew_at - time.monotonic()))
+        renew_at = renew_probe_url()
+    waiting.wait(max(0, deadline - time.monotonic()))
 
 
 def await_job(
@@ -188,13 +221,16 @@ def await_policy(policy: str, *, held: bool) -> None:
 
 
 def verify_policy(policy: str, report: Path) -> None:
-    with validated_network():
+    with validated_network() as renew_at:
         baseline = await_job(
             report,
             "before-idle",
             lambda job: "CONNECTIVITY" in job.constraints,
             120,
         )
+        probe_log = report.parent / "idle-network-probe.txt"
+        if not PROBE_RECEIPT.search(probe_log.read_text()):
+            raise RuntimeError("Missing local NetworkMonitor HTTP 204 receipt")
         if baseline.events or not 0 < baseline.latest <= 900:
             raise RuntimeError("Expected the first periodic run to be pending")
         enforce_background(report, "before-idle")
@@ -204,7 +240,7 @@ def verify_policy(policy: str, report: Path) -> None:
             if pending.events or pending.latest < 0 or not is_held(policy):
                 raise RuntimeError("Idle policy was inactive at entry")
             # The scheduler reports how long its current window remains open.
-            threading.Event().wait(pending.latest)
+            wait_for_job_window(pending.latest, renew_at)
             later = await_job(
                 report,
                 "idle-due",
@@ -214,6 +250,7 @@ def verify_policy(policy: str, report: Path) -> None:
             if later.events or not is_held(policy):
                 raise RuntimeError("Periodic job ran while idle")
             enforce_background(report, "idle-due")
+            renew_probe_url()
         await_policy(policy, held=False)
         stop_events = {"STOP", "STOP-P"}
         delivered = await_job(
@@ -234,7 +271,7 @@ def main() -> None:
     parser.add_argument("report", type=Path, nargs="?")
     args = parser.parse_args()
     if args.policy == "probe":
-        with HTTPServer(("127.0.0.1", 33449), Probe) as server:
+        with HTTPServer(("127.0.0.1", PROBE_PORT), Probe) as server:
             server.serve_forever()
     elif args.report is not None:
         verify_policy(args.policy, args.report)
