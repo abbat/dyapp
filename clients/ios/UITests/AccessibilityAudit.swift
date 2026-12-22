@@ -1,5 +1,39 @@
 import XCTest
 
+extension ChatsUITests {
+    func auditPhotos(
+        _ app: XCUIApplication, budget: XCUIElement, language: String
+    ) -> Bool {
+        #if IOS_UI_FIXTURES
+            if #available(iOS 17.0, *) {
+                if language == "en" {
+                    let always = app.buttons["photo-policy-always"]
+                    guard revealAuditControl(always, in: app, above: true) else { return false }
+                    captureAccessibilityProbe(
+                        app, type: .contrast, state: "settings-photos-visible-policy-en")
+                    guard revealAuditControl(budget, in: app) else { return false }
+                }
+                captureAccessibilityProbe(
+                    app, type: language == "ru" ? .dynamicType : .contrast,
+                    state: "settings-photos-isolated-\(language)")
+                guard revealAuditControl(budget, in: app) else { return false }
+            }
+        #endif
+        auditAccessibility(app, state: "settings-photos-\(language)")
+        return true
+    }
+
+    private func revealAuditControl(
+        _ control: XCUIElement, in app: XCUIApplication, above: Bool = false
+    ) -> Bool {
+        var visible = false
+        reveal(control, in: app, above: above, fullyVisible: true, readOnly: true) { _ in
+            visible = true
+        }
+        return visible
+    }
+}
+
 extension XCTestCase {
     @MainActor
     func auditAccessibility(_ app: XCUIApplication, state: String) {

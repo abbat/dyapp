@@ -3778,9 +3778,10 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   cache retention switch and App lock footer before running the native accessibility audit.
   Save limit and Clear cached originals use body text that can grow vertically in their form rows.
   The native audit checks the two labels during Dynamic Type changes in English and Russian.
-  Before the full audit, an isolated contrast probe in English and Dynamic Type probe in Russian
-  retain the first callback frame and viewport. The test restores the visible budget control and
-  runs the full native audit with its original failure handling.
+  Before the full audit, the English contrast probe compares the fully visible Always button
+  with the budget viewport. The isolated Russian Dynamic Type probe records its callback frames
+  and viewport. Moving between audit viewpoints uses visible geometry. The test restores the budget
+  viewport and applies the full native audit with its original failure handling.
   Its `ios-screen-evidence-settings` artifact requires eleven original PNG and geometry pairs per
   locale. These show the cache budget and clear confirmation, three download policies, the Privacy
   pane, both activity-audience selections, the complete activity privacy explanation, and two

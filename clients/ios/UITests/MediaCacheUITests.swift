@@ -250,22 +250,6 @@ extension ChatsUITests {
         return result == .completed
     }
 
-    private func auditPhotos(
-        _ app: XCUIApplication, budget: XCUIElement, language: String
-    ) -> Bool {
-        #if IOS_UI_FIXTURES
-            if #available(iOS 17.0, *) {
-                captureAccessibilityProbe(
-                    app, type: language == "ru" ? .dynamicType : .contrast,
-                    state: "settings-photos-isolated-\(language)")
-                reveal(budget, in: app, fullyVisible: true)
-                guard ready(budget, stableFrame: true) else { return false }
-            }
-        #endif
-        auditAccessibility(app, state: "settings-photos-\(language)")
-        return true
-    }
-
     private func captureConnectedSettings(
         _ app: XCUIApplication, language: String, locale: String
     ) {
