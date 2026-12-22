@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import uniffi.dyapp.ChatState
 import uniffi.dyapp.ChatSubmission
+import uniffi.dyapp.CoreException
 import java.util.concurrent.ConcurrentLinkedQueue
 
 /** Drives a committed outbox write through the real UniFFI client and loopback daemon. */
@@ -37,7 +38,7 @@ class NativeOutboxRetryTests {
                 records.clear()
                 PeerTransition("the sender to reschedule its refused write").await(
                     ready = { records.containsStage("outbox_retry", "completed") },
-                    advance = { sender.session.receive() }
+                    advance = { advanceSender(sender) }
                 )
                 assertEquals(0, recipient.session.chatHistory(sender.peerId).messages.count { it.text == PAYLOAD })
                 write
@@ -54,7 +55,7 @@ class NativeOutboxRetryTests {
                 }
             },
             advance = {
-                sender.session.receive()
+                advanceSender(sender)
                 recipient.session.receive()
             }
         )
@@ -62,6 +63,15 @@ class NativeOutboxRetryTests {
         val copies = recipient.session.chatHistory(sender.peerId).messages.filter { it.text == PAYLOAD }
         assertEquals(1, copies.size)
         check(copies.single().id.contentEquals(id))
+    }
+
+    private fun advanceSender(sender: TestPeer) {
+        try {
+            sender.session.receive()
+        } catch (failure: CoreException.Failed) {
+            // Retry runs before mailbox receive. The two deliberate refusals can open the sole node's circuit.
+            if (failure.message != "node replied NotFound") throw failure
+        }
     }
 
     private fun Iterable<String>.containsStage(stage: String, result: String): Boolean =

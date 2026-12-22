@@ -85,7 +85,7 @@
                 XCTAssertTrue(receipt.contains(stage: "node_acceptance", result: "refused"))
                 receipt.clear()
                 try ChatTestPeer.retrying("the sender to reschedule its refused write") {
-                    _ = try sender.session.receive()
+                    try advanceSender(sender)
                     try require(receipt.contains(stage: "outbox_retry", result: "completed"))
                 }
                 let messages = try recipient.session.chatHistory(peerId: sender.peer).messages
@@ -108,11 +108,20 @@
             return id
         }
 
+        private func advanceSender(_ sender: ChatTestPeer.Published) throws {
+            do {
+                _ = try sender.session.receive()
+            } catch CoreError.Failed(let detail) where detail == "node replied NotFound" {
+                // Retry runs before mailbox receive. Two refusals can open the only node's circuit.
+                return
+            }
+        }
+
         private func verifyDelivered(
             _ sender: ChatTestPeer.Published, _ recipient: ChatTestPeer.Published, id: Data
         ) throws {
             try ChatTestPeer.retrying("the original outbox ID") {
-                _ = try sender.session.receive()
+                try advanceSender(sender)
                 _ = try recipient.session.receive()
                 try require(
                     recipient.session.chatHistory(peerId: sender.peer).messages.contains {

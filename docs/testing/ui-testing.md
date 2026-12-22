@@ -1919,8 +1919,10 @@ Android's lifecycle lane runs the native `outbox_retry` test against a loopback 
 fixture adds and removes one synthetic recipient mailbox from the daemon's deny list. It observes
 the daemon applying each change and answering Info. Instrumentation requires the FFI write to be
 queued with a logical ID after refusal, observes the sender reschedule it, then receives the same
-ID exactly once after the fixture removes the entry. The test records the fixed mail stage codes
-in logcat. The fixture records only Info and deny reload outcomes.
+ID exactly once after the fixture removes the entry. Two refused writes can open the only node's
+circuit before the sender's mailbox read. Only the sender's exact NotFound outcome can continue
+while the test waits for the retry receipt or observes delivery after circuit recovery. The test
+records the fixed mail stage codes in logcat. The fixture records only Info and deny reload outcomes.
 
 The API 31 lifecycle lane also runs a guest-local NetworkMonitor
 probe after its delivery and publication phases. It waits for the platform to retry
