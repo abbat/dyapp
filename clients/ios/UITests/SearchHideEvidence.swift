@@ -40,6 +40,9 @@ import XCTest
             let editorTextSize = save.value as? String ?? "unknown"
             attachProfileState(
                 app, name: "profile-editor-\(language)", control: save, sizeSource: save)
+            if #available(iOS 17.0, *) {
+                guard compareEditorDynamicType(app, save: save, language: language) else { return }
+            }
             auditAccessibility(app, state: "profile-editor-\(language)")
 
             guard capturePreview(app, language: language) else { return }
@@ -47,6 +50,22 @@ import XCTest
             captureSignedReadback(app, language: language, textSize: editorTextSize)
             captureProfilePhotos(app, language: language)
             captureWithdrawalRefusal(app, language: language)
+        }
+
+        @available(iOS 17.0, *)
+        private func compareEditorDynamicType(
+            _ app: XCUIApplication, save: XCUIElement, language: String
+        ) -> Bool {
+            captureAccessibilityProbe(
+                app, type: .dynamicType, state: "profile-editor-save-\(language)")
+            let photo = reveal(
+                app.buttons["profile-photo-add"], in: app, above: true, fullyVisible: true,
+                readOnly: true)
+            guard ready(photo, stableFrame: true) else { return false }
+            captureAccessibilityProbe(
+                app, type: .dynamicType, state: "profile-editor-photo-\(language)")
+            let restored = reveal(save, in: app, fullyVisible: true, readOnly: true)
+            return ready(restored, stableFrame: true)
         }
 
         private func capturePreview(_ app: XCUIApplication, language: String) -> Bool {

@@ -3788,6 +3788,9 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   The iOS Profile refusal check reads the localized label from the same accessibility snapshot
   that verifies the entire row is visible. The test reports the actual label and then checks that
   consent was cleared and the signed profile remains readable.
+  The EN/RU publication journeys probe Dynamic Type at the editor's visible Save and Add photo
+  controls. Both record the current form geometry at the finding. The journey restores the Save
+  viewport before the full editor audit and still runs the full preview audit.
   The iOS Settings shard runs the EN/RU Photos journeys from a fixture-published owner and
   waits for the Settings control after launch and restart. It also runs the download-policy
   restart test.
