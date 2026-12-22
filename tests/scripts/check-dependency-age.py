@@ -28,10 +28,6 @@ EXCEPTIONS: dict[tuple[str, str], tuple[str, str]] = {
         "2026-12-09",
         "Replace yanked 0.17.0; remove after 2026-12-23 20:37:03 UTC",
     ),
-    ("serde_json", "1.0.157"): (
-        "2026-12-07",
-        "RUSTSEC-2026-0649 security fix; remove after 2026-12-21 03:08:15 UTC",
-    ),
 }
 
 
