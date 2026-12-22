@@ -38,6 +38,7 @@ internal class TestPeer(name: String, photo: Boolean = false) : AutoCloseable {
             deleteRecursively()
             mkdirs()
         }
+    val database: File get() = File(dir, "client.db")
     private val path = dir.absolutePath
     private val alias = "dyapp-test-peer:$name"
     private val key = IdentityKey.generate()

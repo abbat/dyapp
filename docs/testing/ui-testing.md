@@ -994,7 +994,12 @@ expires the sender’s attachment on the isolated emulator node before opening t
 fallback and waiting before processing the request as the sender, and resends from the saved
 sticker picker. Its manual load invokes the production application-click action on an idle UI,
 so automatic image completion cannot retire the touch target before injection. The test checks the
-received pack ID and frame digest on the other peer. `NativeStickerExchangeTests` reuses its real peer pair for own deletion, foreign and
+received pack ID and frame digest on the other peer. `NativeStickerPermissionTests` sends that same pack
+from the real app owner to two contacts, cancels in one native chat and confirms in the other.
+Read-only queries on the isolated client databases identify each request by its exact outbox and
+inbox keys and check the matching permission and response. The contact whose permission remains
+also saves the requested pack.
+`NativeStickerExchangeTests` reuses its real peer pair for own deletion, foreign and
 duplicate refusal, remote removal after native receive completion, and retained original sticker/packs.
 `StickerDeletePresentationTests` controls Cancel/reopen tokens, duplicate admission, precommit refusal
 and noncancellable completion after retirement. `StickerDeleteUiTests` drives actual own/foreign

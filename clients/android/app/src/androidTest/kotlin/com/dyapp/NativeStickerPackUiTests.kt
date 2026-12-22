@@ -5,6 +5,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -38,7 +39,8 @@ class NativeStickerPackUiTests {
                 sender.session.submitSavedSticker(owner.peerId, pack.packId, 0u)
                 awaitIncomingSticker(owner, sender)
                 expireSticker(sender.peerId)
-                openConversation(sender)
+                compose.activityRule.scenario.recreate()
+                compose.openStickerConversation(sender)
                 requestPack(sender)
                 resend(pack.packId)
                 val received = awaitReply(sender, owner.peerId)
@@ -68,14 +70,6 @@ class NativeStickerPackUiTests {
 
     private fun expireSticker(sender: String) {
         postToEmulatorFixture(33_448, sender, "Sticker expiry")
-    }
-
-    private fun openConversation(sender: TestPeer) {
-        compose.activityRule.scenario.recreate()
-        compose.awaitNode(hasTestTag("nav-chats")).performClick()
-        val row = hasText(shortPeerId(sender.peerId)) and hasAnyAncestor(hasTestTag("chat-list"))
-        compose.awaitNode(row).performScrollTo().performClick()
-        compose.awaitOpenChatSnapshot()
     }
 
     private fun requestPack(sender: TestPeer) {
@@ -144,4 +138,11 @@ class NativeStickerPackUiTests {
         )
         return checkNotNull(received())
     }
+}
+
+internal fun ComposeTestRule.openStickerConversation(peer: TestPeer) {
+    awaitNode(hasTestTag("nav-chats")).performClick()
+    val row = hasText(shortPeerId(peer.peerId)) and hasAnyAncestor(hasTestTag("chat-list"))
+    awaitNode(row).performScrollTo().performClick()
+    awaitOpenChatSnapshot()
 }
