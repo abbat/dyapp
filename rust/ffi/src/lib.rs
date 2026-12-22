@@ -9,6 +9,14 @@ use zeroize::Zeroizing;
 
 #[cfg(target_os = "android")]
 mod android;
+// Android generates its debug Kotlin bindings from the Linux host library.
+#[cfg(all(debug_assertions, feature = "android-ui-fixtures"))]
+mod android_sticker_test;
+#[cfg(all(debug_assertions, feature = "android-ui-fixtures"))]
+pub use android_sticker_test::{
+    android_test_sticker_pair, android_test_sticker_pending, android_test_sticker_received,
+    AndroidTestStickerEnvelope, AndroidTestStickerPair,
+};
 mod app_lock;
 pub use app_lock::{
     AppLockStorageError, MobileAppLock, MobileAppLockEntry, MobileAppLockFormat, MobileAppLockMode,

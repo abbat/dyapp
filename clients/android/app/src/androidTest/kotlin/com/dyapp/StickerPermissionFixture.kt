@@ -1,10 +1,10 @@
 package com.dyapp
 
-import android.database.sqlite.SQLiteDatabase
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import uniffi.dyapp.AndroidTestStickerEnvelope
 import uniffi.dyapp.ChatItem
 import uniffi.dyapp.ChatState
 import uniffi.dyapp.ChatSticker
@@ -12,17 +12,19 @@ import uniffi.dyapp.ChatSubmission
 import uniffi.dyapp.StickerPackSaveAction
 import uniffi.dyapp.StickerPackSaveAttempt
 import uniffi.dyapp.StickerPackSaveState
+import uniffi.dyapp.androidTestStickerPair
+import uniffi.dyapp.androidTestStickerPending
+import uniffi.dyapp.androidTestStickerReceived
 import java.io.File
 
 /** A real app owner and two test contacts. The test only reads the isolated client databases. */
 internal class StickerPermissionFixture(private val owner: Opened.Ready) {
-    private val ownerDatabase = File(owner.slot.dir, "client.db")
+    private val ownerDatabase = File(owner.slot.dir, "client.db").absolutePath
     private val packId = RustBridge.withChats(owner) { chat ->
         val assets = InstrumentationRegistry.getInstrumentation().context.assets
         val archive = assets.open("sticker-pack.tar").use { it.readBytes() }
         chat.importStickerPack(archive).packId
     }
-    private val packHex = stickerPackIdText(packId).uppercase()
 
     fun share(peer: TestPeer, invitation: String): ChatSticker {
         NativeForwardConversations(owner).establish(peer, invitation)
@@ -88,42 +90,14 @@ internal class StickerPermissionFixture(private val owner: Opened.Ready) {
         )
     }
 
-    fun hasPermission(peer: TestPeer) = ownerDatabase.contains(
-        "SELECT 1 FROM `sticker_shared_packs` WHERE `peer_id` = ? AND hex(`pack_id`) = ?",
-        arrayOf(peer.peerId, packHex)
-    )
+    fun hasPermission(peer: TestPeer) = stickerPair(peer).allowed
 
-    private fun hasResponse(peer: TestPeer) = ownerDatabase.contains(
-        "SELECT 1 FROM `sticker_pack_responses` WHERE `peer_id` = ? AND hex(`pack_id`) = ?",
-        arrayOf(peer.peerId, packHex)
-    )
+    private fun hasResponse(peer: TestPeer) = stickerPair(peer).response
 
-    private fun authenticatedReceipt(write: Pair<String, String>) = ownerDatabase.contains(
-        "SELECT 1 FROM `inbox` WHERE hex(`mailbox`) = ? AND hex(`envelope_id`) = ? AND `kind` = ?",
-        arrayOf(write.first, write.second, PACK_CONTROL_INBOX_KIND)
-    )
+    private fun stickerPair(peer: TestPeer) = androidTestStickerPair(ownerDatabase, peer.peerId, packId)
 
-    private fun pendingWrites(peer: TestPeer): Set<Pair<String, String>> =
-        read(peer.database) { db ->
-            db.rawQuery(
-                "SELECT hex(`mailbox`), hex(`envelope_id`) FROM `outbox` WHERE `accepted_at_ms` IS NULL",
-                null
-            ).use { cursor ->
-                buildSet {
-                    while (cursor.moveToNext()) add(cursor.getString(0) to cursor.getString(1))
-                }
-            }
-        }
+    private fun authenticatedReceipt(write: AndroidTestStickerEnvelope) =
+        androidTestStickerReceived(ownerDatabase, write)
 
-    private fun File.contains(sql: String, parameters: Array<String>) = read(this) { db ->
-        db.rawQuery(sql, parameters).use { it.moveToFirst() }
-    }
-
-    private fun <T> read(database: File, query: (SQLiteDatabase) -> T): T =
-        SQLiteDatabase.openDatabase(database.path, null, SQLiteDatabase.OPEN_READONLY).use(query)
-
-    companion object {
-        // InboxKind::StateChange, used for both accepted and refused authenticated pack requests.
-        private const val PACK_CONTROL_INBOX_KIND = "2"
-    }
+    private fun pendingWrites(peer: TestPeer) = androidTestStickerPending(peer.database.absolutePath).toSet()
 }

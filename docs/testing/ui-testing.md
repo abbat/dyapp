@@ -1366,6 +1366,14 @@ response and checks refusal without cached pixels. An unchanged-state case check
 pixels and actual cache retention. Each listener/request/completion transition has a fresh failure
 deadline; the fixture never uses sleeps or a production fetch hook.
 
+The Android shared-sticker permission journey reads the exact contact and pack, pending envelope,
+and applied inbox receipt from its disposable databases. Its Debug-only UniFFI probes use the
+same bundled SQLite as Core and open connections read-only. Android 12's system SQLite 3.32
+cannot parse the Core schema's STRICT tables. Gradle enables the `android-ui-fixtures` feature
+for both Debug libraries, so the Linux host exposes the probe metadata and Android implements
+the same calls on-device. Gradle verifies the probes are present in Debug bindings and absent
+from Release bindings.
+
 Android profile-share navigation targets the success dialog action by
 `profile-share-open-chat`, then awaits the chat route and loaded composer as separate transitions.
 The two-peer journey retains bounded active tags/bounds and delivery details on failure.
