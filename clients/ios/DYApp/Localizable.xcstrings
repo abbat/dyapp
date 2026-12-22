@@ -3766,13 +3766,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "One host:port per line, in connection order. IPv6 addresses use brackets; an optional /peer ID pins a node."
+            "value": "One host:port per line, in connection order. IPv6 addresses use brackets. Add / followed by a Peer ID to pin a node."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Один адрес хост:порт на строку, в порядке подключения. IPv6 указывайте в скобках; необязательный /ID узла закрепляет узел."
+            "value": "Один адрес хост:порт на строку, в порядке подключения. Адреса IPv6 заключайте в скобки. Чтобы закрепить узел, добавьте / и его Peer ID."
           }
         }
       }
@@ -4070,13 +4070,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Invalid peer ID"
+            "value": "Invalid Peer ID"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Неверный ID узла"
+            "value": "Неверный Peer ID"
           }
         }
       }

@@ -506,6 +506,7 @@ const checkSettingsLanguage = async () => {
   if (document.querySelector('#settings h1').textContent !== expectedTitle) {
     throw new Error('Settings title uses the wrong language');
   }
+  smoke.checkAccountSettingsLanguage();
   for (const [id, key] of [
     ['settings-create', 'identity.add'],
     ['settings-switch', 'identity.switch'],

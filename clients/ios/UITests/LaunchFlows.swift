@@ -340,7 +340,7 @@ extension LaunchTests {
         guard ready(check) else { return }
         check.tap()
         guard waitForFailedNetworkCheck(in: app) else { return }
-        let expected = ["Invalid address", "Unreachable", "Duplicate address", "Invalid peer ID"]
+        let expected = ["Invalid address", "Unreachable", "Duplicate address", "Invalid Peer ID"]
         for (index, word) in expected.enumerated() {
             let result = app.descendants(matching: .any)["network-row-\(index)"]
             reveal(result, in: app, timeout: 15, fullyVisible: true, readOnly: true)

@@ -15,6 +15,23 @@
       );
     }
   };
+  smoke.checkAccountSettingsLanguage = () => {
+    if (appApi.pseudoLocale) return;
+    const expectedAccount = appApi.locale === 'ru' ? 'Аккаунт' : 'Account';
+    const entry = document.querySelector('#settings-root [data-settings-open="account"]');
+    if (
+      !(entry instanceof HTMLButtonElement) ||
+      !entry.getClientRects().length ||
+      entry.textContent?.trim() !== expectedAccount
+    ) {
+      throw new Error('Settings Account entry uses the wrong language');
+    }
+    entry.click();
+    const heading = document.querySelector('[data-settings-pane="account"]:not([hidden]) h2');
+    if (!heading?.getClientRects().length || heading.textContent !== expectedAccount) {
+      throw new Error('Settings Account destination uses the wrong language');
+    }
+  };
   smoke.checkAboutReportProblem = async (check) => {
     appApi.openSettingsPane('about');
     await smoke.waitForSignal('About version', appApi.versionShown);
