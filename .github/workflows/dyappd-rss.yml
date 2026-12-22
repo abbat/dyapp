@@ -7,6 +7,10 @@ on:
         description: Completed main release rehearsal with verified dyappd packages
         type: string
         required: true
+      heaptrack:
+        description: Compare retained allocation stacks using the rehearsal symbol pair
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -73,8 +77,39 @@ jobs:
           test -s build/dyappd-rss-bin/dyappd
           chmod 755 build/dyappd-rss-bin/dyappd
           sha256sum "$archive" build/dyappd-rss-bin/dyappd > build/dyappd-rss/artifacts.sha256
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: inputs.heaptrack
+        with:
+          name: dyappd-rehearsal-symbols
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.source.outputs.run }}
+          path: build/dyappd-symbols
+      - name: verify the pair and prepare Heaptrack
+        if: inputs.heaptrack
+        env:
+          RELEASE_SOURCE: ${{ steps.source.outputs.sha }}
+        run: |
+          exact=build/dyappd-rss-bin/dyappd
+          symbols=build/dyappd-symbols/dyappd.symbols
+          jq -e --arg source "$RELEASE_SOURCE" \
+            --arg executable "$(sha256sum "$exact" | cut -d ' ' -f1)" \
+            --arg symbols "$(sha256sum "$symbols" | cut -d ' ' -f1)" \
+            '.source == $source and .executable == $executable and .symbols == $symbols' \
+            build/dyappd-symbols/pair.json > /dev/null
+          cp build/dyappd-symbols/pair.json build/dyappd-rss/
+          sudo apt-get -y update
+          sudo apt-get -y install --no-install-recommends heaptrack
+          heaptrack --version > build/dyappd-rss/heaptrack-version.txt
       - name: run two baseline and two profiled loopback windows
-        run: bash tests/scripts/dyappd-rss-windows.sh build/dyappd-rss build/dyappd-rss-bin
+        id: windows
+        env:
+          PROFILE: ${{ inputs.heaptrack && 'heaptrack' || 'profiled' }}
+        run: bash tests/scripts/dyappd-rss-windows.sh build/dyappd-rss build/dyappd-rss-bin "$PROFILE"
+      - name: compare pre-shutdown allocation stacks
+        if: ${{ !cancelled() && inputs.heaptrack && steps.windows.outcome != 'skipped' }}
+        run: |
+          bash tests/scripts/dyappd-heaptrack-review.sh \
+            build/dyappd-rss build/dyappd-rss-bin build/dyappd-symbols/dyappd.symbols
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

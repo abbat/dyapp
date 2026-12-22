@@ -33,7 +33,14 @@ import tempfile
 import time
 
 from check_wrapper import Capture
-from memory_heap import PROFILE, TRACE, daemon_command, live_bytes
+from memory_heap import (
+    HEAPTRACK,
+    PROFILE,
+    TRACE,
+    daemon_command,
+    heaptrack_trace,
+    live_bytes,
+)
 from memory_report import report_plateau, write_report
 from network_checks import (
     POW_BITS,
@@ -358,7 +365,8 @@ def plateau(bin_dir: "str") -> None:
                     media(client, tcp, quic)
 
             load()
-            profiled = PROFILE in os.environ
+            glibc = PROFILE in os.environ
+            stack_traces = HEAPTRACK in os.environ
             samples: list[nc.MemorySample] = []
             started = time.monotonic()
             end = started + PLATEAU_SECONDS
@@ -368,9 +376,14 @@ def plateau(bin_dir: "str") -> None:
                     "elapsed_seconds": time.monotonic() - started,
                     "rss_kib": [rss(process) for process in processes],
                 }
-                if profiled:
+                if glibc:
                     sample["live_glibc_bytes"] = [
                         live_bytes(Path(env["DYAPPD_STORAGE_DIR"]) / TRACE)
+                        for env in environments
+                    ]
+                if stack_traces:
+                    sample["heaptrack_trace_bytes"] = [
+                        heaptrack_trace(env).stat().st_size
                         for env in environments
                     ]
                 samples.append(sample)
@@ -382,7 +395,7 @@ def plateau(bin_dir: "str") -> None:
                 Path(bin_dir) / "dyappd",
                 os.environ.get("DYAPP_MEMORY_REPORT_DIR", "build"),
             )
-            report_plateau(path, report, profiled)
+            report_plateau(path, report, glibc or stack_traces)
         except BaseException:
             failed = True
             raise

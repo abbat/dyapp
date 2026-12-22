@@ -101,6 +101,7 @@ class MemorySample(TypedDict):
     elapsed_seconds: float
     rss_kib: list[int]
     live_glibc_bytes: NotRequired[list[int]]
+    heaptrack_trace_bytes: NotRequired[list[int]]
 
 
 class MemoryNode(TypedDict):

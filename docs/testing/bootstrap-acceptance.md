@@ -82,6 +82,16 @@ Each live-allocation trace is capped at 512 MiB and discarded with the fixture s
 Glibc samples cover intercepted heap allocations. They do not identify allocation sites,
 attribute anonymous mappings directly, or measure allocator overhead and cached freed pages.
 
+For allocation-site attribution, set `rss_symbols=true` when dispatching the release rehearsal,
+then `heaptrack=true` when dispatching `dyappd-rss` with that completed rehearsal's run ID.
+The rehearsal retains a separate workflow artifact pairing the exact package executable with
+the unstripped output of the same link. The runner compares their hashes and ELF build IDs.
+The two baseline windows still enforce the standard RSS gate. Heaptrack replaces glibc
+profiling in the other two windows and writes a bounded trace per daemon. Each workload round
+records the trace boundary. The analyzer compares live bytes by stack after the first and
+last measured rounds, before shutdown releases state, and uses the symbol image only for
+offline interpretation. The release asset list is unaffected.
+
 On failure, open the retained raw log named by `DETAILS` to identify the failed
 protocol assertion or RSS sample, then use the corresponding coverage-map row
 to find its implementation. Reproduce with the command in the Layers table;
