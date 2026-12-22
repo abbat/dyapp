@@ -275,24 +275,29 @@ private func tapVisibleNestedSwitch(
     _ control: XCUIElement, in toggle: XCUIElement, app: XCUIApplication
 ) -> Bool {
     let identifier = toggle.identifier
-    var previousFrame = CGRect.null
+    var previousFrame: CGRect?
     let visible = NSPredicate { _, _ in
         guard let screen = try? app.snapshot(),
             let frame = nestedSwitchFrame(identifier, in: screen),
             revealFits(frame, in: revealViewport(screen))
         else {
-            previousFrame = .null
+            previousFrame = nil
             return false
         }
-        defer { previousFrame = frame }
-        return frame == previousFrame
+        let relativeFrame = frame.offsetBy(dx: -screen.frame.minX, dy: -screen.frame.minY)
+        defer { previousFrame = relativeFrame }
+        return relativeFrame == previousFrame
     }
     let expectation = XCTNSPredicateExpectation(predicate: visible, object: nil)
-    guard XCTWaiter.wait(for: [expectation], timeout: 10) == .completed else {
+    guard XCTWaiter.wait(for: [expectation], timeout: 10) == .completed,
+        let frame = previousFrame
+    else {
         failControl(control, in: app, "Nested switch never reached a stable, visible frame")
         return false
     }
-    control.tap()
+    app.coordinate(withNormalizedOffset: .zero).withOffset(
+        CGVector(dx: frame.midX, dy: frame.midY)
+    ).tap()
     return true
 }
 

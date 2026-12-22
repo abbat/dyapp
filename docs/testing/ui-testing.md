@@ -1382,6 +1382,8 @@ For each completed native drag it recalculates the viewport and noneditable acce
 or native-button anchors, resets its failure deadline only after changed geometry, and
 rejects repeated/no-progress states. Switch helpers reveal the actual native control separately
 from its row label, await its enabled and hittable state, tap once, and observe the required value.
+For a nested switch, readiness and the tap use the native control's frame relative to the window
+from the same accessibility snapshot.
 Freshly revealed switches, the app-lock recovery Back button and the sticker-file import button
 also require the same nonempty frame in consecutive readiness evaluations before their single tap;
 instantaneous hittability does not prove that scrolling or relayout has stopped. Publication never
