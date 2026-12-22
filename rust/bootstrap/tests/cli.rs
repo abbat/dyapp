@@ -449,8 +449,12 @@ fn assert_running_status(running: &str) {
 }
 
 fn assert_info_tracing(dir: &Path, listen: &str) {
+    let config = dir.join("info-warning.toml");
+    // Make a warning observable even when the runner's host configuration is clean.
+    std::fs::write(&config, "future_info_option = true\n").unwrap();
     for log in [None, Some("info")] {
         let mut probe = cli(dir, &["info", listen], "C");
+        probe.arg("--config").arg(&config).env("NO_COLOR", "1");
         if let Some(level) = log {
             probe.env("RUST_LOG", level);
         }
@@ -459,10 +463,24 @@ fn assert_info_tracing(dir: &Path, listen: &str) {
         let reply: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
         assert_eq!(reply["status"], "STATUS_OK");
         let stderr = String::from_utf8(output.stderr).unwrap();
+        assert!(
+            stderr.contains("unknown config key ignored: future_info_option"),
+            "{stderr}"
+        );
         if log.is_some() {
-            assert!(stderr.contains("libp2p_swarm"), "{stderr}");
+            assert!(
+                stderr.lines().any(|line| {
+                    line.split_whitespace().nth(1) == Some("INFO") && line.contains("libp2p_swarm")
+                }),
+                "{stderr}"
+            );
         } else {
-            assert_eq!(stderr, "");
+            assert!(
+                stderr
+                    .lines()
+                    .all(|line| matches!(line.split_whitespace().nth(1), Some("WARN" | "ERROR"))),
+                "{stderr}"
+            );
         }
     }
 }

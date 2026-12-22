@@ -19,6 +19,6 @@
 - iOS keeps blocked and passed contact lists scoped to the selected ID. The Photos settings action
   labels grow with Dynamic Type.
 - Windows keeps focus visible in high contrast.
-- `dyappd info` leaves standard error empty on success unless you enable logging.
+- `dyappd info` writes JSON to standard output and reports only warnings and errors by default.
 
 ## 0.0.1
