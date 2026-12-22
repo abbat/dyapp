@@ -1,0 +1,10 @@
+# Disposable API 31 guest with Doze and App Standby for the two periodic-mail lanes.
+services:
+  android-emulator:
+    image: dyapp:android-idle-tools
+    build:
+      context: ../..
+      dockerfile: tests/docker/Dockerfile.android-test
+      target: android-idle-tools
+    environment:
+      DYAPP_EMULATOR_IMAGE: system-images;android-31;google_apis;x86_64

@@ -4280,7 +4280,10 @@ contains those reports and `build/platform-check-output` raw logs.
 
 Dispatch `android-mail-idle.yml` on main with the completed `ci.yml` Android package producer
 for the same commit. Both jobs use those exact APKs, daemon and external synthetic peer binary.
-Each job creates its own API 31 emulator and restores its network, battery and idle controls.
+Each job creates its own isolated API 31 Google APIs emulator and restores its network, battery
+and idle controls. The setup records the guest build fingerprint, API level and enabled state of
+deep Doze and App Standby before preparing any mail. The default AOSP image disables these
+policies. The Google APIs image is installed only for the periodic-mail jobs.
 Android NetworkMonitor validates the emulator using a local HTTP 204 probe over ADB reverse.
 The runner renews the probe URL's guest-clock expiry within Android's ten-minute limit while
 waiting for the scheduler and removes the reverse mapping on exit.

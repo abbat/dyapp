@@ -34,6 +34,9 @@ shell) case "${2:-android}" in
     ;;
 esac
 compose=(-f tests/docker/compose.ui.yml)
+if [[ -n ${DYAPP_ANDROID_IDLE_POLICY:-} ]]; then
+    compose+=(-f tests/docker/compose.android-idle.yml)
+fi
 # DYAPP_KVM=1 runs the emulator with KVM; the default is software emulation.
 if [[ ${DYAPP_KVM:-0} == 1 ]]; then
     compose+=(-f tests/docker/compose.kvm.yml)

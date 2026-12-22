@@ -66,7 +66,8 @@ jobs:
             build/android-build/android/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk \
             build/android-build/debug/dyappd build/android-build/debug/examples/android_photo_fixture \
             > build/idle-mail-provenance/input-digests.txt
-          python3 tools/scripts/docker-local.py -f tests/docker/compose.ui.yml --profile all build android-build
+          python3 tools/scripts/docker-local.py -f tests/docker/compose.ui.yml \
+            -f tests/docker/compose.android-idle.yml --profile all build android-build android-emulator
       - name: verify periodic mail on Android 12
         timeout-minutes: 38
         run: bash tests/scripts/ui-test.sh android-emulator

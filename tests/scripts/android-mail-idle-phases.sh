@@ -19,8 +19,21 @@ cleanup() {
     if ! phase cleanup && ((status == 0)); then status=1; fi
     exit "$status"
 }
-trap cleanup EXIT
+adb_device=(adb -s emulator-5554 shell)
+{
+    sdk=$(timeout 30 "${adb_device[@]}" getprop ro.build.version.sdk)
+    fingerprint=$(timeout 30 "${adb_device[@]}" getprop ro.build.fingerprint)
+    deep=$(timeout 30 "${adb_device[@]}" dumpsys deviceidle enabled deep)
+    standby=$(timeout 30 "${adb_device[@]}" dumpsys -t 8 usagestats)
+    printf 'sdk=%s\nfingerprint=%s\ndeep_doze_enabled=%s\n' "$sdk" "$fingerprint" "$deep"
+    awk '/mAppIdleEnabled=(true|false)/ { print }' <<<"$standby"
+    if [[ $sdk != 31 || $deep != 1 ]] || ! grep -Eq '(^|[[:space:]])mAppIdleEnabled=true([[:space:]]|$)' <<<"$standby"; then
+        echo 'Android periodic mail requires API 31 with Doze and App Standby enabled' >&2
+        exit 1
+    fi
+} | tee "$report/idle-policy-capabilities.txt"
 
+trap cleanup EXIT
 phase prepare
 timeout 15 adb -s emulator-5554 exec-out run-as com.dyapp cat files/idle-mail.json \
     >"$report/idle-mail-message.json"
