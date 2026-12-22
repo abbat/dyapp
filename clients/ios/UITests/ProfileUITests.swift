@@ -185,8 +185,7 @@ final class ProfileUITests: XCTestCase {
         guard saveDraftBeforePublication(app) else { return }
         let preview = app.buttons["profile-preview"]
         reveal(preview, in: app, above: true, fullyVisible: true, readOnly: true)
-        guard ready(preview, stableFrame: true) else { return }
-        preview.tap()
+        guard tapVisibleButton("profile-preview", in: app) else { return }
         let destination = app.navigationBars["Profile preview"]
         guard destination.waitForExistence(timeout: 15) else {
             failControl(destination, in: app, "Profile preview did not open")

@@ -2073,8 +2073,9 @@ The Android place picker test picks Germany, refuses to save unlisted text, pick
 the "Berl" suggestions, checks the country and place in the publish dialog, then clears the
 country and checks both are gone from the dialog. The iOS `testPlacePickerSavesOnlyASuggestedPlace` searches for
 Germany, refuses unlisted text and picks Berlin from the "Berl" suggestions. After the save
-acknowledgment, it measures the preview button and window in one accessibility snapshot.
-It waits for preview navigation, then checks the loaded country and place rows. Reveal only renews
+acknowledgment, it measures the enabled preview button and window together in each accessibility
+snapshot and taps the center once their relative geometry is stable. It waits separately for
+preview navigation, then checks the loaded country and place rows. Reveal only renews
 its scroll deadline when it observes a new accessibility layout. The iOS failed-publication
 journey reveals the current Prepare action and reset adult confirmation separately after it reads
 the localized error.
