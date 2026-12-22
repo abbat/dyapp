@@ -343,6 +343,12 @@ perform no signing or additional compilation. The final signed APK is checked ag
 The runner expects `app-release-unsigned.apk` and `app-release.aab` and copies
 both verified packages into the report directory. `release-sizes.yml` runs it on
 schedule and gates both unsigned packages ([size policy](ci-base.md#artifact-size-budgets)).
+The manual `release.yml` rehearsal signs its exact unsigned Release APK with an ephemeral
+runner key and verifies that the complete APK payload matches before installing it on a fresh
+API 31 emulator. The first-run lock setup renders after a real UniFFI call. The
+`android-release-rehearsal-startup` receipt records the input and installed APK digests,
+source, run, version and emulator SDK. Tagged release preflight requires that receipt from the
+same successful rehearsal.
 The tagged `release.yml` workflow builds the same unsigned APK, signs it in a
 separate job using the protected `android-release` environment, verifies the
 signature and compiled adaptive launcher resources, and publishes the signed APK
