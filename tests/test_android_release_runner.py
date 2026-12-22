@@ -174,6 +174,8 @@ class AndroidSignedInstall(unittest.TestCase):
             '[[ "$1" == -s && "$2" == fixture-device ]]\n'
             "shift 2\n"
             'case "$*" in\n'
+            '    "shell getprop ro.build.version.sdk")\n'
+            '        printf "%s\\r\\n" "$FIXTURE_DEVICE_SDK" ;;\n'
             '    "shell pm list packages com.dyapp" | '
             '"install --no-streaming candidate.apk") ;;\n'
             '    "shell dumpsys package com.dyapp")\n'
@@ -199,7 +201,7 @@ class AndroidSignedInstall(unittest.TestCase):
         path.chmod(0o755)
 
     def verify_install(
-        self, missing: str | None = None
+        self, missing: str | None = None, device_sdk: str = "31"
     ) -> subprocess.CompletedProcess[str]:
         rows = []
         for index, resource in enumerate(self.resources):
@@ -213,6 +215,7 @@ class AndroidSignedInstall(unittest.TestCase):
                 str(ROOT / "tests/scripts/android-signed-install.sh"),
                 "candidate.apk",
                 "0.0.2",
+                "31",
             ],
             cwd=self.root,
             env={
@@ -220,6 +223,7 @@ class AndroidSignedInstall(unittest.TestCase):
                 "PATH": f"{self.root / 'bin'}{os.pathsep}{os.environ['PATH']}",
                 "ANDROID_SDK_ROOT": str(self.root / "sdk"),
                 "ANDROID_SERIAL": "fixture-device",
+                "FIXTURE_DEVICE_SDK": device_sdk,
                 "RESOURCE_TABLE": str(self.table),
                 "ADB_CALLS": str(self.calls),
             },
@@ -241,6 +245,15 @@ class AndroidSignedInstall(unittest.TestCase):
                 )
                 self.assertFalse(self.calls.exists())
 
+    def test_wrong_emulator_api_refuses_before_install(self) -> None:
+        result = self.verify_install(device_sdk="34")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("expected emulator API 31, got 34", result.stderr)
+        self.assertEqual(
+            self.calls.read_text().splitlines(),
+            ["-s fixture-device shell getprop ro.build.version.sdk"],
+        )
+
     def test_complete_launcher_resources_allow_install_and_launch(
         self,
     ) -> None:
@@ -257,6 +270,7 @@ class AndroidSignedInstall(unittest.TestCase):
         self.assertEqual(
             self.calls.read_text().splitlines(),
             [
+                "-s fixture-device shell getprop ro.build.version.sdk",
                 "-s fixture-device shell pm list packages com.dyapp",
                 "-s fixture-device install --no-streaming candidate.apk",
                 "-s fixture-device shell dumpsys package com.dyapp",

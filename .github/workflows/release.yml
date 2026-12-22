@@ -662,12 +662,10 @@ jobs:
             file="dyapp-${version}-android.apk"
           fi
           [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          "${compose[@]}" exec -T android-emulator bash /app/tests/scripts/android-signed-install.sh \
-            "/app/build/signed/$file" "$version"
+          sdk=31
+          DYAPP_VERBOSE=1 "${compose[@]}" exec -T android-emulator bash /app/tests/scripts/android-signed-install.sh \
+            "/app/build/signed/$file" "$version" "$sdk"
           if [[ $GITHUB_EVENT_NAME == workflow_dispatch ]]; then
-            sdk=$("${compose[@]}" exec -T android-emulator \
-              adb -s emulator-5554 shell getprop ro.build.version.sdk | tr -d '\r')
-            test "$sdk" = 31
             unsigned_sha=$(sha256sum build/android-unsigned/app-release-unsigned.apk | cut -d ' ' -f1)
             signed_sha=$(sha256sum "build/android-build/signed/$file" | cut -d ' ' -f1)
             jq -n --arg source "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" \

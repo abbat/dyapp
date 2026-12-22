@@ -874,6 +874,9 @@ The macOS rehearsal checks the extracted universal ZIP. Its accessibility probe 
 `macos-release-qa.json` receipt in `release-evidence-macos` records the source, ZIP digest,
 runner version, both architectures, and the launch result. A runner that cannot inspect
 accessibility, or an app that exits before showing setup, fails the rehearsal.
+The Android install probe checks the emulator API from inside its container before installing the
+signed APK. The rehearsal records API 31 after the exact APK reaches first-run lock setup through
+UniFFI. The install step retains the API and startup markers in its job log.
 The daemon rehearsal verifies provenance and checksums for the DEB, tarball, and Docker image
 archive in `dyappd-release`. It installs the packages in clean Debian 12 containers and starts
 the loaded image with a fresh volume and no external network. Each check requires a running

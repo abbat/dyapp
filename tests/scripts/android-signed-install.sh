@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-apk=${1:?usage: android-signed-install.sh APK VERSION}
+apk=${1:?usage: android-signed-install.sh APK VERSION SDK}
 expected_version=${2:?expected release version}
+expected_sdk=${3:?expected emulator API level}
 app=com.dyapp
 device=${ANDROID_SERIAL:-emulator-5554}
 adb_device=(adb -s "$device")
@@ -19,6 +20,13 @@ for resource in mipmap/ic_launcher drawable/ic_launcher_{background,foreground,m
         exit 1
     fi
 done
+
+sdk=$(timeout 30 "${adb_device[@]}" shell getprop ro.build.version.sdk | tr -d '\r')
+if [[ "$sdk" != "$expected_sdk" ]]; then
+    printf 'Android release expected emulator API %s, got %s\n' "$expected_sdk" "$sdk" >&2
+    exit 1
+fi
+printf 'Android release emulator API %s\n' "$sdk"
 
 packages=$(timeout 30 "${adb_device[@]}" shell pm list packages "$app")
 if grep -Fxq "package:$app" <<<"$packages"; then
