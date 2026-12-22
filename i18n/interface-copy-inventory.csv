@@ -5,7 +5,7 @@ android.chat.clear.target.failed,android,Clear chat confirmation,Repeat verifica
 android.chat.forward.empty,android ios,Forward destination picker,Close the picker and open the destination chat,compliant
 android.chat.forward.failed,android ios,Forward destination picker,Retry forwarding the message,compliant
 android.chat.forward.load.failed,android ios,Forward destination picker,Review open chats before trying again,compliant
-android.chat.photo.failed,android,Chat photo bubble,Download original,compliant
+android.chat.photo.failed,android,Chat photo bubble,Download photo,compliant
 android.chat.photo.full,android,Chat composer,Wait for pending attachments to be delivered,compliant
 android.chat.photo.gone,android,Chat photo bubble,Original unavailable,compliant
 android.collection.identities.failed,android,Identities on this device,Refresh list,compliant
@@ -89,7 +89,7 @@ android.profile.views.empty,android ios,Received profile views,Wait for someone 
 android.profile.views.failed,android ios,Received profile views,Refresh the list,compliant
 android.recovery.deleting,android,Identity recovery,Retry or use the removal action if offered,compliant
 android.recovery.incomplete,android,Identity recovery,Retry or use the removal action if offered,compliant
-android.recovery.missing,android,Identity recovery,Retry after restoring the local key,compliant
+android.recovery.missing,android,Identity recovery,Retry or choose another ID or remove this ID if offered,compliant
 android.recovery.selection,android,Identity picker,Choose an identity,compliant
 android.recovery.unavailable,android,Identity recovery,Unlock storage and retry,compliant
 android.remove.read.failed,android,Identity removal,Close the dialog and retry,compliant
@@ -175,7 +175,7 @@ apple.privacy.receiptsPreferenceFailed,ios,Privacy settings,Reopen Privacy and c
 apple.privacy.viewsPreferenceFailed,ios,Privacy settings,Reopen Privacy and check the saved choice,compliant
 apple.profile.ageUnknown,ios,Public profile preview,Add a birth date if an age should be shown,compliant
 apple.profile.emptyDraftPreview,ios,Public profile draft preview,Go back and edit and save the draft,compliant
-apple.profile.hiddenNotice,ios,Profile visibility,Turn off the hiding switch to publish the saved draft again,compliant
+apple.profile.hiddenNotice,ios,Profile visibility,Publish the saved draft again,compliant
 apple.profile.noPublicFields,ios,Public profile,Empty public details indicator,compliant
 apple.profile.noSavedDraft,ios,Public profile draft preview,Save a draft before opening its preview,compliant
 apple.profile.saveBeforePublish,ios,Public profile draft,Save a draft before publishing,compliant
