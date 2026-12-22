@@ -20,6 +20,10 @@ import tempfile
 import time
 
 from desktop_smoke_node import search_named_provider
+from desktop_sticker_permissions import (
+    cancel_sticker_permission,
+    confirm_sticker_permission,
+)
 from sticker_media_fixture import expire_sticker_media
 
 if TYPE_CHECKING:
@@ -621,6 +625,7 @@ class DesktopSmoke:
         check_profile_readback(node, seed, other_peer, env, peer_root)
         check_profile_readback(node, seed, peer_id, env, storage)
         alice, bob = (profile, other_peer), (peer_root, peer_id)
+        forward_contact = None
         for (root, peer), step in (
             (alice, "photo-seen"),
             (alice, "profile-view-send"),
@@ -665,7 +670,7 @@ class DesktopSmoke:
                 native.sticker_exchange(self.case, alice, bob, file)
                 continue
             if step == "catch-up":
-                native.forward_exchange(
+                forward_contact = native.forward_exchange(
                     self.case, self.reports, seed, alice, bob, file
                 )
             with (
@@ -685,7 +690,11 @@ class DesktopSmoke:
                 )
             if step == "sticker-send":
                 expire_sticker_media(storage / "fixture-node", peer_id)
+                cancel_sticker_permission(self.case, file, root, peer)
             if step == "sticker-reply-seen":
+                confirm_sticker_permission(
+                    self.case, file, (root, peer_id), peer, forward_contact
+                )
                 native.media_cache(self.case, Path(root), file, peer_id, peer)
         return peer_root, other_peer
 

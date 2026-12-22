@@ -130,7 +130,7 @@ def forward_exchange(
     source: tuple[str | Path, str],
     forwarder: tuple[str | Path, str],
     file: Sequence[str],
-) -> None:
+) -> tuple[Path, str]:
     target = Path(tempfile.mkdtemp(prefix="forward-peer-", dir=reports))
     target_id = case("forward-create", file, target)
     if not target_id or target_id in {source[1], forwarder[1]}:
@@ -158,6 +158,7 @@ def forward_exchange(
             root,
             timeout=180,
         )
+    return target, target_id
 
 
 def isolated_peer_launcher() -> Sequence[str]:

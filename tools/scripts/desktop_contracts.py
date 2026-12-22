@@ -87,8 +87,8 @@ class NativeSmoke(Protocol):
         source: tuple[str | Path, str],
         forwarder: tuple[str | Path, str],
         file: Sequence[str],
-    ) -> None:
-        """Verify forwarding between two open conversations."""
+    ) -> tuple[Path, str]:
+        """Verify forwarding and return the isolated destination slot."""
 
     def isolated_peer_launcher(self) -> Sequence[str]:
         """Use a separate session bus on Linux."""

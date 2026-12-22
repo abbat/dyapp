@@ -117,7 +117,49 @@
   };
   const requestState = (peer, message) =>
     appBindings.invoke('chat_sticker_pack_status', selection(peer, message));
+  const changePermission = async (peer, confirm) => {
+    await open(peer);
+    const button = get('chat-forget-packs');
+    check(!button.disabled && button.getClientRects().length, 'Forget shared packs is unavailable');
+    button.click();
+    const dialog = get('chat-forget-packs-dialog');
+    check(dialog.open, 'Forget shared packs did not open its confirmation');
+    const closed = new Promise((resolve) =>
+      dialog.addEventListener('close', resolve, { once: true }),
+    );
+    get(confirm ? 'chat-forget-packs-confirm' : 'chat-forget-packs-cancel').click();
+    await smoke.waitForSignal('shared pack confirmation closes', closed);
+    check(!dialog.open, 'Shared pack confirmation stayed open after the action');
+    check(appBindings.activeChat?.state === 'open', 'Forgetting packs closed the conversation');
+  };
   const steps = {
+    'sticker-permission-cancel': (peer) => changePermission(peer, false),
+    'sticker-permission-confirm': (peer) => changePermission(peer, true),
+    'sticker-permission-share': async (peer) => {
+      await smoke.waitForSignal('contact accepts the chat', appBindings.invoke('receive_mail'));
+      await open(peer);
+      await send(peer, await smoke.stickerFileChecks.readback());
+    },
+    'sticker-permission-request': async (peer) => {
+      const message = await received(peer);
+      check(
+        (await requestState(peer, message)).state === 'new',
+        'The second contact already has the pack',
+      );
+      const status = await appBindings.invoke('change_sticker_pack_request', {
+        ...selection(peer, message),
+        action: { kind: 'request', generation: null },
+      });
+      check(status.state === 'waiting', 'The second contact did not stage a late pack request');
+      await smoke.waitForSignal(
+        'deliver exact late request to the node',
+        appBindings.invoke('receive_mail'),
+      );
+    },
+    'sticker-permission-receive': async (peer) => {
+      await smoke.waitForSignal('apply the late pack request', appBindings.invoke('receive_mail'));
+      await open(peer);
+    },
     'sticker-send': async (peer) => {
       await smoke.stickerFileChecks.importPack();
       const packId = await smoke.stickerFileChecks.readback();

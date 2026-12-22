@@ -1001,6 +1001,9 @@ inbox keys and check the matching permission and response. The contact whose per
 also saves the requested pack. iOS drives the same native confirmation in the conversations shard.
 Its simulator-only fixture signals completion after matching the test slot’s inbox entry and
 permission, checks the other contact’s permission, and completes a real late save after Cancel.
+Native Desktop uses the same pack in the third contact’s chat after completing the normal
+sticker exchange. The runner reads the disposable slot databases in read-only mode to check
+the delivered request by mailbox and envelope ID, and the changed and retained permissions.
 `NativeStickerExchangeTests` reuses its real peer pair for own deletion, foreign and
 duplicate refusal, remote removal after native receive completion, and retained original sticker/packs.
 `StickerDeletePresentationTests` controls Cancel/reopen tokens, duplicate admission, precommit refusal
