@@ -485,11 +485,13 @@ RUN apt-get update && apt-get install -y \
 RUN cargo install --locked cargo-machete   # example extra tool
 ```
 
-### Production image (planned)
+### Production image
 
-There is no production image: `rust/bootstrap` has no server binary to package
-(see [operator manual](../manuals/bootstrap.md#installing)).
-The Dockerfiles in this repository are test images only.
+`make image-build` builds the operator image `dyappd:latest` from
+[Dockerfile.dyappd](../../tools/docker/Dockerfile.dyappd). The
+[packaging workflow](../development/build.md#local-build-and-packaging) produces the release
+image. The [operator manual](../manuals/bootstrap.md#getting-dyappd) explains how to verify the
+image published to GHCR before installation.
 
 ## CI/CD Integration
 
