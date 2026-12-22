@@ -251,16 +251,21 @@ struct MediaCacheSettings: View {
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
                 : AnyLayout(HStackLayout(spacing: 8))
             return layout {
-                Button {
-                    enabled.wrappedValue.toggle()
-                } label: {
+                if stacked {
                     label
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
+                        .accessibilityHidden(true)
+                } else {
+                    Button {
+                        enabled.wrappedValue.toggle()
+                    } label: {
+                        label
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHidden(true)
                 }
-                .buttonStyle(.plain)
-                .allowsHitTesting(!stacked)
-                .accessibilityHidden(true)
                 switchControl
             }
         }
