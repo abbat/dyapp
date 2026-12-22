@@ -232,7 +232,7 @@ ui)
         phase_only+=,com.dyapp.UpdateNoticeVisualTests,com.dyapp.PresenceVisualTests,com.dyapp.SearchRecoveryVisualTests
         phase_only+=,com.dyapp.ChatLinksVisualTests
         phase_only+=,com.dyapp.ProfileShareVisualTests
-        phase_only+=,com.dyapp.DeviceDirectoryVisualTests,com.dyapp.ReadmeVisualTests
+        phase_only+=,com.dyapp.DeviceDirectoryVisualTests,com.dyapp.ReadmeVisualTests,com.dyapp.ContactSafetyVisualTests
         phase_only+=,com.dyapp.SystemAppLockTests,com.dyapp.GuestFingerprintEnrollmentTests
         phase_only+=,com.dyapp.MailNetworkValidationTests,com.dyapp.MailIdlePolicyTests
         failed=() only=() minimum=3

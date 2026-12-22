@@ -158,6 +158,61 @@ class AndroidVisualArchive(TestCase):
             with self.assertRaises(ValueError):
                 ARCHIVE.validate(output, 360, SOURCE)
 
+    def test_safety_matrix_rejects_missing_state_at_each_width(self) -> None:
+        build = Path(__file__).resolve().parents[1] / "build"
+        for width in (360, 412):
+            with (
+                self.subTest(width=width),
+                tempfile.TemporaryDirectory(dir=build) as temporary,
+            ):
+                root = Path(temporary)
+                source = root / "safety.tar"
+                output = root / "frames"
+                prefix = f"files/safety-visual/{width}"
+                frames = []
+                with tarfile.open(source, "w") as archive:
+                    for screen, language, theme, font in product(
+                        ARCHIVE.SAFETY_SCREENS,
+                        ("en", "ru"),
+                        ("light", "dark"),
+                        (100, 200),
+                    ):
+                        name = (
+                            f"{screen}-{language}-{width}-{theme}-{font}"
+                            "-focus.png"
+                        )
+                        add(archive, f"{prefix}/{name}", PNG)
+                        frames.append(
+                            {
+                                "file": name,
+                                "viewport_width_dp": width,
+                                "pixel_width": 1,
+                                "pixel_height": 1,
+                                "font_percent": font,
+                                "actual_font_scale": font / 100,
+                                "actual_density": 1,
+                            }
+                        )
+                    manifest = {
+                        "source_sha": SOURCE,
+                        "requested_width_dp": width,
+                        "complete": True,
+                        "frames": frames,
+                    }
+                    add(
+                        archive,
+                        f"{prefix}/manifest.json",
+                        json.dumps(manifest).encode(),
+                    )
+                ARCHIVE.unpack(source, output, width, "safety")
+                args = (output, width, SOURCE, ARCHIVE.SAFETY_SCREENS)
+                self.assertEqual(ARCHIVE.validate(*args, focus=True), 56)
+                missing = frames.pop()
+                (output / str(missing["file"])).unlink()
+                (output / "manifest.json").write_text(json.dumps(manifest))
+                with self.assertRaisesRegex(ValueError, "Incomplete .*matrix"):
+                    ARCHIVE.validate(*args, focus=True)
+
     def test_activity_matrix_requires_every_mark_and_audience_outcome(
         self,
     ) -> None:

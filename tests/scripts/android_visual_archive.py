@@ -94,6 +94,15 @@ RECOVERY_SCREENS = (
     "search-recovery-wrong-owner",
 )
 LINK_SCREENS = ("chat-links-live", "chat-links-edited", "chat-links-deleted")
+SAFETY_SCREENS = (
+    "safety-compare",
+    "safety-matched",
+    "safety-foreign",
+    "safety-invalid",
+    "safety-verified",
+    "safety-unverified",
+    "safety-new-device",
+)
 MAX_BYTES = 512 * 1024 * 1024
 
 
@@ -144,6 +153,7 @@ def unpack(
         "devices",
         "readme",
         "profile-share",
+        "safety",
     ):
         raise ValueError("Unknown native evidence kind")
     folder = {
@@ -158,6 +168,7 @@ def unpack(
         "devices": "devices-visual",
         "readme": "readme-visual",
         "profile-share": "profile-share-visual",
+        "safety": "safety-visual",
     }[kind]
     prefix = f"files/{folder}/{width}"
     folders = {"files", f"files/{folder}", prefix}
@@ -171,10 +182,13 @@ def unpack(
         "devices": r"devices-[a-z-]+",
         "readme": r"(?:matched-profile|chat)",
         "profile-share": r"profile-share-[a-z-]+",
+        "safety": r"safety-[a-z-]+",
     }.get(kind, r"owner-[a-z-]+")
     suffix = r"[0-9]{1,4}" if kind == "ime" else r"(top|bottom)"
     if kind == "profile-share":
         suffix = "dialog"
+    if kind == "safety":
+        suffix = "focus"
     pattern = re.compile(
         re.escape(prefix)
         + r"/(manifest\.json|"
@@ -210,13 +224,21 @@ def unpack(
 
 
 def expected_frames(
-    width: int, screens: tuple[str, ...], *, dialog: bool, readme: bool
+    width: int,
+    screens: tuple[str, ...],
+    *,
+    dialog: bool,
+    readme: bool,
+    focus: bool,
 ) -> set[str]:
     if readme:
         return {
             f"{screen}-{language}-{width}-light-100-top.png"
             for screen, language in product(screens, ("en", "ru"))
         }
+    edges = ("dialog",) if dialog else ("top", "bottom")
+    if focus:
+        edges = ("focus",)
     return {
         f"{screen}-{language}-{width}-{theme}-{font}-{edge}.png"
         for screen, language, theme, font, edge in product(
@@ -224,7 +246,7 @@ def expected_frames(
             ("en", "ru"),
             ("light",) if dialog else ("light", "dark"),
             (100,) if dialog else (100, 200),
-            ("dialog",) if dialog else ("top", "bottom"),
+            edges,
         )
     }
 
@@ -237,6 +259,7 @@ def validate(
     *,
     dialog: bool = False,
     readme: bool = False,
+    focus: bool = False,
 ) -> int:
     manifest = json.loads((output / "manifest.json").read_text())
     if (
@@ -245,7 +268,9 @@ def validate(
         or manifest.get("complete") is not True
     ):
         raise ValueError("Incomplete or mismatched native visual manifest")
-    expected = expected_frames(width, screens, dialog=dialog, readme=readme)
+    expected = expected_frames(
+        width, screens, dialog=dialog, readme=readme, focus=focus
+    )
     frames = manifest.get("frames")
     if not isinstance(frames, list):
         raise ValueError("Missing native frame inventory")
@@ -389,6 +414,7 @@ def main() -> None:
             "devices",
             "readme",
             "profile-share",
+            "safety",
         ),
         default="visual",
     )
@@ -407,6 +433,7 @@ def main() -> None:
             "recovery": RECOVERY_SCREENS,
             "links": LINK_SCREENS,
             "devices": DEVICE_SCREENS,
+            "safety": SAFETY_SCREENS,
             "readme": ("matched-profile", "chat"),
             "profile-share": (
                 "profile-share-empty",
@@ -423,6 +450,7 @@ def main() -> None:
             screens,
             dialog=args.kind == "profile-share",
             readme=args.kind == "readme",
+            focus=args.kind == "safety",
         )
     print(f"OK native visual matrix: {count} frames")
 

@@ -5,7 +5,7 @@ bash /runner/tests/scripts/check-container-isolation.sh
 width=${DYAPP_VISUAL_WIDTH:?}
 source_sha=${DYAPP_VISUAL_SOURCE:?}
 suite=${DYAPP_VISUAL_SUITE:-standard}
-[[ $suite == standard || $suite == comparison || $suite == views || $suite == updates || $suite == activity || $suite == recovery || $suite == links || $suite == devices || $suite == readme ]]
+case "$suite" in standard | comparison | views | updates | activity | recovery | links | devices | readme | safety) ;; *) exit 2 ;; esac
 visual_archives=(native:files/owner-approval-visual ime:files/owner-approval-ime receive:files/receive-visual profile-share:files/profile-share-visual)
 if [[ $suite == comparison ]]; then visual_archives=(comparison:files/comparison-visual); fi
 if [[ $suite == views ]]; then visual_archives=(views:files/received-views-visual); fi
@@ -15,6 +15,7 @@ if [[ $suite == recovery ]]; then visual_archives=(recovery:files/search-recover
 if [[ $suite == devices ]]; then visual_archives=(devices:files/devices-visual); fi
 if [[ $suite == links ]]; then visual_archives=(links:files/chat-links-visual); fi
 if [[ $suite == readme ]]; then visual_archives=(readme:files/readme-visual); fi
+if [[ $suite == safety ]]; then visual_archives=(safety:files/safety-visual); fi
 [[ $width == 360 || $width == 412 ]]
 [[ $source_sha =~ ^[0-9a-f]{40}$ ]]
 report=/reports/$width
@@ -49,7 +50,7 @@ timeout 30 adb -s emulator-5554 shell wm size >"$report/size-after.txt"
 timeout 30 adb -s emulator-5554 shell input keyevent KEYCODE_WAKEUP
 timeout 30 adb -s emulator-5554 shell wm dismiss-keyguard
 timeout 30 adb -s emulator-5554 shell ime disable com.android.inputmethod.latin/.LatinIME
-if [[ $suite == views || $suite == updates || $suite == activity || $suite == recovery || $suite == links || $suite == devices || $suite == readme ]]; then
+if [[ $suite != standard && $suite != comparison ]]; then
     visual_argument=viewsVisual visual_class=ReceivedViewsVisualTests
     if [[ $suite == updates ]]; then visual_argument=updatesVisual visual_class=UpdateNoticeVisualTests; fi
     if [[ $suite == activity ]]; then visual_argument=activityVisual visual_class=PresenceVisualTests; fi
@@ -57,6 +58,7 @@ if [[ $suite == views || $suite == updates || $suite == activity || $suite == re
     if [[ $suite == recovery ]]; then visual_argument=recoveryVisual visual_class=SearchRecoveryVisualTests; fi
     if [[ $suite == links ]]; then visual_argument=linksVisual visual_class=ChatLinksVisualTests; fi
     if [[ $suite == readme ]]; then visual_argument=readmeVisual visual_class=ReadmeVisualTests; fi
+    if [[ $suite == safety ]]; then visual_argument=safetyVisual visual_class=ContactSafetyVisualTests; fi
     python3 /runner/tests/scripts/android_instrumentation.py \
         --report "$report/$suite-instrumentation.txt" --deadline 900 --phase-callbacks -- \
         adb -s emulator-5554 shell am instrument -w -r \

@@ -190,7 +190,7 @@ private fun CaptureSafetyScreen(feed: ChatFeed, peer: String) {
     }
 }
 
-private class SafetyPickerRegistry : ActivityResultRegistry(), ActivityResultRegistryOwner {
+internal class SafetyPickerRegistry : ActivityResultRegistry(), ActivityResultRegistryOwner {
     override val activityResultRegistry: ActivityResultRegistry
         get() = this
 

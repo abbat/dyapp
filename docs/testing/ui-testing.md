@@ -3278,6 +3278,12 @@ scrolls the action and Back controls into view, and observes the confirmation di
 its confirm button. The profile-interest recovery test observes the recovered item before sending
 the next invalid paste.
 All Settings categories and the three collection detail screens are in the capture inventory.
+The separate Android Visual `safety` suite renders the production Compose page with controlled
+contact states. It opens the comparison dialog, drives verify and unverify through the page,
+and feeds real matching, foreign and invalid images through the picker callback. A new opening
+shows the new-device notice. Each width produces 56 frames across EN/RU, light/dark and 100/200%
+text, with current native text geometry and a source-matched capture manifest. The ordinary
+Android journey also verifies these state transitions against a real loopback peer.
 Collection probes also exercise more than 32 records, search/page bounds, counts and stale refresh
 completion through the shared desktop/Android prototype fixture; static fixtures are not native proof.
 The open language picker is captured as `settings-language-dialog`; choices follow the prototype

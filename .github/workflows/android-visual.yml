@@ -12,7 +12,7 @@ on:
         required: true
         type: choice
         default: standard
-        options: [standard, comparison, views, updates, activity, recovery, links, devices, readme, system-app-lock]
+        options: [standard, comparison, views, updates, activity, recovery, links, devices, readme, safety, system-app-lock]
 
 permissions:
   contents: read
@@ -142,6 +142,13 @@ jobs:
         run: |
           docker compose -f tests/docker/compose.android-visual.yml up \
             --abort-on-container-exit --exit-code-from capture capture
+      - name: validate contact safety matrix
+        if: ${{ always() && inputs.suite == 'safety' }}
+        run: |
+          python3 -B tests/scripts/android_visual_archive.py --kind safety \
+            --archive "build/android-visual-reports/$DYAPP_VISUAL_WIDTH/safety.tar" \
+            --output "build/android-visual-reports/$DYAPP_VISUAL_WIDTH/safety-frames" \
+            --width "$DYAPP_VISUAL_WIDTH" --source "$DYAPP_VISUAL_SOURCE"
       - name: validate native matrix
         if: ${{ always() && inputs.suite == 'standard' }}
         run: |
