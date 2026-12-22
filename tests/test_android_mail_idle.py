@@ -1,5 +1,7 @@
 """Check the production job history parsed by the Android idle runner."""
 
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager, ExitStack
 import importlib.util
 from pathlib import Path
 import sys
@@ -103,6 +105,71 @@ class AndroidMailIdleTests(TestCase):
         )
         self.assertEqual(
             guest.call_args_list[-1], call("svc", "wifi", "enable")
+        )
+
+    def test_holds_policy_before_network_and_until_the_due_window(
+        self,
+    ) -> None:
+        pending = IDLE.Job(900, frozenset(), ())
+        due = IDLE.Job(0, frozenset(), ())
+        complete = IDLE.Job(
+            899, frozenset({"CONNECTIVITY"}), ("START-P", "STOP-P")
+        )
+        order: list[str] = []
+
+        def hold(_policy: str, _report: Path, stack: ExitStack) -> None:
+            order.append("hold")
+            stack.callback(order.append, "release")
+
+        @contextmanager
+        def validated_network() -> Iterator[float]:
+            order.append("validated")
+            yield 480
+            order.append("network-restored")
+
+        def check_validation(_report: Path, label: str) -> None:
+            order.append(f"validated:{label}")
+
+        def job_at(
+            _report: Path,
+            label: str,
+            check: Callable[[object], bool],
+            _timeout: float,
+        ) -> object:
+            order.append(label)
+            result = due if label == "idle-due" else complete
+            self.assertTrue(check(result))
+            return result
+
+        with (
+            patch.object(IDLE, "hold", side_effect=hold),
+            patch.object(IDLE, "validated_network", validated_network),
+            patch.object(
+                IDLE, "await_validated_network", side_effect=check_validation
+            ),
+            patch.object(IDLE, "snapshot", return_value=pending),
+            patch.object(IDLE, "enforce_background"),
+            patch.object(IDLE, "await_job", side_effect=job_at),
+            patch.object(IDLE, "is_held", return_value=True),
+            patch.object(IDLE, "await_policy"),
+            patch.object(IDLE, "renew_probe_url"),
+            patch.object(IDLE, "wait_for_job_window") as wait,
+        ):
+            IDLE.verify_policy("doze", Path("reports"))
+
+        wait.assert_called_once_with(900, 480)
+        self.assertEqual(
+            order,
+            [
+                "hold",
+                "validated",
+                "validated:idle-entered",
+                "validated:idle-due",
+                "idle-due",
+                "release",
+                "after-idle",
+                "network-restored",
+            ],
         )
 
     def test_renews_probe_before_observed_job_deadline(self) -> None:

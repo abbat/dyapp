@@ -4266,10 +4266,15 @@ The runner renews the probe URL's guest-clock expiry within Android's ten-minute
 waiting for the scheduler and removes the reverse mapping on exit.
 Preparation uses the real host peer to submit one message, records its ID and checks it is absent
 from the Android store. The runner then observes the production persisted 15-minute mail job
-through its scheduled window with Doze or App Standby active. After releasing the OS policy it
-requires exactly one natural periodic start and stop in JobScheduler history. A separate native
-readback confirms the same message was committed once. No Activity starts and no job is forced
-during the scheduler observation.
+through its scheduled window with Doze or App Standby active. The runner enters the policy before
+validating Wi-Fi, then requires the probe receipt and validated guest network both at entry and
+when the job is due. After releasing the OS policy it requires exactly one natural periodic start
+and stop in JobScheduler history. A separate native readback confirms the same message was
+committed once. No Activity starts and no job is forced during the scheduler observation.
+
+The production registration gives JobScheduler a full-interval flex window. As soon as validated
+connectivity becomes available, Android can run the first job within that window. Activating the
+idle policy after validating the network would race with the first execution.
 
 ## Regenerate the README illustrations
 

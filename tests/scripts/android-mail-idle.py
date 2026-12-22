@@ -19,6 +19,9 @@ PROBE_SOCKET = f"tcp:{PROBE_PORT}"
 PROBE_PATH = "/dyapp-validated"
 PROBE_URL = f"http://localhost:{PROBE_PORT}{PROBE_PATH}"
 PROBE_RECEIPT = re.compile(rf'"GET {re.escape(PROBE_PATH)} HTTP/\d\.\d" 204 ')
+VALIDATED_NETWORK = re.compile(
+    r"(?m)^\s*NetworkAgentInfo\{.*\bCapabilities:\s+[\w&]*\bVALIDATED\b"
+)
 PROBE_EXPIRATION = "test_url_expiration_time"
 PROBE_LIFETIME = 9 * 60
 PROBE_RENEW_AFTER = 8 * 60
@@ -220,27 +223,44 @@ def await_policy(policy: str, *, held: bool) -> None:
     raise RuntimeError(f"Android did not transition {policy} to held={held}")
 
 
+def await_validated_network(report: Path, label: str) -> None:
+    probe_log = report.parent / "idle-network-probe.txt"
+    deadline = time.monotonic() + 120
+    while time.monotonic() < deadline:
+        dump = shell("dumpsys", "-t", "8", "connectivity")
+        (report / f"{label}-connectivity.txt").write_text(dump + "\n")
+        if VALIDATED_NETWORK.search(dump) and PROBE_RECEIPT.search(
+            probe_log.read_text()
+        ):
+            return
+    raise RuntimeError(
+        f"No validated guest network and local HTTP 204 receipt: {label}"
+    )
+
+
 def verify_policy(policy: str, report: Path) -> None:
-    with validated_network() as renew_at:
-        baseline = await_job(
-            report,
-            "before-idle",
-            lambda job: "CONNECTIVITY" in job.constraints,
-            120,
+    baseline = snapshot(report, "before-idle")
+    if baseline.events or not 0 < baseline.latest <= 900:
+        raise RuntimeError(
+            f"First periodic run was not pending before validation: {baseline}"
         )
-        probe_log = report.parent / "idle-network-probe.txt"
-        if not PROBE_RECEIPT.search(probe_log.read_text()):
-            raise RuntimeError("Missing local NetworkMonitor HTTP 204 receipt")
-        if baseline.events or not 0 < baseline.latest <= 900:
-            raise RuntimeError("Expected the first periodic run to be pending")
-        enforce_background(report, "before-idle")
-        with ExitStack() as stack:
-            hold(policy, report, stack)
+    enforce_background(report, "before-idle")
+    with ExitStack() as network:
+        with ExitStack() as idle:
+            # Full-interval flex lets Android start as soon as Wi-Fi validates.
+            hold(policy, report, idle)
+            renew_at = network.enter_context(validated_network())
+            await_validated_network(report, "idle-entered")
             pending = snapshot(report, "idle-entered")
             if pending.events or pending.latest < 0 or not is_held(policy):
-                raise RuntimeError("Idle policy was inactive at entry")
+                raise RuntimeError(
+                    f"First run was not pending under {policy}: {pending}"
+                )
             # The scheduler reports how long its current window remains open.
             wait_for_job_window(pending.latest, renew_at)
+            renew_probe_url()
+            await_validated_network(report, "idle-due")
+            enforce_background(report, "idle-due")
             later = await_job(
                 report,
                 "idle-due",
@@ -248,9 +268,9 @@ def verify_policy(policy: str, report: Path) -> None:
                 30,
             )
             if later.events or not is_held(policy):
-                raise RuntimeError("Periodic job ran while idle")
-            enforce_background(report, "idle-due")
-            renew_probe_url()
+                raise RuntimeError(
+                    f"Job ran or {policy} stopped during idle: {later}"
+                )
         await_policy(policy, held=False)
         stop_events = {"STOP", "STOP-P"}
         delivered = await_job(
