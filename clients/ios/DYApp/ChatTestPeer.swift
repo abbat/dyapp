@@ -10,6 +10,8 @@
     /// A second identity on the local node for the two-peer UI tests. XCUITest runs out of process and
     /// cannot reach the FFI, so the app under test hosts the peer behind a launch argument.
     enum ChatTestPeer {
+        typealias Published = (session: ChatSession, peer: String, mailbox: String)
+
         static let stickerResume = DispatchSemaphore(value: 0)
         static let newDeviceTrigger = DispatchSemaphore(value: 0)
         private static let presenceChatOpened = DispatchSemaphore(value: 0)
@@ -81,7 +83,7 @@
             Task.detached {
                 do {
                     if viewsFirst { NSLog("ChatTestPeer incoming view fixture started") }
-                    let (session, sender) = try published()
+                    let (session, sender, _) = try published()
                     if viewsFirst {
                         try sendView(to: me, session: session)
                     } else if likesFirst {
@@ -221,7 +223,7 @@
         private static func startForwardDestination(me: String) {
             Thread.detachNewThread {
                 do {
-                    let (session, _) = try published()
+                    let (session, _, _) = try published()
                     try retrying("forward destination greeting") {
                         _ = try session.submitText(peerId: me, text: "Forward destination")
                     }
@@ -340,7 +342,7 @@
             }
         }
 
-        private static func published() throws -> (ChatSession, peer: String) {
+        static func published() throws -> Published {
             let dir = FileManager.default.temporaryDirectory.appendingPathComponent(
                 "peer-\(UUID().uuidString)")
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -354,7 +356,11 @@
             let checker = try ConnectionCheck(dir: dir.path)
             try activateLocalNode(checker)
             let solver = try ProfileSolve(dir: dir.path, key: key)
-            while try !solver.runStep(attested: true).solved {}
+            try retrying("peer profile proof") {
+                guard try solver.runStep(attested: true).solved else {
+                    throw CocoaError(.fileReadNoSuchFile)
+                }
+            }
             if likesFirst {
                 let photo = try PhotoPrep.prepare(
                     PhotoPrep.samplePNG(width: 640, height: 480, red: 0.5, alpha: 1))
@@ -364,12 +370,13 @@
             // shortcut: the peer's Keychain wrapping key stays behind after a run;
             // clean it if this fixture ever leaves disposable CI.
             let store = PlatformKeyStore.forSlot(UUID())
+            let device = try IdentityKey.generate()
             let session = try ChatSession.open(
-                dir: dir.path, key: key, deviceKey: try IdentityKey.generate(), store: store,
+                dir: dir.path, key: key, deviceKey: device, store: store,
                 wrappedStateKey: newChatStateKey(store: store)
             )
             try retrying("profile publication") { _ = try session.publishProfile(attested: true) }
-            return (session, key.peerId())
+            return (session, key.peerId(), device.peerId())
         }
 
         private static func converse(with me: String, session: ChatSession, answer: String) throws {
@@ -403,7 +410,7 @@
         }
 
         /// Native IO completion drives the next check; every protocol transition gets a new deadline.
-        private static func retrying<Value>(_ stage: String, _ action: () throws -> Value) throws
+        static func retrying<Value>(_ stage: String, _ action: () throws -> Value) throws
             -> Value
         {
             let deadline = ProcessInfo.processInfo.systemUptime + 150

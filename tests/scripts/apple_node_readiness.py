@@ -31,7 +31,7 @@ def record_output(
 @contextmanager
 def node_listener(
     node: str, env: Mapping[str, str], path: Path, address: str
-) -> Iterator[None]:
+) -> Iterator[subprocess.Popen[bytes]]:
     ready: Queue[bool] = Queue()
     with (
         path.open("wb") as log,
@@ -47,7 +47,7 @@ def node_listener(
         output.start()
         try:
             require_listener(ready, server, path)
-            yield
+            yield server
         finally:
             if server.poll() is None:
                 server.terminate()

@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -46,6 +47,7 @@ from apple_test_logs import (
     run,
     run_apple_tests,
 )
+from mailbox_refusal_fixture import mailbox_refusal_endpoint
 from sticker_media_fixture import sticker_expiry_endpoint
 
 # The runner's launch-recovery tests call this entry point directly.
@@ -94,10 +96,23 @@ def local_node(reports: Path) -> typing.Iterator[tuple[str, str]]:
     peer_id = (storage / "node.id").read_text().strip()
     metadata = {"address": address, "peer_id": peer_id}
     (reports / "node.json").write_text(json.dumps(metadata))
+    node_log = reports / "node.log"
     with node_listener(
-        node, env, reports / "node.log", "/ip4/127.0.0.1/tcp/33445"
-    ):
-        yield address, peer_id
+        node, env, node_log, "/ip4/127.0.0.1/tcp/33445"
+    ) as daemon:
+        fixture = (
+            mailbox_refusal_endpoint(
+                node,
+                env,
+                lambda: daemon.send_signal(signal.SIGHUP),
+                node_log,
+                reports / "mailbox-refusal.log",
+            )
+            if os.environ.get("DYAPP_IOS_UI_FIXTURES") == "1"
+            else nullcontext()
+        )
+        with fixture:
+            yield address, peer_id
 
 
 @contextmanager

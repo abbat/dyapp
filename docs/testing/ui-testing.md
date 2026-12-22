@@ -2242,6 +2242,9 @@ With `--ui-test-chat-peer-shares` the peer confirms with the link to its own pro
 because a runner's network must not decide whether the offer to load a full photo appears.
 Release builds compile none of this. The peer's `NSLog` lines reach neither `tests.log` nor the
 result bundle, so `apple-test-in-ci.py` saves them as `chat-peer.log`.
+The iOS native XCTest shard uses the same loopback mailbox refusal for `outbox_retry` and verifies
+the received logical ID against the queued write. The Apple runner keeps its bounded stage records
+in `chat-peer.log` and the daemon reload receipts in `mailbox-refusal.log`.
 The native traffic test checks the loopback node's NotFound response for a fresh unpublished
 identity before comparing the measured request and response bytes across identity slots.
 The enlarged chat-list test waits for the Back button on the chat screen before tapping it.
@@ -3275,6 +3278,12 @@ contract. The test verifies the three localized results and the unchanged stored
 The primary instrumentation report requires six native result screenshots at 200% text size.
 The exit collector keeps each completed PNG even if another case fails, preserving the original
 failure status. A successful run with a missing or incomplete frame fails collection.
+The separate Android Visual `safety` suite renders the production Compose page with controlled
+contact states. It opens the comparison dialog, drives verify and unverify through the page,
+and feeds real matching, foreign and invalid images through the picker callback. A new opening
+shows the new-device notice. Each width produces 56 frames across EN/RU, light/dark and 100/200%
+text, with current native text geometry and a source-matched capture manifest. The ordinary
+Android journey also verifies these state transitions against a real loopback peer.
 The API 31 system tests open the real AOSP DocumentsUI window and follow the Images root to the
 fixture album. Each confirms the album breadcrumb, selects list view when the picker shows photo
 thumbnails and opens its PNG by name. Matching, foreign, malformed and multiple-code files must
@@ -3287,12 +3296,6 @@ scrolls the action and Back controls into view, and observes the confirmation di
 its confirm button. The profile-interest recovery test observes the recovered item before sending
 the next invalid paste.
 All Settings categories and the three collection detail screens are in the capture inventory.
-The separate Android Visual `safety` suite renders the production Compose page with controlled
-contact states. It opens the comparison dialog, drives verify and unverify through the page,
-and feeds real matching, foreign and invalid images through the picker callback. A new opening
-shows the new-device notice. Each width produces 56 frames across EN/RU, light/dark and 100/200%
-text, with current native text geometry and a source-matched capture manifest. The ordinary
-Android journey also verifies these state transitions against a real loopback peer.
 Collection probes also exercise more than 32 records, search/page bounds, counts and stale refresh
 completion through the shared desktop/Android prototype fixture; static fixtures are not native proof.
 The open language picker is captured as `settings-language-dialog`; choices follow the prototype
