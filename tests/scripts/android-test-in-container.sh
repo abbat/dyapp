@@ -135,6 +135,8 @@ emulator)
     control=/app/tests/scripts/android-node-control.sh
     bash "$control" init /reports/node
     bash "$control" serve /reports/node /app/build/debug/dyappd &
+    python3 -B /app/tests/scripts/mailbox_refusal_fixture.py /app/build/debug/dyappd "$control" \
+        /reports/node/mailbox-refusal.log >/reports/node/mailbox-refusal-host.log 2>&1 &
     mkdir -p /reports/node/photo-host
     bash "$control" init /reports/node/photo-host
     bash "$control" serve /reports/node/photo-host \
@@ -234,7 +236,7 @@ ui)
         phase_only+=,com.dyapp.ProfileShareVisualTests
         phase_only+=,com.dyapp.DeviceDirectoryVisualTests,com.dyapp.ReadmeVisualTests,com.dyapp.ContactSafetyVisualTests
         phase_only+=,com.dyapp.SystemAppLockTests,com.dyapp.GuestFingerprintEnrollmentTests
-        phase_only+=,com.dyapp.MailNetworkValidationTests,com.dyapp.MailIdlePolicyTests
+        phase_only+=,com.dyapp.MailNetworkValidationTests,com.dyapp.MailIdlePolicyTests,com.dyapp.NativeOutboxRetryTests
         failed=() only=() minimum=3
         safety_capture_started=1
         for attempt in 1 2 3; do
@@ -260,6 +262,9 @@ ui)
         python3 /app/tests/scripts/check-flaky.py "${failed[@]}"
     fi
     if [[ $phase != primary ]]; then
+        report="$report_dir/outbox-retry.txt"
+        run_instrumentation "$report" 900 -e class com.dyapp.NativeOutboxRetryTests
+        python3 /app/tests/scripts/check-instrumentation-results.py "$report" 1
         # Explicit phases own the real host peer; never retry an uncertain submission.
         node_action() {
             timeout 30 bash /app/tests/scripts/android-node-control.sh command /reports/node "$1" \

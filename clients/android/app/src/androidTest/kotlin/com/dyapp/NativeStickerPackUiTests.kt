@@ -15,8 +15,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 import uniffi.dyapp.ChatItem
-import java.net.InetSocketAddress
-import java.net.Socket
 
 class NativeStickerPackUiTests {
     private val compose = createAndroidComposeRule<MainActivity>()
@@ -69,14 +67,7 @@ class NativeStickerPackUiTests {
     }
 
     private fun expireSticker(sender: String) {
-        Socket().use { socket ->
-            socket.connect(InetSocketAddress("10.0.2.2", 33_448), 10_000)
-            socket.soTimeout = 30_000
-            val request = "POST /$sender HTTP/1.0\r\nHost: 10.0.2.2\r\nContent-Length: 0\r\n\r\n"
-            socket.getOutputStream().write(request.toByteArray(Charsets.US_ASCII))
-            val response = socket.getInputStream().bufferedReader(Charsets.US_ASCII).readLine()
-            check(response?.split(' ')?.getOrNull(1) == "204") { "Sticker expiry failed: $response" }
-        }
+        postToEmulatorFixture(33_448, sender, "Sticker expiry")
     }
 
     private fun openConversation(sender: TestPeer) {

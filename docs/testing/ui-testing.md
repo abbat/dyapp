@@ -1903,7 +1903,16 @@ route to the emulator gateway and a separate host-loopback TCP probe. Compare bo
 the instrumentation output and node listener log. The probes do not alter the catch-up verdict
 or its deadline. The worker fixture registers the shared mail stage sink before opening
 the registry. It records local persistence, node acceptance, retry scheduling and
-mailbox processing through cursor commit in the existing native reports. The API 31 lifecycle lane also runs a guest-local NetworkMonitor
+mailbox processing through cursor commit in the existing native reports.
+
+Android's lifecycle lane runs the native `outbox_retry` test against a loopback `dyappd`. The
+fixture adds and removes one synthetic recipient mailbox from the daemon's deny list. It observes
+the daemon applying each change and answering Info. Instrumentation requires the FFI write to be
+queued with a logical ID after refusal, observes the sender reschedule it, then receives the same
+ID exactly once after the fixture removes the entry. The test records the fixed mail stage codes
+in logcat. The fixture records only Info and deny reload outcomes.
+
+The API 31 lifecycle lane also runs a guest-local NetworkMonitor
 probe after its delivery and publication phases. It waits for the platform to retry
 an HTTP 503, then serves a 204 and waits for a Wi-Fi capability callback matching
 production job 1's network request. It records that job's connectivity constraint

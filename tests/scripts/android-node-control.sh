@@ -45,6 +45,13 @@ serve() {
                 printf 'loopback tcp-unreachable\n' >&"$reply_fd"
             fi
             ;;
+        reload)
+            if [[ -n $node_pid ]] && kill -HUP "$node_pid"; then
+                printf 'reload signalled\n' >&"$reply_fd"
+            else
+                printf 'reload unavailable\n' >&"$reply_fd"
+            fi
+            ;;
         status)
             if [[ -n $node_pid ]] && kill -0 "$node_pid" 2>/dev/null; then
                 printf 'status running %s\n' "$node_pid" >&"$reply_fd"
@@ -61,7 +68,7 @@ serve() {
 command() {
     local action=${1:?expected lifecycle action} reply
     case "$action" in
-    start | stop | status | loopback | shutdown) ;;
+    start | stop | status | loopback | reload | shutdown) ;;
     *)
         echo "Unknown node action: $action" >&2
         return 2

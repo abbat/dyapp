@@ -43,6 +43,7 @@ internal class TestPeer(name: String, photo: Boolean = false) : AutoCloseable {
     private val key = IdentityKey.generate()
     private val device = IdentityKey.generate()
     val peerId: String = key.peerId()
+    val mailbox: String = device.peerId()
     val session: ChatSession
 
     init {

@@ -51,6 +51,10 @@ CALLBACKS = {
         ("_Visible", "handle_endtag"),
         ("_Visible", "handle_starttag"),
     },
+    "tests/scripts/mailbox_refusal_fixture.py": {
+        ("MailboxControl", "do_POST"),
+        ("MailboxControl", "log_message"),
+    },
     "tests/scripts/sticker_media_fixture.py": {("ExpireSticker", "do_POST")},
     "tests/test_desktop_stylesheets.py": {("Stylesheets", "handle_starttag")},
     "tests/test_desktop_ui_test.py": {
