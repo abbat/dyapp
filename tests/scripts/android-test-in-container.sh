@@ -23,7 +23,7 @@ build)
     # The checkout is read-only and Gradle writes into its project: build a copy whose build/
     # is the mounted /app/build, so the outputs and caches stay there between runs.
     mkdir -p /tmp/ai/src
-    cp -a /app/Cargo.toml /app/Cargo.lock /app/.cargo /app/proto /app/rust /app/clients /tmp/ai/src/
+    cp -a /app/Cargo.toml /app/Cargo.lock /app/.cargo /app/proto /app/rust /app/clients /app/vendor /tmp/ai/src/
     cp -f /app/detekt.yml /app/detekt-baseline.xml /app/.editorconfig /tmp/ai/src/
     ln -s /app/build /tmp/ai/src/build
     cd /tmp/ai/src

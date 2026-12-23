@@ -62,7 +62,8 @@ crates.io release exists. The vendored manifest records the archive SHA-256 and 
 fix commit. Its focused final-close regression runs in quality; the upstream network/quickcheck
 harness and its unused test dependencies are not vendored into the test target. Remove the path entries and
 vendored crate after a compatible published release contains that fix; do not replace the
-minimal backport with a later upstream checkout containing unrelated changes.
+minimal backport with a later upstream checkout containing unrelated changes. Android's staged
+source copy includes `vendor/` so the root patch resolves during JNI builds.
 
 ## Local build and packaging
 
