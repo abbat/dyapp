@@ -6,6 +6,9 @@
 - Profile seeking options use wording that fits the question on Desktop, Android and iOS.
 - Desktop backup paths and setup hints are easier to read.
 - Russian app copy and client manuals use consistent labels for IDs and profiles.
+- Startup errors name the local ID, and Desktop photo send and expiry notices explain the actual
+  next step instead of claiming that a failed attachment remains selected or was deleted.
+- The node releases per-peer connection bookkeeping after the final connection closes.
 - On a named network, Desktop search can use an already-connected search node when discovery finds
   no reachable provider. Details show the stage when the search connection fails.
 - Edit profile interests and employer exclusions as individual items, with support for pasting lists.
