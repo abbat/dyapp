@@ -20,6 +20,13 @@ class AndroidSourceCopyTests(unittest.TestCase):
         self.assertIn("/app/rust", copy)
         self.assertIn("/app/vendor", copy)
 
+    def test_build_image_contains_the_vendored_patch_sources(self) -> None:
+        dockerfile = (
+            Path(__file__).resolve().parents[1]
+            / "tests/docker/Dockerfile.android-test"
+        ).read_text()
+        self.assertIn("COPY --chown=1000:1000 vendor vendor", dockerfile)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -80,6 +80,7 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 COPY --chown=1000:1000 Cargo.toml Cargo.lock ./
 COPY --chown=1000:1000 .cargo .cargo
 COPY --chown=1000:1000 proto proto
+COPY --chown=1000:1000 vendor vendor
 COPY --chown=1000:1000 rust rust
 COPY --chown=1000:1000 clients clients
 COPY --chown=1000:1000 detekt.yml detekt-baseline.xml .editorconfig ./
