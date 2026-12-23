@@ -178,7 +178,7 @@ struct ProfilePhotosSection: View {
     }
 
     private func tile(_ index: Int) -> some View {
-        VStack(spacing: 4) {
+        VStack(spacing: DesignSpacing.tight) {
             Group {
                 if let preview = rows.previews[rows.hashes[index]],
                     let image = previewImage(preview)

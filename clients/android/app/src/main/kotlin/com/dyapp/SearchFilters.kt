@@ -83,7 +83,7 @@ internal class SearchFilters(private val scales: List<ProfileScale>) {
 @Composable
 internal fun SearchFilterFields(filters: SearchFilters) {
     if (BIRTH_AGE_FIELD in filters.visible) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.regular)) {
             AgeField(filters.ageMin, R.string.search_age_min, Modifier.weight(1f).testTag("search-age-min")) {
                 filters.ageMin = it
             }
@@ -93,7 +93,7 @@ internal fun SearchFilterFields(filters: SearchFilters) {
         }
     }
     if (HEIGHT_FIELD in filters.visible) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.regular)) {
             AgeField(filters.heightMin, R.string.search_height_min, Modifier.weight(1f).testTag("search-height-min")) {
                 filters.heightMin = it
             }
@@ -116,7 +116,7 @@ private fun MutualFilter(filters: SearchFilters) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("search-mutual")
             .toggleable(filters.mutual, role = Role.Checkbox) { filters.mutual = it },
-        Arrangement.spacedBy(8.dp),
+        Arrangement.spacedBy(Spacing.compact),
         Alignment.CenterVertically,
     ) {
         Checkbox(filters.mutual, onCheckedChange = null)

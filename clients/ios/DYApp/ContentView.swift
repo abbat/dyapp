@@ -161,7 +161,7 @@ struct ContentView: View {
                 let capturesWarning = ProcessInfo.processInfo.arguments.contains(
                     "--ui-test-persistence-notice")
             #endif
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: DesignSpacing.compact) {
                 Text("identity.persistence.notice")
                     .font(.caption)
                     .accessibilityIdentifier("identity-persistence-message")
@@ -178,7 +178,7 @@ struct ContentView: View {
     }
 
     private var start: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: DesignSpacing.spacious) {
             Text("app.name").font(.largeTitle)
             switch identity {
             case nil:

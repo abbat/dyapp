@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import java.util.Locale
 
@@ -120,8 +119,8 @@ internal fun AppearanceCard() {
 internal fun ChoiceRow(tag: String, label: Int, selected: Boolean, enabled: Boolean = true, onPick: () -> Unit) = Row(
     Modifier.fillMaxWidth().testTag(tag).applicationClick(onPick)
         .selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = onPick)
-        .padding(vertical = 8.dp),
-    Arrangement.spacedBy(12.dp),
+        .padding(vertical = Spacing.compact),
+    Arrangement.spacedBy(Spacing.regular),
     Alignment.CenterVertically
 ) {
     RadioButton(selected, onClick = null, enabled = enabled)

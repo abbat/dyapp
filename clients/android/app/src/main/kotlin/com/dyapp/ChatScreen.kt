@@ -163,7 +163,7 @@ internal fun ChatContent(peer: String, me: String, history: ChatHistory?, form: 
         ChatBackBar(peer, name, actions) { ChatMoreMenu(form, history, name, actions.onMute) }
         ChatStateNotice(state, form)
         ChatThread(me, history, form, Modifier.weight(1f))
-        Column(Modifier.padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(horizontal = Spacing.spacious), Arrangement.spacedBy(Spacing.compact)) {
             if (state == ChatState.REQUEST_SENT) Caption(stringResource(R.string.chat_first_wait))
             ChatStatusLine(form)
             if (form.oversizedDraft) Caption(stringResource(R.string.chat_too_long))
@@ -176,13 +176,17 @@ internal fun ChatContent(peer: String, me: String, history: ChatHistory?, form: 
 
 @Composable
 private fun ChatBackBar(peer: String, name: ContactNameView?, actions: ChatActions, menu: @Composable () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth().padding(Spacing.compact),
+        Arrangement.spacedBy(Spacing.compact),
+        Alignment.CenterVertically,
+    ) {
         IconButton(onClick = actions.onBack, Modifier.testTag("chat-back")) {
             Icon(painterResource(R.drawable.ic_back), stringResource(R.string.nav_chats))
         }
         Row(
             Modifier.weight(1f).testTag("chat-profile").clickable(onClick = actions.onProfile),
-            Arrangement.spacedBy(8.dp),
+            Arrangement.spacedBy(Spacing.compact),
             Alignment.CenterVertically
         ) {
             PeerAvatar(peer, name)
@@ -203,16 +207,19 @@ private fun ChatBackBar(peer: String, name: ContactNameView?, actions: ChatActio
 // The one-message rule matters before that message too, so it also shows in a new conversation.
 @Composable
 private fun ChatStateNotice(state: ChatState?, form: ChatForm) {
-    val modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
+    val modifier = Modifier.padding(start = Spacing.spacious, end = Spacing.spacious, bottom = Spacing.compact)
     when (state) {
         ChatState.NONE, ChatState.REQUEST_SENT ->
             Caption(stringResource(R.string.chat_first_notice), modifier.testTag("chat-first-notice"))
         ChatState.REQUEST_RECEIVED -> Surface(
             modifier.fillMaxWidth(),
-            RoundedCornerShape(12.dp),
+            RoundedCornerShape(Spacing.regular),
             MaterialTheme.colorScheme.tertiaryContainer
         ) {
-            Column(Modifier.padding(12.dp).testTag("chat-request-notice"), Arrangement.spacedBy(8.dp)) {
+            Column(
+                Modifier.padding(Spacing.regular).testTag("chat-request-notice"),
+                Arrangement.spacedBy(Spacing.compact),
+            ) {
                 Text(stringResource(R.string.chat_request_notice))
                 OutlinedButton(
                     { form.dialog.value = ChatDialog.BLOCK },
@@ -241,8 +248,8 @@ private fun ChatThread(me: String, history: ChatHistory?, form: ChatForm, modifi
             history?.let { this[chatHistoryStateKey] = it.state }
         },
         state = list,
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(Spacing.spacious),
+        verticalArrangement = Arrangement.spacedBy(Spacing.compact),
     ) {
         if (cleared) item { Caption(stringResource(R.string.chat_cleared), Modifier.testTag("chat-cleared-note")) }
         items(messages) { item -> ChatThreadItem(item, me, form, history?.state) }
@@ -253,10 +260,10 @@ private fun ChatThread(me: String, history: ChatHistory?, form: ChatForm, modifi
 internal fun ChatBubble(message: ChatMessage, own: Boolean, modifier: Modifier) {
     Surface(
         modifier.padding(start = if (own) 48.dp else 0.dp, end = if (own) 0.dp else 48.dp),
-        RoundedCornerShape(12.dp),
+        RoundedCornerShape(Spacing.regular),
         if (own) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
     ) {
-        Column(Modifier.padding(12.dp), Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.padding(Spacing.regular), Arrangement.spacedBy(Spacing.tight)) {
             val shared = sharedProfilePeer(message)
             if (shared == null) {
                 Text(
@@ -314,7 +321,11 @@ private fun ChatComposer(state: ChatState?, form: ChatForm, ready: Boolean, onSe
     val text = form.draft.value
     ChatPhotoPicker(state == ChatState.OPEN && !form.busy)
     ChatStickerPicker(state == ChatState.OPEN && !form.busy && !form.sending)
-    Row(Modifier.fillMaxWidth().padding(16.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth().padding(Spacing.spacious),
+        Arrangement.spacedBy(Spacing.compact),
+        Alignment.CenterVertically,
+    ) {
         // Read-only rather than disabled while sending, so the keyboard stays for the next text.
         OutlinedTextField(
             text,

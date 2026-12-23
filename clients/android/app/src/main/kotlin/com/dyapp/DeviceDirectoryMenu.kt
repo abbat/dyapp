@@ -11,7 +11,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun DeviceDirectoryMenu(opened: Opened.Ready, route: MutableState<SettingsPane>) {
@@ -37,7 +36,7 @@ internal fun DeviceIdentifier(
     label: Int = R.string.devices_key,
     copyTag: String = "copy-$tag"
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.regular)) {
         Caption(stringResource(label))
         IdentifierText(raw, Modifier.testTag(tag))
         CopyButton(raw, copyTag)

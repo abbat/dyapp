@@ -97,7 +97,7 @@ private fun PhotoDownloadStatus(state: PhotoDownloadPresentation, retry: () -> U
 
 @Composable
 private fun PhotoDownloadChoices(state: PhotoDownloadPresentation, pick: (ChatPhotoDownload) -> Unit) {
-    Column(Modifier.selectableGroup(), Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.selectableGroup(), Arrangement.spacedBy(Spacing.compact)) {
         for ((mode, tag, label) in modes) {
             val selected = state.value == mode
             Row(

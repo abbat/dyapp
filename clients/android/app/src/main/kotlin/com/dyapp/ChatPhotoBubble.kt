@@ -33,7 +33,7 @@ internal fun ChatPhotoBubble(photo: ChatPhoto, stranger: Boolean) {
         preview = withContext(Dispatchers.Default) { runCatching { thumbnail(photo.preview) }.getOrNull() }
     }
     ChatPhotoAuto(photo, state, stranger)
-    Column(Modifier.padding(8.dp)) {
+    Column(Modifier.padding(Spacing.compact)) {
         ChatPhotoPlaceholder(photo)
         val concealed = stranger && !state.revealed
         val shown = state.image ?: preview

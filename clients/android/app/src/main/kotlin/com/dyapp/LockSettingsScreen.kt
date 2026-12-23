@@ -31,7 +31,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import uniffi.dyapp.appPinReady
@@ -115,8 +114,8 @@ fun LockSettingsScreen(mode: LockMode, device: DeviceLock, onSetPin: PinSetter, 
     BackHandler { if (!form.busy) onBack() }
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState())
-            .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-        Arrangement.spacedBy(12.dp)
+            .padding(start = Spacing.spacious, top = Spacing.compact, end = Spacing.spacious, bottom = Spacing.large),
+        Arrangement.spacedBy(Spacing.regular)
     ) {
         LockBackBar(onBack.takeIf { !form.busy })
         LockSettingsStatus(mode, deviceSecure, form.gated)
@@ -177,7 +176,7 @@ private fun LockSettingsStatus(mode: LockMode, deviceSecure: Boolean, gated: Boo
 private fun LockSettingsActions(mode: LockMode, onSet: (() -> Unit)?, onOff: (() -> Unit)?) {
     // A null action shows its button disabled.
     val pinSet = mode == LockMode.PIN || mode == LockMode.RESET
-    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(Spacing.compact), Alignment.CenterVertically) {
         if (mode != LockMode.OFF) {
             val off = if (pinSet) R.string.lock_turn_off else R.string.lock_turn_off_biometric
             TextButton(

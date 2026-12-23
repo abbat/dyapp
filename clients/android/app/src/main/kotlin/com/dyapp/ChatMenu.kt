@@ -31,7 +31,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -130,7 +129,11 @@ internal fun MessageMenu(
 /** Says the composer holds an edit; cancel gives back the text typed before it. */
 @Composable
 internal fun EditingLine(form: ChatForm) {
-    Row(Modifier.fillMaxWidth().testTag("chat-editing"), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth().testTag("chat-editing"),
+        Arrangement.spacedBy(Spacing.compact),
+        Alignment.CenterVertically,
+    ) {
         Caption(stringResource(R.string.chat_editing), Modifier.weight(1f))
         TextButton(form::restoreDraft, Modifier.testTag("chat-edit-cancel"), enabled = !form.sending) {
             Text(stringResource(R.string.remove_cancel))
@@ -156,7 +159,7 @@ internal fun Confirm(
         modifier = Modifier.testTag("$tag-dialog"),
         title = { Text(stringResource(title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.compact)) {
                 for (text in texts) Text(stringResource(text))
             }
         },
@@ -199,7 +202,7 @@ internal fun CoroutineScope.mutePeer(form: ChatForm, feed: ChatFeed, peer: Strin
 internal fun BlockedNote(block: ChatBlock) {
     val tag = "chats-blocked-note"
     val text = stringResource(revocationText(block.revocation))
-    Column(Modifier.padding(16.dp)) {
+    Column(Modifier.padding(Spacing.spacious)) {
         if (block.revocation == ChatRevocation.PENDING) {
             ErrorNotice(text, tag, block.detail.orEmpty(), "chats-blocked-details", "copy-chats-blocked-details")
         } else {

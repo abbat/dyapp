@@ -344,8 +344,10 @@ The D8 generator is exercised with synthetic sources and outputs under
 `build/`. The fixtures compare byte-for-byte output from two offline
 generations, reject a manually modified output and prove missing or invalid
 sources do not rewrite existing bindings. Quality also runs `--check` against
-the real checkout. Literal checks are planned. Use native dynamic colors and
-text styles for choices the operating system already supplies.
+the real checkout. The token policy rejects unowned raw colors, typography and
+shared 4/8/12/16/24 spacing while retaining generated files, native colors and
+component geometry. Use native dynamic colors and text styles for choices the
+operating system already supplies.
 
 ## Swift (`.swiftlint.yml`)
 

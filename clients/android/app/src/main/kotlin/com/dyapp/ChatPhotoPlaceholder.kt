@@ -9,7 +9,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import uniffi.dyapp.ChatItem
 import uniffi.dyapp.ChatPhoto
 
@@ -19,7 +18,7 @@ internal val LocalChatItems = staticCompositionLocalOf<List<ChatItem>?> { null }
 @Composable
 internal fun ChatPhotoPlaceholder(photo: ChatPhoto) {
     Surface(Modifier.testTag("chat-photo-${photoKey(photo)}")) {
-        Column(Modifier.padding(12.dp)) {
+        Column(Modifier.padding(Spacing.regular)) {
             Text(stringResource(R.string.chat_photo))
             Text(stringResource(R.string.chat_photo_metadata, photo.mime, photo.size.toString()))
         }

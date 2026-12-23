@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 
 @Composable
 @PrototypeKey("chat-forward-dialog")
@@ -33,7 +32,10 @@ internal fun ChatForwardDialog(state: ChatForwardPresentation, actions: ChatForw
 
 @Composable
 private fun ChatForwardBody(state: ChatForwardPresentation, actions: ChatForwardActions) {
-    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+        Modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(Spacing.compact),
+    ) {
         ChatForwardErrorNotice(state)
         when {
             state.busy -> {

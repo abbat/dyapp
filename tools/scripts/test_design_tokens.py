@@ -8,6 +8,7 @@ import unittest
 from design_tokens import (
     COMPOSE,
     COMPOSE_COLOR,
+    COMPOSE_SPACING,
     CSS,
     SOURCE,
     SWIFT,
@@ -42,7 +43,7 @@ class DesignTokensTests(unittest.TestCase):
         source = root / SOURCE
         source.parent.mkdir()
         source.write_text(json.dumps(TOKENS), encoding="utf-8")
-        expected = [COMPOSE, COMPOSE_COLOR, SWIFT, CSS]
+        expected = [COMPOSE, COMPOSE_COLOR, COMPOSE_SPACING, SWIFT, CSS]
         self.assertEqual(changed_outputs(root, check=True), expected)
         self.assertFalse((root / COMPOSE).exists())
         self.assertEqual(changed_outputs(root, check=False), expected)
@@ -60,6 +61,7 @@ class DesignTokensTests(unittest.TestCase):
         self.assertIn(b"lineHeight = 40.sp", left[COMPOSE])
         self.assertIn(b"letterSpacing = 0.5.sp", left[COMPOSE])
         self.assertIn(b"val Purple80 = Color(0xFFD0BCFF)", left[COMPOSE_COLOR])
+        self.assertIn(b"val compact = 8.dp", left[COMPOSE_SPACING])
         self.assertIn(b"static let compact: CGFloat = 8", left[SWIFT])
         self.assertIn(b"--space-2: 8px;", left[CSS])
         self.assertEqual(left[CSS].count(b"--text: #ecece8;"), 2)

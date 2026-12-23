@@ -24,7 +24,7 @@ struct SavedProfilesBlock: View {
 
     private var content: some View {
         let expected = model.owner
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: DesignSpacing.regular) {
             Text("favorites.listHint").font(.caption)
             if model.busy { Text("favorites.listLoading").font(.caption) }
             if let status = model.status {

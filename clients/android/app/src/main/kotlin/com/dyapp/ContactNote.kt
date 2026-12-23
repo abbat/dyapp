@@ -21,7 +21,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import uniffi.dyapp.ContactNoteException
 
@@ -114,7 +113,7 @@ private fun NoteActions(state: NotePresentation, run: (String?) -> Unit) {
             Text(stringResource(R.string.notes_retry))
         }
     } else {
-        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(Spacing.compact)) {
             Button(
                 { state.target(false)?.let(run) },
                 Modifier.weight(1f).testTag("view-note-save"),

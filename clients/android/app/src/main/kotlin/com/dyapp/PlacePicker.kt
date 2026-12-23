@@ -19,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import uniffi.dyapp.Place
 import uniffi.dyapp.placeCountries
 import uniffi.dyapp.placeName
@@ -93,7 +92,7 @@ private fun CountryPicker(inputs: PlaceInputs, none: Int, screen: String) {
         placeCountries().map { it to countryName(it, locale) }.sortedBy { it.second }
     }
     var expanded by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(Spacing.tight)) {
         Caption(stringResource(R.string.profile_country))
         Box {
             OutlinedButton(onClick = { expanded = true }, Modifier.fillMaxWidth().testTag("$screen-country")) {

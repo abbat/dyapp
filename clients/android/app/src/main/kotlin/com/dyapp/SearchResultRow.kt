@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import uniffi.dyapp.FoundProfile
 
 // One verified profile: the short Peer ID, its possible age and country; the page has the rest.
@@ -30,10 +29,10 @@ internal fun SearchResultRow(found: FoundProfile, tag: String, open: () -> Unit)
     Surface(
         onClick = open,
         modifier = Modifier.fillMaxWidth().testTag(tag),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(Spacing.regular),
         color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
-        Row(Modifier.padding(12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        Row(Modifier.padding(Spacing.regular), Arrangement.spacedBy(Spacing.regular), Alignment.CenterVertically) {
             Avatar(found.peerId, rememberPeerPhoto(found.photos.firstOrNull()))
             Column {
                 Text(shortPeerId(found.peerId), style = MaterialTheme.typography.titleSmall)

@@ -160,7 +160,7 @@ struct LinkAdoptionControls: View {
 
     var body: some View {
         let fields = snapshot.differences
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: DesignSpacing.regular) {
             Text("linkReview.intro")
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("link-review-intro")

@@ -29,7 +29,6 @@ import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import uniffi.dyapp.ProfileScale
 import uniffi.dyapp.profileScales
 
@@ -52,7 +51,7 @@ internal fun ProfileDraftScreen(opened: Opened.Ready, persist: (ProfileDraft) ->
     val snapshot = loaded?.getOrNull()
     when {
         loaded == null -> Text(stringResource(R.string.view_loading), Modifier.testTag("profile-loading"))
-        snapshot == null -> Text(stringResource(R.string.profile_read_failed), Modifier.padding(24.dp))
+        snapshot == null -> Text(stringResource(R.string.profile_read_failed), Modifier.padding(Spacing.large))
         else -> key(opened) { ProfileDraftForm(opened, scales, snapshot, persist) }
     }
 }
@@ -72,8 +71,8 @@ private fun ProfileDraftForm(
     val (basics, more) = remember(scales) { scales.partition { it.key in BASIC_SCALES } }
     Column(
         Modifier.fillMaxSize().testTag("profile-editor").verticalScroll(rememberScrollState())
-            .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(start = Spacing.spacious, top = Spacing.compact, end = Spacing.spacious, bottom = Spacing.large),
+        verticalArrangement = Arrangement.spacedBy(Spacing.spacious)
     ) {
         HideCard(opened, visibility, editor.unsaved)
         SearchRecoveryCard(opened, visibility)

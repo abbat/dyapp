@@ -97,7 +97,7 @@ private fun SearchLoading(cancel: () -> Unit) {
     repeat(2) {
         Surface(
             Modifier.fillMaxWidth().height(72.dp),
-            RoundedCornerShape(12.dp),
+            RoundedCornerShape(Spacing.regular),
             MaterialTheme.colorScheme.surfaceContainer
         ) {}
     }
@@ -131,7 +131,7 @@ private fun SearchFailed(failed: SearchState.Failed, run: () -> Unit, openNetwor
 // The advice points at the filters, so this state offers no other sample.
 @Composable
 private fun SearchEmpty(result: ProfileSearchResult) {
-    Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(Spacing.compact), Alignment.CenterHorizontally) {
         Icon(painterResource(R.drawable.ic_nav_search), null)
         Text(
             stringResource(R.string.search_empty),
@@ -164,7 +164,7 @@ internal fun SearchCompleted(
     }
     if (result.profiles.isEmpty()) return
     val count = result.profiles.size
-    Column(Modifier.testTag("search-results"), Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.testTag("search-results"), Arrangement.spacedBy(Spacing.regular)) {
         Caption(
             stringResource(if (result.partial) R.string.search_partial else R.string.search_results, count),
             STATUS.semantics { liveRegion = LiveRegionMode.Polite }
@@ -275,8 +275,8 @@ internal fun SearchScreen(
     val run = search.runAction()
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(start = Spacing.spacious, top = Spacing.compact, end = Spacing.spacious, bottom = Spacing.large),
+        verticalArrangement = Arrangement.spacedBy(Spacing.regular)
     ) {
         SavedProfiles(search, search.savedOpen, search.savedCalls, openSaved)
         Caption(stringResource(R.string.search_sample))

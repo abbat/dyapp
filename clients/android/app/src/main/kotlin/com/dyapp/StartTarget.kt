@@ -126,7 +126,7 @@ private fun PickerList(entries: List<Opened>, slots: Slots, act: (() -> Opened) 
             val select = { slots.choose(slot.id) }
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable { act(select) }.testTag("pick-${index + 1}"),
-                Arrangement.spacedBy(16.dp),
+                Arrangement.spacedBy(Spacing.spacious),
                 Alignment.CenterVertically
             ) {
                 Avatar(peerId.orEmpty())

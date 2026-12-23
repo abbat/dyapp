@@ -17,7 +17,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 
 @Composable
 @PrototypeKey("devices-confirm")
@@ -38,7 +37,7 @@ internal fun DeviceDisconnectDialog(
 
 @Composable
 private fun DeviceDisconnectBody(opening: DeviceDisconnectOpening, view: DeviceDirectoryViewState) {
-    Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(Spacing.regular)) {
         DeviceIdentifier(opening.target.identifier, "disconnect-device")
         Text(stringResource(R.string.devices_disconnect_text))
         if (view.busy) Text(stringResource(R.string.devices_revoking), Modifier.testTag("disconnect-pending"))

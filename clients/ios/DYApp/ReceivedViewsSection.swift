@@ -57,7 +57,7 @@ struct ReceivedViewsSection: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) { rowsSection }
+            VStack(alignment: .leading, spacing: DesignSpacing.regular) { rowsSection }
                 .padding()
         }
         .task(id: feed.owner) {
@@ -92,7 +92,7 @@ struct ReceivedViewsSection: View {
                             Text(verbatim: row.utcDate).font(.caption)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, 8)
+                        .padding(.vertical, DesignSpacing.compact)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.borderedProminent)

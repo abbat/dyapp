@@ -226,7 +226,7 @@ private fun SectionContent(context: ShellContext, target: StartTarget, search: @
             IdentitySettingsActions(controls.act) { controls.open(StartTarget.LOCK) }
         )
         else -> Column {
-            Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp)) {
+            Column(Modifier.padding(start = Spacing.large, end = Spacing.large, top = Spacing.spacious)) {
                 Text(stringResource(R.string.storage_peer_id), style = MaterialTheme.typography.labelMedium)
                 Text(opened.peerId, Modifier.testTag("peer-id"))
                 // The OS gives the app no chance to warn before these erase the key.

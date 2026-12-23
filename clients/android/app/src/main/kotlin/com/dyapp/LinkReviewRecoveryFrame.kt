@@ -16,7 +16,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
 
 internal val LinkReviewRecoveryReady = SemanticsPropertyKey<Boolean>("LinkReviewRecoveryReady")
 
@@ -33,12 +32,12 @@ internal fun LinkReviewRecoveryFrame(
     var revealed by remember(failure) { mutableStateOf(false) }
     Column(
         Modifier.semantics { this[LinkReviewRecoveryReady] = revealed },
-        Arrangement.spacedBy(12.dp)
+        Arrangement.spacedBy(Spacing.regular)
     ) {
         if (failure != null) {
             Column(
                 Modifier.bringIntoViewRequester(reveal).onSizeChanged { measured = it },
-                Arrangement.spacedBy(12.dp),
+                Arrangement.spacedBy(Spacing.regular),
                 content = feedback
             )
         }

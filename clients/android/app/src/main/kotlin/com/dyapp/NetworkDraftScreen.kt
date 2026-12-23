@@ -28,7 +28,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 
 private const val STATUS_TAG = "network-status"
 private const val CHECK_STATUS_TAG = "network-check-status"
@@ -102,8 +101,8 @@ private fun WizardNetworkPage(
 private fun NetworkSection(opened: Opened.Ready, state: NetworkDraftState, actions: DraftActions) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(start = Spacing.spacious, top = Spacing.compact, end = Spacing.spacious, bottom = Spacing.large),
+        verticalArrangement = Arrangement.spacedBy(Spacing.regular)
     ) {
         val active = activeNetworkStatus(opened, state.checkStatus == R.string.network_active)
         Caption(

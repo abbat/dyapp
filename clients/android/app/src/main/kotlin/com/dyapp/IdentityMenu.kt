@@ -14,13 +14,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 
 @Composable
 private fun ActiveIdentity(label: String) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.compact),
     ) {
         Text(label, Modifier.weight(1f))
         Text(stringResource(R.string.settings_active), style = MaterialTheme.typography.labelMedium)
@@ -48,7 +47,10 @@ private fun IdentityMenuEntry(entry: Opened, activeId: String, number: Int, sele
 internal fun IdentityMenu(slots: Slots, active: Opened.Ready, act: (() -> Opened) -> Unit) {
     val loaded by rememberNativeRead(slots, active) { RustBridge.show(slots) { Opened.Picker } }
     val listed = loaded?.getOrNull()
-    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+        Modifier.fillMaxWidth().padding(Spacing.spacious),
+        verticalArrangement = Arrangement.spacedBy(Spacing.compact),
+    ) {
         Text(stringResource(R.string.settings_identities), style = MaterialTheme.typography.titleMedium)
         if (loaded == null) Caption(stringResource(R.string.view_loading))
         if (loaded != null && listed?.opened == null) {

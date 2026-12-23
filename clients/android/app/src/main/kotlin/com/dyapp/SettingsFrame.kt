@@ -25,7 +25,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 
 private val categories = listOf(
     SettingsPane.APPEARANCE,
@@ -54,8 +53,13 @@ internal fun SettingsFrame(route: MutableState<SettingsPane>, content: @Composab
     key(pane) {
         Column(
             Modifier.fillMaxSize().testTag(pane.tag).verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
-            Arrangement.spacedBy(12.dp)
+                .padding(
+                    start = Spacing.spacious,
+                    top = Spacing.compact,
+                    end = Spacing.spacious,
+                    bottom = Spacing.large,
+                ),
+            Arrangement.spacedBy(Spacing.regular)
         ) {
             if (pane == SettingsPane.ROOT) {
                 categories.forEach { SettingsLink(it, route) }

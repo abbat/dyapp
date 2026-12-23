@@ -155,10 +155,10 @@ internal fun ReportProblemLink() {
 private fun LockRow(mode: LockMode, onClick: () -> Unit) = Surface(
     onClick = onClick,
     modifier = Modifier.fillMaxWidth().testTag("lock-settings"),
-    shape = RoundedCornerShape(12.dp),
+    shape = RoundedCornerShape(Spacing.regular),
     color = MaterialTheme.colorScheme.surfaceContainer,
 ) {
-    Row(Modifier.padding(16.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+    Row(Modifier.padding(Spacing.spacious), Arrangement.spacedBy(Spacing.spacious), Alignment.CenterVertically) {
         Icon(painterResource(R.drawable.ic_lock), contentDescription = null, Modifier.size(24.dp))
         Column {
             Text(stringResource(R.string.lock_settings), fontWeight = FontWeight.Bold)

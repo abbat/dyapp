@@ -18,7 +18,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import uniffi.dyapp.ChatClearTarget
 import uniffi.dyapp.ContactNameView
 
@@ -76,7 +75,10 @@ private fun ClearDialogView(view: ClearView, clear: () -> Unit) {
 
 @Composable
 private fun ClearDialogBody(view: ClearView) {
-    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+        Modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(Spacing.compact),
+    ) {
         val target = view.result?.getOrNull()
         when {
             view.result == null -> {

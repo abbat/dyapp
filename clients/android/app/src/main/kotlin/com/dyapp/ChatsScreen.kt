@@ -26,7 +26,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import uniffi.dyapp.ChatMessage
@@ -85,7 +84,7 @@ internal fun ChatsContent(
         ) { lists.requestsOpen = !lists.requestsOpen }
         if (lists.requestsOpen) RequestList(requests, names, onOpen)
         Conversations(conversations, names, onOpen)
-        Caption(stringResource(R.string.chats_identity), Modifier.padding(16.dp))
+        Caption(stringResource(R.string.chats_identity), Modifier.padding(Spacing.spacious))
     }
 }
 
@@ -107,8 +106,8 @@ private fun ExpandableRow(tag: String, title: Int, text: Int, count: Int, open: 
                     }
                 }
             }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        Arrangement.spacedBy(12.dp),
+            .padding(horizontal = Spacing.spacious, vertical = Spacing.regular),
+        Arrangement.spacedBy(Spacing.regular),
         Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -123,8 +122,8 @@ private fun ExpandableRow(tag: String, title: Int, text: Int, count: Int, open: 
 @Composable
 private fun LikedList(liked: List<String>, fetch: Result<List<FoundProfile>>?, open: (FoundProfile) -> Unit) {
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("chats-liked-list"),
-        Arrangement.spacedBy(12.dp)
+        Modifier.fillMaxWidth().padding(horizontal = Spacing.spacious).testTag("chats-liked-list"),
+        Arrangement.spacedBy(Spacing.regular)
     ) {
         val failure = fetch?.exceptionOrNull()
         when {
@@ -151,7 +150,7 @@ private fun LikedList(liked: List<String>, fetch: Result<List<FoundProfile>>?, o
 private fun RequestList(requests: List<ChatRow>, names: Map<String, ContactNameView>, onOpen: (String) -> Unit) {
     Column(Modifier.testTag("chats-requests-list")) {
         if (requests.isEmpty()) {
-            Caption(stringResource(R.string.chats_no_requests), Modifier.padding(horizontal = 16.dp))
+            Caption(stringResource(R.string.chats_no_requests), Modifier.padding(horizontal = Spacing.spacious))
         }
         for ((index, row) in requests.withIndex()) {
             ChatListRow(
@@ -172,8 +171,8 @@ internal fun ChatListRow(
     sharedName: ContactNameView? = null
 ) {
     Row(
-        modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-        Arrangement.spacedBy(12.dp),
+        modifier.fillMaxWidth().padding(horizontal = Spacing.spacious, vertical = Spacing.regular),
+        Arrangement.spacedBy(Spacing.regular),
         Alignment.CenterVertically,
     ) {
         PeerAvatar(row.peerId, name)

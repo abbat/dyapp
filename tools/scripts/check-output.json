@@ -15,6 +15,8 @@
   "web-search-recovery-fixtures": {"fix":"docs/testing/ui-testing.md#troubleshooting","format":"lines","pattern":"^✖|^test at |^file:|^\\s*(?:[A-Za-z]*Error\\b|at |actual:|expected:|operator:|[+-])"},
   "web-translations": {"fix":"docs/development/linting.md#script-references","format":"python"},
   "design-tokens": {"fix":"docs/development/linting.md#design-token-generator","format":"lines","pattern":"^(?:Design token generation failed:|Generated design tokens differ:)"},
+  "design-token-policy": {"fix":"docs/development/linting.md#design-token-generator","format":"lines","pattern":"^[^ ]+:[0-9]+: unowned"},
+  "design-token-policy-fixtures": {"fix":"docs/development/linting.md#design-token-generator","format":"python"},
   "design-token-fixtures": {"fix":"docs/development/linting.md#design-token-generator","format":"python"},
   "translations": {"fix":"docs/development/translations.md#shared-translation-catalogue","format":"lines","pattern":"^(?:Translation generation failed:|Generated translation differs:)"},
   "web-unused": {"fix":"docs/development/linting.md#web-biomejsonc","format":"lines","pattern":"^Unused JavaScript|^Web unused-code|^Invalid or stale|^clients/desktop/|^\\{"},

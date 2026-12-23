@@ -51,7 +51,7 @@ struct SafetyNumberSheet: View {
                 done.padding()
             }
         #else
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: DesignSpacing.regular) {
                 comparison
                 done
             }
@@ -68,7 +68,7 @@ struct SafetyNumberSheet: View {
     }
 
     private var comparison: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: DesignSpacing.regular) {
             Text("safety.action").font(.headline)
                 .fixedSize(horizontal: false, vertical: true)
             if let me, let number = safetyNumberText(mine: me, theirs: peer) {

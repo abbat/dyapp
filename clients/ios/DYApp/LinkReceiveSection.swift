@@ -30,7 +30,7 @@ struct LinkReceiveSection: View {
 
     var body: some View {
         Section {
-            VStack(alignment: .leading, spacing: 12) { receiveControls }
+            VStack(alignment: .leading, spacing: DesignSpacing.regular) { receiveControls }
                 .buttonStyle(.borderless)
                 .onChange(of: feed.owner) { _ in
                     opening = UUID()

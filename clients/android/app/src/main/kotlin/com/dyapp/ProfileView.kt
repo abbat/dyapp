@@ -34,7 +34,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import uniffi.dyapp.FoundProfile
@@ -105,13 +104,13 @@ internal fun ProfileViewContent(
     onRetry: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().safeDrawingPadding().testTag("profile-view")) {
-        IconButton(onClick = actions.back, Modifier.padding(8.dp).testTag("view-back")) {
+        IconButton(onClick = actions.back, Modifier.padding(Spacing.compact).testTag("view-back")) {
             Icon(painterResource(R.drawable.ic_back), stringResource(actions.backLabel))
         }
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
-            Arrangement.spacedBy(12.dp),
+                .padding(start = Spacing.spacious, end = Spacing.spacious, bottom = Spacing.large),
+            Arrangement.spacedBy(Spacing.regular),
         ) {
             Text(shortPeerId(peer), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
             Caption(stringResource(R.string.search_peer, peer), Modifier.testTag("view-peer"))
@@ -169,7 +168,7 @@ private fun ProfileLikes(form: ProfileForm, onMessage: () -> Unit, onLike: (Bool
 private fun LikeButtons(form: ProfileForm, onMessage: () -> Unit, onLike: (Boolean) -> Unit) {
     val ours = form.likes?.ours == true
     val ready = form.likeReady
-    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(Spacing.compact)) {
         val side = Modifier.weight(1f)
         if (ours) {
             FilledTonalButton({ form.confirming = true }, side.testTag("view-unlike"), enabled = ready) {
@@ -194,7 +193,7 @@ private fun LikeButtons(form: ProfileForm, onMessage: () -> Unit, onLike: (Boole
 private fun QuietActions(form: ProfileForm, onPass: (Boolean) -> Unit) {
     val likes = form.likes
     val ready = !form.sending
-    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(Spacing.compact)) {
         when {
             likes == null -> Unit
             likes.passed -> TextButton({ onPass(false) }, Modifier.testTag("view-unpass"), enabled = ready) {
@@ -212,7 +211,7 @@ private fun QuietActions(form: ProfileForm, onPass: (Boolean) -> Unit) {
 
 @Composable
 private fun HeartLabel(icon: Int, text: Int) {
-    Icon(painterResource(icon), null, Modifier.padding(end = 8.dp))
+    Icon(painterResource(icon), null, Modifier.padding(end = Spacing.compact))
     Text(stringResource(text))
 }
 

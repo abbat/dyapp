@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import uniffi.dyapp.CheckException
@@ -50,7 +49,7 @@ private const val SEED_ROWS_TAG = "seed-rows"
 @Composable
 internal fun SeedRows(rows: List<Pair<String, SeedRow?>>) {
     if (rows.isEmpty()) return
-    Column(Modifier.testTag(SEED_ROWS_TAG), Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.testTag(SEED_ROWS_TAG), Arrangement.spacedBy(Spacing.compact)) {
         rows.forEach { (seed, row) ->
             Column {
                 Text(seed, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)

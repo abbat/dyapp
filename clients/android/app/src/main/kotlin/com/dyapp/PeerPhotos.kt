@@ -175,7 +175,7 @@ private fun MainPhoto(found: FoundProfile, state: GalleryState, shown: ImageBitm
 @Composable
 private fun GalleryThumbnails(found: FoundProfile, state: GalleryState) {
     val count = found.photos.size
-    Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(Spacing.compact)) {
         found.photos.forEachIndexed { index, hash ->
             val label = stringResource(R.string.profile_photo_label, index + 1, count)
             Surface(

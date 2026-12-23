@@ -27,7 +27,7 @@ struct UpdatesSection: View {
     @ViewBuilder private var interval: some View {
         #if os(iOS)
             if contentSize.isAccessibilityCategory {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: DesignSpacing.tight) {
                     Text("update.interval")
                     Text("update.every24h").foregroundStyle(.secondary)
                 }

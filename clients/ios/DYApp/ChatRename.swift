@@ -10,7 +10,7 @@ struct ChatRenameSheet: View {
     private let save: @MainActor (String) async -> ChatStatus?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: DesignSpacing.regular) {
             Text("rename.title").font(.headline)
             TextField("rename.label", text: $name)
                 .disabled(saving)

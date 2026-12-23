@@ -38,8 +38,8 @@ private const val LAST_MONTH = 12
 private const val LAST_DAY = 31
 private const val BIRTH_PART_COUNT = 3
 
-private val DateGap = 8.dp
-private val DatePickerPadding = PaddingValues(horizontal = 8.dp)
+private val DateGap = Spacing.compact
+private val DatePickerPadding = PaddingValues(horizontal = Spacing.compact)
 
 // The typed fields of the basics card: the birth date parts, the height and about.
 internal class BirthInputs(saved: Map<String, Int>, about: String, seeking: ProfileSeeking) {
@@ -96,7 +96,7 @@ private fun birthRowMinimumWidth(birth: BirthInputs): Dp {
 @Composable
 private fun BirthDateControls(birth: BirthInputs, modifier: Modifier) {
     val year = stringResource(R.string.profile_birth_part_year)
-    Column(modifier, Arrangement.spacedBy(4.dp)) {
+    Column(modifier, Arrangement.spacedBy(Spacing.tight)) {
         Caption(year)
         OutlinedTextField(
             birth.year,
@@ -139,7 +139,7 @@ private fun BirthSelect(
     onPick: (String) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
-    Column(modifier, Arrangement.spacedBy(4.dp)) {
+    Column(modifier, Arrangement.spacedBy(Spacing.tight)) {
         Caption(stringResource(name))
         Box {
             // As tall as the year field beside it.

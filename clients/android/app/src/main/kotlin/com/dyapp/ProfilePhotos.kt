@@ -84,7 +84,7 @@ internal fun PhotosCard(opened: Opened.Ready) = FormCard(Modifier.testTag("profi
 @Composable
 private fun PhotoTiles(state: PhotosState, scope: CoroutineScope) {
     if (state.photos.isEmpty()) return
-    Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(12.dp)) {
+    Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(Spacing.regular)) {
         state.photos.forEachIndexed { index, photo -> PhotoTile(state, scope, index, photo) }
     }
 }

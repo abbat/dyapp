@@ -28,7 +28,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -156,7 +155,10 @@ private fun RemovalReadFailure() {
 
 @Composable
 private fun RemoveState.RemoveText(target: Opened, peerId: String?, copies: Boolean, published: Boolean) {
-    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(
+        Modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(Spacing.regular),
+    ) {
         RemoveSummary(target, peerId, copies, published)
         RemoveChoice(this@RemoveText)
     }
@@ -185,7 +187,7 @@ private fun RemoveChoice(state: RemoveState) {
         Row(
             Modifier.toggleable(state.confirmed, role = Role.Checkbox) { state.confirmed = it }
                 .testTag("remove-confirm"),
-            Arrangement.spacedBy(8.dp),
+            Arrangement.spacedBy(Spacing.compact),
             Alignment.CenterVertically
         ) {
             Checkbox(state.confirmed, onCheckedChange = null)
@@ -220,7 +222,10 @@ private fun RemoveSummary(target: Opened, peerId: String?, copies: Boolean, with
     if (peerId == null) {
         Text(reasonText((target as Opened.Recovery).reason))
     } else {
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(Spacing.spacious),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Avatar(peerId)
             Column {
                 Text(shortPeerId(peerId), fontFamily = FontFamily.Monospace)

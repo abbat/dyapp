@@ -40,7 +40,7 @@ struct ChatView: View {
     private var editing: Data? { composer.editing }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: DesignSpacing.compact) {
             Button("chats.title", action: back).accessibilityIdentifier("chat-back")
             header
             notice
@@ -173,7 +173,7 @@ struct ChatView: View {
     private var thread: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(spacing: 8) {
+                LazyVStack(spacing: DesignSpacing.compact) {
                     ForEach(items, id: \.rowID) { item in
                         switch item {
                         case .text(let message):

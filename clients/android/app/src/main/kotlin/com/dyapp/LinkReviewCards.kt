@@ -71,7 +71,7 @@ private fun LinkReviewRadio(
             .semantics { contentDescription = description }
             .applicationClick(choose),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(Spacing.regular)
     ) {
         RadioButton(selected, onClick = null, enabled = form.available)
         Text(sourceLabel, Modifier.clearAndSetSemantics {})

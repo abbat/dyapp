@@ -254,8 +254,8 @@ struct MediaCacheSettings: View {
             let stacked = sizeCategory.isAccessibilityCategory
             let layout =
                 stacked
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-                : AnyLayout(HStackLayout(spacing: 8))
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: DesignSpacing.compact))
+                : AnyLayout(HStackLayout(spacing: DesignSpacing.compact))
             return layout {
                 if stacked {
                     label
@@ -280,7 +280,7 @@ struct MediaCacheSettings: View {
     @ViewBuilder
     private func legacyRetention(_ label: some View, switchControl: some View) -> some View {
         if sizeCategory.isAccessibilityCategory {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: DesignSpacing.compact) {
                 label.accessibilityHidden(true)
                 switchControl.labelsHidden()
             }

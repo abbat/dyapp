@@ -14,7 +14,7 @@ struct ChatBubble: View {
         HStack {
             if own { Spacer(minLength: 48) }
             if own, !message.deleted { menu }
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: DesignSpacing.tight) {
                 if let shared = sharedProfile(message) {
                     // It names only the short Peer ID: no message fetches anything before the press.
                     Button {
@@ -45,7 +45,7 @@ struct ChatBubble: View {
                 let meta = chatMeta(message)
                 if !meta.isEmpty { Text(verbatim: meta).font(.caption) }
             }
-            .padding(8)
+            .padding(DesignSpacing.compact)
             .background(
                 RoundedRectangle(cornerRadius: 12).fill(
                     own ? Color.accentColor.opacity(0.2) : Color.secondary.opacity(0.15)

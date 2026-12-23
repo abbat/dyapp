@@ -31,7 +31,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.unit.dp
 
 /**
  * A full-screen page without the app bars: left-aligned [content] from the top and stacked
@@ -41,11 +40,19 @@ import androidx.compose.ui.unit.dp
 internal fun Page(actions: @Composable ColumnScope.() -> Unit, content: @Composable ColumnScope.() -> Unit) =
     BoxWithConstraints(Modifier.fillMaxSize()) {
         Column(
-            Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight).fillMaxWidth().padding(24.dp),
+            Modifier
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight)
+                .fillMaxWidth()
+                .padding(Spacing.large),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(16.dp), content = content)
-            Column(Modifier.fillMaxWidth().padding(top = 24.dp), Arrangement.spacedBy(8.dp), content = actions)
+            Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(Spacing.spacious), content = content)
+            Column(
+                Modifier.fillMaxWidth().padding(top = Spacing.large),
+                Arrangement.spacedBy(Spacing.compact),
+                content = actions,
+            )
         }
     }
 
@@ -65,10 +72,10 @@ internal fun Caption(text: String, modifier: Modifier = Modifier) = Text(
 @Composable
 internal fun FormCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) = Surface(
     modifier.fillMaxWidth(),
-    RoundedCornerShape(12.dp),
+    RoundedCornerShape(Spacing.regular),
     MaterialTheme.colorScheme.surfaceContainer
 ) {
-    Column(Modifier.padding(16.dp), Arrangement.spacedBy(12.dp), content = content)
+    Column(Modifier.padding(Spacing.spacious), Arrangement.spacedBy(Spacing.regular), content = content)
 }
 
 @Composable
@@ -83,10 +90,10 @@ internal fun CardTitle(id: Int) = Text(
 @Suppress("LongParameterList") // Every screen tags its own status, details and copy button.
 internal fun ErrorNotice(text: String, textTag: String, details: String, detailsTag: String, copyTag: String) = Surface(
     Modifier.fillMaxWidth(),
-    RoundedCornerShape(12.dp),
+    RoundedCornerShape(Spacing.regular),
     MaterialTheme.colorScheme.errorContainer
 ) {
-    Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.padding(Spacing.spacious), Arrangement.spacedBy(Spacing.compact)) {
         Text(text, Modifier.testTag(textTag).semantics { liveRegion = LiveRegionMode.Polite })
         var expanded by rememberSaveable(details) { mutableStateOf(false) }
         TextButton(onClick = { expanded = !expanded }) { Text(stringResource(R.string.details)) }

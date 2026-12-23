@@ -27,13 +27,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import uniffi.dyapp.appPinInput
 
 @Composable
 internal fun LockColumn(content: @Composable ColumnScope.() -> Unit) = Column(
-    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-    verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.large),
+    verticalArrangement = Arrangement.spacedBy(Spacing.regular, Alignment.CenterVertically),
     horizontalAlignment = Alignment.CenterHorizontally,
     content = content
 )

@@ -69,7 +69,7 @@ private fun GenderRow(choice: ProfileChoice, seeking: SeekingInputs) {
             .toggleable(checked, enabled = !seeking.notLooking, role = Role.Checkbox) {
                 seeking.genders = if (it) seeking.genders + choice.code else seeking.genders - choice.code
             },
-        Arrangement.spacedBy(8.dp),
+        Arrangement.spacedBy(Spacing.compact),
         Alignment.CenterVertically,
     ) {
         Checkbox(checked, onCheckedChange = null, enabled = !seeking.notLooking)

@@ -22,7 +22,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import uniffi.dyapp.ProfilePublicationReview
 import uniffi.dyapp.ProfileScale
 import kotlin.reflect.KMutableProperty0
@@ -95,7 +94,10 @@ private fun PublishDialogBody(
     scales: List<ProfileScale>,
     eligibility: Int,
 ) {
-    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(
+        Modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(Spacing.regular),
+    ) {
         Column(if (draft == null) Modifier else Modifier.testTag("profile-public-fields")) {
             if (draft == null) Text(stringResource(R.string.view_loading))
             draft?.fold(

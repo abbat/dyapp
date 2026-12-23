@@ -24,7 +24,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
 private class SavedPresentation {
@@ -114,12 +113,12 @@ private fun SavedProfileRows(state: SavedPresentation, open: (String) -> Unit, r
     val peers = state.peers.orEmpty()
     // This helper reads only local/cached labels; deliberately do not call FetchPeerProfiles.
     val names = rememberContactNames(peers)
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.regular)) {
         for (peer in peers) key(peer) {
             val label = contactLabel(peer, names[peer])
             val removeLabel = stringResource(R.string.favorites_remove_named, label)
             val openPeer = { if (state.admits(peer)) open(peer) }
-            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(Spacing.compact)) {
                 TextButton(
                     openPeer,
                     Modifier.weight(1f).testTag("saved-open-$peer").applicationClick(openPeer),

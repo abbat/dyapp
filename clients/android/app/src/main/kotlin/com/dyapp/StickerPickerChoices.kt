@@ -16,7 +16,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import uniffi.dyapp.ChatStickerFrame
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -28,7 +27,10 @@ internal fun StickerPickerChoices(
     actions: StickerPickerActions
 ) {
     if (data.entries.isEmpty()) Text(stringResource(R.string.sticker_picker_empty))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(Spacing.compact),
+        verticalArrangement = Arrangement.spacedBy(Spacing.compact),
+    ) {
         data.entries.forEach { choice ->
             StickerChoiceButton(choice, busy) { actions.send(shown, choice) }
         }

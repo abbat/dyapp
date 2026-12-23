@@ -37,7 +37,7 @@ struct SetupView: View {
     @State private var repeated = ""
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: DesignSpacing.spacious) {
             Text("lock.setup.title").font(.title)
             Text("lock.setup.body")
             PinField(title: "lock.pin", tag: "lock-pin", pin: $pin)
@@ -104,7 +104,7 @@ struct SettingsView: View {
         let modeKey =
             pinSet
             ? "lock.mode.pin" : lock.mode == .biometric ? "lock.mode.biometric" : "lock.mode.off"
-        VStack(spacing: 16) {
+        VStack(spacing: DesignSpacing.spacious) {
             Text(LocalizedStringKey(modeKey)).accessibilityIdentifier("lock-mode")
             if lock.recovered {
                 Text("lock.reset").accessibilityIdentifier("lock-reset")
@@ -161,7 +161,7 @@ struct UnlockView: View {
 
     var body: some View {
         let pinSet = lock.mode == .pin
-        VStack(spacing: 16) {
+        VStack(spacing: DesignSpacing.spacious) {
             Text("app.locked").font(.title).accessibilityIdentifier("app-locked")
             if pinSet {
                 PinField(title: "lock.pin", tag: "lock-pin", pin: $pin)

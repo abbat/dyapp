@@ -22,7 +22,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -56,7 +55,10 @@ internal fun RenameDialog(form: ChatForm, onSave: () -> Unit) {
 private fun RenameFields(form: ChatForm) {
     var labelHeight by remember { mutableIntStateOf(0) }
     val labelSpace = with(LocalDensity.current) { labelHeight.toDp() / 2 }
-    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+        Modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(Spacing.compact),
+    ) {
         OutlinedTextField(
             form.renaming.value.orEmpty(),
             { form.renaming.value = it },

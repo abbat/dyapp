@@ -27,7 +27,6 @@ import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 
 internal val ownerCodeScroll = SemanticsPropertyKey<() -> Int>("OwnerCodeScroll")
@@ -69,7 +68,7 @@ private fun LinkApprovalBody(
     val scroll = key(view.opening) { rememberScrollState() }
     BoxWithConstraints {
         val viewportHeight = maxHeight
-        Column(Modifier.testTag("owner-body").verticalScroll(scroll), Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.testTag("owner-body").verticalScroll(scroll), Arrangement.spacedBy(Spacing.regular)) {
             val opening = view.opening
             if (opening == null) {
                 Text(stringResource(view.titleResource), style = MaterialTheme.typography.headlineSmall)

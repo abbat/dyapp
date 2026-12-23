@@ -18,7 +18,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import uniffi.dyapp.LocalCollectionEntry
 import uniffi.dyapp.MobileDeviceReadState
 import uniffi.dyapp.MobileDeviceRowSource
@@ -105,7 +104,7 @@ private fun DeviceDirectoryRowView(
     session: DeviceDirectorySession
 ) = Column(
     Modifier.fillMaxWidth().testTag("device-row-" + row.identifier),
-    Arrangement.spacedBy(12.dp)
+    Arrangement.spacedBy(Spacing.regular)
 ) {
     val request: () -> Unit = { session.request(row) }
     DeviceIdentifier(row.identifier, "device-key-$number")

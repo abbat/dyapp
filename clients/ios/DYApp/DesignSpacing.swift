@@ -3,6 +3,7 @@ import CoreGraphics
 
 enum DesignSpacing {
     static let compact: CGFloat = 8
+    static let large: CGFloat = 24
     static let regular: CGFloat = 12
     static let spacious: CGFloat = 16
     static let tight: CGFloat = 4

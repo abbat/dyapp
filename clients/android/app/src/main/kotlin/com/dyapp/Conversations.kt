@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import uniffi.dyapp.ChatRow
 import uniffi.dyapp.ContactNameView
 
@@ -18,11 +17,11 @@ import uniffi.dyapp.ContactNameView
 internal fun Conversations(rows: List<ChatRow>, names: Map<String, ContactNameView>, onOpen: (String) -> Unit) {
     Text(
         stringResource(R.string.chats_conversations),
-        Modifier.padding(16.dp),
+        Modifier.padding(Spacing.spacious),
         style = MaterialTheme.typography.titleMedium
     )
     if (rows.isEmpty()) {
-        Text(stringResource(R.string.chats_empty), Modifier.padding(horizontal = 16.dp))
+        Text(stringResource(R.string.chats_empty), Modifier.padding(horizontal = Spacing.spacious))
     } else {
         // Not lazy, as it scrolls with the lists above; all rows are in memory anyway.
         Column(Modifier.testTag("chat-list")) {
