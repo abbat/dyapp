@@ -525,6 +525,8 @@ jobs:
             ${{ runner.temp }}/apple-results/*/last-xctest-events.txt
             ${{ runner.temp }}/apple-results/loopback-transition.json
             ${{ runner.temp }}/apple-results/*/loopback-transition.json
+            ${{ runner.temp }}/apple-results/chat-peer.log
+            ${{ runner.temp }}/apple-results/*/chat-peer.log
             ${{ runner.temp }}/apple-results/launch-assertion.log
             ${{ runner.temp }}/apple-results/*/launch-assertion.log
             ${{ runner.temp }}/apple-results/termination-failure.log

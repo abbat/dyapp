@@ -2261,7 +2261,8 @@ With `--ui-test-chat-peer-shares` the peer confirms with the link to its own pro
 `--ui-test-metered-network` and `--ui-test-unmetered-network` replace the real network report,
 because a runner's network must not decide whether the offer to load a full photo appears.
 Release builds compile none of this. The peer's `NSLog` lines reach neither `tests.log` nor the
-result bundle, so `apple-test-in-ci.py` saves them as `chat-peer.log`.
+result bundle, so `apple-test-in-ci.py` saves them as `chat-peer.log`, including Sticker permission
+fixture failures. Failed iOS jobs retain this log in the compact failure-summary artifact.
 The iOS native XCTest shard uses the same loopback mailbox refusal for `outbox_retry` and verifies
 the received logical ID against the queued write. The Apple runner keeps its bounded stage records
 in `chat-peer.log` and the daemon reload receipts in `mailbox-refusal.log`.

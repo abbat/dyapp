@@ -832,6 +832,7 @@ def main() -> None:
             simulator,
             "chat-peer.log",
             'eventMessage CONTAINS "ChatTestPeer" OR '
+            'eventMessage CONTAINS "Sticker permission" OR '
             'eventMessage BEGINSWITH "LinkReceive " OR '
             'eventMessage BEGINSWITH "DYAPP_MAIL_STAGE "',
             window="10m" if isolated else "3h",
