@@ -4305,7 +4305,9 @@ Preparation uses the real host peer to submit one message, records its ID and ch
 from the Android store. The runner then observes the production persisted 15-minute mail job
 through its scheduled window with Doze or App Standby active. The runner enters the policy before
 validating Wi-Fi, then requires the probe receipt and validated guest network both at entry and
-when the job is due. After releasing the OS policy it requires exactly one natural periodic start
+when the job is due. App Standby may defer connectivity and roll the job into another periodic
+window without running it; the runner accepts that rollover only with no job history while the
+policy remains held. After releasing the OS policy it requires exactly one natural periodic start
 and stop in JobScheduler history. A separate native readback confirms the same message was
 committed once. No Activity starts and no job is forced during the scheduler observation.
 

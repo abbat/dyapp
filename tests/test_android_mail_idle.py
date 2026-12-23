@@ -107,11 +107,11 @@ class AndroidMailIdleTests(TestCase):
             guest.call_args_list[-1], call("svc", "wifi", "enable")
         )
 
-    def test_holds_policy_before_network_and_until_the_due_window(
+    def test_holds_policy_when_standby_rolls_the_due_window(
         self,
     ) -> None:
         pending = IDLE.Job(900, frozenset(), ())
-        due = IDLE.Job(0, frozenset(), ())
+        due = IDLE.Job(869, frozenset(), ())
         complete = IDLE.Job(
             899, frozenset({"CONNECTIVITY"}), ("START-P", "STOP-P")
         )
@@ -137,7 +137,8 @@ class AndroidMailIdleTests(TestCase):
             _timeout: float,
         ) -> object:
             order.append(label)
-            result = due if label == "idle-due" else complete
+            self.assertEqual(label, "after-idle")
+            result = complete
             self.assertTrue(check(result))
             return result
 
@@ -147,7 +148,9 @@ class AndroidMailIdleTests(TestCase):
             patch.object(
                 IDLE, "await_validated_network", side_effect=check_validation
             ),
-            patch.object(IDLE, "snapshot", return_value=pending),
+            patch.object(
+                IDLE, "snapshot", side_effect=[pending, pending, due]
+            ) as read,
             patch.object(IDLE, "enforce_background"),
             patch.object(IDLE, "await_job", side_effect=job_at),
             patch.object(IDLE, "is_held", return_value=True),
@@ -159,13 +162,15 @@ class AndroidMailIdleTests(TestCase):
 
         wait.assert_called_once_with(900, 480)
         self.assertEqual(
+            read.call_args_list[-1], call(Path("reports"), "idle-due")
+        )
+        self.assertEqual(
             order,
             [
                 "hold",
                 "validated",
                 "validated:idle-entered",
                 "validated:idle-due",
-                "idle-due",
                 "release",
                 "after-idle",
                 "network-restored",

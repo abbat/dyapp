@@ -261,12 +261,9 @@ def verify_policy(policy: str, report: Path) -> None:
             renew_probe_url()
             await_validated_network(report, "idle-due")
             enforce_background(report, "idle-due")
-            later = await_job(
-                report,
-                "idle-due",
-                lambda job: job.latest <= 0 or bool(job.events),
-                30,
-            )
+            # Standby may roll a deferred periodic job into the next window
+            # without running it.
+            later = snapshot(report, "idle-due")
             if later.events or not is_held(policy):
                 raise RuntimeError(
                     f"Job ran or {policy} stopped during idle: {later}"
