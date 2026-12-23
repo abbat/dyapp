@@ -3829,6 +3829,7 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   At accessibility text sizes the retention caption is descriptive text above the native switch.
   At standard text sizes the caption and switch share the same action.
   Save limit and Clear cached originals use body text that can grow vertically in their form rows.
+  The saved-limit caption also takes its ideal multiline height during Dynamic Type changes.
   The cache section uses an explicit scalable, high-contrast header. Download-policy buttons use
   the native adaptive indigo foreground, which exceeds the text contrast threshold on white.
   The native audit checks the two labels during Dynamic Type changes in English and Russian.

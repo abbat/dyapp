@@ -205,6 +205,7 @@ struct MediaCacheSettings: View {
                 )
             )
             .font(.caption)
+            .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("media-cache-saved-limit")
             if invalid { Text("cache.invalid").font(.caption) }
             Button {
