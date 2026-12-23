@@ -2,8 +2,8 @@
 [global]
 # Prose wraps at about 100 columns by hand; table rows, URLs and index lines cannot wrap.
 disable = ["MD013"]
-# bd writes .beads/ itself.
-exclude = [".beads"]
+# bd writes .beads/ itself; vendored upstream prose retains its published formatting.
+exclude = [".beads", "vendor"]
 
 [per-file-ignores]
 # A pull request body has its title outside the text, so it starts with the issue link.

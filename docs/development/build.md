@@ -56,6 +56,14 @@ workspaces. Resolve the affected lockfiles and preserve unrelated dependency edg
 versions. Validate each affected manifest with `cargo metadata --locked --offline` or
 `cargo tree --locked --offline --depth 0`. Metadata with `--no-deps` skips resolution.
 
+The root, Linux, macOS, Windows and fuzz manifests patch `libp2p-connection-limits` 0.7.0 to
+`vendor/libp2p-connection-limits-0.7.0`. This backports upstream PR 6709 because no fixed
+crates.io release exists. The vendored manifest records the archive SHA-256 and exact upstream
+fix commit. Its focused final-close regression runs in quality; the upstream network/quickcheck
+harness and its unused test dependencies are not vendored into the test target. Remove the path entries and
+vendored crate after a compatible published release contains that fix; do not replace the
+minimal backport with a later upstream checkout containing unrelated changes.
+
 ## Local build and packaging
 
 Run targeted `rustfmt` with the edition in the crate's Cargo manifest. A different edition

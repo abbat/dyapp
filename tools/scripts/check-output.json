@@ -73,6 +73,7 @@
   "apple-release": {"fix":"docs/development/build.md#unsigned-apple-release-packages","format":"lines","details":true,"pattern":"^.+: error:"},
   "rust-build": {"fix":"docs/development/code-quality.md#local-checks","format":"rust-test"},
   "rust-test": {"fix":"docs/testing/README.md#1-unit-tests-in-each-crate","format":"rust-test"},
+  "connection-limits": {"fix":"docs/development/build.md#cargo-lockfiles","format":"rust-test"},
   "rust-coverage": {"fix":"docs/testing/README.md#coverage-policy","format":"rust-test"},
   "rust-mutants": {"fix":"docs/testing/README.md#mutation-testing","format":"lines","pattern":"^(?:MISSED|TIMEOUT|FAILED) |^Error:|^error(?:\\[[^]]+\\])?:"},
   "rust-fuzz": {"fix":"docs/testing/README.md#fuzzing","format":"lines","pattern":"^==\\d+== ERROR|^SUMMARY:|panicked at|^Error:|^error(?:\\[[^]]+\\])?:|Test unit written to|^Base64:"},

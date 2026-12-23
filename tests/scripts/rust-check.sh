@@ -81,6 +81,7 @@ step() {
         step swift-check
         step fmt
         step unused-dependencies
+        check connection-limits cargo test --manifest-path vendor/libp2p-connection-limits-0.7.0/Cargo.toml --locked final_close_removes_peer_entry_without_creating_an_unknown_peer
         check rust-test cargo test --manifest-path tools/rust-functions/Cargo.toml --locked
         check clippy cargo clippy --manifest-path tools/rust-functions/Cargo.toml --all-targets --locked -- -D warnings
         step unused-public

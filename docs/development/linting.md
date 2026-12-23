@@ -573,7 +573,8 @@ needs `type="button"`, and a decorative SVG needs `aria-hidden="true"`.
 
 ## Markdown (`.rumdl.toml`)
 
-The quality step runs `rumdl check .` on every Markdown file except `.beads/`, which `bd` writes.
+The quality step runs `rumdl check .` on first-party Markdown. It excludes `.beads/`, which `bd`
+writes, and `vendor/`, whose upstream prose retains its published formatting.
 `MD013` (line length) is off: prose wraps at about 100 columns by hand, and table rows and URLs
 cannot. `MD033` allows only `<a id="…">` anchors. `rumdl fmt .` fixes most findings; review the
 diff, since a fix to one table row realigns the whole table. A fence without a language takes
