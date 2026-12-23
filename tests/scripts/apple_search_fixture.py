@@ -15,7 +15,7 @@ NAME = "android_search_pages"
 BUILT_EXAMPLE = Path("build/debug/examples") / NAME
 SCENARIOS = {
     "pages": 33449,
-    "empty": 33450,
+    "empty": 33453,
     "malformed": 33451,
     "timeout": 33452,
 }

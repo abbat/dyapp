@@ -3613,9 +3613,9 @@ row after its replacement completes. The heading and first result must remain th
 replacement.
 The `native - ios search` job starts loopback providers for signed pagination, a completed empty
 sample, a malformed cursor and an unanswered request. The runner waits for each provider's ready
-report before launching XCTest. Each provider logs search request stages and response delivery events
-by request ID in its fixture log. The tests wait for completed search status and check the actions
-offered for each outcome.
+report before launching XCTest. Provider ports are unique and disjoint from the mailbox-refusal
+fixture. Each provider logs search request stages and response delivery events by request ID in its
+fixture log. The tests wait for completed search status and check the actions offered for each outcome.
 The first-run receive case stays in its isolated Main step, and altered link rejection
 stays in Conversations. Main runs `PersistenceNoticeUITests` and exports the identity
 persistence captures alongside the app lock and linked-device captures.
@@ -3824,6 +3824,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   At accessibility text sizes the retention caption is descriptive text above the native switch.
   At standard text sizes the caption and switch share the same action.
   Save limit and Clear cached originals use body text that can grow vertically in their form rows.
+  The cache section uses an explicit scalable, high-contrast header. Download-policy buttons use
+  the native adaptive indigo foreground, which exceeds the text contrast threshold on white.
   The native audit checks the two labels during Dynamic Type changes in English and Russian.
   Before the full audit, the English contrast probe compares the fully visible Always button
   with the budget viewport. The isolated Russian Dynamic Type probe records its callback frames

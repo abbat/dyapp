@@ -66,6 +66,7 @@ struct PhotoDownloadSection: View {
                 Text(policyLabel(choice))
             }
         }
+        .foregroundStyle(Color.indigo)
         .disabled(busy)
         .accessibilityIdentifier(id)
         .accessibilityAddTraits(choice == selected ? .isSelected : [])
@@ -149,7 +150,7 @@ struct MediaCacheSettings: View {
     @FocusState private var budgetFocused: Bool
 
     var body: some View {
-        Section("cache.title") {
+        Section {
             if let settings {
                 controls(settings).disabled(busy || failed || pending != nil)
             }
@@ -165,6 +166,11 @@ struct MediaCacheSettings: View {
                         .disabled(busy).accessibilityIdentifier("media-cache-refresh")
                 }
             }
+        } header: {
+            Text("cache.title")
+                .font(.caption)
+                .foregroundStyle(Color.primary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .task {
             if settings == nil && !failed { await load() }
