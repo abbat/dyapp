@@ -6,8 +6,9 @@
 - Work branches: `feature/<topic>`, `bugfix/<topic>`, `docs/<topic>`,
   `chore/<topic>`. Lowercase and hyphens; you may append an issue number
   (`bugfix/42-integration-tests`).
-- `main` requires pull requests and green checks. The maintainer has a temporary direct-push
-  bypass until the first public release; release hardening removes it and requires signed commits
+- A maintainer may authorize a fast-forward push to `main` without a PR or completed CI, including
+  while its previous run is pending or red. Push CI reports the resulting SHA honestly. External
+  PR review and tagged-release qualification retain their own checks
   ([Threat Model](../security/threat-model.md#ai-agents-and-developer-tooling)).
 
 ## Branch history

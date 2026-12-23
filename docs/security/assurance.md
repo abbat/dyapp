@@ -39,7 +39,8 @@ An early 2026-10-23 run scored 6.5: Vulnerabilities found 13 OSV advisories and 
 After the Android dependency fixes, [the main run](https://github.com/abbat/dyapp/actions/runs/39944202407)
 scored 7.3, and Vulnerabilities scored 10 with zero findings. The December 14 run on the
 recreated repository scored 6.9 with zero points for Code-Review and Branch-Protection.
-Branch protection is pending validation of selective PR CI.
+The zero branch-protection score is an accepted advisory result of the approved direct-main
+policy, not an invalid report or a requirement to restore a blocking rule.
 
 The workspace, desktop and fuzz locks use `rusqlite` 0.41.0 with bundled SQLite 3.54.1
 (`libsqlite3-sys` 0.39.1). This includes the fix for

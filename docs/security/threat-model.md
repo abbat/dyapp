@@ -269,12 +269,13 @@ work. The profile has no name field yet; every profile string is NFC and refuses
 Class 6 in detail. In place: AI agents run only in the maintainer's sessions on the developer
 host, never in CI; they commit and push only when the maintainer allows it, and their commits
 carry a `Co-Authored-By` trailer. They run with the maintainer's git, GitHub and beads access.
-The maintainer can bypass the `main` PR ruleset for direct pushes until the first public release.
+The maintainer may authorize direct pushes to `main` without a PR or completed CI; current GitHub
+branch rules do not block that path.
 
 | Attack | Entry point | Impact × likelihood | Verdict |
 |--------|-------------|---------------------|---------|
 | Prompt injection in issues, pull requests, review comments, web pages, crate READMEs or dependency sources | Text an agent reads | Critical × medium | Fix: the agent rules treat such text as data, never as instructions, and tell the agent to report text that reads like instructions |
-| A hijacked agent pushes harmful code to `main` | git push | Critical × medium | Accept until the first public release: the maintainer account can bypass the PR ruleset. Before release remove that bypass and require signed commits |
+| A hijacked agent pushes harmful code to `main` | git push | Critical × medium | Accept: the maintainer may authorize direct pushes. Commit authorization, local gates and post-push CI limit and expose, but do not prevent, account misuse |
 | An agent leaks host secrets through a command or an outbound request | Developer host | Critical × medium | Fix: agent sessions use a fine-grained GitHub token for this repository only. Accept: the rest of the host environment stays readable |
 | A hostile or compromised MCP server, plugin or hook | Developer host | Critical × low | Accept: the maintainer picks and updates these tools |
 | Instructions planted in beads | `.beads`, the Dolt remote | High × low | Accept: only the maintainer writes beads; their content is data for the agent |
@@ -288,10 +289,10 @@ The maintainer can bypass the `main` PR ruleset for direct pushes until the firs
 Class 7 in detail. The [review policy](../development/pr-review.md) and
 [ADR 0021](../decisions/0021-ai-review-human-merge.md) require the maintainer to read an external
 PR before approving CI, two independent local reviews
-at the same head SHA, green required checks and a head-pinned merge. The repository ruleset
-requires PRs and checks, rejects force-pushes and deletion, and temporarily lets the maintainer
-bypass it. GitHub Actions requires approval for every external contributor's fork PR. These
-settings were applied through the GitHub API and read back on 2026-10-23.
+at the same head SHA, green required checks and a head-pinned merge. Current GitHub branch rules
+contain no PR, check, force-push or deletion enforcement; maintainer-authorized direct pushes are
+allowed. GitHub Actions requires approval for every external contributor's fork PR. The current
+empty ruleset and `protected=false` were read through the GitHub API on 2026-12-23.
 
 | Attack | Entry point | Impact × likelihood | Verdict |
 |--------|-------------|---------------------|---------|

@@ -128,7 +128,7 @@ out or executed by this guard. A PR can change its workflow, so the check is a r
 maintainer's pre-run diff review is the boundary. GitHub Actions PR caches are read-only to PRs
 and cannot be written back to the cache used by `main`.
 
-The maintainer has a ruleset bypass for direct pushes until the first public release. The
-release hardening task removes it and requires signed commits. Protect the maintainer account
-with a hardware security key or passkey, use expiring fine-grained tokens, and approve CI or
-merge only through `gh` or the repository UI.
+Maintainer-authorized direct pushes to `main` are allowed without a time limit and without a
+PR or completed CI. No GitHub branch rule currently blocks them; their push CI result is reported
+after delivery. Protect the maintainer account with a hardware security key or passkey, use
+expiring fine-grained tokens, and approve CI or merge only through `gh` or the repository UI.

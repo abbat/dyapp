@@ -146,11 +146,10 @@ The published-history baseline was moved to `834083c` on 2026-10-23 after `c0cd3
 `main` with 485 counted lines and no trailer. This one-time cutoff preserves the published
 history but stops checking commits through that point; moving it again would further weaken
 the check. The required `commit-batches` PR status runs the checker from the base branch over
-every proposed commit. For non-owner writers, `main` requires a PR and allows only rebase merge,
-so squash cannot turn several compliant commits into one oversized commit. Account `abbat` has
-an `always` ruleset bypass and can push directly to `main`; those commits get a post-push CI
-check. A server-side pre-update gate for owner pushes is planned. Until it exists, keep the local
-`pre-push` hook enabled. The owner also reviews changes to
+every proposed commit. Contributors use PR review; current GitHub branch rules do not enforce
+that flow or a merge method. Maintainer-authorized direct pushes are allowed while CI is pending
+or red, and the resulting commits get a post-push CI check. Keep the local `pre-push` hook enabled.
+The owner also reviews changes to
 `.github/workflows/batch-policy.yml`: a PR can edit its own workflow.
 
 ### Docs change with the code

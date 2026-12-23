@@ -80,6 +80,9 @@ See [failure handling for shell check discovery](../development/check-output.md#
   A staged diff in a worktree under `build/` is still exposed to cleanup.
 - Before another delivery push, observe the current branch CI within the agreed polling cadence.
   Let required active jobs finish and harvest their results first; retain local commits while waiting.
+  A maintainer-authorized fast-forward push to `main` may proceed with pending or red CI when the
+  maintainer explicitly selects that path; push CI then reports the resulting SHA for repair.
+  External PR review and tagged-release qualification are unchanged.
   The main CI workflow cancels an older push run on the same ref. Replace that run only when the
   maintainer explicitly asks for replacement; a new commit does not make pending acceptance useless.
 - Before pushing or merging, run the local [A6 delivery gate](quorum.md#a6-delivery-gate)
