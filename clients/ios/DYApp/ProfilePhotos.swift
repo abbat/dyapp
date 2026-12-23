@@ -1,6 +1,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
-#if os(iOS)
+#if canImport(UIKit)
     import PhotosUI
 #endif
 
@@ -322,7 +322,7 @@ struct ProfilePhotosSection: View {
 
     @ViewBuilder
     private func withPicker(_ content: some View) -> some View {
-        #if os(iOS)
+        #if canImport(UIKit)
             content.sheet(isPresented: $picking) {
                 PhotoPicker { data in
                     picking = false
@@ -340,7 +340,7 @@ struct ProfilePhotosSection: View {
     }
 }
 
-#if os(iOS)
+#if canImport(UIKit)
     /// The system picker runs out of process and needs no photo library permission.
     struct PhotoPicker: UIViewControllerRepresentable {
         final class Coordinator: NSObject, PHPickerViewControllerDelegate {

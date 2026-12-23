@@ -1,6 +1,6 @@
 import Combine
 import Foundation
-#if os(iOS)
+#if canImport(UIKit)
     import UIKit
 #else
     import AppKit
@@ -233,7 +233,7 @@ final class SearchSession: ObservableObject {
     }
 
     private func announce(_ text: String) {
-        #if os(iOS)
+        #if canImport(UIKit)
             UIAccessibility.post(notification: .announcement, argument: text)
         #else
             NSAccessibility.post(
