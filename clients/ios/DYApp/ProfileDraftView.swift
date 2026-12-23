@@ -220,7 +220,8 @@ extension ProfileDraftView {
         _ title: LocalizedStringKey, id: String, value: Binding<String>
     ) -> some View {
         VStack(alignment: .leading) {
-            Text(title).font(.caption).accessibilityIdentifier(id + "-label")
+            Text(title).font(.caption).fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier(id + "-label")
             TextField(title, text: value, prompt: Text(verbatim: ""))
                 .focused($focusedBirthField, equals: id)
                 .onSubmit { focusedBirthField = nil }
@@ -466,7 +467,7 @@ extension ProfileDraftView {
             NavigationLink {
                 ProfilePreviewView(candidate: candidate, peerId: peerId)
             } label: {
-                Text("profile.preview")
+                Text("profile.preview").fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
             }
@@ -496,5 +497,4 @@ extension ProfileDraftView {
             picker
         }
     }
-
 }

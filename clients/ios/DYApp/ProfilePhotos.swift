@@ -124,7 +124,9 @@ struct ProfilePhotosSection: View {
 
     var body: some View {
         Section {
-            Text("profile.photos").font(.headline)
+            Text("profile.photos")
+                .font(.headline)
+                .fixedSize(horizontal: false, vertical: true)
             if !rows.hashes.isEmpty {
                 ScrollView(.horizontal) {
                     HStack(alignment: .top) {
@@ -154,8 +156,9 @@ struct ProfilePhotosSection: View {
                         Text("profile.photoRemoveText")
                     }
             )
-            Text(LocalizedStringKey(isFull ? "profile.photoLimit" : "profile.photoHint")).font(
-                .caption)
+            Text(LocalizedStringKey(isFull ? "profile.photoLimit" : "profile.photoHint"))
+                .font(.caption)
+                .fixedSize(horizontal: false, vertical: true)
             if !status.isEmpty {
                 Text(LocalizedStringKey(status)).accessibilityIdentifier("profile-photo-status")
             }
