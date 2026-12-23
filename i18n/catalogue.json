@@ -556,6 +556,7 @@
     "desktop.chats.photoFailed": {"arguments": {}, "bindings": {"desktop": {"chats.photoFailed": {}}}, "context": "Platform wording/context: desktop:chats.photoFailed"},
     "desktop.chats.photoFull": {"arguments": {}, "bindings": {"desktop": {"chats.photoFull": {}}}, "context": "Platform wording/context: desktop:chats.photoFull"},
     "desktop.chats.photoGone": {"arguments": {}, "bindings": {"desktop": {"chats.photoGone": {}}}, "context": "Platform wording/context: desktop:chats.photoGone"},
+    "desktop.chats.photoPeerUnavailable": {"arguments": {}, "bindings": {"desktop": {"chats.photoPeerUnavailable": {}}}, "context": "Desktop attachment send refusal. The file selection is cleared when sending starts."},
     "desktop.chats.photoShow": {"arguments": {}, "bindings": {"desktop": {"chats.photoShow": {}}}, "context": "Platform wording/context: desktop:chats.photoShow"},
     "desktop.chats.photoTooLarge": {"arguments": {}, "bindings": {"desktop": {"chats.photoTooLarge": {}}}, "context": "Platform wording/context: desktop:chats.photoTooLarge"},
     "desktop.chats.photoUnsupported": {"arguments": {}, "bindings": {"desktop": {"chats.photoUnsupported": {}}}, "context": "Platform wording/context: desktop:chats.photoUnsupported"},

@@ -70,6 +70,15 @@
     await refused(tagged, 'chats.photoFull');
     sends.push('notConnected');
     await refused(tagged, 'chats.notConnected');
+    sends.push('peerUnavailable');
+    await refused(tagged, 'chats.photoPeerUnavailable');
+    const retryCopy =
+      appApi.locale === 'ru'
+        ? 'Не удалось отправить фото. При повторной попытке выберите его снова.'
+        : 'Couldn’t send the photo. Choose it again when you retry.';
+    if (!appApi.pseudoLocale && status.textContent !== retryCopy) {
+      throw new Error('the refused photo did not explain how to choose it again');
+    }
     await refused(new File(['GIF89a'], 'a.gif', { type: 'image/gif' }), 'chats.photoUnsupported');
     await refused(
       new File([new Uint8Array(4)], 'a.png', { type: 'image/png' }),

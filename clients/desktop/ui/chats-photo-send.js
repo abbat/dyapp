@@ -50,7 +50,7 @@ const photoSendError = (code) => {
     unsupported: 'chats.photoUnsupported',
     corrupted: 'chats.photoUnsupported',
     notConnected: 'chats.notConnected',
-    peerUnavailable: 'chats.peerUnavailable',
+    peerUnavailable: 'chats.photoPeerUnavailable',
   }[String(code)];
   return key ? strings[key] : `${strings['chats.sendFailed']} ${code}`;
 };

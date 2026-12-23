@@ -26,6 +26,9 @@
       update();
     });
   const waitingPhoto = () => document.querySelectorAll('#chat-messages .chat-photo')[1];
+  const expiryCopy = (key, russian) =>
+    appApi.locale === 'ru' && !appApi.pseudoLocale ? russian : appApi.strings[key];
+  const expiredCopy = () => expiryCopy('chats.photoExpired', 'срок скачивания оригинала истёк');
   const checkCaption = (box) => {
     const { strings } = appApi;
     const caption = box.querySelector('.caption').textContent;
@@ -33,7 +36,10 @@
       strings['chats.photo'],
       'image/jpeg',
       appBindings.sizeText(2048),
-      strings['chats.photoExpires'].replace('{hours}', 5),
+      expiryCopy('chats.photoExpires', 'оригинал можно скачать ещё {hours} ч').replace(
+        '{hours}',
+        5,
+      ),
     ]) {
       if (!caption.includes(part)) throw new Error(`the caption lost ${part}: ${caption}`);
     }
@@ -87,7 +93,7 @@
     const [incoming, own] = document.querySelectorAll('#chat-messages .chat-photo');
     await own.ready;
     if (incoming.classList.contains('blurred')) throw new Error('an accepted photo stayed blurred');
-    if (!incoming.textContent.includes(strings['chats.photoExpired'])) {
+    if (!incoming.textContent.includes(expiredCopy())) {
       throw new Error('no expired label');
     }
     if (!own.querySelector('canvas').hidden || !own.textContent.includes('image/jpeg')) {
@@ -173,7 +179,6 @@
   };
   const checkKeptOriginal = async (fixture) => {
     const { downloads, original, messages, entry, photo } = fixture;
-    const { strings } = appApi;
     // A kept original needs no node: no expiry in its caption, and it opens under any policy.
     fixture.autoAllowed = false;
     downloads.push(original);
@@ -188,7 +193,7 @@
       }),
     );
     await fixture.openChat();
-    if (waitingPhoto().textContent.includes(strings['chats.photoExpired'])) {
+    if (waitingPhoto().textContent.includes(expiredCopy())) {
       throw new Error('a kept original showed as expired');
     }
     if (waitingPhoto().querySelector('canvas').width !== 8)

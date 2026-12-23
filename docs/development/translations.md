@@ -116,6 +116,8 @@ answered but did not pass the check.
 When Desktop cannot load Liked you or saved conversations, name the affected list and point to
 reopening Chats. An empty first conversation explains the one-message limit using the same text
 as Android and Apple.
+A refused text invitation keeps the draft. A refused photo send asks the user to select the
+photo again because sending clears the file selection.
 When Desktop cannot confirm clearing a chat, tell the person to reopen it and check the history
 before retrying. Cleanup of original photos can fail after the history has been cleared.
 Private note errors name the local editor’s read retry or save and clear controls. An
@@ -131,6 +133,7 @@ saved data when the network returns an older profile.
 Apple device linking names the failed step. In an unconfirmed send or installation, the message
 points to checking the existing result before trying again. An unreadable identity key points to
 checking storage and reloading the identity list, including in the startup picker.
+Android and Desktop startup errors name the local ID and show platform-specific recovery guidance.
 Only promise that data was kept when every caller can establish that outcome.
 Android app-lock setup names the failed action, either setting a PIN or turning on biometrics.
 When an Apple network check connects to none of the addresses, the message points back to the
@@ -145,6 +148,8 @@ and pixel count limits.
 On Android and Apple sticker rows, an unavailable image leaves the emoji and pack name visible.
 On Desktop, a retryable original-photo download failure names the Download original action.
 If the original is gone or cannot be opened, the message suggests using another copy if available.
+Desktop captions describe when the original can still be downloaded. They omit the expiry
+notice once a copy has been kept locally.
 Desktop, Android and Apple use the same search empty-state heading and suggest changing a filter.
 The heading describes the verified sample.
 An empty Desktop publication preview points to Cancel and editing the draft to add details.

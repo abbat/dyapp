@@ -221,6 +221,7 @@ desktop.chats.photoExpired,desktop,Chat photo,No download action for an expired 
 desktop.chats.photoFailed,desktop,Chat photo,Download original,compliant
 desktop.chats.photoFull,desktop,Chat composer,Wait for pending photos to be delivered,compliant
 desktop.chats.photoGone,desktop,Chat photo,Use another copy if available,compliant
+desktop.chats.photoPeerUnavailable,desktop,Chat composer,Choose the photo again when retrying,compliant
 desktop.chats.photoTooLarge,desktop,Chat composer,Choose a smaller photo,compliant
 desktop.chats.photoUnsupported,desktop,Chat composer,Choose JPEG or PNG,compliant
 desktop.chats.profileFailed,desktop,Shared profile card,Try opening the profile again,compliant

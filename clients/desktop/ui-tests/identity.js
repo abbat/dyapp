@@ -337,8 +337,15 @@ const checkStaleRender = async () => {
   const retry = document.getElementById('boot-retry');
   await appBindings.act(Promise.reject(new Error('refused')));
   const actions = document.getElementById('boot-actions');
+  const storageError = document.getElementById('storage-error');
+  const startupError =
+    appApi.locale === 'ru' ? 'Не удалось открыть ваш ID' : 'Couldn’t open your ID';
+  if (!appApi.pseudoLocale && document.getElementById('app-ready').textContent !== startupError) {
+    throw new Error('the startup error did not name the local ID');
+  }
   if (
-    document.getElementById('storage-error').hidden ||
+    storageError.hidden ||
+    storageError.textContent !== appApi.strings['storage.error'] ||
     actions.hidden ||
     document.activeElement !== retry
   )

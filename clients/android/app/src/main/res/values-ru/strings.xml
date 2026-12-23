@@ -754,7 +754,7 @@
     <string name="settings_updates">"Обновления"</string>
     <string name="settings_version">"Версия %1$s"</string>
     <string name="shared_profile_card">"Профиль %1$s"</string>
-    <string name="status_error">"Не удалось открыть аккаунт"</string>
+    <string name="status_error">"Не удалось открыть ваш ID"</string>
     <string name="status_no_network">"Нет сети"</string>
     <string name="status_pick">"Выберите ID"</string>
     <string name="status_recovery">"Не удаётся открыть ID"</string>
