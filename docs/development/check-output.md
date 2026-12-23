@@ -20,6 +20,9 @@ BuildKit checks run in an image layer and report their failure details through t
 build output.
 Docker capture recognizes BuildKit terminal `ERROR:` lines, including numbered build-step
 prefixes, so artifact-export failures retain their cause without replaying compiler progress.
+The Android release failure artifact also includes `build/check-output/` and
+`build/docker-check-reports/`: image construction can fail before the container creates its
+hardening log, and that earlier phase must retain the actual compiler or packaging error.
 
 The authoritative ID, parser and documentation-anchor map is
 `tools/scripts/check-output.json`; repository validation checks it. The tables below
