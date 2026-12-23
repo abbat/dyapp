@@ -1,6 +1,6 @@
 # Client update discovery and notifications
 
-Status: client checks and live Pages verification are pending.
+Status: the five-target v0.0.1 Pages feed is verified; client lifecycle checks remain pending.
 No client currently checks for updates. The tagged release workflow collects
 per-platform release artifacts with `dyappd` and stages a verified client update feed.
 The shared Rust client core provides strict version/cadence/feed helpers in
@@ -69,8 +69,8 @@ activation remain pending. The coordinator itself performs no IO or installation
 
 ## Goal and boundary
 
-Update activation and live-feed acceptance are planned after the first v0.0.1 release;
-they do not block that release. Existing shared-core, native and presentation code remains
+Live-feed acceptance for v0.0.1 is complete. Update activation remains deferred and did not
+block that release. Existing shared-core, native and presentation code remains
 dormant, with check controls disabled and no lifecycle-triggered HTTP. Reassess the remaining
 cost and obtain owner approval before resuming activation work; verify a real publication
 before enabling checks. Do not publish an artificial release to satisfy this gate.
@@ -84,8 +84,8 @@ contract and cannot silently enter the stable feed.
 ## Chosen source
 
 GitHub Pages serves the stable JSON feed at
-`https://abbat.github.io/dyapp/updates/v1/stable.json`. The v0.0.1 deployment
-includes Android, Linux and Windows. Verify the intended platform's entry on the
+`https://abbat.github.io/dyapp/updates/v1/stable.json`. The verified v0.0.1 deployment
+includes Android, Linux, Windows, macOS and iOS. Verify each future platform entry on the
 live URL before enabling its client checks. The publication job runs after release
 assets and their provenance attestations are available. It derives entries from published `vX.Y.Z` GitHub
 Releases and records a platform only after its installable artifact, store
@@ -309,9 +309,9 @@ ineligible for package delivery.
 |---|---|---|
 | `linux-x86_64` | The published client `.deb` is listed in the live feed. | `package` opens the fixed GitHub Release page with verification instructions. |
 | `windows-x86_64` | The published portable ZIP is listed in the live feed. | `package` opens the fixed GitHub Release page and warns that the ZIP is unsigned. |
-| `macos-universal` | GitHub Releases has the ad hoc signed, unnotarized ZIP. The initial feed omits macOS. | `build-from-source` opens the release page with the macOS signing and installation manual. |
+| `macos-universal` | The live feed lists the verified ad hoc signed, unnotarized ZIP as `build-from-source`. | `build-from-source` opens the release page with the macOS signing and installation manual. |
 | `android` | The signed `com.dyapp` APK is listed in the live feed. | `package` opens the fixed GitHub Release page. `store` requires a verified listing. |
-| `ios` | GitHub Releases has the unsigned IPA. The initial feed omits iOS. | `build-from-source` opens the release page with the iOS self-signing manual. `store` requires a verified listing. |
+| `ios` | The live feed lists the verified unsigned IPA as `build-from-source`. | `build-from-source` opens the release page with the iOS self-signing manual. `store` requires a verified listing. |
 
 The Android publisher must also check a matching application ID, compatible
 signing certificate and increasing `versionCode`. The SDK verification helper
