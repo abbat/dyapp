@@ -5,7 +5,14 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from design_tokens import COMPOSE, CSS, SOURCE, SWIFT, changed_outputs
+from design_tokens import (
+    COMPOSE,
+    COMPOSE_COLOR,
+    CSS,
+    SOURCE,
+    SWIFT,
+    changed_outputs,
+)
 
 BODY = {
     "fontWeight": "Normal",
@@ -20,6 +27,7 @@ HEADLINE = {
     "letterSpacing": 0,
 }
 TOKENS = {
+    "androidColors": {"Purple80": "0xFFD0BCFF"},
     "androidTypography": {"bodyLarge": BODY, "headlineLarge": HEADLINE},
     "iosSpacing": {"compact": 8},
     "desktop": {
@@ -34,7 +42,7 @@ class DesignTokensTests(unittest.TestCase):
         source = root / SOURCE
         source.parent.mkdir()
         source.write_text(json.dumps(TOKENS), encoding="utf-8")
-        expected = [COMPOSE, SWIFT, CSS]
+        expected = [COMPOSE, COMPOSE_COLOR, SWIFT, CSS]
         self.assertEqual(changed_outputs(root, check=True), expected)
         self.assertFalse((root / COMPOSE).exists())
         self.assertEqual(changed_outputs(root, check=False), expected)
@@ -51,6 +59,7 @@ class DesignTokensTests(unittest.TestCase):
         self.assertIn(b"fontSize = 16.sp", left[COMPOSE])
         self.assertIn(b"lineHeight = 40.sp", left[COMPOSE])
         self.assertIn(b"letterSpacing = 0.5.sp", left[COMPOSE])
+        self.assertIn(b"val Purple80 = Color(0xFFD0BCFF)", left[COMPOSE_COLOR])
         self.assertIn(b"static let compact: CGFloat = 8", left[SWIFT])
         self.assertIn(b"--space-2: 8px;", left[CSS])
         self.assertEqual(left[CSS].count(b"--text: #ecece8;"), 2)
@@ -64,6 +73,27 @@ class DesignTokensTests(unittest.TestCase):
             edited.write_bytes(b"edited")
             self.assertEqual(changed_outputs(root, check=True), [CSS])
             self.assertEqual(edited.read_bytes(), b"edited")
+
+    def test_missing_source_fails_without_creating_outputs(self) -> None:
+        with tempfile.TemporaryDirectory(dir="build") as directory:
+            root = Path(directory).resolve()
+            with self.assertRaises(FileNotFoundError):
+                changed_outputs(root, check=True)
+            self.assertFalse((root / COMPOSE).exists())
+
+    def test_invalid_color_is_rejected_without_rewriting(self) -> None:
+        with tempfile.TemporaryDirectory(dir="build") as directory:
+            root = Path(directory).resolve()
+            outputs = self.generate(root)
+            source = root / SOURCE
+            tokens = json.loads(source.read_text(encoding="utf-8"))
+            tokens["androidColors"]["Purple80"] = "rgb(1, 2, 3)"
+            source.write_text(json.dumps(tokens), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "invalid Android color"):
+                changed_outputs(root, check=False)
+            self.assertEqual(
+                (root / COMPOSE_COLOR).read_bytes(), outputs[COMPOSE_COLOR]
+            )
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
 /* Desktop stylesheet (ADR 0033), shared with the prototype: tokens on system fonts, no framework. */
+@import url("design-tokens.css");
 #settings-back {
   margin-bottom: var(--space-4);
 }
@@ -12,82 +13,6 @@
   justify-content: space-between;
   text-decoration: none;
   color: var(--text);
-}
-:root {
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --radius: 8px;
-  --font-weight-normal: 400;
-  --font-weight-emphasis: 600;
-  --font-size-caption: 0.8125rem;
-  --font: system-ui, "Segoe UI", Cantarell, "Noto Sans", "DejaVu Sans", sans-serif;
-  --mono: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", monospace;
-  --text-title: var(--font-weight-emphasis) 1.5rem / 1.25 var(--font);
-  --text-heading: var(--font-weight-emphasis) 1.0625rem / 1.35 var(--font);
-  --text-body: var(--font-weight-normal) 0.9375rem / 1.5 var(--font);
-  --text-caption: var(--font-weight-normal) var(--font-size-caption) / 1.4 var(--font);
-  --bg: #f6f6f4;
-  --surface: #ffffff;
-  --sidebar: #ececea;
-  --line: #d4d4d0;
-  --text: #1d1d1b;
-  --muted: #5b5b57;
-  --accent: #1f5fbf;
-  --accent-text: #ffffff;
-  --accent-soft: #dce8f8;
-  --danger: #b3261e;
-  --danger-soft: #f9e1df;
-  --ok: #1e7a3c;
-  --warn: #8a5a00;
-  --warn-soft: #fbefd4;
-  --scrim-overlay: #0007;
-  --safety-preview-background: #111;
-  --focus-color: #1f5fbf;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #1b1b1a;
-    --surface: #252524;
-    --sidebar: #141413;
-    --line: #3d3d3a;
-    --text: #ecece8;
-    --muted: #a8a8a2;
-    --accent: #7fb0f5;
-    --focus-color: #7fb0f5;
-    --accent-text: #0d1a2e;
-    --accent-soft: #23344d;
-    --danger: #f2a39c;
-    --danger-soft: #4a2320;
-    --ok: #7fd396;
-    --warn: #f0c46c;
-    --warn-soft: #3e3218;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --bg: #1b1b1a;
-  --surface: #252524;
-  --sidebar: #141413;
-  --line: #3d3d3a;
-  --text: #ecece8;
-  --muted: #a8a8a2;
-  --accent: #7fb0f5;
-  --focus-color: #7fb0f5;
-  --accent-text: #0d1a2e;
-  --accent-soft: #23344d;
-  --danger: #f2a39c;
-  --danger-soft: #4a2320;
-  --ok: #7fd396;
-  --warn: #f0c46c;
-  --warn-soft: #3e3218;
-  color-scheme: dark;
 }
 
 * {

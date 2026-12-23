@@ -342,9 +342,10 @@ bytes with the checkout and reports missing or stale outputs without writes.
 
 The D8 generator is exercised with synthetic sources and outputs under
 `build/`. The fixtures compare byte-for-byte output from two offline
-generations and reject a manually modified output. The client bindings and
-literal checks are planned. Use native dynamic colors and text styles for
-choices the operating system already supplies.
+generations, reject a manually modified output and prove missing or invalid
+sources do not rewrite existing bindings. Quality also runs `--check` against
+the real checkout. Literal checks are planned. Use native dynamic colors and
+text styles for choices the operating system already supplies.
 
 ## Swift (`.swiftlint.yml`)
 
