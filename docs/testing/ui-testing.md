@@ -4016,8 +4016,9 @@ late result. Native acceptance must exercise a matching, foreign and malformed s
 without changing the persisted mark, explicit confirmation through JNI, removal of verification,
 and a device-change notice in the profile, chat and list. The verification journey waits
 for the sent message and for the focused Activity to report hidden keyboard insets. It
-then observes the match card inserted by the profile's likes read before scrolling to
-and pressing the safety action. A route or status timeout records
+then observes the match card inserted by the profile's likes read and any expected verified or
+new-device mark inserted by the safety read before scrolling to and pressing the safety action.
+A route or status timeout records
 the current Compose semantics. Visual acceptance uses the native runtime in both supported
 languages. The prototype alone supplies reference states. `ContactSafetyImageTests` renders the shared QR
 matrices as PNG images and exercises the production Android decoder and JNI classifier for matching,

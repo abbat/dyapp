@@ -50,5 +50,7 @@ class NativeStickerPermissionTests {
         val action = if (confirm) "chat-forget-packs-confirm" else "chat-forget-packs-cancel"
         compose.awaitNode(hasTestTag(action) and isEnabled()).performClick()
         compose.waitUntil(30_000) { !compose.shown(hasTestTag(action)) }
+        compose.awaitNode(hasTestTag("chat-back")).performClick()
+        compose.awaitNode(hasTestTag("nav-chats"))
     }
 }

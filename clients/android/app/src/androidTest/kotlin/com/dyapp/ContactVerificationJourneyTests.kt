@@ -41,7 +41,7 @@ class ContactVerificationJourneyTests {
                 awaitSafetyStatus(R.string.safety_unverified)
                 confirmSafety()
                 assertVerifiedConversation(preview)
-                openContactSafety()
+                openContactSafety(R.string.safety_verified)
                 applySafetyAction(R.string.safety_remove)
                 awaitSafetyStatus(R.string.safety_unverified)
                 assertSafetyState(owner, peer, verified = false, newDevice = false)
@@ -79,10 +79,16 @@ class ContactVerificationJourneyTests {
         row.performClick()
     }
 
-    private fun openContactSafety() {
+    private fun openContactSafety(expectedMark: Int? = null) {
         compose.awaitNode(hasTestTag("chat-profile")).performClick()
-        // The asynchronous likes read inserts the match card above the safety action.
+        // Likes and safety marks insert content above the safety action asynchronously.
         compose.awaitNode(hasTestTag("view-match"))
+        if (expectedMark != null) {
+            val mark = hasTestTag("contact-safety-mark") and
+                hasText(compose.activity.getString(expectedMark)) and
+                hasAnyAncestor(hasTestTag("profile-view"))
+            compose.awaitNode(mark)
+        }
         compose.awaitNode(hasTestTag("view-safety") and isEnabled())
             .performScrollTo()
             .assertIsDisplayed()
@@ -147,7 +153,7 @@ class ContactVerificationJourneyTests {
         awaitContactMark("chat-profile", R.string.safety_new_device)
         assertSafetyState(owner, peer, verified = false, newDevice = true)
 
-        openContactSafety()
+        openContactSafety(R.string.safety_new_device)
         compose.awaitNode(hasTestTag("safety-new-device")).performScrollTo().assertIsDisplayed()
         applySafetyAction(R.string.safety_acknowledge)
         awaitSafetyStatus(R.string.safety_unverified)
