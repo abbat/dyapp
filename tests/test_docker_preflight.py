@@ -207,6 +207,10 @@ class Preflight(unittest.TestCase):
             self.assertEqual(result.returncode, 2, result.stdout)
             self.assertIn("Unsupported build configuration", result.stdout)
 
+    def test_linux_base_copies_vendored_patch_sources(self) -> None:
+        dockerfile = (ROOT / "tools/docker/Dockerfile.linux-base").read_text()
+        self.assertIn("\nCOPY vendor vendor\n", dockerfile)
+
 
 if __name__ == "__main__":
     unittest.main()

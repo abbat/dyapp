@@ -15,6 +15,7 @@ RUN groupadd -g 1000 appuser && useradd -m -u 1000 -g 1000 appuser
 WORKDIR /app
 COPY Cargo.toml Cargo.lock ./
 COPY .cargo .cargo
+COPY vendor vendor
 COPY rust rust
 COPY proto proto
 COPY clients clients
