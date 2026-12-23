@@ -329,7 +329,7 @@ messaging,disclosure-of-information,accepted,Metadata is visible
                 readme,
             )
             verified = {Path(call[3]).name for call in calls[2:-1]}
-            self.assertTrue(readme <= verified)
+            self.assertLessEqual(readme, verified)
             self.assertEqual(len(names), 20)
             self.assertEqual(len(calls), 23)
             for call in calls[2:]:
