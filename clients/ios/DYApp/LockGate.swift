@@ -59,6 +59,7 @@ struct LockGate: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .multilineTextAlignment(.center)
                     }
+                    .foregroundStyle(Color.indigo)
                     .accessibilityLabel(Text("lock.settings"))
                     .accessibilityIdentifier("lock-settings")
                     .padding()

@@ -213,6 +213,7 @@ struct MediaCacheSettings: View {
             } label: {
                 Text("cache.save").font(.body).fixedSize(horizontal: false, vertical: true)
             }
+            .foregroundStyle(Color.indigo)
             .accessibilityIdentifier("media-cache-save")
             Button(role: .destructive) {
                 change(.clear)
