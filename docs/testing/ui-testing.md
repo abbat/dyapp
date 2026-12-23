@@ -1373,6 +1373,8 @@ cannot parse the Core schema's STRICT tables. Gradle enables the `android-ui-fix
 for both Debug libraries, so the Linux host exposes the probe metadata and Android implements
 the same calls on-device. Gradle verifies the probes are present in Debug bindings and absent
 from Release bindings.
+The iOS counterpart reveals its ready and outcome text using current LazyVStack geometry before
+asserting it, so an offscreen virtualized row is not mistaken for an absent fixture transition.
 
 Android profile-share navigation targets the success dialog action by
 `profile-share-open-chat`, then awaits the chat route and loaded composer as separate transitions.

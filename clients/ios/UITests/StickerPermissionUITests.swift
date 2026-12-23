@@ -34,7 +34,8 @@
             _ app: XCUIApplication, confirm: Bool, outcome: String
         ) {
             let prepared = chatMessageText("Sticker permission ready", in: app)
-            XCTAssertTrue(prepared.waitForExistence(timeout: 150), app.debugDescription)
+            reveal(prepared, in: app, timeout: 150, fullyVisible: true, readOnly: true)
+            XCTAssertTrue(prepared.exists, app.debugDescription)
             let more = app.buttons["chat-more"]
             guard ready(more, stableFrame: true) else { return }
             more.tap()
@@ -60,7 +61,8 @@
             guard ready(send, timeout: 15, stableFrame: true) else { return }
             send.tap()
             let receipt = chatMessageText(outcome, in: app)
-            XCTAssertTrue(receipt.waitForExistence(timeout: 150), app.debugDescription)
+            reveal(receipt, in: app, timeout: 150, fullyVisible: true, readOnly: true)
+            XCTAssertTrue(receipt.exists, app.debugDescription)
         }
     }
 #endif
