@@ -105,6 +105,9 @@ restoration cannot replace real compiler extraction or bypass strict dependency 
 Run `gh workflow run codeql.yml --ref main -f cold_kotlin_cache=true` to prove Kotlin resolution
 from an empty Gradle user home. The dispatch skips other languages and leaves the Rust and JNA
 caches available. The Kotlin output artifact records creation of the empty home before resolution.
+Every CodeQL initializer uses `.github/codeql/codeql.yml` to exclude the disposable root `build/`
+directory, including generated UniFFI Kotlin bindings. Working source and seeded fixtures under
+`clients/` remain in the traced analysis.
 
 These workflows run separately from `ci.yml`. The manual `android-visual.yml` workflow accepts
 dispatches from `main` and uses that dispatch commit for its tooling and emulator image. The

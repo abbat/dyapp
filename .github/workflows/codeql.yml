@@ -67,6 +67,7 @@ jobs:
         languages: ${{ matrix.language }}
         build-mode: none
         queries: security-and-quality
+        config-file: .github/codeql/codeql.yml
 
     - name: analyze
       uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
@@ -180,6 +181,7 @@ jobs:
           languages: java-kotlin
           build-mode: manual
           queries: security-and-quality
+          config-file: .github/codeql/codeql.yml
       - name: build
         working-directory: clients/android
         # Trace real compilation even with restored Gradle caches; only JNI generation is skipped.
@@ -271,6 +273,7 @@ jobs:
           languages: swift
           build-mode: manual
           queries: security-and-quality
+          config-file: .github/codeql/codeql.yml
       - name: build
         run: |
           python3 tools/scripts/run-check.py --log-dir build/check-output apple-build -- \

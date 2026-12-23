@@ -29,6 +29,14 @@ class CodeQLSeededTests(unittest.TestCase):
         self.assertIn("DYApp/CodeQLSeeded.swift", workflow)
         self.assertGreaterEqual(workflow.count("if: ${{ inputs.seeded }}"), 4)
 
+    def test_generated_build_output_is_excluded_from_every_init(self) -> None:
+        workflow = (ROOT / ".github/workflows/codeql.yml").read_text()
+        config = (ROOT / ".github/codeql/codeql.yml").read_text()
+        self.assertIn("paths-ignore:\n  - build\n", config)
+        self.assertEqual(
+            workflow.count("config-file: .github/codeql/codeql.yml"), 3
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

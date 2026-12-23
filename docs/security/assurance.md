@@ -204,6 +204,10 @@ separately from alert dispositions. For v0.0.1, treat new high and critical Kotl
 security findings as release blockers until a fix passes CodeQL or the maintainer accepts a
 source-backed disposition. This release triage is manual. The `main` ruleset does not require the
 Kotlin and Swift job statuses.
+Generated UniFFI Kotlin under the root `build/` directory is disposable output, not shipped working
+source. The shared CodeQL configuration excludes it. Existing generated-output alerts can be
+dismissed as `won't fix` after their path and producer are verified; do not edit the generated file,
+disable its query or suppress working source.
 For Kotlin CodeQL findings, inspect compiler lowering before changing working source. CodeQL 2.27.5
 can label `UInt` constants as `Integer` at `List<UInt>.contains`; Kotlin 2.4.21 actually inserts
 `UInt.box-impl`. A small Docker probe with present/absent fields and a deliberately boxed `Int`
