@@ -1,10 +1,5 @@
 import Combine
 import Foundation
-#if os(iOS)
-    import UIKit
-#else
-    import AppKit
-#endif
 
 /// One immutable sample request copied before native IO starts.
 struct SearchRequest: @unchecked Sendable {
