@@ -17,6 +17,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
@@ -42,7 +43,8 @@ class NativeAccessibilityAuditTests {
         receipt()
         compose.skipNetworkEntry()
         checkpoint("app-ready", "app-ready")
-        compose.awaitNode(hasTestTag("lock-settings")).performClick()
+        compose.openSettingsPane("settings-account")
+        compose.awaitNode(hasTestTag("lock-settings")).performScrollTo().performClick()
         checkpoint("app-lock", "lock-back")
         compose.onNodeWithTag("lock-back").performClick()
         compose.openProfileEditor()
