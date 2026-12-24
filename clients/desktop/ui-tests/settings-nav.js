@@ -146,6 +146,32 @@
       'Sidebar profile and network must share the header',
     );
     check(connection.getBoundingClientRect().width > 0, 'Connection status is hidden');
+    const networkName =
+      document.getElementById('network-name').value || appApi.strings['network.name.public'];
+    const state = connection.dataset.state;
+    const stateLabel = appApi.strings[`connection.${state}`];
+    check(
+      connection.title === stateLabel &&
+        connection.getAttribute('aria-label') === stateLabel &&
+        connection.textContent.trim() === stateLabel &&
+        !connection.textContent.includes(networkName) &&
+        !connection.title.includes(networkName),
+      'Sidebar connection exposes a network name instead of only the localized state',
+    );
+    const avatar = connection
+      .closest('#sidebar-identity')
+      .querySelector('.avatar')
+      .getBoundingClientRect();
+    const dot = connection.querySelector('.connection-dot').getBoundingClientRect();
+    const profile = document.getElementById('sidebar-profile-name').getBoundingClientRect();
+    check(
+      Math.abs(dot.top - avatar.top) <= 1 &&
+        Math.abs(dot.left - avatar.left) <= 1 &&
+        Math.abs(profile.top + profile.height / 2 - (avatar.top + avatar.height / 2)) <= 1,
+      'Sidebar status dot or vertically centered profile name has the wrong geometry',
+    );
+    connection.focus();
+    check(document.activeElement === connection, 'Connection status is not keyboard focusable');
     checkNavigationOrder(check);
     connection.click();
     check(

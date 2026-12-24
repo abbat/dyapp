@@ -119,7 +119,7 @@ the name empty removes it; Cancel changes nothing.
 
 The selection menu follows the app language for **Copy** and **Copy Link with Highlight**.
 
-The sidebar shows your avatar, saved profile name and active network above **Profile**, **Search**,
+The sidebar shows your avatar, saved profile name and connection status above **Profile**, **Search**,
 **Chats** and **Settings**. A profile with no saved name shows **Unnamed**. Below 1008 px the
 sidebar shrinks to icons. Below 641 px it hides behind the **Menu** button in the top bar and
 closes on Escape or a click outside it.
@@ -188,11 +188,10 @@ Otherwise an error, with the rows in its collapsed **Details**, says nothing cha
 cancelled check keeps the previous network. The rows and settings belong to the open ID and
 stay in its folder; checking never changes the ID key.
 
-At launch the app dials the active network. The indicator next to the network name in the sidebar
-header is green when connected and gray when offline. An unnamed active network shows **Public
-network**, and an identity without an active configuration shows **Network not configured**.
-Select the network name to open **Settings → Network**. Below 641 px the top bar also shows
-the connection state.
+At launch the app dials the active network. The status dot at the sidebar avatar's upper-left is
+green when connected and gray when offline. Its tooltip and accessible name report only the
+connection state, not the network name. Select the status control to open **Settings → Network**.
+Below 641 px the top bar also shows the connection state.
 
 ## Public profile
 

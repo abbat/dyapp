@@ -55,6 +55,7 @@
   background: var(--surface);
 }
 #sidebar-identity {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -62,19 +63,29 @@
   border-radius: var(--radius);
   padding: var(--space-2);
 }
+#sidebar-identity > .identity-switcher {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
 .sidebar-profile {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 #connection-status {
+  position: absolute;
+  top: var(--space-1);
+  inset-inline-start: var(--space-1);
+  width: 32px;
   min-height: 32px;
-  gap: var(--space-2);
   padding: var(--space-1);
-  margin-inline-start: calc(-1 * var(--space-1));
 }
 #connection-status .dot {
-  flex: none;
+  position: absolute;
+  top: var(--space-1);
+  inset-inline-start: var(--space-1);
 }
 .identity .avatar {
   width: max(32px, 1.5em);

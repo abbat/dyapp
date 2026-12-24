@@ -2707,7 +2707,10 @@ A late tray result cannot replace the new window controls. Old removal inventory
 responses cannot open a dialog after a switch. An old withdrawal cannot remove the new identity
 or change its dialog to Offline; a current withdrawal still proceeds. An old launch network
 load cannot start a dial or repaint the newer connection status; a late old dial cannot repaint
-it either. Old active or draft network file loads and a late draft-save error cannot change the
+it either. The shared sidebar regression also rejects configured-name exposure in text, tooltip
+and accessibility, measures the upper-left status dot and centered profile name, and checks the
+keyboard-accessible Network editor shortcut at normal and narrow widths. Old active or draft
+network file loads and a late draft-save error cannot change the
 new network form or status. A late old check cannot update the new rows or start activation;
 late activation cannot apply the node, and old error/finally cannot change the new status or
 busy controls. Paused clipboard success and failure cannot alter the next identity's Peer ID,

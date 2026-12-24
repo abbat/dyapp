@@ -165,9 +165,11 @@ keeps the status dot and its text together and wraps that group when needed.
 | Settings | `nav-settings` | Last navigation item |
 | Connection status | `connection-status` | Opens Settings → Network in the shipped app |
 
-The shipped sidebar header shows the avatar, the saved profile name and the connection control.
-The connection control's accessible name gives both the network and connection state. Connected
-means one compatible node answered. The top bar repeats the status as a word at 640 px
+The shipped sidebar header shows the avatar and vertically centered saved profile name. The
+connection control puts its status dot at the avatar's upper-left corner and exposes only the
+localized connection state through its tooltip and accessible name; it never exposes the network
+name on this surface. Connected means one compatible node answered. The top bar repeats the status
+as a word at 640 px
 and below. `search-error` shows the offline shell; a failed check in `network-error` keeps the
 previous network and its status.
 

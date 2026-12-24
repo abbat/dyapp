@@ -202,7 +202,9 @@ const checkStaleLaunchConnection = async () => {
   const checkCurrent = (message) => {
     if (
       appBindings.connectionStatus.dataset.state !== 'connected' ||
-      document.getElementById('connection-network').textContent !== 'new network'
+      appBindings.connectionStatus.textContent.includes('new network') ||
+      appBindings.connectionStatus.getAttribute('aria-label') !==
+        appApi.strings['connection.connected']
     ) {
       throw new Error(message);
     }
@@ -240,21 +242,23 @@ const checkStaleLaunchConnection = async () => {
 };
 const checkSidebarNetwork = async () => {
   const button = appBindings.connectionStatus;
-  const label = document.getElementById('connection-network');
-  for (const [active, connected, name] of [
-    [{ name: 'Named network' }, true, 'Named network'],
-    [{ name: '' }, true, appApi.strings['network.name.public']],
-    [{ name: 'Named network' }, false, 'Named network'],
-    [null, false, appApi.strings['connection.unconfigured']],
+  for (const [active, connected] of [
+    [{ name: 'Named network' }, true],
+    [{ name: '' }, true],
+    [{ name: 'Named network' }, false],
+    [null, false],
   ]) {
     await appBindings.connectAtLaunch((command) =>
       Promise.resolve(command === 'load_network' ? active : connected),
     );
     const state = connected ? 'connected' : 'offline';
+    const stateLabel = appApi.strings[`connection.${state}`];
     if (
-      label.textContent !== name ||
       button.dataset.state !== state ||
-      button.getAttribute('aria-label') !== `${name} · ${appApi.strings[`connection.${state}`]}` ||
+      button.textContent.trim() !== stateLabel ||
+      button.textContent.includes('Named network') ||
+      button.getAttribute('aria-label') !== stateLabel ||
+      button.title !== stateLabel ||
       button.querySelector('.connection-dot').classList.contains('off') === connected
     ) {
       throw new Error(`Sidebar network label or indicator is incorrect for ${state}`);

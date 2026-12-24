@@ -24,8 +24,8 @@ const connectionStatus = domById('connection-status', HTMLButtonElement);
 // Only the latest launch connect or check may set the shell status.
 let connectionRun = 0;
 let checkGeneration = identityState.generation;
-/** @param {string | null} [name] @param {string | undefined} state */
-const showConnection = (state, name) => {
+/** @param {string | undefined} state */
+const showConnection = (state) => {
   connectionStatus.dataset.state = state;
   for (const dot of domAll(document, '.connection-dot', HTMLElement)) {
     dot.classList.toggle('busy', state === 'connecting');
@@ -34,12 +34,7 @@ const showConnection = (state, name) => {
   for (const label of domAll(document, '.connection-label', HTMLElement)) {
     label.textContent = strings[`connection.${state}`];
   }
-  const networkLabel = domById('connection-network', HTMLSpanElement);
-  if (name !== undefined) {
-    networkLabel.textContent =
-      name === null ? strings['connection.unconfigured'] : name || strings['network.name.public'];
-  }
-  connectionStatus.title = `${networkLabel.textContent} · ${strings[`connection.${state}`]}`;
+  connectionStatus.title = strings[`connection.${state}`];
   connectionStatus.setAttribute('aria-label', connectionStatus.title);
 };
 const openNetworkSettings = () => {
@@ -58,11 +53,11 @@ for (const id of [
 const connectAtLaunch = async (call = invoke) => {
   const generation = identityState.generation;
   const run = ++connectionRun;
-  showConnection('offline', null);
+  showConnection('offline');
   const active = await call('load_network', { file: 'active' }).catch(() => null);
   if (!identityCurrent(generation) || run !== connectionRun) return;
   if (!active) return;
-  showConnection('connecting', active.name);
+  showConnection('connecting');
   const answered = await call('connect_network', { waitMs: 15000 }).catch(() => false);
   if (identityCurrent(generation) && run === connectionRun) {
     showConnection(answered ? 'connected' : 'offline');
@@ -191,7 +186,7 @@ const check = async (call = invoke) => {
     await call('activate_connection');
     if (!live()) return;
     networkStatus('network.active');
-    showConnection('connected', rows.name);
+    showConnection('connected');
     // A node that waited for a network starts on it now.
     call('apply_node').catch(() => {});
     const linking = !linkNetworkCancel.hidden;
