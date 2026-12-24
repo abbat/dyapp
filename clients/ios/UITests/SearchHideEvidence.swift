@@ -58,9 +58,16 @@ import XCTest
         ) -> Bool {
             captureAccessibilityProbe(
                 app, type: .dynamicType, state: "profile-editor-save-\(language)")
+            let addPhoto = app.buttons["profile-photo-add"]
+            if !addPhoto.exists, let screen = try? app.snapshot() {
+                let viewport = revealViewport(screen)
+                let form = app.collectionViews.firstMatch
+                if form.exists && revealAnchors(screen, visible: viewport).isEmpty {
+                    form.swipeDown()
+                }
+            }
             let photo = reveal(
-                app.buttons["profile-photo-add"], in: app, above: true, fullyVisible: true,
-                readOnly: true)
+                addPhoto, in: app, above: true, fullyVisible: true, readOnly: true)
             guard ready(photo, stableFrame: true) else { return false }
             captureAccessibilityProbe(
                 app, type: .dynamicType, state: "profile-editor-photo-\(language)")
