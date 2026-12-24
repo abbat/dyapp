@@ -75,13 +75,14 @@
   overflow-wrap: anywhere;
 }
 #connection-status {
+  position: relative;
   border: 0;
   padding: 0;
 }
 #connection-status .dot {
   position: absolute;
-  top: var(--space-1);
-  inset-inline-start: var(--space-1);
+  top: 0;
+  inset-inline-start: 0;
 }
 .identity .avatar {
   width: max(32px, 1.5em);
