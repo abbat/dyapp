@@ -119,7 +119,6 @@
   "connection.connected": "Подключено",
   "connection.connecting": "Подключение…",
   "connection.offline": "Не в сети",
-  "connection.unconfigured": "Сеть не настроена",
   "devices.code.bad": "Это не код привязки. Скопируйте код с нового устройства целиком.",
   "devices.code.expired": "Срок этого кода истёк. Покажите новый на новом устройстве.",
   "devices.code.label": "Код с нового устройства",

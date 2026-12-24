@@ -577,7 +577,6 @@
   "desktop.chats.unread": "Unread messages",
   "desktop.chats.you": "You",
   "desktop.connection.offline": "Offline",
-  "desktop.connection.unconfigured": "Network not configured",
   "desktop.devices.code.text": "On the new device choose Link to an ID I already use, then paste its code here.",
   "desktop.devices.code.title": "Link a new device",
   "desktop.devices.join": "Link this computer to another ID…",

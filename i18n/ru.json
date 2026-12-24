@@ -577,7 +577,6 @@
   "desktop.chats.unread": "Непрочитанных сообщений",
   "desktop.chats.you": "Вы",
   "desktop.connection.offline": "Не в сети",
-  "desktop.connection.unconfigured": "Сеть не настроена",
   "desktop.devices.code.text": "На новом устройстве выберите «Привязать к моему ID» и вставьте сюда его код.",
   "desktop.devices.code.title": "Привязать новое устройство",
   "desktop.devices.join": "Привязать этот компьютер к другому ID…",

@@ -584,7 +584,6 @@
     "desktop.chats.unread": {"arguments": {}, "bindings": {"desktop": {"chats.unread": {}}}, "context": "Platform wording/context: desktop:chats.unread"},
     "desktop.chats.you": {"arguments": {}, "bindings": {"desktop": {"chats.you": {}}}, "context": "Platform wording/context: desktop:chats.you"},
     "desktop.connection.offline": {"arguments": {}, "bindings": {"desktop": {"connection.offline": {}}}, "context": "Platform wording/context: desktop:connection.offline"},
-    "desktop.connection.unconfigured": {"arguments": {}, "bindings": {"desktop": {"connection.unconfigured": {}}}, "context": "Sidebar network label when this identity has no active configuration"},
     "desktop.devices.code.text": {"arguments": {}, "bindings": {"desktop": {"devices.code.text": {}}}, "context": "Platform wording/context: desktop:devices.code.text"},
     "desktop.devices.code.title": {"arguments": {}, "bindings": {"desktop": {"devices.code.title": {}}}, "context": "Platform wording/context: desktop:devices.code.title"},
     "desktop.devices.join": {"arguments": {}, "bindings": {"desktop": {"devices.join": {}}}, "context": "Platform wording/context: desktop:devices.join"},

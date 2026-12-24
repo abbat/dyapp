@@ -119,7 +119,6 @@
   "connection.connected": "Connected",
   "connection.connecting": "Connecting…",
   "connection.offline": "Offline",
-  "connection.unconfigured": "Network not configured",
   "devices.code.bad": "This is not a link code. Copy the whole code from the new device.",
   "devices.code.expired": "This code expired. Show a new one on the new device.",
   "devices.code.label": "Code from the new device",
