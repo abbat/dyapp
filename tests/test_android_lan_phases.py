@@ -20,11 +20,17 @@ import sys
 with Path(os.environ["FAKE_ADB_LOG"]).open("a") as log:
     log.write(json.dumps(sys.argv[1:]) + "\\n")
 if "exec-out" in sys.argv:
-    print(Path(os.environ["FAKE_RECEIPT"]).read_text())
+    if "files/accessibility-audit-journey.json" in sys.argv:
+        print(json.dumps({"sdk": 37, "states": ["app-ready"], "complete": True}))
+    elif "files/accessibility-audit-fixture.json" in sys.argv:
+        print(json.dumps({"sdk": 37, "negative_observed": True}))
+    else:
+        print(Path(os.environ["FAKE_RECEIPT"]).read_text())
     sys.exit(0)
 if "instrument" in sys.argv:
     phase = (sys.argv[sys.argv.index("localNetworkPermissionPhase") + 1]
-             if "localNetworkPermissionPhase" in sys.argv else "foreground")
+             if "localNetworkPermissionPhase" in sys.argv else
+             "audit" if "NativeAccessibilityAuditTests" in sys.argv else "foreground")
     failed = phase == os.environ.get("FAIL_PHASE")
     if not failed and "localNetworkPublicNode" in sys.argv:
         public = sys.argv[sys.argv.index("localNetworkPublicNode") + 1]
@@ -46,7 +52,7 @@ if "instrument" in sys.argv:
             print(f"INSTRUMENTATION_STATUS: {key}={value}")
         print(f"INSTRUMENTATION_STATUS_CODE: {code}")
     print("INSTRUMENTATION_RESULT: stream=")
-    print("FAILURES!!!" if failed else "OK (1 test)")
+    print("FAILURES!!!" if failed else f"OK ({2 if phase == 'audit' else 1} tests)")
     print("INSTRUMENTATION_CODE: -1")
 """
 
@@ -103,15 +109,7 @@ class AndroidLanPhases(unittest.TestCase):
             for call in calls:
                 self.assertEqual(call[:2], ["-s", "emulator-5554"])
                 if call[2] == "exec-out":
-                    self.assertEqual(
-                        call[3:],
-                        [
-                            "run-as",
-                            "com.dyapp",
-                            "cat",
-                            "no_backup/lan-permission-phase.json",
-                        ],
-                    )
+                    self.check_readback(call)
                     continue
                 self.assertEqual(call[2], "shell")
                 if call[3] == "ip":
@@ -135,35 +133,45 @@ class AndroidLanPhases(unittest.TestCase):
                     )
                     events.append(call[4])
                 else:
-                    self.assertEqual(
-                        call[3:7], ["am", "instrument", "-w", "-r"]
-                    )
-                    if "localNetworkForeground" in call:
-                        self.assertEqual(
-                            call[call.index("localNetworkForeground") + 1],
-                            "true",
-                        )
-                        self.assertEqual(
-                            call[call.index("class") + 1],
-                            "com.dyapp.LocalNetworkDialogTests",
-                        )
-                        events.append("foreground")
-                        continue
-                    events.append(
-                        call[call.index("localNetworkPermissionPhase") + 1]
-                    )
-                    self.assertEqual(
-                        call[call.index("localNetworkNode") + 1],
-                        "10.0.2.2:33445",
-                    )
-                    if mode == "modern":
-                        self.assertEqual(
-                            call[call.index("localNetworkPublicNode") + 1],
-                            public_node,
-                        )
-                    else:
-                        self.assertNotIn("localNetworkPublicNode", call)
+                    events.append(self.instrument_event(call, mode, public_node))
             return result.returncode, events
+
+    def check_readback(self, call: list[str]) -> None:
+        self.assertEqual(call[3:6], ["run-as", "com.dyapp", "cat"])
+        self.assertIn(
+            call[-1],
+            [
+                "no_backup/lan-permission-phase.json",
+                "files/accessibility-audit-journey.json",
+                "files/accessibility-audit-fixture.json",
+            ],
+        )
+
+    def instrument_event(
+        self, call: list[str], mode: str, public_node: str
+    ) -> str:
+        self.assertEqual(call[3:7], ["am", "instrument", "-w", "-r"])
+        if "NativeAccessibilityAuditTests" in call:
+            self.assertIn("AccessibilityAuditFixtureTests", call)
+            return "audit"
+        if "localNetworkForeground" in call:
+            self.assertEqual(
+                call[call.index("localNetworkForeground") + 1], "true"
+            )
+            self.assertEqual(
+                call[call.index("class") + 1], "com.dyapp.LocalNetworkDialogTests"
+            )
+            return "foreground"
+        self.assertEqual(
+            call[call.index("localNetworkNode") + 1], "10.0.2.2:33445"
+        )
+        if mode == "modern":
+            self.assertEqual(
+                call[call.index("localNetworkPublicNode") + 1], public_node
+            )
+        else:
+            self.assertNotIn("localNetworkPublicNode", call)
+        return call[call.index("localNetworkPermissionPhase") + 1]
 
     def test_legacy_lane_never_mutates_an_unsupported_permission(self) -> None:
         for failed in (False, True):
@@ -197,6 +205,7 @@ class AndroidLanPhases(unittest.TestCase):
                 "clear-permission-flags",
                 "foreground",
                 "grant",
+                "audit",
             ],
         )
 
@@ -223,6 +232,11 @@ class AndroidLanPhases(unittest.TestCase):
             events[-4:],
             ["revoke", "clear-permission-flags", "foreground", "grant"],
         )
+
+    def test_failed_audit_is_not_reported_as_a_passing_sequence(self) -> None:
+        code, events = self.run_phase("modern", fail="audit")
+        self.assertNotEqual(code, 0)
+        self.assertEqual(events[-2:], ["grant", "audit"])
 
     def test_missing_public_control_never_contacts_a_device(self) -> None:
         for public_node in ("", "10.0.2.2:33445"):

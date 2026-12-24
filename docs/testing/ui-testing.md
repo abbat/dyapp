@@ -33,6 +33,12 @@ instrumentation needs a host coordinator for fingerprint events. Enrollment adva
 Settings reading gate with More or the consent scroll action and waits for the real I agree
 button before starting sensor input. The host checks the instrumentation result before counting
 expected sensor phases. Ordinary suites leave enrollment skipped.
+The API 37 permissions lane also runs the native Compose accessibility journey and its negative
+fixture. The journey enables the AndroidX accessibility checks and observes the main Profile, Chats,
+Search, Network and every Settings category plus the identity collection. Each checkpoint requires
+its destination semantics and records the visited state; the final receipt is complete only for the
+full inventory. The fixture proves a 20 dp touch target raises the native accessibility exception.
+These two classes are excluded from the API 31 suite rather than reported as skipped there.
 The iOS `AppLockReadinessTests` hold real native storage reads behind explicit entry/release
 signals. They verify protected loading, read failure and Retry on the same handle, confirmed
 absence/off, and disposal before completion. XCTest callbacks end each wait immediately;

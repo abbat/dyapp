@@ -127,6 +127,24 @@ class AndroidPermissionCi(unittest.TestCase):
         for lane in lanes["steps"]:
             if lane.get("name") == "test":
                 self.assertEqual(lane["env"]["DYAPP_ANDROID_SKIP_BUILD"], "1")
+    def test_native_accessibility_audits_run_only_on_the_api37_lane(self) -> None:
+        source = (
+            ROOT
+            / "clients/android/app/src/androidTest/kotlin/com/dyapp/AccessibilityAuditTests.kt"
+        ).read_text()
+        self.assertEqual(source.count("@SdkSuppress(minSdkVersion = 37)"), 2)
+        self.assertIn("enableAccessibilityChecks()", source)
+        self.assertIn("AccessibilityViewCheckException", source)
+        self.assertIn('"settings-identities"', source)
+        runner = (ROOT / "tests/scripts/android-lan-permission-phases.sh").read_text()
+        self.assertIn("NativeAccessibilityAuditTests", runner)
+        self.assertIn("AccessibilityAuditFixtureTests", runner)
+        self.assertIn(".negative_observed == true", runner)
+        self.assertIn(".complete == true", runner)
+        ordinary = (ROOT / "tests/scripts/android-test-in-container.sh").read_text()
+        self.assertIn("phase_only+=,com.dyapp.NativeAccessibilityAuditTests", ordinary)
+        gradle = (ROOT / "clients/android/app/build.gradle").read_text()
+        self.assertIn("ui-test-junit4-accessibility", gradle)
 
 
 if __name__ == "__main__":

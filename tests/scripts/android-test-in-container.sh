@@ -236,6 +236,7 @@ ui)
         phase_only+=,com.dyapp.ProfileShareVisualTests
         phase_only+=,com.dyapp.DeviceDirectoryVisualTests,com.dyapp.ReadmeVisualTests,com.dyapp.ContactSafetyVisualTests
         phase_only+=,com.dyapp.SystemAppLockTests,com.dyapp.GuestFingerprintEnrollmentTests
+        phase_only+=,com.dyapp.NativeAccessibilityAuditTests,com.dyapp.AccessibilityAuditFixtureTests
         phase_only+=,com.dyapp.MailNetworkValidationTests,com.dyapp.MailIdlePolicyTests,com.dyapp.NativeOutboxRetryTests
         failed=() only=() minimum=3
         safety_capture_started=1

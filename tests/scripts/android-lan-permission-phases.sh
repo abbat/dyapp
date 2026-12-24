@@ -49,6 +49,23 @@ foreground() (
     python3 "$checker" "$report_dir/local-network-foreground.txt" 1
 )
 
+audit() {
+    python3 "$(dirname "$checker")/android_instrumentation.py" \
+        --report "$report_dir/accessibility-audit.txt" --deadline 300 -- \
+        adb -s "$serial" shell am instrument -w -r \
+        -e class com.dyapp.NativeAccessibilityAuditTests,com.dyapp.AccessibilityAuditFixtureTests \
+        com.dyapp.test/androidx.test.runner.AndroidJUnitRunner
+    python3 "$checker" "$report_dir/accessibility-audit.txt" 2
+    for kind in journey fixture; do
+        timeout 30 adb -s "$serial" exec-out run-as com.dyapp cat \
+            "files/accessibility-audit-$kind.json" >"$report_dir/accessibility-audit-$kind.json"
+    done
+    jq -e '.sdk >= 37 and .complete == true and (.states | length > 0)' \
+        "$report_dir/accessibility-audit-journey.json"
+    jq -e '.sdk >= 37 and .negative_observed == true' \
+        "$report_dir/accessibility-audit-fixture.json"
+}
+
 case "$mode" in
 legacy)
     if ! phase legacy; then
@@ -76,6 +93,7 @@ modern)
     set_permission grant
     phase cleanup
     foreground
+    audit
     ;;
 *)
     echo "Unknown local-network permission mode: $mode" >&2
