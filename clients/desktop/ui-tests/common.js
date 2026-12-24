@@ -404,9 +404,21 @@ smoke.shot = async (name, beforeCapture = () => {}) => {
     await checkSafetyInstructionGap();
     return scan;
   };
+  const checkSafetyWording = () => {
+    const action = document.getElementById('view-safety').textContent;
+    const trusted = document.documentElement.lang.startsWith('ru') ? 'надёжному каналу' : 'trusted channel';
+    if (!action.includes(trusted)) throw new Error('safety entry did not explain the trusted channel');
+    for (const key of ['peer.verified', 'peer.unverified']) {
+      if (!/contact|контакт/i.test(appApi.strings[key]))
+        throw new Error(`${key} does not identify the contact mark`);
+    }
+    if (!/nobody checks|никто/i.test(document.getElementById('view-claims').textContent))
+      throw new Error('profile claims were not described as self-reported');
+  };
   const checkSafetyConfirm = async (scan) => {
     // Opening the panel marks nothing, Cancel sends nothing, and the real command refuses this
     // own-profile fixture; identity.js answers the command for the other outcomes.
+    checkSafetyWording();
     const confirm = document.getElementById('view-confirm');
     const dialog = document.getElementById('verify-dialog');
     const mark = document.getElementById('view-verified');
