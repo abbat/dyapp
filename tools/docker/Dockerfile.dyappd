@@ -8,6 +8,7 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
 COPY .cargo .cargo
+COPY vendor vendor
 COPY proto proto
 COPY rust rust
 COPY tools/scripts/check-auditable.py tools/scripts/check-hardening.py tools/scripts/

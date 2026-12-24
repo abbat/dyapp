@@ -211,6 +211,10 @@ class Preflight(unittest.TestCase):
         dockerfile = (ROOT / "tools/docker/Dockerfile.linux-base").read_text()
         self.assertIn("\nCOPY vendor vendor\n", dockerfile)
 
+    def test_dyappd_copies_vendored_patch_sources(self) -> None:
+        dockerfile = (ROOT / "tools/docker/Dockerfile.dyappd").read_text()
+        self.assertIn("\nCOPY vendor vendor\n", dockerfile)
+
     def test_linux_client_writable_copy_includes_vendored_patch_sources(
         self,
     ) -> None:
