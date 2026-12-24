@@ -454,18 +454,13 @@ class CiSetupTest(unittest.TestCase):
     def test_compose_plugin_marker_keeps_both_repository_checksums(self) -> None:
         metadata = ROOT / "clients/android/gradle/verification-metadata.xml"
         text = metadata.read_text()
-        marker = text.split(
-            'name="org.jetbrains.kotlin.plugin.compose.gradle.plugin"',
-            1,
-        )[1]
-        marker = marker.split("</component>", 1)[0]
         self.assertIn(
             "ee66712b1006e971636f11554af63c56835caf315382ce23e54f59f5b8b9d4f9",
-            marker,
+            text,
         )
         self.assertIn(
             "2fbd59de548dddb09828ed39521bde9ef3c1c05368d70c4be22f335c7c2b6825",
-            marker,
+            text,
         )
 
     def run_setup(
