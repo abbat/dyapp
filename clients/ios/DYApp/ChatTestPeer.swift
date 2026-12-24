@@ -91,23 +91,18 @@
                 }
             #endif
             let me = identity.peerId
+            if searchResults {
+                startSearchResults(me: me)
+                return
+            }
             #if IOS_UI_FIXTURES
                 enableMailDiagnostics(sink: MailStageLog())
             #endif
             Task.detached {
                 do {
-                    if searchResults {
-                        let photo = try published(withPhoto: true)
-                        let empty = try published()
-                        searchSessions = [photo.session, empty.session]
-                        try retrying("search fixture like") {
-                            _ = try photo.session.like(peerId: me, liked: true)
-                        }
-                        return
-                    }
-                    if viewsFirst { NSLog("ChatTestPeer incoming view fixture started") }
                     let (session, sender, _) = try published()
                     if viewsFirst {
+                        NSLog("ChatTestPeer incoming view fixture started")
                         try sendView(to: me, session: session)
                     } else if likesFirst {
                         try retrying("like") { _ = try session.like(peerId: me, liked: true) }
@@ -134,6 +129,21 @@
                     }
                     if addsDevice {
                         try await addDevice(session: session)
+                    }
+                } catch {
+                    NSLog("ChatTestPeer stopped: %@", String(describing: error))
+                }
+            }
+        }
+
+        private static func startSearchResults(me: String) {
+            Task.detached {
+                do {
+                    let photo = try published(withPhoto: true)
+                    let empty = try published()
+                    searchSessions = [photo.session, empty.session]
+                    try retrying("search fixture like") {
+                        _ = try photo.session.like(peerId: me, liked: true)
                     }
                 } catch {
                     NSLog("ChatTestPeer stopped: %@", String(describing: error))
