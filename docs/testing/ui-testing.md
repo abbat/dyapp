@@ -37,7 +37,8 @@ The API 37 permissions lane also runs the native Compose accessibility journey a
 fixture. The journey enables the AndroidX accessibility checks and observes the main Profile, Chats,
 Search, Network and every Settings category plus the identity collection. Each checkpoint requires
 its destination semantics and records the visited state; the final receipt is complete only for the
-full inventory. The fixture proves a 20 dp touch target raises the native accessibility exception.
+full inventory. The fixed App lock control is awaited directly rather than reached with an invalid
+scroll action. The fixture proves a 20 dp touch target raises the native accessibility exception.
 These two classes are excluded from the API 31 suite rather than reported as skipped there.
 The iOS `AppLockReadinessTests` hold real native storage reads behind explicit entry/release
 signals. They verify protected loading, read failure and Retry on the same handle, confirmed
