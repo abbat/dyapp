@@ -451,6 +451,19 @@ class CiSetupTest(unittest.TestCase):
         self.assertIn('> "$report_dir/source-head.txt"', run)
         self.assertIn('> "$report_dir/metadata.diff"', run)
 
+    def test_compose_plugin_marker_keeps_both_repository_checksums(self) -> None:
+        text = (ROOT / "clients/android/gradle/verification-metadata.xml").read_text()
+        marker = text.split('name="org.jetbrains.kotlin.plugin.compose.gradle.plugin"', 1)[1]
+        marker = marker.split("</component>", 1)[0]
+        self.assertIn(
+            "ee66712b1006e971636f11554af63c56835caf315382ce23e54f59f5b8b9d4f9",
+            marker,
+        )
+        self.assertIn(
+            "2fbd59de548dddb09828ed39521bde9ef3c1c05368d70c4be22f335c7c2b6825",
+            marker,
+        )
+
     def run_setup(
         self, profile: "str", *, invalid_actionlint: bool = False
     ) -> "tuple[subprocess.CompletedProcess[str], list[list[str]], Path]":
