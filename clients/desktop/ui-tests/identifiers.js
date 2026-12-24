@@ -144,6 +144,27 @@
       }
     }
   };
+  const checkStorageIdentifiers = async (formatted, check, box) => {
+    const storage = `C:\\Users\\Test  User\\${'Long folder\\'.repeat(6)}`;
+    for (const [id, suffix] of [
+      ['usage-identity-dir', 'identity'],
+      ['usage-messages-path', 'client.db'],
+      ['usage-node-path', 'node'],
+    ]) {
+      await checkFilePath(
+        document.getElementById(id),
+        `${storage}${suffix}`,
+        box,
+        window.getSelection(),
+        check,
+      );
+    }
+    const groupedPath = document.createElement('code');
+    groupedPath.textContent = `${storage}client.db`;
+    box.append(groupedPath);
+    await formatted(groupedPath.textContent, groupedPath);
+    check(!isLiteralPath(groupedPath), 'The old grouped path escaped the path check');
+  };
   smoke.checkIdentifiers = async () => {
     const selection = window.getSelection();
     const savedRanges = Array.from({ length: selection.rangeCount }, (_, index) =>
@@ -184,19 +205,7 @@
       await checkFilePath(document.getElementById('key-path'), backup, box, selection, check);
       const removePath = document.querySelector('#remove-path > :first-child');
       await checkFilePath(removePath, backup, box, selection, check);
-      const storage = `C:\\Users\\Test  User\\${'Long folder\\'.repeat(6)}`;
-      for (const [id, suffix] of [
-        ['usage-identity-dir', 'identity'],
-        ['usage-messages-path', 'client.db'],
-        ['usage-node-path', 'node'],
-      ]) {
-        await checkFilePath(document.getElementById(id), `${storage}${suffix}`, box, selection, check);
-      }
-      const groupedPath = document.createElement('code');
-      groupedPath.textContent = `${storage}client.db`;
-      box.append(groupedPath);
-      await formatted(groupedPath.textContent, groupedPath);
-      check(!isLiteralPath(groupedPath), 'The old grouped path escaped the path check');
+      await checkStorageIdentifiers(formatted, check, box);
     } finally {
       selection.removeAllRanges();
       for (const range of savedRanges) selection.addRange(range);

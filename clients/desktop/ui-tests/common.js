@@ -406,8 +406,11 @@ smoke.shot = async (name, beforeCapture = () => {}) => {
   };
   const checkSafetyWording = () => {
     const action = document.getElementById('view-safety').textContent;
-    const trusted = document.documentElement.lang.startsWith('ru') ? 'надёжному каналу' : 'trusted channel';
-    if (!action.includes(trusted)) throw new Error('safety entry did not explain the trusted channel');
+    const trusted = document.documentElement.lang.startsWith('ru')
+      ? 'надёжному каналу'
+      : 'trusted channel';
+    if (!action.includes(trusted))
+      throw new Error('safety entry did not explain the trusted channel');
     for (const key of ['peer.verified', 'peer.unverified']) {
       if (!/contact|контакт/i.test(appApi.strings[key]))
         throw new Error(`${key} does not identify the contact mark`);

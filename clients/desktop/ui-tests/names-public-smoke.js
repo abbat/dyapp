@@ -118,10 +118,16 @@
     const genderFact = `${appApi.strings['profile.field.gender']}: ${gender}`;
     if (facts.filter((fact) => fact === genderFact).length !== 1)
       throw new Error('the facts card did not retain exactly one gender entry');
-    if (document.querySelector('#profile-view > .card:not([hidden])') !== byId('view-fields').parentElement)
+    if (
+      document.querySelector('#profile-view > .card:not([hidden])') !==
+      byId('view-fields').parentElement
+    )
       throw new Error('the facts card is not first among detail cards');
     const peerRow = byId('view-peer').parentElement;
-    if (peerRow.previousElementSibling !== byId('view-fields') || peerRow.nextElementSibling.id !== 'view-claims')
+    if (
+      peerRow.previousElementSibling !== byId('view-fields') ||
+      peerRow.nextElementSibling.id !== 'view-claims'
+    )
       throw new Error('the short Peer ID is not the last profile fact');
     await identityChecks.checkCopy('copy-view-peer', peer);
     await appBindings.confirmContact(call);

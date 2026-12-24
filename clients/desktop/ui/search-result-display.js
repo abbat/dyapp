@@ -61,8 +61,7 @@ export const searchFailurePresentation = (code) => {
 /** @param {[number, number] | null | undefined} age */
 const ageText = (age) => (!age ? '' : age[0] === age[1] ? String(age[0]) : `${age[0]}–${age[1]}`);
 /** @param {FoundWithPlace} found */
-export const summaryText = (found) =>
-  [ageText(found.age), found.place].filter(Boolean).join(' · ');
+export const summaryText = (found) => [ageText(found.age), found.place].filter(Boolean).join(' · ');
 
 /** @param {FoundWithPlace[]} previousRows @param {FoundWithPlace[]} found */
 export const mergeSearchRows = (previousRows, found) => {
