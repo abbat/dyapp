@@ -1581,8 +1581,11 @@ Peer-photo checks require no thumbnail row for a single image, and distinguish a
 for decoded thumbnails from letter fallbacks. The search projection regression also requires all
 full-image shard hashes, not just the first one. The real-node `photo-seen` fixture uses a
 deterministic red multi-shard original to verify both the card thumbnail and full gallery image.
-Android `SearchTests.publishedPhotoAppearsOnResultCardAndEmptyProfileKeepsFallback` uses the same
-real-node publication path to require the decoded result-card avatar and the empty-profile fallback.
+Android `SearchTests.publishedPhotoAppearsOnResultCardAndEmptyProfileKeepsFallback` and iOS
+`SearchUITests.testPublishedPhotoAppearsOnResultCardAndEmptyProfileKeepsFallback` use real-node
+publication to require the decoded result-card avatar and the empty-profile fallback. The iOS
+fixture retains both peer sessions and uses the photo peer's Like as the readiness signal for both
+publications. `PeerPhotosReadinessTests` separately rejects a previous identity's late image read.
 Contact-renaming failure checks retain the exact
 rejected editable text alongside its localized error. Chat-photo send checks retain an existing
 text draft after successful sending and each tested refusal, including unsupported files.

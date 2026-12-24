@@ -30,7 +30,7 @@
             #endif
             return ProcessInfo.processInfo.arguments.contains("--ui-test-chat-peer") || likesFirst
                 || viewsFirst
-                || sharesProfile || forwardsToPeer
+                || sharesProfile || forwardsToPeer || searchResults
         }
 
         private static var forwardsToPeer: Bool {
@@ -39,6 +39,10 @@
         private static var likesFirst: Bool {
             ProcessInfo.processInfo.arguments.contains("--ui-test-chat-peer-likes")
         }
+        private static var searchResults: Bool {
+            ProcessInfo.processInfo.arguments.contains("--ui-test-search-peers")
+        }
+        private static var searchSessions: [ChatSession] = []
 
         private static var exchangesPresence: Bool {
             ProcessInfo.processInfo.arguments.contains("--ui-test-peer-presence")
@@ -92,6 +96,15 @@
             #endif
             Task.detached {
                 do {
+                    if searchResults {
+                        let photo = try published(withPhoto: true)
+                        let empty = try published()
+                        searchSessions = [photo.session, empty.session]
+                        try retrying("search fixture like") {
+                            _ = try photo.session.like(peerId: me, liked: true)
+                        }
+                        return
+                    }
                     if viewsFirst { NSLog("ChatTestPeer incoming view fixture started") }
                     let (session, sender, _) = try published()
                     if viewsFirst {
@@ -352,7 +365,7 @@
             }
         }
 
-        static func published(directory: URL? = nil) throws -> Published {
+        static func published(directory: URL? = nil, withPhoto: Bool = false) throws -> Published {
             let dir =
                 directory
                 ?? FileManager.default.temporaryDirectory.appendingPathComponent(
@@ -362,7 +375,7 @@
             var draft = ProfileDraft(values: [
                 "gender": 1, "birthYear": 1_990, "birthMonth": 1, "birthDay": 1,
             ])
-            if likesFirst { draft.name = "Chat test peer" }
+            if likesFirst || withPhoto { draft.name = "Chat test peer" }
             try saveProfileDraft(
                 dir: dir.path, key: key, draft: ProfileRustDraftStore.record(from: draft))
             let checker = try ConnectionCheck(dir: dir.path)
@@ -373,7 +386,7 @@
                     throw CocoaError(.fileReadNoSuchFile)
                 }
             }
-            if likesFirst {
+            if likesFirst || withPhoto {
                 let photo = try PhotoPrep.prepare(
                     PhotoPrep.samplePNG(width: 640, height: 480, red: 0.5, alpha: 1))
                 _ = try addProfilePhoto(

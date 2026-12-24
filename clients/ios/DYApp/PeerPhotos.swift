@@ -206,13 +206,18 @@ struct PeerAvatar: View {
             Color.secondary.opacity(0.2)
             if let image {
                 image.resizable().scaledToFill()
+                    .accessibilityIdentifier("avatar-photo")
             } else {
                 Text(verbatim: String(peer.prefix(2))).font(.caption)
             }
         }
         .frame(width: 40, height: 40)
         .clipShape(Circle())
-        .accessibilityHidden(true)
+        #if DEBUG && IOS_UI_FIXTURES
+            .accessibilityHidden(image == nil)
+        #else
+            .accessibilityHidden(true)
+        #endif
         .task(id: PhotoRead(hash: hash, fetched: photos.fetched)) {
             let read = await photos.decoded(hash, full: false)
             if !Task.isCancelled { image = read }
