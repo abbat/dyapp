@@ -593,6 +593,7 @@ details > summary {
 .view-actions {
   /* Leave room for the contact safety button's outline above this row. */
   margin-top: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 /* Own photos in the profile editor. */
 .photo-grid {

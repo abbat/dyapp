@@ -85,12 +85,31 @@
     appBindings.closeFound();
     card.remove();
   };
+  const checkFavoriteLayout = () => {
+    const previousWidth = document.body.style.width;
+    try {
+      for (const width of ['720px', '360px']) {
+        document.body.style.width = width;
+        const actions = document.querySelector('.view-actions').getBoundingClientRect();
+        const card = byId('view-favorite').getBoundingClientRect();
+        if (card.top - actions.bottom < 8)
+          throw new Error(`profile actions touch the favorite card at ${width}`);
+        const button = byId('view-favorite-toggle').getBoundingClientRect();
+        const hint = byId('view-favorite-hint').getBoundingClientRect();
+        if (hint.top - button.bottom < 4)
+          throw new Error(`favorite button touches its hint at ${width}`);
+      }
+    } finally {
+      document.body.style.width = previousWidth;
+    }
+  };
   const checkFavoriteAction = async () => {
     await openArea('search-area');
     const fixture = favoriteFixture();
     const { card, found, call, writes } = fixture;
     appBindings.openFound(found, card, call);
     await appApi.favoriteShown;
+    checkFavoriteLayout();
     const button = document.getElementById('view-favorite-toggle');
     const status = document.getElementById('view-favorite-status');
     if (button.textContent !== appApi.strings['favorites.retry'])
