@@ -159,10 +159,10 @@ keeps the status dot and its text together and wraps that group when needed.
 | Identity menu | `identity-menu` | Other identities and Add identity |
 | Other identity | `switch-to-2` | |
 | Add identity | `add-identity-menu` | |
-| Profile | `nav-profile` | `aria-current="page"` when selected |
-| Search | `nav-search` | |
-| Chats | `nav-chats` | `chats-unread`: unread messages plus message requests |
-| Settings | `nav-settings` | Immediately after Chats in the shipped app |
+| Search | `nav-search` | First navigation item |
+| Chats | `nav-chats` | `chats-unread`: unread messages plus message requests; follows Search |
+| Profile | `nav-profile` | `aria-current="page"` when selected; follows Chats |
+| Settings | `nav-settings` | Last navigation item |
 | Connection status | `connection-status` | Opens Settings → Network in the shipped app |
 
 The shipped sidebar header shows the avatar, the saved profile name and the connection control.

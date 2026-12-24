@@ -103,15 +103,32 @@
       check(!root.hidden && document.activeElement === button, 'Settings Back lost focus');
     }
   };
+  const checkNavigationOrder = (check) => {
+    const expected = ['nav-search', 'nav-chats', 'nav-profile', 'nav-settings'].join();
+    const previousWidth = document.body.style.width;
+    try {
+      for (const width of ['720px', '360px']) {
+        document.body.style.width = width;
+        const buttons = [...document.querySelectorAll('#sidebar > button.nav')];
+        check(buttons.map((button) => button.id).join() === expected, `Navigation order at ${width}`);
+        for (const button of buttons) {
+          button.focus();
+          check(document.activeElement === button, `Keyboard navigation missed ${button.id}`);
+        }
+      }
+    } finally {
+      document.body.style.width = previousWidth;
+    }
+  };
   const checkConnectionShortcut = (back, check) => {
     const connection = document.getElementById('connection-status');
     check(
       connection.closest('#sidebar-identity')?.querySelector('.avatar[data-own]') &&
-        document.getElementById('nav-chats').nextElementSibling?.id === 'nav-settings' &&
         document.querySelectorAll('#connection-status').length === 1,
-      'Sidebar profile and network must share the header, with Settings after Chats',
+      'Sidebar profile and network must share the header',
     );
     check(connection.getBoundingClientRect().width > 0, 'Connection status is hidden');
+    checkNavigationOrder(check);
     connection.click();
     check(
       !document.querySelector('[data-settings-pane="network"]').hidden &&

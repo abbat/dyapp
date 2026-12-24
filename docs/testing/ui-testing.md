@@ -1535,7 +1535,8 @@ to follow the actual category buttons, including parent collections, before oper
 controls. The Python desktop smoke contract checks every literal sidebar destination against
 shipped buttons and section IDs; missing runtime destinations report their names explicitly.
 The helper rejects a hidden destination; it does not expose panes directly
-or add waits for navigation. Settings navigation has its own Back/focus/reset smoke.
+or add waits for navigation. Settings navigation has its own Back/focus/reset smoke and checks the
+Search, Chats, Profile, Settings visual and keyboard order at 720 and 360 px.
 
 Removal smoke waits for the Cancel close event before reopening, with a fresh deadline for that
 transition. Cache identity-change checks also await the final close event before collection paging;

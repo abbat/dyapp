@@ -180,9 +180,9 @@ scrolled into view at enlarged text sizes.
 
 | Control | ID | Notes |
 | --- | --- | --- |
-| Profile | `nav-profile` | Bottom bar; the start section |
-| Search | `nav-search` | |
-| Chats | `nav-chats` | Badge `chats-unread`: unread messages plus message requests, a request counting once |
+| Search | `nav-search` | First bottom-bar item |
+| Chats | `nav-chats` | Badge `chats-unread`: unread messages plus message requests, a request counting once; follows Search |
+| Profile | `nav-profile` | Bottom bar; the start section, after Chats |
 | Network | `nav-network` | |
 | Settings | `nav-settings` | |
 | Connection status | `connection-status` | Top bar chip; opens Network |
