@@ -15,7 +15,7 @@ extension ChatsUITests {
                 captureAccessibilityProbe(
                     app, type: language == "ru" ? .dynamicType : .contrast,
                     state: "settings-photos-isolated-\(language)")
-                guard revealAuditControl(app.buttons["media-cache-save"], in: app) else {
+                guard revealAuditControl(app.staticTexts["media-cache-hint"], in: app) else {
                     return false
                 }
             }

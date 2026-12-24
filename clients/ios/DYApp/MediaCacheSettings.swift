@@ -225,6 +225,7 @@ struct MediaCacheSettings: View {
             Text(verbatim: formatted("cache.usage", String(settings.state.usedBytes)))
                 .accessibilityIdentifier("media-cache-usage")
             Text("cache.hint").font(.caption)
+                .accessibilityIdentifier("media-cache-hint")
         }
     }
 

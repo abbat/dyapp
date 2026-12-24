@@ -3881,8 +3881,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   changes in English and Russian. Before the full audit, the English contrast probe compares the
   fully visible Always button with the cache viewport. The isolated Russian Dynamic Type probe
   records its callback frames and viewport. Moving between audit viewpoints uses visible geometry.
-  The test keeps Save limit fully visible so policy rows are not clipped by the navigation bar,
-  then applies the full native audit with its original failure handling.
+  The test keeps the cache hint fully visible so Clear and the explanatory text are not clipped
+  by the persistent footer, then applies the full native audit with its original failure handling.
   Its `ios-screen-evidence-settings` artifact requires eleven original PNG and geometry pairs per
   locale. These show the cache budget and clear confirmation, three download policies, the Privacy
   pane, both activity-audience selections, the complete activity privacy explanation, and two
