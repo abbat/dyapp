@@ -93,6 +93,31 @@
     if (!add.disabled || commands.length !== beforeIdentity)
       throw new Error('identity change retained the preceding photo policy');
   };
+  const checkPhotoRemoveGeometry = (tile) => {
+    const image = tile.querySelector('canvas').getBoundingClientRect();
+    const remove = tile.querySelector('.remove').getBoundingClientRect();
+    if (
+      remove.width < 32 ||
+      remove.height < 32 ||
+      remove.top < image.top ||
+      remove.top > image.top + 8 ||
+      remove.right > image.right ||
+      remove.right < image.right - 8
+    ) {
+      throw new Error('Remove is not a usable upper-right thumbnail control');
+    }
+    for (const reorder of tile.querySelectorAll('.left, .right')) {
+      const other = reorder.getBoundingClientRect();
+      if (
+        remove.left < other.right &&
+        remove.right > other.left &&
+        remove.top < other.bottom &&
+        remove.bottom > other.top
+      ) {
+        throw new Error('Remove overlaps a reorder control');
+      }
+    }
+  };
   const checkPhotoLimit = async (fixture) => {
     const { file, call, grid, add, status, strings } = fixture;
     for (let added = 0; added < 6; added += 1) await appBindings.addProfilePhoto(file, call);
@@ -109,6 +134,7 @@
       throw new Error('a photo was not a draft change');
     if (grid.children[0].querySelector('canvas').hidden)
       throw new Error('a stored photo was not drawn');
+    for (const tile of grid.children) checkPhotoRemoveGeometry(tile);
     if (grid.children[0].querySelector('.left') || grid.children[5].querySelector('.right')) {
       throw new Error('a photo offered a move past the end');
     }

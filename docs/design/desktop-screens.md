@@ -191,7 +191,7 @@ If cancellation is refused, the editor refreshes availability and preserves unsa
 | Hide from search | `profile-hidden` | Switch |
 | Hidden notice | `profile-hidden-notice` | Only while hidden |
 | Legacy Hide recovery | `profile-search-recovery` | Read-only preparation; explicit confirmation and retry of the original receipt |
-| Photos | `profile-photos` | Up to six tiles, the first marked main; Move left, Move right and Remove on each, with no move past an end |
+| Photos | `profile-photos` | Up to six tiles, the first marked main; Move left and Move right stay below each image, with Remove in its upper-right corner and no move past an end |
 | Add photo | `profile-photo-add` | Disabled at six; `profile-photo-limit` then replaces `profile-photo-hint` |
 | Public name | `profile-name` | Optional, at most 64 characters, no hidden symbols |
 | Gender | `profile-gender` | |

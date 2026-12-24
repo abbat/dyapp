@@ -605,6 +605,7 @@ details > summary {
   margin-bottom: var(--space-3);
 }
 .photo-tile {
+  position: relative;
   width: 128px;
   margin: 0;
 }
@@ -632,6 +633,21 @@ details > summary {
 }
 .photo-tools .btn {
   padding-inline: var(--space-2);
+}
+.photo-tools .btn.remove {
+  position: absolute;
+  z-index: 1;
+  top: var(--space-1);
+  inset-inline-end: var(--space-1);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--danger);
 }
 .view-actions ~ .caption {
   margin-top: var(--space-3);

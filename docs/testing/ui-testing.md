@@ -1577,7 +1577,10 @@ media restriction and exact Block target contracts.
 Native desktop message-projection tests cover IDN/userinfo hosts, edits and deletion; the UI
 link-host smoke consumes that IPC shape and retains the caption/no-preview assertions. JavaScript
 must not reconstruct destinations from message text.
-Peer-photo checks require no thumbnail row for a single image, and distinguish accessible names
+The Desktop photo-editor regression requires a 32×32 Remove control inside each thumbnail's
+upper-right corner, rejects the old below-image position and checks separation from reorder
+controls while preserving confirmation and focus. Peer-photo checks require no thumbnail row for
+a single image, and distinguish accessible names
 for decoded thumbnails from letter fallbacks. The search projection regression also requires all
 full-image shard hashes, not just the first one. The real-node `photo-seen` fixture uses a
 deterministic red multi-shard original to verify both the card thumbnail and full gallery image.
