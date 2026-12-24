@@ -1,5 +1,4 @@
 import { strings } from './locale.js';
-import { scaleFields } from './profile-fields.js';
 
 /** @typedef {import('./ipc.js').FoundProfile & { place: string }} FoundWithPlace */
 /** @param {import('./ipc.js').SearchFailure} failure */
@@ -61,15 +60,9 @@ export const searchFailurePresentation = (code) => {
 // The core's possible age today, a range while the birthday may be ahead.
 /** @param {[number, number] | null | undefined} age */
 const ageText = (age) => (!age ? '' : age[0] === age[1] ? String(age[0]) : `${age[0]}–${age[1]}`);
-/** @param {import('./profile-fields.js').ProfileDraft} draft */
-const genderText = (draft) => {
-  const scale = scaleFields.find((field) => field.key === 'gender');
-  const option = scale?.choices.find((choice) => choice.code === draft.gender);
-  return option ? strings[`profile.value.gender.${option.key}`] : '';
-};
 /** @param {FoundWithPlace} found */
 export const summaryText = (found) =>
-  [genderText(found.draft), ageText(found.age), found.place].filter(Boolean).join(' · ');
+  [ageText(found.age), found.place].filter(Boolean).join(' · ');
 
 /** @param {FoundWithPlace[]} previousRows @param {FoundWithPlace[]} found */
 export const mergeSearchRows = (previousRows, found) => {

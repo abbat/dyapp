@@ -13,12 +13,12 @@ controller.chatRenamed = undefined;
 // local one. A public name is the peer's own claim, so it always shows its mark and short Peer ID.
 /** @type {Map<string, import('./ipc.js').PeerName>} */
 const peerNames = new Map();
-/** @param {string} id */
-controller.peerName = (id) => {
+/** @param {string} id @param {boolean} [withId] */
+controller.peerName = (id, withId = true) => {
   const short = shortPeerId(id);
   const entry = peerNames.get(id);
   if (!entry?.name) return short;
-  if (entry.verified === null) return entry.name;
+  if (entry.verified === null || !withId) return entry.name;
   const mark = strings[entry.verified ? 'peer.verified' : 'peer.unverified'];
   return `${entry.name} · ${mark} · ${short}`;
 };

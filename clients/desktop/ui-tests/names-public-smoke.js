@@ -9,7 +9,15 @@
       peerId: peer,
       version: 1,
       place: '',
-      draft: { name: peerName, birthYear: null, birthMonth: null, birthDay: null, country: '' },
+      draft: {
+        name: peerName,
+        gender: 1,
+        relationshipGoal: 1,
+        birthYear: null,
+        birthMonth: null,
+        birthDay: null,
+        country: '',
+      },
     };
     const call = (command, args) => {
       if (command === 'search_profiles') {
@@ -34,9 +42,8 @@
   };
   const assertPublicNameTheViewLostTheNameOrThe = (title, peerShort) => {
     if (
-      !title.textContent.startsWith(peerName) ||
+      title.textContent !== peerName ||
       title.querySelector('mark') ||
-      !title.textContent.endsWith(peerShort) ||
       document.getElementById('view-peer').textContent !== peerShort
     ) {
       throw new Error(`the view lost the name or the Peer ID: ${title.textContent}`);
@@ -104,6 +111,19 @@
     const title = document.getElementById('view-title');
     const peerShort = appBindings.shortPeerId(peer);
     assertPublicNameTheViewLostTheNameOrThe(title, peerShort);
+    const gender = appApi.strings['profile.value.gender.Woman'];
+    if (byId('view-summary').textContent.includes(gender))
+      throw new Error('the profile summary duplicated gender');
+    const facts = [...byId('view-fields').children].map((field) => field.textContent);
+    const genderFact = `${appApi.strings['profile.field.gender']}: ${gender}`;
+    if (facts.filter((fact) => fact === genderFact).length !== 1)
+      throw new Error('the facts card did not retain exactly one gender entry');
+    if (document.querySelector('#profile-view > .card:not([hidden])') !== byId('view-fields').parentElement)
+      throw new Error('the facts card is not first among detail cards');
+    const peerRow = byId('view-peer').parentElement;
+    if (peerRow.previousElementSibling !== byId('view-fields') || peerRow.nextElementSibling.id !== 'view-claims')
+      throw new Error('the short Peer ID is not the last profile fact');
+    await identityChecks.checkCopy('copy-view-peer', peer);
     await appBindings.confirmContact(call);
     if (!marked('peer.verified')) throw new Error('the card did not follow the mark');
     await appBindings.removeMark(call);

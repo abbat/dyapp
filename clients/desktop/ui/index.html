@@ -386,8 +386,6 @@
           <h1 id="view-title"></h1>
           <p id="view-summary" class="muted"></p>
           <p id="view-verified" class="notice" data-i18n="view.safety.verified" hidden></p>
-          <p class="caption"><span data-i18n="view.peer"></span> <code id="view-peer"></code>
-            <button id="copy-view-peer" class="btn quiet" type="button" data-i18n="action.copy"></button></p>
           <button id="view-safety" class="btn quiet" type="button" aria-expanded="false"
             aria-controls="view-safety-panel" data-i18n="view.safety.action"></button>
           <div id="view-safety-panel" class="card" hidden>
@@ -416,6 +414,12 @@
             <button id="view-unlike" class="btn liked" type="button" aria-pressed="true" hidden><svg
               class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span data-i18n="view.liked"></span></button>
           </div>
+          <div class="card">
+            <dl id="view-fields" class="facts"></dl>
+            <p class="caption"><span data-i18n="view.peer"></span> <code id="view-peer"></code>
+              <button id="copy-view-peer" class="btn quiet" type="button" data-i18n="action.copy"></button></p>
+            <p id="view-claims" class="caption" data-i18n="view.claims"></p>
+          </div>
           <div id="view-favorite" class="card" hidden>
             <button id="view-favorite-toggle" class="btn" type="button" disabled
               aria-describedby="view-favorite-hint"></button>
@@ -434,10 +438,6 @@
             <p id="view-note-status" class="caption" role="status" hidden></p>
           </div>
           <p id="view-status" class="caption" role="status"></p>
-          <div class="card">
-            <dl id="view-fields" class="facts"></dl>
-            <p id="view-claims" class="caption" data-i18n="view.claims"></p>
-          </div>
           <!-- Pass and Block sit apart from Like so a slip does not hit them. -->
           <div class="actions"><button id="view-pass" class="btn quiet" type="button"
             data-i18n="view.pass"></button><button id="view-unpass" class="btn quiet" type="button"
