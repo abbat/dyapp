@@ -24,10 +24,6 @@ EXCEPTIONS: dict[tuple[str, str], tuple[str, str]] = {
         "2026-12-10",
         "Replace yanked 0.14.0; remove after 2026-12-24 00:52:03 UTC",
     ),
-    ("ecdsa", "0.17.1"): (
-        "2026-12-09",
-        "Replace yanked 0.17.0; remove after 2026-12-23 20:37:03 UTC",
-    ),
 }
 
 

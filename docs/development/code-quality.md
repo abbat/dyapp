@@ -424,8 +424,8 @@ The pinned version now satisfies the ordinary dependency-age check.
 The exact `serde_json 1.0.157` patches RUSTSEC-2026-0649 and now satisfies the
 ordinary dependency-age check. The lockfiles use `serde`, `serde_core` and `serde_derive`
 1.0.228 after 1.0.229 was yanked.
-The exact `ecdsa 0.17.1` replaces yanked 0.17.0 in the MLS dependency graph.
-Remove its age exception on 2026-12-23 after 20:37:03 UTC.
+The exact `ecdsa 0.17.1` replaces yanked 0.17.0 in the MLS dependency graph and now
+satisfies the ordinary dependency-age check.
 The exact `p521 0.14.1` replaces yanked 0.14.0 in the MLS dependency graph.
 Remove its age exception on 2026-12-24 after 00:52:03 UTC.
 
