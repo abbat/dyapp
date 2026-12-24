@@ -28,7 +28,7 @@ extension ProfileUITests {
         assertInterest("jazz, blues", index: 1, in: app)
         assertInterest("books; art", index: 2, in: app)
 
-        let name = revealEditable(app.textFields["profile-name"], in: app)
+        let name = revealEditable(app.textFields["profile-name"], in: app, above: true)
         name.tap()
         name.typeText("Unrelated edit\n")
         waitForProfileKeyboardDismissal(app)
@@ -46,7 +46,7 @@ extension ProfileUITests {
         _ = revealEditable(app.textFields["profile-interests"], in: app)
         XCTAssertFalse(app.staticTexts["profile-interest-item-0"].exists)
         XCTAssertEqual(
-            revealEditable(app.textFields["profile-name"], in: app).value as? String,
+            revealEditable(app.textFields["profile-name"], in: app, above: true).value as? String,
             "Unrelated edit")
         app.terminate()
     }

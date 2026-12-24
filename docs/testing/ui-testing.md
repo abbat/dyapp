@@ -732,7 +732,9 @@ cities to the owned loopback node. It selects Berlin's absolute GeoNames ID, ver
 sample narrows, and checks the place name on the opened profile. Release builds omit these fixtures.
 The iOS interest journey publishes text with mixed case, surrounding spaces and a decomposed
 accent through the profile editor. A second identity queries the same node, checks that a
-nonmatching interest returns no rows, then opens the match and reads its canonical interest.
+nonmatching interest returns no rows, then opens the match and reads its canonical interest. The
+unrelated-save restart journey uses an upward reveal when returning from interest rows to the name
+field, so the unmaterialized target cannot be chased in the wrong scroll direction.
 
 The iOS publication restart test refuses dispatch after saving the actual reviewed job. Relaunch
 clears the fixture refusal, and the foreground worker produces the signed readback without another
