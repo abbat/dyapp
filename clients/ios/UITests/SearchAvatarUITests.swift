@@ -15,11 +15,19 @@ extension SearchUITests {
         openSearch(app)
         runSearch(app)
 
-        let photoRow = reveal(app.buttons["result-1"], in: app, fullyVisible: true)
-        let avatar = photoRow.descendants(matching: .any)["avatar-photo"]
-        XCTAssertTrue(avatar.waitForExistence(timeout: 30), app.debugDescription)
-        let emptyRow = reveal(app.buttons["result-2"], in: app, fullyVisible: true)
-        XCTAssertFalse(emptyRow.descendants(matching: .any)["avatar-photo"].exists)
+        let results = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'result-'"))
+        let avatars = results.descendants(matching: .any)["avatar-photo"]
+        XCTAssertTrue(avatars.firstMatch.waitForExistence(timeout: 30), app.debugDescription)
+        XCTAssertEqual(avatars.count, 1, app.debugDescription)
+        var emptyRow: XCUIElement?
+        for index in 0..<results.count {
+            let row = results.element(boundBy: index)
+            if !row.descendants(matching: .any)["avatar-photo"].exists {
+                emptyRow = row
+                break
+            }
+        }
+        XCTAssertNotNil(emptyRow, app.debugDescription)
         app.terminate()
     }
 }
