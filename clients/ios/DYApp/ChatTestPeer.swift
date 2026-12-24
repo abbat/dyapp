@@ -42,7 +42,6 @@
         private static var searchResults: Bool {
             ProcessInfo.processInfo.arguments.contains("--ui-test-search-peers")
         }
-        private static var searchSessions: [ChatSession] = []
 
         private static var exchangesPresence: Bool {
             ProcessInfo.processInfo.arguments.contains("--ui-test-peer-presence")
@@ -141,12 +140,16 @@
                 do {
                     let photo = try published(withPhoto: true)
                     let empty = try published()
-                    searchSessions = [photo.session, empty.session]
+                    let sessions = [photo.session, empty.session]
                     try retrying("search fixture greeting") {
                         _ = try empty.session.submitText(peerId: me, text: greeting)
                     }
                     try retrying("search fixture like") {
                         _ = try photo.session.like(peerId: me, liked: true)
+                    }
+                    // Both real peers must keep serving media for the rest of this UI-test process.
+                    await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in
+                        _ = sessions
                     }
                 } catch {
                     NSLog("ChatTestPeer stopped: %@", String(describing: error))
