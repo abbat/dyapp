@@ -93,6 +93,7 @@
   "security-evidence": {"fix":"docs/security/assurance.md#verification-checklists","format":"python"},
   "sql-format": {"fix":"docs/development/code-quality.md#sql","format":"python"},
   "sql-identifiers": {"fix":"docs/development/code-quality.md#sql","format":"lines","pattern":"^.+:\\d+: "},
+  "node-service": {"fix":"docs/architecture/p2p-networking.md#why-the-node-protocol-uses-libp2p","format":"lines","pattern":"^.+:\\d+: "},
   "json-check": {"fix":"docs/development/code-quality.md#check-output","format":"json"},
   "noqa": {"fix":"docs/development/linting.md#suppressing-a-finding","format":"lines","pattern":"^.+:\\d+: "},
   "mypy": {"fix":"docs/development/linting.md#python","format":"lines","pattern":"^.+:\\d+: (?:error|note):|^error:|^Python type check failed:"},

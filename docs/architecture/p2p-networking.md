@@ -224,6 +224,9 @@ and uses node-operated TURN when needed. Libp2p finds the relay nodes.
 A parallel REST API would duplicate transport, authentication and test coverage. gRPC
 requires HTTP/2, which the libp2p request-response streams do not provide. Phone wake-up
 and traffic obfuscation are separate capabilities outside this protocol.
+`python3 -B tests/scripts/check-node-service.py` rejects production web-framework dependencies
+and listeners in bootstrap, while allowing the operational metrics listener, test fixtures and
+the dedicated WebRTC/TURN paths.
 
 ## Protocol namespaces
 

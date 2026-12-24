@@ -62,6 +62,7 @@ step() {
         check security-evidence python3 -B tests/scripts/check-security-evidence.py --raw
         check sql-format python3 -B tests/scripts/check-sql-format.py
         check sql-identifiers python3 -B tests/scripts/check-sql-identifiers.py
+        check node-service python3 -B tests/scripts/check-node-service.py
         check docs-sync python3 -B tests/scripts/docs-sync.py --raw
         check actionlint actionlint
         check zizmor zizmor --offline --no-progress .github
