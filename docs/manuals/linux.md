@@ -105,7 +105,7 @@ you. Nothing is created until **Create ID**. Restoring an existing ID is planned
 
 Step 2 shows the new full Peer ID with **Copy** and the Network form: check the bootstrap
 addresses you were given and press **Check and connect**, or **Skip for now** and connect later in
-**Settings → Network**.
+**Profile → Network**.
 
 If the active ID cannot be opened, the window says why in plain words. **Details**, collapsed,
 holds the state code and the ID's folder and storage for a bug report, with **Copy**; below are
@@ -175,12 +175,12 @@ and the size of the message store, refreshed every 2 seconds. Traffic says "unav
 app first connects (a search, a profile publish or a network Check). It counts dyapp requests and
 replies only, not connection, encryption or gossip overhead.
 
-**Settings → Network** keeps its edits and Check results while you visit other areas. An
+**Profile → Network** keeps its edits and Check results while you visit other areas. An
 unsuccessful Check leaves the prior active network unchanged.
 
 ## Connect to a network
 
-In **Settings → Network**, enter the bootstrap nodes you were given, one `host:port` per line
+In **Profile → Network**, enter the bootstrap nodes you were given, one `host:port` per line
 (IPv6 in brackets, optionally `/<peer ID>` to pin the node), and the network name, blank for the
 public network. **Check and connect** saves the rows and dials each one; every row shows its own
 result. When at least one node of that network answers, these become the active settings at once.
@@ -190,7 +190,7 @@ stay in its folder; checking never changes the ID key.
 
 At launch the app dials the active network. The status dot at the sidebar avatar's upper-left is
 green when connected and gray when offline. Its tooltip and accessible name report only the
-connection state, not the network name. Select the status control to open **Settings → Network**.
+connection state, not the network name. Select the status control to open **Profile → Network**.
 Below 641 px the top bar also shows the connection state.
 
 ## Public profile
@@ -215,7 +215,7 @@ search nodes so others can find it. The app sends a new version to search at mos
 until then the profile page says in how many minutes the changes appear in search, and the app
 sends them when that time ends or on the next start. You can stop puzzle work without
 losing the draft or its progress. A network failure keeps the draft for retry; when no node of the
-active network answered, the error shows **Open Network**, which opens **Settings → Network**. A supplied
+active network answered, the error shows **Open Network**, which opens **Profile → Network**. A supplied
 birth date must be valid and, when it includes a year, must not allow an age under 18.
 
 ## Find people

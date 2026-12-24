@@ -22,6 +22,11 @@ const waitFor = (id) =>
   });
 // Opens a sidebar area of the shell and waits until it shows.
 const openArea = async (area, pane = null) => {
+  if (pane === 'network') {
+    await openArea('profile-area');
+    document.getElementById('network-area').scrollIntoView({ block: 'start' });
+    return;
+  }
   const button = document.querySelector(`#sidebar [data-area="${area}"]`);
   if (!button) throw Error(`Sidebar destination ${area} is missing`);
   button.click();

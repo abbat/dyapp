@@ -265,6 +265,33 @@
           <p data-i18n="storage.file.backup"></p>
           <p><samp id="key-path" class="file-path"></samp></p>
         </div>
+        <div id="network-area" data-prototype-key="network">
+          <h2 data-i18n="network.title"></h2>
+          <!-- Check and connect activates only a list a node of the network answered. -->
+          <form id="network" data-prototype-key="network" class="card" novalidate>
+            <p id="network-status" class="muted" role="status"></p>
+            <div id="network-error" class="notice error" role="alert" hidden>
+              <p data-i18n="network.error"></p>
+              <details id="network-error-more"><summary data-i18n="network.details"></summary>
+                <pre id="network-error-details"></pre>
+                <button id="copy-network-details" class="btn quiet" type="button"
+                  data-i18n="action.copy"></button></details></div>
+            <div class="field"><label for="network-name" data-i18n="network.name"></label>
+              <input id="network-name" type="text" spellcheck="false" data-i18n-placeholder="network.name.public">
+              <p class="caption" data-i18n="network.name.hint"></p></div>
+            <div class="field"><label for="seeds" data-i18n="network.seeds"></label>
+              <textarea id="seeds" rows="3" spellcheck="false"></textarea>
+              <p class="caption" data-i18n="network.seeds.hint"></p></div>
+            <ol id="seed-rows"></ol>
+            <div class="actions">
+              <button id="skip-network" class="btn start" type="button" data-i18n="setup.skip" hidden></button>
+              <button id="link-network-cancel" class="btn start" type="button" data-i18n="page.cancel" hidden></button>
+              <button id="cancel-check" class="btn" type="button" data-i18n="network.cancel" hidden></button>
+              <button id="check-connection" class="btn primary" type="submit" data-i18n="network.check"></button>
+            </div>
+          </form>
+          <p class="caption" data-i18n="network.keep"></p>
+        </div>
       </section>
       <section id="search-area" data-prototype-key="search" hidden>
         <div id="search-main">
@@ -509,38 +536,10 @@
           <button class="btn" type="button" data-settings-open="privacy"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span data-i18n="settings.privacy"></span></button>
           <button class="btn" type="button" data-settings-open="notifications"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg><span data-i18n="settings.hub.notifications"></span></button>
           <button class="btn" type="button" data-settings-open="photos"><svg class="icon" aria-hidden="true"><use href="#i-photo"/></svg><span data-i18n="settings.photos"></span></button>
-          <button class="btn" type="button" data-settings-open="network"><svg class="icon" aria-hidden="true"><use href="#i-plug"/></svg><span data-i18n="nav.network"></span></button>
           <button class="btn" type="button" data-settings-open="node"><svg class="icon" aria-hidden="true"><use href="#i-network"/></svg><span data-i18n="node.title"></span></button>
           <button class="btn" type="button" data-settings-open="about"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span data-i18n="settings.hub.about"></span></button>
         </div>
         <button id="settings-back" class="btn" type="button" data-i18n="settings.hub.back" hidden></button>
-        <div id="network-area" data-settings-pane="network" data-prototype-key="network" hidden>
-          <h2 data-i18n="network.title"></h2>
-          <!-- Check and connect activates only a list a node of the network answered. -->
-          <form id="network" data-prototype-key="network" class="card" novalidate>
-            <p id="network-status" class="muted" role="status"></p>
-            <div id="network-error" class="notice error" role="alert" hidden>
-              <p data-i18n="network.error"></p>
-              <details id="network-error-more"><summary data-i18n="network.details"></summary>
-                <pre id="network-error-details"></pre>
-                <button id="copy-network-details" class="btn quiet" type="button"
-                  data-i18n="action.copy"></button></details></div>
-            <div class="field"><label for="network-name" data-i18n="network.name"></label>
-              <input id="network-name" type="text" spellcheck="false" data-i18n-placeholder="network.name.public">
-              <p class="caption" data-i18n="network.name.hint"></p></div>
-            <div class="field"><label for="seeds" data-i18n="network.seeds"></label>
-              <textarea id="seeds" rows="3" spellcheck="false"></textarea>
-              <p class="caption" data-i18n="network.seeds.hint"></p></div>
-            <ol id="seed-rows"></ol>
-            <div class="actions">
-              <button id="skip-network" class="btn start" type="button" data-i18n="setup.skip" hidden></button>
-              <button id="link-network-cancel" class="btn start" type="button" data-i18n="page.cancel" hidden></button>
-              <button id="cancel-check" class="btn" type="button" data-i18n="network.cancel" hidden></button>
-              <button id="check-connection" class="btn primary" type="submit" data-i18n="network.check"></button>
-            </div>
-          </form>
-          <p class="caption" data-i18n="network.keep"></p>
-        </div>
         <div data-settings-pane="appearance" data-prototype-key="settings-appearance" hidden>
         <div class="card">
           <h2 data-i18n="settings.appearance"></h2>

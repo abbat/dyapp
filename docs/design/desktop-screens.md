@@ -17,7 +17,7 @@ stylesheet `clients/desktop/ui/style.css` and is not shipped itself. It models
 keyboard navigation and dialog opening/dismissal, without backend actions. `make ui-prototype` saves every state in English and
 Russian at 440 and 1280 px to `build/ux-research/prototype/<state>-<lang>-<width>.png`
 ([UI testing](../testing/ui-testing.md#desktop-prototype-screenshots)). The client already has the
-shell with the Profile, Search, Chats, Network and Settings areas and both first-run steps.
+shell with the Profile, Search, Chats and Settings areas, Profile's Network card and both first-run steps.
 Chats now shows local requests, conversations and text history with send, Edit, Delete and Clear
 controls; remaining chat actions and the switcher are planned. Its controller is
 `clients/desktop/ui/chats-ui.js`, which imports Search's profile cards and the shared place
@@ -163,7 +163,7 @@ keeps the status dot and its text together and wraps that group when needed.
 | Chats | `nav-chats` | `chats-unread`: unread messages plus message requests; follows Search |
 | Profile | `nav-profile` | `aria-current="page"` when selected; follows Chats |
 | Settings | `nav-settings` | Last navigation item |
-| Connection status | `connection-status` | Opens Settings → Network in the shipped app |
+| Connection status | `connection-status` | Opens Profile → Network in the shipped app |
 
 The shipped sidebar header shows the avatar and vertically centered saved profile name. The
 connection control puts its status dot at the avatar's upper-left corner and exposes only the
@@ -242,9 +242,10 @@ the number of photos, and needs both boxes;
 
 ## Network
 
-`network`, `network-checking` and `network-error`. The network name stands above the addresses,
-its placeholder says "Public network" when empty. One **Check and connect**; a failure or cancel
-keeps the prior network.
+`network`, `network-checking` and `network-error`. The existing Network card is last in Profile,
+below the editor, primary actions, technical Peer ID and applicable file-key backup. Settings has
+no Network category. The network name stands above the addresses, its placeholder says "Public
+network" when empty. One **Check and connect**; a failure or cancel keeps the prior network.
 
 | Control | ID | Notes |
 | --- | --- | --- |

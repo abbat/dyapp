@@ -79,7 +79,6 @@
       privacy: 'shield',
       notifications: 'bell',
       photos: 'photo',
-      network: 'plug',
       node: 'network',
       account: 'profile',
       about: 'info',
@@ -138,7 +137,7 @@
       document.body.style.width = previousWidth;
     }
   };
-  const checkConnectionShortcut = (back, check) => {
+  const checkConnectionShortcut = (check) => {
     const connection = document.getElementById('connection-status');
     check(
       connection.closest('#sidebar-identity')?.querySelector('.avatar[data-own]') &&
@@ -175,11 +174,14 @@
     checkNavigationOrder(check);
     connection.click();
     check(
-      !document.querySelector('[data-settings-pane="network"]').hidden &&
-        document.getElementById('network').parentElement.id === 'network-area',
-      'Connection status did not open the existing network editor',
+      !document.getElementById('profile-area').hidden &&
+        document.getElementById('network').parentElement.id === 'network-area' &&
+        document.getElementById('network-area').parentElement.id === 'profile-area' &&
+        !document.getElementById('network-area').nextElementSibling &&
+        document.activeElement.id === 'network-name',
+      'Connection status did not open the existing network editor last in Profile',
     );
-    back.click();
+    document.getElementById('nav-settings').click();
   };
   smoke.checkSettingsNavigation = async () => {
     await openArea('settings');
@@ -192,12 +194,12 @@
     check(
       !root.hidden &&
         back.hidden &&
-        root.children.length === 8 &&
+        root.children.length === 7 &&
         !document.querySelector('#sidebar [data-area="network-area"]'),
       'Settings root is not bounded',
     );
     checkCategoryRows(root, back, panes, check);
-    checkConnectionShortcut(back, check);
+    checkConnectionShortcut(check);
     for (const [parent, child] of [
       ['account', 'identities'],
       ['account', 'devices'],

@@ -179,8 +179,6 @@
     <button type="button" class="nav" id="nav-chats" data-current="chats chat chat-closed chat-first chat-request chat-new-device chat-linked chat-menu chat-clear-dialog chat-forget-packs-dialog chat-rename-dialog chat-cleared delete-dialog chat-forward-dialog chat-forward-loading chat-forward-empty chat-forward-error chat-forward-send-error chat-forward-pending chat-forward-sent chat-forward-queued chat-forward-received-menu">
       <svg aria-hidden="true" class="icon"><use href="#i-chat"/></svg><span class="label" data-t="nav.chats"></span>
       <span class="badge" id="chats-unread" data-ta="chats.unread">3</span></button>
-    <button type="button" class="nav" id="nav-network" data-current="network network-checking network-error">
-      <svg aria-hidden="true" class="icon"><use href="#i-network"/></svg><span class="label" data-t="nav.network"></span></button>
     <div class="spacer"></div>
     <button type="button" class="nav" id="nav-settings" data-current="settings settings-appearance settings-privacy settings-notifications settings-photos settings-node settings-account settings-about settings-identities-screen settings-devices settings-blocked settings-passed stickers-remove-dialog stickers-remove-unreadable stickers-removing stickers-removed stickers-remove-error stickers-empty stickers-ready stickers-loading stickers-error stickers-importing stickers-quota remove-dialog remove-offline devices-sent device-code-dialog device-code-error device-send-error device-code-bad device-confirm-dialog disconnect-dialog disconnect-offline">
       <svg aria-hidden="true" class="icon"><use href="#i-settings"/></svg><span class="label" data-t="nav.settings"></span></button>
@@ -188,7 +186,7 @@
 
   <main class="content">
     <!-- Profile: edit the draft; publishing opens a dialog with the preview and consents. -->
-    <section id="profile" data-on="profile profile-hidden profile-dark profile-goal-dialog publish-dialog photo-remove-dialog publish-progress menu switcher">
+    <section id="profile" data-on="profile profile-hidden profile-dark profile-goal-dialog publish-dialog photo-remove-dialog publish-progress network network-checking network-error menu switcher">
       <h1 data-t="nav.profile"></h1>
       <p class="muted" id="profile-status"><span data-off="profile-hidden" data-t="profile.status.published"></span>
         <span data-on="profile-hidden" data-t="profile.status.hidden"></span></p>
@@ -248,48 +246,46 @@
       <div class="actions"><button type="button" class="btn" id="profile-save" data-t="profile.save"></button><button type="button" class="btn primary" id="profile-publish" data-t="profile.publish"></button></div>
       <div class="card"><h2 data-t="identity.peer"></h2><code class="full-id">2efa429a891a14eb7c79d3f55845ff59cfe53f70da52d61e1e0982fb683f9c2a</code></div>
       <div class="notice warn" id="file-backup" hidden><p data-t="backup.none"></p><p><samp class="file-path">/home/synthetic/.local/share/dyapp/identity.key</samp></p></div>
-    </section>
-
-    <!-- Network: addresses at once, the name under a disclosure, one Check and connect. -->
-    <section id="network" data-on="network network-checking network-error">
-      <h1 data-t="nav.network"></h1>
-      <p class="muted" id="network-status" data-on="network" data-t="network.status.connected"></p>
-      <p class="muted" data-on="network-checking" data-t="network.status.checking"></p>
-      <div class="notice error" role="alert" id="network-error" data-on="network-error">
-        <p data-t="network.error"></p>
-        <details><summary data-t="details"></summary>
-          <pre id="network-error-details">unreachable
+      <section id="network" data-on="network network-checking network-error">
+        <h2 data-t="nav.network"></h2>
+        <p class="muted" id="network-status" data-on="network" data-t="network.status.connected"></p>
+        <p class="muted" data-on="network-checking" data-t="network.status.checking"></p>
+        <div class="notice error" role="alert" id="network-error" data-on="network-error">
+          <p data-t="network.error"></p>
+          <details><summary data-t="details"></summary>
+            <pre id="network-error-details">unreachable
 node1.example.org:33445: timed out after 10 s
 [2001:db8::7]:33445: connection refused</pre>
-          <button type="button" class="btn quiet" id="copy-network-details" data-t="action.copy"></button></details>
-      </div>
-      <div class="card">
-        <div class="field"><label for="network-name-field" data-t="network.name"></label>
-          <input type="text" id="network-name-field" data-tp="network.name.public">
-          <p class="caption" data-t="network.name.hint"></p></div>
-        <div class="field">
-          <label for="network-seeds" data-t="network.seeds"></label>
-          <textarea id="network-seeds">node1.example.org:33445
+            <button type="button" class="btn quiet" id="copy-network-details" data-t="action.copy"></button></details>
+        </div>
+        <div class="card">
+          <div class="field"><label for="network-name-field" data-t="network.name"></label>
+            <input type="text" id="network-name-field" data-tp="network.name.public">
+            <p class="caption" data-t="network.name.hint"></p></div>
+          <div class="field">
+            <label for="network-seeds" data-t="network.seeds"></label>
+            <textarea id="network-seeds">node1.example.org:33445
 [2001:db8::7]:33445</textarea>
-          <p class="caption" data-t="network.seeds.hint"></p>
+            <p class="caption" data-t="network.seeds.hint"></p>
+          </div>
+          <table class="rows" id="seed-rows">
+            <tr><td><code>node1.example.org:33445</code></td>
+              <td><span class="state-ok" data-on="network" data-t="row.ok"></span>
+                <span class="state-busy" data-on="network-checking" data-t="row.checking"></span>
+                <span class="state-bad" data-on="network-error" data-t="row.timeout"></span></td></tr>
+            <tr><td><code>[2001:db8::7]:33445</code></td>
+              <td><span class="state-ok" data-on="network" data-t="row.ok"></span>
+                <span class="state-busy" data-on="network-checking" data-t="row.checking"></span>
+                <span class="state-bad" data-on="network-error" data-t="row.refused"></span></td></tr>
+          </table>
+          <div class="progress" data-on="network-checking" role="progressbar" data-ta="network.status.checking"></div>
+          <div class="actions">
+            <button type="button" class="btn" id="cancel-check" data-on="network-checking" data-t="action.cancel"></button>
+            <button type="button" class="btn primary" id="check-and-connect" data-t="network.check" data-disabled="network-checking"></button>
+          </div>
         </div>
-        <table class="rows" id="seed-rows">
-          <tr><td><code>node1.example.org:33445</code></td>
-            <td><span class="state-ok" data-on="network" data-t="row.ok"></span>
-              <span class="state-busy" data-on="network-checking" data-t="row.checking"></span>
-              <span class="state-bad" data-on="network-error" data-t="row.timeout"></span></td></tr>
-          <tr><td><code>[2001:db8::7]:33445</code></td>
-            <td><span class="state-ok" data-on="network" data-t="row.ok"></span>
-              <span class="state-busy" data-on="network-checking" data-t="row.checking"></span>
-              <span class="state-bad" data-on="network-error" data-t="row.refused"></span></td></tr>
-        </table>
-        <div class="progress" data-on="network-checking" role="progressbar" data-ta="network.status.checking"></div>
-        <div class="actions">
-          <button type="button" class="btn" id="cancel-check" data-on="network-checking" data-t="action.cancel"></button>
-          <button type="button" class="btn primary" id="check-and-connect" data-t="network.check" data-disabled="network-checking"></button>
-        </div>
-      </div>
-      <p class="caption" data-t="network.keep"></p>
+        <p class="caption" data-t="network.keep"></p>
+      </section>
     </section>
 
     <!-- Search: filters, a verified sample, and its loading, empty and error states. -->

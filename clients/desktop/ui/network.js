@@ -5,7 +5,6 @@ import { identityState, identityCurrent } from './identity-state.js';
 import { invoke } from './ipc.js';
 import { startLink } from './link.js';
 import { strings } from './locale.js';
-import { controller as settingsNavigation } from './settings-nav.js';
 import { progress } from './ui-progress.js';
 export const controller = {};
 /** @type {Promise<void> | undefined} */
@@ -38,8 +37,9 @@ const showConnection = (state) => {
   connectionStatus.setAttribute('aria-label', connectionStatus.title);
 };
 const openNetworkSettings = () => {
-  showArea('settings');
-  settingsNavigation.openSettingsPane('network');
+  showArea('profile-area');
+  domById('network-area', HTMLDivElement).scrollIntoView({ block: 'start' });
+  networkName.focus({ preventScroll: true });
 };
 for (const id of [
   'connection-status',

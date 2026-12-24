@@ -47,7 +47,7 @@ incomplete sample returned no verified matches.
 or private local name. Refresh keeps the previous page on a read error. The verified profile
 is fetched only when you open its row.
 
-Open **Settings → Network** to enter the addresses of your bootstrap nodes and an optional network
+Open **Profile → Network** to enter the addresses of your bootstrap nodes and an optional network
 name. **Check and connect** tests each address and activates the settings once a compatible node
 answers. A failed or cancelled check keeps your previous connection settings. See
 [Connect to a network](linux.md#connect-to-a-network) for address formats and status messages.

@@ -2716,7 +2716,9 @@ or change its dialog to Offline; a current withdrawal still proceeds. An old lau
 load cannot start a dial or repaint the newer connection status; a late old dial cannot repaint
 it either. The shared sidebar regression also rejects configured-name exposure in text, tooltip
 and accessibility, measures the upper-left status dot and centered profile name, and checks the
-keyboard-accessible Network editor shortcut at normal and narrow widths. Old active or draft
+keyboard-accessible Network editor shortcut at normal and narrow widths. The editor is the last card
+in Profile after technical metadata, while Settings has seven other categories and no Network entry.
+Old active or draft
 network file loads and a late draft-save error cannot change the
 new network form or status. A late old check cannot update the new rows or start activation;
 late activation cannot apply the node, and old error/finally cannot change the new status or
