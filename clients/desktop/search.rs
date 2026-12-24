@@ -233,7 +233,7 @@ pub struct Found {
     pub draft: Draft,
     /// Youngest and oldest possible age today from the public birth fields.
     pub age: Option<(u32, u32)>,
-    /// The full image of each photo in `draft.photos`, empty where a photo has none.
+    /// Every full-image shard hash in `draft.photos`, empty where a photo has none.
     pub full_photos: Vec<Vec<u8>>,
     pub version: u64,
 }
@@ -250,7 +250,7 @@ impl From<&VerifiedProfile> for Found {
                 .profile
                 .photos
                 .iter()
-                .map(|photo| photo.full.clone())
+                .flat_map(|photo| photo.full.clone())
                 .collect(),
             version: found.profile.version,
         }
