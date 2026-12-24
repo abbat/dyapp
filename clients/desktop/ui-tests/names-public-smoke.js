@@ -487,11 +487,48 @@
     appApi.showProfileInterests(before);
     await checkInterestSearchInput();
   };
+  const checkSearchFilterGeometry = () => {
+    const previousWidth = document.body.style.width;
+    try {
+      for (const width of ['720px', '360px']) {
+        document.body.style.width = width;
+        const interest = byId('search-interest-row').getBoundingClientRect();
+        for (const id of [
+          'search-age-min',
+          'search-age-max',
+          'search-height-min',
+          'search-height-max',
+          'search-country',
+          'search-place',
+        ]) {
+          const field = byId(id).getBoundingClientRect();
+          if (field.bottom > interest.top + 1)
+            throw new Error(`${id} is bottom-aligned with the interest hint at ${width}`);
+        }
+        const mutual = byId('search-mutual-row').getBoundingClientRect();
+        if (mutual.top - interest.bottom < 8)
+          throw new Error(`mutual search touches the locality field at ${width}`);
+        const form = byId('search');
+        if (form.scrollWidth > form.clientWidth)
+          throw new Error(`search filters overflow at ${width}`);
+      }
+    } finally {
+      document.body.style.width = previousWidth;
+    }
+  };
   const checkInterestSearchInput = async () => {
     await openArea('search-area');
     const search = document.getElementById('search-interest');
     // The core trims the interest and builds its condition from the offered fields.
-    appBindings.showSearchFilters([19], { interest: true });
+    appBindings.showSearchFilters([19], {
+      age: true,
+      height: true,
+      interest: true,
+      country: true,
+      place: true,
+      mutual: true,
+    });
+    checkSearchFilterGeometry();
     search.value = ' Музыка ';
     const query = appBindings.searchQuery();
     if (query.interest !== ' Музыка ' || !query.offered?.includes(19))

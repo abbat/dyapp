@@ -216,6 +216,9 @@ textarea {
 .grid + .grid {
   margin-top: var(--space-3);
 }
+#search-mutual-row {
+  margin-top: var(--space-3);
+}
 details > summary {
   cursor: pointer;
   color: var(--accent);

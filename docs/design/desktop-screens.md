@@ -271,6 +271,10 @@ keeps the prior network.
 | Open Network | `search-open-network` | No active network or no entry node answered |
 | Retry | `search-retry` | Offered for retryable provider failures and partial results |
 
+Age and height ranges, country and locality stay ahead of the multiline interest hint in the filter
+grid, so bottom alignment cannot lower the short fields beside that hint. The mutual-match row has
+the standard section gap above it.
+
 ## Found profile
 
 `profile-view` opens from a result card inside Search, which stays selected. Search lists load

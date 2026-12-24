@@ -300,11 +300,6 @@
               <div class="field"><label for="search-height-max" data-i18n="search.heightMax"></label>
                 <input id="search-height-max" type="number" min="50" max="272"></div>
             </div>
-            <div id="search-interest-row" class="field" hidden>
-              <label for="search-interest" data-i18n="search.interest"></label>
-              <input id="search-interest" type="text" aria-describedby="search-interest-hint" disabled>
-              <p id="search-interest-hint" class="caption" data-i18n="search.interestHint"></p>
-            </div>
             <div id="search-country-row" class="field" hidden>
               <label for="search-country" data-i18n="search.country"></label>
               <input id="search-country" type="text" maxlength="2" pattern="[A-Za-z]{2}" spellcheck="false">
@@ -313,6 +308,11 @@
               <label for="search-place" data-i18n="profile.place"></label>
               <input id="search-place" type="text" list="search-places" autocomplete="off" spellcheck="false">
               <datalist id="search-places"></datalist>
+            </div>
+            <div id="search-interest-row" class="field" hidden>
+              <label for="search-interest" data-i18n="search.interest"></label>
+              <input id="search-interest" type="text" aria-describedby="search-interest-hint" disabled>
+              <p id="search-interest-hint" class="caption" data-i18n="search.interestHint"></p>
             </div>
           </div>
           <div id="search-mutual-row" hidden>
