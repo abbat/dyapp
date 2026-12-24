@@ -9,6 +9,13 @@ find the network, search profiles and deliver messages while recipients are offl
 Published profiles are public. Nodes can see connection and delivery metadata.
 See [what others can see](docs/manuals/privacy.md).
 
+## Screenshots
+
+| English | Russian |
+| --- | --- |
+| ![Search for people on desktop and Android](https://github.com/abbat/dyapp/releases/download/v0.0.2/dyapp-readme-search-en.webp) | ![Search for people with Russian localization](https://github.com/abbat/dyapp/releases/download/v0.0.2/dyapp-readme-search-ru.webp) |
+| ![Encrypted chat on desktop and Android](https://github.com/abbat/dyapp/releases/download/v0.0.2/dyapp-readme-chat-en.webp) | ![Encrypted chat with Russian localization](https://github.com/abbat/dyapp/releases/download/v0.0.2/dyapp-readme-chat-ru.webp) |
+
 ## Download and install
 
 Use the [GitHub Releases page](https://github.com/abbat/dyapp/releases) for available

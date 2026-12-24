@@ -8,6 +8,13 @@ A *planned* component still needs implementation. For downloads and setup, see t
 
 For what each party can observe, see [Privacy and Metadata Visibility](../security/privacy.md).
 
+## Application screenshots
+
+| English | Russian |
+| --- | --- |
+| ![Search for people on desktop and Android](https://github.com/abbat/dyapp/releases/download/v0.0.2/dyapp-readme-search-en.webp) | ![Search for people with Russian localization](https://github.com/abbat/dyapp/releases/download/v0.0.2/dyapp-readme-search-ru.webp) |
+| ![Encrypted chat on desktop and Android](https://github.com/abbat/dyapp/releases/download/v0.0.2/dyapp-readme-chat-en.webp) | ![Encrypted chat with Russian localization](https://github.com/abbat/dyapp/releases/download/v0.0.2/dyapp-readme-chat-ru.webp) |
+
 ## Actual architecture (today)
 
 ```text
