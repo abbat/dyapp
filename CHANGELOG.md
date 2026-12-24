@@ -13,6 +13,10 @@
   no reachable provider. Details show the stage when the search connection fails.
 - Edit profile interests and employer exclusions as individual items, with support for pasting lists.
 - Search and page through saved profiles on Desktop.
+- Desktop puts Search and Chats first, moves network settings into Profile, and offers localized
+  country choices in Search. The sidebar connection control no longer exposes the network name.
+- Desktop loads complete profile photos and keeps identity names and verification prose readable.
+- iOS Profile and cache-limit text grows with Dynamic Type, and Settings actions retain contrast.
 - On Android, compare a contact’s safety number or scan a saved QR image before marking the contact
   verified. The safety screen keeps its data current as messages arrive.
 - Revoke a contact’s permission to request previously shared sticker packs from the chat.
