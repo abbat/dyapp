@@ -546,14 +546,18 @@
     await openArea('search-area');
     const search = document.getElementById('search-interest');
     // The core trims the interest and builds its condition from the offered fields.
-    appBindings.showSearchFilters([19], {
-      age: true,
-      height: true,
-      interest: true,
-      country: true,
-      place: true,
-      mutual: true,
-    }, ['DE']);
+    appBindings.showSearchFilters(
+      [19],
+      {
+        age: true,
+        height: true,
+        interest: true,
+        country: true,
+        place: true,
+        mutual: true,
+      },
+      ['DE'],
+    );
     const country = byId('search-country');
     country.value = 'DE';
     const localized = new Intl.DisplayNames([appApi.locale], { type: 'region' }).of('DE');
