@@ -143,7 +143,8 @@ Lists and results fetch the first thumbnail; `profile-view` fetches all thumbnai
 images. `get_media` checks each blob against its hash, and the desktop commands apply the size and
 pixel bounds before the page decodes it. Android `SearchTests` and iOS `SearchUITests` additionally
 require a real published `avatar-photo` on the result card and no such node for the empty profile.
-One command fills the
+iOS `ChatsUITests` applies the same decoded-photo/fallback contract to request and conversation rows
+and their opened chat headers. One command fills the
 cache over one set of connections and another reads a blob from it, so a page of cards connects once.
 The search projection retains every full-image shard hash for the gallery rather than truncating
 originals to their first shard.

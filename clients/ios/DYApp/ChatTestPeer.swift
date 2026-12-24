@@ -142,6 +142,9 @@
                     let photo = try published(withPhoto: true)
                     let empty = try published()
                     searchSessions = [photo.session, empty.session]
+                    try retrying("search fixture greeting") {
+                        _ = try empty.session.submitText(peerId: me, text: greeting)
+                    }
                     try retrying("search fixture like") {
                         _ = try photo.session.like(peerId: me, liked: true)
                     }

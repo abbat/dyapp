@@ -238,7 +238,11 @@ struct ChatListRow: View {
         }
         // A click on the spacer between the name and the time did nothing without it.
         .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
+        #if DEBUG && IOS_UI_FIXTURES
+            .accessibilityElement(children: .contain)
+        #else
+            .accessibilityElement(children: .combine)
+        #endif
     }
 
     @ViewBuilder
