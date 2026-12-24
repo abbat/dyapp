@@ -3,7 +3,10 @@ package com.dyapp
 import android.content.Context
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -74,11 +77,16 @@ class SearchTests {
                 TestPeer("empty").use { emptyPeer ->
                     compose.onNodeWithTag("nav-search").performClick()
                     click("run-search")
-                    val avatar = hasTestTag("avatar-photo") and hasAnyAncestor(hasTestTag("result-1"))
+                    val photoId = hasText(shortPeerId(photoPeer.peerId))
+                    val photoRow = hasClickAction() and hasAnyDescendant(photoId)
+                    val avatar = hasTestTag("avatar-photo") and hasAnyAncestor(photoRow)
                     compose.waitUntil(CHECK_WAIT_MS) {
                         compose.onAllNodes(avatar, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
                     }
-                    val fallback = hasTestTag("avatar-photo") and hasAnyAncestor(hasTestTag("result-2"))
+                    val emptyId = hasText(shortPeerId(emptyPeer.peerId))
+                    compose.awaitNode(emptyId).assertExists()
+                    val emptyRow = hasClickAction() and hasAnyDescendant(emptyId)
+                    val fallback = hasTestTag("avatar-photo") and hasAnyAncestor(emptyRow)
                     check(compose.onAllNodes(fallback, useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
                 }
             }
