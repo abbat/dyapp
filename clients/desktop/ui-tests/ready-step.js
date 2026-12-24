@@ -71,11 +71,13 @@
     const technicalLast =
       (primary.compareDocumentPosition(peerCard) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0 &&
       (primary.compareDocumentPosition(backup) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-    return technicalLast && (mode === 'file'
-      ? !backup.hidden &&
+    const backupMatches =
+      mode === 'file'
+        ? !backup.hidden &&
           /[\\/]identity\.key$/.test(keyPath) &&
           backup.querySelector('p').textContent === strings['storage.file.backup']
-      : backup.hidden && keyPath === '');
+        : backup.hidden && keyPath === '';
+    return technicalLast && backupMatches;
   };
   const readyChecks = (mode, context) => {
     const { ready, area, rect, style, strings, peerId, narrowLines, wideLines } = context;
