@@ -571,8 +571,8 @@ it never promises nothing was sent or that received data was rolled back.
 
 ## Settings and removal
 
-The desktop prototype's `settings` root is a seven-category hub: Appearance, Privacy,
-Notifications, Photos, Node, Account and About. States `settings-appearance`,
+The desktop prototype's `settings` root is a seven-category hub: Account, Appearance, Privacy,
+Notifications, Photos, Node and About. States `settings-appearance`,
 `settings-privacy`, `settings-notifications`, `settings-photos`, `settings-node`,
 `settings-account` and `settings-about` show one category. Privacy links to separate
 searchable `settings-blocked` and `settings-passed` lists. Account links to

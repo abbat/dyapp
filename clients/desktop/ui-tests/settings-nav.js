@@ -59,6 +59,20 @@
       'About report action opened the wrong destination',
     );
   };
+  const checkSettingsCategoryOrder = (root, check) => {
+    const firstTwo = [...root.querySelectorAll(':scope > button')].slice(0, 2);
+    check(
+      firstTwo.map((button) => button.dataset.settingsOpen).join() === 'account,appearance',
+      'Account must precede Appearance in Settings',
+    );
+    for (const button of firstTwo) {
+      button.focus();
+      check(
+        document.activeElement === button,
+        `Settings keyboard order missed ${button.dataset.settingsOpen}`,
+      );
+    }
+  };
   const checkCategoryRows = (root, back, panes, check) => {
     const icons = {
       appearance: 'palette',
@@ -70,6 +84,7 @@
       account: 'profile',
       about: 'info',
     };
+    checkSettingsCategoryOrder(root, check);
     for (const [category, symbol] of Object.entries(icons)) {
       const button = root.querySelector(`[data-settings-open="${category}"]`);
       const icon = button?.querySelector('svg[aria-hidden="true"]');
@@ -110,7 +125,10 @@
       for (const width of ['720px', '360px']) {
         document.body.style.width = width;
         const buttons = [...document.querySelectorAll('#sidebar > button.nav')];
-        check(buttons.map((button) => button.id).join() === expected, `Navigation order at ${width}`);
+        check(
+          buttons.map((button) => button.id).join() === expected,
+          `Navigation order at ${width}`,
+        );
         for (const button of buttons) {
           button.focus();
           check(document.activeElement === button, `Keyboard navigation missed ${button.id}`);
