@@ -124,7 +124,7 @@ impl Store {
             .saturating_add(u64::from_be_bytes(random).checked_rem(86_400).unwrap_or(0));
         self.db.execute(
             "INSERT INTO `settings` (`key`, `format_version`, `value`) VALUES (?1, 1, ?2)
-             ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = excluded.`value`",
+             ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = `excluded`.`value`",
             params![BEAT_KEY, next.to_be_bytes().to_vec()],
         )?;
         Ok(())
@@ -170,7 +170,7 @@ impl Store {
         }
         self.db.execute(
             "INSERT INTO `settings` (`key`, `format_version`, `value`) VALUES (?1, 1, ?2)
-             ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = excluded.`value`",
+             ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = `excluded`.`value`",
             params![KEY, value],
         )?;
         Ok(())

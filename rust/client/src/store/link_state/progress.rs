@@ -31,7 +31,7 @@ pub(super) fn save(db: &Connection, state: &[u8], applied: bool) -> Result<(), E
     bytes.extend(sha256(state));
     db.execute(
         "INSERT INTO `settings` (`key`, `format_version`, `value`) VALUES (?1, 1, ?2)
-         ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = excluded.`value`",
+         ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = `excluded`.`value`",
         params![KEY, bytes],
     )?;
     Ok(())

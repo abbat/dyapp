@@ -22,32 +22,32 @@ CREATE TABLE `reaction_recents` (
     `used_hlc` INTEGER NOT NULL CHECK (`used_hlc` >= 0)
 ) STRICT;
 CREATE TRIGGER `chat_reactions_target_insert` BEFORE INSERT ON `chat_reactions`
-WHEN NOT EXISTS (SELECT 1 FROM `chat_messages` WHERE `group_id` = NEW.`group_id` AND `author` = NEW.`author` AND `message_id` = NEW.`message_id` AND `deleted` = 0)
-     AND NOT EXISTS (SELECT 1 FROM `chat_attachments` WHERE `group_id` = NEW.`group_id` AND `author` = NEW.`author` AND `message_id` = NEW.`message_id`)
+WHEN NOT EXISTS (SELECT 1 FROM `chat_messages` WHERE `group_id` = `NEW`.`group_id` AND `author` = `NEW`.`author` AND `message_id` = `NEW`.`message_id` AND `deleted` = 0)
+     AND NOT EXISTS (SELECT 1 FROM `chat_attachments` WHERE `group_id` = `NEW`.`group_id` AND `author` = `NEW`.`author` AND `message_id` = `NEW`.`message_id`)
 BEGIN
     SELECT RAISE(ABORT, 'missing reaction target');
 END;
 CREATE TRIGGER `chat_reactions_target_update` BEFORE UPDATE OF `group_id`, `author`, `message_id` ON `chat_reactions`
-WHEN NOT EXISTS (SELECT 1 FROM `chat_messages` WHERE `group_id` = NEW.`group_id` AND `author` = NEW.`author` AND `message_id` = NEW.`message_id` AND `deleted` = 0)
-     AND NOT EXISTS (SELECT 1 FROM `chat_attachments` WHERE `group_id` = NEW.`group_id` AND `author` = NEW.`author` AND `message_id` = NEW.`message_id`)
+WHEN NOT EXISTS (SELECT 1 FROM `chat_messages` WHERE `group_id` = `NEW`.`group_id` AND `author` = `NEW`.`author` AND `message_id` = `NEW`.`message_id` AND `deleted` = 0)
+     AND NOT EXISTS (SELECT 1 FROM `chat_attachments` WHERE `group_id` = `NEW`.`group_id` AND `author` = `NEW`.`author` AND `message_id` = `NEW`.`message_id`)
 BEGIN
     SELECT RAISE(ABORT, 'missing reaction target');
 END;
 CREATE TRIGGER `chat_reactions_cleared` AFTER INSERT ON `chat_cleared`
 BEGIN
-    DELETE FROM `chat_reactions` WHERE `group_id` = NEW.`group_id` AND `author` = NEW.`author` AND `message_id` = NEW.`message_id`;
+    DELETE FROM `chat_reactions` WHERE `group_id` = `NEW`.`group_id` AND `author` = `NEW`.`author` AND `message_id` = `NEW`.`message_id`;
 END;
-CREATE TRIGGER `chat_reactions_text_deleted` AFTER UPDATE OF `deleted` ON `chat_messages` WHEN NEW.`deleted` = 1
+CREATE TRIGGER `chat_reactions_text_deleted` AFTER UPDATE OF `deleted` ON `chat_messages` WHEN `NEW`.`deleted` = 1
 BEGIN
-    DELETE FROM `chat_reactions` WHERE `group_id` = NEW.`group_id` AND `author` = NEW.`author` AND `message_id` = NEW.`message_id`;
+    DELETE FROM `chat_reactions` WHERE `group_id` = `NEW`.`group_id` AND `author` = `NEW`.`author` AND `message_id` = `NEW`.`message_id`;
 END;
 CREATE TRIGGER `chat_reactions_media_deleted` AFTER DELETE ON `chat_attachments`
 BEGIN
-    DELETE FROM `chat_reactions` WHERE `group_id` = OLD.`group_id` AND `author` = OLD.`author` AND `message_id` = OLD.`message_id`;
+    DELETE FROM `chat_reactions` WHERE `group_id` = `OLD`.`group_id` AND `author` = `OLD`.`author` AND `message_id` = `OLD`.`message_id`;
 END;
 CREATE TRIGGER `chat_reactions_text_removed` AFTER DELETE ON `chat_messages`
 BEGIN
-    DELETE FROM `chat_reactions` WHERE `group_id` = OLD.`group_id` AND `author` = OLD.`author` AND `message_id` = OLD.`message_id`;
+    DELETE FROM `chat_reactions` WHERE `group_id` = `OLD`.`group_id` AND `author` = `OLD`.`author` AND `message_id` = `OLD`.`message_id`;
 END;
 ";
 

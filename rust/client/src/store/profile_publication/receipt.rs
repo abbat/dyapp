@@ -57,7 +57,7 @@ impl Store {
         receipt.extend(queued.sign(identity).encode_to_vec());
         self.db.execute(
             "INSERT INTO `settings` (`key`, `format_version`, `value`) VALUES (?1, 1, ?2)
-             ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = excluded.`value`",
+             ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = `excluded`.`value`",
             params![KEY, receipt],
         )?;
         Ok(())

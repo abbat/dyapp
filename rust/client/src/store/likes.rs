@@ -342,9 +342,9 @@ impl Store {
         let changed = tx.execute(
             "INSERT INTO `like_state` (`sender`, `target`, `liked`, `hlc`, `device`, `event_id`)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT (`sender`, `target`) DO UPDATE SET
-             `liked` = excluded.`liked`, `hlc` = excluded.`hlc`, `device` = excluded.`device`,
-             `event_id` = excluded.`event_id`
-             WHERE (excluded.`hlc`, excluded.`device`, excluded.`event_id`)
+             `liked` = `excluded`.`liked`, `hlc` = `excluded`.`hlc`, `device` = `excluded`.`device`,
+             `event_id` = `excluded`.`event_id`
+             WHERE (`excluded`.`hlc`, `excluded`.`device`, `excluded`.`event_id`)
                  > (`like_state`.`hlc`, `like_state`.`device`, `like_state`.`event_id`)",
             params![
                 sender,
@@ -450,7 +450,7 @@ pub(super) fn load_hlc(db: &Connection) -> Result<Timestamp, Error> {
 pub(super) fn save_hlc(tx: &Transaction<'_>, hlc: Timestamp) -> Result<(), Error> {
     tx.execute(
         "INSERT INTO `settings` (`key`, `format_version`, `value`) VALUES (?1, 1, ?2)
-         ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = excluded.`value`",
+         ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = `excluded`.`value`",
         params![HLC_KEY, u64::from(hlc).to_be_bytes()],
     )?;
     Ok(())

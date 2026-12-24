@@ -9,7 +9,7 @@ use super::{
 pub(super) fn count_place(tx: &Connection, country: &str, place: &str, delta: i64) -> Result<()> {
     tx.execute(
         "INSERT INTO `place_count` VALUES (?1, ?2, ?3)
-         ON CONFLICT (`country`, `place`) DO UPDATE SET `n` = `n` + excluded.`n`",
+         ON CONFLICT (`country`, `place`) DO UPDATE SET `n` = `n` + `excluded`.`n`",
         params![country, place, delta],
     )
     .map_err(storage_error)?;

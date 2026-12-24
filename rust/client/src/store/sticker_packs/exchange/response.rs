@@ -73,7 +73,7 @@ impl Store {
                 tx.execute(
                     "INSERT INTO `sticker_pack_responses` (`peer_id`, `pack_id`, `pending_group`, `job_token`)
                      VALUES (?1, ?2, ?3, ?4) ON CONFLICT (`peer_id`, `pack_id`) DO UPDATE SET
-                     `pending_group` = excluded.`pending_group`, `job_token` = excluded.`job_token`,
+                     `pending_group` = `excluded`.`pending_group`, `job_token` = `excluded`.`job_token`,
                      `attempts` = 0, `retry_at_ms` = 0",
                     params![sender.author, request.pack_id.as_slice(), sender.group, token.as_slice()])?;
                 queued = true;

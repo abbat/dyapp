@@ -79,7 +79,7 @@ pub(super) fn transform(
 fn save(db: &Connection, draft: &Profile) -> Result<(), Error> {
     db.execute(
         "INSERT INTO `settings` (`key`, `format_version`, `value`) VALUES (?1, 1, ?2)
-             ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = excluded.`value`",
+             ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = `excluded`.`value`",
         params![KEY, draft.encode_to_vec()],
     )?;
     Ok(())

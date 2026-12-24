@@ -73,19 +73,19 @@ pub(super) const SCHEMA: &str = "CREATE INDEX IF NOT EXISTS `envelopes_tokenless
          CREATE TABLE IF NOT EXISTS `tokenless_total` (`class` INTEGER PRIMARY KEY,
              `bytes` INTEGER NOT NULL);
          CREATE TRIGGER IF NOT EXISTS `tokenless_insert` AFTER INSERT ON `envelopes`
-             WHEN NEW.`token_key` IS NULL BEGIN
-             INSERT INTO `tokenless_mailbox` VALUES (NEW.`mailbox`, NEW.`class`, NEW.`size`)
-                 ON CONFLICT (`mailbox`, `class`) DO UPDATE SET `bytes` = `bytes` + excluded.`bytes`;
-             INSERT INTO `tokenless_total` VALUES (NEW.`class`, NEW.`size`)
-                 ON CONFLICT (`class`) DO UPDATE SET `bytes` = `bytes` + excluded.`bytes`;
+             WHEN `NEW`.`token_key` IS NULL BEGIN
+             INSERT INTO `tokenless_mailbox` VALUES (`NEW`.`mailbox`, `NEW`.`class`, `NEW`.`size`)
+                 ON CONFLICT (`mailbox`, `class`) DO UPDATE SET `bytes` = `bytes` + `excluded`.`bytes`;
+             INSERT INTO `tokenless_total` VALUES (`NEW`.`class`, `NEW`.`size`)
+                 ON CONFLICT (`class`) DO UPDATE SET `bytes` = `bytes` + `excluded`.`bytes`;
          END;
          CREATE TRIGGER IF NOT EXISTS `tokenless_delete` AFTER DELETE ON `envelopes`
-             WHEN OLD.`token_key` IS NULL BEGIN
-             UPDATE `tokenless_mailbox` SET `bytes` = `bytes` - OLD.`size`
-                 WHERE `mailbox` = OLD.`mailbox` AND `class` = OLD.`class`;
+             WHEN `OLD`.`token_key` IS NULL BEGIN
+             UPDATE `tokenless_mailbox` SET `bytes` = `bytes` - `OLD`.`size`
+                 WHERE `mailbox` = `OLD`.`mailbox` AND `class` = `OLD`.`class`;
              DELETE FROM `tokenless_mailbox`
-                 WHERE `mailbox` = OLD.`mailbox` AND `class` = OLD.`class` AND `bytes` <= 0;
-             UPDATE `tokenless_total` SET `bytes` = `bytes` - OLD.`size` WHERE `class` = OLD.`class`;
+                 WHERE `mailbox` = `OLD`.`mailbox` AND `class` = `OLD`.`class` AND `bytes` <= 0;
+             UPDATE `tokenless_total` SET `bytes` = `bytes` - `OLD`.`size` WHERE `class` = `OLD`.`class`;
          END;";
 
 // The put-path statements; a test checks none of them scans.

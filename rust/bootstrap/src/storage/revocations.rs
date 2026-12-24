@@ -72,7 +72,7 @@ fn apply_revocations(
     for key in keys {
         tx.execute(
             "INSERT INTO `revoked` VALUES (?, ?, ?) ON CONFLICT (`mailbox`, `token_key`) \
-             DO UPDATE SET `expires_at` = MAX(`expires_at`, excluded.`expires_at`)",
+             DO UPDATE SET `expires_at` = MAX(`expires_at`, `excluded`.`expires_at`)",
             params![mailbox, key, expires_at],
         )
         .map_err(storage_error)?;

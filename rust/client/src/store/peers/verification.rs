@@ -151,9 +151,9 @@ impl Store {
             "INSERT INTO `peers` (`peer_id`, `seen_devices`, `seen_version`, `seen_version_exact`, `verified`)
              VALUES (?1, ?2, ?3, ?4, 1)
              ON CONFLICT (`peer_id`) DO UPDATE SET
-                 `seen_devices` = excluded.`seen_devices`,
-                 `seen_version` = excluded.`seen_version`,
-                 `seen_version_exact` = excluded.`seen_version_exact`,
+                 `seen_devices` = `excluded`.`seen_devices`,
+                 `seen_version` = `excluded`.`seen_version`,
+                 `seen_version_exact` = `excluded`.`seen_version_exact`,
                  `verified` = 1, `new_device` = 0",
             params![profile.peer_id, device_keys(profile), clamped(version), version.to_be_bytes().as_slice()],
         )?;
@@ -186,9 +186,9 @@ impl Store {
             "INSERT INTO `peers` (`peer_id`, `seen_devices`, `seen_version`, `seen_version_exact`)
              VALUES (?1, ?2, ?3, ?4)
              ON CONFLICT (`peer_id`) DO UPDATE SET
-                 `seen_devices` = excluded.`seen_devices`,
-                 `seen_version` = excluded.`seen_version`,
-                 `seen_version_exact` = excluded.`seen_version_exact`",
+                 `seen_devices` = `excluded`.`seen_devices`,
+                 `seen_version` = `excluded`.`seen_version`,
+                 `seen_version_exact` = `excluded`.`seen_version_exact`",
             params![
                 profile.peer_id,
                 devices,

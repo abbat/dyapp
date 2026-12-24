@@ -33,8 +33,8 @@ fn stage_response_writes(
         let changed = tx.execute(
             "INSERT INTO `settings` (`key`, `format_version`, `value`)
              VALUES (?1 || hex(?2) || hex(?3), 1, ?4)
-             ON CONFLICT (`key`) DO UPDATE SET `value` = excluded.`value`
-             WHERE `settings`.`format_version` = 1 AND `settings`.`value` = excluded.`value`",
+             ON CONFLICT (`key`) DO UPDATE SET `value` = `excluded`.`value`
+             WHERE `settings`.`format_version` = 1 AND `settings`.`value` = `excluded`.`value`",
             params![
                 RESPONSE_WRITE_KEY,
                 write.mailbox().as_slice(),

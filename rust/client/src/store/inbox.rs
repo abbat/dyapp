@@ -106,7 +106,7 @@ impl Store {
         project(&tx)?;
         tx.execute(
             "INSERT INTO `mls_state` (`slot`, `sealed`, `revision`) VALUES (1, ?1, 1)
-             ON CONFLICT (`slot`) DO UPDATE SET `sealed` = excluded.`sealed`,
+             ON CONFLICT (`slot`) DO UPDATE SET `sealed` = `excluded`.`sealed`,
              `revision` = `mls_state`.`revision` + 1",
             [sealed_device],
         )?;

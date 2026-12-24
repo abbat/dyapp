@@ -56,7 +56,7 @@ impl Store {
         let after = i64::try_from(after).map_err(|_| Error::ClockRange)?;
         self.db.execute(
             "INSERT INTO `settings` (`key`, `format_version`, `value`) VALUES (?1, 1, ?2)
-             ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = excluded.`value`",
+             ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = `excluded`.`value`",
             params![KEY, after.to_be_bytes().as_slice()],
         )?;
         Ok(())

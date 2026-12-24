@@ -74,8 +74,8 @@ fn save(tx: &Transaction<'_>, peer_id: &str, state: Conversation) -> Result<(), 
     };
     tx.execute(
         "INSERT INTO `conversations` (`peer_id`, `state`, `request_id`) VALUES (?1, ?2, ?3)
-         ON CONFLICT (`peer_id`) DO UPDATE SET `state` = excluded.`state`,
-         `request_id` = excluded.`request_id`",
+         ON CONFLICT (`peer_id`) DO UPDATE SET `state` = `excluded`.`state`,
+         `request_id` = `excluded`.`request_id`",
         params![peer_id, code, request.as_ref().map(<[u8; 16]>::as_slice)],
     )?;
     Ok(())

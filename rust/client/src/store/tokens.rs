@@ -49,7 +49,7 @@ impl Store {
     pub fn token_refill_sent(&self, now: u64) -> Result<(), Error> {
         self.db.execute(
             "INSERT INTO `settings` (`key`, `format_version`, `value`) VALUES (?1, 1, ?2)
-             ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = excluded.`value`",
+             ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = `excluded`.`value`",
             params![
                 REFILL_KEY,
                 now.saturating_add(REFILL_INTERVAL).to_be_bytes().to_vec()

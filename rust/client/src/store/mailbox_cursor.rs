@@ -117,7 +117,7 @@ impl Store {
     fn write_mailbox_cursor(&self, value: &[u8]) -> Result<(), Error> {
         self.db.execute(
             "INSERT INTO `settings` (`key`, `format_version`, `value`) VALUES (?1, ?2, ?3)
-             ON CONFLICT (`key`) DO UPDATE SET `format_version` = excluded.`format_version`, `value` = excluded.`value`",
+             ON CONFLICT (`key`) DO UPDATE SET `format_version` = `excluded`.`format_version`, `value` = `excluded`.`value`",
             params![KEY, FORMAT_VERSION, value],
         )?;
         Ok(())

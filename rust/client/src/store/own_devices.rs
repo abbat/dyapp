@@ -24,7 +24,7 @@ impl Store {
         let value = [version.to_be_bytes(), now.to_be_bytes()].concat();
         self.db.execute(
             "INSERT INTO `settings` (`key`, `format_version`, `value`) VALUES (?1, 1, ?2)
-             ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = excluded.`value`",
+             ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = `excluded`.`value`",
             params![KEY, value],
         )?;
         Ok(0)
@@ -49,8 +49,8 @@ impl Store {
         // Big-endian bytes compare as the numbers do.
         self.db.execute(
             "INSERT INTO `settings` (`key`, `format_version`, `value`) VALUES (?1, 1, ?2)
-             ON CONFLICT (`key`) DO UPDATE SET `value` = excluded.`value`
-             WHERE excluded.`value` > `settings`.`value`",
+             ON CONFLICT (`key`) DO UPDATE SET `value` = `excluded`.`value`
+             WHERE `excluded`.`value` > `settings`.`value`",
             params![LISTED, version.to_be_bytes()],
         )?;
         Ok(())

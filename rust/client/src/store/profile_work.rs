@@ -172,7 +172,7 @@ impl Store {
                     .max(work.nonce);
                 db.execute(
                     "INSERT INTO `settings` (`key`, `format_version`, `value`) VALUES (?1, 1, ?2)
-                     ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = excluded.`value`",
+                     ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = `excluded`.`value`",
                     params![key(work.target), next_nonce.to_be_bytes().to_vec()],
                 )?;
             }

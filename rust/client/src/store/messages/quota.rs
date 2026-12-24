@@ -65,7 +65,7 @@ fn evict_oldest(tx: &Transaction<'_>, peer: &str, now: i64) -> Result<(), Error>
         "INSERT INTO `chat_cleared` (`group_id`, `author`, `message_id`, `cleared_at_ms`)
          VALUES (?1, ?2, ?3, ?4)
          ON CONFLICT (`group_id`, `author`, `message_id`) DO UPDATE SET
-         `cleared_at_ms` = excluded.`cleared_at_ms`",
+         `cleared_at_ms` = `excluded`.`cleared_at_ms`",
         params![&key.group, &key.author, key.id.as_slice(), now],
     )?;
     remove_evicted(tx, &key, kind)

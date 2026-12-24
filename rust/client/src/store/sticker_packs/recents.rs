@@ -20,7 +20,7 @@ pub(crate) fn record(tx: &Transaction<'_>, sticker: &Sticker) -> Result<(), Erro
     let hlc = i64::try_from(sticker.hlc).map_err(|_| Error::ClockRange)?;
     tx.execute(
         "INSERT INTO `sticker_recents` (`pack_id`, `sticker_hash`, `emoji`, `used_hlc`) VALUES (?1, ?2, ?3, ?4)
-         ON CONFLICT (`pack_id`, `sticker_hash`, `emoji`) DO UPDATE SET `used_hlc` = excluded.`used_hlc`",
+         ON CONFLICT (`pack_id`, `sticker_hash`, `emoji`) DO UPDATE SET `used_hlc` = `excluded`.`used_hlc`",
         params![sticker.pack_id.as_slice(), sticker.sha256.as_slice(), &sticker.emoji, hlc],
     )?;
     tx.execute(

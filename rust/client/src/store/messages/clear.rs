@@ -70,7 +70,7 @@ fn clear_group_tx(tx: &Transaction<'_>, group: &[u8]) -> Result<usize, Error> {
          UNION SELECT `group_id`, `author`, `target_id`, ?2 FROM `chat_operations`
          WHERE `group_id` = ?1 AND `pending` = 1
          ON CONFLICT (`group_id`, `author`, `message_id`) DO UPDATE SET
-         `cleared_at_ms` = excluded.`cleared_at_ms`",
+         `cleared_at_ms` = `excluded`.`cleared_at_ms`",
         params![group, super::quota::now_ms()?],
     )?;
     let texts = tx.execute("DELETE FROM `chat_messages` WHERE `group_id` = ?1", [group])?;

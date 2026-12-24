@@ -111,9 +111,9 @@ fn apply_change(
     let changed = db.execute(
         &format!(
             "INSERT INTO `peers` (`peer_id`, `{column}`, `{stamp}`, `{actor}`) VALUES (?1, ?2, ?3, ?4)
-             ON CONFLICT (`peer_id`) DO UPDATE SET `{column}` = excluded.`{column}`,
-             `{stamp}` = excluded.`{stamp}`, `{actor}` = excluded.`{actor}`
-             WHERE (excluded.`{stamp}`, excluded.`{actor}`, excluded.`{column}`)
+             ON CONFLICT (`peer_id`) DO UPDATE SET `{column}` = `excluded`.`{column}`,
+             `{stamp}` = `excluded`.`{stamp}`, `{actor}` = `excluded`.`{actor}`
+             WHERE (`excluded`.`{stamp}`, `excluded`.`{actor}`, `excluded`.`{column}`)
                  > (`peers`.`{stamp}`, `peers`.`{actor}`, `peers`.`{column}`)"
         ),
         params![peer_id, value, at, source_device],
@@ -131,9 +131,9 @@ fn write_pass(
     let at = i64::try_from(u64::from(at)).map_err(|_| Error::ClockRange)?;
     let changed = db.execute(
         "INSERT INTO `pass_history` (`peer_id`, `passed`, `updated_hlc`, `updated_device`) VALUES (?1, ?2, ?3, ?4)
-         ON CONFLICT (`peer_id`) DO UPDATE SET `passed` = excluded.`passed`,
-         `updated_hlc` = excluded.`updated_hlc`, `updated_device` = excluded.`updated_device`
-         WHERE (excluded.`updated_hlc`, excluded.`updated_device`, excluded.`passed`)
+         ON CONFLICT (`peer_id`) DO UPDATE SET `passed` = `excluded`.`passed`,
+         `updated_hlc` = `excluded`.`updated_hlc`, `updated_device` = `excluded`.`updated_device`
+         WHERE (`excluded`.`updated_hlc`, `excluded`.`updated_device`, `excluded`.`passed`)
              > (`pass_history`.`updated_hlc`, `pass_history`.`updated_device`, `pass_history`.`passed`)",
         params![peer_id, i64::from(passed), at, source_device],
     )?;
@@ -299,7 +299,7 @@ impl Store {
         }
         self.db.execute(
             "INSERT INTO `peers` (`peer_id`, `local_name`) VALUES (?1, ?2)
-             ON CONFLICT (`peer_id`) DO UPDATE SET `local_name` = excluded.`local_name`",
+             ON CONFLICT (`peer_id`) DO UPDATE SET `local_name` = `excluded`.`local_name`",
             params![peer_id, name],
         )?;
         Ok(())
@@ -414,7 +414,7 @@ impl Store {
         self.db.execute(
             &format!(
                 "INSERT INTO `peers` (`peer_id`, `{column}`) VALUES (?1, ?2)
-                 ON CONFLICT (`peer_id`) DO UPDATE SET `{column}` = excluded.`{column}`"
+                 ON CONFLICT (`peer_id`) DO UPDATE SET `{column}` = `excluded`.`{column}`"
             ),
             params![peer_id, value],
         )?;

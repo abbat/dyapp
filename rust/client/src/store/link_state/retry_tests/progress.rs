@@ -18,7 +18,7 @@ fn visibility_failure_rolls_back_prefix_clock_and_applied_phase() {
         .db
         .execute_batch(
             "CREATE TEMP TRIGGER `refuse_import_visibility` BEFORE INSERT ON `settings`
-         WHEN NEW.`key` = 'profile_hidden'
+         WHEN `NEW`.`key` = 'profile_hidden'
          BEGIN SELECT RAISE(ABORT, 'visibility refused'); END;",
         )
         .unwrap();
@@ -41,7 +41,7 @@ fn progress_failure_rolls_back_private_values_and_visibility() {
         .db
         .execute_batch(
             "CREATE TEMP TRIGGER `refuse_applied_phase` BEFORE UPDATE ON `settings`
-         WHEN NEW.`key` = 'link_state_import'
+         WHEN `NEW`.`key` = 'link_state_import'
          BEGIN SELECT RAISE(ABORT, 'progress refused'); END;",
         )
         .unwrap();
@@ -61,7 +61,7 @@ fn pending_creation_failure_rolls_back_linked_marker_and_initial_phase() {
         .db
         .execute_batch(
             "CREATE TEMP TRIGGER `refuse_pending` BEFORE INSERT ON `settings`
-         WHEN NEW.`key` = 'link_pending'
+         WHEN `NEW`.`key` = 'link_pending'
          BEGIN SELECT RAISE(ABORT, 'pending refused'); END;",
         )
         .unwrap();
@@ -84,7 +84,7 @@ fn clear_failure_is_atomic_and_a_new_same_bytes_link_does_not_reuse_applied_prog
         .db
         .execute_batch(
             "CREATE TEMP TRIGGER `refuse_clear_progress` BEFORE DELETE ON `settings`
-         WHEN OLD.`key` = 'link_state_import'
+         WHEN `OLD`.`key` = 'link_state_import'
          BEGIN SELECT RAISE(ABORT, 'clear refused'); END;",
         )
         .unwrap();
@@ -260,7 +260,7 @@ fn identical_legacy_progress_failure_preserves_the_unresolved_operation() {
         .db
         .execute_batch(
             "CREATE TEMP TRIGGER `refuse_legacy_progress` BEFORE INSERT ON `settings`
-         WHEN NEW.`key` = 'link_state_import'
+         WHEN `NEW`.`key` = 'link_state_import'
          BEGIN SELECT RAISE(ABORT, 'progress refused'); END;",
         )
         .unwrap();

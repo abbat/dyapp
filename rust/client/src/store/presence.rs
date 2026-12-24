@@ -54,7 +54,7 @@ impl Store {
     pub fn set_send_presence(&self, enabled: bool) -> Result<(), Error> {
         self.db.execute(
             "INSERT INTO `settings` (`key`, `format_version`, `value`) VALUES (?1, 1, ?2)
-             ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = excluded.`value`",
+             ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = `excluded`.`value`",
             params![SETTING, [u8::from(enabled)]],
         )?;
         Ok(())
@@ -122,7 +122,7 @@ impl Store {
         let sent = i64::try_from(hlc.wall_ms()).map_err(|_| Error::ClockRange)?;
         tx.execute(
             "INSERT INTO `presence` (`peer_id`, `sent_ms`) VALUES (?1, ?2)
-             ON CONFLICT (`peer_id`) DO UPDATE SET `sent_ms` = excluded.`sent_ms`",
+             ON CONFLICT (`peer_id`) DO UPDATE SET `sent_ms` = `excluded`.`sent_ms`",
             params![target, sent],
         )?;
         Self::stage_outbound_tx(&tx, None, sealed_device, writes, false)?;
@@ -163,9 +163,9 @@ impl Store {
         let value = i64::try_from(hlc).map_err(|_| Error::ClockRange)?;
         let changed = tx.execute(
             "INSERT INTO `presence` (`peer_id`, `received_hlc`) VALUES (?1, ?2)
-             ON CONFLICT (`peer_id`) DO UPDATE SET `received_hlc` = excluded.`received_hlc`
+             ON CONFLICT (`peer_id`) DO UPDATE SET `received_hlc` = `excluded`.`received_hlc`
              WHERE `presence`.`received_hlc` IS NULL
-                OR excluded.`received_hlc` > `presence`.`received_hlc`",
+                OR `excluded`.`received_hlc` > `presence`.`received_hlc`",
             params![sender, value],
         )?;
         tx.commit()?;

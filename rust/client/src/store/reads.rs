@@ -112,7 +112,7 @@ impl Store {
     pub fn set_send_read_receipts(&self, enabled: bool) -> Result<(), Error> {
         self.db.execute(
             "INSERT INTO `settings` (`key`, `format_version`, `value`) VALUES (?1, 1, ?2)
-             ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = excluded.`value`",
+             ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = `excluded`.`value`",
             params![SETTING, [u8::from(enabled)]],
         )?;
         Ok(())
@@ -156,7 +156,7 @@ impl Store {
         let tx = self.db.transaction()?;
         tx.execute(
             "INSERT INTO `read_marks` (`group_id`, `peer_id`, `sent_up_to`) VALUES (?1, ?2, ?3)
-             ON CONFLICT (`group_id`, `peer_id`) DO UPDATE SET `sent_up_to` = excluded.`sent_up_to`",
+             ON CONFLICT (`group_id`, `peer_id`) DO UPDATE SET `sent_up_to` = `excluded`.`sent_up_to`",
             params![group, peer, seen.as_slice()],
         )?;
         Self::stage_outbound_tx(&tx, None, sealed_device, writes, false)?;
@@ -193,7 +193,7 @@ impl Store {
         }
         self.db.execute(
             "INSERT INTO `read_marks` (`group_id`, `peer_id`, `received_up_to`) VALUES (?1, ?2, ?3)
-             ON CONFLICT (`group_id`, `peer_id`) DO UPDATE SET `received_up_to` = excluded.`received_up_to`",
+             ON CONFLICT (`group_id`, `peer_id`) DO UPDATE SET `received_up_to` = `excluded`.`received_up_to`",
             params![group, sender, up_to.as_slice()],
         )?;
         Ok(true)

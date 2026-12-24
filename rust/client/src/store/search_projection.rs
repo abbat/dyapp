@@ -109,7 +109,7 @@ impl Store {
         let (format, value) = head.encode();
         self.db.execute(
             "INSERT INTO `settings` (`key`, `format_version`, `value`) VALUES (?1, ?2, ?3)
-             ON CONFLICT (`key`) DO UPDATE SET `format_version` = excluded.`format_version`, `value` = excluded.`value`",
+             ON CONFLICT (`key`) DO UPDATE SET `format_version` = `excluded`.`format_version`, `value` = `excluded`.`value`",
             params![HEAD_KEY, format, value],
         )?;
         Ok(())

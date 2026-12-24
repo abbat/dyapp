@@ -206,7 +206,7 @@ impl Store {
     pub fn profile_keep_refreshed(&self, now: u64) -> Result<(), Error> {
         self.db.execute(
             "INSERT INTO `settings` (`key`, `format_version`, `value`) VALUES (?1, 1, ?2)
-             ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = excluded.`value`",
+             ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = `excluded`.`value`",
             params![KEPT, now.to_be_bytes().to_vec()],
         )?;
         Ok(())
@@ -319,7 +319,7 @@ mod tests {
             .db
             .execute_batch(
                 "CREATE TEMP TRIGGER `refuse_draft` BEFORE INSERT ON `settings`
-             WHEN NEW.`key` = 'profile_draft'
+             WHEN `NEW`.`key` = 'profile_draft'
              BEGIN SELECT RAISE(ABORT, 'injected draft write refusal'); END;",
             )
             .unwrap();

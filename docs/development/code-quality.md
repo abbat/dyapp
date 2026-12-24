@@ -527,7 +527,10 @@ branches.
   Every dynamic SQL `format!` carries its own adjacent `// sql-format: <safety reason>`
   naming the allowed fragment or integer. `python3 -B tests/scripts/check-sql-format.py` scans
   bootstrap and client SQL templates, including raw literals and SQL-leading `concat!` templates.
-  It reports the unreviewed statement and this contract. The Rust CodeQL job also runs the
+  It reports the unreviewed statement and this contract.
+  `python3 -B tests/scripts/check-sql-identifiers.py` checks bootstrap and client SQL string
+  literals for unquoted table, column, index and alias identifiers; keywords, functions, values
+  and pragma names stay bare. The Rust CodeQL job also runs the
   `rust/sql-injection` query, whose standard models include rusqlite. See
   [GitHub's CodeQL library model notes](https://codeql.github.com/docs/codeql-overview/codeql-changelog/codeql-cli-2.22.4/).
 

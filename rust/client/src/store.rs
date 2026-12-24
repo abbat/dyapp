@@ -354,7 +354,7 @@ impl Store {
     fn set_setting_byte(&self, key: &str, value: u8) -> Result<(), Error> {
         self.db.execute(
             "INSERT INTO `settings` (`key`, `format_version`, `value`) VALUES (?1, 1, ?2)
-             ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = excluded.`value`",
+             ON CONFLICT (`key`) DO UPDATE SET `format_version` = 1, `value` = `excluded`.`value`",
             params![key, [value]],
         )?;
         Ok(())
@@ -494,7 +494,7 @@ impl Store {
         }
         tx.execute(
             "INSERT INTO `mls_state` (`slot`, `sealed`, `revision`) VALUES (1, ?1, 1)
-             ON CONFLICT (`slot`) DO UPDATE SET `sealed` = excluded.`sealed`,
+             ON CONFLICT (`slot`) DO UPDATE SET `sealed` = `excluded`.`sealed`,
              `revision` = `mls_state`.`revision` + 1",
             [sealed_device],
         )?;
