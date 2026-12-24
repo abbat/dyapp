@@ -79,7 +79,7 @@ class NativeAccessibilityAuditTests {
     }
 
     private fun checkpoint(state: String, tag: String) {
-        compose.awaitNode(hasTestTag(tag)).assertIsDisplayed()
+        compose.awaitNode(hasTestTag(tag)).performScrollTo().assertIsDisplayed()
         visited += state
         receipt()
     }
