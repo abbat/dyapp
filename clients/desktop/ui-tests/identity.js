@@ -256,6 +256,9 @@ const checkSettingsInventory = async (peerId, mode) => {
   ) {
     throw new Error('Settings marked the wrong active identity or storage mode');
   }
+  const label = active[0].querySelector('.who')?.children[1]?.firstElementChild;
+  if (label?.tagName !== 'SPAN' || label.querySelector('.identifier-chunk'))
+    throw new Error('Settings identity name or storage mode was chunked as an identifier');
   await openArea('profile-area');
 };
 const switchFromSettings = async (mode) => {

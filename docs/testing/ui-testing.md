@@ -362,6 +362,8 @@ at least 8 px before the favorite card and 4 px before its hint at 720 and 360 p
 view also checks facts-first order, one gender entry, a name-only title and one last short Peer ID
 whose Copy action returns the full ID. The safety case requires localized contact-mark wording,
 a trusted-channel explanation and self-reported claims before checking confirmation and Cancel.
+The Settings identity inventory also requires continuous name and storage-mode text without
+identifier chunks.
 The iOS search cancellation journey holds the first search completion in a Debug fixture, taps
 Cancel, and checks that a replacement search can render a result. It releases the held completion
 through the same session completion handler and checks that the replacement remains visible.

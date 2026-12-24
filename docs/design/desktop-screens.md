@@ -121,7 +121,8 @@ its profile draft, read locally without contacting a node, otherwise the two cha
 in the short Peer ID, because other identities' stores stay closed. A short Peer ID is "@" and the
 last 6 characters, longer until unique among the identity's known peers; the
 full ID shows in the wizard, recovery and removal. Opened from an open identity, the picker and
-the key-storage choice also show Cancel, which returns to that identity.
+the key-storage choice also show Cancel, which returns to that identity. Names and storage status
+stay continuous; only an actual ID uses the dedicated identifier treatment.
 
 | Control | ID | Notes |
 | --- | --- | --- |
