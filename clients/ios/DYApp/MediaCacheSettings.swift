@@ -171,6 +171,7 @@ struct MediaCacheSettings: View {
                 .font(.caption)
                 .foregroundStyle(Color.primary)
                 .fixedSize(horizontal: false, vertical: true)
+                .background(Color(.systemGroupedBackground))
         }
         .task {
             if settings == nil && !failed { await load() }

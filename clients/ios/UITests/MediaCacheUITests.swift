@@ -154,7 +154,7 @@ extension ChatsUITests {
         captureCacheState(
             "media-cache-settings-\(language)", app: app, control: budget,
             locale: locale, textSize: textSize)
-        guard auditPhotos(app, budget: budget, language: language) else { return }
+        guard auditPhotos(app, language: language) else { return }
         let target = old == "10239" ? "10240" : "10239"
         guard enterCacheBudget(target, replacing: old, in: budget, app: app) else { return }
         let save = reveal(app.buttons["media-cache-save"], in: app, fullyVisible: true)

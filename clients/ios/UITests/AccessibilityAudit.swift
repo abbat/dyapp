@@ -1,9 +1,7 @@
 import XCTest
 
 extension ChatsUITests {
-    func auditPhotos(
-        _ app: XCUIApplication, budget: XCUIElement, language: String
-    ) -> Bool {
+    func auditPhotos(_ app: XCUIApplication, language: String) -> Bool {
         #if IOS_UI_FIXTURES
             if #available(iOS 17.0, *) {
                 if language == "en" {
@@ -11,12 +9,15 @@ extension ChatsUITests {
                     guard revealAuditControl(always, in: app, above: true) else { return false }
                     captureAccessibilityProbe(
                         app, type: .contrast, state: "settings-photos-visible-policy-en")
-                    guard revealAuditControl(budget, in: app) else { return false }
+                    let save = app.buttons["media-cache-save"]
+                    guard revealAuditControl(save, in: app) else { return false }
                 }
                 captureAccessibilityProbe(
                     app, type: language == "ru" ? .dynamicType : .contrast,
                     state: "settings-photos-isolated-\(language)")
-                guard revealAuditControl(budget, in: app) else { return false }
+                guard revealAuditControl(app.buttons["media-cache-save"], in: app) else {
+                    return false
+                }
             }
         #endif
         auditAccessibility(app, state: "settings-photos-\(language)")

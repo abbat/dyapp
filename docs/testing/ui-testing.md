@@ -3838,14 +3838,15 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   At standard text sizes the caption and switch share the same action.
   Save limit and Clear cached originals use body text that can grow vertically in their form rows.
   The saved-limit caption also takes its ideal multiline height during Dynamic Type changes.
-  The cache section uses an explicit scalable, high-contrast header. Download-policy buttons use
-  the native adaptive indigo foreground, which exceeds the text contrast threshold on white.
-  Save limit and the persistent App lock action use the same high-contrast foreground.
-  The native audit checks the two labels during Dynamic Type changes in English and Russian.
-  Before the full audit, the English contrast probe compares the fully visible Always button
-  with the budget viewport. The isolated Russian Dynamic Type probe records its callback frames
-  and viewport. Moving between audit viewpoints uses visible geometry. The test restores the budget
-  viewport and applies the full native audit with its original failure handling.
+  The cache section uses an explicit scalable, high-contrast header with the same opaque system
+  grouped background as the form. Download-policy buttons use the native adaptive indigo foreground,
+  which exceeds the text contrast threshold on white. Save limit and the persistent App lock action
+  use the same high-contrast foreground. The native audit checks the two labels during Dynamic Type
+  changes in English and Russian. Before the full audit, the English contrast probe compares the
+  fully visible Always button with the cache viewport. The isolated Russian Dynamic Type probe
+  records its callback frames and viewport. Moving between audit viewpoints uses visible geometry.
+  The test keeps Save limit fully visible so policy rows are not clipped by the navigation bar,
+  then applies the full native audit with its original failure handling.
   Its `ios-screen-evidence-settings` artifact requires eleven original PNG and geometry pairs per
   locale. These show the cache budget and clear confirmation, three download policies, the Privacy
   pane, both activity-audience selections, the complete activity privacy explanation, and two
