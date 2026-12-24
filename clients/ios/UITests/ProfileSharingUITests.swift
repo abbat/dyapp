@@ -286,8 +286,8 @@ extension ChatsUITests {
         guard ready(profile, timeout: 30) else { return }
         profile.tap()
         guard ready(app.buttons["view-back"], timeout: 30) else { return }
-        let peerShare = reveal(app.buttons["view-share"], in: app)
-        guard ready(peerShare) else { return }
+        let peerShare = reveal(app.buttons["view-share"], in: app, fullyVisible: true)
+        guard ready(peerShare, stableFrame: true) else { return }
         peerShare.tap()
         let empty = app.staticTexts["view-share-none"]
         XCTAssertTrue(empty.waitForExistence(timeout: 30), "The sole chat belongs to this profile")
