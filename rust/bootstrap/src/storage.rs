@@ -222,9 +222,19 @@ fn free_platform(path: &str) -> Result<u64> {
 }
 
 #[cfg(windows)]
+type FreeSpaceQuery = unsafe extern "system" fn(*const u16, *mut u64, *mut u64, *mut u64) -> i32;
+
+#[cfg(windows)]
 fn free_platform(path: &str) -> Result<u64> {
+    free_platform_with(
+        path,
+        windows_sys::Win32::Storage::FileSystem::GetDiskFreeSpaceExW,
+    )
+}
+
+#[cfg(windows)]
+fn free_platform_with(path: &str, query: FreeSpaceQuery) -> Result<u64> {
     use std::os::windows::ffi::OsStrExt;
-    use windows_sys::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
 
     let path = Path::new(path);
     let metadata = std::fs::metadata(path).map_err(storage_error)?;
@@ -240,14 +250,16 @@ fn free_platform(path: &str) -> Result<u64> {
     }
     wide.push(0);
     let mut available = 0;
-    // SAFETY: wide is NUL-terminated and lives through the call; available is writable.
-    // The optional total-space outputs are not requested. This respects caller disk quotas.
+    let mut total = 0;
+    let mut volume_free = 0;
+    // SAFETY: wide is NUL-terminated and lives through the call; all outputs are writable.
+    // Only the first output respects caller disk quotas.
     if unsafe {
-        GetDiskFreeSpaceExW(
+        query(
             wide.as_ptr(),
             &raw mut available,
-            std::ptr::null_mut(),
-            std::ptr::null_mut(),
+            &raw mut total,
+            &raw mut volume_free,
         )
     } == 0
     {
@@ -713,6 +725,34 @@ mod tests {
             let envelope = NewEnvelope::new(mailbox, id, record, signal, expires_at);
             Ok(self.put_envelope(&envelope, max_bytes, None)? == Put::Stored)
         }
+    }
+
+    #[cfg(windows)]
+    unsafe extern "system" fn quota_free_space(
+        _path: *const u16,
+        available: *mut u64,
+        total: *mut u64,
+        volume_free: *mut u64,
+    ) -> i32 {
+        // SAFETY: the query contract provides three writable output pointers.
+        unsafe {
+            *available = 7;
+            *total = 100;
+            *volume_free = 70;
+        }
+        1
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn free_space_reports_caller_available_bytes_under_quota() {
+        let test_dir = dyapp_test_support::test_dir().unwrap();
+        let dir = test_dir.path().join("quota-free-space");
+        std::fs::create_dir_all(&dir).unwrap();
+        assert_eq!(
+            free_platform_with(dir.to_str().unwrap(), quota_free_space).unwrap(),
+            7
+        );
     }
 
     #[test]
