@@ -154,7 +154,7 @@
     check(
       connection.title === stateLabel &&
         connection.getAttribute('aria-label') === accessibleLabel &&
-        connection.textContent.trim() === stateLabel &&
+        connection.querySelector('.connection-label').textContent === stateLabel &&
         !connection.textContent.includes(networkName) &&
         !connection.title.includes(networkName),
       'Sidebar connection exposes a network name instead of only the localized state',
