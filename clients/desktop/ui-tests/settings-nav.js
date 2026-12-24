@@ -149,9 +149,11 @@
       document.getElementById('network-name').value || appApi.strings['network.name.public'];
     const state = connection.dataset.state;
     const stateLabel = appApi.strings[`connection.${state}`];
+    const letters = connection.querySelector('[data-avatar-letters]').textContent;
+    const accessibleLabel = [letters, stateLabel].filter(Boolean).join(': ');
     check(
       connection.title === stateLabel &&
-        connection.getAttribute('aria-label') === stateLabel &&
+        connection.getAttribute('aria-label') === accessibleLabel &&
         connection.textContent.trim() === stateLabel &&
         !connection.textContent.includes(networkName) &&
         !connection.title.includes(networkName),

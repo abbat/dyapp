@@ -1,4 +1,4 @@
-import { all as domAll, byId as domById } from './dom.js';
+import { all as domAll, byId as domById, query as domQuery } from './dom.js';
 import { showArea, wizardNetwork, show, identity } from './app.js';
 import { copyFrom } from './clipboard.js';
 import { identityState, identityCurrent } from './identity-state.js';
@@ -33,8 +33,10 @@ const showConnection = (state) => {
   for (const label of domAll(document, '.connection-label', HTMLElement)) {
     label.textContent = strings[`connection.${state}`];
   }
-  connectionStatus.title = strings[`connection.${state}`];
-  connectionStatus.setAttribute('aria-label', connectionStatus.title);
+  const stateLabel = strings[`connection.${state}`];
+  const letters = domQuery(connectionStatus, '[data-avatar-letters]', HTMLSpanElement).textContent;
+  connectionStatus.title = stateLabel;
+  connectionStatus.setAttribute('aria-label', [letters, stateLabel].filter(Boolean).join(': '));
 };
 const openNetworkSettings = () => {
   showArea('profile-area');

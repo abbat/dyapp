@@ -16,4 +16,5 @@ export const showSidebarAvatar = (peerId) => {
   showSidebarProfile('');
   const letters = domQuery(avatar, '[data-avatar-letters]', HTMLSpanElement);
   letters.textContent = shortPeerId(peerId).slice(1, 3);
+  avatar.setAttribute('aria-label', [letters.textContent, avatar.title].filter(Boolean).join(': '));
 };
