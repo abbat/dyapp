@@ -250,7 +250,7 @@ impl From<&VerifiedProfile> for Found {
                 .profile
                 .photos
                 .iter()
-                .map(|photo| photo.full.first().cloned().unwrap_or_default())
+                .map(|photo| photo.full.clone())
                 .collect(),
             version: found.profile.version,
         }
@@ -646,6 +646,24 @@ mod tests {
                 .confirm(&store, ticket, verified_fixture_profile(&peer)),
             Err(dyapp_client::contact_verification::Error::ContextChanged)
         ));
+    }
+
+    #[test]
+    fn found_retains_every_full_photo_shard() {
+        let owner = Identity::from_secret(&[1; 32]);
+        let verified = dyapp_profile::VerifiedProfile {
+            profile: dyapp_profile::Profile {
+                photos: vec![dyapp_profile::Photo {
+                    full: vec![vec![1; 32], vec![2; 32]],
+                    thumbnail: vec![3; 32],
+                }],
+                ..verified_fixture_profile(&owner).profile
+            },
+            ..verified_fixture_profile(&owner)
+        };
+        let found = Found::from(&verified);
+        assert_eq!(found.full_photos, [vec![1; 32], vec![2; 32]]);
+        assert_eq!(found.draft.photos, [vec![3; 32]]);
     }
 
     #[test]

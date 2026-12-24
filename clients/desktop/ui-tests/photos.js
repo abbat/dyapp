@@ -20,7 +20,15 @@ const addRealPhoto = async () => {
   const source = document.createElement('canvas');
   source.width = 640;
   source.height = 640;
-  source.getContext('2d').fillRect(0, 0, 640, 640);
+  const context = source.getContext('2d');
+  const pixels = context.createImageData(640, 640);
+  for (let index = 0; index < pixels.data.length; index += 4) {
+    pixels.data[index] = 255;
+    pixels.data[index + 1] = (index * 17) % 64;
+    pixels.data[index + 2] = (index * 13) % 64;
+    pixels.data[index + 3] = 255;
+  }
+  context.putImageData(pixels, 0, 0);
   const jpeg = await new Promise((resolve) => {
     source.toBlob(resolve, 'image/jpeg');
   });

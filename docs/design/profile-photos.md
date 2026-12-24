@@ -142,7 +142,8 @@ equal previews of different originals are not.
 Lists and results fetch the first thumbnail; `profile-view` fetches all thumbnails and full
 images. `get_media` checks each blob against its hash, and the desktop commands apply the size and
 pixel bounds before the page decodes it. One command fills the cache over one set of connections
-and another reads a blob from it, so a page of cards connects once.
+and another reads a blob from it, so a page of cards connects once. The search projection retains
+every full-image shard hash for the gallery rather than truncating originals to their first shard.
 The page draws to a canvas, because the content security policy blocks `data:` and `blob:` images.
 Android decodes thumbnails with the core's `check_preview`, so a crafted JPEG never reaches the
 platform decoder, and full images with `ImageDecoder` at most 2048 px on the long side; the
