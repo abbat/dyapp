@@ -65,6 +65,7 @@ import XCTest
             captureAccessibilityProbe(
                 app, type: .dynamicType, state: "profile-editor-save-\(language)")
             restoreEditorAfterAudit(app)
+            let addPhoto = app.buttons["profile-photo-add"]
             let photo = reveal(
                 addPhoto, in: app, above: true, fullyVisible: true, readOnly: true)
             guard ready(photo, stableFrame: true) else { return false }

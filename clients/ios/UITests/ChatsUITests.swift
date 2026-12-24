@@ -352,19 +352,6 @@ extension ChatsUITests {
         }
     }
 
-    func launchPublishedOwner(_ app: XCUIApplication) {
-        #if IOS_UI_FIXTURES
-            app.launchArguments.append("--ui-test-published-owner")
-        #endif
-        app.launch()
-        createIdentity(app)
-        #if !IOS_UI_FIXTURES
-            connectLocalNode(app)
-            publishProfile(app)
-            app.navigationBars.buttons.firstMatch.tap()
-        #endif
-    }
-
     func createIdentity(_ app: XCUIApplication) {
         let create = app.buttons["identity-create"]
         XCTAssertTrue(create.waitForExistence(timeout: 30), app.debugDescription)
@@ -377,6 +364,20 @@ extension ChatsUITests {
             connectLoopbackEditor(app)
         }
     }
+}
+
+@MainActor
+func launchPublishedOwner(_ app: XCUIApplication) {
+    #if IOS_UI_FIXTURES
+        app.launchArguments.append("--ui-test-published-owner")
+    #endif
+    app.launch()
+    createIdentity(app)
+    #if !IOS_UI_FIXTURES
+        connectLocalNode(app)
+        publishProfile(app)
+        app.navigationBars.buttons.firstMatch.tap()
+    #endif
 }
 
 @MainActor
