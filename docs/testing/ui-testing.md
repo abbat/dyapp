@@ -651,8 +651,10 @@ before tapping Continue or Save. Their existing completion checks run after the 
 
 The shared Desktop Search smoke selects a localized country by its visible name, verifies the
 ISO query value and locality suggestions, and resets the picker to **Any** without a country
-condition. The iOS Search artifact requires the initial form, sampled results and the
-country filter offered after sampling, in EN/RU at observed Accessibility Medium.
+condition. The iOS Search button and employer notice use explicit vertical sizing. The notice also uses
+primary text on the opaque system grouped background so native contrast and Dynamic Type audits
+do not depend on an implicit form row. The iOS Search artifact requires the initial form, sampled
+results and the country filter offered after sampling, in EN/RU at observed Accessibility Medium.
 The native Search journeys tap the settled entry and wait for the Saved Profiles control
 before scrolling to the search form's submit button and tapping its settled frame. After
 submit, the test reveals the row that matches the finished status. It keeps checking current

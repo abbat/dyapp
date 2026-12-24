@@ -59,6 +59,7 @@ struct SearchView: View {
                         if let owner { session.run(owner: owner) }
                     }
                     .disabled(session.state.isLoading)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("run-search")
                     #if os(iOS) && DEBUG && IOS_UI_FIXTURES
                         .modifier(SearchTextSizeEvidence())
@@ -304,8 +305,11 @@ private struct SearchFilterFields: View {
                 .onSubmit { editingCompany = false }
                 .accessibilityIdentifier("search-company")
         }
-        Text("search.employerNotice").font(.caption).accessibilityIdentifier(
-            "search-employer-notice")
+        Text("search.employerNotice").font(.caption)
+            .foregroundStyle(Color.primary)
+            .fixedSize(horizontal: false, vertical: true)
+            .background(Color(.systemGroupedBackground))
+            .accessibilityIdentifier("search-employer-notice")
     }
 
     private var employerPicker: some View {
