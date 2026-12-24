@@ -3867,7 +3867,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   controls. Both record the current form geometry at the finding. If a probe leaves the native
   Form at its bottom offset with no visible cells or drag anchors, the journey makes one native
   downward swipe on the collection view before using geometry-based reveal again. The journey
-  restores the Save viewport before the full editor audit and still runs the full preview audit.
+  reveals the top photo control before the full editor audit, so Dynamic Type does not begin on an
+  exhausted 100% scroll, and applies the same scoped recovery before the full preview audit.
   The iOS Settings shard runs the EN/RU Photos journeys from a fixture-published owner and
   waits for the Settings control after launch and restart. It also runs the download-policy
   restart test.

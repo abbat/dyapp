@@ -43,7 +43,13 @@ import XCTest
             if #available(iOS 17.0, *) {
                 guard compareEditorDynamicType(app, save: save, language: language) else { return }
             }
+            restoreEditorAfterAudit(app)
+            let editor = reveal(
+                app.buttons["profile-photo-add"], in: app, above: true, fullyVisible: true,
+                readOnly: true)
+            guard ready(editor, stableFrame: true) else { return }
             auditAccessibility(app, state: "profile-editor-\(language)")
+            restoreEditorAfterAudit(app)
 
             guard capturePreview(app, language: language) else { return }
             publish(app)
@@ -58,14 +64,7 @@ import XCTest
         ) -> Bool {
             captureAccessibilityProbe(
                 app, type: .dynamicType, state: "profile-editor-save-\(language)")
-            let addPhoto = app.buttons["profile-photo-add"]
-            if !addPhoto.exists, let screen = try? app.snapshot() {
-                let viewport = revealViewport(screen)
-                let form = app.collectionViews.firstMatch
-                if form.exists && revealAnchors(screen, visible: viewport).isEmpty {
-                    form.swipeDown()
-                }
-            }
+            restoreEditorAfterAudit(app)
             let photo = reveal(
                 addPhoto, in: app, above: true, fullyVisible: true, readOnly: true)
             guard ready(photo, stableFrame: true) else { return false }
@@ -73,6 +72,16 @@ import XCTest
                 app, type: .dynamicType, state: "profile-editor-photo-\(language)")
             let restored = reveal(save, in: app, fullyVisible: true, readOnly: true)
             return ready(restored, stableFrame: true)
+        }
+
+        private func restoreEditorAfterAudit(_ app: XCUIApplication) {
+            let addPhoto = app.buttons["profile-photo-add"]
+            guard !addPhoto.exists, let screen = try? app.snapshot() else { return }
+            let viewport = revealViewport(screen)
+            let form = app.collectionViews.firstMatch
+            if form.exists && revealAnchors(screen, visible: viewport).isEmpty {
+                form.swipeDown()
+            }
         }
 
         private func capturePreview(_ app: XCUIApplication, language: String) -> Bool {
