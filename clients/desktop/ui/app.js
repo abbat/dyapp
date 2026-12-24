@@ -140,7 +140,6 @@ const peerLabel = (element, id) => {
   element.title = id;
   return peerNamesController.peerName(id);
 };
-
 // An identity as an avatar, its short ID (or why it cannot open) and a caption under it.
 /**
  * @param {HTMLElement} element
@@ -152,8 +151,11 @@ const who = (element, id, reason, caption) => {
   const avatar = document.createElement('span');
   avatar.className = 'avatar';
   avatar.setAttribute('aria-hidden', 'true');
-  const name = document.createElement(id ? 'code' : 'span');
-  name.textContent = id ? peerLabel(element, id) : reasonText(reason);
+  const label = id ? peerLabel(element, id) : reasonText(reason);
+  const name = document.createElement(
+    id && (label === id || label === shortPeerId(id)) ? 'code' : 'span',
+  );
+  name.textContent = label;
   avatar.textContent = id ? shortPeerId(id).slice(1, 3) : '!';
   const note = document.createElement('span');
   note.className = 'caption';
@@ -165,7 +167,6 @@ const who = (element, id, reason, caption) => {
 };
 /** @param {{ mode?: import('./identity-state.js').StorageMode }} item */
 const modeText = (item) => localeModule_strings[`identity.mode.${item.mode}`] || '';
-
 /**
  * @param {import('./identity-state.js').ReadyIdentity | import('./identity-state.js').RecoveryIdentity} item
  */
@@ -180,7 +181,6 @@ const identityButton = (item) => {
   button.addEventListener('click', () => act(invoke('select_identity', { slot: item.slot })));
   return button;
 };
-
 // Remove applies to the open identity only, so it sits in that row.
 
 /**

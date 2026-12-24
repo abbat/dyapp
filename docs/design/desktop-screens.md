@@ -273,7 +273,8 @@ keeps the prior network.
 
 Age and height ranges, country and locality stay ahead of the multiline interest hint in the filter
 grid, so bottom alignment cannot lower the short fields beside that hint. The mutual-match row has
-the standard section gap above it.
+the standard section gap above it. Result names and verification text remain continuous prose;
+only an actual full or short Peer ID receives the dedicated identifier chunking.
 
 ## Found profile
 

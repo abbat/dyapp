@@ -696,6 +696,7 @@ const searchOnLoopback = (() => {
     ) {
       throw new Error(`loopback search: ${status}, peers ${peers}, failures ${searchFailures()}`);
     }
+    await smoke.checkSearchResultLabel(peers[0]);
     await smoke.shot('search-results');
     document.getElementById('result-1').click();
     if (

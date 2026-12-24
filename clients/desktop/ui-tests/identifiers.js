@@ -60,6 +60,22 @@
       'Identifier interpreted markup',
     );
   };
+  smoke.checkSearchResultLabel = async (peer) => {
+    const label = byId('result-1').children[1]?.firstElementChild;
+    if (
+      label?.tagName !== 'SPAN' ||
+      label.textContent !== appApi.peerName(peer) ||
+      label.querySelector('.identifier-chunk')
+    ) {
+      throw new Error('Search result name or verification text was chunked as an identifier');
+    }
+    const unknown = '0123456789abcdef'.repeat(4);
+    const appModule = await import(new URL('app.js', document.baseURI).href);
+    const fallback = appModule.who(document.createElement('button'), unknown, null, '');
+    const idLabel = fallback[1].firstElementChild;
+    if (idLabel?.tagName !== 'CODE' || idLabel.textContent !== appBindings.shortPeerId(unknown))
+      throw new Error('The short Peer ID lost its dedicated identifier treatment');
+  };
   const checkScopedIdentifiers = async (formatted, check) => {
     const { installIdentifiers } = await import(new URL('identifiers.js', document.baseURI).href);
     const container = document.createElement('div');

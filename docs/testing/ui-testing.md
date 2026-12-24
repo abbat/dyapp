@@ -355,7 +355,9 @@ and verifies that the cancelled response cannot change its loading state or disp
 It also checks continuation after an empty partial page, reuse of the original request, and hiding
 of the continuation action at exhaustion. The public-profile Search case measures all offered
 filters at 720 and 360 px: short fields must precede the long Russian interest hint, the mutual
-row needs a positive section gap, and the form must not overflow horizontally.
+row needs a positive section gap, and the form must not overflow horizontally. The result-card
+check also rejects identifier chunks in the name and verification text while requiring the short
+Peer ID fallback to keep its dedicated identifier element.
 The iOS search cancellation journey holds the first search completion in a Debug fixture, taps
 Cancel, and checks that a replacement search can render a result. It releases the held completion
 through the same session completion handler and checks that the replacement remains visible.
