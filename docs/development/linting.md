@@ -366,7 +366,9 @@ the intentionally unused Foundation import and private declaration to fail a sta
 The fixture also calls the Darwin clock function through its module name, as the iOS app-lock
 adapter does. That qualifier gives the analyzer an explicit Darwin symbol reference. The fixture's
 SwiftUI view exercises the configured `SwiftUICore` re-export. The search session imports UIKit on
-iOS and AppKit on macOS for its native accessibility announcements. The fixture build and its
+iOS and AppKit on macOS for its native accessibility announcements. Both platform branches use
+explicit `canImport` conditions; an unqualified `#else` leaves macOS declarations in the iOS
+SourceKit index and can break unrelated unused-symbol analysis. The fixture build and its
 analyzer invocation both use the same selected macOS SDK. The workflow then builds the
 app with fresh simulator DerivedData and the native test configuration so fixture-only Swift
 files compile as well. It verifies native compiler arguments for every handwritten app Swift
