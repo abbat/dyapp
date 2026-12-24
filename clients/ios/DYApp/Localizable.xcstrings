@@ -4662,13 +4662,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verified"
+            "value": "Contact checked"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Проверен"
+            "value": "Контакт проверен"
           }
         }
       }
