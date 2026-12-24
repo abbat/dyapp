@@ -55,7 +55,7 @@ tar --sort=name --owner=0 --group=0 --numeric-owner --mtime="@${SOURCE_DATE_EPOC
 # links, as dpkg-shlibdeps finds them (WebKitGTK 4.1, GTK 3). The Tauri build script writes next to
 # the manifest, so it builds from a writable copy of the sources it needs, outside the workspace.
 src=$(mktemp -d)
-cp -a Cargo.toml proto rust clients "$src/"
+cp -a Cargo.toml proto rust clients vendor "$src/"
 cargo auditable build --release --locked --offline \
     --manifest-path "$src/clients/linux/Cargo.toml" --target-dir build/client
 client_version=$(sed -n 's/^version = "\(.*\)"/\1/p' clients/linux/Cargo.toml | head -n 1)

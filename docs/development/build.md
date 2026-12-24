@@ -63,7 +63,8 @@ fix commit. Its focused final-close regression runs in quality; the upstream net
 harness and its unused test dependencies are not vendored into the test target. Remove the path entries and
 vendored crate after a compatible published release contains that fix; do not replace the
 minimal backport with a later upstream checkout containing unrelated changes. Android's staged
-source copy includes `vendor/` so the root patch resolves during JNI builds.
+source copy and the Linux desktop packaging copy include `vendor/` so the patch resolves during
+JNI and offline release builds.
 
 ## Local build and packaging
 

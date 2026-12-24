@@ -211,6 +211,14 @@ class Preflight(unittest.TestCase):
         dockerfile = (ROOT / "tools/docker/Dockerfile.linux-base").read_text()
         self.assertIn("\nCOPY vendor vendor\n", dockerfile)
 
+    def test_linux_client_writable_copy_includes_vendored_patch_sources(
+        self,
+    ) -> None:
+        script = (ROOT / "tools/scripts/build-deb.sh").read_text()
+        self.assertIn(
+            '\ncp -a Cargo.toml proto rust clients vendor "$src/"\n', script
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
