@@ -917,7 +917,7 @@ const runSearch = async (call = invoke, nextPage = false) => {
     // The core builds the conditions and refuses a reversed range before any network work.
     const [result, countries] = await Promise.all([
       call('search_profiles', { query }),
-      nextPage ? Promise.resolve(null) : call('place_countries'),
+      call('place_countries'),
     ]);
     if (!current()) return;
     const found = await withPlaces(result.profiles);
