@@ -97,7 +97,9 @@ private func performRevealDrag(from start: CGPoint, to end: CGPoint, in app: XCU
     func coordinate(_ point: CGPoint) -> XCUICoordinate {
         origin.withOffset(CGVector(dx: point.x - frame.minX, dy: point.y - frame.minY))
     }
-    coordinate(start).press(forDuration: 0, thenDragTo: coordinate(end))
+    coordinate(start).press(
+        forDuration: 0, thenDragTo: coordinate(end), withVelocity: .slow,
+        thenHoldForDuration: 0)
 }
 
 @MainActor
