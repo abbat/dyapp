@@ -45,8 +45,11 @@ cargo_mutants() {
     local -a platform_filter=()
     cfg=$(rustc --print cfg ${CARGO_BUILD_TARGET:+--target="$CARGO_BUILD_TARGET"}) || return
     if [[ $cfg == *'target_os="linux"'* ]]; then
-        # cargo-mutants 27.1.0 enumerates this Windows-only implementation on Linux.
-        platform_filter=(--exclude-re '^rust/bootstrap/src/media/files\.rs(:[0-9]+:[0-9]+)?: replace (publish_file_windows -> io::Result<\(\)> with Ok\(\(\)\)|(== with !=|\| with [&^]) in publish_file_windows)$')
+        # cargo-mutants enumerates these Windows-only implementations on Linux.
+        platform_filter=(
+            --exclude-re '^rust/bootstrap/src/media/files\.rs(:[0-9]+:[0-9]+)?: replace (publish_file_windows -> io::Result<\(\)> with Ok\(\(\)\)|(== with !=|\| with [&^]) in publish_file_windows)$'
+            --exclude-re '^rust/bootstrap/src/storage\.rs(:[0-9]+:[0-9]+)?: replace free_platform(_with)? -> Result<u64> with Ok\([01]\)$'
+        )
     fi
     cargo mutants "$@" "${platform_filter[@]}"
 }

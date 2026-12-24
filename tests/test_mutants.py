@@ -196,6 +196,14 @@ class Mutants(unittest.TestCase):
             result.stdout + result.stderr,
         )
 
+    def test_windows_free_space_filter_retains_native_coverage(self) -> None:
+        script = (ROOT / "tests/scripts/rust-check.sh").read_text()
+        storage = (ROOT / "rust/bootstrap/src/storage.rs").read_text()
+        self.assertIn("replace free_platform(_with)? -> Result<u64>", script)
+        self.assertIn(
+            "free_space_reports_caller_available_bytes_under_quota", storage
+        )
+
     def test_mutants_attributes_need_a_reason(self) -> None:
         text = (
             "#[mutants::skip]\nfn a() {}\n"
