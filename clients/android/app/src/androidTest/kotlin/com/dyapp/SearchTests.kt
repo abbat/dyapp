@@ -2,6 +2,7 @@ package com.dyapp
 
 import android.content.Context
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -58,6 +59,28 @@ class SearchTests {
                 again.assertDoesNotExist()
             } else {
                 again.assertTextEquals(string(R.string.search_again))
+            }
+        } finally {
+            forgetNetworks()
+        }
+    }
+
+    @Test
+    fun publishedPhotoAppearsOnResultCardAndEmptyProfileKeepsFallback() {
+        compose.skipNetworkEntry()
+        try {
+            compose.activateLocalNode()
+            TestPeer("photo", photo = true).use { photoPeer ->
+                TestPeer("empty").use { emptyPeer ->
+                    compose.onNodeWithTag("nav-search").performClick()
+                    click("run-search")
+                    val avatar = hasTestTag("avatar-photo") and hasAnyAncestor(hasTestTag("result-1"))
+                    compose.waitUntil(CHECK_WAIT_MS) {
+                        compose.onAllNodes(avatar, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+                    }
+                    val fallback = hasTestTag("avatar-photo") and hasAnyAncestor(hasTestTag("result-2"))
+                    check(compose.onAllNodes(fallback, useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
+                }
             }
         } finally {
             forgetNetworks()
