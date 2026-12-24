@@ -53,6 +53,7 @@ class NativeAccessibilityAuditTests {
         checkpoint("chats", "chats")
         compose.onNodeWithTag("nav-search").performClick()
         compose.onNodeWithTag("run-search").performClick()
+        compose.awaitNode(hasTestTag("search-retry")).performScrollTo()
         checkpoint("search", "search-retry")
         compose.onNodeWithTag("search-open-network").performClick()
         checkpoint("network", "network-seeds")
@@ -79,7 +80,7 @@ class NativeAccessibilityAuditTests {
     }
 
     private fun checkpoint(state: String, tag: String) {
-        compose.awaitNode(hasTestTag(tag)).performScrollTo().assertIsDisplayed()
+        compose.awaitNode(hasTestTag(tag)).assertIsDisplayed()
         visited += state
         receipt()
     }

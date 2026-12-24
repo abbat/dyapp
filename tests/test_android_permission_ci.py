@@ -141,7 +141,8 @@ class AndroidPermissionCi(unittest.TestCase):
         self.assertIn("enableAccessibilityChecks()", source)
         self.assertIn("AccessibilityViewCheckException", source)
         self.assertIn('"settings-identities"', source)
-        self.assertIn("performScrollTo().assertIsDisplayed()", source)
+        self.assertIn('hasTestTag("search-retry")).performScrollTo()', source)
+        self.assertNotIn("hasTestTag(tag)).performScrollTo()", source)
         runner = (
             ROOT / "tests/scripts/android-lan-permission-phases.sh"
         ).read_text()
