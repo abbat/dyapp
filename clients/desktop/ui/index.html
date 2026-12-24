@@ -164,14 +164,6 @@
     <main class="content">
       <section id="profile-area" data-prototype-key="profile">
         <h1 data-i18n="nav.profile"></h1>
-        <div class="card">
-          <h2 data-i18n="storage.peerId"></h2>
-          <code id="peer-id" class="full-id"></code>
-        </div>
-        <div id="file-backup" class="notice warn" hidden>
-          <p data-i18n="storage.file.backup"></p>
-          <p><samp id="key-path" class="file-path"></samp></p>
-        </div>
         <p id="profile-status" class="muted" role="status"></p>
         <p id="profile-search-wait" class="caption" role="status" hidden></p>
         <div class="actions">
@@ -265,6 +257,14 @@
               data-i18n="profile.cancelPendingPublication"></button>
           </div>
         </form>
+        <div class="card">
+          <h2 data-i18n="storage.peerId"></h2>
+          <code id="peer-id" class="full-id"></code>
+        </div>
+        <div id="file-backup" class="notice warn" hidden>
+          <p data-i18n="storage.file.backup"></p>
+          <p><samp id="key-path" class="file-path"></samp></p>
+        </div>
       </section>
       <section id="search-area" data-prototype-key="search" hidden>
         <div id="search-main">

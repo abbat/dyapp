@@ -2717,7 +2717,9 @@ busy controls. Paused clipboard success and failure cannot alter the next identi
 copy label or selection; an old label reset timer is ignored. A late place suggestion for the
 same text cannot replace the newer identity's suggestion ID or validity. That relaunch checks
 the Storage card:
-the message store path sits in the shown identity folder and has a size, no size reads as a zero,
+the own-profile Peer ID and applicable file-key backup follow the editor and primary actions in
+DOM order, with the old first-metadata layout failing the same readiness check. The message store
+path sits in the shown identity folder and has a size, no size reads as a zero,
 free space shows, and the node row shows on Linux and is hidden on Windows. Each visible storage
 path is one text node with its original characters. The native identifier tests also select
 the storage path markup and measure wrap across distinct rendered rows at narrow width, using

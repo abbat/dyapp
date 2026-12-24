@@ -202,6 +202,8 @@ If cancellation is refused, the editor refreshes availability and preserves unsa
 | More about you | `profile-more` | Collapsed optional fields |
 | Save draft | `profile-save` | |
 | Preview and publish | `profile-publish` | Primary; opens the dialog |
+| Peer ID | `peer-id` | Full ID; follows the editor and primary actions |
+| File-key backup | `file-backup` | File storage only; follows the Peer ID card |
 
 The inline recovery card appears only for a recoverable legacy Hide or a preparation failure.
 It shows the original full Peer ID, a separate Copy action and explicit confirmation before signing.

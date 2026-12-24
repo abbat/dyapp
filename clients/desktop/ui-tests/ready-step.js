@@ -66,11 +66,16 @@
   const checkBackup = (mode, strings) => {
     const backup = document.getElementById('file-backup');
     const keyPath = document.getElementById('key-path').textContent;
-    return mode === 'file'
+    const primary = document.querySelector('#profile .actions');
+    const peerCard = document.getElementById('peer-id').closest('.card');
+    const technicalLast =
+      (primary.compareDocumentPosition(peerCard) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0 &&
+      (primary.compareDocumentPosition(backup) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    return technicalLast && (mode === 'file'
       ? !backup.hidden &&
           /[\\/]identity\.key$/.test(keyPath) &&
           backup.querySelector('p').textContent === strings['storage.file.backup']
-      : backup.hidden && keyPath === '';
+      : backup.hidden && keyPath === '');
   };
   const readyChecks = (mode, context) => {
     const { ready, area, rect, style, strings, peerId, narrowLines, wideLines } = context;
