@@ -3,7 +3,7 @@ import { strings } from './locale.js';
 import { shortPeerId } from './peer-labels.js';
 
 const header = domById('sidebar-identity', HTMLDivElement);
-const avatar = domQuery(header, '.avatar', HTMLSpanElement);
+const avatar = domQuery(header, '.avatar', HTMLButtonElement);
 const profileName = domById('sidebar-profile-name', HTMLDivElement);
 
 /** @param {string} name */
