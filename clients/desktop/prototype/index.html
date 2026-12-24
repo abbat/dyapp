@@ -155,15 +155,14 @@
   <div class="scrim"></div>
   <nav class="sidebar" aria-label="Main">
     <div class="identity" id="sidebar-identity">
-      <button type="button" class="nav identity-switcher" id="identity-switcher" aria-haspopup="menu">
-        <span class="avatar photo" aria-hidden="true"></span>
-        <span class="label"><code>@3f9c2a</code><span class="sub" data-t="storage.kind.system"></span></span>
-      </button>
-      <button type="button" class="nav" id="connection-status">
+      <button type="button" class="avatar photo" id="connection-status">
         <span class="dot" data-off="search-error network-checking"></span><span class="dot busy" data-on="network-checking"></span><span class="dot off" data-on="search-error"></span>
         <span class="label sr-only" role="status"><span data-t="status.connected" data-off="search-error network-checking"></span>
           <span data-t="status.checking" data-on="network-checking"></span>
           <span data-t="status.offline" data-on="search-error"></span></span>
+      </button>
+      <button type="button" class="nav identity-switcher" id="identity-switcher" aria-haspopup="menu">
+        <span class="label"><code>@3f9c2a</code><span class="sub" data-t="storage.kind.system"></span></span>
       </button>
     </div>
     <div class="menu" id="identity-menu" role="menu" data-on="switcher">

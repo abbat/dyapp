@@ -14,5 +14,6 @@ export const showSidebarProfile = (name) => {
 /** @param {string} peerId */
 export const showSidebarAvatar = (peerId) => {
   showSidebarProfile('');
-  avatar.replaceChildren(shortPeerId(peerId).slice(1, 3));
+  const letters = domQuery(avatar, '[data-avatar-letters]', HTMLSpanElement);
+  letters.textContent = shortPeerId(peerId).slice(1, 3);
 };

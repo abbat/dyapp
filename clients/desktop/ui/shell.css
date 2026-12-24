@@ -75,12 +75,8 @@
   overflow-wrap: anywhere;
 }
 #connection-status {
-  position: absolute;
-  top: var(--space-1);
-  inset-inline-start: var(--space-1);
-  width: 32px;
-  min-height: 32px;
-  padding: var(--space-1);
+  border: 0;
+  padding: 0;
 }
 #connection-status .dot {
   position: absolute;

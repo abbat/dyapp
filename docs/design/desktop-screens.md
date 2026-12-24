@@ -166,7 +166,7 @@ keeps the status dot and its text together and wraps that group when needed.
 | Connection status | `connection-status` | Opens Profile → Network in the shipped app |
 
 The shipped sidebar header shows the avatar and vertically centered saved profile name. The
-connection control puts its status dot at the avatar's upper-left corner and exposes only the
+avatar is the connection control, with its status dot at the upper-left corner and only the
 localized connection state through its tooltip and accessible name; it never exposes the network
 name on this surface. Connected means one compatible node answered. The top bar repeats the status
 as a word at 640 px

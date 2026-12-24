@@ -143,14 +143,14 @@
     <div id="scrim" class="scrim"></div>
     <nav id="sidebar" class="sidebar" data-i18n-label="nav.main">
       <div id="sidebar-identity" class="identity">
-        <span class="avatar" data-own="true" aria-hidden="true"></span>
-        <div class="sidebar-profile">
-          <div id="sidebar-profile-name" class="label"></div>
-        </div>
-        <button id="connection-status" class="nav" type="button" data-state="offline">
+        <button id="connection-status" class="avatar" type="button" data-own="true" data-state="offline">
+          <span data-avatar-letters></span>
           <span class="dot connection-dot off" aria-hidden="true"></span>
           <span class="sr-only connection-label"></span>
         </button>
+        <div class="sidebar-profile">
+          <div id="sidebar-profile-name" class="label"></div>
+        </div>
       </div>
       <button id="nav-search" class="nav" type="button" data-area="search-area"
         data-i18n-label="nav.search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="label" data-i18n="nav.search"></span></button>
