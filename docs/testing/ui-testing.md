@@ -3777,7 +3777,7 @@ A fixture-only launch uses a UIKit container with one 16 × 16 point system butt
 shard checks that the button's measured accessibility frame has a dimension below 44 points
 and that the native hit-region audit finds it by identifier. The fixture records every audit
 callback and handles the specific expected finding. The ordinary audits report every finding through
-XCTest. Search audits remain planned.
+XCTest.
 
 #### Why
 
@@ -3785,6 +3785,8 @@ The existing journeys supply a ready screen and language without launching the a
 The system preference lets the native auditor vary the category when checking whether text scales.
 The negative fixture verifies the native auditor separately from those journeys. Recording the
 runner's OS avoids assuming that an available simulator matched the release acceptance runtime.
+The bilingual Search capture journey calls the same full audit after the Search button, result row
+and country filter become ready. Its native acceptance receipts remain required before adoption.
 
 ### Writing Apple clients without a Mac
 

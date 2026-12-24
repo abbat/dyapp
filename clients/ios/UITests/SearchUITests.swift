@@ -447,6 +447,7 @@ private extension SearchUITests {
             XCTAssertEqual(size, "accessibility-medium")
             attachSearchScreen(
                 app, control: search, name: "search-form-\(language)", locale: locale, size: size)
+            auditAccessibility(app, state: "search-form-\(language)")
             search.tap()
             let result = reveal(app.buttons["result-1"], in: app, timeout: 60, fullyVisible: true)
             guard ready(result, stableFrame: true) else { return }
@@ -456,12 +457,14 @@ private extension SearchUITests {
                 app, control: result, name: "search-results-\(language)", locale: locale,
                 size: resultSize
             )
+            auditAccessibility(app, state: "search-results-\(language)")
             let country = reveal(
                 app.buttons["search-country"], in: app, above: true, fullyVisible: true)
             guard ready(country, stableFrame: true) else { return }
             attachSearchScreen(
                 app, control: country, name: "search-filters-\(language)", locale: locale,
                 size: resultSize)
+            auditAccessibility(app, state: "search-filters-\(language)")
         }
 
         private func attachSearchScreen(
