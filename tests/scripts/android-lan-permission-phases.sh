@@ -60,9 +60,9 @@ audit() {
         timeout 30 adb -s "$serial" exec-out run-as com.dyapp cat \
             "files/accessibility-audit-$kind.json" >"$report_dir/accessibility-audit-$kind.json"
     done
-    jq -e '.sdk >= 37 and .complete == true and (.states | length > 0)' \
+    python3 "$(dirname "$checker")/android_accessibility_receipt.py" journey \
         "$report_dir/accessibility-audit-journey.json"
-    jq -e '.sdk >= 37 and .negative_observed == true' \
+    python3 "$(dirname "$checker")/android_accessibility_receipt.py" fixture \
         "$report_dir/accessibility-audit-fixture.json"
 }
 

@@ -3,6 +3,8 @@
 from ipaddress import ip_address, ip_network
 import json
 from pathlib import Path
+import subprocess
+import tempfile
 import unittest
 
 import yaml
@@ -127,24 +129,53 @@ class AndroidPermissionCi(unittest.TestCase):
         for lane in lanes["steps"]:
             if lane.get("name") == "test":
                 self.assertEqual(lane["env"]["DYAPP_ANDROID_SKIP_BUILD"], "1")
-    def test_native_accessibility_audits_run_only_on_the_api37_lane(self) -> None:
-        source = (
-            ROOT
-            / "clients/android/app/src/androidTest/kotlin/com/dyapp/AccessibilityAuditTests.kt"
-        ).read_text()
+
+    def test_native_accessibility_audits_run_only_on_the_api37_lane(
+        self,
+    ) -> None:
+        source_root = (
+            ROOT / "clients/android/app/src/androidTest/kotlin/com/dyapp"
+        )
+        source = (source_root / "AccessibilityAuditTests.kt").read_text()
         self.assertEqual(source.count("@SdkSuppress(minSdkVersion = 37)"), 2)
         self.assertIn("enableAccessibilityChecks()", source)
         self.assertIn("AccessibilityViewCheckException", source)
         self.assertIn('"settings-identities"', source)
-        runner = (ROOT / "tests/scripts/android-lan-permission-phases.sh").read_text()
+        runner = (
+            ROOT / "tests/scripts/android-lan-permission-phases.sh"
+        ).read_text()
         self.assertIn("NativeAccessibilityAuditTests", runner)
         self.assertIn("AccessibilityAuditFixtureTests", runner)
-        self.assertIn(".negative_observed == true", runner)
-        self.assertIn(".complete == true", runner)
-        ordinary = (ROOT / "tests/scripts/android-test-in-container.sh").read_text()
-        self.assertIn("phase_only+=,com.dyapp.NativeAccessibilityAuditTests", ordinary)
+        self.assertEqual(runner.count("android_accessibility_receipt.py"), 2)
+        ordinary = (
+            ROOT / "tests/scripts/android-test-in-container.sh"
+        ).read_text()
+        self.assertIn(
+            "phase_only+=,com.dyapp.NativeAccessibilityAuditTests", ordinary
+        )
         gradle = (ROOT / "clients/android/app/build.gradle").read_text()
         self.assertIn("ui-test-junit4-accessibility", gradle)
+
+    def test_invalid_native_accessibility_receipts_are_rejected(self) -> None:
+        script = ROOT / "tests/scripts/android_accessibility_receipt.py"
+        cases = [
+            (
+                "journey",
+                {"sdk": 37, "states": ["app-ready"], "complete": False},
+            ),
+            ("fixture", {"sdk": 37, "negative_observed": False}),
+        ]
+        with tempfile.TemporaryDirectory(dir=ROOT / "build") as directory:
+            for kind, value in cases:
+                path = Path(directory) / f"{kind}.json"
+                path.write_text(json.dumps(value))
+                result = subprocess.run(
+                    ["python3", "-B", str(script), kind, str(path)],
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertNotEqual(result.returncode, 0, result.stdout)
 
 
 if __name__ == "__main__":

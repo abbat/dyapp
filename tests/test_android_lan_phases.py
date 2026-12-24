@@ -21,7 +21,9 @@ with Path(os.environ["FAKE_ADB_LOG"]).open("a") as log:
     log.write(json.dumps(sys.argv[1:]) + "\\n")
 if "exec-out" in sys.argv:
     if "files/accessibility-audit-journey.json" in sys.argv:
-        print(json.dumps({"sdk": 37, "states": ["app-ready"], "complete": True}))
+        print(json.dumps({
+            "sdk": 37, "states": ["app-ready"], "complete": True,
+        }))
     elif "files/accessibility-audit-fixture.json" in sys.argv:
         print(json.dumps({"sdk": 37, "negative_observed": True}))
     else:
@@ -30,7 +32,9 @@ if "exec-out" in sys.argv:
 if "instrument" in sys.argv:
     phase = (sys.argv[sys.argv.index("localNetworkPermissionPhase") + 1]
              if "localNetworkPermissionPhase" in sys.argv else
-             "audit" if "NativeAccessibilityAuditTests" in sys.argv else "foreground")
+             "audit" if any(
+                 "NativeAccessibilityAuditTests" in arg for arg in sys.argv)
+             else "foreground")
     failed = phase == os.environ.get("FAIL_PHASE")
     if not failed and "localNetworkPublicNode" in sys.argv:
         public = sys.argv[sys.argv.index("localNetworkPublicNode") + 1]
@@ -52,7 +56,10 @@ if "instrument" in sys.argv:
             print(f"INSTRUMENTATION_STATUS: {key}={value}")
         print(f"INSTRUMENTATION_STATUS_CODE: {code}")
     print("INSTRUMENTATION_RESULT: stream=")
-    print("FAILURES!!!" if failed else f"OK ({2 if phase == 'audit' else 1} tests)")
+    if failed:
+        print("FAILURES!!!")
+    else:
+        print(f"OK ({2 if phase == 'audit' else 1} tests)")
     print("INSTRUMENTATION_CODE: -1")
 """
 
@@ -133,7 +140,9 @@ class AndroidLanPhases(unittest.TestCase):
                     )
                     events.append(call[4])
                 else:
-                    events.append(self.instrument_event(call, mode, public_node))
+                    events.append(
+                        self.instrument_event(call, mode, public_node)
+                    )
             return result.returncode, events
 
     def check_readback(self, call: list[str]) -> None:
@@ -151,15 +160,17 @@ class AndroidLanPhases(unittest.TestCase):
         self, call: list[str], mode: str, public_node: str
     ) -> str:
         self.assertEqual(call[3:7], ["am", "instrument", "-w", "-r"])
-        if "NativeAccessibilityAuditTests" in call:
-            self.assertIn("AccessibilityAuditFixtureTests", call)
+        classes = call[call.index("class") + 1]
+        if "NativeAccessibilityAuditTests" in classes:
+            self.assertIn("AccessibilityAuditFixtureTests", classes)
             return "audit"
         if "localNetworkForeground" in call:
             self.assertEqual(
                 call[call.index("localNetworkForeground") + 1], "true"
             )
             self.assertEqual(
-                call[call.index("class") + 1], "com.dyapp.LocalNetworkDialogTests"
+                call[call.index("class") + 1],
+                "com.dyapp.LocalNetworkDialogTests",
             )
             return "foreground"
         self.assertEqual(
