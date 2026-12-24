@@ -1426,7 +1426,9 @@ Containment treats adjacent floating-point values from separate native snapshots
 viewport edge. The first Search row and a clipped negative case exercise that boundary.
 For each completed native drag it recalculates the viewport and noneditable accessibility-label
 or native-button anchors, resets its failure deadline only after changed geometry, and
-rejects repeated/no-progress states. Switch helpers reveal the actual native control separately
+rejects repeated/no-progress states. A caller can provide an explicit `dragAnchor` when selectable
+text would intercept the gesture: the DeviceLink receive journey drags from its waiting label
+instead of the selectable invitation code. Switch helpers reveal the actual native control separately
 from its row label, await its enabled and hittable state, tap once, and observe the required value.
 For a nested switch, readiness and the tap use the native control's frame relative to the window
 from the same accessibility snapshot.

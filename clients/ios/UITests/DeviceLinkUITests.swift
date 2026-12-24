@@ -79,7 +79,10 @@ final class DeviceLinkUITests: XCTestCase {
                 "The paired receiver did not finish its approval step: \(app.debugDescription)")
             return false
         }
-        reveal(check, in: app, fullyVisible: true)
+        // The selectable invitation code must not intercept the form scroll gesture.
+        reveal(
+            check, in: app, fullyVisible: true,
+            dragAnchor: app.staticTexts["link-receive-waiting"])
         guard ready(check) else { return false }
         check.tap()
         return true

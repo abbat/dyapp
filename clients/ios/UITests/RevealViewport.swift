@@ -82,7 +82,7 @@ func visibleButtonFrame(
     return button.frame
 }
 
-/// Read one accessibility snapshot; labels and buttons are safe outside editable subtrees.
+/// Read one accessibility snapshot; labels and buttons outside editable subtrees provide default anchors.
 @MainActor
 func revealAnchors(_ snapshot: (any XCUIElementSnapshot)?, visible: CGRect) -> [RevealAnchor] {
     guard let snapshot else { return [] }

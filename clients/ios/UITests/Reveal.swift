@@ -38,7 +38,7 @@ func assertSettingsCollectionCount(_ id: String, count: Int, in app: XCUIApplica
 func reveal(
     _ element: XCUIElement, in app: XCUIApplication, timeout: TimeInterval = 30,
     above: Bool = false, fullyVisible: Bool = false, readOnly: Bool = false,
-    onVisible: ((any XCUIElementSnapshot) -> Void)? = nil
+    dragAnchor: XCUIElement? = nil, onVisible: ((any XCUIElementSnapshot) -> Void)? = nil
 ) -> XCUIElement {
     let row = element.firstMatch
     var deadline = ProcessInfo.processInfo.systemUptime + timeout
@@ -68,9 +68,11 @@ func reveal(
             return element
         }
         let anchors = revealAnchors(screen, visible: visible)
+        let dragFrames = revealDragFrames(
+            anchors: anchors, dragAnchor: dragAnchor, visible: visible)
         let state = "\(visible)|\(String(describing: frame))|\(anchors)"
         let drag = revealDrag(
-            anchors: anchors.map(\.frame), visible: visible,
+            anchors: dragFrames, visible: visible,
             target: frame.flatMap { revealFits($0, in: visible) || $0.isEmpty ? nil : $0 },
             above: above)
         if visited.insert(state).inserted, let drag {
@@ -88,6 +90,18 @@ func reveal(
     }
     failControl(row, in: app, "Reveal deadline exceeded before the target became ready")
     return element
+}
+
+@MainActor
+private func revealDragFrames(
+    anchors: [RevealAnchor], dragAnchor: XCUIElement?, visible: CGRect
+) -> [CGRect] {
+    if let dragAnchor, let snapshot = try? dragAnchor.snapshot(),
+        visible.contains(snapshot.frame)
+    {
+        return [snapshot.frame]
+    }
+    return anchors.map(\.frame)
 }
 
 @MainActor
