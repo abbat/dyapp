@@ -98,6 +98,18 @@ internal class TestPeer(name: String, photo: Boolean = false) : AutoCloseable {
         )
     }
 
+    /** Receives until this peer's exact own text carries the other identity's read mark. */
+    fun awaitRead(author: String, text: String) {
+        PeerTransition("the read receipt").await(
+            ready = {
+                session.chatHistory(author).messages.any {
+                    it.author == peerId && it.text == text && it.read
+                }
+            },
+            advance = { session.receive() }
+        )
+    }
+
     override fun close() {
         session.close()
         key.close()
