@@ -553,7 +553,23 @@
       country: true,
       place: true,
       mutual: true,
-    });
+    }, ['DE']);
+    const country = byId('search-country');
+    country.value = 'DE';
+    const localized = new Intl.DisplayNames([appApi.locale], { type: 'region' }).of('DE');
+    if (country.selectedOptions[0].textContent !== localized) {
+      throw new Error('country picker did not expose the localized ISO choice');
+    }
+    country.value = '';
+    country.dispatchEvent(new Event('input', { bubbles: true }));
+    if (
+      appBindings.searchQuery().country ||
+      country.selectedOptions[0].textContent !== appApi.strings['search.any']
+    ) {
+      throw new Error('unrestricted country was not preserved in the query');
+    }
+    country.value = 'DE';
+    country.dispatchEvent(new Event('input', { bubbles: true }));
     checkSearchFilterGeometry();
     search.value = ' Музыка ';
     const query = appBindings.searchQuery();
@@ -561,8 +577,8 @@
       throw new Error('interest filter was not sent');
     await smoke.shot('search-interest');
     appBindings.showSearchFilters([], {});
-    if (appBindings.searchQuery().interest) {
-      throw new Error('unsupported interest filter leaked into query');
+    if (appBindings.searchQuery().interest || appBindings.searchQuery().country) {
+      throw new Error('unsupported interest or country filter leaked into query');
     }
     search.value = '';
   };

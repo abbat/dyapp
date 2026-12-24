@@ -230,7 +230,8 @@ profiles. A sample is not a complete list, and profile fields are what each pers
 themselves. The app checks every profile's signature and filters before showing it and drops the
 rest. After the first sample, filters appear for the fields every reached node offers: an age
 range (18 or older), a height range in centimetres (either end may stay empty; a height filter
-leaves out profiles without a height), a two-letter country code and the profile values (a chosen
+leaves out profiles without a height), a localized country picker with **Any** for no restriction,
+and the profile values (a chosen
 value leaves out profiles that did not state it; **About** is not searched). **Only people
 looking for someone like me** shows profiles that seek your gender and age, and leaves out profiles
 with no gender or no age bound chosen. It tells the search nodes your gender and age for that

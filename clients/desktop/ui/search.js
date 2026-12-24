@@ -7,6 +7,7 @@ import { identityState, identityCurrent } from './identity-state.js';
 import { invoke } from './ipc.js';
 import { strings } from './locale.js';
 import { excludedCompanies, resetEmployerFilter } from './search-employers.js';
+import { showSearchCountries } from './search-countries.js';
 import {
   mergeSearchRows,
   searchFailurePresentation,
@@ -60,7 +61,7 @@ const searchForm = domById('search', HTMLFormElement);
 const searchRetry = domById('search-retry', HTMLButtonElement);
 const searchAgain = domById('search-again', HTMLButtonElement);
 const searchResults = domById('search-results', HTMLDivElement);
-const searchCountry = domById('search-country', HTMLInputElement);
+const searchCountry = domById('search-country', HTMLSelectElement);
 const searchCountryCode = () => searchCountry.value.trim().toUpperCase();
 const searchPlace = placePicker(
   searchCountry,
@@ -86,12 +87,10 @@ const showFilter = (element, shown) => {
   for (const input of domAll(element, 'input, select', HTMLInputElement, HTMLSelectElement))
     input.disabled = !shown || searchBusy;
 };
-/**
- * @param {number[]} offered
- * @param {Partial<import('./ipc.js').SearchFilters>} filters
- */
-const showSearchFilters = (offered, filters = {}) => {
+/** @param {number[]} offered @param {Partial<import('./ipc.js').SearchFilters>} filters @param {readonly string[] | null} countries */
+const showSearchFilters = (offered, filters = {}, countries = null) => {
   lastOffered = offered;
+  if (countries) showSearchCountries(searchCountry, countries);
   const scales = domById('search-scales', HTMLDivElement);
   const kept = new Map(
     [...scales.querySelectorAll('select')].map((select) => [select.id, select.value]),
@@ -844,12 +843,9 @@ const clearSearch = () => {
   searchAgain.hidden = true;
   searchMore.hidden = true;
 };
-/**
- * @param {import('./ipc.js').SearchResults} result @param {import('./ipc.js').Invoke} call
- * @param {FoundWithPlace[]} found
- */
-const renderSearchResults = (result, found, call) => {
-  showSearchFilters(result.offered, result.filters);
+/** @param {import('./ipc.js').SearchResults} result @param {FoundWithPlace[]} found @param {import('./ipc.js').Invoke} call @param {readonly string[] | null} countries */
+const renderSearchResults = (result, found, call, countries) => {
+  showSearchFilters(result.offered, result.filters, countries);
   searchResults.replaceChildren(
     ...found.map((item, index) => resultCard(item, `result-${index + 1}`)),
   );
@@ -919,7 +915,10 @@ const runSearch = async (call = invoke, nextPage = false) => {
   searchMessage('search.loading');
   try {
     // The core builds the conditions and refuses a reversed range before any network work.
-    const result = await call('search_profiles', { query });
+    const [result, countries] = await Promise.all([
+      call('search_profiles', { query }),
+      nextPage ? Promise.resolve(null) : call('place_countries'),
+    ]);
     if (!current()) return;
     const found = await withPlaces(result.profiles);
     if (!current()) return;
@@ -929,7 +928,7 @@ const runSearch = async (call = invoke, nextPage = false) => {
     );
     if (!current()) return;
     searchRows = mergeSearchRows(searchRows, found);
-    renderSearchResults(result, searchRows, call);
+    renderSearchResults(result, searchRows, call, countries);
     searchMore.hidden = !result.hasMore;
   } catch (error) {
     if (!current()) return;

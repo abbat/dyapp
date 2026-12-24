@@ -264,7 +264,7 @@ keeps the prior network.
 | Control | ID | Notes |
 | --- | --- | --- |
 | Age from, to | `search-age-min`, `search-age-max` | |
-| Country, town | `search-country`, `search-place` | |
+| Country, town | `search-country`, `search-place` | Localized country picker with an unrestricted option; query values stay ISO codes |
 | More filters | `search-more` | Collapsed |
 | Search | `run-search` | Primary |
 | Cancel | `search-cancel` | While searching |

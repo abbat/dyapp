@@ -649,7 +649,9 @@ iOS loopback setup and profile draft save use one accessibility snapshot per
 readiness observation to check button identity, enabled state and geometry
 before tapping Continue or Save. Their existing completion checks run after the tap.
 
-The iOS Search artifact requires the initial form, sampled results and the
+The shared Desktop Search smoke selects a localized country by its visible name, verifies the
+ISO query value and locality suggestions, and resets the picker to **Any** without a country
+condition. The iOS Search artifact requires the initial form, sampled results and the
 country filter offered after sampling, in EN/RU at observed Accessibility Medium.
 The native Search journeys tap the settled entry and wait for the Saved Profiles control
 before scrolling to the search form's submit button and tapping its settled frame. After
