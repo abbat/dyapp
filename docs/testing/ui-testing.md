@@ -1724,7 +1724,8 @@ the photo hint class must fail that check.
 The Desktop identity avatar smoke renders two different synthetic JPEGs and a no-photo identity in
 both the Settings ID rows and switcher buttons. It switches `first → second → first`, checks the actual
 canvas channel or visible letter fallback after `ownAvatarsShown` and `identityAvatarsShown`, and rejects
-peer or network commands. The shared cache tests cover sealing, wrong keys, torn input and invalidation.
+peer or network commands. Fresh reads, cached paints and active-identity paints all join the identity
+readiness set. The shared cache tests cover sealing, wrong keys, torn input and invalidation.
 
 Prototype screenshots serve the mounted assets through an ephemeral loopback HTTP origin,
 including the shared identifier ES module. No external network access is needed.

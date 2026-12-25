@@ -233,6 +233,12 @@ let ownPhoto = null;
 let ownPhotoRun = 0;
 const identityPhotos = new Map();
 const identityAvatarReads = new Set();
+/** @param {Promise<void>} read */
+const trackIdentityAvatar = (read) => {
+  identityAvatarReads.add(read);
+  controller.identityAvatarsShown = Promise.allSettled([...identityAvatarReads]);
+  read.finally(() => identityAvatarReads.delete(read));
+};
 /** @param {HTMLElement} avatar */
 const paintOwnAvatar = async (avatar) => {
   const photo = ownPhoto;
@@ -249,7 +255,7 @@ const paintOwnAvatar = async (avatar) => {
 /** @param {HTMLElement} avatar */
 controller.ownAvatar = (avatar) => {
   avatar.dataset.own = 'true';
-  paintOwnAvatar(avatar);
+  trackIdentityAvatar(paintOwnAvatar(avatar));
 };
 /** @param {HTMLElement} avatar @param {string} slot @param {import('./ipc.js').BinaryResponse | null} photo */
 const paintIdentityAvatar = async (avatar, slot, photo) => {
@@ -272,7 +278,7 @@ controller.identityAvatar = (avatar, slot, id, call = invoke) => {
   }
   delete avatar.dataset.own;
   if (identityPhotos.has(slot)) {
-    paintIdentityAvatar(avatar, slot, identityPhotos.get(slot));
+    trackIdentityAvatar(paintIdentityAvatar(avatar, slot, identityPhotos.get(slot)));
     return;
   }
   const read = call('identity_avatar', { slot })
@@ -282,9 +288,7 @@ controller.identityAvatar = (avatar, slot, id, call = invoke) => {
       identityPhotos.set(slot, photo);
       return paintIdentityAvatar(avatar, slot, photo);
     });
-  identityAvatarReads.add(read);
-  controller.identityAvatarsShown = Promise.allSettled([...identityAvatarReads]);
-  read.finally(() => identityAvatarReads.delete(read));
+  trackIdentityAvatar(read);
 };
 /** @param {import('./ipc.js').Invoke} call */
 const showOwnAvatars = async (call) => {
