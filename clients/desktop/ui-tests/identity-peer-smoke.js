@@ -73,8 +73,7 @@
   const checkSearchPages = async () => {
     const more = document.getElementById('search-more-results');
     const requests = [];
-    const call = (command, payload) => {
-      if (command === 'contact_names') return Promise.resolve([]);
+    const call = searchWithoutMetadata((_command, payload) => {
       const { request, nextPage } = payload.query;
       requests.push({ request, nextPage });
       return Promise.resolve({
@@ -85,7 +84,7 @@
         failures: [],
         hasMore: !nextPage,
       });
-    };
+    });
     await appBindings.runSearch(call);
     if (more.hidden) throw new Error('Empty partial page hid the continuation');
     await appBindings.runSearch(call, true);
@@ -99,8 +98,10 @@
       throw new Error('Search continuation did not keep its original query or stop at exhaustion');
     }
   };
-  const searchWithoutMetadata = (run) => (command) =>
-    ['contact_names', 'place_countries'].includes(command) ? Promise.resolve([]) : run();
+  const searchWithoutMetadata = (run) => (command, payload) =>
+    ['contact_names', 'place_countries'].includes(command)
+      ? Promise.resolve([])
+      : run(command, payload);
   const searchFixturePage = (peerId, scale) => ({
     profiles: [
       {
