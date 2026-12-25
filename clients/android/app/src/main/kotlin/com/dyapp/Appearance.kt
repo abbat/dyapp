@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -23,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import java.util.Locale
 
@@ -117,7 +119,7 @@ internal fun AppearanceCard() {
 @Composable
 @Suppress("LongParameterList") // A radio row needs its tag, label, both states and the pick.
 internal fun ChoiceRow(tag: String, label: Int, selected: Boolean, enabled: Boolean = true, onPick: () -> Unit) = Row(
-    Modifier.fillMaxWidth().testTag(tag).applicationClick(onPick)
+    Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(tag).applicationClick(onPick)
         .selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = onPick)
         .padding(vertical = Spacing.compact),
     Arrangement.spacedBy(Spacing.regular),

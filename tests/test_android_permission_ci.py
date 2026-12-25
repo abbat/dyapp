@@ -169,6 +169,10 @@ class AndroidPermissionCi(unittest.TestCase):
         self.assertIn(
             "Modifier.fillMaxWidth().heightIn(min = 48.dp)", language
         )
+        appearance = (settings_root / "Appearance.kt").read_text()
+        self.assertIn(
+            "Modifier.fillMaxWidth().heightIn(min = 48.dp)", appearance
+        )
 
     def test_invalid_native_accessibility_receipts_are_rejected(self) -> None:
         script = ROOT / "tests/scripts/android_accessibility_receipt.py"
