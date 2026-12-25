@@ -114,9 +114,15 @@
     const gender = appApi.strings['profile.value.gender.Woman'];
     if (byId('view-summary').textContent.includes(gender))
       throw new Error('the profile summary duplicated gender');
-    const facts = [...byId('view-fields').children].map((field) => field.textContent);
-    const genderFact = `${appApi.strings['profile.field.gender']}: ${gender}`;
-    if (facts.filter((fact) => fact === genderFact).length !== 1)
+    const fields = [...byId('view-fields').children];
+    const genderLabel = appApi.strings['profile.field.gender'];
+    const genderFacts = fields.filter(
+      (field, index) =>
+        field.tagName === 'DT' &&
+        field.textContent === genderLabel &&
+        fields[index + 1]?.textContent === gender,
+    );
+    if (genderFacts.length !== 1)
       throw new Error('the facts card did not retain exactly one gender entry');
     if (
       document.querySelector('#profile-view > .card:not([hidden])') !==
