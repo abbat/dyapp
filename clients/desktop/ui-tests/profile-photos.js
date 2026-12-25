@@ -215,7 +215,7 @@
     if (commands.some((name) => name.includes('peer') || name.includes('fetch'))) {
       throw new Error('the own photo touched a peer or node command');
     }
-    appApi.showProfilePhotos([], call, [], 6);
+    appApi.showProfilePhotos([], () => Promise.resolve(new ArrayBuffer(0)), [], 6);
     await appApi.ownAvatarsShown;
     if (avatar.querySelector('canvas') || letters.hidden) {
       throw new Error('an identity without photos did not restore its letters');
