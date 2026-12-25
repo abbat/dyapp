@@ -71,9 +71,10 @@
     fixture.refusal = null;
   };
   const checkPhotoMetadata = async ({ call, file, add, commands }) => {
-    const before = commands.length;
     for (const maximum of [undefined, 0, -1, 1.5, NaN]) {
       appApi.showProfilePhotos([], call, [], maximum);
+      await appApi.ownAvatarsShown;
+      const before = commands.length;
       await appBindings.addProfilePhoto(file, call);
       if (!add.disabled || commands.length !== before)
         throw new Error('unknown photo policy admitted an upload');
