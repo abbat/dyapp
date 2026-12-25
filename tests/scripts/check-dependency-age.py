@@ -19,12 +19,7 @@ ExceptionPolicy = typing.Mapping[tuple[str, str], tuple[str, str]]
 CRATES_IO = "registry+https://github.com/rust-lang/crates.io-index"
 # (crate, version): (date added, reason). Remove the entry once it is 14 days
 # old; an entry older than MIN_AGE is reported as stale.
-EXCEPTIONS: dict[tuple[str, str], tuple[str, str]] = {
-    ("p521", "0.14.1"): (
-        "2026-12-10",
-        "Replace yanked 0.14.0; remove after 2026-12-24 00:52:03 UTC",
-    ),
-}
+EXCEPTIONS: dict[tuple[str, str], tuple[str, str]] = {}
 
 
 def index_path(name: "str") -> "str":

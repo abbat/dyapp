@@ -426,8 +426,6 @@ ordinary dependency-age check. The lockfiles use `serde`, `serde_core` and `serd
 1.0.228 after 1.0.229 was yanked.
 The exact `ecdsa 0.17.1` replaces yanked 0.17.0 in the MLS dependency graph and now
 satisfies the ordinary dependency-age check.
-The exact `p521 0.14.1` replaces yanked 0.14.0 in the MLS dependency graph.
-Remove its age exception on 2026-12-24 after 00:52:03 UTC.
 
 ## Script names and executable files
 
