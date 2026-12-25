@@ -2,6 +2,7 @@ package com.dyapp
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -20,6 +21,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.isActive
 
 private class LanguagePickerPresentation {
@@ -77,6 +79,8 @@ private fun LanguageOpener(state: LanguagePickerPresentation, label: String) {
     }
     TextButton(
         state::open,
-        Modifier.fillMaxWidth().testTag("language-choice").focusRequester(focus).focusProperties { canFocus = true }
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("language-choice")
+            .focusRequester(focus)
+            .focusProperties { canFocus = true }
     ) { Text(label) }
 }
