@@ -57,7 +57,11 @@ fn sync_avatar(
     let Some(photo) = draft.photos.first() else {
         return Ok(None);
     };
-    let hash = photo.thumbnail;
+    let hash: [u8; 32] = photo
+        .thumbnail
+        .as_slice()
+        .try_into()
+        .map_err(|_| "notFound".to_string())?;
     let bytes = store
         .profile_photo(&hash)
         .map_err(|error| error.to_string())?
@@ -179,7 +183,7 @@ pub(crate) async fn identity_avatar(
     slot: String,
 ) -> Result<tauri::ipc::Response, String> {
     let root = crate::config_dir(&app)?;
-    let bytes = tauri::async_runtime::spawn_blocking(move || {
+    let bytes = tauri::async_runtime::spawn_blocking(move || -> Result<Vec<u8>, String> {
         let slot = crate::slots::list(&root)?
             .into_iter()
             .find(|item| item.id == slot && item.state == crate::slots::State::Ready)
