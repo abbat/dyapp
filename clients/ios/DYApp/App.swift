@@ -27,9 +27,35 @@ import SwiftUI
             func updateUIView(_ uiView: UIView, context: Context) {}
         }
 
+        private struct AccessibleCaptions: View {
+            var body: some View {
+                Form {
+                    Text(
+                        verbatim: String(
+                            format: NSLocalizedString("cache.saved.limit", comment: ""),
+                            256, 1, 10_240
+                        )
+                    )
+                    .font(.caption)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("accessibility-audit-saved-limit")
+                    Text("search.employerNotice")
+                        .font(.caption)
+                        .foregroundStyle(Color.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .background(Color(.systemGroupedBackground))
+                        .accessibilityIdentifier("accessibility-audit-employer-notice")
+                }
+            }
+        }
+
         @ViewBuilder func body(content: Content) -> some View {
             if ProcessInfo.processInfo.arguments.contains("--ui-test-accessibility-audit") {
                 SmallButton().frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if ProcessInfo.processInfo.arguments.contains(
+                "--ui-test-accessibility-text-audit")
+            {
+                AccessibleCaptions()
             } else {
                 content
             }

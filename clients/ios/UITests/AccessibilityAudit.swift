@@ -176,5 +176,47 @@ extension XCTestCase {
             let finding = "hitRegion:\(identifier)"
             add(accessibilityReceipt("fixture", started: started, result: finding))
         }
+
+        func testNativeAuditorAcceptsWrappedCaptions() throws {
+            guard #available(iOS 17.0, *) else {
+                return XCTFail("The native accessibility audit requires iOS 17 or later")
+            }
+            let identifiers = [
+                "accessibility-audit-saved-limit", "accessibility-audit-employer-notice",
+            ]
+            for (language, locale) in [("en", "en_US"), ("ru", "ru_RU")] {
+                for type in [XCUIAccessibilityAuditType.dynamicType, .contrast] {
+                    let app = XCUIApplication()
+                    app.launchArguments = [
+                        "--ui-test-accessibility-text-audit", "-AppleLanguages", "(\(language))",
+                        "-AppleLocale", locale,
+                    ]
+                    app.launch()
+                    defer { app.terminate() }
+                    for identifier in identifiers {
+                        let caption = reveal(
+                            app.staticTexts[identifier], in: app, fullyVisible: true,
+                            readOnly: true)
+                        guard ready(caption, stableFrame: true) else { return }
+                        XCTAssertTrue(revealViewport(try? app.snapshot()).contains(caption.frame))
+                    }
+                    let started = ProcessInfo.processInfo.systemUptime
+                    var findings: [String] = []
+                    try app.performAccessibilityAudit(for: type) { issue in
+                        let finding = accessibilityFinding(issue)
+                        self.add(
+                            accessibilityReceipt(
+                                "fixture-captions-\(language)-\(type.rawValue)", started: started,
+                                result: finding))
+                        guard identifiers.contains(issue.element?.identifier ?? "") else {
+                            return false
+                        }
+                        findings.append(finding)
+                        return true
+                    }
+                    XCTAssertEqual(findings, [])
+                }
+            }
+        }
     }
 #endif

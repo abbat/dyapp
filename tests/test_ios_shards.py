@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from apple_simulator_bundle import (
+    IOS_ACCESSIBILITY_CAPTION_TEST,
     IOS_ALTERED_LINK_TEST,
     IOS_ISOLATED_TESTS,
     test_selection,
@@ -42,6 +43,19 @@ class IosShards(unittest.TestCase):
             timeout=180,
         )
         configure_languages.assert_called_once_with("simulator", reports)
+
+    def test_accessibility_caption_fixture_runs_only_in_settings(self) -> None:
+        env = {"DYAPP_IOS_TEST_DEADLINE": "5000"}
+        with patch.dict(os.environ, {**env, "DYAPP_IOS_SHARD": "main"}):
+            selection, _ = test_selection("ios", None)
+            self.assertIn(
+                f"-skip-testing:{IOS_ACCESSIBILITY_CAPTION_TEST}", selection
+            )
+        with patch.dict(os.environ, {**env, "DYAPP_IOS_SHARD": "settings"}):
+            selection, _ = test_selection("ios", None)
+            self.assertIn(
+                f"-only-testing:{IOS_ACCESSIBILITY_CAPTION_TEST}", selection
+            )
 
     def test_project_declares_english_and_russian_regions(self) -> None:
         root = Path(__file__).resolve().parents[1]

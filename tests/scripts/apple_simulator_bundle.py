@@ -63,6 +63,10 @@ IOS_ALTERED_LINK_TEST = (
     "DYAppUITests/LaunchTests/"
     "testLinkOwnerRejectsAlteredInvitationBeforeConfirmation"
 )
+IOS_ACCESSIBILITY_CAPTION_TEST = (
+    "DYAppUITests/AccessibilityAuditFixtureTests/"
+    "testNativeAuditorAcceptsWrappedCaptions"
+)
 
 IOS_ISOLATED_TESTS = {
     "first-run-receive": (
@@ -101,7 +105,7 @@ def test_selection(
     ]
     persistence = f"{chats}/testPhotoDownloadPolicySurvivesRelaunch"
     selections = {
-        "settings": (*settings, persistence),
+        "settings": (*settings, persistence, IOS_ACCESSIBILITY_CAPTION_TEST),
         "unit": ("DYAppTests",),
         "profile": (profile,),
         "search": (search,),
@@ -130,7 +134,11 @@ def test_selection(
     if shard == "main":
         skipped.extend(
             f"-skip-testing:{name}"
-            for name in (IOS_ALTERED_LINK_TEST, persistence)
+            for name in (
+                IOS_ALTERED_LINK_TEST,
+                persistence,
+                IOS_ACCESSIBILITY_CAPTION_TEST,
+            )
         )
         skipped.extend(
             f"-skip-testing:{suite}"

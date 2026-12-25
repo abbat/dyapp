@@ -411,12 +411,10 @@ class IosEvidence(unittest.TestCase):
                 selection, _ = APPLE.test_selection("ios", None)
                 self.assertIn(f"-skip-testing:{chats}", selection)
                 self.assertIn(f"-skip-testing:{altered}", selection)
-                self.assertIn(
-                    "-skip-testing:DYAppUITests/ProfileUITests", selection
-                )
-                self.assertIn(
-                    "-skip-testing:DYAppUITests/SearchUITests", selection
-                )
+                for suite in ("ProfileUITests", "SearchUITests"):
+                    self.assertIn(
+                        f"-skip-testing:DYAppUITests/{suite}", selection
+                    )
             with patch.dict(APPLE.os.environ, {"DYAPP_IOS_SHARD": "search"}):
                 selection, deadline = APPLE.test_selection("ios", None)
                 self.assertEqual(
@@ -459,6 +457,8 @@ class IosEvidence(unittest.TestCase):
                     [
                         *(f"-only-testing:{name}" for name in settings),
                         f"-only-testing:{persistence}",
+                        "-only-testing:"
+                        f"{SIMULATOR.IOS_ACCESSIBILITY_CAPTION_TEST}",
                     ],
                 )
             with patch.dict(APPLE.os.environ, {"DYAPP_IOS_SHARD": "chats"}):
