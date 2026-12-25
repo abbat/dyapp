@@ -157,6 +157,11 @@ class AndroidPermissionCi(unittest.TestCase):
         )
         gradle = (ROOT / "clients/android/app/build.gradle").read_text()
         self.assertIn("ui-test-junit4-accessibility", gradle)
+        settings_root = ROOT / "clients/android/app/src/main/kotlin/com/dyapp"
+        settings = (settings_root / "SettingsFrame.kt").read_text()
+        self.assertIn(
+            'Modifier.size(48.dp).testTag("settings-back")', settings
+        )
 
     def test_invalid_native_accessibility_receipts_are_rejected(self) -> None:
         script = ROOT / "tests/scripts/android_accessibility_receipt.py"

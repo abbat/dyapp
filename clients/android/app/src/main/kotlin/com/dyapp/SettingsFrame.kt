@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -25,6 +26,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 
 private val categories = listOf(
     SettingsPane.APPEARANCE,
@@ -74,7 +76,7 @@ internal fun SettingsFrame(route: MutableState<SettingsPane>, content: @Composab
 @Composable
 private fun SettingsBackBar(pane: SettingsPane, back: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(back, Modifier.testTag("settings-back")) {
+        IconButton(back, Modifier.size(48.dp).testTag("settings-back")) {
             Icon(painterResource(R.drawable.ic_back), stringResource(R.string.lock_back))
         }
         Text(
