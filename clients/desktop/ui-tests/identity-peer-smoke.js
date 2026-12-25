@@ -99,6 +99,8 @@
       throw new Error('Search continuation did not keep its original query or stop at exhaustion');
     }
   };
+  const searchWithoutMetadata = (run) => (command) =>
+    ['contact_names', 'place_countries'].includes(command) ? Promise.resolve([]) : run();
   const searchFixturePage = (peerId, scale) => ({
     profiles: [
       {
@@ -129,7 +131,7 @@
     const newPeer = '5'.repeat(64);
     const newPage = searchFixturePage(newPeer, newScale);
     const first = smoke.pendingSmokeCall();
-    const late = appBindings.runSearch(() => first.call());
+    const late = appBindings.runSearch(searchWithoutMetadata(first.call));
     await smoke.waitForSignal('obsolete search invocation', first.started);
     if (cancel.closest('[hidden]') || !run.disabled) throw new Error('Cancel is unavailable');
     cancel.click();
@@ -138,9 +140,7 @@
     }
 
     const second = smoke.pendingSmokeCall();
-    const current = appBindings.runSearch((command) =>
-      command === 'contact_names' ? Promise.resolve([]) : second.call(),
-    );
+    const current = appBindings.runSearch(searchWithoutMetadata(second.call));
     await smoke.waitForSignal('replacement search invocation', second.started);
     second.resolve(newPage);
     await smoke.waitForSignal('replacement search completion', current);
@@ -165,15 +165,13 @@
     const readyState = appBindings.current;
     await openArea('search-area');
     const finishOldCall = smoke.pendingSmokeCall();
-    const noNames = (run) => (command) =>
-      command === 'contact_names' ? Promise.resolve([]) : run();
-    const oldSearch = appBindings.runSearch(noNames(() => finishOldCall.call()));
+    const oldSearch = appBindings.runSearch(searchWithoutMetadata(finishOldCall.call));
     if (!appBindings.searchBusy) throw new Error('old search did not start');
     await appBindings.act(Promise.resolve({ status: 'picker' }));
     await appBindings.act(Promise.resolve(readyState));
     await openArea('search-area');
     const finishCurrentCall = smoke.pendingSmokeCall();
-    const newSearch = appBindings.runSearch(noNames(() => finishCurrentCall.call()));
+    const newSearch = appBindings.runSearch(searchWithoutMetadata(finishCurrentCall.call));
     finishOldCall.resolve({ profiles: [], offered: [], partial: false, failures: [] });
     await oldSearch;
     assertStaleSearchAndChatsOldSearchChangedNewSearchState();
