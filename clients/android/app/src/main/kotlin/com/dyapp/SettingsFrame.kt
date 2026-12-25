@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -42,7 +43,8 @@ internal fun SettingsLink(pane: SettingsPane, route: MutableState<SettingsPane>)
     val open = { route.value = pane }
     TextButton(
         onClick = open,
-        Modifier.fillMaxWidth().testTag("open-" + pane.tag).applicationClick(open)
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("open-" + pane.tag)
+            .applicationClick(open)
     ) { Text(stringResource(pane.title)) }
 }
 
