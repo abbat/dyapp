@@ -266,7 +266,7 @@ const paintIdentityAvatar = async (avatar, slot, photo) => {
       () => true,
       () => false,
     ));
-  if (avatar.dataset.identitySlot !== slot || !avatar.isConnected) return;
+  if (avatar.dataset.identitySlot !== slot || (photo && !avatar.isConnected)) return;
   setAvatarPhoto(avatar, photo && drawn ? canvas : null);
 };
 /** @param {HTMLElement} avatar @param {string} slot @param {string} id @param {import('./ipc.js').Invoke} call */

@@ -1725,7 +1725,9 @@ The Desktop identity avatar smoke renders two different synthetic JPEGs and a no
 both the Settings ID rows and switcher buttons. It switches `first → second → first`, checks the actual
 canvas channel or visible letter fallback after `ownAvatarsShown` and `identityAvatarsShown`, and rejects
 peer or network commands. Fresh reads, cached paints and active-identity paints all join the identity
-readiness set. The shared cache tests cover sealing, wrong keys, torn input and invalidation.
+readiness set. A cached no-photo row initializes its fallback before DOM insertion; the connected
+guard applies only to a real photo decode. The shared cache tests cover sealing, wrong keys, torn input
+and invalidation.
 
 Prototype screenshots serve the mounted assets through an ephemeral loopback HTTP origin,
 including the shared identifier ES module. No external network access is needed.
