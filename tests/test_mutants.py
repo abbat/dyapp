@@ -199,6 +199,12 @@ class Mutants(unittest.TestCase):
     def test_windows_free_space_filter_retains_native_coverage(self) -> None:
         script = (ROOT / "tests/scripts/rust-check.sh").read_text()
         storage = (ROOT / "rust/bootstrap/src/storage.rs").read_text()
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text()
+        self.assertIn(
+            "rust-test -- cargo test --locked -p dyapp-bootstrap "
+            "storage::tests::free_space",
+            workflow,
+        )
         self.assertIn("replace free_platform(_with)? -> Result<u64>", script)
         self.assertIn(
             "free_space_reports_caller_available_bytes_under_quota", storage

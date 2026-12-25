@@ -856,7 +856,7 @@ checks the mirror, retained logs and final status.
 | Linux (6 cargo tests + 7 Xvfb smoke cases) | `make ui-test-linux` | Docker, local + CI |
 | All three Docker suites | `make ui-test` | Docker |
 | iOS / macOS (1 XCTest + 5 XCUITest each) | none locally (`apple-test-in-ci.sh` exits 2 outside Actions) | CI, macos-15 |
-| Windows (4 cargo tests + 13 smoke cases) | `cargo test --manifest-path clients/windows/Cargo.toml --locked` | CI, windows-2022 |
+| Windows (4 cargo tests + 13 smoke cases) | `cargo test --manifest-path clients/windows/Cargo.toml --locked`; `cargo test --locked -p dyapp-bootstrap storage::tests::free_space` | CI, windows-2022 |
 
 Native Rust wrapper tests run in the Cargo workspace suite; they do not replace platform execution.
 
