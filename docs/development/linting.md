@@ -371,8 +371,9 @@ explicit `canImport` conditions; an unqualified `#else` leaves macOS declaration
 SourceKit index and can break unrelated unused-symbol analysis. The fixture build and its
 analyzer invocation both use the same selected macOS SDK. The workflow then builds the
 app with fresh simulator DerivedData and the native test configuration so fixture-only Swift
-files compile as well. It verifies native compiler arguments for every handwritten app Swift
-source. The job fails when either analyzer rule reports a file it could not read, index or
+files compile as well. Whole-module compilation gives SourceKit one complete cross-file index
+instead of incremental per-file batches. The job verifies native compiler arguments for every
+handwritten app Swift source. The job fails when either analyzer rule reports a file it could not read, index or
 analyze. The run retains compiler output, rule diagnostics and its fixture results.
 The regular SwiftLint and simulator test workflows retain their existing jobs.
 If Docker Hub fails, the hosted runner tries the public Google mirror with the same digest.

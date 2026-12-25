@@ -52,6 +52,7 @@ test ! -e "$derived"
 xcodebuild -project clients/ios/DYApp.xcodeproj -scheme DYApp -configuration Debug \
     -destination 'generic/platform=iOS Simulator' -derivedDataPath "$derived" \
     ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO \
+    SWIFT_COMPILATION_MODE=wholemodule \
     "OTHER_SWIFT_FLAGS=\$(inherited) -DIOS_UI_FIXTURES" build \
     >"$reports/compiler.log" 2>&1
 analysis_status=0
