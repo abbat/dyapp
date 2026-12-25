@@ -4,7 +4,9 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -72,8 +74,9 @@ class ReadReceiptsTests {
                 check(RustBridge.withChats(opened) { it.sendReads(peer.peerId) } == 0u)
                 RustBridge.withChats(opened) { it.setReadReceipts(true) }
                 compose.onNodeWithTag("chat-back").performClick()
-                compose.openLiked(peer)
-                compose.onNodeWithTag("view-message-match").performClick()
+                compose.awaitNode(hasTestTag("nav-chats")).performClick()
+                val row = hasText(shortPeerId(peer.peerId)) and hasAnyAncestor(hasTestTag("chat-list"))
+                compose.awaitNode(row).performClick()
                 compose.awaitOpenChatSnapshot()
                 compose.waitForThreadText("Read when shown")
                 peer.awaitRead(me, "Read when shown")
