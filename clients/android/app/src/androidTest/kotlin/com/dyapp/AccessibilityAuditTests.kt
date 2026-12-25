@@ -82,6 +82,7 @@ class NativeAccessibilityAuditTests {
     private fun checkpoint(state: String, tag: String) {
         compose.awaitNode(hasTestTag(tag)).assertIsDisplayed()
         visited += state
+        println("NATIVE_AUDIT_CHECKPOINT=$state")
         receipt()
     }
 
