@@ -641,7 +641,9 @@ import of a rejected file in both languages at the same text size.
 The `private-profile` manifests cover a saved profile, the empty saved
 collection, the saved private note and the mutual match in both languages. XCTest records the
 conversations loopback check as an activity and reads the private-note save and clear status
-without hit-testing the status label. Before removing the saved profile, XCTest confirms the list
+without hit-testing the status label. Note save, capture and clear dismiss the editor keyboard before
+revealing Back or the next control, so the profile viewport is not clipped by the keyboard. Before
+removing the saved profile, XCTest confirms the list
 is expanded and opens it only if necessary. The `chat-actions`
 manifests cover the renamed and muted row, the local clear status and the block
 outcome in both languages.
@@ -1737,7 +1739,8 @@ prototype or its helpers; JSON measurements go to `build/ux-research/prototype/`
 D1-D3 are checked at each screenshot, including
 negative fixtures for long titles, wrong Cancel keys and duplicate/missing defaults.
 Selection dialogs may have no default; other dialogs must declare exactly one.
-Forget shared packs declares Cancel, matching the native dialog's initial focus.
+Forget shared packs declares Cancel, matching the native dialog's initial focus. After sending the
+sticker request, the iOS test dismisses a visible keyboard before revealing the delivered receipt.
 At 440px in English and Russian, the profile view checks the contact safety button's full
 keyboard focus outline. The shared profile action row leaves space above its controls for the outline.
 The profile choice dialog has its own screenshot state. Keyboard checks register the native
@@ -3826,7 +3829,8 @@ A fixture-only launch uses a UIKit container with one 16 × 16 point system butt
 shard checks that the button's measured accessibility frame has a dimension below 44 points
 and that the native hit-region audit finds it by identifier. The fixture records every audit
 callback and handles the specific expected finding. The Settings shard runs a bilingual positive
-fixture at `accessibility-medium`. It renders the localized saved-limit and employer-notice captions
+fixture at `accessibility-medium` with an explicit full-size root frame. It renders the localized
+saved-limit and employer-notice captions
 with their production text styles, requires both to be fully visible, and expects the native Dynamic
 Type and contrast audits to report no finding for either caption. This separates the basic text presentation from the surrounding screen and scroll state.
 The ordinary audits report every finding through XCTest.
