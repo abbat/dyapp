@@ -51,10 +51,7 @@ extension ChatsUITests {
         favoriteButton(app, label: add).tap()
         _ = favoriteButton(app, label: removeSaved)
         XCTAssertTrue(reveal(app.buttons["view-like"], in: app, above: true).isEnabled)
-        reveal(
-            app.buttons["view-back"], in: app, above: true,
-            dragAnchor: app.buttons["view-like"]
-        ).tap()
+        reveal(app.buttons["view-back"], in: app, above: true).tap()
         app.navigationBars.buttons.element(boundBy: 0).tap()
         guard openSavedCollection(app, russian: russian) else { return }
         let saved = app.buttons.matching(
@@ -69,10 +66,7 @@ extension ChatsUITests {
         favoriteButton(app, label: removeSaved).tap()
         favoriteButton(app, label: add).tap()
         _ = favoriteButton(app, label: removeSaved)
-        reveal(
-            app.buttons["view-back"], in: app, above: true,
-            dragAnchor: app.buttons["view-like"]
-        ).tap()
+        reveal(app.buttons["view-back"], in: app, above: true).tap()
         guard expandSavedProfiles(app, russian: russian) else { return }
         let remove = app.buttons.matching(
             NSPredicate(
@@ -137,16 +131,14 @@ extension ChatsUITests {
             ? "\u{41f}\u{440}\u{438}\u{432}\u{430}\u{442}\u{43d}\u{430}\u{44f} \u{437}\u{430}\u{43c}\u{435}\u{442}\u{43a}\u{430} \u{441}\u{43e}\u{445}\u{440}\u{430}\u{43d}\u{435}\u{43d}\u{430}."
             : "Private note saved."
         awaitNoteStatus(saved, in: app)
-        reveal(
-            app.buttons["view-back"], in: app, above: true,
-            dragAnchor: app.buttons["view-like"]
-        ).tap()
+        dismissNoteKeyboard(app)
+        reveal(app.buttons["view-back"], in: app, above: true).tap()
         reveal(app.buttons["liked-1"], in: app).tap()
         revealEditable(editor, in: app)
         guard ready(editor) else { return }
         awaitNoteValue(text, editor: editor)
         if let capture {
-            waitForProfileKeyboardDismissal(app)
+            dismissNoteKeyboard(app)
             capture("private-profile-note", editor)
         }
         let clear = reveal(app.buttons["view-note-clear"], in: app)
@@ -158,6 +150,12 @@ extension ChatsUITests {
             : "Private note cleared."
         awaitNoteStatus(cleared, in: app)
         awaitNoteValue("", editor: editor)
+        dismissNoteKeyboard(app)
+    }
+
+    private func dismissNoteKeyboard(_ app: XCUIApplication) {
+        if app.keyboards.firstMatch.exists { app.navigationBars.firstMatch.tap() }
+        waitForProfileKeyboardDismissal(app)
     }
 
     private func awaitNoteValue(_ text: String, editor: XCUIElement) {

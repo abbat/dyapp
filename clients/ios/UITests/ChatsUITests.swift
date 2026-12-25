@@ -117,9 +117,7 @@ final class ChatsUITests: XCTestCase {
         assertPrivateFavoriteRoundTrip(app)
         assertPrivateNoteRoundTrip(app)
         guard passAndUndo(app) else { return }
-        reveal(
-            app.buttons["view-back"], in: app, above: true, fullyVisible: true,
-            dragAnchor: app.buttons["view-like"])
+        reveal(app.buttons["view-back"], in: app, above: true, fullyVisible: true)
         let like = reveal(app.buttons["view-like"], in: app, fullyVisible: true)
         guard ready(like) else { return }
         like.tap()
