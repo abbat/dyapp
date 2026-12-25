@@ -55,7 +55,7 @@ import SwiftUI
             } else if ProcessInfo.processInfo.arguments.contains(
                 "--ui-test-accessibility-text-audit")
             {
-                AccessibleCaptions()
+                AccessibleCaptions().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 content
             }
