@@ -18,6 +18,7 @@ mod chat_list_tests;
 mod conversations;
 mod error;
 mod groups;
+pub mod identity_avatar;
 pub use error::Error;
 #[cfg(test)]
 #[path = "store/group_catalog_tests.rs"]

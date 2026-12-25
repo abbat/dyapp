@@ -154,6 +154,14 @@ encodings fail closed instead of being migrated. Confirmed identity removal clea
 `originals/` and `sticker-packs/` subtrees as part of the owned slot folder. Unknown slot entries
 still block recursive cleanup.
 
+A ready Desktop slot can also contain one `identity-avatar` cache file for the picker, switcher and
+Settings ID list. Its clear 32-byte prefix names the thumbnail hash; the bounded JPEG is sealed under
+a key derived from that hash and the slot's existing sealing secret. Photo edits invalidate the file
+before changing the draft, active avatar reads refresh it, and identity removal deletes it with the
+slot folder. Reading another identity never opens its Store. Missing keys, oversized, torn or foreign
+cache entries are removed or ignored and retain the letter fallback. This cache avoids inactive-store
+locking and network reads at the cost of one encrypted thumbnail per local identity.
+
 Saved sticker packs use identity-local `sticker-packs/<PackID>` files and the same sealing
 secret as photo originals. The pack content is shareable; local sealing protects the saved
 collection. Keys bind the owner, pack ID and canonical record digest. Reads authenticate and
