@@ -16,7 +16,7 @@ extension SearchUITests {
         runSearch(app)
 
         let results = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'result-'"))
-        let avatars = results.descendants(matching: .any)["avatar-photo"]
+        let avatars = results.descendants(matching: .any).matching(identifier: "avatar-photo")
         XCTAssertTrue(avatars.firstMatch.waitForExistence(timeout: 30), app.debugDescription)
         XCTAssertEqual(avatars.count, 1, app.debugDescription)
         var emptyRow: XCUIElement?
