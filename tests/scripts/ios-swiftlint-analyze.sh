@@ -9,6 +9,8 @@ mkdir -p "$reports"
 lint="$1"
 source="$root/clients/ios/DYApp"
 fixture="$reports/AnalyzerProbe.swift"
+tokens="$reports/AnalyzerTokens.swift"
+token_use="$reports/AnalyzerTokenUse.swift"
 config="$reports/swiftlint.yml"
 cat >"$config" <<'YAML'
 analyzer_rules:
@@ -47,6 +49,29 @@ test "$probe_status" -ne 0
 jq -e 'map([.rule_id, .line]) | sort == [["unused_declaration", 5], ["unused_import", 2]]' \
     "$reports/probe.json"
 
+cat >"$tokens" <<'SWIFT'
+import CoreGraphics
+
+enum AnalyzerSpacing {
+    static let regular: CGFloat = 12
+}
+SWIFT
+cat >"$token_use" <<'SWIFT'
+import CoreGraphics
+
+public func analyzerSpacingProbe() -> CGFloat { AnalyzerSpacing.regular }
+SWIFT
+printf '%s -sdk "%s" -module-name AnalyzerTokens -parse-as-library -emit-module -emit-module-path "%s" "%s" "%s"\n' \
+    "$swiftc" "$sdk" "$reports/AnalyzerTokens.swiftmodule" "$tokens" "$token_use" \
+    >"$reports/tokens-compiler.log"
+"$swiftc" -sdk "$sdk" -module-name AnalyzerTokens -parse-as-library -emit-module \
+    -emit-module-path "$reports/AnalyzerTokens.swiftmodule" "$tokens" "$token_use" \
+    >"$reports/tokens-build.log" 2>&1
+tokens_status=0
+"$lint" analyze --config "$config" --strict --reporter json \
+    --compiler-log-path "$reports/tokens-compiler.log" "$tokens" "$token_use" \
+    >"$reports/tokens.json" 2>"$reports/tokens.log" || tokens_status=$?
+
 derived="$reports/DerivedData"
 test ! -e "$derived"
 xcodebuild -project clients/ios/DYApp.xcodeproj -scheme DYApp -configuration Debug \
@@ -61,4 +86,6 @@ analysis_status=0
     >"$reports/analyzer.json" 2>"$reports/analyzer.log" || analysis_status=$?
 python3 -B tests/scripts/check-ios-analyzer-coverage.py \
     "$reports/compiler.log" "$derived" "$source" "$reports/analyzer.log"
+test "$tokens_status" -eq 0
+jq -e '. == []' "$reports/tokens.json"
 exit "$analysis_status"

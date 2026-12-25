@@ -365,7 +365,9 @@ iOS app Swift sources, the XcodeGen project, or the analyzer runner change. It f
 the intentionally unused Foundation import and private declaration to fail a standalone fixture.
 The fixture also calls the Darwin clock function through its module name, as the iOS app-lock
 adapter does. That qualifier gives the analyzer an explicit Darwin symbol reference. The fixture's
-SwiftUI view exercises the configured `SwiftUICore` re-export. The search session imports UIKit on
+SwiftUI view exercises the configured `SwiftUICore` re-export. A separate two-file positive fixture
+requires a cross-file static `CGFloat` token and its `CoreGraphics` import to produce no findings.
+The search session imports UIKit on
 iOS and AppKit on macOS for its native accessibility announcements. Both platform branches use
 explicit `canImport` conditions; an unqualified `#else` leaves macOS declarations in the iOS
 SourceKit index and can break unrelated unused-symbol analysis. The fixture build and its
