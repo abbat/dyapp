@@ -142,12 +142,11 @@ const peerLabel = (element, id) => {
 };
 // An identity as an avatar, its short ID (or why it cannot open) and a caption under it.
 /**
- * @param {HTMLElement} element
- * @param {string | undefined} id
+ * @param {HTMLElement} element @param {string | undefined} id
  * @param {string | null | undefined} reason
- * @param {string} caption
+ * @param {string} caption @param {string} [slot] @param {import('./ipc.js').Invoke} [call]
  */
-const who = (element, id, reason, caption) => {
+const who = (element, id, reason, caption, slot, call = invoke) => {
   const avatar = document.createElement('span');
   avatar.className = 'avatar';
   avatar.setAttribute('aria-hidden', 'true');
@@ -162,7 +161,8 @@ const who = (element, id, reason, caption) => {
   note.textContent = caption;
   const text = document.createElement('span');
   text.append(name, document.createElement('br'), note);
-  if (id && id === identityState.current?.peerId) profilePhotosController.ownAvatar(avatar);
+  if (id && slot) profilePhotosController.identityAvatar(avatar, slot, id, call);
+  else if (id && id === identityState.current?.peerId) profilePhotosController.ownAvatar(avatar);
   return [avatar, text];
 };
 /** @param {{ mode?: import('./identity-state.js').StorageMode }} item */
@@ -170,29 +170,28 @@ const modeText = (item) => localeModule_strings[`identity.mode.${item.mode}`] ||
 /**
  * @param {import('./identity-state.js').ReadyIdentity | import('./identity-state.js').RecoveryIdentity} item
  */
-const identityButton = (item) => {
+const identityButton = (item, call = invoke) => {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'list-button';
   Object.assign(button.dataset, { status: item.status, mode: item.mode || '' });
-  button.append(
-    ...who(button, item.status === 'ready' ? item.peerId : undefined, item.reason, modeText(item)),
-  );
+  const id = item.status === 'ready' ? item.peerId : undefined;
+  button.append(...who(button, id, item.reason, modeText(item), item.slot, call));
   button.addEventListener('click', () => act(invoke('select_identity', { slot: item.slot })));
   return button;
 };
+controller.identityButton = identityButton;
 // Remove applies to the open identity only, so it sits in that row.
 
 /**
  * @param {import('./identity-state.js').ReadyIdentity | import('./identity-state.js').RecoveryIdentity} item
  */
-controller.settingsIdentity = (item) => {
+controller.settingsIdentity = (item, call = invoke) => {
   const row = document.createElement('tr');
   const name = document.createElement('td');
   name.className = 'who';
-  name.append(
-    ...who(row, item.status === 'ready' ? item.peerId : undefined, item.reason, modeText(item)),
-  );
+  const id = item.status === 'ready' ? item.peerId : undefined;
+  name.append(...who(row, id, item.reason, modeText(item), item.slot, call));
   const active = document.createElement('td');
   active.className = 'caption';
   active.textContent =
@@ -888,7 +887,8 @@ async function render(state, generation = identityState.generation, fresh = fals
   if (state.status === 'picker') {
     const items = await invoke('list_identities');
     if (!identityCurrent(generation)) return state;
-    domById('identities', HTMLDivElement).replaceChildren(...items.map(identityButton));
+    const buttons = items.map((item) => identityButton(item));
+    domById('identities', HTMLDivElement).replaceChildren(...buttons);
     show(sections[2], 'status.pick');
     showDurability(state, generation);
     return state;

@@ -10,6 +10,8 @@ export const controller = {};
 controller.profilePhotoChanged = undefined;
 /** @type {Promise<void> | undefined} */
 controller.ownAvatarsShown = undefined;
+/** @type {Promise<unknown[]>} */
+controller.identityAvatarsShown = Promise.resolve([]);
 
 // Profile photos share the chat decoder; the core fits and encodes them with the profile budget.
 // Keep the form busy while a photo changes; editor saves and proof steps transform the latest draft.
@@ -229,6 +231,8 @@ const profilePhotoTile = (hash, index, count, call) => {
 /** @type {import('./ipc.js').BinaryResponse | null} */
 let ownPhoto = null;
 let ownPhotoRun = 0;
+const identityPhotos = new Map();
+const identityAvatarReads = new Set();
 /** @param {HTMLElement} avatar */
 const paintOwnAvatar = async (avatar) => {
   const photo = ownPhoto;
@@ -247,12 +251,48 @@ controller.ownAvatar = (avatar) => {
   avatar.dataset.own = 'true';
   paintOwnAvatar(avatar);
 };
-/** @param {import('./ipc.js').Invoke} call @param {number[] | undefined} hash */
-const showOwnAvatars = async (hash, call) => {
+/** @param {HTMLElement} avatar @param {string} slot @param {import('./ipc.js').BinaryResponse | null} photo */
+const paintIdentityAvatar = async (avatar, slot, photo) => {
+  const canvas = document.createElement('canvas');
+  const drawn =
+    !photo ||
+    (await drawPhoto(canvas, photo, 'image/jpeg', PROFILE_TILE_SIDE).then(
+      () => true,
+      () => false,
+    ));
+  if (avatar.dataset.identitySlot !== slot || !avatar.isConnected) return;
+  setAvatarPhoto(avatar, photo && drawn ? canvas : null);
+};
+/** @param {HTMLElement} avatar @param {string} slot @param {string} id @param {import('./ipc.js').Invoke} call */
+controller.identityAvatar = (avatar, slot, id, call = invoke) => {
+  avatar.dataset.identitySlot = slot;
+  if (id === identityState.current?.peerId) {
+    controller.ownAvatar(avatar);
+    return;
+  }
+  delete avatar.dataset.own;
+  if (identityPhotos.has(slot)) {
+    paintIdentityAvatar(avatar, slot, identityPhotos.get(slot));
+    return;
+  }
+  const read = call('identity_avatar', { slot })
+    .catch(() => new ArrayBuffer(0))
+    .then((bytes) => {
+      const photo = (bytes instanceof ArrayBuffer ? bytes.byteLength : bytes.length) ? bytes : null;
+      identityPhotos.set(slot, photo);
+      return paintIdentityAvatar(avatar, slot, photo);
+    });
+  identityAvatarReads.add(read);
+  controller.identityAvatarsShown = Promise.allSettled([...identityAvatarReads]);
+  read.finally(() => identityAvatarReads.delete(read));
+};
+/** @param {import('./ipc.js').Invoke} call */
+const showOwnAvatars = async (call) => {
   const run = ++ownPhotoRun;
-  const photo = hash ? await call('profile_photo', { hash }).catch(() => null) : null;
+  const photo = await call('own_avatar').catch(() => null);
   if (run !== ownPhotoRun) return;
   ownPhoto = photo;
+  if (identityState.current?.slot) identityPhotos.set(identityState.current.slot, photo);
   await Promise.all([...domAll(document, '.avatar[data-own]', HTMLElement)].map(paintOwnAvatar));
 };
 document.addEventListener('dyapp:identity-change', () => {
@@ -266,7 +306,7 @@ document.addEventListener('dyapp:identity-change', () => {
 controller.showProfilePhotos = (hashes = [], call = invoke, revision = [], maximum) => {
   profilePhotoMaximum =
     typeof maximum === 'number' && Number.isSafeInteger(maximum) && maximum > 0 ? maximum : 0;
-  controller.ownAvatarsShown = showOwnAvatars(hashes[0], call);
+  controller.ownAvatarsShown = showOwnAvatars(call);
   profilePhotoCount = hashes.length;
   profilePhotoRevision = revision;
   profilePhotoGrid.replaceChildren(

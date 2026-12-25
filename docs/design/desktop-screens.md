@@ -116,9 +116,10 @@ says the key is kept unencrypted. Nothing is created before **Create identity**.
 ## Picker and recovery
 
 `picker`: several identities and none active, or after a removal. Every identity list (picker,
-switcher, Settings) leads each row with a round avatar: for the open identity the first photo of
-its profile draft, read locally without contacting a node, otherwise the two characters after "@"
-in the short Peer ID, because other identities' stores stay closed. A short Peer ID is "@" and the
+switcher, Settings) leads each row with a round avatar. Every ready identity can show the first
+thumbnail of its profile draft from a sealed per-slot cache populated while that identity is active.
+Missing or invalid cache entries retain the two fallback characters after "@" in the short Peer ID.
+Inactive stores stay closed and no avatar read contacts a node. A short Peer ID is "@" and the
 last 6 characters, longer until unique among the identity's known peers; the
 full ID shows in the wizard, recovery and removal. Opened from an open identity, the picker and
 the key-storage choice also show Cancel, which returns to that identity. Names and storage status

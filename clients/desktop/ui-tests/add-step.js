@@ -79,6 +79,7 @@
     await nameChecks.checkChatMute();
     await photoChecks.checkChatPhoto();
     await photoChecks.checkProfilePhotos();
+    await photoChecks.checkIdentityAvatars();
     await photoChecks.checkPeerPhotos();
     await chatChecks.checkChatForwarded();
     await chatChecks.checkChatForwardAction();

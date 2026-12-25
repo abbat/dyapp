@@ -126,7 +126,7 @@ const showSettingsIdentities = async (call = invoke) => {
     settingsCollectionsController.renderSettingsRows(
       'identities',
       items,
-      appController.settingsIdentity,
+      (item) => appController.settingsIdentity(item, call),
       (item) =>
         [
           item.peerId,
@@ -143,7 +143,7 @@ const showSettingsIdentities = async (call = invoke) => {
     settingsCollectionsController.renderSettingsRows(
       'identities',
       null,
-      appController.settingsIdentity,
+      (item) => appController.settingsIdentity(item, call),
       () => '',
       () => showSettingsIdentities(),
     );

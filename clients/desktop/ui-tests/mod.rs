@@ -35,6 +35,7 @@ const SCRIPTS: &[&str] = &[
     include_str!("names-actions-smoke.js"),
     include_str!("names.js"),
     include_str!("profile-photos.js"),
+    include_str!("identity-avatars.js"),
     include_str!("peer-photos.js"),
     include_str!("chat-photo-fixture.js"),
     include_str!("photo-settings.js"),

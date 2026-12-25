@@ -634,6 +634,9 @@ const appApi = {
   get ownAvatarsShown() {
     return profilePhotosModule.controller.ownAvatarsShown;
   },
+  get identityAvatarsShown() {
+    return profilePhotosModule.controller.identityAvatarsShown;
+  },
   get passDone() {
     return searchModule.controller.passDone;
   },

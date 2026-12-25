@@ -1719,6 +1719,11 @@ compares the selection's text to the source file path. The profile photo smoke m
 below Add photo and the public-name field from their live bounds against `--space-1`. Removing
 the photo hint class must fail that check.
 
+The Desktop identity avatar smoke renders two different synthetic JPEGs and a no-photo identity in
+both the Settings ID rows and switcher buttons. It switches `first → second → first`, checks the actual
+canvas channel or visible letter fallback after `ownAvatarsShown` and `identityAvatarsShown`, and rejects
+peer or network commands. The shared cache tests cover sealing, wrong keys, torn input and invalidation.
+
 Prototype screenshots serve the mounted assets through an ephemeral loopback HTTP origin,
 including the shared identifier ES module. No external network access is needed.
 The classic screen setup publishes a readiness promise for each profile search recovery scene.

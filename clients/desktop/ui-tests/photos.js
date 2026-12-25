@@ -13,6 +13,7 @@ const checkChatPhoto = async () => {
 // The profile editor: the status line for a bad file, adding, the limit at six, moving with focus
 // kept, removal behind its dialog, the form busy state, and the photo line of the publish dialog.
 const checkProfilePhotos = smoke.uiSmokeProfilePhotos;
+const checkIdentityAvatars = smoke.uiSmokeIdentityAvatars;
 // Other people's photos: lists ask only for thumbnails, the view for full images under the download
 // setting, and a refused blob keeps the letters and is asked for again on the next view.
 const checkPeerPhotos = smoke.uiSmokePeerPhotos;
@@ -181,6 +182,7 @@ smoke.uiSmokePhotos = Object.freeze({
   checkSavedDraftPhoto: () => requireSavedPhoto('after restart'),
   checkChatPhoto,
   checkProfilePhotos,
+  checkIdentityAvatars,
   checkPeerPhotos,
   photoSteps,
 });

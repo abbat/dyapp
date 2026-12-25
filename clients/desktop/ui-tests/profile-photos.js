@@ -21,7 +21,7 @@
     };
     const store = (command, args) => {
       commands.push(command);
-      if (command === 'profile_photo') return Promise.resolve(bytes);
+      if (command === 'profile_photo' || command === 'own_avatar') return Promise.resolve(bytes);
       if (fixture.refusal) return Promise.reject(fixture.refusal);
       const view = () => ({
         draft: { photos: [...hashes] },

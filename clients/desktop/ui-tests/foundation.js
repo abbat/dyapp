@@ -192,7 +192,9 @@
     let writes = 0;
     const call = async (command) => {
       if (command === 'remove_profile_photo') writes += 1;
-      if (command === 'profile_photo') throw new Error('Fixture has no image bytes');
+      if (command === 'own_avatar' || command === 'profile_photo') {
+        throw new Error('Fixture has no image bytes');
+      }
       return { draft: { photos: [] }, maxProfilePhotos: 6 };
     };
     try {
