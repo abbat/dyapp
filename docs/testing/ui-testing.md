@@ -3799,7 +3799,8 @@ failure messages in the CI log.
   `%RUNNER_TEMP%` or `/reports/%HOSTNAME%`, so set `RUNNER_TEMP`).
 
 Desktop smoke reports a case as failed with a null exit code if its launcher raises
-before returning a result, including when the per-case deadline expires.
+before returning a result, including when the per-case deadline expires. A ready-screen
+hidden-layout failure also lists the rendered `[hidden]` element IDs or tags in its reason.
 
 ### Native iOS accessibility audits
 

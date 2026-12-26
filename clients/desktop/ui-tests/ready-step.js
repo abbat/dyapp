@@ -109,6 +109,7 @@
       .filter(([, ok]) => !ok)
       .map(([name]) => name);
     if (!checks.peerIdReflows) failed.push(`visual lines narrow=${narrowLines} wide=${wideLines}`);
+    if (!checks.hiddenNotRendered) failed.push(`hidden rendered=${hiddenRendered().join('|')}`);
     if (!checks.onTop) {
       const top = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
       failed.push(
