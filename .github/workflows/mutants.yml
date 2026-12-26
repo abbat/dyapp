@@ -17,7 +17,12 @@ env:
   DYAPP_CHECK_LOG_DIR: build/rust-check-output
 
 jobs:
+  session-timing:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/chore/session-mutation-timing'
+    uses: ./.github/workflows/session-mutation-timing.yml
+
   plan:
+    if: github.event_name != 'workflow_dispatch' || github.ref != 'refs/heads/chore/session-mutation-timing'
     name: mutants - plan
     runs-on: ubuntu-24.04
     timeout-minutes: 5
