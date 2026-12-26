@@ -9,7 +9,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -22,6 +24,12 @@ class ProfileRemovalTests {
     val rules: RuleChain = RuleChain.outerRule(lockChoice(skipped = true)).around(compose)
 
     private var removalRevision = 0L
+    private val authentication = DeviceOwnerAuthenticationFixture()
+
+    @Before
+    fun acceptDeviceOwnerAuth() {
+        compose.activity.deviceOwnerPromptOverride = authentication.prompt
+    }
 
     private fun string(id: Int) = compose.activity.getString(id)
 
@@ -88,6 +96,29 @@ class ProfileRemovalTests {
             compose.activateLocalNode()
             askToRemove()
             assertRemoved(alias, first)
+            assertEquals(3, authentication.requests.get())
+        } finally {
+            forgetNetworks()
+        }
+    }
+
+    @Test
+    fun refusedAuthenticationKeepsRemovalAvailableWithoutChangingTheIdentity() {
+        compose.skipNetworkEntry()
+        try {
+            val first = publishSecondIdentity()
+            val alias = activeAlias()
+            authentication.automatic = false
+            askToRemove()
+            check(PlatformKeyStore.exists(alias)) { "Pending authentication removed the identity" }
+            compose.runOnIdle { authentication.refuse() }
+            compose.waitForIdle()
+            compose.onNodeWithTag("remove-action").assertExists()
+            check(PlatformKeyStore.exists(alias)) { "Refused authentication removed the identity" }
+            authentication.automatic = true
+            compose.onNodeWithTag("remove-action").performClick()
+            assertRemoved(alias, first)
+            assertEquals(2, authentication.requests.get())
         } finally {
             forgetNetworks()
         }
@@ -104,6 +135,7 @@ class ProfileRemovalTests {
             awaitOffline()
             compose.onNodeWithTag("remove-anyway").performClick()
             assertRemoved(alias, first)
+            assertEquals(2, authentication.requests.get())
         } finally {
             forgetNetworks()
         }

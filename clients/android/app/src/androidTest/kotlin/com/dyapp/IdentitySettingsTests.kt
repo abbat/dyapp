@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -29,6 +30,11 @@ class IdentitySettingsTests {
     val rules: RuleChain = RuleChain.outerRule(lockChoice(skipped = true)).around(compose)
 
     private val slots = RustBridge.slots(InstrumentationRegistry.getInstrumentation().targetContext)
+
+    @Before
+    fun acceptDeviceOwnerAuth() {
+        compose.activity.deviceOwnerPromptOverride = DeviceOwnerAuthenticationFixture().prompt
+    }
 
     private fun active() = slots.open() as Opened.Ready
 

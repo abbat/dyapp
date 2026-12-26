@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.hasTestTag
@@ -21,13 +22,16 @@ internal class LinkApprovalUIFixture(private val compose: ComposeContentTestRule
     val successor = LinkApprovalFixture()
     val shown = mutableStateOf(opened())
     val created = AtomicInteger()
+    val authentication = DeviceOwnerAuthenticationFixture()
 
     fun show() {
         compose.setContent {
-            MaterialTheme {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    LinkApprovalEntry(shown.value) {
-                        if (created.getAndIncrement() == 0) original.session else successor.session
+            CompositionLocalProvider(LocalDeviceOwnerPrompt provides authentication.prompt) {
+                MaterialTheme {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                        LinkApprovalEntry(shown.value) {
+                            if (created.getAndIncrement() == 0) original.session else successor.session
+                        }
                     }
                 }
             }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
@@ -37,6 +38,7 @@ class DeviceDirectoryVisualTests {
     val method = TestName()
     private val progress = OwnerVisualProgress(javaClass.name, method)
     private val active = mutableStateOf<Pair<NativeScreenVisualScene, DeviceDirectoryFixture>?>(null)
+    private val authentication = DeviceOwnerAuthenticationFixture()
 
     @Test
     fun capturesDeviceDirectoryReadStates() {
@@ -57,13 +59,15 @@ class DeviceDirectoryVisualTests {
     }
 
     private fun installHost() = compose.setContent {
-        active.value?.let { (scene, fixture) ->
-            key(fixture) {
-                LocalizedTestContext(scene.context, scene.fontScale) {
-                    DYAppTheme(scene.dark) {
-                        Surface(Modifier.fillMaxSize().testTag("devices-visual-root")) {
-                            Column(Modifier.verticalScroll(rememberScrollState())) {
-                                DeviceDirectoryScreen(fixture.session)
+        CompositionLocalProvider(LocalDeviceOwnerPrompt provides authentication.prompt) {
+            active.value?.let { (scene, fixture) ->
+                key(fixture) {
+                    LocalizedTestContext(scene.context, scene.fontScale) {
+                        DYAppTheme(scene.dark) {
+                            Surface(Modifier.fillMaxSize().testTag("devices-visual-root")) {
+                                Column(Modifier.verticalScroll(rememberScrollState())) {
+                                    DeviceDirectoryScreen(fixture.session)
+                                }
                             }
                         }
                     }

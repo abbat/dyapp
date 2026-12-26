@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
@@ -38,6 +39,7 @@ import java.util.concurrent.CountDownLatch
 class DeviceDirectoryUITests {
     @get:Rule
     val compose = createComposeRule()
+    private val authentication = DeviceOwnerAuthenticationFixture()
 
     @Test
     fun retiredDialogCallbackCannotAffectAnEqualSuccessorAfterTheNativeWriteCompletes() {
@@ -88,6 +90,7 @@ class DeviceDirectoryUITests {
             compose.onNodeWithTag("disconnect-retry").performClick()
             assertAcknowledged(target)
             assertEquals(2, fixture.writeCount.get())
+            assertEquals(2, authentication.requests.get())
         } finally {
             runBlocking { fixture.close() }
         }
@@ -157,8 +160,10 @@ class DeviceDirectoryUITests {
 
     private fun show(owner: MutableState<DeviceDirectorySession>) {
         compose.setContent {
-            MaterialTheme {
-                Column(Modifier.verticalScroll(rememberScrollState())) { DeviceDirectoryScreen(owner.value) }
+            CompositionLocalProvider(LocalDeviceOwnerPrompt provides authentication.prompt) {
+                MaterialTheme {
+                    Column(Modifier.verticalScroll(rememberScrollState())) { DeviceDirectoryScreen(owner.value) }
+                }
             }
         }
     }

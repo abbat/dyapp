@@ -3,6 +3,7 @@ package com.dyapp
 import android.content.Context
 import android.content.res.Configuration
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
@@ -27,9 +28,14 @@ internal class OwnerVisualScene(
 /** One real Compose root; cases retire their actual dialog/worker before the next scene. */
 internal class OwnerVisualHost(val compose: ComposeContentTestRule) {
     private val current = mutableStateOf<OwnerVisualScene?>(null)
+    private val authentication = DeviceOwnerAuthenticationFixture()
 
     init {
-        compose.setContent { current.value?.let { scene -> key(scene) { Scene(scene) } } }
+        compose.setContent {
+            CompositionLocalProvider(LocalDeviceOwnerPrompt provides authentication.prompt) {
+                current.value?.let { scene -> key(scene) { Scene(scene) } }
+            }
+        }
     }
 
     fun show(scene: OwnerVisualScene) {

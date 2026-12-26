@@ -63,6 +63,7 @@ class LinkApprovalUITests {
             compose.onNodeWithTag("owner-send").assertDoesNotExist()
             compose.runOnIdle { oldSend.invoke() }
             assertEquals(1, fixture.original.sent.get())
+            assertEquals(1, fixture.authentication.requests.get())
             compose.onNodeWithTag("owner-done").performClick()
             compose.awaitNode(hasTestTag("owner-open")).assertIsEnabled()
             compose.onNodeWithTag("owner-dialog").assertDoesNotExist()

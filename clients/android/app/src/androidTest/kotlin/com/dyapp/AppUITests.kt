@@ -18,6 +18,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -29,6 +30,11 @@ class AppUITests {
     // Start past first-launch setup; LockSetupTests cover it.
     @get:Rule
     val rules: RuleChain = RuleChain.outerRule(lockChoice(skipped = true)).around(compose)
+
+    @Before
+    fun acceptDeviceOwnerAuth() {
+        compose.activity.deviceOwnerPromptOverride = DeviceOwnerAuthenticationFixture().prompt
+    }
 
     private fun string(id: Int) = compose.activity.getString(id)
 

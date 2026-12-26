@@ -2,6 +2,7 @@ package com.dyapp
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.hasTestTag
@@ -17,11 +18,14 @@ internal const val NATIVE_LINK_UI_STEP_MS = 180_000L
 /** One Compose root per real wire test; each phase receives a fresh reference-owned route and scene. */
 internal class NativeLinkScreenHost(val compose: ComposeContentTestRule) {
     private val shown = mutableStateOf<NativeLinkScreenScene?>(null)
+    private val authentication = DeviceOwnerAuthenticationFixture()
 
     init {
         compose.setContent {
-            MaterialTheme {
-                shown.value?.let { scene -> key(scene) { Scene(scene) } }
+            CompositionLocalProvider(LocalDeviceOwnerPrompt provides authentication.prompt) {
+                MaterialTheme {
+                    shown.value?.let { scene -> key(scene) { Scene(scene) } }
+                }
             }
         }
     }
