@@ -487,11 +487,10 @@ extension ProfileDraftView {
         }
         .disabled(isLoading || readFailed || isSaving || isSolving)
         .accessibilityIdentifier("profile-field-" + scale.key)
-        .pickerStyle(.menu)
         if sizeCategory.isAccessibilityCategory {
             VStack(alignment: .leading) {
                 Text(label).accessibilityHidden(true)
-                picker.labelsHidden().accessibilityLabel(Text(label))
+                picker.pickerStyle(.menu).labelsHidden().accessibilityLabel(Text(label))
             }
         } else {
             picker
