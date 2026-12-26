@@ -641,9 +641,10 @@ import of a rejected file in both languages at the same text size.
 The `private-profile` manifests cover a saved profile, the empty saved
 collection, the saved private note and the mutual match in both languages. XCTest records the
 conversations loopback check as an activity and reads the private-note save and clear status
-without hit-testing the status label. Note save, capture and clear dismiss the editor keyboard before
-revealing Back or the next control, so the profile viewport is not clipped by the keyboard. Before
-removing the saved profile, XCTest confirms the list
+without hit-testing the status label. Before Save and after later editing, XCTest dismisses a visible
+keyboard through a completed Home/background/Activate/foreground cycle before revealing the next
+control. Dismissal precedes the write, so no in-flight request is interrupted and the profile viewport
+is not clipped. Before removing the saved profile, XCTest confirms the list
 is expanded and opens it only if necessary. The `chat-actions`
 manifests cover the renamed and muted row, the local clear status and the block
 outcome in both languages.
@@ -1402,7 +1403,8 @@ The iOS counterpart reveals its ready and outcome text using current LazyVStack 
 asserting it, so an offscreen virtualized row is not mistaken for an absent fixture transition.
 Reveal gestures use slow native travel to avoid inertia bouncing a short thread back to its prior
 offset. The permission request uses the enabled Send button's stable visible coordinates rather
-than an additional hittability query that can reject the visible custom-layout control.
+than an additional hittability query that can reject the visible custom-layout control. Before Send,
+the same completed background/foreground cycle dismisses the keyboard without interrupting delivery.
 
 Android profile-share navigation targets the success dialog action by
 `profile-share-open-chat`, then awaits the chat route and loaded composer as separate transitions.

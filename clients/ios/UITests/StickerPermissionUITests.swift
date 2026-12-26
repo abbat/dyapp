@@ -57,9 +57,8 @@
             input.tap()
             XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 15))
             typeSlowly("Request the sticker pack now", into: input)
+            dismissKeyboardViaBackground(app)
             guard tapVisibleButton("chat-send", in: app) else { return }
-            if app.keyboards.firstMatch.exists { app.navigationBars.firstMatch.tap() }
-            waitForProfileKeyboardDismissal(app)
             let receipt = chatMessageText(outcome, in: app)
             reveal(receipt, in: app, timeout: 150, fullyVisible: true, readOnly: true)
             XCTAssertTrue(receipt.exists, app.debugDescription)

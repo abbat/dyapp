@@ -123,6 +123,7 @@ extension ChatsUITests {
         editor.tap()
         typeSlowly(text, into: editor)
         awaitNoteValue(text, editor: editor)
+        dismissKeyboardViaBackground(app)
         let save = reveal(app.buttons["view-note-save"], in: app)
         guard ready(save) else { return }
         save.tap()
@@ -154,8 +155,7 @@ extension ChatsUITests {
     }
 
     private func dismissNoteKeyboard(_ app: XCUIApplication) {
-        if app.keyboards.firstMatch.exists { app.navigationBars.firstMatch.tap() }
-        waitForProfileKeyboardDismissal(app)
+        dismissKeyboardViaBackground(app)
     }
 
     private func awaitNoteValue(_ text: String, editor: XCUIElement) {

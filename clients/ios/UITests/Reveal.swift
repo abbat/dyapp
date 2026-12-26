@@ -410,3 +410,13 @@ func waitForProfileKeyboardDismissal(_ app: XCUIApplication) {
         predicate: NSPredicate(format: "exists == false"), object: app.keyboards.firstMatch)
     XCTAssertEqual(XCTWaiter.wait(for: [dismissed], timeout: 15), .completed)
 }
+
+@MainActor
+func dismissKeyboardViaBackground(_ app: XCUIApplication) {
+    guard app.keyboards.firstMatch.exists else { return }
+    XCUIDevice.shared.press(.home)
+    XCTAssertTrue(app.wait(for: .runningBackground, timeout: 15), app.debugDescription)
+    app.activate()
+    XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15), app.debugDescription)
+    waitForProfileKeyboardDismissal(app)
+}
