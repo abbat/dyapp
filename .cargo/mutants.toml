@@ -1,8 +1,11 @@
 # cargo-mutants (practice B2, docs/testing/README.md#mutation-testing).
 all_features = true
 test_tool = "nextest"
-# Session methods that need a live node are tested only by rust/bootstrap/tests/protocol, which
-# cargo-mutants does not run for dyapp-client mutants. Review by 2026-12-25: issue #26.
+# Most Session methods need rust/bootstrap/tests/protocol, which cargo-mutants does not run for
+# dyapp-client mutants; direct tests cover attachment refusal and own-group invalidation. Isolated
+# run 51925072297 on 9e99e3dc completed 17/113 candidates in 1802 s with two workers after a 273 s
+# protocol baseline, exceeding the one-hour ceiling for a full pass. Retain; review by 2027-03-26:
+# issue #26.
 exclude_re = [
     # These synthetic returns fail to compile (E0277): neither Path nor TestDir implements Default.
     '^rust/test-support/src/lib\.rs:\d+:\d+: replace .* with Box::leak\(Box::new\(Default::default\(\)\)\)$',

@@ -449,8 +449,11 @@ because it makes the code hang, mark the item `#[mutants::skip]` (or narrower,
 `#[mutants::exclude_re("...")]`) with a `//` reason on the same line or the line above; the crate
 then needs a regular dependency on the `mutants` crate. `check-repository.py` rejects a mutants
 attribute without a reason. `exclude_re` in `.cargo/mutants.toml` skips the `Session` methods that
-need a live node: only `rust/bootstrap/tests/protocol` runs them, and cargo-mutants tests a
-mutant with its own package's tests. The exclusion is reviewed by 2026-12-25
+need a live node: `rust/bootstrap/tests/protocol` covers them, while cargo-mutants normally tests a
+mutant with its own package's tests. Direct client tests cover attachment refusal and own-group
+invalidation. In isolated run 51925072297 on source 9e99e3dc, the protocol baseline took 273 seconds
+and 17 of 113 candidates finished in 1802 seconds with two workers, exceeding the one-hour ceiling
+for a full pass. The exclusion is retained with that measured cost and reviewed by 2027-03-26
 ([#26](https://github.com/abbat/dyapp/issues/26)).
 
 **Full run, weekly.** `.github/workflows/mutants.yml` (Sundays 05:23 UTC, or manually) tests all
