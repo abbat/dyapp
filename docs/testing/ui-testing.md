@@ -2560,7 +2560,9 @@ the real Compose commit controls. Link approval proves no transfer before authen
 after refusal, a fresh prompt on retry and no authority from a replaced owner's delayed success.
 Device revocation similarly preserves its exact target after refusal; identity-removal journeys
 count distinct prompts for initial withdrawal, offline Retry and Remove anyway and prove refusal
-keeps the key. The dedicated system app-lock guest still exercises the actual AOSP credential UI.
+keeps the key. MainActivity tests reinstall the controlled prompt after `scenario.recreate()`,
+which creates a new activity instance. The dedicated system app-lock guest still exercises the
+actual AOSP credential UI.
 `NativePrivateContactTests` separately invokes the actual JNI favorite/note APIs without a profile
 fetch or counterpart mailbox. It reopens native storage, checks identity isolation and exact Unicode
 text, and requires private-only mutations to leave public draft, likes and chat state unchanged.
@@ -3815,11 +3817,15 @@ Desktop smoke reports a case as failed with a null exit code if its launcher rai
 before returning a result, including when the per-case deadline expires. A ready-screen
 hidden-layout failure also lists the rendered `[hidden]` element IDs or tags in its reason.
 Search filter wrappers use `display: contents` only when they do not have the `hidden`
-attribute, so unsupported filters stay out of the layout and disabled inputs stay out of the query. Search
+attribute. Their existing update helper also sets inline `display: none` when hiding and removes
+it when showing, covering a WebKit wrapper that retained `contents` after being rendered.
+Unsupported filters stay out of the layout and disabled inputs stay out of the query. Search
 recovery failures include the scenario, expected and actual text, both recovery-action states and
 failure details. Recovery fixtures return empty metadata arrays for `contact_names` and
 `place_countries`; only `search_profiles` returns a result object, allowing partial results to
-reach their dedicated presentation.
+reach their dedicated presentation. Search-result label failures report the actual tag, expected
+and actual text and identifier-chunk count so fallback Peer IDs can be distinguished from a stale
+formatting pass.
 
 ### Native iOS accessibility audits
 

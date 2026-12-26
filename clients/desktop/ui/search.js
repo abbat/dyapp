@@ -84,6 +84,7 @@ const searchMessage = (key, detail = '') =>
 /** @param {HTMLDivElement} element @param {boolean} shown */
 const showFilter = (element, shown) => {
   element.hidden = !shown;
+  element.style.display = shown ? '' : 'none';
   for (const input of domAll(element, 'input, select', HTMLInputElement, HTMLSelectElement))
     input.disabled = !shown || searchBusy;
 };

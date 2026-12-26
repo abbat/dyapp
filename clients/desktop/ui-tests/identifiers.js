@@ -62,12 +62,17 @@
   };
   smoke.checkSearchResultLabel = async (peer) => {
     const label = byId('result-1').children[1]?.firstElementChild;
+    const expected = appApi.peerName(peer);
     if (
       label?.tagName !== 'SPAN' ||
-      label.textContent !== appApi.peerName(peer) ||
+      label.textContent !== expected ||
       label.querySelector('.identifier-chunk')
     ) {
-      throw new Error('Search result name or verification text was chunked as an identifier');
+      throw new Error(
+        'Search result name or verification text was chunked as an identifier: ' +
+          `tag=${label?.tagName} expected=${expected} actual=${label?.textContent} ` +
+          `chunks=${label?.querySelectorAll('.identifier-chunk').length}`,
+      );
     }
     const unknown = '0123456789abcdef'.repeat(4);
     const appModule = await import(new URL('app.js', document.baseURI).href);
