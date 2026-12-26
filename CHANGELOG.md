@@ -16,6 +16,9 @@
 - Desktop puts Search and Chats first, moves network settings into Profile, and offers localized
   country choices in Search. The sidebar connection control no longer exposes the network name.
 - Desktop loads complete profile photos and keeps identity names and verification prose readable.
+- Desktop shows cached local-ID photo avatars in Settings and the switcher, retains letter fallbacks,
+  and anchors the connection status to the avatar.
+- Android gives Settings categories, Back, language and selectable choices larger touch targets.
 - iOS Profile and cache-limit text grows with Dynamic Type, and Settings actions retain contrast.
 - On Android, compare a contact’s safety number or scan a saved QR image before marking the contact
   verified. The safety screen keeps its data current as messages arrive.
