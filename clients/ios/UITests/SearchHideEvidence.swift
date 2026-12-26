@@ -113,7 +113,7 @@ import XCTest
 
         private func captureWithdrawalRefusal(_ app: XCUIApplication, language: String) {
             app.terminate()
-            app.launchArguments += ["--ui-test-fail-withdraw"]
+            app.launchArguments += ["--device-passcode", "--ui-test-fail-withdraw"]
             app.launch()
             let peer = app.staticTexts["peer-id"]
             XCTAssertTrue(peer.waitForExistence(timeout: 30), app.debugDescription)

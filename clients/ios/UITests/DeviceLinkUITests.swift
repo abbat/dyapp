@@ -35,7 +35,7 @@ final class DeviceLinkUITests: XCTestCase {
     ) {
         let app = XCUIApplication()
         app.launchArguments = [
-            "--app-lock-off", "--ui-test-slot-root=\(UUID().uuidString)",
+            "--app-lock-off", "--device-passcode", "--ui-test-slot-root=\(UUID().uuidString)",
             "--ui-test-link-auto-approve", "-AppleLanguages", "(\(language))",
             "-AppleLocale", language == "ru" ? "ru_RU" : "en_US",
         ]
@@ -257,7 +257,9 @@ final class DeviceLinkUITests: XCTestCase {
         let previewReady = app.staticTexts["link-review-preview-ready"]
         XCTAssertTrue(previewReady.waitForExistence(timeout: 15), app.debugDescription)
         XCTAssertFalse(app.buttons["link-review-resume"].exists)
-        let save = reveal(app.buttons["link-review-save"], in: app, fullyVisible: true)
+        let save = reveal(
+            app.buttons["link-review-save"], in: app, fullyVisible: true,
+            dragAnchor: app.staticTexts["link-review-preview-ready"])
         guard ready(save) else { return false }
         if capture {
             captureEvidence(app, control: save, language: language, state: "link-review-preview")

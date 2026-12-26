@@ -351,7 +351,9 @@ extension ProfileUITests {
     @objc
     func testFailedWithdrawalRetainsIdentityUntilExplicitRemoveAnyway() throws {
         let app = unlockedApp()
-        app.launchArguments += ["--ui-test-fail-withdraw", "-AppleLanguages", "(en)"]
+        app.launchArguments += [
+            "--device-passcode", "--ui-test-fail-withdraw", "-AppleLanguages", "(en)",
+        ]
         app.launch()
         createIdentity(app)
         guard connectLocalNode(app) else { return }

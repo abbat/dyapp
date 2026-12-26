@@ -412,9 +412,8 @@ private func waitForLoopbackAnswer(
 
 @MainActor
 func createIdentity(_ app: XCUIApplication) {
-    let create = app.buttons["identity-create"]
-    XCTAssertTrue(create.waitForExistence(timeout: 10), app.debugDescription)
-    if create.exists { create.tap() }
+    _ = tapVisibleButton("identity-create", in: app)
+    XCTAssertTrue(openNetwork(app), app.debugDescription)
 }
 
 @MainActor

@@ -282,8 +282,10 @@ then removes a favorite on the owner and requires both changes to arrive on the 
 through ordinary mailbox receives, without sleeps. A separate native test checks
 that the revocation probe without an active network preserves the identity slot and its wrapping key.
 `DeviceLinkUITests` drives the production receiver, comparison, linked-device list and Disconnect
-confirmation. Its fixture-only auto-approval uses a second real registry, a published owner and
-the same local node. The fresh-slot test completes setup directly. The EN and RU comparison tests
+confirmation. Save is revealed from the noninteractive preview heading so the just-tapped Preview
+button cannot intercept the scroll drag. Disconnect authenticates through the production gate with
+the deterministic `--device-passcode` fixture. Its fixture-only auto-approval uses a second real registry, a published
+owner and the same local node. The fresh-slot test completes setup directly. The EN and RU comparison tests
 save a private draft with a different name in the newly installed slot, then select the published
 name, preview, save and resume through the production UI. They wait for preview and private-save
 completion and check that Resume stays unavailable until the private save completes.
@@ -877,7 +879,8 @@ The separate Remove anyway path retains explicit local key/data-removal acceptan
 must not promise a fixed remote expiry or claim that an unconfirmed completion proves no node
 accepted the withdrawal. iOS uses the same unconfirmed wording. Its native profile journey checks
 signed readback before confirmed withdrawal/removal. A separate controlled withdrawal failure checks
-retained identity, the warning, Retry, Keep and explicit Remove anyway across restart. Retry waits
+retained identity, the warning, Retry, Keep and explicit Remove anyway across restart, with the
+production device-owner gate admitted by `--device-passcode`. Retry waits
 for the warning's new completed-operation revision, rather than matching its already visible text.
 Offline choices render inline in Settings, so no alert-dismissal delay is involved. These authored
 journeys require actual `native - ios` execution; Docker lint does not establish runtime acceptance.
@@ -3764,8 +3767,12 @@ failure messages in the CI log.
   For a macOS window that does not open, `gh run rerun <id> --failed --debug` adds
   `window-diagnostics/` to the artifact: the saved state folder, the app's defaults, and the
   app's system log lines about windows and restoration. Ordinary runs skip this step.
-  The DEBUG-only `--no-device-passcode` launch argument makes the iOS missing-passcode
-  lock test deterministic across simulators with different credential settings.
+  Shared identity-creation helpers tap stable Create geometry and wait for the network editor or
+  its activation link before returning to the caller. This prevents a dropped initial tap from
+  being misreported as a later form-reveal failure.
+  The DEBUG-only `--device-passcode` and `--no-device-passcode` launch arguments make the shared
+  device-owner gate deterministic for app-lock and full-access operation tests across simulators
+  with different credential settings.
   The DEBUG-only `--ui-test-corrupt-network-draft` argument seeds a malformed draft in the
   selected UI-test slot after creation; it never runs in release builds.
   The DEBUG-only `--ui-test-fail-publish` argument makes profile publication fail as if the
