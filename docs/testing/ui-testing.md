@@ -2733,7 +2733,8 @@ responses cannot open a dialog after a switch. An old withdrawal cannot remove t
 or change its dialog to Offline; a current withdrawal still proceeds. An old launch network
 load cannot start a dial or repaint the newer connection status; a late old dial cannot repaint
 it either. The shared sidebar regression also rejects configured-name exposure in text, tooltip
-and accessibility, derives the accessible name from avatar fallback letters and localized state,
+and accessibility, reads visible state from its dedicated label, derives the accessible name from
+avatar fallback letters and localized state,
 measures the upper-left status dot and centered profile name without an avatar-sibling overlap,
 and checks the keyboard-accessible Network editor shortcut at normal and narrow widths. The editor is the last card
 in Profile after technical metadata, while Settings has seven other categories and no Network entry.

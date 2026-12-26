@@ -259,7 +259,7 @@ const checkSidebarNetwork = async () => {
     const accessibleLabel = [letters, stateLabel].filter(Boolean).join(': ');
     if (
       button.dataset.state !== state ||
-      button.textContent.trim() !== stateLabel ||
+      button.querySelector('.connection-label').textContent !== stateLabel ||
       button.textContent.includes('Named network') ||
       button.getAttribute('aria-label') !== accessibleLabel ||
       button.title !== stateLabel ||
