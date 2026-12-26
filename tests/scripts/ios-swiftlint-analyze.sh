@@ -61,12 +61,15 @@ import CoreGraphics
 
 public func analyzerSpacingProbe() -> CGFloat { AnalyzerSpacing.regular }
 SWIFT
-printf '%s -sdk "%s" -module-name AnalyzerTokens -parse-as-library -emit-module -emit-module-path "%s" "%s" "%s"\n' \
+printf '%s -sdk "%s" -module-name AnalyzerTokens -parse-as-library -emit-module -emit-module-path "%s" -c "%s" "%s"\n' \
     "$swiftc" "$sdk" "$reports/AnalyzerTokens.swiftmodule" "$tokens" "$token_use" \
     >"$reports/tokens-compiler.log"
-"$swiftc" -sdk "$sdk" -module-name AnalyzerTokens -parse-as-library -emit-module \
-    -emit-module-path "$reports/AnalyzerTokens.swiftmodule" "$tokens" "$token_use" \
-    >"$reports/tokens-build.log" 2>&1
+(
+    cd "$reports"
+    "$swiftc" -sdk "$sdk" -module-name AnalyzerTokens -parse-as-library -emit-module \
+        -emit-module-path "$reports/AnalyzerTokens.swiftmodule" -c "$tokens" "$token_use" \
+        >"$reports/tokens-build.log" 2>&1
+)
 tokens_status=0
 "$lint" analyze --config "$config" --strict --reporter json \
     --compiler-log-path "$reports/tokens-compiler.log" "$tokens" "$token_use" \
@@ -87,5 +90,6 @@ analysis_status=0
 python3 -B tests/scripts/check-ios-analyzer-coverage.py \
     "$reports/compiler.log" "$derived" "$source" "$reports/analyzer.log"
 test "$tokens_status" -eq 0
+grep -q 'Done analyzing! Found 0 violations, 0 serious in 2 files.' "$reports/tokens.log"
 jq -e '. == []' "$reports/tokens.json"
 exit "$analysis_status"
