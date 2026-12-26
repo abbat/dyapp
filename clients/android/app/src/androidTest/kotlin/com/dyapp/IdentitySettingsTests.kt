@@ -56,7 +56,7 @@ class IdentitySettingsTests {
         compose.switchIdentity(first)
         check(active().peerId == first) { "Switch did not activate the chosen identity" }
         // A relaunch keeps the identity chosen in Settings.
-        compose.activityRule.scenario.recreate()
+        compose.activityRule.scenario.recreate().also { acceptDeviceOwnerAuth() }
         check(compose.shownPeerId() == first) { "The identity chosen in Settings was lost on relaunch" }
         compose.onNodeWithTag("nav-settings").performClick()
         compose.switchIdentity(second.peerId)
