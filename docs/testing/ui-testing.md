@@ -3832,10 +3832,10 @@ A fixture-only launch uses a UIKit container with one 16 × 16 point system butt
 shard checks that the button's measured accessibility frame has a dimension below 44 points
 and that the native hit-region audit finds it by identifier. The fixture records every audit
 callback and handles the specific expected finding. The Settings shard runs a bilingual positive
-fixture at `accessibility-medium` with an explicit full-size root frame. It renders the localized
-saved-limit and employer-notice captions
-with their production text styles, requires both to be fully visible, and expects the native Dynamic
-Type and contrast audits to report no finding for either caption. This separates the basic text presentation from the surrounding screen and scroll state.
+fixture at `accessibility-medium`. It renders the localized saved-limit and employer-notice
+captions with their production text styles, requires both to be fully visible, and expects the
+native Dynamic Type and contrast audits to report no finding for either caption. This separates the
+basic text presentation from the surrounding screen and scroll state.
 The ordinary audits report every finding through XCTest.
 
 #### Why
