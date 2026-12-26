@@ -3822,8 +3822,8 @@ revealing the result row, which can be virtualized while the keyboard is open. T
 readback journey scrolls back to Save from the pending changes note and verifies that the accepted
 version still contains the original name. Profile birth-date labels, Preview text and the Photos
 heading and hint use their ideal vertical height so native Form rows can grow during Dynamic Type
-changes. Profile scale pickers retain navigation-link presentation across Dynamic Type categories;
-only their label layout changes at accessibility sizes. The Photos journey records the fully visible
+changes. Profile scale pickers retain menu presentation across Dynamic Type categories on every
+supported iOS version; only their label layout changes at accessibility sizes. The Photos journey records the fully visible
 retention note,
 which takes its ideal multiline height at the available width. At accessibility sizes the retention
 label spans the row above the native switch. On iOS 16 and later, the same label and switch stay
