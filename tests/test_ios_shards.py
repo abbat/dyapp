@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import re
 import unittest
 from unittest.mock import Mock, patch
 
@@ -61,6 +62,16 @@ class IosShards(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         config = (root / "clients/ios/project.yml").read_text(encoding="utf-8")
         self.assertRegex(config, r"(?m)^knownRegions: \[en, ru\]$")
+
+    def test_project_compiles_every_handwritten_app_source(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        config = (root / "clients/ios/project.yml").read_text(encoding="utf-8")
+        declared = set(re.findall(r"DYApp/[A-Za-z0-9_]+\.swift", config))
+        actual = {
+            f"DYApp/{path.name}"
+            for path in (root / "clients/ios/DYApp").glob("*.swift")
+        }
+        self.assertEqual(declared, actual)
 
     def test_launch_and_main_do_not_duplicate_the_launch_suite(self) -> None:
         launch = "DYAppUITests/LaunchTests"

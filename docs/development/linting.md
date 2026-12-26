@@ -366,8 +366,8 @@ the intentionally unused Foundation import and private declaration to fail a sta
 The fixture also calls the Darwin clock function through its module name, as the iOS app-lock
 adapter does. That qualifier gives the analyzer an explicit Darwin symbol reference. The fixture's
 SwiftUI view exercises the configured `SwiftUICore` re-export. A separate two-file positive fixture
-compiles objects and requires two analyzed files, proving that a cross-file static `CGFloat`
-token and its `CoreGraphics` import produce no findings. The search session imports UIKit on
+compiles two per-primary-file objects and requires two analyzed files, proving that a cross-file
+static `CGFloat` token and its `CoreGraphics` import produce no findings. The search session imports UIKit on
 iOS and AppKit on macOS for its native accessibility announcements. Platform branches use
 separate `canImport` conditions, with an explicit negative UIKit condition for macOS; an
 unqualified `#else` or `#elseif` leaves macOS declarations in the iOS SourceKit index and can
@@ -376,7 +376,9 @@ analyzer invocation both use the same selected macOS SDK. The workflow then buil
 app with fresh simulator DerivedData and the native test configuration so fixture-only Swift
 files compile as well. Whole-module compilation gives SourceKit one complete cross-file index
 instead of incremental per-file batches. The job verifies native compiler arguments for every
-handwritten app Swift source. The job fails when either analyzer rule reports a file it could not read, index or
+handwritten app Swift source. `test_ios_shards` also compares the explicit XcodeGen source list
+with every handwritten `DYApp/*.swift` file, preventing a new type from compiling only in lint.
+The job fails when either analyzer rule reports a file it could not read, index or
 analyze. The run retains compiler output, rule diagnostics and its fixture results.
 The regular SwiftLint and simulator test workflows retain their existing jobs.
 If Docker Hub fails, the hosted runner tries the public Google mirror with the same digest.

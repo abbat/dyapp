@@ -61,15 +61,17 @@ import CoreGraphics
 
 public func analyzerSpacingProbe() -> CGFloat { AnalyzerSpacing.regular }
 SWIFT
-printf '%s -sdk "%s" -module-name AnalyzerTokens -parse-as-library -emit-module -emit-module-path "%s" -c "%s" "%s"\n' \
-    "$swiftc" "$sdk" "$reports/AnalyzerTokens.swiftmodule" "$tokens" "$token_use" \
-    >"$reports/tokens-compiler.log"
-(
-    cd "$reports"
-    "$swiftc" -sdk "$sdk" -module-name AnalyzerTokens -parse-as-library -emit-module \
-        -emit-module-path "$reports/AnalyzerTokens.swiftmodule" -c "$tokens" "$token_use" \
-        >"$reports/tokens-build.log" 2>&1
-)
+: >"$reports/tokens-compiler.log"
+: >"$reports/tokens-build.log"
+for primary in "$tokens" "$token_use"; do
+    object="${primary%.swift}.o"
+    printf '%s -sdk "%s" -module-name AnalyzerTokens -parse-as-library -c -primary-file "%s" "%s" "%s" -o "%s"\n' \
+        "$swiftc" "$sdk" "$primary" "$tokens" "$token_use" "$object" \
+        >>"$reports/tokens-compiler.log"
+    "$swiftc" -sdk "$sdk" -module-name AnalyzerTokens -parse-as-library -c \
+        -primary-file "$primary" "$tokens" "$token_use" -o "$object" \
+        >>"$reports/tokens-build.log" 2>&1
+done
 tokens_status=0
 "$lint" analyze --config "$config" --strict --reporter json \
     --compiler-log-path "$reports/tokens-compiler.log" "$tokens" "$token_use" \

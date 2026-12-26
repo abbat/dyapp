@@ -29,7 +29,8 @@ targets:
               DYApp/FavoriteActionState.swift, DYApp/ProfileFavoriteBlock.swift, DYApp/SavedProfilesBlock.swift, DYApp/DesignSpacing.swift,
               DYApp/SavedProfilesModel.swift, DYApp/ContactNoteState.swift, DYApp/ProfileNoteBlock.swift,
               DYApp/ChatForwardPicker.swift, DYApp/ChatListPreview.swift, DYApp/ReceivedViewsSection.swift,
-              DYApp/LinkAdoptionControls.swift, DYApp/Localizable.xcstrings,
+              DYApp/LinkAdoptionControls.swift, DYApp/DeviceOwnerAuthentication.swift,
+              DYApp/IdentityInventoryLoad.swift, DYApp/Localizable.xcstrings,
               DYApp/StickerPermissionTestPeer.swift, DYApp/StickerPermissionTestDatabase.swift,
               DYApp/Assets.xcassets,
               ../../build/apple/swift/dyapp.swift]
