@@ -3928,8 +3928,10 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   The saved-limit caption also takes its ideal multiline height during Dynamic Type changes.
   The cache section uses an explicit scalable, high-contrast header with the same opaque system
   grouped background as the form. Download-policy buttons use the native adaptive indigo foreground,
-  which exceeds the text contrast threshold on white. Save limit, Clear and the persistent App lock
-  action use high-contrast primary foregrounds; the saved-limit caption has an opaque grouped background. The native audit checks the two labels during Dynamic Type
+  which exceeds the text contrast threshold on white. Save limit and the persistent App lock action
+  use high-contrast primary foregrounds. Clear applies primary directly to its explicit Text label
+  so the destructive button role cannot restore red text. Saved-limit and employer-notice captions
+  use the native Form foreground and background. The native audit checks the two labels during Dynamic Type
   changes in English and Russian. Before the full audit, the English contrast probe compares the
   fully visible Always button with the cache viewport. The isolated Russian Dynamic Type probe
   records its callback frames and viewport. Moving between audit viewpoints uses visible geometry.

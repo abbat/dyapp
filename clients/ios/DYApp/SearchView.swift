@@ -306,9 +306,7 @@ private struct SearchFilterFields: View {
                 .accessibilityIdentifier("search-company")
         }
         Text("search.employerNotice").font(.caption)
-            .foregroundStyle(Color.primary)
             .fixedSize(horizontal: false, vertical: true)
-            .background(Color(.systemGroupedBackground))
             .accessibilityIdentifier("search-employer-notice")
     }
 

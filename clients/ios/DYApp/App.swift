@@ -41,9 +41,7 @@ import SwiftUI
                     .accessibilityIdentifier("accessibility-audit-saved-limit")
                     Text("search.employerNotice")
                         .font(.caption)
-                        .foregroundStyle(Color.primary)
                         .fixedSize(horizontal: false, vertical: true)
-                        .background(Color(.systemGroupedBackground))
                         .accessibilityIdentifier("accessibility-audit-employer-notice")
                 }
             }

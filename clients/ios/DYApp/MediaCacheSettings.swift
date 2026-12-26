@@ -206,9 +206,7 @@ struct MediaCacheSettings: View {
                 )
             )
             .font(.caption)
-            .foregroundStyle(Color.primary)
             .fixedSize(horizontal: false, vertical: true)
-            .background(Color(.systemGroupedBackground))
             .accessibilityIdentifier("media-cache-saved-limit")
             if invalid { Text("cache.invalid").font(.caption) }
             Button {
@@ -222,8 +220,8 @@ struct MediaCacheSettings: View {
                 change(.clear)
             } label: {
                 Text("cache.clear").font(.body).fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(Color.primary)
             }
-            .foregroundStyle(Color.primary)
             .accessibilityIdentifier("media-cache-clear")
             Text(verbatim: formatted("cache.usage", String(settings.state.usedBytes)))
                 .accessibilityIdentifier("media-cache-usage")
