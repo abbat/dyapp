@@ -123,7 +123,7 @@ extension ChatsUITests {
         editor.tap()
         typeSlowly(text, into: editor)
         awaitNoteValue(text, editor: editor)
-        dismissKeyboardViaBackground(app)
+        dismissKeyboard(app, button: "view-note-keyboard-dismiss")
         let save = reveal(app.buttons["view-note-save"], in: app)
         guard ready(save) else { return }
         save.tap()
@@ -155,7 +155,7 @@ extension ChatsUITests {
     }
 
     private func dismissNoteKeyboard(_ app: XCUIApplication) {
-        dismissKeyboardViaBackground(app)
+        dismissKeyboard(app, button: "view-note-keyboard-dismiss")
     }
 
     private func awaitNoteValue(_ text: String, editor: XCUIElement) {

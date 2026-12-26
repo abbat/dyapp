@@ -116,7 +116,7 @@ extension ChatsUITests {
         guard ready(waiting) else { return }
         XCTAssertFalse(saved.exists, "The paused sender has not processed the request")
         attachStickerState("sticker-pack-waiting", in: app, element: waiting)
-        waiting.tap()
+        guard tapVisibleButton("msg-sticker-pack-waiting", in: app) else { return }
         XCTAssertTrue(saved.waitForExistence(timeout: 150), "Requested pack did not become saved")
         reveal(saved, in: app, fullyVisible: true)
         attachStickerState("sticker-pack-saved", in: app, element: saved)

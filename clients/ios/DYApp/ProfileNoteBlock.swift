@@ -1,5 +1,20 @@
 import SwiftUI
 
+#if os(iOS)
+    struct DismissKeyboardModifier: ViewModifier {
+        let id: String
+        @FocusState private var focused: Bool
+
+        func body(content: Content) -> some View {
+            content.focused($focused).toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Button("safety.done") { focused = false }.accessibilityIdentifier(id)
+                }
+            }
+        }
+    }
+#endif
+
 /// This draft is private contact data, never part of ProfilePublicRows or a message composer.
 struct ProfileNoteBlock: View {
     @ObservedObject var page: ProfilePage
@@ -20,6 +35,9 @@ struct ProfileNoteBlock: View {
         .disabled(!page.note.editable)
         .accessibilityLabel(Text("notes.title"))
         .accessibilityIdentifier("view-note-text")
+        #if os(iOS)
+            .modifier(DismissKeyboardModifier(id: "view-note-keyboard-dismiss"))
+        #endif
         Text("notes.hint").font(.caption)
         if let status = page.note.status {
             Text(LocalizedStringKey(status)).font(.caption)

@@ -412,11 +412,10 @@ func waitForProfileKeyboardDismissal(_ app: XCUIApplication) {
 }
 
 @MainActor
-func dismissKeyboardViaBackground(_ app: XCUIApplication) {
+func dismissKeyboard(_ app: XCUIApplication, button identifier: String) {
     guard app.keyboards.firstMatch.exists else { return }
-    XCUIDevice.shared.press(.home)
-    XCTAssertTrue(app.wait(for: .runningBackground, timeout: 15), app.debugDescription)
-    app.activate()
-    XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15), app.debugDescription)
+    let dismiss = app.buttons[identifier]
+    guard ready(dismiss, timeout: 15) else { return }
+    dismiss.tap()
     waitForProfileKeyboardDismissal(app)
 }

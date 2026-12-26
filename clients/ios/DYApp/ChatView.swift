@@ -221,20 +221,6 @@ struct ChatView: View {
         }
     }
 
-    // shortcut: one line of input, as multi-line TextField needs macOS 13 and iOS 16; use it when the targets rise.
-    private var composerInput: some View {
-        HStack {
-            TextField("chat.placeholder", text: $composer.draft)
-                .disabled(!chatWritable(history?.state))
-                .onSubmit(send)
-                .accessibilityIdentifier("chat-input")
-            Button("chat.send", action: send)
-                .disabled(busy || sending || !chatSendable(history?.state, composer.draft))
-                .accessibilityIdentifier("chat-send")
-                .modifier(StickerEvidenceTextSize(fixture: .chatActions))
-        }
-    }
-
     private func reload() async {
         guard let context = feed.context else { return }
         let opening = composer.opening
@@ -455,6 +441,25 @@ extension ChatView {
             guard feed.isCurrent(context), composer.opening == opening else { return }
             composer.status = status
             busy = false
+        }
+    }
+}
+
+extension ChatView {
+    // shortcut: one line of input, as multi-line TextField needs macOS 13 and iOS 16; use it when the targets rise.
+    private var composerInput: some View {
+        HStack {
+            TextField("chat.placeholder", text: $composer.draft)
+                .disabled(!chatWritable(history?.state))
+                .onSubmit(send)
+                .accessibilityIdentifier("chat-input")
+                #if os(iOS)
+                    .modifier(DismissKeyboardModifier(id: "chat-keyboard-dismiss"))
+                #endif
+            Button("chat.send", action: send)
+                .disabled(busy || sending || !chatSendable(history?.state, composer.draft))
+                .accessibilityIdentifier("chat-send")
+                .modifier(StickerEvidenceTextSize(fixture: .chatActions))
         }
     }
 }
