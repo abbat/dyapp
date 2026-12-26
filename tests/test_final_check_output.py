@@ -56,6 +56,38 @@ class AppleTestInventory(unittest.TestCase):
                 )
                 self.assertFalse(apple_test_logs.only_launch_failures(log))
 
+    def test_audit_findings_are_compact_and_printed(self) -> None:
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        with (
+            tempfile.TemporaryDirectory(dir=build) as temporary,
+            patch.object(sys, "stderr") as stderr,
+        ):
+            reports = Path(temporary)
+            exported = reports / "exported"
+            exported.mkdir()
+            (exported / "audit.txt").write_text("auditType=65536\n")
+            suggested = "accessibility-audit-profile.txt"
+            manifest = [
+                {
+                    "testIdentifier": "Suite/test",
+                    "attachments": [
+                        {
+                            "exportedFileName": "audit.txt",
+                            "suggestedHumanReadableName": suggested,
+                        }
+                    ],
+                }
+            ]
+            apple_test_logs.export_audit_findings(reports, exported, manifest)
+            report = (reports / "audit-findings.txt").read_text()
+            self.assertIn(f"Suite/test: {suggested}", report)
+            self.assertIn("auditType=65536", report)
+            printed = "".join(
+                call.args[0] for call in stderr.write.call_args_list
+            )
+            self.assertIn("Native accessibility audit findings:", printed)
+
     def test_inventory_retries_before_publishing_results(self) -> None:
         build = ROOT / "build"
         build.mkdir(exist_ok=True)

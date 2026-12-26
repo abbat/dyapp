@@ -473,7 +473,6 @@ extension ProfileDraftView {
             }
         #endif
     }
-
     @ViewBuilder private func scaleField(_ scale: ProfileScale) -> some View {
         let label = LocalizedStringKey("profile.field." + scale.key)
         let picker = Picker(
@@ -488,10 +487,11 @@ extension ProfileDraftView {
         }
         .disabled(isLoading || readFailed || isSaving || isSolving)
         .accessibilityIdentifier("profile-field-" + scale.key)
+        .pickerStyle(.navigationLink)
         if sizeCategory.isAccessibilityCategory {
             VStack(alignment: .leading) {
                 Text(label).accessibilityHidden(true)
-                picker.pickerStyle(.menu).labelsHidden().accessibilityLabel(Text(label))
+                picker.labelsHidden().accessibilityLabel(Text(label))
             }
         } else {
             picker

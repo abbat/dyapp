@@ -3809,7 +3809,9 @@ available element identifier, type and frame. When XCTest supplies no element, t
 the visible form geometry before the audit and at the finding using frame and count data.
 The first unattributed finding of each audit type also retains a screenshot of the current app
 viewport as `accessibility-audit-<state>-<language>-type-<raw value>`. XCTest still fails the
-test for the finding.
+test for the finding. On failure, the exporter also writes the named test, receipt name and full
+text to `audit-findings.txt`, prints them to the job log and includes the report in the compact
+failure-summary artifact.
 The Profile and Settings CI shards set the simulator Dynamic Type to `accessibility-medium`
 before running XCTest. The audited journeys use the simulator preference and assert the
 rendered category in their screenshot geometry. Profile waits for the editable Bootstrap nodes
@@ -3818,7 +3820,9 @@ revealing the result row, which can be virtualized while the keyboard is open. T
 readback journey scrolls back to Save from the pending changes note and verifies that the accepted
 version still contains the original name. Profile birth-date labels, Preview text and the Photos
 heading and hint use their ideal vertical height so native Form rows can grow during Dynamic Type
-changes. The Photos journey records the fully visible retention note,
+changes. Profile scale pickers retain navigation-link presentation across Dynamic Type categories;
+only their label layout changes at accessibility sizes. The Photos journey records the fully visible
+retention note,
 which takes its ideal multiline height at the available width. At accessibility sizes the retention
 label spans the row above the native switch. On iOS 16 and later, the same label and switch stay
 in the row when Dynamic Type changes its arrangement. The switch exposes the same localized

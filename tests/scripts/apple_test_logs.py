@@ -143,6 +143,33 @@ def export_failure_attachments(reports: Path, bundle: Path) -> None:
                 }
             )
     manifest_path.write_text(json.dumps(selected, indent=2))
+    export_audit_findings(reports, exported, manifest)
+
+
+def export_audit_findings(
+    reports: Path, exported: Path, manifest: list[dict[str, typing.Any]]
+) -> None:
+    findings = []
+    for test in manifest:
+        for item in test["attachments"]:
+            suggested = item.get("suggestedHumanReadableName", "")
+            if not suggested.startswith(
+                "accessibility-audit-"
+            ) or not suggested.endswith(".txt"):
+                continue
+            name = Path(item["exportedFileName"])
+            if name.name != str(name):
+                raise ValueError("Unsafe exported attachment name")
+            finding = (exported / name).read_text()
+            findings.append(
+                f"{test.get('testIdentifier', '')}: {suggested}\n{finding}"
+            )
+    if findings:
+        report = "\n\n".join(findings)
+        (reports / "audit-findings.txt").write_text(report + "\n")
+        print(
+            f"Native accessibility audit findings:\n{report}", file=sys.stderr
+        )
 
 
 def record_test_inventory(reports: Path, bundle: Path) -> None:
