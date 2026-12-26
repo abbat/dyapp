@@ -61,6 +61,11 @@ const hiddenRendered = () =>
   [...document.querySelectorAll('[hidden]')]
     .filter((element) => getComputedStyle(element).display !== 'none')
     .map((element) => element.id || element.tagName);
+// biome-ignore lint/correctness/noUnusedVariables: shared by the concatenated native smoke scripts
+const searchRecoveryFailure = (code, partial, expected) =>
+  `Search recovery ${partial ? 'partial' : code}: expected=${expected} ` +
+  `actual=${byId('search-error-text').textContent} retry=${shown('search-retry')} ` +
+  `open=${shown('search-open-network')} failures=${searchFailures()}`;
 // The short Peer ID rule: "@" and the last 6 characters, as on Android and iOS; two IDs that
 // share the tail keep the same label.
 const shortPeerIdRule = () => {

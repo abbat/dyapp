@@ -629,7 +629,7 @@ const searchOnLoopback = (() => {
       shown('search-open-network') !== offline ||
       (!partial && searchFailures() !== appApi.strings[details])
     ) {
-      throw new Error('Search recovery actions retained another failure state');
+      throw new Error(searchRecoveryFailure(code, partial, expected));
     }
   };
   const checkDisconnectedSearch = async (status) => {

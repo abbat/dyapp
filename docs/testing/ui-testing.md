@@ -3800,7 +3800,9 @@ failure messages in the CI log.
 
 Desktop smoke reports a case as failed with a null exit code if its launcher raises
 before returning a result, including when the per-case deadline expires. A ready-screen
-hidden-layout failure also lists the rendered `[hidden]` element IDs or tags in its reason.
+hidden-layout failure also lists the rendered `[hidden]` element IDs or tags in its reason. Search
+recovery failures include the scenario, expected and actual text, both recovery-action states and
+failure details.
 
 ### Native iOS accessibility audits
 
