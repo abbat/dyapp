@@ -200,11 +200,13 @@ const checkStaleLaunchConnection = async () => {
     );
   };
   const checkCurrent = (message) => {
+    const stateLabel = appApi.strings['connection.connected'];
+    const letters = appBindings.connectionStatus.querySelector('[data-avatar-letters]').textContent;
+    const accessibleLabel = [letters, stateLabel].filter(Boolean).join(': ');
     if (
       appBindings.connectionStatus.dataset.state !== 'connected' ||
       appBindings.connectionStatus.textContent.includes('new network') ||
-      appBindings.connectionStatus.getAttribute('aria-label') !==
-        appApi.strings['connection.connected']
+      appBindings.connectionStatus.getAttribute('aria-label') !== accessibleLabel
     ) {
       throw new Error(message);
     }
@@ -253,11 +255,13 @@ const checkSidebarNetwork = async () => {
     );
     const state = connected ? 'connected' : 'offline';
     const stateLabel = appApi.strings[`connection.${state}`];
+    const letters = button.querySelector('[data-avatar-letters]').textContent;
+    const accessibleLabel = [letters, stateLabel].filter(Boolean).join(': ');
     if (
       button.dataset.state !== state ||
       button.textContent.trim() !== stateLabel ||
       button.textContent.includes('Named network') ||
-      button.getAttribute('aria-label') !== stateLabel ||
+      button.getAttribute('aria-label') !== accessibleLabel ||
       button.title !== stateLabel ||
       button.querySelector('.connection-dot').classList.contains('off') === connected
     ) {
