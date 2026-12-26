@@ -181,7 +181,10 @@ on your device.
 ## Linked devices
 
 In **Settings → Account → Devices**, refresh the list to check the published profile.
-Confirm before disconnecting another device. You can start receiving a profile during first launch
+Confirm before disconnecting another device. Approving a full-access link, disconnecting a device
+and removing an ID require fresh iOS device-owner authentication immediately before the operation.
+Cancelling or refusing it changes nothing. Withdrawal Retry and **Remove anyway** each prompt again.
+You can start receiving a profile during first launch
 or from **Settings → Account**. Once the network is active, create a link code and show its QR or copy the text to the device that already owns the profile. On that device, enter the code, choose its QR image, or scan it with the camera on a supported iPhone running iOS 16 or later, then confirm full control. Return to the receiving device and refresh the invitation to check for the transfer.
 
 If mailbox access fails on a disconnected device, the app verifies the revocation against the

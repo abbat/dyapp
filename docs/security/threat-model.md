@@ -469,6 +469,10 @@ legacy draft stays in place and is never copied into the active slot.
   checks. Native tests cover malformed, wrong-owner, reversed and duplicate codes; the real contact
   sheet also covers confirmed sensitive copying and denied camera access. Camera callbacks and
   invitation completion check the current identity and opening.
+- Full-access link approval, device revocation and identity withdrawal/removal require fresh
+  LocalAuthentication device-owner success before the native commit. Link and removal retain their
+  opening/context checks; revocation also rechecks the exact key after the callback. Refusal makes
+  no commit, and Retry or Remove anyway requests new authentication.
 - Pasted or scanned device-link text is parsed before approval; the native UI journey rejects an
   altered invitation before confirmation. The two-registry native fixture exercises transfer,
   verified device lists, revocation and Keychain erasure. No peer-provided link becomes an arbitrary

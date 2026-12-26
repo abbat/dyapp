@@ -88,19 +88,10 @@ final class LockModel: ObservableObject {
     static let minPin = 6
 
     #if DEBUG
-        /// Simulators have no passcode: UI tests pass `--device-passcode` to stand in for one that
-        /// always checks out.
-        private static let fakePasscode = ProcessInfo.processInfo.arguments.contains(
-            "--device-passcode")
-        /// Force the missing-passcode path even when a CI simulator has a passcode.
-        private static let fakeNoPasscode = ProcessInfo.processInfo.arguments.contains(
-            "--no-device-passcode")
         /// `--device-biometrics` adds enrolled biometrics to the fake passcode.
         private static let fakeBiometrics = ProcessInfo.processInfo.arguments.contains(
             "--device-biometrics")
     #else
-        private static let fakePasscode = false
-        private static let fakeNoPasscode = false
         private static let fakeBiometrics = false
     #endif
 
@@ -155,14 +146,6 @@ final class LockModel: ObservableObject {
     private static func rejection(_ pin: String, _ repeated: String) -> String? {
         if pin.count < Self.minPin { return "lock.pin.short" }
         return pin == repeated ? nil : "lock.pin.mismatch"
-    }
-
-    private static func deviceOwnerCheck() async -> Bool {
-        if Self.fakePasscode { return true }
-        let reason = String(localized: "lock.passcode.reason")
-        return
-            (try? await LAContext().evaluatePolicy(
-                .deviceOwnerAuthentication, localizedReason: reason)) ?? false
     }
 
     private static func biometricState() -> Biometrics {
@@ -262,8 +245,8 @@ final class LockModel: ObservableObject {
         if phase == .active {
             // The user may have just set a passcode in Settings.
             deviceSecure =
-                !Self.fakeNoPasscode
-                && (Self.fakePasscode
+                !DeviceOwnerAuthentication.fakeNoPasscode
+                && (DeviceOwnerAuthentication.fakePasscode
                     || LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil))
             biometrics = Self.biometricState()
             watchTouches()
@@ -369,7 +352,7 @@ private extension LockModel {
         let ticket = UUID()
         operation = ticket
         Task { [weak self] in
-            let passed = await Self.deviceOwnerCheck()
+            let passed = await DeviceOwnerAuthentication.check()
             guard let self, self.operation == ticket else { return }
             self.busy = false
             guard passed, let store = self.store else { return }

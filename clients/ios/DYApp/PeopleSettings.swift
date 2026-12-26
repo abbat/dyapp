@@ -239,10 +239,20 @@ extension LinkedDevicesSection {
 
     private func revoke() {
         guard !busy, let (key, context) = revoking, feed.isCurrent(context) else { return }
-        revoking = nil
         busy = true
         let identity = context.identity
         Task {
+            let passed = await DeviceOwnerAuthentication.check()
+            guard feed.isCurrent(context), revoking?.key == key else {
+                busy = false
+                return
+            }
+            guard passed else {
+                busy = false
+                confirming = true
+                return
+            }
+            revoking = nil
             let result = await IdentityIO.performBlocking {
                 Result { try Self.directory(identity).revoke(deviceKey: key) }
             }

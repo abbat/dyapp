@@ -261,9 +261,18 @@ struct LinkApprovalSection: View {
 
     private func send() {
         guard !busy, let approval = pending, feed.isCurrent(approval.context) else { return }
-        pending = nil
+        let ticket = opening
         busy = true
         Task {
+            let passed = await DeviceOwnerAuthentication.check()
+            busy = false
+            guard opening == ticket, feed.isCurrent(approval.context) else { return }
+            guard passed else {
+                confirming = true
+                return
+            }
+            pending = nil
+            busy = true
             let result = await IdentityIO.performBlocking {
                 Result { try approval.worker.confirmAndSend() }
             }

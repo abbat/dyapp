@@ -1,9 +1,5 @@
 import SwiftUI
 
-private enum InventoryLoad: Sendable {
-    case loaded([IdentityInventoryRow], published: Bool, allowed: Bool?, otherCopy: Bool), failed
-}
-
 /// Inventory and explicit identity actions for the selected Apple key slot.
 struct IdentitySettingsView: View {
     @Environment(\.dismiss) private var dismiss
@@ -20,6 +16,7 @@ struct IdentitySettingsView: View {
     @State private var isLoading = true
     @State private var readFailed = false
     @State private var isWorking = false
+    @State private var authenticatingRemoval = false
     @State private var actionFailed = false
     @State private var showRemoveConfirmation = false
     @State private var showReceivedViews = false
@@ -163,6 +160,7 @@ struct IdentitySettingsView: View {
             guard category == .account else { return }
             opening = UUID()
             isWorking = false
+            authenticatingRemoval = false
         }
         #if os(iOS)
             return content
@@ -305,7 +303,7 @@ struct IdentitySettingsView: View {
                 Button("settings.removeCancel", role: .cancel) {}
                 Button("settings.removeConfirm", role: .destructive) {
                     Task {
-                        guard isCurrent(currentOpening) else { return }
+                        guard await authenticateRemoval(currentOpening) else { return }
                         await withdrawThenRemove(id)
                     }
                 }
@@ -341,7 +339,7 @@ extension IdentitySettingsView {
             .accessibilityIdentifier("settings-remove-cancel-offline")
             Button("identity.retry") {
                 Task {
-                    guard isCurrent(currentOpening) else { return }
+                    guard await authenticateRemoval(currentOpening) else { return }
                     await withdrawThenRemove(id)
                 }
             }
@@ -351,7 +349,7 @@ extension IdentitySettingsView {
             #endif
             Button("settings.removeAnyway", role: .destructive) {
                 Task {
-                    guard isCurrent(currentOpening) else { return }
+                    guard await authenticateRemoval(currentOpening) else { return }
                     await remove(id)
                 }
             }
@@ -359,7 +357,7 @@ extension IdentitySettingsView {
         }
         // These controls share one Form row; automatic style can activate every button in it.
         .buttonStyle(.borderless)
-        .disabled(isWorking || identities.busy)
+        .disabled(isWorking || identities.busy || authenticatingRemoval)
     }
 
     @MainActor
@@ -397,6 +395,15 @@ extension IdentitySettingsView {
             readFailed = true
         }
         isLoading = false
+    }
+
+    @MainActor
+    private func authenticateRemoval(_ expectedOpening: UUID) async -> Bool {
+        guard !authenticatingRemoval, !isWorking, isCurrent(expectedOpening) else { return false }
+        authenticatingRemoval = true
+        let passed = await DeviceOwnerAuthentication.check()
+        authenticatingRemoval = false
+        return passed && isCurrent(expectedOpening)
     }
 
     private func isCurrent(_ expectedOpening: UUID) -> Bool {
