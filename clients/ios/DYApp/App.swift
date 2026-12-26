@@ -33,7 +33,7 @@ import SwiftUI
                     Text(
                         verbatim: String(
                             format: NSLocalizedString("cache.saved.limit", comment: ""),
-                            256, 1, 10_240
+                            "256", "1", "10240"
                         )
                     )
                     .font(.caption)
