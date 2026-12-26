@@ -423,7 +423,7 @@ select {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.contents {
+.contents:not([hidden]) {
   display: contents;
 }
 .notice:empty {

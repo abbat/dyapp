@@ -3800,9 +3800,13 @@ failure messages in the CI log.
 
 Desktop smoke reports a case as failed with a null exit code if its launcher raises
 before returning a result, including when the per-case deadline expires. A ready-screen
-hidden-layout failure also lists the rendered `[hidden]` element IDs or tags in its reason. Search
+hidden-layout failure also lists the rendered `[hidden]` element IDs or tags in its reason.
+Search filter wrappers use `display: contents` only when they do not have the `hidden`
+attribute, so unsupported filters stay out of the layout and disabled inputs stay out of the query. Search
 recovery failures include the scenario, expected and actual text, both recovery-action states and
-failure details.
+failure details. Recovery fixtures return empty metadata arrays for `contact_names` and
+`place_countries`; only `search_profiles` returns a result object, allowing partial results to
+reach their dedicated presentation.
 
 ### Native iOS accessibility audits
 

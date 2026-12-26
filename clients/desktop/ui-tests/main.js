@@ -605,7 +605,7 @@ const searchOnLoopback = (() => {
   const checkRecoveryActions = async (code, partial = false) => {
     const offline = code === 'notConnected' || code === 'providerConnection';
     await appBindings.runSearch((command) => {
-      if (command === 'contact_names') return Promise.resolve([]);
+      if (['contact_names', 'place_countries'].includes(command)) return Promise.resolve([]);
       if (partial)
         return Promise.resolve({
           profiles: [],
@@ -650,7 +650,7 @@ const searchOnLoopback = (() => {
       const expected = appApi.strings[`search.failure.${kind}`];
       await appBindings.runSearch((command) =>
         Promise.resolve(
-          command === 'contact_names'
+          ['contact_names', 'place_countries'].includes(command)
             ? []
             : {
                 profiles: [],
