@@ -19,10 +19,11 @@ internal fun LinkApprovalSubmit(session: LinkApprovalSession, view: LinkApproval
     if (hideApprovalSubmit(view)) return
     val opening = view.opening
     val retry = view.delivery?.result?.isFailure == true
+    val authentication = rememberDeviceOwnerAuth()
     val submit: () -> Unit = {
-        if (opening == null) session.prepare(input) else session.confirm(opening)
+        if (opening == null) session.prepare(input) else authentication.authenticate { session.confirm(opening) }
     }
-    val enabled = !view.busy && !view.retired &&
+    val enabled = !view.busy && !view.retired && !authentication.pending &&
         (opening == null || view.codeStatus == MobileLinkCodeStatus.VALID)
     val label = approvalSubmitLabel(view)
     TextButton(

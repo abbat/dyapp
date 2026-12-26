@@ -28,6 +28,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -42,6 +44,21 @@ private class RemoveState {
     var confirmed by mutableStateOf(false)
     var busy by mutableStateOf(false)
     var offline by mutableStateOf(false)
+
+    fun authenticate(
+        authentication: DeviceOwnerAuthentication,
+        published: Opened.Ready?,
+        scope: CoroutineScope,
+        remove: () -> Unit
+    ) {
+        authentication.authenticate {
+            if (published == null) {
+                remove()
+            } else {
+                scope.launch(start = CoroutineStart.UNDISPATCHED) { withdrawThen(published, remove) }
+            }
+        }
+    }
 
     /** The tombstone goes first; when no node takes it, the person chooses to wait or remove anyway. */
     suspend fun withdrawThen(opened: Opened.Ready, remove: () -> Unit) {
@@ -115,15 +132,15 @@ private fun ReadyRemovalDialog(
             Opened.Picker
         }
     }
-    val proceed: () -> Unit = {
-        if (published == null) remove() else scope.launch { state.withdrawThen(published, remove) }
-    }
+    val authentication = rememberDeviceOwnerAuth()
+    val proceed = { state.authenticate(authentication, published, scope, remove) }
+    val removeAnyway: () -> Unit = { authentication.authenticate(remove) }
     AlertDialog(
         onDismissRequest = { if (!state.busy) onDismiss() },
         title = { Text(stringResource(R.string.remove_title), Modifier.testTag(REMOVE_TITLE_TAG)) },
         text = { state.RemoveText(view.target, peerId, view.copies, published != null) },
-        confirmButton = { RemoveActions(state, proceed, remove) },
-        dismissButton = { RemoveCancel(state, onDismiss) },
+        confirmButton = { RemoveActions(state, proceed, removeAnyway, authentication.pending) },
+        dismissButton = { RemoveCancel(state, onDismiss, authentication.pending) },
     )
 }
 
@@ -165,11 +182,11 @@ private fun RemoveState.RemoveText(target: Opened, peerId: String?, copies: Bool
 }
 
 @Composable
-private fun RemoveCancel(state: RemoveState, onDismiss: () -> Unit) {
+private fun RemoveCancel(state: RemoveState, onDismiss: () -> Unit, authenticating: Boolean) {
     TextButton(
         onClick = onDismiss,
         Modifier.testTag(if (state.offline) "remove-cancel-offline" else REMOVE_CANCEL_TAG),
-        enabled = !state.busy,
+        enabled = !state.busy && !authenticating,
     ) {
         Text(stringResource(R.string.remove_cancel))
     }
@@ -197,20 +214,30 @@ private fun RemoveChoice(state: RemoveState) {
 }
 
 @Composable
-private fun RemoveActions(state: RemoveState, proceed: () -> Unit, remove: () -> Unit) {
+private fun RemoveActions(
+    state: RemoveState,
+    proceed: () -> Unit,
+    remove: () -> Unit,
+    authenticating: Boolean
+) {
     val danger = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
     if (state.offline) {
         // Stacked: three text buttons do not fit one row of the narrowest dialog.
         Column(horizontalAlignment = Alignment.End) {
-            TextButton(proceed, Modifier.testTag("remove-retry"), enabled = !state.busy) {
+            TextButton(proceed, Modifier.testTag("remove-retry"), enabled = !state.busy && !authenticating) {
                 Text(stringResource(R.string.remove_retry))
             }
-            TextButton(remove, Modifier.testTag("remove-anyway"), enabled = !state.busy, colors = danger) {
+            TextButton(
+                remove,
+                Modifier.testTag("remove-anyway"),
+                enabled = !state.busy && !authenticating,
+                colors = danger
+            ) {
                 Text(stringResource(R.string.remove_anyway))
             }
         }
     } else {
-        val ready = state.confirmed && !state.busy
+        val ready = state.confirmed && !state.busy && !authenticating
         TextButton(proceed, Modifier.testTag("remove-action"), enabled = ready, colors = danger) {
             Text(stringResource(R.string.remove_action))
         }

@@ -56,12 +56,13 @@ private fun DeviceDisconnectConfirm(
     opening: DeviceDisconnectOpening,
     view: DeviceDirectoryViewState
 ) {
-    val confirm: () -> Unit = { session.confirm(opening) }
+    val authentication = rememberDeviceOwnerAuth()
+    val confirm: () -> Unit = { authentication.authenticate { session.confirm(opening) } }
     val failed = failedDisconnect(opening, view)
     TextButton(
         confirm,
         Modifier.testTag(if (failed) "disconnect-retry" else "disconnect-confirm").applicationClick(confirm),
-        !view.busy
+        !view.busy && !authentication.pending
     ) {
         Text(stringResource(if (failed) R.string.devices_retry else R.string.devices_disconnect_action))
     }

@@ -43,6 +43,7 @@ class MainActivity : ComponentActivity() {
     private var settings by mutableStateOf(false)
     private var lock by mutableStateOf(StoredLock.NEW)
     private var device by mutableStateOf(DeviceLock(false))
+    internal var deviceOwnerPromptOverride by mutableStateOf<DeviceOwnerPrompt?>(null)
 
     // A passed OS check, not yet applied, and what it authorizes, such as a PIN reset.
     private var checked: (() -> Unit)? = null
@@ -127,7 +128,10 @@ class MainActivity : ComponentActivity() {
             }
             val settingsNavigation = rememberSettingsNavigation()
             ProvideLocalNetworkAccess(networkAccess) {
-                CompositionLocalProvider(LocalSettingsNavigation provides settingsNavigation) {
+                CompositionLocalProvider(
+                    LocalDeviceOwnerPrompt provides deviceOwnerPromptOverride,
+                    LocalSettingsNavigation provides settingsNavigation
+                ) {
                     PrivateScreens()
                 }
             }

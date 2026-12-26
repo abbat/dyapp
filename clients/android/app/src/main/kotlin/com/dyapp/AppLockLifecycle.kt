@@ -13,25 +13,37 @@ import uniffi.dyapp.MobileAppLockTimer
 
 /**
  * Ask the OS for the device screen lock, or with [biometric] for strong biometrics first
- * (framework API 30+, no dependency). Cancel and errors keep the app locked; [onSuccess] runs on
+ * (framework API 30+, no dependency). Cancel and errors call [onFailure]; [onSuccess] runs on
  * the main thread.
  */
-internal fun Activity.confirmDeviceCredential(biometric: Boolean, onSuccess: () -> Unit) {
+internal fun Activity.confirmDeviceCredential(
+    biometric: Boolean,
+    onFailure: () -> Unit = {},
+    onSuccess: () -> Unit
+) {
     val credential = Authenticators.DEVICE_CREDENTIAL
     val allowed = if (biometric) Authenticators.BIOMETRIC_STRONG or credential else credential
-    BiometricPrompt.Builder(this)
+    val prompt = BiometricPrompt.Builder(this)
         .setTitle(getString(R.string.lock_device_credential_title))
         .setAllowedAuthenticators(allowed)
         .build()
-        .authenticate(
+    runCatching {
+        prompt.authenticate(
             CancellationSignal(),
             mainExecutor,
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                     if (!isDestroyed) onSuccess()
                 }
+
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                    if (!isDestroyed) onFailure()
+                }
             }
         )
+    }.onFailure {
+        if (!isDestroyed) onFailure()
+    }
 }
 
 /** Whether strong biometrics can be offered; only enrolled ones unlock the app. */

@@ -2552,6 +2552,12 @@ source from Saved to Remote: captions must distinguish saved fallback from a tru
 directory, without inventing revocation completion. The empty verified caption directs the user
 to the enabled **Refresh list** action. These controlled cases do not prove real network authorization
 or full native visual acceptance.
+Controlled `DeviceOwnerPrompt` fixtures cover successful, deferred and refused authentication at
+the real Compose commit controls. Link approval proves no transfer before authentication, no commit
+after refusal, a fresh prompt on retry and no authority from a replaced owner's delayed success.
+Device revocation similarly preserves its exact target after refusal; identity-removal journeys
+count distinct prompts for initial withdrawal, offline Retry and Remove anyway and prove refusal
+keeps the key. The dedicated system app-lock guest still exercises the actual AOSP credential UI.
 `NativePrivateContactTests` separately invokes the actual JNI favorite/note APIs without a profile
 fetch or counterpart mailbox. It reopens native storage, checks identity isolation and exact Unicode
 text, and requires private-only mutations to leave public draft, likes and chat state unchanged.

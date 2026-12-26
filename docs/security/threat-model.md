@@ -431,6 +431,11 @@ before clearing. A native unit test checks refusal of malformed input before the
   application operations. `LauncherIntentTests` verifies package resolution for the launcher and
   refusal of implicit profile URI and text-sharing intents. `MailJob` is non-exported and requires
   the system job binding permission.
+- Full-access link approval, device revocation and identity withdrawal/removal require fresh
+  device-owner authentication at the commit boundary. Offline Retry and Remove anyway each prompt
+  again; cancellation or an unavailable credential performs no native commit and leaves the action
+  recoverable. Each Compose owner retires its callback on disposal, and link/revocation sessions
+  revalidate the expected target after authentication.
 - Photo picker streams enter `PhotoPrep.readPicked` through the core byte limit. Android
   `ImageDecoder` applies the Rust MIME, dimensions and target-size plan before decoding pixels.
   Sticker picker streams enter `SavedStickerPicker.archiveReader` and the bounded core TAR import.

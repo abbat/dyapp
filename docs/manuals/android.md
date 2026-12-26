@@ -19,6 +19,9 @@ refuse to replace existing protection in the shared core. PIN, biometrics and Sk
 pending setup admission; OFF settings likewise serialize PIN and biometric changes. Failures
 show feedback and reread the saved mode rather than assuming an unprotected state. Protected
 replacement remains a separate freshly OS-authorized path tied to the current settings route.
+Linking another device, revoking a device and removing an ID also require fresh Android device-owner
+authentication immediately before the native operation. Cancelling or refusing the prompt changes
+nothing. Retrying a failed withdrawal and choosing **Remove anyway** each require a new prompt.
 
 On first run, **Receive my existing profile** explicitly creates this phone’s initial ID,
 then opens network setup. Check and activate the same network as the other device; this step cannot
