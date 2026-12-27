@@ -24,6 +24,7 @@ ignore = [
     { id = "RUSTSEC-2026-0370", reason = "zvariant via Linux-only desktop plugin edges, not compiled on macOS or Windows; review by 2027-01-08 (issue #22)" },
     { id = "RUSTSEC-2026-0371", reason = "zbus_names via Linux-only desktop plugin edges, not compiled on macOS or Windows; review by 2027-01-08 (issue #22)" },
     { id = "RUSTSEC-2026-0372", reason = "zvariant_derive via Linux-only desktop plugin edges, not compiled on macOS or Windows; review by 2027-01-08 (issue #22)" },
+    { id = "RUSTSEC-2026-0724", reason = "tauri-plugin-notification and single-instance require zbus ^5; migration PRs 3792 and 3759 remain open; review by 2027-01-10 (issue #22)" },
     # tauri-utils keeps chrono only as an inactive optional serde_with edge in desktop locks.
     # No desktop target activates it; drop when the upstream dependency graph removes the edge.
     { id = "RUSTSEC-2026-0543", reason = "inactive optional chrono via tauri-utils -> serde_with, absent from every desktop cargo tree --target all; review by 2027-01-08 (issue #22)" },
