@@ -426,6 +426,9 @@ select {
 .contents:not([hidden]) {
   display: contents;
 }
+.filter-hidden {
+  display: none;
+}
 .notice:empty {
   display: none;
 }

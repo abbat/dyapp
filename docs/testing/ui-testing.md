@@ -3769,6 +3769,8 @@ failure messages in the CI log.
   For a macOS window that does not open, `gh run rerun <id> --failed --debug` adds
   `window-diagnostics/` to the artifact: the saved state folder, the app's defaults, and the
   app's system log lines about windows and restoration. Ordinary runs skip this step.
+  Published-owner setup logs an immediate `ChatTestPeer.prepareOwner` error into the compact
+  chat-peer artifact, distinguishing fixture activation/publication failure from later navigation.
   Shared identity-creation helpers tap stable Create geometry and wait for the network editor or
   its activation link before returning to the caller. This prevents a dropped initial tap from
   being misreported as a later form-reveal failure.
@@ -3817,15 +3819,18 @@ Desktop smoke reports a case as failed with a null exit code if its launcher rai
 before returning a result, including when the per-case deadline expires. A ready-screen
 hidden-layout failure also lists the rendered `[hidden]` element IDs or tags in its reason.
 Search filter wrappers use `display: contents` only when they do not have the `hidden`
-attribute. Their existing update helper also sets inline `display: none` when hiding and removes
-it when showing, covering a WebKit wrapper that retained `contents` after being rendered.
+attribute. The initial markup carries a CSS-only `filter-hidden` class, and their update helper
+synchronizes that class plus inline `display: none` when hiding and removes both when showing,
+covering a WebKit wrapper that retained `contents`
+after being rendered.
 Unsupported filters stay out of the layout and disabled inputs stay out of the query. Search
 recovery failures include the scenario, expected and actual text, both recovery-action states and
 failure details. Recovery fixtures return empty metadata arrays for `contact_names` and
 `place_countries`; only `search_profiles` returns a result object, allowing partial results to
 reach their dedicated presentation. Search-result label failures report the actual tag, expected
 and actual text and identifier-chunk count so fallback Peer IDs can be distinguished from a stale
-formatting pass.
+formatting pass. The assertion accepts the documented CODE/short-Peer-ID fallback with unchanged
+raw text, while a SPAN display name must remain outside identifier formatting.
 
 ### Native iOS accessibility audits
 
@@ -3864,7 +3869,8 @@ shard checks that the button's measured accessibility frame has a dimension belo
 and that the native hit-region audit finds it by identifier. The fixture records every audit
 callback and handles the specific expected finding. The Settings shard runs a bilingual positive
 fixture at `accessibility-medium`. It renders the localized saved-limit and employer-notice
-captions with their production text styles, passing string objects to the saved-limit `%@` placeholders
+captions with their production text styles, using verbatim localized employer text on the same
+native audit path as saved-limit and passing string objects to the saved-limit `%@` placeholders
 just as the production formatter does. Both captions must be fully visible, and the fixture expects the
 native Dynamic Type and contrast audits to report no finding for either caption. This separates the
 basic text presentation from the surrounding screen and scroll state.

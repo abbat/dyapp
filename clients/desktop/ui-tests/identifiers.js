@@ -63,10 +63,11 @@
   smoke.checkSearchResultLabel = async (peer) => {
     const label = byId('result-1').children[1]?.firstElementChild;
     const expected = appApi.peerName(peer);
+    const identifier = expected === peer || expected === appBindings.shortPeerId(peer);
     if (
-      label?.tagName !== 'SPAN' ||
+      label?.tagName !== (identifier ? 'CODE' : 'SPAN') ||
       label.textContent !== expected ||
-      label.querySelector('.identifier-chunk')
+      (!identifier && label.querySelector('.identifier-chunk'))
     ) {
       throw new Error(
         'Search result name or verification text was chunked as an identifier: ' +
