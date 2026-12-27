@@ -184,6 +184,8 @@ scenario dispatch. Only `link-send:`, `link-wait:`, `link-disconnect` and `link-
 separate inter-client link protocol; a broad `link-` prefix would misroute profile-review captures.
 The wipe journey also covers early outbox-retry refusal: it uses the same `Session::revoked_or`
 classification as mailbox pages, allowing `wipe_if_revoked` to observe `REVOKED` before page reads.
+The native `DYAPP_REVOKE slot=... dispatched=...` receipt records the selected slot and whether
+`page.eval` accepted the revocation event; a receipt without `dispatched` records a missing page or slot.
 The Node dispatch fixture executes the real entry callback for every capture theme/text scale and
 rejects similar unknown names.
 
