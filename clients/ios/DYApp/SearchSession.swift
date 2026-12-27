@@ -1,11 +1,6 @@
 import Combine
 import Foundation
-#if canImport(UIKit)
-    import UIKit
-#endif
-#if !canImport(UIKit) && canImport(AppKit)
-    import AppKit
-#endif
+import UIKit
 
 /// One immutable sample request copied before native IO starts.
 struct SearchRequest: @unchecked Sendable {
@@ -234,16 +229,7 @@ final class SearchSession: ObservableObject {
     }
 
     private func announce(_ text: String) {
-        #if canImport(UIKit)
-            UIAccessibility.post(notification: .announcement, argument: text)
-        #else
-            NSAccessibility.post(
-                element: NSApp as Any, notification: .announcementRequested,
-                userInfo: [
-                    .announcement: text,
-                    .priority: NSAccessibilityPriorityLevel.high.rawValue,
-                ])
-        #endif
+        UIAccessibility.post(notification: .announcement, argument: text)
     }
 }
 

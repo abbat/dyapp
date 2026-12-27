@@ -331,13 +331,6 @@ struct ProfilePhotosSection: View {
                 }
             }
         #endif
-        #if !canImport(UIKit) && canImport(AppKit)
-            content.fileImporter(isPresented: $picking, allowedContentTypes: [.jpeg, .png]) {
-                result in
-                guard case let .success(url) = result else { return }
-                Task { await add { try PhotoPrep.read(url) } }
-            }
-        #endif
     }
 }
 

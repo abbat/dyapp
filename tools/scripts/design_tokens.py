@@ -148,7 +148,7 @@ def swift_spacing(value: Any) -> str:
         entries.append(f"    static let {name}: CGFloat = {points}")
     return (
         f"// {HEADER}\n"
-        "import CoreGraphics\n\n"
+        "import CoreFoundation\n\n"
         "enum DesignSpacing {\n" + "\n".join(entries) + "\n}\n"
     )
 

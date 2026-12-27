@@ -366,12 +366,10 @@ the intentionally unused Foundation import and private declaration to fail a sta
 The fixture also calls the Darwin clock function through its module name, as the iOS app-lock
 adapter does. That qualifier gives the analyzer an explicit Darwin symbol reference. The fixture's
 SwiftUI view exercises the configured `SwiftUICore` re-export. The full app supplies positive
-cross-file coverage through its generated static `CGFloat` design tokens and `CoreGraphics`
-imports, without a separate hand-built compiler-log fixture. The search session imports UIKit on
-iOS and AppKit on macOS for its native accessibility announcements. Platform branches use
-separate `canImport` conditions, with an explicit negative UIKit condition for macOS; an
-unqualified `#else` or `#elseif` leaves macOS declarations in the iOS SourceKit index and can
-break unrelated unused-symbol analysis. The fixture build and its
+cross-file coverage through its generated static `CGFloat` design tokens and `CoreFoundation`
+imports, without a separate hand-built compiler-log fixture. The iOS-only search and photo targets
+keep their UIKit paths without unreachable AppKit branches, whose invalid declarations otherwise
+enter the SourceKit index and corrupt unrelated unused-symbol analysis. The fixture build and its
 analyzer invocation both use the same selected macOS SDK. The workflow then builds the
 app with fresh simulator DerivedData and the native test configuration so fixture-only Swift
 files compile as well. Whole-module compilation gives SourceKit one complete cross-file index
