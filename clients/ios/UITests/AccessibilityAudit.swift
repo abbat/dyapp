@@ -110,8 +110,8 @@ extension XCTestCase {
     private func accessibilityFinding(
         _ issue: XCUIAccessibilityAuditIssue, app: XCUIApplication
     ) -> String {
-        let category =
-            app.staticTexts["app-ready"].firstMatch.value as? String ?? "unavailable"
+        let ready = app.staticTexts["app-ready"].firstMatch
+        let category = ready.exists ? ready.value as? String ?? "unavailable" : "not-present"
         let audit = "auditType=\(issue.auditType.rawValue) category=\(category)"
         guard let element = issue.element else { return audit }
         let identifier = element.identifier
