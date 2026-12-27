@@ -305,7 +305,7 @@ private struct SearchFilterFields: View {
                 .onSubmit { editingCompany = false }
                 .accessibilityIdentifier("search-company")
         }
-        Text("search.employerNotice").font(.caption)
+        Text(verbatim: String(localized: "search.employerNotice")).font(.caption)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("search-employer-notice")
     }

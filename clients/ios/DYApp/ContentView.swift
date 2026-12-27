@@ -458,7 +458,13 @@ extension ContentView {
                 if ProcessInfo.processInfo.arguments.contains("--ui-test-published-owner"),
                     case let .ready(candidate, peerId) = update.resolution
                 {
-                    try ChatTestPeer.prepareOwner(candidate, peer: peerId)
+                    do {
+                        try ChatTestPeer.prepareOwner(candidate, peer: peerId)
+                    } catch {
+                        NSLog(
+                            "ChatTestPeer owner preparation failed: %@", String(describing: error))
+                        throw error
+                    }
                 }
                 if ProcessInfo.processInfo.arguments.contains("--ui-test-persistence-notice") {
                     return IdentityUpdate(

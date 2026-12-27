@@ -270,6 +270,7 @@ extension LaunchTests {
     @objc
     func testSettingsRemoveCancelThenSelectSurvivorAfterConfirm() {
         let app = unlockedApp()
+        app.launchArguments.append("--device-passcode")
         app.launch()
         createIdentityFromLaunchScreen(app)
         let first = shownPeerId(app)

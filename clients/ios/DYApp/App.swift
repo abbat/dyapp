@@ -39,7 +39,7 @@ import SwiftUI
                     .font(.caption)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("accessibility-audit-saved-limit")
-                    Text("search.employerNotice")
+                    Text(verbatim: String(localized: "search.employerNotice"))
                         .font(.caption)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("accessibility-audit-employer-notice")
