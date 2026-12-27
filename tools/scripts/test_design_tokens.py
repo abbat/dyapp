@@ -30,7 +30,7 @@ HEADLINE = {
 TOKENS = {
     "androidColors": {"Purple80": "0xFFD0BCFF"},
     "androidTypography": {"bodyLarge": BODY, "headlineLarge": HEADLINE},
-    "iosSpacing": {"compact": 8},
+    "iosSpacing": {"compact": 8, "large": 24},
     "desktop": {
         "light": {"--space-2": "8px", "--text": "#1d1d1b"},
         "dark": {"--text": "#ecece8"},
@@ -62,7 +62,9 @@ class DesignTokensTests(unittest.TestCase):
         self.assertIn(b"letterSpacing = 0.5.sp", left[COMPOSE])
         self.assertIn(b"val Purple80 = Color(0xFFD0BCFF)", left[COMPOSE_COLOR])
         self.assertIn(b"val compact = 8.dp", left[COMPOSE_SPACING])
+        self.assertIn(b"val large = 24.dp", left[COMPOSE_SPACING])
         self.assertIn(b"static let compact: CGFloat = 8", left[SWIFT])
+        self.assertNotIn(b"static let large", left[SWIFT])
         self.assertIn(b"--space-2: 8px;", left[CSS])
         self.assertEqual(left[CSS].count(b"--text: #ecece8;"), 2)
 
