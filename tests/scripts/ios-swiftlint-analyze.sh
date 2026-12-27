@@ -64,14 +64,16 @@ SWIFT
 : >"$reports/tokens-compiler.log"
 : >"$reports/tokens-build.log"
 for primary in "$tokens" "$token_use"; do
-    object="${primary%.swift}.o"
     if [ "$primary" = "$tokens" ]; then other="$token_use"; else other="$tokens"; fi
-    printf '%s -sdk "%s" -module-name AnalyzerTokens -parse-as-library -c -primary-file "%s" "%s" -o "%s"\n' \
-        "$swiftc" "$sdk" "$primary" "$other" "$object" \
+    printf '%s -sdk "%s" -module-name AnalyzerTokens -parse-as-library -c -primary-file "%s" "%s"\n' \
+        "$swiftc" "$sdk" "$primary" "$other" \
         >>"$reports/tokens-compiler.log"
-    "$swiftc" -sdk "$sdk" -module-name AnalyzerTokens -parse-as-library -c \
-        -primary-file "$primary" "$other" -o "$object" \
-        >>"$reports/tokens-build.log" 2>&1
+    (
+        cd "$reports"
+        "$swiftc" -sdk "$sdk" -module-name AnalyzerTokens -parse-as-library -c \
+            -primary-file "$primary" "$other" \
+            >>"$reports/tokens-build.log" 2>&1
+    )
 done
 tokens_status=0
 "$lint" analyze --config "$config" --strict --reporter json \
