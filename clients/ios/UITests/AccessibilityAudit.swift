@@ -218,6 +218,10 @@ extension XCTestCase {
                         guard identifiers.contains(issue.element?.identifier ?? "") else {
                             return false
                         }
+                        let image = XCTAttachment(screenshot: app.screenshot())
+                        image.name = "fixture-captions-\(language)-\(type.rawValue)-finding"
+                        image.lifetime = .keepAlways
+                        self.add(image)
                         findings.append(finding)
                         return true
                     }

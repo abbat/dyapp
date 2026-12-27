@@ -3875,8 +3875,9 @@ fixture at `accessibility-medium`. It renders the localized saved-limit and empl
 captions with their production text styles, using verbatim localized employer text on the same
 native audit path as saved-limit and passing string objects to the saved-limit `%@` placeholders
 just as the production formatter does. Both captions must be fully visible, and the fixture expects the
-native Dynamic Type and contrast audits to report no finding for either caption. This separates the
-basic text presentation from the surrounding screen and scroll state.
+native Dynamic Type and contrast audits to report no finding for either caption. A matched finding
+retains its screenshot in the compact evidence artifact for foreground/background inspection. This
+separates the basic text presentation from the surrounding screen and scroll state.
 The ordinary audits report every finding through XCTest.
 
 #### Why
