@@ -162,6 +162,8 @@ skip = [
     { crate = "windows-core@0.61.2", reason = "windows 0.61 uses windows-core 0.61" },
     { crate = "windows-future@0.2.1", reason = "windows 0.61 uses windows-future 0.2" },
     { crate = "windows-link@0.1.3", reason = "windows 0.61 and windows-core 0.61 use windows-link 0.1" },
+    { crate = "windows-sys@0.101.0", reason = "zbus 6.9 uses windows-sys 0.101" },
+    { crate = "windows-link@0.101.0", reason = "zbus 6.9 uses windows-link 0.101" },
     { crate = "windows-numerics@0.2.0", reason = "windows 0.61 uses windows-numerics 0.2" },
     { crate = "windows-result@0.3.4", reason = "windows-core 0.61 uses windows-result 0.3" },
     { crate = "windows-strings@0.4.2", reason = "windows-core 0.61 uses windows-strings 0.4" },
