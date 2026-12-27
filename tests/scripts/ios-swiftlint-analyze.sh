@@ -9,8 +9,6 @@ mkdir -p "$reports"
 lint="$1"
 source="$root/clients/ios/DYApp"
 fixture="$reports/AnalyzerProbe.swift"
-tokens="$reports/AnalyzerTokens.swift"
-token_use="$reports/AnalyzerTokenUse.swift"
 config="$reports/swiftlint.yml"
 cat >"$config" <<'YAML'
 analyzer_rules:
@@ -49,37 +47,6 @@ test "$probe_status" -ne 0
 jq -e 'map([.rule_id, .line]) | sort == [["unused_declaration", 5], ["unused_import", 2]]' \
     "$reports/probe.json"
 
-cat >"$tokens" <<'SWIFT'
-import CoreGraphics
-
-enum AnalyzerSpacing {
-    static let regular: CGFloat = 12
-}
-SWIFT
-cat >"$token_use" <<'SWIFT'
-import CoreGraphics
-
-public func analyzerSpacingProbe() -> CGFloat { AnalyzerSpacing.regular }
-SWIFT
-: >"$reports/tokens-compiler.log"
-: >"$reports/tokens-build.log"
-for primary in "$tokens" "$token_use"; do
-    if [ "$primary" = "$tokens" ]; then other="$token_use"; else other="$tokens"; fi
-    printf '%s -sdk "%s" -module-name AnalyzerTokens -parse-as-library -c -primary-file "%s" "%s"\n' \
-        "$swiftc" "$sdk" "$primary" "$other" \
-        >>"$reports/tokens-compiler.log"
-    (
-        cd "$reports"
-        "$swiftc" -sdk "$sdk" -module-name AnalyzerTokens -parse-as-library -c \
-            -primary-file "$primary" "$other" \
-            >>"$reports/tokens-build.log" 2>&1
-    )
-done
-tokens_status=0
-"$lint" analyze --config "$config" --strict --reporter json \
-    --compiler-log-path "$reports/tokens-compiler.log" "$tokens" "$token_use" \
-    >"$reports/tokens.json" 2>"$reports/tokens.log" || tokens_status=$?
-
 derived="$reports/DerivedData"
 test ! -e "$derived"
 xcodebuild -project clients/ios/DYApp.xcodeproj -scheme DYApp -configuration Debug \
@@ -94,7 +61,4 @@ analysis_status=0
     >"$reports/analyzer.json" 2>"$reports/analyzer.log" || analysis_status=$?
 python3 -B tests/scripts/check-ios-analyzer-coverage.py \
     "$reports/compiler.log" "$derived" "$source" "$reports/analyzer.log"
-test "$tokens_status" -eq 0
-grep -q 'Done analyzing! Found 0 violations, 0 serious in 2 files.' "$reports/tokens.log"
-jq -e '. == []' "$reports/tokens.json"
 exit "$analysis_status"
