@@ -311,6 +311,7 @@ async fn remove_identity(
     slot: String,
     peer_id: Option<String>,
 ) -> Result<HashMap<&'static str, String>, String> {
+    eprintln!("DYAPP_REMOVE stage=remove_identity slot={slot}");
     let transition = drain_identity(&app, &state).await?;
     let dir = config_dir(&app)?;
     let recover_dir = dir.clone();
@@ -322,8 +323,12 @@ async fn remove_identity(
     .map_err(|error| error.to_string())
     .and_then(|result| result);
     let (remaining, durability) = match result {
-        Ok(outcome) => outcome,
+        Ok((remaining, durability)) => {
+            eprintln!("DYAPP_REMOVE stage=remove_identity result=ok remaining={remaining}");
+            (remaining, durability)
+        }
         Err(error) => {
+            eprintln!("DYAPP_REMOVE stage=remove_identity result=error error={error}");
             IdentityState::reconcile(recover_dir, transition).await?;
             return Err(error);
         }

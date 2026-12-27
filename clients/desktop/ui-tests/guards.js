@@ -925,10 +925,30 @@ const linkDisconnectStep = async () => {
 };
 // The catch-up of the launch may already have wiped it, so a failed pass here means nothing.
 const linkWipedStep = async () => {
-  await linkUntil(async () => {
-    await invokeTest('receive_mail').catch(() => {});
-    return shown('revoked');
-  }, 'wipe');
+  const { identityState } = await import(new URL('identity-state.js', document.baseURI).href);
+  const { controller: removal } = await import(new URL('remove.js', document.baseURI).href);
+  const deviceRevoked = removal.deviceRevoked;
+  const receipts = [];
+  removal.deviceRevoked = async (slot) => {
+    receipts.push(`enter slot=${slot} current=${identityState.current?.slot || 'none'}`);
+    try {
+      await deviceRevoked(slot);
+    } finally {
+      receipts.push(
+        `exit current=${identityState.current?.slot || 'none'} hidden=${appBindings.revokedDialog.hidden} open=${appBindings.revokedDialog.open}`,
+      );
+    }
+  };
+  try {
+    await linkUntil(async () => {
+      await invokeTest('receive_mail').catch(() => {});
+      return shown('revoked');
+    }, 'wipe');
+  } catch (error) {
+    throw new Error(
+      `${error}; ${receipts.join('; ') || 'no JS event'}; current=${identityState.current?.slot || 'none'} hidden=${appBindings.revokedDialog.hidden} open=${appBindings.revokedDialog.open}`,
+    );
+  }
   const dismissed = closed(appBindings.revokedDialog);
   document.getElementById('revoked-ok').click();
   await dismissed;

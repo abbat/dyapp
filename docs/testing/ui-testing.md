@@ -186,6 +186,8 @@ The wipe journey also covers early outbox-retry refusal: it uses the same `Sessi
 classification as mailbox pages, allowing `wipe_if_revoked` to observe `REVOKED` before page reads.
 The native `DYAPP_REVOKE slot=... dispatched=...` receipt records the selected slot and whether
 `page.eval` accepted the revocation event; a receipt without `dispatched` records a missing page or slot.
+`DYAPP_REMOVE` records entry and the outcome of `remove_identity`. The linked-device smoke wraps the
+real JS revocation handler to report its slot check, completion and dialog state when no wipe appears.
 The Node dispatch fixture executes the real entry callback for every capture theme/text scale and
 rejects similar unknown names.
 
