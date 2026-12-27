@@ -9,7 +9,7 @@ use dyapp_client::chat::PeerChange;
 use dyapp_client::profiles::Profiles;
 use dyapp_client::session::{Error, Session};
 use dyapp_client::store::Store;
-use dyapp_client::Node;
+use dyapp_client::{Node, ReplicaSet};
 use dyapp_identity::Identity;
 use tauri::Manager;
 
@@ -98,7 +98,7 @@ pub async fn refresh_contact(
 // outbox backoff; this path never drafts another text.
 pub(super) async fn retry_outbox(
     session: &mut Session,
-    nodes: &mut [Node],
+    replicas: &mut ReplicaSet,
     seal_key: &[u8; 32],
 ) -> Result<(), String> {
     let now_ms = SystemTime::now()
@@ -106,10 +106,19 @@ pub(super) async fn retry_outbox(
         .map_err(|e| e.to_string())?
         .as_millis();
     let now_ms = i64::try_from(now_ms).map_err(|e| e.to_string())?;
-    session
-        .retry_due(nodes, now_ms, seal_key)
+    match session
+        .retry_due(replicas.nodes_mut(), now_ms, seal_key)
         .await
-        .map_err(|e| e.to_string())
+    {
+        Ok(()) => Ok(()),
+        Err(error) => {
+            let node = replicas
+                .nodes_mut()
+                .first_mut()
+                .ok_or_else(|| "notConnected".to_string())?;
+            Err(pass_error(session, node, error).await)
+        }
+    }
 }
 
 /// The failure of a catch-up pass that found this device revoked.

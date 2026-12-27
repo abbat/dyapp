@@ -64,7 +64,7 @@ pub async fn receive(
         dyapp_client::contact_verification::scores(dir).map_err(|e| e.to_string())?,
     )
     .map_err(|e| e.to_string())?;
-    own::retry_outbox(&mut session, replicas.nodes_mut(), &seal_key).await?;
+    own::retry_outbox(&mut session, &mut replicas, &seal_key).await?;
     let mut pass = MailPass {
         cache,
         epoch,

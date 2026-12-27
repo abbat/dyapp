@@ -60,7 +60,11 @@ const openSettings = (pane) => {
 const hiddenRendered = () =>
   [...document.querySelectorAll('[hidden]')]
     .filter((element) => getComputedStyle(element).display !== 'none')
-    .map((element) => element.id || element.tagName);
+    .map(
+      (element) =>
+        `${element.id || element.tagName}(display=${getComputedStyle(element).display},` +
+        `inline=${element.style.display},class=${element.className})`,
+    );
 // biome-ignore lint/correctness/noUnusedVariables: shared by the concatenated native smoke scripts
 const searchRecoveryFailure = (code, partial, expected) =>
   `Search recovery ${partial ? 'partial' : code}: expected=${expected} ` +

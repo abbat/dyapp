@@ -182,6 +182,8 @@ axe still reports unreadable modal text and foreground overlap.
 Focused `link-review:`, `publication:` and `received-views:` captures use ordinary initialized
 scenario dispatch. Only `link-send:`, `link-wait:`, `link-disconnect` and `link-wiped` enter the
 separate inter-client link protocol; a broad `link-` prefix would misroute profile-review captures.
+The wipe journey also covers early outbox-retry refusal: it uses the same `Session::revoked_or`
+classification as mailbox pages, allowing `wipe_if_revoked` to observe `REVOKED` before page reads.
 The Node dispatch fixture executes the real entry callback for every capture theme/text scale and
 rejects similar unknown names.
 
@@ -3817,7 +3819,8 @@ failure messages in the CI log.
 
 Desktop smoke reports a case as failed with a null exit code if its launcher raises
 before returning a result, including when the per-case deadline expires. A ready-screen
-hidden-layout failure also lists the rendered `[hidden]` element IDs or tags in its reason.
+hidden-layout failure also lists the rendered `[hidden]` element IDs or tags with computed display,
+inline display and classes in its reason.
 Search filter wrappers use `display: contents` only when they do not have the `hidden`
 attribute. The initial markup carries a CSS-only `filter-hidden` class, and their update helper
 synchronizes that class plus inline `display: none` when hiding and removes both when showing,
