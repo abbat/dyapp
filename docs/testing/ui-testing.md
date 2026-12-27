@@ -3822,12 +3822,9 @@ Desktop smoke reports a case as failed with a null exit code if its launcher rai
 before returning a result, including when the per-case deadline expires. A ready-screen
 hidden-layout failure also lists the rendered `[hidden]` element IDs or tags with computed display,
 inline display and classes in its reason.
-Search filter wrappers use `display: contents` only when they do not have the `hidden`
-attribute. The initial markup carries a CSS-only `filter-hidden` class, and their update helper
-synchronizes that class plus inline `display: none` when hiding and removes both when showing,
-covering a WebKit wrapper that retained `contents`
-after being rendered.
-Unsupported filters stay out of the layout and disabled inputs stay out of the query. Search
+Age and height filters are direct grid fields with their own `hidden` attributes instead of
+dynamic `display: contents` wrappers. The existing filter helper updates each field in the group,
+so unsupported filters stay out of the layout and disabled inputs stay out of the query. Search
 recovery failures include the scenario, expected and actual text, both recovery-action states and
 failure details. Recovery fixtures return empty metadata arrays for `contact_names` and
 `place_countries`; only `search_profiles` returns a result object, allowing partial results to

@@ -315,18 +315,14 @@
         </details>
         <form id="search" data-prototype-key="search" class="card" novalidate>
           <div id="search-filters" class="grid" hidden>
-            <div id="search-age" class="contents filter-hidden" hidden>
-              <div class="field"><label for="search-age-min" data-i18n="search.ageMin"></label>
-                <input id="search-age-min" type="number" min="18" max="150"></div>
-              <div class="field"><label for="search-age-max" data-i18n="search.ageMax"></label>
-                <input id="search-age-max" type="number" min="18" max="150"></div>
-            </div>
-            <div id="search-height" class="contents filter-hidden" hidden>
-              <div class="field"><label for="search-height-min" data-i18n="search.heightMin"></label>
-                <input id="search-height-min" type="number" min="50" max="272"></div>
-              <div class="field"><label for="search-height-max" data-i18n="search.heightMax"></label>
-                <input id="search-height-max" type="number" min="50" max="272"></div>
-            </div>
+            <div id="search-age" class="field" data-filter-age hidden><label for="search-age-min" data-i18n="search.ageMin"></label>
+              <input id="search-age-min" type="number" min="18" max="150"></div>
+            <div class="field" data-filter-age hidden><label for="search-age-max" data-i18n="search.ageMax"></label>
+              <input id="search-age-max" type="number" min="18" max="150"></div>
+            <div id="search-height" class="field" data-filter-height hidden><label for="search-height-min" data-i18n="search.heightMin"></label>
+              <input id="search-height-min" type="number" min="50" max="272"></div>
+            <div class="field" data-filter-height hidden><label for="search-height-max" data-i18n="search.heightMax"></label>
+              <input id="search-height-max" type="number" min="50" max="272"></div>
             <div id="search-country-row" class="field" hidden>
               <label for="search-country" data-i18n="search.country"></label>
               <select id="search-country"></select>

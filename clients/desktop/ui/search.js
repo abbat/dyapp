@@ -84,8 +84,6 @@ const searchMessage = (key, detail = '') =>
 /** @param {HTMLDivElement} element @param {boolean} shown */
 const showFilter = (element, shown) => {
   element.hidden = !shown;
-  element.classList.toggle('filter-hidden', !shown);
-  element.style.display = shown ? '' : 'none';
   for (const input of domAll(element, 'input, select', HTMLInputElement, HTMLSelectElement))
     input.disabled = !shown || searchBusy;
 };
@@ -126,8 +124,10 @@ const showSearchFilters = (offered, filters = {}, countries = null) => {
         return row;
       }),
   );
-  showFilter(domById('search-age', HTMLDivElement), !!filters.age);
-  showFilter(domById('search-height', HTMLDivElement), !!filters.height);
+  for (const element of domAll(document, '[data-filter-age]', HTMLDivElement))
+    showFilter(element, !!filters.age);
+  for (const element of domAll(document, '[data-filter-height]', HTMLDivElement))
+    showFilter(element, !!filters.height);
   showFilter(domById('search-interest-row', HTMLDivElement), !!filters.interest);
   showFilter(domById('search-country-row', HTMLDivElement), !!filters.country);
   showFilter(domById('search-place-row', HTMLDivElement), !!filters.place);
