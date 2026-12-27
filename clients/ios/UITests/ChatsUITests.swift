@@ -372,8 +372,12 @@ func launchPublishedOwner(_ app: XCUIApplication) {
         app.launchArguments.append("--ui-test-published-owner")
     #endif
     app.launch()
-    createIdentity(app)
-    #if !IOS_UI_FIXTURES
+    #if IOS_UI_FIXTURES
+        XCTAssertTrue(tapVisibleButton("identity-create", in: app), app.debugDescription)
+        XCTAssertTrue(
+            app.buttons["settings-open"].waitForExistence(timeout: 60), app.debugDescription)
+    #else
+        createIdentity(app)
         connectLocalNode(app)
         publishProfile(app)
         app.navigationBars.buttons.firstMatch.tap()

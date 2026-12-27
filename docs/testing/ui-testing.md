@@ -3780,6 +3780,8 @@ failure messages in the CI log.
   Published-owner setup logs an immediate `ChatTestPeer.prepareOwner` error into the compact
   chat-peer artifact, then reloads and records active-network state after successful creation.
   This distinguishes fixture activation/publication failure from a stale UI network observation.
+  The global published-owner helper taps Create directly in fixture mode and waits for `settings-open`;
+  it does not reuse the ordinary global creation helper that also opens Network connection.
   Shared identity-creation helpers tap stable Create geometry and wait for the network editor or
   its activation link before returning to the caller. This prevents a dropped initial tap from
   being misreported as a later form-reveal failure.
@@ -3843,7 +3845,8 @@ raw text, while a SPAN display name must remain outside identifier formatting.
 
 The existing EN/RU iOS Profile and Settings journeys run the native XCTest accessibility
 audit after editor, preview, Photos, Privacy and Notifications controls become ready. Each finding
-records the app-reported current content-size category and the element's label/value/debug details.
+records the app-reported current content-size category when `app-ready` exists (`not-present` in the
+caption-only fixture) and the element's label/value/debug details.
 XCTest
 keeps an `accessibility-audit-<state>-<language>` text attachment in the result bundle after
 each completed call. The receipt includes the actual simulator OS version and elapsed time.
