@@ -103,7 +103,7 @@ jobs:
           fetch-depth: 0 # changed-line coverage diffs against the push or PR base
       - name: setup
         run: bash tools/scripts/ci-setup.sh rust
-      - uses: taiki-e/install-action@b4a0145386adfac90a0e85917a881f5755a52721 # v2.90.15
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
           tool: cargo-llvm-cov@0.9.1,cargo-deny@0.20.2,cargo-nextest@0.9.148
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -163,7 +163,7 @@ jobs:
           printf 'base=%s\nhead=%s\n' "$REQUESTED_BASE" "$GITHUB_SHA" > build/mutation-range.txt
       - name: setup
         run: bash tools/scripts/ci-setup.sh rust
-      - uses: taiki-e/install-action@b4a0145386adfac90a0e85917a881f5755a52721 # v2.90.15
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
           tool: cargo-mutants@27.1.0,cargo-nextest@0.9.148
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -197,7 +197,7 @@ jobs:
           persist-credentials: false
       - name: setup
         run: bash tools/scripts/ci-setup.sh rust-build
-      - uses: taiki-e/install-action@b4a0145386adfac90a0e85917a881f5755a52721 # v2.90.15
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
           tool: cargo-fuzz@0.13.2
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
