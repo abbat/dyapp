@@ -27,8 +27,8 @@ struct ChatView: View {
     @State private var confirmBlock = false
     @State private var renaming = false
     @State private var comparing = false
-    /// A clear, mute or block is running.
     @State private var busy = false
+    @State private var reloading = false
 
     private var messages: [ChatMessage] {
         items.compactMap { item in
@@ -72,9 +72,8 @@ struct ChatView: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("chat")
         // The feed counts its reads, so a received message and a finished send both land here.
-        .task(id: feed.version) {
-            await reload(); await feed.readVerification([peer])
-        }
+        .task { await reload() }
+        .onChange(of: feed.version) { _ in Task { await reload() } }
         .task(id: peer) { await feed.loadNames([peer]) }
         .onDisappear {
             forgetOpening = nil
@@ -222,24 +221,29 @@ struct ChatView: View {
     }
 
     private func reload() async {
-        guard let context = feed.context else { return }
+        guard let context = feed.context, !reloading else { return }
         let opening = composer.opening
-        let result = await feed.call(context) { try $0.chatThread(peerId: peer) }
-        guard !Task.isCancelled, feed.isCurrent(context), composer.opening == opening else {
-            return
-        }
-        switch result {
-        case let .success(loaded):
-            if history == nil { composer.status = nil }
-            history = loaded
-            await feed.markRead(peer, in: context)
-
-        case let .failure(error):
-            if history == nil {
-                composer.status = ChatStatus(
-                    key: "chat.loadFailed", details: String(describing: error))
+        reloading = true
+        defer { reloading = false }
+        repeat {
+            let version = feed.version
+            guard !Task.isCancelled, feed.isCurrent(context), composer.opening == opening else {
+                return
             }
-        }
+            switch await feed.call(context) { try $0.chatThread(peerId: peer) } {
+            case let .success(loaded):
+                if history == nil { composer.status = nil }
+                history = loaded
+                await feed.markRead(peer, in: context)
+                await feed.readVerification([peer])
+
+            case let .failure(error):
+                if history == nil {
+                    composer.status = ChatStatus(
+                        key: "chat.loadFailed", details: String(describing: error))
+                }
+            }
+        } while !Task.isCancelled && feed.version != version
     }
 
     private func send() {
