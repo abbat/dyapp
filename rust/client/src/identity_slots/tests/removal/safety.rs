@@ -13,6 +13,12 @@ fn seed_owned_data(dir: &std::path::Path) {
     ] {
         fs::write(dir.join(name), b"owned data").unwrap();
     }
+    for name in [
+        "identity-avatar",
+        ".identity-avatar-cccccccccccccccccccccccccccccccc.pending",
+    ] {
+        fs::write(dir.join(name), b"avatar").unwrap();
+    }
     for name in ["originals", "sticker-packs"] {
         fs::create_dir(dir.join(name)).unwrap();
         fs::write(dir.join(name).join("a".repeat(64)), b"sealed media").unwrap();

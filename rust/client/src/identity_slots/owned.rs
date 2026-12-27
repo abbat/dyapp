@@ -29,6 +29,7 @@ const FILES: &[&str] = &[
     "profile-draft.json",
     "profile-draft.json.bak",
     "profile-draft.json.new",
+    "identity-avatar",
 ];
 
 fn invalid() -> io::Error {
@@ -40,6 +41,12 @@ fn hex(name: &str, length: usize) -> bool {
         && name
             .bytes()
             .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+}
+
+fn avatar_pending(name: &str) -> bool {
+    name.strip_prefix(".identity-avatar-")
+        .and_then(|value| value.strip_suffix(".pending"))
+        .is_some_and(|value| hex(value, 32))
 }
 
 fn media(path: &Path, stickers: bool) -> io::Result<()> {
@@ -71,7 +78,7 @@ pub(super) fn validate(path: &Path) -> io::Result<bool> {
         let name = entry.file_name();
         let name = name.to_str().ok_or_else(invalid)?;
         let kind = entry.file_type()?;
-        if FILES.contains(&name) && kind.is_file() {
+        if (FILES.contains(&name) || avatar_pending(name)) && kind.is_file() {
             continue;
         }
         if matches!(name, "originals" | "sticker-packs") && kind.is_dir() {
