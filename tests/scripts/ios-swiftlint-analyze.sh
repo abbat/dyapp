@@ -65,11 +65,12 @@ SWIFT
 : >"$reports/tokens-build.log"
 for primary in "$tokens" "$token_use"; do
     object="${primary%.swift}.o"
-    printf '%s -sdk "%s" -module-name AnalyzerTokens -parse-as-library -c -primary-file "%s" "%s" "%s" -o "%s"\n' \
-        "$swiftc" "$sdk" "$primary" "$tokens" "$token_use" "$object" \
+    if [ "$primary" = "$tokens" ]; then other="$token_use"; else other="$tokens"; fi
+    printf '%s -sdk "%s" -module-name AnalyzerTokens -parse-as-library -c -primary-file "%s" "%s" -o "%s"\n' \
+        "$swiftc" "$sdk" "$primary" "$other" "$object" \
         >>"$reports/tokens-compiler.log"
     "$swiftc" -sdk "$sdk" -module-name AnalyzerTokens -parse-as-library -c \
-        -primary-file "$primary" "$tokens" "$token_use" -o "$object" \
+        -primary-file "$primary" "$other" -o "$object" \
         >>"$reports/tokens-build.log" 2>&1
 done
 tokens_status=0
