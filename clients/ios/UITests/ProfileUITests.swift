@@ -382,7 +382,7 @@ extension ProfileUITests {
                 "Profile withdrawal could not be confirmed. The profile may stay in search until nodes expire it. Another device can keep it published."
             ))
         let revision = try XCTUnwrap(warning.value as? String)
-        reveal(app.buttons["settings-remove-retry"], in: app).tap()
+        revealRecoveryAction(app, id: "settings-remove-retry")
         let retried = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "value != %@", revision), object: warning)
         XCTAssertEqual(XCTWaiter.wait(for: [retried], timeout: 30), .completed)
@@ -394,12 +394,18 @@ extension ProfileUITests {
         guard ready(selected) else { return }
         XCTAssertTrue(selected.label.contains(expectedPeer))
         openWithdrawalFailure(app)
-        reveal(app.buttons["settings-remove-anyway"], in: app).tap()
+        revealRecoveryAction(app, id: "settings-remove-anyway")
         XCTAssertTrue(app.buttons["identity-create"].waitForExistence(timeout: 30))
         app.terminate()
         app.launch()
         XCTAssertTrue(app.buttons["identity-create"].waitForExistence(timeout: 10))
         app.terminate()
+    }
+
+    private func revealRecoveryAction(_ app: XCUIApplication, id: String) {
+        reveal(
+            app.buttons[id], in: app, dragAnchor: app.staticTexts["settings-remove-offline"]
+        ).tap()
     }
 
     private func openWithdrawalFailure(_ app: XCUIApplication) {

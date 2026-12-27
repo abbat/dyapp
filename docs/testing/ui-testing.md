@@ -882,7 +882,8 @@ must not promise a fixed remote expiry or claim that an unconfirmed completion p
 accepted the withdrawal. iOS uses the same unconfirmed wording. Its native profile journey checks
 signed readback before confirmed withdrawal/removal. A separate controlled withdrawal failure checks
 retained identity, the warning, Retry, Keep and explicit Remove anyway across restart, with the
-production device-owner gate admitted by `--device-passcode`. Retry waits
+production device-owner gate admitted by `--device-passcode`. Retry and Remove anyway reveal
+from the noninteractive offline warning so action buttons cannot intercept the scroll drag. Retry waits
 for the warning's new completed-operation revision, rather than matching its already visible text.
 Offline choices render inline in Settings, so no alert-dismissal delay is involved. These authored
 journeys require actual `native - ios` execution; Docker lint does not establish runtime acceptance.
