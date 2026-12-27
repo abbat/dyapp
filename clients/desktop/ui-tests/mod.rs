@@ -50,6 +50,7 @@ const SCRIPTS: &[&str] = &[
     include_str!("lifecycle-guards.js"),
     include_str!("link-review.js"),
     include_str!("guards.js"),
+    include_str!("link-guards.js"),
     include_str!("stickers.js"),
     include_str!("composer.js"),
     include_str!("sticker-picker.js"),
