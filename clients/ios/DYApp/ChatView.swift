@@ -10,15 +10,16 @@ struct ChatStatus: Equatable {
 struct ChatView: View {
     @ObservedObject var feed: ChatFeed
     let peer: String
+    @State var reloading = false
     let profile: () -> Void
     /// A shared profile's card was pressed.
     let openProfile: (String) -> Void
     let back: () -> Void
     /// The block held, so the chat is gone.
     let blocked: () -> Void
-    @State private var history: ChatThread?
+    @State var history: ChatThread?
     private var items: [ChatItem] { history?.items ?? [] }
-    @StateObject private var composer = ChatComposer()
+    @StateObject var composer = ChatComposer()
     @State private var deleting: ChatMessage?
     @State private var forwarding: ForwardOpening?
     @State private var viewingPhoto: PhotoOpening?
@@ -28,7 +29,6 @@ struct ChatView: View {
     @State private var renaming = false
     @State private var comparing = false
     @State private var busy = false
-    @State private var reloading = false
 
     private var messages: [ChatMessage] {
         items.compactMap { item in
@@ -218,32 +218,6 @@ struct ChatView: View {
                     "chat-edit-cancel")
             }
         }
-    }
-
-    private func reload() async {
-        guard let context = feed.context, !reloading else { return }
-        let opening = composer.opening
-        reloading = true
-        defer { reloading = false }
-        repeat {
-            let version = feed.version
-            guard !Task.isCancelled, feed.isCurrent(context), composer.opening == opening else {
-                return
-            }
-            switch await feed.call(context) { try $0.chatThread(peerId: peer) } {
-            case let .success(loaded):
-                if history == nil { composer.status = nil }
-                history = loaded
-                await feed.markRead(peer, in: context)
-                await feed.readVerification([peer])
-
-            case let .failure(error):
-                if history == nil {
-                    composer.status = ChatStatus(
-                        key: "chat.loadFailed", details: String(describing: error))
-                }
-            }
-        } while !Task.isCancelled && feed.version != version
     }
 
     private func send() {
