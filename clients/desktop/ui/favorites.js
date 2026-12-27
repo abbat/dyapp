@@ -11,7 +11,7 @@ controller.favoriteChanged = undefined;
 const favoritePanel = domById('view-favorite', HTMLDivElement);
 const favoriteButton = domById('view-favorite-toggle', HTMLButtonElement);
 const favoriteStatus = domById('view-favorite-status', HTMLParagraphElement);
-/** @typedef {{ view: import('./search.js').ProfileOpening, generation: number,
+/** @typedef {{ view: import('./search-contact.js').ProfileOpening, generation: number,
  *   call: import('./ipc.js').Invoke, saved: boolean | null, busy: boolean,
  *   status: string }} FavoriteView */
 /** @type {FavoriteView | null} */

@@ -15,7 +15,7 @@ const noteSave = domById('view-note-save', HTMLButtonElement);
 const noteClear = domById('view-note-clear', HTMLButtonElement);
 const noteRetry = domById('view-note-retry', HTMLButtonElement);
 const noteStatus = domById('view-note-status', HTMLParagraphElement);
-/** @typedef {{ view: import('./search.js').ProfileOpening, generation: number,
+/** @typedef {{ view: import('./search-contact.js').ProfileOpening, generation: number,
  *   call: import('./ipc.js').Invoke, saved: string, loaded: boolean, busy: boolean,
  *   status: string }} NoteView */
 /** @type {NoteView | null} */
