@@ -3772,7 +3772,8 @@ failure messages in the CI log.
   `window-diagnostics/` to the artifact: the saved state folder, the app's defaults, and the
   app's system log lines about windows and restoration. Ordinary runs skip this step.
   Published-owner setup logs an immediate `ChatTestPeer.prepareOwner` error into the compact
-  chat-peer artifact, distinguishing fixture activation/publication failure from later navigation.
+  chat-peer artifact, then reloads and records active-network state after successful creation.
+  This distinguishes fixture activation/publication failure from a stale UI network observation.
   Shared identity-creation helpers tap stable Create geometry and wait for the network editor or
   its activation link before returning to the caller. This prevents a dropped initial tap from
   being misreported as a later form-reveal failure.

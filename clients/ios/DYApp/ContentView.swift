@@ -475,6 +475,12 @@ extension ContentView {
             return update
         }
         guard !Task.isCancelled else { return }
+        #if DEBUG && IOS_UI_FIXTURES
+            if succeeded, ProcessInfo.processInfo.arguments.contains("--ui-test-published-owner") {
+                await loadActiveNetwork()
+                NSLog("ChatTestPeer owner network readback: %@", String(describing: activeNetwork))
+            }
+        #endif
         pickerActionFailed = !succeeded
     }
 }
