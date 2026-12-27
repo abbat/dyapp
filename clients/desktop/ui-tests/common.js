@@ -310,6 +310,7 @@ smoke.shot = async (name, beforeCapture = () => {}) => {
         height: Math.round(1400 * devicePixelRatio),
       });
       beforeCapture();
+      await frames();
       await invokeTest('ui_test_shot', { name, width });
     }
   } finally {

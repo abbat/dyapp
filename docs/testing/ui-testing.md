@@ -3174,7 +3174,8 @@ read-only root, `cap_drop: ALL`, the host user's UID/GID (`DYAPP_UID`/`DYAPP_GID
   that sample requires a fresh native reading; their measured insets account for window decorations
   without platform offsets. Geometry sampling and resizing get separate failure deadlines. The
   admitted CSS viewport must match the requested physical size minus those insets at current DPR;
-  an expired sampling phase cannot issue a late resize.
+  an expired sampling phase cannot issue a late resize. After the optional capture callback, two
+  animation frames let the admitted viewport paint before the native snapshot.
   On Linux, `ui_test_shot` rechecks the window bounds, waits for the WebKit visible snapshot callback,
   and verifies the resulting PNG dimensions before retaining it. Narrow overflow audits and window restoration
   use the same readiness. The

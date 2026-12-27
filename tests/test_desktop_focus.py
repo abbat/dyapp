@@ -140,6 +140,36 @@ assert.deepEqual(calibrationCalls, ['focus', 'contrast', 'modal']);
 assert.equal(
   calibrationContext.smoke.calibrateAccessibility(), calibration,
 );
+
+const shotStart = source.indexOf('smoke.shot = async');
+const shotEnd = source.indexOf('\n(() => {', shotStart);
+assert(shotStart >= 0 && shotEnd > shotStart);
+const shotCalls = [];
+const shotContext = {
+  audit: async () => {shotCalls.push('audit');},
+  devicePixelRatio: 1,
+  frames: async () => {shotCalls.push('paint');},
+  invokeTest: async (command, args) => {
+    if (command === 'ui_test_window')
+      return [{x: 0, y: 0, width: 800, height: 600}];
+    const label = args.width === undefined ? 'sizes' : `capture${args.width}`;
+    shotCalls.push(label);
+    return args.width === undefined ? [1280] : [];
+  },
+  smoke: {
+    resizeWindow: async (set) => {shotCalls.push(`resize${set.width}`);},
+  },
+};
+vm.runInNewContext(
+  source.slice(shotStart, shotEnd) +
+    ';globalThis.capture = smoke.shot;',
+  shotContext,
+);
+await shotContext.capture('layout', () => {shotCalls.push('before');});
+assert.deepEqual(shotCalls, [
+  'audit', 'sizes', 'resize1280', 'before',
+  'paint', 'capture1280', 'resize800', 'paint',
+]);
 """
 
 
