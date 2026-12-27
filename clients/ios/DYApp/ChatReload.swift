@@ -4,7 +4,7 @@ extension ChatView {
         let opening = composer.opening
         reloading = true
         defer { reloading = false }
-        repeat {
+        while !Task.isCancelled {
             let version = feed.version
             let result = await feed.call(context) { try $0.chatThread(peerId: peer) }
             guard !Task.isCancelled, feed.isCurrent(context), composer.opening == opening else {
@@ -23,6 +23,7 @@ extension ChatView {
                         key: "chat.loadFailed", details: String(describing: error))
                 }
             }
-        } while !Task.isCancelled && feed.version != version
+            if feed.version == version { break }
+        }
     }
 }
