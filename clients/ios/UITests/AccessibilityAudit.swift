@@ -48,7 +48,7 @@ extension XCTestCase {
             do {
                 try app.performAccessibilityAudit { issue in
                     let detail = String(issue.detailedDescription.prefix(1_024))
-                    var finding = accessibilityFinding(issue) + "\n" + detail
+                    var finding = accessibilityFinding(issue, app: app) + "\n" + detail
                     if issue.element == nil {
                         let type = issue.auditType.rawValue
                         finding += "\nbefore: \(before)\nat finding: \(accessibilityViewport(app))"
@@ -82,7 +82,7 @@ extension XCTestCase {
             var found = false
             do {
                 try app.performAccessibilityAudit(for: type) { issue in
-                    let finding = accessibilityFinding(issue)
+                    let finding = accessibilityFinding(issue, app: app)
                     let detail = String(issue.detailedDescription.prefix(1_024))
                     let viewport = accessibilityViewport(app)
                     let result = "\(finding)\n\(detail)\nbefore: \(before)\nat finding: \(viewport)"
@@ -107,12 +107,18 @@ extension XCTestCase {
 
     @available(iOS 17.0, *)
     @MainActor
-    private func accessibilityFinding(_ issue: XCUIAccessibilityAuditIssue) -> String {
-        let audit = "auditType=\(issue.auditType.rawValue)"
+    private func accessibilityFinding(
+        _ issue: XCUIAccessibilityAuditIssue, app: XCUIApplication
+    ) -> String {
+        let category =
+            app.staticTexts["app-ready"].firstMatch.value as? String ?? "unavailable"
+        let audit = "auditType=\(issue.auditType.rawValue) category=\(category)"
         guard let element = issue.element else { return audit }
         let identifier = element.identifier
+        let value = String(describing: element.value)
+        let debug = String(element.debugDescription.prefix(512))
         return "\(audit) elementType=\(element.elementType.rawValue) frame=\(element.frame)"
-            + " identifier=\(identifier)"
+            + " identifier=\(identifier) label=\(element.label) value=\(value) debug=\(debug)"
     }
 
     @MainActor
@@ -165,7 +171,8 @@ extension XCTestCase {
             try app.performAccessibilityAudit(for: .hitRegion) { issue in
                 self.add(
                     accessibilityReceipt(
-                        "fixture-observed", started: started, result: accessibilityFinding(issue)))
+                        "fixture-observed", started: started,
+                        result: accessibilityFinding(issue, app: app)))
                 guard issue.auditType == .hitRegion, issue.element?.identifier == identifier else {
                     return false
                 }
@@ -203,7 +210,7 @@ extension XCTestCase {
                     let started = ProcessInfo.processInfo.systemUptime
                     var findings: [String] = []
                     try app.performAccessibilityAudit(for: type) { issue in
-                        let finding = accessibilityFinding(issue)
+                        let finding = accessibilityFinding(issue, app: app)
                         self.add(
                             accessibilityReceipt(
                                 "fixture-captions-\(language)-\(type.rawValue)", started: started,

@@ -3836,7 +3836,9 @@ raw text, while a SPAN display name must remain outside identifier formatting.
 ### Native iOS accessibility audits
 
 The existing EN/RU iOS Profile and Settings journeys run the native XCTest accessibility
-audit after editor, preview, Photos, Privacy and Notifications controls become ready. XCTest
+audit after editor, preview, Photos, Privacy and Notifications controls become ready. Each finding
+records the app-reported current content-size category and the element's label/value/debug details.
+XCTest
 keeps an `accessibility-audit-<state>-<language>` text attachment in the result bundle after
 each completed call. The receipt includes the actual simulator OS version and elapsed time.
 On an audit finding, an attachment also records the audit type, the native explanation and any

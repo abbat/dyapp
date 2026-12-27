@@ -223,6 +223,7 @@ struct ContentView: View {
                     #if DEBUG
                         if !ProcessInfo.processInfo.arguments.contains("--break-ui") {
                             Text("status.ready").accessibilityIdentifier("app-ready")
+                                .accessibilityValue(sizeCategory.rawValue)
                         }
                     #else
                         Text("status.ready").accessibilityIdentifier("app-ready")
