@@ -70,6 +70,7 @@ const SCRIPTS: &[&str] = &[
     include_str!("system-steps.js"),
     include_str!("ready-step.js"),
     include_str!("add-step.js"),
+    include_str!("search-steps.js"),
     include_str!("main.js"),
 ];
 
