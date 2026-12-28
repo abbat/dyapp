@@ -243,6 +243,10 @@ Fails to generate bindings and still reports success. See
 metadata file the Android build resolves: plugins, libraries, lint and test dependencies. Gradle
 refuses an artifact that is missing from the file or whose checksum differs, so a tampered or
 unexpected artifact fails the Android build. Signatures are not checked.
+The Compose 2.5.0 plugin marker POM has two reviewed byte representations, from Maven Central
+and the Gradle Plugin Portal. Both declare only the same pinned compiler-plugin dependency;
+Central includes additional descriptive publication metadata. Both exact SHA-256 values are
+listed for that POM only. This does not relax compiler JAR or other dependency checks.
 The Compose BOM can advance independently of the Kotlin compiler. Keep the compiler plugin and
 the AGP Kotlin substitution on the same version supported by the hosted CodeQL Kotlin extractor.
 The root `settings.gradle` substitutes fixed versions for vulnerable AGP build-classpath and
