@@ -26,6 +26,11 @@ const chatPreview = (preview) => {
   const prefix = preview.forwarded ? `${strings['chats.forwarded']} · ` : '';
   return `${prefix}${chatContentPreview(preview.body)}`;
 };
+/** @param {HTMLSpanElement} badge @param {number} count */
+export const setBadgeCount = (badge, count) => {
+  badge.textContent = String(count);
+  badge.classList.toggle('single', badge.textContent.length === 1);
+};
 /** @param {import('./chat-state.js').ChatRow} row @param {() => void} onOpen */
 export const chatRow = (row, onOpen) => {
   const button = document.createElement('button');
@@ -69,7 +74,7 @@ export const chatRow = (row, onOpen) => {
   if (row.unreadCount) {
     const unread = document.createElement('span');
     unread.className = 'badge';
-    unread.textContent = String(row.unreadCount);
+    setBadgeCount(unread, row.unreadCount);
     unread.setAttribute('aria-label', `${strings['chats.unread']}: ${row.unreadCount}`);
     meta.append(document.createElement('br'), unread);
   }

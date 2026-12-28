@@ -394,6 +394,12 @@ line is hidden so the one-message rule is not repeated. The sticker button opens
 collection manager. Enter submits through the normal validated send
 handler; Shift+Enter inserts a line and composing Enter leaves the IME in control.
 Sticker image selection and sending remain a separate transport/picker task.
+Numeric chat badges share inline-flex centering through setBadgeCount and the prototype's numeric
+class pass: one digit is a circle, multiple digits are capsules, and enlarged text grows without
+clipping. Section totals for Liked you and requests use neutral surface/text/line styling and stay
+visible at zero. Row unread counts retain accent emphasis and a localized Unread messages label;
+zero unread has no badge, and the existing read transition removes it from the owning row.
+
 The peer header shows the current thumbnail or letters through the existing peer-photo cache;
 the avatar is decorative beside the peer name. Painting uses a detached candidate, so a late photo
 cannot replace a new peer or identity. Header text moves below the avatar when needed, keeping

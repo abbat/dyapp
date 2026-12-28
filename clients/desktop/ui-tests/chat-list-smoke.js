@@ -511,20 +511,14 @@
     const content = document.getElementById('chats-requests');
     const heading = content.nextElementSibling;
     const badge = document.getElementById('chats-requests-count');
-    const liked = document.getElementById('chats-liked-count').getBoundingClientRect();
+    const likedBadge = document.getElementById('chats-liked-count');
+    const liked = likedBadge.getBoundingClientRect();
     const bounds = badge.getBoundingClientRect();
     const gap = heading.getBoundingClientRect().top - content.getBoundingClientRect().bottom;
     const sectionSpace = Number.parseFloat(getComputedStyle(heading).getPropertyValue('--space-5'));
-    const range = document.createRange();
-    range.selectNodeContents(badge);
-    const label = range.getBoundingClientRect();
-    if (
-      badge.textContent !== String(count) ||
-      Math.abs(bounds.height - liked.height) > 1 ||
-      (count < 10 ? Math.abs(bounds.width - bounds.height) > 1 : bounds.width <= bounds.height) ||
-      Math.abs(label.left + label.width / 2 - (bounds.left + bounds.width / 2)) > 1 ||
-      Math.abs(gap - sectionSpace) > 1
-    ) {
+    smoke.checkNumericBadge(badge, count);
+    smoke.checkNumericBadge(likedBadge, Number(likedBadge.textContent));
+    if (Math.abs(bounds.height - liked.height) > 1 || Math.abs(gap - sectionSpace) > 1) {
       throw new Error(
         `Invalid Chats geometry for ${count} requests: ${bounds.width}×${bounds.height}, gap ${gap}`,
       );
@@ -628,6 +622,7 @@
       document.querySelector('#chat-list button'),
     );
     await checkPopulatedRequests(rows[0]);
+    await smoke.checkChatBadges(rows[0]);
     await checkOverviewFailure(rows, 'receive_mail', 'chats.receiveFailed');
     await checkOverviewFailure(rows, 'liked_you', 'chats.likedLoadFailed');
     await checkOverviewFailure(rows, 'chat_rows', 'chats.rowsFailed');

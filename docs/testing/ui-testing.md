@@ -1626,7 +1626,11 @@ action, and reopening repeats the guard without a timer. The Desktop conversatio
 column flex container, the thread grows to fill remaining space, the composer ends at the detail
 bottom, and latest content stays reachable without horizontal overflow. requestSent and closed
 retain their textual disabled explanations. Removing the flex rule must fail the empty-layout
-negative control; captures cover empty and long history. The conversation More regression checks
+negative control; captures cover empty and long history. The shared numeric-badge oracle covers row unread 1/2/9/10/12/100 and section 0/1/12,
+inline-flex circle/capsule geometry, text centering and no clipping. Unread retains accent plus its
+localized accessible label, section totals are neutral, zero unread is absent and the existing
+read/read-reply checks retain the correct removal. The negative control restores an inline row
+badge while the heading oracle stays green. The conversation More regression checks
 its accessible disclosure, none=Block-only and open five-item inventories, Arrow/Home/End/Escape,
 outside click, Back and area dismissal. Clear and Forget packs enter through the visible menu;
 Clear Cancel restores More focus. Missing More naming and the former detached action row are

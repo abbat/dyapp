@@ -23,6 +23,7 @@ const SCRIPTS: &[&str] = &[
     include_str!("identity-peer-smoke.js"),
     include_str!("identity-profile-smoke.js"),
     include_str!("identity.js"),
+    include_str!("chat-badges.js"),
     include_str!("chat-list-smoke.js"),
     include_str!("chat-message-smoke.js"),
     include_str!("chats.js"),

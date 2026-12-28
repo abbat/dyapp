@@ -89,6 +89,9 @@ for (const el of document.querySelectorAll('[data-ta]'))
   el.setAttribute('aria-label', t[el.dataset.ta]);
 for (const el of document.querySelectorAll('[data-tp]')) el.placeholder = t[el.dataset.tp];
 for (const el of document.querySelectorAll('[data-tt]')) el.title = t[el.dataset.tt];
+for (const badge of document.querySelectorAll('.badge')) {
+  badge.classList.toggle('single', /^\d$/.test(badge.textContent.trim()));
+}
 for (const count of document.querySelectorAll('.settings-count')) {
   const opener = count.closest('[data-settings-open]');
   const label = opener.querySelector('[data-t]').textContent;

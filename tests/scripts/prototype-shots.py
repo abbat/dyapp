@@ -253,6 +253,20 @@ MEASURE = """JSON.stringify((() => {
         || count.scrollHeight > count.clientHeight)
       throw new Error('Settings collection badge is invalid');
   }
+  for (const badge of document.querySelectorAll(
+      '.meta .badge, .section-count')) {
+    const bounds = box(badge);
+    if (!bounds) continue;
+    const single = badge.textContent.trim().length === 1;
+    if (getComputedStyle(badge).display !== 'inline-flex'
+        || badge.classList.contains('single') !== single
+        || bounds.width < 20 || bounds.height < 20
+        || (single && Math.abs(bounds.width - bounds.height) > 1)
+        || (!single && bounds.width <= bounds.height)
+        || badge.scrollWidth > badge.clientWidth
+        || badge.scrollHeight > badge.clientHeight)
+      throw new Error('Numeric chat badge geometry is invalid');
+  }
   const more = document.getElementById('chat-more');
   const chatMenu = document.getElementById('chat-menu');
   if (more && box(more)) {

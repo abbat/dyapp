@@ -1,4 +1,4 @@
-import { chatRow as buildChatRow } from './chat-row.js';
+import { chatRow as buildChatRow, setBadgeCount } from './chat-row.js';
 import { byId as domById, all as domAll, eventDetail } from './dom.js';
 import { chatTime } from './formatting.js';
 import { updateComposer, assess } from './chat-composer.js';
@@ -309,7 +309,7 @@ const renderChatRows = (rows, call = invoke) => {
   const requests = rows.filter((row) => row.state === 'requestReceived');
   const conversations = rows.filter((row) => row.state !== 'requestReceived');
   chatRequests.replaceChildren(...requests.map(chatRow));
-  domById('chats-requests-count', HTMLSpanElement).textContent = String(requests.length);
+  setBadgeCount(domById('chats-requests-count', HTMLSpanElement), requests.length);
   chatList.replaceChildren(...conversations.map(chatRow));
   const cards = [
     ...domAll(chatRequests, ':scope > *', HTMLElement),
@@ -423,12 +423,12 @@ document.addEventListener('dyapp:identity-change', () => {
   clearedPeer = null;
   closeChat();
   chatRequests.replaceChildren();
-  domById('chats-requests-count', HTMLSpanElement).textContent = '0';
+  setBadgeCount(domById('chats-requests-count', HTMLSpanElement), 0);
   chatList.replaceChildren();
   chatMessages.replaceChildren();
   domById('chat-cleared', HTMLParagraphElement).hidden = true;
   likedList.replaceChildren();
-  domById('chats-liked-count', HTMLSpanElement).textContent = '0';
+  setBadgeCount(domById('chats-liked-count', HTMLSpanElement), 0);
 });
 // The next view or mail pass retries a receipt that did not go out.
 /** @param {import('./ipc.js').Invoke} call @param {string} peerId */
@@ -904,7 +904,7 @@ controller.showChats = async (call = invoke) => {
       [...domAll(likedList, ':scope > *', HTMLElement)],
       call,
     );
-    domById('chats-liked-count', HTMLSpanElement).textContent = String(found.length);
+    setBadgeCount(domById('chats-liked-count', HTMLSpanElement), found.length);
     showChatsStatus(receiveError, found.length, rows.length);
   } catch (error) {
     if (!currentChats()) return;
