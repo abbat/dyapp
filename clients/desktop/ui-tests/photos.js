@@ -73,6 +73,31 @@ const checkDraftPhotoPixels = async (expected) => {
     }
   }
 };
+const checkNativePhotoFrame = async (name) => {
+  await smoke.shot(
+    name,
+    () => {},
+    async () => {
+      const canvas = photoTiles()[0]?.querySelector('canvas');
+      const bounds = canvas?.getBoundingClientRect();
+      if (!bounds?.width || canvas.hidden) throw new Error(`${name}: no visible native photo tile`);
+      const points = [1, 3].map((part) => [
+        Math.floor((bounds.left + bounds.width / 2) * devicePixelRatio),
+        Math.floor((bounds.top + (bounds.height * part) / 4) * devicePixelRatio),
+      ]);
+      const pixels = await invokeTest('ui_test_pixels', { points });
+      if (!pixels.length) return;
+      for (const [index, channel] of [0, 2].entries()) {
+        const pixel = pixels[index];
+        if (pixel[3] !== 255 || pixel[channel] <= pixel[2 - channel] + 64) {
+          throw new Error(
+            `${name}: native frame band ${index + 1} has RGBA ${pixel.join(',')}; expected ${index ? 'blue' : 'red'}`,
+          );
+        }
+      }
+    },
+  );
+};
 const requireSavedPhoto = async (phase) => {
   const view = await smoke.waitForSignal(
     `native draft readback: ${phase}`,
@@ -82,7 +107,42 @@ const requireSavedPhoto = async (phase) => {
   if (count !== 1)
     throw new Error(`${phase}: native draft has ${count} photo references; expected one`);
   await openArea('profile-area');
-  await smoke.waitForSignal(`photo preview: ${phase}`, checkDraftPhotoPixels([['red']]));
+  await smoke.waitForSignal(`photo preview: ${phase}`, checkDraftPhotoPixels([['red', 'blue']]));
+};
+const checkSavedPhotoNavigation = async () => {
+  const about = byId('profile-about');
+  const savedAbout = about.value;
+  const unsavedAbout = `${savedAbout}\nUnsaved native photo navigation`;
+  about.value = unsavedAbout;
+  about.dispatchEvent(new Event('input', { bubbles: true }));
+  await smoke.waitForSignal('unsaved About assessment', appBindings.profileInputReady());
+  try {
+    const initial = await appBindings.invoke('load_profile');
+    const photos = JSON.stringify(initial.draft.photos);
+    const revision = JSON.stringify(initial.photoRevision);
+    await checkNativePhotoFrame('profile-photo-startup');
+    for (const area of ['search-area', 'chats-area', 'settings']) {
+      await openArea(area);
+      await openArea('profile-area');
+      await smoke.waitForSignal(
+        `native photo backing store after ${area}`,
+        checkDraftPhotoPixels([['red', 'blue']]),
+      );
+      if (about.value !== unsavedAbout) throw new Error(`${area}: unsaved About edit was lost`);
+      const current = await appBindings.invoke('load_profile');
+      if (JSON.stringify(current.draft.photos) !== photos) {
+        throw new Error(`${area}: draft photo hashes changed during navigation`);
+      }
+      if (JSON.stringify(current.photoRevision) !== revision) {
+        throw new Error(`${area}: draft photo revision changed during navigation`);
+      }
+      await checkNativePhotoFrame(`profile-photo-${area.replace('-area', '')}`);
+    }
+  } finally {
+    about.value = savedAbout;
+    about.dispatchEvent(new Event('input', { bubbles: true }));
+    await smoke.waitForSignal('restored About assessment', appBindings.profileInputReady());
+  }
 };
 const draftFixture = async (color) => {
   const image = document.createElement('canvas');
@@ -146,7 +206,7 @@ const exerciseDraftPhotos = async () => {
   await smoke.waitForSignal('profile photo move', moved);
   await checkDraftPhotoPixels([jpeg, png]);
 
-  photoTiles()[0].querySelector('.remove').click();
+  photoTiles()[1].querySelector('.remove').click();
   byId('photo-remove-confirm').click();
   const removed = appApi.profilePhotoChanged;
   if (!removed || removed === moved) throw new Error('profile photo removal was not submitted');
@@ -179,7 +239,10 @@ const photoSteps = {
 smoke.uiSmokePhotos = Object.freeze({
   addRealPhoto,
   exerciseDraftPhotos,
-  checkSavedDraftPhoto: () => requireSavedPhoto('after restart'),
+  checkSavedDraftPhoto: async () => {
+    await requireSavedPhoto('after restart');
+    await checkSavedPhotoNavigation();
+  },
   checkChatPhoto,
   checkProfilePhotos,
   checkIdentityAvatars,

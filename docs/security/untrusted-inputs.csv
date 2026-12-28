@@ -9,6 +9,7 @@ desktop-key,clients/desktop/main.rs#load_key,test,clients/desktop/file_store.rs#
 desktop-settings,clients/desktop/node.rs#load,limit,clients/desktop/file_store.rs#SETTINGS_LIMIT
 desktop-settings,clients/desktop/tray.rs#set,limit,clients/desktop/file_store.rs#SETTINGS_LIMIT
 desktop-settings,clients/desktop/window.rs#restore,limit,clients/desktop/file_store.rs#SETTINGS_LIMIT
+image,clients/desktop/ui-tests/window.rs#native_pixels,test,clients/desktop/main_tests.rs#native_pixels_read_rgba_and_reject_out_of_bounds_points
 image,rust/client/examples/sticker_webp_measurement.rs#metadata,allow-list,rust/client/examples/sticker_webp_measurement.rs#metadata
 image,rust/client/src/sticker_webp/decode.rs#decode,fuzz,tests/fuzz/fuzz_targets/sticker_webp.rs
 image,rust/ffi/src/strip.rs#upright_jpeg,fuzz,tests/fuzz/fuzz_targets/strip.rs
@@ -276,6 +277,7 @@ tauri,clients/desktop/main.rs#ui_test_mode,allow-list,clients/desktop/main.rs#GE
 tauri,clients/desktop/main.rs#ui_test_denied,allow-list,clients/desktop/ipc_acl_build.rs#WEBVIEW_COMMANDS
 tauri,clients/desktop/main.rs#ui_test_result,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#ui_test_shot,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#ui_smoke::window::ui_test_pixels,allow-list,clients/desktop/ui-tests/window.rs#ui_test_pixels
 tauri,clients/desktop/main.rs#ui_test_step,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#video_frames::ui_test_video_frames,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#withdraw_profile,test,rust/client/src/publish/tests/withdrawal_tests.rs#withdrawal_readback_cannot_replace_an_edit_committed_while_waiting

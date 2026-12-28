@@ -72,6 +72,22 @@ fn backup_path_is_only_returned_for_file_storage() {
     assert!(!system.contains_key("keyPath"));
 }
 
+#[cfg(feature = "ui-smoke")]
+#[test]
+fn native_pixels_read_rgba_and_reject_out_of_bounds_points() {
+    let mut bytes = std::io::Cursor::new(Vec::new());
+    let mut image = image::RgbaImage::new(2, 1);
+    image.put_pixel(0, 0, image::Rgba([255, 0, 0, 255]));
+    image.put_pixel(1, 0, image::Rgba([0, 0, 255, 255]));
+    image.write_to(&mut bytes, image::ImageFormat::Png).unwrap();
+
+    assert_eq!(
+        super::ui_smoke::window::native_pixels(bytes.get_ref(), &[[0, 0], [1, 0]]).unwrap(),
+        [[255, 0, 0, 255], [0, 0, 255, 255]]
+    );
+    assert!(super::ui_smoke::window::native_pixels(bytes.get_ref(), &[[2, 0]]).is_err());
+}
+
 #[test]
 fn configured_window_is_visible_and_local() {
     let context: tauri::Context<tauri::Wry> = tauri::generate_context!();

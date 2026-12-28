@@ -296,7 +296,7 @@ const audit = (() => {
   };
 })();
 // Audit first, then capture each requested size through the native WebKit snapshot callback.
-smoke.shot = async (name, beforeCapture = () => {}) => {
+smoke.shot = async (name, beforeCapture = () => {}, afterCapture = () => {}) => {
   await audit(name);
   const widths = await invokeTest('ui_test_shot', { name });
   if (!widths.length) return;
@@ -312,6 +312,7 @@ smoke.shot = async (name, beforeCapture = () => {}) => {
       beforeCapture();
       await frames();
       await invokeTest('ui_test_shot', { name, width });
+      await afterCapture(width);
     }
   } finally {
     await smoke.resizeWindow(window0);

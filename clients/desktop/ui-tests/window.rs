@@ -51,9 +51,8 @@ pub(crate) fn check_capture_bounds(
 #[cfg(target_os = "linux")]
 pub(crate) async fn capture_webview(
     window: &tauri::Window,
-    file: &std::path::Path,
     size: tauri::PhysicalSize<u32>,
-) -> Result<(), String> {
+) -> Result<Vec<u8>, String> {
     use webkit2gtk::{SnapshotOptions, SnapshotRegion, WebViewExt};
 
     let webview = window
@@ -87,7 +86,54 @@ pub(crate) async fn capture_webview(
             "webview snapshot expected {size:?}, got {dimensions:?}"
         ));
     }
-    std::fs::write(file, bytes).map_err(|error| error.to_string())
+    Ok(bytes)
+}
+
+#[cfg(any(target_os = "linux", test))]
+pub(crate) fn native_pixels(bytes: &[u8], points: &[[u32; 2]]) -> Result<Vec<[u8; 4]>, String> {
+    let image = image::load_from_memory_with_format(bytes, image::ImageFormat::Png)
+        .map_err(|error| error.to_string())?
+        .to_rgba8();
+    points
+        .iter()
+        .map(|&[x, y]| {
+            if x >= image.width() || y >= image.height() {
+                return Err(format!(
+                    "pixel ({x}, {y}) is outside the {}x{} WebView snapshot",
+                    image.width(),
+                    image.height()
+                ));
+            }
+            Ok(image.get_pixel(x, y).0)
+        })
+        .collect()
+}
+
+/// Sample the same native Linux WebView surface used for retained screenshots.
+#[tauri::command]
+pub(crate) async fn ui_test_pixels(
+    window: tauri::Window,
+    points: Vec<[u32; 2]>,
+) -> Result<Vec<[u8; 4]>, String> {
+    if std::env::var_os("DYAPP_UI_SHOTS").is_none() {
+        return Ok(Vec::new());
+    }
+    ensure_test()?;
+    if points.is_empty() || points.len() > 16 {
+        return Err("native pixel sampling expects between 1 and 16 points".into());
+    }
+    #[cfg(target_os = "linux")]
+    {
+        let size = window.inner_size().map_err(|error| error.to_string())?;
+        check_capture_bounds(&window, "pixels", size)?;
+        let bytes = capture_webview(&window, size).await?;
+        native_pixels(&bytes, &points)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (window, points);
+        Ok(Vec::new())
+    }
 }
 
 #[cfg(target_os = "linux")]

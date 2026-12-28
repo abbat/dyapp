@@ -677,7 +677,8 @@ async fn ui_test_shot(
     ui_smoke::window::check_capture_bounds(&window, &name, size)?;
     #[cfg(target_os = "linux")]
     {
-        ui_smoke::window::capture_webview(&window, &file(width), size).await?;
+        let bytes = ui_smoke::window::capture_webview(&window, size).await?;
+        std::fs::write(file(width), bytes).map_err(|error| error.to_string())?;
         Ok(Vec::new())
     }
     #[cfg(not(target_os = "linux"))]
@@ -888,6 +889,8 @@ const GENERATED_COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = ta
     ui_test_step,
     #[cfg(feature = "ui-smoke")]
     ui_test_shot,
+    #[cfg(feature = "ui-smoke")]
+    ui_smoke::window::ui_test_pixels,
     #[cfg(feature = "ui-smoke")]
     ui_smoke::window::ui_test_window,
     #[cfg(feature = "ui-smoke")]

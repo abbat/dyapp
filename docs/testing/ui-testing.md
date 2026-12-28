@@ -2739,7 +2739,11 @@ the preview given to `send_chat_photo` holds it, then checks the full, offline a
 states and that a request offers no Attach photo.
 The native desktop draft-photo journey samples rendered pixels after adding a PNG and an asymmetric
 EXIF-rotated JPEG and after reopening Profile. The two JPEG color bands distinguish a correctly
-rotated preview from an unrotated or blank tile.
+rotated preview from an unrotated or blank tile. Reorder and removal leave the oriented JPEG as the
+saved fixture. After restart, the journey checks both the canvas backing store and native WebView
+frame after Search, Chats and Settings round trips. It also proves that the photo hashes/revision
+and an unsaved About edit survive navigation. Linux samples the native frame at 440 and 1280 px;
+other desktop platforms retain the backing-store checks because native capture is Linux-only.
 The same case reopens a peer card and checks that old
 likes and block responses cannot change the new card or its controls. It also delays the old
 safety panel, camera capture and sensitive copy across a switch; an already active camera stream
@@ -3189,7 +3193,10 @@ read-only root, `cap_drop: ALL`, the host user's UID/GID (`DYAPP_UID`/`DYAPP_GID
   an expired sampling phase cannot issue a late resize. After the optional capture callback, two
   animation frames let the admitted viewport paint before the native snapshot.
   On Linux, `ui_test_shot` rechecks the window bounds, waits for the WebKit visible snapshot callback,
-  and verifies the resulting PNG dimensions before retaining it. Narrow overflow audits and window restoration
+  and verifies the resulting PNG dimensions before retaining it. The optional post-capture callback
+  can request RGBA values at current physical-pixel coordinates through `ui_test_pixels`; it uses
+  the same bounds-checked WebKit snapshot and rejects points outside the frame. Without
+  `DYAPP_UI_SHOTS`, or on non-Linux platforms, it returns no samples. Narrow overflow audits and window restoration
   use the same readiness. The
   Xvfb screen is 1280x1400. Files are
   `<state>-<lang>-<width>.png`; the first capture of a state wins. After the English pass,
