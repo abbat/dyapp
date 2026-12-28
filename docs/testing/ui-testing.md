@@ -3958,8 +3958,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   The cache section uses an explicit scalable, high-contrast header with the same opaque system
   grouped background as the form. Download-policy buttons use the native adaptive indigo foreground,
   which exceeds the text contrast threshold on white. Save limit and the persistent App lock action
-  use high-contrast primary foregrounds. Clear applies primary directly to its explicit Text label
-  so the destructive button role cannot restore red text. Saved-limit and employer-notice captions
+  use high-contrast primary foregrounds. Clear uses a primary button tint to override the
+  destructive role tint while preserving that role. Saved-limit and employer-notice captions
   use the native Form foreground and background. The native audit checks the two labels during Dynamic Type
   changes in English and Russian. Before the full audit, the English contrast probe compares the
   fully visible Always button with the cache viewport. The isolated Russian Dynamic Type probe

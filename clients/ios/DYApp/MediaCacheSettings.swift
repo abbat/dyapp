@@ -220,8 +220,8 @@ struct MediaCacheSettings: View {
                 change(.clear)
             } label: {
                 Text("cache.clear").font(.body).fixedSize(horizontal: false, vertical: true)
-                    .foregroundStyle(Color.primary)
             }
+            .tint(.primary)
             .accessibilityIdentifier("media-cache-clear")
             Text(verbatim: formatted("cache.usage", String(settings.state.usedBytes)))
                 .accessibilityIdentifier("media-cache-usage")
