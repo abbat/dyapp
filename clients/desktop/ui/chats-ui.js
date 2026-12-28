@@ -60,8 +60,7 @@ import {
 } from './chat-publication.js';
 export const controller = {};
 /** @type {Promise<void> | undefined} */ controller.chatOpened = undefined;
-/** @type {Promise<void> | undefined} */
-controller.chatPhotosShown = undefined;
+/** @type {Promise<void> | undefined} */ controller.chatPhotosShown = undefined;
 /** @type {Promise<void> | undefined} */ controller.chatHeaderPhotoShown = undefined;
 /** @type {Promise<void> | undefined} */
 controller.chatRead = undefined;
@@ -490,8 +489,9 @@ const renderOpenedChat = (peerId, history, previous, generation, call) => {
   }
   const peer = domById('chat-peer', HTMLHeadingElement);
   peer.textContent = peerLabel(peer, peerId);
-  domById('chat-state', HTMLParagraphElement).textContent =
-    strings[`chats.state.${history.state}`] || '';
+  const stateText = domById('chat-state', HTMLParagraphElement);
+  stateText.hidden = history.state === 'none';
+  stateText.textContent = stateText.hidden ? '' : strings[`chats.state.${history.state}`] || '';
   domById('chat-presence', HTMLParagraphElement).hidden = !history.activeRecently;
   if (chatState.activeChat?.peerId !== peerId || chatState.activeChat.state !== history.state)
     showComposeStatus('');

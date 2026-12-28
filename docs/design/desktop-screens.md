@@ -385,9 +385,13 @@ and timed cleanup are best effort
 The prototype and shipped composer order `chat-attach`, `chat-input`, `chat-stickers`, then
 `chat-send`. Paperclip, sticker and send icons have localized accessible names and
 tooltips. Empty text hides Send inside a reserved slot, preserving textarea width
-and focus; `chat-draft` previews a nonempty draft. Pending-request and closed states
-disable media controls. A received request still permits a text reply. The sticker
-button opens the collection manager. Enter submits through the normal validated send
+and focus; `chat-draft` previews a nonempty draft. Only open conversations show enabled
+Attach and Stickers; none, sent/received requests and closed conversations hide and disable
+both controls. If hiding a focused media control, focus moves to the message input when it
+is writable, without moving the Send slot. A received request still permits a text reply.
+An empty none history shows only `chats.firstMessageLimit`; the separate `chat-state.none`
+line is hidden so the one-message rule is not repeated. The sticker button opens the
+collection manager. Enter submits through the normal validated send
 handler; Shift+Enter inserts a line and composing Enter leaves the IME in control.
 Sticker image selection and sending remain a separate transport/picker task.
 The peer header shows the current thumbnail or letters through the existing peer-photo cache;
@@ -528,7 +532,8 @@ over a direct path.
 | Delete | `msg-delete` | Opens `delete-dialog` |
 | Typing | `chat-typing` | |
 | Message | `chat-input` | |
-| Attach photo | `chat-attach` | Open conversations only; picks a JPEG or PNG and sends it at once. It goes without its metadata, at most 2560 px, and a refusal stays in the composer status |
+| Attach photo | `chat-attach` | Visible and enabled in open conversations only; picks a JPEG or PNG and sends it at once. It goes without its metadata, at most 2560 px, and a refusal stays in the composer status |
+| Stickers | `chat-stickers` | Visible and enabled in open conversations only; opens the collection manager |
 | Send | `chat-send` | Disabled while the box is empty |
 
 Sending a photo keeps the text draft on success, queued delivery and refusal.

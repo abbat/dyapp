@@ -1602,8 +1602,12 @@ is insufficient. Check text against its own layout block as well as the viewport
 ancestors: a visible word can still escape its dialog surface.
 Prototype first-message and received-request variants also audit the complete short Peer ID
 and notice action labels at narrow widths and enlarged text. Their header reflow must preserve
-ordinary chat, list, menu and dialog neighbors; existing request smoke retains the text-reply,
-media restriction and exact Block target contracts.
+ordinary chat, list, menu and dialog neighbors. The production/prototype state matrix covers
+none, requestReceived, requestSent, open and closed: media are visible and enabled only for
+open, while a received request retains its text reply and exact Block target. Focused hidden
+media yields to a writable input without moving the Send slot. The none state has only the
+first-message instruction; restoring its duplicate line or visible disabled media must fail
+the negative controls.
 Native desktop message-projection tests cover IDN/userinfo hosts, edits and deletion; the UI
 link-host smoke consumes that IPC shape and retains the caption/no-preview assertions. JavaScript
 must not reconstruct destinations from message text.

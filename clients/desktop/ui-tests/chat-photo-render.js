@@ -67,8 +67,8 @@
     checkCaption(box);
     if (!box.classList.contains('blurred')) throw new Error('a stranger preview was not blurred');
     await smoke.shot('chat-photo-blurred');
-    if (!document.getElementById('chat-attach').disabled)
-      throw new Error('a request enabled Attach');
+    const attach = document.getElementById('chat-attach');
+    if (!attach.hidden || !attach.disabled) throw new Error('a request exposed Attach');
     box.querySelector('.photo-show').click();
     if (
       box.classList.contains('blurred') ||

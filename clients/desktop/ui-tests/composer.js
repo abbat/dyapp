@@ -57,6 +57,53 @@
     };
     await sendInChat(unexpected, unexpected, unexpected, unexpected);
   };
+  const checkMediaPolicy = (attach, stickers, state, check) => {
+    const open = state === 'open';
+    check(attach.hidden === !open && stickers.hidden === !open, 'Media visibility changed');
+    check(attach.disabled === !open && stickers.disabled === !open, 'Media guard changed');
+  };
+  const checkMediaTransitions = (form, attach, stickers, check) => {
+    const sendSlot = form.querySelector('.send-slot');
+    for (const [index, state] of ['none', 'requestReceived', 'requestSent', 'closed'].entries()) {
+      appBindings.activeChat.state = 'open';
+      appBindings.updateComposer();
+      const media = index % 2 ? attach : stickers;
+      media.focus();
+      const bottom = form.getBoundingClientRect().bottom;
+      const slot = sendSlot.getBoundingClientRect();
+      appBindings.activeChat.state = state;
+      appBindings.updateComposer();
+      checkMediaPolicy(attach, stickers, state, check);
+      check(
+        appBindings.chatInput.disabled === !['none', 'requestReceived'].includes(state),
+        'Text reply guard changed',
+      );
+      check(
+        ['none', 'requestReceived'].includes(state)
+          ? document.activeElement === appBindings.chatInput
+          : document.activeElement !== media,
+        'Hiding focused media lost composer focus',
+      );
+      const nextSlot = sendSlot.getBoundingClientRect();
+      check(
+        form.getBoundingClientRect().bottom === bottom &&
+          nextSlot.left === slot.left &&
+          nextSlot.width === slot.width,
+        'Media visibility shifted the composer send slot',
+      );
+    }
+    appBindings.activeChat.state = 'none';
+    appBindings.updateComposer();
+    attach.hidden = false;
+    let rejected = false;
+    try {
+      checkMediaPolicy(attach, stickers, 'none', check);
+    } catch {
+      rejected = true;
+    }
+    check(rejected, 'Visible disabled media passed its negative control');
+    appBindings.updateComposer();
+  };
   smoke.checkChatComposer = async () => {
     await openArea('chats-area');
     const form = document.getElementById('chat-composer');
@@ -85,16 +132,9 @@
       appBindings.chatOverview.hidden = true;
       appBindings.chatInput.value = '';
       appBindings.updateComposer();
+      checkMediaPolicy(attach, stickers, 'open', check);
       await checkComposerInput(attach, stickers, () => submits, check);
-      for (const state of ['requestSent', 'closed', 'requestReceived']) {
-        appBindings.activeChat.state = state;
-        appBindings.updateComposer();
-        check(attach.disabled && stickers.disabled, 'Pre-match/closed chat enabled media');
-        check(
-          appBindings.chatInput.disabled === (state !== 'requestReceived'),
-          'Text reply guard changed',
-        );
-      }
+      checkMediaTransitions(form, attach, stickers, check);
     } finally {
       form.removeEventListener('submit', intercept, true);
       appApi.stickerCollection.close();

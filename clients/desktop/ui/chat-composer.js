@@ -29,9 +29,18 @@ export const updateComposer = () => {
   chatInput.disabled = !writable;
   if (!writable) chatSend.disabled = true;
   const attach = domById('chat-attach', HTMLButtonElement);
-  attach.hidden = false;
-  attach.disabled = !writable || chatState.activeChat?.state !== 'open';
-  domById('chat-stickers', HTMLButtonElement).disabled = attach.disabled;
+  const stickers = domById('chat-stickers', HTMLButtonElement);
+  const mediaOpen = chatState.activeChat?.state === 'open';
+  const mediaFocused = document.activeElement === attach || document.activeElement === stickers;
+  attach.hidden = !mediaOpen;
+  stickers.hidden = !mediaOpen;
+  attach.disabled = !writable || !mediaOpen;
+  stickers.disabled = attach.disabled;
+  if (!mediaOpen && mediaFocused) {
+    chatInput.focus();
+    if (document.activeElement === attach) attach.blur();
+    if (document.activeElement === stickers) stickers.blur();
+  }
   domById('chat-first-notice', HTMLParagraphElement).hidden = !waiting;
   domById('chat-closed-notice', HTMLParagraphElement).hidden = !closed;
   domById('chat-request-notice', HTMLDivElement).hidden =

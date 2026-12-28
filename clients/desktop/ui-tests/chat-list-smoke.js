@@ -646,6 +646,17 @@
     assertChatProjectionChatHistoryDidNotClearLocalUnread(marked);
     await checkChatProjectionReply(peer, message, rows);
   };
+  const assertSingleFirstMessageInstruction = () => {
+    const thread = document.getElementById('chat-messages');
+    const state = document.getElementById('chat-state');
+    if (
+      thread.textContent !== appApi.strings['chats.firstMessageLimit'] ||
+      !state.hidden ||
+      state.textContent
+    ) {
+      throw new Error('Empty first conversation did not show only the one-message limit');
+    }
+  };
   const assertFirstMessageFirstMessageDetailDidNotOpen = (found) => {
     if (
       appBindings.activeChat?.peerId !== found.peerId ||
@@ -655,10 +666,19 @@
     ) {
       throw new Error('first-message detail did not open');
     }
-    const thread = document.getElementById('chat-messages');
-    if (thread.textContent !== appApi.strings['chats.firstMessageLimit']) {
-      throw new Error('Empty first conversation did not explain the one-message limit');
+    assertSingleFirstMessageInstruction();
+    const state = document.getElementById('chat-state');
+    state.hidden = false;
+    state.textContent = appApi.strings['chats.state.none'];
+    let rejected = false;
+    try {
+      assertSingleFirstMessageInstruction();
+    } catch {
+      rejected = true;
     }
+    state.hidden = true;
+    state.textContent = '';
+    if (!rejected) throw new Error('Duplicate first-message copy passed its negative control');
   };
   const assertFirstMessageFirstTextDidNotCreateAPending = (sent, found) => {
     if (

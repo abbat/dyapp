@@ -247,6 +247,13 @@ MEASURE = """JSON.stringify((() => {
       if (!button.getAttribute('aria-label') || !button.title)
         throw new Error('composer icon lacks translated name or tooltip');
     }
+    const nonOpen = ['chat-first', 'chat-request', 'chat-closed']
+      .includes(screen);
+    if (attach.hidden !== nonOpen || stickers.hidden !== nonOpen
+        || attach.disabled !== nonOpen || stickers.disabled !== nonOpen
+        || (nonOpen && (box(attach) || box(stickers))))
+      throw new Error('composer media visibility does not follow '
+        + 'conversation state');
     if (input.disabled) {
       if (!attach.disabled || !stickers.disabled || !send.disabled)
         throw new Error('unwritable chat enables a composer action');
