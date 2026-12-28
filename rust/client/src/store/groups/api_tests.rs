@@ -207,12 +207,21 @@ fn group_api_accepts_one_thousand_members_and_rejects_invalid_input() {
             .unwrap();
     }
     assert_eq!(store.group_members(&[1; 32]).unwrap().len(), 1000);
+    assert!(store.save_group_member(&member(1, "overflow")).is_err());
+    store.save_group_member(&member(1, "peer-0001")).unwrap();
+    let mut removed = member(1, "removed");
+    removed.state = GroupState::Removed;
+    store.save_group_member(&removed).unwrap();
+    assert!(store.save_group_member(&member(1, "still-full")).is_err());
     let mut missing = group(2);
     missing.group_id.clear();
     assert!(store.save_group(&missing).is_err());
     let mut long_name = group(2);
     long_name.name = "x".repeat(65);
     assert!(store.save_group(&long_name).is_err());
+    let mut unknown_permission = group(2);
+    unknown_permission.permissions = 1;
+    assert!(store.save_group(&unknown_permission).is_err());
     let mut wrong_link = member(1, "alice");
     wrong_link.via_link = Some([1; 16]);
     assert!(store.save_group_member(&wrong_link).is_err());

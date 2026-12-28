@@ -7,6 +7,9 @@ pub use model::{
     GroupSource, GroupState, LocalValue, MemberCard,
 };
 
+/// Maximum simultaneous invited, joined or pending members in one group.
+pub const MAX_GROUP_MEMBERS: u32 = 1000;
+
 pub(super) const SCHEMA: &str = r"
 CREATE TABLE `chat_groups` (
     `group_id` BLOB PRIMARY KEY NOT NULL CHECK (length(`group_id`) > 0),

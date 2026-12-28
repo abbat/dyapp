@@ -3,9 +3,27 @@ use super::model::{
     from_bool, from_u64, into_i64, role_code, role_from_code, source_code, source_from_code,
     state_code, state_from_code, validate_cursor, validate_event, validate_group, validate_link,
     validate_member, validate_mention, Group, GroupCursor, GroupEvent, GroupFlag, GroupLink,
-    GroupMember, GroupMention, LocalValue, MemberCard,
+    GroupMember, GroupMention, GroupState, LocalValue, MemberCard,
 };
-use rusqlite::{params, OptionalExtension, Row};
+use rusqlite::{params, OptionalExtension, Row, Transaction};
+
+fn member_capacity_available(tx: &Transaction<'_>, member: &GroupMember) -> Result<bool, Error> {
+    if !matches!(
+        member.state,
+        GroupState::Invited | GroupState::Member | GroupState::AwaitingApproval
+    ) {
+        return Ok(true);
+    }
+    let (count, current): (i64, bool) = tx.query_row(
+        "SELECT (SELECT COUNT(*) FROM `chat_group_members`
+                  WHERE `group_id` = ?1 AND `state` IN (1, 2, 5)),
+                EXISTS(SELECT 1 FROM `chat_group_members`
+                  WHERE `group_id` = ?1 AND `peer_id` = ?2 AND `state` IN (1, 2, 5))",
+        params![member.group_id, member.peer_id],
+        |row| Ok((row.get(0)?, row.get(1)?)),
+    )?;
+    Ok(count < i64::from(super::MAX_GROUP_MEMBERS) || current)
+}
 
 fn id16(value: Vec<u8>) -> Result<[u8; 16], Error> {
     value.try_into().map_err(|_| Error::InvalidSetting)
@@ -214,7 +232,11 @@ impl Store {
     /// Returns validation, clock-range or SQLite errors.
     pub fn save_group_member(&self, member: &GroupMember) -> Result<(), Error> {
         validate_member(member)?;
-        self.db.execute(
+        let tx = self.db.unchecked_transaction()?;
+        if !member_capacity_available(&tx, member)? {
+            return Err(Error::InvalidSetting);
+        }
+        tx.execute(
             "INSERT INTO `chat_group_members` (`group_id`, `peer_id`, `role`, `state`, `source`, `added_by`, `via_link`, `since_epoch`, `display_name`, `photo`, `card_hlc`, `card_device`, `card_operation`)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
              ON CONFLICT (`group_id`, `peer_id`) DO UPDATE SET `role` = `excluded`.`role`,
@@ -243,6 +265,7 @@ impl Store {
                 member.card.value.operation.as_ref().map(<[u8; 16]>::as_slice),
             ],
         )?;
+        tx.commit()?;
         Ok(())
     }
 

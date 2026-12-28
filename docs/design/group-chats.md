@@ -20,7 +20,10 @@ are planned stages, not implemented behavior.
 - Invite links have sealed secrets and epoch-scoped revocation. A cursor advances only when
   `(epoch, seq)` does not go backwards. Mention unread state is explicit. System events use
   monotonically assigned `event_order` and are read by `(after_arrival, event_order)`.
-- IDs, text lengths, blobs, enum values and timestamp ranges are validated before writes.
+- IDs, text lengths, blobs, enum values and timestamp ranges are validated before writes. No
+  permission bits are defined yet, so a nonzero mask is refused. At most
+  `MAX_GROUP_MEMBERS` (1000) invited, current or pending members are admitted atomically; updates
+  for an existing current member and inactive history do not consume another slot.
   Runtime values are SQL parameters; in-code table/column identifiers are constant. Existing
   1:1 tables and behavior are unchanged, and no migration is added.
 

@@ -231,7 +231,7 @@ pub(crate) fn validate_group(group: &Group) -> Result<(), Error> {
     if let Some(avatar) = &group.avatar {
         blob(avatar, 2048)?;
     }
-    if group.pinned_author.is_some() != group.pinned_message.is_some() {
+    if group.pinned_author.is_some() != group.pinned_message.is_some() || group.permissions != 0 {
         return Err(Error::InvalidSetting);
     }
     Ok(())
