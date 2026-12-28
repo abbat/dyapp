@@ -402,7 +402,10 @@ composer uses `--surface`, `--text` and `--line` at full opacity. Sending and cl
 textual cues as well as disabled controls. A peer or history-state change clears obsolete refusal
 semantics, while an unchanged draft keeps its current error until the next input or send.
 
-`chats`: the active identity's chats only; there is no shared inbox. **Liked you** lists
+`chats`: the active identity's chats only; there is no shared inbox. Overview status is written
+only while the overview is visible; an opened conversation cannot be overwritten by a late mailbox
+or liked-you response. Back restores the freshly calculated empty/count/offline result and Network
+recovery where applicable. **Liked you** lists
 received likes; liking back makes a match. **Message requests** come from non-matches; the sender
 learns nothing until a reply. The Linux screen now renders ordered, pair-wide local requests
 and conversations with a short Peer ID, a bounded latest-item preview, original message

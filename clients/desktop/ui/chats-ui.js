@@ -59,8 +59,7 @@ import {
   publicationRecoveryPending,
 } from './chat-publication.js';
 export const controller = {};
-/** @type {Promise<void> | undefined} */
-controller.chatOpened = undefined;
+/** @type {Promise<void> | undefined} */ controller.chatOpened = undefined;
 /** @type {Promise<void> | undefined} */
 controller.chatPhotosShown = undefined;
 /** @type {Promise<void> | undefined} */ controller.chatHeaderPhotoShown = undefined;
@@ -862,6 +861,7 @@ domById('chat-forward-form', HTMLFormElement).addEventListener('submit', (event)
 });
 /** @param {string | null} receiveError @param {number} foundCount @param {number} rowCount */
 const showChatsStatus = (receiveError, foundCount, rowCount) => {
+  if (!domById('chat-detail', HTMLElement).hidden) return;
   if (receiveError === 'notConnected') return chatsMessage('chats.notConnected');
   if (receiveError) return chatsMessage('chats.receiveFailed');
   if (foundCount) return chatsMessage('chats.count', String(foundCount));

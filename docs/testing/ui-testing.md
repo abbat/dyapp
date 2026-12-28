@@ -1610,7 +1610,10 @@ a single image, and distinguish accessible names
 for decoded thumbnails from letter fallbacks. The search projection regression also requires all
 full-image shard hashes, not just the first one. The real-node `photo-seen` fixture uses a
 deterministic red multi-shard original to verify both the card thumbnail and full gallery image.
-The Desktop conversation layout matrix checks empty none, failed first send, one message and a
+The Desktop overview-status race releases a paused mailbox result only after opening the
+conversation. Late empty/count/failure/notConnected responses cannot replace `chats.ready` or expose
+Network recovery over the detail. Back restores the current overview status and appropriate Network
+action, and reopening repeats the guard without a timer. The Desktop conversation layout matrix checks empty none, failed first send, one message and a
 60-message history at 1280x800, 440x800 and 440x600 in light/dark and 100/200% text. The area is a
 column flex container, the thread grows to fill remaining space, the composer ends at the detail
 bottom, and latest content stays reachable without horizontal overflow. requestSent and closed

@@ -568,38 +568,55 @@
     });
     checkRequestGeometry(many.length);
   };
-  const checkChatProjection = async () => {
+  const openRaceChat = async (peer, message, rows) => {
+    await appBindings.openChat(peer, (command) => {
+      if (command === 'chat_history')
+        return Promise.resolve({ state: 'open', messages: [message] });
+      if (command === 'mark_chat_read') return Promise.resolve(0);
+      if (command === 'chat_rows') return Promise.resolve(rows);
+      throw new Error(`unexpected overview detail command: ${command}`);
+    });
+  };
+  const checkOverviewStatusRace = async (peer, message, rows) => {
+    const found = { peerId: peer, place: '', draft: { photos: [] } };
+    for (const test of [
+      { found: [], expected: 'chats.none', network: true },
+      { found: [found], expected: 'chats.count', network: true },
+      { error: 'storage', expected: 'chats.receiveFailed', network: true },
+      { error: 'notConnected', expected: 'chats.notConnected', network: false },
+    ]) {
+      const held = smoke.pendingSmokeCall();
+      const overview = appApi.showChats((command) => {
+        if (command === 'receive_mail') return held.call();
+        if (command === 'chat_rows') return Promise.resolve(rows);
+        if (command === 'liked_you') return Promise.resolve(test.found ?? []);
+        throw new Error(`unexpected overview race command: ${command}`);
+      });
+      await openRaceChat(peer, message, rows);
+      held.resolve(test.error ?? 0);
+      await overview;
+      if (byId('chats-status').textContent !== appApi.strings['chats.ready'])
+        throw new Error(`${test.expected} overwrote the opened conversation status`);
+      if (byId('chats-open-network').hidden !== true)
+        throw new Error('overview Network recovery appeared over the conversation');
+      byId('chat-back').click();
+      await appApi.showChats((command) => {
+        if (command === 'receive_mail') return Promise.resolve(test.error ?? 0);
+        if (command === 'chat_rows') return Promise.resolve(rows);
+        if (command === 'liked_you') return Promise.resolve(test.found ?? []);
+        throw new Error(`unexpected overview restore command: ${command}`);
+      });
+      if (byId('chats-status').textContent !== appApi.strings[test.expected])
+        throw new Error('Back did not restore the current overview status');
+      if (byId('chats-open-network').hidden !== test.network)
+        throw new Error('Back did not restore the appropriate Network recovery');
+      await openRaceChat(peer, message, rows);
+    }
+  };
+  const checkChatProjectionBody = async (peer, message, rows) => {
     await openArea('chats-area');
     await appApi.chatsDone;
     await checkEmptyRequests();
-    const peer = 'd'.repeat(64);
-    const other = 'e'.repeat(64);
-    const message = {
-      author: peer,
-      text: peerMessage,
-      deleted: false,
-      sentAtMs: 1_700_000_000_000,
-    };
-    const rows = [
-      {
-        peerId: peer,
-        state: 'requestReceived',
-        lastMessage: message,
-        preview: {
-          body: { kind: 'text', text: message.text },
-          forwarded: false,
-          sentAtMs: message.sentAtMs,
-        },
-        unreadCount: 2,
-      },
-      {
-        peerId: other,
-        state: 'open',
-        lastMessage: { text: null, deleted: true, sentAtMs: null },
-        preview: { body: { kind: 'deleted' }, forwarded: false, sentAtMs: null },
-        unreadCount: 0,
-      },
-    ];
     await appApi.showChats((command) => {
       if (command === 'receive_mail') return Promise.reject('notConnected');
       if (command === 'chat_rows') return Promise.resolve(rows);
@@ -891,6 +908,38 @@
     finishBlockCall.resolve({ revocation: 'confirmed' });
     await oldBlock;
     if (!appBindings.chatDetail.hidden) throw new Error('old Block repainted new identity');
+  };
+  const checkChatProjection = async () => {
+    const peer = 'd'.repeat(64);
+    const other = 'e'.repeat(64);
+    const message = {
+      author: peer,
+      text: peerMessage,
+      deleted: false,
+      sentAtMs: 1_700_000_000_000,
+    };
+    const rows = [
+      {
+        peerId: peer,
+        state: 'requestReceived',
+        lastMessage: message,
+        preview: {
+          body: { kind: 'text', text: message.text },
+          forwarded: false,
+          sentAtMs: message.sentAtMs,
+        },
+        unreadCount: 2,
+      },
+      {
+        peerId: other,
+        state: 'open',
+        lastMessage: { text: null, deleted: true, sentAtMs: null },
+        preview: { body: { kind: 'deleted' }, forwarded: false, sentAtMs: null },
+        unreadCount: 0,
+      },
+    ];
+    await checkOverviewStatusRace(peer, message, rows);
+    await checkChatProjectionBody(peer, message, rows);
   };
   smoke.uiSmokeChatList = Object.freeze({
     checkChatProjection,
