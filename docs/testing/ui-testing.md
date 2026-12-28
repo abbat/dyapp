@@ -1765,6 +1765,11 @@ execution in Android CI before runtime acceptance. The real-node `NativePhotoExc
 checks the generated Clear target's owner/peer, own-ID refusal and unchanged complete photo selectors
 before its existing cached-original Clear check; the conversation remains open after local cleanup.
 
+`ChatMediaVisibilityTests` uses the actual `MediaChatContent` and controlled native picker adapters.
+At English/Russian and normal/doubled font scale it requires enabled Attach/Stickers only in Open,
+and no media nodes in None, RequestReceived, RequestSent or Closed. Moving a focused picker to
+Closed must clear focus; these assertions fail on the former always-present disabled controls.
+
 Android Clear target checks preserve name, labelled full raw-copy ID and consequence order, including
 wrong/missing target, markup, label, order and chunk counterexamples. Tall-dialog checks require
 supported safe centering and reachable text/control bounds at real enlarged text sizes.

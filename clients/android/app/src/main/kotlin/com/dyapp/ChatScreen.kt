@@ -319,8 +319,7 @@ private fun ChatStatusLine(form: ChatForm) {
 @Composable
 private fun ChatComposer(state: ChatState?, form: ChatForm, ready: Boolean, onSend: () -> Unit) {
     val text = form.draft.value
-    ChatPhotoPicker(state == ChatState.OPEN && !form.busy)
-    ChatStickerPicker(state == ChatState.OPEN && !form.busy && !form.sending)
+    ChatMediaControls(state, form)
     Row(
         Modifier.fillMaxWidth().padding(Spacing.spacious),
         Arrangement.spacedBy(Spacing.compact),

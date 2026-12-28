@@ -30,6 +30,7 @@ import java.util.concurrent.atomic.AtomicReference
 internal class StickerPickerUiFixture(private val compose: ComposeContentTestRule) {
     val owner = mutableStateOf<Any>(Any())
     val scale = mutableStateOf(1f)
+    val state = mutableStateOf<ChatState?>(ChatState.OPEN)
     val form = ChatForm(mutableStateOf("draft survives"))
     val messages = listOf(message("me", "original text"))
     val sends = AtomicInteger()
@@ -90,11 +91,14 @@ internal class StickerPickerUiFixture(private val compose: ComposeContentTestRul
             DYAppTheme {
                 SavedStickerManagerHost(owner.value, manager) {
                     val source = ChatStickerSource(owner.value, picker = calls) { _, _ -> ChatStickerImage.Unavailable }
-                    val snapshot = ChatThreadSnapshot(
-                        ChatHistory(ChatState.OPEN, messages, false),
-                        messages.map { ChatItem.Text(it) },
-                        stickers = source
-                    )
+                    val snapshot = state.value?.let { current ->
+                        ChatThreadSnapshot(
+                            ChatHistory(current, messages, false),
+                            messages.map { ChatItem.Text(it) },
+                            sendPhoto = { ChatSubmission.Queued(byteArrayOf(1), "offline") },
+                            stickers = source
+                        )
+                    }
                     val actions = ChatActions({ textSends.incrementAndGet() }, {}, {}, {}, {})
                     MediaChatContent(snapshot, "peer", "me", form, actions)
                 }
