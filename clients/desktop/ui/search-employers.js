@@ -1,7 +1,7 @@
 import { byId } from './dom.js';
+import { dismissibleTag } from './dismissible-tag.js';
 import { identityCurrent, identityState } from './identity-state.js';
 import { invoke } from './ipc.js';
-import { strings } from './locale.js';
 
 const mode = byId('search-employer', HTMLSelectElement);
 const same = byId('search-company', HTMLInputElement);
@@ -23,22 +23,14 @@ export const resetEmployerFilter = () => {
 
 const render = () => {
   list.replaceChildren(
-    ...companies.map((company, index) => {
-      const row = document.createElement('li');
-      const remove = document.createElement('button');
-      remove.className = 'btn';
-      remove.type = 'button';
-      remove.textContent = strings['remove.action'];
-      remove.setAttribute('aria-label', `${remove.textContent}: ${company}`);
-      remove.addEventListener('click', () => {
+    ...companies.map((company, index) =>
+      dismissibleTag(company, () => {
         revision += 1;
         companies.splice(index, 1);
         render();
         (list.querySelectorAll('button')[index] || entry).focus();
-      });
-      row.append(company, ' ', remove);
-      return row;
-    }),
+      }),
+    ),
   );
 };
 

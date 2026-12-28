@@ -107,7 +107,9 @@ to L2; its spacing-token requirement still applies.
 
 KDE also gives minimum sizes: a button 72 x 32 px, a line edit at least
 80 x 32, and a checkbox or radio button with its label at least 80 x 24.
-WCAG 2.2 SC 2.5.8 requires targets of at least 24 x 24 CSS px.
+WCAG 2.2 SC 2.5.8 requires targets of at least 24 x 24 CSS px. Dismissible-tag close targets meet
+that minimum directly. Their groups measure at least `--space-2` in both axes, and long labels wrap
+without clipping the close target or its focus outline.
 
 A Desktop caption that describes a control immediately above it uses the `--space-1` gap.
 Use the shared field caption rule or `control-hint` for captions outside a field wrapper.

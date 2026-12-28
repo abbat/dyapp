@@ -1,6 +1,7 @@
 // biome-ignore lint/correctness/noUnusedVariables: shared by prototype scripts; shipped strings live in ../ui/i18n.
 const STRINGS = {
   en: {
+    ...PROFILE_STRINGS.en,
     'searchRecovery.title': 'Restore search hiding',
     'searchRecovery.owner': 'Profile',
     'searchRecovery.review':
@@ -494,6 +495,7 @@ const STRINGS = {
       'Its chats, matches and likes on this computer are deleted with it. Other IDs stay.',
   },
   ru: {
+    ...PROFILE_STRINGS.ru,
     'searchRecovery.title': 'Восстановить скрытие из поиска',
     'searchRecovery.owner': 'Профиль',
     'searchRecovery.review':

@@ -713,7 +713,7 @@ measured 100/200-percent text. Linux retains all 128 required 440/1280 PNG files
 `received-views-shots-*` directory with source SHA, executable and image hashes. Other desktops run
 the same actual-pane accessibility checks without the Linux capture tool. Held callbacks and
 controller completion signals establish states; capture evidence still requires rendered review.
-The Linux capture drives the actual webview with X11 Tab and Return events via `xdotool`.
+The Linux capture drives the actual webview with X11 Tab, Return and Space events via `xdotool`.
 It waits for trusted focus and activation events before asserting paging and profile return.
 The desktop publication capture rechecks the accepted version, unsaved editor text and status
 visibility after the accessibility audit and each native resize, immediately before the snapshot.
@@ -1740,6 +1740,15 @@ touching layout. Remove is a 28 × 28 px circular control centred on the
 upper-right thumbnail corner within 1 px, with a contrasting fill/cross and halo. A negative control
 restoring the old 32 × 36 px inset must fail. English/Russian and light/dark captures retain the
 focus ring and separate it from both reorder controls at 1280/800/640 widths.
+
+The Desktop interest and excluded-company smokes measure actual 440/1280 px bounds for 0/2/4/32
+interests and a 64-character label. They require 8 px tag/action gaps, 4 px Add-to-hint and 12 px
+hint-to-Birth gaps, disjoint tags, 24 × 24 close targets and unclipped focus. Native Enter/Space
+activation on Linux/Windows checks first/middle/last removal and next/previous/input focus; the
+shared native-button semantics also run through click activation on macOS. Zero-gap and unnamed-cross
+negative controls must fail. The prototype carries the same five production IDs and populated tags
+for its frozen layout matrix; focused counterexamples require every ID, and injected zero-gap or
+sub-24px mutations must fail during capture.
 
 The Desktop identity avatar smoke renders two different synthetic JPEGs and a no-photo identity in
 both the Settings ID rows and switcher buttons. It switches `first → second → first`, checks the actual

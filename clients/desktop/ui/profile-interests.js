@@ -1,4 +1,5 @@
 import { byId } from './dom.js';
+import { dismissibleTag } from './dismissible-tag.js';
 import { identityCurrent, identityState } from './identity-state.js';
 import { strings } from './locale.js';
 
@@ -12,24 +13,13 @@ export const profileInterestItems = () => [...items];
 export const profileInterestRevision = () => revision;
 
 /** @param {string} tag @param {number} index */
-const interestRow = (tag, index) => {
-  const row = document.createElement('li');
-  const label = document.createElement('span');
-  label.textContent = tag;
-  const remove = document.createElement('button');
-  remove.className = 'btn';
-  remove.type = 'button';
-  remove.textContent = strings['remove.action'];
-  remove.setAttribute('aria-label', `${remove.textContent}: ${tag}`);
-  remove.addEventListener('click', () => {
+const interestRow = (tag, index) =>
+  dismissibleTag(tag, () => {
     showProfileInterests(items.filter((_, position) => position !== index));
     const remaining = list.querySelectorAll('button');
     (remaining[Math.min(index, remaining.length - 1)] || input).focus();
     notifyChange();
   });
-  row.append(label, ' ', remove);
-  return row;
-};
 
 const notifyChange = () => input.dispatchEvent(new Event('change', { bubbles: true }));
 

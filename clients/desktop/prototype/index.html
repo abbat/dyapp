@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- Static desktop prototype (ADR 0033); not shipped. Pick a screen with #<screen>, the
-     language with ?lang=ru. Strings live in strings.js; nothing here talks to the app. -->
+     language with ?lang=ru. Strings live in strings.js/profile-strings.js; nothing here talks to the app. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -30,6 +30,7 @@
   <symbol id="i-photo-left" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
   <symbol id="i-photo-right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
   <symbol id="i-photo-remove" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+  <symbol id="i-remove" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
 </svg>
 
 <main class="page" data-on="boot boot-storage-error"><div class="card"><h1 data-t="app.name"></h1><p class="muted" data-on="boot" data-t="status.loading"></p><p class="notice error" role="alert" data-on="boot-storage-error" data-t="storage.error"></p><div class="actions" data-on="boot-storage-error"><a class="btn primary" href="#boot" data-t="action.retry">Retry</a></div></div></main>
@@ -225,6 +226,11 @@
           <div class="field"><label for="profile-goal" data-t="profile.goal"></label>
             <select id="profile-goal" data-choice-picker><option value="0" data-t="profile.goal.unset"></option><option value="1" data-t="profile.goal.choice.SeriousRelationship" selected></option><option value="2" data-t="profile.goal.choice.Marriage"></option><option value="3" data-t="profile.goal.choice.Casual"></option><option value="4" data-t="profile.goal.choice.Friendship"></option><option value="5" data-t="profile.goal.choice.NotSureYet"></option><option value="6" data-t="profile.goal.choice.ShortTerm"></option></select></div>
         </div>
+        <div class="field"><label for="profile-about" data-t="profile.about"></label><textarea id="profile-about" rows="4" maxlength="500" aria-describedby="profile-about-hint"></textarea><p class="caption control-hint" id="profile-about-hint" data-t="profile.aboutHint"></p></div>
+        <div class="field"><label for="profile-interests" data-t="view.interests"></label>
+          <ul id="profile-interest-items" class="dismissible-tags">
+            <li class="dismissible-tag"><span>книги</span><button type="button" class="btn quiet tag-remove" aria-label="Remove: книги" title="Remove: книги"><svg class="icon" aria-hidden="true"><use href="#i-remove"/></svg></button></li><li class="dismissible-tag"><span>настолки</span><button type="button" class="btn quiet tag-remove" aria-label="Remove: настолки" title="Remove: настолки"><svg class="icon" aria-hidden="true"><use href="#i-remove"/></svg></button></li><li class="dismissible-tag"><span>шахматы</span><button type="button" class="btn quiet tag-remove" aria-label="Remove: шахматы" title="Remove: шахматы"><svg class="icon" aria-hidden="true"><use href="#i-remove"/></svg></button></li><li class="dismissible-tag"><span>путешествия и прогулки</span><button type="button" class="btn quiet tag-remove" aria-label="Remove: путешествия и прогулки" title="Remove: путешествия и прогулки"><svg class="icon" aria-hidden="true"><use href="#i-remove"/></svg></button></li></ul>
+          <input id="profile-interests" type="text" aria-describedby="profile-interests-hint"><button id="profile-interest-add" class="btn" type="button" aria-describedby="profile-interests-hint" data-t="profile.interestAdd"></button><p id="profile-interests-hint" class="caption control-hint" data-t="profile.interestListHint"></p></div>
         <h2 class="section-heading" data-t="profile.birth"></h2>
         <div class="grid">
           <div class="field"><label for="birth-year" data-t="profile.birth.year"></label><input type="number" id="birth-year" value="1994"></div>
@@ -983,6 +989,7 @@ search providers asked: 0 of 3</pre>
   </div>
 </div>
 
+<script src="profile-strings.js"></script>
 <script src="strings.js"></script>
 <script src="text-expansion.js"></script>
 <script src="screen.js"></script>

@@ -272,6 +272,25 @@ def obsolete_desktop_surfaces(production: str, expected: set[str]) -> set[str]:
 
 
 class DesktopPrototypeKeys(unittest.TestCase):
+    def test_interest_editor_ids_have_prototype_parity(self) -> None:
+        required = {
+            "profile-about",
+            "profile-interest-items",
+            "profile-interests",
+            "profile-interest-add",
+            "profile-interests-hint",
+        }
+        prototype = (DESKTOP / "prototype/index.html").read_text(
+            encoding="utf-8"
+        )
+        identifiers = set(re.findall(r'id="([^"]+)"', prototype))
+        self.assertTrue(required <= identifiers)
+        for identifier in sorted(required):
+            with self.subTest(identifier=identifier):
+                missing = prototype.replace(f'id="{identifier}"', "", 1)
+                remaining = set(re.findall(r'id="([^"]+)"', missing))
+                self.assertIn(identifier, required - remaining)
+
     def test_removed_production_surface_is_obsolete(self) -> None:
         self.assertEqual(
             obsolete_desktop_surfaces(

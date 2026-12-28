@@ -339,6 +339,44 @@ MEASURE = """JSON.stringify((() => {
                          .split(/\\s+/).includes(b.id)});
     }
   }
+  const interestTags = document.getElementById('profile-interest-items');
+  if (interestTags && box(interestTags)) {
+    const checkInterestTags = () => {
+      const tags = [...interestTags.children];
+      for (const tag of tags) {
+        const button = tag.querySelector('.tag-remove');
+        const target = button.getBoundingClientRect();
+        if (target.width + 0.5 < 24 || target.height + 0.5 < 24)
+          throw new Error('prototype interest close target is below 24px');
+      }
+      for (let i = 1; i < tags.length; i++) {
+        const a = tags[i - 1].getBoundingClientRect();
+        const b = tags[i].getBoundingClientRect();
+        const gap = b.top >= a.bottom - 0.5
+          ? b.top - a.bottom : b.left - a.right;
+        if (gap + 0.5 < 8)
+          throw new Error('prototype interest tag gap is below 8px');
+      }
+    };
+    checkInterestTags();
+    const oldGap = interestTags.style.gap;
+    interestTags.style.gap = '0px';
+    let gapRejected = false;
+    try { checkInterestTags(); } catch { gapRejected = true; }
+    interestTags.style.gap = oldGap;
+    if (!gapRejected)
+      throw new Error('prototype zero tag gap passed its negative control');
+    const close = interestTags.querySelector('.tag-remove');
+    const oldWidth = close.style.width, oldHeight = close.style.height;
+    close.style.width = close.style.height = '20px';
+    let targetRejected = false;
+    try { checkInterestTags(); } catch { targetRejected = true; }
+    close.style.width = oldWidth;
+    close.style.height = oldHeight;
+    if (!targetRejected)
+      throw new Error('prototype small target negative control passed');
+    checkInterestTags();
+  }
   return found;
 })())"""
 

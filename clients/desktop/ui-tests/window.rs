@@ -227,6 +227,7 @@ pub(crate) async fn ui_test_key(key: String) -> Result<(), String> {
 fn native_key(key: &str) -> Result<std::process::ExitStatus, String> {
     let code = match key {
         "Tab" | "Return" => key,
+        "Space" => "space",
         "Paste" => "ctrl+v",
         _ => return Err("unsupported smoke key".into()),
     };
@@ -242,6 +243,8 @@ fn native_key(key: &str) -> Result<std::process::ExitStatus, String> {
 
     let keys = match key {
         "Tab" => "{TAB}",
+        "Return" => "{ENTER}",
+        "Space" => " ",
         "Paste" => "^v",
         _ => return Err("unsupported smoke key".into()),
     };

@@ -197,6 +197,8 @@ If cancellation is refused, the editor refreshes availability and preserves unsa
 | Photos | `profile-photos` | Up to six tiles, the first marked main; Move left and Move right stay below each image, with a circular 28 × 28 px Remove centred on the thumbnail's upper-right corner and no move past an end. A contrasting danger fill, surface cross and 2 px surface halo keep the badge visible |
 | Add photo | `profile-photo-add` | Disabled at six; `profile-photo-limit` then replaces `profile-photo-hint` |
 | Public name | `profile-name` | Optional, at most 64 characters, no hidden symbols |
+| About | `profile-about` | Optional multiline draft text |
+| Interests | `profile-interest-items`, `profile-interests`, `profile-interest-add` | Wrapping dismissible tags; Add interest stays 8 px below the input and 4 px above its hint |
 | Gender | `profile-gender` | |
 | Looking for | `profile-goal-choice` | Wrapping value button; `profile-goal` retains the core-generated numeric form value |
 | Birth year, month, day | `birth-year`, `birth-month`, `birth-day` | Month and day optional |
@@ -207,6 +209,15 @@ If cancellation is refused, the editor refreshes availability and preserves unsa
 | Preview and publish | `profile-publish` | Primary; opens the dialog |
 | Peer ID | `peer-id` | Full ID; follows the editor and primary actions |
 | File-key backup | `file-backup` | File storage only; follows the Peer ID card |
+
+Profile interests and Search excluded companies share one dismissible-tag presentation: a wrapping
+label and a named trailing cross inside each list item. Groups use 8 px row/column gaps; close targets
+are at least 24 × 24 CSS px and retain an unclipped keyboard outline. Removal preserves the owning
+editor's next/previous/input focus rule. Add/Import company actions use the same 8 px separation.
+
+Why: the maintainer approved this component and wrapping long labels on 2026-12-28. It avoids
+variable-position full Remove buttons and repeated visual noise. Full-text rows were rejected as
+heavier; truncation was rejected because it needs another full-label disclosure mechanism.
 
 The inline recovery card appears only for a recoverable legacy Hide or a preparation failure.
 It shows the original full Peer ID, a separate Copy action and explicit confirmation before signing.

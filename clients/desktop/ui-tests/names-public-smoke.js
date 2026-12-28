@@ -441,6 +441,191 @@
       held.resolve({});
     }
   };
+  const requireGap = (name, actual, minimum) => {
+    if (actual + 0.5 < minimum)
+      throw new Error(`${name}: measured ${actual.toFixed(2)}px, expected at least ${minimum}px`);
+  };
+  const space = (name) =>
+    parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+  const rectanglesOverlap = (a, b) =>
+    a.left < b.right - 0.5 &&
+    a.right > b.left + 0.5 &&
+    a.top < b.bottom - 0.5 &&
+    a.bottom > b.top + 0.5;
+  const checkTagSeparation = (elements, name) => {
+    const bounds = elements.map((element) => element.getBoundingClientRect());
+    for (const [index, a] of bounds.entries()) {
+      for (const b of bounds.slice(index + 1)) {
+        if (rectanglesOverlap(a, b)) throw new Error(`${name} rectangles intersect`);
+      }
+    }
+    for (const [index, a] of bounds.slice(0, -1).entries()) {
+      const b = bounds[index + 1];
+      const gap = b.top >= a.bottom - 0.5 ? b.top - a.bottom : b.left - a.right;
+      requireGap(`${name} ${index + 1} sibling gap`, gap, space('--space-2'));
+    }
+  };
+  const checkDismissibleTags = (list) => {
+    const tags = [...list.children];
+    if (!tags.length) return;
+    const buttons = tags.map((tag) => {
+      if (!tag.classList.contains('dismissible-tag'))
+        throw new Error(`${list.id}: removable row is not a dismissible tag`);
+      const label = tag.querySelector(':scope > span');
+      const button = tag.querySelector(':scope > button');
+      if (!label || !button) throw new Error(`${list.id}: tag label or close button is missing`);
+      const accessible = `${appApi.strings['remove.action']}: ${label.textContent}`;
+      if (button.getAttribute('aria-label') !== accessible || button.title !== accessible)
+        throw new Error(`${list.id}: close button lost its full accessible name`);
+      if (!button.querySelector('svg[aria-hidden="true"] use[href="#i-remove"]'))
+        throw new Error(`${list.id}: close button has no decorative cross icon`);
+      const bounds = button.getBoundingClientRect();
+      if (bounds.width + 0.5 < 24 || bounds.height + 0.5 < 24)
+        throw new Error(`${list.id}: close target is ${bounds.width}x${bounds.height}px`);
+      return button;
+    });
+    checkTagSeparation(tags, `${list.id} tags`);
+    checkTagSeparation(buttons, `${list.id} close targets`);
+    buttons[0].focus();
+    const bounds = buttons[0].getBoundingClientRect();
+    const style = getComputedStyle(buttons[0]);
+    const extent = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+    if (
+      parseFloat(style.outlineWidth) < 3 ||
+      bounds.left - extent < 0 ||
+      bounds.right + extent > window.innerWidth ||
+      bounds.top - extent < 0 ||
+      bounds.bottom + extent > window.innerHeight
+    )
+      throw new Error(`${list.id}: close focus outline is clipped`);
+  };
+  const rejectGeometryMutation = (
+    list,
+    mutate,
+    restore,
+    check = () => checkDismissibleTags(list),
+  ) => {
+    mutate();
+    let rejected = false;
+    try {
+      check();
+    } catch {
+      rejected = true;
+    }
+    restore();
+    if (!rejected) throw new Error(`${list.id}: invalid geometry negative control passed`);
+  };
+  const activateButton = async (button, key, name) => {
+    button.focus();
+    if (!/^(Linux|Win)/.test(navigator.platform)) {
+      button.click();
+      return;
+    }
+    const clicked = new Promise((resolve) => {
+      button.addEventListener('click', (event) => event.isTrusted && resolve(), { once: true });
+    });
+    await smoke.waitForSignal(name, Promise.all([clicked, invokeTest('ui_test_key', { key })]));
+  };
+  const checkInterestGeometry = () => {
+    const input = byId('profile-interests');
+    const add = byId('profile-interest-add');
+    const hint = byId('profile-interests-hint');
+    const birth = input.closest('.card').querySelector('h2[data-i18n="profile.birth"]');
+    if (!birth) throw new Error('Birth heading is missing from the interest editor');
+    requireGap(
+      'interest input to Add',
+      add.getBoundingClientRect().top - input.getBoundingClientRect().bottom,
+      space('--space-2'),
+    );
+    requireGap(
+      'Add interest to hint',
+      hint.getBoundingClientRect().top - add.getBoundingClientRect().bottom,
+      space('--space-1'),
+    );
+    requireGap(
+      'interest hint to Birth',
+      birth.getBoundingClientRect().top - hint.getBoundingClientRect().bottom,
+      space('--space-3'),
+    );
+    checkDismissibleTags(byId('profile-interest-items'));
+  };
+  const checkInterestGeometryFixtures = async () => {
+    const [original] = await invokeTest('ui_test_window', { set: null });
+    const fixtures = [
+      [],
+      ['first', 'middle'],
+      ['книги', 'настолки', 'шахматы', 'путешествия и прогулки'],
+      Array.from({ length: 32 }, (_, index) => `interest ${index + 1}`),
+      ['x'.repeat(64), 'second'],
+    ];
+    try {
+      for (const fixture of fixtures) {
+        appApi.showProfileInterests(fixture);
+        for (const width of [1280, 440]) {
+          await smoke.resizeWindow({
+            ...original,
+            width: Math.round(width * devicePixelRatio),
+          });
+          checkInterestGeometry();
+          if (fixture.length === 2 && width === 1280) {
+            const list = byId('profile-interest-items');
+            rejectGeometryMutation(
+              list,
+              () => (list.style.gap = '0px'),
+              () => (list.style.gap = ''),
+            );
+            const add = byId('profile-interest-add');
+            rejectGeometryMutation(
+              list,
+              () => (add.style.marginTop = '0px'),
+              () => (add.style.marginTop = ''),
+              checkInterestGeometry,
+            );
+            const button = list.querySelector('button');
+            const accessible = button.getAttribute('aria-label');
+            rejectGeometryMutation(
+              list,
+              () => button.removeAttribute('aria-label'),
+              () => button.setAttribute('aria-label', accessible),
+            );
+          }
+        }
+      }
+    } finally {
+      await smoke.resizeWindow(original);
+      appApi.showProfileInterests([]);
+    }
+    appApi.showProfileInterests(['книги', 'настолки', 'шахматы', 'путешествия и прогулки']);
+    await smoke.shot('profile-interest-tags');
+    appApi.showProfileInterests([]);
+  };
+  const checkInterestKeyboard = async () => {
+    const list = byId('profile-interest-items');
+    const input = byId('profile-interests');
+    const cases = [
+      { index: 0, key: 'Return', focus: 0, remaining: ['middle', 'last'] },
+      { index: 1, key: 'Space', focus: 1, remaining: ['first', 'last'] },
+      { index: 2, key: 'Return', focus: 1, remaining: ['first', 'middle'] },
+      { index: 0, key: 'Space', focus: -1, remaining: [] },
+    ];
+    for (const test of cases) {
+      appApi.showProfileInterests(
+        test.index === 0 && test.remaining.length === 0 ? ['only'] : ['first', 'middle', 'last'],
+      );
+      await activateButton(
+        list.querySelectorAll('button')[test.index],
+        test.key,
+        `interest removal ${test.index} by ${test.key}`,
+      );
+      const labels = [...list.querySelectorAll('li > span')].map((label) => label.textContent);
+      if (JSON.stringify(labels) !== JSON.stringify(test.remaining))
+        throw new Error(`interest removal ${test.index} changed the wrong tags`);
+      const expected = test.focus < 0 ? input : list.querySelectorAll('button')[test.focus];
+      if (document.activeElement !== expected)
+        throw new Error(`interest removal ${test.index} moved focus incorrectly`);
+      await smoke.waitForSignal('interest removal assessment', appBindings.profileInputReady());
+    }
+  };
   const checkInterestListEdits = async () => {
     const input = document.getElementById('profile-interests');
     appApi.showProfileInterests([]);
@@ -484,6 +669,8 @@
     await checkRetiredInputAssessment();
     const before = appBindings.profileTextInput().interests;
     await checkInterestListEdits();
+    await checkInterestGeometryFixtures();
+    await checkInterestKeyboard();
     const input = document.getElementById('profile-interests');
     appApi.showProfileInterests(['Музыка', 'Jazz, blues']);
     if (!input.checkValidity()) throw new Error('loaded interests retained an old error');
@@ -664,12 +851,59 @@
       throw new Error(`Excluded companies changed: ${JSON.stringify(names)}`);
     }
   };
+  const checkCompanyActionGeometry = () => {
+    const entry = byId('search-company-entry').getBoundingClientRect();
+    const add = byId('search-company-add').getBoundingClientRect();
+    const legacy = byId('search-company-import').getBoundingClientRect();
+    requireGap('company textarea to Add', add.top - entry.bottom, space('--space-2'));
+    requireGap('company textarea to Import', legacy.top - entry.bottom, space('--space-2'));
+    requireGap(
+      'company Add to Import',
+      legacy.top >= add.bottom - 0.5 ? legacy.top - add.bottom : legacy.left - add.right,
+      space('--space-2'),
+    );
+  };
+  let companyComponentChecked = false;
+  const checkExcludedCompanyComponent = async (literal) => {
+    const items = byId('search-company-items');
+    const entry = byId('search-company-entry');
+    checkDismissibleTags(items);
+    await activateButton(items.querySelectorAll('button')[0], 'Return', 'company first removal');
+    if (document.activeElement !== items.querySelectorAll('button')[0])
+      throw new Error('company first removal did not focus the next tag');
+    await addExcludedCompanies(literal, ['Another, Inc', 'ACME CORP', literal]);
+    await activateButton(items.querySelectorAll('button')[1], 'Space', 'company middle removal');
+    if (document.activeElement !== items.querySelectorAll('button')[1])
+      throw new Error('company middle removal did not focus the next tag');
+    await addExcludedCompanies('ACME CORP', ['Another, Inc', literal, 'ACME CORP']);
+    await activateButton(items.querySelectorAll('button')[2], 'Return', 'company last removal');
+    if (document.activeElement !== entry)
+      throw new Error('company last removal did not focus the company editor');
+    await addExcludedCompanies('ACME CORP', ['Another, Inc', literal, 'ACME CORP']);
+    const [original] = await invokeTest('ui_test_window', { set: null });
+    try {
+      for (const width of [1280, 440]) {
+        await smoke.resizeWindow({
+          ...original,
+          width: Math.round(width * devicePixelRatio),
+        });
+        checkCompanyActionGeometry();
+        checkDismissibleTags(items);
+      }
+    } finally {
+      await smoke.resizeWindow(original);
+    }
+  };
   const fillEmployerFilter = async (mode, text, company) => {
     if (mode !== 'exclude') company.value = text;
     else if (text) {
       const literal = 'Unlisted employer; Inc, LLC';
       await addExcludedCompanies(literal, [literal]);
       await addExcludedCompanies(text, [literal, 'Another, Inc', 'ACME CORP']);
+      if (!companyComponentChecked) {
+        await checkExcludedCompanyComponent(literal);
+        companyComponentChecked = true;
+      }
     } else byId('search-company-items').lastElementChild.querySelector('button').click();
   };
   smoke.uiSmokeNativeListEdits = Object.freeze({

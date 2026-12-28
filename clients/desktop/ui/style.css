@@ -570,6 +570,55 @@ details > summary {
   vertical-align: -4px;
   margin-right: var(--space-1);
 }
+.dismissible-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dismissible-tags:not(:empty) {
+  margin-bottom: var(--space-2);
+}
+.dismissible-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2);
+}
+.dismissible-tag > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tag-remove.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--space-6);
+  height: var(--space-6);
+  min-height: var(--space-6);
+  padding: 0;
+}
+.tag-remove.btn svg.icon {
+  margin-right: 0;
+  vertical-align: 0;
+}
+#profile-interest-add {
+  display: block;
+  margin-top: var(--space-2);
+}
+#search-company-actions {
+  justify-content: flex-start;
+  margin-top: var(--space-2);
+}
 .btn.liked {
   color: var(--danger);
   border-color: var(--danger);

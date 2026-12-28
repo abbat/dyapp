@@ -27,6 +27,7 @@
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M9 19a3 3 0 0 0 6 0M5 16h14l-2-3V9A5 5 0 0 0 7 9v4z"/></symbol>
     <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1"/><path d="m4 17 4-4 3 3 4-5 5 6"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.1"/></symbol>
+    <symbol id="i-remove" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
   </svg>
   <!-- Screen readers hear each state; the visible title is the heading of the screen. -->
   <p id="app-ready" class="sr-only" role="status" data-i18n="status.loading"></p>
@@ -201,12 +202,12 @@
             </div>
             <div class="field"><label for="profile-about" data-i18n="profile.about"></label>
               <textarea id="profile-about" rows="4" maxlength="500" aria-describedby="profile-about-hint"></textarea>
-              <p id="profile-about-hint" class="caption" data-i18n="profile.aboutHint"></p></div>
+              <p id="profile-about-hint" class="caption control-hint" data-i18n="profile.aboutHint"></p></div>
             <div class="field"><label for="profile-interests" data-i18n="profile.interests"></label>
-              <ul id="profile-interest-items"></ul>
+              <ul id="profile-interest-items" class="dismissible-tags"></ul>
                <input id="profile-interests" type="text" aria-describedby="profile-interests-hint">
-               <button id="profile-interest-add" class="btn" type="button" data-i18n="profile.interestAdd"></button>
-              <p id="profile-interests-hint" class="caption" data-i18n="profile.interestListHint"></p></div>
+               <button id="profile-interest-add" class="btn" type="button" aria-describedby="profile-interests-hint" data-i18n="profile.interestAdd"></button>
+              <p id="profile-interests-hint" class="caption control-hint" data-i18n="profile.interestListHint"></p></div>
             <h2 data-i18n="profile.birth"></h2>
             <div class="grid">
               <div class="field"><label for="birth-year" data-i18n="profile.birthYear"></label>
@@ -355,11 +356,13 @@
               <div class="field"><label for="search-company" data-i18n="search.company"></label>
                 <input id="search-company" type="text" spellcheck="false"></div>
               <div id="search-company-list" class="field" hidden>
-                <ul id="search-company-items"></ul>
+                <ul id="search-company-items" class="dismissible-tags"></ul>
                 <label for="search-company-entry" data-i18n="search.company"></label>
                 <textarea id="search-company-entry" rows="2" spellcheck="false"></textarea>
-                <button type="button" class="btn" id="search-company-add" data-i18n="search.companyAdd"></button>
-                <button type="button" class="btn" id="search-company-import" data-i18n="search.companyImport"></button>
+                <div id="search-company-actions" class="actions">
+                  <button type="button" class="btn" id="search-company-add" data-i18n="search.companyAdd"></button>
+                  <button type="button" class="btn" id="search-company-import" data-i18n="search.companyImport"></button>
+                </div>
               </div>
               <div id="search-scales" class="contents"></div>
             </div>
