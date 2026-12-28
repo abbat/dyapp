@@ -1734,7 +1734,9 @@ The native desktop shared UI regression selects long paths in the key backup and
 It waits for identifier formatting and layout, checks one text fragment per wrapped line, and
 compares the selection's text to the source file path. The profile photo smoke measures the gaps
 below Add photo and the public-name field from their live bounds against `--space-1`. Removing
-the photo hint class must fail that check. Remove is a 28 × 28 px circular control centred on the
+the photo hint class must fail that check. The action row also keeps at least the resolved
+`--space-3` gap before the Peer ID card within 0.5 px; a zero-gap negative control rejects the old
+touching layout. Remove is a 28 × 28 px circular control centred on the
 upper-right thumbnail corner within 1 px, with a contrasting fill/cross and halo. A negative control
 restoring the old 32 × 36 px inset must fail. English/Russian and light/dark captures retain the
 focus ring and separate it from both reorder controls at 1280/800/640 widths.

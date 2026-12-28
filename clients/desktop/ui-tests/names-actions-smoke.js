@@ -85,11 +85,37 @@
     appBindings.closeFound();
     card.remove();
   };
+  const checkPeerActionGap = () => {
+    const actions = document.querySelector('.view-actions').getBoundingClientRect();
+    const card = byId('view-peer').closest('.card').getBoundingClientRect();
+    const required = parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue('--space-3'),
+    );
+    if (card.top - actions.bottom + 0.5 < required) {
+      throw new Error(`profile actions touch the Peer ID card: ${card.top - actions.bottom}`);
+    }
+  };
+  const checkLegacyPeerActionGapIsRejected = () => {
+    const row = document.querySelector('.view-actions');
+    const previous = row.style.marginBottom;
+    row.style.marginBottom = '0';
+    let rejected = false;
+    try {
+      checkPeerActionGap();
+    } catch {
+      rejected = true;
+    } finally {
+      row.style.marginBottom = previous;
+    }
+    if (!rejected) throw new Error('a zero Peer ID action gap was accepted');
+  };
   const checkFavoriteLayout = () => {
     const previousWidth = document.body.style.width;
     try {
       for (const width of ['720px', '360px']) {
         document.body.style.width = width;
+        checkPeerActionGap();
+        checkLegacyPeerActionGapIsRejected();
         const actions = document.querySelector('.view-actions').getBoundingClientRect();
         const card = byId('view-favorite').getBoundingClientRect();
         if (card.top - actions.bottom < 8)

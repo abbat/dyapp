@@ -294,8 +294,10 @@ nothing is shown as verified. Before a match the hint says one message can be se
 pressing it opens `unlike-dialog`; confirming sends the unlike, which ends the match for both.
 The facts card comes before private detail cards, leading with goals and gender where present.
 The summary omits gender to avoid duplication, and the title stays name-only. One short Peer ID
-remains the last fact with a full-ID Copy action. The action row keeps a section gap before the
-favorite card, and its save control keeps the standard control-hint gap above the explanation.
+remains the last fact with a full-ID Copy action. The action row keeps at least the resolved
+`--space-3` gap before the Peer ID card and a section gap before the favorite card, while its save
+control keeps the standard control-hint gap above the explanation. A zero-gap negative control
+rejects the old touching layout.
 Contact marks and the safety-number entry describe checking the contact through a trusted channel;
 they do not imply that the owner's self-reported profile claims were verified.
 Block hides the peer from local search and chats, sits apart from Like as a quiet button under
