@@ -6,6 +6,7 @@ from typing import TypedDict
 PROFILE_SCENARIOS = (
     "testEmptySavedDraftPreviewPointsBackToTheEditor",
     "testFailedWithdrawalRetainsIdentityUntilExplicitRemoveAnyway",
+    "testHideThenPublishShowsAgain",
     "testInterestEditingSurvivesUnrelatedSaveAndRestart",
     "testLegacySearchHideAtRussianAccessibilityTextSize",
     "testLegacySearchHideRequiresConfirmationAfterDismissal",

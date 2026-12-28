@@ -23,4 +23,31 @@ extension ProfileUITests {
             "This draft has no public details. Go back to edit and save your profile."]
         XCTAssertTrue(guidance.waitForExistence(timeout: 30), app.debugDescription)
     }
+
+    func testHideThenPublishShowsAgain() {
+        let app = unlockedApp()
+        app.launch()
+        createIdentity(app)
+        guard connectLocalNode(app) else { return }
+        let initialHide = reveal(app.buttons["profile-hide"], in: app)
+        XCTAssertFalse(initialHide.isEnabled)
+        publishProfile(app)
+
+        let hide = reveal(app.buttons["profile-hide"], in: app, fullyVisible: true)
+        guard ready(hide, stableFrame: true) else { return }
+        hide.tap()
+        let notice = app.staticTexts["profile-hidden-notice"]
+        XCTAssertTrue(notice.waitForExistence(timeout: 30), app.debugDescription)
+        app.terminate()
+        app.launch()
+        openProfile(app)
+        XCTAssertTrue(notice.waitForExistence(timeout: 30), app.debugDescription)
+
+        publish(app)
+        let readback = app.descendants(matching: .any).matching(
+            identifier: "profile-published-readback"
+        ).firstMatch
+        XCTAssertTrue(reveal(readback, in: app, timeout: 180).exists, app.debugDescription)
+        XCTAssertFalse(notice.exists)
+    }
 }

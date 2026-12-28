@@ -3881,6 +3881,8 @@ label to VoiceOver. Use
 those journeys from Xcode.
 Use the retained iOS 18.5 runner for release acceptance and verify its version in the receipt.
 The audits require iOS 17 or later in fixture-enabled tests. The production app supports iOS 15.
+The separate `testHideThenPublishShowsAgain` journey requires Hide to be disabled before the first
+publication, the hidden notice to survive a relaunch and a new signed publication to remove it.
 
 A fixture-only launch uses a UIKit container with one 16 × 16 point system button. The main iOS
 shard checks that the button's measured accessibility frame has a dimension below 44 points
