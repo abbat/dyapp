@@ -836,6 +836,7 @@
     "desktop.settings.collection.failed": {"arguments": {}, "bindings": {"desktop": {"settings.collection.failed": {}}}, "context": "Platform wording/context: desktop:settings.collection.failed"},
     "desktop.settings.collection.page": {"arguments": {"page": "integer", "pages": "integer", "count": "integer"}, "bindings": {"desktop": {"settings.collection.page": {"page": "{page}", "pages": "{pages}", "count": "{count}"}}}, "context": "Platform wording/context: desktop:settings.collection.page"},
     "desktop.settings.collection.search": {"arguments": {}, "bindings": {"desktop": {"settings.collection.search": {}}}, "context": "Platform wording/context: desktop:settings.collection.search"},
+    "desktop.settings.collection.totalUnknown": {"arguments": {}, "bindings": {"desktop": {"settings.collection.totalUnknown": {}}}, "context": "Accessible meaning when a Settings collection read failed and its total is unknown"},
     "desktop.settings.hub.account": {"arguments": {}, "bindings": {"desktop": {"settings.hub.account": {}}}, "context": "Platform wording/context: desktop:settings.hub.account"},
     "desktop.settings.hub.product": {"arguments": {}, "bindings": {"desktop": {"settings.hub.product": {}}}, "context": "Platform wording/context: desktop:settings.hub.product"},
     "desktop.settings.language.en": {"arguments": {}, "bindings": {"desktop": {"settings.language.en": {}}}, "context": "Platform wording/context: desktop:settings.language.en"},

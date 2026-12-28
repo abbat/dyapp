@@ -647,6 +647,7 @@
   "settings.collection.previous": "Previous page",
   "settings.collection.refresh": "Refresh list",
   "settings.collection.search": "Search this list",
+  "settings.collection.totalUnknown": "total unknown",
   "settings.hub.about": "About",
   "settings.hub.account": "Account",
   "settings.hub.back": "Back",

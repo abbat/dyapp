@@ -238,6 +238,21 @@ MEASURE = """JSON.stringify((() => {
       }
     }
   }
+  for (const count of document.querySelectorAll('.settings-count')) {
+    const bounds = box(count);
+    if (!bounds) continue;
+    const opener = count.closest('[data-settings-open]');
+    const label = opener.querySelector('[data-t]').textContent;
+    if (!count.classList.contains('badge')
+        || opener.getAttribute('aria-label')
+          !== `${label}: ${count.textContent}`
+        || bounds.width < 20 || bounds.height < 20
+        || (count.classList.contains('single')
+          && Math.abs(bounds.width - bounds.height) > 0.5)
+        || count.scrollWidth > count.clientWidth
+        || count.scrollHeight > count.clientHeight)
+      throw new Error('Settings collection badge is invalid');
+  }
   const more = document.getElementById('chat-more');
   const chatMenu = document.getElementById('chat-menu');
   if (more && box(more)) {

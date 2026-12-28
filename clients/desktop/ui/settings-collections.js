@@ -28,6 +28,7 @@ const collectionWords = () => ({
   failed: strings['settings.collection.failed'],
   empty: strings['settings.collection.empty'],
   page: strings['settings.collection.page'],
+  totalUnknown: strings['settings.collection.totalUnknown'],
 });
 /** @param {CollectionState} state */
 const render = (state) => {

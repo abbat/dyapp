@@ -3475,6 +3475,10 @@ the next invalid paste.
 All Settings categories and the three collection detail screens are in the capture inventory.
 Collection probes also exercise more than 32 records, search/page bounds, counts and stale refresh
 completion through the shared desktop/Android prototype fixture; static fixtures are not native proof.
+The production badge oracle covers 0/1/2/9/10/65/1000/unknown for every collection, exact localized
+accessible names, circle/capsule geometry and clipping. Pagination and filtering retain the total.
+Plain unbadged counts and missing unknown semantics are negative controls; prototype captures check
+the same neutral geometry in both languages, light/dark and forced colors at 440/1280 and 200% text.
 The open language picker is captured as `settings-language-dialog`; choices follow the prototype
 catalogues rather than a fixed three-radio inventory. Catalogue stress checks register additional
 languages before initialisation and verify complete labels, locale values, Cancel/Escape and focus.

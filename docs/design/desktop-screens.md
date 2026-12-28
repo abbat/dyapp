@@ -640,8 +640,13 @@ repeat profile, palette, shield, bell, photo, network and info to the left of un
 names. Nested identities, devices, blocked, passed and views have no forced new icon because no
 clear established mapping exists.
 Collection panes search local names/IDs (device keys for Devices), mount at most 32
-rows, expose Previous/Next/Refresh and show total counts on their entry buttons.
-Paging bounds DOM work; native list commands still return their complete local data.
+rows, expose Previous/Next/Refresh and show neutral secondary-metadata total badges on their
+entry buttons. One visible character uses a circle, multiple characters a capsule; known totals
+use locale-aware grouping, and a failed read shows ? while the entry accessible name says the
+collection label and localized “total unknown”. Filtering and pagination never replace the full
+collection total with the visible row count. Neutral surface/text/line styling distinguishes these
+totals from accent unread badges. Paging bounds DOM work; native list commands still return their
+complete local data.
 Block/pass hints distinguish moderation private to the owner from device-local preferences:
 these choices synchronize among linked owner devices without notifying the affected person.
 They do not promise immediate delivery; the blocked pane retains the separate token-revocation

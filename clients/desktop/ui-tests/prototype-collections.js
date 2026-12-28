@@ -8,10 +8,9 @@ const check = (condition, reason) => {
 };
 const words = () =>
   Object.fromEntries(
-    ['search', 'previous', 'next', 'refresh', 'failed', 'empty', 'page'].map((key) => [
-      key,
-      window.strings[`settings.collection.${key}`],
-    ]),
+    ['search', 'previous', 'next', 'refresh', 'failed', 'empty', 'page', 'totalUnknown'].map(
+      (key) => [key, window.strings[`settings.collection.${key}`]],
+    ),
   );
 
 // The controlled thenable queues completion before MutationObserver delivery.

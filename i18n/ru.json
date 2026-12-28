@@ -829,6 +829,7 @@
   "desktop.settings.collection.failed": "Не удалось прочитать список. Обновите его для повтора.",
   "desktop.settings.collection.page": "Страница {page} из {pages} · записей: {count}",
   "desktop.settings.collection.search": "Поиск в списке",
+  "desktop.settings.collection.totalUnknown": "количество неизвестно",
   "desktop.settings.hub.account": "Аккаунт",
   "desktop.settings.hub.product": "dyapp",
   "desktop.settings.language.en": "English",

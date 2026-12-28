@@ -1,4 +1,4 @@
-import { all as domAll, find as domFind } from './dom.js';
+import { all as domAll, find as domFind, query as domQuery } from './dom.js';
 /**
  * @typedef {keyof typeof collectionIds} CollectionName
  * @typedef {{ find: () => string, row: (index: number) => HTMLElement }} DeferredRow
@@ -6,7 +6,7 @@ import { all as domAll, find as domFind } from './dom.js';
  *   status: HTMLParagraphElement, previous: HTMLButtonElement, next: HTMLButtonElement,
  *   refresh: HTMLButtonElement, items: DeferredRow[] | null, page: number,
  *   reload?: () => void | Promise<unknown> }} CollectionState
- * @typedef {Record<'search' | 'previous' | 'next' | 'refresh' | 'failed' | 'empty' | 'page', string>} Words
+ * @typedef {Record<'search' | 'previous' | 'next' | 'refresh' | 'failed' | 'empty' | 'page' | 'totalUnknown', string>} Words
  */
 export const collectionIds = {
   identities: 'settings-identities',
@@ -48,10 +48,22 @@ export const renderCollectionView = (state, words) => {
     let count = domFind(button, '.settings-count', HTMLElement);
     if (!count) {
       count = document.createElement('span');
-      count.className = 'settings-count';
       button.append(count);
     }
-    count.textContent = state.items === null ? '?' : String(state.items.length);
+    const total =
+      state.items === null
+        ? '?'
+        : new Intl.NumberFormat(document.documentElement.lang || 'en').format(state.items.length);
+    count.classList.add('settings-count', 'badge');
+    count.classList.toggle('single', total.length === 1);
+    count.textContent = total;
+    if (!button.dataset.collectionLabel) {
+      button.dataset.collectionLabel = button.dataset.i18n
+        ? button.textContent.trim()
+        : domQuery(button, '[data-i18n], [data-t]', HTMLElement).textContent.trim();
+    }
+    const accessibleTotal = state.items === null ? words.totalUnknown : total;
+    button.setAttribute('aria-label', `${button.dataset.collectionLabel}: ${accessibleTotal}`);
   }
 };
 /** @param {CollectionState} state @param {number} count @param {number} pages @param {Words} words */

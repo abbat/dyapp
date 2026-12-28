@@ -7,6 +7,7 @@ Object.assign(STRINGS.en, {
   'chat.forgetPacksMessage':
     'This person will no longer be able to request sticker packs you shared before. Saved packs and messages stay.',
   'settings.reportProblem': 'Report a problem',
+  'settings.collection.totalUnknown': 'total unknown',
   'linkReview.authority': 'These choices cannot approve a device or restore a revoked device.',
   'linkReview.intro': 'Choose a value for every differing field. Nothing is chosen for you.',
   'linkReview.noPublish':
@@ -25,6 +26,7 @@ Object.assign(STRINGS.ru, {
   'chat.forgetPacksMessage':
     'Этот человек больше не сможет запросить наборы стикеров, которыми вы уже поделились. Сохранённые наборы и сообщения останутся.',
   'settings.reportProblem': 'Сообщить о проблеме',
+  'settings.collection.totalUnknown': 'количество неизвестно',
   'linkReview.authority':
     'Этим выбором нельзя подтвердить устройство или вернуть доступ отозванному устройству.',
   'linkReview.intro':
@@ -87,6 +89,11 @@ for (const el of document.querySelectorAll('[data-ta]'))
   el.setAttribute('aria-label', t[el.dataset.ta]);
 for (const el of document.querySelectorAll('[data-tp]')) el.placeholder = t[el.dataset.tp];
 for (const el of document.querySelectorAll('[data-tt]')) el.title = t[el.dataset.tt];
+for (const count of document.querySelectorAll('.settings-count')) {
+  const opener = count.closest('[data-settings-open]');
+  const label = opener.querySelector('[data-t]').textContent;
+  opener.setAttribute('aria-label', `${label}: ${count.textContent}`);
+}
 const draft = document.getElementById('chat-input');
 const send = document.getElementById('chat-send');
 const updateSend = () => {

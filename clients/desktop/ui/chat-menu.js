@@ -46,7 +46,7 @@ menu.addEventListener('keydown', (event) => {
   }
   if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
   const available = items();
-  const current = available.findIndex((item) => item === document.activeElement);
+  const current = available.indexOf(/** @type {HTMLButtonElement} */ (document.activeElement));
   let next = event.key === 'End' ? available.length - 1 : 0;
   if (event.key === 'ArrowDown') next = (current + 1) % available.length;
   if (event.key === 'ArrowUp') next = (current - 1 + available.length) % available.length;

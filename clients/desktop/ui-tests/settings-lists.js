@@ -65,6 +65,7 @@
     }
   };
   const checkCollectionFocus = (name, list, previous, next, check) => {
+    assertCollectionBadge(name, 65, check);
     check(
       list.children.length === 1 && next.disabled && document.activeElement === previous,
       `Last ${name} collection page lost focus: ${JSON.stringify({
@@ -99,6 +100,68 @@
         : `Page 1 of 1 · Entries: ${count}`;
       check(status.textContent === expected, `Wrong ${name} page label`);
     }
+  };
+  const assertCollectionBadge = (name, value, check) => {
+    const button = document.querySelector(`[data-settings-open="${name}"]`);
+    const badge = button.querySelector('.settings-count');
+    const expected = value === null ? '?' : new Intl.NumberFormat(appApi.locale).format(value);
+    const single = expected.length === 1;
+    const bounds = badge.getBoundingClientRect();
+    check(
+      badge.classList.contains('badge') &&
+        badge.classList.contains('single') === single &&
+        badge.textContent === expected,
+      `Wrong ${name} badge for ${value}`,
+    );
+    const accessibleTotal =
+      value === null ? appApi.strings['settings.collection.totalUnknown'] : expected;
+    check(
+      button.getAttribute('aria-label') ===
+        `${appApi.strings[button.dataset.i18n]}: ${accessibleTotal}`,
+      `Wrong ${name} accessible total for ${value}`,
+    );
+    check(
+      bounds.width >= 20 &&
+        bounds.height >= 20 &&
+        (!single || Math.abs(bounds.width - bounds.height) <= 0.5) &&
+        badge.scrollWidth <= badge.clientWidth &&
+        badge.scrollHeight <= badge.clientHeight,
+      `Clipped ${name} badge for ${value}`,
+    );
+  };
+  const checkCollectionBadgeNegativeControls = (name, check) => {
+    const button = document.querySelector(`[data-settings-open="${name}"]`);
+    const badge = button.querySelector('.settings-count');
+    badge.classList.remove('badge');
+    let rejected = false;
+    try {
+      assertCollectionBadge(name, null, check);
+    } catch {
+      rejected = true;
+    }
+    badge.classList.add('badge');
+    check(rejected, 'Plain unbadged count passed its negative control');
+    const label = button.getAttribute('aria-label');
+    button.removeAttribute('aria-label');
+    rejected = false;
+    try {
+      assertCollectionBadge(name, null, check);
+    } catch {
+      rejected = true;
+    }
+    button.setAttribute('aria-label', label);
+    check(rejected, 'Missing unknown semantics passed its negative control');
+  };
+  const checkCollectionBadgeOracle = (name, row, check) => {
+    for (const value of [0, 1, 2, 9, 10, 65, 1000, null]) {
+      const items =
+        value === null
+          ? null
+          : Array.from({ length: value }, (_, index) => `count-${String(index).padStart(4, '0')}`);
+      appApi.renderSettingsRows(name, items, row, String, () => {});
+      assertCollectionBadge(name, value, check);
+    }
+    checkCollectionBadgeNegativeControls(name, check);
   };
   const checkSettingsCollection = async (name, id, items, row, selected, check) => {
     await documentFocused();
@@ -136,6 +199,7 @@
       list.children.length === 1 && previous.disabled && next.disabled,
       'Search did not reset page',
     );
+    assertCollectionBadge(name, 65, check);
     list.querySelector('button').click();
     check(selected() === 64, 'Filtered action targeted wrong item');
     if (!appApi.pseudoLocale) checkPageLabels(name, items, row, reload, search, check);
@@ -223,6 +287,7 @@
     try {
       for (const [name, id] of Object.entries(ids)) {
         await checkSettingsCollection(name, id, items, row, () => selected, check);
+        checkCollectionBadgeOracle(name, row, check);
       }
       await checkRefreshOwner(row, check);
     } finally {

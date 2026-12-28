@@ -212,10 +212,9 @@ export const installForwardFixture = (words, screen) => {
   const selection = createSelection(screen);
   const state = createCollection(selection, screen);
   const collectionWords = Object.fromEntries(
-    ['search', 'previous', 'next', 'refresh', 'failed', 'empty', 'page'].map((key) => [
-      key,
-      words[`settings.collection.${key}`],
-    ]),
+    ['search', 'previous', 'next', 'refresh', 'failed', 'empty', 'page', 'totalUnknown'].map(
+      (key) => [key, words[`settings.collection.${key}`]],
+    ),
   );
   const render = (value) => {
     if (selection.current()) renderCollectionView(value, collectionWords);

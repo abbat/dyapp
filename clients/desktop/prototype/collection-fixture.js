@@ -83,10 +83,9 @@ export const installCollections = (
   ids = collectionIds,
 ) => {
   const words = Object.fromEntries(
-    ['search', 'previous', 'next', 'refresh', 'failed', 'empty', 'page'].map((key) => [
-      key,
-      strings[`settings.collection.${key}`],
-    ]),
+    ['search', 'previous', 'next', 'refresh', 'failed', 'empty', 'page', 'totalUnknown'].map(
+      (key) => [key, strings[`settings.collection.${key}`]],
+    ),
   );
   for (const name of names) create(name, ids[name], words);
 };

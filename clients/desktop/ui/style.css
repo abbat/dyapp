@@ -487,6 +487,21 @@ details > summary {
   text-align: center;
   flex: none;
 }
+.settings-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 20px;
+  margin-left: auto;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+}
+.settings-count.single {
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+}
 .nav .badge {
   margin-left: auto;
 }
