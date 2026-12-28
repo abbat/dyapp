@@ -649,9 +649,10 @@ domains in both `chat-link-hosts` manifests at observed Accessibility Medium.
 The `sticker-import` manifests record the saved pack and the unconfirmed
 import of a rejected file in both languages at the same text size.
 The `private-profile` manifests cover a saved profile, the empty saved
-collection, the saved private note and the mutual match in both languages. XCTest records the
-conversations loopback check as an activity and reads the private-note save and clear status
-without hit-testing the status label. The native keyboard Done action clears the editor's actual
+collection, the saved private note and the mutual match in both languages. After leaving the note
+editor, XCTest waits for `liked-1` to become ready before tapping it, so a saved round trip cannot
+race the destination replacement. XCTest records the conversations loopback check as an activity
+and reads the private-note save and clear status without hit-testing the status label. The native keyboard Done action clears the editor's actual
 focus state. XCTest taps its identified control before Save and after later editing, waits for keyboard
 absence and then reveals the next control without clipping the profile viewport. Before removing the saved profile, XCTest confirms the list
 is expanded and opens it only if necessary. The `chat-actions`

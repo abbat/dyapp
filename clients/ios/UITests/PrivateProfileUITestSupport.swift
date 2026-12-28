@@ -134,7 +134,9 @@ extension ChatsUITests {
         awaitNoteStatus(saved, in: app)
         dismissNoteKeyboard(app)
         reveal(app.buttons["view-back"], in: app, above: true).tap()
-        reveal(app.buttons["liked-1"], in: app).tap()
+        let liked = app.buttons["liked-1"]
+        guard ready(liked, timeout: 30) else { return }
+        liked.tap()
         revealEditable(editor, in: app)
         guard ready(editor) else { return }
         awaitNoteValue(text, editor: editor)
