@@ -273,12 +273,16 @@ struct ChatListRow: View {
         VStack(alignment: textSize.isAccessibilitySize ? .leading : .trailing) {
             if let time = chatTime(row.preview.sentAtMs) { Text(verbatim: time).font(.caption) }
             if row.unreadCount > 0 {
-                Text(verbatim: String(row.unreadCount)).accessibilityLabel(
-                    Text(
-                        verbatim: String(
-                            format: NSLocalizedString("chats.unread", comment: ""),
-                            String(row.unreadCount)
-                        )))
+                CountBadge(count: row.unreadCount, style: .accent)
+                    .accessibilityIdentifier("chat-unread-" + row.peerId)
+                    .accessibilityLabel(
+                        Text(
+                            verbatim: String(
+                                format: NSLocalizedString("chats.unread", comment: ""),
+                                String(row.unreadCount)
+                            )
+                        )
+                    )
             }
             if row.muted {
                 Text("chats.muted").font(.caption).accessibilityIdentifier("chat-muted")

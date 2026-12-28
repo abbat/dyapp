@@ -60,6 +60,9 @@ is used only to reveal rows inside the thread. Contact new-device evidence check
 and acknowledgement against the visible chat container after the acknowledgement becomes ready.
 The safety-copy and denied-camera journey starts with the published-owner fixture and receives a
 real like from a distinct peer. Publication UI has its own journeys.
+`CountBadgeTests` measures 1/9 as equal-width/height circles and 10/100 as expanding capsules at
+normal and accessibility Dynamic Type sizes. `SettingsCategoryTests` fixes all six top-level SF Symbol
+mappings; native Settings/Chats jobs retain the accessibility, update and appearance acceptance.
 The iOS `ChatComposerTests` deliver typed Accepted/Queued/failure completions directly to the
 presentation owner. The model is `composer`; the distinct `composerInput` view binds its draft.
 They exercise text revisions (including change-and-back), successor edits,

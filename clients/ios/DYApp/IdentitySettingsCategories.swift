@@ -49,6 +49,28 @@ enum SettingsCategory: CaseIterable, Identifiable {
         }
     }
 
+    var icon: String {
+        switch self {
+        case .appearance:
+            "paintpalette"
+
+        case .privacy:
+            "shield"
+
+        case .notifications:
+            "bell"
+
+        case .photos:
+            "photo"
+
+        case .account:
+            "person"
+
+        case .about:
+            "info.circle"
+        }
+    }
+
     var title: LocalizedStringKey {
         switch self {
 
@@ -81,6 +103,7 @@ extension IdentitySettingsView {
                     selection.wrappedValue = category
                 } label: {
                     HStack {
+                        Image(systemName: category.icon).accessibilityHidden(true)
                         Text(category.title)
                         Spacer()
                         Image(systemName: "chevron.forward").accessibilityHidden(true)
@@ -94,9 +117,12 @@ extension IdentitySettingsView {
                 #endif
             #else
                 NavigationLink(destination: settingsDetail(category)) {
-                    Text(category.title)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
+                    HStack {
+                        Image(systemName: category.icon).accessibilityHidden(true)
+                        Text(category.title)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
                 .accessibilityIdentifier(category.id)
             #endif
@@ -124,6 +150,27 @@ extension IdentitySettingsView {
             #endif
         }
     #endif
+}
+
+extension View {
+    @ViewBuilder func settingsCategoryHeading(_ category: SettingsCategory?) -> some View {
+        #if os(iOS)
+            toolbar {
+                if let category {
+                    ToolbarItem(placement: .principal) {
+                        HStack {
+                            Image(systemName: category.icon).accessibilityHidden(true)
+                            Text(category.title)
+                        }
+                        .accessibilityIdentifier("settings-category-heading")
+                        .accessibilityAddTraits(.isHeader)
+                    }
+                }
+            }
+        #else
+            self
+        #endif
+    }
 }
 
 struct AboutSettingsSection: View {
@@ -262,12 +309,16 @@ struct ReportProblemLink: View {
                 Text(title)
                 Spacer()
                 if let count {
-                    Text(count, format: .number)
+                    CountBadge(count: count, style: .neutral)
+                        .accessibilityIdentifier("settings-collection-count")
                         .accessibilityHidden(true)
                 }
                 Image(systemName: "chevron.forward").accessibilityHidden(true)
             }
             .contentShape(Rectangle())
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(title)
+            .accessibilityValue(count.map { String($0) } ?? "")
         }
     }
 #endif

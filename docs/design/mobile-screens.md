@@ -164,6 +164,9 @@ and reenables edits only after a successful read.
 In the static prototype, top/back bars and navigation grow with enlarged text instead of clipping
 it. Navigation labels and unread badges remain complete; distinct controls, hints and identity-sheet
 rows retain the spacing required by the [review criteria](review-criteria.md#layout-l1-l2).
+Native iOS chat unread counts use an accent `CountBadge`: a scaled circle for one digit and a
+centered capsule for multiple digits, with the full localized unread accessibility label. Zero
+unread keeps the badge absent.
 All static code values use one shared document-wide identifier formatter, preserving raw copied
 text; hidden states take precedence over its presentation. Picker, search and chat lists separate
 rows and status/actions, and message actions wrap with the existing spacing tokens.
@@ -331,8 +334,10 @@ The IDs inside each section are the desktop ones; only the frame differs.
 - Settings, `settings`: a fixed category hub, with no identity/peer rows or destructive actions.
   Native iOS uses the same six categories and back navigation. Account opens separate, searchable
   identity and device lists from count-bearing rows. Network and link setup stay under Account.
-  Privacy opens separate blocked and passed collections with counts. Manage stickers in the chat
-  picker.
+  Privacy opens separate blocked and passed collections with counts. Native iOS top-level links and
+  detail headings use matching decorative profile/palette/shield/bell/photo/info symbols. Collection
+  totals use a neutral `CountBadge`, and the parent accessibility label/value speaks label plus total.
+  Nested collections retain their existing presentation. Manage stickers in the chat picker.
   Categories are `settings-appearance`, `settings-privacy`, `settings-notifications`,
   `settings-photos`, `settings-account` and `settings-about`. Each has a
   back bar; detail categories hide the shell bars. Native Android root links and category headings

@@ -136,6 +136,7 @@ struct IdentitySettingsView: View {
             #endif
         }
         .navigationTitle(category?.title ?? "settings.title")
+        .settingsCategoryHeading(category)
         .sheet(item: $peopleCollection) { collection in
             if let feed {
                 VStack {
