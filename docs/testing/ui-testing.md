@@ -1562,7 +1562,11 @@ controls. The Python desktop smoke contract checks every literal sidebar destina
 shipped buttons and section IDs; missing runtime destinations report their names explicitly.
 The helper rejects a hidden destination; it does not expose panes directly
 or add waits for navigation. Settings navigation has its own Back/focus/reset smoke and checks the
-Search, Chats, Profile, Settings visual and keyboard order at 720 and 360 px.
+Search, Chats, Profile, Settings visual and keyboard order at 720 and 360 px. Category navigation
+also checks the quiet leading Back chevron, destination icon/ref and unchanged accessible heading
+name for all seven root categories, parent focus/scroll restoration and negative controls for right
+alignment, missing chevrons and mismatched icons. Nested headings deliberately have no invented icon
+without an established clear mapping.
 
 Removal smoke waits for the Cancel close event before reopening, with a fresh deadline for that
 transition. Cache identity-change checks also await the final close event before collection paging;

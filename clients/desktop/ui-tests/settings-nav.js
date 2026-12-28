@@ -73,6 +73,57 @@
       );
     }
   };
+  const checkCategoryNavigation = (category, symbol, back, panes, check, labelText = '') => {
+    const pane = panes.find((pane) => pane.dataset.settingsPane === category);
+    const heading = pane.querySelector(':scope > h2, :scope > .card > h2, :scope > form > h2');
+    const icon = heading.querySelector('svg.icon');
+    const use = icon?.querySelector('use');
+    const backIcon = back.querySelector('svg.icon use');
+    check(
+      use?.getAttribute('href') === `#i-${symbol}` &&
+        icon.getAttribute('aria-hidden') === 'true' &&
+        backIcon?.getAttribute('href') === '#i-back' &&
+        back.classList.contains('quiet'),
+      `Settings ${category} lost its Back or destination icon`,
+    );
+    const backBounds = back.getBoundingClientRect();
+    const headingBounds = heading.getBoundingClientRect();
+    check(
+      backBounds.top <= headingBounds.top && backBounds.left <= headingBounds.left,
+      `Settings ${category} Back is not leading the destination heading`,
+    );
+    if (labelText)
+      check(
+        heading.textContent.trim() === labelText,
+        `Settings ${category} changed its accessible heading name`,
+      );
+  };
+  const checkCategoryNegativeControls = (back, panes) => {
+    const use = back.querySelector('svg.icon use');
+    const previous = use.getAttribute('href');
+    use.setAttribute('href', '#i-profile');
+    let rejected = false;
+    try {
+      checkCategoryNavigation('account', 'profile', back, panes, (ok) => {
+        if (!ok) throw new Error('invalid icon');
+      });
+    } catch {
+      rejected = true;
+    }
+    use.setAttribute('href', previous);
+    if (!rejected) throw new Error('mismatched destination icon passed');
+    back.style.marginLeft = 'auto';
+    rejected = false;
+    try {
+      checkCategoryNavigation('account', 'profile', back, panes, (ok) => {
+        if (!ok) throw new Error('right Back');
+      });
+    } catch {
+      rejected = true;
+    }
+    back.style.marginLeft = '';
+    if (!rejected) throw new Error('right-aligned Back passed');
+  };
   const checkCategoryRows = (root, back, panes, check) => {
     const icons = {
       appearance: 'palette',
@@ -105,6 +156,7 @@
         `Settings ${category} icon must be visible to the left of its label`,
       );
       button.click();
+      checkCategoryNavigation(category, symbol, back, panes, check, label.textContent);
       check(root.hidden && !back.hidden, 'Category navigation failed');
       check(
         panes
@@ -116,6 +168,7 @@
       back.click();
       check(!root.hidden && document.activeElement === button, 'Settings Back lost focus');
     }
+    checkCategoryNegativeControls(back, panes);
   };
   const checkNavigationOrder = (check) => {
     const expected = ['nav-search', 'nav-chats', 'nav-profile', 'nav-settings'].join();
