@@ -109,7 +109,7 @@ pub(crate) fn native_pixels(bytes: &[u8], points: &[[u32; 2]]) -> Result<Vec<[u8
         .collect()
 }
 
-/// Sample the same native Linux WebView surface used for retained screenshots.
+/// Sample the same native Linux `WebView` surface used for retained screenshots.
 #[tauri::command]
 pub(crate) async fn ui_test_pixels(
     window: tauri::Window,

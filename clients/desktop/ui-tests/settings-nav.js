@@ -190,7 +190,7 @@
       document.body.style.width = previousWidth;
     }
   };
-  const checkConnectionDotGeometry = (connection) => {
+  const checkConnectionDotGeometry = (connection, check) => {
     const avatar = connection
       .closest('#sidebar-identity')
       .querySelector('.avatar')
@@ -210,13 +210,13 @@
       'Sidebar status dot is not stacked and halo-separated above the avatar',
     );
   };
-  const checkLegacyStatusDotIsRejected = (connection) => {
+  const checkLegacyStatusDotIsRejected = (connection, check) => {
     const dot = connection.querySelector('.connection-dot');
     const previous = dot.style.cssText;
     dot.style.cssText = 'top:0;inset-inline-start:0;z-index:auto;box-shadow:none';
     let rejected = false;
     try {
-      checkConnectionDotGeometry(connection);
+      checkConnectionDotGeometry(connection, check);
     } catch {
       rejected = true;
     } finally {
@@ -246,7 +246,7 @@
         !connection.title.includes(networkName),
       'Sidebar connection exposes a network name instead of only the localized state',
     );
-    checkConnectionDotGeometry(connection);
+    checkConnectionDotGeometry(connection, check);
     const profile = document.getElementById('sidebar-profile-name').getBoundingClientRect();
     const avatar = connection
       .closest('#sidebar-identity')
@@ -256,7 +256,7 @@
       Math.abs(profile.top + profile.height / 2 - (avatar.top + avatar.height / 2)) <= 1,
       'Sidebar profile name is not vertically centered with the avatar',
     );
-    checkLegacyStatusDotIsRejected(connection);
+    checkLegacyStatusDotIsRejected(connection, check);
     connection.focus();
     check(document.activeElement === connection, 'Connection status is not keyboard focusable');
     checkNavigationOrder(check);
