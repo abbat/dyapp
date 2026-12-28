@@ -33,6 +33,7 @@
         private func changeStickerPermission(
             _ app: XCUIApplication, confirm: Bool, outcome: String
         ) {
+            dismissKeyboard(app, button: "chat-keyboard-dismiss")
             let prepared = chatMessageText("Sticker permission ready", in: app)
             reveal(prepared, in: app, timeout: 150, fullyVisible: true, readOnly: true)
             XCTAssertTrue(prepared.exists, app.debugDescription)

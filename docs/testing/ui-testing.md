@@ -1756,8 +1756,9 @@ prototype or its helpers; JSON measurements go to `build/ux-research/prototype/`
 D1-D3 are checked at each screenshot, including
 negative fixtures for long titles, wrong Cancel keys and duplicate/missing defaults.
 Selection dialogs may have no default; other dialogs must declare exactly one.
-Forget shared packs declares Cancel, matching the native dialog's initial focus. After sending the
-sticker request, the iOS test dismisses a visible keyboard before revealing the delivered receipt.
+Forget shared packs declares Cancel, matching the native dialog's initial focus. Before revealing
+the readiness message, the iOS test dismisses any keyboard left by the preceding reply. After sending
+the sticker request, it dismisses a visible keyboard again before revealing the delivered receipt.
 At 440px in English and Russian, the profile view checks the contact safety button's full
 keyboard focus outline. The shared profile action row leaves space above its controls for the outline.
 The profile choice dialog has its own screenshot state. Keyboard checks register the native
