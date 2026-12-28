@@ -3884,7 +3884,7 @@ shard checks that the button's measured accessibility frame has a dimension belo
 and that the native hit-region audit finds it by identifier. The fixture records every audit
 callback and handles the specific expected finding. The Settings shard runs a bilingual positive
 fixture at `accessibility-medium`. It renders the localized saved-limit and employer-notice
-captions with their production text styles, using verbatim localized employer text on the same
+captions with their production text styles, using the localized employer key on the same
 native audit path as saved-limit and passing string objects to the saved-limit `%@` placeholders
 just as the production formatter does. Both captions must be fully visible, and the fixture expects the
 native Dynamic Type and contrast audits to report no finding for either caption. A matched finding
