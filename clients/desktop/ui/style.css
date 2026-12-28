@@ -295,7 +295,8 @@ details > summary {
 .notice.error {
   background: var(--danger-soft);
 }
-.muted.error {
+.muted.error,
+.caption.error {
   color: var(--danger);
 }
 .notice details {

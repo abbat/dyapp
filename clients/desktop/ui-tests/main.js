@@ -130,6 +130,8 @@ const closePublishDialog = async () => {
   if (!byId('publish-dialog').hidden) throw new Error('Cancel left the publish dialog open');
 };
 const checkEmptyProfilePreview = async () => {
+  if (byId('profile-status').textContent !== appApi.strings['linkReview.unpublished'])
+    throw new Error('a draft-only identity does not say Not published');
   await smoke.shot('profile-edit');
   if (!byId('profile-hidden').disabled)
     throw new Error('Hide from search offered before a publish');

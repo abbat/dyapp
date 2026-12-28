@@ -499,7 +499,7 @@ const showHidden = (view) => {
     );
   else
     profileMessage(
-      view.published ? 'profile.lastPublished' : 'profile.draft',
+      view.published ? 'profile.lastPublished' : 'linkReview.unpublished',
       view.published ? String(view.published) : '',
     );
 };

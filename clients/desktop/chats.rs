@@ -221,8 +221,8 @@ pub(crate) fn accept_peer(
 
 /// Send through the active network after refreshing the peer's signed profile. The Session
 /// stages the text and any first Welcome before network delivery; a failed send stays retryable.
-/// Errors are `ownPeer`, `invalidText`, `blocked`, `unpublished`, `notConnected`, `checkClock` or
-/// a node or storage message.
+/// Errors are `ownPeer`, `invalidText`, `blocked`, `ownUnpublished`, `deviceUnlisted`,
+/// `unpublished`, `notConnected`, `checkClock` or a node or storage message.
 pub(crate) async fn send_text(
     cache: &Mutex<ProfileCache>,
     root: &Path,
@@ -242,7 +242,7 @@ pub(crate) async fn send_text(
     }
     let own = profile::stored(&store)?;
     if own.version == 0 {
-        return Err("unpublished".into());
+        return Err("ownUnpublished".into());
     }
     let own = dyapp_profile::verify(&own.sign(identity)).map_err(|e| e.to_string())?;
     let epoch = cache.lock().map_err(|e| e.to_string())?.bind(dir)?;
@@ -262,7 +262,7 @@ pub(crate) async fn send_text(
         .devices
         .contains(&session.certificate().map_err(|e| e.to_string())?)
     {
-        return Err("unpublished".into());
+        return Err("deviceUnlisted".into());
     }
     session
         .submit_text_to(
@@ -944,7 +944,7 @@ mod tests {
                 &cache, &dir, &dir, &owner, &device, &peer, "hello"
             ))
             .await,
-            Err("unpublished".into())
+            Err("ownUnpublished".into())
         );
         open(&dir, &owner)
             .unwrap()

@@ -2701,7 +2701,13 @@ request rows until a reply, opens history and marks incoming text read locally, 
 returns to the list. Mocked
 send checks the reply transition,
 disabled composer for an unanswered request, retention of an unstaged draft on failure, and a
-locally staged text shown as pending after node failure. The Found profile smoke opens a
+locally staged text shown as pending after node failure. Refusal fixtures cover `notConnected`,
+`peerUnavailable`, `ownUnpublished`, `unpublished`, `deviceUnlisted`, `checkClock` and an unknown
+storage string. Known codes produce distinct safe localized text, while the unknown case stays
+generic and exposes no path. Every refusal retains the draft, uses `role=alert` and the error class;
+queued restores `role=status` and removes that class. The Rust preflight test requires own draft0
+to fail as `ownUnpublished` before network admission. A fresh Profile visibly says Not published.
+The Found profile smoke opens a
 `none` chat, sends one first text and checks the pending request row and disabled second send.
 Late history and send results are ignored after an identity switch. The Clear chat smoke checks Cancel, a failed clear,
 confirmation with an empty row and local-only note, and a late result after switching identity.

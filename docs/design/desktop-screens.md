@@ -190,7 +190,7 @@ If cancellation is refused, the editor refreshes availability and preserves unsa
 
 | Control | ID | Notes |
 | --- | --- | --- |
-| Status | `profile-status` | Draft, published with version, or hidden |
+| Status | `profile-status` | Not published before the first publish; draft changes, published version, or hidden |
 | Hide from search | `profile-hidden` | Switch |
 | Hidden notice | `profile-hidden-notice` | Only while hidden |
 | Legacy Hide recovery | `profile-search-recovery` | Read-only preparation; explicit confirmation and retry of the original receipt |
@@ -410,7 +410,10 @@ The Linux detail now lets a received request reply and an open conversation send
 A sent request shows a disabled composer until the peer replies or a match opens the chat.
 A first message to a peer with no KeyPackage on the node keeps the draft and says to try later.
 A send error keeps an unstaged draft; if the text was already staged locally, the UI shows it
-in history and reports pending delivery. A verified Found profile's Message action opens an
+in history and reports pending delivery. Known refusals retain distinct safe text: an unpublished
+own profile asks for publication, an unlisted own device asks for device review, and peer, network
+and clock failures keep their specific recovery. Refused sends use `role=alert` and the danger
+class; sending, queued and sent return to ordinary status without exposing raw storage errors. A verified Found profile's Message action opens an
 empty first-message detail; after one send it becomes a sent request and disables the composer.
 A received photo shows its local preview over a caption with its type, size and, in the last day
 of the 168-hour node retention, the time left of the original, unless this computer keeps it. Without a preview, or with one that

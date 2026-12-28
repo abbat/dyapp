@@ -65,20 +65,14 @@
       throw new Error('a closed chat can still be written to');
     }
   };
-  const assertChatProjectionFailedSendLostTheUnstagedDraft = () => {
+  const assertChatProjectionSendFailure = (expected) => {
     if (
       appBindings.chatInput.value !== 'keep draft' ||
-      appBindings.chatComposeStatus.textContent !== appApi.strings['chats.sendFailed']
+      appBindings.chatComposeStatus.textContent !== appApi.strings[expected] ||
+      appBindings.chatComposeStatus.getAttribute('role') !== 'alert' ||
+      !appBindings.chatComposeStatus.classList.contains('error')
     ) {
-      throw new Error('failed send lost the unstaged draft');
-    }
-  };
-  const assertChatProjectionAnInviteWithoutStockDidNotSay = () => {
-    if (
-      appBindings.chatInput.value !== 'keep draft' ||
-      appBindings.chatComposeStatus.textContent !== appApi.strings['chats.peerUnavailable']
-    ) {
-      throw new Error('an invite without stock did not say so or lost the draft');
+      throw new Error(`refused send lost its draft or ${expected} error presentation`);
     }
   };
   const checkChatProjectionStale = async (peer, message, rows) => {
@@ -121,23 +115,26 @@
     appBindings.chatInput.value = 'keep draft';
     appBindings.chatInput.dispatchEvent(new Event('input'));
     await appApi.composerShown;
-    await appBindings.sendChatText((command) => {
-      if (command === 'send_chat_text') return Promise.reject('notConnected');
-      // An unrelated own write must not make this refused draft look committed.
-      if (command === 'chat_history')
-        return Promise.resolve({ state: 'open', messages: [message, reply] });
-      throw new Error(`unexpected failed send command: ${command}`);
-    });
-    assertChatProjectionFailedSendLostTheUnstagedDraft();
-    await appApi.composerShown;
-    await appBindings.sendChatText((command) => {
-      if (command === 'send_chat_text') return Promise.reject('peerUnavailable');
-      if (command === 'chat_history')
-        return Promise.resolve({ state: 'open', messages: [message] });
-      throw new Error(`unexpected unavailable send command: ${command}`);
-    });
-    assertChatProjectionAnInviteWithoutStockDidNotSay();
-    await appApi.composerShown;
+    const failures = [
+      ['notConnected', 'chats.notConnected'],
+      ['peerUnavailable', 'chats.peerUnavailable'],
+      ['ownUnpublished', 'chats.ownUnpublished'],
+      ['unpublished', 'chats.unpublished'],
+      ['deviceUnlisted', 'chats.deviceUnlisted'],
+      ['checkClock', 'chats.checkClock'],
+      ['storage /private/path', 'chats.sendFailed'],
+    ];
+    for (const [code, expected] of failures) {
+      await appBindings.sendChatText((command) => {
+        if (command === 'send_chat_text') return Promise.reject(code);
+        // An unrelated own write must not make this refused draft look committed.
+        if (command === 'chat_history')
+          return Promise.resolve({ state: 'open', messages: [message, reply] });
+        throw new Error(`unexpected failed send command: ${command}`);
+      });
+      assertChatProjectionSendFailure(expected);
+      await appApi.composerShown;
+    }
     await appBindings.sendChatText((command) => {
       if (command === 'send_chat_text')
         return Promise.resolve({ id: reply.id, queued: 'nodeFailed' });
@@ -149,7 +146,9 @@
     });
     if (
       appBindings.chatInput.value ||
-      appBindings.chatComposeStatus.textContent !== appApi.strings['chats.queued']
+      appBindings.chatComposeStatus.textContent !== appApi.strings['chats.queued'] ||
+      appBindings.chatComposeStatus.getAttribute('role') !== 'status' ||
+      appBindings.chatComposeStatus.classList.contains('error')
     ) {
       throw new Error('staged failed send could be duplicated');
     }

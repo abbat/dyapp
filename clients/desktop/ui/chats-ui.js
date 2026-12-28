@@ -79,6 +79,28 @@ controller.chatForwarded = undefined;
 /** @param {string} result */
 const chatResultKey = (result) =>
   result === 'checkClock' ? 'chats.checkClock' : `chats.${result}`;
+/** @param {string} text @param {boolean} [failed] */
+const showComposeStatus = (text, failed = false) => {
+  chatComposeStatus.textContent = text;
+  chatComposeStatus.classList.toggle('error', failed);
+  chatComposeStatus.setAttribute('role', failed ? 'alert' : 'status');
+};
+/** @type {Record<string, string>} */
+const chatTextFailureKeys = {
+  ownUnpublished: 'chats.ownUnpublished',
+  unpublished: 'chats.unpublished',
+  deviceUnlisted: 'chats.deviceUnlisted',
+  notConnected: 'chats.notConnected',
+  checkClock: 'chats.checkClock',
+  peerUnavailable: 'chats.peerUnavailable',
+};
+/** @param {string} error */
+const chatTextFailure = (error) => {
+  if (Object.hasOwn(chatTextFailureKeys, error)) return strings[chatTextFailureKeys[error]];
+  // The peer's unlike landed after this chat was drawn.
+  if (error.endsWith('chat is closed')) return strings['chats.closedNotice'];
+  return strings['chats.sendFailed'];
+};
 /** @param {string} key */
 const chatsMessage = (key, detail = '') =>
   statusMessage(domById('chats-status', HTMLParagraphElement), 'chats-open-network', key, detail);
@@ -390,7 +412,7 @@ const closeChat = () => {
   chatSending = false;
   chatBlocking = false;
   chatInput.value = '';
-  chatComposeStatus.textContent = '';
+  showComposeStatus('');
   updateComposer();
   chatDetail.hidden = true;
   chatOverview.hidden = false;
@@ -575,7 +597,7 @@ const muteChat = async (call = invoke) => {
     await call('set_muted', { peerId, muted });
   } catch {
     if (identityCurrent(generation) && chatState.activeChat?.peerId === peerId) {
-      chatComposeStatus.textContent = strings['chats.muteFailed'];
+      showComposeStatus(strings['chats.muteFailed'], true);
     }
     return;
   }
@@ -588,7 +610,7 @@ const muteChat = async (call = invoke) => {
   );
   if (chatState.activeChat?.peerId !== peerId) return;
   chatState.activeChat.muted = muted;
-  chatComposeStatus.textContent = '';
+  showComposeStatus('');
   updateComposer();
 };
 domById('chat-mute', HTMLButtonElement).addEventListener('click', () => {
@@ -645,7 +667,7 @@ const sendInChat = async (send, sent, failure, call) => {
     request === chatOpenRequest &&
     chatState.activeChat?.peerId === peerId;
   chatSending = true;
-  chatComposeStatus.textContent = strings['chats.sending'];
+  showComposeStatus(strings['chats.sending']);
   updateComposer();
   let result;
   let errorText = '';
@@ -659,7 +681,7 @@ const sendInChat = async (send, sent, failure, call) => {
   if (!currentSend()) return;
   chatSending = false;
   if (result === 'failed') {
-    chatComposeStatus.textContent = failure(errorText);
+    showComposeStatus(failure(errorText), true);
     updateComposer();
     return;
   }
@@ -667,7 +689,7 @@ const sendInChat = async (send, sent, failure, call) => {
   updateComposer();
   await openChat(peerId, call);
   if (identityCurrent(generation) && chatState.activeChat?.peerId === peerId) {
-    chatComposeStatus.textContent = strings[chatResultKey(result)];
+    showComposeStatus(strings[chatResultKey(result)]);
   }
 };
 const sendChatText = async (call = invoke) => {
@@ -678,12 +700,7 @@ const sendChatText = async (call = invoke) => {
     () => {
       if (chatInput.value === text) chatInput.value = '';
     },
-    (error) => {
-      if (error === 'peerUnavailable') return strings['chats.peerUnavailable'];
-      // The peer's unlike landed after this chat was drawn.
-      if (String(error).endsWith('chat is closed')) return strings['chats.closedNotice'];
-      return strings['chats.sendFailed'];
-    },
+    chatTextFailure,
     call,
   );
 };
@@ -727,7 +744,7 @@ const editChatText = async (call = invoke) => {
   closeEdit();
   await openChat(target.peerId, call);
   if (identityCurrent(target.generation) && chatState.activeChat?.peerId === target.peerId) {
-    chatComposeStatus.textContent = strings[chatResultKey(result)];
+    showComposeStatus(strings[chatResultKey(result)]);
   }
 };
 domById('chat-edit-form', HTMLFormElement).addEventListener('submit', (event) => {
@@ -768,7 +785,7 @@ const deleteChatText = async (call = invoke) => {
   closeDelete();
   await openChat(target.peerId, call);
   if (identityCurrent(target.generation) && chatState.activeChat?.peerId === target.peerId) {
-    chatComposeStatus.textContent = strings[chatResultKey(result)];
+    showComposeStatus(strings[chatResultKey(result)]);
   }
 };
 deleteConfirm.addEventListener('click', () => {
@@ -818,7 +835,7 @@ const forwardChatText = async (call = invoke) => {
   closeForward();
   await openChat(targetPeerId, call);
   if (identityCurrent(source.generation) && chatState.activeChat?.peerId === targetPeerId) {
-    chatComposeStatus.textContent = strings[chatResultKey(result)];
+    showComposeStatus(strings[chatResultKey(result)]);
   }
 };
 domById('chat-forward-form', HTMLFormElement).addEventListener('submit', (event) => {

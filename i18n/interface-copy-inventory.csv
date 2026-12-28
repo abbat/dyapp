@@ -391,6 +391,7 @@ shared.chat.clearFailed,android ios,Chat menu,Retry clearing the chat from the m
 shared.chat.closedNotice,android ios desktop,Closed conversation,A new match reopens the chat,compliant
 shared.chat.deleteFailed,android ios,Chat message,Retry deleting the message,compliant
 shared.chat.deleteQueued,android ios,Chat message,Wait for the pending deletion request to be delivered,compliant
+shared.chat.deviceUnlisted,desktop,Chat composer and Devices,Review the published device list and republish before retrying,compliant
 shared.chat.editFailed,android ios,Chat message,Try editing the message again,compliant
 shared.chat.editQueued,android ios,Chat editor,Wait for the saved edit to be delivered,compliant
 shared.chat.firstNotice,android ios desktop,Chat composer,Send one message and wait for a reply or match,compliant
@@ -398,11 +399,13 @@ shared.chat.firstWait,android ios,Chat composer,Wait for a reply or a match to o
 shared.chat.forgetPacksFailed,android ios desktop,Forget shared packs,Retry from the chat menu,compliant
 shared.chat.loadFailed,android ios,Chat opening,Go back and reopen the conversation,compliant
 shared.chat.muteFailed,android ios,Chat menu,Retry changing notifications from the menu,compliant
+shared.chat.ownUnpublished,desktop,Chat composer and Profile,Publish the own profile and retry the preserved message,compliant
 shared.chat.pending,android ios,Chat message,Wait for network delivery,compliant
 shared.chat.queued,android ios,Chat composer,Wait for the saved message to be delivered,compliant
 shared.chat.requestNotice,android ios,Message request,Reply to start a conversation,compliant
 shared.chat.sendFailed,android ios,Chat composer,Check the connection and try sending again,compliant
 shared.chat.tooLong,android ios desktop,Chat composer and Desktop editor,Shorten the message to the 64 KiB limit,compliant
+shared.chat.unpublished,android desktop ios,Chat composer,Publish both profiles before starting a chat,compliant
 shared.chats.blockedPending,android ios,Blocked people,Connect to the network and retry token revocation in Settings,compliant
 shared.chats.deleted,android ios desktop,Chat history or preview,Deleted message placeholder,compliant
 shared.chats.empty,android ios desktop,Chats,Find a profile in Search and start a conversation,compliant
@@ -414,7 +417,7 @@ shared.device.clock.check,android desktop,Chat and profile actions,Check the dev
 shared.devices.uncertain,android ios desktop,Devices,Check the network and retry for the affected device,compliant
 shared.linkReview.equal,android ios desktop,Compare stored profiles,Confirm that the editable fields are identical before continuing,compliant
 shared.linkReview.photoUnavailable,android desktop,Compare stored profiles,Load thumbnail while keeping the selected source,compliant
-shared.linkReview.unpublished,android desktop,Compare stored profiles,Compare the absent value before choosing which source to keep,compliant
+shared.linkReview.unpublished,android desktop,Compare stored profiles or Profile status,Compare the absent value or publish the own profile,compliant
 shared.lock.biometric.none,android ios,App lock,Enroll a fingerprint or face in system settings,compliant
 shared.lock.failed,android ios,App lock,Try checking the PIN again,compliant
 shared.lock.pin.mismatch,android ios,App lock,Enter the same PIN in both fields,compliant
