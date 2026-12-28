@@ -1,7 +1,7 @@
 import { byId as domById } from './dom.js';
 import { chatState } from './chat-state.js';
-import { openChat, chatSending, chatBlocking } from './chats-ui.js';
-import { chatInput, chatSend, chatComposeStatus } from './elements.js';
+import { openChat, chatSending, chatBlocking, showComposeStatus } from './chats-ui.js';
+import { chatInput, chatSend } from './elements.js';
 import { identityState, identityCurrent } from './identity-state.js';
 import { invoke } from './ipc.js';
 import { strings } from './locale.js';
@@ -55,13 +55,13 @@ export const updateComposer = () => {
     if (run !== composerRun) return;
     chatSend.disabled = !writable || !policy.sendable;
     chatSend.hidden = policy.blank;
-    if (policy.tooLong) chatComposeStatus.textContent = strings['chats.tooLong'];
+    if (policy.tooLong) showComposeStatus(strings['chats.tooLong'], true);
   });
   progress.composerShown = shown;
   return shown;
 };
 chatInput.addEventListener('input', () => {
-  chatComposeStatus.textContent = '';
+  showComposeStatus('');
   updateComposer();
 });
 
@@ -84,7 +84,7 @@ domById('chat-stickers', HTMLButtonElement).addEventListener('click', () => {
       if (!identityCurrent(generation) || chatState.activeChat?.peerId !== peerId) return;
       await openChat(peerId);
       if (identityCurrent(generation) && chatState.activeChat?.peerId === peerId)
-        chatComposeStatus.textContent = strings['stickerPicker.queued'];
+        showComposeStatus(strings['stickerPicker.queued']);
     },
   });
 });

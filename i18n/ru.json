@@ -1049,6 +1049,7 @@
   "shared.chat.queued": "Сохранено на этом устройстве. Доставка в сеть ожидается.",
   "shared.chat.read": "Прочитано",
   "shared.chat.requestNotice": "Запрос на переписку: взаимности нет. Ответьте ниже, чтобы начать разговор.",
+  "shared.chat.reviewPublication": "Проверить и опубликовать",
   "shared.chat.send": "Отправить",
   "shared.chat.sendFailed": "Не удалось отправить сообщение. Проверьте подключение и попробуйте ещё раз.",
   "shared.chat.sending": "Отправка…",

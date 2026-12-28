@@ -412,8 +412,12 @@ A first message to a peer with no KeyPackage on the node keeps the draft and say
 A send error keeps an unstaged draft; if the text was already staged locally, the UI shows it
 in history and reports pending delivery. Known refusals retain distinct safe text: an unpublished
 own profile asks for publication, an unlisted own device asks for device review, and peer, network
-and clock failures keep their specific recovery. Refused sends use `role=alert` and the danger
-class; sending, queued and sent return to ordinary status without exposing raw storage errors. A verified Found profile's Message action opens an
+and clock failures keep their specific recovery. An own-unpublished refusal also offers Review
+and publish through the existing preview. After an actual publication event, only the same identity,
+peer and untouched first-message state restores the preserved draft; newer text or an identity
+switch discards stale recovery. Returning never retries automatically. Refused sends use
+`role=alert` and the danger class; sending, queued and sent return to ordinary status without
+exposing raw storage errors. A verified Found profile's Message action opens an
 empty first-message detail; after one send it becomes a sent request and disables the composer.
 A received photo shows its local preview over a caption with its type, size and, in the last day
 of the 168-hour node retention, the time left of the original, unless this computer keeps it. Without a preview, or with one that

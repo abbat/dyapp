@@ -681,6 +681,7 @@ const showPublication = (published) => {
     published.publicationPending ? 'profile.publishedPending' : 'profile.published',
     String(published.published),
   );
+  document.dispatchEvent(new CustomEvent('dyapp:profile-published', { detail: published }));
 };
 const confirmPublish = async (call = invoke) => {
   if (profileBusy || !profileAttested.checked || !profileDisclosure.checked) return;

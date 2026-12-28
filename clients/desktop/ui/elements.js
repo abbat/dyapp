@@ -12,6 +12,7 @@ const chatMessages = domById('chat-messages', HTMLDivElement);
 const chatInput = domById('chat-input', HTMLTextAreaElement);
 const chatSend = domById('chat-send', HTMLButtonElement);
 const chatComposeStatus = domById('chat-compose-status', HTMLParagraphElement);
+const chatComposeRecovery = domById('chat-compose-recovery', HTMLButtonElement);
 const newDeviceNotice = domById('chat-new-device-notice', HTMLDivElement);
 const clearDialog = domById('chat-clear-dialog', HTMLDialogElement);
 const clearError = domById('chat-clear-error', HTMLParagraphElement);
@@ -34,6 +35,7 @@ const forwardConfirm = domById('chat-forward-confirm', HTMLButtonElement);
 
 export {
   chatComposeStatus,
+  chatComposeRecovery,
   chatDetail,
   chatInput,
   chatList,

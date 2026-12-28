@@ -99,6 +99,7 @@
   "chats.renameSave": "Save name",
   "chats.requestNotice": "Replying opens the conversation.",
   "chats.requests": "Message requests",
+  "chats.reviewPublication": "Review and publish",
   "chats.rowsFailed": "Could not load saved conversations. Reopen Chats to try again.",
   "chats.saveEdit": "Save edit",
   "chats.send": "Send",

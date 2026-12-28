@@ -12,6 +12,7 @@ import {
   chatInput,
   chatSend,
   chatComposeStatus,
+  chatComposeRecovery,
   editDialog,
   editCancel,
   editSave,
@@ -49,6 +50,13 @@ import { controller as stickerMessagesController } from './sticker-messages.js';
 import { controller as stickerPickerController } from './sticker-picker.js';
 import { controller as stickerRequestsController } from './sticker-requests.js';
 import { progress } from './ui-progress.js';
+import { chatTextFailure } from './chat-failures.js';
+import {
+  beginPublicationRecovery,
+  clearPublicationRecovery,
+  finishPublicationRecovery,
+  publicationRecoveryPending,
+} from './chat-publication.js';
 export const controller = {};
 /** @type {Promise<void> | undefined} */
 controller.chatOpened = undefined;
@@ -64,6 +72,8 @@ controller.chatMuted = undefined;
 controller.chatCleared = undefined;
 /** @type {Promise<void> | undefined} */
 controller.chatSent = undefined;
+/** @type {Promise<void> | undefined} */
+controller.chatPublicationRecovery = undefined;
 /** @type {Promise<void> | undefined} */
 controller.chatEdited = undefined;
 /** @type {Promise<void> | undefined} */
@@ -84,22 +94,7 @@ const showComposeStatus = (text, failed = false) => {
   chatComposeStatus.textContent = text;
   chatComposeStatus.classList.toggle('error', failed);
   chatComposeStatus.setAttribute('role', failed ? 'alert' : 'status');
-};
-/** @type {Record<string, string>} */
-const chatTextFailureKeys = {
-  ownUnpublished: 'chats.ownUnpublished',
-  unpublished: 'chats.unpublished',
-  deviceUnlisted: 'chats.deviceUnlisted',
-  notConnected: 'chats.notConnected',
-  checkClock: 'chats.checkClock',
-  peerUnavailable: 'chats.peerUnavailable',
-};
-/** @param {string} error */
-const chatTextFailure = (error) => {
-  if (Object.hasOwn(chatTextFailureKeys, error)) return strings[chatTextFailureKeys[error]];
-  // The peer's unlike landed after this chat was drawn.
-  if (error.endsWith('chat is closed')) return strings['chats.closedNotice'];
-  return strings['chats.sendFailed'];
+  chatComposeRecovery.hidden = true;
 };
 /** @param {string} key */
 const chatsMessage = (key, detail = '') =>
@@ -422,6 +417,8 @@ document.addEventListener('dyapp:area-change', (event) => {
   if (eventDetail(event) === 'chats-area') closeChat();
 });
 document.addEventListener('dyapp:identity-change', () => {
+  clearPublicationRecovery();
+  controller.chatPublicationRecovery = undefined;
   chatsRequest += 1;
   visibleChatRows = [];
   clearedPeer = null;
@@ -649,6 +646,13 @@ const clearChat = async (call = invoke) => {
 clearConfirm.addEventListener('click', () => {
   controller.chatCleared = clearChat();
 });
+chatComposeRecovery.addEventListener('click', () => {
+  controller.chatPublicationRecovery = beginPublicationRecovery();
+});
+document.addEventListener('dyapp:profile-published', () => {
+  if (publicationRecoveryPending())
+    controller.chatPublicationRecovery = finishPublicationRecovery(openChat, showComposeStatus);
+});
 // One send of the open chat: holds the composer, tells a queued message from a failed one and
 // redraws. `sent` runs before the redraw; `failure` words an unstaged error.
 /**
@@ -666,6 +670,7 @@ const sendInChat = async (send, sent, failure, call) => {
     identityCurrent(generation) &&
     request === chatOpenRequest &&
     chatState.activeChat?.peerId === peerId;
+  clearPublicationRecovery();
   chatSending = true;
   showComposeStatus(strings['chats.sending']);
   updateComposer();
@@ -682,6 +687,7 @@ const sendInChat = async (send, sent, failure, call) => {
   chatSending = false;
   if (result === 'failed') {
     showComposeStatus(failure(errorText), true);
+    chatComposeRecovery.hidden = errorText !== 'ownUnpublished';
     updateComposer();
     return;
   }
@@ -959,6 +965,7 @@ likedButton.addEventListener('click', () => {
 
 export {
   acknowledgeDevice,
+  beginPublicationRecovery,
   blockChat,
   chatSending,
   chatBlocking,
@@ -977,6 +984,7 @@ export {
   renderChatRows,
   sendChatText,
   sendInChat,
+  showComposeStatus,
   updateComposer,
   visibleChatRows,
 };

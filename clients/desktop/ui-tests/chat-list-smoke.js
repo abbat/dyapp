@@ -70,7 +70,8 @@
       appBindings.chatInput.value !== 'keep draft' ||
       appBindings.chatComposeStatus.textContent !== appApi.strings[expected] ||
       appBindings.chatComposeStatus.getAttribute('role') !== 'alert' ||
-      !appBindings.chatComposeStatus.classList.contains('error')
+      !appBindings.chatComposeStatus.classList.contains('error') ||
+      appBindings.chatComposeRecovery.hidden === (expected === 'chats.ownUnpublished')
     ) {
       throw new Error(`refused send lost its draft or ${expected} error presentation`);
     }
@@ -104,6 +105,63 @@
     if (!appBindings.chatDetail.hidden || appBindings.chatInput.value)
       throw new Error('old send painted new identity');
   };
+  const recoveryPreview = () => Promise.resolve();
+  const rejectOwnUnpublished = () =>
+    appBindings.sendChatText((command) => {
+      if (command === 'send_chat_text') return Promise.reject('ownUnpublished');
+      throw new Error(`unexpected publication recovery command: ${command}`);
+    });
+  const reopenRecoveredDraft = async (peer, message, rows) => {
+    appBindings.showArea('chats-area');
+    await appBindings.openChat(peer, (command) => {
+      if (command === 'chat_history')
+        return Promise.resolve({ state: 'open', messages: [message] });
+      if (command === 'mark_chat_read') return Promise.resolve(0);
+      if (command === 'chat_rows') return Promise.resolve(rows);
+      throw new Error(`unexpected recovery reopen command: ${command}`);
+    });
+    appBindings.chatInput.value = 'keep draft';
+    appBindings.chatInput.dispatchEvent(new Event('input'));
+    await appApi.composerShown;
+  };
+  const checkPublicationRecovery = async () => {
+    await rejectOwnUnpublished();
+    assertChatProjectionSendFailure('chats.ownUnpublished');
+    await appBindings.beginPublicationRecovery(recoveryPreview);
+    if (byId('profile-area').hidden) throw new Error('publication recovery did not open Profile');
+    document.dispatchEvent(new CustomEvent('dyapp:profile-published'));
+    await appBindings.chatPublicationRecovery;
+    await appApi.composerShown;
+    if (
+      byId('chats-area').hidden ||
+      appBindings.chatInput.value !== 'keep draft' ||
+      appBindings.chatInput.disabled ||
+      document.activeElement !== appBindings.chatInput ||
+      !appBindings.chatComposeRecovery.hidden
+    ) {
+      throw new Error('publication recovery did not restore exactly the original draft');
+    }
+  };
+  const checkStalePublicationRecovery = async (peer, message, rows) => {
+    await rejectOwnUnpublished();
+    await appBindings.beginPublicationRecovery(recoveryPreview);
+    appBindings.chatInput.value = 'newer draft';
+    appBindings.chatInput.dispatchEvent(new Event('input'));
+    document.dispatchEvent(new CustomEvent('dyapp:profile-published'));
+    await appBindings.chatPublicationRecovery;
+    if (byId('profile-area').hidden || appBindings.chatInput.value !== 'newer draft')
+      throw new Error('stale recovery replaced the newer draft');
+    await reopenRecoveredDraft(peer, message, rows);
+    await rejectOwnUnpublished();
+    await appBindings.beginPublicationRecovery(recoveryPreview);
+    const readyState = appBindings.current;
+    await appBindings.act(Promise.resolve({ status: 'picker' }));
+    document.dispatchEvent(new CustomEvent('dyapp:profile-published'));
+    if (appBindings.chatPublicationRecovery !== undefined)
+      throw new Error('identity change retained publication recovery');
+    await appBindings.act(Promise.resolve(readyState));
+    await reopenRecoveredDraft(peer, message, rows);
+  };
   const checkChatProjectionSendFailures = async (peer, message, reply, rows) => {
     await appBindings.openChat(peer, (command) => {
       if (command === 'chat_history')
@@ -135,6 +193,8 @@
       assertChatProjectionSendFailure(expected);
       await appApi.composerShown;
     }
+    await checkPublicationRecovery();
+    await checkStalePublicationRecovery(peer, message, rows);
     await appBindings.sendChatText((command) => {
       if (command === 'send_chat_text')
         return Promise.resolve({ id: reply.id, queued: 'nodeFailed' });

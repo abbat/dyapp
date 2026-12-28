@@ -1047,6 +1047,7 @@
   "shared.chat.queued": "Saved on this device. Network delivery is pending.",
   "shared.chat.read": "Read",
   "shared.chat.requestNotice": "Message request: you have not matched. Reply below to start the conversation.",
+  "shared.chat.reviewPublication": "Review and publish",
   "shared.chat.send": "Send",
   "shared.chat.sendFailed": "Could not send your message. Check your connection and try again.",
   "shared.chat.sending": "Sending…",

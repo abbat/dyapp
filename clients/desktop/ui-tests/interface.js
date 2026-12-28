@@ -88,6 +88,9 @@ const appBindings = {
   get chatComposeStatus() {
     return elementsModule.chatComposeStatus;
   },
+  get chatComposeRecovery() {
+    return elementsModule.chatComposeRecovery;
+  },
   get chatDetail() {
     return elementsModule.chatDetail;
   },
@@ -400,6 +403,9 @@ const appBindings = {
   get sendChatText() {
     return chatsUiModule.sendChatText;
   },
+  get beginPublicationRecovery() {
+    return chatsUiModule.beginPublicationRecovery;
+  },
   get sendLike() {
     return searchModule.sendLike;
   },
@@ -483,6 +489,9 @@ const appBindings = {
   },
   get unblockPeer() {
     return settingsModule.unblockPeer;
+  },
+  get chatPublicationRecovery() {
+    return chatsUiModule.controller.chatPublicationRecovery;
   },
   get updateComposer() {
     return chatsUiModule.updateComposer;
