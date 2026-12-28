@@ -442,6 +442,28 @@ code.identifier + br {
   min-height: 0;
   overflow-y: auto;
 }
+.shell[data-chat-open] {
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+}
+.shell[data-chat-open] .sidebar {
+  min-height: 0;
+}
+.shell[data-chat-open] .content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.shell[data-chat-open] #chats-area {
+  flex: 1;
+  min-height: 0;
+}
+.shell[data-chat-open] .statusbar,
+.shell[data-chat-open] #chat-composer {
+  flex-shrink: 0;
+}
 select {
   min-width: 0;
   max-width: 100%;

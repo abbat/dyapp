@@ -414,7 +414,13 @@ complete short Peer IDs readable at enlarged text sizes. Chat notice action labe
 available notice width. The whole Chats area is a column flex container whose minimum height includes its heading and
 status. The detail and thread consume the remaining space, with `min-height: 0` and an internal
 scroll for long history, so the composer stays at the conversation bottom without absolute
-positioning. The thread is transparent over the intentional body `--bg`; the editable
+positioning. While the detail is visible, the shell carries data-chat-open: it is bounded to the
+viewport with a flex content column, and the thread is the only vertical history scroller. The
+composer and global statusbar stay in normal flow and visible. Initial open reveals the latest
+message; a ResizeObserver preserves the first visible message index/offset during background
+refresh and resize, and preserves bottom only when the reader was already there. Back, area and
+identity changes remove the state and observer. Other screens keep ordinary document scrolling.
+The thread is transparent over the intentional body `--bg`; the editable
 composer uses `--surface`, `--text` and `--line` at full opacity. Sending and closed states use
 textual cues as well as disabled controls. A peer or history-state change clears obsolete refusal
 semantics, while an unchanged draft keeps its current error until the next input or send.

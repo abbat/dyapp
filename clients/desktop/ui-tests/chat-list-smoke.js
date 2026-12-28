@@ -624,6 +624,7 @@
     await checkPopulatedRequests(rows[0]);
     await smoke.checkChatBadges(rows[0]);
     await smoke.checkChatRequestRow(rows[0]);
+    await smoke.checkChatViewport();
     await checkOverviewFailure(rows, 'receive_mail', 'chats.receiveFailed');
     await checkOverviewFailure(rows, 'liked_you', 'chats.likedLoadFailed');
     await checkOverviewFailure(rows, 'chat_rows', 'chats.rowsFailed');

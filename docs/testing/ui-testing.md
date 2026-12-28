@@ -1626,7 +1626,12 @@ action, and reopening repeats the guard without a timer. The Desktop conversatio
 column flex container, the thread grows to fill remaining space, the composer ends at the detail
 bottom, and latest content stays reachable without horizontal overflow. requestSent and closed
 retain their textual disabled explanations. Removing the flex rule must fail the empty-layout
-negative control; captures cover empty and long history. The request-row matrix covers short/64-character public names at 1280/440 and 100/200% text.
+negative control; captures cover empty and long history. The 102-text plus portrait-JPEG viewport
+regression checks 1280x800, 440x800 and 440x600: initial latest/composer/global statusbar bounds,
+middle-message index/offset after background refresh and resize, and bottom only after an own
+message at bottom. Back removes chat-open state. Removing the bound and thread overflow must
+reproduce the off-screen composer/statusbar; other areas retain ordinary document scrolling.
+The request-row matrix covers short/64-character public names at 1280/440 and 100/200% text.
 It requires primary name plus nonnumeric status, separate verification/short-ID and preview,
 whole-unit status placement and no horizontal overflow; open rows drop status and reply keeps its
 existing transition. The legacy single bold string plus inline badge is a failing negative control.

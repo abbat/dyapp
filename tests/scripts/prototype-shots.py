@@ -267,21 +267,21 @@ MEASURE = """JSON.stringify((() => {
         || badge.scrollHeight > badge.clientHeight)
       throw new Error('Numeric chat badge geometry is invalid');
   }
-  const requestStatus = document.querySelector(
-    '#chat-request-list .status-lozenge');
-  if (requestStatus && box(requestStatus)) {
-    const row = requestStatus.closest('.list-button');
-    if (requestStatus.classList.contains('badge')
-        || !row.querySelector('.chat-secondary')) throw Error('Request row');
-  }
+  const s = document.querySelector('#chat-request-list .status-lozenge');
+  if (s && box(s) && (s.classList.contains('badge')
+      || !s.closest('.list-button .chat-secondary'))) throw Error('row');
   const more = document.getElementById('chat-more');
   const chatMenu = document.getElementById('chat-menu');
   if (more && box(more)) {
-    const expanded = screen === 'chat-menu';
+    const composer = box(document.querySelector('.chat .composer'));
+    const status = box(document.getElementById('statusbar'));
     if (more.getAttribute('aria-controls') !== 'chat-menu'
-        || more.getAttribute('aria-expanded') !== String(expanded)
-        || chatMenu.hidden === expanded)
-      throw new Error('More disclosure does not match the menu state');
+        || more.getAttribute('aria-expanded') !== String(screen==='chat-menu')
+        || chatMenu.hidden === (screen === 'chat-menu')
+        || (document.querySelector('.shell[data-chat-open]')
+          && (!status || status.bottom > innerHeight + 1
+            || !composer || composer.bottom > status.top + 1)))
+      throw new Error('Chat disclosure or viewport state is invalid');
   }
   const input = document.getElementById('chat-input');
   const stickers = document.getElementById('chat-stickers');

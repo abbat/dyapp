@@ -7,6 +7,7 @@ import { controller as chatMessageController } from './chat-message.js';
 import { controller as chatPhotosController } from './chat-photos.js';
 import { chatState } from './chat-state.js';
 import { showHeaderAvatar } from './chat-header.js';
+import { beforeChatViewport, afterChatViewport, closeChatViewport } from './chat-viewport.js';
 import { closeChatMenu } from './chat-menu.js';
 import { closePackPermissions } from './chat-pack-permissions.js';
 import { showForwardDialog, controller as chatsShareController } from './chats-share.js';
@@ -66,14 +67,10 @@ export const controller = {};
 /** @type {Promise<void> | undefined} */ controller.chatRead = undefined;
 /** @type {Promise<void> | undefined} */ controller.chatBlocked = undefined;
 /** @type {Promise<void> | undefined} */ controller.chatMuted = undefined;
-/** @type {Promise<void> | undefined} */
-controller.chatCleared = undefined;
-/** @type {Promise<void> | undefined} */
-controller.chatSent = undefined;
-/** @type {Promise<void> | undefined} */
-controller.chatPublicationRecovery = undefined;
-/** @type {Promise<void> | undefined} */
-controller.chatEdited = undefined;
+/** @type {Promise<void> | undefined} */ controller.chatCleared = undefined;
+/** @type {Promise<void> | undefined} */ controller.chatSent = undefined;
+/** @type {Promise<void> | undefined} */ controller.chatPublicationRecovery = undefined;
+/** @type {Promise<void> | undefined} */ controller.chatEdited = undefined;
 /** @type {Promise<void> | undefined} */
 controller.chatDeleted = undefined;
 /** @type {Promise<void> | undefined} */
@@ -388,6 +385,7 @@ domById('chat-new-device-ack', HTMLButtonElement).addEventListener('click', () =
 );
 const closeChat = () => {
   closeChatMenu();
+  closeChatViewport();
   chatRenderKey = null;
   chatRenderCall = null;
   stickerPickerController.stickerPicker?.close();
@@ -460,6 +458,7 @@ const resetChatSnapshot = (peerId, previous) => {
  */
 const renderOpenedChat = (peerId, history, previous, generation, call) => {
   closeChatMenu();
+  beforeChatViewport();
   const renderKey = JSON.stringify([
     generation,
     peerId,
@@ -510,6 +509,7 @@ const renderOpenedChat = (peerId, history, previous, generation, call) => {
   updateComposer();
   chatOverview.hidden = true;
   chatDetail.hidden = false;
+  afterChatViewport(!previous || previous.peerId !== peerId);
   chatsMessage('chats.ready');
 };
 /** @param {string} peerId */
