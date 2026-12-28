@@ -29,9 +29,22 @@ monotonic cursors, mention read state, event ordering, 1000 members and invalid 
 `make quality` runs them with the other client tests. Later stages must use this API rather
 than issuing ad hoc SQL against group tables.
 
+## Current MLS and FFI API
+
+The existing `dyapp_messaging::mls::Device` stores OpenMLS state by group ID. `Group` and the
+UniFFI `MlsGroup` expose the current `epoch` and `epoch_topic`. The topic is 32 bytes exported
+with the versioned label `dyapp/group-topic/v1`, with the group ID as exporter context. Every
+member derives the same topic at the same epoch; a Commit changes only that group's topic.
+OpenMLS rejects application messages from another group or an already-replaced epoch.
+
+Creation and joining return a `Welcome`; member changes return a `Commit`. These are separate
+values so later delivery stages can keep them in personal device mailboxes. Topic bytes are
+bearer routing capabilities, not plaintext; they must stay out of logs and untrusted UI. The FFI
+exposes no secret-bearing `Debug` output.
+
 ## Deferred stages
 
-Per-group MLS epochs and FFI, bootstrap topic delivery/replication, invite admission,
-membership operations and Desktop/Android/iOS presentation are separate dependent tasks.
+Bootstrap topic delivery/replication, invite admission, membership operations and
+Desktop/Android/iOS presentation are separate dependent tasks.
 The invite design must name the join-request recipient, approval owner and secret handoff
 before membership implementation begins.

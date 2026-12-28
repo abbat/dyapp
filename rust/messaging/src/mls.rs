@@ -775,6 +775,14 @@ impl Group {
         }
     }
 
+    /// The current group topic, derived from this epoch and bound to this group ID.
+    ///
+    /// # Errors
+    /// Returns [`Error::Mls`] if the MLS exporter rejects the request.
+    pub fn epoch_topic(&self, device: &Device) -> Result<Vec<u8>, Error> {
+        self.export_secret(device, "dyapp/group-topic/v1", self.id(), 32)
+    }
+
     /// A secret of `length` bytes from the current epoch's exporter, as for per-call video keys;
     /// every member derives the same bytes for the same `label` and `context`.
     ///

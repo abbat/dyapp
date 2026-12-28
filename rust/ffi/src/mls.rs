@@ -258,6 +258,30 @@ impl MlsGroup {
         Ok(self.group.lock().map_err(poisoned)?.id().to_vec())
     }
 
+    /// The current epoch: one more for every commit applied.
+    ///
+    /// # Errors
+    /// Returns an error if the group lock is poisoned.
+    pub fn epoch(&self) -> Result<u64, CoreError> {
+        Ok(self.group.lock().map_err(poisoned)?.epoch())
+    }
+
+    /// The current 32-byte group topic, derived from this epoch and bound to the group ID.
+    ///
+    /// # Errors
+    /// Returns an error if the group lock is poisoned or the MLS exporter rejects the request.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI lifts owned arguments across the native language boundary"
+    )]
+    pub fn epoch_topic(&self, device: Arc<MlsDevice>) -> Result<Vec<u8>, CoreError> {
+        Ok(self
+            .group
+            .lock()
+            .map_err(poisoned)?
+            .epoch_topic(&device.device)?)
+    }
+
     /// Hex Peer IDs of the members' owners.
     ///
     /// # Errors

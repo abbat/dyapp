@@ -103,6 +103,182 @@ fn profile_device(record: &[u8]) -> Vec<u8> {
     Profile::decode(record.payload.as_slice()).unwrap().devices[0].encode_to_vec()
 }
 
+struct EpochFixture {
+    alice: Arc<MlsDevice>,
+    bob: Arc<MlsDevice>,
+    first: MlsNewGroup,
+    second: MlsNewGroup,
+    bob_first: Arc<MlsGroup>,
+    bob_second: Arc<MlsGroup>,
+    profiles: Vec<Vec<u8>>,
+}
+
+fn epoch_fixture() -> EpochFixture {
+    let (alice, alice_device) = device();
+    let (bob, bob_device) = device();
+    let (carol, carol_device) = device();
+    let profiles = vec![
+        profile(&alice, &alice_device),
+        profile(&bob, &bob_device),
+        profile(&carol, &carol_device),
+    ];
+    let first = alice_device
+        .create_group(
+            vec![
+                bob_device.key_package(false).unwrap(),
+                carol_device.key_package(false).unwrap(),
+            ],
+            profiles.clone(),
+        )
+        .unwrap();
+    let second = alice_device
+        .create_group(
+            vec![bob_device.key_package(false).unwrap()],
+            profiles.clone(),
+        )
+        .unwrap();
+    let bob_first = bob_device
+        .join(first.welcome.clone(), profiles.clone())
+        .unwrap();
+    let bob_second = bob_device
+        .join(second.welcome.clone(), profiles.clone())
+        .unwrap();
+    EpochFixture {
+        alice: alice_device,
+        bob: bob_device,
+        first,
+        second,
+        bob_first,
+        bob_second,
+        profiles,
+    }
+}
+
+#[test]
+fn groups_have_independent_epochs_topics_and_messages() {
+    let fixture = epoch_fixture();
+    assert_eq!(fixture.first.group.epoch().unwrap(), 0);
+    assert_eq!(fixture.second.group.epoch().unwrap(), 0);
+    assert_ne!(
+        fixture.first.group.id().unwrap(),
+        fixture.second.group.id().unwrap()
+    );
+    let first_topic = fixture
+        .first
+        .group
+        .epoch_topic(fixture.alice.clone())
+        .unwrap();
+    let second_topic = fixture
+        .second
+        .group
+        .epoch_topic(fixture.alice.clone())
+        .unwrap();
+    assert_eq!(first_topic.len(), 32);
+    assert_ne!(first_topic, second_topic);
+    assert_eq!(
+        first_topic,
+        fixture.bob_first.epoch_topic(fixture.bob.clone()).unwrap()
+    );
+    let message = fixture
+        .first
+        .group
+        .encrypt(fixture.alice.clone(), b"first group".to_vec())
+        .unwrap();
+    assert!(fixture
+        .bob_second
+        .process(fixture.bob.clone(), message, fixture.profiles)
+        .is_err());
+}
+
+struct Rotation {
+    fixture: EpochFixture,
+    old_topic: Vec<u8>,
+    other_topic: Vec<u8>,
+    stale: Vec<u8>,
+    remaining: Vec<Vec<u8>>,
+}
+
+fn rotate_epoch() -> Rotation {
+    let fixture = epoch_fixture();
+    let old_topic = fixture
+        .first
+        .group
+        .epoch_topic(fixture.alice.clone())
+        .unwrap();
+    let other_topic = fixture
+        .second
+        .group
+        .epoch_topic(fixture.alice.clone())
+        .unwrap();
+    let stale = fixture
+        .first
+        .group
+        .encrypt(fixture.alice.clone(), b"old epoch".to_vec())
+        .unwrap();
+    let remaining = fixture.profiles[..2].to_vec();
+    let commit = fixture
+        .first
+        .group
+        .remove_revoked(fixture.alice.clone(), remaining.clone())
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        fixture
+            .bob_first
+            .process(fixture.bob.clone(), commit, remaining.clone())
+            .unwrap(),
+        MlsReceived::Commit
+    );
+    Rotation {
+        fixture,
+        old_topic,
+        other_topic,
+        stale,
+        remaining,
+    }
+}
+
+#[test]
+fn a_commit_rotates_only_its_group_topic_and_rejects_stale_messages() {
+    let Rotation {
+        fixture,
+        old_topic,
+        other_topic,
+        stale,
+        remaining,
+    } = rotate_epoch();
+    assert_eq!(fixture.first.group.epoch().unwrap(), 1);
+    assert_eq!(fixture.second.group.epoch().unwrap(), 0);
+    assert_ne!(
+        old_topic,
+        fixture
+            .first
+            .group
+            .epoch_topic(fixture.alice.clone())
+            .unwrap()
+    );
+    assert_eq!(
+        other_topic,
+        fixture
+            .second
+            .group
+            .epoch_topic(fixture.alice.clone())
+            .unwrap()
+    );
+    assert_eq!(
+        fixture
+            .first
+            .group
+            .epoch_topic(fixture.alice.clone())
+            .unwrap(),
+        fixture.bob_first.epoch_topic(fixture.bob.clone()).unwrap()
+    );
+    assert!(fixture
+        .bob_first
+        .process(fixture.bob, stale, remaining)
+        .is_err());
+}
+
 #[test]
 fn received_debug_shows_no_text_or_sender() {
     let received = MlsReceived::Message {
