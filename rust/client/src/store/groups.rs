@@ -1,5 +1,11 @@
-//! Reserved group chat tables. The v0.0.1 client creates them empty and never reads or writes
-//! them; they exist so group chats ship later without a schema migration.
+//! Reserved group chat tables and their typed local API.
+
+mod api;
+mod model;
+pub use model::{
+    Group, GroupCursor, GroupEvent, GroupFlag, GroupLink, GroupMember, GroupMention, GroupRole,
+    GroupSource, GroupState, LocalValue, MemberCard,
+};
 
 pub(super) const SCHEMA: &str = r"
 CREATE TABLE `chat_groups` (
@@ -115,6 +121,9 @@ CREATE TABLE `mls_group_state` (
 ) STRICT;
 ";
 
+#[cfg(test)]
+#[path = "groups/api_tests.rs"]
+mod api_tests;
 #[cfg(test)]
 mod tests {
     use crate::store::Store;
