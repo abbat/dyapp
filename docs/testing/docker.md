@@ -375,7 +375,8 @@ behavior. Recovery deletes no cache or application data and uses no delay-based 
 
 The network-test image builds the current Rust tree in a fresh `/build-src` directory while
 writing binaries to `/workspace/build`. This prevents renamed binary targets left in the
-prepared base image from appearing alongside current sources during Cargo discovery.
+prepared base image from appearing alongside current sources during Cargo discovery. The fresh
+tree includes `vendor`, so Cargo can resolve the checked-in connection-limits path patch.
 If the compiler suggests an API that no longer exists although the mounted source is current, the
 shared Cargo cache can predate a renamed symbol; run `cargo clean -p <crate>` for the stale
 dependency before retrying. The loopback and Compose network fixtures explicitly set `search.min_profile_pow_bits = 0`

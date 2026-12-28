@@ -7,6 +7,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends coturn \
 COPY Cargo.toml Cargo.lock /build-src/
 COPY proto /build-src/proto
 COPY rust /build-src/rust
+COPY vendor /build-src/vendor
 COPY tools/scripts /workspace/tools/scripts
 COPY tests/scripts /workspace/tests/scripts
 USER 1000:1000
