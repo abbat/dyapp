@@ -376,6 +376,8 @@ func launchPublishedOwner(_ app: XCUIApplication) {
         XCTAssertTrue(tapVisibleButton("identity-create", in: app), app.debugDescription)
         XCTAssertTrue(
             app.buttons["settings-open"].waitForExistence(timeout: 60), app.debugDescription)
+        XCTAssertTrue(
+            app.buttons["chats-open"].waitForExistence(timeout: 60), app.debugDescription)
     #else
         createIdentity(app)
         connectLocalNode(app)

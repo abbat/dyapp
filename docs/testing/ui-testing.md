@@ -3783,8 +3783,9 @@ failure messages in the CI log.
   Published-owner setup logs an immediate `ChatTestPeer.prepareOwner` error into the compact
   chat-peer artifact, then reloads and records active-network state after successful creation.
   This distinguishes fixture activation/publication failure from a stale UI network observation.
-  The global published-owner helper taps Create directly in fixture mode and waits for `settings-open`;
-  it does not reuse the ordinary global creation helper that also opens Network connection.
+  The global published-owner helper taps Create directly in fixture mode and waits for both
+  `settings-open` and `chats-open`, so callers cannot start while the main navigation is incomplete.
+  It does not reuse the ordinary global creation helper that also opens Network connection.
   Shared identity-creation helpers tap stable Create geometry and wait for the network editor or
   its activation link before returning to the caller. This prevents a dropped initial tap from
   being misreported as a later form-reveal failure.
