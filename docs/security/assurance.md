@@ -95,18 +95,19 @@ include Cargo locks and Gradle verification metadata.
 The new `RUSTSEC-2026-0385` for `ctutils 0.4.3` was addressed by updating both affected Cargo
 locks to the fixed `0.4.4`; the main Scorecard run above confirmed zero findings.
 Review dates are recorded with each active exception. The Dalek 4.1.3 exception is due on
-2027-01-08. The affected
+2027-01-22. The affected
 AVX-512 backend requires a nightly compiler for that version, and release builds use stable.
 The lockfiles also contain fixed Dalek 5.1.0, while OpenMLS still resolves 4.1.3.
 See the [Dalek advisory](https://rustsec.org/advisories/RUSTSEC-2026-0620.html).
 
-The recurring exceptions are due for review on 2027-01-08. UniFFI's Askama
-generator still uses `basic-toml`. The current `if-watch` requires
+The recurring exceptions are due for review on 2027-01-22. On 2026-12-28 the maintainer
+authorized moving the prior 2027-01-08 reviews by two weeks; the dependency migrations remain
+open. UniFFI's Askama generator still uses `basic-toml`. The current `if-watch` requires
 `netlink-packet-core` 0.8, while the 0.9 release drops its `paste` dependency.
 `basic-toml` and `paste` run at build time. The [MLS provider migration](openmls-curve-migration.md)
 removed the exceptions for the old libcrux KEM and annotation macros.
 
-On 2026-12-12 the maintainer accepted `RUSTSEC-2026-0543` through 2027-01-08.
+On 2026-12-12 the maintainer accepted `RUSTSEC-2026-0543`; its current review date is 2027-01-22.
 `chrono` appears only as an inactive optional `serde_with` dependency in the desktop lockfiles
 through `tauri-utils`; `cargo tree --target all -i chrono` is empty for Linux, macOS and Windows.
 Released `serde_with` 3.25.0 retains that optional edge, so manually pruning the locks would be

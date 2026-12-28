@@ -10,24 +10,24 @@ ignore = [
     # paste is unmaintained (no fix): a compile-time proc-macro pulled in by
     # libp2p-quic/tcp -> if-watch -> netlink-packet-core. Drop when if-watch
     # moves off it.
-    { id = "RUSTSEC-2024-0436", reason = "unmaintained proc-macro via if-watch, no upgrade; review by 2027-01-08 (issue #22)" },
+    { id = "RUSTSEC-2024-0436", reason = "unmaintained proc-macro via if-watch, no upgrade; review by 2027-01-22 (issue #22)" },
     # basic-toml is archived (no fix): parses askama templates at compile time for
     # uniffi's binding generator. Drop when askama moves to `toml`.
-    { id = "RUSTSEC-2026-0374", reason = "unmaintained build-time parser via uniffi -> askama, no upgrade; review by 2027-01-08 (issue #22)" },
+    { id = "RUSTSEC-2026-0374", reason = "unmaintained build-time parser via uniffi -> askama, no upgrade; review by 2027-01-22 (issue #22)" },
     # Dalek 4.1.3 only selects the affected AVX-512 backend on nightly Rust.
     # Supported builds use stable; OpenMLS and Noise still resolve Dalek 4.x.
-    { id = "RUSTSEC-2026-0620", reason = "curve25519-dalek 4.1.3 remains in the OpenMLS stack; its affected backend requires nightly, and release builds use stable; review by 2027-01-08 (issue #22)" },
+    { id = "RUSTSEC-2026-0620", reason = "curve25519-dalek 4.1.3 remains in the OpenMLS stack; its affected backend requires nightly, and release builds use stable; review by 2027-01-22 (issue #22)" },
     # proc-macro-error 1 is unmaintained (no fix): a compile-time macro of Tauri's GTK 3 stack.
-    { id = "RUSTSEC-2024-0370", reason = "unmaintained compile-time macro via Tauri GTK 3, no upgrade; review by 2027-01-08 (issue #22)" },
+    { id = "RUSTSEC-2024-0370", reason = "unmaintained compile-time macro via Tauri GTK 3, no upgrade; review by 2027-01-22 (issue #22)" },
     # zbus 5's split crates are unmaintained and merged into zbus 6. Desktop locks retain them
     # through Linux-only plugin edges; those edges are not compiled on macOS or Windows.
-    { id = "RUSTSEC-2026-0370", reason = "zvariant via Linux-only desktop plugin edges, not compiled on macOS or Windows; review by 2027-01-08 (issue #22)" },
-    { id = "RUSTSEC-2026-0371", reason = "zbus_names via Linux-only desktop plugin edges, not compiled on macOS or Windows; review by 2027-01-08 (issue #22)" },
-    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive via Linux-only desktop plugin edges, not compiled on macOS or Windows; review by 2027-01-08 (issue #22)" },
-    { id = "RUSTSEC-2026-0724", reason = "tauri-plugin-notification and single-instance require zbus ^5; migration PRs 3792 and 3759 remain open; review by 2027-01-10 (issue #22)" },
+    { id = "RUSTSEC-2026-0370", reason = "zvariant via Linux-only desktop plugin edges, not compiled on macOS or Windows; review by 2027-01-22 (issue #22)" },
+    { id = "RUSTSEC-2026-0371", reason = "zbus_names via Linux-only desktop plugin edges, not compiled on macOS or Windows; review by 2027-01-22 (issue #22)" },
+    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive via Linux-only desktop plugin edges, not compiled on macOS or Windows; review by 2027-01-22 (issue #22)" },
+    { id = "RUSTSEC-2026-0724", reason = "tauri-plugin-notification and single-instance require zbus ^5; migration PRs 3792 and 3759 remain open; review by 2027-01-22 (issue #22)" },
     # tauri-utils keeps chrono only as an inactive optional serde_with edge in desktop locks.
     # No desktop target activates it; drop when the upstream dependency graph removes the edge.
-    { id = "RUSTSEC-2026-0543", reason = "inactive optional chrono via tauri-utils -> serde_with, absent from every desktop cargo tree --target all; review by 2027-01-08 (issue #22)" },
+    { id = "RUSTSEC-2026-0543", reason = "inactive optional chrono via tauri-utils -> serde_with, absent from every desktop cargo tree --target all; review by 2027-01-22 (issue #22)" },
 ]
 
 [licenses]
