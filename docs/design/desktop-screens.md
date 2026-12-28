@@ -167,8 +167,10 @@ keeps the status dot and its text together and wraps that group when needed.
 | Connection status | `connection-status` | Opens Profile → Network in the shipped app |
 
 The shipped sidebar header shows the avatar and vertically centered saved profile name. The
-avatar is the connection control, with its status dot at the upper-left corner and only the
-localized connection state through its tooltip and accessible name; it never exposes the network
+avatar is the connection control, with a 10 px status dot stacked above other avatar content and
+separated by a 2 px surface halo. Its centre is 3 px above and left of the avatar's upper-left
+corner; only the localized connection state appears through its tooltip and accessible name, and the
+control never exposes the network
 name on this surface. Connected means one compatible node answered. The top bar repeats the status
 as a word at 640 px
 and below. `search-error` shows the offline shell; a failed check in `network-error` keeps the
@@ -192,7 +194,7 @@ If cancellation is refused, the editor refreshes availability and preserves unsa
 | Hide from search | `profile-hidden` | Switch |
 | Hidden notice | `profile-hidden-notice` | Only while hidden |
 | Legacy Hide recovery | `profile-search-recovery` | Read-only preparation; explicit confirmation and retry of the original receipt |
-| Photos | `profile-photos` | Up to six tiles, the first marked main; Move left and Move right stay below each image, with Remove in its upper-right corner and no move past an end |
+| Photos | `profile-photos` | Up to six tiles, the first marked main; Move left and Move right stay below each image, with a circular 28 × 28 px Remove centred on the thumbnail's upper-right corner and no move past an end. A contrasting danger fill, surface cross and 2 px surface halo keep the badge visible |
 | Add photo | `profile-photo-add` | Disabled at six; `profile-photo-limit` then replaces `profile-photo-hint` |
 | Public name | `profile-name` | Optional, at most 64 characters, no hidden symbols |
 | Gender | `profile-gender` | |
@@ -741,3 +743,12 @@ reads Retry.
 | Cancel | `disconnect-cancel` | Left, focused |
 | Disconnect | `disconnect-action` | Right |
 | Retry | `disconnect-retry` | `disconnect-offline` only |
+
+## Why these badge shapes
+
+The 10 px status dot and 28 px Remove target sit above sibling content with surface halos, so the
+photo cannot hide their state or activation area. Remove exceeds the 24 px WCAG target minimum;
+danger fill with a surface cross supplies at least 3:1 control contrast. [Atlassian avatar](https://atlassian.design/components/avatar/)
+and [Material badges](https://m3.material.io/components/badges) use the same corner-anchored
+status vocabulary. Rejected alternatives are an inset button that hides thumbnail content and a
+separate toolbar that spends more layout and moves the action away from its owner.

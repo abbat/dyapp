@@ -81,8 +81,10 @@
 }
 #connection-status .dot {
   position: absolute;
-  top: 0;
-  inset-inline-start: 0;
+  z-index: 1;
+  top: -2px;
+  inset-inline-start: -2px;
+  box-shadow: 0 0 0 2px var(--surface);
 }
 .identity .avatar {
   width: max(32px, 1.5em);

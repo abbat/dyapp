@@ -137,6 +137,40 @@
       document.body.style.width = previousWidth;
     }
   };
+  const checkConnectionDotGeometry = (connection) => {
+    const avatar = connection
+      .closest('#sidebar-identity')
+      .querySelector('.avatar')
+      .getBoundingClientRect();
+    const element = connection.querySelector('.connection-dot');
+    const dot = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    const above = avatar.top - (dot.top + dot.height / 2);
+    const left = avatar.left - (dot.left + dot.width / 2);
+    check(
+      above >= 1 &&
+        above <= 4 &&
+        left >= 1 &&
+        left <= 4 &&
+        style.zIndex >= 1 &&
+        style.boxShadow !== 'none',
+      'Sidebar status dot is not stacked and halo-separated above the avatar',
+    );
+  };
+  const checkLegacyStatusDotIsRejected = (connection) => {
+    const dot = connection.querySelector('.connection-dot');
+    const previous = dot.style.cssText;
+    dot.style.cssText = 'top:0;inset-inline-start:0;z-index:auto;box-shadow:none';
+    let rejected = false;
+    try {
+      checkConnectionDotGeometry(connection);
+    } catch {
+      rejected = true;
+    } finally {
+      dot.style.cssText = previous;
+    }
+    if (!rejected) throw new Error('legacy unstacked status dot was accepted');
+  };
   const checkConnectionShortcut = (check) => {
     const connection = document.getElementById('connection-status');
     check(
@@ -159,18 +193,17 @@
         !connection.title.includes(networkName),
       'Sidebar connection exposes a network name instead of only the localized state',
     );
+    checkConnectionDotGeometry(connection);
+    const profile = document.getElementById('sidebar-profile-name').getBoundingClientRect();
     const avatar = connection
       .closest('#sidebar-identity')
       .querySelector('.avatar')
       .getBoundingClientRect();
-    const dot = connection.querySelector('.connection-dot').getBoundingClientRect();
-    const profile = document.getElementById('sidebar-profile-name').getBoundingClientRect();
     check(
-      Math.abs(dot.top - avatar.top) <= 1 &&
-        Math.abs(dot.left - avatar.left) <= 1 &&
-        Math.abs(profile.top + profile.height / 2 - (avatar.top + avatar.height / 2)) <= 1,
-      'Sidebar status dot or vertically centered profile name has the wrong geometry',
+      Math.abs(profile.top + profile.height / 2 - (avatar.top + avatar.height / 2)) <= 1,
+      'Sidebar profile name is not vertically centered with the avatar',
     );
+    checkLegacyStatusDotIsRejected(connection);
     connection.focus();
     check(document.activeElement === connection, 'Connection status is not keyboard focusable');
     checkNavigationOrder(check);

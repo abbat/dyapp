@@ -637,17 +637,18 @@ details > summary {
 .photo-tools .btn.remove {
   position: absolute;
   z-index: 1;
-  top: var(--space-1);
-  inset-inline-end: var(--space-1);
+  top: -14px;
+  inset-inline-end: -14px;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   padding: var(--space-1);
-  border: 1px solid var(--line);
+  border: 1px solid var(--danger);
   border-radius: 50%;
-  background: var(--surface);
-  color: var(--danger);
+  background: var(--danger);
+  color: var(--surface);
+  box-shadow: 0 0 0 2px var(--surface);
 }
 .view-actions ~ .caption {
   margin-top: var(--space-3);

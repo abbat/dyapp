@@ -96,16 +96,20 @@
   };
   const checkPhotoRemoveGeometry = (tile) => {
     const image = tile.querySelector('canvas').getBoundingClientRect();
-    const remove = tile.querySelector('.remove').getBoundingClientRect();
+    const control = tile.querySelector('.remove');
+    const remove = control.getBoundingClientRect();
+    const style = getComputedStyle(control);
     if (
-      remove.width < 32 ||
-      remove.height < 32 ||
-      remove.top < image.top ||
-      remove.top > image.top + 8 ||
-      remove.right > image.right ||
-      remove.right < image.right - 8
+      Math.abs(remove.width - 28) > 0.5 ||
+      Math.abs(remove.height - 28) > 0.5 ||
+      style.borderRadius !== '50%' ||
+      style.backgroundColor === style.color ||
+      style.zIndex < 1 ||
+      style.boxShadow === 'none' ||
+      Math.abs(remove.left + remove.width / 2 - image.right) > 1 ||
+      Math.abs(remove.top + remove.height / 2 - image.top) > 1
     ) {
-      throw new Error('Remove is not a usable upper-right thumbnail control');
+      throw new Error('Remove is not a circular upper-right thumbnail control');
     }
     for (const reorder of tile.querySelectorAll('.left, .right')) {
       const other = reorder.getBoundingClientRect();
@@ -118,6 +122,21 @@
         throw new Error('Remove overlaps a reorder control');
       }
     }
+  };
+  const checkLegacyInsetRemoveIsRejected = (tile) => {
+    const control = tile.querySelector('.remove');
+    const previous = control.style.cssText;
+    control.style.cssText =
+      'width:32px;height:36px;top:4px;inset-inline-end:4px;z-index:auto;box-shadow:none';
+    let rejected = false;
+    try {
+      checkPhotoRemoveGeometry(tile);
+    } catch {
+      rejected = true;
+    } finally {
+      control.style.cssText = previous;
+    }
+    if (!rejected) throw new Error('legacy inset Remove was accepted');
   };
   const checkPhotoLimit = async (fixture) => {
     const { file, call, grid, add, status, strings } = fixture;
@@ -136,6 +155,7 @@
     if (grid.children[0].querySelector('canvas').hidden)
       throw new Error('a stored photo was not drawn');
     for (const tile of grid.children) checkPhotoRemoveGeometry(tile);
+    checkLegacyInsetRemoveIsRejected(grid.children[0]);
     if (grid.children[0].querySelector('.left') || grid.children[5].querySelector('.right')) {
       throw new Error('a photo offered a move past the end');
     }

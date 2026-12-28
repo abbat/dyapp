@@ -1734,7 +1734,10 @@ The native desktop shared UI regression selects long paths in the key backup and
 It waits for identifier formatting and layout, checks one text fragment per wrapped line, and
 compares the selection's text to the source file path. The profile photo smoke measures the gaps
 below Add photo and the public-name field from their live bounds against `--space-1`. Removing
-the photo hint class must fail that check.
+the photo hint class must fail that check. Remove is a 28 × 28 px circular control centred on the
+upper-right thumbnail corner within 1 px, with a contrasting fill/cross and halo. A negative control
+restoring the old 32 × 36 px inset must fail. English/Russian and light/dark captures retain the
+focus ring and separate it from both reorder controls at 1280/800/640 widths.
 
 The Desktop identity avatar smoke renders two different synthetic JPEGs and a no-photo identity in
 both the Settings ID rows and switcher buttons. It switches `first → second → first`, checks the actual
@@ -2758,7 +2761,7 @@ load cannot start a dial or repaint the newer connection status; a late old dial
 it either. The shared sidebar regression also rejects configured-name exposure in text, tooltip
 and accessibility, reads visible state from its dedicated label, derives the accessible name from
 avatar fallback letters and localized state,
-measures the upper-left status dot and centered profile name without an avatar-sibling overlap,
+requires a stacked, halo-separated status dot 1–4 px above and left of the avatar and a centered profile name without an avatar-sibling overlap; the negative control rejects the old zero-offset unstacked dot,
 and checks the keyboard-accessible Network editor shortcut at normal and narrow widths. The editor is the last card
 in Profile after technical metadata, while Settings has seven other categories and no Network entry.
 Old active or draft
