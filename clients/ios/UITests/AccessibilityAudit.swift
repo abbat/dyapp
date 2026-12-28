@@ -29,7 +29,7 @@ extension ChatsUITests {
     ) -> Bool {
         var visible = false
         reveal(control, in: app, above: above, fullyVisible: true, readOnly: true) { _ in
-            visible = true
+            visible = control.isEnabled
         }
         return visible
     }

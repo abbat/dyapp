@@ -200,33 +200,36 @@ struct MediaCacheSettings: View {
                 .submitLabel(.done)
                 .onSubmit { budgetFocused = false }
                 .accessibilityIdentifier("media-cache-budget")
-            Text(
-                verbatim: formatted(
+            DynamicCaption(
+                text: formatted(
                     "cache.saved.limit", settings.limitMib, settings.minMib, settings.maxMib
-                )
+                ),
+                identifier: "media-cache-saved-limit"
             )
-            .font(.caption)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityIdentifier("media-cache-saved-limit")
             if invalid { Text("cache.invalid").font(.caption) }
             Button {
                 change(.budget(mib: draft))
             } label: {
-                Text("cache.save").font(.body).fixedSize(horizontal: false, vertical: true)
+                DynamicCaption(
+                    text: String(localized: "cache.save"),
+                    identifier: "media-cache-save-label", style: .body
+                )
             }
             .foregroundStyle(Color.indigo)
             .accessibilityIdentifier("media-cache-save")
             Button(role: .destructive) {
                 change(.clear)
             } label: {
-                Text("cache.clear").font(.body).fixedSize(horizontal: false, vertical: true)
+                DynamicCaption(
+                    text: String(localized: "cache.clear"),
+                    identifier: "media-cache-clear-label", style: .body
+                )
             }
             .tint(.primary)
             .accessibilityIdentifier("media-cache-clear")
             Text(verbatim: formatted("cache.usage", String(settings.state.usedBytes)))
                 .accessibilityIdentifier("media-cache-usage")
-            Text("cache.hint").font(.caption)
-                .accessibilityIdentifier("media-cache-hint")
+            DynamicCaption(text: String(localized: "cache.hint"), identifier: "media-cache-hint")
         }
     }
 

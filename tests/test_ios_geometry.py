@@ -19,5 +19,11 @@ class GeometryTests(unittest.TestCase):
             b"locale=en_US actualTextSize=accessibility-medium"
         )
         self.assertTrue(SIMULATOR.localized_geometry(visible, "en_US"))
+        independent_sum = (
+            b"element=(16.0, 466.00000000000006, 361.0, 135.66666666666669) "
+            b"viewport=(16.0, 203.33333333333331, 361.0, 398.3333333333333) "
+            b"locale=ru_RU actualTextSize=accessibility-medium"
+        )
+        self.assertTrue(SIMULATOR.localized_geometry(independent_sum, "ru_RU"))
         outside = visible.replace(b"757.6666666666667", b"757.6667")
         self.assertFalse(SIMULATOR.localized_geometry(outside, "en_US"))

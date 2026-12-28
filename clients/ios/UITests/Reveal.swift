@@ -82,11 +82,12 @@ func reveal(
             || awaitRevealProgress(app, row: row, visited: visited, until: deadline)
         {
             deadline = ProcessInfo.processInfo.systemUptime + timeout
-        } else {
-            let geometry = "frame=\(String(describing: frame)), viewport=\(visible)"
-            failControl(row, in: app, "Form made no scroll progress revealing \(name), \(geometry)")
-            return element
+            continue
         }
+        deadline = revealRecoveryDeadline(
+            RevealRecovery(
+                app: app, row: row, visited: visited, deadline: deadline,
+                above: above, timeout: timeout))
     }
     failControl(row, in: app, "Reveal deadline exceeded before the target became ready")
     return element
@@ -114,6 +115,36 @@ private func performRevealDrag(from start: CGPoint, to end: CGPoint, in app: XCU
     coordinate(start).press(
         forDuration: 0, thenDragTo: coordinate(end), withVelocity: .slow,
         thenHoldForDuration: 0)
+}
+
+@MainActor
+struct RevealRecovery {
+    let app: XCUIApplication
+    let row: XCUIElement
+    let visited: Set<String>
+    let deadline: TimeInterval
+    let above: Bool
+    let timeout: TimeInterval
+}
+
+@MainActor
+private func revealRecoveryDeadline(_ recovery: RevealRecovery) -> TimeInterval {
+    // A native collection gesture can materialize a row that the measured drag could not move.
+    let app = recovery.app, row = recovery.row
+    let screen = try? app.snapshot()
+    let visible = revealViewport(screen)
+    let snapshot = row.exists ? (try? row.snapshot()) : nil
+    let frame = snapshot?.frame
+    let down = frame.map { $0.midY < visible.midY } ?? recovery.above
+    if down { app.swipeDown() } else { app.swipeUp() }
+    guard awaitRevealProgress(app, row: row, visited: recovery.visited, until: recovery.deadline)
+    else {
+        let name = snapshot?.identifier ?? "unmaterialized target"
+        let geometry = "frame=\(String(describing: frame)), viewport=\(visible)"
+        failControl(row, in: app, "Form made no scroll progress revealing \(name), \(geometry)")
+        return recovery.deadline
+    }
+    return ProcessInfo.processInfo.systemUptime + recovery.timeout
 }
 
 @MainActor

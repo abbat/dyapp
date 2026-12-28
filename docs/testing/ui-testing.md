@@ -2337,8 +2337,9 @@ saved state, populated picker and management row. The iOS chats job exports thes
 and their measured element and viewport geometry with checkout and binary provenance.
 Each required state has its own screenshot and receipt. The exporter rejects a manifest that
 reuses an exported file across entries. Localized geometry requires a nonempty element rectangle
-inside the measured viewport, allowing one ULP of native coordinate rounding at each edge, plus
-the expected locale and observed Accessibility Medium text size. Larger excursions still fail.
+inside the measured viewport, allowing up to two ULPs from independent native coordinate sums at
+an edge, plus the expected locale and observed Accessibility Medium text size. Larger excursions
+still fail.
 Profile-sharing evidence uses the same receipt checks for all captured states.
 When no other chat is open, the empty state asks the person to start a chat and share the profile.
 The iOS photo checks reopen Settings after relaunch to verify the saved download policy and
@@ -3915,8 +3916,9 @@ row, enters the address and activates Check connection. It waits for keyboard di
 revealing the result row, which can be virtualized while the keyboard is open. The signed Profile
 readback journey scrolls back to Save from the pending changes note and verifies that the accepted
 version still contains the original name. Profile birth-date labels, Preview text and the Photos
-heading and hint use their ideal vertical height so native Form rows can grow during Dynamic Type
-changes. The Photos journey records the fully visible retention note,
+heading and hint use `DynamicCaption`, a `UILabel` with the system preferred font, intrinsic
+multiline sizing and `adjustsFontForContentSizeCategory` enabled, so native Form rows can grow during
+Dynamic Type changes. The Photos journey records the fully visible retention note,
 which takes its ideal multiline height at the available width. At accessibility sizes the retention
 label spans the row above the native switch. On iOS 16 and later, the same label and switch stay
 in the row when Dynamic Type changes its arrangement. The switch exposes the same localized
@@ -3935,7 +3937,8 @@ callback and handles the specific expected finding. The Settings shard runs a bi
 fixture at `accessibility-medium`. It renders the localized saved-limit and employer-notice
 captions with their production text styles, using the localized employer key on the same
 native audit path as saved-limit and passing string objects to the saved-limit `%@` placeholders
-just as the production formatter does. Both captions must be fully visible, and the fixture expects the
+just as the production formatter does. Both captions use `DynamicCaption` for native preferred-font
+rendering and wrapping, must be fully visible, and the fixture expects the
 native Dynamic Type and contrast audits to report no finding for either caption. A matched finding
 retains its screenshot in the compact evidence artifact for foreground/background inspection. This
 separates the basic text presentation from the surrounding screen and scroll state.
@@ -3993,6 +3996,9 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   downward swipe on the collection view before using geometry-based reveal again. The journey
   reveals the top photo control before the full editor audit, so Dynamic Type does not begin on an
   exhausted 100% scroll, and applies the same scoped recovery before the full preview audit.
+  More generally, if a measured reveal drag cannot change the actual snapshot, the helper performs
+  one directional native swipe and checks geometry again before failing. After identity removal,
+  `identity-create` is revealed through the virtualized picker rather than only waited for.
   The iOS Settings shard runs the EN/RU Photos journeys from a fixture-published owner and
   waits for the Settings control after launch and restart. It also runs the download-policy
   restart test.
@@ -4001,8 +4007,9 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   cache retention switch and App lock footer before running the native accessibility audit.
   At accessibility text sizes the retention caption is descriptive text above the native switch.
   At standard text sizes the caption and switch share the same action.
-  Save limit and Clear cached originals use body text that can grow vertically in their form rows.
-  The saved-limit caption also takes its ideal multiline height during Dynamic Type changes.
+  Save limit and Clear cached originals use `DynamicCaption` body text with the system preferred
+  font and intrinsic multiline sizing. Clear also uses a primary button tint to preserve the
+  destructive role, and audit readiness requires the control to be enabled before measuring contrast.
   The cache section uses an explicit scalable, high-contrast header with the same opaque system
   grouped background as the form. Download-policy buttons use the native adaptive indigo foreground,
   which exceeds the text contrast threshold on white. Save limit and the persistent App lock action

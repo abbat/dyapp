@@ -39,10 +39,10 @@ import SwiftUI
                     .font(.caption)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("accessibility-audit-saved-limit")
-                    Text("search.employerNotice")
-                        .font(.caption)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("accessibility-audit-employer-notice")
+                    DynamicCaption(
+                        text: String(localized: "search.employerNotice"),
+                        identifier: "accessibility-audit-employer-notice"
+                    )
                 }
             }
         }

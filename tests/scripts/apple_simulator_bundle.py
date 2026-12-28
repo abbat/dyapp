@@ -232,18 +232,27 @@ def rect_bounds(value: bytes) -> tuple[float, float, float, float]:
     return bounds
 
 
+def next_up(value: float) -> float:
+    return math.nextafter(math.nextafter(value, math.inf), math.inf)
+
+
+def next_down(value: float) -> float:
+    return math.nextafter(math.nextafter(value, -math.inf), -math.inf)
+
+
 def contains(
     area: tuple[float, float, float, float],
     item: tuple[float, float, float, float],
 ) -> bool:
     left, top, right, bottom = area
     x, y, end_x, end_y = item
-    # Separate native snapshots can round the same fractional edge differently.
+    # Independent native coordinate sums can differ by two ULPs
+    # at the shared edge.
     return (
-        left <= math.nextafter(x, math.inf) <= right
-        and top <= math.nextafter(y, math.inf) <= bottom
-        and left <= math.nextafter(end_x, -math.inf) <= right
-        and top <= math.nextafter(end_y, -math.inf) <= bottom
+        left <= next_up(x) <= right
+        and top <= next_up(y) <= bottom
+        and left <= next_down(end_x) <= right
+        and top <= next_down(end_y) <= bottom
     )
 
 

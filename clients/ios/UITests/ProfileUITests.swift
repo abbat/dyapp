@@ -155,7 +155,7 @@ final class ProfileUITests: XCTestCase {
                 NSPredicate(format: "label CONTAINS %@", "withdraw")
             ).firstMatch.exists)
         confirmation.buttons["Remove permanently"].tap()
-        XCTAssertTrue(app.buttons["identity-create"].waitForExistence(timeout: 30))
+        XCTAssertTrue(reveal(app.buttons["identity-create"], in: app).exists)
     }
 
     /// Only a suggested place saves; the preview names the country and the picked place.
@@ -395,10 +395,10 @@ extension ProfileUITests {
         XCTAssertTrue(selected.label.contains(expectedPeer))
         openWithdrawalFailure(app)
         revealRecoveryAction(app, id: "settings-remove-anyway")
-        XCTAssertTrue(app.buttons["identity-create"].waitForExistence(timeout: 30))
+        XCTAssertTrue(reveal(app.buttons["identity-create"], in: app).exists)
         app.terminate()
         app.launch()
-        XCTAssertTrue(app.buttons["identity-create"].waitForExistence(timeout: 10))
+        XCTAssertTrue(reveal(app.buttons["identity-create"], in: app).exists)
         app.terminate()
     }
 

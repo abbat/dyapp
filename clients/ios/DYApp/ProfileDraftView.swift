@@ -152,8 +152,10 @@ struct ProfileDraftView: View {
                 .disabled(isLoading || isSaving || isSolving)
                 .accessibilityIdentifier("profile-preview")
             if !status.isEmpty {
-                Text(LocalizedStringKey(status))
-                    .accessibilityIdentifier("profile-status")
+                DynamicCaption(
+                    text: String(localized: status),
+                    identifier: "profile-status", style: .body
+                )
             }
             if isLoading { Text("profile.loading") }
             if isSaving { Text("profile.saving") }
@@ -171,8 +173,10 @@ struct ProfileDraftView: View {
                 Toggle("profile.confirmPublic", isOn: $confirmedPublic)
                     .disabled(!canConfirmPublication)
                     .accessibilityIdentifier("profile-confirm-public")
-                Text(eligibilityStatus)
-                    .accessibilityIdentifier("profile-publish-eligibility")
+                DynamicCaption(
+                    text: String(localized: eligibilityStatus),
+                    identifier: "profile-publish-eligibility"
+                )
                 ProfileProofControls(
                     candidate: candidate, peerId: peerId, canPrepare: { canPrepareProof },
                     attested: confirmedAdult, resetToken: profileRevision,
@@ -201,7 +205,7 @@ struct ProfileDraftView: View {
         .onChange(of: confirmedPublic) { _ in Task { await checkEligibility() } }
     }
 
-    private var eligibilityStatus: LocalizedStringKey {
+    private var eligibilityStatus: String {
         if !hasSavedDraft { return "profile.saveBeforePublish" }
         if hasUnsavedEdits { return "profile.saveChangesBeforePublish" }
         if isSolving { return "profile.proofWorking" }
@@ -214,14 +218,12 @@ struct ProfileDraftView: View {
         return "profile.eligible"
     }
 }
-
 extension ProfileDraftView {
     private func birthField(
-        _ title: LocalizedStringKey, id: String, value: Binding<String>
+        _ title: String, id: String, value: Binding<String>
     ) -> some View {
         VStack(alignment: .leading) {
-            Text(title).font(.caption).fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier(id + "-label")
+            DynamicCaption(text: String(localized: title), identifier: id + "-label")
             TextField(title, text: value, prompt: Text(verbatim: ""))
                 .focused($focusedBirthField, equals: id)
                 .onSubmit { focusedBirthField = nil }
@@ -230,7 +232,6 @@ extension ProfileDraftView {
         }
         .disabled(isLoading || readFailed || isSaving || isSolving)
     }
-
     @MainActor
     private func resetFields() {
         isLoading = true
