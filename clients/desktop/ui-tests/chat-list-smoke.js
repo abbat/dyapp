@@ -217,6 +217,91 @@
       throw new Error('chat Back did not show the list');
     await checkChatProjectionStale(peer, message, rows);
   };
+  const tokenColor = (name) => {
+    const probe = document.createElement('span');
+    probe.style.color = `var(${name})`;
+    document.body.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  };
+  const checkComposerSurface = (disabled, failed = false) => {
+    const input = getComputedStyle(appBindings.chatInput);
+    if (
+      appBindings.chatInput.disabled !== disabled ||
+      input.backgroundColor !== tokenColor('--surface') ||
+      input.color !== tokenColor('--text') ||
+      input.borderColor !== tokenColor('--line') ||
+      input.opacity !== '1'
+    ) {
+      throw new Error(`composer surface disagrees with its tokens or disabled=${disabled}`);
+    }
+    const thread = getComputedStyle(appBindings.chatMessages);
+    if (!/^(transparent|rgba\(0, 0, 0, 0\))$/.test(thread.backgroundColor))
+      throw new Error('thread no longer exposes the approved body background');
+    if (getComputedStyle(document.body).backgroundColor !== tokenColor('--bg'))
+      throw new Error('thread parent lost the approved body background token');
+    const status = appBindings.chatComposeStatus;
+    if (
+      status.getAttribute('role') !== (failed ? 'alert' : 'status') ||
+      status.classList.contains('error') !== failed ||
+      (failed && getComputedStyle(status).color !== tokenColor('--danger')) ||
+      (failed && status.scrollWidth > status.clientWidth + 1)
+    ) {
+      throw new Error(`composer returned the wrong error semantics after failed=${failed}`);
+    }
+  };
+  const openSurfaceChat = async (peer, state, message, rows) => {
+    await appBindings.openChat(peer, (command) => {
+      if (command === 'chat_history') return Promise.resolve({ state, messages: [message] });
+      if (command === 'mark_chat_read') return Promise.resolve(0);
+      if (command === 'chat_rows') return Promise.resolve(rows);
+      throw new Error(`unexpected surface command: ${command}`);
+    });
+  };
+  const checkSendingSurface = async (message, reply, rows) => {
+    const pending = smoke.pendingSmokeCall();
+    const sending = appBindings.sendChatText((command) => {
+      if (command === 'send_chat_text') return pending.call();
+      if (command === 'chat_history')
+        return Promise.resolve({ state: 'open', messages: [message, reply] });
+      if (command === 'mark_chat_read') return Promise.resolve(0);
+      if (command === 'chat_rows') return Promise.resolve(rows);
+      throw new Error(`unexpected sending command: ${command}`);
+    });
+    await pending.started;
+    checkComposerSurface(true);
+    pending.resolve({ id: reply.id, queued: null });
+    await sending;
+  };
+  const checkSurfaceStates = async (peer, message, reply, rows, theme, scale) => {
+    await openSurfaceChat(peer, 'open', message, rows);
+    checkComposerSurface(false);
+    await appBindings.sendChatText((command) => {
+      if (command === 'send_chat_text') return Promise.reject('ownUnpublished');
+      throw new Error(`unexpected failed surface command: ${command}`);
+    });
+    checkComposerSurface(false, true);
+    await smoke.shot(`chat-send-failed-${theme}-${scale}`);
+    await checkSendingSurface(message, reply, rows);
+    await openSurfaceChat(peer, 'requestSent', reply, rows);
+    checkComposerSurface(true);
+    if (byId('chat-first-notice').hidden)
+      throw new Error('requestSent lost its non-color state cue');
+    await openSurfaceChat(peer, 'closed', reply, rows);
+    checkComposerSurface(true);
+    if (byId('chat-closed-notice').hidden)
+      throw new Error('closed chat lost its non-color state cue');
+  };
+  const checkComposerSurfaceMatrix = async (peer, message, reply, rows) => {
+    for (const theme of ['light', 'dark']) {
+      for (const scale of ['100', '200']) {
+        await smoke.withCaptureAppearance(theme, scale, () =>
+          checkSurfaceStates(peer, message, reply, rows, theme, scale),
+        );
+      }
+    }
+  };
   const checkChatProjectionWriteGuards = async (peer, message, reply, rows) => {
     await appBindings.openChat(peer, (command) => {
       if (command === 'chat_history')
@@ -241,6 +326,7 @@
     assertChatProjectionAClosedChatCanStillBeWritten();
 
     await checkChatProjectionSendFailures(peer, message, reply, rows);
+    await checkComposerSurfaceMatrix(peer, message, reply, rows);
   };
   const checkSubmittedDraft = async (peer, message, rows) => {
     const pending = smoke.pendingSmokeCall();

@@ -1610,7 +1610,12 @@ a single image, and distinguish accessible names
 for decoded thumbnails from letter fallbacks. The search projection regression also requires all
 full-image shard hashes, not just the first one. The real-node `photo-seen` fixture uses a
 deterministic red multi-shard original to verify both the card thumbnail and full gallery image.
-The Desktop chat-header regression checks open, none and requestSent states, no-photo letters and a
+The Desktop composer surface matrix checks light/dark and 100/200% text at native 440/1280 captures.
+Computed styles require a transparent thread over the body `--bg`, plus composer `--surface`,
+`--text`, `--line` and full opacity in editable, sending and failed states. Refused text wraps with
+the danger token and `role=alert`; requestSent/closed restore ordinary status, disabled controls and
+textual cues. The matrix covers every appearance combination and rejects stale errors after a peer
+or history-state change. The Desktop chat-header regression checks open, none and requestSent states, no-photo letters and a
 red native frame after Chats hide/show. A held first-peer read resolves only after the second peer
 opens, proving that detached candidates cannot paint a replacement header. The existing peer-photo
 cache supplies every read; `chatHeaderPhotoShown` is the completion signal.

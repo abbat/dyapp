@@ -63,8 +63,7 @@ export const controller = {};
 controller.chatOpened = undefined;
 /** @type {Promise<void> | undefined} */
 controller.chatPhotosShown = undefined;
-/** @type {Promise<void> | undefined} */
-controller.chatHeaderPhotoShown = undefined;
+/** @type {Promise<void> | undefined} */ controller.chatHeaderPhotoShown = undefined;
 /** @type {Promise<void> | undefined} */
 controller.chatRead = undefined;
 /** @type {Promise<void> | undefined} */
@@ -495,6 +494,8 @@ const renderOpenedChat = (peerId, history, previous, generation, call) => {
   domById('chat-state', HTMLParagraphElement).textContent =
     strings[`chats.state.${history.state}`] || '';
   domById('chat-presence', HTMLParagraphElement).hidden = !history.activeRecently;
+  if (chatState.activeChat?.peerId !== peerId || chatState.activeChat.state !== history.state)
+    showComposeStatus('');
   chatState.activeChat = { peerId, ...history };
   controller.chatHeaderPhotoShown = showHeaderAvatar(
     peerId,
