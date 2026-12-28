@@ -394,7 +394,10 @@ The peer header shows the current thumbnail or letters through the existing peer
 the avatar is decorative beside the peer name. Painting uses a detached candidate, so a late photo
 cannot replace a new peer or identity. Header text moves below the avatar when needed, keeping
 complete short Peer IDs readable at enlarged text sizes. Chat notice action labels wrap within the
-available notice width. The thread is transparent over the intentional body `--bg`; the editable
+available notice width. The whole Chats area is a column flex container whose minimum height includes its heading and
+status. The detail and thread consume the remaining space, with `min-height: 0` and an internal
+scroll for long history, so the composer stays at the conversation bottom without absolute
+positioning. The thread is transparent over the intentional body `--bg`; the editable
 composer uses `--surface`, `--text` and `--line` at full opacity. Sending and closed states use
 textual cues as well as disabled controls. A peer or history-state change clears obsolete refusal
 semantics, while an unchanged draft keeps its current error until the next input or send.

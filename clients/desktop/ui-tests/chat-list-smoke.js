@@ -302,6 +302,113 @@
       }
     }
   };
+  const openLayoutHistory = async (peer, state, message, count, rows) => {
+    const messages = Array.from({ length: count }, (_, index) => ({
+      ...message,
+      id: [index + 1],
+      author: index % 2 ? peer : appBindings.current.peerId,
+      sentAtMs: index * 1000,
+    }));
+    await appBindings.openChat(peer, (command) => {
+      if (command === 'chat_history') return Promise.resolve({ state, messages });
+      if (command === 'mark_chat_read') return Promise.resolve(0);
+      if (command === 'chat_rows') return Promise.resolve(rows);
+      throw new Error(`unexpected layout command: ${command}`);
+    });
+  };
+  const checkConversationLayout = (allowScroll) => {
+    const detail = byId('chat-detail');
+    const thread = byId('chat-messages');
+    const form = byId('chat-composer');
+    const detailStyle = getComputedStyle(detail);
+    if (detailStyle.display !== 'flex' || detailStyle.flexDirection !== 'column')
+      throw new Error('chat detail is not a column flex container');
+    if (getComputedStyle(thread).flexGrow !== '1')
+      throw new Error('chat thread does not consume the remaining space');
+    if (allowScroll) form.scrollIntoView({ block: 'end' });
+    const detailBounds = detail.getBoundingClientRect();
+    const formBounds = form.getBoundingClientRect();
+    if (
+      Math.abs(detailBounds.bottom - formBounds.bottom) > 0.5 ||
+      formBounds.top < byId('chat-state').getBoundingClientRect().bottom - 0.5 ||
+      formBounds.bottom > window.innerHeight + 0.5
+    ) {
+      throw new Error('composer is detached from the conversation bottom');
+    }
+    if (document.documentElement.scrollWidth > window.innerWidth + 1)
+      throw new Error('conversation introduced horizontal page overflow');
+    const last = thread.lastElementChild?.getBoundingClientRect();
+    const threadBounds = thread.getBoundingClientRect();
+    if (last && (last.top < threadBounds.top - 0.5 || last.bottom > threadBounds.bottom + 0.5))
+      throw new Error('latest message is not visible inside the thread');
+  };
+  const checkLayoutNegativeControl = async (peer, message, rows) => {
+    await openLayoutHistory(peer, 'none', message, 0, rows);
+    const detail = byId('chat-detail');
+    const thread = byId('chat-messages');
+    detail.style.display = 'block';
+    detail.style.flexDirection = '';
+    thread.style.flex = '';
+    let rejected = false;
+    try {
+      checkConversationLayout(false);
+    } catch {
+      rejected = true;
+    } finally {
+      detail.style.display = '';
+      detail.style.flexDirection = '';
+      thread.style.flex = '';
+    }
+    if (!rejected) throw new Error('non-flex conversation layout passed its negative control');
+  };
+  const checkLayoutStates = async (peer, message, reply, rows, theme, scale) => {
+    await openLayoutHistory(peer, 'none', message, 0, rows);
+    checkConversationLayout(true);
+    if (theme === 'light' && scale === '100') await smoke.shot('chat-layout-empty');
+    await appBindings.sendChatText((command) => {
+      if (command === 'send_chat_text') return Promise.reject('notConnected');
+      throw new Error(`unexpected failed layout command: ${command}`);
+    });
+    checkConversationLayout(true);
+    await openLayoutHistory(peer, 'open', message, 1, rows);
+    checkConversationLayout(true);
+    await openLayoutHistory(peer, 'open', reply, 60, rows);
+    byId('chat-messages').scrollTop = byId('chat-messages').scrollHeight;
+    checkConversationLayout(true);
+    if (theme === 'light' && scale === '100') await smoke.shot('chat-layout-long');
+    await openLayoutHistory(peer, 'requestSent', reply, 1, rows);
+    checkConversationLayout(true);
+    if (byId('chat-first-notice').hidden) throw new Error('requestSent lost its explanation');
+    await openLayoutHistory(peer, 'closed', reply, 1, rows);
+    checkConversationLayout(true);
+    if (byId('chat-closed-notice').hidden) throw new Error('closed chat lost its explanation');
+  };
+  const checkConversationLayoutMatrix = async (peer, message, reply, rows) => {
+    const [original] = await invokeTest('ui_test_window', { set: null });
+    try {
+      for (const [width, height] of [
+        [1280, 800],
+        [440, 800],
+        [440, 600],
+      ]) {
+        await smoke.resizeWindow({
+          ...original,
+          width: Math.round(width * devicePixelRatio),
+          height: Math.round(height * devicePixelRatio),
+        });
+        for (const theme of ['light', 'dark']) {
+          for (const scale of ['100', '200']) {
+            await smoke.withCaptureAppearance(theme, scale, () =>
+              checkLayoutStates(peer, message, reply, rows, theme, scale),
+            );
+          }
+        }
+      }
+    } finally {
+      await smoke.resizeWindow(original);
+    }
+    await checkLayoutNegativeControl(peer, message, rows);
+  };
   const checkChatProjectionWriteGuards = async (peer, message, reply, rows) => {
     await appBindings.openChat(peer, (command) => {
       if (command === 'chat_history')
@@ -327,6 +434,7 @@
 
     await checkChatProjectionSendFailures(peer, message, reply, rows);
     await checkComposerSurfaceMatrix(peer, message, reply, rows);
+    await checkConversationLayoutMatrix(peer, message, reply, rows);
   };
   const checkSubmittedDraft = async (peer, message, rows) => {
     const pending = smoke.pendingSmokeCall();
