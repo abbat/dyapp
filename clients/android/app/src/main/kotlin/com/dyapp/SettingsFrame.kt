@@ -45,7 +45,15 @@ internal fun SettingsLink(pane: SettingsPane, route: MutableState<SettingsPane>)
         onClick = open,
         Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("open-" + pane.tag)
             .applicationClick(open)
-    ) { Text(stringResource(pane.title)) }
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.compact),
+        ) {
+            SettingsCategoryIcon(pane, "settings-link-icon-" + pane.tag)
+            Text(stringResource(pane.title))
+        }
+    }
 }
 
 /** Each pane owns its scroll position; back targets depend on the current route, never a stale callback. */
@@ -77,10 +85,14 @@ internal fun SettingsFrame(route: MutableState<SettingsPane>, content: @Composab
 
 @Composable
 private fun SettingsBackBar(pane: SettingsPane, back: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.compact),
+    ) {
         IconButton(back, Modifier.size(48.dp).testTag("settings-back")) {
             Icon(painterResource(R.drawable.ic_back), stringResource(R.string.lock_back))
         }
+        SettingsCategoryIcon(pane, "settings-title-icon-" + pane.tag)
         Text(
             stringResource(pane.title),
             Modifier.testTag("settings-title").semantics { heading() },

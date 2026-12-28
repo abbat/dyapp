@@ -335,7 +335,9 @@ The IDs inside each section are the desktop ones; only the frame differs.
   picker.
   Categories are `settings-appearance`, `settings-privacy`, `settings-notifications`,
   `settings-photos`, `settings-account` and `settings-about`. Each has a
-  back bar; detail categories hide the shell bars. Hash links demonstrate navigation only.
+  back bar; detail categories hide the shell bars. Native Android root links and category headings
+  use matching decorative profile/palette/shield/bell/photo/info icons before their localized text;
+  nested collections and the 48dp Back action are unchanged. Hash links demonstrate navigation only.
   Appearance retains `theme` (`theme-system`, `theme-light`, `theme-dark`) and the
   `language` select. Its shared wrapping picker is captured as `settings-language-dialog`:
   the system default precedes every registered catalogue, named by its own language name.

@@ -1271,6 +1271,9 @@ its category root; tests do not assume that selecting the tab resets its remembe
 `SettingsFrameOwnerTests` captures an old collection callback, replaces its identity and invokes
 that callback to prove it cannot navigate the successor. The route-only owner survives the app-lock
 settings overlay without retaining native handles or loaded values.
+`SettingsIconTests` checks all six root/heading drawable IDs, decorative semantics and icon-before-text
+bounds in dark theme at English/Russian and normal/doubled font scale, while retaining the 48dp Back
+target. Missing, mismatched, announced or misplaced icons fail the native regression.
 
 `PhotoDownloadOwnerTests` controls the real three-choice native-settings presentation. Unknown reads
 leave every choice disabled and retry performs no write; repeated captured callbacks admit one
