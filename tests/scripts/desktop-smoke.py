@@ -20,6 +20,7 @@ import tempfile
 import time
 
 from desktop_smoke_node import search_named_provider
+import desktop_smoke_unpublished as unpublished
 from desktop_sticker_permissions import (
     cancel_sticker_permission,
     confirm_sticker_permission,
@@ -696,6 +697,7 @@ class DesktopSmoke:
                     self.case, file, (root, peer_id), peer, forward_contact
                 )
                 native.media_cache(self.case, Path(root), file, peer_id, peer)
+        unpublished.chat_exchange(self.case, self.reports, seed, file)
         return peer_root, other_peer
 
     def connect(self, profile: str, node: Path) -> None:

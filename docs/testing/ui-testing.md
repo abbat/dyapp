@@ -2708,8 +2708,13 @@ generic and exposes no path. Every refusal retains the draft, uses `role=alert` 
 queued restores `role=status` and removes that class. The recovery regression opens the existing
 review, dispatches the publication event and requires the same draft and peer to return without an
 automatic retry. A newer draft prevents replacement, and an identity switch clears pending
-recovery. The Rust preflight test requires own draft0 to fail as `ownUnpublished` before network
-admission. A fresh Profile visibly says Not published.
+recovery. The isolated `chat-unpublished` two-client journey starts an unpublished owner and a
+published peer on the named loopback, proves an empty history after refusal, confirms publication
+with both consents and restores the first text. One manual retry must produce one staged request;
+`chat-reply` proves its arrival, and a second unanswered text is refused without another history
+item. The runner lives in `desktop_smoke_unpublished.py` to keep the existing smoke files bounded.
+The Rust preflight test requires own draft0 to fail as `ownUnpublished` before network admission.
+A fresh Profile visibly says Not published.
 The Found profile smoke opens a
 `none` chat, sends one first text and checks the pending request row and disabled second send.
 Late history and send results are ignored after an identity switch. The Clear chat smoke checks Cancel, a failed clear,

@@ -133,6 +133,17 @@ const liveSend = async (text, results = ['chats.sent']) => {
     throw new Error(`sending "${text}" shows "${status}"`);
   }
 };
+const completeRecoveredPublication = async () => {
+  document.getElementById('chat-compose-recovery').click();
+  await appBindings.chatPublicationRecovery;
+  if (byId('publish-dialog').hidden) throw new Error('publication review did not open');
+  consent('profile-disclosure');
+  consent('profile-attested');
+  const published = waitForProfileStatus('profile.published', '1', 150000);
+  byId('profile-publish-confirm').click();
+  await published;
+  await appBindings.chatPublicationRecovery;
+};
 // Clicks Edit or Delete on the own message with this text.
 const liveAction = (text, action) => {
   const message = [...appBindings.chatMessages.querySelectorAll('.msg.out')].find((item) =>
@@ -322,6 +333,40 @@ const peerSteps = {
     await liveChats(() => !liveRow('chats-liked-list', peer), 'the unlike');
     if (document.getElementById('chats-liked-count').textContent !== '0') {
       throw new Error('Liked you count is not 0');
+    }
+  },
+  'chat-unpublished': async (peer) => {
+    await openArea('search-area');
+    const [found] = await appBindings.withPlaces([
+      await appBindings.invoke('shared_profile', { peerId: peer }),
+    ]);
+    appBindings.openFound(found, document.getElementById('run-search'));
+    document.getElementById('view-message').click();
+    await Promise.all([appApi.chatOpened, appApi.chatsDone]);
+    liveState('none');
+    appBindings.chatInput.value = 'first text';
+    appBindings.chatInput.dispatchEvent(new Event('input'));
+    await appApi.composerShown;
+    document.getElementById('chat-composer').requestSubmit();
+    await appApi.chatSent;
+    if (
+      appBindings.chatComposeStatus.textContent !== appApi.strings['chats.ownUnpublished'] ||
+      appBindings.chatComposeStatus.getAttribute('role') !== 'alert' ||
+      appBindings.chatComposeRecovery.hidden ||
+      (await liveHistory(peer)).length
+    ) {
+      throw new Error('own draft0 did not refuse the first text before staging');
+    }
+    await completeRecoveredPublication();
+    liveState('none');
+    if (appBindings.chatInput.value !== 'first text' || appBindings.chatInput.disabled) {
+      throw new Error('publication did not restore the first-text draft');
+    }
+    await liveSend('first text');
+    liveState('requestSent');
+    await liveRefused('send_chat_text', { peerId: peer, text: 'second text' });
+    if ((await liveHistory(peer)).join() !== 'first text') {
+      throw new Error('publication retry did not create exactly one request');
     }
   },
   'chat-first': async (peer) => {
