@@ -426,6 +426,10 @@ ordinary dependency-age check. The lockfiles use `serde`, `serde_core` and `serd
 1.0.228 after 1.0.229 was yanked.
 The exact `ecdsa 0.17.1` replaces yanked 0.17.0 in the MLS dependency graph and now
 satisfies the ordinary dependency-age check.
+The exact `field-offset 0.3.8` replaces yanked 0.3.6 in the three desktop lockfiles and
+makes field offsets invariant, closing the [safe-code use-after-free](https://github.com/Diggsey/rust-field-offset/issues/31).
+It has a temporary dependency-age exception because it was published on 2026-12-27; remove
+the exception once the ordinary publication-age check accepts it.
 
 ## Script names and executable files
 

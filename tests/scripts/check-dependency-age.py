@@ -24,6 +24,10 @@ EXCEPTIONS: dict[tuple[str, str], tuple[str, str]] = {
     ("zbus_macros", "6.9.0"): ("2026-12-27", "required by zbus security fix"),
     ("zocket", "0.2.2"): ("2026-12-27", "required by zbus security fix"),
     ("libc", "0.2.192"): ("2026-12-27", "required by zbus security fix"),
+    ("field-offset", "0.3.8"): (
+        "2026-12-28",
+        "soundness fix rust-field-offset#32",
+    ),
 }
 
 
