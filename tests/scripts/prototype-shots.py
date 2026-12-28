@@ -267,6 +267,13 @@ MEASURE = """JSON.stringify((() => {
         || badge.scrollHeight > badge.clientHeight)
       throw new Error('Numeric chat badge geometry is invalid');
   }
+  const requestStatus = document.querySelector(
+    '#chat-request-list .status-lozenge');
+  if (requestStatus && box(requestStatus)) {
+    const row = requestStatus.closest('.list-button');
+    if (requestStatus.classList.contains('badge')
+        || !row.querySelector('.chat-secondary')) throw Error('Request row');
+  }
   const more = document.getElementById('chat-more');
   const chatMenu = document.getElementById('chat-menu');
   if (more && box(more)) {

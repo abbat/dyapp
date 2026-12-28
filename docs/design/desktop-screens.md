@@ -394,6 +394,13 @@ line is hidden so the one-message rule is not repeated. The sticker button opens
 collection manager. Enter submits through the normal validated send
 handler; Shift+Enter inserts a line and composing Enter leaves the IME in control.
 Sticker image selection and sending remain a separate transport/picker task.
+Request rows use a primary flex line for the peer name and a nonnumeric neutral request lozenge,
+a secondary caption for verification/short Peer ID/presence/mute, and a separate preview block.
+The lozenge wraps as a whole below the name when needed; at extreme narrow/200% geometry it wraps
+internally rather than clipping or overflowing the page. Timestamp and unread remain in meta, and
+open rows use the same primary/secondary/preview hierarchy without the lozenge. This replaces the
+former single bold string plus numeric-badge structure that split the Russian status arbitrarily.
+
 Numeric chat badges share inline-flex centering through setBadgeCount and the prototype's numeric
 class pass: one digit is a circle, multiple digits are capsules, and enlarged text grows without
 clipping. Section totals for Liked you and requests use neutral surface/text/line styling and stay

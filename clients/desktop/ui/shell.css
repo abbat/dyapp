@@ -302,9 +302,31 @@
   max-width: 100%;
   overflow-wrap: anywhere;
 }
+.chat-primary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+.chat-primary > b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.chat-secondary,
 .chat-preview {
   display: block;
   overflow-wrap: anywhere;
+}
+.status-lozenge {
+  flex: none;
+  max-width: 100%;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: var(--text-caption);
+  overflow-wrap: break-word;
 }
 
 /* Modal dialog: Cancel left, action right, focus on Cancel. */

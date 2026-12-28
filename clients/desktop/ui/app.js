@@ -135,12 +135,14 @@ const act = async (pending, fresh = false) => {
   }
 };
 
-/** @param {HTMLElement} element @param {string} id */
-const peerLabel = (element, id) => {
+/** @param {HTMLElement} element @param {string} id @param {boolean} [withId] */
+const peerLabel = (element, id, withId = true) => {
   Object.assign(element.dataset, { peerId: id });
   element.title = id;
-  return peerNamesController.peerName(id);
+  return peerNamesController.peerName(id, withId);
 };
+/** @param {string} id */
+const peerMetadata = (id) => peerNamesController.peerMetadata(id);
 // An identity as an avatar, its short ID (or why it cannot open) and a caption under it.
 /**
  * @param {HTMLElement} element @param {string | undefined} id
@@ -863,6 +865,7 @@ export {
   modeText,
   openPublishDialog,
   peerLabel,
+  peerMetadata,
   placeInput,
   previewAndPublish,
   profileAttested,

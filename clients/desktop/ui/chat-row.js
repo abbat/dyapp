@@ -1,4 +1,4 @@
-import { who, peerLabel } from './app.js';
+import { who, peerLabel, peerMetadata } from './app.js';
 import { profileCardText } from './chats-share.js';
 import { chatTime } from './formatting.js';
 import { strings } from './locale.js';
@@ -40,31 +40,35 @@ export const chatRow = (row, onOpen) => {
   const [avatar] = who(button, row.peerId, '', '');
   const content = document.createElement('span');
   content.className = 'grow';
+  const primary = document.createElement('span');
+  primary.className = 'chat-primary';
   const name = document.createElement('b');
-  name.textContent = peerLabel(name, row.peerId);
-  content.append(name);
+  name.textContent = peerLabel(name, row.peerId, false);
+  primary.append(name);
   if (row.state === 'requestReceived') {
     const marker = document.createElement('span');
-    marker.className = 'badge';
+    marker.className = 'status-lozenge';
     marker.textContent = strings['chats.state.requestReceived'];
-    content.append(document.createTextNode(' '), marker);
+    primary.append(marker);
   }
-  if (row.activeRecently) {
-    const active = document.createElement('span');
-    active.className = 'caption';
-    active.textContent = strings['chats.active'];
-    content.append(document.createTextNode(' '), active);
-  }
-  if (row.muted) {
-    const muted = document.createElement('span');
-    muted.className = 'caption';
-    muted.textContent = strings['chats.muted'];
-    content.append(document.createTextNode(' '), muted);
+  content.append(primary);
+  const secondaryText = [
+    peerMetadata(row.peerId),
+    row.activeRecently ? strings['chats.active'] : '',
+    row.muted ? strings['chats.muted'] : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  if (secondaryText) {
+    const secondary = document.createElement('span');
+    secondary.className = 'caption chat-secondary';
+    secondary.textContent = secondaryText;
+    content.append(secondary);
   }
   const preview = document.createElement('span');
   preview.className = 'caption chat-preview';
   preview.textContent = chatPreview(row.preview);
-  content.append(document.createElement('br'), preview);
+  content.append(preview);
   const meta = document.createElement('span');
   meta.className = 'meta';
   const time = document.createElement('span');

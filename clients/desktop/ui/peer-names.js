@@ -23,6 +23,12 @@ controller.peerName = (id, withId = true) => {
   return `${entry.name} · ${mark} · ${short}`;
 };
 /** @param {string} id */
+controller.peerMetadata = (id) => {
+  const entry = peerNames.get(id);
+  if (!entry?.name || entry.verified === null) return '';
+  return `${strings[entry.verified ? 'peer.verified' : 'peer.unverified']} · ${shortPeerId(id)}`;
+};
+/** @param {string} id */
 controller.peerPhoto = (id) => peerNames.get(id)?.photo;
 // Match the native contact_names limit in chats/names.rs.
 const CONTACT_NAME_BATCH = 256;

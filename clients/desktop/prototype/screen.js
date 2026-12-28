@@ -4,6 +4,7 @@ const requestedLanguage = new URLSearchParams(location.search).get('lang');
 const lang = ['ru', 'en-XA'].includes(requestedLanguage) ? requestedLanguage : 'en';
 Object.assign(STRINGS.en, {
   'chat.forgetPacks': 'Forget shared packs',
+  'chats.state.requestReceived': 'Message request',
   'chat.forgetPacksMessage':
     'This person will no longer be able to request sticker packs you shared before. Saved packs and messages stay.',
   'settings.reportProblem': 'Report a problem',
@@ -23,6 +24,7 @@ Object.assign(STRINGS.en, {
 });
 Object.assign(STRINGS.ru, {
   'chat.forgetPacks': 'Забыть общие наборы',
+  'chats.state.requestReceived': 'Запрос на переписку',
   'chat.forgetPacksMessage':
     'Этот человек больше не сможет запросить наборы стикеров, которыми вы уже поделились. Сохранённые наборы и сообщения останутся.',
   'settings.reportProblem': 'Сообщить о проблеме',

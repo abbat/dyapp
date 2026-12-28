@@ -1626,7 +1626,11 @@ action, and reopening repeats the guard without a timer. The Desktop conversatio
 column flex container, the thread grows to fill remaining space, the composer ends at the detail
 bottom, and latest content stays reachable without horizontal overflow. requestSent and closed
 retain their textual disabled explanations. Removing the flex rule must fail the empty-layout
-negative control; captures cover empty and long history. The shared numeric-badge oracle covers row unread 1/2/9/10/12/100 and section 0/1/12,
+negative control; captures cover empty and long history. The request-row matrix covers short/64-character public names at 1280/440 and 100/200% text.
+It requires primary name plus nonnumeric status, separate verification/short-ID and preview,
+whole-unit status placement and no horizontal overflow; open rows drop status and reply keeps its
+existing transition. The legacy single bold string plus inline badge is a failing negative control.
+Prototype captures retain the same hierarchy in Russian and forced colors. The shared numeric-badge oracle covers row unread 1/2/9/10/12/100 and section 0/1/12,
 inline-flex circle/capsule geometry, text centering and no clipping. Unread retains accent plus its
 localized accessible label, section totals are neutral, zero unread is absent and the existing
 read/read-reply checks retain the correct removal. The negative control restores an inline row
