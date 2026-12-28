@@ -448,6 +448,34 @@ fn assert_running_status(running: &str) {
     assert!(!running.contains("\nrequests 0\n"), "{running}");
 }
 
+fn assert_status_tracing(dir: &Path, options: &[&str]) {
+    let output = command(dir, &[&["status"], options].concat());
+    assert_running_status(&String::from_utf8(output.stdout).unwrap());
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert!(
+        stderr
+            .lines()
+            .all(|line| matches!(line.split_whitespace().nth(1), Some("WARN" | "ERROR"))),
+        "{stderr}"
+    );
+    let verbose = cli(dir, &[&["status"], options].concat(), "C")
+        .env("RUST_LOG", "info")
+        .env("NO_COLOR", "1")
+        .output()
+        .unwrap();
+    assert!(verbose.status.success(), "{verbose:?}");
+    assert!(String::from_utf8(verbose.stdout)
+        .unwrap()
+        .starts_with("node running\n"));
+    let stderr = String::from_utf8(verbose.stderr).unwrap();
+    assert!(
+        stderr.lines().any(|line| {
+            line.split_whitespace().nth(1) == Some("INFO") && line.contains("libp2p_swarm")
+        }),
+        "{stderr}"
+    );
+}
+
 fn assert_info_tracing(dir: &Path, listen: &str) {
     let config = dir.join("info-warning.toml");
     // Make a warning observable even when the runner's host configuration is clean.
@@ -503,7 +531,7 @@ fn status_tells_a_running_node_and_its_traffic_from_a_stopped_one() {
     assert_eq!(fetched["data"], dyapp_identity::hex(blob));
     assert_info_tracing(&dir, listen);
 
-    assert_running_status(&String::from_utf8(status(&[]).stdout).unwrap());
+    assert_status_tracing(&dir, &options);
     let output = status(&["--metrics.port", "0"]);
     assert!(output.status.success());
     let unmetered = String::from_utf8(output.stdout).unwrap();

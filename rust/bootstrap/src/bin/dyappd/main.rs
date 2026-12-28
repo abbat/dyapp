@@ -121,7 +121,10 @@ fn init_tracing(command: &[String]) {
         return;
     }
     let subscriber = tracing_subscriber::fmt().with_writer(std::io::stderr);
-    if command.first().is_some_and(|name| name == "info") {
+    if command
+        .first()
+        .is_some_and(|name| name == "info" || name == "status")
+    {
         let level = std::env::var("RUST_LOG")
             .ok()
             .and_then(|value| value.parse().ok())

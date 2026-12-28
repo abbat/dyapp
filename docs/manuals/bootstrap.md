@@ -709,7 +709,8 @@ one `name value` line each, most important first. Field names and the values `ru
 `none` and `unavailable` stay the same in every locale, because scripts parse them. With a Russian
 locale, operator errors, `deny add/remove` confirmations and client command argument and connection
 errors are translated, while protocol status values in JSON stay unchanged. Invalid-address
-guidance uses the default port 33445.
+guidance uses the default port 33445. By default `status` keeps stderr to warnings and errors;
+set `RUST_LOG=info` or `RUST_LOG=debug` to also see connection diagnostics there.
 
 | Line | Value |
 |---|---|
