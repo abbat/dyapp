@@ -511,6 +511,16 @@ The check runs only once a fresh profile reached this session's cache from searc
 "Anna is typing…" shows for 10 seconds after the last typing signal, only
 over a direct path.
 
+Production and the prototype attach peer actions to chat-head through More. The disclosure has
+`aria-haspopup=menu`, aria-controls and synchronized aria-expanded; opening focuses the first
+available item, Arrow/Home/End keys navigate, Escape restores More, and outside click, Back, area
+or peer/history changes close the menu. Choosing an item closes the menu before its existing
+handler runs, so confirmation dialogs return focus to More. A none history offers only Block;
+open offers Rename, Mute, Clear, Forget shared packs and Block, with Block last.
+
+Why: the maintainer chose the prototype-consistent menu over a visible action row to keep actions
+attached to their peer and bound narrow/200%-text layouts without five wrapping labels.
+
 | Control | ID | Notes |
 | --- | --- | --- |
 | Back | `chat-back` | |
@@ -520,6 +530,7 @@ over a direct path.
 | Name this contact | `chat-rename` | In the menu, opens `chat-rename-dialog` |
 | Clear chat | `chat-clear` | In the menu |
 | Mute notifications | `chat-mute` | In the menu, reads Unmute notifications while muted |
+| Forget shared packs | `chat-forget-packs` | In the menu, opens its confirmation |
 | Block | `chat-block` | In the menu |
 | First-message notice | `chat-first-notice` | `chat-first` only |
 | Closed notice | `chat-closed-notice` | `chat-closed` only |

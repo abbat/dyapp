@@ -71,6 +71,11 @@ document.documentElement.dataset.textScale =
   new URLSearchParams(location.search).get('textScale') || '100';
 for (const el of document.querySelectorAll('[data-on]')) el.hidden = !has(el, 'on');
 for (const el of document.querySelectorAll('[data-off]')) el.hidden = has(el, 'off');
+const chatMore = document.getElementById('chat-more');
+chatMore.setAttribute('aria-expanded', String(screen === 'chat-menu'));
+chatMore.addEventListener('click', () => {
+  location.hash = screen === 'chat-menu' ? 'chat' : 'chat-menu';
+});
 for (const el of document.querySelectorAll('[data-current]'))
   if (has(el, 'current')) el.setAttribute('aria-current', 'page');
 for (const el of document.querySelectorAll('[data-disabled]')) el.disabled = has(el, 'disabled');

@@ -7,6 +7,7 @@ import { controller as chatMessageController } from './chat-message.js';
 import { controller as chatPhotosController } from './chat-photos.js';
 import { chatState } from './chat-state.js';
 import { showHeaderAvatar } from './chat-header.js';
+import { closeChatMenu } from './chat-menu.js';
 import { closePackPermissions } from './chat-pack-permissions.js';
 import { showForwardDialog, controller as chatsShareController } from './chats-share.js';
 import {
@@ -62,12 +63,9 @@ export const controller = {};
 /** @type {Promise<void> | undefined} */ controller.chatOpened = undefined;
 /** @type {Promise<void> | undefined} */ controller.chatPhotosShown = undefined;
 /** @type {Promise<void> | undefined} */ controller.chatHeaderPhotoShown = undefined;
-/** @type {Promise<void> | undefined} */
-controller.chatRead = undefined;
-/** @type {Promise<void> | undefined} */
-controller.chatBlocked = undefined;
-/** @type {Promise<void> | undefined} */
-controller.chatMuted = undefined;
+/** @type {Promise<void> | undefined} */ controller.chatRead = undefined;
+/** @type {Promise<void> | undefined} */ controller.chatBlocked = undefined;
+/** @type {Promise<void> | undefined} */ controller.chatMuted = undefined;
 /** @type {Promise<void> | undefined} */
 controller.chatCleared = undefined;
 /** @type {Promise<void> | undefined} */
@@ -389,6 +387,7 @@ domById('chat-new-device-ack', HTMLButtonElement).addEventListener('click', () =
   acknowledgeDevice(),
 );
 const closeChat = () => {
+  closeChatMenu();
   chatRenderKey = null;
   chatRenderCall = null;
   stickerPickerController.stickerPicker?.close();
@@ -460,6 +459,7 @@ const resetChatSnapshot = (peerId, previous) => {
  * @param {string} peerId
  */
 const renderOpenedChat = (peerId, history, previous, generation, call) => {
+  closeChatMenu();
   const renderKey = JSON.stringify([
     generation,
     peerId,

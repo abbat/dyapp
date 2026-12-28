@@ -657,6 +657,24 @@
       throw new Error('Empty first conversation did not show only the one-message limit');
     }
   };
+  const checkFirstMessageMenu = () => {
+    smoke.checkChatMenuChrome();
+    const more = document.getElementById('chat-more');
+    if (document.getElementById('chat-block').getClientRects().length) {
+      throw new Error('First message exposed a detached Block action');
+    }
+    more.click();
+    const visible = [...document.getElementById('chat-menu').querySelectorAll('button')].filter(
+      (item) => item.getAttribute('role') === 'menuitem' && !item.hidden && !item.disabled,
+    );
+    if (visible.length !== 1 || visible[0].id !== 'chat-block') {
+      throw new Error('First-message menu is not Block only');
+    }
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    if (!document.getElementById('chat-menu').hidden || document.activeElement !== more) {
+      throw new Error('First-message menu did not close with focus restoration');
+    }
+  };
   const assertFirstMessageFirstMessageDetailDidNotOpen = (found) => {
     if (
       appBindings.activeChat?.peerId !== found.peerId ||
@@ -667,6 +685,7 @@
       throw new Error('first-message detail did not open');
     }
     assertSingleFirstMessageInstruction();
+    checkFirstMessageMenu();
     const state = document.getElementById('chat-state');
     state.hidden = false;
     state.textContent = appApi.strings['chats.state.none'];

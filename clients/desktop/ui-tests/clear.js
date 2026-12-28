@@ -57,13 +57,18 @@
     try {
       await openArea('chats-area');
       await appBindings.openChat(peer, call);
+      await smoke.checkChatMenu(peer, call);
+      const more = document.getElementById('chat-more');
+      more.click();
       const opener = document.getElementById('chat-clear');
       opener.focus();
       opener.click();
       await new Promise(requestAnimationFrame);
       check(
-        get('dialog').open && document.activeElement === get('cancel'),
-        'Clear lost initial Cancel focus',
+        get('dialog').open &&
+          document.activeElement === get('cancel') &&
+          document.getElementById('chat-menu').hidden,
+        'Clear lost initial Cancel focus or retained its menu',
       );
       checkClearTarget(peer, name, get, check);
       const closed = new Promise((resolve) =>
@@ -72,8 +77,8 @@
       get('cancel').click();
       await closed;
       check(
-        document.activeElement === opener && !get('dialog').open,
-        'Clear Cancel lost focus return',
+        document.activeElement === more && !get('dialog').open,
+        'Clear Cancel did not return focus to More',
       );
       check(
         !get('name').textContent &&

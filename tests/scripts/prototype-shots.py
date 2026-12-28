@@ -238,6 +238,15 @@ MEASURE = """JSON.stringify((() => {
       }
     }
   }
+  const more = document.getElementById('chat-more');
+  const chatMenu = document.getElementById('chat-menu');
+  if (more && box(more)) {
+    const expanded = screen === 'chat-menu';
+    if (more.getAttribute('aria-controls') !== 'chat-menu'
+        || more.getAttribute('aria-expanded') !== String(expanded)
+        || chatMenu.hidden === expanded)
+      throw new Error('More disclosure does not match the menu state');
+  }
   const input = document.getElementById('chat-input');
   const stickers = document.getElementById('chat-stickers');
   if (stickers && box(input) && !input.closest('[inert]')) {

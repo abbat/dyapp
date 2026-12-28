@@ -1626,7 +1626,11 @@ action, and reopening repeats the guard without a timer. The Desktop conversatio
 column flex container, the thread grows to fill remaining space, the composer ends at the detail
 bottom, and latest content stays reachable without horizontal overflow. requestSent and closed
 retain their textual disabled explanations. Removing the flex rule must fail the empty-layout
-negative control; captures cover empty and long history.
+negative control; captures cover empty and long history. The conversation More regression checks
+its accessible disclosure, none=Block-only and open five-item inventories, Arrow/Home/End/Escape,
+outside click, Back and area dismissal. Clear and Forget packs enter through the visible menu;
+Clear Cancel restores More focus. Missing More naming and the former detached action row are
+negative controls, while the existing action handlers retain their peer/generation guard tests.
 The Desktop composer surface matrix checks light/dark and 100/200% text at native 440/1280 captures.
 Computed styles require a transparent thread over the body `--bg`, plus composer `--surface`,
 `--text`, `--line` and full opacity in editable, sending and failed states. Refused text wraps with

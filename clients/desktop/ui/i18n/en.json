@@ -60,6 +60,7 @@
   "chats.linked": "This device reads this chat from the moment it joined. Earlier messages stay on your other devices.",
   "chats.loading": "Loading…",
   "chats.message": "Message",
+  "chats.more": "More",
   "chats.mute": "Mute notifications",
   "chats.muteFailed": "Could not change notifications for this chat. Try again.",
   "chats.muted": "Muted",

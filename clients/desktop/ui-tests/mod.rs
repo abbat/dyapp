@@ -60,6 +60,7 @@ const SCRIPTS: &[&str] = &[
     include_str!("sticker-file.js"),
     include_str!("sticker-peers.js"),
     include_str!("sharing.js"),
+    include_str!("chat-menu.js"),
     include_str!("clear.js"),
     include_str!("identifiers.js"),
     include_str!("settings-nav.js"),

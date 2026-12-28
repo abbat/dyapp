@@ -119,6 +119,7 @@
     appBindings.invoke('chat_sticker_pack_status', selection(peer, message));
   const changePermission = async (peer, confirm) => {
     await open(peer);
+    get('chat-more').click();
     const button = get('chat-forget-packs');
     check(!button.disabled && button.getClientRects().length, 'Forget shared packs is unavailable');
     button.click();
