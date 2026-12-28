@@ -35,7 +35,7 @@ internal fun contactSafetyCalls(feed: ChatFeed, peer: String) = ContactSafetyCal
                 ContactSafetyAction.ACKNOWLEDGE -> session.acknowledgeContactDevices(peer)
             }
             session.contactVerification(peer)
-        }.also { runCatching { feed.read() } }
+        }.also { runCatching { feed.read() }.getOrDefault(Unit) }
     },
 )
 

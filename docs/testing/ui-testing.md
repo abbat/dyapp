@@ -3956,7 +3956,9 @@ readback journey scrolls back to Save from the pending changes note and verifies
 version still contains the original name. Profile birth-date labels, Preview text and the Photos
 heading and hint use `DynamicCaption`, a `UILabel` with the system preferred font, intrinsic
 multiline sizing and `adjustsFontForContentSizeCategory` enabled, so native Form rows can grow during
-Dynamic Type changes. The Photos journey records the fully visible retention note,
+Dynamic Type changes. Its sizing uses the iOS 15-compatible `CGSize` proposal, not the iOS 16-only
+`ProposedViewSize` API. The Desktop Settings icon regression also installs after locale readiness,
+preventing an early icon module from being erased by `textContent` localization. The Photos journey records the fully visible retention note,
 which takes its ideal multiline height at the available width. At accessibility sizes the retention
 label spans the row above the native switch. On iOS 16 and later, the same label and switch stay
 in the row when Dynamic Type changes its arrangement. The switch exposes the same localized

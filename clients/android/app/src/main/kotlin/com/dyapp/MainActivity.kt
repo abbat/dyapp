@@ -203,7 +203,7 @@ class MainActivity : ComponentActivity() {
         val secure = getSystemService(KeyguardManager::class.java).isDeviceSecure
         device = DeviceLock(secure, biometrics())
         appLock.onForeground()
-        lifecycleScope.launch(Dispatchers.IO) { runCatching { resumeNetworkSelection() } }
+        lifecycleScope.launch(Dispatchers.IO) { runCatching { resumeNetworkSelection() }.getOrDefault(Unit) }
         refreshLock()
     }
 

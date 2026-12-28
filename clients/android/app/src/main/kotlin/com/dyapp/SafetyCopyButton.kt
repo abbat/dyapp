@@ -73,7 +73,7 @@ private fun copySafetyNumber(context: Context, number: String, scheduleExpiry: (
                     val owned = current?.description?.extras?.getString(SAFETY_CLIP_KEY) == token
                     if (owned && current.getItemAt(0)?.text?.toString() == number) clipboard.clearPrimaryClip()
                 }
-            }
+            }.getOrDefault(Unit)
         }, SAFETY_CLIP_MS)
         true
     }.getOrDefault(false)

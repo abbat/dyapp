@@ -29,7 +29,9 @@ internal fun stickerPickerCalls(opened: Opened.Ready, peer: String, changed: () 
     read = { query -> RustBridge.withChats(opened) { readStickerPicker(it, query) } },
     send = { choice ->
         RustBridge.withChats(opened) { it.submitSavedSticker(peer, choice.packId, choice.sticker.index) }
-            .also { runCatching(changed) } // Refresh failure cannot turn a committed send into a retry.
+            .also {
+                runCatching(changed).getOrDefault(Unit)
+            } // Refresh failure cannot turn a committed send into a retry.
     }
 )
 

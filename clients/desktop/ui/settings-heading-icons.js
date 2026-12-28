@@ -1,4 +1,4 @@
-(() => {
+export const installSettingsHeadingIcons = () => {
   /** @param {string} symbol */
   const icon = (symbol) => {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -33,4 +33,4 @@
     if (!heading || !symbol) throw new Error(`Settings ${name} heading is missing`);
     heading.prepend(icon(symbol));
   }
-})();
+};

@@ -88,7 +88,7 @@ internal class SavedStickerPresentation {
         imported = null
         try {
             mutate(calls) {
-                calls.remove(confirmation.entry.packId)
+                check(calls.remove(confirmation.entry.packId)) { "Sticker removal rejected" }
                 null
             }
         } finally { busy = false }

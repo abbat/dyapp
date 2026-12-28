@@ -656,8 +656,9 @@ this category navigation with separate collection panes and immediate switches. 
 leading quiet control with a decorative left chevron: production keeps its button state machine,
 while prototype keeps real href links. Right alignment is rejected. The seven destination headings
 repeat profile, palette, shield, bell, photo, network and info to the left of unchanged accessible
-names. Nested identities, devices, blocked, passed and views have no forced new icon because no
-clear established mapping exists.
+names. Production installs those icons after `stringsShown` has replaced heading text, so locale
+initialization cannot discard them. Nested identities, devices, blocked, passed and views have no
+forced new icon because no clear established mapping exists.
 Collection panes search local names/IDs (device keys for Devices), mount at most 32
 rows, expose Previous/Next/Refresh and show neutral secondary-metadata total badges on their
 entry buttons. One visible character uses a circle, multiple characters a capsule; known totals

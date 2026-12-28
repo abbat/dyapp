@@ -40,7 +40,7 @@ private fun nativeForwardContext(feed: ChatFeed, peer: String) = ChatForwardCont
         { source, target ->
             val result = RustBridge.withChats(feed.opened) { it.forwardText(source, target) }
             // A refresh failure cannot turn committed delivery into a retryable submission error.
-            runCatching { feed.read() }
+            runCatching { feed.read() }.getOrDefault(Unit)
             result
         }
     )

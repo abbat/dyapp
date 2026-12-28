@@ -11,5 +11,7 @@ internal fun stickerDeleteCalls(
     { sticker ->
         RustBridge.withChats(opened) {
             it.submitDeleteSticker(peer, sticker.groupId, sticker.author, sticker.id)
-        }.also { runCatching(changed) } // Keep commitment even if refreshing the visible history fails.
+        }.also {
+            runCatching(changed).getOrDefault(Unit)
+        } // Keep commitment even if refreshing the visible history fails.
     }

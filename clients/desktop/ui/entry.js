@@ -2,6 +2,7 @@ import { eventDetail } from './dom.js';
 import { controller as chats } from './chats-ui.js';
 import { controller as removal } from './remove.js';
 import { installIdentifiers } from './identifiers.js';
+import { installSettingsHeadingIcons } from './settings-heading-icons.js';
 import { strings, stringsShown } from './locale.js';
 import './peer-names.js';
 import './privacy-ui.js';
@@ -43,4 +44,7 @@ document.addEventListener('dyapp:device-revoked', (event) => {
   const value = eventDetail(event);
   if (typeof value === 'string') removal.deviceRevoked(value);
 });
-stringsShown.then(() => installIdentifiers(strings));
+stringsShown.then(() => {
+  installSettingsHeadingIcons();
+  installIdentifiers(strings);
+});

@@ -359,6 +359,8 @@ without pruning other packs or interrupted files. Removal frees the counted file
 serialized with saving; it does not erase other copies. Desktop offers a per-row Remove action
 with native confirmation, Cancel/Escape and a full PackID. Old dialogs and completions cannot
 change another view or identity. Picker and request controls use these identity-scoped commands.
+Android treats a false removal result as `operationFailed` and does not repeat the unlink; best-effort
+history refreshes remain distinct from committed native operations.
 
 "Add pack" sends tag 15 into the same chat. The request waits in the mailbox if the sender is
 offline, so no peer has to be online. The device that sent a sticker from the pack into this chat

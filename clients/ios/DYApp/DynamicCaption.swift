@@ -28,9 +28,12 @@ struct DynamicCaption: UIViewRepresentable {
     }
 
     func sizeThatFits(
-        _ proposal: ProposedViewSize, uiView: UILabel, context: Context
+        _ proposal: CGSize, uiView: UILabel, context: Context
     ) -> CGSize? {
-        let width = proposal.width ?? uiView.intrinsicContentSize.width
+        let width =
+            proposal.width.isFinite && proposal.width > 0
+            ? proposal.width
+            : uiView.intrinsicContentSize.width
         uiView.preferredMaxLayoutWidth = width
         uiView.setNeedsLayout()
         uiView.layoutIfNeeded()

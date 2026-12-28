@@ -35,7 +35,7 @@ internal fun ProfileViewDisclosureEffect(calls: ProfileViewDisclosureCalls?, sho
     LaunchedEffect(calls) {
         if (calls != null) {
             snapshotFlow { ready }.first { it }
-            withContext(Dispatchers.IO) { runCatching(calls.send) }
+            withContext(Dispatchers.IO) { runCatching(calls.send).getOrDefault(Unit) }
         }
     }
 }
