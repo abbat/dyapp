@@ -4,7 +4,9 @@
     const source = document.createElement('canvas');
     source.width = 4;
     source.height = 4;
-    source.getContext('2d').fillRect(0, 0, 4, 4);
+    const context = source.getContext('2d');
+    context.fillStyle = 'red';
+    context.fillRect(0, 0, 4, 4);
     const jpeg = await new Promise((resolve) => {
       source.toBlob(resolve, 'image/jpeg');
     });
@@ -21,6 +23,14 @@
       peer_photo: ({ hash }) =>
         held.has(hash[0]) ? Promise.resolve(bytes) : Promise.reject('notFound'),
       peer_photo_auto: () => Promise.resolve(fixture.auto),
+      chat_history: () =>
+        Promise.resolve({
+          state: fixture.state || 'open',
+          messages: [],
+          activeRecently: false,
+          muted: false,
+        }),
+      mark_chat_read: () => Promise.resolve(0),
       chat_rows: () => Promise.resolve(chatRows),
       contact_names: () =>
         Promise.resolve(
@@ -48,7 +58,7 @@
       unreadCount: 0,
       activeRecently: false,
     }));
-    const fixture = { auto: false, bytes, fetches, held, refused, chatRows };
+    const fixture = { auto: false, state: 'open', bytes, fetches, held, refused, chatRows };
     const call = createCall(fixture);
     const person = (byte, photos, fullPhotos) => ({
       peerId: byte.repeat(32),
@@ -232,6 +242,66 @@
       throw new Error('Thumbnail names lost visible letters or retained hidden ones');
     }
   };
+  const checkHeaderNativeFrame = async (name) => {
+    await smoke.shot(
+      name,
+      () => {},
+      async () => {
+        const bounds = byId('chat-peer-avatar').querySelector('canvas').getBoundingClientRect();
+        const points = [
+          [
+            Math.floor((bounds.left + bounds.width / 2) * devicePixelRatio),
+            Math.floor((bounds.top + bounds.height / 2) * devicePixelRatio),
+          ],
+        ];
+        const pixels = await invokeTest('ui_test_pixels', { points });
+        if (pixels.length && (pixels[0][3] !== 255 || pixels[0][0] <= pixels[0][2] + 64)) {
+          throw new Error(`${name}: native header has no red photo pixel: ${pixels[0].join(',')}`);
+        }
+      },
+    );
+  };
+  const checkHeaderPhotos = async (fixture) => {
+    await openArea('chats-area');
+    const { chatRows, call } = fixture;
+    const [first, second] = chatRows.map(({ peerId }) => peerId);
+    const avatar = byId('chat-peer-avatar');
+    for (const state of ['open', 'none', 'requestSent']) {
+      fixture.state = state;
+      await appBindings.openChat(first, call);
+      await appBindings.chatHeaderPhotoShown;
+      if (!avatar.querySelector('canvas') || avatar.getAttribute('aria-hidden') !== 'true')
+        throw new Error(`chat header has no decorative peer photo in ${state}`);
+      if (state === 'open') await checkHeaderNativeFrame('chat-header-photo');
+    }
+    fixture.state = 'open';
+    await appBindings.openChat(second, call);
+    await appBindings.chatHeaderPhotoShown;
+    if (avatar.querySelector('canvas') || !avatar.textContent)
+      throw new Error('chat header lost the no-photo letters');
+    await openArea('search-area');
+    await openArea('chats-area');
+    await appBindings.openChat(first, call);
+    await appBindings.chatHeaderPhotoShown;
+    await checkHeaderNativeFrame('chat-header-photo-restored');
+  };
+  const checkStaleHeaderPhoto = async (fixture) => {
+    const { chatRows, call, bytes } = fixture;
+    const [first, second] = chatRows.map(({ peerId }) => peerId);
+    const held = smoke.pendingSmokeCall();
+    const slowCall = (command, args) =>
+      command === 'peer_photo' ? held.call() : call(command, args);
+    const opening = appBindings.openChat(first, slowCall);
+    await held.started;
+    const ready = appBindings.chatHeaderPhotoShown;
+    await appBindings.openChat(second, call);
+    await appBindings.chatHeaderPhotoShown;
+    held.resolve(bytes);
+    await Promise.all([opening, ready]);
+    const avatar = byId('chat-peer-avatar');
+    if (avatar.querySelector('canvas') || !avatar.textContent)
+      throw new Error('late peer photo painted the replacement chat header');
+  };
   const checkMissingPhoto = async (fixture) => {
     const { held, refused, person, call, main, card } = fixture;
     held.clear();
@@ -257,6 +327,8 @@
     await checkMeteredPhotos(fixture);
     await checkFullPhotoRetry(fixture);
     await checkAutomaticPhotos(fixture);
+    await checkHeaderPhotos(fixture);
+    await checkStaleHeaderPhoto(fixture);
     await checkMissingPhoto(fixture);
   };
 })();

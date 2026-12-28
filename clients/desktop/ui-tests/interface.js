@@ -91,6 +91,9 @@ const appBindings = {
   get chatComposeRecovery() {
     return elementsModule.chatComposeRecovery;
   },
+  get chatPeerAvatar() {
+    return document.getElementById('chat-peer-avatar');
+  },
   get chatDetail() {
     return elementsModule.chatDetail;
   },
@@ -492,6 +495,9 @@ const appBindings = {
   },
   get chatPublicationRecovery() {
     return chatsUiModule.controller.chatPublicationRecovery;
+  },
+  get chatHeaderPhotoShown() {
+    return chatsUiModule.controller.chatHeaderPhotoShown;
   },
   get updateComposer() {
     return chatsUiModule.updateComposer;

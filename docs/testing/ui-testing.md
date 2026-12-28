@@ -1610,6 +1610,10 @@ a single image, and distinguish accessible names
 for decoded thumbnails from letter fallbacks. The search projection regression also requires all
 full-image shard hashes, not just the first one. The real-node `photo-seen` fixture uses a
 deterministic red multi-shard original to verify both the card thumbnail and full gallery image.
+The Desktop chat-header regression checks open, none and requestSent states, no-photo letters and a
+red native frame after Chats hide/show. A held first-peer read resolves only after the second peer
+opens, proving that detached candidates cannot paint a replacement header. The existing peer-photo
+cache supplies every read; `chatHeaderPhotoShown` is the completion signal.
 Android `SearchTests.publishedPhotoAppearsOnResultCardAndEmptyProfileKeepsFallback` and iOS
 `SearchUITests.testPublishedPhotoAppearsOnResultCardAndEmptyProfileKeepsFallback` use real-node
 publication to require the decoded result-card avatar and the empty-profile fallback. The iOS
