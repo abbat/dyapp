@@ -241,8 +241,10 @@ platform-required wake envelope, but no app-defined data, alert title or body, s
 profile ID, conversation or message ID, message content, or event type. After waking, the app
 fetches encrypted data over its normal connection and decides locally whether to notify the
 user. The provider still sees the destination device token and push timing, and may correlate
-these with its own records; an empty payload does not hide that metadata. Push transport,
-provider choice and token registration are not implemented yet.
+these with its own records; an empty payload does not hide that metadata. Push transport and
+token registration are not implemented yet. The
+[provider decision and migration contract](../design/push-notifications.md) selects OneSignal for
+the initial Android/iOS adapter and retains the no-push fallback.
 
 ### Local notices
 

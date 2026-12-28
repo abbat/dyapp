@@ -34,7 +34,8 @@ it are entry points that tools discover by path (see
 ### Product and operator design
 
 - [Client local storage](design/client-local-storage.md): per-profile SQLite ownership, pre-release schema, durable mailbox work and local media; [visibility ADR](decisions/0036-search-visibility.md)
-- [Group chats](design/group-chats.md): typed local group storage, epoch/LWW rules and deferred MLS/bootstrap/client stages
+- [Group chats](design/group-chats.md): typed local group storage, MLS epoch topics and deferred delivery/client stages
+- [Push notifications](design/push-notifications.md): planned provider-neutral opt-in wake contract, initial OneSignal adapter and migration
 - [Desktop runtime lifecycle](design/desktop-runtime-lifecycle.md): identity switch/removal gate, cancellation and cache isolation
 - [Desktop video rendering](design/desktop-video-rendering.md): synthetic-frame benchmark plan for Linux WebView and native fallback
 - [Desktop camera capture](design/desktop-camera-capture.md): evidence and validation plan for Linux contact QR scanning;
