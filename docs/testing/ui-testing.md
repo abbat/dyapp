@@ -2313,7 +2313,8 @@ saved state, populated picker and management row. The iOS chats job exports thes
 and their measured element and viewport geometry with checkout and binary provenance.
 Each required state has its own screenshot and receipt. The exporter rejects a manifest that
 reuses an exported file across entries. Localized geometry requires a nonempty element rectangle
-inside the measured viewport, the expected locale and observed Accessibility Medium text size.
+inside the measured viewport, allowing one ULP of native coordinate rounding at each edge, plus
+the expected locale and observed Accessibility Medium text size. Larger excursions still fail.
 Profile-sharing evidence uses the same receipt checks for all captured states.
 When no other chat is open, the empty state asks the person to start a chat and share the profile.
 The iOS photo checks reopen Settings after relaunch to verify the saved download policy and

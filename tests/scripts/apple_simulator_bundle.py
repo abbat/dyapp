@@ -238,7 +238,13 @@ def contains(
 ) -> bool:
     left, top, right, bottom = area
     x, y, end_x, end_y = item
-    return left <= x <= end_x <= right and top <= y <= end_y <= bottom
+    # Separate native snapshots can round the same fractional edge differently.
+    return (
+        left <= math.nextafter(x, math.inf) <= right
+        and top <= math.nextafter(y, math.inf) <= bottom
+        and left <= math.nextafter(end_x, -math.inf) <= right
+        and top <= math.nextafter(end_y, -math.inf) <= bottom
+    )
 
 
 def localized_geometry(
