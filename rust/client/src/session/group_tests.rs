@@ -1,0 +1,95 @@
+use super::{person, Session};
+use crate::store::groups::{GroupRole, GroupState};
+use crate::store::Store;
+
+struct Fixture {
+    dir: std::path::PathBuf,
+    group_id: Vec<u8>,
+    writes: Vec<crate::PreparedEnvelope>,
+    alice_id: dyapp_identity::Identity,
+    bob_id: dyapp_identity::Identity,
+    profiles: [dyapp_profile::VerifiedProfile; 2],
+}
+
+fn setup() -> Fixture {
+    let dir = dyapp_test_support::test_dir().unwrap();
+    let (alice_id, _alice_device, alice_profile) = person();
+    let (bob_id, bob_device, bob_profile) = person();
+    let profiles = [alice_profile, bob_profile];
+    let seal = [7; 32];
+    let mut alice = Session::open(
+        Store::open(&dir.path().join("alice.db"), &alice_id).unwrap(),
+        &seal,
+    )
+    .unwrap();
+    let packages = vec![(
+        bob_device.device_key().unwrap(),
+        bob_device.key_package(false).unwrap(),
+    )];
+    let (group_id, writes) = alice
+        .create_group("Team", "", &packages, &profiles, &seal)
+        .unwrap();
+    Fixture {
+        dir: dir.path().to_owned(),
+        group_id,
+        writes,
+        alice_id,
+        bob_id,
+        profiles,
+    }
+}
+
+#[test]
+fn create_persists_the_owner_projection() {
+    let fixture = setup();
+    let store = Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap();
+    let group = store.group(&fixture.group_id).unwrap().unwrap();
+    assert_eq!(group.epoch, 1);
+    assert_eq!(group.name, "Team");
+    let members = store.group_members(&fixture.group_id).unwrap();
+    assert_eq!(members.len(), 2);
+    assert!(members.iter().any(|member| {
+        member.peer_id == fixture.alice_id.peer_id() && member.role == GroupRole::Owner
+    }));
+    assert!(members.iter().any(|member| {
+        member.peer_id == fixture.bob_id.peer_id() && member.role == GroupRole::Member
+    }));
+}
+
+#[test]
+fn join_persists_the_same_epoch_projection() {
+    let fixture = setup();
+    let mut bob = Session::open(
+        Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap(),
+        &[7; 32],
+    )
+    .unwrap();
+    let joined = bob
+        .join_group(
+            &fixture.writes[0].envelope().ciphertext,
+            &fixture.writes[1].envelope().ciphertext,
+            &fixture.profiles,
+            &[7; 32],
+        )
+        .unwrap();
+    assert_eq!(joined, fixture.group_id);
+    let store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();
+    assert_eq!(store.group(&fixture.group_id).unwrap().unwrap().epoch, 1);
+    assert_eq!(store.group_members(&fixture.group_id).unwrap().len(), 2);
+    assert!(store
+        .group_members(&fixture.group_id)
+        .unwrap()
+        .iter()
+        .all(|member| member.state == GroupState::Member));
+    let alice_store = Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap();
+    assert_eq!(
+        alice_store.group_events(&fixture.group_id).unwrap().len(),
+        1
+    );
+    let events = store.group_events(&fixture.group_id).unwrap();
+    assert_eq!(events.len(), 1);
+    assert_eq!(
+        events.first().map(|event| event.actor.as_str()),
+        Some(fixture.alice_id.peer_id().as_str())
+    );
+}

@@ -966,6 +966,7 @@ fn prepare(
 mod attachment;
 mod clock;
 mod forward;
+mod groups;
 mod link;
 pub use link::LinkOptions;
 mod local;

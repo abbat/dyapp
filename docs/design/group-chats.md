@@ -32,6 +32,19 @@ monotonic cursors, mention read state, event ordering, 1000 members and invalid 
 `make quality` runs them with the other client tests. Later stages must use this API rather
 than issuing ad hoc SQL against group tables.
 
+## Current Session API
+
+`Session::create_group` creates the MLS group, applies its first metadata Commit and atomically
+persists the local projection, creation event, sealed device state and personal-mailbox writes.
+It returns the group ID and prepared Welcome/Commit envelopes for delivery. `Session::join_group`
+processes a Welcome followed by its metadata Commit, then persists the same epoch-one projection.
+A failed create or join invalidates the in-memory MLS device so partially advanced state cannot be
+reused. Local member cards and group flags survive later metadata projections; creation events
+are deduplicated by their group, epoch, kind, actor and target.
+
+Adding, removing and banning members, link admission and group application messages are subsequent
+stages. The Session API does not yet send the returned envelopes through bootstrap.
+
 ## Current MLS and FFI API
 
 The existing `dyapp_messaging::mls::Device` stores OpenMLS state by group ID. `Group` and the

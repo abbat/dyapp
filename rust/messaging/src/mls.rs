@@ -404,10 +404,10 @@ impl Device {
         &self,
         key_packages: &[Vec<u8>],
         profiles: &[VerifiedProfile],
-        metadata: impl FnOnce(&[u8]) -> GroupMetadata,
+        metadata: impl FnOnce(&Group) -> Result<GroupMetadata, Error>,
     ) -> Result<(Group, Vec<u8>, Vec<u8>), Error> {
         let (mut group, welcome) = self.create_group(key_packages, profiles)?;
-        let commit = group.set_metadata(self, &metadata(group.id()))?;
+        let commit = group.set_metadata(self, &metadata(&group)?)?;
         Ok((group, welcome, commit))
     }
 

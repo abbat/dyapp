@@ -5,7 +5,102 @@ use super::model::{
     validate_member, validate_mention, Group, GroupCursor, GroupEvent, GroupFlag, GroupLink,
     GroupMember, GroupMention, GroupState, LocalValue, MemberCard,
 };
-use rusqlite::{params, OptionalExtension, Row, Transaction};
+use rusqlite::{params, Connection, OptionalExtension, Row, Transaction};
+
+pub(super) fn save_group_on(db: &Connection, group: &Group) -> Result<(), Error> {
+    validate_group(group)?;
+    db.execute(
+        "INSERT INTO `chat_groups` (`group_id`, `state`, `epoch`, `name`, `description`, `avatar`, `pinned_author`, `pinned_message`, `permissions`, `muted`, `muted_hlc`, `muted_device`, `favorite`, `favorite_hlc`, `favorite_device`)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)
+         ON CONFLICT (`group_id`) DO UPDATE SET `state` = `excluded`.`state`,
+             `epoch` = `excluded`.`epoch`, `name` = `excluded`.`name`,
+             `description` = `excluded`.`description`, `avatar` = `excluded`.`avatar`,
+             `pinned_author` = `excluded`.`pinned_author`,
+             `pinned_message` = `excluded`.`pinned_message`,
+             `permissions` = `excluded`.`permissions`
+         WHERE `excluded`.`epoch` >= `chat_groups`.`epoch`",
+        params![
+            group.group_id,
+            state_code(group.state),
+            into_i64(group.epoch)?,
+            group.name,
+            group.description,
+            group.avatar,
+            group.pinned_author,
+            group.pinned_message.as_ref().map(<[u8; 16]>::as_slice),
+            group.permissions,
+            i64::from(group.muted.value),
+            into_i64(group.muted.hlc)?,
+            group.muted.device,
+            i64::from(group.favorite.value),
+            into_i64(group.favorite.hlc)?,
+            group.favorite.device,
+        ],
+    )?;
+    Ok(())
+}
+
+pub(super) fn save_group_member_tx(
+    tx: &Transaction<'_>,
+    member: &GroupMember,
+) -> Result<(), Error> {
+    validate_member(member)?;
+    if !member_capacity_available(tx, member)? {
+        return Err(Error::InvalidSetting);
+    }
+    tx.execute(
+        "INSERT INTO `chat_group_members` (`group_id`, `peer_id`, `role`, `state`, `source`, `added_by`, `via_link`, `since_epoch`, `display_name`, `photo`, `card_hlc`, `card_device`, `card_operation`)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
+         ON CONFLICT (`group_id`, `peer_id`) DO UPDATE SET `role` = `excluded`.`role`,
+             `state` = `excluded`.`state`, `source` = `excluded`.`source`,
+             `added_by` = `excluded`.`added_by`, `via_link` = `excluded`.`via_link`,
+             `since_epoch` = `excluded`.`since_epoch`, `display_name` = `excluded`.`display_name`,
+             `photo` = `excluded`.`photo`, `card_hlc` = `excluded`.`card_hlc`,
+             `card_device` = `excluded`.`card_device`, `card_operation` = `excluded`.`card_operation`
+         WHERE `excluded`.`since_epoch` > `chat_group_members`.`since_epoch`
+             OR (`excluded`.`since_epoch` = `chat_group_members`.`since_epoch`
+                 AND (`excluded`.`card_hlc`, `excluded`.`card_device`, `excluded`.`card_operation`)
+                     > (`chat_group_members`.`card_hlc`, `chat_group_members`.`card_device`, `chat_group_members`.`card_operation`))",
+        params![
+            member.group_id,
+            member.peer_id,
+            role_code(member.role),
+            state_code(member.state),
+            source_code(member.source),
+            member.added_by,
+            member.via_link.as_ref().map(<[u8; 16]>::as_slice),
+            into_i64(member.since_epoch)?,
+            member.card.value.display_name,
+            member.card.value.photo,
+            into_i64(member.card.hlc)?,
+            member.card.device,
+            member.card.value.operation.as_ref().map(<[u8; 16]>::as_slice),
+        ],
+    )?;
+    Ok(())
+}
+
+pub(super) fn append_group_event_tx(
+    tx: &Transaction<'_>,
+    event: &GroupEvent,
+) -> Result<i64, Error> {
+    validate_event(event)?;
+    tx.execute(
+        "INSERT INTO `chat_group_events` (`group_id`, `epoch`, `kind`, `actor`, `target`, `after_arrival`, `at_ms`, `detail`)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+        params![
+            event.group_id,
+            into_i64(event.epoch)?,
+            event.kind,
+            event.actor,
+            event.target,
+            into_i64(event.after_arrival)?,
+            event.at_ms,
+            event.detail,
+        ],
+    )?;
+    Ok(tx.last_insert_rowid())
+}
 
 fn member_capacity_available(tx: &Transaction<'_>, member: &GroupMember) -> Result<bool, Error> {
     if !matches!(
@@ -136,36 +231,7 @@ impl Store {
     /// # Errors
     /// Returns validation, clock-range or SQLite errors.
     pub fn save_group(&self, group: &Group) -> Result<(), Error> {
-        validate_group(group)?;
-        self.db.execute(
-            "INSERT INTO `chat_groups` (`group_id`, `state`, `epoch`, `name`, `description`, `avatar`, `pinned_author`, `pinned_message`, `permissions`, `muted`, `muted_hlc`, `muted_device`, `favorite`, `favorite_hlc`, `favorite_device`)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)
-             ON CONFLICT (`group_id`) DO UPDATE SET `state` = `excluded`.`state`,
-                 `epoch` = `excluded`.`epoch`, `name` = `excluded`.`name`,
-                 `description` = `excluded`.`description`, `avatar` = `excluded`.`avatar`,
-                 `pinned_author` = `excluded`.`pinned_author`,
-                 `pinned_message` = `excluded`.`pinned_message`,
-                 `permissions` = `excluded`.`permissions`
-             WHERE `excluded`.`epoch` >= `chat_groups`.`epoch`",
-            params![
-                group.group_id,
-                state_code(group.state),
-                into_i64(group.epoch)?,
-                group.name,
-                group.description,
-                group.avatar,
-                group.pinned_author,
-                group.pinned_message.as_ref().map(<[u8; 16]>::as_slice),
-                group.permissions,
-                i64::from(group.muted.value),
-                into_i64(group.muted.hlc)?,
-                group.muted.device,
-                i64::from(group.favorite.value),
-                into_i64(group.favorite.hlc)?,
-                group.favorite.device,
-            ],
-        )?;
-        Ok(())
+        save_group_on(&self.db, group)
     }
 
     /// Read one group with its local flags.
@@ -231,40 +297,8 @@ impl Store {
     /// # Errors
     /// Returns validation, clock-range or SQLite errors.
     pub fn save_group_member(&self, member: &GroupMember) -> Result<(), Error> {
-        validate_member(member)?;
         let tx = self.db.unchecked_transaction()?;
-        if !member_capacity_available(&tx, member)? {
-            return Err(Error::InvalidSetting);
-        }
-        tx.execute(
-            "INSERT INTO `chat_group_members` (`group_id`, `peer_id`, `role`, `state`, `source`, `added_by`, `via_link`, `since_epoch`, `display_name`, `photo`, `card_hlc`, `card_device`, `card_operation`)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
-             ON CONFLICT (`group_id`, `peer_id`) DO UPDATE SET `role` = `excluded`.`role`,
-                 `state` = `excluded`.`state`, `source` = `excluded`.`source`,
-                 `added_by` = `excluded`.`added_by`, `via_link` = `excluded`.`via_link`,
-                 `since_epoch` = `excluded`.`since_epoch`, `display_name` = `excluded`.`display_name`,
-                 `photo` = `excluded`.`photo`, `card_hlc` = `excluded`.`card_hlc`,
-                 `card_device` = `excluded`.`card_device`, `card_operation` = `excluded`.`card_operation`
-             WHERE `excluded`.`since_epoch` > `chat_group_members`.`since_epoch`
-                 OR (`excluded`.`since_epoch` = `chat_group_members`.`since_epoch`
-                     AND (`excluded`.`card_hlc`, `excluded`.`card_device`, `excluded`.`card_operation`)
-                         > (`chat_group_members`.`card_hlc`, `chat_group_members`.`card_device`, `chat_group_members`.`card_operation`)",
-            params![
-                member.group_id,
-                member.peer_id,
-                role_code(member.role),
-                state_code(member.state),
-                source_code(member.source),
-                member.added_by,
-                member.via_link.as_ref().map(<[u8; 16]>::as_slice),
-                into_i64(member.since_epoch)?,
-                member.card.value.display_name,
-                member.card.value.photo,
-                into_i64(member.card.hlc)?,
-                member.card.device,
-                member.card.value.operation.as_ref().map(<[u8; 16]>::as_slice),
-            ],
-        )?;
+        save_group_member_tx(&tx, member)?;
         tx.commit()?;
         Ok(())
     }
@@ -435,22 +469,10 @@ impl Store {
     /// # Errors
     /// Returns validation, clock-range or SQLite errors.
     pub fn append_group_event(&self, event: &GroupEvent) -> Result<i64, Error> {
-        validate_event(event)?;
-        self.db.execute(
-            "INSERT INTO `chat_group_events` (`group_id`, `epoch`, `kind`, `actor`, `target`, `after_arrival`, `at_ms`, `detail`)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
-            params![
-                event.group_id,
-                into_i64(event.epoch)?,
-                event.kind,
-                event.actor,
-                event.target,
-                into_i64(event.after_arrival)?,
-                event.at_ms,
-                event.detail,
-            ],
-        )?;
-        Ok(self.db.last_insert_rowid())
+        let tx = self.db.unchecked_transaction()?;
+        let order = append_group_event_tx(&tx, event)?;
+        tx.commit()?;
+        Ok(order)
     }
 
     /// Read system events in feed order.

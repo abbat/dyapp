@@ -21,6 +21,8 @@ fn person() -> (Identity, Device, dyapp_profile::VerifiedProfile) {
     (identity, device, dyapp_profile::verify(&profile).unwrap())
 }
 
+#[path = "group_tests.rs"]
+mod group_tests;
 #[path = "tests/outbound.rs"]
 mod outbound;
 #[path = "tests/profile_views.rs"]

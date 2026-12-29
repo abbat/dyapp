@@ -95,7 +95,7 @@ fn metadata_commit_shares_the_same_epoch_projection() {
         .create_group_with_metadata(
             &[bob_device.key_package(false).unwrap()],
             &profiles,
-            |group_id| metadata(group_id, 1, &alice, &bob),
+            |group| Ok(metadata(group.id(), 1, &alice, &bob)),
         )
         .unwrap();
     let mut bob_group = bob_device.join(&welcome, &profiles).unwrap();

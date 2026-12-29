@@ -1,7 +1,9 @@
 //! Reserved group chat tables and their typed local API.
 
 mod api;
+mod commit;
 mod model;
+pub use commit::GROUP_EVENT_CREATED;
 pub use model::{
     Group, GroupCursor, GroupEvent, GroupFlag, GroupLink, GroupMember, GroupMention, LocalValue,
     MemberCard,
