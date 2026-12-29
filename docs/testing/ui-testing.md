@@ -3304,7 +3304,8 @@ notice is visible and the initial hint is hidden.
   `search-profile`, `search-safety-confirm`, `search-safety`, `search-safety-verified`,
   `search-empty`, `search-error`, `chat-new-device`, `statusbar`, `tray-none`, `tray` (where
   the test flow reaches them). The in-progress network check and the publish puzzle finish
-  too quickly to capture.
+  too quickly to capture. `wizard-network` at 440 px requires the full Peer ID card to shrink and
+  wrap without horizontal overflow, preserving the 8-character chunks and exact copied text.
 
 - **Accessibility audit.** Linux and Windows CI supply checksum-pinned axe-core 4.14.0
   through `DYAPP_AXE`; a missing, unreadable or wrong-version engine fails. Before every

@@ -45,6 +45,14 @@ class DesktopStylesheets(TestCase):
             ],
         )
 
+    def test_network_wizard_full_peer_id_can_shrink_and_wrap(self) -> None:
+        css = (ROOT / "clients/desktop/ui/shell.css").read_text()
+        self.assertIn("#wizard-peer {", css)
+        self.assertIn("flex-wrap: wrap", css)
+        full_id = css.split(".full-id,", 1)[1].split("}", 1)[0]
+        self.assertIn("min-width: 0", full_id)
+        self.assertIn("overflow-wrap: anywhere", css.split(".full-id {", 1)[1])
+
     def test_every_tauri_frontend_packages_shared_stylesheets(
         self,
     ) -> None:

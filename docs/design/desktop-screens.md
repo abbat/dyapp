@@ -295,7 +295,8 @@ Age and height ranges, country and locality stay ahead of the multiline interest
 grid, so bottom alignment cannot lower the short fields beside that hint. The mutual-match row has
 the standard section gap above it. Result names and short Peer IDs remain continuous prose; a
 decorative shield-check/shield-question carries the personal-contact verification state without
-repeating its long label. Only an actual full or short Peer ID receives identifier chunking.
+repeating its long label. Actual full and short Peer IDs receive identifier chunking; the network
+wizard's full ID can shrink and wrap at 440 px without changing copied text.
 
 ## Found profile
 

@@ -27,6 +27,6 @@ internal fun SettingsCategoryIcon(pane: SettingsPane, tag: String) {
     Icon(
         painterResource(icon),
         contentDescription = null,
-        modifier = Modifier.testTag(tag).semantics { settingsIconKey = icon },
+        modifier = Modifier.testTag(tag).semantics { this[settingsIconKey] = icon },
     )
 }

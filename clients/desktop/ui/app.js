@@ -142,7 +142,6 @@ const peerLabel = (element, id, withId = true) => {
   return peerNamesController.peerName(id, withId);
 };
 /** @param {string} id */
-/** @param {string} id */
 const peerContent = (id) => peerNamesController.peerLabelContent(id);
 // An identity as an avatar, its short ID (or why it cannot open) and a caption under it.
 /**

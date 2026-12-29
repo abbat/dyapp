@@ -65,16 +65,16 @@ impl BootstrapStore {
 mod tests {
     use super::{BootstrapStore, SignedRecord};
 
-    fn record() -> SignedRecord {
+    fn record(id: u8) -> SignedRecord {
         SignedRecord {
-            payload: vec![7; 32],
+            payload: vec![id; 32],
             ..SignedRecord::default()
         }
     }
 
     fn put(store: &BootstrapStore, topic: &[u8], id: u8, expires: i64, signal: bool) {
         store
-            .put_plain(topic, &[id; 16], &record(), signal, expires, u64::MAX)
+            .put_plain(topic, &[id; 16], &record(id), signal, expires, u64::MAX)
             .unwrap();
     }
 

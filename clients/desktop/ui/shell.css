@@ -385,12 +385,24 @@ code.identifier,
   margin-block: var(--space-3);
   padding: var(--space-2);
   max-width: 100%;
+  min-width: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--accent-soft);
   font-family: var(--mono);
   overflow-wrap: normal;
   word-break: normal;
+}
+.full-id {
+  overflow-wrap: anywhere;
+}
+#wizard-peer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+#wizard-peer .full-id {
+  flex: 1 1 100%;
 }
 .file-path {
   overflow-wrap: anywhere;

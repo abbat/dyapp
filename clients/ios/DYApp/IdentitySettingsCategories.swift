@@ -155,7 +155,7 @@ extension IdentitySettingsView {
 extension View {
     @ViewBuilder func settingsCategoryHeading(_ category: SettingsCategory?) -> some View {
         #if os(iOS)
-            toolbar {
+            self.toolbar {
                 if let category {
                     ToolbarItem(placement: .principal) {
                         HStack {
