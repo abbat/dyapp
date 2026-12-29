@@ -1,7 +1,9 @@
 //! Typed group projections and membership lifecycle over the bound chat session.
 
 use super::{failed, ChatSession};
-use crate::{CoreError, GroupCreation, GroupMemberInput, GroupMemberView, GroupView, GroupWrite};
+use crate::{
+    CoreError, GroupCreation, GroupMemberInput, GroupMemberView, GroupRole, GroupView, GroupWrite,
+};
 use std::sync::Arc;
 
 type MemberPackages = Vec<(Vec<u8>, Vec<u8>)>;
@@ -155,6 +157,101 @@ impl ChatSession {
         let mut session = self.session.lock().map_err(failed)?;
         session
             .apply_group_commit(&group_id, &commit, &profiles, &self.seal_key)
+            .map_err(failed)
+    }
+}
+
+#[uniffi::export]
+impl ChatSession {
+    /// Add one identity's devices as a current owner/admin.
+    ///
+    /// # Errors
+    /// Returns `groupId` or `mailbox` for invalid input, authorization, profile, MLS or storage errors.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI lifts owned arguments across the native language boundary"
+    )]
+    pub fn add_group_member(
+        &self,
+        group_id: Vec<u8>,
+        members: Vec<GroupMemberInput>,
+        profile_records: Vec<Vec<u8>>,
+    ) -> Result<Vec<Arc<GroupWrite>>, CoreError> {
+        check_group_id(&group_id)?;
+        let members = member_inputs(members)?;
+        let profiles = crate::mls::verified(&profile_records)?;
+        let mut session = self.session.lock().map_err(failed)?;
+        session
+            .add_group_member(&group_id, &members, &profiles, &self.seal_key)
+            .map(prepared_writes)
+            .map_err(failed)
+    }
+
+    /// Remove another ordinary member and preserve Removed history.
+    ///
+    /// # Errors
+    /// Returns `groupId` for an invalid ID, authorization, profile, MLS or storage errors.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI lifts owned arguments across the native language boundary"
+    )]
+    pub fn remove_group_member(
+        &self,
+        group_id: Vec<u8>,
+        target: String,
+        profile_records: Vec<Vec<u8>>,
+    ) -> Result<Vec<Arc<GroupWrite>>, CoreError> {
+        check_group_id(&group_id)?;
+        let profiles = crate::mls::verified(&profile_records)?;
+        let mut session = self.session.lock().map_err(failed)?;
+        session
+            .remove_group_member(&group_id, &target, &profiles, &self.seal_key)
+            .map(prepared_writes)
+            .map_err(failed)
+    }
+
+    /// Ban another identity and block later readmission.
+    ///
+    /// # Errors
+    /// Returns `groupId` for an invalid ID, authorization, profile, MLS or storage errors.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI lifts owned arguments across the native language boundary"
+    )]
+    pub fn ban_group_member(
+        &self,
+        group_id: Vec<u8>,
+        target: String,
+        profile_records: Vec<Vec<u8>>,
+    ) -> Result<Vec<Arc<GroupWrite>>, CoreError> {
+        check_group_id(&group_id)?;
+        let profiles = crate::mls::verified(&profile_records)?;
+        let mut session = self.session.lock().map_err(failed)?;
+        session
+            .ban_group_member(&group_id, &target, &profiles, &self.seal_key)
+            .map(prepared_writes)
+            .map_err(failed)
+    }
+
+    /// Change a current member between Admin and Member as the owner.
+    ///
+    /// # Errors
+    /// Returns `groupId` for an invalid ID, authorization, MLS or storage errors.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI lifts owned arguments across the native language boundary"
+    )]
+    pub fn set_group_member_role(
+        &self,
+        group_id: Vec<u8>,
+        target: String,
+        role: GroupRole,
+    ) -> Result<Vec<Arc<GroupWrite>>, CoreError> {
+        check_group_id(&group_id)?;
+        let mut session = self.session.lock().map_err(failed)?;
+        session
+            .set_group_member_role(&group_id, &target, role.into(), &self.seal_key)
+            .map(prepared_writes)
             .map_err(failed)
     }
 }

@@ -1,5 +1,5 @@
 use super::favorites::Fixture;
-use crate::{GroupCreation, GroupMemberInput, GroupRole};
+use crate::{GroupCreation, GroupMemberInput, GroupRole, GroupState, GroupWrite};
 use dyapp_client::session::Session;
 use dyapp_client::store::Store;
 use dyapp_identity::{Identity, SignedRecord};
@@ -177,6 +177,184 @@ fn apply_commit_survives_reopen() {
             .epoch,
         3
     );
+}
+
+fn apply_write(fixture: &Fixture, group_id: Vec<u8>, write: &GroupWrite, profiles: &[Vec<u8>]) {
+    fixture
+        .chats
+        .apply_group_commit(group_id, write.ciphertext(), profiles.to_vec())
+        .unwrap();
+}
+
+fn admin_with_charlie(joined: &Joined) -> (Vec<Vec<u8>>, Identity, Device) {
+    let group_id = joined.creation.group_id.clone();
+    let role_writes = joined
+        .alice
+        .chats
+        .set_group_member_role(group_id.clone(), joined.bob.key.peer_id(), GroupRole::Admin)
+        .unwrap();
+    apply_write(
+        &joined.bob,
+        group_id.clone(),
+        role_writes.first().unwrap(),
+        &joined.profiles,
+    );
+
+    let charlie = Identity::try_generate().unwrap();
+    let charlie_device =
+        Device::new(&charlie, Identity::try_generate().unwrap().public_key(), 1).unwrap();
+    let mut profiles = joined.profiles.clone();
+    profiles.push(device_profile(&charlie, &charlie_device));
+    let additions = joined
+        .bob
+        .chats
+        .add_group_member(
+            group_id.clone(),
+            vec![member_input(&charlie_device)],
+            profiles.clone(),
+        )
+        .unwrap();
+    assert_eq!(additions.len(), 4);
+    apply_write(
+        &joined.alice,
+        group_id.clone(),
+        additions.first().unwrap(),
+        &profiles,
+    );
+    apply_write(
+        &joined.alice,
+        group_id,
+        additions.get(2).unwrap(),
+        &profiles,
+    );
+    (profiles, charlie, charlie_device)
+}
+
+#[test]
+fn admin_adds_member() {
+    let joined = joined_group();
+    admin_with_charlie(&joined);
+    let group = joined
+        .alice
+        .chats
+        .group(joined.creation.group_id.clone())
+        .unwrap()
+        .unwrap();
+    assert_eq!(group.epoch, 4);
+    assert_eq!(
+        joined
+            .alice
+            .chats
+            .group_members(group.group_id)
+            .unwrap()
+            .len(),
+        3
+    );
+}
+
+#[test]
+fn owner_removes_member() {
+    let joined = joined_group();
+    let (profiles, charlie, _) = admin_with_charlie(&joined);
+    let group_id = joined.creation.group_id.clone();
+    let removals = joined
+        .alice
+        .chats
+        .remove_group_member(group_id.clone(), charlie.peer_id(), profiles.clone())
+        .unwrap();
+    assert_eq!(removals.len(), 2);
+    apply_write(
+        &joined.bob,
+        group_id.clone(),
+        removals.first().unwrap(),
+        &profiles,
+    );
+    apply_write(
+        &joined.bob,
+        group_id.clone(),
+        removals.get(1).unwrap(),
+        &profiles,
+    );
+    let members = joined.bob.chats.group_members(group_id.clone()).unwrap();
+    assert_eq!(
+        members
+            .iter()
+            .find(|member| member.peer_id == charlie.peer_id())
+            .unwrap()
+            .state,
+        GroupState::Removed
+    );
+    assert_eq!(joined.bob.chats.group(group_id).unwrap().unwrap().epoch, 6);
+}
+
+#[test]
+fn owner_bans_and_admin_cannot_change_roles() {
+    let joined = joined_group();
+    let group_id = joined.creation.group_id.clone();
+    let role_writes = joined
+        .alice
+        .chats
+        .set_group_member_role(group_id.clone(), joined.bob.key.peer_id(), GroupRole::Admin)
+        .unwrap();
+    apply_write(
+        &joined.bob,
+        group_id.clone(),
+        role_writes.first().unwrap(),
+        &joined.profiles,
+    );
+    assert_eq!(
+        joined
+            .bob
+            .chats
+            .set_group_member_role(group_id.clone(), joined.bob.key.peer_id(), GroupRole::Admin,)
+            .err()
+            .unwrap()
+            .to_string(),
+        "group membership operation is not permitted"
+    );
+    let bans = joined
+        .alice
+        .chats
+        .ban_group_member(
+            group_id.clone(),
+            joined.bob.key.peer_id(),
+            joined.profiles.clone(),
+        )
+        .unwrap();
+    assert_eq!(bans.len(), 0);
+    let members = joined.alice.chats.group_members(group_id.clone()).unwrap();
+    assert_eq!(
+        members
+            .iter()
+            .find(|member| member.peer_id == joined.bob.key.peer_id())
+            .unwrap()
+            .state,
+        GroupState::Banned
+    );
+    assert_eq!(
+        joined.alice.chats.group(group_id).unwrap().unwrap().epoch,
+        5
+    );
+}
+
+#[test]
+fn replayed_commit_is_rejected() {
+    let joined = joined_group();
+    let commit = admin_commit(&joined);
+    joined
+        .bob
+        .chats
+        .apply_group_commit(
+            joined.creation.group_id.clone(),
+            commit.clone(),
+            joined.profiles.clone(),
+        )
+        .unwrap();
+    assert!(joined
+        .bob
+        .chats
+        .apply_group_commit(joined.creation.group_id, commit, joined.profiles)
+        .is_err());
 }
 
 #[test]

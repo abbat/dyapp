@@ -65,7 +65,8 @@ bootstrap.
 same roles, states, sources, epochs and cards as the Store. The group list is bounded and ordered by
 name/ID. `create_group`, `join_group` and `apply_group_commit` use the same Session and signed
 profile records. Opaque `GroupWrite` values expose only mailbox/ID, never signed bytes or write
-tokens. Administration writes are planned.
+tokens. `add_group_member`, `remove_group_member`, `ban_group_member` and
+`set_group_member_role` use the same boundary.
 
 The FFI `GroupFeed` projects events in `(after_arrival, event_order)` order with Created,
 MemberAdded, MemberRemoved and MemberBanned kinds; unknown kinds become `Neutral(kind)`. Mentions

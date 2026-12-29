@@ -105,6 +105,16 @@ impl From<dyapp_messaging::mls::GroupRole> for GroupRole {
     }
 }
 
+impl From<GroupRole> for dyapp_messaging::mls::GroupRole {
+    fn from(value: GroupRole) -> Self {
+        match value {
+            GroupRole::Owner => Self::Owner,
+            GroupRole::Admin => Self::Admin,
+            GroupRole::Member => Self::Member,
+        }
+    }
+}
+
 /// Admission source recorded for a member.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum GroupSource {

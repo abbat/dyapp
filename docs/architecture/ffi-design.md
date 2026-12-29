@@ -8,7 +8,8 @@ projections, including roles, states, sources, epochs and member cards. The grou
 shared bounded name/ID-ordered Store query. `create_group`, `join_group` and `apply_group_commit`
 reuse the same Session and signed profile records. `GroupWrite` exposes only mailbox and stable ID:
 exact signed records remain in the Rust outbox because they can contain a bearer `WriteToken`.
-Administration writes are planned.
+`add_group_member`, `remove_group_member`, `ban_group_member` and `set_group_member_role`
+expose the same owner/admin operations and prepared-write boundary.
 
 Desktop Tauri builds apply the same local `main` webview capability on Linux, macOS and Windows.
 Add a production bridge command to both the dispatcher and the explicit capability list when
