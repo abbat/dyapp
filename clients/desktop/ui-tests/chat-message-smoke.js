@@ -20,15 +20,61 @@
       throw new Error(`delivery marker is wrong or inaccessible: ${state}`);
     }
   };
+  const checkMessageMenuChrome = () => {
+    const item = appBindings.chatMessages.querySelector('.msg');
+    const more = item.querySelector('.message-more');
+    const menu = item.querySelector('[role="menu"]');
+    const key = (target, value) =>
+      target.dispatchEvent(
+        new KeyboardEvent('keydown', { key: value, bubbles: true, cancelable: true }),
+      );
+    if (
+      item.querySelector(':scope > button') ||
+      !menu.hidden ||
+      more.getAttribute('aria-haspopup') !== 'menu' ||
+      more.getAttribute('aria-expanded') !== 'false' ||
+      more.getAttribute('aria-controls') !== menu.id
+    ) {
+      throw new Error('Message actions retained an always-visible toolbar');
+    }
+    more.click();
+    if (menu.hidden || document.activeElement !== menu.querySelector('[role="menuitem"]')) {
+      throw new Error('More did not open and focus its message menu');
+    }
+    key(document.activeElement, 'ArrowDown');
+    if (document.activeElement !== menu.querySelectorAll('[role="menuitem"]')[1]) {
+      throw new Error('Message menu ArrowDown did not move focus');
+    }
+    key(document.activeElement, 'Escape');
+    if (!menu.hidden || document.activeElement !== more) {
+      throw new Error('Message menu Escape did not restore More focus');
+    }
+    more.click();
+    document.body.click();
+    if (!menu.hidden) throw new Error('Outside click retained the message menu');
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(item);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    item.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    if (!menu.hidden) throw new Error('Selected text lost its native context menu');
+    selection.removeAllRanges();
+    item.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    if (menu.hidden) throw new Error('Right-click did not open the message menu');
+    document.dispatchEvent(Object.assign(new Event('dyapp:area-change'), { detail: 'chats-area' }));
+    if (!menu.hidden) throw new Error('Area change retained the message menu');
+  };
   const assertChatEditEditDeleteVisibleOutsideOwnLiveText = (editButtons) => {
     if (
       editButtons.length !== 4 ||
       editButtons[0].textContent !== appApi.strings['chats.edit'] ||
       editButtons[1].textContent !== appApi.strings['chats.delete'] ||
       editButtons[2].textContent !== appApi.strings['chats.forward'] ||
-      editButtons[3].textContent !== appApi.strings['chats.forward']
+      editButtons[3].textContent !== appApi.strings['chats.forward'] ||
+      [...editButtons].some((button) => !button.closest('[role="menu"]'))
     ) {
-      throw new Error('Edit/Delete visible outside own live text or Forward missing');
+      throw new Error('Message actions are outside menus or have the wrong policy');
     }
   };
   const assertChatEditEditDidNotRefreshCurrentTextAnd = (editedArgs, peer, groupId, own) => {
@@ -96,7 +142,7 @@
     return Object.assign(fixture, { peer, groupId, own, theirs, deleted, row, call });
   };
   const checkChatEditStale = async (call) => {
-    appBindings.chatMessages.querySelector('button').click();
+    appBindings.chatMessages.querySelector('[role="menuitem"]').click();
     appBindings.editInput.value = 'late';
     appBindings.editInput.dispatchEvent(new Event('input'));
     await appApi.editShown;
@@ -118,7 +164,8 @@
     const fixture = chatEditFixture();
     const { peer, groupId, own, theirs, deleted, call } = fixture;
     await appBindings.openChat(peer, call);
-    const editButtons = appBindings.chatMessages.querySelectorAll('button');
+    checkMessageMenuChrome();
+    const editButtons = appBindings.chatMessages.querySelectorAll('[role="menuitem"]');
     assertChatEditEditDeleteVisibleOutsideOwnLiveText(editButtons);
     editButtons[0].click();
     if (
@@ -144,7 +191,7 @@
       return call(command);
     });
     assertChatEditEditDidNotRefreshCurrentTextAnd(editedArgs, peer, groupId, own);
-    appBindings.chatMessages.querySelector('button').click();
+    appBindings.chatMessages.querySelector('[role="menuitem"]').click();
     appBindings.editInput.value = 'keep draft';
     appBindings.editInput.dispatchEvent(new Event('input'));
     await appApi.editShown;
@@ -269,7 +316,10 @@
       Array.from(appBindings.chatMessages.querySelectorAll('button')).find(
         (button) => button.textContent === appApi.strings['chats.delete'],
       );
-    if (!deleteButton() || appBindings.chatMessages.querySelectorAll('button').length !== 4) {
+    if (
+      !deleteButton() ||
+      appBindings.chatMessages.querySelectorAll('[role="menuitem"]').length !== 4
+    ) {
       throw new Error('Delete action visible for peer text or Forward missing');
     }
     deleteButton().click();

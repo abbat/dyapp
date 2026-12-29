@@ -37,6 +37,9 @@ structure and spacing. A failed criterion is severity 3 and blocks the screen.
 - `chat-request-row`, H8: repeated long verification copy now uses the approved compact shield
   presentation with full accessible help. Source regressions are updated; native geometry/contrast
   and per-surface accessibility evidence is pending.
+- `message-actions`, H8: repeated per-message text buttons are replaced by the approved accessible
+  More/context menu with original guarded targets and native selection preservation. Source
+  regressions cover focus, keyboard and dismissal; rendered long-history and viewport evidence is pending.
 - `chat-forward-send-error`, H1/H9: initial Cancel focus scrolled the long selector past the
   failure message. The alert now precedes the recovery actions; current-geometry and old-placement
   counterexamples are registered. Source-bound rendered/keyboard acceptance is pending.

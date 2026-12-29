@@ -2,6 +2,7 @@ import { controller as chatsShareController } from './chats-share.js';
 import { chatTime, controller as chatsUiController } from './chats-ui.js';
 import { deliveryMarker } from './delivery-marker.js';
 import { identityState } from './identity-state.js';
+import { messageMenu } from './message-menu.js';
 import { strings } from './locale.js';
 import { controller as peerNamesController } from './peer-names.js';
 import { controller as stickerMessagesController } from './sticker-messages.js';
@@ -95,51 +96,6 @@ function appendMessageMetadata(item, message) {
 /**
  * @param {HTMLDivElement | HTMLParagraphElement} item
  * @param {import('./chat-state.js').ChatMessage} message
- * @param {import('./chat-state.js').ChatHistory} history
- */
-function appendMessageActions(item, message, history) {
-  const { openEdit, openDelete, openForward } = chatsUiController.chatMessageHelpers;
-  const sticker = message.sticker && !message.deleted;
-  if (
-    message.author === identityState.current?.peerId &&
-    !message.deleted &&
-    !message.photo &&
-    !message.sticker &&
-    history.state !== 'closed'
-  ) {
-    const edit = document.createElement('button');
-    edit.type = 'button';
-    edit.className = 'btn quiet';
-    edit.textContent = strings['chats.edit'];
-    edit.addEventListener('click', () => openEdit(message));
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.className = 'btn quiet';
-    remove.textContent = strings['chats.delete'];
-    remove.addEventListener('click', () => openDelete(message));
-    item.append(document.createTextNode(' '), edit, document.createTextNode(' '), remove);
-  }
-  if (sticker && message.author === identityState.current?.peerId && history.state !== 'closed') {
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.className = 'btn quiet';
-    remove.textContent = strings['chats.delete'];
-    remove.addEventListener('click', () => openDelete(message));
-    item.append(remove);
-  }
-  if (!message.deleted && message.text) {
-    const forward = document.createElement('button');
-    forward.type = 'button';
-    forward.className = 'btn quiet';
-    forward.textContent = strings['chats.forward'];
-    forward.addEventListener('click', () => openForward(message));
-    item.append(document.createTextNode(' '), forward);
-  }
-}
-
-/**
- * @param {HTMLDivElement | HTMLParagraphElement} item
- * @param {import('./chat-state.js').ChatMessage} message
  */
 function appendMessageTime(item, message) {
   const time = chatTime(message);
@@ -167,7 +123,7 @@ controller.chatMessage = (message, peerId, history, call) => {
   if (message.deleted) item.classList.add('deleted');
   appendMessageBody(item, message, peerId, history, call);
   appendMessageMetadata(item, message);
-  appendMessageActions(item, message, history);
+  messageMenu(item, message, history);
   appendMessageTime(item, message);
   return item;
 };

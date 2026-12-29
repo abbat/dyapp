@@ -468,7 +468,10 @@ up to 480 pixels. An opened original stays sealed on this computer while Keep is
 Settings → Photos' numeric MiB budget, the longest unopened leaving first, and such a
 photo opens by itself in any download mode, past the retention too. A lower limit asks first, then
 erases what no longer fits at once; Clear chat erases the chat's originals.
-A transient fetch failure offers a retry; an original no node holds shows "No longer available", and one that
+Applicable messages expose one keyboard-focusable More button and a right-click context menu for
+Edit/Delete/Forward. Menu items keep the original message target, support arrow/Home/End keys and
+restore More focus on Escape. Outside, Back, area and identity changes dismiss the menu; selected
+text retains its native context menu. A transient fetch failure offers a retry; an original no node holds shows "No longer available", and one that
 fails its checks "This photo cannot be shown". These two permanent outcomes offer no retry. In an open chat with an accepted person, originals
 also download by themselves under Settings → Photos: unless the network is metered or unknown (the
 default), always, or only on request. A switch to an unmetered network picks up what waited at the

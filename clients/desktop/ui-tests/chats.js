@@ -144,12 +144,13 @@ const completeRecoveredPublication = async () => {
   await published;
   await appBindings.chatPublicationRecovery;
 };
-// Clicks Edit or Delete on the own message with this text.
+// Opens the action menu on the own message with this text.
 const liveAction = (text, action) => {
   const message = [...appBindings.chatMessages.querySelectorAll('.msg.out')].find((item) =>
     item.textContent.includes(text),
   );
-  [...message.querySelectorAll('button')]
+  message.querySelector('.message-more').click();
+  [...message.querySelectorAll('[role="menuitem"]')]
     .find((button) => button.textContent === appApi.strings[action])
     .click();
 };
@@ -428,10 +429,11 @@ const peerSteps = {
     const source = [
       ...appBindings.chatMessages.querySelectorAll('.msg:not(.out):not(.deleted)'),
     ].find((item) => item.textContent.includes('reply text'));
-    const action = [...(source?.querySelectorAll('button') ?? [])].find(
+    const action = [...(source?.querySelectorAll('[role="menuitem"]') ?? [])].find(
       (button) => button.textContent === appApi.strings['chats.forward'],
     );
     if (!action) throw new Error('Received reply has no Forward action');
+    source.querySelector('.message-more').click();
     action.click();
     const { forwardDialog, forwardSelect, forwardConfirm } = appBindings;
     if (!forwardDialog.open || forwardSelect.options.length !== 1 || forwardConfirm.disabled) {
