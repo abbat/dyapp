@@ -68,7 +68,7 @@ mod mail_diagnostics;
 #[cfg(any(debug_assertions, feature = "ios-ui-fixtures"))]
 pub use mail_diagnostics::{enable_mail_diagnostics, MobileMailDiagnostics};
 mod mls;
-pub use mls::{MlsDevice, MlsGroup, MlsNewGroup, MlsReceived};
+pub use mls::{MlsAdd, MlsDevice, MlsGroup, MlsNewGroup, MlsReceived};
 mod network;
 pub use network::{
     load_network, save_network_draft, CheckError, ConnectionCheck, NetworkFile, NetworkSettings,

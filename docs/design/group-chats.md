@@ -40,8 +40,8 @@ with the versioned label `dyapp/group-topic/v1`, with the group ID as exporter c
 member derives the same topic at the same epoch; a Commit changes only that group's topic.
 OpenMLS rejects application messages from another group or an already-replaced epoch.
 
-Creation and joining return a `Welcome`; member changes return a `Commit`. These are separate
-values so later delivery stages can keep them in personal device mailboxes. Topic bytes are
+Creation and joining return a `Welcome`; `MlsGroup.add` returns typed `MlsAdd { commit, welcome }`
+for current and new device mailboxes. Member removal returns a Commit. Topic bytes are
 bearer routing capabilities, not plaintext; they must stay out of logs and untrusted UI. The FFI
 exposes no secret-bearing `Debug` output.
 
@@ -59,6 +59,13 @@ cursor with no unexpired rows marks that cursor expired; an empty initial topic 
 Messages are never deleted by group reads. Cross-node merges drop duplicate 16-byte message IDs in
 first-seen order, and wrong-topic/malformed responses fail closed. Older nodes answer `UNSUPPORTED`
 for the new oneof; existing personal mailbox requests and cursors are unchanged.
+
+## Approved role matrix (planned)
+
+The maintainer approved the owner/admin/member matrix on 2026-12-29. Owners can perform every
+operation, including role changes and bans. Admins can add/remove members, manage invite links,
+edit group info and pin messages. Members can publish only their own member card and messages.
+A ban blocks reading, writing and readmission until a separate unban Commit.
 
 ## Approved invite admission contract (planned)
 

@@ -217,6 +217,15 @@ pub struct MlsNewGroup {
     pub welcome: Vec<u8>,
 }
 
+/// A membership addition's personal-mailbox values.
+#[derive(uniffi::Record)]
+pub struct MlsAdd {
+    /// Commit for the current members.
+    pub commit: Vec<u8>,
+    /// Welcome for the added devices.
+    pub welcome: Vec<u8>,
+}
+
 /// What an incoming group message carried.
 #[derive(PartialEq, Eq, uniffi::Enum)]
 pub enum MlsReceived {
@@ -339,6 +348,30 @@ impl MlsGroup {
             } => MlsReceived::Message { sender, plaintext },
             Received::Commit => MlsReceived::Commit,
         })
+    }
+
+    /// Adds devices and returns the `Commit` for current members and `Welcome` for the new devices.
+    /// Both values belong in personal device mailboxes, not the group topic.
+    ///
+    /// # Errors
+    /// Returns an error if the group lock is poisoned, a profile or `KeyPackage` is invalid,
+    /// or member addition, commit generation or MLS persistence fails.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI lifts owned arguments across the native language boundary"
+    )]
+    pub fn add(
+        &self,
+        device: Arc<MlsDevice>,
+        key_packages: Vec<Vec<u8>>,
+        profiles: Vec<Vec<u8>>,
+    ) -> Result<MlsAdd, CoreError> {
+        let (commit, welcome) = self.group.lock().map_err(poisoned)?.add(
+            &device.device,
+            &key_packages,
+            &verified(&profiles)?,
+        )?;
+        Ok(MlsAdd { commit, welcome })
     }
 
     /// The commit removing members their owner's profile no longer lists, if any.

@@ -106,6 +106,7 @@ fn profile_device(record: &[u8]) -> Vec<u8> {
 struct EpochFixture {
     alice: Arc<MlsDevice>,
     bob: Arc<MlsDevice>,
+    carol: Arc<MlsDevice>,
     first: MlsNewGroup,
     second: MlsNewGroup,
     bob_first: Arc<MlsGroup>,
@@ -146,6 +147,7 @@ fn epoch_fixture() -> EpochFixture {
     EpochFixture {
         alice: alice_device,
         bob: bob_device,
+        carol: carol_device,
         first,
         second,
         bob_first,
@@ -277,6 +279,37 @@ fn a_commit_rotates_only_its_group_topic_and_rejects_stale_messages() {
         .bob_first
         .process(fixture.bob, stale, remaining)
         .is_err());
+}
+
+#[test]
+fn adding_a_member_returns_personal_commit_and_welcome() {
+    let fixture = epoch_fixture();
+    let added = fixture
+        .second
+        .group
+        .add(
+            fixture.alice.clone(),
+            vec![fixture.carol.key_package(false).unwrap()],
+            fixture.profiles.clone(),
+        )
+        .unwrap();
+    let carol_group = fixture
+        .carol
+        .join(added.welcome, fixture.profiles.clone())
+        .unwrap();
+    assert_eq!(
+        fixture
+            .bob_second
+            .process(fixture.bob.clone(), added.commit, fixture.profiles.clone())
+            .unwrap(),
+        MlsReceived::Commit
+    );
+    assert_eq!(fixture.second.group.epoch().unwrap(), 1);
+    assert_eq!(fixture.first.group.epoch().unwrap(), 0);
+    assert_eq!(
+        fixture.second.group.epoch_topic(fixture.alice).unwrap(),
+        carol_group.epoch_topic(fixture.carol).unwrap()
+    );
 }
 
 #[test]
