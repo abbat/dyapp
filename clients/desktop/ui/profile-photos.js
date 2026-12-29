@@ -32,7 +32,9 @@ let profilePhotoRevision = [];
 let profilePhotoRemoval = null;
 const closePhotoRemoval = () => {
   profilePhotoRemoval = null;
-  if (profilePhotoDialog.open) profilePhotoDialog.close();
+  if (profilePhotoDialog.open) {
+    profilePhotoDialog.close();
+  }
   profilePhotoDialog.hidden = true;
 };
 
@@ -52,20 +54,24 @@ const profilePhotoFailure = (error) => {
     photoRefused: 'profile.photoRefused',
     photoChanged: 'profile.photoChanged',
   }[String(error)];
-  if (key) profileMessage(key);
-  else profileMessage('profile.failed');
+  if (key) {
+    profileMessage(key);
+  } else {
+    profileMessage('profile.failed');
+  }
 };
 // Show the list that won; the user reviews it instead of the stale action being retried.
 /** @param {import('./ipc.js').Invoke} call @param {number} generation */
 const showCurrentPhotos = async (call, generation) => {
   const view = identityCurrent(generation) ? await call('load_profile').catch(() => null) : null;
-  if (view && identityCurrent(generation))
+  if (view && identityCurrent(generation)) {
     controller.showProfilePhotos(
       view.draft.photos,
       call,
       view.photoRevision,
       view.maxProfilePhotos,
     );
+  }
 };
 /**
  * @param {() => void} focus
@@ -73,12 +79,16 @@ const showCurrentPhotos = async (call, generation) => {
  * @param {import('./ipc.js').Invoke} call
  */
 const changeProfilePhotos = async (work, call, focus) => {
-  if (profileBusy) return;
+  if (profileBusy) {
+    return;
+  }
   const generation = identityState.generation;
   setProfileBusy(true);
   try {
     const view = await work();
-    if (!identityCurrent(generation)) return;
+    if (!identityCurrent(generation)) {
+      return;
+    }
     controller.showProfilePhotos(
       view.draft.photos,
       call,
@@ -87,8 +97,12 @@ const changeProfilePhotos = async (work, call, focus) => {
     );
     profileMessage('profile.draft');
   } catch (error) {
-    if (String(error) === 'photoChanged') await showCurrentPhotos(call, generation);
-    if (identityCurrent(generation)) profilePhotoFailure(error);
+    if (String(error) === 'photoChanged') {
+      await showCurrentPhotos(call, generation);
+    }
+    if (identityCurrent(generation)) {
+      profilePhotoFailure(error);
+    }
   } finally {
     if (identityCurrent(generation)) {
       setProfileBusy(false);
@@ -98,7 +112,9 @@ const changeProfilePhotos = async (work, call, focus) => {
 };
 /** @param {File} file */
 const addProfilePhoto = (file, call = invoke) => {
-  if (profilePhotoCount >= profilePhotoMaximum) return Promise.resolve();
+  if (profilePhotoCount >= profilePhotoMaximum) {
+    return Promise.resolve();
+  }
   return changeProfilePhotos(
     async () => {
       const { pixels, headers } = await photoPixels(file, 'profile', call);
@@ -249,7 +265,9 @@ const paintOwnAvatar = async (avatar) => {
       () => true,
       () => false,
     ));
-  if (photo !== ownPhoto) return;
+  if (photo !== ownPhoto) {
+    return;
+  }
   setAvatarPhoto(avatar, photo && drawn ? canvas : null);
 };
 /** @param {HTMLElement} avatar */
@@ -266,7 +284,9 @@ const paintIdentityAvatar = async (avatar, slot, photo) => {
       () => true,
       () => false,
     ));
-  if (avatar.dataset.identitySlot !== slot || (photo && !avatar.isConnected)) return;
+  if (avatar.dataset.identitySlot !== slot || (photo && !avatar.isConnected)) {
+    return;
+  }
   setAvatarPhoto(avatar, photo && drawn ? canvas : null);
 };
 /** @param {HTMLElement} avatar @param {string} slot @param {string} id @param {import('./ipc.js').Invoke} call */
@@ -294,9 +314,13 @@ controller.identityAvatar = (avatar, slot, id, call = invoke) => {
 const showOwnAvatars = async (call) => {
   const run = ++ownPhotoRun;
   const photo = await call('own_avatar').catch(() => null);
-  if (run !== ownPhotoRun) return;
+  if (run !== ownPhotoRun) {
+    return;
+  }
   ownPhoto = photo;
-  if (identityState.current?.slot) identityPhotos.set(identityState.current.slot, photo);
+  if (identityState.current?.slot) {
+    identityPhotos.set(identityState.current.slot, photo);
+  }
   await Promise.all([...domAll(document, '.avatar[data-own]', HTMLElement)].map(paintOwnAvatar));
 };
 document.addEventListener('dyapp:identity-change', () => {
@@ -321,17 +345,23 @@ controller.showProfilePhotos = (hashes = [], call = invoke, revision = [], maxim
 profilePhotoAdd.addEventListener('click', () => profilePhotoInput.click());
 profilePhotoInput.addEventListener('change', () => {
   const [file] = profilePhotoInput.files ?? [];
-  if (file) controller.profilePhotoChanged = addProfilePhoto(file);
+  if (file) {
+    controller.profilePhotoChanged = addProfilePhoto(file);
+  }
   profilePhotoInput.value = '';
 });
 profilePhotoDialog.addEventListener('close', () => {
-  if (!profilePhotoDialog.open) closePhotoRemoval();
+  if (!profilePhotoDialog.open) {
+    closePhotoRemoval();
+  }
 });
 profilePhotoCancel.addEventListener('click', closePhotoRemoval);
 profilePhotoDialog.addEventListener('cancel', closePhotoRemoval);
 domById('photo-remove-confirm', HTMLButtonElement).addEventListener('click', () => {
   const remove = profilePhotoRemoval;
-  if (!profilePhotoDialog.open || !remove) return;
+  if (!profilePhotoDialog.open || !remove) {
+    return;
+  }
   closePhotoRemoval();
   controller.profilePhotoChanged = remove();
 });

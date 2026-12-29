@@ -97,13 +97,16 @@ const searchMessage = (key, detail = '') =>
 /** @param {HTMLDivElement} element @param {boolean} shown */
 const showFilter = (element, shown) => {
   element.hidden = !shown;
-  for (const input of domAll(element, 'input, select', HTMLInputElement, HTMLSelectElement))
+  for (const input of domAll(element, 'input, select', HTMLInputElement, HTMLSelectElement)) {
     input.disabled = !shown || searchBusy;
+  }
 };
 /** @param {number[]} offered @param {Partial<import('./ipc.js').SearchFilters>} filters @param {readonly string[] | null} countries */
 const showSearchFilters = (offered, filters = {}, countries = null) => {
   lastOffered = offered;
-  if (countries) showSearchCountries(searchCountry, countries);
+  if (countries) {
+    showSearchCountries(searchCountry, countries);
+  }
   const scales = domById('search-scales', HTMLDivElement);
   const kept = new Map(
     [...scales.querySelectorAll('select')].map((select) => [select.id, select.value]),
@@ -137,16 +140,18 @@ const showSearchFilters = (offered, filters = {}, countries = null) => {
         return row;
       }),
   );
-  for (const element of domAll(document, '[data-filter-age]', HTMLDivElement))
-    showFilter(element, !!filters.age);
-  for (const element of domAll(document, '[data-filter-height]', HTMLDivElement))
-    showFilter(element, !!filters.height);
-  showFilter(domById('search-interest-row', HTMLDivElement), !!filters.interest);
-  showFilter(domById('search-country-row', HTMLDivElement), !!filters.country);
-  showFilter(domById('search-place-row', HTMLDivElement), !!filters.place);
+  for (const element of domAll(document, '[data-filter-age]', HTMLDivElement)) {
+    showFilter(element, Boolean(filters.age));
+  }
+  for (const element of domAll(document, '[data-filter-height]', HTMLDivElement)) {
+    showFilter(element, Boolean(filters.height));
+  }
+  showFilter(domById('search-interest-row', HTMLDivElement), Boolean(filters.interest));
+  showFilter(domById('search-country-row', HTMLDivElement), Boolean(filters.country));
+  showFilter(domById('search-place-row', HTMLDivElement), Boolean(filters.place));
   showFilter(scales, true);
-  showFilter(domById('search-mutual-row', HTMLDivElement), !!filters.mutual);
-  domById('search-filters', HTMLDivElement).hidden = !offered.length;
+  showFilter(domById('search-mutual-row', HTMLDivElement), Boolean(filters.mutual));
+  domById('search-filters', HTMLDivElement).hidden = offered.length === 0;
 };
 // The form's raw values; the core trims, checks and turns them into node conditions.
 /** @returns {import('./ipc.js').SearchQuery} */
@@ -154,8 +159,9 @@ const searchQuery = () => {
   /** @param {string} id */
   const filled = (id) => {
     const input = domById(id, HTMLElement);
-    if (!(input instanceof HTMLInputElement || input instanceof HTMLSelectElement))
+    if (!(input instanceof HTMLInputElement || input instanceof HTMLSelectElement)) {
       throw new Error('Expected a search input or select');
+    }
     return input.disabled ? '' : input.value;
   };
   const picked = Object.fromEntries(
@@ -202,7 +208,9 @@ copyFrom(
 const setSearchBusy = (busy) => {
   searchBusy = busy;
   domById('search-loading', HTMLDivElement).hidden = !busy;
-  for (const button of searchForm.querySelectorAll('button')) button.disabled = busy;
+  for (const button of searchForm.querySelectorAll('button')) {
+    button.disabled = busy;
+  }
   for (const input of domAll(searchForm, 'input, select', HTMLInputElement, HTMLSelectElement)) {
     const hidden = input.closest('[hidden]');
     input.disabled = busy || Boolean(hidden && searchForm.contains(hidden));
@@ -228,9 +236,11 @@ const renderSearchResults = (result, found, call, countries) => {
   );
   const { status, detail, error, empty, failures } = searchPresentation(result, found.length);
   searchMessage(status, detail);
-  if (error) showSearchError(error, failures);
+  if (error) {
+    showSearchError(error, failures);
+  }
   domById('search-empty', HTMLDivElement).hidden = !empty;
-  searchAgain.hidden = !found.length;
+  searchAgain.hidden = found.length === 0;
 };
 // The core's range errors are explained at the upper field of the reversed range.
 const rangeFields = /** @type {Record<string, string>} */ ({
@@ -247,7 +257,9 @@ const shownSearch = () => {
   const results = [...searchResults.children];
   return () => {
     status.textContent = text;
-    for (const [index, element] of [...elements, empty].entries()) element.hidden = hidden[index];
+    for (const [index, element] of [...elements, empty].entries()) {
+      element.hidden = hidden[index];
+    }
     searchResults.replaceChildren(...results);
   };
 };
@@ -269,8 +281,12 @@ const showSearchFailure = (code) => {
 /** @param {boolean} nextPage */
 const canSearch = (nextPage) => nextPage || searchForm.reportValidity();
 const runSearch = async (call = invoke, nextPage = false) => {
-  for (const id of Object.values(rangeFields)) domById(id, HTMLInputElement).setCustomValidity('');
-  if (searchBusy || !canSearch(nextPage)) return;
+  for (const id of Object.values(rangeFields)) {
+    domById(id, HTMLInputElement).setCustomValidity('');
+  }
+  if (searchBusy || !canSearch(nextPage)) {
+    return;
+  }
   const generation = identityState.generation;
   const revision = ++searchRevision;
   const current = () => revision === searchRevision && identityCurrent(generation);
@@ -291,28 +307,43 @@ const runSearch = async (call = invoke, nextPage = false) => {
       call('search_profiles', { query }),
       call('place_countries'),
     ]);
-    if (!current()) return;
+    if (!current()) {
+      return;
+    }
     const found = await withPlaces(result.profiles);
-    if (!current()) return;
+    if (!current()) {
+      return;
+    }
     await loadPeerNames(
       found.map((item) => item.peerId),
       call,
     );
-    if (!current()) return;
+    if (!current()) {
+      return;
+    }
     searchRows = mergeSearchRows(searchRows, found);
     renderSearchResults(result, searchRows, call, countries);
     searchMore.hidden = !result.hasMore;
   } catch (error) {
-    if (!current()) return;
+    if (!current()) {
+      return;
+    }
     const field = rangeFields[String(error)];
-    if (field) showRangeError(field, restore);
-    else showSearchFailure(String(error));
+    if (field) {
+      showRangeError(field, restore);
+    } else {
+      showSearchFailure(String(error));
+    }
   } finally {
-    if (current()) setSearchBusy(false);
+    if (current()) {
+      setSearchBusy(false);
+    }
   }
 };
 domById('search-cancel', HTMLButtonElement).addEventListener('click', () => {
-  if (!searchBusy) return;
+  if (!searchBusy) {
+    return;
+  }
   searchRevision += 1;
   setSearchBusy(false);
   searchMessage('search.idle');

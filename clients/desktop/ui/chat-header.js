@@ -23,6 +23,7 @@ export const showHeaderAvatar = async (peerId, request, currentRequest, call) =>
     identityCurrent(generation) &&
     request === currentRequest() &&
     chatState.activeChat?.peerId === peerId
-  )
+  ) {
     setAvatarPhoto(avatar, candidate.querySelector('canvas'));
+  }
 };

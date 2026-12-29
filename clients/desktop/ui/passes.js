@@ -17,13 +17,16 @@ const unpassPeer = async (peerId, button, call) => {
   let failed = false;
   try {
     await call('pass_peer', { peerId, passed: false });
-  } catch (_) {
+  } catch {
     failed = true;
   }
-  if (!identityCurrent(generation)) return;
+  if (!identityCurrent(generation)) {
+    return;
+  }
   await controller.showPassed(call);
-  if (failed && identityCurrent(generation))
+  if (failed && identityCurrent(generation)) {
     settingsCollectionsController.settingsCollectionFailed('passed');
+  }
 };
 controller.showPassed = async (call = invoke) => {
   const generation = identityState.generation;
@@ -33,10 +36,12 @@ controller.showPassed = async (call = invoke) => {
   let failed = false;
   try {
     peers = await call('passed_peers');
-  } catch (_) {
+  } catch {
     failed = true;
   }
-  if (!identityCurrent(generation) || read !== passedRead) return;
+  if (!identityCurrent(generation) || read !== passedRead) {
+    return;
+  }
   settingsCollectionsController.renderSettingsRows(
     'passed',
     failed ? null : peers,

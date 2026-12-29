@@ -7,9 +7,13 @@ import {
 export const collections = new Map();
 let epoch = 0;
 const invalidate = (records) => {
-  if (!records.length) return;
+  if (records.length === 0) {
+    return;
+  }
   epoch += records.length;
-  for (const state of collections.values()) state.refresh.disabled = false;
+  for (const state of collections.values()) {
+    state.refresh.disabled = false;
+  }
 };
 const navigation = new MutationObserver(invalidate);
 navigation.observe(document.documentElement, {
@@ -36,23 +40,29 @@ const bindRefresh = (state, render) => {
       .then(() => (current() ? state.reload() : undefined))
       .then(
         (items) => {
-          if (!current()) return;
+          if (!current()) {
+            return;
+          }
           state.items = items;
           render(state);
         },
         () => {
-          if (!current()) return;
+          if (!current()) {
+            return;
+          }
           state.items = null;
           render(state);
         },
       )
       .finally(() => {
-        if (current()) state.refresh.disabled = false;
+        if (current()) {
+          state.refresh.disabled = false;
+        }
       });
   });
 };
 const create = (name, id, words) => {
-  const render = (state) => renderCollectionView(state, words);
+  const renderView = (current) => renderCollectionView(current, words);
   const list = document.getElementById(id);
   // Reusing nodes preserves the prototype keyboard module's bound dialog openers.
   const records = [...list.children].map((row) => ({
@@ -72,10 +82,10 @@ const create = (name, id, words) => {
     reload: async () => records,
     refreshed: undefined,
   };
-  bindCollectionNavigation(state, render);
-  bindRefresh(state, render);
+  bindCollectionNavigation(state, renderView);
+  bindRefresh(state, renderView);
   collections.set(name, state);
-  render(state);
+  renderView(state);
 };
 export const installCollections = (
   strings,
@@ -87,5 +97,7 @@ export const installCollections = (
       (key) => [key, strings[`settings.collection.${key}`]],
     ),
   );
-  for (const name of names) create(name, ids[name], words);
+  for (const name of names) {
+    create(name, ids[name], words);
+  }
 };

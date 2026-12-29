@@ -56,17 +56,28 @@ const messageKey = (state) => {
     };
     return operation[/** @type {keyof typeof operation} */ (state.operation)];
   }
-  if (state.absent) return 'none';
-  if (state.failure) return `failure.${state.failure}`;
-  if (state.saved) return state.saved.searchPending ? 'pending' : 'sent';
+  if (state.absent) {
+    return 'none';
+  }
+  if (state.failure) {
+    return `failure.${state.failure}`;
+  }
+  if (state.saved) {
+    return state.saved.searchPending ? 'pending' : 'sent';
+  }
   return 'review';
 };
 /** @param {RecoveryModel['state']} state */
 const nextAction = (state) => {
-  if (state.absent) return null;
-  if (state.saved?.searchPending && (state.failure === null || state.failure === 'failed'))
+  if (state.absent) {
+    return null;
+  }
+  if (state.saved?.searchPending && (state.failure === null || state.failure === 'failed')) {
     return 'retry';
-  if (state.failure) return 'refresh';
+  }
+  if (state.failure) {
+    return 'refresh';
+  }
   return state.saved === null ? 'confirm' : null;
 };
 /**
@@ -95,13 +106,21 @@ const renderCard = (model, nodes, words) => {
 const bindRecoveryActions = (model, nodes, next, shown, retire) => {
   const opening = model.state.opening;
   nodes.action.onclick = () => {
-    if (!shown(opening) || model.state.busy) return;
-    if (next === 'confirm') void model.confirm(opening);
-    else if (next === 'retry') void model.retry(opening);
-    else if (next === 'refresh') void model.prepare(opening);
+    if (!shown(opening) || model.state.busy) {
+      return;
+    }
+    if (next === 'confirm') {
+      void model.confirm(opening);
+    } else if (next === 'retry') {
+      void model.retry(opening);
+    } else if (next === 'refresh') {
+      void model.prepare(opening);
+    }
   };
   nodes.close.onclick = () => {
-    if (shown(opening) && !nodes.close.disabled) void retire();
+    if (shown(opening) && !nodes.close.disabled) {
+      void retire();
+    }
   };
 };
 /** @param {HTMLElement} root @param {RecoveryModel} model */
@@ -127,7 +146,16 @@ const hasNewOutcome = (state, reported) =>
  * @param {() => boolean} current @param {Record<string, string>} words
  * @param {(saved: import('./ipc.js').SearchRecoverySaved | null) => void} [updated]
  */
-export const searchRecoveryCard = (root, peer, call, current, words, updated = () => {}) => {
+export const searchRecoveryCard = (
+  root,
+  peer,
+  call,
+  current,
+  words,
+  updated = () => {
+    // State-change notifications are optional for this card.
+  },
+) => {
   const nodes = cardElements(root, peer, words);
   let retired = false;
   let shownOnce = false;
@@ -147,11 +175,15 @@ export const searchRecoveryCard = (root, peer, call, current, words, updated = (
     return closeCard(root, model);
   };
   const render = () => {
-    if (retired || !current()) return;
+    if (retired || !current()) {
+      return;
+    }
     const focused = [nodes.action, nodes.close, nodes.status].some(
       (node) => node === document.activeElement,
     );
-    if (!model.state.busy && !model.state.absent) shownOnce = true;
+    if (!model.state.busy && !model.state.absent) {
+      shownOnce = true;
+    }
     root.hidden = !shownOnce;
     const next = renderCard(model, nodes, words);
     const opening = model.state.opening;
@@ -167,12 +199,18 @@ export const searchRecoveryCard = (root, peer, call, current, words, updated = (
   model = searchRecoveryState(call, current, render);
   nodes.copy.onclick = async () => {
     const opening = model.state.opening;
-    if (!shown(opening)) return;
+    if (!shown(opening)) {
+      return;
+    }
     try {
       await navigator.clipboard.writeText(peer);
-      if (shown(opening)) nodes.copy.textContent = words['action.copied'];
+      if (shown(opening)) {
+        nodes.copy.textContent = words['action.copied'];
+      }
     } catch {
-      if (shown(opening)) window.getSelection()?.selectAllChildren(nodes.owner);
+      if (shown(opening)) {
+        window.getSelection()?.selectAllChildren(nodes.owner);
+      }
     }
   };
   root.hidden = true;

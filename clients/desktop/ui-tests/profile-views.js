@@ -5,8 +5,12 @@
       sent.push([command, args]);
       return command === 'prepare_profile_view' ? prepare() : Promise.resolve(null);
     }
-    if (command === 'peer_likes') return Promise.resolve({ ours: false, matched: false });
-    if (command === 'contact_note') return Promise.resolve('');
+    if (command === 'peer_likes') {
+      return Promise.resolve({ ours: false, matched: false });
+    }
+    if (command === 'contact_note') {
+      return Promise.resolve('');
+    }
     return Promise.resolve(false);
   };
   const checkProfileViews = async () => {
@@ -22,27 +26,31 @@
       prepare = pending.call;
       appBindings.openFound(found, card, call);
       const oldDone = appApi.profileViewDone;
-      if (typeof pending.resolve !== 'function')
+      if (typeof pending.resolve !== 'function') {
         throw new Error('profile page did not prepare a view');
+      }
       appBindings.closeFound();
       pending.resolve('old-opening');
       await oldDone;
-      if (sent.some(([command]) => command === 'submit_profile_view'))
+      if (sent.some(([command]) => command === 'submit_profile_view')) {
         throw new Error('closed profile admitted a late view');
+      }
       if (
         !sent.some(
           ([command, args]) => command === 'retire_profile_view' && args.token === 'old-opening',
         )
-      )
+      ) {
         throw new Error('late opening was not retired');
+      }
 
       sent.length = 0;
       prepare = () => Promise.resolve('current-opening');
       appBindings.openFound(found, card, call);
       await appApi.profileViewDone;
       const submitted = sent.filter(([command]) => command === 'submit_profile_view');
-      if (submitted.length !== 1 || submitted[0][1].token !== 'current-opening')
+      if (submitted.length !== 1 || submitted[0][1].token !== 'current-opening') {
         throw new Error('explicit profile did not submit its original opening once');
+      }
       appBindings.closeFound();
 
       sent.length = 0;
@@ -53,8 +61,9 @@
       await openArea('profile-area');
       leaving.resolve('hidden-opening');
       await leavingDone;
-      if (sent.some(([command]) => command === 'submit_profile_view'))
+      if (sent.some(([command]) => command === 'submit_profile_view')) {
         throw new Error('leaving the profile area admitted a view');
+      }
     } finally {
       appBindings.closeFound();
       card.remove();
@@ -78,8 +87,9 @@
       shell.hidden = true;
       held.resolve('hidden-ancestor-opening');
       await done;
-      if (sent.some(([command]) => command === 'submit_profile_view'))
+      if (sent.some(([command]) => command === 'submit_profile_view')) {
         throw new Error('hidden identity ancestor admitted a disclosure');
+      }
     } finally {
       shell.hidden = wasHidden;
       appBindings.closeFound();
@@ -87,7 +97,9 @@
     }
   };
   const checkRecovery = (condition, reason) => {
-    if (!condition) throw new Error(reason);
+    if (!condition) {
+      throw new Error(reason);
+    }
   };
   const recoveryCardFixture = async (words) => {
     const { searchRecoveryCard } = await import(
@@ -105,8 +117,12 @@
     const saved = { version: 8, hidden: true, searchPending: true };
     const call = (command, args) => {
       calls.push([command, args]);
-      if (command === 'prepare_search_recovery') return Promise.resolve('original-review');
-      if (command === 'confirm_search_recovery') return pending.call();
+      if (command === 'prepare_search_recovery') {
+        return Promise.resolve('original-review');
+      }
+      if (command === 'confirm_search_recovery') {
+        return pending.call();
+      }
       return Promise.resolve();
     };
     const card = searchRecoveryCard(root, '9'.repeat(64), call, () => true, words, completed);
@@ -130,21 +146,28 @@
       action.click();
       await smoke.waitForSignal('recovery confirmation entry', pending.started);
       action.click();
-      if (calls.length !== 2) throw new Error('Busy recovery admitted a duplicate confirmation');
+      if (calls.length !== 2) {
+        throw new Error('Busy recovery admitted a duplicate confirmation');
+      }
       pending.resolve(saved);
       await smoke.waitForSignal('recovery confirmed receipt rendered', completion);
-      if (card.model.state.saved !== saved || input.value !== 'unsaved recovery draft')
+      if (card.model.state.saved !== saved || input.value !== 'unsaved recovery draft') {
         throw new Error('Recovery lost its receipt or overwrote unsaved profile input');
-      if (action.textContent !== words['searchRecovery.retry'])
+      }
+      if (action.textContent !== words['searchRecovery.retry']) {
         throw new Error(`[${language}] Confirmed pending recovery did not offer delivery retry`);
+      }
       const captured = action.onclick;
       root.hidden = true;
       captured();
-      if (calls.length !== 2) throw new Error('Hidden recovery admitted a captured retry');
+      if (calls.length !== 2) {
+        throw new Error('Hidden recovery admitted a captured retry');
+      }
       await card.retire();
       captured();
-      if (calls.length !== 3 || calls[2][1].token !== 'original-review')
+      if (calls.length !== 3 || calls[2][1].token !== 'original-review') {
         throw new Error('Recovery retirement did not release only its original token');
+      }
     } finally {
       await card.retire();
       input.value = previous;
@@ -155,7 +178,9 @@
     await openArea('profile-area');
     for (const language of ['en', 'ru']) {
       const response = await fetch(`i18n/${language}.json`);
-      if (!response.ok) throw new Error(`[${language}] Recovery translations unavailable`);
+      if (!response.ok) {
+        throw new Error(`[${language}] Recovery translations unavailable`);
+      }
       await checkLocalizedSearchRecoveryCard(language, await response.json());
     }
   };

@@ -3,7 +3,9 @@
   const more = () => document.getElementById('chat-more');
   const menu = () => document.getElementById('chat-menu');
   const check = (ok, reason) => {
-    if (!ok) throw new Error(reason);
+    if (!ok) {
+      throw new Error(reason);
+    }
   };
   const key = (target, value) =>
     target.dispatchEvent(

@@ -14,22 +14,28 @@ export const checkTransientNavigation = async () => {
         for (let step = 0; step < 128; step += 1) {
           const state = step % 2 ? 'chat' : 'profile';
           controller.showState(state);
-          if (document.documentElement.dataset.screen !== state || location.href !== url)
+          if (document.documentElement.dataset.screen !== state || location.href !== url) {
             throw new Error('Transient navigation changed the URL or lost its presentation state');
+          }
         }
         throw failure;
       } finally {
         endFixture();
       }
     } catch (error) {
-      if (error !== failure) throw error;
+      if (error !== failure) {
+        throw error;
+      }
     }
     const next = initial === 'profile' ? 'chat' : 'profile';
     controller.showState(next);
-    if (location.hash !== `#${next}`)
+    if (location.hash !== `#${next}`) {
       throw new Error('Rejected calibration left ordinary URL navigation suspended');
+    }
   } finally {
     controller.showState(initial);
-    if (focused?.isConnected) focused.focus();
+    if (focused?.isConnected) {
+      focused.focus();
+    }
   }
 };

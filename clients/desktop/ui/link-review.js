@@ -69,21 +69,22 @@ const fieldLabels = () => ({
   seeking: strings['linkReview.field.seeking'],
 });
 const unset = () => text('unpublished');
-/** @param {string | number | null | undefined} value */
-const optional = (value) =>
-  value === null || value === undefined || value === '' ? unset() : String(value);
-/** @param {boolean | null} value */
-const bool = (value) => (value === null ? unset() : text(value ? 'yes' : 'no'));
+/** @param {string | number | null | undefined} raw */
+const optional = (raw) => (raw === null || raw === undefined || raw === '' ? unset() : String(raw));
+/** @param {boolean | null} raw */
+const bool = (raw) => (raw === null ? unset() : text(raw ? 'yes' : 'no'));
 /** @param {number[]} bytes */
 const hex = (bytes) => bytes.map((byte) => byte.toString(16).padStart(2, '0')).join('');
-/** @param {string} label @param {string | number | null | undefined} value */
-const row = (label, value) => `${label}: ${optional(value)}`;
+/** @param {string} label @param {string | number | null | undefined} raw */
+const row = (label, raw) => `${label}: ${optional(raw)}`;
 
 /** @param {string} key @param {number} code */
 const scale = (key, code) => {
-  if (code === 0) return unset();
-  const scale = scaleFields.find((candidate) => candidate.key === key);
-  const choice = scale?.choices.find((candidate) => candidate.code === code);
+  if (code === 0) {
+    return unset();
+  }
+  const definition = scaleFields.find((candidate) => candidate.key === key);
+  const choice = definition?.choices.find((candidate) => candidate.code === code);
   return choice
     ? strings[`profile.value.${key}.${choice.key}`]
     : text('unknownValue').replace('{value}', String(code));
@@ -173,7 +174,9 @@ const groupValue = (field, profile) => {
 /** @param {Field} field @param {Profile} profile */
 const value = (field, profile) => {
   const direct = textValue(field, profile);
-  if (direct !== undefined) return optional(direct);
+  if (direct !== undefined) {
+    return optional(direct);
+  }
   const scalar = scalarValue(field, profile);
   return scalar === null ? groupValue(field, profile) : scalar;
 };
@@ -191,7 +194,9 @@ const selected = (opening) =>
     : [];
 /** @param {Opening} opening @param {string} [key] @param {boolean} [error] */
 const message = (opening, key = '', error = false) => {
-  if (!active(opening)) return;
+  if (!active(opening)) {
+    return;
+  }
   status.textContent = key ? strings[key] : '';
   status.hidden = !key;
   status.classList.toggle('error', error);
@@ -227,12 +232,15 @@ const completionFailure = (error) =>
 /** @param {HTMLCanvasElement} canvas @param {Pixels} photo */
 const drawPhoto = (canvas, photo) => {
   const length = photo.width * photo.height * 4;
-  if (!Number.isSafeInteger(length) || length !== photo.pixels.length)
+  if (!Number.isSafeInteger(length) || length !== photo.pixels.length) {
     throw new Error('Invalid comparison thumbnail');
+  }
   canvas.width = photo.width;
   canvas.height = photo.height;
   const context = canvas.getContext('2d');
-  if (!context) throw new Error('Photo canvas unavailable');
+  if (!context) {
+    throw new Error('Photo canvas unavailable');
+  }
   context.putImageData(
     new ImageData(new Uint8ClampedArray(photo.pixels), photo.width, photo.height),
     0,
@@ -247,7 +255,9 @@ const photoNodes = (source, index) => ({
 });
 /** @param {Opening} opening @param {Source} source @param {number} index */
 const showPhoto = (opening, source, index) => {
-  if (!active(opening)) return;
+  if (!active(opening)) {
+    return;
+  }
   const key = `${source}:${index}`;
   const cached = opening.photos.get(key);
   const { canvas, status: photoStatus, retry } = photoNodes(source, index);
@@ -267,8 +277,9 @@ const loadPhoto = async (opening, source, index) => {
     opening.photos.has(key) ||
     opening.photoPending.has(key) ||
     !active(opening)
-  )
+  ) {
     return;
+  }
   opening.photoPending.add(key);
   showPhoto(opening, source, index);
   try {
@@ -278,8 +289,10 @@ const loadPhoto = async (opening, source, index) => {
       index,
     });
     opening.photos.set(key, photo);
-  } catch (_) {
-    if (active(opening)) opening.photos.set(key, 'failed');
+  } catch {
+    if (active(opening)) {
+      opening.photos.set(key, 'failed');
+    }
   } finally {
     opening.photoPending.delete(key);
     showPhoto(opening, source, index);
@@ -307,7 +320,9 @@ const photoReferences = (opening, profile, source) => {
     retry.textContent = text('photoRetry');
     retry.hidden = true;
     retry.addEventListener('click', () => {
-      if (!active(opening)) return;
+      if (!active(opening)) {
+        return;
+      }
       opening.photos.delete(`${source}:${index}`);
       controller.photoDone = loadPhoto(opening, source, index);
     });
@@ -331,7 +346,9 @@ const photoReferences = (opening, profile, source) => {
 /** @param {Opening} opening @param {Field} field */
 const renderField = (opening, field) => {
   const snapshot = opening.snapshot;
-  if (!snapshot) throw new Error('Comparison is not ready');
+  if (!snapshot) {
+    throw new Error('Comparison is not ready');
+  }
   const group = document.createElement('fieldset');
   group.className = 'card link-review-field';
   group.dataset.field = field;
@@ -349,7 +366,9 @@ const renderField = (opening, field) => {
     input.id = `link-review-${field}-${source}`;
     input.checked = opening.choices.get(field) === source;
     input.addEventListener('change', () => {
-      if (!active(opening) || opening.busy || opening.expired || opening.saved) return;
+      if (!active(opening) || opening.busy || opening.expired || opening.saved) {
+        return;
+      }
       opening.choices.set(field, source);
       const hadPreview = opening.preview;
       opening.preview = null;
@@ -368,15 +387,21 @@ const renderField = (opening, field) => {
     content.className = 'link-review-value';
     content.textContent = value(field, profile);
     group.append(label, content);
-    if (field === 'photos') group.append(photoReferences(opening, profile, source));
+    if (field === 'photos') {
+      group.append(photoReferences(opening, profile, source));
+    }
   }
   return group;
 };
 /** @param {Opening} opening */
 const sync = (opening) => {
-  if (!active(opening)) return;
+  if (!active(opening)) {
+    return;
+  }
   const disabled = opening.busy || opening.expired || !opening.snapshot || opening.saved;
-  for (const group of fields.querySelectorAll('fieldset')) group.disabled = disabled;
+  for (const group of fields.querySelectorAll('fieldset')) {
+    group.disabled = disabled;
+  }
   previewButton.disabled = disabled || !complete(opening);
   saveButton.disabled = disabled || !complete(opening);
   refreshButton.disabled = opening.busy;
@@ -390,7 +415,9 @@ const sync = (opening) => {
 };
 /** @param {Opening} opening */
 const render = (opening) => {
-  if (!active(opening)) return;
+  if (!active(opening)) {
+    return;
+  }
   fields.replaceChildren(
     ...(opening.snapshot?.differences.map((field) => renderField(opening, field)) ?? []),
   );
@@ -422,14 +449,20 @@ const retire = () => {
   const opener = openedFrom;
   current = null;
   openedFrom = null;
-  if (opening?.snapshot)
-    opening.call('dismiss_link_review', { reviewId: opening.snapshot.reviewId }).catch(() => {});
-  if (dialog.open) dialog.close();
+  if (opening?.snapshot) {
+    opening.call('dismiss_link_review', { reviewId: opening.snapshot.reviewId }).catch(() => {
+      // Dismissal is best-effort during teardown.
+    });
+  }
+  if (dialog.open) {
+    dialog.close();
+  }
   dialog.hidden = true;
   fields.replaceChildren();
   previewRows.replaceChildren();
-  if (opener instanceof HTMLElement && opener.isConnected && !opener.matches(':disabled'))
+  if (opener instanceof HTMLElement && opener.isConnected && !opener.matches(':disabled')) {
     opener.focus();
+  }
 };
 /** @param {Opening} opening */
 const prepare = async (opening) => {
@@ -438,12 +471,16 @@ const prepare = async (opening) => {
   sync(opening);
   try {
     const snapshot = await opening.call('prepare_link_review');
-    if (!active(opening)) return;
+    if (!active(opening)) {
+      return;
+    }
     opening.snapshot = snapshot;
-    message(opening, snapshot.differences.length ? '' : 'linkReview.equal');
+    message(opening, snapshot.differences.length > 0 ? '' : 'linkReview.equal');
     render(opening);
   } catch (error) {
-    if (active(opening)) message(opening, failureKey(error), true);
+    if (active(opening)) {
+      message(opening, failureKey(error), true);
+    }
   } finally {
     if (active(opening)) {
       opening.busy = false;
@@ -472,7 +509,9 @@ const open = (call = invoke) => {
   };
   current = opening;
   dialog.hidden = false;
-  if (!dialog.open) dialog.showModal();
+  if (!dialog.open) {
+    dialog.showModal();
+  }
   refreshButton.focus();
   const done = prepare(opening);
   controller.prepareDone = done;
@@ -480,8 +519,15 @@ const open = (call = invoke) => {
 };
 const preview = async () => {
   const opening = current;
-  if (!active(opening) || opening.busy || opening.saved || !opening.snapshot || !complete(opening))
+  if (
+    !active(opening) ||
+    opening.busy ||
+    opening.saved ||
+    !opening.snapshot ||
+    !complete(opening)
+  ) {
     return;
+  }
   opening.busy = true;
   sync(opening);
   try {
@@ -495,7 +541,9 @@ const preview = async () => {
       render(opening);
     }
   } catch (error) {
-    if (active(opening)) message(opening, failureKey(error), true);
+    if (active(opening)) {
+      message(opening, failureKey(error), true);
+    }
   } finally {
     if (active(opening)) {
       opening.busy = false;
@@ -512,8 +560,9 @@ const confirm = async () => {
     opening.saved ||
     !opening.snapshot ||
     !complete(opening)
-  )
+  ) {
     return;
+  }
   opening.busy = true;
   message(opening, 'linkReview.saving');
   sync(opening);
@@ -551,8 +600,9 @@ const resume = async () => {
     !opening.saved ||
     !opening.snapshot ||
     opening.completed
-  )
+  ) {
     return;
+  }
   opening.busy = true;
   message(opening, 'linkReview.resuming');
   sync(opening);
@@ -581,7 +631,9 @@ previewButton.addEventListener('click', () => {
   controller.previewDone = preview();
 });
 editButton.addEventListener('click', () => {
-  if (!current || current.busy) return;
+  if (!current || current.busy) {
+    return;
+  }
   current.preview = null;
   render(current);
 });
@@ -598,7 +650,9 @@ dialog.addEventListener('cancel', (event) => {
   retire();
 });
 dialog.addEventListener('close', () => {
-  if (!dialog.open && current) retire();
+  if (!dialog.open && current) {
+    retire();
+  }
 });
 document.addEventListener('dyapp:identity-change', retire);
 const controller = {

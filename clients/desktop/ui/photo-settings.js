@@ -15,17 +15,23 @@ const showPhotoMode = async (call = invoke) => {
   const request = ++photoModeRequest;
   try {
     const mode = await call('auto_download_mode');
-    if (!identityCurrent(generation) || request !== photoModeRequest) return;
+    if (!identityCurrent(generation) || request !== photoModeRequest) {
+      return;
+    }
     for (const input of domAll(document, 'input[name="photo-mode"]', HTMLInputElement)) {
       input.checked = input.value === mode;
     }
     photoModeError.hidden = true;
-  } catch (_) {
-    if (identityCurrent(generation) && request === photoModeRequest) photoModeError.hidden = false;
+  } catch {
+    if (identityCurrent(generation) && request === photoModeRequest) {
+      photoModeError.hidden = false;
+    }
   }
 };
 domById('photo-mode', HTMLFormElement).addEventListener('change', (event) => {
-  if (!(event.target instanceof HTMLInputElement)) return;
+  if (!(event.target instanceof HTMLInputElement)) {
+    return;
+  }
   const mode = event.target.value;
   if (mode !== 'byNetwork' && mode !== 'always' && mode !== 'onTap') {
     photoModeError.hidden = false;
@@ -35,14 +41,19 @@ domById('photo-mode', HTMLFormElement).addEventListener('change', (event) => {
   const request = ++photoModeRequest;
   controller.photoModeSaved = invoke('set_auto_download_mode', { mode }).then(
     () => {
-      if (identityCurrent(generation) && request === photoModeRequest) photoModeError.hidden = true;
+      if (identityCurrent(generation) && request === photoModeRequest) {
+        photoModeError.hidden = true;
+      }
     },
     () => {
-      if (identityCurrent(generation) && request === photoModeRequest)
+      if (identityCurrent(generation) && request === photoModeRequest) {
         photoModeError.hidden = false;
+      }
     },
   );
 });
 document.addEventListener('dyapp:area-change', (event) => {
-  if (eventDetail(event) === 'settings') controller.photoModeShown = showPhotoMode();
+  if (eventDetail(event) === 'settings') {
+    controller.photoModeShown = showPhotoMode();
+  }
 });

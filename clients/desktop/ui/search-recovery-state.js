@@ -38,7 +38,9 @@ const recoveryActions = (state, run) => ({
 });
 /** @param {import('./ipc.js').Invoke} call @param {string | null} token */
 const dismissReview = async (call, token) => {
-  if (token === null) return;
+  if (token === null) {
+    return;
+  }
   try {
     await call('dismiss_search_recovery', { token });
   } catch {
@@ -59,6 +61,48 @@ const failureKind = (error) => {
     ].includes(kind)
     ? kind
     : 'failed';
+};
+/**
+ * @typedef {{admits: (opening: object | null) => boolean,
+ * dismiss: (original: string | null) => Promise<void>,
+ * isCurrentOpening: (opening: object | null) => boolean,
+ * getToken: () => string | null, setToken: (value: string | null) => void}} RecoveryLifecycle
+ */
+/**
+ * @param {object | null} previous @param {import('./ipc.js').Invoke} call
+ * @param {RecoveryState} state @param {() => void} changed @param {RecoveryLifecycle} lifecycle
+ */
+const prepareRecovery = async (previous, call, state, changed, lifecycle) => {
+  if (!lifecycle.admits(previous)) {
+    return;
+  }
+  const opening = {};
+  const original = lifecycle.getToken();
+  lifecycle.setToken(null);
+  beginPreparation(state, opening);
+  changed();
+  try {
+    await lifecycle.dismiss(original);
+    if (!lifecycle.isCurrentOpening(opening)) {
+      return;
+    }
+    const prepared = await call('prepare_search_recovery');
+    if (!lifecycle.isCurrentOpening(opening)) {
+      await lifecycle.dismiss(prepared);
+      return;
+    }
+    lifecycle.setToken(prepared);
+    state.absent = prepared === null;
+  } catch (error) {
+    if (lifecycle.isCurrentOpening(opening)) {
+      state.failure = failureKind(error);
+    }
+  } finally {
+    if (lifecycle.isCurrentOpening(opening)) {
+      state.busy = false;
+      changed();
+    }
+  }
 };
 /**
  * @param {import('./ipc.js').Invoke} call
@@ -84,47 +128,40 @@ export const searchRecoveryState = (call, current, changed) => {
     token = null;
     return dismiss(original);
   };
-  /** @param {object | null} previous */
-  const prepare = async (previous) => {
-    if (!admits(previous)) return;
-    const opening = {};
-    const original = token;
-    token = null;
-    beginPreparation(state, opening);
-    changed();
-    try {
-      await dismiss(original);
-      if (!isCurrentOpening(opening)) return;
-      const prepared = await call('prepare_search_recovery');
-      if (!isCurrentOpening(opening)) {
-        await dismiss(prepared);
-        return;
-      }
-      token = prepared;
-      state.absent = prepared === null;
-    } catch (error) {
-      if (isCurrentOpening(opening)) state.failure = failureKind(error);
-    } finally {
-      if (isCurrentOpening(opening)) {
-        state.busy = false;
-        changed();
-      }
-    }
+  /** @type {RecoveryLifecycle} */
+  const lifecycle = {
+    admits,
+    dismiss,
+    isCurrentOpening,
+    getToken: () => token,
+    setToken: (value) => {
+      token = value;
+    },
   };
+  /** @param {object | null} previous */
+  const prepare = (previous) => prepareRecovery(previous, call, state, changed, lifecycle);
   /** @param {'confirm_search_recovery' | 'retry_search_recovery'} command @param {object | null} opening */
   const run = async (command, opening) => {
     const original = token;
-    if (!admits(opening) || original === null) return;
+    if (!admits(opening) || original === null) {
+      return;
+    }
     state.busy = true;
     state.operation = command;
     state.failure = null;
     changed();
-    if (!isCurrentOpening(opening)) return;
+    if (!isCurrentOpening(opening)) {
+      return;
+    }
     try {
       const saved = await call(command, { token: original });
-      if (isCurrentOpening(opening)) state.saved = saved;
+      if (isCurrentOpening(opening)) {
+        state.saved = saved;
+      }
     } catch (error) {
-      if (isCurrentOpening(opening)) state.failure = failureKind(error);
+      if (isCurrentOpening(opening)) {
+        state.failure = failureKind(error);
+      }
     } finally {
       if (isCurrentOpening(opening)) {
         state.busy = false;

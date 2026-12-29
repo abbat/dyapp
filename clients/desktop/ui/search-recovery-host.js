@@ -13,14 +13,18 @@ let metadata = null;
 const retire = () => {
   const original = card;
   card = null;
-  if (original) void original.retire();
+  if (original) {
+    void original.retire();
+  }
 };
 /** Read metadata only: a recovery completion must never refill unsaved form inputs. */
 /** @param {() => boolean} current */
 const refreshMetadata = async (current) => {
   try {
     const view = await invoke('load_profile');
-    if (current()) metadata?.(view);
+    if (current()) {
+      metadata?.(view);
+    }
   } catch {
     // The confirmed recovery receipt remains visible; a metadata read cannot undo it.
   }
@@ -30,7 +34,9 @@ export const openSearchRecovery = (updated) => {
   metadata = updated;
   retire();
   const owner = identityState.current;
-  if (owner?.status !== 'ready' || document.hidden) return;
+  if (owner?.status !== 'ready' || document.hidden) {
+    return;
+  }
   const generation = identityState.generation;
   /** @type {ReturnType<typeof searchRecoveryCard>} */
   let original;

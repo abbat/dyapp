@@ -573,9 +573,12 @@ may retain separate values: record the reason and exact declarations under
 assuming equal values mean equal purposes; a new occurrence invalidates that record.
 One-off colour/font literals, `currentColor` and `transparent` remain allowed.
 
-The recommended rules apply except three, each justified in the config:
-`noLabelWithoutControl` and `useHeadingContent` (label and heading text comes from the i18n
-catalogs at runtime) and `noDescendingSpecificity` (`style.css` groups rules by component).
+The recommended rules and the reviewed consistency set apply: block statements, explicit length checks,
+numeric separators, named capture groups, non-nested ternaries/promises, Error throws, no empty blocks and
+no shadowing. `noLabelWithoutControl` and `useHeadingContent` stay off because label and heading text comes
+from the i18n catalogs at runtime; `noDescendingSpecificity` stays off because `style.css` groups rules by
+component. Other opt-outs and their behavior, readability and compatibility reasons are recorded next to the
+rules in `biome.jsonc`.
 
 `biome lint --write` applies the safe fixes; review the diff. A button outside a form still
 needs `type="button"`, and a decorative SVG needs `aria-hidden="true"`.

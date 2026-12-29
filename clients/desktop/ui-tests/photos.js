@@ -34,7 +34,9 @@ const addRealPhoto = async () => {
     source.toBlob(resolve, 'image/jpeg');
   });
   const png = await new Promise((resolve) => source.toBlob(resolve, 'image/png'));
-  if (!png || !jpeg) throw new Error('could not encode the profile photo fixtures');
+  if (!png || !jpeg) {
+    throw new Error('could not encode the profile photo fixtures');
+  }
   const oversized = await png.slice(0, 33).arrayBuffer();
   const header = new DataView(oversized);
   header.setUint32(16, 9000);
@@ -76,17 +78,23 @@ const checkDraftPhotoPixels = async (expected) => {
 const checkNativePhotoFrame = async (name) => {
   await smoke.shot(
     name,
-    () => {},
+    () => {
+      // No pre-capture action is required.
+    },
     async () => {
       const canvas = photoTiles()[0]?.querySelector('canvas');
       const bounds = canvas?.getBoundingClientRect();
-      if (!bounds?.width || canvas.hidden) throw new Error(`${name}: no visible native photo tile`);
+      if (!bounds?.width || canvas.hidden) {
+        throw new Error(`${name}: no visible native photo tile`);
+      }
       const points = [1, 3].map((part) => [
         Math.floor((bounds.left + bounds.width / 2) * devicePixelRatio),
         Math.floor((bounds.top + (bounds.height * part) / 4) * devicePixelRatio),
       ]);
       const pixels = await invokeTest('ui_test_pixels', { points });
-      if (!pixels.length) return;
+      if (pixels.length === 0) {
+        return;
+      }
       for (const [index, channel] of [0, 2].entries()) {
         const pixel = pixels[index];
         if (pixel[3] !== 255 || pixel[channel] <= pixel[2 - channel] + 64) {
@@ -104,8 +112,9 @@ const requireSavedPhoto = async (phase) => {
     appBindings.invoke('load_profile'),
   );
   const count = view.draft.photos.length;
-  if (count !== 1)
+  if (count !== 1) {
     throw new Error(`${phase}: native draft has ${count} photo references; expected one`);
+  }
   await openArea('profile-area');
   await smoke.waitForSignal(`photo preview: ${phase}`, checkDraftPhotoPixels([['red', 'blue']]));
 };
@@ -128,7 +137,9 @@ const checkSavedPhotoNavigation = async () => {
         `native photo backing store after ${area}`,
         checkDraftPhotoPixels([['red', 'blue']]),
       );
-      if (about.value !== unsavedAbout) throw new Error(`${area}: unsaved About edit was lost`);
+      if (about.value !== unsavedAbout) {
+        throw new Error(`${area}: unsaved About edit was lost`);
+      }
       const current = await appBindings.invoke('load_profile');
       if (JSON.stringify(current.draft.photos) !== photos) {
         throw new Error(`${area}: draft photo hashes changed during navigation`);
@@ -151,7 +162,9 @@ const draftFixture = async (color) => {
   context.fillStyle = color;
   context.fillRect(0, 0, image.width, image.height);
   const png = await new Promise((resolve) => image.toBlob(resolve, 'image/png'));
-  if (!png) throw new Error('could not encode the draft photo fixture');
+  if (!png) {
+    throw new Error('could not encode the draft photo fixture');
+  }
   return new File([png], `${color}.png`, { type: 'image/png' });
 };
 const orientedJpeg = async () => {
@@ -163,17 +176,19 @@ const orientedJpeg = async () => {
   context.fillStyle = 'blue';
   context.fillRect(32, 0, 32, 64);
   const jpeg = await new Promise((resolve) => image.toBlob(resolve, 'image/jpeg'));
-  if (!jpeg) throw new Error('could not encode an oriented profile photo');
+  if (!jpeg) {
+    throw new Error('could not encode an oriented profile photo');
+  }
   // Insert an APP1 segment after JPEG SOI. TIFF IFD0 has one SHORT: Orientation = 6.
   const exif = new Uint8Array(36);
   exif.set([0xff, 0xe1, 0, 34]);
   exif.set(new TextEncoder().encode('Exif'), 4);
   const tiff = new DataView(exif.buffer, 10);
-  tiff.setUint16(0, 0x4d4d); // Big endian.
+  tiff.setUint16(0, 0x4d_4d); // Big endian.
   tiff.setUint16(2, 42); // TIFF magic.
   tiff.setUint32(4, 8); // IFD0 offset.
   tiff.setUint16(8, 1); // One entry.
-  tiff.setUint16(10, 0x0112); // Orientation tag.
+  tiff.setUint16(10, 0x01_12); // Orientation tag.
   tiff.setUint16(12, 3); // SHORT.
   tiff.setUint32(14, 1); // One value.
   tiff.setUint16(18, 6); // Rotate clockwise.
@@ -202,14 +217,18 @@ const exerciseDraftPhotos = async () => {
   const beforeMove = appApi.profilePhotoChanged;
   photoTiles()[0].querySelector('.right').click();
   const moved = appApi.profilePhotoChanged;
-  if (!moved || moved === beforeMove) throw new Error('profile photo move was not submitted');
+  if (!moved || moved === beforeMove) {
+    throw new Error('profile photo move was not submitted');
+  }
   await smoke.waitForSignal('profile photo move', moved);
   await checkDraftPhotoPixels([jpeg, png]);
 
   photoTiles()[1].querySelector('.remove').click();
   byId('photo-remove-confirm').click();
   const removed = appApi.profilePhotoChanged;
-  if (!removed || removed === moved) throw new Error('profile photo removal was not submitted');
+  if (!removed || removed === moved) {
+    throw new Error('profile photo removal was not submitted');
+  }
   await smoke.waitForSignal('profile photo removal', removed);
   await requireSavedPhoto('before restart');
 };
@@ -220,7 +239,9 @@ const photoSteps = {
     await liveFound(peer);
     await appApi.peerPhotosShown;
     const thumbnail = shownSide();
-    if (!thumbnail) throw new Error(`no thumbnail in the view: ${byId('view-status').textContent}`);
+    if (!thumbnail) {
+      throw new Error(`no thumbnail in the view: ${byId('view-status').textContent}`);
+    }
     const load = byId('view-photo-load');
     if (!load.hidden) {
       load.click();

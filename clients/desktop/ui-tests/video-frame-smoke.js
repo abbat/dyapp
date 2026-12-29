@@ -13,11 +13,15 @@ const videoFrames = async (size, count = 4) => {
   });
   const channel = new TestChannel();
   channel.onmessage = (bytes) => {
-    if (!renderer.accept(bytes)) channelError = renderer.metrics().lastError || 'stale';
+    if (!renderer.accept(bytes)) {
+      channelError = renderer.metrics().lastError || 'stale';
+    }
     received += 1;
-    if (received === count) resolveFrames();
+    if (received === count) {
+      resolveFrames();
+    }
   };
-  const timeout = setTimeout(() => resolveFrames(), count === 4 ? 15000 : 90000);
+  const timeout = setTimeout(() => resolveFrames(), count === 4 ? 15_000 : 90_000);
   let produced;
   try {
     produced = await invokeTest('ui_test_video_frames', { size, count, onFrame: channel });
@@ -52,25 +56,28 @@ const checkVideoFrames = (canvas, renderer, size, count, channelError, metrics) 
   }
   const bad = new ArrayBuffer(20 + width * height * 4 + 4);
   const header = new DataView(bad);
-  header.setUint32(0, 0x44564631, false);
+  header.setUint32(0, 0x44_56_46_31, false);
   header.setUint16(4, width, true);
   header.setUint16(6, height, true);
   if (
     renderer.accept(bad) ||
     renderer.accept(new ArrayBuffer(4)) ||
     renderer.metrics().errors !== 2
-  )
+  ) {
     throw new Error('malformed video frame accepted');
+  }
 };
 // A separate real-host benchmark step keeps the four-frame CI smoke quick.
 smoke.videoBenchmark = async (size) => {
-  if (!['idle', '360p', '720p'].includes(size)) throw new Error('invalid video benchmark size');
+  if (!['idle', '360p', '720p'].includes(size)) {
+    throw new Error('invalid video benchmark size');
+  }
   const metrics =
     size === 'idle'
       ? await new Promise((resolve) =>
           setTimeout(
             () => resolve({ produced: 0, delivered: 0, painted: 0, dropped: 0, errors: 0 }),
-            60000,
+            60_000,
           ),
         )
       : await videoFrames(size, 1800);

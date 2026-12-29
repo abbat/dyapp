@@ -13,13 +13,17 @@ export const drawContactQr = (
   canvas.width = (size + 8) * scale;
   canvas.height = canvas.width;
   const context = canvas.getContext('2d');
-  if (!context) throw new Error('Canvas rendering is unavailable');
+  if (!context) {
+    throw new Error('Canvas rendering is unavailable');
+  }
   context.fillStyle = '#fff';
   context.fillRect(0, 0, canvas.width, canvas.height);
   context.fillStyle = '#000';
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
-      if (modules[y * size + x]) context.fillRect((x + 4) * scale, (y + 4) * scale, scale, scale);
+      if (modules[y * size + x]) {
+        context.fillRect((x + 4) * scale, (y + 4) * scale, scale, scale);
+      }
     }
   }
 };
@@ -42,13 +46,17 @@ const grayscaleFrame = (context, width, height) => {
  */
 export const qrFrame = async (source, sourceWidth, sourceHeight) => {
   const size = await invoke('contact_qr_frame_size', { width: sourceWidth, height: sourceHeight });
-  if (!size) throw new Error('Invalid QR source dimensions');
+  if (!size) {
+    throw new Error('Invalid QR source dimensions');
+  }
   const [width, height] = size;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext('2d', { willReadFrequently: true });
-  if (!context) throw new Error('Canvas rendering is unavailable');
+  if (!context) {
+    throw new Error('Canvas rendering is unavailable');
+  }
   context.fillStyle = '#fff';
   context.fillRect(0, 0, width, height);
   context.drawImage(source, 0, 0, width, height);

@@ -48,9 +48,13 @@ const drawPhoto = async (canvas, bytes, mime, side) => {
   const data = Array.isArray(bytes) ? new Uint8Array(bytes) : bytes;
   const bitmap = await createImageBitmap(new Blob([data], { type: mime }));
   try {
-    if (side) fitCanvas(canvas, bitmap.width, bitmap.height, side);
+    if (side) {
+      fitCanvas(canvas, bitmap.width, bitmap.height, side);
+    }
     const context = canvas.getContext('2d');
-    if (!context) throw new Error('Photo canvas unavailable');
+    if (!context) {
+      throw new Error('Photo canvas unavailable');
+    }
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   } finally {
     bitmap.close();
@@ -59,9 +63,12 @@ const drawPhoto = async (canvas, bytes, mime, side) => {
 /** @param {import('./chat-state.js').ChatPhoto} photo */
 const photoCaption = (photo) => {
   const parts = [strings['chats.photo'], photo.mime, sizeText(photo.size)];
-  if (photo.kept) return parts.join(' · ');
-  if (photo.hoursLeft === 0) parts.push(strings['chats.photoExpired']);
-  else if (photo.hoursLeft) {
+  if (photo.kept) {
+    return parts.join(' · ');
+  }
+  if (photo.hoursLeft === 0) {
+    parts.push(strings['chats.photoExpired']);
+  } else if (photo.hoursLeft) {
     parts.push(strings['chats.photoExpires'].replace('{hours}', String(photo.hoursLeft)));
   }
   return parts.join(' · ');
@@ -89,7 +96,9 @@ const photoButton = (key, name, click) => {
 const rememberOriginal = (key, bytes) => {
   if (photoOriginals.size >= MAX_KEPT_ORIGINALS) {
     const oldest = photoOriginals.keys().next();
-    if (!oldest.done) photoOriginals.delete(oldest.value);
+    if (!oldest.done) {
+      photoOriginals.delete(oldest.value);
+    }
   }
   photoOriginals.set(key, bytes);
 };
@@ -102,9 +111,13 @@ const rememberOriginal = (key, bytes) => {
 const downloadOriginal = async (message, peerId, call) => {
   const generation = identityState.generation;
   const key = photoKey(message);
-  if (photoFetches.has(key) || photoOriginals.has(key)) return;
+  if (photoFetches.has(key) || photoOriginals.has(key)) {
+    return;
+  }
   const photo = message.photo;
-  if (!photo) return;
+  if (!photo) {
+    return;
+  }
   const { mime } = photo;
   const latest = () =>
     identityCurrent(generation) && photoOriginalsPeer === peerId ? photoBoxes.get(key) : null;
@@ -118,7 +131,9 @@ const downloadOriginal = async (message, peerId, call) => {
       id: message.id,
     });
     const box = latest();
-    if (!box) return;
+    if (!box) {
+      return;
+    }
     await drawPhoto(box.canvas, bytes, mime, ORIGINAL_SIDE);
     rememberOriginal(key, bytes);
     box.canvas.hidden = false;
@@ -170,7 +185,9 @@ const createPhotoBubble = (photo) => {
  */
 const photoBubble = (message, peerId, blurred, call) => {
   const { photo } = message;
-  if (!photo) throw new Error('Photo bubble requires a photo');
+  if (!photo) {
+    throw new Error('Photo bubble requires a photo');
+  }
   const key = photoKey(message);
   const { box, canvas, status } = createPhotoBubble(photo);
   photoBoxes.set(key, box);
@@ -188,13 +205,20 @@ const photoBubble = (message, peerId, blurred, call) => {
   box.showResult = (text, retry) => {
     status.textContent = text;
     download.disabled = false;
-    if (!retry) download.remove();
+    if (!retry) {
+      download.remove();
+    }
   };
   const offerDownload = () => {
-    if ((photo.hoursLeft === 0 && !photo.kept) || photoOriginals.has(key)) return;
+    if ((photo.hoursLeft === 0 && !photo.kept) || photoOriginals.has(key)) {
+      return;
+    }
     box.append(download);
-    if (photoFetches.has(key)) box.showFetching?.();
-    else box.fetchPhoto = fetchPhoto;
+    if (photoFetches.has(key)) {
+      box.showFetching?.();
+    } else {
+      box.fetchPhoto = fetchPhoto;
+    }
   };
   const show = photoButton('chats.photoShow', 'photo-show', () => {
     box.classList.remove('blurred');
@@ -202,21 +226,24 @@ const photoBubble = (message, peerId, blurred, call) => {
     offerDownload();
     canvas.focus();
   });
-  if (blurred && photo.preview.length) {
+  if (blurred && photo.preview.length > 0) {
     box.classList.add('blurred');
     box.append(show);
-  } else offerDownload();
-  canvas.hidden = !photo.preview.length;
-  box.ready = photo.preview.length
-    ? drawPhoto(canvas, new Uint8Array(photo.preview), 'image/jpeg').catch(() => {
-        canvas.hidden = true;
-        if (box.classList.contains('blurred')) {
-          show.remove();
-          box.classList.remove('blurred');
-          offerDownload();
-        }
-      })
-    : Promise.resolve();
+  } else {
+    offerDownload();
+  }
+  canvas.hidden = photo.preview.length === 0;
+  box.ready =
+    photo.preview.length > 0
+      ? drawPhoto(canvas, new Uint8Array(photo.preview), 'image/jpeg').catch(() => {
+          canvas.hidden = true;
+          if (box.classList.contains('blurred')) {
+            show.remove();
+            box.classList.remove('blurred');
+            offerDownload();
+          }
+        })
+      : Promise.resolve();
   return box;
 };
 // What the policy allows on this network, latest first, one at a time, among as many photos as
@@ -230,13 +257,19 @@ const fetchAllowedPhotos = async (peerId, call) => {
       .slice(-MAX_KEPT_ORIGINALS)
       .reverse()
       .filter(([key, box]) => box.fetchPhoto && !photoAutoTried.has(key));
-  if (photoAutoRunning || !waiting().length) return;
+  if (photoAutoRunning || waiting().length === 0) {
+    return;
+  }
   photoAutoRunning = true;
   try {
     const allowed = await call('chat_photo_auto', { peerId }).catch(() => false);
-    if (!allowed) photoAutoTried.clear();
+    if (!allowed) {
+      photoAutoTried.clear();
+    }
     for (const [key, box] of waiting().filter(([, item]) => allowed || item.kept)) {
-      if (photoOriginalsPeer !== peerId) return;
+      if (photoOriginalsPeer !== peerId) {
+        return;
+      }
       photoAutoTried.add(key);
       await box.fetchPhoto?.();
     }
@@ -249,7 +282,9 @@ controller.chatPhotos = {
   fetchAllowed: fetchAllowedPhotos,
   /** @param {string | null} peerId */
   resetPeer(peerId, clear = false) {
-    if (clear || photoOriginalsPeer !== peerId) forgetPhotos();
+    if (clear || photoOriginalsPeer !== peerId) {
+      forgetPhotos();
+    }
     photoOriginalsPeer = peerId;
   },
 };
@@ -265,7 +300,9 @@ export const setAvatarPhoto = (avatar, canvas) => {
   }
   letters.hidden = canvas !== null;
   avatar.querySelector('canvas')?.remove();
-  if (canvas) avatar.append(canvas);
+  if (canvas) {
+    avatar.append(canvas);
+  }
 };
 
 export { drawPhoto };

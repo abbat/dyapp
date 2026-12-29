@@ -44,16 +44,22 @@ controller.showPrivacy = async (call = invoke) => {
   const generation = identityState.generation;
   try {
     const privacy = await call('privacy_settings');
-    if (!identityCurrent(generation)) return;
+    if (!identityCurrent(generation)) {
+      return;
+    }
     for (const key of privacyKeys) {
       domById(privacyInputs[key], HTMLInputElement).checked = privacy[key];
     }
     domById('presence-nobody', HTMLInputElement).checked = !privacy.presenceMatches;
-    for (const choice of noticeChoices) choice.checked = choice.value === privacy.noticeContent;
+    for (const choice of noticeChoices) {
+      choice.checked = choice.value === privacy.noticeContent;
+    }
     showNoticeChoice();
     privacyFailure(false);
-  } catch (_) {
-    if (identityCurrent(generation)) privacyFailure(true);
+  } catch {
+    if (identityCurrent(generation)) {
+      privacyFailure(true);
+    }
   }
 };
 const savePrivacy = (call = invoke) => {
@@ -74,10 +80,14 @@ const savePrivacy = (call = invoke) => {
   };
   return call('set_privacy', { privacy }).then(
     () => {
-      if (identityCurrent(generation)) privacyFailure(false);
+      if (identityCurrent(generation)) {
+        privacyFailure(false);
+      }
     },
     () => {
-      if (identityCurrent(generation)) privacyFailure(true);
+      if (identityCurrent(generation)) {
+        privacyFailure(true);
+      }
     },
   );
 };

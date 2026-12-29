@@ -22,15 +22,14 @@ const favoriteCurrent = (target) =>
 /** @param {FavoriteView} target */
 const renderFavorite = (target) => {
   favoriteButton.disabled = target.busy;
-  const key = target.busy
-    ? target.saved === null
-      ? 'loading'
-      : 'saving'
-    : target.saved === null
-      ? 'retry'
-      : target.saved
-        ? 'remove'
-        : 'add';
+  let key = 'add';
+  if (target.busy) {
+    key = target.saved === null ? 'loading' : 'saving';
+  } else if (target.saved === null) {
+    key = 'retry';
+  } else if (target.saved) {
+    key = 'remove';
+  }
   favoriteButton.textContent = strings[`favorites.${key}`];
   favoriteStatus.textContent = target.status ? strings[`favorites.${target.status}`] : '';
   favoriteStatus.hidden = !target.status;
@@ -43,7 +42,9 @@ controller.clearFavorite = () => {
 controller.showFavorite = async (call = invoke) => {
   controller.clearFavorite();
   const view = viewed;
-  if (!view || view.found.peerId === identityState.current?.peerId) return;
+  if (!view || view.found.peerId === identityState.current?.peerId) {
+    return;
+  }
   /** @type {FavoriteView} */
   const target = {
     view,
@@ -58,11 +59,17 @@ controller.showFavorite = async (call = invoke) => {
   renderFavorite(target);
   try {
     const saved = await call('favorite_state', { peerId: view.found.peerId });
-    if (!favoriteCurrent(target)) return;
-    if (typeof saved !== 'boolean') throw new Error('invalid favorite state');
+    if (!favoriteCurrent(target)) {
+      return;
+    }
+    if (typeof saved !== 'boolean') {
+      throw new Error('invalid favorite state');
+    }
     target.saved = saved;
   } catch {
-    if (!favoriteCurrent(target)) return;
+    if (!favoriteCurrent(target)) {
+      return;
+    }
     target.status = 'loadFailed';
   } finally {
     if (favoriteCurrent(target)) {
@@ -73,19 +80,27 @@ controller.showFavorite = async (call = invoke) => {
 };
 controller.toggleFavorite = async () => {
   const target = favoriteView;
-  if (!target || !favoriteCurrent(target) || target.busy) return;
-  if (target.saved === null) return controller.showFavorite(target.call);
+  if (!target || !favoriteCurrent(target) || target.busy) {
+    return;
+  }
+  if (target.saved === null) {
+    return controller.showFavorite(target.call);
+  }
   const favorite = !target.saved;
   target.busy = true;
   target.status = '';
   renderFavorite(target);
   try {
     await target.call('set_favorite', { peerId: target.view.found.peerId, favorite });
-    if (!favoriteCurrent(target)) return;
+    if (!favoriteCurrent(target)) {
+      return;
+    }
     target.saved = favorite;
     target.status = favorite ? 'saved' : 'removed';
   } catch (error) {
-    if (!favoriteCurrent(target)) return;
+    if (!favoriteCurrent(target)) {
+      return;
+    }
     target.status = String(error) === 'blocked' ? 'blocked' : 'changeFailed';
   } finally {
     if (favoriteCurrent(target)) {

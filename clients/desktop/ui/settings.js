@@ -33,13 +33,14 @@ const unblockPeer = async (peerId, button, call = invoke) => {
   let failed = false;
   try {
     await call('unblock_peer', { peerId });
-  } catch (_) {
+  } catch {
     failed = true;
   }
   if (identityCurrent(generation)) {
     await showBlocked();
-    if (failed && identityCurrent(generation))
+    if (failed && identityCurrent(generation)) {
       settingsCollectionsController.settingsCollectionFailed('blocked');
+    }
   }
 };
 /** @param {string} peerId @param {HTMLButtonElement} retry */
@@ -57,7 +58,9 @@ const retryRevocation = async (peerId, retry, call = invoke) => {
       status.textContent = strings['settings.blocked.failed'];
     }
   } finally {
-    if (identityCurrent(generation)) retry.disabled = false;
+    if (identityCurrent(generation)) {
+      retry.disabled = false;
+    }
   }
 };
 const showBlocked = async (call = invoke) => {
@@ -68,9 +71,13 @@ const showBlocked = async (call = invoke) => {
   let failed = false;
   try {
     peers = await call('blocked_peers');
-    if (!identityCurrent(generation) || read !== blockedRead) return;
-  } catch (_) {
-    if (!identityCurrent(generation) || read !== blockedRead) return;
+    if (!identityCurrent(generation) || read !== blockedRead) {
+      return;
+    }
+  } catch {
+    if (!identityCurrent(generation) || read !== blockedRead) {
+      return;
+    }
     failed = true;
   }
   domById('blocked-revoke-status', HTMLParagraphElement).textContent = '';
@@ -122,7 +129,9 @@ const showSettingsIdentities = async (call = invoke) => {
   list.replaceChildren();
   try {
     const items = await call('list_identities');
-    if (!identityCurrent(generation) || read !== identitiesRead) return;
+    if (!identityCurrent(generation) || read !== identitiesRead) {
+      return;
+    }
     settingsCollectionsController.renderSettingsRows(
       'identities',
       items,
@@ -138,8 +147,10 @@ const showSettingsIdentities = async (call = invoke) => {
           .join(' '),
       () => showSettingsIdentities(),
     );
-  } catch (_) {
-    if (!identityCurrent(generation) || read !== identitiesRead) return;
+  } catch {
+    if (!identityCurrent(generation) || read !== identitiesRead) {
+      return;
+    }
     settingsCollectionsController.renderSettingsRows(
       'identities',
       null,

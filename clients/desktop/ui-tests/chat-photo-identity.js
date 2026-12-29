@@ -8,7 +8,7 @@ const checkPhotoIdentityRequests = (requests, messages, peer) => {
       JSON.stringify(request.id) !== JSON.stringify(message.id) ||
       JSON.stringify(request.groupId) !== JSON.stringify(message.groupId)
     ) {
-      throw Error('Photo original request lost group identity');
+      throw new Error('Photo original request lost group identity');
     }
   }
 };
@@ -20,7 +20,9 @@ smoke.uiSmokeChatPhotoIdentity = async (fixture) => {
   const pending = smoke.pendingSmokeCall();
   const requests = [];
   const call = (command, args) => {
-    if (command !== 'chat_photo_original') throw Error('Unexpected photo identity command');
+    if (command !== 'chat_photo_original') {
+      throw new Error('Unexpected photo identity command');
+    }
     requests.push(args);
     return requests.length === 1 ? pending.call() : Promise.resolve(original);
   };
@@ -31,7 +33,10 @@ smoke.uiSmokeChatPhotoIdentity = async (fixture) => {
     secondGroupOriginal: (box) => box.fetchPhoto(),
     firstGroupOriginal: () => firstDone,
     cachedGroupsReady: (boxes) => Promise.all(boxes.map((box) => box.ready)),
-    photoIdentityCleanup: () => firstDone?.catch(() => {}),
+    photoIdentityCleanup: () =>
+      firstDone?.catch(() => {
+        // Cleanup is best-effort after fixture teardown.
+      }),
   });
   photos.resetPeer(peer, true);
   try {
@@ -39,18 +44,20 @@ smoke.uiSmokeChatPhotoIdentity = async (fixture) => {
     mount.append(...boxes);
     firstDone = boxes[0].fetchPhoto();
     if (requests.length !== 1 || !pending.resolve) {
-      throw Error('Photo first request was not admitted');
+      throw new Error('Photo first request was not admitted');
     }
     await steps.secondGroupOriginal(boxes[1]);
-    if (requests.length !== 2) throw Error('Photo groups shared a running fetch');
+    if (requests.length !== 2) {
+      throw new Error('Photo groups shared a running fetch');
+    }
     checkPhotoIdentityRequests(requests, messages, peer);
     if (!boxes[0].canvas.hidden || boxes[1].canvas.hidden) {
-      throw Error('Photo original targeted another group');
+      throw new Error('Photo original targeted another group');
     }
     pending.resolve(original);
     await steps.firstGroupOriginal();
     if (boxes.some((box) => box.canvas.hidden || box.querySelector('.photo-download'))) {
-      throw Error('Photo original did not complete for its own group');
+      throw new Error('Photo original did not complete for its own group');
     }
     const cached = messages.map((message) => photos.photoBubble(message, peer, false, call));
     mount.replaceChildren(...cached);
@@ -59,7 +66,7 @@ smoke.uiSmokeChatPhotoIdentity = async (fixture) => {
       requests.length !== 2 ||
       cached.some((box) => box.canvas.hidden || box.querySelector('.photo-download'))
     ) {
-      throw Error('Photo warm cache crossed group identity');
+      throw new Error('Photo warm cache crossed group identity');
     }
   } finally {
     photos.resetPeer(null, true);

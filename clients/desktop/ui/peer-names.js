@@ -17,8 +17,12 @@ const peerNames = new Map();
 controller.peerName = (id, withId = true) => {
   const short = shortPeerId(id);
   const entry = peerNames.get(id);
-  if (!entry?.name) return short;
-  if (entry.verified === null || !withId) return entry.name;
+  if (!entry?.name) {
+    return short;
+  }
+  if (entry.verified === null || !withId) {
+    return entry.name;
+  }
   const mark = strings[entry.verified ? 'peer.verified' : 'peer.unverified'];
   return `${entry.name} · ${mark} · ${short}`;
 };
@@ -78,8 +82,12 @@ const loadPeerNames = async (peerIds, call) => {
       const names = await call('contact_names', {
         peerIds: peerIds.slice(start, start + CONTACT_NAME_BATCH),
       });
-      if (!identityCurrent(generation) || !Array.isArray(names)) return;
-      for (const entry of names) peerNames.set(entry.peerId, entry);
+      if (!identityCurrent(generation) || !Array.isArray(names)) {
+        return;
+      }
+      for (const entry of names) {
+        peerNames.set(entry.peerId, entry);
+      }
     }
   } catch {
     /* the page falls back to the short Peer ID */
@@ -94,17 +102,23 @@ const renameSave = domById('chat-rename-save', HTMLButtonElement);
 /** @type {{ peerId: string, generation: number } | null} */
 let renameTarget = null;
 const closeRename = () => {
-  if (renameDialog.open) renameDialog.close();
+  if (renameDialog.open) {
+    renameDialog.close();
+  }
   renameDialog.hidden = true;
   renameTarget = null;
   renameSave.disabled = false;
 };
 renameDialog.addEventListener('close', () => {
-  if (!renameDialog.open) closeRename();
+  if (!renameDialog.open) {
+    closeRename();
+  }
 });
 domById('chat-rename-cancel', HTMLButtonElement).addEventListener('click', closeRename);
 domById('chat-rename', HTMLButtonElement).addEventListener('click', () => {
-  if (!chatState.activeChat) return;
+  if (!chatState.activeChat) {
+    return;
+  }
   const { peerId } = chatState.activeChat;
   const entry = peerNames.get(peerId);
   renameTarget = { peerId, generation: identityState.generation };
@@ -116,14 +130,18 @@ domById('chat-rename', HTMLButtonElement).addEventListener('click', () => {
 });
 const saveRename = async (call = invoke) => {
   const target = renameTarget;
-  if (!target) return;
+  if (!target) {
+    return;
+  }
   const { peerId, generation } = target;
   renameSave.disabled = true;
   renameError.hidden = true;
   try {
     await call('set_contact_name', { peerId, name: renameInput.value });
   } catch (error) {
-    if (renameTarget !== target) return;
+    if (renameTarget !== target) {
+      return;
+    }
     renameSave.disabled = false;
     renameError.textContent =
       String(error) === 'invalidName'
@@ -132,11 +150,17 @@ const saveRename = async (call = invoke) => {
     renameError.hidden = false;
     return;
   }
-  if (renameTarget === target) closeRename();
+  if (renameTarget === target) {
+    closeRename();
+  }
   await loadPeerNames([peerId], call);
-  if (!identityCurrent(generation)) return;
+  if (!identityCurrent(generation)) {
+    return;
+  }
   renderChatRows(visibleChatRows);
-  if (chatState.activeChat?.peerId === peerId) await openChat(peerId, call);
+  if (chatState.activeChat?.peerId === peerId) {
+    await openChat(peerId, call);
+  }
 };
 domById('chat-rename-form', HTMLFormElement).addEventListener('submit', (event) => {
   event.preventDefault();

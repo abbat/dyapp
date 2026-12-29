@@ -3,11 +3,15 @@
   const name = 'Native smoke cats';
   const stickerCount = 9;
   const check = (ok, why) => {
-    if (!ok) throw new Error(why);
+    if (!ok) {
+      throw new Error(why);
+    }
   };
   const get = (id) => document.getElementById(`sticker-${id}`);
   const preventChooser = (event) => {
-    if (event.target.id === 'sticker-file') event.preventDefault();
+    if (event.target.id === 'sticker-file') {
+      event.preventDefault();
+    }
   };
   const archive = () => {
     const encode = (text) => new TextEncoder().encode(text);
@@ -49,7 +53,9 @@
   };
   const select = (input, file) => {
     const transfer = new DataTransfer();
-    if (file) transfer.items.add(file);
+    if (file) {
+      transfer.items.add(file);
+    }
     input.files = transfer.files;
     input.dispatchEvent(new Event('change', { bubbles: true }));
     return appApi.stickerImported;
@@ -59,7 +65,9 @@
     manager.addEventListener('click', preventChooser, true);
     let imports = 0;
     const call = async (command) => {
-      if (command === 'import_sticker_pack') imports += 1;
+      if (command === 'import_sticker_pack') {
+        imports += 1;
+      }
       return {
         entries: [],
         next: null,
@@ -153,12 +161,14 @@
     await refusesStaleOwner(identityId);
     const manager = document.getElementById('sticker-manager');
     manager.addEventListener('click', preventChooser, true);
-    let imports = 0,
-      importedId = null;
+    let imports = 0;
+    let importedId = null;
     let maxArchiveBytes = null;
     const call = async (command, args) => {
       const result = await appBindings.invoke(command, args);
-      if (command === 'saved_sticker_packs') maxArchiveBytes = result.maxArchiveBytes;
+      if (command === 'saved_sticker_packs') {
+        maxArchiveBytes = result.maxArchiveBytes;
+      }
       if (command === 'import_sticker_pack') {
         imports += 1;
         importedId = result;

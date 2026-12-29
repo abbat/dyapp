@@ -21,7 +21,9 @@ const createLifetime = (screen, list) => {
     lifetime.abort();
   };
   const navigation = new MutationObserver((records) => {
-    if (records.length) retire();
+    if (records.length > 0) {
+      retire();
+    }
   });
   lifetime.signal.addEventListener('abort', () => navigation.disconnect(), { once: true });
   navigation.observe(document.documentElement, {
@@ -29,7 +31,9 @@ const createLifetime = (screen, list) => {
     attributeFilter: ['data-screen'],
   });
   const current = () => {
-    if (navigation.takeRecords().length) retire();
+    if (navigation.takeRecords().length > 0) {
+      retire();
+    }
     return active && list.isConnected && document.documentElement.dataset.screen === screen;
   };
   return { current, retire, options: { signal: lifetime.signal } };
@@ -56,7 +60,9 @@ const createSelection = (screen) => {
   const ready = ['chat-forward-dialog', 'chat-forward-send-error'].includes(screen);
   let chosen = chosenFromQuery(query);
   const navigate = (destination) => {
-    if (!current()) return;
+    if (!current()) {
+      return;
+    }
     const url = new URL(location.href);
     url.searchParams.set('forwardTo', chosen);
     url.hash = destination;
@@ -64,11 +70,15 @@ const createSelection = (screen) => {
     location.assign(url);
   };
   const choose = (peer, label) => {
-    if (!current() || !ready) return;
+    if (!current() || !ready) {
+      return;
+    }
     chosen = peer;
     selected.textContent = peer;
     name.textContent = label;
-    for (const radio of list.querySelectorAll('input')) radio.checked = radio.value === peer;
+    for (const radio of list.querySelectorAll('input')) {
+      radio.checked = radio.value === peer;
+    }
   };
   return {
     ...lifetime,
@@ -151,14 +161,18 @@ const bindActions = (selection, state, screen, render) => {
   confirm.addEventListener(
     'click',
     () => {
-      if (ready) navigate('chat-forward-sent');
+      if (ready) {
+        navigate('chat-forward-sent');
+      }
     },
     options,
   );
   cancel.addEventListener(
     'click',
     () => {
-      if (!pending) navigate('chat');
+      if (!pending) {
+        navigate('chat');
+      }
     },
     options,
   );
@@ -174,7 +188,9 @@ const bindMenu = (selection, screen) => {
   byId('msg-forward', HTMLButtonElement).addEventListener(
     'click',
     () => {
-      if (!current()) return;
+      if (!current()) {
+        return;
+      }
       query.set('forwardSource', screen === 'chat-forward-received-menu' ? 'received' : 'own');
       const url = new URL(location.href);
       url.search = query.toString();
@@ -192,7 +208,9 @@ const bindMenu = (selection, screen) => {
 };
 
 const showDestination = (selection, words, screen) => {
-  if (!['chat-forward-sent', 'chat-forward-queued'].includes(screen)) return;
+  if (!['chat-forward-sent', 'chat-forward-queued'].includes(screen)) {
+    return;
+  }
   byId('chat-presence', HTMLElement).hidden = true;
   byId('chat-profile', HTMLElement).dataset.peerId = selection.chosen;
   const avatar = byId('chat-profile', HTMLElement).querySelector('.avatar.p2');
@@ -201,7 +219,9 @@ const showDestination = (selection, words, screen) => {
     avatar.textContent = 'R';
   }
   const heading = byId('chat-profile', HTMLElement).querySelector('.grow > b');
-  if (heading) heading.textContent = selection.name.textContent;
+  if (heading) {
+    heading.textContent = selection.name.textContent;
+  }
   byId('chat-forward-body', HTMLElement).textContent =
     `${words['forward.marker']}: ${words[selection.query.get('forwardSource') === 'received' ? 'chat.m2' : 'chat.m3']}`;
 };
@@ -217,7 +237,9 @@ export const installForwardFixture = (words, screen) => {
     ),
   );
   const render = (value) => {
-    if (selection.current()) renderCollectionView(value, collectionWords);
+    if (selection.current()) {
+      renderCollectionView(value, collectionWords);
+    }
   };
   bindActions(selection, state, screen, render);
   bindMenu(selection, screen);

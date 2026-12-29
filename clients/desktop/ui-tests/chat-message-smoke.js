@@ -1,25 +1,5 @@
 // Scoped fixture/assertion helpers and shared smoke scenarios.
 {
-  const assertDeliveryMarker = (root, state) => {
-    const markers = root.querySelectorAll('.delivery-marker');
-    const marker = root.querySelector(`[data-delivery-state="${state}"]`);
-    const meaning = appApi.strings[`chats.delivery.${state}`];
-    if (
-      markers.length !== 1 ||
-      !marker ||
-      marker.getAttribute('role') !== 'img' ||
-      marker.getAttribute('aria-label') !== meaning ||
-      marker.title !== meaning ||
-      marker.tabIndex !== 0 ||
-      marker.querySelector('svg')?.getAttribute('aria-hidden') !== 'true' ||
-      (state === 'pending' && !marker.querySelector('circle')) ||
-      (state === 'deviceReceived' && !marker.querySelector('rect')) ||
-      (state === 'read' && marker.querySelectorAll('path').length !== 2) ||
-      (state === 'nodeAccepted' && marker.querySelectorAll('path').length !== 1)
-    ) {
-      throw new Error(`delivery marker is wrong or inaccessible: ${state}`);
-    }
-  };
   const checkMessageMenuChrome = () => {
     const item = appBindings.chatMessages.querySelector('.msg');
     const more = item.querySelector('.message-more');
@@ -51,19 +31,27 @@
     }
     more.click();
     document.body.click();
-    if (!menu.hidden) throw new Error('Outside click retained the message menu');
+    if (!menu.hidden) {
+      throw new Error('Outside click retained the message menu');
+    }
     const selection = window.getSelection();
     const range = document.createRange();
     range.selectNodeContents(item);
     selection.removeAllRanges();
     selection.addRange(range);
     item.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
-    if (!menu.hidden) throw new Error('Selected text lost its native context menu');
+    if (!menu.hidden) {
+      throw new Error('Selected text lost its native context menu');
+    }
     selection.removeAllRanges();
     item.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
-    if (menu.hidden) throw new Error('Right-click did not open the message menu');
+    if (menu.hidden) {
+      throw new Error('Right-click did not open the message menu');
+    }
     document.dispatchEvent(Object.assign(new Event('dyapp:area-change'), { detail: 'chats-area' }));
-    if (!menu.hidden) throw new Error('Area change retained the message menu');
+    if (!menu.hidden) {
+      throw new Error('Area change retained the message menu');
+    }
   };
   const assertChatEditEditDeleteVisibleOutsideOwnLiveText = (editButtons) => {
     if (
@@ -133,10 +121,15 @@
       unreadCount: 0,
     };
     const call = (command) => {
-      if (command === 'chat_history')
+      if (command === 'chat_history') {
         return Promise.resolve({ state: 'open', messages: fixture.messages });
-      if (command === 'mark_chat_read') return Promise.resolve(0);
-      if (command === 'chat_rows') return Promise.resolve([row]);
+      }
+      if (command === 'mark_chat_read') {
+        return Promise.resolve(0);
+      }
+      if (command === 'chat_rows') {
+        return Promise.resolve([row]);
+      }
       throw new Error(`unexpected Edit command: ${command}`);
     };
     return Object.assign(fixture, { peer, groupId, own, theirs, deleted, row, call });
@@ -155,8 +148,9 @@
     await appBindings.act(Promise.resolve(readyState));
     finishEditCall.resolve({ id: [6], queued: null });
     await oldEdit;
-    if (appBindings.editDialog.open || !appBindings.chatDetail.hidden)
+    if (appBindings.editDialog.open || !appBindings.chatDetail.hidden) {
       throw new Error('old Edit painted new identity');
+    }
   };
   const checkChatEdit = async () => {
     await openArea('chats-area');
@@ -176,7 +170,9 @@
       throw new Error('Edit dialog did not load current own text');
     }
     appBindings.editCancel.click();
-    if (appBindings.editDialog.open) throw new Error('Edit cancel left dialog open');
+    if (appBindings.editDialog.open) {
+      throw new Error('Edit cancel left dialog open');
+    }
     editButtons[0].click();
     appBindings.editInput.value = 'replacement';
     appBindings.editInput.dispatchEvent(new Event('input'));
@@ -282,10 +278,15 @@
       unreadCount: 0,
     };
     const call = (command) => {
-      if (command === 'chat_history')
+      if (command === 'chat_history') {
         return Promise.resolve({ state: 'open', messages: fixture.messages });
-      if (command === 'mark_chat_read') return Promise.resolve(0);
-      if (command === 'chat_rows') return Promise.resolve([row]);
+      }
+      if (command === 'mark_chat_read') {
+        return Promise.resolve(0);
+      }
+      if (command === 'chat_rows') {
+        return Promise.resolve([row]);
+      }
       throw new Error(`unexpected Delete command: ${command}`);
     };
     return Object.assign(fixture, { peer, own, theirs, row, call });
@@ -303,8 +304,9 @@
     await appBindings.act(Promise.resolve(readyState));
     finishDeleteCall.resolve({ id: [12], queued: null });
     await oldDelete;
-    if (appBindings.deleteDialog.open || !appBindings.chatDetail.hidden)
+    if (appBindings.deleteDialog.open || !appBindings.chatDetail.hidden) {
       throw new Error('old Delete painted new identity');
+    }
   };
   const checkChatDelete = async () => {
     await openArea('chats-area');
@@ -380,11 +382,21 @@
     fixture.stop = null;
     fixture.acknowledge = () => Promise.reject(new Error('busy'));
     const call = (command) => {
-      if (command === 'chat_history') return Promise.resolve({ state: 'open', messages: [] });
-      if (command === 'contact_new_device') return readNewDeviceFixture(fixture);
-      if (command === 'acknowledge_new_device') return fixture.acknowledge();
-      if (command === 'mark_chat_read') return Promise.resolve(0);
-      if (command === 'chat_rows') return Promise.resolve([]);
+      if (command === 'chat_history') {
+        return Promise.resolve({ state: 'open', messages: [] });
+      }
+      if (command === 'contact_new_device') {
+        return readNewDeviceFixture(fixture);
+      }
+      if (command === 'acknowledge_new_device') {
+        return fixture.acknowledge();
+      }
+      if (command === 'mark_chat_read') {
+        return Promise.resolve(0);
+      }
+      if (command === 'chat_rows') {
+        return Promise.resolve([]);
+      }
       throw new Error(`unexpected new-device command: ${command}`);
     };
     return Object.assign(fixture, { peer, notice, status, call });
@@ -411,7 +423,9 @@
       leave();
       held.answer(true);
       await opening;
-      if (!notice.hidden) throw new Error('a stale answer raised the new-device notice');
+      if (!notice.hidden) {
+        throw new Error('a stale answer raised the new-device notice');
+      }
     }
     fixture.stop = null;
     document.getElementById('chat-back').click();
@@ -430,30 +444,41 @@
     };
     const old = appBindings.acknowledgeDevice(call);
     const duplicate = appBindings.acknowledgeDevice(call);
-    if (calls !== 1) throw Error('duplicate device acknowledgement was admitted');
+    if (calls !== 1) {
+      throw new Error('duplicate device acknowledgement was admitted');
+    }
     await duplicate;
-    if (departure === 'identity') appBindings.identityGeneration += 1;
+    if (departure === 'identity') {
+      appBindings.identityGeneration += 1;
+    }
     const currentPeer = departure === 'peer' ? '8'.repeat(64) : peer;
     await appBindings.openChat(currentPeer, call);
-    if (button.disabled) throw Error('new acknowledgement view retained an old busy state');
+    if (button.disabled) {
+      throw new Error('new acknowledgement view retained an old busy state');
+    }
     const currentGate = smoke.pendingSmokeCall();
     fixture.acknowledge = currentGate.call;
     focus.focus();
     const current = appBindings.acknowledgeDevice(call);
     oldGate[outcome](new Error('old acknowledgement failure'));
     await old;
-    if (!button.disabled || notice.hidden || document.activeElement !== focus)
-      throw Error('old device acknowledgement changed the current pending view');
-    if (outcome === 'resolve') fixture.raised = false;
+    if (!button.disabled || notice.hidden || document.activeElement !== focus) {
+      throw new Error('old device acknowledgement changed the current pending view');
+    }
+    if (outcome === 'resolve') {
+      fixture.raised = false;
+    }
     currentGate[outcome](new Error('current acknowledgement failure'));
     await current;
-    if (button.disabled || notice.hidden !== (outcome === 'resolve'))
-      throw Error('current device acknowledgement did not settle its own view');
+    if (button.disabled || notice.hidden !== (outcome === 'resolve')) {
+      throw new Error('current device acknowledgement did not settle its own view');
+    }
   };
   const checkNewDeviceAckOwnership = async (fixture) => {
     for (const departure of ['identity', 'peer', 'same-peer']) {
-      for (const outcome of ['resolve', 'reject'])
+      for (const outcome of ['resolve', 'reject']) {
         await checkNewDeviceAckCase(fixture, departure, outcome);
+      }
     }
   };
   const checkNewDevice = async () => {
@@ -462,12 +487,16 @@
     const fixture = newDeviceFixture();
     const { peer, notice, status, call } = fixture;
     await appBindings.openChat(peer, call);
-    if (notice.hidden) throw new Error('a raised new-device notice stayed hidden');
+    if (notice.hidden) {
+      throw new Error('a raised new-device notice stayed hidden');
+    }
     await smoke.shot('chat-new-device');
     for (const flag of [true, null]) {
       fixture.raised = flag;
       await appApi.mailUpdated(0, call);
-      if (notice.hidden) throw new Error('a mail pass hid the new-device notice');
+      if (notice.hidden) {
+        throw new Error('a mail pass hid the new-device notice');
+      }
     }
     fixture.raised = true;
     await appBindings.acknowledgeDevice(call);
@@ -484,21 +513,25 @@
     }
     fixture.raised = true;
     await appBindings.openChat(peer, call);
-    if (notice.hidden) throw new Error('reopening lost a raised notice');
+    if (notice.hidden) {
+      throw new Error('reopening lost a raised notice');
+    }
     document.getElementById('chat-back').click();
-    if (!notice.hidden) throw new Error('leaving the chat kept the notice');
+    if (!notice.hidden) {
+      throw new Error('leaving the chat kept the notice');
+    }
     // An answer for a chat left behind, or for an earlier identity, shows nothing.
     await checkNewDeviceAckOwnership(fixture);
     await checkNewDeviceStale(fixture);
   };
   const assertChatDeliveryPendingOwnMessageOrPeerDeliveryStatus = () => {
-    assertDeliveryMarker(appBindings.chatMessages, 'pending');
+    smoke.assertDeliveryMarker(appBindings.chatMessages, 'pending');
   };
   const assertChatDeliveryNodeAcceptanceDidNotRefreshAnOpen = () => {
-    assertDeliveryMarker(appBindings.chatMessages, 'nodeAccepted');
+    smoke.assertDeliveryMarker(appBindings.chatMessages, 'nodeAccepted');
   };
   const assertChatDeliveryDeviceReceiptStatusDidNotSurviveReopening = () => {
-    assertDeliveryMarker(appBindings.chatMessages, 'deviceReceived');
+    smoke.assertDeliveryMarker(appBindings.chatMessages, 'deviceReceived');
   };
   const assertChatDeliveryAFailedPassHidTheCommittedMessage = () => {
     if (
@@ -524,11 +557,18 @@
     const theirs = { ...own, author: peer, id: [2], text: 'incoming', delivery: 'nodeAccepted' };
     let delivery = 'pending';
     const call = (command) => {
-      if (command === 'receive_mail') return Promise.resolve(0);
-      if (command === 'chat_history')
+      if (command === 'receive_mail') {
+        return Promise.resolve(0);
+      }
+      if (command === 'chat_history') {
         return Promise.resolve({ state: 'open', messages: [{ ...own, delivery }, theirs] });
-      if (command === 'mark_chat_read') return Promise.resolve(0);
-      if (command === 'chat_rows') return Promise.resolve([]);
+      }
+      if (command === 'mark_chat_read') {
+        return Promise.resolve(0);
+      }
+      if (command === 'chat_rows') {
+        return Promise.resolve([]);
+      }
       throw new Error(`unexpected delivery command: ${command}`);
     };
     await appBindings.openChat(peer, call);
@@ -556,7 +596,9 @@
       },
     ];
     await appApi.mailUpdated(null, (command) => {
-      if (command === 'chat_rows') return Promise.resolve(committed);
+      if (command === 'chat_rows') {
+        return Promise.resolve(committed);
+      }
       throw new Error(`unexpected refresh command: ${command}`);
     });
     assertChatDeliveryAFailedPassHidTheCommittedMessage();
@@ -600,10 +642,15 @@
       throw new Error('forwarded label missing from chat list preview');
     }
     await appBindings.openChat(peer, (command) => {
-      if (command === 'chat_history')
+      if (command === 'chat_history') {
         return Promise.resolve({ state: 'open', messages: [forwarded, ordinary] });
-      if (command === 'mark_chat_read') return Promise.resolve(0);
-      if (command === 'chat_rows') return Promise.resolve([]);
+      }
+      if (command === 'mark_chat_read') {
+        return Promise.resolve(0);
+      }
+      if (command === 'chat_rows') {
+        return Promise.resolve([]);
+      }
       throw new Error(`unexpected forwarded command: ${command}`);
     });
     const messages = appBindings.chatMessages.querySelectorAll('p');
@@ -615,8 +662,9 @@
       !appBindings.forwardDialog.open ||
       appBindings.forwardSelect.options.length !== 1 ||
       appBindings.forwardSelect.value !== targetPeer
-    )
+    ) {
       throw new Error('Forward picker included a request or source');
+    }
   };
   const assertChatForwardActionForwardActionDidNotSendTheSelected = (
     sentArgs,
@@ -660,7 +708,9 @@
   const stageForwardFixture = (fixture, source, args) => {
     fixture.sentArgs = args;
     fixture.sentCount += 1;
-    if (fixture.sendError === 'diskFailed') return Promise.reject(fixture.sendError);
+    if (fixture.sendError === 'diskFailed') {
+      return Promise.reject(fixture.sendError);
+    }
     fixture.targetMessages = [
       {
         ...source,
@@ -718,14 +768,21 @@
     fixture.sentCount = 0;
     fixture.sentText = null;
     const call = (command, args) => {
-      if (command === 'chat_history')
+      if (command === 'chat_history') {
         return Promise.resolve({
           state: 'open',
           messages: args.peerId === sourcePeer ? [source] : fixture.targetMessages,
         });
-      if (command === 'mark_chat_read') return Promise.resolve(0);
-      if (command === 'chat_rows') return Promise.resolve(rows);
-      if (command === 'forward_chat_text') return stageForwardFixture(fixture, source, args);
+      }
+      if (command === 'mark_chat_read') {
+        return Promise.resolve(0);
+      }
+      if (command === 'chat_rows') {
+        return Promise.resolve(rows);
+      }
+      if (command === 'forward_chat_text') {
+        return stageForwardFixture(fixture, source, args);
+      }
       throw new Error(`unexpected Forward command: ${command}`);
     };
     appBindings.renderChatRows(rows);
@@ -752,8 +809,9 @@
     await appBindings.act(Promise.resolve(readyState));
     finishForward({ id: [10], queued: null });
     await late;
-    if (appBindings.forwardDialog.open || !appBindings.chatDetail.hidden)
+    if (appBindings.forwardDialog.open || !appBindings.chatDetail.hidden) {
       throw new Error('old Forward painted new identity');
+    }
   };
   const checkChatForwardQueued = async (fixture, forwardButton) => {
     // The core forwards the current text, so the UI must not match the selected text to find it.
@@ -764,8 +822,9 @@
     const sentBefore = fixture.sentCount;
     await appBindings.forwardChatText(fixture.call);
     await appBindings.forwardChatText(fixture.call);
-    if (fixture.sentCount !== sentBefore + 1)
+    if (fixture.sentCount !== sentBefore + 1) {
       throw new Error('queued Forward allowed a fresh resubmission');
+    }
     fixture.sentText = null;
     assertChatForwardActionStagedForwardWasReportedAsUnstagedFailure(fixture.targetPeer);
   };
@@ -782,8 +841,9 @@
     forwardButton().click();
     assertChatForwardActionForwardPickerIncludedARequestOrSource(targetPeer);
     appBindings.forwardCancel.click();
-    if (appBindings.forwardDialog.open || fixture.sentArgs)
+    if (appBindings.forwardDialog.open || fixture.sentArgs) {
       throw new Error('Forward cancel staged a message');
+    }
     forwardButton().click();
     fixture.sendError = 'diskFailed';
     await appBindings.forwardChatText(call);
@@ -808,7 +868,9 @@
     forwardButton().click();
     assertChatForwardActionForwardPickerDidNotRejectAnAbsent();
     document.getElementById('chat-back').click();
-    if (appBindings.forwardDialog.open) throw new Error('Forward dialog survived chat navigation');
+    if (appBindings.forwardDialog.open) {
+      throw new Error('Forward dialog survived chat navigation');
+    }
     await checkChatForwardStale(sourcePeer, rows, call, forwardButton);
   };
   const assertChatLinkHostsIDNOrUserinfoLinkHostWasMisidentified = (hosts) => {
@@ -843,10 +905,15 @@
       sentAtMs: null,
     };
     await appBindings.openChat(peer, (command) => {
-      if (command === 'chat_history')
+      if (command === 'chat_history') {
         return Promise.resolve({ state: 'requestReceived', messages: [message] });
-      if (command === 'mark_chat_read') return Promise.resolve(0);
-      if (command === 'chat_rows') return Promise.resolve([]);
+      }
+      if (command === 'mark_chat_read') {
+        return Promise.resolve(0);
+      }
+      if (command === 'chat_rows') {
+        return Promise.resolve([]);
+      }
       throw new Error(`unexpected link host command: ${command}`);
     });
     const rendered = appBindings.chatMessages.querySelector('p');
@@ -866,126 +933,8 @@
     }
     document.getElementById('chat-back').click();
   };
-  const assertChatReadReadMarkIsNotOnTheCovered = (seen, later) => {
-    assertDeliveryMarker(seen, 'read');
-    assertDeliveryMarker(later, 'nodeAccepted');
-  };
-  const checkChatRead = async () => {
-    await openArea('chats-area');
-    await appApi.chatsDone;
-    const peer = '5'.repeat(64);
-    const own = {
-      author: appBindings.current.peerId,
-      groupId: [1],
-      text: 'seen',
-      deleted: false,
-      edited: false,
-      delivery: 'nodeAccepted',
-      sentAtMs: null,
-    };
-    const messages = [
-      { ...own, id: [1], read: true },
-      { ...own, id: [2], text: 'later', read: false },
-    ];
-    const sent = [];
-    const call = (command) => {
-      sent.push(command);
-      if (command === 'chat_history') return Promise.resolve({ state: 'open', messages });
-      return Promise.resolve(command === 'chat_rows' ? [] : 0);
-    };
-    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
-    await appBindings.openChat(peer, call);
-    const [seen, later] = appBindings.chatMessages.querySelectorAll('.msg');
-    assertChatReadReadMarkIsNotOnTheCovered(seen, later);
-    for (const changes of [{ edited: true }, { deleted: true }]) {
-      const row = appApi.chatMessage(
-        { ...own, id: [3], read: true, ...changes },
-        peer,
-        { state: 'open' },
-        call,
-      );
-      if (row.querySelector('[data-delivery-state="read"]')) {
-        throw new Error('edited or deleted text claimed a read state');
-      }
-    }
-    if (sent.includes('mark_chat_read') || sent.includes('send_read_receipts')) {
-      throw new Error('a hidden window counted as reading');
-    }
-    delete document.hidden;
-    const shown = appApi.mailUpdated;
-    let pass;
-    appApi.mailUpdated = (changed) => {
-      pass = shown(changed, call);
-    };
-    document.dispatchEvent(new Event('visibilitychange'));
-    appApi.mailUpdated = shown;
-    await pass;
-    await appApi.chatRead;
-    if (!sent.includes('mark_chat_read') || !sent.includes('send_read_receipts')) {
-      throw new Error('returning to the window did not read the chat');
-    }
-    document.getElementById('chat-back').click();
-  };
-  const chatGroupingFixture = () => {
-    const peer = '7'.repeat(64);
-    const own = appBindings.current.peerId;
-    const base = new Date(2026, 0, 15, 12, 0).getTime();
-    const entry = (a, i, t, s) => ({ author: a, groupId: [1], id: [i], text: t, sentAtMs: s });
-    const messages = [
-      entry(own, 1, 'one', base),
-      entry(own, 2, 'two', base + 14 * 60000),
-      entry(own, 3, 'three', base + 16 * 60000),
-      entry(peer, 4, 'four', base + 17 * 60000),
-      entry(peer, 5, 'five', base + 18 * 60000),
-      entry(own, 6, 'six', new Date(2026, 0, 16, 0, 1).getTime()),
-      entry(own, 7, 'pending', null),
-    ];
-    const call = (command) => {
-      if (command === 'chat_history') return Promise.resolve({ state: 'open', messages });
-      return Promise.resolve(command === 'chat_rows' ? [] : 0);
-    };
-    return { peer, call };
-  };
-  const checkChatGrouping = async () => {
-    await openArea('chats-area');
-    await appApi.chatsDone;
-    const { peer, call } = chatGroupingFixture();
-    await appBindings.openChat(peer, call);
-    const groups = appBindings.chatMessages.querySelectorAll('.message-group');
-    const days = appBindings.chatMessages.querySelectorAll('time.day');
-    if (
-      groups.length !== 5 ||
-      days.length !== 2 ||
-      groups[0].querySelectorAll('.msg').length !== 2 ||
-      groups[1].querySelectorAll('.msg').length !== 1 ||
-      groups[2].querySelectorAll('.msg').length !== 2 ||
-      groups[2].querySelectorAll('b').length !== 1 ||
-      groups[0].querySelector('b') ||
-      groups[1].querySelector('b') ||
-      groups[4].querySelector('time')
-    ) {
-      throw new Error('15-minute/day grouping or author projection is wrong');
-    }
-    const times = appBindings.chatMessages.querySelectorAll('.msg time');
-    if (
-      times.length !== 6 ||
-      [...times].some(
-        (time) => !time.dateTime.includes('2026-') || time.textContent.includes('2026'),
-      )
-    ) {
-      throw new Error('Compact time lost its exact accessible timestamp');
-    }
-    const first = groups[0].querySelector('.msg');
-    first.querySelector('.message-more').click();
-    [...first.querySelectorAll('[role="menuitem"]')]
-      .find((button) => button.textContent === appApi.strings['chats.edit'])
-      .click();
-    if (appBindings.editInput.value !== 'one') throw new Error('Grouping changed the Edit target');
-    appBindings.editCancel.click();
-    document.getElementById('chat-back').click();
-  };
   smoke.uiSmokeChatMessages = Object.freeze({
-    checkChatGrouping,
+    checkChatGrouping: smoke.uiSmokeChatGrouping.checkChatGrouping,
     checkChatEdit,
     checkChatDelete,
     checkNewDevice,
@@ -993,6 +942,6 @@
     checkChatForwarded,
     checkChatForwardAction,
     checkChatLinkHosts,
-    checkChatRead,
+    checkChatRead: smoke.uiSmokeChatReceipts.checkChatRead,
   });
 }

@@ -1,6 +1,8 @@
 // Spectrum international design expansion table; T1 fixes the 70+ boundary at 130%.
 window.expandPrototypeText = (text) => {
-  if (!text) return text;
+  if (!text) {
+    return text;
+  }
   const length = [...text].length;
   const expansion = [
     [10, 3],
@@ -26,6 +28,7 @@ for (const [length, factor] of [
   [70, 1.3],
   [100, 1.3],
 ]) {
-  if ([...window.expandPrototypeText('a'.repeat(length))].length !== Math.ceil(length * factor))
+  if ([...window.expandPrototypeText('a'.repeat(length))].length !== Math.ceil(length * factor)) {
     throw new Error('prototype text expansion calibration failed');
+  }
 }

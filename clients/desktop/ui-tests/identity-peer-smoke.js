@@ -5,22 +5,25 @@
     if (
       !appBindings.searchBusy ||
       document.getElementById('search-status').textContent !== appApi.strings['search.loading']
-    )
+    ) {
       throw new Error('old search changed new search state');
+    }
   };
   const assertStaleSearchAndChatsCurrentSearchDidNotFinish = () => {
     if (
       appBindings.searchBusy ||
       document.getElementById('search-status').textContent !== appApi.strings['search.empty']
-    )
+    ) {
       throw new Error('current search did not finish');
+    }
   };
   const assertStaleSearchAndChatsOldMailboxChangedNewChats = (oldLikedCalls) => {
     if (
       oldLikedCalls ||
       document.getElementById('chats-status').textContent !== appApi.strings['chats.loading']
-    )
+    ) {
       throw new Error('old mailbox changed new Chats');
+    }
   };
   const checkStaleMailbox = async (readyState) => {
     await openArea('chats-area');
@@ -66,8 +69,9 @@
       },
     ]);
     await oldRefresh;
-    if (appBindings.chatList.childElementCount !== shownRows)
+    if (appBindings.chatList.childElementCount !== shownRows) {
       throw new Error('old refresh rendered Chats rows');
+    }
     await appBindings.act(Promise.resolve(readyState));
   };
   const checkSearchPages = async () => {
@@ -86,7 +90,9 @@
       });
     });
     await appBindings.runSearch(call);
-    if (more.hidden) throw new Error('Empty partial page hid the continuation');
+    if (more.hidden) {
+      throw new Error('Empty partial page hid the continuation');
+    }
     await appBindings.runSearch(call, true);
     if (
       !more.hidden ||
@@ -134,7 +140,9 @@
     const first = smoke.pendingSmokeCall();
     const late = appBindings.runSearch(searchWithoutMetadata(first.call));
     await smoke.waitForSignal('obsolete search invocation', first.started);
-    if (cancel.closest('[hidden]') || !run.disabled) throw new Error('Cancel is unavailable');
+    if (cancel.closest('[hidden]') || !run.disabled) {
+      throw new Error('Cancel is unavailable');
+    }
     cancel.click();
     if (run.disabled || status.textContent !== appApi.strings['search.idle']) {
       throw new Error('Cancel did not reopen the search form');
@@ -167,7 +175,9 @@
     await openArea('search-area');
     const finishOldCall = smoke.pendingSmokeCall();
     const oldSearch = appBindings.runSearch(searchWithoutMetadata(finishOldCall.call));
-    if (!appBindings.searchBusy) throw new Error('old search did not start');
+    if (!appBindings.searchBusy) {
+      throw new Error('old search did not start');
+    }
     await appBindings.act(Promise.resolve({ status: 'picker' }));
     await appBindings.act(Promise.resolve(readyState));
     await openArea('search-area');
@@ -228,8 +238,9 @@
     await switchBack();
     finishLikesCall.resolve({ ours: true, matched: true });
     await Promise.resolve();
-    if (document.getElementById('view-like').hidden)
+    if (document.getElementById('view-like').hidden) {
       throw new Error('old peer likes changed new card');
+    }
 
     const finishOldLikeCall = smoke.pendingSmokeCall();
     const oldLike = appBindings.sendLike(true, () => finishOldLikeCall.call());
@@ -248,11 +259,13 @@
     await switchBack();
     finishBlockCall.resolve({ revocation: 'notNeeded' });
     await oldBlock;
-    if (!card.isConnected || appBindings.profileView.hidden)
+    if (!card.isConnected || appBindings.profileView.hidden) {
       throw new Error('old block removed new card');
+    }
     await appBindings.blockViewed(() => Promise.resolve({ revocation: 'notNeeded' }));
-    if (card.isConnected || !appBindings.profileView.hidden)
+    if (card.isConnected || !appBindings.profileView.hidden) {
       throw new Error('current block did not finish');
+    }
   };
   // Late safety responses must not open or unlock the next identity's shared panel.
   const assertStaleSafetyOldSafetyResultChangedNewPanel = () => {
@@ -342,10 +355,15 @@
         ],
       });
       await appApi.cameraDone;
-      if (!stopped) throw new Error('old camera stream was not stopped');
+      if (!stopped) {
+        throw new Error('old camera stream was not stopped');
+      }
     } finally {
-      if (mediaDescriptor) Object.defineProperty(navigator, 'mediaDevices', mediaDescriptor);
-      else delete navigator.mediaDevices;
+      if (mediaDescriptor) {
+        Object.defineProperty(navigator, 'mediaDevices', mediaDescriptor);
+      } else {
+        delete navigator.mediaDevices;
+      }
     }
     await appBindings.act(Promise.resolve(readyState));
     await reopen();
@@ -373,7 +391,7 @@
     const originalTimeout = globalThis.setTimeout;
     const expiries = [];
     globalThis.setTimeout = (callback, delay, ...args) => {
-      if (delay === 60000) {
+      if (delay === 60_000) {
         expiries.push(callback);
         return 0;
       }
@@ -455,7 +473,7 @@
       place: '',
     };
     const card = appBindings.resultCard(found, 'stale-safety');
-    const matrix = { size: 21, modules: Array(21 * 21).fill(false) };
+    const matrix = { size: 21, modules: new Array(21 * 21).fill(false) };
     const number = '12345'.repeat(12);
     const reopen = async () => {
       await openArea('search-area');

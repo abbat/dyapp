@@ -18,7 +18,10 @@ const pending = () => {
   return { promise, resolve };
 };
 const saved = { version: 8, hidden: true, searchPending: true };
-const create = (call, current = () => true) => searchRecoveryState(call, current, () => {});
+const create = (call, current = () => true) =>
+  searchRecoveryState(call, current, () => {
+    // This fixture intentionally ignores state-change notifications.
+  });
 
 test('retirement during state rendering cannot admit a native confirmation', limits, async () => {
   const calls = [];
@@ -26,11 +29,15 @@ test('retirement during state rendering cannot admit a native confirmation', lim
   const model = searchRecoveryState(
     async (command) => {
       calls.push(command);
-      if (command === 'prepare_search_recovery') return 'review';
+      if (command === 'prepare_search_recovery') {
+        return 'review';
+      }
     },
     () => true,
     () => {
-      if (retireOnChange) void model.retire();
+      if (retireOnChange) {
+        void model.retire();
+      }
     },
   );
   await model.prepare(null);
@@ -48,8 +55,12 @@ test(
     const completion = pending();
     const model = create(async (command, args) => {
       calls.push([command, args]);
-      if (command === 'prepare_search_recovery') return 'original';
-      if (command === 'confirm_search_recovery') return completion.promise;
+      if (command === 'prepare_search_recovery') {
+        return 'original';
+      }
+      if (command === 'confirm_search_recovery') {
+        return completion.promise;
+      }
     });
     await model.prepare(null);
     const opening = model.state.opening;
@@ -129,13 +140,20 @@ test('delivery failure retains the exact receipt; retry never confirms again', l
   let confirmed = 0;
   let retried = 0;
   const model = create(async (command) => {
-    if (command === 'prepare_search_recovery') return 'review';
+    if (command === 'prepare_search_recovery') {
+      return 'review';
+    }
     if (command === 'confirm_search_recovery') {
       ++confirmed;
       return saved;
     }
     assert.equal(command, 'retry_search_recovery');
-    if (++retried === 1) throw { kind: 'failed', reason: 'changed is only a diagnostic word' };
+    if (++retried === 1) {
+      throw Object.assign(new Error('controlled retry failure'), {
+        kind: 'failed',
+        reason: 'changed is only a diagnostic word',
+      });
+    }
     return { ...saved, searchPending: false };
   });
   await model.prepare(null);
@@ -166,10 +184,18 @@ test(
       const calls = [];
       const model = create(async (command) => {
         calls.push(command);
-        if (command === 'prepare_search_recovery') return 'review';
-        if (command === 'confirm_search_recovery') return saved;
-        if (command === 'retry_search_recovery')
-          throw { kind, reason: 'ordinary transport failure' };
+        if (command === 'prepare_search_recovery') {
+          return 'review';
+        }
+        if (command === 'confirm_search_recovery') {
+          return saved;
+        }
+        if (command === 'retry_search_recovery') {
+          throw Object.assign(new Error('controlled retry refusal'), {
+            kind,
+            reason: 'ordinary transport failure',
+          });
+        }
       });
       await model.prepare(null);
       const opening = model.state.opening;
@@ -193,7 +219,9 @@ test(
 test('uncertain confirmation cannot resend or resign without fresh review', limits, async () => {
   let confirmed = 0;
   const model = create(async (command) => {
-    if (command === 'prepare_search_recovery') return 'review';
+    if (command === 'prepare_search_recovery') {
+      return 'review';
+    }
     assert.equal(command, 'confirm_search_recovery');
     ++confirmed;
     throw new Error('changed closed wrongOwner are untrusted diagnostic words');

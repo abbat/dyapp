@@ -52,22 +52,31 @@ const restorePickerFocus = (target) => {
 };
 /** @param {boolean} value @param {PickerView} target */
 const busy = (target, value) => {
-  if (value && !target.busy) target.focus = document.activeElement;
+  if (value && !target.busy) {
+    target.focus = document.activeElement;
+  }
   target.busy = value;
   for (const button of dialog.querySelectorAll('button')) {
-    if (button !== domById('sticker-picker-cancel', HTMLButtonElement))
+    if (button !== domById('sticker-picker-cancel', HTMLButtonElement)) {
       button.disabled = value || button.dataset.unavailable === 'true';
+    }
   }
-  if (!value) restorePickerFocus(target);
+  if (!value) {
+    restorePickerFocus(target);
+  }
 };
 const close = (restore = true) => {
   const target = view;
   view = null;
-  if (dialog.open) dialog.close();
+  if (dialog.open) {
+    dialog.close();
+  }
   dialog.hidden = true;
   domById('sticker-picker-choices', HTMLElement).replaceChildren();
   domById('sticker-picker-grid', HTMLDivElement).replaceChildren();
-  if (restore && target?.button.isConnected && !target.button.disabled) target.button.focus();
+  if (restore && target?.button.isConnected && !target.button.disabled) {
+    target.button.focus();
+  }
 };
 /**
  * @param {import('./ipc.js').PickerSticker & { packId?: number[], packName?: string }} entry
@@ -76,7 +85,9 @@ const close = (restore = true) => {
 const entryButton = (target, entry) => {
   const packId = target.pack?.id || entry.packId;
   const name = target.pack?.name || entry.packName;
-  if (!packId || !name) throw new Error('Sticker picker entry requires its pack');
+  if (!packId || !name) {
+    throw new Error('Sticker picker entry requires its pack');
+  }
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'btn';
@@ -86,7 +97,9 @@ const entryButton = (target, entry) => {
   canvas.setAttribute('aria-hidden', 'true');
   button.append(canvas);
   button.addEventListener('click', () => {
-    if (active(target) && !target.busy) controller.stickerSent = send(target, packId, entry.index);
+    if (active(target) && !target.busy) {
+      controller.stickerSent = send(target, packId, entry.index);
+    }
   });
   return button;
 };
@@ -98,7 +111,7 @@ const renderPage = (target, page, after) => {
   target.after = after;
   target.next = page.next;
   domById('sticker-picker-previous', HTMLButtonElement).dataset.unavailable = String(
-    !target.pages.length,
+    target.pages.length === 0,
   );
   domById('sticker-picker-next', HTMLButtonElement).dataset.unavailable = String(
     page.next === null,
@@ -106,7 +119,13 @@ const renderPage = (target, page, after) => {
   domById('sticker-picker-grid', HTMLDivElement).replaceChildren(
     ...page.entries.map((entry) => entryButton(target, entry)),
   );
-  notice(page.entries.length ? '' : target.pack ? 'empty' : 'noRecent');
+  let status = 'noRecent';
+  if (page.entries.length > 0) {
+    status = '';
+  } else if (target.pack) {
+    status = 'empty';
+  }
+  notice(status);
 };
 /** @param {number} read @param {PickerView} target */
 const pageCurrent = (target, read) => active(target) && target.read === read;
@@ -127,7 +146,9 @@ const load = async (target, after = 0) => {
       ...(target.pack ? { packId: target.pack.id } : {}),
       after,
     });
-    if (!pageCurrent(target, read)) return;
+    if (!pageCurrent(target, read)) {
+      return;
+    }
     renderPage(target, page, after);
   } catch {
     if (pageCurrent(target, read)) {
@@ -135,7 +156,9 @@ const load = async (target, after = 0) => {
       domById('sticker-picker-retry', HTMLButtonElement).hidden = false;
     }
   } finally {
-    if (pageCurrent(target, read)) busy(target, false);
+    if (pageCurrent(target, read)) {
+      busy(target, false);
+    }
   }
 };
 /**
@@ -149,11 +172,12 @@ const choose = (target, pack) => {
     domById('sticker-picker-choices', HTMLElement),
     ':scope > *',
     HTMLElement,
-  ))
+  )) {
     button.setAttribute(
       'aria-pressed',
       String(button.dataset.pack === (pack ? JSON.stringify(pack.id) : 'recent')),
     );
+  }
   return load(target);
 };
 /** @param {number[] | null} [after] @param {PickerView} target */
@@ -167,7 +191,9 @@ const packs = async (target, after = null) => {
       identityId: target.identityId,
       after,
     });
-    if (!active(target)) return;
+    if (!active(target)) {
+      return;
+    }
     target.packAfter = after;
     target.packNext = page.next;
     const choices = [
@@ -182,14 +208,15 @@ const packs = async (target, after = null) => {
         button.textContent = pack.name;
         button.dataset.pack = pack.id ? JSON.stringify(pack.id) : 'recent';
         button.addEventListener('click', () => {
-          if (active(target) && !target.busy)
+          if (active(target) && !target.busy) {
             progress.stickersShown = choose(target, pack.id ? pack : null);
+          }
         });
         return button;
       }),
     );
     domById('sticker-picker-packs-previous', HTMLButtonElement).dataset.unavailable = String(
-      !target.packPages.length,
+      target.packPages.length === 0,
     );
     domById('sticker-picker-packs-next', HTMLButtonElement).dataset.unavailable = String(
       !page.next,
@@ -212,7 +239,9 @@ const send = async (target, packId, index) => {
       identityId: target.identityId,
       selection: { peerId: target.peerId, packId, index },
     });
-    if (!active(target)) return;
+    if (!active(target)) {
+      return;
+    }
     close();
     await target.onSent?.();
   } catch {
@@ -226,7 +255,9 @@ const send = async (target, packId, index) => {
 const open = ({ peerId, call = invoke, onSent }) => {
   close(false);
   const identity = identityState.current;
-  if (identity?.status !== 'ready') return Promise.resolve();
+  if (identity?.status !== 'ready') {
+    return Promise.resolve();
+  }
   /** @type {PickerView} */
   const target = {
     peerId,
@@ -257,39 +288,62 @@ dialog.addEventListener('cancel', (event) => {
   close();
 });
 dialog.addEventListener('close', () => {
-  if (!dialog.open) close();
+  if (!dialog.open) {
+    close();
+  }
 });
 domById('sticker-picker-retry', HTMLButtonElement).addEventListener('click', () => {
-  if (active(view) && !view.busy)
+  if (active(view) && !view.busy) {
     progress.stickersShown =
       view.phase === 'page' ? load(view, view.after) : packs(view, view.packAfter);
+  }
 });
-for (const direction of ['previous', 'next'])
-  el(direction).addEventListener('click', () => {
-    const target = view;
-    if (!active(target) || target.busy) return;
-    let after;
-    if (direction === 'next') {
-      if (target.next === null) return;
-      target.pages.push(target.after);
-      after = target.next;
-    } else after = target.pages.pop();
-    progress.stickersShown = load(target, after);
-  });
-for (const direction of ['previous', 'next'])
-  el(`packs-${direction}`).addEventListener('click', () => {
-    const target = view;
-    if (!active(target) || target.busy) return;
-    let after;
-    if (direction === 'next') {
-      if (!target.packNext) return;
-      target.packPages.push(target.packAfter);
-      after = target.packNext;
-    } else after = target.packPages.pop();
-    progress.stickersShown = packs(target, after);
-  });
+/** @param {string} direction */
+const navigateEntries = (direction) => {
+  const target = view;
+  if (!active(target) || target.busy) {
+    return;
+  }
+  let after;
+  if (direction === 'next') {
+    if (target.next === null) {
+      return;
+    }
+    target.pages.push(target.after);
+    after = target.next;
+  } else {
+    after = target.pages.pop();
+  }
+  progress.stickersShown = load(target, after);
+};
+for (const direction of ['previous', 'next']) {
+  el(direction).addEventListener('click', () => navigateEntries(direction));
+}
+/** @param {string} direction */
+const navigatePacks = (direction) => {
+  const target = view;
+  if (!active(target) || target.busy) {
+    return;
+  }
+  let after;
+  if (direction === 'next') {
+    if (!target.packNext) {
+      return;
+    }
+    target.packPages.push(target.packAfter);
+    after = target.packNext;
+  } else {
+    after = target.packPages.pop();
+  }
+  progress.stickersShown = packs(target, after);
+};
+for (const direction of ['previous', 'next']) {
+  el(`packs-${direction}`).addEventListener('click', () => navigatePacks(direction));
+}
 domById('sticker-picker-manage', HTMLButtonElement).addEventListener('click', () => {
-  if (!active(view) || view.busy) return;
+  if (!active(view) || view.busy) {
+    return;
+  }
   returnTo = view;
   close(false);
   progress.stickersShown = stickersController.stickerCollection.open(returnTo.call);
@@ -297,7 +351,9 @@ domById('sticker-picker-manage', HTMLButtonElement).addEventListener('click', ()
 document.addEventListener('dyapp:sticker-manager-close', () => {
   const target = returnTo;
   returnTo = null;
-  if (target && identityCurrent(target.generation)) progress.stickersShown = open(target);
+  if (target && identityCurrent(target.generation)) {
+    progress.stickersShown = open(target);
+  }
 });
 const invalidate = () => {
   returnTo = null;
@@ -310,6 +366,8 @@ controller.stickerPicker = {
   close: invalidate,
   /** @param {string | null} peerId */
   leave: (peerId) => {
-    if ((view && view.peerId !== peerId) || (returnTo && returnTo.peerId !== peerId)) invalidate();
+    if ((view && view.peerId !== peerId) || (returnTo && returnTo.peerId !== peerId)) {
+      invalidate();
+    }
   },
 };

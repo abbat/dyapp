@@ -18,7 +18,7 @@ const waitFor = (id) =>
     const timeout = setTimeout(() => {
       observer.disconnect();
       reject(new Error(`${id} not shown`));
-    }, 10000);
+    }, 10_000);
   });
 // Opens a sidebar area of the shell and waits until it shows.
 const openArea = async (area, pane = null) => {
@@ -28,19 +28,26 @@ const openArea = async (area, pane = null) => {
     return;
   }
   const button = document.querySelector(`#sidebar [data-area="${area}"]`);
-  if (!button) throw Error(`Sidebar destination ${area} is missing`);
+  if (!button) {
+    throw new Error(`Sidebar destination ${area} is missing`);
+  }
   button.click();
   await waitFor(area);
   if (area === 'settings') {
     await appApi.settingsShown;
-    if (pane) openSettings(pane);
+    if (pane) {
+      openSettings(pane);
+    }
   }
 };
 const openSettings = (pane) => {
   const root = document.getElementById('settings-root');
-  for (let depth = 0; root.hidden && depth < 2; depth += 1)
+  for (let depth = 0; root.hidden && depth < 2; depth += 1) {
     document.getElementById('settings-back').click();
-  if (root.hidden) throw Error('Settings Back did not return to root');
+  }
+  if (root.hidden) {
+    throw new Error('Settings Back did not return to root');
+  }
   const parent = {
     identities: 'account',
     devices: 'account',
@@ -52,7 +59,9 @@ const openSettings = (pane) => {
     const button = [...document.querySelectorAll(`[data-settings-open="${name}"]`)].find(
       (item) => !item.closest('[hidden]'),
     );
-    if (!button) throw Error(`Settings destination ${name} is not visible`);
+    if (!button) {
+      throw new Error(`Settings destination ${name} is not visible`);
+    }
     button.click();
   }
 };
@@ -82,12 +91,15 @@ const shortPeerIdRule = () => {
 // choice alone creates nothing until Create.
 const assertSetupIdentityActions = () => {
   const rendered = hiddenRendered();
-  if (rendered.length) throw new Error(`hidden but rendered: ${rendered}`);
+  if (rendered.length > 0) {
+    throw new Error(`hidden but rendered: ${rendered}`);
+  }
   if (
     !document.getElementById('switch-identity').hidden ||
     !document.getElementById('remove-identity').hidden
-  )
+  ) {
     throw new Error('identity actions on setup');
+  }
 };
 const assertStorageRecommendation = () => {
   const system = document.getElementById('system-choice');
@@ -100,14 +112,16 @@ const assertStorageRecommendation = () => {
   if (
     !document.getElementById('no-backup').textContent ||
     !document.getElementById('setup-step').textContent
-  )
+  ) {
     throw new Error('step or backup line missing');
+  }
   // Only the first run links here; an open identity links from Settings.
   if (
     document.getElementById('link-identity').hidden !==
     !document.getElementById('setup-cancel').hidden
-  )
+  ) {
     throw new Error('link offer on the wrong setup');
+  }
 };
 const checkRussianNetworkCopy = () => {
   const connect = document.getElementById('check-connection').textContent;
@@ -118,11 +132,13 @@ const checkRussianNetworkCopy = () => {
       .querySelector('[data-i18n="setup.network.intro"]')
       .textContent.includes('адреса bootstrap-узлов') ||
     document.querySelector('label[for="seeds"]').textContent !== 'Адреса bootstrap-узлов'
-  )
+  ) {
     throw new Error('Russian network setup copy is incorrect');
+  }
   for (const status of ['failed', 'invalidAddress', 'invalidNetwork', 'unreachable', 'wrong']) {
-    if (!appApi.strings[`network.${status}`].includes(`«${connect}»`))
+    if (!appApi.strings[`network.${status}`].includes(`«${connect}»`)) {
       throw new Error(`Russian network recovery copy for ${status} has the wrong action label`);
+    }
   }
 };
 const checkNativeSetupTextMenu = async () => {
@@ -135,13 +151,17 @@ const checkNativeSetupTextMenu = async () => {
   try {
     const rect = [...range.getClientRects()].find(({ width, height }) => width > 0 && height > 0);
     const expected = selection.toString();
-    if (!rect || !expected) throw new Error('Network setup text is not selectable');
+    if (!rect || !expected) {
+      throw new Error('Network setup text is not selectable');
+    }
     const scale = window.devicePixelRatio;
     const copied = await invokeTest('ui_test_text_menu', {
       x: Math.round((rect.left + rect.width / 2) * scale),
       y: Math.round((rect.top + rect.height / 2) * scale),
     });
-    if (copied !== expected) throw new Error('Native Copy changed the selected text');
+    if (copied !== expected) {
+      throw new Error('Native Copy changed the selected text');
+    }
   } finally {
     selection.removeAllRanges();
   }
@@ -150,17 +170,20 @@ const assertWizardNetworkStep = () => {
   // Step 2: the full Peer ID with Copy and the Network form, which can be skipped.
   const peerCode = document.getElementById('peer-id');
   if (
-    !/^[0-9a-f]{64}$/.test(peerCode.textContent) ||
+    !/^[0-9a-f]{64}$/u.test(peerCode.textContent) ||
     !document.getElementById('wizard-peer').contains(peerCode) ||
     !document.getElementById('wizard-form').contains(document.getElementById('network')) ||
     document.getElementById('skip-network').hidden
-  )
+  ) {
     throw new Error('wizard network step incomplete');
+  }
   return peerCode;
 };
 const chooseStorage = async (mode, seed, name = '') => {
   const choice = document.getElementById(`${mode}-choice`);
-  if (!choice || choice.disabled || choice.hidden) throw new Error('storage choice unavailable');
+  if (!choice || choice.disabled || choice.hidden) {
+    throw new Error('storage choice unavailable');
+  }
   assertSetupIdentityActions();
   assertStorageRecommendation();
   await smoke.shot('setup');
@@ -172,12 +195,15 @@ const chooseStorage = async (mode, seed, name = '') => {
   if (
     (await invokeTest('list_identities')).length !== before ||
     document.getElementById('setup').hidden
-  )
+  ) {
     throw new Error('storage choice created an identity');
+  }
   document.getElementById('create-identity').click();
   await waitFor('wizard-network');
   const peerCode = assertWizardNetworkStep();
-  if (appApi.locale === 'ru' && !appApi.pseudoLocale) checkRussianNetworkCopy();
+  if (appApi.locale === 'ru' && !appApi.pseudoLocale) {
+    checkRussianNetworkCopy();
+  }
   if (
     navigator.platform.startsWith('Linux') &&
     !appApi.pseudoLocale &&
@@ -186,23 +212,30 @@ const chooseStorage = async (mode, seed, name = '') => {
     await checkNativeSetupTextMenu();
   }
   const rendered2 = hiddenRendered();
-  if (rendered2.length) throw new Error(`hidden but rendered: ${rendered2}`);
+  if (rendered2.length > 0) {
+    throw new Error(`hidden but rendered: ${rendered2}`);
+  }
   await checkCopy('copy-peer-id', peerCode.textContent);
   await smoke.shot('wizard-network');
   if (seed) {
     document.getElementById('network-name').value = name;
     await connectNetwork(seed);
-  } else document.getElementById('skip-network').click();
+  } else {
+    document.getElementById('skip-network').click();
+  }
   await waitFor('identity');
   if (
     !document.getElementById('profile-area').contains(peerCode) ||
     !document.getElementById('skip-network').hidden
-  )
+  ) {
     throw new Error('wizard did not hand back');
+  }
 };
 // Copy writes the expected value and confirms it on the button.
 const checkCopy = async (id, expected) => {
-  if (!navigator.clipboard) throw new Error('no clipboard API');
+  if (!navigator.clipboard) {
+    throw new Error('no clipboard API');
+  }
   const copied = [];
   navigator.clipboard.writeText = (text) => {
     copied.push(text);
@@ -219,8 +252,9 @@ const checkCopy = async (id, expected) => {
     copied.length !== 1 ||
     copied[0] !== expected ||
     button.textContent !== appApi.strings['action.copied']
-  )
+  ) {
     throw new Error(`${id} did not copy`);
+  }
 };
 const pickReady = async (mode) => {
   const pick = document.querySelector(
@@ -235,7 +269,9 @@ const pickReady = async (mode) => {
   await smoke.shot('picker');
   pick.click();
   await waitFor('identity');
-  if ((await invokeTest('ui_test_step')) === 'pick') await checkUnconfirmedPersistence();
+  if ((await invokeTest('ui_test_step')) === 'pick') {
+    await checkUnconfirmedPersistence();
+  }
 };
 const checkSettingsInventory = async (peerId, mode) => {
   await openArea('settings', 'identities');
@@ -257,7 +293,7 @@ const checkSettingsInventory = async (peerId, mode) => {
     const timeout = setTimeout(() => {
       observer.disconnect();
       reject(new Error('Settings inventory did not load'));
-    }, 10000);
+    }, 10_000);
   });
   await smoke.shot('settings');
   const active = [...list.children].filter((item) => item.dataset.active === 'true');
@@ -279,8 +315,9 @@ const checkSettingsInventory = async (peerId, mode) => {
     (!identifier && label.querySelector('.identifier-chunk')) ||
     caption?.tagName !== 'SPAN' ||
     caption.querySelector('.identifier-chunk')
-  )
+  ) {
     throw new Error('Settings identity name or storage mode was chunked as an identifier');
+  }
   await openArea('profile-area');
 };
 const switchFromSettings = async (mode) => {
@@ -290,7 +327,9 @@ const switchFromSettings = async (mode) => {
   // Cancel goes back to the open identity without switching.
   document.getElementById('picker-cancel').click();
   await waitFor('identity');
-  if (document.getElementById('settings').hidden) throw new Error('picker Cancel left Settings');
+  if (document.getElementById('settings').hidden) {
+    throw new Error('picker Cancel left Settings');
+  }
   openSettings('identities');
   document.getElementById('settings-switch').click();
   await waitFor('picker');
@@ -301,11 +340,13 @@ const checkUnconfirmedPersistence = async () => {
   const notice = document.getElementById('identity-durability');
   const acknowledge = document.getElementById('identity-durability-ack');
   const peer = document.getElementById('peer-id').textContent;
-  if (!peer || notice.querySelectorAll('button').length !== 1 || !notice.contains(acknowledge))
+  if (!peer || notice.querySelectorAll('button').length !== 1 || !notice.contains(acknowledge)) {
     throw new Error('the committed selection must offer exactly one acknowledgement');
+  }
   acknowledge.click();
-  if (!notice.hidden || document.getElementById('peer-id').textContent !== peer)
+  if (!notice.hidden || document.getElementById('peer-id').textContent !== peer) {
     throw new Error('acknowledging the notice changed the selected identity');
+  }
 };
 const checkDurabilityNotice = async (readyState) => {
   const notice = document.getElementById('identity-durability');
@@ -318,16 +359,21 @@ const checkDurabilityNotice = async (readyState) => {
   await appBindings.act(Promise.resolve({ status: 'picker' }));
   finishOld({ ...readyState, storageStatus: 'unconfirmed' });
   await old;
-  if (!notice.hidden) throw new Error('stale durability notice rendered');
+  if (!notice.hidden) {
+    throw new Error('stale durability notice rendered');
+  }
   await appBindings.act(Promise.resolve({ ...readyState, storageStatus: 'unconfirmed' }));
   if (
     notice.hidden ||
     !notice.textContent.includes(appApi.strings['identity.persistence.notice']) ||
     notice.querySelectorAll('button').length !== 1
-  )
+  ) {
     throw new Error('committed durability notice is missing or offers a retry');
+  }
   document.getElementById('identity-durability-ack').click();
-  if (!notice.hidden) throw new Error('durability acknowledgement did not dismiss the notice');
+  if (!notice.hidden) {
+    throw new Error('durability acknowledgement did not dismiss the notice');
+  }
   await appBindings.act(Promise.resolve(readyState));
 };
 // A pending identity response cannot render after a later transition has shown the picker.
@@ -340,12 +386,18 @@ const checkStaleRender = async () => {
     }),
   );
   await appBindings.act(Promise.resolve({ status: 'picker' }));
-  if (document.getElementById('picker').hidden) throw new Error('picker not shown');
+  if (document.getElementById('picker').hidden) {
+    throw new Error('picker not shown');
+  }
   finishOld({ status: 'setup' });
   await old;
-  if (document.getElementById('picker').hidden) throw new Error('stale identity response rendered');
+  if (document.getElementById('picker').hidden) {
+    throw new Error('stale identity response rendered');
+  }
   await appBindings.act(Promise.resolve(readyState));
-  if (document.getElementById('identity').hidden) throw new Error('ready view not restored');
+  if (document.getElementById('identity').hidden) {
+    throw new Error('ready view not restored');
+  }
   // A failure that arrives after a later transition stays silent.
   let failOld;
   const oldFailure = appBindings.act(
@@ -356,7 +408,9 @@ const checkStaleRender = async () => {
   await appBindings.act(Promise.resolve({ status: 'picker' }));
   failOld(new Error('refused'));
   await oldFailure;
-  if (document.getElementById('picker').hidden) throw new Error('stale failure rendered');
+  if (document.getElementById('picker').hidden) {
+    throw new Error('stale failure rendered');
+  }
   await appBindings.act(Promise.resolve(readyState));
   // A failed switch or removal offers a way back to the identity the backend kept.
   const retry = document.getElementById('boot-retry');
@@ -373,8 +427,9 @@ const checkStaleRender = async () => {
     storageError.textContent !== appApi.strings['storage.error'] ||
     actions.hidden ||
     document.activeElement !== retry
-  )
+  ) {
     throw new Error('failed change left no way out');
+  }
   retry.click();
   await waitFor('identity');
   if (document.getElementById('peer-id').textContent !== readyState.peerId || !actions.hidden) {

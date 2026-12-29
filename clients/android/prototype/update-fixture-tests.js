@@ -2,7 +2,9 @@ import { checkControls, isVisible } from './forward-reachability.js';
 import { updateFixture } from './update-fixture.js';
 
 const check = (value, message) => {
-  if (!value) throw new Error(message);
+  if (!value) {
+    throw new Error(message);
+  }
 };
 
 /** Released completion signals, never elapsed time, drive this non-shipping notice sample. */

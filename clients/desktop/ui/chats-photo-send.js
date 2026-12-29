@@ -33,7 +33,9 @@ const photoPixels = async (file, purpose, call) => {
     canvas.width = width;
     canvas.height = height;
     const context = canvas.getContext('2d');
-    if (!context) throw new Error('Photo canvas unavailable');
+    if (!context) {
+      throw new Error('Photo canvas unavailable');
+    }
     context.imageSmoothingQuality = 'high';
     context.drawImage(bitmap, 0, 0, width, height);
     const pixels = new Uint8Array(context.getImageData(0, 0, width, height).data.buffer);
@@ -56,13 +58,17 @@ const photoSendError = (code) => {
 };
 /** @param {File} file */
 const sendChatPhoto = async (file, call = invoke) => {
-  if (!chatState.activeChat || chatSending) return;
+  if (!chatState.activeChat || chatSending) {
+    return;
+  }
   await sendInChat(
     async (peerId) => {
       const { pixels, headers } = await photoPixels(file, 'chat', call);
       return call('send_chat_photo', pixels, { headers: { ...headers, 'dyapp-peer-id': peerId } });
     },
-    () => {},
+    () => {
+      // Successful preparation needs no additional UI transition.
+    },
     photoSendError,
     call,
   );
@@ -70,7 +76,9 @@ const sendChatPhoto = async (file, call = invoke) => {
 domById('chat-attach', HTMLButtonElement).addEventListener('click', () => chatPhotoInput.click());
 chatPhotoInput.addEventListener('change', () => {
   const [file] = chatPhotoInput.files ?? [];
-  if (file) controller.chatPhotoSent = sendChatPhoto(file);
+  if (file) {
+    controller.chatPhotoSent = sendChatPhoto(file);
+  }
   chatPhotoInput.value = '';
 });
 

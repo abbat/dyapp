@@ -37,12 +37,15 @@ import './network.js';
 
 document.addEventListener('dyapp:mail-updated', (event) => {
   const value = eventDetail(event);
-  if (value === null || (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0))
+  if (value === null || (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0)) {
     chats.mailUpdated(value);
+  }
 });
 document.addEventListener('dyapp:device-revoked', (event) => {
   const value = eventDetail(event);
-  if (typeof value === 'string') removal.deviceRevoked(value);
+  if (typeof value === 'string') {
+    removal.deviceRevoked(value);
+  }
 });
 stringsShown.then(() => {
   installSettingsHeadingIcons();

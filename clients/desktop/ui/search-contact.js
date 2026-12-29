@@ -44,7 +44,9 @@ controller.profileViewDone = undefined;
 /** @type {Promise<void> | undefined} */
 controller.searchDone = undefined;
 /** @type {() => void} */
-controller.resetSearch = () => {};
+controller.resetSearch = () => {
+  // The actual reset is assigned when a search opens.
+};
 /** @type {{ stream: MediaStream | null }} */
 export const cameraState = { stream: null };
 
@@ -164,7 +166,9 @@ const showFound = (found) => {
 };
 /** @param {ProfileOpening} target @param {number} generation @param {import('./ipc.js').Invoke} call */
 const discloseProfileView = (target, generation, call) => {
-  if (target.found.peerId === identityState.current?.peerId) return;
+  if (target.found.peerId === identityState.current?.peerId) {
+    return;
+  }
   target.disclosure = profileViewOpening(
     target.found.peerId,
     call,
@@ -186,12 +190,15 @@ const openFound = (found, card, call = invoke, returnTo) => {
   /** @type {ProfileOpening} */
   const target = { found, card, actionStarted: false, returnTo };
   viewed = target;
-  for (const id of ['view-like', 'view-unlike', 'view-pass', 'view-unpass'])
+  for (const id of ['view-like', 'view-unlike', 'view-pass', 'view-unpass']) {
     domById(id, HTMLButtonElement).disabled = false;
+  }
   domById('view-message', HTMLButtonElement).disabled = false;
   domById('view-safety-image', HTMLInputElement).value = '';
   domById('view-safety-scan-status', HTMLParagraphElement).hidden = true;
-  if (!card.closest('#search-area')) showArea('search-area');
+  if (!card.closest('#search-area')) {
+    showArea('search-area');
+  }
   viewStatus.textContent = '';
   domById('view-safety-panel', HTMLDivElement).hidden = true;
   domById('view-safety-number', HTMLParagraphElement).textContent = '';
@@ -204,17 +211,24 @@ const openFound = (found, card, call = invoke, returnTo) => {
   showVerified(false);
   call('contact_verified', { peerId: found.peerId }).then(
     (verified) => {
-      if (identityCurrent(generation) && viewed === target) showVerified(verified === true);
+      if (identityCurrent(generation) && viewed === target) {
+        showVerified(verified === true);
+      }
     },
-    () => {},
+    () => {
+      // Keep the current view when a background read fails.
+    },
   );
   showLikes({ ours: false, matched: false, passed: false });
   call('peer_likes', { peerId: found.peerId }).then(
     (likes) => {
-      if (identityCurrent(generation) && viewed === target && !target.actionStarted)
+      if (identityCurrent(generation) && viewed === target && !target.actionStarted) {
         showLikes(likes);
+      }
     },
-    () => {},
+    () => {
+      // Keep the current view when a background read fails.
+    },
   );
   showFound(found);
   controller.favoriteShown = favoritesController.showFavorite(call);
@@ -233,20 +247,28 @@ const closeFound = () => {
   domById('view-message', HTMLButtonElement).disabled = true;
   profileView.hidden = true;
   searchMain.hidden = false;
-  if (viewed?.card.isConnected && !viewed.card.hidden) viewed.card.focus();
+  if (viewed?.card.isConnected && !viewed.card.hidden) {
+    viewed.card.focus();
+  }
   viewed = null;
 };
 domById('view-back', HTMLButtonElement).addEventListener('click', () => {
-  if (!viewed) return;
+  if (!viewed) {
+    return;
+  }
   const { card, returnTo } = viewed;
   const area = card.closest('section')?.id;
   closeFound();
-  if (returnTo) return returnTo();
+  if (returnTo) {
+    return returnTo();
+  }
   if (area === 'search-area') {
     savedProfilesController.refreshSaved();
     return;
   }
-  if (!area || !card.isConnected) return;
+  if (!area || !card.isConnected) {
+    return;
+  }
   showArea(area);
   card.focus();
 });
@@ -254,7 +276,9 @@ domById('view-back', HTMLButtonElement).addEventListener('click', () => {
 /** @param {boolean} liked */
 const sendLike = async (liked, call = invoke) => {
   const target = viewed;
-  if (!target || target.actionBusy) return;
+  if (!target || target.actionBusy) {
+    return;
+  }
   const { found } = target;
   const generation = identityState.generation;
   const currentView = () => identityCurrent(generation) && viewed === target;
@@ -263,30 +287,46 @@ const sendLike = async (liked, call = invoke) => {
   const buttons = ['view-like', 'view-unlike', 'view-pass', 'view-unpass'].map((id) =>
     domById(id, HTMLButtonElement),
   );
-  for (const button of buttons) button.disabled = true;
+  for (const button of buttons) {
+    button.disabled = true;
+  }
   viewStatus.textContent = strings['view.sending'];
   try {
     const likes = await call('like_peer', { peerId: found.peerId, liked });
-    if (!currentView()) return;
+    if (!currentView()) {
+      return;
+    }
     showLikes(likes);
     viewStatus.textContent = '';
   } catch (error) {
-    if (!currentView()) return;
+    if (!currentView()) {
+      return;
+    }
     const code = String(error);
     viewStatus.textContent = strings[`view.like.${code}`] ?? strings['view.like.failed'];
     // A failed send can still be staged, so the stored state decides the button and says that
     // the catch-up pass will retry it.
     await call('peer_likes', { peerId: found.peerId }).then(
       (likes) => {
-        if (!currentView()) return;
+        if (!currentView()) {
+          return;
+        }
         showLikes(likes);
-        if (likes.ours === liked) viewStatus.textContent = strings['view.like.pending'];
+        if (likes.ours === liked) {
+          viewStatus.textContent = strings['view.like.pending'];
+        }
       },
-      () => {},
+      () => {
+        // Successful completion needs no additional UI transition.
+      },
     );
   } finally {
     target.actionBusy = false;
-    if (currentView()) for (const button of buttons) button.disabled = false;
+    if (currentView()) {
+      for (const button of buttons) {
+        button.disabled = false;
+      }
+    }
   }
 };
 domById('view-like', HTMLButtonElement).addEventListener('click', () => {
@@ -298,11 +338,15 @@ domById('view-unlike', HTMLButtonElement).addEventListener('click', () => {
   domById('unlike-cancel', HTMLButtonElement).focus();
 });
 unlikeDialog.addEventListener('close', () => {
-  if (!unlikeDialog.open) unlikeDialog.hidden = true;
+  if (!unlikeDialog.open) {
+    unlikeDialog.hidden = true;
+  }
 });
 domById('unlike-cancel', HTMLButtonElement).addEventListener('click', () => unlikeDialog.close());
 domById('unlike-confirm', HTMLButtonElement).addEventListener('click', () => {
-  if (!unlikeDialog.open) return;
+  if (!unlikeDialog.open) {
+    return;
+  }
   unlikeDialog.close();
   controller.likeDone = sendLike(false);
 });
@@ -310,7 +354,9 @@ domById('unlike-confirm', HTMLButtonElement).addEventListener('click', () => {
 /** @param {boolean} passed */
 const sendPass = async (passed, call = invoke) => {
   const target = viewed;
-  if (!target || target.actionBusy) return;
+  if (!target || target.actionBusy) {
+    return;
+  }
   const { found, card } = target;
   const generation = identityState.generation;
   const currentView = () => identityCurrent(generation) && viewed === target;
@@ -319,11 +365,15 @@ const sendPass = async (passed, call = invoke) => {
   const buttons = ['view-like', 'view-unlike', 'view-pass', 'view-unpass'].map((id) =>
     domById(id, HTMLButtonElement),
   );
-  for (const button of buttons) button.disabled = true;
+  for (const button of buttons) {
+    button.disabled = true;
+  }
   viewStatus.textContent = strings['view.pass.saving'];
   try {
     const likes = await call('pass_peer', { peerId: found.peerId, passed });
-    if (!currentView()) return;
+    if (!currentView()) {
+      return;
+    }
     showLikes(likes);
     card.hidden = passed;
     if (card.closest('#chats-liked-list')) {
@@ -333,10 +383,16 @@ const sendPass = async (passed, call = invoke) => {
     }
     viewStatus.textContent = strings[passed ? 'view.passed' : 'view.unpassed'];
   } catch {
-    if (currentView()) viewStatus.textContent = strings['view.pass.failed'];
+    if (currentView()) {
+      viewStatus.textContent = strings['view.pass.failed'];
+    }
   } finally {
     target.actionBusy = false;
-    if (currentView()) for (const button of buttons) button.disabled = false;
+    if (currentView()) {
+      for (const button of buttons) {
+        button.disabled = false;
+      }
+    }
   }
 };
 /** @type {Array<[string, boolean]>} */
@@ -354,11 +410,20 @@ copyFrom(
   domById('view-peer', HTMLElement),
   () => viewed?.found.peerId ?? '',
 );
+/** @param {string} copy @param {number} token @param {import('./ipc.js').Invoke} call */
+const clearCopiedSafety = (copy, token, call) => {
+  if (token === clipboardController.clipboardCopyToken) {
+    return call('clear_safety_clipboard', { expected: copy }).catch(() => false);
+  }
+  return Promise.resolve(false);
+};
 const copySafety = (call = invoke) => {
   const button = domById('copy-safety-number', HTMLButtonElement);
   const source = domById('view-safety-number', HTMLParagraphElement);
   const found = viewed?.found;
-  if (!found) return Promise.resolve();
+  if (!found) {
+    return Promise.resolve();
+  }
   const generation = identityState.generation;
   const currentView = () => identityCurrent(generation) && viewed?.found === found;
   const token = ++clipboardController.clipboardCopyToken;
@@ -367,19 +432,20 @@ const copySafety = (call = invoke) => {
       if (currentView()) {
         button.textContent = strings['action.copied'];
         setTimeout(() => {
-          if (currentView()) button.textContent = strings['view.safety.copy'];
+          if (currentView()) {
+            button.textContent = strings['view.safety.copy'];
+          }
         }, 2000);
       }
       // Clear the old sensitive value even if the user switched identities before copy completed.
       setTimeout(() => {
-        controller.safetyClearDone =
-          token === clipboardController.clipboardCopyToken
-            ? invoke('clear_safety_clipboard', { expected: copy }).catch(() => false)
-            : Promise.resolve(false);
-      }, 60000);
+        controller.safetyClearDone = clearCopiedSafety(copy, token, invoke);
+      }, 60_000);
     },
     () => {
-      if (currentView()) window.getSelection()?.selectAllChildren(source);
+      if (currentView()) {
+        window.getSelection()?.selectAllChildren(source);
+      }
     },
   );
 };
@@ -387,7 +453,9 @@ domById('copy-safety-number', HTMLButtonElement).addEventListener('click', () =>
   controller.safetyCopied = copySafety();
 });
 const loadSafety = (call = invoke) => {
-  if (!viewed) return Promise.resolve();
+  if (!viewed) {
+    return Promise.resolve();
+  }
   const { found } = viewed;
   const generation = identityState.generation;
   const currentView = () => identityCurrent(generation) && viewed?.found === found;
@@ -405,19 +473,25 @@ const loadSafety = (call = invoke) => {
     call('contact_safety_qr', { peerId: found.peerId }),
   ])
     .then(([number, matrix]) => {
-      if (!currentView()) return;
+      if (!currentView()) {
+        return;
+      }
       drawContactQr(matrix);
       domById('view-safety-number', HTMLParagraphElement).textContent = (
-        number.match(/.{5}/g) ?? []
+        number.match(/.{5}/gu) ?? []
       ).join(' ');
       panel.hidden = false;
       button.setAttribute('aria-expanded', 'true');
     })
     .catch(() => {
-      if (currentView()) viewStatus.textContent = strings['view.safety.failed'];
+      if (currentView()) {
+        viewStatus.textContent = strings['view.safety.failed'];
+      }
     })
     .finally(() => {
-      if (currentView()) button.disabled = false;
+      if (currentView()) {
+        button.disabled = false;
+      }
     });
 };
 domById('view-safety', HTMLButtonElement).addEventListener('click', () => {
@@ -425,7 +499,9 @@ domById('view-safety', HTMLButtonElement).addEventListener('click', () => {
 });
 // Only this path writes the mark; the answer is the signed profile the mark was made from.
 const confirmContact = (call = invoke) => {
-  if (!viewed) return Promise.resolve();
+  if (!viewed) {
+    return Promise.resolve();
+  }
   const { found, card } = viewed;
   const generation = identityState.generation;
   const currentView = () => identityCurrent(generation) && viewed?.found === found;
@@ -434,21 +510,27 @@ const confirmContact = (call = invoke) => {
   showSafetyStatus('view.safety.confirm.checking');
   return call('confirm_contact', { peerId: found.peerId }).then(
     async (fresh) => {
-      if (!currentView()) return;
+      if (!currentView()) {
+        return;
+      }
       button.disabled = false;
       showVerified(true);
       showSafetyStatus('view.safety.confirm.done');
       domById('view-unverify', HTMLButtonElement).focus();
       const [placed] = await withPlaces([fresh]).catch(() => [{ ...fresh, place: found.place }]);
       await loadPeerNames([found.peerId], call);
-      if (!currentView()) return;
+      if (!currentView()) {
+        return;
+      }
       Object.assign(found, placed);
       showFound(found);
       card.replaceChildren(...who(card, found.peerId, '', summaryText(found)));
       peerPhotosController.showCardPhotos([found], [card], call);
     },
     (error) => {
-      if (!currentView()) return;
+      if (!currentView()) {
+        return;
+      }
       const key = `view.safety.confirm.${error}`;
       showSafetyStatus(strings[key] ? key : 'view.safety.confirm.failed');
       button.disabled = false;
@@ -457,7 +539,9 @@ const confirmContact = (call = invoke) => {
   );
 };
 const removeMark = (call = invoke) => {
-  if (!viewed) return Promise.resolve();
+  if (!viewed) {
+    return Promise.resolve();
+  }
   const { found, card } = viewed;
   const generation = identityState.generation;
   const currentView = () => identityCurrent(generation) && viewed?.found === found;
@@ -465,19 +549,25 @@ const removeMark = (call = invoke) => {
   button.disabled = true;
   return call('unverify_contact', { peerId: found.peerId }).then(
     async () => {
-      if (!currentView()) return;
+      if (!currentView()) {
+        return;
+      }
       button.disabled = false;
       showVerified(false);
       showSafetyStatus('view.safety.confirm.removed');
       domById('view-confirm', HTMLButtonElement).focus();
       await loadPeerNames([found.peerId], call);
-      if (!currentView()) return;
+      if (!currentView()) {
+        return;
+      }
       showFound(found);
       card.replaceChildren(...who(card, found.peerId, '', summaryText(found)));
       peerPhotosController.showCardPhotos([found], [card], call);
     },
     () => {
-      if (!currentView()) return;
+      if (!currentView()) {
+        return;
+      }
       button.disabled = false;
       showSafetyStatus('view.safety.confirm.removeFailed');
       button.focus();
@@ -494,7 +584,9 @@ verifyDialog.addEventListener('close', () => {
   verifyDialog.hidden = true;
 });
 document.addEventListener('dyapp:identity-change', () => {
-  if (verifyDialog.open) verifyDialog.close();
+  if (verifyDialog.open) {
+    verifyDialog.close();
+  }
 });
 domById('verify-cancel', HTMLButtonElement).addEventListener('click', () => verifyDialog.close());
 domById('verify-confirm', HTMLButtonElement).addEventListener('click', () => {
@@ -518,26 +610,44 @@ controller.scanQrFile = async (file) => {
     !panel.hidden;
   /** @param {string} key */
   const report = (key) => {
-    if (!current()) return;
+    if (!current()) {
+      return;
+    }
     showSafetyStatus(`view.safety.scan.${key}`);
   };
-  if (!file || !found) return;
-  if (!['image/png', 'image/jpeg'].includes(file.type)) return report('unsupported');
-  if (file.size > 2 * 1024 * 1024) return report('tooLarge');
+  if (!file || !found) {
+    return;
+  }
+  if (!['image/png', 'image/jpeg'].includes(file.type)) {
+    return report('unsupported');
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    return report('tooLarge');
+  }
   let bitmap;
   try {
     report('checking');
     bitmap = await pickedBitmap(file, invoke, 'qr');
-    if (!current()) return;
+    if (!current()) {
+      return;
+    }
     if (!bitmap.width || !bitmap.height || bitmap.width * bitmap.height > 16_000_000) {
       return report('tooLarge');
     }
     const frame = await qrFrame(bitmap, bitmap.width, bitmap.height);
-    if (!current()) return;
+    if (!current()) {
+      return;
+    }
     const result = await invoke('scan_contact_qr', { peerId: found.peerId, ...frame });
     report(result);
   } catch (error) {
-    report(error === 'tooLarge' ? 'tooLarge' : bitmap ? 'failed' : 'loadFailed');
+    let outcome = 'loadFailed';
+    if (error === 'tooLarge') {
+      outcome = 'tooLarge';
+    } else if (bitmap) {
+      outcome = 'failed';
+    }
+    report(outcome);
   } finally {
     bitmap?.close();
   }
@@ -548,11 +658,19 @@ controller.scanQrFile = async (file) => {
  */
 const scanSafetyCameraFrame = async (found, preview, current) => {
   const frame = await safetyCameraFrame(preview);
-  if (!current()) return true;
-  if (!frame) return false;
+  if (!current()) {
+    return true;
+  }
+  if (!frame) {
+    return false;
+  }
   const result = await invoke('scan_contact_qr', { peerId: found.peerId, ...frame });
-  if (!current()) return true;
-  if (result === 'notFound' || result === 'unreadable') return false;
+  if (!current()) {
+    return true;
+  }
+  if (result === 'notFound' || result === 'unreadable') {
+    return false;
+  }
   stopSafetyCamera();
   showSafetyStatus(`view.safety.scan.${result}`);
   return true;
@@ -563,17 +681,23 @@ const scanSafetyCameraFrame = async (found, preview, current) => {
  */
 const safetyCameraScanner = (found, preview, current) => {
   const scan = async () => {
-    if (!current() || !cameraState.stream) return;
+    if (!current() || !cameraState.stream) {
+      return;
+    }
     try {
-      if (await scanSafetyCameraFrame(found, preview, current)) return;
-      if (!current()) return;
+      if (await scanSafetyCameraFrame(found, preview, current)) {
+        return;
+      }
+      if (!current()) {
+        return;
+      }
       if (cameraState.stream.getVideoTracks()[0]?.readyState === 'ended') {
         stopSafetyCamera();
         showSafetyStatus('view.safety.camera.unavailable');
         return;
       }
       cameraTimer = setTimeout(scan, 300);
-    } catch (_) {
+    } catch {
       if (current()) {
         stopSafetyCamera();
         showSafetyStatus('view.safety.camera.failed');
@@ -605,20 +729,25 @@ const startSafetyCamera = async (found, preview, current) => {
     preview.hidden = false;
     await preview.play();
     if (!current()) {
-      if (cameraState.stream === stream) stopSafetyCamera();
+      if (cameraState.stream === stream) {
+        stopSafetyCamera();
+      }
       return;
     }
     showSafetyStatus('view.safety.camera.scanning');
     const scan = safetyCameraScanner(found, preview, current);
     cameraTimer = setTimeout(scan, 300);
   } catch (error) {
-    if (!current()) return;
+    if (!current()) {
+      return;
+    }
     const name = error instanceof Error ? error.name : '';
-    const kind = ['NotAllowedError', 'PermissionDeniedError'].includes(name)
-      ? 'denied'
-      : ['NotFoundError', 'DevicesNotFoundError', 'OverconstrainedError'].includes(name)
-        ? 'unavailable'
-        : 'failed';
+    let kind = 'failed';
+    if (['NotAllowedError', 'PermissionDeniedError'].includes(name)) {
+      kind = 'denied';
+    } else if (['NotFoundError', 'DevicesNotFoundError', 'OverconstrainedError'].includes(name)) {
+      kind = 'unavailable';
+    }
     stopSafetyCamera();
     showSafetyStatus(`view.safety.camera.${kind}`);
   }
@@ -632,7 +761,9 @@ domById('view-safety-camera', HTMLButtonElement).addEventListener('click', () =>
   const found = viewed?.found;
   const generation = identityState.generation;
   const panel = domById('view-safety-panel', HTMLDivElement);
-  if (!found || panel.hidden) return;
+  if (!found || panel.hidden) {
+    return;
+  }
   if (!navigator.mediaDevices?.getUserMedia) {
     showSafetyStatus('view.safety.camera.unsupported');
     return;
@@ -660,11 +791,15 @@ safetyImageInput.addEventListener('change', () => {
   const input = safetyImageInput;
   const file = input.files?.[0];
   input.value = '';
-  if (file) controller.scanQrDone = controller.scanQrFile(file);
+  if (file) {
+    controller.scanQrDone = controller.scanQrFile(file);
+  }
 });
 // The local block takes effect even if token revocation cannot reach a node.
 const blockViewed = async (call = invoke) => {
-  if (!viewed) return;
+  if (!viewed) {
+    return;
+  }
   const { found, card } = viewed;
   const generation = identityState.generation;
   const currentView = () => identityCurrent(generation) && viewed?.found === found;
@@ -672,19 +807,26 @@ const blockViewed = async (call = invoke) => {
   try {
     result = await call('block_peer', { peerId: found.peerId });
   } catch {
-    if (currentView()) viewStatus.textContent = strings['chats.blockFailed'];
+    if (currentView()) {
+      viewStatus.textContent = strings['chats.blockFailed'];
+    }
     return;
   }
-  if (!currentView()) return;
+  if (!currentView()) {
+    return;
+  }
   const wasLiked = Boolean(card.closest('#chats-liked-list'));
   const savedRow = card.closest('#saved-profile-rows li');
   (savedRow || card).remove();
-  if (wasLiked)
+  if (wasLiked) {
     domById('chats-liked-count', HTMLSpanElement).textContent = String(
       domById('chats-liked-list', HTMLDivElement).children.length,
     );
+  }
   closeFound();
-  if (savedRow) savedProfilesController.refreshSaved();
+  if (savedRow) {
+    savedProfilesController.refreshSaved();
+  }
   return statusMessage(
     domById('search-status', HTMLParagraphElement),
     'search-open-network',

@@ -15,7 +15,9 @@ const showStatus = async (call = invoke) => {
   const messages = domById('status-messages', HTMLSpanElement);
   try {
     const status = await call('status');
-    if (!identityCurrent(generation)) return;
+    if (!identityCurrent(generation)) {
+      return;
+    }
     traffic.textContent =
       status.traffic === null
         ? localeModule_strings['statusbar.noTraffic']
@@ -26,13 +28,17 @@ const showStatus = async (call = invoke) => {
       status.messages === null
         ? localeModule_strings['statusbar.noMessages']
         : localeModule_strings['statusbar.messages'].replace('{size}', sizeText(status.messages));
-  } catch (_) {
-    if (!identityCurrent(generation)) return;
+  } catch {
+    if (!identityCurrent(generation)) {
+      return;
+    }
     traffic.textContent = localeModule_strings['statusbar.noTraffic'];
     messages.textContent = localeModule_strings['statusbar.noMessages'];
   }
   traffic.title = localeModule_strings['statusbar.trafficNote'];
-  if (identityCurrent(generation)) statusTimer = setTimeout(showStatus, 2000);
+  if (identityCurrent(generation)) {
+    statusTimer = setTimeout(showStatus, 2000);
+  }
 };
 // Settings → Window: the tray icon and close-to-tray, usable only while a tray host is running.
 const trayShow = domById('tray-show', HTMLInputElement);
@@ -48,7 +54,9 @@ const setTray = async (prefs, call = invoke) => {
     localeModule_strings['stickers.notice'],
   ];
   const tray = await call('set_tray', { prefs, labels });
-  if (!identityCurrent(generation)) return tray;
+  if (!identityCurrent(generation)) {
+    return tray;
+  }
   trayShow.checked = tray.show;
   trayShow.disabled = !tray.available;
   trayClose.checked = tray.closeToTray;
@@ -69,13 +77,18 @@ progress.versionShown = stringsShown
       'settings.version'
     ].replace('{version}', version);
   })
-  .catch(() => {});
+  .catch(() => {
+    // Keep the current version when the update check is unavailable.
+  });
 
 // Settings → Appearance: kept by this app for every identity; a language change reloads the page.
 /** @param {string | null} theme */
 const applyTheme = (theme) => {
-  if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
-  else delete document.documentElement.dataset.theme;
+  if (theme === 'light' || theme === 'dark') {
+    document.documentElement.dataset.theme = theme;
+  } else {
+    delete document.documentElement.dataset.theme;
+  }
 };
 applyTheme(localStorage.getItem('theme'));
 for (const radio of domAll(document, 'input[name="theme"]', HTMLInputElement)) {
@@ -96,8 +109,11 @@ languageChoice.addEventListener('change', () => {
 const menuOpen = domById('menu-open', HTMLButtonElement);
 /** @param {boolean} open */
 const setMenu = (open) => {
-  if (open) document.documentElement.dataset.screen = 'menu';
-  else delete document.documentElement.dataset.screen;
+  if (open) {
+    document.documentElement.dataset.screen = 'menu';
+  } else {
+    delete document.documentElement.dataset.screen;
+  }
   menuOpen.setAttribute('aria-expanded', String(open));
 };
 menuOpen.addEventListener('click', () =>
@@ -105,8 +121,12 @@ menuOpen.addEventListener('click', () =>
 );
 domById('scrim', HTMLDivElement).addEventListener('click', () => setMenu(false));
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') setMenu(false);
-  if (event.ctrlKey && event.key.toLowerCase() === 'q') invoke('quit');
+  if (event.key === 'Escape') {
+    setMenu(false);
+  }
+  if (event.ctrlKey && event.key.toLowerCase() === 'q') {
+    invoke('quit');
+  }
 });
 
 export { setMenu, setTray, showStatus, statusTimer };

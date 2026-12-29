@@ -22,9 +22,13 @@ export const profileViewOpening = (peerId, call, current) => {
   };
   const done = (async () => {
     try {
-      if (!current()) return;
+      if (!current()) {
+        return;
+      }
       const prepared = await call('prepare_profile_view', { peerId });
-      if (typeof prepared !== 'string' || !prepared) return;
+      if (typeof prepared !== 'string' || !prepared) {
+        return;
+      }
       token = prepared;
       if (retired || !current()) {
         await retire();

@@ -19,7 +19,9 @@
     ]);
     const fixture = { refuse: null };
     const saveName = (args) => {
-      if (fixture.refuse) return Promise.reject(fixture.refuse);
+      if (fixture.refuse) {
+        return Promise.reject(fixture.refuse);
+      }
       names.set(args.peerId, { peerId: args.peerId, name: args.name.trim(), verified: null });
       return Promise.resolve(0);
     };
@@ -29,7 +31,9 @@
       contact_names: (args) => args.peerIds.map((peerId) => names.get(peerId)),
     };
     const call = (command, args) => {
-      if (command === 'set_contact_name') return saveName(args);
+      if (command === 'set_contact_name') {
+        return saveName(args);
+      }
       const reply = replies[command];
       return Promise.resolve(reply ? reply(args) : 0);
     };
@@ -40,7 +44,9 @@
   const checkLabels = async (fixture) => {
     const { named, claimed, plain, call, label, mark: markerFor } = fixture;
     await appApi.showChats(call);
-    if (label(named) !== 'Aunt Vera') throw new Error('a local name was not shown');
+    if (label(named) !== 'Aunt Vera') {
+      throw new Error('a local name was not shown');
+    }
     const public_ = label(claimed);
     const mark = appApi.strings['peer.unverified'];
     const marker = markerFor(claimed);
@@ -53,8 +59,9 @@
     ) {
       throw new Error(`a public name lost its compact mark or Peer ID: ${public_}`);
     }
-    if (label(plain) !== appBindings.shortPeerId(plain))
+    if (label(plain) !== appBindings.shortPeerId(plain)) {
       throw new Error('no name lost the Peer ID');
+    }
   };
   const checkRename = async (fixture) => {
     const { plain, call } = fixture;
@@ -64,7 +71,9 @@
     const error = document.getElementById('chat-rename-error');
     const { saveRename } = appApi.uiSmokeRename;
     document.getElementById('chat-rename').click();
-    if (!dialog.open || input.value !== '') throw new Error('rename did not open empty');
+    if (!dialog.open || input.value !== '') {
+      throw new Error('rename did not open empty');
+    }
     await smoke.shot('chat-rename-dialog');
     input.value = 'x';
     fixture.refuse = 'invalidName';
@@ -95,15 +104,23 @@
     fixture.refuse = null;
     input.value = '  Cleo  ';
     await saveRename(call);
-    if (dialog.open) throw new Error('a saved name left the dialog open');
+    if (dialog.open) {
+      throw new Error('a saved name left the dialog open');
+    }
     if (document.getElementById('chat-peer').textContent !== 'Cleo') {
       throw new Error('the header did not follow the rename');
     }
-    if (label(plain) !== 'Cleo') throw new Error('the row did not follow the rename');
+    if (label(plain) !== 'Cleo') {
+      throw new Error('the row did not follow the rename');
+    }
     document.getElementById('chat-rename').click();
-    if (input.value !== 'Cleo') throw new Error('rename did not start from the local name');
+    if (input.value !== 'Cleo') {
+      throw new Error('rename did not start from the local name');
+    }
     document.getElementById('chat-rename-cancel').click();
-    if (dialog.open) throw new Error('Cancel left the dialog open');
+    if (dialog.open) {
+      throw new Error('Cancel left the dialog open');
+    }
   };
   const checkIdentityReset = async (fixture) => {
     const { plain } = fixture;

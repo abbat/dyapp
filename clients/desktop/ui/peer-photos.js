@@ -67,7 +67,9 @@ controller.showCardPhotos = async (found, cards, call = invoke) => {
       false,
       call,
     );
-    if (!identityCurrent(generation)) return;
+    if (!identityCurrent(generation)) {
+      return;
+    }
     await Promise.all(
       batch.map(async ({ hash, card }) => {
         const canvas = await peerCanvas(hash, call);
@@ -76,7 +78,9 @@ controller.showCardPhotos = async (found, cards, call = invoke) => {
         }
       }),
     );
-    if (!identityCurrent(generation)) return;
+    if (!identityCurrent(generation)) {
+      return;
+    }
   }
 };
 
@@ -92,8 +96,11 @@ const thumbButton = (canvas, index, count, letters) => {
   const label = peerPhotoLabel(index, count);
   // The name must hold any text on the button, so the letters stay only in place of a photo.
   button.setAttribute('aria-label', canvas ? label : `${letters}: ${label}`);
-  if (canvas) button.append(canvas);
-  else button.textContent = letters;
+  if (canvas) {
+    button.append(canvas);
+  } else {
+    button.textContent = letters;
+  }
   return button;
 };
 
@@ -107,14 +114,19 @@ const foundPhotoChoice = ({ thumbnails, originals, buttons, showMain, auto, call
     const choice = ++viewPhotoRun;
     const current = () => choice === viewPhotoRun;
     buttons.forEach((button, at) => {
-      if (at === index) button.setAttribute('aria-current', 'true');
-      else button.removeAttribute('aria-current');
+      if (at === index) {
+        button.setAttribute('aria-current', 'true');
+      } else {
+        button.removeAttribute('aria-current');
+      }
     });
     const thumbnail = await peerCanvas(thumbnails[index], call);
-    if (!current()) return undefined;
+    if (!current()) {
+      return;
+    }
     showMain(thumbnail, index);
     const hash = originals[index] ?? [];
-    if (!hash.length) {
+    if (hash.length === 0) {
       viewLoad.hidden = true;
       return false;
     }
@@ -123,8 +135,12 @@ const foundPhotoChoice = ({ thumbnails, originals, buttons, showMain, auto, call
       await fetchPeerPhotos([hash], true, call);
       full = await peerCanvas(hash, call);
     }
-    if (!current()) return undefined;
-    if (full) showMain(full, index);
+    if (!current()) {
+      return;
+    }
+    if (full) {
+      showMain(full, index);
+    }
     viewLoad.hidden = Boolean(full) || auto;
     loadViewPhoto = () => choose(index, true);
     return Boolean(full);
@@ -158,13 +174,17 @@ controller.showFoundPhotos = async (found, call = invoke) => {
   showMain(null);
   viewThumbs.replaceChildren();
   viewLoad.hidden = true;
-  if (!count) return;
+  if (!count) {
+    return;
+  }
   await fetchPeerPhotos(thumbnails, false, call);
   const [auto, canvases] = await Promise.all([
     peerPhotoAuto(call),
     Promise.all(thumbnails.map((hash) => peerCanvas(hash, call))),
   ]);
-  if (first !== viewPhotoRun) return;
+  if (first !== viewPhotoRun) {
+    return;
+  }
   const buttons = canvases.map((canvas, index) => thumbButton(canvas, index, count, letters));
   const choose = foundPhotoChoice({ thumbnails, originals, buttons, showMain, auto, call });
   buttons.forEach((button, index) => {
@@ -172,7 +192,9 @@ controller.showFoundPhotos = async (found, call = invoke) => {
       controller.peerPhotoChosen = choose(index, auto);
     });
   });
-  if (count > 1) viewThumbs.replaceChildren(...buttons);
+  if (count > 1) {
+    viewThumbs.replaceChildren(...buttons);
+  }
   await choose(0, auto);
 };
 
@@ -184,8 +206,9 @@ viewLoad.addEventListener('click', () => {
     const shown = await loadViewPhoto();
     viewLoad.disabled = false;
     viewLoad.textContent = strings['view.photoLoad'];
-    if (shown) viewMain.focus();
-    else if (shown === false) {
+    if (shown) {
+      viewMain.focus();
+    } else if (shown === false) {
       viewStatus.textContent = strings['view.photoFailed'];
       viewLoad.focus();
     }

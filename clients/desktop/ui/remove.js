@@ -21,9 +21,13 @@ const removeAnyway = domById('remove-anyway', HTMLButtonElement);
 const showRemove = async (call = invoke) => {
   const generation = identityState.generation;
   const state = identityState.current;
-  if (!state) return;
+  if (!state) {
+    return;
+  }
   const items = await call('list_identities');
-  if (!identityCurrent(generation)) return;
+  if (!identityCurrent(generation)) {
+    return;
+  }
   const copies =
     Boolean(state.peerId) &&
     items.some(
@@ -37,16 +41,18 @@ const showRemove = async (call = invoke) => {
   const path = domById('remove-path', HTMLParagraphElement);
   path.hidden = !state.keyPath;
   domQuery(path, '.file-path', HTMLElement).textContent = state.keyPath || '';
-  domById('remove-copies', HTMLParagraphElement).textContent = !state.peerId
-    ? ''
-    : strings[copies ? 'remove.otherCopy' : 'remove.lastCopy'];
+  domById('remove-copies', HTMLParagraphElement).textContent = state.peerId
+    ? strings[copies ? 'remove.otherCopy' : 'remove.lastCopy']
+    : '';
   // A missing key or another copy means nothing irreplaceable is lost.
   domById('remove-warning', HTMLParagraphElement).hidden = !state.peerId || copies;
   domById('remove-backup', HTMLParagraphElement).hidden =
     state.status !== 'ready' || state.mode !== 'file' || copies;
   // A published profile is withdrawn from search before the key goes.
   const view = state.status === 'ready' ? await call('load_profile').catch(() => undefined) : null;
-  if (!identityCurrent(generation)) return;
+  if (!identityCurrent(generation)) {
+    return;
+  }
   const checked = view !== undefined;
   removalState.published = Boolean(view?.published);
   domById('remove-text', HTMLParagraphElement).hidden = !removalState.published;
@@ -64,13 +70,17 @@ const showRemove = async (call = invoke) => {
 };
 // A queued close from the previous opening must not hide a newly reopened modal.
 removeDialog.addEventListener('close', () => {
-  if (!removeDialog.open) removeDialog.hidden = true;
+  if (!removeDialog.open) {
+    removeDialog.hidden = true;
+  }
 });
 for (const button of [removeIdentity, settingsRemove]) {
   button.addEventListener('click', () => {
     const generation = identityState.generation;
     showRemove().catch(() => {
-      if (identityCurrent(generation)) showError();
+      if (identityCurrent(generation)) {
+        showError();
+      }
     });
   });
 }
@@ -86,14 +96,18 @@ removeConfirm.addEventListener('change', () => {
 });
 const removeNow = () => {
   const removed = identityState.current;
-  if (!removed) return Promise.resolve(null);
+  if (!removed) {
+    return Promise.resolve(null);
+  }
   // Nothing is open after a removal until the backend reports the next state.
   identityState.current = null;
   return act(invoke('remove_identity', { slot: removed.slot, peerId: removed.peerId || null }));
 };
 const revokedDialog = domById('revoked', HTMLDialogElement);
 revokedDialog.addEventListener('close', () => {
-  if (revokedDialog.open) return;
+  if (revokedDialog.open) {
+    return;
+  }
   revokedDialog.hidden = true;
   const heading = Array.from(domAll(document, 'main h1', HTMLHeadingElement)).find(
     (node) => node.getClientRects().length > 0 && getComputedStyle(node).visibility === 'visible',
@@ -109,10 +123,16 @@ domById('revoked-ok', HTMLButtonElement).addEventListener('click', () => revoked
 // shows the error screen; a pass tries again once the identity opens.
 /** @param {string} slot */
 controller.deviceRevoked = async (slot, remove = removeNow) => {
-  if (identityState.current?.slot !== slot) return;
-  for (const dialog of domAll(document, 'dialog[open]', HTMLDialogElement)) dialog.close();
+  if (identityState.current?.slot !== slot) {
+    return;
+  }
+  for (const dialog of domAll(document, 'dialog[open]', HTMLDialogElement)) {
+    dialog.close();
+  }
   const state = await remove();
-  if (state?.status === 'error') return;
+  if (state?.status === 'error') {
+    return;
+  }
   revokedDialog.hidden = false;
   revokedDialog.showModal();
   domById('revoked-ok', HTMLButtonElement).focus();
@@ -123,8 +143,10 @@ const withdrawThenRemove = async (call = invoke, remove = removeNow) => {
   if (removalState.published) {
     try {
       await call('withdraw_profile');
-    } catch (_) {
-      if (!identityCurrent(generation)) return null;
+    } catch {
+      if (!identityCurrent(generation)) {
+        return null;
+      }
       removeAsk.hidden = true;
       removeOffline.hidden = false;
       removeRetry.disabled = false;
@@ -133,7 +155,9 @@ const withdrawThenRemove = async (call = invoke, remove = removeNow) => {
       return null;
     }
   }
-  if (!identityCurrent(generation)) return null;
+  if (!identityCurrent(generation)) {
+    return null;
+  }
   return remove();
 };
 removeAction.addEventListener('click', () => {

@@ -11,7 +11,9 @@ export const installSettingsHeadingIcons = () => {
   };
   for (const id of ['settings-back', 'settings-category-back']) {
     const back = document.getElementById(id);
-    if (!back) continue;
+    if (!back) {
+      continue;
+    }
     back.prepend(icon('back'));
     back.classList.add('quiet');
   }
@@ -26,11 +28,15 @@ export const installSettingsHeadingIcons = () => {
     about: 'info',
   };
   for (const pane of document.querySelectorAll('[data-settings-pane]')) {
-    if (!(pane instanceof HTMLElement)) throw new Error('Settings pane is not an HTMLElement');
+    if (!(pane instanceof HTMLElement)) {
+      throw new Error('Settings pane is not an HTMLElement');
+    }
     const name = pane.dataset.settingsPane;
     const heading = pane.querySelector(':scope > h2, :scope > .card > h2, :scope > form > h2');
     const symbol = name && icons[name];
-    if (!heading || !symbol) throw new Error(`Settings ${name} heading is missing`);
+    if (!heading || !symbol) {
+      throw new Error(`Settings ${name} heading is missing`);
+    }
     heading.prepend(icon(symbol));
   }
 };

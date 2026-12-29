@@ -17,7 +17,9 @@ export const collectionIds = {
 /** @param {CollectionState} state */
 const activateTable = (state) => {
   const table = state.list.closest('table');
-  if (!table) throw new Error('Settings collection requires a table');
+  if (!table) {
+    throw new Error('Settings collection requires a table');
+  }
   // Activate the responsive component and its table semantics together.
   table.classList.add('collection-table');
   table.setAttribute('role', 'table');
@@ -37,7 +39,9 @@ export const renderCollectionView = (state, words) => {
     ...rows.map(({ item, index }) => {
       const row = item.row(index);
       row.setAttribute('role', 'row');
-      for (const cell of row.children) cell.setAttribute('role', 'cell');
+      for (const cell of row.children) {
+        cell.setAttribute('role', 'cell');
+      }
       return row;
     }),
   );
@@ -68,8 +72,12 @@ export const renderCollectionView = (state, words) => {
 };
 /** @param {CollectionState} state @param {number} count @param {number} pages @param {Words} words */
 const pageStatus = (state, count, pages, words) => {
-  if (state.items === null) return words.failed;
-  if (!count) return words.empty;
+  if (state.items === null) {
+    return words.failed;
+  }
+  if (!count) {
+    return words.empty;
+  }
   return words.page
     .replace('{page}', String(state.page + 1))
     .replace('{pages}', String(pages))
@@ -87,7 +95,9 @@ export const createCollectionView = (name, list, words) => {
   label.textContent = words.search;
   field.append(label, search);
   const table = list.closest('table');
-  if (!table) throw new Error('Settings collection requires a table');
+  if (!table) {
+    throw new Error('Settings collection requires a table');
+  }
   table.before(field);
   const status = document.createElement('p');
   status.className = 'notice';
@@ -108,7 +118,9 @@ export const createCollectionView = (name, list, words) => {
     return button;
   });
   const pane = list.closest('[data-settings-pane]');
-  if (!(pane instanceof HTMLElement)) throw new Error('Settings collection requires a pane');
+  if (!(pane instanceof HTMLElement)) {
+    throw new Error('Settings collection requires a pane');
+  }
   pane.dataset.collectionPane = name;
   pane.append(status, actions);
   const [previous, next, refresh] = buttons;
@@ -124,14 +136,15 @@ export const bindCollectionNavigation = (state, render, signal) => {
   const move = (amount) => {
     state.page += amount;
     render(state);
-    (amount > 0 && next.disabled
-      ? previous
-      : amount < 0 && previous.disabled
-        ? next
-        : amount > 0
-          ? next
-          : previous
-    ).focus();
+    let target = previous;
+    if (amount > 0 && next.disabled) {
+      target = previous;
+    } else if (amount < 0 && previous.disabled) {
+      target = next;
+    } else if (amount > 0) {
+      target = next;
+    }
+    target.focus();
   };
   previous.addEventListener('click', () => move(-1), { signal });
   next.addEventListener('click', () => move(1), { signal });

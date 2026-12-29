@@ -15,14 +15,20 @@ const copyFrom = (button, source, text = () => source.textContent ?? '') =>
       .then((copy) => (identityCurrent(generation) ? navigator.clipboard.writeText(copy) : null))
       .then(
         () => {
-          if (!identityCurrent(generation)) return;
+          if (!identityCurrent(generation)) {
+            return;
+          }
           button.textContent = strings['action.copied'];
           setTimeout(() => {
-            if (identityCurrent(generation)) button.textContent = strings['action.copy'];
+            if (identityCurrent(generation)) {
+              button.textContent = strings['action.copy'];
+            }
           }, 2000);
         },
         () => {
-          if (!identityCurrent(generation)) return;
+          if (!identityCurrent(generation)) {
+            return;
+          }
           source.textContent = value;
           window.getSelection()?.selectAllChildren(source);
         },

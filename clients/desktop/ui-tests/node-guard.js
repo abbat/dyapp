@@ -21,8 +21,9 @@
         document.getElementById('node-enabled').checked ||
         document.getElementById('node-disk').value !== '40' ||
         document.getElementById('node-connections').value !== '2'
-      )
+      ) {
         throw new Error(message);
+      }
     };
     return { node, save, saved, switchAndShow, checkNew };
   };
@@ -57,7 +58,9 @@
           }),
     );
     await ready;
-    if (!finishSettings) throw new Error('old node settings load did not start');
+    if (!finishSettings) {
+      throw new Error('old node settings load did not start');
+    }
     await switchAndShow();
     finishSettings({ enabled: true, diskMb: 100, maxConnections: 10 });
     await oldSettings;
@@ -110,8 +113,9 @@
     }
     finishNewSave({ status: 'off', peerId: '' });
     await newSave;
-    if (save.disabled || node.dataset.status !== 'off')
+    if (save.disabled || node.dataset.status !== 'off') {
       throw new Error('new node save did not finish');
+    }
   };
   const checkOldNodeSaveFailure = async (fixture) => {
     const { saved, switchAndShow, checkNew } = fixture;

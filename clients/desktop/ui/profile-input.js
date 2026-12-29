@@ -33,7 +33,9 @@ export const profileInputReady = () => pending;
 export const resetProfileInput = () => {
   revision += 1;
   pending = Promise.resolve();
-  for (const [field] of Object.values(errors)) field.setCustomValidity('');
+  for (const [field] of Object.values(errors)) {
+    field.setCustomValidity('');
+  }
 };
 
 /** Check pure input only; stale responses cannot attach errors to a replacement editor. */
@@ -44,20 +46,30 @@ export const assessProfileInput = (call = invoke) => {
   const input = profileTextInput();
   const snapshot = JSON.stringify(input);
   pending = call('profile_editor_input', { input }).then(
-    () => {},
+    () => {
+      // Only the failure path updates the editor.
+    },
     (error) => {
       if (
         current !== revision ||
         !identityCurrent(owner) ||
         JSON.stringify(profileTextInput()) !== snapshot
-      )
+      ) {
         return;
+      }
       const entry = errors[String(error)];
-      if (!entry) return;
+      if (!entry) {
+        return;
+      }
       const [field, message] = entry;
       // Preserve the browser's explanation for its own malformed/out-of-range input.
-      if (field.validity.badInput || field.validity.rangeUnderflow || field.validity.rangeOverflow)
+      if (
+        field.validity.badInput ||
+        field.validity.rangeUnderflow ||
+        field.validity.rangeOverflow
+      ) {
         return;
+      }
       field.setCustomValidity(strings[message]);
     },
   );

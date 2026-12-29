@@ -5,7 +5,9 @@
     const source = document.getElementById('peer-id');
     const button = document.getElementById('copy-peer-id');
     const clipboard = navigator.clipboard;
-    if (!clipboard) throw new Error('no clipboard API for stale copy check');
+    if (!clipboard) {
+      throw new Error('no clipboard API for stale copy check');
+    }
     const switchAndMark = async () => {
       await appBindings.act(Promise.resolve({ status: 'picker' }));
       await appBindings.act(Promise.resolve(readyState));
@@ -15,7 +17,9 @@
     };
     let closed = false;
     const close = () => {
-      if (closed) return;
+      if (closed) {
+        return;
+      }
       closed = true;
       delete clipboard.writeText;
       source.textContent = readyState.peerId;
@@ -35,7 +39,9 @@
       await new Promise((resolve) => {
         setTimeout(resolve, 0);
       });
-      if (!rejectOld) throw new Error('old clipboard write did not start');
+      if (!rejectOld) {
+        throw new Error('old clipboard write did not start');
+      }
       const oldFailure = appApi.copied;
       await switchAndMark();
       rejectOld(new Error('old clipboard'));
@@ -44,8 +50,9 @@
         source.textContent !== 'b'.repeat(64) ||
         button.textContent !== 'new copy' ||
         window.getSelection().rangeCount
-      )
+      ) {
         throw new Error('old copy fallback changed new identity');
+      }
     } catch (error) {
       fixture.close();
       throw error;
@@ -63,12 +70,16 @@
       await new Promise((resolve) => {
         setTimeout(resolve, 0);
       });
-      if (!finishOld) throw new Error('old clipboard success did not start');
+      if (!finishOld) {
+        throw new Error('old clipboard success did not start');
+      }
       const oldSuccess = appApi.copied;
       await switchAndMark();
       finishOld();
       await oldSuccess;
-      if (button.textContent !== 'new copy') throw new Error('old copy success changed new label');
+      if (button.textContent !== 'new copy') {
+        throw new Error('old copy success changed new label');
+      }
     } catch (error) {
       fixture.close();
       throw error;
@@ -93,10 +104,14 @@
       } finally {
         globalThis.setTimeout = originalTimeout;
       }
-      if (!oldReset) throw new Error('copy label reset was not scheduled');
+      if (!oldReset) {
+        throw new Error('copy label reset was not scheduled');
+      }
       await switchAndMark();
       oldReset();
-      if (button.textContent !== 'new copy') throw new Error('old copy timer changed new label');
+      if (button.textContent !== 'new copy') {
+        throw new Error('old copy timer changed new label');
+      }
     } catch (error) {
       fixture.close();
       throw error;

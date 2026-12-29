@@ -59,7 +59,9 @@
   const checkCurrentWithdrawal = async (fixture) => {
     const { remove } = fixture;
     await appBindings.withdrawThenRemove(() => Promise.resolve(), remove);
-    if (fixture.removed !== 1) throw new Error('current withdrawal did not continue to removal');
+    if (fixture.removed !== 1) {
+      throw new Error('current withdrawal did not continue to removal');
+    }
     await appBindings.withdrawThenRemove(() => Promise.reject(new Error('offline')), remove);
     if (
       !appBindings.removeAsk.hidden ||
@@ -82,11 +84,15 @@
       if (command === 'start_link') {
         return Promise.resolve({
           code: 'dyapp-link:1:test',
-          qr: { size: 21, modules: Array(441).fill(true) },
+          qr: { size: 21, modules: new Array(441).fill(true) },
         });
       }
-      if (command === 'link_pending') return Promise.resolve(fixture.polls.shift());
-      if (command !== 'poll_link') return Promise.resolve(null);
+      if (command === 'link_pending') {
+        return Promise.resolve(fixture.polls.shift());
+      }
+      if (command !== 'poll_link') {
+        return Promise.resolve(null);
+      }
       const next = fixture.polls.shift();
       return next instanceof Error ? Promise.reject(next.message) : Promise.resolve(next);
     };
@@ -101,8 +107,9 @@
       seen('link-new') ||
       document.getElementById('link-code').textContent !== 'dyapp-link:1:test' ||
       status() !== appApi.strings['link.waiting']
-    )
+    ) {
       throw new Error('link page does not show a code');
+    }
     await smoke.shot('link-show');
     clearTimeout(appBindings.linkTimer);
     fixture.polls = [new Error('notConnected')];
@@ -126,14 +133,17 @@
     await smoke.shot('link-expired');
     fixture.polls = [null];
     await appBindings.startLink(call);
-    if (seen('link-new') || !seen('link-qr'))
+    if (seen('link-new') || !seen('link-qr')) {
       throw new Error('a new code does not replace the expired one');
+    }
   };
   const checkCancelledAndReceivedLink = async (fixture) => {
     const { seen, status, calls, call } = fixture;
     const stale = appBindings.linkRun;
     await appBindings.stopLink(call);
-    if (calls.at(-1) !== 'cancel_link') throw new Error('Cancel leaves the link waiting');
+    if (calls.at(-1) !== 'cancel_link') {
+      throw new Error('Cancel leaves the link waiting');
+    }
     fixture.polls = [null];
     await appBindings.pollLink(stale, call);
     if (calls.at(-1) !== 'poll_link' || status() !== appApi.strings['link.waiting']) {
@@ -155,8 +165,9 @@
     await smoke.shot('link-done-pending');
     fixture.polls = [state, false];
     await appBindings.pollLink(appBindings.linkRun, call);
-    if (seen('link-pending') || !seen('link-done'))
+    if (seen('link-pending') || !seen('link-done')) {
       throw new Error('a finished link says it is pending');
+    }
   };
   const checkLinkNetworkStep = async (fixture) => {
     const { seen } = fixture;
@@ -173,8 +184,9 @@
       !appBindings.identity.checkVisibility() ||
       seen('link-network-cancel') ||
       !document.getElementById('skip-network').hidden
-    )
+    ) {
       throw new Error('link network step stayed');
+    }
     await openArea('settings', 'identities');
     if (
       !seen('device-join') ||

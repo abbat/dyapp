@@ -15,8 +15,8 @@
     return { refresh, started: started.promise, done: appApi.settingsCollectionRefreshed };
   };
   const checkRefreshEpoch = async (outcome, row, check) => {
-    const oldGate = deferred(),
-      newGate = deferred();
+    const oldGate = deferred();
+    const newGate = deferred();
     const old = beginRefresh('old', row, oldGate);
     const settled = old.done.then(
       () => check(outcome === 'resolve', 'Unexpected stale refresh success'),
@@ -37,8 +37,11 @@
       current = beginRefresh('new', row, newGate);
       await ready.collectionCurrentReloadStarted();
       check(current.refresh.disabled, 'New collection refresh is not pending');
-      if (outcome === 'resolve') oldGate.resolve();
-      else oldGate.reject(Error('stale reload failure'));
+      if (outcome === 'resolve') {
+        oldGate.resolve();
+      } else {
+        oldGate.reject(new Error('stale reload failure'));
+      }
       await ready.collectionStaleReloadCompleted();
       check(current.refresh.disabled, 'stale refresh reenabled new view');
       check(
@@ -58,7 +61,9 @@
     const generation = appBindings.identityGeneration;
     try {
       openSettings('blocked');
-      for (const outcome of ['resolve', 'reject']) await checkRefreshEpoch(outcome, row, check);
+      for (const outcome of ['resolve', 'reject']) {
+        await checkRefreshEpoch(outcome, row, check);
+      }
     } finally {
       appBindings.identityGeneration = generation;
       document.dispatchEvent(new Event('dyapp:identity-change'));
@@ -158,10 +163,50 @@
         value === null
           ? null
           : Array.from({ length: value }, (_, index) => `count-${String(index).padStart(4, '0')}`);
-      appApi.renderSettingsRows(name, items, row, String, () => {});
+      appApi.renderSettingsRows(name, items, row, String, () => {
+        // Row decorations are optional for count-badge fixtures.
+      });
       assertCollectionBadge(name, value, check);
     }
     checkCollectionBadgeNegativeControls(name, check);
+  };
+  const checkCollectionSearchAndRefresh = async (
+    name,
+    items,
+    row,
+    reload,
+    search,
+    list,
+    selected,
+    previous,
+    next,
+    refreshCount,
+    check,
+  ) => {
+    search.value = 'ENTRY-064';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    check(
+      list.children.length === 1 && previous.disabled && next.disabled,
+      'Search did not reset page',
+    );
+    assertCollectionBadge(name, 65, check);
+    list.querySelector('button').click();
+    check(selected() === 64, 'Filtered action targeted wrong item');
+    if (!appApi.pseudoLocale) {
+      checkPageLabels(name, items, row, reload, search, check);
+    }
+    search.value = 'missing';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    check(list.children.length === 0, 'Empty search retained rows');
+    document.getElementById(`settings-${name}-refresh`).click();
+    await appApi.settingsCollectionRefreshed;
+    check(refreshCount() === 1, 'Collection Refresh did not invoke loader');
+    appApi.renderSettingsRows(name, null, row, String, reload);
+    check(
+      document.getElementById(`settings-${name}-status`).textContent ===
+        appApi.strings['settings.collection.failed'],
+      'Read error is not visible on list',
+    );
   };
   const checkSettingsCollection = async (name, id, items, row, selected, check) => {
     await documentFocused();
@@ -171,8 +216,8 @@
       refreshes += 1;
     };
     appApi.renderSettingsRows(name, items, row, String, reload);
-    const list = document.getElementById(id),
-      search = document.getElementById(`settings-${name}-search`);
+    const list = document.getElementById(id);
+    const search = document.getElementById(`settings-${name}-search`);
     list.closest('.card').hidden = false; // The fixture supplies data even for unpublished Devices.
     const previous = document.getElementById(`settings-${name}-previous`);
     const next = document.getElementById(`settings-${name}-next`);
@@ -193,27 +238,18 @@
     check(selected() === 64, 'Paged action targeted wrong item');
     previous.click();
     check(list.children.length === 32, 'Previous page did not render');
-    search.value = 'ENTRY-064';
-    search.dispatchEvent(new Event('input', { bubbles: true }));
-    check(
-      list.children.length === 1 && previous.disabled && next.disabled,
-      'Search did not reset page',
-    );
-    assertCollectionBadge(name, 65, check);
-    list.querySelector('button').click();
-    check(selected() === 64, 'Filtered action targeted wrong item');
-    if (!appApi.pseudoLocale) checkPageLabels(name, items, row, reload, search, check);
-    search.value = 'missing';
-    search.dispatchEvent(new Event('input', { bubbles: true }));
-    check(!list.children.length, 'Empty search retained rows');
-    document.getElementById(`settings-${name}-refresh`).click();
-    await appApi.settingsCollectionRefreshed;
-    check(refreshes === 1, 'Collection Refresh did not invoke loader');
-    appApi.renderSettingsRows(name, null, row, String, reload);
-    check(
-      document.getElementById(`settings-${name}-status`).textContent ===
-        appApi.strings['settings.collection.failed'],
-      'Read error is not visible on list',
+    await checkCollectionSearchAndRefresh(
+      name,
+      items,
+      row,
+      reload,
+      search,
+      list,
+      selected,
+      previous,
+      next,
+      () => refreshes,
+      check,
     );
   };
   const checkPrivacyManual = async () => {
@@ -222,24 +258,28 @@
     const previous = appApi.privacyManualOpened;
     const link = document.getElementById('settings-privacy-manual');
     if (previous !== undefined || link.textContent !== appApi.strings['settings.privacy.manual']) {
-      throw Error('Privacy manual opened without a click or has the wrong label');
+      throw new Error('Privacy manual opened without a click or has the wrong label');
     }
     link.click();
     const completion = appApi.privacyManualOpened;
-    if (!completion || completion === previous) throw Error('Privacy manual did not dispatch');
+    if (!completion || completion === previous) {
+      throw new Error('Privacy manual did not dispatch');
+    }
     const destination = await smoke.waitForSignal('privacy manual URL', completion);
     const manual = appApi.locale === 'ru' ? 'privacy.ru.md' : 'privacy.md';
     if (destination !== `https://github.com/abbat/dyapp/blob/main/docs/manuals/${manual}`) {
-      throw Error('Privacy manual opened the wrong destination');
+      throw new Error('Privacy manual opened the wrong destination');
     }
     const after = await smoke.waitForSignal('privacy readback', invokeTest('privacy_settings'));
-    if (JSON.stringify(after) !== JSON.stringify(before)) throw Error('Privacy settings changed');
+    if (JSON.stringify(after) !== JSON.stringify(before)) {
+      throw new Error('Privacy settings changed');
+    }
     const invalid = invokeTest('open_privacy_manual', { language: 'https://example.invalid' }).then(
       () => false,
       (error) => String(error) === 'unsupported privacy manual language',
     );
     if (!(await smoke.waitForSignal('invalid privacy language', invalid))) {
-      throw Error('Native opener accepted an invalid language');
+      throw new Error('Native opener accepted an invalid language');
     }
   };
 
@@ -255,7 +295,9 @@
   smoke.checkSettingsLists = async () => {
     await smoke.checkModerationHints();
     const check = (ok, reason) => {
-      if (!ok) throw Error(reason);
+      if (!ok) {
+        throw new Error(reason);
+      }
     };
     const ids = {
       identities: 'settings-identities',
@@ -272,8 +314,8 @@
       .map((card) => [card, card.hidden]);
     let selected = null;
     const row = (item, index) => {
-      const tr = document.createElement('tr'),
-        td = document.createElement('td');
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = item;
@@ -286,12 +328,15 @@
     };
     try {
       for (const [name, id] of Object.entries(ids)) {
-        await checkSettingsCollection(name, id, items, row, () => selected, check);
+        const selectedAtStart = selected;
+        await checkSettingsCollection(name, id, items, row, () => selectedAtStart, check);
         checkCollectionBadgeOracle(name, row, check);
       }
       await checkRefreshOwner(row, check);
     } finally {
-      for (const [card, hidden] of availability) card.hidden = hidden;
+      for (const [card, hidden] of availability) {
+        card.hidden = hidden;
+      }
       document.dispatchEvent(new Event('dyapp:identity-change'));
     }
   };

@@ -2,7 +2,9 @@ export let updatePermissionFixture = null;
 
 /** Controlled platform presentation only; never a feed request, OS prompt or preference write. */
 export const installUpdatePermissionFixture = (strings, screen) => {
-  if (!screen.startsWith('update-notice-permission-')) return;
+  if (!screen.startsWith('update-notice-permission-')) {
+    return;
+  }
   const root = document.getElementById('update-permission');
   const status = document.getElementById('update-permission-status');
   const error = document.getElementById('update-permission-error');
@@ -19,14 +21,13 @@ export const installUpdatePermissionFixture = (strings, screen) => {
   let failLaunch = state.failed;
   const render = () => {
     root.hidden = false;
-    status.textContent =
-      strings[
-        state.allowed == null
-          ? 'update.permissionFailed'
-          : state.allowed
-            ? 'update.permissionAllowed'
-            : 'update.permissionBlocked'
-      ];
+    let key = 'update.permissionBlocked';
+    if (state.allowed == null) {
+      key = 'update.permissionFailed';
+    } else if (state.allowed) {
+      key = 'update.permissionAllowed';
+    }
+    status.textContent = strings[key];
     error.textContent = strings['update.permissionFailed'];
     error.hidden = !state.failed || state.allowed == null;
     action.textContent =
@@ -39,7 +40,9 @@ export const installUpdatePermissionFixture = (strings, screen) => {
     state.failed = readback == null;
   };
   const launch = () => {
-    if (!state.active || state.pending) return;
+    if (!state.active || state.pending) {
+      return;
+    }
     if (state.allowed == null) {
       read();
     } else {
@@ -50,7 +53,9 @@ export const installUpdatePermissionFixture = (strings, screen) => {
     render();
   };
   const complete = () => {
-    if (!state.active || !state.pending) return;
+    if (!state.active || !state.pending) {
+      return;
+    }
     state.pending = false;
     read();
     render();

@@ -2,7 +2,9 @@ import { checkControls, isVisible } from './forward-reachability.js';
 import { updatePermissionFixture } from './update-permission-fixture.js';
 
 const check = (value, message) => {
-  if (!value) throw new Error(message);
+  if (!value) {
+    throw new Error(message);
+  }
 };
 
 /** Explicit platform-result release; elapsed time never authorizes a transition. */

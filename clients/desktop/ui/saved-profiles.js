@@ -51,15 +51,20 @@ const openSavedProfile = async ({ peerId, context, row, open, selection }) => {
     row.isConnected &&
     !searchMain.hidden &&
     !domById('search-area', HTMLElement).hidden
-  )
+  ) {
     openFound(found, open, context.call);
+  }
 };
 /** @param {SavedRow} selection */
 const removeSavedProfile = async ({ peerId, context, row }) => {
   await context.call('set_favorite', { peerId, favorite: false });
-  if (!savedCurrent(context) || !row.isConnected) return;
+  if (!savedCurrent(context) || !row.isConnected) {
+    return;
+  }
   await controller.showSaved(context.call);
-  if (savedPanel.open && identityCurrent(context.generation)) savedRefresh.focus();
+  if (savedPanel.open && identityCurrent(context.generation)) {
+    savedRefresh.focus();
+  }
 };
 /** @param {boolean} opening @param {number} selection @param {SavedContext} context @param {HTMLLIElement} row */
 const savedRowFailure = (opening, selection, context, row) => {
@@ -72,15 +77,20 @@ const savedRowAction = ({ peerId, context, row, open, remove }) => {
   let busy = false;
   /** @param {boolean} opening */
   const run = async (opening) => {
-    if (busy || model?.state.busy || !savedCurrent(context) || !row.isConnected) return;
+    if (busy || model?.state.busy || !savedCurrent(context) || !row.isConnected) {
+      return;
+    }
     const selection = opening ? ++savedSelection : savedSelection;
     busy = true;
     open.disabled = true;
     remove.disabled = true;
     savedMessage(opening ? 'opening' : 'saving');
     try {
-      if (opening) await openSavedProfile({ peerId, context, row, open, selection });
-      else await removeSavedProfile({ peerId, context, row });
+      if (opening) {
+        await openSavedProfile({ peerId, context, row, open, selection });
+      } else {
+        await removeSavedProfile({ peerId, context, row });
+      }
     } catch {
       savedRowFailure(opening, selection, context, row);
     } finally {
@@ -135,24 +145,37 @@ const replacePageRows = (page, generation, call) => {
   savedRows.replaceChildren(
     ...(page?.entries.map(({ target }) => savedRow(target, context)) ?? []),
   );
-  if (restoreFocus) query.focus();
+  if (restoreFocus) {
+    query.focus();
+  }
 };
 
 /** @param {number} generation @param {import('./ipc.js').Invoke} call */
 const renderPage = (generation, call) => {
-  if (!model) return;
+  if (!model) {
+    return;
+  }
   const { page, busy, failed } = model.state;
-  if (page !== rendered) replacePageRows(page, generation, call);
+  if (page !== rendered) {
+    replacePageRows(page, generation, call);
+  }
   for (const button of savedRows.querySelectorAll('button')) {
-    if (busy) button.setAttribute('aria-disabled', 'true');
-    else button.removeAttribute('aria-disabled');
+    if (busy) {
+      button.setAttribute('aria-disabled', 'true');
+    } else {
+      button.removeAttribute('aria-disabled');
+    }
   }
   previous.disabled = busy || page?.previous == null;
   next.disabled = busy || page?.next == null;
   savedRefresh.disabled = busy;
-  if (failed) savedMessage('listFailed');
-  else if (busy) savedMessage('listLoading');
-  else savedMessage(page?.matched ? '' : 'empty');
+  if (failed) {
+    savedMessage('listFailed');
+  } else if (busy) {
+    savedMessage('listLoading');
+  } else {
+    savedMessage(page?.matched ? '' : 'empty');
+  }
   pageLabel.textContent = page
     ? strings['settings.collection.page']
         .replace('{page}', String(page.number))
@@ -167,13 +190,14 @@ controller.showSaved = async (call = savedCall) => {
     savedCall = call;
     const generation = identityState.generation;
     model = collectionState(
-      async (query, cursor) => {
-        const page = await call('saved_profile_page', { query, cursor });
-        if (identityCurrent(generation) && savedPanel.open)
+      async (searchText, cursor) => {
+        const page = await call('saved_profile_page', { query: searchText, cursor });
+        if (identityCurrent(generation) && savedPanel.open) {
           await loadPeerNames(
             page.entries.map(({ target }) => target),
             call,
           );
+        }
         return page;
       },
       () => identityCurrent(generation) && savedPanel.open,
@@ -220,8 +244,12 @@ next.addEventListener('click', () => {
 });
 savedPanel.addEventListener('toggle', () => {
   if (savedPanel.open) {
-    if (!savedRefresh.disabled) controller.savedShown = controller.showSaved();
-  } else resetSaved();
+    if (!savedRefresh.disabled) {
+      controller.savedShown = controller.showSaved();
+    }
+  } else {
+    resetSaved();
+  }
 });
 savedRefresh.addEventListener('click', () => {
   controller.savedShown = controller.showSaved();
@@ -231,5 +259,7 @@ document.addEventListener('dyapp:identity-change', () => {
   savedCall = invoke;
 });
 document.addEventListener('dyapp:area-change', (event) => {
-  if (eventDetail(event) !== 'search-area') closeSaved();
+  if (eventDetail(event) !== 'search-area') {
+    closeSaved();
+  }
 });

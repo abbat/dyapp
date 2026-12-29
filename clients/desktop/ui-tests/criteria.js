@@ -3,8 +3,12 @@ smoke.criteria = (() => {
   const visible = (element) =>
     element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible';
   const name = (element) => {
-    if (element.id) return `#${element.id}`;
-    if (!element.parentElement) return element.tagName.toLowerCase();
+    if (element.id) {
+      return `#${element.id}`;
+    }
+    if (!element.parentElement) {
+      return element.tagName.toLowerCase();
+    }
     const siblings = [...element.parentElement.children].filter(
       (node) => node.tagName === element.tagName,
     );
@@ -14,8 +18,9 @@ smoke.criteria = (() => {
     [...view.querySelectorAll('button.primary, button[data-default]')].filter(visible);
   const titleFinding = (dialog) => {
     const title = document.getElementById(dialog.getAttribute('aria-labelledby'));
-    if (!title || !visible(title))
+    if (!title || !visible(title)) {
       return { rule: 'D1', element: name(dialog), detail: 'missing visible dialog title' };
+    }
     const range = document.createRange();
     range.selectNodeContents(title);
     const lines = new Set(
@@ -30,17 +35,20 @@ smoke.criteria = (() => {
   const dismissalFindings = (dialog) => {
     const findings = [];
     for (const button of dialog.querySelectorAll('button')) {
-      if (!visible(button) || !/(?:^|-)cancel(?:-|$)/.test(button.id)) continue;
+      if (!visible(button) || !/(?:^|-)cancel(?:-|$)/u.test(button.id)) {
+        continue;
+      }
       const key = button.dataset.t ?? button.dataset.i18n;
       if (
         key !== 'action.cancel' ||
         button.textContent.trim() !== window.strings?.['action.cancel']
-      )
+      ) {
         findings.push({
           rule: 'D2',
           element: name(button),
           detail: 'dismissal must use the translated action.cancel key',
         });
+      }
     }
     return findings;
   };
@@ -49,19 +57,23 @@ smoke.criteria = (() => {
     const active = [...document.querySelectorAll('[role="dialog"], dialog[open]')].filter(visible);
     for (const dialog of active) {
       const title = titleFinding(dialog);
-      if (titles && title) findings.push(title);
+      if (titles && title) {
+        findings.push(title);
+      }
       findings.push(...dismissalFindings(dialog));
       const count = defaults(dialog).length;
-      if (count > 1 || (count === 0 && dialog.dataset.dialogKind !== 'choice'))
+      if (count > 1 || (count === 0 && dialog.dataset.dialogKind !== 'choice')) {
         findings.push({ rule: 'D3', element: name(dialog), detail: `${count} default buttons` });
+      }
     }
     const buttons = defaults(document);
-    if (!active.length && buttons.length > 1)
+    if (active.length === 0 && buttons.length > 1) {
       findings.push({
         rule: 'D3',
         element: name(buttons[1]),
         detail: `${buttons.length} default buttons in the view`,
       });
+    }
     return findings;
   };
   const selfCheck = () => {
@@ -76,10 +88,11 @@ smoke.criteria = (() => {
     document.body.append(fixture);
     const assert = (expected) => {
       const found = dialogs().filter((finding) => finding.element.startsWith('#criteria-fixture'));
-      if (found.map((finding) => finding.rule).join(',') !== expected)
+      if (found.map((finding) => finding.rule).join(',') !== expected) {
         throw new Error(
           `dialog criterion regression: expected ${expected}, got ${JSON.stringify(found)}`,
         );
+      }
     };
     try {
       assert('');

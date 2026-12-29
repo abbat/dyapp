@@ -22,7 +22,7 @@
             fixture.sticker,
             fixture.own,
             ...(fixture.version
-              ? [{ ...fixture.own, id: Array(16).fill(3), text: String(fixture.version) }]
+              ? [{ ...fixture.own, id: new Array(16).fill(3), text: String(fixture.version) }]
               : []),
           ],
         }),
@@ -33,9 +33,12 @@
       fixture.started.resolve();
       return fixture.reply.promise;
     }
-    if (command === 'chat_sticker_pack_status')
+    if (command === 'chat_sticker_pack_status') {
       return { state: 'new', generation: null, failure: null, controls: ['request'] };
-    if (command === 'chat_rows' || command === 'contact_names') return [];
+    }
+    if (command === 'chat_rows' || command === 'contact_names') {
+      return [];
+    }
     return false;
   };
   const createRedrawFixture = () => {
@@ -58,14 +61,14 @@
       own: {
         groupId: [9],
         author: appBindings.current.peerId,
-        id: Array(16).fill(2),
+        id: new Array(16).fill(2),
         sentAtMs: 1,
         text: 'keep actions',
       },
       sticker: {
         groupId: [9],
         author: peer,
-        id: Array(16).fill(1),
+        id: new Array(16).fill(1),
         sentAtMs: 1,
         sticker: { emoji: '😺', packName: 'Cats' },
       },
@@ -77,8 +80,8 @@
     await openArea('chats-area');
     await appBindings.openChat(fixture.peer, fixture.call);
     await fixture.started.promise;
-    const first = appBindings.chatMessages.querySelector('.sticker-message'),
-      messages = appBindings.activeChat.messages;
+    const first = appBindings.chatMessages.querySelector('.sticker-message');
+    const messages = appBindings.activeChat.messages;
     appBindings.chatInput.value = 'draft survives refresh';
     appBindings.chatInput.dispatchEvent(new Event('input', { bubbles: true }));
     await appApi.composerShown;
@@ -123,9 +126,9 @@
     fixture.reply = deferred();
     await appBindings.openChat(fixture.peer, fixture.call);
     await fixture.started.promise;
-    const stale = appBindings.chatMessages.querySelector('.sticker-message'),
-      oldReply = fixture.reply,
-      oldBatch = appApi.stickerImagesLoaded;
+    const stale = appBindings.chatMessages.querySelector('.sticker-message');
+    const oldReply = fixture.reply;
+    const oldBatch = appApi.stickerImagesLoaded;
     fixture.version = 2;
     fixture.started = deferred();
     fixture.reply = deferred();
@@ -156,8 +159,8 @@
     fixture.reply = deferred();
     await appBindings.openChat(fixture.peer, fixture.call);
     await fixture.started.promise;
-    const closing = appBindings.chatMessages.querySelector('.sticker-message'),
-      closingBatch = appApi.stickerImagesLoaded;
+    const closing = appBindings.chatMessages.querySelector('.sticker-message');
+    const closingBatch = appApi.stickerImagesLoaded;
     check(!appBindings.chatInput.disabled, 'Open snapshot did not restore writable state');
     fixture.historyGate = deferred();
     fixture.historyStarted = deferred();
@@ -179,11 +182,15 @@
   };
   smoke.checkChatRedraw = async () => {
     const check = (ok, why) => {
-      if (!ok) throw new Error(why);
+      if (!ok) {
+        throw new Error(why);
+      }
     };
     const fixture = createRedrawFixture();
     const runtimeMail = appApi.mailUpdated;
-    appApi.mailUpdated = async () => {};
+    appApi.mailUpdated = async () => {
+      // Suppress unrelated mail notifications during this redraw fixture.
+    };
     try {
       await checkUnchangedRedraw(fixture, runtimeMail, check);
       await checkChangedRedraw(fixture, check);

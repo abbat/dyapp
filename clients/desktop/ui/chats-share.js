@@ -51,31 +51,42 @@ const showForwardDialog = (action, targets) => {
       return option;
     }),
   );
-  forwardConfirm.disabled = !targets.length;
-  forwardError.hidden = !!targets.length;
-  forwardError.textContent = targets.length ? '' : strings['chats.forwardNoTargets'];
+  forwardConfirm.disabled = targets.length === 0;
+  forwardError.hidden = targets.length > 0;
+  forwardError.textContent = targets.length > 0 ? '' : strings['chats.forwardNoTargets'];
   forwardDialog.hidden = false;
   forwardDialog.showModal();
-  if (targets.length) forwardSelect.focus();
-  else forwardCancel.focus();
+  if (targets.length > 0) {
+    forwardSelect.focus();
+  } else {
+    forwardCancel.focus();
+  }
 };
 // A profile is shared into an open chat, never a request, as an ordinary text.
 /** @param {string} peerId */
 const openShare = async (peerId, call = invoke) => {
   const generation = identityState.generation;
   const rows = await call('chat_rows', { sharedPeer: peerId }).catch(() => []);
-  if (!identityCurrent(generation) || forwardDialog.open) return;
+  if (!identityCurrent(generation) || forwardDialog.open) {
+    return;
+  }
   await loadPeerNames(
     rows.map((row) => row.peerId),
     call,
-  ).catch(() => {});
-  if (!identityCurrent(generation) || forwardDialog.open) return;
+  ).catch(() => {
+    // Ignore prefetch failure; the existing forward targets remain usable.
+  });
+  if (!identityCurrent(generation) || forwardDialog.open) {
+    return;
+  }
   chatState.forwardTarget = { share: peerId, generation };
   showForwardDialog('share', rows);
 };
 domById('view-share', HTMLButtonElement).addEventListener('click', () => {
   const found = viewed?.found;
-  if (found) controller.shareOpened = openShare(found.peerId);
+  if (found) {
+    controller.shareOpened = openShare(found.peerId);
+  }
 });
 /** @param {string} peerId */
 const profileCardText = (peerId) => `${strings['chats.profileCard']} ${shortPeerId(peerId)}`;
@@ -85,9 +96,13 @@ const openShared = async (peerId, card, call = invoke) => {
   const generation = identityState.generation;
   try {
     const [found] = await withPlaces([await call('shared_profile', { peerId })]);
-    if (identityCurrent(generation) && card.isConnected) openFound(found, card, call);
+    if (identityCurrent(generation) && card.isConnected) {
+      openFound(found, card, call);
+    }
   } catch {
-    if (identityCurrent(generation)) chatComposeStatus.textContent = strings['chats.profileFailed'];
+    if (identityCurrent(generation)) {
+      chatComposeStatus.textContent = strings['chats.profileFailed'];
+    }
   }
 };
 /** @param {string} peerId @param {import('./ipc.js').Invoke} call */
@@ -105,7 +120,9 @@ controller.profileCard = (peerId, call) => {
 controller.shareProfile = async (call = invoke) => {
   const target = chatState.forwardTarget;
   const targetPeerId = forwardSelect.value;
-  if (!target?.share || chatState.forwardBusy || forwardConfirm.disabled || !targetPeerId) return;
+  if (!target?.share || chatState.forwardBusy || forwardConfirm.disabled || !targetPeerId) {
+    return;
+  }
   chatState.forwardBusy = true;
   forwardCancel.disabled = true;
   forwardConfirm.disabled = true;
@@ -113,7 +130,9 @@ controller.shareProfile = async (call = invoke) => {
   try {
     await call('share_profile', { peerId: target.share, targetPeerId });
   } catch {
-    if (chatState.forwardTarget !== target || !identityCurrent(target.generation)) return;
+    if (chatState.forwardTarget !== target || !identityCurrent(target.generation)) {
+      return;
+    }
     chatState.forwardBusy = false;
     forwardCancel.disabled = false;
     forwardConfirm.disabled = false;
@@ -122,7 +141,9 @@ controller.shareProfile = async (call = invoke) => {
     forwardError.hidden = false;
     return;
   }
-  if (chatState.forwardTarget !== target || !identityCurrent(target.generation)) return;
+  if (chatState.forwardTarget !== target || !identityCurrent(target.generation)) {
+    return;
+  }
   closeForward();
   showArea('chats-area');
   await openChat(targetPeerId, call);

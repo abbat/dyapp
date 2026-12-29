@@ -36,7 +36,9 @@
     grid.append(button);
     demo(canvas);
   }
-  for (const canvas of document.querySelectorAll('[data-demo-sticker]')) demo(canvas);
+  for (const canvas of document.querySelectorAll('[data-demo-sticker]')) {
+    demo(canvas);
+  }
   if (state.startsWith('sticker-picker-')) {
     document.getElementById('sticker-picker-cancel').focus();
     const recent = state === 'sticker-picker-recent';
@@ -49,7 +51,9 @@
   if (state.startsWith('chat-sticker-')) {
     const thread = document.getElementById('chat-thread');
     for (const item of thread.children) {
-      if (item.id !== 'sticker-message' && !item.classList.contains('day')) item.hidden = true;
+      if (item.id !== 'sticker-message' && !item.classList.contains('day')) {
+        item.hidden = true;
+      }
     }
   }
   document.getElementById('sticker-picker-cancel').addEventListener('click', () => {

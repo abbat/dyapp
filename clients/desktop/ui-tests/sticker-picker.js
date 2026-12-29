@@ -2,7 +2,9 @@
 (() => {
   const el = (id) => document.getElementById(`sticker-picker-${id}`);
   const check = (ok, why) => {
-    if (!ok) throw new Error(why);
+    if (!ok) {
+      throw new Error(why);
+    }
   };
   const deferred = () => {
     let resolve;
@@ -12,14 +14,17 @@
     return { promise, resolve };
   };
   const createPickerFixture = () => {
-    const id = Array(32).fill(1);
+    const id = new Array(32).fill(1);
     const frame = { width: 1, height: 1, pixels: [255, 100, 0, 255] };
     const calls = [];
     const call = async (command, args) => {
       calls.push({ command, args });
-      if (command === 'saved_sticker_packs')
+      if (command === 'saved_sticker_packs') {
         return { entries: [{ id, name: '<Cats> $&' }], next: null };
-      if (command === 'send_saved_sticker') return Array(16).fill(2);
+      }
+      if (command === 'send_saved_sticker') {
+        return new Array(16).fill(2);
+      }
       return {
         entries: [{ packId: id, packName: '<Cats> $&', index: args.after, emoji: '😺', frame }],
         next: args.after === 0 ? 1 : null,
@@ -35,7 +40,9 @@
       before: appBindings.chatInput.value,
       sent: 0,
       close() {
-        if (closed) return;
+        if (closed) {
+          return;
+        }
         closed = true;
         fixture.ui.close();
         appBindings.chatInput.value = fixture.before;
@@ -59,7 +66,7 @@
         'Missing safe thumbnail',
       );
       const nav = document.getElementById('sticker-picker').querySelector('.sticker-pagination');
-      const gap = parseFloat(
+      const gap = Number.parseFloat(
         getComputedStyle(document.documentElement).getPropertyValue('--space-2'),
       );
       check(
@@ -124,7 +131,9 @@
       await ui.open({
         peerId: 'fixture-peer',
         call: async (command, args) => {
-          if (fail && command === 'recent_sticker_page') throw Error('read failed');
+          if (fail && command === 'recent_sticker_page') {
+            throw new Error('read failed');
+          }
           return call(command, args);
         },
       });
@@ -141,8 +150,8 @@
   const checkPickerStale = async (fixture) => {
     try {
       const { ui } = fixture;
-      const old = deferred(),
-        fresh = deferred();
+      const old = deferred();
+      const fresh = deferred();
       const first = ui.open({ peerId: 'fixture-peer', call: () => old.promise });
       ui.close();
       const second = ui.open({ peerId: 'fixture-peer', call: () => fresh.promise });

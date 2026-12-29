@@ -1,7 +1,9 @@
 (() => {
   const byId = (id) => document.getElementById(id);
   const check = (value, reason) => {
-    if (!value) throw new Error(reason);
+    if (!value) {
+      throw new Error(reason);
+    }
   };
   const emptyPage = {
     total: 0,
@@ -29,12 +31,21 @@
     let loadProfile = (peerId) => Promise.resolve({ peerId, draft: { attributes: {} } });
     const call = (command, args) => {
       calls.push([command, args]);
-      if (command === 'received_profile_views') return read();
-      if (command === 'shared_profile') return loadProfile(args.peerId);
-      if (command === 'prepare_profile_view') return Promise.resolve('received-opening');
-      if (command === 'peer_likes')
+      if (command === 'received_profile_views') {
+        return read();
+      }
+      if (command === 'shared_profile') {
+        return loadProfile(args.peerId);
+      }
+      if (command === 'prepare_profile_view') {
+        return Promise.resolve('received-opening');
+      }
+      if (command === 'peer_likes') {
         return Promise.resolve({ ours: false, matched: false, passed: false });
-      if (command === 'contact_note') return Promise.resolve('');
+      }
+      if (command === 'contact_note') {
+        return Promise.resolve('');
+      }
       return Promise.resolve(false);
     };
     return {
@@ -100,7 +111,9 @@
       test.calls.at(-1)[1].query === 'exact-target-query' && test.calls.at(-1)[1].cursor === null,
       'search did not reset the core cursor',
     );
-    if (!appApi.pseudoLocale) await checkPageLabels(test);
+    if (!appApi.pseudoLocale) {
+      await checkPageLabels(test);
+    }
     await checkFailedOpening(test);
     test.setRead(() => Promise.reject(new Error('controlled read failure')));
     byId('received-views-refresh').click();
@@ -126,7 +139,10 @@
     );
     byId('received-views-refresh').click();
     await appApi.receivedViews.viewsShown;
-    check(!byId('received-views-rows').children.length, 'explicit empty retry retained stale rows');
+    check(
+      byId('received-views-rows').children.length === 0,
+      'explicit empty retry retained stale rows',
+    );
   };
   const checkFailedOpening = async (test) => {
     test.setLoadProfile(() => Promise.reject(new Error('controlled profile failure')));
@@ -139,7 +155,12 @@
       'failed opening must offer retry from the received-view row',
     );
   };
-  const checkReceivedViewOpening = async (afterReturn = async () => {}, nativeKeys = false) => {
+  const checkReceivedViewOpening = async (
+    afterReturn = async () => {
+      // Returning without another action is the default journey.
+    },
+    nativeKeys = false,
+  ) => {
     await openArea('settings', 'views');
     const test = fixture();
     await appApi.receivedViews.showReceivedViews(test.call);
@@ -155,7 +176,9 @@
     await appApi.profileViewDone;
     checkViewSubmission(test.calls);
     const back = byId('view-back');
-    if (nativeKeys) back.focus();
+    if (nativeKeys) {
+      back.focus();
+    }
     await activate(back, nativeKeys);
     await appApi.receivedViews.viewsReturned;
     check(
@@ -227,24 +250,31 @@
     const originals = [root, document.body].map((element) => [
       element,
       element.style.fontSize,
-      parseFloat(getComputedStyle(element).fontSize),
+      Number.parseFloat(getComputedStyle(element).fontSize),
     ]);
     try {
       root.dataset.theme = theme;
-      for (const [element, , pixels] of originals)
+      for (const [element, , pixels] of originals) {
         element.style.fontSize = `${(pixels * Number(scale)) / 100}px`;
+      }
       await document.fonts.ready;
       await frames();
-      for (const [element, , pixels] of originals)
+      for (const [element, , pixels] of originals) {
         check(
-          parseFloat(getComputedStyle(element).fontSize) === (pixels * Number(scale)) / 100,
+          Number.parseFloat(getComputedStyle(element).fontSize) === (pixels * Number(scale)) / 100,
           'capture text scale was not applied',
         );
+      }
       await show();
     } finally {
-      for (const [element, size] of originals) element.style.fontSize = size;
-      if (originalTheme) root.dataset.theme = originalTheme;
-      else delete root.dataset.theme;
+      for (const [element, size] of originals) {
+        element.style.fontSize = size;
+      }
+      if (originalTheme) {
+        root.dataset.theme = originalTheme;
+      } else {
+        delete root.dataset.theme;
+      }
     }
   };
   smoke.withCaptureAppearance = withCaptureAppearance;
@@ -256,7 +286,9 @@
         target.addEventListener(
           eventType,
           (event) => {
-            if (event.isTrusted) resolve(undefined);
+            if (event.isTrusted) {
+              resolve(undefined);
+            }
           },
           { signal: listener.signal },
         );
@@ -269,8 +301,11 @@
     }
   };
   const activate = async (button, nativeKeys) => {
-    if (nativeKeys) await pressKey('Return', 'click', button);
-    else button.click();
+    if (nativeKeys) {
+      await pressKey('Return', 'click', button);
+    } else {
+      button.click();
+    }
   };
   const captureLoading = async (shot) => {
     const held = smoke.pendingSmokeCall();

@@ -20,10 +20,14 @@
     const canvas = root.querySelector('.avatar canvas');
     const letters = root.querySelector('[data-avatar-letters]');
     if (expected === null) {
-      if (canvas || letters.hidden) throw new Error('Missing identity photo hid its fallback');
+      if (canvas || letters.hidden) {
+        throw new Error('Missing identity photo hid its fallback');
+      }
       return;
     }
-    if (!canvas || !letters.hidden) throw new Error('Identity photo did not replace its fallback');
+    if (!canvas || !letters.hidden) {
+      throw new Error('Identity photo did not replace its fallback');
+    }
     const context = canvas.getContext('2d');
     const pixel = context.getImageData(canvas.width / 2, canvas.height / 2, 1, 1).data;
     if (Math.abs(pixel[0] - expected) > 2) {
@@ -62,7 +66,7 @@
     };
     const render = async (active, expected) => {
       identityState.current = items.find((item) => item.slot === active);
-      appApi.showProfilePhotos(photos[active].byteLength ? [[1]] : [], call, [], 6);
+      appApi.showProfilePhotos(photos[active].byteLength > 0 ? [[1]] : [], call, [], 6);
       await appApi.ownAvatarsShown;
       const buttons = items.map((item) => appBindings.controller.identityButton(item, call));
       const rows = items.map((item) => appBindings.controller.settingsIdentity(item, call));

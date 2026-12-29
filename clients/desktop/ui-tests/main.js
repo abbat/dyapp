@@ -58,13 +58,13 @@ const checkStorageCard = async () => {
   const sizes = ['usage-messages', 'usage-node', 'usage-free'];
   smoke.checkStoragePathFormatting();
   if (
-    !/^(\/|[A-Za-z]:\\)/.test(dir) ||
+    !/^(?:\/|[A-Za-z]:\\)/u.test(dir) ||
     !path.startsWith(`${dir}${sep}`) ||
     !path.endsWith(`${sep}client.db`) ||
     text('usage-messages') === appApi.strings['usage.unavailable'] ||
     !shown('usage-node-row') ||
     !shown('usage-free-row') ||
-    sizes.some((id) => /^0\s/.test(text(id)))
+    sizes.some((id) => /^0\s/u.test(text(id)))
   ) {
     throw new Error(`Storage card wrong: ${dir} ${path} ${sizes.map(text).join(' | ')}`);
   }
@@ -88,7 +88,9 @@ const checkNode = async () => {
   ) {
     throw new Error('node form not shown with its defaults');
   }
-  if ((await saveNode(true, '3')) !== 'invalidLimits') throw new Error('tiny disk limit accepted');
+  if ((await saveNode(true, '3')) !== 'invalidLimits') {
+    throw new Error('tiny disk limit accepted');
+  }
   const running = await saveNode(true, '64');
   const text = document.getElementById('node-status').textContent;
   if (
@@ -100,7 +102,9 @@ const checkNode = async () => {
   }
   await checkUsage(64 << 20);
   await smoke.shot('settings-storage');
-  if ((await saveNode(false, '64')) !== 'off') throw new Error('node did not stop');
+  if ((await saveNode(false, '64')) !== 'off') {
+    throw new Error('node did not stop');
+  }
   await openArea('profile-area');
 };
 const byId = (id) => document.getElementById(id);
@@ -116,7 +120,9 @@ const openPublishForTest = async () => {
   ) {
     throw new Error('publish consents were preselected');
   }
-  if (document.activeElement !== byId('profile-cancel')) throw new Error('Cancel not focused');
+  if (document.activeElement !== byId('profile-cancel')) {
+    throw new Error('Cancel not focused');
+  }
   return publicFieldList();
 };
 const consent = (id) => {
@@ -127,27 +133,37 @@ const closePublishDialog = async () => {
   const finished = closed(byId('publish-dialog'));
   byId('profile-cancel').click();
   await finished;
-  if (!byId('publish-dialog').hidden) throw new Error('Cancel left the publish dialog open');
+  if (!byId('publish-dialog').hidden) {
+    throw new Error('Cancel left the publish dialog open');
+  }
 };
 const checkEmptyProfilePreview = async () => {
-  if (byId('profile-status').textContent !== appApi.strings['linkReview.unpublished'])
+  if (byId('profile-status').textContent !== appApi.strings['linkReview.unpublished']) {
     throw new Error('a draft-only identity does not say Not published');
+  }
   await smoke.shot('profile-edit');
-  if (!byId('profile-hidden').disabled)
+  if (!byId('profile-hidden').disabled) {
     throw new Error('Hide from search offered before a publish');
+  }
   const fields = await openPublishForTest();
   await smoke.shot('publish-dialog');
-  if (fields.join('|') !== appApi.strings['profile.empty'])
+  if (fields.join('|') !== appApi.strings['profile.empty']) {
     throw new Error('unset fields appeared in preview');
+  }
   if (byId('profile-age').textContent !== appApi.strings['profile.ageUnknown']) {
     throw new Error('unknown age not shown');
   }
-  if (!byId('profile-date-warning').hidden)
+  if (!byId('profile-date-warning').hidden) {
     throw new Error('full-date warning shown without a birth date');
+  }
   consent('profile-attested');
-  if (!byId('profile-publish-confirm').disabled) throw new Error('Publish enabled with one box');
+  if (!byId('profile-publish-confirm').disabled) {
+    throw new Error('Publish enabled with one box');
+  }
   consent('profile-disclosure');
-  if (byId('profile-publish-confirm').disabled) throw new Error('Publish disabled with both boxes');
+  if (byId('profile-publish-confirm').disabled) {
+    throw new Error('Publish disabled with both boxes');
+  }
   await closePublishDialog();
   if (byId('profile-status').textContent !== appApi.strings['profile.saved']) {
     throw new Error('Cancel lost the draft');
@@ -160,15 +176,18 @@ const saveProfileAndWait = async () => {
   const previous = controller.profileSaveDone;
   byId('profile-save').click();
   const saved = controller.profileSaveDone;
-  if (!saved || saved === previous) throw new Error('profile save was not submitted');
+  if (!saved || saved === previous) {
+    throw new Error('profile save was not submitted');
+  }
   await smoke.waitForSignal('profile save completion', saved);
   const status = byId('profile-status');
-  if (status.dataset.statusKey !== 'profile.saved')
+  if (status.dataset.statusKey !== 'profile.saved') {
     throw new Error(
       `profile save completed with ${status.dataset.statusKey}: ${status.textContent}`,
     );
+  }
 };
-const waitForProfileStatus = (key, detail = '', ms = 10000) =>
+const waitForProfileStatus = (key, detail = '', ms = 10_000) =>
   new Promise((resolve, reject) => {
     const status = document.getElementById('profile-status');
     const expected = `${appApi.strings[key]}${detail ? ` ${detail}` : ''}`;
@@ -204,7 +223,9 @@ const pickPlace = async (form = 'profile') => {
   }
   place.value = label;
   place.dispatchEvent(new Event('input', { bubbles: true }));
-  if (!place.checkValidity()) throw new Error('picked place rejected');
+  if (!place.checkValidity()) {
+    throw new Error('picked place rejected');
+  }
 };
 const PROFILE_NAME = 'Sidebar profile';
 const saveProfileForRestart = async () => {
@@ -220,7 +241,9 @@ const saveProfileForRestart = async () => {
   place.value = 'Nowhere';
   place.dispatchEvent(new Event('input', { bubbles: true }));
   await appApi.placesShown;
-  if (place.checkValidity()) throw new Error('unlisted place accepted');
+  if (place.checkValidity()) {
+    throw new Error('unlisted place accepted');
+  }
   await openArea('settings', 'network');
   await openArea('profile-area');
   if (
@@ -296,23 +319,32 @@ const publishProfileOnLoopback = async (saved = false, fails = false, photos = 0
   preparePublishDraft(saved);
   const fields = await openPublishForTest();
   const company = saved ? `|${appApi.strings['linkReview.field.company']}: Acme Corp` : '';
-  if (fields.join('|') !== expectedFields(photos) + company)
+  if (fields.join('|') !== expectedFields(photos) + company) {
     throw new Error(`profile preview changed: ${fields}`);
+  }
   consent('profile-disclosure');
   consent('profile-attested');
+  let version = '1';
+  if (!fails && saved) {
+    version = '2';
+  }
   const result = waitForProfileStatus(
     fails ? 'profile.notConnected' : 'profile.published',
-    fails ? '' : saved ? '2' : '1',
-    150000,
+    fails ? '' : version,
+    150_000,
   );
   byId('profile-publish-confirm').click();
   await waitFor('publish-progress');
-  if (!/\d:\d\d/.test(byId('publish-elapsed').textContent)) {
+  if (!/\d:\d\d/u.test(byId('publish-elapsed').textContent)) {
     throw new Error(`elapsed time not shown: ${byId('publish-elapsed').textContent}`);
   }
   await result;
-  if (!byId('publish-dialog').hidden) await closed(byId('publish-dialog'));
-  if (!byId('publish-dialog').hidden) throw new Error('publish dialog stayed open');
+  if (!byId('publish-dialog').hidden) {
+    await closed(byId('publish-dialog'));
+  }
+  if (!byId('publish-dialog').hidden) {
+    throw new Error('publish dialog stayed open');
+  }
   await smoke.shot(fails ? 'profile-publish-failed' : 'profile-published');
   if (byId('profile-open-network').hidden !== !fails) {
     throw new Error(`profile Open Network shown ${fails ? 'without' : 'after'} a failure`);
@@ -324,8 +356,10 @@ const publishProfileOnLoopback = async (saved = false, fails = false, photos = 0
 // The switch publishes a tombstone, then the notice says how to return; the draft stays.
 const hideProfileOnLoopback = async () => {
   const hidden = byId('profile-hidden');
-  if (hidden.disabled || hidden.checked) throw new Error('Hide from search not offered');
-  const result = waitForProfileStatus('profile.status.hidden', '', 60000);
+  if (hidden.disabled || hidden.checked) {
+    throw new Error('Hide from search not offered');
+  }
+  const result = waitForProfileStatus('profile.status.hidden', '', 60_000);
   hidden.checked = true;
   hidden.dispatchEvent(new Event('change'));
   await result;
@@ -340,8 +374,9 @@ const hideProfileOnLoopback = async () => {
   await openArea('search-area');
   byId('run-search').click();
   await appApi.searchDone;
-  if (!shown('search-empty') || document.querySelector('#search-results [data-peer-id]'))
+  if (!shown('search-empty') || document.querySelector('#search-results [data-peer-id]')) {
     throw new Error('hidden profile remains in search');
+  }
 };
 const unhideProfileOnLoopback = async () => {
   await openArea('profile-area');
@@ -355,7 +390,11 @@ const unhideProfileOnLoopback = async () => {
   await waitFor('publish-dialog');
   consent('profile-disclosure');
   consent('profile-attested');
-  const published = waitForProfileStatus('profile.published', String(before.published + 1), 150000);
+  const published = waitForProfileStatus(
+    'profile.published',
+    String(before.published + 1),
+    150_000,
+  );
   byId('profile-publish-confirm').click();
   await published;
   if (
@@ -372,8 +411,9 @@ const unhideProfileOnLoopback = async () => {
 const checkSeekingForm = async () => {
   const paused = byId('profile-not-looking');
   paused.click();
-  if (!byId('profile-seeking').disabled)
+  if (!byId('profile-seeking').disabled) {
     throw new Error('not-looking switch left the choices open');
+  }
   const fields = await openPublishForTest();
   if (
     !fields.includes(
@@ -385,8 +425,9 @@ const checkSeekingForm = async () => {
   }
   await closePublishDialog();
   paused.click();
-  if (byId('profile-seeking').disabled)
+  if (byId('profile-seeking').disabled) {
     throw new Error('not-looking switch kept the choices locked');
+  }
   const to = byId('profile-seeking-age-to');
   to.value = '20';
   to.dispatchEvent(new Event('input', { bubbles: true }));
@@ -431,14 +472,17 @@ const checkSavedProfile = async (photos) => {
       `${appApi.strings['profile.country']}: ${new Intl.DisplayNames([appApi.locale], { type: 'region' }).of('DE')}`,
       `${appApi.strings['profile.place']}: ${place}`,
     ].join('|')
-  )
+  ) {
     throw new Error(`place preview changed: ${placeFields}`);
+  }
   await closePublishDialog();
   // Clearing the country clears the place; the later publish steps expect neither.
   const country = byId('profile-country');
   country.value = '';
   country.dispatchEvent(new Event('input', { bubbles: true }));
-  if (byId('profile-place').value !== '') throw new Error('place outlived its country');
+  if (byId('profile-place').value !== '') {
+    throw new Error('place outlived its country');
+  }
   byId('profile-name').value = '';
   await saveProfileAndWait();
   await nativeListChecks.requireProfileInterests();
@@ -446,8 +490,9 @@ const checkSavedProfile = async (photos) => {
   await saveProfileAndWait();
   await nativeListChecks.requireProfileInterests([]);
   const fields = await openPublishForTest();
-  if (fields.join('|') !== expectedFields(photos))
+  if (fields.join('|') !== expectedFields(photos)) {
     throw new Error(`profile preview changed: ${fields}`);
+  }
   await closePublishDialog();
   if (!byId('profile-age').textContent.startsWith(`${appApi.strings['profile.age']}: `)) {
     throw new Error('known age hidden after restart');
@@ -506,7 +551,9 @@ const readySmokeSteps = (mode) => ({
   search: () => searchOnLoopback(true),
 });
 const requireSmokeReady = (state) => {
-  if (state.status !== 'ready') throw new Error('identity not reopened');
+  if (state.status !== 'ready') {
+    throw new Error('identity not reopened');
+  }
 };
 const checkSmokeLaunch = async (state, step) => {
   requireSmokeReady(state);
@@ -517,18 +564,27 @@ const checkSmokeLaunch = async (state, step) => {
 };
 const checkSmokeNetworkRestart = async (state) => {
   requireSmokeReady(state);
-  if (document.getElementById('seeds').value !== testSeeds) throw new Error('draft lost');
-  if (document.getElementById('network-status').textContent !== appApi.strings['network.idle'])
+  if (document.getElementById('seeds').value !== testSeeds) {
+    throw new Error('draft lost');
+  }
+  if (document.getElementById('network-status').textContent !== appApi.strings['network.idle']) {
     throw new Error('unchecked draft shown as active');
+  }
   await appApi.connectionShown;
-  if (connection() !== 'offline') throw new Error(`no active network shows ${connection()}`);
+  if (connection() !== 'offline') {
+    throw new Error(`no active network shows ${connection()}`);
+  }
 };
 const runSmokeIdentityStep = async (state, mode, step) => {
   if (step.startsWith('wizard-connect:')) {
-    if (state.status !== 'setup') throw new Error('storage picker not shown');
+    if (state.status !== 'setup') {
+      throw new Error('storage picker not shown');
+    }
     await chooseStorage(mode, step.slice('wizard-connect:'.length));
   } else if (step.startsWith('wizard-connect-named:')) {
-    if (state.status !== 'setup') throw new Error('storage picker not shown');
+    if (state.status !== 'setup') {
+      throw new Error('storage picker not shown');
+    }
     await chooseStorage(mode, step.slice('wizard-connect-named:'.length), 'search-fixture');
   } else if (step === 'add') {
     await smoke.uiSmokeAddStep(state, mode, {
@@ -540,12 +596,16 @@ const runSmokeIdentityStep = async (state, mode, step) => {
       guardChecks,
     });
   } else if (step === 'pick') {
-    if (state.status !== 'picker') throw new Error('identity picker not shown');
+    if (state.status !== 'picker') {
+      throw new Error('identity picker not shown');
+    }
     await pickReady(mode);
     await checkSettingsInventory(document.getElementById('peer-id').textContent, mode);
   } else if (step === 'remove') {
     await removeOpened(state, mode);
-  } else return false;
+  } else {
+    return false;
+  }
   return true;
 };
 const runSmokeNetworkStep = async (state, step) => {
@@ -570,11 +630,15 @@ const runSmokeNetworkStep = async (state, step) => {
     await checkSettingsInventory(state.peerId, state.mode);
     await checkStorageCard();
     await checkStatus(false);
-  } else return false;
+  } else {
+    return false;
+  }
   return true;
 };
 const checkInitialSettingsStep = async (state, mode, step) => {
-  if (state.status !== 'setup') throw new Error('storage picker not shown');
+  if (state.status !== 'setup') {
+    throw new Error('storage picker not shown');
+  }
   await chooseStorage(mode);
   await checkSettingsInventory(document.getElementById('peer-id').textContent, mode);
   if (step === 'settings-language') {
@@ -591,12 +655,15 @@ const checkInitialSettingsStep = async (state, mode, step) => {
     await smoke.checkLinkReviewCapture(...step.slice('link-review:'.length).split(':'));
   } else if (step.startsWith('received-views:')) {
     await smoke.checkReceivedViewsCapture(...step.slice('received-views:'.length).split(':'));
-  } else await smoke.checkModerationHints();
+  } else {
+    await smoke.checkModerationHints();
+  }
 };
 const runSmokeFallbackStep = async (state, mode, existing, step, readySteps) => {
   if (step === 'readme-capture') {
-    if (state.status !== 'ready')
+    if (state.status !== 'ready') {
       throw new Error('README capture requires a reopened test identity');
+    }
     await smoke.captureReadme();
   } else if (
     ['settings-language', 'settings-moderation'].includes(step) ||
@@ -606,14 +673,18 @@ const runSmokeFallbackStep = async (state, mode, existing, step, readySteps) => 
   ) {
     await checkInitialSettingsStep(state, mode, step);
   } else if (Object.hasOwn(readySteps, step)) {
-    if (state.status !== 'ready') throw new Error('identity not reopened');
+    if (state.status !== 'ready') {
+      throw new Error('identity not reopened');
+    }
     await readySteps[step]();
   } else if (step) {
     throw new Error(`Unknown UI smoke step: ${step}`);
   } else if (existing && state.status !== 'ready') {
     throw new Error('identity not reopened');
   } else if (!existing) {
-    if (state.status !== 'setup') throw new Error('storage picker not shown');
+    if (state.status !== 'setup') {
+      throw new Error('storage picker not shown');
+    }
     await chooseStorage(mode);
     await checkEmptyProfilePreview();
   }
@@ -634,13 +705,20 @@ Promise.all([
 ])
   .then(async ([state, mode, existing, step]) => {
     await smoke.checkIpc();
-    if (step.startsWith('video-bench:') || step.startsWith('video:'))
+    if (step.startsWith('video-bench:') || step.startsWith('video:')) {
       return smoke.uiSmokeSystemSteps.video(step);
+    }
     await checkModuleStartup();
     const readySteps = readySmokeSteps(mode);
-    if (step.startsWith('recovery:')) return smoke.uiSmokeSystemSteps.recovery(state, step);
-    if (step.startsWith('window:')) return smoke.uiSmokeSystemSteps.windowBounds(step);
-    if (step.startsWith('tray:')) return smoke.uiSmokeSystemSteps.tray(state, mode, step);
+    if (step.startsWith('recovery:')) {
+      return smoke.uiSmokeSystemSteps.recovery(state, step);
+    }
+    if (step.startsWith('window:')) {
+      return smoke.uiSmokeSystemSteps.windowBounds(step);
+    }
+    if (step.startsWith('tray:')) {
+      return smoke.uiSmokeSystemSteps.tray(state, mode, step);
+    }
     if (step === 'single') {
       // A second launch, started by the smoke once the window is hidden, shows it again.
       await invokeTest('ui_test_hide', { close: false });
@@ -653,9 +731,11 @@ Promise.all([
     }
     // Calibrate before a scenario opens dialogs or changes focus/scroll state.
     await smoke.calibrateAccessibility();
-    if (!(await runSmokeIdentityStep(state, mode, step))) {
-      if (!(await runSmokeNetworkStep(state, step)))
-        await runSmokeFallbackStep(state, mode, existing, step, readySteps);
+    if (
+      !(await runSmokeIdentityStep(state, mode, step)) &&
+      !(await runSmokeNetworkStep(state, step))
+    ) {
+      await runSmokeFallbackStep(state, mode, existing, step, readySteps);
     }
     return smoke.uiSmokeReadyStep(mode, existing, step);
   })

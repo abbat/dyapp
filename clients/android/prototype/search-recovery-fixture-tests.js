@@ -2,7 +2,9 @@ import { checkControls, isVisible } from './forward-reachability.js';
 import { searchRecoveryFixture } from './search-recovery-fixture.js';
 
 const check = (value, message) => {
-  if (!value) throw new Error(message);
+  if (!value) {
+    throw new Error(message);
+  }
 };
 
 /** Explicit completions cover presentation admission; these samples cannot authorize real recovery. */

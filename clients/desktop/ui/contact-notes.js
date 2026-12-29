@@ -43,7 +43,9 @@ controller.clearContactNote = () => {
 controller.showContactNote = async (call = invoke) => {
   controller.clearContactNote();
   const view = viewed;
-  if (!view || view.found.peerId === identityState.current?.peerId) return;
+  if (!view || view.found.peerId === identityState.current?.peerId) {
+    return;
+  }
   /** @type {NoteView} */
   const target = {
     view,
@@ -59,14 +61,20 @@ controller.showContactNote = async (call = invoke) => {
   renderNote(target);
   try {
     const text = await call('contact_note', { peerId: view.found.peerId });
-    if (!noteCurrent(target)) return;
-    if (typeof text !== 'string') throw new Error('invalid note');
+    if (!noteCurrent(target)) {
+      return;
+    }
+    if (typeof text !== 'string') {
+      throw new Error('invalid note');
+    }
     target.saved = text;
     target.loaded = true;
     noteText.value = text;
     target.status = '';
   } catch {
-    if (!noteCurrent(target)) return;
+    if (!noteCurrent(target)) {
+      return;
+    }
     target.status = 'loadFailed';
   } finally {
     if (noteCurrent(target)) {
@@ -78,11 +86,17 @@ controller.showContactNote = async (call = invoke) => {
 /** @param {boolean} clear */
 const prepareNoteSave = (clear) => {
   const target = noteView;
-  if (!target || !noteCurrent(target) || !target.loaded || target.busy) return;
+  if (!target || !noteCurrent(target) || !target.loaded || target.busy) {
+    return;
+  }
   const note = clear ? '' : noteText.value;
   noteText.setCustomValidity('');
-  if (!clear && !noteText.reportValidity()) return;
-  if (note === target.saved) return;
+  if (!clear && !noteText.reportValidity()) {
+    return;
+  }
+  if (note === target.saved) {
+    return;
+  }
   target.busy = true;
   target.status = 'saving';
   renderNote(target);
@@ -90,17 +104,23 @@ const prepareNoteSave = (clear) => {
 };
 controller.saveContactNote = async (clear = false) => {
   const prepared = prepareNoteSave(clear);
-  if (!prepared) return;
+  if (!prepared) {
+    return;
+  }
   const { target, note } = prepared;
   try {
     await target.call('set_contact_note', { peerId: target.view.found.peerId, note });
-    if (!noteCurrent(target)) return;
+    if (!noteCurrent(target)) {
+      return;
+    }
     target.saved = note;
     noteText.value = note;
     noteText.setCustomValidity('');
     target.status = note ? 'saved' : 'cleared';
   } catch (error) {
-    if (!noteCurrent(target)) return;
+    if (!noteCurrent(target)) {
+      return;
+    }
     target.status = String(error) === 'invalidNote' ? 'invalid' : 'saveFailed';
   } finally {
     if (noteCurrent(target)) {

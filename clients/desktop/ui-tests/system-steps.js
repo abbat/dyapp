@@ -1,10 +1,13 @@
 // Special native smoke routes; every result and rejection returns to the main dispatcher.
 (() => {
   const video = async (step) => {
-    if (step.startsWith('video-bench:'))
+    if (step.startsWith('video-bench:')) {
       return smoke.videoBenchmark(step.slice('video-bench:'.length));
+    }
     const size = step.slice('video:'.length);
-    if (!['360p', '720p'].includes(size)) throw new Error('invalid video smoke size');
+    if (!['360p', '720p'].includes(size)) {
+      throw new Error('invalid video smoke size');
+    }
     const metrics = await videoFrames(size);
     return invokeTest('ui_test_result', {
       passed: true,
@@ -23,8 +26,9 @@
       document.getElementById('recovery').hidden ||
       document.getElementById('recovery-reason').textContent !==
         appApi.strings[`recovery.${reason}`]
-    )
+    ) {
       throw new Error(`recovery ${reason} not shown`);
+    }
     if (more.open || !details.textContent.startsWith(`${reason}\n${state.slot}`)) {
       throw new Error(`recovery details: ${more.open} ${details.textContent}`);
     }
@@ -51,10 +55,11 @@
     };
     if (kind === 'save') {
       const [at] = await invokeTest('ui_test_window', { set: saved, remember: true });
-      if (JSON.stringify(at) !== JSON.stringify(saved))
+      if (JSON.stringify(at) !== JSON.stringify(saved)) {
         throw new Error(`window not moved: ${JSON.stringify(at)}`);
+      }
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'q', ctrlKey: true }));
-      return undefined;
+      return;
     }
     const at = initial;
     const centred = {
@@ -64,7 +69,9 @@
       height: at.height,
     };
     const expected = kind === 'restore' ? environment.expected : centred;
-    if (!expected) throw new Error('missing independent saved-window fixture');
+    if (!expected) {
+      throw new Error('missing independent saved-window fixture');
+    }
     if (JSON.stringify(at) !== JSON.stringify(expected)) {
       throw new Error(
         `window ${kind}: ${JSON.stringify(at)}, expected ${JSON.stringify(expected)}`,
@@ -85,31 +92,43 @@
     for (const expected of ['Passive', 'Active']) {
       show.click();
       await appApi.trayShown;
-      if ((await status(expected)) !== original) throw new Error('tray item identity changed');
+      if ((await status(expected)) !== original) {
+        throw new Error('tray item identity changed');
+      }
     }
   };
   const checkTrayControls = async (kind, show, close) => {
     if (kind === 'close') {
-      if (!show.checked || close.checked || close.disabled) throw new Error('tray defaults wrong');
-      if (navigator.platform.startsWith('Linux')) await checkTrayVisibility(show);
+      if (!show.checked || close.checked || close.disabled) {
+        throw new Error('tray defaults wrong');
+      }
+      if (navigator.platform.startsWith('Linux')) {
+        await checkTrayVisibility(show);
+      }
       close.click();
       await appApi.trayShown;
       await smoke.shot('tray');
-    } else if (!close.checked) throw new Error('close-to-tray not restored');
+    } else if (!close.checked) {
+      throw new Error('close-to-tray not restored');
+    }
   };
   const tray = async (state, mode, step) => {
     // quit: the tray host clicks Quit; none: no host, the settings are off with a note;
     // close: turn on close-to-tray, close, and the host's Open brings the window back;
     // persisted: the setting survived a relaunch; vanish: the host goes away, the window returns.
     const kind = step.slice('tray:'.length);
-    if (kind === 'quit') return undefined;
+    if (kind === 'quit') {
+      return;
+    }
     const labels = ['tray.open', 'tray.quit', 'notice.newMessage', 'stickers.notice'].map(
       (key) => appApi.strings[key],
     );
-    const tray = async (check) => {
+    const waitForTray = async (verify) => {
       for (let i = 0; i < 30; i += 1) {
         const now = await invokeTest('set_tray', { prefs: null, labels });
-        if (check(now)) return;
+        if (verify(now)) {
+          return;
+        }
         await new Promise((resolve) => {
           setTimeout(resolve, 500);
         });
@@ -118,17 +137,25 @@
         `tray ${kind}: ${JSON.stringify(await invokeTest('set_tray', { prefs: null, labels }))}`,
       );
     };
-    if (state.status === 'setup') await chooseStorage(mode);
-    if (kind !== 'none') await tray((now) => now.available);
+    if (state.status === 'setup') {
+      await chooseStorage(mode);
+    }
+    if (kind !== 'none') {
+      await waitForTray((now) => now.available);
+    }
     await openArea('settings', 'appearance');
     await appApi.trayShown;
     const show = document.getElementById('tray-show');
     const close = document.getElementById('tray-close');
-    if (kind === 'none') return checkAbsentTray(show, close);
+    if (kind === 'none') {
+      return checkAbsentTray(show, close);
+    }
     await checkTrayControls(kind, show, close);
-    await tray((now) => now.closeToTray);
+    await waitForTray((now) => now.closeToTray);
     await invokeTest('ui_test_hide', { close: true });
-    if (kind === 'vanish') await tray((now) => !now.available);
+    if (kind === 'vanish') {
+      await waitForTray((now) => !now.available);
+    }
     return invokeTest('ui_test_result', { passed: true, peerId: '', reason: '' });
   };
   smoke.uiSmokeSystemSteps = { video, recovery, windowBounds, tray };

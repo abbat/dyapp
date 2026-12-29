@@ -25,7 +25,9 @@ export const installSafetyFixture = (strings, screen) => {
     page.hash = 'profile-safety-ready';
     location.assign(page.href);
   });
-  if (!screen.startsWith(prefix)) return;
+  if (!screen.startsWith(prefix)) {
+    return;
+  }
   const panel = document.getElementById('profile-safety');
   panel.innerHTML = template;
   const find = (name) => panel.querySelector(`#contact-safety-${name}`);
@@ -69,29 +71,43 @@ export const installSafetyFixture = (strings, screen) => {
 
   // Tests inject named native completions. A completion can only finish its current operation.
   const complete = (next) => {
-    if (!outcomes[stage]?.includes(next)) return;
-    if (next === 'verified') verified = true;
+    if (!outcomes[stage]?.includes(next)) {
+      return;
+    }
+    if (next === 'verified') {
+      verified = true;
+    }
     update(next);
   };
   const changedDevices = () => {
-    if (!verified) return;
+    if (!verified) {
+      return;
+    }
     verified = false;
     update('device-changed');
   };
   const mark = () => {
-    if (stage !== 'compare') return;
+    if (stage !== 'compare') {
+      return;
+    }
     confirmations++;
     update('verifying');
   };
   const removeMark = () => {
-    if (!verified) return;
+    if (!verified) {
+      return;
+    }
     verified = false;
     update('unverified');
   };
   const begin = (next) => {
     update(next);
-    if (next === 'loading') queueMicrotask(() => complete('ready'));
-    if (next === 'copying') queueMicrotask(() => complete('copied'));
+    if (next === 'loading') {
+      queueMicrotask(() => complete('ready'));
+    }
+    if (next === 'copying') {
+      queueMicrotask(() => complete('copied'));
+    }
   };
 
   const render = () => {
@@ -112,11 +128,13 @@ export const installSafetyFixture = (strings, screen) => {
       }[stage] ??
       '';
     status.hidden = !status.textContent;
-    status.classList.toggle('error', /error|invalid|foreign/.test(stage));
+    status.classList.toggle('error', /error|invalid|foreign/u.test(stage));
     status.classList.toggle('warn', newDevice);
     panel.dataset.safetyStage = stage;
     actions.replaceChildren();
-    if (busy) return;
+    if (busy) {
+      return;
+    }
 
     if (stage === 'read-error') {
       button('retry', strings['action.retry'], () => begin('loading'), 'filled');
@@ -128,9 +146,11 @@ export const installSafetyFixture = (strings, screen) => {
     } else {
       button('copy', strings['view.safety.copy'], () => begin('copying'));
       button('scan', text.image, () => begin('scanning'));
-      if (verified) button('unverify', strings['view.safety.unverify'], removeMark, 'text');
-      else
+      if (verified) {
+        button('unverify', strings['view.safety.unverify'], removeMark, 'text');
+      } else {
         button('compare', strings['view.safety.confirm.action'], () => update('compare'), 'filled');
+      }
     }
   };
 

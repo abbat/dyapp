@@ -3,7 +3,9 @@ import { receivedViews } from './views-fixture.js';
 import { renderCollectionView } from '../../desktop/ui/settings-collection-view.js';
 
 const check = (value, message) => {
-  if (!value) throw new Error(message);
+  if (!value) {
+    throw new Error(message);
+  }
 };
 const search = (state, value) => {
   state.search.value = value;
@@ -39,7 +41,7 @@ const checkPaging = (state, words) => {
       'search changed its target',
     );
     search(state, 'not-a-fixture-target');
-    check(!state.list.children.length, 'no-match query fabricated a view');
+    check(state.list.children.length === 0, 'no-match query fabricated a view');
     check(
       isVisible(state.status) && state.status.textContent === words.empty,
       'Search miss lost its own feedback',

@@ -6,7 +6,9 @@
  */
 export const byId = (id, Kind) => {
   const node = document.getElementById(id);
-  if (!(node instanceof Kind)) throw new Error(`Missing or unexpected element: #${id}`);
+  if (!(node instanceof Kind)) {
+    throw new Error(`Missing or unexpected element: #${id}`);
+  }
   return node;
 };
 
@@ -19,7 +21,9 @@ export const byId = (id, Kind) => {
  */
 export const query = (root, selector, Kind) => {
   const node = root.querySelector(selector);
-  if (!(node instanceof Kind)) throw new Error(`Missing or unexpected element: ${selector}`);
+  if (!(node instanceof Kind)) {
+    throw new Error(`Missing or unexpected element: ${selector}`);
+  }
   return node;
 };
 
@@ -32,8 +36,12 @@ export const query = (root, selector, Kind) => {
  */
 export const find = (root, selector, Kind) => {
   const node = root.querySelector(selector);
-  if (node === null) return null;
-  if (!(node instanceof Kind)) throw new Error(`Unexpected element: ${selector}`);
+  if (node === null) {
+    return null;
+  }
+  if (!(node instanceof Kind)) {
+    throw new Error(`Unexpected element: ${selector}`);
+  }
   return node;
 };
 
@@ -47,8 +55,9 @@ export const find = (root, selector, Kind) => {
 export const all = (root, selector, ...kinds) => {
   const nodes = root.querySelectorAll(selector);
   for (const node of nodes) {
-    if (!kinds.some((Kind) => node instanceof Kind))
+    if (!kinds.some((Kind) => node instanceof Kind)) {
       throw new Error(`Unexpected element: ${selector}`);
+    }
   }
   return /** @type {NodeListOf<InstanceType<Kinds[number]>>} */ (nodes);
 };

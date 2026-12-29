@@ -12,7 +12,7 @@
     ) {
       throw new Error(`privacy settings ${privacyState()}, expected ${expected}`);
     }
-    if (!shown('blocked-none') || document.getElementById('blocked-list').children.length) {
+    if (!shown('blocked-none') || document.getElementById('blocked-list').children.length > 0) {
       throw new Error('blocked list not empty');
     }
     const noticeChoice = document.getElementById('notice-content');
@@ -32,8 +32,9 @@
       noticeChoice.querySelector(`input[value="${value}"]`).click();
       await appApi.privacySaved;
       await appApi.showPrivacy();
-      if (noticeChoice.querySelector('input:checked')?.value !== value)
+      if (noticeChoice.querySelector('input:checked')?.value !== value) {
         throw new Error(`notice choice ${value} was not persisted`);
+      }
     }
     for (const id of [
       'send-views',
@@ -46,21 +47,28 @@
       document.getElementById(id).click();
       await appApi.privacySaved;
     }
-    if (shown('privacy-error')) throw new Error('privacy settings not saved');
+    if (shown('privacy-error')) {
+      throw new Error('privacy settings not saved');
+    }
   };
   const checkThemes = () => {
     const root = document.documentElement;
     openSettings('appearance');
     document.getElementById('theme-dark').click();
-    if (root.dataset.theme !== 'dark') throw new Error('dark theme not applied');
+    if (root.dataset.theme !== 'dark') {
+      throw new Error('dark theme not applied');
+    }
     document.getElementById('theme-system').click();
-    if ('theme' in root.dataset) throw new Error('system theme not restored');
+    if ('theme' in root.dataset) {
+      throw new Error('system theme not restored');
+    }
   };
   const checkBlockedRecovery = async () => {
     const blockedPeer = 'f'.repeat(64);
     const blocked = await invokeTest('block_peer', { peerId: blockedPeer });
-    if (blocked.revocation !== 'notNeeded')
+    if (blocked.revocation !== 'notNeeded') {
       throw new Error(`unexpected block state: ${blocked.revocation}`);
+    }
     await openArea('profile-area');
     await openArea('settings', 'blocked');
     await appApi.blockedShown;
@@ -82,7 +90,7 @@
     }
     document.getElementById('unblock-1').click();
     await appApi.blockedShown;
-    if (!shown('blocked-none') || document.getElementById('blocked-list').children.length) {
+    if (!shown('blocked-none') || document.getElementById('blocked-list').children.length > 0) {
       throw new Error('unblock did not clear the blocked list');
     }
   };
@@ -99,7 +107,9 @@
     });
     const stale = appBindings.showDevices(() => pending);
     const list = (command) => {
-      if (command !== 'list_devices') throw new Error(`unexpected ${command}`);
+      if (command !== 'list_devices') {
+        throw new Error(`unexpected ${command}`);
+      }
       return Promise.resolve(structuredClone(rows));
     };
     return { card, dialog, stale, list, finishStale };
@@ -107,7 +117,9 @@
   const checkDeviceRows = async (fixture) => {
     const { card, stale, list, finishStale } = fixture;
     await appBindings.showDevices(() => Promise.resolve([]));
-    if (!card.hidden) throw new Error('an unpublished identity shows Devices');
+    if (!card.hidden) {
+      throw new Error('an unpublished identity shows Devices');
+    }
     await openArea('settings', 'devices');
     await appBindings.showDevices(list);
     finishStale();
@@ -137,8 +149,9 @@
   const checkFailedDisconnect = async () => {
     let closedMailbox = false;
     await appBindings.disconnectNow((command, args) => {
-      if (command !== 'revoke_device' || args.deviceKey.join() !== '1,2,255')
+      if (command !== 'revoke_device' || args.deviceKey.join() !== '1,2,255') {
         throw new Error('failed disconnect changed its target');
+      }
       closedMailbox = true;
       return Promise.reject(new Error('profilePublicationFailed'));
     });
@@ -172,7 +185,9 @@
   };
   const privacy = async (restarted) => {
     const noticeChoice = await checkPrivacyDefaults(restarted);
-    if (restarted) return;
+    if (restarted) {
+      return;
+    }
     await changePrivacyChoices(noticeChoice);
     checkThemes();
     await checkBlockedRecovery();

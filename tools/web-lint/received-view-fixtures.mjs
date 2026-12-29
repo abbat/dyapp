@@ -41,7 +41,9 @@ test(
         return responses[requests.length - 1].promise;
       },
       () => true,
-      () => {},
+      () => {
+        // This fixture intentionally ignores state-change notifications.
+      },
     );
     const loading = view.load();
     assert.equal(view.state.busy, true);
@@ -71,11 +73,15 @@ test(
     let failing = false;
     const view = receivedViewState(
       async () => {
-        if (failing) throw new Error('controlled read failure');
+        if (failing) {
+          throw new Error('controlled read failure');
+        }
         return saved;
       },
       () => true,
-      () => {},
+      () => {
+        // This fixture intentionally ignores state-change notifications.
+      },
     );
     await view.load();
     failing = true;
@@ -100,7 +106,9 @@ test(
     const view = receivedViewState(
       () => responses[calls++].promise,
       () => current,
-      () => {},
+      () => {
+        // This fixture intentionally ignores state-change notifications.
+      },
     );
     const old = view.load('old', null);
     view.cancel();

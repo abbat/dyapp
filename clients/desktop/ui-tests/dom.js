@@ -5,7 +5,9 @@ smoke.checkDomContracts = async () => {
   const input = document.createElement('input');
   root.append(button, input);
   const check = (condition, reason) => {
-    if (!condition) throw new Error(reason);
+    if (!condition) {
+      throw new Error(reason);
+    }
   };
   check(dom.byId('create-identity', HTMLButtonElement).id === 'create-identity', 'DOM ID lookup');
   check(dom.query(root, 'button', HTMLButtonElement) === button, 'DOM required selector');

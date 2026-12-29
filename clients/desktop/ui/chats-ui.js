@@ -1,20 +1,26 @@
 import { chatRow as buildChatRow, setBadgeCount } from './chat-row.js';
 import { byId as domById, all as domAll, eventDetail } from './dom.js';
-import { createIdentifierFormatter } from './identifiers.js';
-import { updateComposer, assess } from './chat-composer.js';
+import { updateComposer, assess, showComposeStatus } from './chat-composer.js';
 import { statusMessage, showArea } from './app.js';
 import { controller as chatMessageController } from './chat-message.js';
 import { controller as chatPhotosController } from './chat-photos.js';
 import { chatState } from './chat-state.js';
 import { showHeaderAvatar } from './chat-header.js';
 import { beforeChatViewport, afterChatViewport, closeChatViewport } from './chat-viewport.js';
+import {
+  acknowledgeDevice as deviceAcknowledgeDevice,
+  currentNewDevicePeer,
+  linkedDevice,
+  newDeviceFlag,
+  showNewDevice,
+} from './chat-devices.js';
+import { chatClearOperations } from './chat-clear.js';
 import { closeChatMenu } from './chat-menu.js';
 import { closePackPermissions } from './chat-pack-permissions.js';
 import { showForwardDialog, controller as chatsShareController } from './chats-share.js';
 import {
   chatInput,
   chatSend,
-  chatComposeStatus,
   chatComposeRecovery,
   editDialog,
   editCancel,
@@ -30,12 +36,8 @@ import {
   forwardConfirm,
   forwardSelect,
   clearDialog,
-  clearCancel,
-  clearConfirm,
-  clearError,
   chatRequests,
   chatList,
-  newDeviceNotice,
   chatDetail,
   chatOverview,
   chatMessages,
@@ -84,13 +86,6 @@ controller.chatForwarded = undefined;
 /** @param {string} result */
 const chatResultKey = (result) =>
   result === 'checkClock' ? 'chats.checkClock' : `chats.${result}`;
-/** @param {string} text @param {boolean} [failed] */
-const showComposeStatus = (text, failed = false) => {
-  chatComposeStatus.textContent = text;
-  chatComposeStatus.classList.toggle('error', failed);
-  chatComposeStatus.setAttribute('role', failed ? 'alert' : 'status');
-  chatComposeRecovery.hidden = true;
-};
 /** @param {string} key */
 const chatsMessage = (key, detail = '') =>
   statusMessage(domById('chats-status', HTMLParagraphElement), 'chats-open-network', key, detail);
@@ -99,10 +94,6 @@ const chatsMessage = (key, detail = '') =>
 let chatRenderKey = null;
 /** @type {import('./ipc.js').Invoke | null} */
 let chatRenderCall = null;
-/** @type {string | null} */
-let newDevicePeer = null;
-/** @type {ChatTarget | null} */
-let deviceAckTarget = null;
 let chatSending = false;
 let chatBlocking = false;
 let chatsRequest = 0;
@@ -113,16 +104,14 @@ let chatOpenRequest = 0;
 /** @typedef {{ peerId: string, generation: number, request: number }} ChatTarget */
 /** @typedef {ChatTarget & { groupId: number[], messageId: number[] }} MessageTarget */
 /** @type {ChatTarget | null} */
-let clearTarget = null;
-let clearBusy = false;
-/** @type {string | null} */
-let clearedPeer = null;
 
 /** @type {(MessageTarget & { text: string | null }) | null} */
 let editTarget = null;
 let editBusy = false;
 const closeEdit = () => {
-  if (editDialog.open) editDialog.close();
+  if (editDialog.open) {
+    editDialog.close();
+  }
   editDialog.hidden = true;
   editTarget = null;
   editBusy = false;
@@ -130,10 +119,14 @@ const closeEdit = () => {
   editSave.disabled = false;
 };
 editDialog.addEventListener('close', () => {
-  if (!editDialog.open) closeEdit();
+  if (!editDialog.open) {
+    closeEdit();
+  }
 });
 editDialog.addEventListener('cancel', (event) => {
-  if (editBusy) event.preventDefault();
+  if (editBusy) {
+    event.preventDefault();
+  }
 });
 editCancel.addEventListener('click', closeEdit);
 let editRun = 0;
@@ -144,7 +137,9 @@ const updateEdit = () => {
     return Promise.resolve();
   }
   const shown = assess('open', editInput.value).then((policy) => {
-    if (run !== editRun) return;
+    if (run !== editRun) {
+      return;
+    }
     editSave.disabled = !policy.sendable;
     if (policy.tooLong) {
       editError.textContent = strings['chats.tooLong'];
@@ -166,8 +161,9 @@ const openEdit = (message) => {
     message.author !== identityState.current?.peerId ||
     message.deleted ||
     message.text === null
-  )
+  ) {
     return;
+  }
   editTarget = {
     peerId: chatState.activeChat.peerId,
     groupId: message.groupId,
@@ -189,7 +185,9 @@ const openEdit = (message) => {
 let deleteTarget = null;
 let deleteBusy = false;
 const closeDelete = () => {
-  if (deleteDialog.open) deleteDialog.close();
+  if (deleteDialog.open) {
+    deleteDialog.close();
+  }
   deleteDialog.hidden = true;
   deleteTarget = null;
   deleteBusy = false;
@@ -197,10 +195,14 @@ const closeDelete = () => {
   deleteConfirm.disabled = false;
 };
 deleteDialog.addEventListener('close', () => {
-  if (!deleteDialog.open) closeDelete();
+  if (!deleteDialog.open) {
+    closeDelete();
+  }
 });
 deleteDialog.addEventListener('cancel', (event) => {
-  if (deleteBusy) event.preventDefault();
+  if (deleteBusy) {
+    event.preventDefault();
+  }
 });
 deleteCancel.addEventListener('click', closeDelete);
 /** @param {import('./chat-state.js').ChatMessage} message */
@@ -209,8 +211,9 @@ const openDelete = (message) => {
     !chatState.activeChat?.messages.includes(message) ||
     message.author !== identityState.current?.peerId ||
     message.deleted
-  )
+  ) {
     return;
+  }
   deleteTarget = {
     peerId: chatState.activeChat.peerId,
     groupId: message.groupId,
@@ -226,7 +229,9 @@ const openDelete = (message) => {
 };
 
 const closeForward = () => {
-  if (forwardDialog.open) forwardDialog.close();
+  if (forwardDialog.open) {
+    forwardDialog.close();
+  }
   forwardDialog.hidden = true;
   chatState.forwardTarget = null;
   chatState.forwardBusy = false;
@@ -236,16 +241,22 @@ const closeForward = () => {
   forwardSelect.replaceChildren();
 };
 forwardDialog.addEventListener('close', () => {
-  if (!forwardDialog.open) closeForward();
+  if (!forwardDialog.open) {
+    closeForward();
+  }
 });
 forwardDialog.addEventListener('cancel', (event) => {
-  if (chatState.forwardBusy) event.preventDefault();
+  if (chatState.forwardBusy) {
+    event.preventDefault();
+  }
 });
 forwardCancel.addEventListener('click', closeForward);
 // showForwardDialog is in chats-share.js.
 /** @param {import('./chat-state.js').ChatMessage} message */
 const openForward = (message) => {
-  if (!chatState.activeChat?.messages.includes(message) || message.deleted || !message.text) return;
+  if (!chatState.activeChat?.messages.includes(message) || message.deleted || !message.text) {
+    return;
+  }
   const sourcePeerId = chatState.activeChat.peerId;
   chatState.forwardTarget = {
     sourcePeerId,
@@ -261,40 +272,6 @@ const openForward = (message) => {
     visibleChatRows.filter((row) => row.state === 'open' && row.peerId !== sourcePeerId),
   );
 };
-const closeClear = () => {
-  if (clearDialog.open) clearDialog.close();
-  clearDialog.hidden = true;
-  clearTarget = null;
-  domById('chat-clear-name', HTMLParagraphElement).textContent = '';
-  domById('chat-clear-peer', HTMLElement).textContent = '';
-  clearBusy = false;
-  clearCancel.disabled = false;
-  clearConfirm.disabled = false;
-};
-clearDialog.addEventListener('close', () => {
-  if (!clearDialog.open) closeClear();
-});
-clearDialog.addEventListener('cancel', (event) => {
-  if (clearBusy) event.preventDefault();
-});
-clearCancel.addEventListener('click', closeClear);
-domById('chat-clear', HTMLButtonElement).addEventListener('click', () => {
-  if (!chatState.activeChat) return;
-  clearTarget = {
-    peerId: chatState.activeChat.peerId,
-    generation: identityState.generation,
-    request: chatOpenRequest,
-  };
-  domById('chat-clear-name', HTMLParagraphElement).textContent = peerNamesController.peerName(
-    chatState.activeChat.peerId,
-  );
-  domById('chat-clear-peer', HTMLElement).textContent = chatState.activeChat.peerId;
-  createIdentifierFormatter(strings)(domById('chat-clear-peer', HTMLElement));
-  Object.assign(clearError, { hidden: true, textContent: '' });
-  clearDialog.hidden = false;
-  clearDialog.showModal();
-  clearCancel.focus();
-});
 /** @param {import('./chat-state.js').ChatRow} row */
 const chatRow = (row) =>
   buildChatRow(row, () => {
@@ -319,65 +296,11 @@ const renderChatRows = (rows, call = invoke) => {
     cards,
     call,
   );
-  if (!requests.length) chatRequests.textContent = strings['chats.noRequests'];
-  if (!conversations.length) chatList.textContent = strings['chats.noConversations'];
-};
-/** @param {string | null} peerId */
-const showNewDevice = (peerId) => {
-  newDevicePeer = peerId;
-  newDeviceNotice.hidden = peerId === null;
-  domById('chat-new-device-ack', HTMLButtonElement).disabled =
-    deviceAckTarget !== null &&
-    deviceAckTarget.peerId === peerId &&
-    identityCurrent(deviceAckTarget.generation) &&
-    deviceAckTarget.request === chatOpenRequest;
-};
-// A failed read keeps what is shown; the next mail pass asks again.
-/** @param {import('./ipc.js').Invoke} call */
-const linkedDevice = async (call) => {
-  try {
-    return (await call('linked_device')) === true;
-  } catch {
-    return false;
+  if (requests.length === 0) {
+    chatRequests.textContent = strings['chats.noRequests'];
   }
-};
-/** @param {import('./ipc.js').Invoke} call @param {string} peerId */
-const newDeviceFlag = async (peerId, call) => {
-  try {
-    return await call('contact_new_device', { peerId });
-  } catch {
-    return null;
-  }
-};
-const acknowledgeDevice = async (call = invoke) => {
-  const peerId = newDevicePeer;
-  if (!peerId) return;
-  const generation = identityState.generation;
-  const request = chatOpenRequest;
-  const shown = () =>
-    identityCurrent(generation) && newDevicePeer === peerId && request === chatOpenRequest;
-  const acknowledge = domById('chat-new-device-ack', HTMLButtonElement);
-  if (acknowledge.disabled) return;
-  const target = { peerId, generation, request };
-  deviceAckTarget = target;
-  acknowledge.disabled = true;
-  try {
-    await call('acknowledge_new_device', { peerId });
-    if (!shown()) return;
-    showNewDevice(null);
-    // Reopening supersedes a load that read the flag before the acknowledgement.
-    const opening = openChat(peerId, call);
-    const reopened = chatOpenRequest;
-    await opening;
-    if (deviceAckTarget === target && identityCurrent(generation) && reopened === chatOpenRequest)
-      (chatInput.disabled ? domById('chat-back', HTMLButtonElement) : chatInput).focus();
-  } catch {
-    if (shown()) chatsMessage('chats.newDevice.failed');
-  } finally {
-    if (deviceAckTarget === target) {
-      deviceAckTarget = null;
-      acknowledge.disabled = false;
-    }
+  if (conversations.length === 0) {
+    chatList.textContent = strings['chats.noConversations'];
   }
 };
 domById('chat-new-device-ack', HTMLButtonElement).addEventListener('click', () =>
@@ -393,7 +316,7 @@ const closeChat = () => {
   stickerRequestsController.stickerRequests?.clear();
   chatOpenRequest += 1;
   chatPhotosController.chatPhotos.resetPeer(null, true);
-  showNewDevice(null);
+  showNewDevice(null, chatOpenRequest);
   closeClear();
   closePackPermissions();
   closeEdit();
@@ -411,14 +334,16 @@ const closeChat = () => {
 };
 domById('chat-back', HTMLButtonElement).addEventListener('click', closeChat);
 document.addEventListener('dyapp:area-change', (event) => {
-  if (eventDetail(event) === 'chats-area') closeChat();
+  if (eventDetail(event) === 'chats-area') {
+    closeChat();
+  }
 });
 document.addEventListener('dyapp:identity-change', () => {
   clearPublicationRecovery();
   controller.chatPublicationRecovery = undefined;
   chatsRequest += 1;
   visibleChatRows = [];
-  clearedPeer = null;
+  clearState.clearedPeer = null;
   closeChat();
   chatRequests.replaceChildren();
   setBadgeCount(domById('chats-requests-count', HTMLSpanElement), 0);
@@ -442,11 +367,15 @@ const sendRead = async (peerId, call) => {
  * @param {string} peerId
  */
 const resetChatSnapshot = (peerId, previous) => {
-  if (newDevicePeer !== peerId) showNewDevice(null);
+  if (currentNewDevicePeer() !== peerId) {
+    showNewDevice(null, chatOpenRequest);
+  }
   chatPhotosController.chatPhotos.resetPeer(peerId);
   // A transparent refresh keeps the draft writable until the new snapshot changes its policy.
   if (previous?.peerId !== peerId) {
-    if (previous) chatInput.value = '';
+    if (previous) {
+      chatInput.value = '';
+    }
     chatState.activeChat = null;
     updateComposer();
     chatsMessage('chats.loading');
@@ -478,9 +407,9 @@ const renderOpenedChat = (peerId, history, previous, generation, call) => {
   chatRenderKey = renderKey;
   chatRenderCall = call;
   chatPhotosController.chatPhotos.fetchAllowed(peerId, call);
-  const cleared = clearedPeer === peerId && !history.messages.length;
+  const cleared = clearState.clearedPeer === peerId && history.messages.length === 0;
   domById('chat-cleared', HTMLParagraphElement).hidden = !cleared;
-  if (!history.messages.length && !cleared) {
+  if (history.messages.length === 0 && !cleared) {
     const emptyKey = history.state === 'none' ? 'chats.firstMessageLimit' : 'chats.noMessages';
     chatMessages.textContent = strings[emptyKey];
   }
@@ -489,8 +418,9 @@ const renderOpenedChat = (peerId, history, previous, generation, call) => {
   stateText.hidden = history.state === 'none';
   stateText.textContent = stateText.hidden ? '' : strings[`chats.state.${history.state}`] || '';
   domById('chat-presence', HTMLParagraphElement).hidden = !history.activeRecently;
-  if (chatState.activeChat?.peerId !== peerId || chatState.activeChat.state !== history.state)
+  if (chatState.activeChat?.peerId !== peerId || chatState.activeChat.state !== history.state) {
     showComposeStatus('');
+  }
   chatState.activeChat = { peerId, ...history };
   controller.chatHeaderPhotoShown = showHeaderAvatar(
     peerId,
@@ -498,7 +428,9 @@ const renderOpenedChat = (peerId, history, previous, generation, call) => {
     () => chatOpenRequest,
     call,
   );
-  if (history.state !== 'open') stickerPickerController.stickerPicker?.leave(null);
+  if (history.state !== 'open') {
+    stickerPickerController.stickerPicker?.leave(null);
+  }
   domById('chat-clear', HTMLButtonElement).hidden = history.state === 'none';
   domById('chat-forget-packs', HTMLButtonElement).hidden = history.state === 'none';
   domById('chat-rename', HTMLButtonElement).hidden = history.state === 'none';
@@ -523,36 +455,65 @@ const openChat = async (peerId, call = invoke) => {
   resetChatSnapshot(peerId, previous);
   try {
     const history = await call('chat_history', { peerId });
-    if (!currentChat()) return;
+    if (!currentChat()) {
+      return;
+    }
     await loadPeerNames([peerId], call);
-    if (!currentChat()) return;
+    if (!currentChat()) {
+      return;
+    }
     const newDevice = await newDeviceFlag(peerId, call);
-    if (!currentChat()) return;
-    if (newDevice !== null) showNewDevice(newDevice === true ? peerId : null);
+    if (!currentChat()) {
+      return;
+    }
+    if (newDevice !== null) {
+      showNewDevice(newDevice === true ? peerId : null, chatOpenRequest);
+    }
     const linked = await linkedDevice(call);
-    if (!currentChat()) return;
+    if (!currentChat()) {
+      return;
+    }
     domById('chat-linked-notice', HTMLParagraphElement).hidden = !linked;
     renderOpenedChat(peerId, history, previous, generation, call);
     // A mail pass behind a hidden window is not reading; visibilitychange re-runs this.
-    if (history.state === 'none' || document.hidden) return;
+    if (history.state === 'none' || document.hidden) {
+      return;
+    }
     await call('mark_chat_read', { peerId });
-    if (!currentChat()) return;
+    if (!currentChat()) {
+      return;
+    }
     controller.chatRead = sendRead(peerId, call);
     const rows = await call('chat_rows');
-    if (!currentChat()) return;
+    if (!currentChat()) {
+      return;
+    }
     renderChatRows(rows);
   } catch {
-    if (currentChat()) chatsMessage('chats.failed');
+    if (currentChat()) {
+      chatsMessage('chats.failed');
+    }
   }
 };
 domById('view-message', HTMLButtonElement).addEventListener('click', () => {
   const found = viewed?.found;
-  if (!found) return;
+  if (!found) {
+    return;
+  }
   showArea('chats-area');
   controller.chatOpened = openChat(found.peerId);
 });
+const { clearChat, closeClear, clearState } = chatClearOperations(
+  openChat,
+  () => chatOpenRequest,
+  controller,
+);
+const acknowledgeDevice = (call = invoke) =>
+  deviceAcknowledgeDevice(openChat, () => chatOpenRequest, call);
 const blockChat = async (call = invoke) => {
-  if (!chatState.activeChat || chatBlocking) return;
+  if (!chatState.activeChat || chatBlocking) {
+    return;
+  }
   const { peerId } = chatState.activeChat;
   const generation = identityState.generation;
   const request = chatOpenRequest;
@@ -573,18 +534,23 @@ const blockChat = async (call = invoke) => {
     }
     return;
   }
-  if (!identityCurrent(generation)) return;
+  if (!identityCurrent(generation)) {
+    return;
+  }
   // Invalidate a mailbox refresh that started before the local block was committed.
   const listRequest = ++chatsRequest;
   renderChatRows(visibleChatRows.filter((row) => row.peerId !== peerId));
-  if (request === chatOpenRequest && chatState.activeChat?.peerId === peerId) closeChat();
-  else {
+  if (request === chatOpenRequest && chatState.activeChat?.peerId === peerId) {
+    closeChat();
+  } else {
     chatBlocking = false;
     updateComposer();
   }
   chatsMessage(`chats.blocked.${result.revocation}`);
   const rows = await call('chat_rows').catch(() => null);
-  if (identityCurrent(generation) && listRequest === chatsRequest && rows) renderChatRows(rows);
+  if (identityCurrent(generation) && listRequest === chatsRequest && rows) {
+    renderChatRows(rows);
+  }
 };
 for (const id of ['chat-block', 'request-block']) {
   domById(id, HTMLElement).addEventListener('click', () => {
@@ -592,7 +558,9 @@ for (const id of ['chat-block', 'request-block']) {
   });
 }
 const muteChat = async (call = invoke) => {
-  if (!chatState.activeChat) return;
+  if (!chatState.activeChat) {
+    return;
+  }
   const { peerId } = chatState.activeChat;
   const muted = !chatState.activeChat.muted;
   const generation = identityState.generation;
@@ -604,14 +572,18 @@ const muteChat = async (call = invoke) => {
     }
     return;
   }
-  if (!identityCurrent(generation)) return;
+  if (!identityCurrent(generation)) {
+    return;
+  }
   // Invalidate a mailbox refresh that started before the flag was written.
   chatsRequest += 1;
   renderChatRows(
     visibleChatRows.map((row) => (row.peerId === peerId ? { ...row, muted } : row)),
     call,
   );
-  if (chatState.activeChat?.peerId !== peerId) return;
+  if (chatState.activeChat?.peerId !== peerId) {
+    return;
+  }
   chatState.activeChat.muted = muted;
   showComposeStatus('');
   updateComposer();
@@ -619,45 +591,13 @@ const muteChat = async (call = invoke) => {
 domById('chat-mute', HTMLButtonElement).addEventListener('click', () => {
   controller.chatMuted = muteChat();
 });
-const clearChat = async (call = invoke) => {
-  const target = clearTarget;
-  if (!target || clearBusy) return;
-  const currentClear = () =>
-    clearTarget === target &&
-    identityCurrent(target.generation) &&
-    target.request === chatOpenRequest &&
-    chatState.activeChat?.peerId === target.peerId;
-  clearBusy = true;
-  clearCancel.disabled = true;
-  clearConfirm.disabled = true;
-  try {
-    await call('clear_chat', { peerId: target.peerId });
-  } catch {
-    if (!currentClear()) return;
-    clearBusy = false;
-    clearCancel.disabled = false;
-    clearConfirm.disabled = false;
-    clearError.textContent = strings['chats.clearFailed'];
-    clearError.hidden = false;
-    return;
-  }
-  if (!currentClear()) return;
-  clearedPeer = target.peerId;
-  chatInput.value = '';
-  chatMessages.replaceChildren();
-  domById('chat-cleared', HTMLParagraphElement).hidden = false;
-  closeClear();
-  await openChat(target.peerId, call);
-};
-clearConfirm.addEventListener('click', () => {
-  controller.chatCleared = clearChat();
-});
 chatComposeRecovery.addEventListener('click', () => {
   controller.chatPublicationRecovery = beginPublicationRecovery();
 });
 document.addEventListener('dyapp:profile-published', () => {
-  if (publicationRecoveryPending())
+  if (publicationRecoveryPending()) {
     controller.chatPublicationRecovery = finishPublicationRecovery(openChat, showComposeStatus);
+  }
 });
 // One send of the open chat: holds the composer, tells a queued message from a failed one and
 // redraws. `sent` runs before the redraw; `failure` words an unstaged error.
@@ -668,7 +608,9 @@ document.addEventListener('dyapp:profile-published', () => {
  */
 const sendInChat = async (send, sent, failure, call) => {
   const chat = chatState.activeChat;
-  if (!chat) return;
+  if (!chat) {
+    return;
+  }
   const { peerId } = chat;
   const generation = identityState.generation;
   const request = chatOpenRequest;
@@ -689,7 +631,9 @@ const sendInChat = async (send, sent, failure, call) => {
     errorText = String(error);
     result = 'failed';
   }
-  if (!currentSend()) return;
+  if (!currentSend()) {
+    return;
+  }
   chatSending = false;
   if (result === 'failed') {
     showComposeStatus(failure(errorText), true);
@@ -705,12 +649,16 @@ const sendInChat = async (send, sent, failure, call) => {
   }
 };
 const sendChatText = async (call = invoke) => {
-  if (!chatState.activeChat || chatSending || chatSend.disabled) return;
+  if (!chatState.activeChat || chatSending || chatSend.disabled) {
+    return;
+  }
   const text = chatInput.value;
   await sendInChat(
     (peerId) => call('send_chat_text', { peerId, text }),
     () => {
-      if (chatInput.value === text) chatInput.value = '';
+      if (chatInput.value === text) {
+        chatInput.value = '';
+      }
     },
     chatTextFailure,
     call,
@@ -722,7 +670,9 @@ domById('chat-composer', HTMLFormElement).addEventListener('submit', (event) => 
 });
 const editChatText = async (call = invoke) => {
   const target = editTarget;
-  if (!target || editSave.disabled || editBusy) return;
+  if (!target || editSave.disabled || editBusy) {
+    return;
+  }
   const text = editInput.value;
   const currentEdit = () =>
     editTarget === target &&
@@ -744,7 +694,9 @@ const editChatText = async (call = invoke) => {
   } catch {
     result = 'failed';
   }
-  if (!currentEdit()) return;
+  if (!currentEdit()) {
+    return;
+  }
   editBusy = false;
   if (result === 'failed') {
     editCancel.disabled = false;
@@ -765,7 +717,9 @@ domById('chat-edit-form', HTMLFormElement).addEventListener('submit', (event) =>
 });
 const deleteChatText = async (call = invoke) => {
   const target = deleteTarget;
-  if (!target || deleteBusy) return;
+  if (!target || deleteBusy) {
+    return;
+  }
   const currentDelete = () =>
     deleteTarget === target &&
     identityCurrent(target.generation) &&
@@ -785,7 +739,9 @@ const deleteChatText = async (call = invoke) => {
   } catch {
     result = 'failed';
   }
-  if (!currentDelete()) return;
+  if (!currentDelete()) {
+    return;
+  }
   deleteBusy = false;
   if (result === 'failed') {
     deleteCancel.disabled = false;
@@ -825,8 +781,9 @@ const forwardChatText = async (call = invoke) => {
     chatState.forwardBusy ||
     forwardConfirm.disabled ||
     !targetPeerId
-  )
+  ) {
     return;
+  }
   const currentForward = () => forwardCurrent(source);
   chatState.forwardBusy = true;
   forwardCancel.disabled = true;
@@ -837,8 +794,12 @@ const forwardChatText = async (call = invoke) => {
     // A rejection is a pre-commit refusal; a queued result is committed and retried by the core.
     const { queued } = await chatsShareController.forwardMessage(source, targetPeerId, call);
     result = queued == null ? 'forwardSent' : 'forwardQueued';
-  } catch {}
-  if (!currentForward()) return;
+  } catch {
+    // Keep the current forward state when the operation fails.
+  }
+  if (!currentForward()) {
+    return;
+  }
   chatState.forwardBusy = false;
   if (result === 'failed') {
     showForwardFailure();
@@ -852,17 +813,29 @@ const forwardChatText = async (call = invoke) => {
 };
 domById('chat-forward-form', HTMLFormElement).addEventListener('submit', (event) => {
   event.preventDefault();
-  if (chatState.forwardTarget?.share)
+  if (chatState.forwardTarget?.share) {
     controller.profileShared = chatsShareController.shareProfile();
-  else controller.chatForwarded = forwardChatText();
+  } else {
+    controller.chatForwarded = forwardChatText();
+  }
 });
 /** @param {string | null} receiveError @param {number} foundCount @param {number} rowCount */
 const showChatsStatus = (receiveError, foundCount, rowCount) => {
-  if (!domById('chat-detail', HTMLElement).hidden) return;
-  if (receiveError === 'notConnected') return chatsMessage('chats.notConnected');
-  if (receiveError) return chatsMessage('chats.receiveFailed');
-  if (foundCount) return chatsMessage('chats.count', String(foundCount));
-  if (rowCount) return chatsMessage('chats.ready');
+  if (!domById('chat-detail', HTMLElement).hidden) {
+    return;
+  }
+  if (receiveError === 'notConnected') {
+    return chatsMessage('chats.notConnected');
+  }
+  if (receiveError) {
+    return chatsMessage('chats.receiveFailed');
+  }
+  if (foundCount) {
+    return chatsMessage('chats.count', String(foundCount));
+  }
+  if (rowCount) {
+    return chatsMessage('chats.ready');
+  }
   chatsMessage('chats.none');
 };
 controller.showChats = async (call = invoke) => {
@@ -875,24 +848,34 @@ controller.showChats = async (call = invoke) => {
     () => null,
     (error) => String(error),
   );
-  if (!currentChats()) return;
+  if (!currentChats()) {
+    return;
+  }
   let rows;
   try {
     rows = await call('chat_rows');
   } catch {
-    if (currentChats()) chatsMessage('chats.rowsFailed');
+    if (currentChats()) {
+      chatsMessage('chats.rowsFailed');
+    }
     return;
   }
-  if (!currentChats()) return;
+  if (!currentChats()) {
+    return;
+  }
   await loadPeerNames(
     rows.map((row) => row.peerId),
     call,
   );
-  if (!currentChats()) return;
+  if (!currentChats()) {
+    return;
+  }
   renderChatRows(rows, call);
   try {
     const found = await withPlaces(await call('liked_you'));
-    if (!currentChats()) return;
+    if (!currentChats()) {
+      return;
+    }
     likedList.replaceChildren(
       ...found.map((item, index) => resultCard(item, `liked-${index + 1}`)),
     );
@@ -904,10 +887,15 @@ controller.showChats = async (call = invoke) => {
     setBadgeCount(domById('chats-liked-count', HTMLSpanElement), found.length);
     showChatsStatus(receiveError, found.length, rows.length);
   } catch (error) {
-    if (!currentChats()) return;
+    if (!currentChats()) {
+      return;
+    }
     const code = String(error);
-    if (code === 'notConnected') chatsMessage('chats.notConnected');
-    else chatsMessage('chats.likedLoadFailed');
+    if (code === 'notConnected') {
+      chatsMessage('chats.notConnected');
+    } else {
+      chatsMessage('chats.likedLoadFailed');
+    }
   }
 };
 // The runtime reports each background pass: its changed-event count, or null after a failure,
@@ -916,7 +904,9 @@ controller.showChats = async (call = invoke) => {
 /** @param {number | null} changed */
 controller.mailUpdated = async (changed, call = invoke) => {
   const generation = identityState.generation;
-  if (domById('chats-area', HTMLElement).hidden) return;
+  if (domById('chats-area', HTMLElement).hidden) {
+    return;
+  }
   stickerRequestsController.stickerRequests?.refresh(changed ?? 0);
   // Retry and signed receipts can change delivery status without a new visible chat event.
   if (
@@ -928,7 +918,9 @@ controller.mailUpdated = async (changed, call = invoke) => {
     !chatBlocking
   ) {
     await openChat(chatState.activeChat.peerId, call);
-  } else if (!changed) {
+  } else if (changed) {
+    progress.chatsDone = controller.showChats(call);
+  } else {
     const request = chatsRequest;
     const rows = await call('chat_rows').catch(() => null);
     // An unchanged list is left alone so an offline poll cannot take keyboard focus from a row.
@@ -937,14 +929,15 @@ controller.mailUpdated = async (changed, call = invoke) => {
       identityCurrent(generation) &&
       request === chatsRequest &&
       JSON.stringify(rows) !== JSON.stringify(visibleChatRows)
-    )
+    ) {
       renderChatRows(rows);
-  } else {
-    progress.chatsDone = controller.showChats(call);
+    }
   }
 };
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) controller.mailUpdated(0);
+  if (!document.hidden) {
+    controller.mailUpdated(0);
+  }
 });
 controller.chatMessageHelpers = {
   openEdit,
@@ -954,7 +947,9 @@ controller.chatMessageHelpers = {
 };
 // Sent on launch and on focus, never on a timer, so it follows real use; the Store keeps the hour.
 controller.announcePresence = async (call = invoke) => {
-  if (document.hidden) return;
+  if (document.hidden) {
+    return;
+  }
   try {
     await call('announce_presence');
   } catch {
@@ -990,7 +985,6 @@ export {
   renderChatRows,
   sendChatText,
   sendInChat,
-  showComposeStatus,
   updateComposer,
   visibleChatRows,
 };

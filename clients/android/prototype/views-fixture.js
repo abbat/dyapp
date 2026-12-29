@@ -4,7 +4,9 @@ import { renderCollectionView } from '../../desktop/ui/settings-collection-view.
 export const receivedViews = { state: null, words: null };
 /** Non-shipping samples reuse prototype collection controls; production paging remains in Rust. */
 export const installViewsFixture = (strings, screen) => {
-  if (!screen.startsWith('settings-views')) return;
+  if (!screen.startsWith('settings-views')) {
+    return;
+  }
   installCollections(strings, ['views'], { views: 'received-views-rows' });
   const state = collections.get('views');
   state.items = state.items.map((item) => ({
@@ -13,8 +15,12 @@ export const installViewsFixture = (strings, screen) => {
   }));
   const known = state.items;
   state.reload = async () => known;
-  if (screen === 'settings-views-empty') state.items = [];
-  if (['settings-views-loading', 'settings-views-error'].includes(screen)) state.items = null;
+  if (screen === 'settings-views-empty') {
+    state.items = [];
+  }
+  if (['settings-views-loading', 'settings-views-error'].includes(screen)) {
+    state.items = null;
+  }
   const words = Object.fromEntries(
     ['search', 'previous', 'next', 'refresh', 'failed', 'empty', 'page'].map((key) => [
       key,

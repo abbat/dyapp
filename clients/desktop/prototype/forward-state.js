@@ -31,16 +31,21 @@ const mount = () => {
   forwardOpening?.retire();
   restoreSource();
   const screen = document.documentElement.dataset.screen;
-  if (screen.startsWith('chat') || forwardScreens.includes(screen))
+  if (screen.startsWith('chat') || forwardScreens.includes(screen)) {
     forwardOpening = installForwardFixture(window.strings, screen);
-  if (menu.contains(focused)) focused.focus();
+  }
+  if (menu.contains(focused)) {
+    focused.focus();
+  }
   if (screen === 'chat-forward-send-error') {
     byId('chat-forward-cancel', HTMLButtonElement).focus();
     // Reveal the final recovery region in its owning scroll container after rendering.
     const dialog = byId('chat-forward-dialog', HTMLElement);
     const opening = forwardOpening;
     requestAnimationFrame(() => {
-      if (!opening.current()) return;
+      if (!opening.current()) {
+        return;
+      }
       dialog.scrollTop = dialog.scrollHeight - dialog.clientHeight;
       if (completed) {
         const resolve = completed;

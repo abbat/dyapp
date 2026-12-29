@@ -32,7 +32,7 @@ export const setScaleFields = (scales) => {
   scaleFields = scales;
 };
 /** @param {string} key */
-const camel = (key) => key.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+const camel = (key) => key.replace(/_(?<letter>[a-z])/gu, (_, letter) => letter.toUpperCase());
 const scaleKeys = /** @type {const} */ ([
   'gender',
   'orientation',
@@ -53,7 +53,9 @@ const scaleKeys = /** @type {const} */ ([
 export const scaleKey = (key) => {
   const name = camel(key);
   const field = scaleKeys.find((candidate) => candidate === name);
-  if (!field) throw new Error(`Unknown profile scale: ${key}`);
+  if (!field) {
+    throw new Error(`Unknown profile scale: ${key}`);
+  }
   return field;
 };
 /** @param {string} code */

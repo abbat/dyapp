@@ -19,17 +19,25 @@ export const showPendingCancellation = (view, call, currentIdentity, reportFailu
  * @param {(key: 'profile.cancelPendingPublicationFailed') => void} reportFailure
  */
 const cancel = async (id, call, currentIdentity, reportFailure) => {
-  if (!currentIdentity()) return;
+  if (!currentIdentity()) {
+    return;
+  }
   cancelPending.disabled = true;
   const cancelled = await call('cancel_pending_publication', { id }).catch(() => false);
-  if (!currentIdentity()) return;
+  if (!currentIdentity()) {
+    return;
+  }
   if (cancelled) {
     cancelPending.hidden = true;
   } else {
     reportFailure('profile.cancelPendingPublicationFailed');
     const current = await call('load_profile').catch(() => null);
-    if (!currentIdentity()) return;
-    if (current) showPendingCancellation(current, call, currentIdentity, reportFailure);
+    if (!currentIdentity()) {
+      return;
+    }
+    if (current) {
+      showPendingCancellation(current, call, currentIdentity, reportFailure);
+    }
   }
   cancelPending.disabled = false;
 };
@@ -47,7 +55,9 @@ export const resumePendingPublication = async (
   showPublication,
 ) => {
   const view = await call('resume_profile_publication').catch(() => null);
-  if (!view || !canRefresh()) return;
+  if (!view || !canRefresh()) {
+    return;
+  }
   showPendingCancellation(view, call, canRefresh, reportFailure);
   showPublication(view);
 };

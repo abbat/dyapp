@@ -34,16 +34,18 @@ const active = (target) =>
 const args = (target) => ({ identityId: target.identityId, selection: target.selection });
 /** @param {import('./ipc.js').StickerPackStatus} value @returns {PackStatus} */
 const checked = (value) => {
-  if (!['new', 'saved', 'waiting', 'downloading', 'failed'].includes(value?.state))
-    throw Error('Invalid pack status');
+  if (!['new', 'saved', 'waiting', 'downloading', 'failed'].includes(value?.state)) {
+    throw new Error('Invalid pack status');
+  }
   if (
     !Array.isArray(value.controls) ||
     new Set(value.controls).size !== value.controls.length ||
     value.controls.some(
       (item) => !['request', 'retry', 'fresh', 'stopWaiting', 'refresh', 'manage'].includes(item),
     )
-  )
-    throw Error('Invalid pack controls');
+  ) {
+    throw new Error('Invalid pack controls');
+  }
   const controls = [...value.controls];
   const token = value.generation;
   if (
@@ -51,17 +53,20 @@ const checked = (value) => {
     (!Array.isArray(token) ||
       token.length !== 16 ||
       !token.every((byte) => Number.isInteger(byte) && byte >= 0 && byte <= 255))
-  )
-    throw Error('Invalid pack generation');
-  if (['waiting', 'downloading'].includes(value.state) && token === null)
-    throw Error('Missing pack generation');
+  ) {
+    throw new Error('Invalid pack generation');
+  }
+  if (['waiting', 'downloading'].includes(value.state) && token === null) {
+    throw new Error('Missing pack generation');
+  }
   if (value.state === 'failed') {
     const failure = value.failure;
     if (
       failure === null ||
       !['fetch', 'invalid', 'quota', 'storage', 'stickerMissing'].includes(failure)
-    )
-      throw Error('Invalid pack failure');
+    ) {
+      throw new Error('Invalid pack failure');
+    }
     return { state: value.state, generation: token, failure, controls };
   }
   return { state: value.state, generation: token, failure: value.failure, controls };
@@ -73,11 +78,15 @@ const focusHere = (target) =>
 const busy = (target, value) => {
   target.busy = value;
   target.root.setAttribute('aria-busy', String(value));
-  for (const button of target.actions.querySelectorAll('button')) button.disabled = value;
+  for (const button of target.actions.querySelectorAll('button')) {
+    button.disabled = value;
+  }
 };
 /** @param {Element | null} focus @param {RequestTarget} target */
 const finish = (target, focus) => {
-  if (!active(target)) return;
+  if (!active(target)) {
+    return;
+  }
   busy(target, false);
   if (focus && (document.activeElement === document.body || document.activeElement === focus)) {
     const next =
@@ -95,8 +104,9 @@ const add = (target, key, action) => {
   button.textContent = text(key);
   button.dataset.action = key;
   button.addEventListener('click', () => {
-    if (active(target) && !target.busy && target.actions.contains(button))
+    if (active(target) && !target.busy && target.actions.contains(button)) {
       controller.stickerRequestChanged = action();
+    }
   });
   target.actions.append(button);
 };
@@ -106,18 +116,27 @@ const manage = (target) => stickersController.stickerCollection.open(target.call
 const renderControl = (target, control) => {
   /** @param {string} key @param {import('./ipc.js').StickerPackAction['kind']} kind */
   const action = (key, kind) => add(target, key, () => change(target, kind));
-  if (control === 'request') action('add', 'request');
-  else if (control === 'retry') action('retry', 'retry');
-  else if (control === 'fresh') action('fresh', 'fresh');
-  else if (control === 'stopWaiting') action('stop', 'stopWaiting');
-  else if (control === 'refresh') add(target, 'refresh', () => read(target));
-  else if (control === 'manage') add(target, 'manage', () => manage(target));
+  if (control === 'request') {
+    action('add', 'request');
+  } else if (control === 'retry') {
+    action('retry', 'retry');
+  } else if (control === 'fresh') {
+    action('fresh', 'fresh');
+  } else if (control === 'stopWaiting') {
+    action('stop', 'stopWaiting');
+  } else if (control === 'refresh') {
+    add(target, 'refresh', () => read(target));
+  } else if (control === 'manage') {
+    add(target, 'manage', () => manage(target));
+  }
 };
 /** @param {RequestTarget} target @param {PackStatus} value */
 const render = (target, value) => {
   const signature = JSON.stringify(value);
   target.value = value;
-  if (target.signature === signature) return;
+  if (target.signature === signature) {
+    return;
+  }
   target.signature = signature;
   target.actions.replaceChildren();
   target.error.textContent = '';
@@ -126,13 +145,16 @@ const render = (target, value) => {
     '{name}',
     () => target.name,
   );
-  for (const control of value.controls) renderControl(target, control);
+  for (const control of value.controls) {
+    renderControl(target, control);
+  }
 };
 /** @param {RequestTarget} target */
 const failedRead = (target) => {
   target.signature = null;
-  if (target.value) target.error.textContent = text('readFailed');
-  else {
+  if (target.value) {
+    target.error.textContent = text('readFailed');
+  } else {
     target.caption.className = 'notice error';
     target.caption.textContent = text('readFailed');
   }
@@ -142,14 +164,20 @@ const failedRead = (target) => {
 };
 /** @param {RequestTarget} target */
 const read = async (target) => {
-  if (!active(target) || target.busy) return;
+  if (!active(target) || target.busy) {
+    return;
+  }
   const focus = focusHere(target);
   busy(target, true);
   try {
     const value = checked(await target.call('chat_sticker_pack_status', args(target)));
-    if (active(target)) render(target, value);
+    if (active(target)) {
+      render(target, value);
+    }
   } catch {
-    if (active(target)) failedRead(target);
+    if (active(target)) {
+      failedRead(target);
+    }
   } finally {
     finish(target, focus);
   }
@@ -160,15 +188,23 @@ const receiveAfterChange = (target, kind) => {
     controller.stickerRequestDelivered = target
       .call('receive_mail')
       .then((count) => {
-        if (active(target)) return chatsUiController.mailUpdated(count, target.call);
+        if (active(target)) {
+          return chatsUiController.mailUpdated(count, target.call);
+        }
       })
-      .catch(() => {});
+      .catch(() => {
+        // Keep the current fixture state after a background failure.
+      });
   }
 };
 /** @param {unknown} error */
 const actionFailure = (error) => {
-  if (String(error) === 'unpublished') return 'unpublished';
-  if (String(error) === 'too many pending sticker pack requests') return 'limit';
+  if (String(error) === 'unpublished') {
+    return 'unpublished';
+  }
+  if (String(error) === 'too many pending sticker pack requests') {
+    return 'limit';
+  }
   return 'actionFailed';
 };
 /** @param {RequestTarget} target */
@@ -178,7 +214,9 @@ const requestGeneration = (target) => {
 };
 /** @param {import('./ipc.js').StickerPackAction['kind']} kind @param {RequestTarget} target */
 const change = async (target, kind) => {
-  if (!active(target) || target.busy || !target.value) return;
+  if (!active(target) || target.busy || !target.value) {
+    return;
+  }
   const focus = focusHere(target);
   const generation = requestGeneration(target);
   busy(target, true);
@@ -190,15 +228,21 @@ const change = async (target, kind) => {
         action: { kind, generation },
       }),
     );
-    if (!active(target)) return;
+    if (!active(target)) {
+      return;
+    }
     render(target, value);
     receiveAfterChange(target, kind);
   } catch (error) {
-    if (!active(target)) return;
+    if (!active(target)) {
+      return;
+    }
     // A failure can follow a committed action. Read back before enabling another action.
     target.busy = false;
     await read(target);
-    if (active(target)) target.error.textContent = text(actionFailure(error));
+    if (active(target)) {
+      target.error.textContent = text(actionFailure(error));
+    }
   } finally {
     finish(target, focus);
   }
@@ -206,9 +250,13 @@ const change = async (target, kind) => {
 const observer = new IntersectionObserver((entries) => {
   for (const entry of entries) {
     const target = targets.get(entry.target);
-    if (!target) continue;
+    if (!target) {
+      continue;
+    }
     target.visible = entry.isIntersecting;
-    if (target.visible) controller.stickerRequestsUpdated = read(target);
+    if (target.visible) {
+      controller.stickerRequestsUpdated = read(target);
+    }
   }
 });
 const clear = () => {
@@ -225,7 +273,9 @@ const controls = (message, peerId, call) => {
   const root = document.createElement('div');
   root.className = 'sticker-request';
   const identity = identityState.current;
-  if (message.author !== peerId || !message.sticker || identity?.status !== 'ready') return root;
+  if (message.author !== peerId || !message.sticker || identity?.status !== 'ready') {
+    return root;
+  }
   const caption = document.createElement('p');
   caption.className = 'caption';
   caption.setAttribute('role', 'status');

@@ -29,7 +29,9 @@ const meanings = () => ({
 /** @param {DeliveryStatus} status */
 export const deliveryMarker = (status) => {
   const meaning = meanings()[status];
-  if (!meaning || !icons[status]) throw new Error(`Unknown delivery state: ${status}`);
+  if (!meaning || !icons[status]) {
+    throw new Error(`Unknown delivery state: ${status}`);
+  }
   const mark = document.createElement('span');
   mark.className = 'verification-mark delivery-marker';
   mark.dataset.deliveryState = status;
@@ -42,7 +44,9 @@ export const deliveryMarker = (status) => {
   svg.setAttribute('aria-hidden', 'true');
   for (const [name, attributes] of icons[status]) {
     const shape = document.createElementNS(namespace, name);
-    for (const [key, value] of Object.entries(attributes)) shape.setAttribute(key, String(value));
+    for (const [key, value] of Object.entries(attributes)) {
+      shape.setAttribute(key, String(value));
+    }
     svg.append(shape);
   }
   mark.append(svg);

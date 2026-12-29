@@ -20,9 +20,13 @@ export const receivedViewState = (read, current, changed) => {
   };
   /** @param {string} [query] @param {import('./ipc.js').CollectionCursor | null} [cursor] */
   const load = async (query = state.query, cursor = state.cursor) => {
-    if (!current()) return;
+    if (!current()) {
+      return;
+    }
     const attempt = ++sequence;
-    if (query !== state.query) state.page = null;
+    if (query !== state.query) {
+      state.page = null;
+    }
     state.query = query;
     state.cursor = cursor;
     state.busy = true;
@@ -30,10 +34,14 @@ export const receivedViewState = (read, current, changed) => {
     changed();
     try {
       const page = await read(query, cursor);
-      if (!live(attempt)) return;
+      if (!live(attempt)) {
+        return;
+      }
       state.page = page;
     } catch {
-      if (live(attempt)) state.failed = true;
+      if (live(attempt)) {
+        state.failed = true;
+      }
     } finally {
       if (live(attempt)) {
         state.busy = false;

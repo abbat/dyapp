@@ -35,8 +35,9 @@ export const profileForm = {
     if (
       Object.values(values).some((value) => !Number.isInteger(value)) ||
       required.some((key) => !Number.isInteger(values[key]))
-    )
+    ) {
       throw new Error(strings['profile.scaleInvalid']);
+    }
     return {
       ...values,
       gender: values.gender,
@@ -73,8 +74,9 @@ export const profileForm = {
     const row = document.createElement('div');
     row.className = 'field';
     row.append(label, select);
-    if (scale.key === 'relationship_goal')
+    if (scale.key === 'relationship_goal') {
       enhanceChoice(select, label, strings['action.cancel'], () => identityState.generation);
+    }
     return row;
   },
   /** @param {readonly string[]} countries */

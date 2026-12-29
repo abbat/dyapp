@@ -8,7 +8,9 @@
     return { promise, resolve };
   };
   const check = (ok, reason) => {
-    if (!ok) throw new Error(reason);
+    if (!ok) {
+      throw new Error(reason);
+    }
   };
   const checkCopiedPackId = (expected) => {
     const selection = window.getSelection();
@@ -24,13 +26,21 @@
       check(selection.toString() === expected, 'Copy adds separators to the Pack ID');
     } finally {
       selection.removeAllRanges();
-      for (const previous of saved) selection.addRange(previous);
+      for (const previous of saved) {
+        selection.addRange(previous);
+      }
     }
   };
   const createRemovalFixture = () => {
     const ui = appApi.stickerCollection;
     const panel = document.getElementById('sticker-packs');
-    const entry = { id: Array(32).fill(7), name: '<Cats>', stickers: 1, bytes: 12, error: null };
+    const entry = {
+      id: new Array(32).fill(7),
+      name: '<Cats>',
+      stickers: 1,
+      bytes: 12,
+      error: null,
+    };
     const page = {
       entries: [entry],
       next: null,
@@ -43,7 +53,9 @@
     const fixture = {
       ui,
       close() {
-        if (closed) return;
+        if (closed) {
+          return;
+        }
         closed = true;
         ui.close();
       },
@@ -58,7 +70,9 @@
       button: () => get('list').querySelectorAll('button')[0],
     };
     fixture.call = async (command) => {
-      if (command === 'remove_saved_sticker_pack') ++fixture.removes;
+      if (command === 'remove_saved_sticker_pack') {
+        ++fixture.removes;
+      }
       return page;
     };
     return fixture;
@@ -142,7 +156,9 @@
       const { ui, button, entry, page } = fixture;
       entry.error = 'unreadable';
       await ui.open(async (command) => {
-        if (command === 'remove_saved_sticker_pack') throw 'outcome unknown';
+        if (command === 'remove_saved_sticker_pack') {
+          throw new Error('outcome unknown');
+        }
         return page;
       });
       button().click();
@@ -167,7 +183,9 @@
           deleted = true;
           return true;
         }
-        if (!deleted) return page;
+        if (!deleted) {
+          return page;
+        }
         refreshStarted.resolve();
         return refreshed.promise;
       });

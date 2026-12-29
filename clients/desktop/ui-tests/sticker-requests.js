@@ -1,7 +1,9 @@
 // Status, generation CAS and offline staging use events/promises, never timed polling.
 (() => {
   const check = (ok, why) => {
-    if (!ok) throw new Error(why);
+    if (!ok) {
+      throw new Error(why);
+    }
   };
   const deferred = () => {
     let resolve;
@@ -10,21 +12,26 @@
     });
     return { promise, resolve };
   };
-  const token = (value) => Array(16).fill(value);
+  const token = (value) => new Array(16).fill(value);
   const requestCall = async (fixture, command, args) => {
     if (command === 'chat_sticker_pack_status') {
       fixture.started.resolve();
       return fixture.value;
     }
-    if (command === 'receive_mail') return fixture.delivery.promise;
-    if (command === 'saved_sticker_packs')
+    if (command === 'receive_mail') {
+      return fixture.delivery.promise;
+    }
+    if (command === 'saved_sticker_packs') {
       return { entries: [], next: null, usedBytes: 0, unrecognizedFiles: 0, maxArchiveBytes: 7 };
-    if (command !== 'change_sticker_pack_request') throw Error('Unexpected pack command');
+    }
+    if (command !== 'change_sticker_pack_request') {
+      throw new Error('Unexpected pack command');
+    }
     fixture.actions.push(args);
     fixture.changes += 1;
     if (fixture.reject) {
       fixture.reject = false;
-      throw 'requestChanged';
+      throw new Error('requestChanged');
     }
     const kind = args.action.kind;
     fixture.value =
@@ -57,12 +64,14 @@
       message: {
         groupId: [9],
         author: 'fixture-peer',
-        id: Array(16).fill(1),
+        id: new Array(16).fill(1),
         sticker: { packName: '<Cats> $&' },
       },
       runtimeMail: appApi.mailUpdated,
       close() {
-        if (closed) return;
+        if (closed) {
+          return;
+        }
         closed = true;
         fixture.ui.clear();
         holder.remove();
@@ -71,7 +80,9 @@
       },
     };
     fixture.call = (command, args) => requestCall(fixture, command, args);
-    appApi.mailUpdated = async () => {};
+    appApi.mailUpdated = async () => {
+      // Suppress unrelated mail notifications during this request fixture.
+    };
     return fixture;
   };
   const checkInitialRequest = async (fixture) => {

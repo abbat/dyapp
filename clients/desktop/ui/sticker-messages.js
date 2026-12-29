@@ -47,26 +47,35 @@ const renderFrame = (target, bytes, focused) => {
 };
 /** @param {boolean} focused @param {ImageTarget} target */
 const finishLoad = (target, focused) => {
-  if (!active(target)) return;
+  if (!active(target)) {
+    return;
+  }
   target.busy = false;
   target.button.disabled = false;
   target.button.textContent = text('load');
   if (
     focused &&
     [document.body, target.button].some((element) => element === document.activeElement)
-  )
+  ) {
     target.button.focus();
+  }
 };
 /** @param {unknown} error */
 const frameFailure = (error) => {
   const code = String(error);
-  if (code === 'onTap') return 'tap';
-  if (['expired', 'notFound'].includes(code)) return 'unavailable';
+  if (code === 'onTap') {
+    return 'tap';
+  }
+  if (['expired', 'notFound'].includes(code)) {
+    return 'unavailable';
+  }
   return 'failed';
 };
 /** @param {boolean} manual @param {ImageTarget} target */
 const load = async (target, manual) => {
-  if (!active(target) || target.busy || target.loaded) return;
+  if (!active(target) || target.busy || target.loaded) {
+    return;
+  }
   const focused = manual && document.activeElement === target.button;
   target.busy = true;
   target.button.disabled = true;
@@ -81,10 +90,14 @@ const load = async (target, manual) => {
       selection: target.selection,
       manual,
     });
-    if (!active(target)) return;
+    if (!active(target)) {
+      return;
+    }
     renderFrame(target, bytes, focused);
   } catch (error) {
-    if (!active(target)) return;
+    if (!active(target)) {
+      return;
+    }
     target.status.textContent = text(frameFailure(error));
   } finally {
     finishLoad(target, focused);
@@ -95,7 +108,11 @@ const observer = new IntersectionObserver((entries) => {
     .filter((entry) => entry.isIntersecting)
     .map((entry) => pending.get(entry.target));
   batch = batch.then(async () => {
-    for (const target of visible) if (target) await load(target, false);
+    for (const target of visible) {
+      if (target) {
+        await load(target, false);
+      }
+    }
   });
   controller.stickerImagesLoaded = batch;
 });
@@ -112,8 +129,9 @@ const clear = () => {
  */
 const bubble = (message, peerId, call) => {
   const identity = identityState.current;
-  if (!message.sticker || identity?.status !== 'ready')
+  if (!message.sticker || identity?.status !== 'ready') {
     throw new Error('Sticker message requires an open identity and sticker');
+  }
   const root = document.createElement('div');
   root.className = 'sticker-body';
   const fallback = document.createElement('p');

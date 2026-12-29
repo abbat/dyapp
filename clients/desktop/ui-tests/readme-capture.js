@@ -46,7 +46,9 @@ const readmeFixture = () => {
     chat_rows: [],
   };
   const call = (command) => {
-    if (!Object.hasOwn(responses, command)) throw new Error(`Unexpected README command ${command}`);
+    if (!Object.hasOwn(responses, command)) {
+      throw new Error(`Unexpected README command ${command}`);
+    }
     return Promise.resolve(responses[command]);
   };
 
@@ -83,7 +85,10 @@ smoke.captureReadme = async () => {
     }
     await smoke.shot('readme-chat');
   } finally {
-    if (theme) root.dataset.theme = theme;
-    else delete root.dataset.theme;
+    if (theme) {
+      root.dataset.theme = theme;
+    } else {
+      delete root.dataset.theme;
+    }
   }
 };

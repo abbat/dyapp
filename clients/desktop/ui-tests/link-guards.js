@@ -5,25 +5,37 @@ const checkLinkedNotice = async () => {
   const notice = document.getElementById('chat-linked-notice');
   const peer = 'cd'.repeat(32);
   const call = (linked) => (command) => {
-    if (command === 'chat_history') return Promise.resolve({ state: 'open', messages: [] });
-    if (command === 'linked_device') return Promise.resolve(linked);
+    if (command === 'chat_history') {
+      return Promise.resolve({ state: 'open', messages: [] });
+    }
+    if (command === 'linked_device') {
+      return Promise.resolve(linked);
+    }
     return Promise.resolve(false);
   };
   await openArea('chats-area');
   await appBindings.openChat(peer, call(true));
-  if (notice.hidden) throw new Error('a chat on a linked device has no history notice');
+  if (notice.hidden) {
+    throw new Error('a chat on a linked device has no history notice');
+  }
   await smoke.shot('chat-linked');
   await appBindings.openChat(peer, call(false));
-  if (!notice.hidden) throw new Error('a chat on a first device says it is linked');
+  if (!notice.hidden) {
+    throw new Error('a chat on a first device says it is linked');
+  }
   appBindings.closeChat();
 };
 // Linking two real clients: each half is a step of its own process, the node carries the record.
-const linkUntil = async (check, what, ms = 60000) => {
+const linkUntil = async (check, what, ms = 60_000) => {
   const end = Date.now() + ms;
   for (;;) {
     const value = await check();
-    if (value) return value;
-    if (Date.now() > end) throw new Error(`no ${what}`);
+    if (value) {
+      return value;
+    }
+    if (Date.now() > end) {
+      throw new Error(`no ${what}`);
+    }
     await new Promise((resolve) => {
       setTimeout(resolve, 500);
     });
@@ -39,10 +51,12 @@ const linkWaitStep = async (mode, seed) => {
   document.getElementById('link-identity').click();
   await waitFor('wizard-network');
   const rows = await submitCheck(seed);
-  if (rows.join() !== 'connected') throw new Error(`link network rows ${rows}`);
+  if (rows.join() !== 'connected') {
+    throw new Error(`link network rows ${rows}`);
+  }
   const code = await linkUntil(() => document.getElementById('link-code').textContent, 'link code');
   await invokeTest('ui_test_link_code', { code });
-  await linkUntil(() => shown('link-done'), 'linked identity', 120000);
+  await linkUntil(() => shown('link-done'), 'linked identity', 120_000);
   if (
     shown('link-pending') ||
     !document
@@ -108,7 +122,9 @@ const linkWipedStep = async () => {
   };
   try {
     await linkUntil(async () => {
-      await invokeTest('receive_mail').catch(() => {});
+      await invokeTest('receive_mail').catch(() => {
+        // Check the revoked state even when no mail arrives.
+      });
       return shown('revoked');
     }, 'wipe');
   } catch (error) {
@@ -120,13 +136,16 @@ const linkWipedStep = async () => {
   document.getElementById('revoked-ok').click();
   await dismissed;
   await waitFor('setup');
-  if (document.activeElement !== document.querySelector('#setup h1'))
+  if (document.activeElement !== document.querySelector('#setup h1')) {
     throw new Error('Revocation notice did not focus the next screen heading');
+  }
 };
 // Returns the peer id the smoke compares, empty for a client that lost its identity.
 const linkStep = async (step, mode, state) => {
   const value = step.slice(step.indexOf(':') + 1);
-  if (step.startsWith('link-wait:')) return linkWaitStep(mode, value);
+  if (step.startsWith('link-wait:')) {
+    return linkWaitStep(mode, value);
+  }
   if (step === 'link-wiped') {
     await linkWipedStep();
     return '';

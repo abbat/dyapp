@@ -2,8 +2,9 @@ export let updateFixture = null;
 
 /** Presentation-only controlled outcomes; no feed, browser, storage or installer is invoked. */
 export const installUpdateFixture = (strings, screen) => {
-  if (!screen.startsWith('update-notice-') || screen.startsWith('update-notice-permission-'))
+  if (!screen.startsWith('update-notice-') || screen.startsWith('update-notice-permission-')) {
     return;
+  }
   const scrim = document.getElementById('update-notice-scrim');
   const dialog = document.getElementById('update-notice');
   const open = document.getElementById('update-notice-open');
@@ -23,33 +24,46 @@ export const installUpdateFixture = (strings, screen) => {
     scrim.hidden = !state.present;
     open.disabled = state.pending || state.opened.length > 0;
     later.disabled = state.pending;
-    const key = state.pending
-      ? 'update.saving'
-      : state.writeFailed
-        ? 'update.writeError'
-        : state.openFailed
-          ? 'update.openError'
-          : null;
+    let key = null;
+    if (state.pending) {
+      key = 'update.saving';
+    } else if (state.writeFailed) {
+      key = 'update.writeError';
+    } else if (state.openFailed) {
+      key = 'update.openError';
+    }
     status.hidden = key == null;
     status.textContent = key == null ? '' : strings[key];
   };
   const dismiss = () => {
-    if (!state.present || state.pending) return;
+    if (!state.present || state.pending) {
+      return;
+    }
     state.dismissals++;
     state.pending = true;
     render();
   };
   const completeLater = (saved) => {
-    if (!state.present || !state.pending) return;
+    if (!state.present || !state.pending) {
+      return;
+    }
     state.pending = false;
     state.writeFailed = !saved;
-    if (saved) state.present = false;
+    if (saved) {
+      state.present = false;
+    }
     render();
-    if (!state.present) document.getElementById('nav-settings').focus();
+    if (!state.present) {
+      document.getElementById('nav-settings').focus();
+    }
   };
   const launch = () => {
-    if (!state.present || state.pending || state.opened.length) return;
-    if (!state.openFailed) state.opened.push('https://github.com/abbat/dyapp/releases/tag/v0.0.2');
+    if (!state.present || state.pending || state.opened.length > 0) {
+      return;
+    }
+    if (!state.openFailed) {
+      state.opened.push('https://github.com/abbat/dyapp/releases/tag/v0.0.2');
+    }
     render();
   };
   document.getElementById('update-notice-offer').textContent =

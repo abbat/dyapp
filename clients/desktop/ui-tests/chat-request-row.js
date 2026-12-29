@@ -1,7 +1,9 @@
 // Request row hierarchy and whole-unit status placement at native text scales.
 (() => {
   const check = (ok, reason) => {
-    if (!ok) throw new Error(reason);
+    if (!ok) {
+      throw new Error(reason);
+    }
   };
   const assertRequestRow = (expectedName) => {
     const row = document.querySelector('#chats-requests .list-button');
@@ -50,11 +52,18 @@
   };
   const showRequestRow = async (request, state, name) => {
     await appApi.showChats((command) => {
-      if (command === 'receive_mail') return Promise.resolve(0);
-      if (command === 'chat_rows') return Promise.resolve([{ ...request, state, unreadCount: 12 }]);
-      if (command === 'liked_you') return Promise.resolve([]);
-      if (command === 'contact_names')
+      if (command === 'receive_mail') {
+        return Promise.resolve(0);
+      }
+      if (command === 'chat_rows') {
+        return Promise.resolve([{ ...request, state, unreadCount: 12 }]);
+      }
+      if (command === 'liked_you') {
+        return Promise.resolve([]);
+      }
+      if (command === 'contact_names') {
         return Promise.resolve([{ peerId: request.peerId, name, verified: false }]);
+      }
       throw new Error(`unexpected request row command: ${command}`);
     });
   };
@@ -91,8 +100,9 @@
               await smoke.shot(`chat-request-row-${width}-${scale}`);
             }
             await showRequestRow(request, 'open', 'Anna');
-            if (document.querySelector('#chats-requests .status-lozenge'))
+            if (document.querySelector('#chats-requests .status-lozenge')) {
               throw new Error('Open row retained request status');
+            }
           });
         }
       }

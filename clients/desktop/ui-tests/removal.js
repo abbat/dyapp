@@ -25,7 +25,9 @@
       throw new Error('Retry did not offer the offline choice again');
     }
     byId('remove-cancel-offline').click();
-    if (byId('remove').open || !shown('settings')) throw new Error('Cancel did not keep Settings');
+    if (byId('remove').open || !shown('settings')) {
+      throw new Error('Cancel did not keep Settings');
+    }
   };
   // With the node back the tombstone goes first, then the key; a new identity opens for the checks.
   const removeWithTombstone = async (mode) => {
@@ -35,7 +37,9 @@
     byId('remove-confirm').click();
     byId('remove-action').click();
     const state = await appApi.removeDone;
-    if (shown('remove-offline')) throw new Error('removal stopped although a node answered');
+    if (shown('remove-offline')) {
+      throw new Error('removal stopped although a node answered');
+    }
     if (state?.status !== 'setup') {
       const remaining = await invokeTest('list_identities');
       throw new Error(

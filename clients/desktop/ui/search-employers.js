@@ -39,7 +39,9 @@ const showMode = () => {
   editor.hidden = mode.value !== 'exclude';
   const sameField = same.closest('.field');
   same.disabled = mode.value !== 'same';
-  if (sameField instanceof HTMLElement) sameField.hidden = same.disabled;
+  if (sameField instanceof HTMLElement) {
+    sameField.hidden = same.disabled;
+  }
 };
 
 /** @param {boolean} legacyFormat */
@@ -49,13 +51,17 @@ const submit = async (legacyFormat) => {
   const value = entry.value;
   try {
     const names = await invoke('pasted_employer_names', { text: value, legacy: legacyFormat });
-    if (request !== revision || !identityCurrent(owner) || value !== entry.value) return;
+    if (request !== revision || !identityCurrent(owner) || value !== entry.value) {
+      return;
+    }
     companies = companies.concat(names);
     entry.value = '';
     render();
     entry.focus();
   } catch {
-    if (request === revision && identityCurrent(owner)) entry.focus();
+    if (request === revision && identityCurrent(owner)) {
+      entry.focus();
+    }
   }
 };
 

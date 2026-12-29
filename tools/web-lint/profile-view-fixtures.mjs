@@ -100,7 +100,9 @@ test('an admitted original result never triggers another submission', limits, as
     'peer',
     async (command, args) => {
       calls.push([command, args]);
-      if (command === 'prepare_profile_view') return 'token';
+      if (command === 'prepare_profile_view') {
+        return 'token';
+      }
       if (command === 'submit_profile_view') {
         entered.complete();
         return submitted.promise;
@@ -148,7 +150,9 @@ test('a precommit refusal is not automatically resubmitted', limits, async () =>
     'peer',
     async (command) => {
       calls.push(command);
-      if (command === 'prepare_profile_view') return 'token';
+      if (command === 'prepare_profile_view') {
+        return 'token';
+      }
       throw new Error('refused');
     },
     () => true,

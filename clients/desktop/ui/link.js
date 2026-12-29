@@ -37,7 +37,9 @@ const linkPage = (status) => {
 const stopLink = (call = invoke) => {
   linkRun += 1;
   clearTimeout(linkTimer);
-  return call('cancel_link').catch(() => {});
+  return call('cancel_link').catch(() => {
+    // Local cancellation remains effective when the node is unavailable.
+  });
 };
 
 // Finishing takes a catch-up pass. One that fails leaves the link pending, and the app keeps trying.
@@ -50,7 +52,9 @@ const finishLink = async (state, call) => {
   clearTimeout(linkTimer);
   linkJoined = state;
   linkPage('finishing');
-  await call('receive_mail').catch(() => {});
+  await call('receive_mail').catch(() => {
+    // Link completion is checked even when mailbox receive fails.
+  });
   const pending = await call('link_pending').catch(() => true);
   const peer = domById('link-peer', HTMLParagraphElement);
   peer.replaceChildren(...who(peer, state.peerId, '', modeText(state)));
@@ -75,9 +79,13 @@ const pollLink = async (run, call = invoke) => {
     await finishLink(state, call);
     return;
   }
-  if (run !== linkRun) return;
+  if (run !== linkRun) {
+    return;
+  }
   linkState(status);
-  if (status !== 'expired') linkTimer = setTimeout(() => pollLink(run, call), linkMs);
+  if (status !== 'expired') {
+    linkTimer = setTimeout(() => pollLink(run, call), linkMs);
+  }
 };
 
 const startLink = async (call = invoke) => {
@@ -87,12 +95,16 @@ const startLink = async (call = invoke) => {
   linkPage('waiting');
   try {
     const { code, qr } = await call('start_link');
-    if (run !== linkRun) return;
+    if (run !== linkRun) {
+      return;
+    }
     domById('link-code', HTMLElement).textContent = code;
     drawContactQr(qr, domById('link-qr', HTMLCanvasElement));
     await pollLink(run, call);
-  } catch (_) {
-    if (run === linkRun) showError();
+  } catch {
+    if (run === linkRun) {
+      showError();
+    }
   }
 };
 
@@ -110,7 +122,9 @@ domById('link-cancel', HTMLButtonElement).addEventListener('click', () => {
   show(identity, 'status.ready');
 });
 linkOpen.addEventListener('click', () => {
-  if (linkJoined) act(linkJoined);
+  if (linkJoined) {
+    act(linkJoined);
+  }
 });
 domById('link-review-open', HTMLButtonElement).addEventListener('click', () => {
   linkReviewController.open();

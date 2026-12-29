@@ -17,7 +17,11 @@
     const handlers = {
       fetch_peer_photos: (args) => {
         fetches.push(args);
-        for (const hash of args.hashes) if (!refused.has(hash[0])) held.add(hash[0]);
+        for (const hash of args.hashes) {
+          if (!refused.has(hash[0])) {
+            held.add(hash[0]);
+          }
+        }
         return Promise.resolve();
       },
       peer_photo: ({ hash }) =>
@@ -92,8 +96,9 @@
     }
     refused.clear();
     await appApi.showCardPhotos([found], [card], call);
-    if (!avatar.querySelector('canvas'))
+    if (!avatar.querySelector('canvas')) {
       throw new Error('the next view did not retry the thumbnail');
+    }
     if (fetches.some(({ hashes, full }) => full || String(hashes) !== '1')) {
       throw new Error('a list asked for more than the first thumbnail');
     }
@@ -122,7 +127,9 @@
         batches.push('retired');
         return Promise.resolve();
       });
-      if (batches.length !== 3) throw new Error('a retired card batch issued more requests');
+      if (batches.length !== 3) {
+        throw new Error('a retired card batch issued more requests');
+      }
     } finally {
       appBindings.identityGeneration = generation;
     }
@@ -210,9 +217,13 @@
     refused.add(5);
     const missing = person('cd', [[5]], [[6]]);
     appBindings.openFound(missing, card, call);
-    if (main.querySelector('canvas')) throw new Error('the last profile stayed under the new name');
+    if (main.querySelector('canvas')) {
+      throw new Error('the last profile stayed under the new name');
+    }
     await appApi.peerPhotosShown;
-    if (!load.hidden || !held.has(6)) throw new Error('a free network did not load the full photo');
+    if (!load.hidden || !held.has(6)) {
+      throw new Error('a free network did not load the full photo');
+    }
     refused.clear();
     held.delete(6);
     refused.add(6);
@@ -245,7 +256,9 @@
   const checkHeaderNativeFrame = async (name) => {
     await smoke.shot(
       name,
-      () => {},
+      () => {
+        // No pre-capture action is required.
+      },
       async () => {
         const bounds = byId('chat-peer-avatar').querySelector('canvas').getBoundingClientRect();
         const points = [
@@ -255,7 +268,7 @@
           ],
         ];
         const pixels = await invokeTest('ui_test_pixels', { points });
-        if (pixels.length && (pixels[0][3] !== 255 || pixels[0][0] <= pixels[0][2] + 64)) {
+        if (pixels.length > 0 && (pixels[0][3] !== 255 || pixels[0][0] <= pixels[0][2] + 64)) {
           throw new Error(`${name}: native header has no red photo pixel: ${pixels[0].join(',')}`);
         }
       },
@@ -270,15 +283,19 @@
       fixture.state = state;
       await appBindings.openChat(first, call);
       await appBindings.chatHeaderPhotoShown;
-      if (!avatar.querySelector('canvas') || avatar.getAttribute('aria-hidden') !== 'true')
+      if (!avatar.querySelector('canvas') || avatar.getAttribute('aria-hidden') !== 'true') {
         throw new Error(`chat header has no decorative peer photo in ${state}`);
-      if (state === 'open') await checkHeaderNativeFrame('chat-header-photo');
+      }
+      if (state === 'open') {
+        await checkHeaderNativeFrame('chat-header-photo');
+      }
     }
     fixture.state = 'open';
     await appBindings.openChat(second, call);
     await appBindings.chatHeaderPhotoShown;
-    if (avatar.querySelector('canvas') || !avatar.textContent)
+    if (avatar.querySelector('canvas') || !avatar.textContent) {
       throw new Error('chat header lost the no-photo letters');
+    }
     await openArea('search-area');
     await openArea('chats-area');
     await appBindings.openChat(first, call);
@@ -299,8 +316,9 @@
     held.resolve(bytes);
     await Promise.all([opening, ready]);
     const avatar = byId('chat-peer-avatar');
-    if (avatar.querySelector('canvas') || !avatar.textContent)
+    if (avatar.querySelector('canvas') || !avatar.textContent) {
       throw new Error('late peer photo painted the replacement chat header');
+    }
   };
   const checkMissingPhoto = async (fixture) => {
     const { held, refused, person, call, main, card } = fixture;
@@ -311,7 +329,7 @@
       main.querySelector('canvas') ||
       main.getAttribute('aria-hidden') !== 'true' ||
       !main.textContent ||
-      document.querySelectorAll('#view-photos .thumbs button').length
+      document.querySelectorAll('#view-photos .thumbs button').length > 0
     ) {
       throw new Error('a missing photo did not show the letters');
     }

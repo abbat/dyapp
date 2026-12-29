@@ -23,7 +23,9 @@ const checkStaleSettingsInventory = async () => {
       }),
   );
   const rows = await switchAndLoad();
-  if (!rows) throw new Error('new Settings inventory is empty');
+  if (!rows) {
+    throw new Error('new Settings inventory is empty');
+  }
   finishLoad([]);
   await oldLoad;
   if (peers() !== rows || status() === failed) {
@@ -40,13 +42,19 @@ const checkStaleSettingsInventory = async () => {
   const newerRows = await switchAndLoad();
   failLoad(new Error('old inventory'));
   await oldFailure;
-  if (peers() !== newerRows || status() === failed)
+  if (peers() !== newerRows || status() === failed) {
     throw new Error('old inventory error changed new settings');
+  }
 
   await appBindings.showSettingsIdentities(() => Promise.reject(new Error('current inventory')));
   const refresh = document.getElementById('settings-identities-refresh');
-  if (status() !== failed || refresh.disabled || !document.getElementById('settings-remove').hidden)
+  if (
+    status() !== failed ||
+    refresh.disabled ||
+    !document.getElementById('settings-remove').hidden
+  ) {
     throw new Error('failed inventory must offer refresh and keep removal unavailable');
+  }
   refresh.click();
   await appApi.settingsCollectionRefreshed;
   if (status() === failed || peers() !== newerRows) {
@@ -102,11 +110,7 @@ const checkRemovalReadFailure = async (items) => {
   document.getElementById('remove-cancel').click();
   await done;
 };
-// Old removal preparation cannot open the dialog after another identity renders.
-const checkStaleRemovePreparation = async () => {
-  const readyState = appBindings.current;
-  const items = await invokeTest('list_identities');
-  await checkRemovalReadFailure(items);
+const checkStaleRemoveInventory = async (items, readyState) => {
   let finishList;
   const oldList = appBindings.showRemove(
     () =>
@@ -121,8 +125,15 @@ const checkStaleRemovePreparation = async () => {
   if (appBindings.removeDialog.open || !appBindings.removeDialog.hidden) {
     throw new Error('old removal inventory opened new dialog');
   }
-
-  let finishProfile, startedProfile;
+};
+// Old removal preparation cannot open the dialog after another identity renders.
+const checkStaleRemovePreparation = async () => {
+  const readyState = appBindings.current;
+  const items = await invokeTest('list_identities');
+  await checkRemovalReadFailure(items);
+  await checkStaleRemoveInventory(items, readyState);
+  let finishProfile;
+  let startedProfile;
   const profileStarted = new Promise((resolve) => {
     startedProfile = resolve;
   });
@@ -135,7 +146,9 @@ const checkStaleRemovePreparation = async () => {
         }),
   );
   await profileStarted;
-  if (!finishProfile) throw new Error('old removal profile load did not start');
+  if (!finishProfile) {
+    throw new Error('old removal profile load did not start');
+  }
   await appBindings.act(Promise.resolve({ status: 'picker' }));
   await appBindings.act(Promise.resolve(readyState));
   finishProfile({ published: 1 });
@@ -155,8 +168,9 @@ const checkStaleRemovePreparation = async () => {
     Promise.resolve(command === 'list_identities' ? items : null),
   );
   await oldClose;
-  if (!appBindings.removeDialog.open || appBindings.removeDialog.hidden)
-    throw Error('Old close hid a reopened removal dialog');
+  if (!appBindings.removeDialog.open || appBindings.removeDialog.hidden) {
+    throw new Error('Old close hid a reopened removal dialog');
+  }
   const finalClose = closed(appBindings.removeDialog);
   appBindings.removeDialog.close();
   await finalClose;
@@ -171,7 +185,9 @@ const checkDeviceRevoked = async () => {
     removed += 1;
   };
   await appApi.deviceRevoked('another slot', remove);
-  if (removed || !appBindings.removeDialog.open) throw new Error('another slot was wiped');
+  if (removed || !appBindings.removeDialog.open) {
+    throw new Error('another slot was wiped');
+  }
   await appApi.deviceRevoked(appBindings.current.slot, async () => {
     removed += 1;
     return { status: 'error' };
@@ -180,11 +196,14 @@ const checkDeviceRevoked = async () => {
     throw new Error('a failed wipe claimed success');
   }
   await appApi.deviceRevoked(appBindings.current.slot, remove);
-  if (removed !== 2 || !appBindings.revokedDialog.open) throw new Error('a wipe did not say why');
+  if (removed !== 2 || !appBindings.revokedDialog.open) {
+    throw new Error('a wipe did not say why');
+  }
   document.getElementById('revoked-ok').click();
   await closed(appBindings.revokedDialog);
-  if (appBindings.revokedDialog.open || !appBindings.revokedDialog.hidden)
+  if (appBindings.revokedDialog.open || !appBindings.revokedDialog.hidden) {
     throw new Error('the notice stayed open');
+  }
 };
 // An old withdrawal cannot remove the new identity or switch its dialog to Offline.
 const checkStaleWithdrawal = smoke.uiSmokeLifecycleGuards.withdrawal;
@@ -214,10 +233,11 @@ const checkStaleLaunchConnection = async () => {
   let finishActive;
   let oldDials = 0;
   const oldActive = appBindings.connectAtLaunch((command) => {
-    if (command === 'load_network')
+    if (command === 'load_network') {
       return new Promise((resolve) => {
         finishActive = resolve;
       });
+    }
     oldDials += 1;
     return Promise.resolve(true);
   });
@@ -225,7 +245,9 @@ const checkStaleLaunchConnection = async () => {
   finishActive({ name: 'old network' });
   await oldActive;
   checkCurrent('old active network changed new connection');
-  if (oldDials) throw new Error('old active network started a new dial');
+  if (oldDials) {
+    throw new Error('old active network started a new dial');
+  }
 
   let dial;
   const dialStarted = new Promise((resolve) => {
@@ -364,22 +386,28 @@ const removeOpened = async (state, mode) => {
   if (
     document.getElementById('remove-peer').textContent !==
     (state.peerId || strings[`recovery.${state.reason}`])
-  )
+  ) {
     throw new Error('wrong Peer ID');
+  }
   if (
     state.peerId &&
     document.getElementById('remove-copies').textContent !== strings['remove.lastCopy']
-  )
+  ) {
     throw new Error('last copy not shown');
+  }
   // The loss warning shows only when this removal erases the last copy of a key.
   if (document.getElementById('remove-warning').hidden === Boolean(state.peerId)) {
     throw new Error('loss warning shown when no key is lost, or missing for the last copy');
   }
   checkRemovalDataWarning(strings);
   checkRemovalBackup(state, strings);
-  if (!action.disabled) throw new Error('remove enabled before confirmation');
+  if (!action.disabled) {
+    throw new Error('remove enabled before confirmation');
+  }
   document.getElementById('remove-confirm').click();
-  if (action.disabled) throw new Error('confirmation did not enable remove');
+  if (action.disabled) {
+    throw new Error('confirmation did not enable remove');
+  }
   action.click();
   await waitFor('picker');
   await pickReady(mode);
@@ -389,7 +417,9 @@ const removeOpened = async (state, mode) => {
 const testSeeds = '127.0.0.1:1\nseed';
 const submitCheck = async (rows) => {
   const { strings } = appApi;
-  if (document.getElementById('wizard-network').hidden) await openArea('settings', 'network');
+  if (document.getElementById('wizard-network').hidden) {
+    await openArea('settings', 'network');
+  }
   document.getElementById('seeds').value = rows;
   document.getElementById('check-connection').click();
   await appApi.connectionChecked;
@@ -402,34 +432,52 @@ const connection = () => document.getElementById('connection-status').dataset.st
 // A failed check shows the error with every row in its details and keeps the shell status.
 const expectFailed = (rows, state) => {
   const details = document.getElementById('network-error-details').textContent;
-  if (document.getElementById('network-error').hidden || rows.some((row) => !details.includes(row)))
+  if (
+    document.getElementById('network-error').hidden ||
+    rows.some((row) => !details.includes(row))
+  ) {
     throw new Error(`error details ${details}`);
-  if (connection() !== state) throw new Error(`failed check left ${connection()}`);
+  }
+  if (connection() !== state) {
+    throw new Error(`failed check left ${connection()}`);
+  }
 };
 // A node that answers activates the list at once and the shell shows Connected.
 const connectNetwork = async (seed) => {
   const rows = await submitCheck(seed);
-  if (rows.join() !== 'connected') throw new Error(`rows ${rows}`);
-  if (document.getElementById('network-status').textContent !== appApi.strings['network.active'])
+  if (rows.join() !== 'connected') {
+    throw new Error(`rows ${rows}`);
+  }
+  if (document.getElementById('network-status').textContent !== appApi.strings['network.active']) {
     throw new Error('connection not activated');
-  if (connection() !== 'connected') throw new Error(`shell shows ${connection()}`);
-  if (!document.getElementById('identity').hidden) await smoke.shot('network-connected');
+  }
+  if (connection() !== 'connected') {
+    throw new Error(`shell shows ${connection()}`);
+  }
+  if (!document.getElementById('identity').hidden) {
+    await smoke.shot('network-connected');
+  }
 };
 // An empty list is refused, then a refused and a malformed row activate nothing.
 const checkNetwork = async () => {
   // The launch connect settles first, so it cannot overwrite the status this check sets.
   await appApi.connectionShown;
   const state = connection();
-  if ((await submitCheck('')) !== 'empty') throw new Error('empty list not reported');
+  if ((await submitCheck('')) !== 'empty') {
+    throw new Error('empty list not reported');
+  }
   await smoke.shot('network-empty');
   const rows = await submitCheck(testSeeds);
-  if (rows.join() !== 'unreachable,invalidAddress') throw new Error(`rows ${rows}`);
+  if (rows.join() !== 'unreachable,invalidAddress') {
+    throw new Error(`rows ${rows}`);
+  }
   await smoke.shot('network-failure');
   if (
     document.getElementById('network-status').textContent !==
     appApi.strings['network.invalidAddress']
-  )
+  ) {
     throw new Error('row problem not summarized');
+  }
   expectFailed(testSeeds.split('\n'), state);
 };
 // A seed that accepts and never answers keeps the check running until Cancel stops it.
@@ -437,11 +485,15 @@ const cancelNetwork = async (seed) => {
   // The launch connect settles first, so it cannot overwrite the status this check sets.
   await appApi.connectionShown;
   const state = connection();
-  if (document.getElementById('wizard-network').hidden) await openArea('settings', 'network');
+  if (document.getElementById('wizard-network').hidden) {
+    await openArea('settings', 'network');
+  }
   document.getElementById('seeds').value = seed;
   document.getElementById('check-connection').click();
   const cancel = document.getElementById('cancel-check');
-  if (cancel.hidden) throw new Error('Cancel not offered while checking');
+  if (cancel.hidden) {
+    throw new Error('Cancel not offered while checking');
+  }
   // Repeated, because a Cancel that lands before the check starts stops nothing.
   let settled = false;
   appApi.connectionChecked.finally(() => {
@@ -453,10 +505,17 @@ const cancelNetwork = async (seed) => {
       setTimeout(resolve, 200);
     });
   }
-  if (document.getElementById('network-status').textContent !== appApi.strings['network.cancelled'])
+  if (
+    document.getElementById('network-status').textContent !== appApi.strings['network.cancelled']
+  ) {
     throw new Error('check not cancelled');
-  if (!cancel.hidden) throw new Error('cancelled check left Cancel shown');
-  if (connection() !== state) throw new Error(`cancelled check left ${connection()}`);
+  }
+  if (!cancel.hidden) {
+    throw new Error('cancelled check left Cancel shown');
+  }
+  if (connection() !== state) {
+    throw new Error(`cancelled check left ${connection()}`);
+  }
 };
 // The live node under a wrong pin or another network name, then down: nothing activates.
 const checkWrongNetwork = async (seed) => {
@@ -470,8 +529,9 @@ const checkWrongNetwork = async (seed) => {
     if (
       shown.join() !== statuses ||
       document.getElementById('network-status').textContent !== appApi.strings[summary]
-    )
+    ) {
       throw new Error(`${rows}: rows ${shown}`);
+    }
     expectFailed([rows], state);
   };
   await expect(`${seed}/${otherPeer}`, 'wrongPeer', 'network.wrong');
@@ -489,7 +549,9 @@ const checkNetworkInSettings = async () => {
   seeds.dispatchEvent(new Event('input', { bubbles: true }));
   await openArea('profile-area');
   await openArea('settings', 'network');
-  if (seeds.value !== testSeeds) throw new Error('switching areas lost the network draft');
+  if (seeds.value !== testSeeds) {
+    throw new Error('switching areas lost the network draft');
+  }
   await checkNetwork();
   await openArea('profile-area');
   await openArea('settings', 'network');
@@ -506,11 +568,12 @@ const checkNetworkInSettings = async () => {
 const checkSettingsLanguage = async () => {
   const strings = appApi.strings;
   await openArea('settings');
-  const expectedTitle = appApi.pseudoLocale
-    ? '[Séttíngs····]'
-    : appApi.locale === 'ru'
-      ? 'Настройки'
-      : 'Settings';
+  let expectedTitle = 'Settings';
+  if (appApi.pseudoLocale) {
+    expectedTitle = '[Séttíngs····]';
+  } else if (appApi.locale === 'ru') {
+    expectedTitle = 'Настройки';
+  }
   if (document.querySelector('#settings h1').textContent !== expectedTitle) {
     throw new Error('Settings title uses the wrong language');
   }
@@ -526,7 +589,9 @@ const checkSettingsLanguage = async () => {
     }
   }
   await smoke.checkAboutReportProblem((ok, reason) => {
-    if (!ok) throw new Error(reason);
+    if (!ok) {
+      throw new Error(reason);
+    }
   });
   await checkNetwork();
   if (document.getElementById('network-status').textContent !== strings['network.invalidAddress']) {
@@ -565,8 +630,12 @@ const nativeDevicePaste = async (field, blocked) => {
       field.addEventListener(
         'paste',
         (event) => {
-          if (!event.isTrusted) return;
-          if (blocked) event.preventDefault();
+          if (!event.isTrusted) {
+            return;
+          }
+          if (blocked) {
+            event.preventDefault();
+          }
           resolve(event);
         },
         options,
@@ -577,14 +646,16 @@ const nativeDevicePaste = async (field, blocked) => {
       field.addEventListener(
         'input',
         (event) => {
-          if (!event.isTrusted) return;
+          if (!event.isTrusted) {
+            return;
+          }
           inserted = true;
           resolve();
         },
         options,
       );
     });
-    const [event] = await deviceTransition(
+    const [transitionEvent] = await deviceTransition(
       blocked ? 'device-code-blocked-paste' : 'device-code-paste',
       () => Promise.all([paste, invokeTest('ui_test_key', { key: 'Paste' })]),
     );
@@ -594,7 +665,9 @@ const nativeDevicePaste = async (field, blocked) => {
         document.addEventListener(
           'keydown',
           (event) => {
-            if (event.isTrusted && event.key === 'Tab') resolve();
+            if (event.isTrusted && event.key === 'Tab') {
+              resolve();
+            }
           },
           { ...options, capture: true },
         );
@@ -602,12 +675,14 @@ const nativeDevicePaste = async (field, blocked) => {
       await deviceTransition('device-code-after-blocked-paste', () =>
         Promise.all([tab, invokeTest('ui_test_key', { key: 'Tab' })]),
       );
-      if (!event.defaultPrevented || inserted || field.value !== '')
+      if (!transitionEvent.defaultPrevented || inserted || field.value !== '') {
         throw new Error('Blocked system paste changed the device code');
+      }
     } else {
       await deviceTransition('device-code-trusted-input', () => input);
-      if (event.defaultPrevented || field.value !== 'dyapp-link:1:code')
+      if (transitionEvent.defaultPrevented || field.value !== 'dyapp-link:1:code') {
         throw new Error('System paste did not insert the exact device code');
+      }
     }
   } finally {
     listeners.abort();
@@ -620,7 +695,9 @@ const checkContrastTab = async (control, options) => {
   });
   const tab = new Promise((resolve) => {
     const onTab = (event) => {
-      if (!event.isTrusted || event.key !== 'Tab') return;
+      if (!event.isTrusted || event.key !== 'Tab') {
+        return;
+      }
       document.removeEventListener('keydown', onTab, true);
       resolve();
     };
@@ -640,7 +717,9 @@ const checkContrastTab = async (control, options) => {
 const waitForForcedColors = (query, expected, signal) =>
   new Promise((resolve) => {
     const ready = () => {
-      if (query.matches !== expected) return;
+      if (query.matches !== expected) {
+        return;
+      }
       query.removeEventListener('change', ready);
       resolve();
     };
@@ -649,11 +728,15 @@ const waitForForcedColors = (query, expected, signal) =>
   });
 
 const withForcedColors = async (check) => {
-  if (!navigator.platform.startsWith('Win')) return;
+  if (!navigator.platform.startsWith('Win')) {
+    return;
+  }
   const previous = await deviceTransition('device-code-force-colors-enable', () =>
     invokeTest('ui_test_forced_colors', { enable: true }),
   );
-  if (previous === null) return;
+  if (previous === null) {
+    return;
+  }
   const query = matchMedia('(forced-colors: active)');
   const listeners = new AbortController();
   const options = { signal: listeners.signal };
@@ -663,7 +746,9 @@ const withForcedColors = async (check) => {
     );
     await deviceTransition('device-code-contrast-document-focus', documentFocused);
     await check(options);
-    if (!query.matches) throw new Error('Windows Forced Colors disappeared during focus check');
+    if (!query.matches) {
+      throw new Error('Windows Forced Colors disappeared during focus check');
+    }
   } finally {
     try {
       await deviceTransition('device-code-force-colors-restore', () =>
@@ -684,7 +769,7 @@ const visibleContrastOutline = (control) => {
     document.activeElement === control &&
     control.matches(':focus-visible') &&
     style.outlineStyle !== 'none' &&
-    parseFloat(style.outlineWidth) > 0 &&
+    Number.parseFloat(style.outlineWidth) > 0 &&
     style.outlineColor !== style.backgroundColor
   );
 };
@@ -706,7 +791,9 @@ const checkDeviceForcedColors = (field) =>
     field.before(start, input, select);
     try {
       start.focus();
-      if (document.activeElement !== start) throw new Error('contrast fixture could not seed Tab');
+      if (document.activeElement !== start) {
+        throw new Error('contrast fixture could not seed Tab');
+      }
       for (const control of [input, select, field, button]) {
         await checkContrastTab(control, options);
         if (!visibleContrastOutline(control)) {
@@ -716,7 +803,7 @@ const checkDeviceForcedColors = (field) =>
       const boundary = getComputedStyle(field);
       if (
         boundary.borderTopStyle === 'none' ||
-        parseFloat(boundary.borderTopWidth) === 0 ||
+        Number.parseFloat(boundary.borderTopWidth) === 0 ||
         boundary.borderTopColor === boundary.backgroundColor
       ) {
         throw new Error('Forced Colors must show the device-code textarea boundary');
@@ -732,11 +819,15 @@ const checkStorageForcedColors = () =>
   withForcedColors(async (options) => {
     const storage = document.getElementById('storage');
     const radio = storage.querySelector('input[type="radio"]:checked:not(:disabled)');
-    if (!radio) throw new Error('setup has no checked enabled storage radio');
+    if (!radio) {
+      throw new Error('setup has no checked enabled storage radio');
+    }
     storage.tabIndex = -1;
     try {
       storage.focus();
-      if (document.activeElement !== storage) throw new Error('storage could not seed native Tab');
+      if (document.activeElement !== storage) {
+        throw new Error('storage could not seed native Tab');
+      }
       await checkContrastTab(radio, options);
       if (!visibleContrastOutline(radio)) {
         throw new Error('Forced Colors must show keyboard focus on the storage radio');
@@ -748,11 +839,15 @@ const checkStorageForcedColors = () =>
   });
 
 smoke.checkNativeDeviceCode = async () => {
-  if (!/^(Linux|Win)/.test(navigator.platform)) return;
+  if (!/^(?:Linux|Win)/u.test(navigator.platform)) {
+    return;
+  }
   const dialog = document.getElementById('device-code-dialog');
   const field = appBindings.codeField;
   document.getElementById('device-link').click();
-  if (!dialog.open) throw new Error('native device code dialog did not open');
+  if (!dialog.open) {
+    throw new Error('native device code dialog did not open');
+  }
   try {
     await deviceTransition('device-code-document-focus', documentFocused);
     await deviceTransition('device-code-clipboard-seed', () => invokeTest('ui_test_paste_fixture'));
@@ -783,7 +878,9 @@ const checkLinkCode = async () => {
   }
   appBindings.codeField.value = 'dyapp-link:1:code';
   await appBindings.checkCode(refuse('bad'));
-  if (invalid.hidden || !code.open) throw new Error('a bad code gave no message');
+  if (invalid.hidden || !code.open) {
+    throw new Error('a bad code gave no message');
+  }
   await appBindings.checkCode(refuse('expired'));
   if (!invalid.hidden || problem.textContent !== appApi.strings['devices.code.expired']) {
     throw new Error('an expired code gave no message');
@@ -803,8 +900,9 @@ const checkLinkCode = async () => {
   }
   appBindings.codeField.value = 'unreviewed replacement';
   await appBindings.sendLink((command, args) => {
-    if (command !== 'send_link' || args.approvalId !== 'first-approval')
+    if (command !== 'send_link' || args.approvalId !== 'first-approval') {
       throw new Error('partial send changed its confirmed target');
+    }
     return Promise.reject('partialDeliveryFailed');
   });
   if (

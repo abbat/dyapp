@@ -115,7 +115,9 @@ const fixture = () => {
       return smoke.resizeWindow({ width: 440, height, x: 0, y: 0 });
     },
     emit: () => {
-      for (const callback of listeners) callback();
+      for (const callback of listeners) {
+        callback();
+      }
     },
     clean: () => {
       assert.equal(listeners.size, 0);
@@ -180,8 +182,10 @@ test(
     const run = fixture();
     const held = pending();
     run.onSnapshot(() => held.promise);
-    const expired = assert.rejects(run.resize(), /viewport geometry did not finish/);
-    for (const fire of run.timers) fire();
+    const expired = assert.rejects(run.resize(), /viewport geometry did not finish/u);
+    for (const fire of run.timers) {
+      fire();
+    }
     await expired;
     held.resolve([{ width: 1024, height: 720 }]);
     // This completion callback runs after the settled native promise's microtasks, without a delay.
@@ -265,16 +269,18 @@ test(
 
 test('native refusal and explicit deadline both reject and detach listeners', limits, async () => {
   const refused = fixture();
-  const failure = assert.rejects(refused.resize(), /controlled refusal/);
+  const failure = assert.rejects(refused.resize(), /controlled refusal/u);
   await refused.started;
   refused.native.reject(new Error('controlled refusal'));
   await failure;
   refused.clean();
   const stalled = fixture();
-  const expired = assert.rejects(stalled.resize(), /viewport 1024x720 at DPR 1/);
+  const expired = assert.rejects(stalled.resize(), /viewport 1024x720 at DPR 1/u);
   await stalled.started;
   assert.equal(stalled.timers.size, 1);
-  for (const fire of stalled.timers) fire();
+  for (const fire of stalled.timers) {
+    fire();
+  }
   await expired;
   stalled.clean();
   // A late native acknowledgement cannot revive the retired transition or its listener.

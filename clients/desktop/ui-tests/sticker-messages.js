@@ -1,7 +1,9 @@
 // Real viewport callbacks and button events; IPC is mocked, native framing is tested separately.
 (() => {
   const check = (ok, why) => {
-    if (!ok) throw new Error(why);
+    if (!ok) {
+      throw new Error(why);
+    }
   };
   const deferred = () => {
     let resolve;
@@ -19,7 +21,7 @@
     const message = {
       groupId: [9],
       author: 'fixture-peer',
-      id: Array(16).fill(1),
+      id: new Array(16).fill(1),
       sentAtMs: 1,
       sticker: { emoji: '😺', packName: '<Cats> $&' },
     };
@@ -35,7 +37,9 @@
       holder,
       ui,
       close() {
-        if (closed) return;
+        if (closed) {
+          return;
+        }
         closed = true;
         ui.clear();
         holder.remove();
@@ -51,7 +55,9 @@
       const bubble = ui.bubble(message, 'fixture-peer', async (command, args) => {
         calls.push({ command, args });
         started.resolve();
-        if (!args.manual) throw 'onTap';
+        if (!args.manual) {
+          throw new Error('onTap');
+        }
         return bytes;
       });
       holder.append(bubble);

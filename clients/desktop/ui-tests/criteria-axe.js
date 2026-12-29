@@ -8,8 +8,8 @@ const closed = (dialog) =>
     };
     const deadline = setTimeout(() => {
       dialog.removeEventListener('close', finish);
-      reject(Error(`${dialog.id} close deadline`));
-    }, 10000);
+      reject(new Error(`${dialog.id} close deadline`));
+    }, 10_000);
     dialog.addEventListener('close', finish, { once: true });
   });
 // Wait for paint callbacks after fixture/style changes, with a fresh bounded deadline.
@@ -18,8 +18,8 @@ const paintReady = () =>
     let frame;
     const deadline = setTimeout(() => {
       cancelAnimationFrame(frame);
-      reject(Error('accessibility paint deadline'));
-    }, 10000);
+      reject(new Error('accessibility paint deadline'));
+    }, 10_000);
     frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
         clearTimeout(deadline);
@@ -29,19 +29,25 @@ const paintReady = () =>
   });
 // axe's WCAG 2.2 rules include disabled-by-default rules such as target-size.
 smoke.accessibilityOptions = () => {
-  if (window.axe?.version !== '4.14.0') throw new Error('axe-core 4.14.0 is required');
+  if (window.axe?.version !== '4.14.0') {
+    throw new Error('axe-core 4.14.0 is required');
+  }
   const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
   const rules = Object.fromEntries(
     window.axe.getRules(tags).map((rule) => [rule.ruleId, { enabled: true }]),
   );
-  if (!rules['target-size']) throw new Error('axe WCAG 2.2 target-size rule is missing');
+  if (!rules['target-size']) {
+    throw new Error('axe WCAG 2.2 target-size rule is missing');
+  }
   return { runOnly: { type: 'tag', values: tags }, rules };
 };
 const restoreVisibility = (covered) => {
   for (const [child, visibility, priority, hadStyle] of covered) {
-    if (hadStyle || child.style.length > 1)
+    if (hadStyle || child.style.length > 1) {
       child.style.setProperty('visibility', visibility, priority);
-    else child.removeAttribute('style');
+    } else {
+      child.removeAttribute('style');
+    }
   }
 };
 const captureAuditPosition = () => {
@@ -54,19 +60,29 @@ const captureAuditPosition = () => {
     .map((element) => [element, element.scrollLeft, element.scrollTop]);
   const position = [scrollX, scrollY];
   return async () => {
-    if (focus?.isConnected && document.activeElement !== focus && typeof focus.focus === 'function')
+    if (
+      focus?.isConnected &&
+      document.activeElement !== focus &&
+      typeof focus.focus === 'function'
+    ) {
       focus.focus({ preventScroll: true });
-    for (const [element, left, top] of saved)
-      if (element.scrollLeft !== left || element.scrollTop !== top)
+    }
+    for (const [element, left, top] of saved) {
+      if (element.scrollLeft !== left || element.scrollTop !== top) {
         element.scrollTo({ left, top, behavior: 'instant' });
-    if (scrollX !== position[0] || scrollY !== position[1])
+      }
+    }
+    if (scrollX !== position[0] || scrollY !== position[1]) {
       window.scrollTo({ left: position[0], top: position[1], behavior: 'instant' });
+    }
     await paintReady();
   };
 };
 // A clipped scroll position is not a contrast measurement; verify the same node where readable.
 const contrastElement = (node) => {
-  if (node.target.length !== 1 || typeof node.target[0] !== 'string') return null;
+  if (node.target.length !== 1 || typeof node.target[0] !== 'string') {
+    return null;
+  }
   try {
     const matches = document.querySelectorAll(node.target[0]);
     return matches.length === 1 ? matches[0] : null;
@@ -79,7 +95,11 @@ const contrastScrollAlignment = (element, ancestors) => {
     window.innerHeight,
     ...ancestors.map(([parent]) => {
       const style = getComputedStyle(parent);
-      return parent.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      return (
+        parent.clientHeight -
+        Number.parseFloat(style.paddingTop) -
+        Number.parseFloat(style.paddingBottom)
+      );
     }),
   );
   return element.getBoundingClientRect().height <= height ? 'center' : 'start';
@@ -87,8 +107,9 @@ const contrastScrollAlignment = (element, ancestors) => {
 const contrastAtReadablePosition = async (element, options) => {
   const saved = [];
   for (let parent = element.parentElement; parent; parent = parent.parentElement) {
-    if (parent.scrollWidth > parent.clientWidth || parent.scrollHeight > parent.clientHeight)
+    if (parent.scrollWidth > parent.clientWidth || parent.scrollHeight > parent.clientHeight) {
       saved.push([parent, parent.scrollLeft, parent.scrollTop]);
+    }
   }
   const position = [scrollX, scrollY];
   try {
@@ -100,11 +121,14 @@ const contrastAtReadablePosition = async (element, options) => {
     await paintReady();
     return await window.axe.run(element, options);
   } finally {
-    for (const [parent, left, top] of saved)
-      if (parent.scrollLeft !== left || parent.scrollTop !== top)
+    for (const [parent, left, top] of saved) {
+      if (parent.scrollLeft !== left || parent.scrollTop !== top) {
         parent.scrollTo({ left, top, behavior: 'instant' });
-    if (scrollX !== position[0] || scrollY !== position[1])
+      }
+    }
+    if (scrollX !== position[0] || scrollY !== position[1]) {
       window.scrollTo({ left: position[0], top: position[1], behavior: 'instant' });
+    }
     await paintReady();
   }
 };
@@ -118,7 +142,9 @@ const contrastTargets = (result) =>
 const currentContrastTarget = (target) =>
   target?.element?.isConnected && contrastElement(target.node) === target.element;
 const confirmContrast = (result, review, target, checked) => {
-  if (!currentContrastTarget(target)) return;
+  if (!currentContrastTarget(target)) {
+    return;
+  }
   const { node, element } = target;
   const matching = (rule) =>
     rule?.nodes.find((candidate) => contrastElement(candidate) === element);
@@ -126,7 +152,9 @@ const confirmContrast = (result, review, target, checked) => {
   const failed = matching(violation);
   const passing = checked.passes.find((rule) => rule.id === 'color-contrast');
   const passed = matching(passing);
-  if (!failed && !passed) return;
+  if (!failed && !passed) {
+    return;
+  }
   review.nodes = review.nodes.filter((candidate) => candidate !== node);
   const collection = failed ? result.violations : result.passes;
   let confirmed = collection.find((rule) => rule.id === 'color-contrast');
@@ -138,16 +166,19 @@ const confirmContrast = (result, review, target, checked) => {
 };
 const resolveScrollableContrast = async (result, options, targets) => {
   const review = result.incomplete.find((rule) => rule.id === 'color-contrast');
-  if (!review) return result;
+  if (!review) {
+    return result;
+  }
   for (const node of [...review.nodes]) {
     const target = targets.get(node);
-    if (currentContrastTarget(target))
+    if (currentContrastTarget(target)) {
       confirmContrast(
         result,
         review,
         target,
         await contrastAtReadablePosition(target.element, options),
       );
+    }
   }
   return result;
 };
@@ -178,22 +209,31 @@ const popupBackgroundContrast = async (menu, options) => {
     await paintReady();
     return await window.axe.run(document, options);
   } finally {
-    if (saved === null) menu.removeAttribute('style');
-    else menu.setAttribute('style', saved);
+    if (saved === null) {
+      menu.removeAttribute('style');
+    } else {
+      menu.setAttribute('style', saved);
+    }
     await paintReady();
   }
 };
 const resolvePopupContrast = async (result, options, targets) => {
   const review = result.incomplete.find((rule) => rule.id === 'color-contrast');
-  if (!review) return result;
+  if (!review) {
+    return result;
+  }
   for (const menu of smoke.popupMenus()) {
-    if (!smoke.popupPaintEligible(menu)) continue;
+    if (!smoke.popupPaintEligible(menu)) {
+      continue;
+    }
     const inside = [...review.nodes]
       .map((node) => targets.get(node))
       .filter((target) => currentContrastTarget(target) && menu.contains(target.element));
-    if (inside.length) {
+    if (inside.length > 0) {
       const checked = await popupForegroundContrast(menu, options);
-      for (const target of inside) confirmContrast(result, review, target, checked);
+      for (const target of inside) {
+        confirmContrast(result, review, target, checked);
+      }
     }
     const outside = [...review.nodes]
       .map((node) => targets.get(node))
@@ -204,9 +244,11 @@ const resolvePopupContrast = async (result, options, targets) => {
           smoke.popupCoversText(menu, target.element) &&
           target.node.any.some((check) => check.data?.messageKey === 'bgOverlap'),
       );
-    if (outside.length) {
+    if (outside.length > 0) {
       const checked = await popupBackgroundContrast(menu, options);
-      for (const target of outside) confirmContrast(result, review, target, checked);
+      for (const target of outside) {
+        confirmContrast(result, review, target, checked);
+      }
     }
   }
   return result;
@@ -214,8 +256,9 @@ const resolvePopupContrast = async (result, options, targets) => {
 
 const coveredModalBranches = (modal) => {
   const covered = [];
-  for (let branch = modal; branch.parentElement; branch = branch.parentElement)
+  for (let branch = modal; branch.parentElement; branch = branch.parentElement) {
     covered.push(...[...branch.parentElement.children].filter((child) => child !== branch));
+  }
   return covered;
 };
 const auditModal = () => {
@@ -224,7 +267,7 @@ const auditModal = () => {
   const root = focused?.matches('dialog:modal') ? focused : document;
   const visible = [...root.querySelectorAll(selector)].filter(
     (modal) =>
-      modal.getClientRects().length &&
+      modal.getClientRects().length > 0 &&
       getComputedStyle(modal).visibility === 'visible' &&
       !modal.closest('[inert]'),
   );
@@ -277,7 +320,9 @@ smoke.accessibility = async () => {
     }
   }
   for (const review of result.incomplete) {
-    if (!['target-size', 'color-contrast'].includes(review.id)) continue;
+    if (!['target-size', 'color-contrast'].includes(review.id)) {
+      continue;
+    }
     for (const node of review.nodes) {
       findings.push({
         rule: `axe-review:${review.id}`,
@@ -302,7 +347,9 @@ const calibrationBackground = () => {
       child.style.getPropertyPriority('visibility'),
       child.hasAttribute('style'),
     ]);
-  for (const [child] of covered) child.style.setProperty('visibility', 'hidden', 'important');
+  for (const [child] of covered) {
+    child.style.setProperty('visibility', 'hidden', 'important');
+  }
   return () => restoreVisibility(covered);
 };
 const calibrationFailure = (id, fixture, result) => {
@@ -344,8 +391,9 @@ const nestedContrastHost = (fixture) => {
 const enlargeContrastText = (fixture, text) => {
   const repeats = Math.ceil(fixture.clientHeight / text.getBoundingClientRect().height) + 1;
   text.textContent = text.textContent.repeat(repeats);
-  if (text.getBoundingClientRect().height <= fixture.clientHeight)
-    throw Error('oversized contrast fixture fits its scrolling container');
+  if (text.getBoundingClientRect().height <= fixture.clientHeight) {
+    throw new Error('oversized contrast fixture fits its scrolling container');
+  }
 };
 const calibrateScrollableContrast = async (oversized = false) => {
   const previous = document.activeElement;
@@ -359,9 +407,12 @@ const calibrateScrollableContrast = async (oversized = false) => {
   const host = nestedContrastHost(fixture);
   fixture.showModal();
   const text = fixture.querySelector('p');
-  if (oversized) enlargeContrastText(fixture, text);
-  for (const spacer of fixture.querySelectorAll('div'))
+  if (oversized) {
+    enlargeContrastText(fixture, text);
+  }
+  for (const spacer of fixture.querySelectorAll('div')) {
     spacer.style.height = `${fixture.clientHeight}px`;
+  }
   const anchor = fixture.querySelector('button');
   try {
     for (const [color, expected] of [
@@ -383,11 +434,14 @@ const calibrateScrollableContrast = async (oversized = false) => {
         ),
       );
       const actual = { violations: 'failed', incomplete: 'incomplete', passes: 'passed' }[status];
-      if (actual !== expected) throw Error(`scrolled contrast expected ${expected}, got ${actual}`);
-      if (fixture.scrollTop !== position || document.activeElement !== anchor)
-        throw Error(
+      if (actual !== expected) {
+        throw new Error(`scrolled contrast expected ${expected}, got ${actual}`);
+      }
+      if (fixture.scrollTop !== position || document.activeElement !== anchor) {
+        throw new Error(
           `contrast audit changed scroll or focus: ${JSON.stringify({ before: position, after: fixture.scrollTop, expectedFocus: anchor.tagName, actualFocus: document.activeElement?.tagName })}`,
         );
+      }
     }
   } finally {
     const finished = closed(fixture);
@@ -418,9 +472,12 @@ const calibrateFocuslessModal = async () => {
       ['#eee', 'violations'],
     ]) {
       text.style.color = color;
-      if (document.activeElement !== anchor || modal.contains(document.activeElement))
-        throw Error('focusless modal calibration acquired dialog focus');
-      if (auditModal() !== modal) throw Error('focusless modal surface was not identified');
+      if (document.activeElement !== anchor || modal.contains(document.activeElement)) {
+        throw new Error('focusless modal calibration acquired dialog focus');
+      }
+      if (auditModal() !== modal) {
+        throw new Error('focusless modal surface was not identified');
+      }
       const result = await runAccessibilityAudit();
       if (
         !result[expected].some(
@@ -428,10 +485,12 @@ const calibrateFocuslessModal = async () => {
             rule.id === 'color-contrast' &&
             rule.nodes.some((node) => contrastElement(node) === text),
         )
-      )
-        throw Error(`focusless modal contrast expected ${expected}`);
-      if (document.activeElement !== anchor || background.hasAttribute('style'))
-        throw Error('focusless modal audit changed focus or background visibility');
+      ) {
+        throw new Error(`focusless modal contrast expected ${expected}`);
+      }
+      if (document.activeElement !== anchor || background.hasAttribute('style')) {
+        throw new Error('focusless modal audit changed focus or background visibility');
+      }
     }
   } finally {
     const finished = closed(host);
@@ -479,6 +538,8 @@ smoke.accessibilitySelfCheck = async () => {
     }
   }
   smoke.popupPaintSelfCheck();
-  for (const oversized of [false, true]) await calibrateScrollableContrast(oversized);
+  for (const oversized of [false, true]) {
+    await calibrateScrollableContrast(oversized);
+  }
   await calibrateFocuslessModal();
 };

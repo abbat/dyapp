@@ -2,7 +2,9 @@
 (() => {
   const get = (id) => document.getElementById(id);
   const check = (ok, reason) => {
-    if (!ok) throw new Error(reason);
+    if (!ok) {
+      throw new Error(reason);
+    }
   };
   const deferred = () => {
     let resolve;
@@ -43,14 +45,14 @@
       seekingAgeFrom: 20,
       seekingAgeTo: 99,
       notLooking: false,
-      photos: [Array(32).fill(photo)],
+      photos: [new Array(32).fill(photo)],
     },
     incomeFrom: '10',
     incomeTo: '100',
     hasKids: false,
     wantsMoreKids: true,
     interests: [`${name} interest`],
-    photos: [{ thumbnail: Array(32).fill(photo), full: [Array(32).fill(photo + 1)] }],
+    photos: [{ thumbnail: new Array(32).fill(photo), full: [new Array(32).fill(photo + 1)] }],
     educationLevel: 2,
     profession: `${name} profession`,
     company: `${name} company`,
@@ -70,8 +72,12 @@
     const handlers = {};
     const call = (command, args) => {
       calls.push({ command, args });
-      if (handlers[command]) return handlers[command](args);
-      if (command === 'preview_link_review') return Promise.resolve(profile('Preview', 1));
+      if (handlers[command]) {
+        return handlers[command](args);
+      }
+      if (command === 'preview_link_review') {
+        return Promise.resolve(profile('Preview', 1));
+      }
       if (command === 'confirm_link_review') {
         const current = snapshot(args.reviewId);
         return Promise.resolve({
@@ -81,7 +87,9 @@
           pending: true,
         });
       }
-      if (command === 'resume_link_review') return Promise.resolve(true);
+      if (command === 'resume_link_review') {
+        return Promise.resolve(true);
+      }
       if (command === 'link_review_photo') {
         return Promise.resolve({ width: 1, height: 1, pixels: [1, 2, 3, 255] });
       }

@@ -9,7 +9,9 @@
     return { promise, resolve };
   };
   const check = (ok, reason) => {
-    if (!ok) throw new Error(reason);
+    if (!ok) {
+      throw new Error(reason);
+    }
   };
   const createCollectionFixture = () => {
     const ui = appApi.stickerCollection;
@@ -26,9 +28,9 @@
       fallback.includes('$&<img>{emoji}') && !fallback.includes('{name}'),
       'plain sticker label',
     );
-    const open = (call) => {
+    const open = (invoke) => {
       panel.open = true;
-      return ui.open(call);
+      return ui.open(invoke);
     };
     const calls = [];
     const call = async (command, args) => {
@@ -44,7 +46,9 @@
       calls,
       call,
       close() {
-        if (closed) return;
+        if (closed) {
+          return;
+        }
         closed = true;
         ui.close();
       },
@@ -103,7 +107,7 @@
         return new ArrayBuffer(1);
       },
     };
-    for (const maxArchiveBytes of [undefined, 0, -1, 1.5, NaN]) {
+    for (const maxArchiveBytes of [undefined, 0, -1, 1.5, Number.NaN]) {
       await open(async () => ({ ...page, maxArchiveBytes }));
       check(
         get('import').disabled && !get('refresh').disabled,
@@ -159,7 +163,7 @@
       await open(call);
       old.resolve({
         ...page,
-        entries: [{ id: Array(32).fill(1), name: 'Old pack', stickers: 1, bytes: 2 }],
+        entries: [{ id: new Array(32).fill(1), name: 'Old pack', stickers: 1, bytes: 2 }],
       });
       await stale;
       check(get('list').children.length === 0, 'Old listing changed a reopened collection');
@@ -172,7 +176,7 @@
     try {
       const { ui, page } = fixture;
       let cursor = null;
-      const next = Array(32).fill(7);
+      const next = new Array(32).fill(7);
       await ui.open(async (_command, args) => {
         cursor = args.after;
         return {
@@ -226,7 +230,7 @@
     await ui.open(async () => ({
       ...page,
       entries: counts.map((count) => ({
-        id: Array(32).fill(count),
+        id: new Array(32).fill(count),
         name: String(count),
         stickers: count,
         bytes: 12,
@@ -273,7 +277,9 @@
         ['"quota exceeded": unsupported TAR entry type', 'importFailed'],
       ]) {
         await ui.open(async (command) => {
-          if (command === 'import_sticker_pack') throw reason;
+          if (command === 'import_sticker_pack') {
+            throw reason;
+          }
           return page;
         });
         await ui.importFile({ size: 1, arrayBuffer: async () => new ArrayBuffer(1) });
@@ -342,7 +348,9 @@
       await checkStaleImport(fixture);
       await checkStaleListing(fixture);
       await checkCollectionPaging(fixture);
-      if (!appApi.pseudoLocale) await checkPluralCounts(fixture);
+      if (!appApi.pseudoLocale) {
+        await checkPluralCounts(fixture);
+      }
       await checkImportBinding(fixture);
       await checkImportFailures(fixture);
       await checkCollectionReadFailure(fixture);

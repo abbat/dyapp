@@ -5,14 +5,17 @@
     const original = select.value;
     let writes = 0;
     const save = async (command, { draft }) => {
-      if (command !== 'save_profile') throw new Error('Unexpected profile persistence command');
+      if (command !== 'save_profile') {
+        throw new Error('Unexpected profile persistence command');
+      }
       writes += 1;
       return { draft, problem: null, ages: null };
     };
     try {
       select.value = '999';
-      if (select.selectedIndex !== -1 || select.value !== '')
+      if (select.selectedIndex !== -1 || select.value !== '') {
         throw new Error('Real editor did not expose the unsupported selection');
+      }
       let refused = false;
       try {
         await smoke.waitForSignal(
@@ -22,8 +25,9 @@
       } catch {
         refused = true;
       }
-      if (!refused || writes || select.selectedIndex !== -1)
+      if (!refused || writes || select.selectedIndex !== -1) {
         throw new Error('Missing profile selection reached persistence or lost its draft');
+      }
       select.value = '0';
       const accepted = await smoke.waitForSignal(
         'explicit profile unset admission',
@@ -34,8 +38,9 @@
         !accepted ||
         accepted.draft[key] !== 0 ||
         JSON.stringify({ ...accepted.draft, [key]: expected[key] }) !== JSON.stringify(expected)
-      )
+      ) {
         throw new Error('Explicit unset was refused or changed unrelated profile fields');
+      }
     } finally {
       select.value = original;
     }
@@ -43,16 +48,19 @@
   const checkMissingProfileSelections = async () => {
     await appBindings.showProfile();
     const expected = await appBindings.profileDraft();
-    for (const key of ['gender', 'smoking', 'pets'])
+    for (const key of ['gender', 'smoking', 'pets']) {
       await checkMissingProfileSelection(`profile-${key}`, key, expected);
+    }
     await appBindings.showProfile();
   };
   // Profile loads have two await boundaries; an old save must not repaint Ready either.
   const checkStaleProfilePlace = async (readyState) => {
     const finishPlaceCall = smoke.pendingSmokeCall();
     const oldPlace = appBindings.showProfile((command) => {
-      if (command === 'profile_scales' || command === 'place_countries') return Promise.resolve([]);
-      if (command === 'load_profile')
+      if (command === 'profile_scales' || command === 'place_countries') {
+        return Promise.resolve([]);
+      }
+      if (command === 'load_profile') {
         return Promise.resolve({
           draft: {
             name: '',
@@ -67,16 +75,21 @@
           hidden: false,
           ages: null,
         });
+      }
       return finishPlaceCall.call();
     });
     await smoke.waitForSignal('old profile place lookup admission', finishPlaceCall.started);
-    if (!finishPlaceCall.resolve) throw new Error('old place lookup did not start');
+    if (!finishPlaceCall.resolve) {
+      throw new Error('old place lookup did not start');
+    }
     await appBindings.act(Promise.resolve({ status: 'picker' }));
     await appBindings.act(Promise.resolve(readyState));
     const place = appBindings.placeInput.value;
     finishPlaceCall.resolve({ id: 1, name: 'Stale place' });
     await oldPlace;
-    if (appBindings.placeInput.value !== place) throw new Error('old place changed new editor');
+    if (appBindings.placeInput.value !== place) {
+      throw new Error('old place changed new editor');
+    }
   };
   const checkStaleProfileInterpretation = async (readyState) => {
     const draft = await appBindings.profileDraft();
@@ -96,8 +109,9 @@
       const status = appBindings.profileStatus.textContent;
       held.resolve(draft);
       await smoke.waitForSignal('retired profile interpretation', pending);
-      if (writes || appBindings.profileStatus.textContent !== status)
+      if (writes || appBindings.profileStatus.textContent !== status) {
         throw new Error('old interpreted draft saved or repainted the next identity');
+      }
     } finally {
       held.resolve(draft);
     }
@@ -115,29 +129,35 @@
     const status = appBindings.profileStatus.textContent;
     finishLoadCall.resolve({});
     await oldLoad;
-    if (appBindings.profileStatus.textContent !== status)
+    if (appBindings.profileStatus.textContent !== status) {
       throw new Error('old profile load changed new editor');
+    }
 
     await checkStaleProfilePlace(readyState);
     await checkStaleProfileInterpretation(readyState);
     const finishSaveCall = smoke.pendingSmokeCall();
     const oldSave = appBindings.saveProfile(() => finishSaveCall.call());
     await smoke.waitForSignal('old profile save admission', finishSaveCall.started);
-    if (!finishSaveCall.resolve) throw new Error('old save did not start');
+    if (!finishSaveCall.resolve) {
+      throw new Error('old save did not start');
+    }
     await appBindings.act(Promise.resolve({ status: 'picker' }));
     await appBindings.act(Promise.resolve(readyState));
     const savedStatus = appBindings.profileStatus.textContent;
     finishSaveCall.resolve({ problem: null, ages: null });
     await oldSave;
-    if (appBindings.profileStatus.textContent !== savedStatus)
+    if (appBindings.profileStatus.textContent !== savedStatus) {
       throw new Error('old save changed new editor');
+    }
   };
   // An old form handler's finally must not unlock a newer save or open its preview dialog.
   const checkStaleProfileHandlers = async () => {
     const readyState = appBindings.current;
     const finishOldSaveCall = smoke.pendingSmokeCall();
     const oldSave = appBindings.submitProfile(() => finishOldSaveCall.call());
-    if (!appBindings.profileBusy) throw new Error('old profile save did not set busy');
+    if (!appBindings.profileBusy) {
+      throw new Error('old profile save did not set busy');
+    }
     await appBindings.act(Promise.resolve({ status: 'picker' }));
     await appBindings.act(Promise.resolve(readyState));
     const finishNewSaveCall = smoke.pendingSmokeCall();
@@ -149,7 +169,9 @@
     }
     finishNewSaveCall.resolve(null);
     await newSave;
-    if (appBindings.profileBusy) throw new Error('new save remained busy');
+    if (appBindings.profileBusy) {
+      throw new Error('new save remained busy');
+    }
 
     const finishOldPreviewCall = smoke.pendingSmokeCall();
     const oldPreview = appBindings.previewAndPublish(() => finishOldPreviewCall.call());
@@ -162,12 +184,14 @@
       draft: { birthYear: null, birthMonth: null, birthDay: null },
     });
     await oldPreview;
-    if (!appBindings.profileBusy || appBindings.publishDialog.open)
+    if (!appBindings.profileBusy || appBindings.publishDialog.open) {
       throw new Error('old preview changed new dialog or busy state');
+    }
     finishNewPreviewCall.resolve(null);
     await newPreview;
-    if (appBindings.profileBusy || appBindings.publishDialog.open)
+    if (appBindings.profileBusy || appBindings.publishDialog.open) {
       throw new Error('new preview did not finish');
+    }
   };
   // A late publish or hide must leave the next identity's dialog and busy state alone.
   const assertStalePublishAndHideOldPublishChangedNewDialog = () => {
@@ -205,8 +229,9 @@
     }
     finishNewHideCall.resolve({ ...published, hidden: true });
     await newHide;
-    if (appBindings.profileBusy || !appBindings.profileHidden.checked)
+    if (appBindings.profileBusy || !appBindings.profileHidden.checked) {
       throw new Error('new hide did not finish');
+    }
     await appBindings.showProfile();
   };
   const openPublicationDialog = async () => {
@@ -225,7 +250,9 @@
       command === 'solve_profile' ? Promise.resolve() : finishOldPublishCall.call(),
     );
     await smoke.waitForSignal('old profile publish admission', finishOldPublishCall.started);
-    if (!finishOldPublishCall.resolve) throw new Error('old profile publish did not start');
+    if (!finishOldPublishCall.resolve) {
+      throw new Error('old profile publish did not start');
+    }
     await appBindings.act(Promise.resolve({ status: 'picker' }));
     await appBindings.act(Promise.resolve(readyState));
     await openDialog();
@@ -257,7 +284,7 @@
     const button = byId('profile-cancel-pending');
     const name = byId('profile-name');
     const original = name.value;
-    const id = Array(16).fill(7);
+    const id = new Array(16).fill(7);
     let refused = false;
     let sentExpectedId = false;
     try {
@@ -265,7 +292,9 @@
       showPendingCancellation(
         { cancellablePublication: id },
         async (command, args) => {
-          if (command === 'load_profile') return { cancellablePublication: null };
+          if (command === 'load_profile') {
+            return { cancellablePublication: null };
+          }
           sentExpectedId = command === 'cancel_pending_publication' && args?.id === id;
           return false;
         },
@@ -274,24 +303,33 @@
           refused = true;
         },
       );
-      if (button.hidden) throw new Error('Saved publication has no cancellation control');
+      if (button.hidden) {
+        throw new Error('Saved publication has no cancellation control');
+      }
       await button.onclick();
-      if (!sentExpectedId || !refused || !button.hidden || name.value !== 'Unsaved name')
+      if (!sentExpectedId || !refused || !button.hidden || name.value !== 'Unsaved name') {
         throw new Error('Cancellation refusal did not refresh only the control');
+      }
     } finally {
       name.value = original;
       showPendingCancellation(
         {},
-        async () => {},
+        async () => {
+          // The pending fixture does not complete the cancellation.
+        },
         () => false,
-        () => {},
+        () => {
+          // No additional state cleanup is needed for this fixture.
+        },
       );
     }
   };
   const completeReviewedPublication = (published) => {
-    const id = Array(16).fill(7);
+    const id = new Array(16).fill(7);
     return async (command, payload) => {
-      if (command === 'solve_profile') return id;
+      if (command === 'solve_profile') {
+        return id;
+      }
       if (command !== 'publish_profile' || payload.id !== id) {
         throw new Error('Proof and dispatch used different publication jobs');
       }
@@ -382,13 +420,16 @@
     } finally {
       globalThis.setInterval = originalInterval;
     }
-    if (!elapsedTick) throw new Error('publish elapsed timer was not scheduled');
+    if (!elapsedTick) {
+      throw new Error('publish elapsed timer was not scheduled');
+    }
     await appBindings.act(Promise.resolve({ status: 'picker' }));
     await appBindings.act(Promise.resolve(readyState));
     appBindings.elapsed.textContent = 'new identity';
     elapsedTick();
-    if (appBindings.elapsed.textContent !== 'new identity')
+    if (appBindings.elapsed.textContent !== 'new identity') {
       throw new Error('old elapsed timer changed new dialog');
+    }
   };
   const checkStaleProfileTimers = async () => {
     const readyState = appBindings.current;
@@ -396,7 +437,7 @@
     let oldTick;
     let sent = 0;
     globalThis.setTimeout = (callback, delay, ...args) => {
-      if (delay === 60000) {
+      if (delay === 60_000) {
         oldTick = callback;
         return 0;
       }
@@ -409,11 +450,15 @@
     } finally {
       globalThis.setTimeout = originalTimeout;
     }
-    if (!oldTick) throw new Error('search wait timer was not scheduled');
+    if (!oldTick) {
+      throw new Error('search wait timer was not scheduled');
+    }
     await appBindings.act(Promise.resolve({ status: 'picker' }));
     await appBindings.act(Promise.resolve(readyState));
     oldTick();
-    if (sent) throw new Error('old search wait timer ran on new identity');
+    if (sent) {
+      throw new Error('old search wait timer ran on new identity');
+    }
 
     const finishSearchCall = smoke.pendingSmokeCall();
     const oldSearch = appBindings.sendSearchProfile(appBindings.identityGeneration, () =>
@@ -424,8 +469,9 @@
     const status = appBindings.profileStatus.textContent;
     finishSearchCall.resolve({ searchMinutes: null, hidden: true, published: 1 });
     await oldSearch;
-    if (appBindings.profileStatus.textContent !== status)
+    if (appBindings.profileStatus.textContent !== status) {
       throw new Error('old search send changed new profile');
+    }
 
     await checkStaleElapsedTimer(readyState);
   };
@@ -439,7 +485,9 @@
     await appApi.statusShown;
     const traffic = document.getElementById('status-traffic').textContent;
     globalThis.setTimeout = (callback, delay, ...args) => {
-      if (delay === 2000) oldTimers += 1;
+      if (delay === 2000) {
+        oldTimers += 1;
+      }
       return originalTimeout(callback, delay, ...args);
     };
     try {
@@ -466,7 +514,9 @@
     const originalTimeout = globalThis.setTimeout;
     let oldTimers = 0;
     globalThis.setTimeout = (callback, delay, ...args) => {
-      if (delay === 10000) oldTimers += 1;
+      if (delay === 10_000) {
+        oldTimers += 1;
+      }
       return originalTimeout(callback, delay, ...args);
     };
     try {
@@ -508,7 +558,9 @@
     await appApi.privacyShown;
     failLoadCall.reject(new Error('old load'));
     await oldFailure;
-    if (shown('privacy-error')) throw new Error('old privacy load error changed new settings');
+    if (shown('privacy-error')) {
+      throw new Error('old privacy load error changed new settings');
+    }
 
     const finishSaveCall = smoke.pendingSmokeCall();
     const oldSave = appBindings.savePrivacy(() => finishSaveCall.call());
@@ -521,9 +573,13 @@
     appBindings.privacyError.hidden = false;
     finishSaveCall.resolve();
     await oldSave;
-    if (appBindings.privacyError.hidden) throw new Error('old privacy save cleared new error');
+    if (appBindings.privacyError.hidden) {
+      throw new Error('old privacy save cleared new error');
+    }
     await appBindings.savePrivacy(() => Promise.resolve());
-    if (shown('privacy-error')) throw new Error('current privacy save did not clear error');
+    if (shown('privacy-error')) {
+      throw new Error('current privacy save did not clear error');
+    }
 
     const failSaveCall = smoke.pendingSmokeCall();
     const oldSaveFailure = appBindings.savePrivacy(() => failSaveCall.call());
@@ -533,7 +589,9 @@
     await appApi.privacyShown;
     failSaveCall.reject(new Error('old save'));
     await oldSaveFailure;
-    if (shown('privacy-error')) throw new Error('old privacy save error changed new settings');
+    if (shown('privacy-error')) {
+      throw new Error('old privacy save error changed new settings');
+    }
   };
   const checkStalePrivacy = async () => {
     const readyState = appBindings.current;
@@ -591,7 +649,9 @@
     failUnblockCall.reject(new Error('old unblock'));
     await oldUnblockFailure;
     checkNewList('old unblock error reloaded new list');
-    if (shown('privacy-error')) throw new Error('old unblock error changed privacy error');
+    if (shown('privacy-error')) {
+      throw new Error('old unblock error changed privacy error');
+    }
 
     await appBindings.showBlocked(() => Promise.resolve([oldPeer]));
     const oldRetryButton = document.getElementById('retry-revocation-1');
@@ -637,8 +697,9 @@
         status.textContent !== 'new identity' ||
         document.getElementById('unblock-1').disabled ||
         document.getElementById('retry-revocation-1').disabled
-      )
+      ) {
         throw new Error(message);
+      }
     };
     return { oldPeer, switchToNewList, checkNewList };
   };
@@ -659,7 +720,9 @@
     failLoadCall.reject(new Error('old list'));
     await oldFailure;
     checkNewList('old blocked list error changed new settings');
-    if (shown('privacy-error')) throw new Error('old blocked list error changed privacy error');
+    if (shown('privacy-error')) {
+      throw new Error('old blocked list error changed privacy error');
+    }
 
     await checkStaleBlockedActions(oldPeer, switchToNewList, checkNewList);
   };

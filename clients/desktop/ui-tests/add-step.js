@@ -1,7 +1,9 @@
 // Add-identity scenario phases; preserve the sequential timed smoke checks.
 (() => {
   const checkSharedUi = async (state) => {
-    if (state.status !== 'ready') throw new Error('identity not reopened');
+    if (state.status !== 'ready') {
+      throw new Error('identity not reopened');
+    }
     await checkSettingsInventory(state.peerId, state.mode);
     await smoke.checkStickerCollection();
     await smoke.checkLinkReview();
@@ -17,7 +19,13 @@
     await smoke.checkMediaCache();
     await smoke.checkSettingsLists();
   };
-  const createAdditionalIdentity = async (state, mode, checkNode = async () => {}) => {
+  const createAdditionalIdentity = async (
+    state,
+    mode,
+    checkNode = async () => {
+      // The node check is optional for identities created only for UI coverage.
+    },
+  ) => {
     await openArea('settings', 'identities');
     document.getElementById('settings-create').click();
     await waitFor('setup');
@@ -130,7 +138,9 @@
       const running = await appBindings.invoke('save_node_settings', {
         settings: { ...settings, enabled: true },
       });
-      if (running.status !== 'running') throw new Error('installation node did not start');
+      if (running.status !== 'running') {
+        throw new Error('installation node did not start');
+      }
       try {
         await checkNodeUsage(settings);
         await createAdditionalIdentity(state, mode, async () => {

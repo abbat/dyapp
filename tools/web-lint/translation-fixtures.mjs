@@ -56,8 +56,12 @@ const cases = [
 ];
 for (const [source, included, excluded = []] of cases) {
   const result = new Set(analyze(source).used);
-  for (const key of included) assert(result.has(key), key);
-  for (const key of excluded) assert(!result.has(key), key);
+  for (const key of included) {
+    assert(result.has(key), key);
+  }
+  for (const key of excluded) {
+    assert(!result.has(key), key);
+  }
 }
 const gates = [
   {
@@ -124,15 +128,15 @@ assert.throws(() => checkTranslations(fixture('const (', ['a.used'])), SyntaxErr
 const parity = fixture('strings["a.used"];', ['a.used']);
 parity.russian.extra = 'extra';
 assert(checkTranslations(parity).some((error) => error.includes('parity differs: extra')));
-assert.throws(() => checkTranslations({}), /Invalid translation field/);
+assert.throws(() => checkTranslations({}), /Invalid translation field/u);
 assert.throws(
   () => checkTranslations(fixture('strings["a.used"];', ['a.used'], { 'a.': ['wrong.prefix'] })),
-  /Invalid finite/,
+  /Invalid finite/u,
 );
 const malformed = 'strings[`state.\x24{incoming}.\x24{other}`];';
 assert.throws(
   () => checkTranslations(fixture(malformed, ['state.ready'], { 'state.': ['state.ready'] })),
-  /Unsupported native translation/,
+  /Unsupported native translation/u,
 );
 const disclosure = fixture('strings["profile.hideHint"];', ['profile.hideHint']);
 const clauses = {

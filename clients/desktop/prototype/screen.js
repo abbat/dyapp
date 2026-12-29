@@ -51,20 +51,22 @@ const t =
       )
     : STRINGS[lang];
 window.strings = t;
-const shownScreen =
+let shownScreen = screen;
+if (
   ['chat-draft', 'chat-edit-dialog'].includes(screen) ||
   screen.startsWith('sticker-picker-') ||
   screen.startsWith('chat-sticker-')
-    ? 'chat'
-    : screen === 'link-review-dialog'
-      ? 'settings-account'
-      : screen === 'photo-keep-dialog'
-        ? 'settings-photos'
-        : screen.startsWith('profile-recovery-')
-          ? 'profile-hidden'
-          : screen === 'profile-goal-dialog'
-            ? 'profile'
-            : screen;
+) {
+  shownScreen = 'chat';
+} else if (screen === 'link-review-dialog') {
+  shownScreen = 'settings-account';
+} else if (screen === 'photo-keep-dialog') {
+  shownScreen = 'settings-photos';
+} else if (screen.startsWith('profile-recovery-')) {
+  shownScreen = 'profile-hidden';
+} else if (screen === 'profile-goal-dialog') {
+  shownScreen = 'profile';
+}
 const has = (el, name) =>
   el.dataset[name].split(' ').some((state) => state === shownScreen || state === screen);
 document.documentElement.lang = lang;
@@ -73,8 +75,12 @@ document.documentElement.dataset.theme =
   screen === 'profile-dark' ? 'dark' : new URLSearchParams(location.search).get('theme') || 'light';
 document.documentElement.dataset.textScale =
   new URLSearchParams(location.search).get('textScale') || '100';
-for (const el of document.querySelectorAll('[data-on]')) el.hidden = !has(el, 'on');
-for (const el of document.querySelectorAll('[data-off]')) el.hidden = has(el, 'off');
+for (const el of document.querySelectorAll('[data-on]')) {
+  el.hidden = !has(el, 'on');
+}
+for (const el of document.querySelectorAll('[data-off]')) {
+  el.hidden = has(el, 'off');
+}
 const shell = document.querySelector('.shell');
 shell.toggleAttribute('data-chat-open', !document.getElementById('chat').hidden);
 const chatMore = document.getElementById('chat-more');
@@ -82,19 +88,34 @@ chatMore.setAttribute('aria-expanded', String(screen === 'chat-menu'));
 chatMore.addEventListener('click', () => {
   location.hash = screen === 'chat-menu' ? 'chat' : 'chat-menu';
 });
-for (const el of document.querySelectorAll('[data-current]'))
-  if (has(el, 'current')) el.setAttribute('aria-current', 'page');
-for (const el of document.querySelectorAll('[data-disabled]')) el.disabled = has(el, 'disabled');
-for (const el of document.querySelectorAll('[data-checked]')) el.checked = has(el, 'checked');
-for (const el of document.querySelectorAll('[data-t]'))
+for (const el of document.querySelectorAll('[data-current]')) {
+  if (has(el, 'current')) {
+    el.setAttribute('aria-current', 'page');
+  }
+}
+for (const el of document.querySelectorAll('[data-disabled]')) {
+  el.disabled = has(el, 'disabled');
+}
+for (const el of document.querySelectorAll('[data-checked]')) {
+  el.checked = has(el, 'checked');
+}
+for (const el of document.querySelectorAll('[data-t]')) {
   el.textContent = t[el.dataset.t] ?? `?${el.dataset.t}`;
-for (const el of document.querySelectorAll('[data-tv]')) el.value = t[el.dataset.tv];
-for (const el of document.querySelectorAll('[data-ta]'))
+}
+for (const el of document.querySelectorAll('[data-tv]')) {
+  el.value = t[el.dataset.tv];
+}
+for (const el of document.querySelectorAll('[data-ta]')) {
   el.setAttribute('aria-label', t[el.dataset.ta]);
-for (const el of document.querySelectorAll('[data-tp]')) el.placeholder = t[el.dataset.tp];
-for (const el of document.querySelectorAll('[data-tt]')) el.title = t[el.dataset.tt];
+}
+for (const el of document.querySelectorAll('[data-tp]')) {
+  el.placeholder = t[el.dataset.tp];
+}
+for (const el of document.querySelectorAll('[data-tt]')) {
+  el.title = t[el.dataset.tt];
+}
 for (const badge of document.querySelectorAll('.badge')) {
-  badge.classList.toggle('single', /^\d$/.test(badge.textContent.trim()));
+  badge.classList.toggle('single', /^\d$/u.test(badge.textContent.trim()));
 }
 for (const count of document.querySelectorAll('.settings-count')) {
   const opener = count.closest('[data-settings-open]');
@@ -107,16 +128,19 @@ const updateSend = () => {
   send.hidden = !draft.value.trim();
   send.disabled = draft.disabled || send.hidden;
 };
-if (screen === 'chat-draft') draft.value = t['chat.m1'];
+if (screen === 'chat-draft') {
+  draft.value = t['chat.m1'];
+}
 draft.addEventListener('input', updateSend);
 updateSend();
 document.getElementById('chat-stickers').addEventListener('click', () => {
   location.hash = 'sticker-picker-ready';
 });
-for (const control of document.querySelectorAll('[role=switch]'))
+for (const control of document.querySelectorAll('[role=switch]')) {
   control.addEventListener('change', () =>
     control.setAttribute('aria-checked', String(control.checked)),
   );
+}
 document
   .querySelectorAll(
     '[data-on="chat-edit-dialog"] [data-go], [data-on="photo-keep-dialog"] [data-go], [data-on="link-review-dialog"] [data-go]',
@@ -128,10 +152,12 @@ document
   });
 window.addEventListener('hashchange', () => location.reload());
 document.title = `${t['app.name']} — ${screen}`;
-if (screen === 'device-send-error')
+if (screen === 'device-send-error') {
   document.getElementById('device-code').value = document.getElementById('link-code').textContent;
-if (['stickers-remove-dialog', 'stickers-remove-unreadable'].includes(screen))
+}
+if (['stickers-remove-dialog', 'stickers-remove-unreadable'].includes(screen)) {
   document.getElementById('sticker-remove-cancel').focus();
+}
 if (screen.startsWith('profile-recovery-')) {
   // Publish readiness during setup so the native load observer can wait for the fixture.
   window.searchRecoveryReady = import('./search-recovery-fixture.js').then((module) =>

@@ -16,12 +16,14 @@
     }
   };
   smoke.checkAccountSettingsLanguage = () => {
-    if (appApi.pseudoLocale) return;
+    if (appApi.pseudoLocale) {
+      return;
+    }
     const expectedAccount = appApi.locale === 'ru' ? 'Аккаунт' : 'Account';
     const entry = document.querySelector('#settings-root [data-settings-open="account"]');
     if (
       !(entry instanceof HTMLButtonElement) ||
-      !entry.getClientRects().length ||
+      entry.getClientRects().length === 0 ||
       entry.textContent?.trim() !== expectedAccount
     ) {
       throw new Error('Settings Account entry uses the wrong language');
@@ -39,7 +41,7 @@
     const expectedVersion = appApi.strings['settings.version'].replace('{version}', version);
     check(
       typeof version === 'string' &&
-        /^\d+\.\d+\.\d+/.test(version) &&
+        /^\d+\.\d+\.\d+/u.test(version) &&
         document.getElementById('settings-version').textContent === expectedVersion,
       'About lacks the localized app version',
     );
@@ -74,7 +76,7 @@
     }
   };
   const checkCategoryNavigation = (category, symbol, back, panes, check, labelText = '') => {
-    const pane = panes.find((pane) => pane.dataset.settingsPane === category);
+    const pane = panes.find((candidate) => candidate.dataset.settingsPane === category);
     const heading = pane.querySelector(':scope > h2, :scope > .card > h2, :scope > form > h2');
     const icon = heading.querySelector('svg.icon');
     const use = icon?.querySelector('use');
@@ -92,11 +94,12 @@
       backBounds.top <= headingBounds.top && backBounds.left <= headingBounds.left,
       `Settings ${category} Back is not leading the destination heading`,
     );
-    if (labelText)
+    if (labelText) {
       check(
         heading.textContent.trim() === labelText,
         `Settings ${category} changed its accessible heading name`,
       );
+    }
   };
   const checkCategoryNegativeControls = (back, panes) => {
     const use = back.querySelector('svg.icon use');
@@ -105,24 +108,32 @@
     let rejected = false;
     try {
       checkCategoryNavigation('account', 'profile', back, panes, (ok) => {
-        if (!ok) throw new Error('invalid icon');
+        if (!ok) {
+          throw new Error('invalid icon');
+        }
       });
     } catch {
       rejected = true;
     }
     use.setAttribute('href', previous);
-    if (!rejected) throw new Error('mismatched destination icon passed');
+    if (!rejected) {
+      throw new Error('mismatched destination icon passed');
+    }
     back.style.marginLeft = 'auto';
     rejected = false;
     try {
       checkCategoryNavigation('account', 'profile', back, panes, (ok) => {
-        if (!ok) throw new Error('right Back');
+        if (!ok) {
+          throw new Error('right Back');
+        }
       });
     } catch {
       rejected = true;
     }
     back.style.marginLeft = '';
-    if (!rejected) throw new Error('right-aligned Back passed');
+    if (!rejected) {
+      throw new Error('right-aligned Back passed');
+    }
   };
   const checkCategoryRows = (root, back, panes, check) => {
     const icons = {
@@ -222,7 +233,9 @@
     } finally {
       dot.style.cssText = previous;
     }
-    if (!rejected) throw new Error('legacy unstacked status dot was accepted');
+    if (!rejected) {
+      throw new Error('legacy unstacked status dot was accepted');
+    }
   };
   const checkConnectionShortcut = (check) => {
     const connection = document.getElementById('connection-status');
@@ -277,7 +290,9 @@
     const back = document.getElementById('settings-back');
     const panes = [...document.querySelectorAll('[data-settings-pane]')];
     const check = (ok, reason) => {
-      if (!ok) throw Error(reason);
+      if (!ok) {
+        throw new Error(reason);
+      }
     };
     check(
       !root.hidden &&

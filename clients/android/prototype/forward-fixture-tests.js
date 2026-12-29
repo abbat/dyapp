@@ -2,12 +2,16 @@ import { bindCollectionNavigation } from '../../desktop/ui/settings-collection-v
 import { checkForwardReachability } from './forward-reachability.js';
 
 const check = (value, reason) => {
-  if (!value) throw new Error(reason);
+  if (!value) {
+    throw new Error(reason);
+  }
 };
 
 const get = (id) => {
   const node = document.getElementById(id);
-  if (!node) throw new Error(`Missing forward fixture: ${id}`);
+  if (!node) {
+    throw new Error(`Missing forward fixture: ${id}`);
+  }
   return node;
 };
 
@@ -134,5 +138,7 @@ export const checkForwardFixture = async () => {
   checkBindingRetirement();
   const ready = checkState();
   await checkForwardReachability();
-  if (ready) checkSelection();
+  if (ready) {
+    checkSelection();
+  }
 };

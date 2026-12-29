@@ -32,7 +32,9 @@ const collectionWords = () => ({
 });
 /** @param {CollectionState} state */
 const render = (state) => {
-  if (state.name === 'identities') settingsRemove.hidden = true;
+  if (state.name === 'identities') {
+    settingsRemove.hidden = true;
+  }
   renderCollectionView(state, collectionWords());
 };
 /** @param {CollectionName} name */
@@ -52,7 +54,9 @@ const bindControls = (state) => {
     controller.settingsCollectionRefreshed = Promise.resolve()
       .then(() => state.reload?.())
       .finally(() => {
-        if (identityCurrent(generation)) refresh.disabled = false;
+        if (identityCurrent(generation)) {
+          refresh.disabled = false;
+        }
       });
   });
 };
@@ -74,7 +78,9 @@ controller.renderSettingsRows = (name, items, row, find, reload) => {
 /** @param {CollectionName} name */
 controller.settingsCollectionFailed = (name) => {
   const state = states.get(name);
-  if (state) state.status.textContent = text('failed');
+  if (state) {
+    state.status.textContent = text('failed');
+  }
 };
 document.addEventListener('dyapp:identity-change', () => {
   for (const state of states.values()) {

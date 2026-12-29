@@ -1,6 +1,5 @@
 // Scoped fixture/assertion helpers and shared smoke scenarios.
 {
-  // The public name: the editor, the publish list and how a second client's card and view show it.
   const peerName = '<mark>Anna</mark>';
   const publicNameFixture = () => {
     const peer = 'd'.repeat(64);
@@ -65,8 +64,9 @@
     const input = document.getElementById('profile-name');
     const before = input.value;
     input.value = 'Anna';
-    if ((await appBindings.profileDraft()).name !== 'Anna')
+    if ((await appBindings.profileDraft()).name !== 'Anna') {
       throw new Error('the draft lost the public name');
+    }
     input.value = before;
     await smoke.shot('profile-public-name');
     const fields = appBindings.publicFields({
@@ -112,7 +112,9 @@
     await appBindings.runSearch(call);
     const card = liveRow('search-results', peer);
     const marked = (mark) => publicMarker(card, mark);
-    if (!marked('peer.unverified')) throw new Error(`no unverified card: ${card.textContent}`);
+    if (!marked('peer.unverified')) {
+      throw new Error(`no unverified card: ${card.textContent}`);
+    }
     if (card.querySelector('.avatar').textContent !== appBindings.shortPeerId(peer).slice(1, 3)) {
       throw new Error('the avatar left the short Peer ID');
     }
@@ -122,8 +124,9 @@
     const peerShort = appBindings.shortPeerId(peer);
     assertPublicNameTheViewLostTheNameOrThe(title, peerShort);
     const gender = appApi.strings['profile.value.gender.Woman'];
-    if (byId('view-summary').textContent.includes(gender))
+    if (byId('view-summary').textContent.includes(gender)) {
       throw new Error('the profile summary duplicated gender');
+    }
     const fields = [...byId('view-fields').children];
     const genderLabel = appApi.strings['profile.field.gender'];
     const genderFacts = fields.filter(
@@ -132,24 +135,31 @@
         field.textContent === genderLabel &&
         fields[index + 1]?.textContent === gender,
     );
-    if (genderFacts.length !== 1)
+    if (genderFacts.length !== 1) {
       throw new Error('the facts card did not retain exactly one gender entry');
+    }
     if (
       document.querySelector('#profile-view > .card:not([hidden])') !==
       byId('view-fields').parentElement
-    )
+    ) {
       throw new Error('the facts card is not first among detail cards');
+    }
     const peerRow = byId('view-peer').parentElement;
     if (
       peerRow.previousElementSibling !== byId('view-fields') ||
       peerRow.nextElementSibling.id !== 'view-claims'
-    )
+    ) {
       throw new Error('the short Peer ID is not the last profile fact');
+    }
     await identityChecks.checkCopy('copy-view-peer', peer);
     await appBindings.confirmContact(call);
-    if (!marked('peer.verified')) throw new Error('the card did not follow the mark');
+    if (!marked('peer.verified')) {
+      throw new Error('the card did not follow the mark');
+    }
     await appBindings.removeMark(call);
-    if (!marked('peer.unverified')) throw new Error('the card did not follow the removed mark');
+    if (!marked('peer.unverified')) {
+      throw new Error('the card did not follow the removed mark');
+    }
     document.getElementById('view-back').click();
     appBindings.clearSearch();
     document.dispatchEvent(new Event('dyapp:identity-change'));
@@ -186,7 +196,9 @@
         return Promise.resolve([{ peerId: peer, name: '', verified: null }]);
       }
       if (command === 'set_muted') {
-        if (fixture.refuse) return Promise.reject(fixture.refuse);
+        if (fixture.refuse) {
+          return Promise.reject(fixture.refuse);
+        }
         ({ muted: fixture.muted } = args);
       }
       return Promise.resolve(0);
@@ -204,9 +216,13 @@
     const shows = (key, mark) =>
       button.textContent === appApi.strings[key] &&
       liveRow('chat-list', peer).textContent.includes(appApi.strings['chats.muted']) === mark;
-    if (!shows('chats.mute', false)) throw new Error('an unmuted chat looks muted');
+    if (!shows('chats.mute', false)) {
+      throw new Error('an unmuted chat looks muted');
+    }
     await appBindings.muteChat(call);
-    if (!fixture.muted || !shows('chats.unmute', true)) throw new Error('Mute did not show');
+    if (!fixture.muted || !shows('chats.unmute', true)) {
+      throw new Error('Mute did not show');
+    }
     fixture.refuse = 'disk full';
     await appBindings.muteChat(call);
     if (
@@ -218,7 +234,9 @@
     }
     fixture.refuse = null;
     await appBindings.muteChat(call);
-    if (fixture.muted || !shows('chats.mute', false)) throw new Error('Unmute did not show');
+    if (fixture.muted || !shows('chats.mute', false)) {
+      throw new Error('Unmute did not show');
+    }
     document.getElementById('chat-back').click();
     document.dispatchEvent(new Event('dyapp:identity-change'));
   };
@@ -282,9 +300,10 @@
     fixture.call = profileShareCall(fixture);
     return fixture;
   };
-
   const readSharedProfile = (fixture, args) => {
-    if (args.peerId !== fixture.sharedPeer) throw new Error('card fetched another peer');
+    if (args.peerId !== fixture.sharedPeer) {
+      throw new Error('card fetched another peer');
+    }
     return fixture.fetchError ? Promise.reject(fixture.fetchError) : Promise.resolve(fixture.found);
   };
   const profileShareCall = (fixture) => {
@@ -391,7 +410,9 @@
     if (appBindings.profileView.hidden || appBindings.viewed?.found.peerId !== sharedPeer) {
       throw new Error('profile card did not open the page');
     }
-    if (!document.getElementById('view-share')) throw new Error('profile page has no Share');
+    if (!document.getElementById('view-share')) {
+      throw new Error('profile page has no Share');
+    }
     await appBindings.openShare(sharedPeer, call);
     assertSharePicker(chatPeer);
     fixture.shareError = 'nodeFailed';
@@ -410,10 +431,13 @@
       'profile-interests',
       'profile-seeking-age-to',
     ].map((id) => document.getElementById(id));
-    for (const field of fields) field.setCustomValidity('retired assessment');
+    for (const field of fields) {
+      field.setCustomValidity('retired assessment');
+    }
     await appBindings.showProfile();
-    if (fields.some((field) => !field.checkValidity()))
+    if (fields.some((field) => !field.checkValidity())) {
       throw new Error('loaded profile retained a retired field error');
+    }
   };
   const checkReplacedInputAssessment = async () => {
     const input = document.getElementById('profile-interests');
@@ -425,7 +449,9 @@
       appApi.showProfileInterests([...original, 'replacement']);
       held.reject('invalidInterests');
       await smoke.waitForSignal('replaced input assessment', pending);
-      if (!input.checkValidity()) throw new Error('old assessment invalidated replacement input');
+      if (!input.checkValidity()) {
+        throw new Error('old assessment invalidated replacement input');
+      }
     } finally {
       appApi.showProfileInterests(original);
       held.resolve({});
@@ -441,22 +467,25 @@
       await appBindings.act(Promise.resolve({ status: 'picker' }));
       await appBindings.act(Promise.resolve(ready));
       await openArea('profile-area');
-      if (JSON.stringify(appBindings.profileTextInput()) !== snapshot)
+      if (JSON.stringify(appBindings.profileTextInput()) !== snapshot) {
         throw new Error('reopened-input ownership calibration changed its text');
+      }
       held.reject('invalidInterests');
       await smoke.waitForSignal('retired owner assessment', pending);
-      if (!document.getElementById('profile-interests').checkValidity())
+      if (!document.getElementById('profile-interests').checkValidity()) {
         throw new Error('old assessment invalidated an equal reopened editor');
+      }
     } finally {
       held.resolve({});
     }
   };
   const requireGap = (name, actual, minimum) => {
-    if (actual + 0.5 < minimum)
+    if (actual + 0.5 < minimum) {
       throw new Error(`${name}: measured ${actual.toFixed(2)}px, expected at least ${minimum}px`);
+    }
   };
   const space = (name) =>
-    parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+    Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
   const rectanglesOverlap = (a, b) =>
     a.left < b.right - 0.5 &&
     a.right > b.left + 0.5 &&
@@ -466,7 +495,9 @@
     const bounds = elements.map((element) => element.getBoundingClientRect());
     for (const [index, a] of bounds.entries()) {
       for (const b of bounds.slice(index + 1)) {
-        if (rectanglesOverlap(a, b)) throw new Error(`${name} rectangles intersect`);
+        if (rectanglesOverlap(a, b)) {
+          throw new Error(`${name} rectangles intersect`);
+        }
       }
     }
     for (const [index, a] of bounds.slice(0, -1).entries()) {
@@ -477,21 +508,29 @@
   };
   const checkDismissibleTags = (list) => {
     const tags = [...list.children];
-    if (!tags.length) return;
+    if (tags.length === 0) {
+      return;
+    }
     const buttons = tags.map((tag) => {
-      if (!tag.classList.contains('dismissible-tag'))
+      if (!tag.classList.contains('dismissible-tag')) {
         throw new Error(`${list.id}: removable row is not a dismissible tag`);
+      }
       const label = tag.querySelector(':scope > span');
       const button = tag.querySelector(':scope > button');
-      if (!label || !button) throw new Error(`${list.id}: tag label or close button is missing`);
+      if (!label || !button) {
+        throw new Error(`${list.id}: tag label or close button is missing`);
+      }
       const accessible = `${appApi.strings['remove.action']}: ${label.textContent}`;
-      if (button.getAttribute('aria-label') !== accessible || button.title !== accessible)
+      if (button.getAttribute('aria-label') !== accessible || button.title !== accessible) {
         throw new Error(`${list.id}: close button lost its full accessible name`);
-      if (!button.querySelector('svg[aria-hidden="true"] use[href="#i-remove"]'))
+      }
+      if (!button.querySelector('svg[aria-hidden="true"] use[href="#i-remove"]')) {
         throw new Error(`${list.id}: close button has no decorative cross icon`);
+      }
       const bounds = button.getBoundingClientRect();
-      if (bounds.width + 0.5 < 24 || bounds.height + 0.5 < 24)
+      if (bounds.width + 0.5 < 24 || bounds.height + 0.5 < 24) {
         throw new Error(`${list.id}: close target is ${bounds.width}x${bounds.height}px`);
+      }
       return button;
     });
     checkTagSeparation(tags, `${list.id} tags`);
@@ -499,15 +538,16 @@
     buttons[0].focus();
     const bounds = buttons[0].getBoundingClientRect();
     const style = getComputedStyle(buttons[0]);
-    const extent = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+    const extent = Number.parseFloat(style.outlineWidth) + Number.parseFloat(style.outlineOffset);
     if (
-      parseFloat(style.outlineWidth) < 3 ||
+      Number.parseFloat(style.outlineWidth) < 3 ||
       bounds.left - extent < 0 ||
       bounds.right + extent > window.innerWidth ||
       bounds.top - extent < 0 ||
       bounds.bottom + extent > window.innerHeight
-    )
+    ) {
       throw new Error(`${list.id}: close focus outline is clipped`);
+    }
   };
   const rejectGeometryMutation = (
     list,
@@ -523,11 +563,13 @@
       rejected = true;
     }
     restore();
-    if (!rejected) throw new Error(`${list.id}: invalid geometry negative control passed`);
+    if (!rejected) {
+      throw new Error(`${list.id}: invalid geometry negative control passed`);
+    }
   };
   const activateButton = async (button, key, name) => {
     button.focus();
-    if (!/^(Linux|Win)/.test(navigator.platform)) {
+    if (!/^(?:Linux|Win)/u.test(navigator.platform)) {
       button.click();
       return;
     }
@@ -541,7 +583,9 @@
     const add = byId('profile-interest-add');
     const hint = byId('profile-interests-hint');
     const birth = input.closest('.card').querySelector('h2[data-i18n="profile.birth"]');
-    if (!birth) throw new Error('Birth heading is missing from the interest editor');
+    if (!birth) {
+      throw new Error('Birth heading is missing from the interest editor');
+    }
     requireGap(
       'interest input to Add',
       add.getBoundingClientRect().top - input.getBoundingClientRect().bottom,
@@ -628,11 +672,13 @@
         `interest removal ${test.index} by ${test.key}`,
       );
       const labels = [...list.querySelectorAll('li > span')].map((label) => label.textContent);
-      if (JSON.stringify(labels) !== JSON.stringify(test.remaining))
+      if (JSON.stringify(labels) !== JSON.stringify(test.remaining)) {
         throw new Error(`interest removal ${test.index} changed the wrong tags`);
+      }
       const expected = test.focus < 0 ? input : list.querySelectorAll('button')[test.focus];
-      if (document.activeElement !== expected)
+      if (document.activeElement !== expected) {
         throw new Error(`interest removal ${test.index} moved focus incorrectly`);
+      }
       await smoke.waitForSignal('interest removal assessment', appBindings.profileInputReady());
     }
   };
@@ -658,19 +704,24 @@
     input.value = 'Books; Art';
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
     await smoke.waitForSignal('typed interest', added);
-    if ((await appBindings.profileDraft()).interests.join('|') !== 'музыка|jazz, blues|books; art')
+    if (
+      (await appBindings.profileDraft()).interests.join('|') !== 'музыка|jazz, blues|books; art'
+    ) {
       throw new Error('interest editor lost tags or punctuation');
+    }
     const list = document.getElementById('profile-interest-items');
     list.querySelector('li:last-child button').click();
-    if (!list.contains(document.activeElement))
+    if (!list.contains(document.activeElement)) {
       throw new Error('focus left the list after removing an interest');
+    }
     const rejected = new Promise((resolve) =>
       input.addEventListener('invalid', resolve, { once: true }),
     );
-    paste(Array(33).fill('music').join('\n'));
+    paste(new Array(33).fill('music').join('\n'));
     await smoke.waitForSignal('rejected interest paste', rejected);
-    if (appBindings.profileTextInput().interests.join('|') !== 'музыка|jazz, blues')
+    if (appBindings.profileTextInput().interests.join('|') !== 'музыка|jazz, blues') {
       throw new Error('over-limit paste partially changed the list');
+    }
   };
   const checkInterests = async () => {
     await openArea('profile-area');
@@ -683,7 +734,9 @@
     await checkInterestKeyboard();
     const input = document.getElementById('profile-interests');
     appApi.showProfileInterests(['Музыка', 'Jazz, blues']);
-    if (!input.checkValidity()) throw new Error('loaded interests retained an old error');
+    if (!input.checkValidity()) {
+      throw new Error('loaded interests retained an old error');
+    }
     const canonical = ['музыка', 'jazz, blues'];
     const typedDraft = await appBindings.profileDraft();
     await appBindings.saveProfile(() =>
@@ -692,8 +745,9 @@
         ages: null,
       }),
     );
-    if (appBindings.profileTextInput().interests.join('|') !== canonical.join('|'))
+    if (appBindings.profileTextInput().interests.join('|') !== canonical.join('|')) {
       throw new Error('save did not show canonical interests');
+    }
     const fields = appBindings.publicFields({
       ...(await appBindings.profileDraft()),
       interests: canonical,
@@ -708,11 +762,13 @@
       .catch((error) => {
         refusal = error;
       });
-    if (refusal !== appApi.strings['profile.interestsInvalid'])
+    if (refusal !== appApi.strings['profile.interestsInvalid']) {
       throw new Error('interest error not explained');
+    }
     appApi.showProfileInterests([]);
-    if ((await appBindings.profileDraft()).interests.length)
+    if ((await appBindings.profileDraft()).interests.length > 0) {
       throw new Error('clearing interests retained tags');
+    }
     appApi.showProfileInterests(before);
     await checkInterestSearchInput();
   };
@@ -731,15 +787,18 @@
           'search-place',
         ]) {
           const field = byId(id).getBoundingClientRect();
-          if (field.bottom > interest.top + 1)
+          if (field.bottom > interest.top + 1) {
             throw new Error(`${id} is bottom-aligned with the interest hint at ${width}`);
+          }
         }
         const mutual = byId('search-mutual-row').getBoundingClientRect();
-        if (mutual.top - interest.bottom < 8)
+        if (mutual.top - interest.bottom < 8) {
           throw new Error(`mutual search touches the locality field at ${width}`);
+        }
         const form = byId('search');
-        if (form.scrollWidth > form.clientWidth)
+        if (form.scrollWidth > form.clientWidth) {
           throw new Error(`search filters overflow at ${width}`);
+        }
       }
     } finally {
       document.body.style.width = previousWidth;
@@ -780,8 +839,9 @@
     checkSearchFilterGeometry();
     search.value = ' Музыка ';
     const query = appBindings.searchQuery();
-    if (query.interest !== ' Музыка ' || !query.offered?.includes(19))
+    if (query.interest !== ' Музыка ' || !query.offered?.includes(19)) {
       throw new Error('interest filter was not sent');
+    }
     await smoke.shot('search-interest');
     appBindings.showSearchFilters([], {});
     if (appBindings.searchQuery().interest || appBindings.searchQuery().country) {
@@ -837,7 +897,9 @@
   const removeProfileInterests = () => {
     const list = byId('profile-interest-items');
     const count = list.children.length;
-    for (let removed = 0; removed < count; removed++) list.querySelector('button').click();
+    for (let removed = 0; removed < count; removed++) {
+      list.querySelector('button').click();
+    }
   };
   const addExcludedCompanies = async (text, expected) => {
     byId('search-company-entry').value = text;
@@ -851,7 +913,7 @@
       const deadline = setTimeout(() => {
         observer.disconnect();
         reject(new Error('Excluded companies did not render'));
-      }, 10000);
+      }, 10_000);
       observer.observe(items, { childList: true });
     });
     byId('search-company-add').click();
@@ -879,16 +941,19 @@
     const entry = byId('search-company-entry');
     checkDismissibleTags(items);
     await activateButton(items.querySelectorAll('button')[0], 'Return', 'company first removal');
-    if (document.activeElement !== items.querySelectorAll('button')[0])
+    if (document.activeElement !== items.querySelectorAll('button')[0]) {
       throw new Error('company first removal did not focus the next tag');
+    }
     await addExcludedCompanies(literal, ['Another, Inc', 'ACME CORP', literal]);
     await activateButton(items.querySelectorAll('button')[1], 'Space', 'company middle removal');
-    if (document.activeElement !== items.querySelectorAll('button')[1])
+    if (document.activeElement !== items.querySelectorAll('button')[1]) {
       throw new Error('company middle removal did not focus the next tag');
+    }
     await addExcludedCompanies('ACME CORP', ['Another, Inc', literal, 'ACME CORP']);
     await activateButton(items.querySelectorAll('button')[2], 'Return', 'company last removal');
-    if (document.activeElement !== entry)
+    if (document.activeElement !== entry) {
       throw new Error('company last removal did not focus the company editor');
+    }
     await addExcludedCompanies('ACME CORP', ['Another, Inc', literal, 'ACME CORP']);
     const [original] = await invokeTest('ui_test_window', { set: null });
     try {
@@ -905,8 +970,9 @@
     }
   };
   const fillEmployerFilter = async (mode, text, company) => {
-    if (mode !== 'exclude') company.value = text;
-    else if (text) {
+    if (mode !== 'exclude') {
+      company.value = text;
+    } else if (text) {
       const literal = 'Unlisted employer; Inc, LLC';
       await addExcludedCompanies(literal, [literal]);
       await addExcludedCompanies(text, [literal, 'Another, Inc', 'ACME CORP']);
@@ -914,7 +980,9 @@
         await checkExcludedCompanyComponent(literal);
         companyComponentChecked = true;
       }
-    } else byId('search-company-items').lastElementChild.querySelector('button').click();
+    } else {
+      byId('search-company-items').lastElementChild.querySelector('button').click();
+    }
   };
   smoke.uiSmokeNativeListEdits = Object.freeze({
     pasteProfileInterests,

@@ -3,7 +3,7 @@ const checkStatus = async (traffic) => {
   appApi.statusShown = appBindings.showStatus();
   await appApi.statusShown;
   const text = (id) => document.getElementById(id).textContent;
-  const [, received] = text('status-traffic').match(/(\d[\d.,]*)\s/) ?? [];
+  const [, received] = text('status-traffic').match(/(?<received>\d[\d.,]*)\s/u) ?? [];
   if (
     traffic
       ? !received || !(Number.parseFloat(received.replace(',', '.')) > 0)
@@ -20,7 +20,9 @@ const checkStatus = async (traffic) => {
   document.body.style.width = '400px';
   const overflows = bar.scrollWidth > bar.clientWidth;
   document.body.style.width = width;
-  if (overflows) throw new Error('status bar overflows at 400 px');
+  if (overflows) {
+    throw new Error('status bar overflows at 400 px');
+  }
 };
 // Without a network the search asks to connect, explains it with details and offers the Network
 // area. An own-only loopback sample is empty because the active identity is excluded. With another
@@ -30,7 +32,9 @@ const shown = (id) => !document.getElementById(id).hidden;
 const searchFailures = () => document.getElementById('search-failures').textContent;
 // The published profile is 180 cm tall: bounds are inclusive and a reversed range is never sent.
 const checkHeightFilter = async () => {
-  if (!shown('search-height')) throw new Error('height filter not offered');
+  if (!shown('search-height')) {
+    throw new Error('height filter not offered');
+  }
   const [min, max] = [byId('search-height-min'), byId('search-height-max')];
   const search = async (from, to) => {
     [min.value, max.value] = [from, to];
@@ -46,11 +50,37 @@ const checkHeightFilter = async () => {
     throw new Error(`reversed height range: ${max.validationMessage}`);
   }
   const within = await search('180', '180');
-  if (within !== `${appApi.strings['search.results']} 1`)
+  if (within !== `${appApi.strings['search.results']} 1`) {
     throw new Error(`height search: ${within}`);
+  }
   const above = await search('181', '');
-  if (above !== appApi.strings['search.empty']) throw new Error(`height search above: ${above}`);
+  if (above !== appApi.strings['search.empty']) {
+    throw new Error(`height search above: ${above}`);
+  }
   await search('', '');
+};
+const checkEmployerMode = async (choice, company, resultPeers, publishedPeer, fixture) => {
+  const [mode, text, count] = fixture;
+  choice.value = mode;
+  choice.dispatchEvent(new Event('change'));
+  await nativeListChecks.fillEmployerFilter(mode, text, company);
+  if (choice.value !== mode) {
+    throw new Error(`Employer mode unavailable: ${mode}`);
+  }
+  const previousSearch = appApi.searchDone;
+  byId('run-search').click();
+  const currentSearch = appApi.searchDone;
+  if (!currentSearch || currentSearch === previousSearch) {
+    throw new Error(`Employer mode ${mode} did not start a search`);
+  }
+  await smoke.waitForSignal(`employer mode ${mode} results`, currentSearch);
+  const peers = resultPeers();
+  if (peers.length !== count || (count === 1 && peers[0] !== publishedPeer)) {
+    throw new Error(
+      `Employer mode ${mode} returned unexpected profiles: ${peers.join(', ')}; ` +
+        byId('search-status').textContent,
+    );
+  }
 };
 const checkEmployerFilter = async () => {
   const filters = byId('search-more');
@@ -64,12 +94,15 @@ const checkEmployerFilter = async () => {
       row.getAttribute('data-peer-id'),
     );
   const [publishedPeer] = resultPeers();
-  if (!publishedPeer) throw new Error('Employer filter fixture was not found');
+  if (!publishedPeer) {
+    throw new Error('Employer filter fixture was not found');
+  }
   if (
     !notice?.getClientRects().length ||
     notice.textContent !== appApi.strings['search.employerNotice']
-  )
+  ) {
     throw new Error('Local-only employer visibility notice is missing');
+  }
   try {
     for (const [mode, text, count] of [
       ['any', 'Unlisted employer', 1],
@@ -78,27 +111,14 @@ const checkEmployerFilter = async () => {
       ['exclude', 'Another, Inc\nACME CORP', 0],
       ['exclude', '', 1],
     ]) {
-      choice.value = mode;
-      choice.dispatchEvent(new Event('change'));
-      await nativeListChecks.fillEmployerFilter(mode, text, company);
-      if (choice.value !== mode) throw new Error(`Employer mode unavailable: ${mode}`);
-      const previousSearch = appApi.searchDone;
-      byId('run-search').click();
-      const currentSearch = appApi.searchDone;
-      if (!currentSearch || currentSearch === previousSearch)
-        throw new Error(`Employer mode ${mode} did not start a search`);
-      await smoke.waitForSignal(`employer mode ${mode} results`, currentSearch);
-      const peers = resultPeers();
-      if (peers.length !== count || (count === 1 && peers[0] !== publishedPeer))
-        throw new Error(
-          `Employer mode ${mode} returned unexpected profiles: ${peers.join(', ')}; ` +
-            byId('search-status').textContent,
-        );
+      await checkEmployerMode(choice, company, resultPeers, publishedPeer, [mode, text, count]);
     }
   } finally {
     const items = byId('search-company-items');
     const count = items.children.length;
-    for (let index = 0; index < count; index++) items.querySelector('button')?.click();
+    for (let index = 0; index < count; index++) {
+      items.querySelector('button')?.click();
+    }
     choice.value = 'any';
     choice.dispatchEvent(new Event('change'));
     company.value = '';
@@ -121,16 +141,22 @@ const checkHabitFilters = async () => {
     ['search-pets', '2', appApi.strings['search.empty']],
   ]) {
     const status = await search(id, value);
-    if (status !== expected) throw new Error(`${id}=${value}: ${status}`);
+    if (status !== expected) {
+      throw new Error(`${id}=${value}: ${status}`);
+    }
   }
   for (const key of ['smoking', 'drinking', 'tattoos', 'marital_status', 'pets']) {
-    if (!byId(`search-${key}`)) throw new Error(`${key} filter not offered`);
+    if (!byId(`search-${key}`)) {
+      throw new Error(`${key} filter not offered`);
+    }
   }
 };
 // The published profile seeks a woman of 30 to 60 and is the woman born in February 1990 who
 // searches; in February her age is not exact, so the search is refused with what to fix.
 const checkMutualFilter = async () => {
-  if (!shown('search-mutual-row')) throw new Error('mutual search not offered');
+  if (!shown('search-mutual-row')) {
+    throw new Error('mutual search not offered');
+  }
   byId('search-mutual').checked = true;
   byId('run-search').click();
   await appApi.searchDone;
@@ -142,15 +168,18 @@ const checkMutualFilter = async () => {
     return;
   }
   const status = byId('search-status').textContent;
-  if (status !== `${appApi.strings['search.results']} 1`)
+  if (status !== `${appApi.strings['search.results']} 1`) {
     throw new Error(`mutual search: ${status}`);
+  }
 };
 searchOnLoopback = (() => {
   const checkRecoveryActions = async (code, partial = false) => {
     const offline = code === 'notConnected' || code === 'providerConnection';
     await appBindings.runSearch((command) => {
-      if (['contact_names', 'place_countries'].includes(command)) return Promise.resolve([]);
-      if (partial)
+      if (['contact_names', 'place_countries'].includes(command)) {
+        return Promise.resolve([]);
+      }
+      if (partial) {
         return Promise.resolve({
           profiles: [],
           offered: [],
@@ -158,9 +187,15 @@ searchOnLoopback = (() => {
           partial: true,
           failures: [],
         });
+      }
       return Promise.reject(code);
     });
-    const expected = partial ? 'search.partialError' : offline ? 'search.offline' : 'search.error';
+    let expected = 'search.error';
+    if (partial) {
+      expected = 'search.partialError';
+    } else if (offline) {
+      expected = 'search.offline';
+    }
     const details =
       {
         notConnected: 'search.notConnected',
@@ -211,8 +246,9 @@ searchOnLoopback = (() => {
         !shown('search-retry') ||
         searchFailures() !== expected ||
         byId('search-error-text').textContent !== appApi.strings['search.failure.noNodes']
-      )
+      ) {
         throw new Error(`Search details did not identify ${kind}`);
+      }
       document.querySelector('#search-error details').open = true;
       await identityChecks.checkCopy('copy-search-details', expected);
     }
@@ -272,8 +308,9 @@ searchOnLoopback = (() => {
     await checkEmployerFilter();
     await checkHabitFilters();
     await checkMutualFilter();
-    if (document.getElementById('search-place-row').hidden)
+    if (document.getElementById('search-place-row').hidden) {
       throw new Error('place filter not offered');
+    }
     await pickPlace('search');
     document.getElementById('run-search').click();
     await appApi.searchDone;
@@ -291,7 +328,9 @@ searchOnLoopback = (() => {
     document.getElementById('run-search').click();
     await appApi.searchDone;
     const status = document.getElementById('search-status').textContent;
-    if (!connected) return checkDisconnectedSearch(status);
+    if (!connected) {
+      return checkDisconnectedSearch(status);
+    }
     if (selfOnly) {
       if (
         status !== appApi.strings['search.empty'] ||
@@ -304,17 +343,23 @@ searchOnLoopback = (() => {
       return;
     }
     await checkSearchResult(status);
-    if (checkFilters) await checkSearchFilters();
+    if (checkFilters) {
+      await checkSearchFilters();
+    }
   };
 })();
 searchWithoutProvider = async () => {
   await appApi.connectionShown;
-  if (connection() !== 'connected') throw new Error('Store-only node did not connect');
+  if (connection() !== 'connected') {
+    throw new Error('Store-only node did not connect');
+  }
   await openArea('search-area');
   const previous = appApi.searchDone;
   byId('run-search').click();
   const search = appApi.searchDone;
-  if (!search || search === previous) throw new Error('Store-only search did not start');
+  if (!search || search === previous) {
+    throw new Error('Store-only search did not start');
+  }
   await search;
   if (
     !shown('search-error') ||
@@ -326,8 +371,9 @@ searchWithoutProvider = async () => {
     throw new Error('Store-only search did not report unavailable search');
   }
   const expected = appApi.strings['search.failure.missingSearchRole'];
-  if (searchFailures() !== expected)
+  if (searchFailures() !== expected) {
     throw new Error('Search details did not identify the missing role');
+  }
   document.querySelector('#search-error details').open = true;
   await identityChecks.checkCopy('copy-search-details', expected);
 };
@@ -339,7 +385,7 @@ searchForged = async () => {
   document.getElementById('run-search').click();
   await appApi.searchDone;
   if (
-    document.querySelectorAll('#search-results [data-peer-id]').length ||
+    document.querySelectorAll('#search-results [data-peer-id]').length > 0 ||
     !shown('search-error') ||
     !searchFailures().split('\n').includes(appApi.strings['search.failure.invalid'])
   ) {

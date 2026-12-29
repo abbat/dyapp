@@ -18,14 +18,24 @@ const readStates = {
 
 /** Static read outcomes only; native admission and profile ordering stay in Rust. */
 export const installDevicesFixture = (strings, screen) => {
-  if (!screen.startsWith('devices-')) return;
+  if (!screen.startsWith('devices-')) {
+    return;
+  }
   const read = readStates[screen];
-  if (!read) throw new Error('Unknown own-device fixture state');
+  if (!read) {
+    throw new Error('Unknown own-device fixture state');
+  }
   const state = collections.get('devices');
   let items = state.items;
-  if (['devices-loading', 'devices-empty'].includes(screen)) items = [];
-  if (screen === 'devices-error') items = null;
-  if (screen === 'devices-gone') items = items.slice(0, 1);
+  if (['devices-loading', 'devices-empty'].includes(screen)) {
+    items = [];
+  }
+  if (screen === 'devices-error') {
+    items = null;
+  }
+  if (screen === 'devices-gone') {
+    items = items.slice(0, 1);
+  }
   state.items = items;
   state.reload = async () => items;
   const words = Object.fromEntries(
@@ -39,6 +49,10 @@ export const installDevicesFixture = (strings, screen) => {
   const busy = ['devices-loading', 'devices-revoking'].includes(screen);
   state.refresh.disabled = busy;
   state.search.disabled = busy;
-  for (const button of state.list.querySelectorAll('button')) button.disabled = busy;
-  if (screen === 'devices-loading') state.status.hidden = true;
+  for (const button of state.list.querySelectorAll('button')) {
+    button.disabled = busy;
+  }
+  if (screen === 'devices-loading') {
+    state.status.hidden = true;
+  }
 };

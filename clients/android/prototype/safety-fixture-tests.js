@@ -2,7 +2,9 @@ import { checkControls, isVisible } from './forward-reachability.js';
 import { safetyFixture } from './safety-fixture.js';
 
 const check = (condition, message) => {
-  if (!condition) throw new Error(message);
+  if (!condition) {
+    throw new Error(message);
+  }
 };
 
 const id = (name) => document.getElementById(`contact-safety-${name}`);
@@ -25,7 +27,9 @@ export const checkSafetyFixture = async () => {
     'Final verify action is available without explicit comparison',
   );
   await checkControls([id('back'), ...id('actions').querySelectorAll('button')]);
-  if (initial !== 'ready') return;
+  if (initial !== 'ready') {
+    return;
+  }
 
   click('copy');
   await Promise.resolve();

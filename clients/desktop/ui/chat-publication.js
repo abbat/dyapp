@@ -13,7 +13,9 @@ export const clearPublicationRecovery = () => {
 /** @param {() => Promise<void>} [preview] */
 export const beginPublicationRecovery = async (preview = previewAndPublish) => {
   const chat = chatState.activeChat;
-  if (chatComposeRecovery.hidden || !chat || chat.state !== 'none' || !chatInput.value) return;
+  if (chatComposeRecovery.hidden || !chat || chat.state !== 'none' || !chatInput.value) {
+    return;
+  }
   pending = {
     peerId: chat.peerId,
     text: chatInput.value,
@@ -28,15 +30,18 @@ export const beginPublicationRecovery = async (preview = previewAndPublish) => {
 export const finishPublicationRecovery = async (open, status) => {
   const recovery = pending;
   pending = null;
-  if (!recovery) return;
+  if (!recovery) {
+    return;
+  }
   const { peerId, text, generation } = recovery;
   if (
     !identityCurrent(generation) ||
     chatState.activeChat?.peerId !== peerId ||
     chatState.activeChat.state !== 'none' ||
     chatInput.value !== text
-  )
+  ) {
     return;
+  }
   showArea('chats-area');
   await open(peerId);
   if (
@@ -44,12 +49,15 @@ export const finishPublicationRecovery = async (open, status) => {
     chatState.activeChat?.peerId !== peerId ||
     chatState.activeChat.state !== 'none' ||
     (chatInput.value && chatInput.value !== text)
-  )
+  ) {
     return;
+  }
   chatInput.value = text;
   chatInput.dispatchEvent(new Event('input', { bubbles: true }));
   await progress.composerShown;
-  if (!identityCurrent(generation) || chatState.activeChat?.peerId !== peerId) return;
+  if (!identityCurrent(generation) || chatState.activeChat?.peerId !== peerId) {
+    return;
+  }
   status('');
   chatInput.focus();
 };

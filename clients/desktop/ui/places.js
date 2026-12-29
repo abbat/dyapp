@@ -38,7 +38,9 @@ const placePicker = (countryInput, input, list, country, call = invoke) => {
   countryInput.addEventListener('input', () => set(null));
   input.addEventListener('input', () => {
     const text = input.value;
-    if (ids.has(text)) return check();
+    if (ids.has(text)) {
+      return check();
+    }
     const generation = identityState.generation;
     const selectedCountry = country();
     controller.placesShown = call('search_places', {
@@ -47,8 +49,12 @@ const placePicker = (countryInput, input, list, country, call = invoke) => {
       lang: locale,
       limit: 20,
     }).then((places) => {
-      if (!identityCurrent(generation)) return;
-      if (input.value === text && country() === selectedCountry) show(places);
+      if (!identityCurrent(generation)) {
+        return;
+      }
+      if (input.value === text && country() === selectedCountry) {
+        show(places);
+      }
       check();
     });
   });

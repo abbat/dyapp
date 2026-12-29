@@ -32,11 +32,15 @@ const visible = () => pane.getClientRects().length > 0 && !document.hidden;
 
 /** Return through actual Settings navigation, then focus only the current replacement row. */
 const returnToViews = async (owner = generation, peer = '') => {
-  if (!identityCurrent(owner)) return;
+  if (!identityCurrent(owner)) {
+    return;
+  }
   showArea('settings');
   settingsNav.openSettingsPane('views');
   await controller.viewsShown;
-  if (!identityCurrent(owner) || !visible()) return;
+  if (!identityCurrent(owner) || !visible()) {
+    return;
+  }
   const button = [...domAll(rows, 'button', HTMLButtonElement)].find(
     (item) => item.dataset.peerId === peer,
   );
@@ -67,19 +71,27 @@ const row = (entry, page, original) => {
   /** @param {number} opening */
   const current = (opening) => opening === selection && original.admits(page) && button.isConnected;
   const open = async () => {
-    if (!original.admits(page) || !button.isConnected || button.disabled) return;
+    if (!original.admits(page) || !button.isConnected || button.disabled) {
+      return;
+    }
     const opening = ++selection;
     button.disabled = true;
     try {
       const [found] = await withPlaces([await call('shared_profile', { peerId: entry.target })]);
-      if (!current(opening)) return;
+      if (!current(opening)) {
+        return;
+      }
       openFound(found, button, call, () => {
         controller.viewsReturned = returnToViews(owner, entry.target);
       });
     } catch {
-      if (current(opening)) status.textContent = strings['view.loadFailed'];
+      if (current(opening)) {
+        status.textContent = strings['view.loadFailed'];
+      }
     } finally {
-      if (current(opening)) button.disabled = false;
+      if (current(opening)) {
+        button.disabled = false;
+      }
     }
   };
   button.addEventListener('click', () => {
@@ -89,22 +101,24 @@ const row = (entry, page, original) => {
   return item;
 };
 const render = () => {
-  if (!model) return;
+  if (!model) {
+    return;
+  }
   const original = model;
   const { page, busy, failed } = original.state;
   refresh.disabled = busy;
   previous.disabled = busy || page?.previous == null;
   next.disabled = busy || page?.next == null;
   rows.replaceChildren(...(page?.entries.map((entry) => row(entry, page, original)) ?? []));
-  status.textContent = failed
-    ? strings['settings.collection.failed']
-    : busy
-      ? strings['views.loading']
-      : !page?.total
-        ? strings['views.empty']
-        : !page.matched
-          ? strings['settings.collection.empty']
-          : '';
+  let statusText = strings['views.empty'];
+  if (failed) {
+    statusText = strings['settings.collection.failed'];
+  } else if (busy) {
+    statusText = strings['views.loading'];
+  } else if (page?.total) {
+    statusText = page.matched ? '' : strings['settings.collection.empty'];
+  }
+  status.textContent = statusText;
   pageLabel.textContent = page
     ? strings['settings.collection.page']
         .replace('{page}', String(page.number))
@@ -135,16 +149,23 @@ const load = (cursor = null) => {
 };
 query.addEventListener('input', () => load());
 previous.addEventListener('click', () => {
-  if (!previous.disabled) load(model?.state.page?.previous);
+  if (!previous.disabled) {
+    load(model?.state.page?.previous);
+  }
 });
 next.addEventListener('click', () => {
-  if (!next.disabled) load(model?.state.page?.next);
+  if (!next.disabled) {
+    load(model?.state.page?.next);
+  }
 });
 refresh.addEventListener('click', () => load(model?.state.cursor));
 document.addEventListener('dyapp:settings-pane', (event) => {
   ++selection;
-  if (eventDetail(event) === 'views') controller.viewsShown = controller.showReceivedViews();
-  else model?.cancel();
+  if (eventDetail(event) === 'views') {
+    controller.viewsShown = controller.showReceivedViews();
+  } else {
+    model?.cancel();
+  }
 });
 document.addEventListener('dyapp:area-change', () => {
   ++selection;

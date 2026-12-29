@@ -51,7 +51,9 @@ const disconnectOffline = (offline) => {
   disconnectProblem.hidden = !offline;
   disconnectAction.hidden = offline;
   disconnectRetry.hidden = !offline;
-  for (const button of disconnectButtons) button.disabled = false;
+  for (const button of disconnectButtons) {
+    button.disabled = false;
+  }
 };
 /** @param {import('./ipc.js').Device} device */
 const openDisconnect = (device) => {
@@ -100,7 +102,9 @@ const showDevices = async (call = invoke) => {
   disconnected = false;
   for (const live of [false, true]) {
     const rows = await call('list_devices', { live }).catch(() => null);
-    if (read !== devicesRead || !identityCurrent(generation)) return;
+    if (read !== devicesRead || !identityCurrent(generation)) {
+      return;
+    }
     if (!rows) {
       if (!live) {
         devicesCard.hidden = true;
@@ -115,7 +119,7 @@ const showDevices = async (call = invoke) => {
       return;
     }
     const text = JSON.stringify(rows);
-    if (text !== shownDevices)
+    if (text !== shownDevices) {
       settingsCollectionsController.renderSettingsRows(
         'devices',
         rows,
@@ -123,6 +127,7 @@ const showDevices = async (call = invoke) => {
         (device) => device.key.map((byte) => byte.toString(16).padStart(2, '0')).join(''),
         () => showDevices(),
       );
+    }
     shownDevices = text;
     devicesCard.hidden = rows.length === 0;
   }
@@ -130,18 +135,26 @@ const showDevices = async (call = invoke) => {
 // A failure may follow mailbox closure or publication; keep the original target for explicit retry.
 const disconnectNow = async (call = invoke) => {
   const device = disconnecting;
-  if (!device) return;
+  if (!device) {
+    return;
+  }
   const generation = identityState.generation;
-  for (const button of disconnectButtons) button.disabled = true;
+  for (const button of disconnectButtons) {
+    button.disabled = true;
+  }
   try {
     await call('revoke_device', { deviceKey: device.key });
-  } catch (_) {
-    if (!identityCurrent(generation)) return;
+  } catch {
+    if (!identityCurrent(generation)) {
+      return;
+    }
     disconnectOffline(true);
     disconnectCancel.focus();
     return;
   }
-  if (!identityCurrent(generation)) return;
+  if (!identityCurrent(generation)) {
+    return;
+  }
   disconnected = true;
   disconnectDialog.close();
 };
@@ -164,10 +177,12 @@ const checkCode = async (call = invoke) => {
   codeInvalid.hidden = true;
   const code = codeField.value;
   const result = await call('check_link_code', { code }).then(
-    (id) => ({ id, failure: '' }),
+    (peerId) => ({ id: peerId, failure: '' }),
     (error) => ({ id: '', failure: String(error) }),
   );
-  if (!identityCurrent(generation) || !codeDialog.open || codeField.value !== code) return;
+  if (!identityCurrent(generation) || !codeDialog.open || codeField.value !== code) {
+    return;
+  }
   const { id, failure } = result;
   if (failure === 'expired') {
     codeProblem.textContent = strings['devices.code.expired'];
@@ -190,13 +205,20 @@ const sendLink = async (call = invoke) => {
   const failure = await call('send_link', { approvalId: id }).then(() => '', String);
   confirmCancel.disabled = false;
   confirmAction.disabled = false;
-  if (!identityCurrent(generation)) return;
+  if (!identityCurrent(generation)) {
+    return;
+  }
   confirmDialog.close();
-  if (failure) openCode(failure === 'expired' ? 'devices.code.expired' : 'devices.code.offline');
-  else devicesStatus.textContent = strings['devices.sent'];
+  if (failure) {
+    openCode(failure === 'expired' ? 'devices.code.expired' : 'devices.code.offline');
+  } else {
+    devicesStatus.textContent = strings['devices.sent'];
+  }
 };
 controller.closeDeviceDialogs = () => {
-  for (const dialog of [disconnectDialog, codeDialog, confirmDialog]) dialog.close();
+  for (const dialog of [disconnectDialog, codeDialog, confirmDialog]) {
+    dialog.close();
+  }
 };
 for (const dialog of [codeDialog, confirmDialog]) {
   dialog.addEventListener('close', () => {
@@ -223,10 +245,14 @@ confirmAction.addEventListener('click', () => {
 });
 // Escape waits for a running step, like Cancel, so its result is not lost.
 confirmDialog.addEventListener('cancel', (event) => {
-  if (confirmCancel.disabled) event.preventDefault();
+  if (confirmCancel.disabled) {
+    event.preventDefault();
+  }
 });
 disconnectDialog.addEventListener('cancel', (event) => {
-  if (disconnectCancel.disabled) event.preventDefault();
+  if (disconnectCancel.disabled) {
+    event.preventDefault();
+  }
 });
 disconnectCancel.addEventListener('click', () => disconnectDialog.close());
 for (const button of [disconnectAction, disconnectRetry]) {

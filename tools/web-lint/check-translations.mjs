@@ -11,13 +11,17 @@ const { parse: parseJavaScript } = require('acorn');
 function htmlKeys(source) {
   const used = new Set();
   const pending = [parse(source)];
-  while (pending.length) {
+  while (pending.length > 0) {
     const node = pending.pop();
-    for (const attribute of node.attrs ?? [])
-      if (['data-i18n', 'data-i18n-label', 'data-i18n-placeholder'].includes(attribute.name))
+    for (const attribute of node.attrs ?? []) {
+      if (['data-i18n', 'data-i18n-label', 'data-i18n-placeholder'].includes(attribute.name)) {
         used.add(attribute.value);
+      }
+    }
     pending.push(...(node.childNodes ?? []));
-    if (node.content) pending.push(node.content);
+    if (node.content) {
+      pending.push(node.content);
+    }
   }
   return used;
 }
@@ -31,10 +35,11 @@ function validateDomains(domains) {
     if (
       !prefix.endsWith('.') ||
       !Array.isArray(values) ||
-      !values.length ||
+      values.length === 0 ||
       values.some((value) => typeof value !== 'string' || !value.startsWith(prefix))
-    )
+    ) {
       throw new Error(`Invalid finite translation domain: ${prefix}`);
+    }
   }
 }
 
@@ -48,18 +53,28 @@ function translationValue(value) {
 }
 
 function validateInput(input) {
-  if (!dictionary(input)) throw new Error('Invalid translation checker input');
-  for (const field of ['sources', 'domains', 'english', 'russian'])
-    if (!dictionary(input[field])) throw new Error(`Invalid translation field: ${field}`);
-  if (!Array.isArray(input.direct) || input.direct.some((key) => typeof key !== 'string'))
+  if (!dictionary(input)) {
+    throw new Error('Invalid translation checker input');
+  }
+  for (const field of ['sources', 'domains', 'english', 'russian']) {
+    if (!dictionary(input[field])) {
+      throw new Error(`Invalid translation field: ${field}`);
+    }
+  }
+  if (!Array.isArray(input.direct) || input.direct.some((key) => typeof key !== 'string')) {
     throw new Error('Invalid direct native translation references');
-  if (Object.values(input.sources).some((value) => typeof value !== 'string'))
+  }
+  if (Object.values(input.sources).some((value) => typeof value !== 'string')) {
     throw new Error('Invalid translation source');
-  for (const field of ['english', 'russian'])
-    if (Object.values(input[field]).some((value) => !translationValue(value)))
+  }
+  for (const field of ['english', 'russian']) {
+    if (Object.values(input[field]).some((value) => !translationValue(value))) {
       throw new Error(`Invalid translation strings: ${field}`);
-  if (!Object.keys(input.english).length || !Object.keys(input.sources).length)
+    }
+  }
+  if (Object.keys(input.english).length === 0 || Object.keys(input.sources).length === 0) {
     throw new Error('Empty translation catalogue or source inventory');
+  }
   validateDomains(input.domains);
 }
 
@@ -76,10 +91,14 @@ function sourceKeys(sources, domains, keys) {
   const errors = [];
   for (const [file, source] of Object.entries(sources)) {
     if (file.endsWith('.html')) {
-      for (const key of htmlKeys(source)) used.add(key);
+      for (const key of htmlKeys(source)) {
+        used.add(key);
+      }
     } else if (file.endsWith('.js')) {
       const result = javascriptKeys(file, source, domains, keys);
-      for (const key of result.used) used.add(key);
+      for (const key of result.used) {
+        used.add(key);
+      }
       errors.push(...result.errors);
     } else {
       throw new Error(`Unsupported translation source: ${file}`);
@@ -89,7 +108,9 @@ function sourceKeys(sources, domains, keys) {
 }
 
 function literalProperty(node, key) {
-  if (node?.type !== 'ObjectExpression') return undefined;
+  if (node?.type !== 'ObjectExpression') {
+    return;
+  }
   const matching = node.properties.filter(
     (property) =>
       property.type === 'Property' &&
@@ -101,7 +122,9 @@ function literalProperty(node, key) {
 
 function prototypeHideDisclosure(sources, english, russian) {
   const source = sources['clients/desktop/prototype/strings.js'];
-  if (source === undefined) return [];
+  if (source === undefined) {
+    return [];
+  }
   const tree = parseJavaScript(source, { ecmaVersion: 'latest', sourceType: 'script' });
   const catalogue = tree.body
     .filter((node) => node.type === 'VariableDeclaration')
@@ -125,15 +148,19 @@ export function checkTranslations(input) {
   const { sources, domains, direct, english, russian } = input;
   const keys = Object.keys(english);
   const { used, errors } = sourceKeys(sources, domains, keys);
-  for (const key of direct) used.add(key);
+  for (const key of direct) {
+    used.add(key);
+  }
   for (const key of new Set([...keys, ...Object.keys(russian)])) {
     if (
       !Object.hasOwn(english, key) ||
       !Object.hasOwn(russian, key) ||
       typeof english[key] !== typeof russian[key]
-    )
+    ) {
       errors.push(`Desktop catalogue parity differs: ${key}`);
-    else if (!used.has(key)) errors.push(`Unused desktop translation key: ${key}`);
+    } else if (!used.has(key)) {
+      errors.push(`Unused desktop translation key: ${key}`);
+    }
   }
   return [...errors, ...prototypeHideDisclosure(sources, english, russian)].sort();
 }

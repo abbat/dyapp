@@ -11,10 +11,15 @@
       .sort((left, right) => left.top - right.top);
     for (const box of boxes) {
       const line = bands.at(-1);
-      if (line && box.top < line.bottom) line.bottom = Math.max(line.bottom, box.bottom);
-      else bands.push({ bottom: box.bottom });
+      if (line && box.top < line.bottom) {
+        line.bottom = Math.max(line.bottom, box.bottom);
+      } else {
+        bands.push({ bottom: box.bottom });
+      }
     }
-    if (peer.scrollWidth > peer.clientWidth) throw Error('Peer ID overflows its container');
+    if (peer.scrollWidth > peer.clientWidth) {
+      throw new Error('Peer ID overflows its container');
+    }
     return bands.length;
   };
   const peerReflow = () => {
@@ -27,10 +32,14 @@
   };
   const readyRect = (area) => {
     const rect = area.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return null;
+    if (rect.width <= 0 || rect.height <= 0) {
+      return null;
+    }
     const x = rect.x + rect.width / 2;
     const y = rect.y + rect.height / 2;
-    if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return null;
+    if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) {
+      return null;
+    }
     return document.elementFromPoint(x, y) === area ? rect : null;
   };
   const revealReady = (area) =>
@@ -44,9 +53,13 @@
         window.removeEventListener('resize', check);
       };
       const check = () => {
-        if (settled) return;
+        if (settled) {
+          return;
+        }
         const rect = readyRect(area);
-        if (!rect) return;
+        if (!rect) {
+          return;
+        }
         cleanup();
         resolve(rect);
       };
@@ -57,7 +70,7 @@
         reject(
           new Error(`ready heading not hit-testable at ${rect.x} ${rect.y}, scroll ${scrollY}`),
         );
-      }, 10000);
+      }, 10_000);
       observer.observe(area);
       window.addEventListener('scroll', check, true);
       window.addEventListener('resize', check);
@@ -74,13 +87,19 @@
     const backupMatches =
       mode === 'file'
         ? !backup.hidden &&
-          /[\\/]identity\.key$/.test(keyPath) &&
+          /[\\/]identity\.key$/u.test(keyPath) &&
           backup.querySelector('p').textContent === strings['storage.file.backup']
         : backup.hidden && keyPath === '';
     return technicalLast && backupMatches;
   };
   const readyChecks = (mode, context) => {
     const { ready, area, rect, style, strings, peerId, narrowLines, wideLines } = context;
+    let readyLabel = 'Ready';
+    if (appApi.pseudoLocale) {
+      readyLabel = '[Réádý··]';
+    } else if (appApi.locale === 'ru') {
+      readyLabel = 'Готово';
+    }
     return {
       backupMatches: checkBackup(mode, strings),
       title: document.title === strings['app.name'],
@@ -88,13 +107,11 @@
         document.querySelector('.topbar .title').textContent === strings['app.name'] &&
         area.textContent === strings['nav.profile'],
       readyText: ready.textContent === strings['status.ready'],
-      locale:
-        strings['status.ready'] ===
-        (appApi.pseudoLocale ? '[Réádý··]' : appApi.locale === 'ru' ? 'Готово' : 'Ready'),
+      locale: strings['status.ready'] === readyLabel,
       dimensions: rect.width > 0 && rect.height > 0,
       visibility: style.visibility === 'visible' && style.opacity !== '0',
       onTop: document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2) === area,
-      peerId: /^[0-9a-f]{64}$/.test(peerId),
+      peerId: /^[0-9a-f]{64}$/u.test(peerId),
       shortPeerId: shortPeerIdRule(),
       peerIdReflows: narrowLines > 1 && wideLines === 1,
       hiddenNotRendered: hiddenRendered().length === 0,
@@ -108,8 +125,12 @@
     const failed = Object.entries(checks)
       .filter(([, ok]) => !ok)
       .map(([name]) => name);
-    if (!checks.peerIdReflows) failed.push(`visual lines narrow=${narrowLines} wide=${wideLines}`);
-    if (!checks.hiddenNotRendered) failed.push(`hidden rendered=${hiddenRendered().join('|')}`);
+    if (!checks.peerIdReflows) {
+      failed.push(`visual lines narrow=${narrowLines} wide=${wideLines}`);
+    }
+    if (!checks.hiddenNotRendered) {
+      failed.push(`hidden rendered=${hiddenRendered().join('|')}`);
+    }
     if (!checks.onTop) {
       const top = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
       failed.push(
@@ -124,9 +145,13 @@
     });
   };
   smoke.uiSmokeReadyStep = async (mode, existing, step) => {
-    if (!document.getElementById('identity').hidden) await openArea('profile-area');
+    if (!document.getElementById('identity').hidden) {
+      await openArea('profile-area');
+    }
     await document.fonts.ready;
-    if (existing && !step) await smoke.shot('ready');
+    if (existing && !step) {
+      await smoke.shot('ready');
+    }
     const ready = document.getElementById('app-ready');
     const area = document.querySelector('#profile-area h1');
     const { strings } = appApi;

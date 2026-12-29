@@ -57,10 +57,14 @@ const connectAtLaunch = async (call = invoke) => {
   const run = ++connectionRun;
   showConnection('offline');
   const active = await call('load_network', { file: 'active' }).catch(() => null);
-  if (!identityCurrent(generation) || run !== connectionRun) return;
-  if (!active) return;
+  if (!identityCurrent(generation) || run !== connectionRun) {
+    return;
+  }
+  if (!active) {
+    return;
+  }
   showConnection('connecting');
-  const answered = await call('connect_network', { waitMs: 15000 }).catch(() => false);
+  const answered = await call('connect_network', { waitMs: 15_000 }).catch(() => false);
   if (identityCurrent(generation) && run === connectionRun) {
     showConnection(answered ? 'connected' : 'offline');
   }
@@ -90,14 +94,20 @@ const showNetwork = async (call = invoke) => {
   networkError.hidden = true;
   try {
     const active = await call('load_network', { file: 'active' });
-    if (!identityCurrent(generation)) return;
+    if (!identityCurrent(generation)) {
+      return;
+    }
     const saved = (await call('load_network', { file: 'draft' })) || active;
-    if (!identityCurrent(generation)) return;
+    if (!identityCurrent(generation)) {
+      return;
+    }
     seeds.value = saved ? saved.seeds.join('\n') : '';
     networkName.value = saved ? saved.name : '';
     networkStatus(active ? 'network.active' : 'network.idle');
   } catch {
-    if (identityCurrent(generation)) networkStatus('network.readFailed');
+    if (identityCurrent(generation)) {
+      networkStatus('network.readFailed');
+    }
   }
 };
 controller.showNetwork = showNetwork;
@@ -126,9 +136,15 @@ const rowItem = (seed, row) => {
 const summary = (rows) => {
   /** @param {...import('./ipc.js').NetworkCheckRow['status']} codes */
   const has = (...codes) => rows.some((row) => codes.includes(row.status));
-  if (has('connected')) return 'network.connected';
-  if (has('invalidAddress', 'invalidPeerId', 'duplicate')) return 'network.invalidAddress';
-  if (has('wrongPeer', 'wrongNetwork')) return 'network.wrong';
+  if (has('connected')) {
+    return 'network.connected';
+  }
+  if (has('invalidAddress', 'invalidPeerId', 'duplicate')) {
+    return 'network.invalidAddress';
+  }
+  if (has('wrongPeer', 'wrongNetwork')) {
+    return 'network.wrong';
+  }
   return 'network.unreachable';
 };
 
@@ -147,7 +163,9 @@ const showNetworkError = (code, lines = []) => {
 const renderNetworkCheck = (rows, result) => {
   seedRows.replaceChildren(...result.map((row, at) => rowItem(rows.seeds[at], row)));
   networkStatus(summary(result));
-  if (result.some((row) => row.status === 'connected')) return true;
+  if (result.some((row) => row.status === 'connected')) {
+    return true;
+  }
   showNetworkError(
     summary(result).slice('network.'.length),
     result.map((row, at) =>
@@ -160,8 +178,11 @@ const renderNetworkCheck = (rows, result) => {
 /** @param {string | undefined} [before] */
 const restoreNetworkCheck = (before) => {
   if (connectionStatus.dataset.state === 'connecting') {
-    if (before === 'connecting') progress.connectionShown = connectAtLaunch();
-    else showConnection(before);
+    if (before === 'connecting') {
+      progress.connectionShown = connectAtLaunch();
+    } else {
+      showConnection(before);
+    }
   }
   checkButton.disabled = false;
   cancelButton.hidden = true;
@@ -182,20 +203,32 @@ const check = async (call = invoke) => {
   networkStatus('network.checking');
   showConnection('connecting');
   try {
-    const result = await call('check_connection', { draft: rows, waitMs: 15000 });
-    if (!live()) return;
-    if (!renderNetworkCheck(rows, result)) return;
+    const result = await call('check_connection', { draft: rows, waitMs: 15_000 });
+    if (!live()) {
+      return;
+    }
+    if (!renderNetworkCheck(rows, result)) {
+      return;
+    }
     await call('activate_connection');
-    if (!live()) return;
+    if (!live()) {
+      return;
+    }
     networkStatus('network.active');
     showConnection('connected');
     // A node that waited for a network starts on it now.
-    call('apply_node').catch(() => {});
+    call('apply_node').catch(() => {
+      // Keep the current connection presentation if apply fails.
+    });
     const linking = !linkNetworkCancel.hidden;
     leaveWizard();
-    if (linking) startLink();
+    if (linking) {
+      startLink();
+    }
   } catch (error) {
-    if (!live()) return;
+    if (!live()) {
+      return;
+    }
     const [code] = String(error).split(': ');
     if (['empty', 'cancelled', 'invalidNetwork'].includes(code)) {
       networkStatus(`network.${code}`);
@@ -205,7 +238,9 @@ const check = async (call = invoke) => {
     }
   } finally {
     // A check that interrupted the launch connect leaves nothing to restore, so that dial reruns.
-    if (live()) restoreNetworkCheck(before);
+    if (live()) {
+      restoreNetworkCheck(before);
+    }
   }
 };
 
@@ -217,7 +252,9 @@ network.addEventListener('submit', (event) => {
 const saveNetworkDraft = (call = invoke) => {
   const generation = identityState.generation;
   return call('save_network_draft', { draft: draft() }).catch(() => {
-    if (identityCurrent(generation)) networkStatus('network.saveFailed');
+    if (identityCurrent(generation)) {
+      networkStatus('network.saveFailed');
+    }
   });
 };
 network.addEventListener('change', () => {
@@ -227,7 +264,9 @@ cancelButton.addEventListener('click', () => invoke('cancel_connection_check'));
 // First-run step 2: the shell's Peer ID and Network form move into the wizard and back.
 const peerCode = domById('peer-id', HTMLElement);
 const peerCard = peerCode.parentElement;
-if (!peerCard) throw new Error('Missing Peer ID card');
+if (!peerCard) {
+  throw new Error('Missing Peer ID card');
+}
 const skipNetwork = domById('skip-network', HTMLButtonElement);
 const linkNetworkCancel = domById('link-network-cancel', HTMLButtonElement);
 // `on` is 'link' for the step of a link: that identity is about to go, so no Peer ID and no Skip.
@@ -246,7 +285,9 @@ const wizardStep = (on) => {
   domById('wizard-link-step', HTMLDivElement).hidden = !linking;
 };
 const leaveWizard = () => {
-  if (wizardNetwork.hidden) return;
+  if (wizardNetwork.hidden) {
+    return;
+  }
   wizardStep(false);
   show(identity, 'status.ready');
 };

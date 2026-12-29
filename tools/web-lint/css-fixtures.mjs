@@ -38,7 +38,9 @@ const check = (css, html = '<main>Fixture</main>') => {
   const result = spawnSync(process.execPath, ['tools/web-lint/check-css.mjs', root], {
     encoding: 'utf8',
   });
-  if (result.error) throw result.error;
+  if (result.error) {
+    throw result.error;
+  }
   return result;
 };
 assert.equal(
@@ -53,13 +55,13 @@ for (const source of [
 ]) {
   const result = check(source);
   assert.equal(result.status, 1, `${source}: ${result.stderr}`);
-  assert.match(result.stderr, /L2 spacing token required/);
+  assert.match(result.stderr, /L2 spacing token required/u);
 }
-assert.match(check(':root { --space-bad: 7px; }').stderr, /outside the 4px grid/);
-assert.match(check('', '<div style="color:red"></div>').stderr, /static styles belong in CSS/);
-assert.match(check('', '<style>.a { color:red; }</style>').stderr, /static styles belong in CSS/);
-assert.match(check('.a { font-size: 14px; } .b { font-size: 14px; }').stderr, /Repeated value/);
-assert.match(check('.a { color: #123456; } .b { background: #123456; }').stderr, /Repeated value/);
+assert.match(check(':root { --space-bad: 7px; }').stderr, /outside the 4px grid/u);
+assert.match(check('', '<div style="color:red"></div>').stderr, /static styles belong in CSS/u);
+assert.match(check('', '<style>.a { color:red; }</style>').stderr, /static styles belong in CSS/u);
+assert.match(check('.a { font-size: 14px; } .b { font-size: 14px; }').stderr, /Repeated value/u);
+assert.match(check('.a { color: #123456; } .b { background: #123456; }').stderr, /Repeated value/u);
 fs.writeFileSync(
   path.join(root, 'tools/web-lint/css-budget.json'),
   JSON.stringify({
@@ -80,16 +82,16 @@ assert.equal(
   check('.a { font-size: 14px; } .b { font-size: 14px; } .c { font-size: 14px; }').status,
   1,
 );
-assert.match(check('.a { font-size: 14px; }').stderr, /Remove stale CSS semantic distinction/);
+assert.match(check('.a { font-size: 14px; }').stderr, /Remove stale CSS semantic distinction/u);
 fs.writeFileSync(
   path.join(root, 'tools/web-lint/css-budget.json'),
   JSON.stringify({ spacing: {} }),
 );
-assert.match(check(':root { --color: var(--color); }').stderr, /CSS token self-reference/);
+assert.match(check(':root { --color: var(--color); }').stderr, /CSS token self-reference/u);
 assert.equal(check(':root { --anchor: --anchor; --space-zero: 0; }').status, 0);
 assert.match(
   check('.a { font: 600 14px var(--font); } .b { font: 600 14px var(--font); }').stderr,
-  /Repeated value/,
+  /Repeated value/u,
 );
 fs.writeFileSync(
   path.join(root, 'tools/web-lint/css-budget.json'),
@@ -99,5 +101,5 @@ fs.writeFileSync(
 );
 const growth = check('.a { margin: 7px; }');
 assert.equal(growth.status, 1);
-assert.match(growth.stderr, /L2 spacing baseline may only shrink/);
+assert.match(growth.stderr, /L2 spacing baseline may only shrink/u);
 console.log('Desktop CSS regression fixtures passed');

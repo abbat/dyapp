@@ -17,11 +17,15 @@ const parent = {
 let selected = null;
 /** @param {string | null} [name] */
 const open = (name = null, focus = true) => {
-  if (name && !panes.some((pane) => pane.dataset.settingsPane === name)) return;
+  if (name && !panes.some((pane) => pane.dataset.settingsPane === name)) {
+    return;
+  }
   selected = name;
   root.hidden = Boolean(name);
   back.hidden = !name;
-  for (const pane of panes) pane.hidden = pane.dataset.settingsPane !== name;
+  for (const pane of panes) {
+    pane.hidden = pane.dataset.settingsPane !== name;
+  }
   document.dispatchEvent(new CustomEvent('dyapp:settings-pane', { detail: name }));
   if (focus) {
     window.scrollTo(0, 0);
@@ -38,7 +42,9 @@ back.addEventListener('click', () => {
   const container = destination
     ? panes.find((pane) => pane.dataset.settingsPane === destination)
     : root;
-  if (!container) throw new Error('Settings parent pane is missing');
+  if (!container) {
+    throw new Error('Settings parent pane is missing');
+  }
   domFind(container, `[data-settings-open="${previous}"]`, HTMLElement)?.focus();
   window.scrollTo(0, 0);
 });

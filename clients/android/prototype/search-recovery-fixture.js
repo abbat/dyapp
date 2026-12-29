@@ -11,7 +11,9 @@ const READ_STATES = new Set([
 
 /** Named core outcomes only: no purpose inference, version arithmetic, signing or network access. */
 export const installSearchRecoveryFixture = (strings, screen) => {
-  if (!screen.startsWith('search-recovery-')) return;
+  if (!screen.startsWith('search-recovery-')) {
+    return;
+  }
   const card = document.getElementById('search-recovery');
   const status = document.getElementById('search-recovery-status');
   const action = document.getElementById('search-recovery-action');
@@ -33,14 +35,13 @@ export const installSearchRecoveryFixture = (strings, screen) => {
     status.textContent = strings[`searchRecovery.${state.stage}`];
     const retry = ['pending', 'unsupported'].includes(state.stage);
     const refresh = READ_STATES.has(state.stage);
-    action.textContent =
-      strings[
-        retry
-          ? 'searchRecovery.retry'
-          : refresh
-            ? 'searchRecovery.refresh'
-            : 'searchRecovery.confirm'
-      ];
+    let key = 'searchRecovery.confirm';
+    if (retry) {
+      key = 'searchRecovery.retry';
+    } else if (refresh) {
+      key = 'searchRecovery.refresh';
+    }
+    action.textContent = strings[key];
     action.hidden = state.stage === 'sent';
     action.disabled = state.stage === 'busy';
     cancel.disabled = state.stage === 'busy';
@@ -48,27 +49,40 @@ export const installSearchRecoveryFixture = (strings, screen) => {
       strings[state.stage === 'review' ? 'action.cancel' : 'searchRecovery.close'];
   };
   const begin = () => {
-    if (!state.active || !state.present || state.stage === 'busy' || state.stage === 'sent') return;
-    const kind = ['pending', 'unsupported'].includes(state.stage)
-      ? 'retry'
-      : READ_STATES.has(state.stage)
-        ? 'read'
-        : 'confirm';
-    if (kind === 'confirm') state.confirmations++;
-    if (kind === 'retry') state.retries++;
-    if (kind === 'read') state.reads++;
+    if (!state.active || !state.present || state.stage === 'busy' || state.stage === 'sent') {
+      return;
+    }
+    let kind = 'confirm';
+    if (['pending', 'unsupported'].includes(state.stage)) {
+      kind = 'retry';
+    } else if (READ_STATES.has(state.stage)) {
+      kind = 'read';
+    }
+    if (kind === 'confirm') {
+      state.confirmations++;
+    }
+    if (kind === 'retry') {
+      state.retries++;
+    }
+    if (kind === 'read') {
+      state.reads++;
+    }
     attempt = { kind };
     state.stage = 'busy';
     render();
   };
   const complete = (stage) => {
-    if (!state.active || !state.present || !attempt) return;
+    if (!state.active || !state.present || !attempt) {
+      return;
+    }
     attempt = null;
     state.stage = stage;
     render();
   };
   const dismiss = () => {
-    if (!state.active || state.stage === 'busy') return;
+    if (!state.active || state.stage === 'busy') {
+      return;
+    }
     state.present = false;
     render();
   };

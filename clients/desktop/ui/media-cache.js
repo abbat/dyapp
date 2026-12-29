@@ -9,10 +9,10 @@ controller.mediaCacheSaved = undefined;
 /** @type {Promise<void> | undefined} */
 controller.mediaCacheShown = undefined;
 
-const enabled = domById('media-cache-enabled', HTMLInputElement),
-  limit = domById('media-cache-limit', HTMLInputElement),
-  clear = domById('media-cache-clear', HTMLButtonElement),
-  refresh = domById('media-cache-refresh', HTMLButtonElement);
+const enabled = domById('media-cache-enabled', HTMLInputElement);
+const limit = domById('media-cache-limit', HTMLInputElement);
+const clear = domById('media-cache-clear', HTMLButtonElement);
+const refresh = domById('media-cache-refresh', HTMLButtonElement);
 const dialog = domById('photo-keep-dialog', HTMLDialogElement);
 const cancel = domById('photo-keep-cancel', HTMLButtonElement);
 const confirm = domById('photo-keep-confirm', HTMLButtonElement);
@@ -55,7 +55,9 @@ const status = (key) => {
 };
 const close = () => {
   asked = null;
-  if (dialog.open) dialog.close();
+  if (dialog.open) {
+    dialog.close();
+  }
   dialog.hidden = true;
 };
 const invalidate = () => {
@@ -85,11 +87,15 @@ const show = async (call = invoke) => {
   status('loading');
   try {
     const config = await call('media_cache', { identityId: target.identityId });
-    if (!active(target)) return;
+    if (!active(target)) {
+      return;
+    }
     target.config = config;
     status('');
-  } catch (_) {
-    if (active(target)) status('failed');
+  } catch {
+    if (active(target)) {
+      status('failed');
+    }
   } finally {
     if (active(target)) {
       target.busy = false;
@@ -111,9 +117,13 @@ const ask = (pending) => {
 /** @param {CacheChange} pending @param {boolean} confirmed */
 const apply = async (pending, confirmed) => {
   const { target, change } = pending;
-  if (!active(target) || target.busy || !target.config) return;
+  if (!active(target) || target.busy || !target.config) {
+    return;
+  }
   target.busy = true;
-  if (change.kind === 'budget') target.input = change.mib;
+  if (change.kind === 'budget') {
+    target.input = change.mib;
+  }
   render();
   status('saving');
   try {
@@ -122,15 +132,23 @@ const apply = async (pending, confirmed) => {
       change,
       confirmed,
     });
-    if (!active(target)) return;
+    if (!active(target)) {
+      return;
+    }
     target.config = config;
     status('');
-    if (config.confirmationRequired) ask(pending);
-    else target.input = null;
+    if (config.confirmationRequired) {
+      ask(pending);
+    } else {
+      target.input = null;
+    }
   } catch (error) {
-    if (!active(target)) return;
-    if (String(error) === 'invalidLimit') status('invalid');
-    else {
+    if (!active(target)) {
+      return;
+    }
+    if (String(error) === 'invalidLimit') {
+      status('invalid');
+    } else {
       // A durable change may precede a sweep/readback failure; no further mutation until refresh.
       target.config = null;
       status('failed');
@@ -145,7 +163,9 @@ const apply = async (pending, confirmed) => {
 /** @param {import('./ipc.js').MediaCacheEdit} edit */
 const change = (edit) => {
   const target = view;
-  if (!target?.config || target.busy || asked) return;
+  if (!target?.config || target.busy || asked) {
+    return;
+  }
   controller.mediaCacheSaved = apply(
     { target, change: edit, opener: document.activeElement },
     false,
@@ -159,11 +179,14 @@ refresh.addEventListener('click', () => {
 });
 const dismiss = () => {
   const button = asked?.opener;
-  if (asked && active(asked.target)) asked.target.input = null;
+  if (asked && active(asked.target)) {
+    asked.target.input = null;
+  }
   close();
   render();
-  if (button instanceof HTMLElement && button.isConnected && !button.matches(':disabled'))
+  if (button instanceof HTMLElement && button.isConnected && !button.matches(':disabled')) {
     button.focus();
+  }
 };
 cancel.addEventListener('click', dismiss);
 dialog.addEventListener('cancel', (event) => {
@@ -179,12 +202,17 @@ dialog.addEventListener('close', () => {
 confirm.addEventListener('click', () => {
   const pending = asked;
   close();
-  if (pending) controller.mediaCacheSaved = apply(pending, true);
+  if (pending) {
+    controller.mediaCacheSaved = apply(pending, true);
+  }
 });
 document.addEventListener('dyapp:identity-change', invalidate);
 document.addEventListener('dyapp:area-change', invalidate);
 document.addEventListener('dyapp:settings-pane', (event) => {
-  if (eventDetail(event) === 'photos') controller.mediaCacheShown = show();
-  else invalidate();
+  if (eventDetail(event) === 'photos') {
+    controller.mediaCacheShown = show();
+  } else {
+    invalidate();
+  }
 });
 controller.showMediaCache = show;

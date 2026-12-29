@@ -50,7 +50,9 @@ const choiceButtons = (select, list, dialog, apply) => {
     button.textContent = option.textContent;
     button.disabled = option.disabled;
     button.addEventListener('click', () => {
-      if (!dialog.open) return;
+      if (!dialog.open) {
+        return;
+      }
       apply(option);
       dialog.close();
     });
@@ -67,7 +69,9 @@ const choiceButtons = (select, list, dialog, apply) => {
  */
 export const enhanceChoice = (select, label, cancelText, currentOwner) => {
   const row = select.parentElement;
-  if (!row) throw new Error('Choice field must be attached to its row');
+  if (!row) {
+    throw new Error('Choice field must be attached to its row');
+  }
   const { opener, value, dialog, list, cancel } = choiceShell(select, label, cancelText);
   /** @type {number | null} */
   let openedOwner = null;
@@ -88,14 +92,19 @@ export const enhanceChoice = (select, label, cancelText, currentOwner) => {
     }
   });
   dialog.addEventListener('close', () => {
-    if (opener.isConnected && currentOwner() === openedOwner) opener.focus({ preventScroll: true });
+    if (opener.isConnected && currentOwner() === openedOwner) {
+      opener.focus({ preventScroll: true });
+    }
   });
   opener.addEventListener('click', () => {
-    if (dialog.open || !select.isConnected || select.matches(':disabled')) return;
+    if (dialog.open || !select.isConnected || select.matches(':disabled')) {
+      return;
+    }
     openedOwner = currentOwner();
     sync();
-    for (const choice of choices)
+    for (const choice of choices) {
       choice.button.setAttribute('aria-pressed', String(choice.option.selected));
+    }
     dialog.showModal();
     (choices.find((choice) => choice.option.selected)?.button || cancel).focus();
   });

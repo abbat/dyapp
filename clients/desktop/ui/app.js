@@ -18,6 +18,7 @@ import { profileInterestRevision, showProfileInterests } from './profile-interes
 import { profileTextInput, resetProfileInput } from './profile-input.js';
 import { controller as profilePhotosController } from './profile-photos.js';
 import { showSeeking, profileFormValid } from './profile-seeking.js';
+import { profileSearchStatus, statusMessage } from './profile-search-status.js';
 import { publicFacts, publicFields } from './profile-public.js';
 import { controller as searchController } from './search.js';
 import { openSearchRecovery } from './search-recovery-host.js';
@@ -67,10 +68,14 @@ const sections = [
 // Shows one section (or none, the boot page) with its status line.
 /** @param {HTMLElement | null} section @param {string} status */
 const show = (section, status) => {
-  if (removeDialog.open) removeDialog.close();
+  if (removeDialog.open) {
+    removeDialog.close();
+  }
   devicesController.closeDeviceDialogs?.();
   domById('boot', HTMLElement).hidden = Boolean(section);
-  for (const each of sections) each.hidden = each !== section;
+  for (const each of sections) {
+    each.hidden = each !== section;
+  }
   // Ready keeps identity actions in Settings; recovery has no other way out.
   switchIdentity.hidden = section !== sections[3];
   // The backend refuses to remove a damaged or unreadable slot.
@@ -79,8 +84,9 @@ const show = (section, status) => {
     ['missing', 'incomplete', 'deleting'].includes(identityState.current?.reason ?? '')
   );
   // Setup and the picker opened from an open identity can go back to it.
-  for (const id of ['setup-cancel', 'picker-cancel'])
+  for (const id of ['setup-cancel', 'picker-cancel']) {
     domById(id, HTMLElement).hidden = !identityState.current;
+  }
   // An open identity links from Settings, with its network.
   linkIdentity.hidden = Boolean(identityState.current);
   storageError.hidden = true;
@@ -121,16 +127,20 @@ const act = async (pending, fresh = false) => {
   const generation = ++identityState.generation;
   durabilityNotice.hidden = true;
   document.dispatchEvent(new Event('dyapp:identity-change'));
-  clearTimeout(searchWaitTimer);
+  clearSearchWait();
   clearInterval(elapsedTimer);
   clearTimeout(usageTimer);
   clearTimeout(statusTimer);
   try {
     const state = await pending;
-    if (identityCurrent(generation)) return await render(state, generation, fresh);
+    if (identityCurrent(generation)) {
+      return await render(state, generation, fresh);
+    }
     return state;
-  } catch (_) {
-    if (identityCurrent(generation)) showError();
+  } catch {
+    if (identityCurrent(generation)) {
+      showError();
+    }
     return { status: 'error' };
   }
 };
@@ -157,16 +167,22 @@ const who = (element, id, reason, caption, slot, call = invoke) => {
   const name = document.createElement(
     id && (label === id || label === shortPeerId(id)) ? 'code' : 'span',
   );
-  if (id) name.append(peerNamesController.peerLabelContent(id));
-  else name.textContent = label;
+  if (id) {
+    name.append(peerNamesController.peerLabelContent(id));
+  } else {
+    name.textContent = label;
+  }
   avatar.textContent = id ? shortPeerId(id).slice(1, 3) : '!';
   const note = document.createElement('span');
   note.className = 'caption';
   note.textContent = caption;
   const text = document.createElement('span');
   text.append(name, document.createElement('br'), note);
-  if (id && slot) profilePhotosController.identityAvatar(avatar, slot, id, call);
-  else if (id && id === identityState.current?.peerId) profilePhotosController.ownAvatar(avatar);
+  if (id && slot) {
+    profilePhotosController.identityAvatar(avatar, slot, id, call);
+  } else if (id && id === identityState.current?.peerId) {
+    profilePhotosController.ownAvatar(avatar);
+  }
   return [avatar, text];
 };
 /** @param {{ mode?: import('./identity-state.js').StorageMode }} item */
@@ -224,10 +240,14 @@ controller.showUsage = async (call = invoke) => {
   clearTimeout(usageTimer);
   const generation = identityState.generation;
   const card = domById('usage', HTMLDivElement);
-  if (domById('settings', HTMLElement).hidden) return;
+  if (domById('settings', HTMLElement).hidden) {
+    return;
+  }
   try {
     const usage = await call('storage_usage');
-    if (!identityCurrent(generation)) return;
+    if (!identityCurrent(generation)) {
+      return;
+    }
     usageText('usage-identity-dir', usage.identityDir ?? localeModule_strings['usage.unavailable']);
     usageText('usage-messages', knownSize(usage.messages));
     usageText('usage-messages-path', usage.messagesPath);
@@ -244,15 +264,23 @@ controller.showUsage = async (call = invoke) => {
     usageText('usage-node-path', usage.nodePath ?? '');
     const bar = domById('usage-node-bar', HTMLMeterElement);
     bar.hidden = !limited;
-    if (limited) Object.assign(bar, { max: usage.nodeLimit, value: usage.node });
+    if (limited) {
+      Object.assign(bar, { max: usage.nodeLimit, value: usage.node });
+    }
     domById('usage-free-row', HTMLTableRowElement).hidden = usage.free === null;
-    if (usage.free !== null) usageText('usage-free', sizeText(usage.free));
+    if (usage.free !== null) {
+      usageText('usage-free', sizeText(usage.free));
+    }
     card.hidden = false;
-  } catch (_) {
-    if (!identityCurrent(generation)) return;
+  } catch {
+    if (!identityCurrent(generation)) {
+      return;
+    }
     card.hidden = true;
   }
-  if (identityCurrent(generation)) usageTimer = setTimeout(controller.showUsage, 10_000);
+  if (identityCurrent(generation)) {
+    usageTimer = setTimeout(controller.showUsage, 10_000);
+  }
 };
 
 /** @param {string} area */
@@ -260,15 +288,24 @@ const showArea = (area) => {
   document.dispatchEvent(new CustomEvent('dyapp:area-change', { detail: area }));
   for (const button of domAll(document, '#sidebar [data-area]', HTMLButtonElement)) {
     domById(button.dataset.area ?? '', HTMLElement).hidden = button.dataset.area !== area;
-    if (button.dataset.area === area) button.setAttribute('aria-current', 'page');
-    else button.removeAttribute('aria-current');
+    if (button.dataset.area === area) {
+      button.setAttribute('aria-current', 'page');
+    } else {
+      button.removeAttribute('aria-current');
+    }
   }
   setMenu(false);
   // The page scrolls as a whole, so a new area would open at the old area's offset.
   window.scrollTo(0, 0);
-  if (area === 'profile-area') openSearchRecovery(profileRecoveryMetadata);
-  if (area === 'settings') controller.settingsShown = settingsController.showSettings();
-  if (area === 'chats-area') progress.chatsDone = chatsUiController.showChats();
+  if (area === 'profile-area') {
+    openSearchRecovery(profileRecoveryMetadata);
+  }
+  if (area === 'settings') {
+    controller.settingsShown = settingsController.showSettings();
+  }
+  if (area === 'chats-area') {
+    progress.chatsDone = chatsUiController.showChats();
+  }
 };
 for (const button of domAll(document, '#sidebar [data-area]', HTMLButtonElement)) {
   button.addEventListener('click', () => showArea(button.dataset.area ?? ''));
@@ -296,21 +333,29 @@ controller.showNode = async (call = invoke) => {
   const generation = identityState.generation;
   try {
     const result = await call('node_status');
-    if (!identityCurrent(generation)) return;
+    if (!identityCurrent(generation)) {
+      return;
+    }
     nodeResult(result);
-  } catch (_) {
-    if (identityCurrent(generation)) nodeForm.hidden = true;
+  } catch {
+    if (identityCurrent(generation)) {
+      nodeForm.hidden = true;
+    }
     return;
   }
   nodeForm.hidden = false;
   try {
     const saved = await call('load_node_settings');
-    if (!identityCurrent(generation)) return;
+    if (!identityCurrent(generation)) {
+      return;
+    }
     nodeEnabled.checked = saved.enabled;
     nodeDisk.value = String(saved.diskMb);
     nodeConnections.value = String(saved.maxConnections);
   } catch {
-    if (identityCurrent(generation)) nodeStatus('error');
+    if (identityCurrent(generation)) {
+      nodeStatus('error');
+    }
   }
 };
 /** @param {{ enabled: boolean; diskMb: number; maxConnections: number; }} node */
@@ -320,13 +365,19 @@ const saveNodeSettings = (node, call = invoke) => {
   nodeStatus(node.enabled ? 'starting' : 'off');
   return call('save_node_settings', { settings: node })
     .then((result) => {
-      if (identityCurrent(generation)) nodeResult(result);
+      if (identityCurrent(generation)) {
+        nodeResult(result);
+      }
     })
     .catch(() => {
-      if (identityCurrent(generation)) nodeStatus('error');
+      if (identityCurrent(generation)) {
+        nodeStatus('error');
+      }
     })
     .finally(() => {
-      if (identityCurrent(generation)) nodeSave.disabled = false;
+      if (identityCurrent(generation)) {
+        nodeSave.disabled = false;
+      }
     });
 };
 nodeForm.addEventListener('submit', (event) => {
@@ -382,63 +433,12 @@ const profileDraft = () => {
     ...fields,
   }));
 };
-// Without an answering node the way on is the Network area, so the message offers it.
-/**
- * @param {HTMLParagraphElement} status @param {string} open @param {string} detail
- * @param {string} key
- */
-const statusMessage = (status, open, key, detail) => {
-  status.textContent = `${localeModule_strings[key]}${detail ? ` ${detail}` : ''}`;
-  const offline = key.endsWith('.notConnected');
-  status.classList.toggle('error', offline);
-  domById(open, HTMLElement).hidden = !offline;
-};
 /** @param {string} key */
 const profileMessage = (key, detail = '') => {
   controller.profileStatusChanged?.(key);
   profileStatusRevision += 1;
   profileStatus.dataset.statusKey = key;
   statusMessage(profileStatus, 'profile-open-network', key, detail);
-};
-const searchWait = domById('profile-search-wait', HTMLParagraphElement);
-/** @type {number | undefined} */
-let searchWaitTimer;
-const sendSearchProfile = (generation = identityState.generation, call = invoke) => {
-  if (!identityCurrent(generation)) return Promise.resolve();
-  const statusRevision = profileStatusRevision;
-  return call('send_search_profile').then(
-    (view) => {
-      if (!identityCurrent(generation)) return;
-      showSearchWait(view);
-      const pending = profileStatus.dataset.statusKey === 'profile.publishedPending';
-      if (statusRevision === profileStatusRevision && (!pending || view.published))
-        showHidden(view);
-    },
-    () => {},
-  );
-};
-/** @param {profileFieldsModule.ProfileView} view */
-const showSearchWait = (view, send = sendSearchProfile) => {
-  clearTimeout(searchWaitTimer);
-  const generation = identityState.generation;
-  const minutes = view.searchMinutes;
-  searchWait.hidden = minutes == null;
-  if (minutes == null) return;
-  searchWait.textContent = minutes
-    ? localeModule_strings['profile.searchIn'].replace('{minutes}', String(minutes))
-    : localeModule_strings['profile.searchPending'];
-  searchWaitTimer = setTimeout(
-    () => {
-      if (identityCurrent(generation)) send(generation);
-    },
-    (minutes || 1) * 60_000,
-  );
-};
-/** @param {profileFieldsModule.ProfileView} view */
-const profileRecoveryMetadata = (view) => {
-  showSearchWait(view);
-  const pending = profileStatus.dataset.statusKey === 'profile.publishedPending';
-  if (!pending || view.published || view.hidden) showHidden(view);
 };
 const showProfile = async (call = invoke) => {
   const generation = identityState.generation;
@@ -447,11 +447,15 @@ const showProfile = async (call = invoke) => {
     call('load_profile'),
     call('place_countries'),
   ]);
-  if (!identityCurrent(generation)) return;
+  if (!identityCurrent(generation)) {
+    return;
+  }
   resetProfileInput();
   showPendingCancellation(view, call, () => identityCurrent(generation), profileMessage);
   showSearchWait(view);
-  if (view.searchMinutes === 0) sendSearchProfile(generation);
+  if (view.searchMinutes === 0) {
+    sendSearchProfile(generation);
+  }
   profileFieldsModule.setScaleFields(scales);
   const rows = scales.map((scale) => profileFormModule_profileForm.scaleRow(scale, view.draft));
   /** @param {HTMLDivElement} row */
@@ -479,7 +483,9 @@ const showProfile = async (call = invoke) => {
       id: Number(view.draft.place),
       lang: locale,
     }));
-  if (!identityCurrent(generation)) return;
+  if (!identityCurrent(generation)) {
+    return;
+  }
   profilePlace.set(place || null);
   showAge(view);
   showHidden(view);
@@ -496,16 +502,19 @@ const showHidden = (view) => {
   profileHidden.disabled = !profilePublished;
   profileHidden.checked = view.hidden;
   domById('profile-hidden-notice', HTMLParagraphElement).hidden = !view.hidden;
-  if (view.hidden)
+  if (view.hidden) {
     profileMessage(
       view.searchMinutes == null ? 'profile.status.hidden' : 'profile.status.hidePending',
     );
-  else
+  } else {
     profileMessage(
       view.published ? 'profile.lastPublished' : 'linkReview.unpublished',
       view.published ? String(view.published) : '',
     );
+  }
 };
+const { sendSearchProfile, showSearchWait, profileRecoveryMetadata, clearSearchWait } =
+  profileSearchStatus(showHidden, profileStatus, () => profileStatusRevision);
 /** @param {profileFieldsModule.ProfileView} view */
 const showAge = (view) => {
   const [youngest, oldest] = view.ages || [];
@@ -521,13 +530,17 @@ const listItems = (values) =>
     return item;
   });
 const saveProfile = async (call = invoke, readDraft = profileDraft) => {
-  if (!profileFormValid()) return null;
+  if (!profileFormValid()) {
+    return null;
+  }
   const generation = identityState.generation;
   const interests = profileInterestRevision();
   const view = await readDraft()
     .then((draft) => (identityCurrent(generation) ? call('save_profile', { draft }) : null))
     .catch((error) => {
-      if (!identityCurrent(generation)) return null;
+      if (!identityCurrent(generation)) {
+        return null;
+      }
       const refusal = {
         invalidName: 'profile.nameInvalid',
         invalidHeight: 'profile.heightInvalid',
@@ -538,9 +551,13 @@ const saveProfile = async (call = invoke, readDraft = profileDraft) => {
       }[String(error)];
       throw refusal ? localeModule_strings[refusal] : error;
     });
-  if (!identityCurrent(generation) || !view) return null;
+  if (!identityCurrent(generation) || !view) {
+    return null;
+  }
   showSidebarProfile(view.draft.name);
-  if (interests === profileInterestRevision()) showProfileInterests(view.draft.interests);
+  if (interests === profileInterestRevision()) {
+    showProfileInterests(view.draft.interests);
+  }
   showAge(view);
   profileMessage(view.problem ? `profile.problem.${view.problem}` : 'profile.saved');
   return view;
@@ -551,8 +568,9 @@ let publicationRevision = [];
 const openPublishDialog = (view) => {
   publicationRevision = view.publicationRevision ?? [];
   const fields = publicFields(view.draft, placeInput.value);
-  if (view.company)
+  if (view.company) {
     fields.push(`${localeModule_strings['linkReview.field.company']}: ${view.company}`);
+  }
   domById('profile-public-fields', HTMLUListElement).replaceChildren(...listItems(fields));
   domById('profile-date-warning', HTMLParagraphElement).hidden = !(
     view.draft.birthYear &&
@@ -575,7 +593,9 @@ const startElapsed = () => {
   const generation = identityState.generation;
   const start = Date.now();
   const tick = () => {
-    if (!identityCurrent(generation)) return;
+    if (!identityCurrent(generation)) {
+      return;
+    }
     const seconds = Math.floor((Date.now() - start) / 1000);
     elapsed.textContent = localeModule_strings['publish.elapsed'].replace(
       '{time}',
@@ -600,19 +620,28 @@ const setProfileBusy = (busy) => {
     element.disabled = busy;
   }
   profilePhotosController.limitProfilePhotos();
-  for (const element of [profileAttested, profileDisclosure]) element.disabled = busy;
+  for (const element of [profileAttested, profileDisclosure]) {
+    element.disabled = busy;
+  }
   profileHidden.disabled = busy || !profilePublished;
   switchIdentity.disabled = busy;
   removeIdentity.disabled = busy;
-  for (const button of [settingsCreate, settingsSwitch, settingsRemove]) button.disabled = busy;
+  for (const button of [settingsCreate, settingsSwitch, settingsRemove]) {
+    button.disabled = busy;
+  }
 };
 /** @param {unknown} error */
 const profileFailure = (error) => {
   const code = String(error);
-  if (code === 'cancelled') return profileMessage('profile.cancelled');
-  if (code.startsWith('blocked: ')) return profileMessage(`profile.problem.${code.slice(9)}`);
-  if (['notConnected', 'full', 'checkClock'].includes(code))
+  if (code === 'cancelled') {
+    return profileMessage('profile.cancelled');
+  }
+  if (code.startsWith('blocked: ')) {
+    return profileMessage(`profile.problem.${code.slice(9)}`);
+  }
+  if (['notConnected', 'full', 'checkClock'].includes(code)) {
     return profileMessage(`profile.${code}`);
+  }
   // The saved draft is now what the other device published.
   if (code === 'changed') {
     return showProfile().then(
@@ -623,19 +652,26 @@ const profileFailure = (error) => {
   profileMessage('profile.publishFailed');
 };
 profileForm.addEventListener('input', () => {
-  if (!profileBusy && profileStatus.dataset.statusKey !== 'profile.publishedPending')
+  if (!profileBusy && profileStatus.dataset.statusKey !== 'profile.publishedPending') {
     profileMessage('profile.draft');
+  }
 });
 const submitProfile = async (save = saveProfile) => {
-  if (profileBusy || !profileFormValid()) return;
+  if (profileBusy || !profileFormValid()) {
+    return;
+  }
   const generation = identityState.generation;
   setProfileBusy(true);
   try {
     await save();
   } catch {
-    if (identityCurrent(generation)) profileMessage('profile.failed');
+    if (identityCurrent(generation)) {
+      profileMessage('profile.failed');
+    }
   } finally {
-    if (identityCurrent(generation)) setProfileBusy(false);
+    if (identityCurrent(generation)) {
+      setProfileBusy(false);
+    }
   }
 };
 profileForm.addEventListener('submit', (event) => {
@@ -643,16 +679,24 @@ profileForm.addEventListener('submit', (event) => {
   controller.profileSaveDone = submitProfile();
 });
 const previewAndPublish = async (save = saveProfile) => {
-  if (profileBusy || !profileFormValid()) return;
+  if (profileBusy || !profileFormValid()) {
+    return;
+  }
   const generation = identityState.generation;
   setProfileBusy(true);
   try {
     const view = await save();
-    if (identityCurrent(generation) && view && !view.problem) openPublishDialog(view);
+    if (identityCurrent(generation) && view && !view.problem) {
+      openPublishDialog(view);
+    }
   } catch {
-    if (identityCurrent(generation)) profileMessage('profile.failed');
+    if (identityCurrent(generation)) {
+      profileMessage('profile.failed');
+    }
   } finally {
-    if (identityCurrent(generation)) setProfileBusy(false);
+    if (identityCurrent(generation)) {
+      setProfileBusy(false);
+    }
   }
 };
 domById('profile-publish', HTMLButtonElement).addEventListener('click', () => previewAndPublish());
@@ -662,11 +706,15 @@ for (const box of [profileAttested, profileDisclosure]) {
   });
 }
 profileCancel.addEventListener('click', () => {
-  if (!profileBusy) return publishDialog.close();
+  if (!profileBusy) {
+    return publishDialog.close();
+  }
   const generation = identityState.generation;
   profileCancel.disabled = true;
   invoke('cancel_profile_solve').catch((error) => {
-    if (identityCurrent(generation)) profileFailure(error);
+    if (identityCurrent(generation)) {
+      profileFailure(error);
+    }
   });
 });
 publishDialog.addEventListener('cancel', (event) => {
@@ -687,7 +735,9 @@ const showPublication = (published) => {
   document.dispatchEvent(new CustomEvent('dyapp:profile-published', { detail: published }));
 };
 const confirmPublish = async (call = invoke) => {
-  if (profileBusy || !profileAttested.checked || !profileDisclosure.checked) return;
+  if (profileBusy || !profileAttested.checked || !profileDisclosure.checked) {
+    return;
+  }
   const generation = identityState.generation;
   setProfileBusy(true);
   publishConfirm.disabled = true;
@@ -697,13 +747,19 @@ const confirmPublish = async (call = invoke) => {
   try {
     profileMessage('profile.solving');
     const id = await call('solve_profile', { attested: true, revision: publicationRevision });
-    if (!identityCurrent(generation)) return;
+    if (!identityCurrent(generation)) {
+      return;
+    }
     profileMessage('profile.publishing');
     const published = await call('publish_profile', { id });
-    if (!identityCurrent(generation)) return;
+    if (!identityCurrent(generation)) {
+      return;
+    }
     showPublication(published);
   } catch (error) {
-    if (identityCurrent(generation)) await profileFailure(error);
+    if (identityCurrent(generation)) {
+      await profileFailure(error);
+    }
   } finally {
     clearInterval(timer);
     if (identityCurrent(generation)) {
@@ -725,15 +781,21 @@ const hideProfile = async (call = invoke) => {
   setProfileBusy(true);
   try {
     const view = await call('hide_profile');
-    if (!identityCurrent(generation)) return;
+    if (!identityCurrent(generation)) {
+      return;
+    }
     showSearchWait(view);
     showHidden(view);
   } catch (error) {
-    if (!identityCurrent(generation)) return;
+    if (!identityCurrent(generation)) {
+      return;
+    }
     profileHidden.checked = false;
     profileFailure(error);
   } finally {
-    if (identityCurrent(generation)) setProfileBusy(false);
+    if (identityCurrent(generation)) {
+      setProfileBusy(false);
+    }
   }
 };
 profileHidden.addEventListener('change', () => {
@@ -751,20 +813,28 @@ async function renderReady(state, generation, fresh) {
   domById('key-path', HTMLElement).textContent = state.keyPath || '';
   showSidebarAvatar(state.peerId);
   await networkController.showNetwork();
-  if (!identityCurrent(generation)) return state;
+  if (!identityCurrent(generation)) {
+    return state;
+  }
   progress.connectionShown = connectAtLaunch();
   await showProfile();
-  if (!identityCurrent(generation)) return state;
+  if (!identityCurrent(generation)) {
+    return state;
+  }
   setProfileBusy(false);
   profileCancel.disabled = false;
-  if (publishDialog.open) publishDialog.close();
+  if (publishDialog.open) {
+    publishDialog.close();
+  }
   const revision = profileStatusRevision;
   controller.publicationRecovery = resumePendingPublication(
     invoke,
     () => identityCurrent(generation) && !profileBusy,
     profileMessage,
     (view) => {
-      if (revision === profileStatusRevision) showPublication(view);
+      if (revision === profileStatusRevision) {
+        showPublication(view);
+      }
     },
   );
   searchController.resetSearch();
@@ -783,12 +853,20 @@ async function renderReady(state, generation, fresh) {
  * @param {boolean | 'link'} [fresh]
  */
 async function render(state, generation = identityState.generation, fresh = false) {
-  if (!identityCurrent(generation)) return state;
-  if (state.status === 'ready' || state.status === 'recovery') identityState.current = state;
-  if (state.status === 'ready') return renderReady(state, generation, fresh);
+  if (!identityCurrent(generation)) {
+    return state;
+  }
+  if (state.status === 'ready' || state.status === 'recovery') {
+    identityState.current = state;
+  }
+  if (state.status === 'ready') {
+    return renderReady(state, generation, fresh);
+  }
   if (state.status === 'picker') {
     const items = await invoke('list_identities');
-    if (!identityCurrent(generation)) return state;
+    if (!identityCurrent(generation)) {
+      return state;
+    }
     const buttons = items.map((item) => identityButton(item));
     domById('identities', HTMLDivElement).replaceChildren(...buttons);
     show(sections[2], 'status.pick');
@@ -809,7 +887,9 @@ async function render(state, generation = identityState.generation, fresh = fals
     showDurability(state, generation);
     return state;
   }
-  if (state.status !== 'setup') throw new Error('Unknown identity state');
+  if (state.status !== 'setup') {
+    throw new Error('Unknown identity state');
+  }
   // Nothing is created until Create; the recommended available store is preselected.
   systemChoice.disabled = state.systemAvailable !== 'true';
   fileChoice.disabled = false;
@@ -828,7 +908,9 @@ async function render(state, generation = identityState.generation, fresh = fals
 /** @param {boolean | 'link'} wizard */
 const create = (wizard) => {
   const mode = systemChoice.checked ? 'system' : 'file';
-  for (const each of [systemChoice, fileChoice, createIdentity, linkIdentity]) each.disabled = true;
+  for (const each of [systemChoice, fileChoice, createIdentity, linkIdentity]) {
+    each.disabled = true;
+  }
   act(invoke('create_identity', { mode }), wizard);
 };
 createIdentity.addEventListener('click', () => create(true));
@@ -853,7 +935,9 @@ controller.identityShown = stringsShown
   .then(() => invoke('identity_state'))
   .then((state) => render(state, startupGeneration))
   .catch(() => {
-    if (identityCurrent(startupGeneration)) showError();
+    if (identityCurrent(startupGeneration)) {
+      showError();
+    }
     return { status: 'error' };
   });
 

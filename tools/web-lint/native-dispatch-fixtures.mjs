@@ -13,7 +13,9 @@ const entry = source.slice(start);
 const run = async (step) => {
   const calls = [];
   const invokeTest = async (command) => {
-    if (command === 'ui_test_result') calls.push('result');
+    if (command === 'ui_test_result') {
+      calls.push('result');
+    }
     return { ui_test_mode: 'file', ui_test_existing: false, ui_test_step: step }[command];
   };
   const smoke = {
@@ -57,8 +59,9 @@ const run = async (step) => {
         !['link-review:', 'publication:', 'received-views:'].some((prefix) =>
           step.startsWith(prefix),
         )
-      )
+      ) {
         throw new Error(`Unknown UI smoke step: ${step}`);
+      }
       calls.push(`capture:${step}`);
     },
   });
@@ -70,8 +73,9 @@ test(
   'only the four actual inter-client link steps bypass ordinary initialization',
   limits,
   async () => {
-    for (const step of ['link-send:code', 'link-wait:seed', 'link-disconnect', 'link-wiped'])
+    for (const step of ['link-send:code', 'link-wait:seed', 'link-disconnect', 'link-wiped']) {
       assert.deepEqual(await run(step), ['ipc', 'module', `legacy:${step}`, 'result']);
+    }
   },
 );
 
@@ -108,7 +112,8 @@ test(
       'link-wait',
       'link-sendx',
       'link-disconnect:more',
-    ])
-      await assert.rejects(run(step), /Unknown UI smoke step/);
+    ]) {
+      await assert.rejects(run(step), /Unknown UI smoke step/u);
+    }
   },
 );

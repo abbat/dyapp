@@ -4,7 +4,9 @@ import { renderCollectionView } from '../ui/settings-collection-view.js';
 import { beginFixture, endFixture } from './prototype-keyboard.js';
 
 const check = (condition, reason) => {
-  if (!condition) throw new Error(reason);
+  if (!condition) {
+    throw new Error(reason);
+  }
 };
 const words = () =>
   Object.fromEntries(
@@ -34,8 +36,11 @@ export const checkRefreshOwner = async (name, outcome) => {
     state.reload = () => ({
       // biome-ignore lint/suspicious/noThenProperty: this controlled thenable tests completion before observer delivery.
       then(resolve, reject) {
-        if (outcome === 'resolve') resolve([]);
-        else reject(new Error('Old collection refresh failed'));
+        if (outcome === 'resolve') {
+          resolve([]);
+        } else {
+          reject(new Error('Old collection refresh failed'));
+        }
         showState('settings');
         showState(screen);
       },

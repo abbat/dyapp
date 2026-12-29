@@ -7,12 +7,16 @@ let sequence = 0;
 let active = null;
 
 const closeActive = (restoreFocus = false) => {
-  if (!active) return;
+  if (!active) {
+    return;
+  }
   const current = active;
   active = null;
   current.menu.hidden = true;
   current.more.setAttribute('aria-expanded', 'false');
-  if (restoreFocus) current.more.focus();
+  if (restoreFocus) {
+    current.more.focus();
+  }
 };
 
 /** @param {HTMLSpanElement} menu */
@@ -49,7 +53,9 @@ const action = (menu, label, callback) => {
 /** @param {HTMLSpanElement} menu @param {HTMLButtonElement} more */
 const bindKeyboard = (menu, more) => {
   more.addEventListener('keydown', (event) => {
-    if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+    if (!['ArrowDown', 'ArrowUp'].includes(event.key)) {
+      return;
+    }
     event.preventDefault();
     openMenu(menu, more, event.key === 'ArrowUp');
   });
@@ -58,23 +64,36 @@ const bindKeyboard = (menu, more) => {
       closeActive(true);
       return;
     }
-    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+      return;
+    }
     const available = items(menu);
     const current = available.indexOf(/** @type {HTMLButtonElement} */ (document.activeElement));
     let next = event.key === 'End' ? available.length - 1 : 0;
-    if (event.key === 'ArrowDown') next = (current + 1) % available.length;
-    if (event.key === 'ArrowUp') next = (current - 1 + available.length) % available.length;
+    if (event.key === 'ArrowDown') {
+      next = (current + 1) % available.length;
+    }
+    if (event.key === 'ArrowUp') {
+      next = (current - 1 + available.length) % available.length;
+    }
     event.preventDefault();
     available[next]?.focus();
   });
 };
 
 document.addEventListener('click', (event) => {
-  if (active && event.target instanceof Node && !active.menu.parentElement?.contains(event.target))
+  if (
+    active &&
+    event.target instanceof Node &&
+    !active.menu.parentElement?.contains(event.target)
+  ) {
     closeActive();
+  }
 });
 document.addEventListener('keydown', (event) => {
-  if (event.key !== 'Escape' || !active) return;
+  if (event.key !== 'Escape' || !active) {
+    return;
+  }
   event.preventDefault();
   event.stopImmediatePropagation();
   closeActive(true);
@@ -97,11 +116,15 @@ export const messageMenu = (item, message, history) => {
     actions.push([strings['chats.edit'], () => openEdit(message)]);
     actions.push([strings['chats.delete'], () => openDelete(message)]);
   }
-  if (sticker && own && history.state !== 'closed')
+  if (sticker && own && history.state !== 'closed') {
     actions.push([strings['chats.delete'], () => openDelete(message)]);
-  if (!message.deleted && message.text)
+  }
+  if (!message.deleted && message.text) {
     actions.push([strings['chats.forward'], () => openForward(message)]);
-  if (!actions.length) return;
+  }
+  if (actions.length === 0) {
+    return;
+  }
 
   sequence += 1;
   const more = document.createElement('button');
@@ -120,14 +143,21 @@ export const messageMenu = (item, message, history) => {
   menu.hidden = true;
   menu.setAttribute('role', 'menu');
   menu.setAttribute('aria-labelledby', more.id);
-  for (const [label, callback] of actions) action(menu, label, callback);
+  for (const [label, callback] of actions) {
+    action(menu, label, callback);
+  }
   more.addEventListener('click', () => {
-    if (menu.hidden) openMenu(menu, more);
-    else closeActive(true);
+    if (menu.hidden) {
+      openMenu(menu, more);
+    } else {
+      closeActive(true);
+    }
   });
   bindKeyboard(menu, more);
   item.addEventListener('contextmenu', (event) => {
-    if (window.getSelection()?.toString()) return;
+    if (window.getSelection()?.toString()) {
+      return;
+    }
     event.preventDefault();
     openMenu(menu, more);
   });

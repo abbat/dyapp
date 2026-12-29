@@ -12,10 +12,10 @@
     const fixture = {
       config: {
         enabled: true,
-        limitBytes: 393216123,
+        limitBytes: 393_216_123,
         usedBytes: 16,
-        minBytes: 2 * 1048576,
-        maxBytes: 1024 * 1048576,
+        minBytes: 2 * 1_048_576,
+        maxBytes: 1024 * 1_048_576,
         limitMib: '375.00011730194091796875',
         minMib: '2',
         maxMib: '1024',
@@ -29,7 +29,9 @@
       fixture.steps.push({ change, confirmed, patch, ask, error });
     fixture.call = async (command, args) => {
       check(args.identityId === appBindings.current.peerId, 'Cache IPC lacks viewed identity');
-      if (command === 'media_cache') return { ...fixture.config };
+      if (command === 'media_cache') {
+        return { ...fixture.config };
+      }
       check(command === 'change_media_cache', 'Unexpected cache IPC');
       const step = fixture.steps.shift();
       check(Boolean(step), 'Unscripted cache change');
@@ -40,7 +42,9 @@
           keys.every((key) => args.change[key] === step.change[key]),
         'Cache request changed its owner-bound single-field intent',
       );
-      if (step.error) return Promise.reject(step.error);
+      if (step.error) {
+        return Promise.reject(step.error);
+      }
       if (!step.ask) {
         fixture.writes.push(args);
         fixture.config = { ...fixture.config, ...step.patch };
@@ -70,23 +74,26 @@
     await load(fixture.call);
     check(el('limit').value === fixture.config.limitMib, 'Exact MiB display lost byte precision');
     await checkCacheBounds(fixture, controls);
-    fixture.reply(budget('512'), false, { limitBytes: 512 * 1048576, limitMib: '512' });
+    fixture.reply(budget('512'), false, { limitBytes: 512 * 1_048_576, limitMib: '512' });
     await edit('512');
-    check(!dialog.open && fixture.config.limitBytes === 512 * 1048576, 'Larger budget not applied');
+    check(
+      !dialog.open && fixture.config.limitBytes === 512 * 1_048_576,
+      'Larger budget not applied',
+    );
     fixture.reply(budget('384'), false, {}, true);
     await edit('384');
     check(dialog.open && fixture.writes.length === 1, 'Core confirmation was bypassed');
     await closeCacheDialog(dialog, cancel);
     check(
-      fixture.config.limitBytes === 512 * 1048576 && el('limit').value === '512',
+      fixture.config.limitBytes === 512 * 1_048_576 && el('limit').value === '512',
       'Cancel changed budget',
     );
     fixture.reply(budget('384'), false, {}, true);
     await edit('384');
-    fixture.reply(budget('384'), true, { limitBytes: 384 * 1048576, limitMib: '384' });
+    fixture.reply(budget('384'), true, { limitBytes: 384 * 1_048_576, limitMib: '384' });
     await closeCacheDialog(dialog, confirm);
     await saved('confirmed cache budget');
-    check(fixture.config.limitBytes === 384 * 1048576, 'Confirmed budget not applied');
+    check(fixture.config.limitBytes === 384 * 1_048_576, 'Confirmed budget not applied');
   };
   const checkCacheRetention = async (fixture, { el, dialog, confirm, check, saved }) => {
     fixture.reply(retention(false), false, {}, true);
@@ -99,7 +106,7 @@
     check(
       !fixture.config.enabled &&
         el('limit').disabled &&
-        fixture.config.limitBytes === 384 * 1048576,
+        fixture.config.limitBytes === 384 * 1_048_576,
       'Disabling lost remembered quota',
     );
     fixture.reply(retention(true), false, { enabled: true });
@@ -108,7 +115,7 @@
     check(
       fixture.config.enabled &&
         !el('limit').disabled &&
-        fixture.config.limitBytes === 384 * 1048576,
+        fixture.config.limitBytes === 384 * 1_048_576,
       'Enabling lost quota',
     );
   };
@@ -143,7 +150,7 @@
     heldRead.resolve({
       ...fixture.config,
       enabled: false,
-      limitBytes: 1048576,
+      limitBytes: 1_048_576,
       limitMib: '1',
       usedBytes: 99,
     });
@@ -151,7 +158,9 @@
     check(el('enabled').checked && el('limit').value === '384', 'Old read repainted new cache');
     const heldWrite = smoke.pendingSmokeCall();
     await load((command) => {
-      if (command === 'media_cache') return Promise.resolve(fixture.config);
+      if (command === 'media_cache') {
+        return Promise.resolve(fixture.config);
+      }
       check(command === 'change_media_cache', 'Unexpected held mutation');
       return heldWrite.call();
     });
@@ -159,7 +168,7 @@
     await smoke.waitForSignal('old cache write admission', heldWrite.started);
     check(el('enabled').disabled && el('clear').disabled, 'Busy cache accepted more actions');
     await load(fixture.call);
-    heldWrite.resolve({ ...fixture.config, enabled: false, limitBytes: 1048576, limitMib: '1' });
+    heldWrite.resolve({ ...fixture.config, enabled: false, limitBytes: 1_048_576, limitMib: '1' });
     await oldWrite;
     check(el('enabled').checked && el('limit').value === '384', 'Old write repainted new cache');
   };
@@ -168,7 +177,7 @@
     await load((command) =>
       command === 'media_cache'
         ? Promise.resolve(fixture.config)
-        : Promise.reject(Error('uncertain write')),
+        : Promise.reject(new Error('uncertain write')),
     );
     await edit('1024');
     check(
@@ -189,7 +198,7 @@
     await smoke.waitForSignal('retired cache dialog close', finished);
   };
   const nativeBudget = '384.5';
-  const nativeLimit = 384.5 * 1048576;
+  const nativeLimit = 384.5 * 1_048_576;
   const nativeElement = (name) => byId(`media-cache-${name}`);
   const nativeRead = () =>
     appBindings.invoke('media_cache', { identityId: appBindings.current.peerId });
@@ -229,8 +238,9 @@
       appBindings.invoke('contact_note', cacheContact),
       appBindings.invoke('favorite_state', cacheContact),
     ]);
-    if (note !== cacheNote || !favorite)
+    if (note !== cacheNote || !favorite) {
       throw new Error('Cache clear changed private contact data');
+    }
   };
   smoke.nativeMediaCache = {
     'media-cache-configure': async (peerId) => {
@@ -257,7 +267,9 @@
     'media-cache-clear': async (peerId) => {
       await nativeOpen();
       const { usedBytes } = await checkNativeConfig(true);
-      if (!usedBytes) throw new Error('Cached originals fixture was not read');
+      if (!usedBytes) {
+        throw new Error('Cached originals fixture was not read');
+      }
 
       const dialog = byId('photo-keep-dialog');
       nativeElement('clear').click();
@@ -300,7 +312,9 @@
     const cancel = document.getElementById('photo-keep-cancel');
     const confirm = document.getElementById('photo-keep-confirm');
     const check = (ok, reason) => {
-      if (!ok) throw Error(reason);
+      if (!ok) {
+        throw new Error(reason);
+      }
     };
     const fixture = createCacheFixture(check);
     const saved = (phase) => smoke.waitForSignal(phase, appApi.mediaCacheSaved);

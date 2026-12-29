@@ -26,13 +26,19 @@ const checkChatPresence = async () => {
     return Promise.resolve(0);
   };
   await appApi.mailUpdated(0, call);
-  if (!liveRow('chat-list', peer)?.textContent.includes(mark)) throw new Error('row has no mark');
+  if (!liveRow('chat-list', peer)?.textContent.includes(mark)) {
+    throw new Error('row has no mark');
+  }
   await appBindings.openChat(peer, call);
-  if (header.hidden || header.textContent !== mark) throw new Error('chat has no presence mark');
+  if (header.hidden || header.textContent !== mark) {
+    throw new Error('chat has no presence mark');
+  }
   await smoke.shot('chat-presence');
   activeRecently = false;
   await appApi.mailUpdated(0, call);
-  if (!header.hidden) throw new Error('an old presence stayed in the chat');
+  if (!header.hidden) {
+    throw new Error('an old presence stayed in the chat');
+  }
   document.getElementById('chat-back').click();
   await appApi.mailUpdated(0, call);
   if (liveRow('chat-list', peer).textContent.includes(mark)) {
@@ -55,8 +61,12 @@ const checkChatPresence = async () => {
   Object.defineProperty(document, 'hidden', { configurable: true, value: true });
   const hidden = await focus();
   delete document.hidden;
-  if (hidden) throw new Error('a hidden window sent presence');
-  if (!(await focus())) throw new Error('coming to the foreground sent no presence');
+  if (hidden) {
+    throw new Error('a hidden window sent presence');
+  }
+  if (!(await focus())) {
+    throw new Error('coming to the foreground sent no presence');
+  }
   const failed = shown(() => {
     throw new Error('offline');
   });
@@ -88,7 +98,7 @@ const liveMatched = async (peer) =>
   (await appBindings.invoke('peer_likes', { peerId: peer })).matched;
 // One more than the old mailbox limit of 100, so the last text only arrives past that limit.
 const FLOOD_TEXTS = 102;
-const FLOOD_STEP_MS = 60000;
+const FLOOD_STEP_MS = 60_000;
 const floodSeries = Array.from({ length: FLOOD_TEXTS }, (_, index) => `flood ${index}`);
 const missingFloodTexts = async (peer) => {
   const history = new Set(await liveHistory(peer));
@@ -99,7 +109,9 @@ const waitForFloodAcceptance = async (peer, texts, initialError) => {
     const { messages } = await appBindings.invoke('chat_history', { peerId: peer });
     const deliveryByText = new Map(messages.map(({ text, delivery }) => [text, delivery]));
     return texts.flatMap((text) => {
-      if (!deliveryByText.has(text)) return [{ text, delivery: 'missing' }];
+      if (!deliveryByText.has(text)) {
+        return [{ text, delivery: 'missing' }];
+      }
       const delivery = deliveryByText.get(text);
       return delivery === 'nodeAccepted' || delivery === 'deviceReceived'
         ? []
@@ -109,21 +121,27 @@ const waitForFloodAcceptance = async (peer, texts, initialError) => {
   let pending = await undelivered();
   let lastReceive = 'not run';
   let deadline = performance.now() + 30_000;
-  while (pending.length && performance.now() < deadline) {
+  while (pending.length > 0 && performance.now() < deadline) {
     try {
       await appBindings.invoke('receive_mail');
       lastReceive = 'completed';
     } catch (error) {
-      if (String(error) !== 'node replied NotFound') throw error;
+      if (String(error) !== 'node replied NotFound') {
+        throw error;
+      }
       lastReceive = String(error);
     }
     const current = await undelivered();
-    if (current.length < pending.length) deadline = performance.now() + 30_000;
+    if (current.length < pending.length) {
+      deadline = performance.now() + 30_000;
+    }
     pending = current;
   }
-  if (pending.length) {
+  if (pending.length > 0) {
     const counts = new Map();
-    for (const { delivery } of pending) counts.set(delivery, (counts.get(delivery) ?? 0) + 1);
+    for (const { delivery } of pending) {
+      counts.set(delivery, (counts.get(delivery) ?? 0) + 1);
+    }
     const states = [...counts].map(([delivery, count]) => `${delivery}: ${count}`).join(', ');
     throw new Error(
       `node acceptance pending for ${pending.length} texts, starting with ${pending[0].text}; ` +
@@ -165,7 +183,9 @@ const presenceSteps = {
     await appApi.passedShown;
     document.getElementById('unpass-1').click();
     await appApi.passedShown;
-    if (document.getElementById('passed-none').hidden) throw new Error('undo kept the pass');
+    if (document.getElementById('passed-none').hidden) {
+      throw new Error('undo kept the pass');
+    }
     await liveChats(() => liveRow('chats-liked-list', peer), 'the undone pass');
   },
   'presence-match': async (peer) => {
@@ -174,13 +194,18 @@ const presenceSteps = {
     liveRow('chats-liked-list', peer).click();
     document.getElementById('view-like').click();
     await appApi.likeDone;
-    if (!(await liveMatched(peer))) throw new Error('the second like made no match');
-    if (document.getElementById('view-match').hidden)
+    if (!(await liveMatched(peer))) {
+      throw new Error('the second like made no match');
+    }
+    if (document.getElementById('view-match').hidden) {
       throw new Error('the profile did not show the mutual match');
+    }
     document.getElementById('view-message').click();
     await Promise.all([appApi.chatOpened, appApi.chatsDone]);
     liveState('open');
-    if (appBindings.chatInput.disabled) throw new Error('the matched chat composer is disabled');
+    if (appBindings.chatInput.disabled) {
+      throw new Error('the matched chat composer is disabled');
+    }
   },
   'presence-send': async (peer) => {
     await openArea('chats-area');
@@ -191,15 +216,17 @@ const presenceSteps = {
     }, 'the match');
     // The launch or focus send may have taken it already; either way the hour is now used.
     await appBindings.invoke('announce_presence');
-    if ((await appBindings.invoke('announce_presence')) !== false)
+    if ((await appBindings.invoke('announce_presence')) !== false) {
       throw new Error('the throttle let a resend');
+    }
   },
   'presence-shown': async (peer) => {
     const mark = appApi.strings['chats.active'];
     await liveChats(() => liveRow('chat-list', peer)?.textContent.includes(mark), 'the presence');
     await liveOpen(liveRow('chat-list', peer));
-    if (document.getElementById('chat-presence').hidden)
+    if (document.getElementById('chat-presence').hidden) {
       throw new Error('chat has no presence mark');
+    }
   },
   'match-send': async (peer) => {
     await liveFound(peer);
@@ -219,7 +246,9 @@ const presenceSteps = {
   'flood-send': async (peer) => {
     const stop = performance.now() + FLOOD_STEP_MS;
     for (const text of await missingFloodTexts(peer)) {
-      if (performance.now() >= stop) break;
+      if (performance.now() >= stop) {
+        break;
+      }
       const { queued } = await appBindings.invoke('send_chat_text', { peerId: peer, text });
       if (queued) {
         await smoke.withTransition('flood-accept', () =>
@@ -236,13 +265,15 @@ const presenceSteps = {
       await appApi.chatsDone;
       let missing = await missingFloodTexts(peer);
       let deadline = performance.now() + 30_000;
-      while (missing.length && performance.now() < deadline) {
+      while (missing.length > 0 && performance.now() < deadline) {
         await appApi.showChats();
         const current = await missingFloodTexts(peer);
-        if (current.length < missing.length) deadline = performance.now() + 30_000;
+        if (current.length < missing.length) {
+          deadline = performance.now() + 30_000;
+        }
         missing = current;
       }
-      if (missing.length) {
+      if (missing.length > 0) {
         throw new Error(
           `recipient history is missing ${missing.length} texts, starting with ${missing[0]}`,
         );
@@ -261,8 +292,9 @@ const presenceSteps = {
     await appBindings.invoke('receive_mail');
     if (!navigator.platform.startsWith('Linux')) {
       const [summary, body, open] = await invokeTest('ui_test_click_notice');
-      if (!summary || body !== '<b>notice</b> text' || open !== appApi.strings['tray.open'])
+      if (!summary || body !== '<b>notice</b> text' || open !== appApi.strings['tray.open']) {
         throw new Error(`unexpected notification: ${JSON.stringify({ summary, body, open })}`);
+      }
     }
     await invokeTest('ui_test_restored');
   },

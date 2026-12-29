@@ -1,17 +1,26 @@
 // Interaction-only prototype support: no data writes or backend actions.
 const visible = (element) => {
-  if (!element.getClientRects().length || getComputedStyle(element).visibility !== 'visible')
+  if (element.getClientRects().length === 0 || getComputedStyle(element).visibility !== 'visible') {
     return false;
+  }
   for (const details of document.querySelectorAll('details:not([open])')) {
-    if (details.contains(element) && !details.querySelector(':scope > summary')?.contains(element))
+    if (
+      details.contains(element) &&
+      !details.querySelector(':scope > summary')?.contains(element)
+    ) {
       return false;
+    }
   }
   return true;
 };
 export const selector = (element) => {
-  if (element.id) return `#${CSS.escape(element.id)}`;
+  if (element.id) {
+    return `#${CSS.escape(element.id)}`;
+  }
   const parent = element.parentElement;
-  if (!parent) return element.tagName.toLowerCase();
+  if (!parent) {
+    return element.tagName.toLowerCase();
+  }
   return `${selector(parent)}>${element.tagName.toLowerCase()}:nth-child(${[...parent.children].indexOf(element) + 1})`;
 };
 const controls =
@@ -28,7 +37,9 @@ const radioPeers = (element) =>
   );
 export const tabStops = (reverse = false) =>
   enabledControls().filter((element) => {
-    if (element.type !== 'radio' || !element.name) return element.tabIndex >= 0;
+    if (element.type !== 'radio' || !element.name) {
+      return element.tabIndex >= 0;
+    }
     const peers = radioPeers(element);
     return element === (peers.find((peer) => peer.checked) ?? (reverse ? peers.at(-1) : peers[0]));
   });
@@ -71,21 +82,27 @@ const contracts = {
   'disconnect-offline': ['settings-devices', '#device-disconnect'],
   'revoked-dialog': ['wizard-identity', 'main[data-on~="wizard-identity"] h1', true],
 };
-for (const state of ['empty', 'ready', 'recent', 'loading', 'error', 'sending'])
+for (const state of ['empty', 'ready', 'recent', 'loading', 'error', 'sending']) {
   contracts[`sticker-picker-${state}`] = ['chat', '#chat-stickers'];
+}
 export const dialogContract = () => {
   const dialog = activeDialog();
-  if (!dialog) return null;
-  if (dialog.matches('dialog') && dialog.dataset.opener)
+  if (!dialog) {
+    return null;
+  }
+  if (dialog.matches('dialog') && dialog.dataset.opener) {
     return {
       dialog: selector(dialog),
       state: dialog.dataset.returnState || document.documentElement.dataset.screen,
       opener: `#${CSS.escape(dialog.dataset.opener)}`,
       heading: false,
     };
+  }
   const state = document.documentElement.dataset.screen;
   const contract = contracts[state];
-  if (!contract) throw new Error(`Dialog state has no opener contract: ${state}`);
+  if (!contract) {
+    throw new Error(`Dialog state has no opener contract: ${state}`);
+  }
   return {
     dialog: selector(dialog),
     state:
@@ -99,12 +116,15 @@ export const dialogContract = () => {
 };
 const modalInertness = () => {
   const scrim = activeDialog()?.closest('.modal-scrim');
-  for (const child of document.body.children) child.inert = Boolean(scrim && child !== scrim);
+  for (const child of document.body.children) {
+    child.inert = Boolean(scrim && child !== scrim);
+  }
   const menuOpen =
     ['menu', 'switcher'].includes(document.documentElement.dataset.screen) &&
     matchMedia('(max-width: 640px)').matches;
-  for (const child of document.querySelectorAll('.shell > .content, .shell > .topbar'))
+  for (const child of document.querySelectorAll('.shell > .content, .shell > .topbar')) {
     child.inert = menuOpen;
+  }
 };
 const transientScopes = new Set();
 // Counterexamples change presentation, not the browser's navigation history.
@@ -114,26 +134,33 @@ export const suspendUrlUpdates = () => {
   return () => transientScopes.delete(scope);
 };
 export const showState = (state) => {
-  const shown =
+  let shown = state;
+  if (
     state === 'chat-draft' ||
     state.startsWith('sticker-picker-') ||
     state.startsWith('chat-sticker-')
-      ? 'chat'
-      : state === 'profile-goal-dialog'
-        ? 'profile'
-        : state;
+  ) {
+    shown = 'chat';
+  } else if (state === 'profile-goal-dialog') {
+    shown = 'profile';
+  }
   const matches = (element, key) =>
     element.dataset[key].split(' ').some((value) => value === state || value === shown);
-  for (const element of document.querySelectorAll('[data-on]'))
+  for (const element of document.querySelectorAll('[data-on]')) {
     element.hidden = !matches(element, 'on');
-  for (const element of document.querySelectorAll('[data-off]'))
+  }
+  for (const element of document.querySelectorAll('[data-off]')) {
     element.hidden = matches(element, 'off');
-  for (const element of document.querySelectorAll('[data-disabled]'))
+  }
+  for (const element of document.querySelectorAll('[data-disabled]')) {
     element.disabled = matches(element, 'disabled');
+  }
   document.documentElement.dataset.screen = state;
   const url = new URL(location.href);
   url.hash = state;
-  if (!transientScopes.size) history.replaceState(null, '', url);
+  if (transientScopes.size === 0) {
+    history.replaceState(null, '', url);
+  }
   document.title = `${window.strings['app.name']} — ${state}`;
   modalInertness();
   focusHints.get(activeDialog())?.focus();
@@ -141,24 +168,33 @@ export const showState = (state) => {
 export const closeDialog = () => {
   const source = document.documentElement.dataset.screen;
   const contract = dialogContract();
-  if (!contract) return;
+  if (!contract) {
+    return;
+  }
   showState(contract.state);
   invokers.delete(source);
   const target = document.querySelector(contract.opener);
-  if (!target || !visible(target) || target.matches(':disabled'))
+  if (!target || !visible(target) || target.matches(':disabled')) {
     throw new Error(`Dialog cannot restore ${contract.opener}`);
-  if (contract.heading) target.tabIndex = -1;
+  }
+  if (contract.heading) {
+    target.tabIndex = -1;
+  }
   target.focus();
 };
 const keydown = (event) => {
-  if (!activeDialog() || activeDialog().matches('dialog')) return;
+  if (!activeDialog() || activeDialog().matches('dialog')) {
+    return;
+  }
   if (event.key === 'Escape') {
     event.preventDefault();
-    if (document.documentElement.dataset.screen !== 'chat-forward-pending') closeDialog();
+    if (document.documentElement.dataset.screen !== 'chat-forward-pending') {
+      closeDialog();
+    }
   } else if (event.key === 'Tab') {
     const stops = tabStops(event.shiftKey);
-    const first = stops[0],
-      last = stops.at(-1);
+    const first = stops[0];
+    const last = stops.at(-1);
     const edge = event.shiftKey ? first : last;
     if (!activeDialog().contains(document.activeElement) || document.activeElement === edge) {
       event.preventDefault();
@@ -169,9 +205,13 @@ const keydown = (event) => {
 document.addEventListener('keydown', keydown);
 const boundOpeners = new Set();
 for (const [state, contract] of Object.entries(contracts)) {
-  if (contract[2] || ['#chat-stickers', '#msg-forward'].includes(contract[1])) continue;
+  if (contract[2] || ['#chat-stickers', '#msg-forward'].includes(contract[1])) {
+    continue;
+  }
   for (const opener of document.querySelectorAll(contract[1])) {
-    if (boundOpeners.has(opener)) continue;
+    if (boundOpeners.has(opener)) {
+      continue;
+    }
     boundOpeners.add(opener);
     opener.addEventListener('click', () => {
       invokers.set(state, opener);
@@ -180,12 +220,18 @@ for (const [state, contract] of Object.entries(contracts)) {
   }
 }
 for (const button of document.querySelectorAll('[role="dialog"] button')) {
-  if (!/(?:^|-)cancel(?:-|$)/.test(button.id) && button.id !== 'revoked-ok') continue;
+  if (!/(?:^|-)cancel(?:-|$)/u.test(button.id) && button.id !== 'revoked-ok') {
+    continue;
+  }
   button.addEventListener('click', () => {
-    if (!button.disabled && button.closest('[role="dialog"]') === activeDialog()) closeDialog();
+    if (!button.disabled && button.closest('[role="dialog"]') === activeDialog()) {
+      closeDialog();
+    }
   });
 }
 const initial = [...document.querySelectorAll('.focus')].find(visible);
-for (const element of document.querySelectorAll('.focus')) element.classList.remove('focus');
+for (const element of document.querySelectorAll('.focus')) {
+  element.classList.remove('focus');
+}
 modalInertness();
 initial?.focus();

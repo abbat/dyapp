@@ -9,14 +9,18 @@ const expectIpcRefusal = async (command, args, expected) => {
   try {
     await invokeTest(command, args);
   } catch (error) {
-    if (String(error).toLowerCase().includes(expected)) return;
+    if (String(error).toLowerCase().includes(expected)) {
+      return;
+    }
     throw error;
   }
   throw new Error(`${command} accepted a forbidden request`);
 };
 
 smoke.checkIpc = async () => {
-  if ('__TAURI__' in window) throw new Error('Unexpected global Tauri API');
+  if ('__TAURI__' in window) {
+    throw new Error('Unexpected global Tauri API');
+  }
   Object.defineProperty(window, '__TAURI__', {
     configurable: true,
     get() {
@@ -25,11 +29,13 @@ smoke.checkIpc = async () => {
   });
   try {
     const version = await invokeTest('app_version');
-    if (typeof version !== 'string' || !version) throw new Error('Allowed version command failed');
+    if (typeof version !== 'string' || !version) {
+      throw new Error('Allowed version command failed');
+    }
     await expectIpcRefusal('ui_test_denied', {}, 'not allowed');
     await expectIpcRefusal(
       'solve_profile',
-      { attested: true, revision: Array(33).fill(0) },
+      { attested: true, revision: new Array(33).fill(0) },
       'invalid args',
     );
   } finally {
@@ -39,15 +45,14 @@ smoke.checkIpc = async () => {
 
 // A check that never settles fails by name instead of as a silent process timeout. The timers are
 // kept here because some checks replace the global ones.
-const CHECK_LIMIT_MS = 100000;
+const CHECK_LIMIT_MS = 100_000;
 const { setTimeout: startTimer, clearTimeout: stopTimer } = globalThis;
 smoke.timedChecks = (checks) =>
   Object.fromEntries(
     Object.entries(checks).map(([name, check]) => [
       name,
-      typeof check !== 'function'
-        ? check
-        : async (...args) => {
+      typeof check === 'function'
+        ? async (...args) => {
             let timer;
             const limit = new Promise((_, reject) => {
               timer = startTimer(() => reject(new Error(`${name} did not finish`)), CHECK_LIMIT_MS);
@@ -57,7 +62,8 @@ smoke.timedChecks = (checks) =>
             } finally {
               stopTimer(timer);
             }
-          },
+          }
+        : check,
     ]),
   );
 // Each observed transition gets the existing check deadline; completion cancels that deadline.
@@ -70,7 +76,9 @@ smoke.withTransition = async (operation, work) => {
     await mark('done');
     return value;
   } catch (error) {
-    await mark('error').catch(() => {});
+    await mark('error').catch(() => {
+      // Preserve the original error when error marking itself fails.
+    });
     throw error;
   }
 };
@@ -102,8 +110,9 @@ const viewportInsets = async (current) => {
     const before = physicalViewport();
     const [native] = await invokeTest('ui_test_window', { set: null });
     const after = physicalViewport();
-    if (before.width === after.width && before.height === after.height)
+    if (before.width === after.width && before.height === after.height) {
       return { width: native.width - before.width, height: native.height - before.height };
+    }
   }
 };
 // Derive native/WebView insets from live geometry, then require the actual resize callback.
@@ -120,8 +129,9 @@ smoke.resizeWindow = async (set) => {
       nativeReady &&
       window.innerWidth === Math.round((set.width - insets.width) / window.devicePixelRatio) &&
       window.innerHeight === Math.round((set.height - insets.height) / window.devicePixelRatio)
-    )
+    ) {
       ready();
+    }
   };
   window.addEventListener('resize', check);
   try {
@@ -150,7 +160,9 @@ smoke.resizeWindow = async (set) => {
 const documentFocused = () =>
   new Promise((resolve, reject) => {
     const finish = () => {
-      if (!document.hasFocus()) return;
+      if (!document.hasFocus()) {
+        return;
+      }
       stopTimer(deadline);
       window.removeEventListener('focus', finish, true);
       resolve();
@@ -158,15 +170,16 @@ const documentFocused = () =>
     const deadline = startTimer(() => {
       window.removeEventListener('focus', finish, true);
       reject(new Error('native document focus deadline'));
-    }, 10000);
+    }, 10_000);
     window.addEventListener('focus', finish, true);
     finish();
-    if (!document.hasFocus())
+    if (!document.hasFocus()) {
       invokeTest('ui_test_focus').catch((error) => {
         stopTimer(deadline);
         window.removeEventListener('focus', finish, true);
         reject(error);
       });
+    }
   });
 // With axe-core loaded (DYAPP_AXE), checks the current screen: WCAG 2.x A/AA (labels and
 // contrast included) in the light and dark themes, tab order following the DOM, a visible focus
@@ -181,12 +194,16 @@ const audit = (() => {
       for (const mode of ['light', 'dark']) {
         root.dataset.theme = mode;
         await frames();
-        for (const finding of await smoke.accessibility())
+        for (const finding of await smoke.accessibility()) {
           problems.push(`${mode} ${finding.rule} ${finding.element}: ${finding.detail}`);
+        }
       }
     } finally {
-      if (theme) root.dataset.theme = theme;
-      else delete root.dataset.theme;
+      if (theme) {
+        root.dataset.theme = theme;
+      } else {
+        delete root.dataset.theme;
+      }
     }
   };
   const auditTabOrder = (problems) => {
@@ -215,11 +232,17 @@ const audit = (() => {
   const auditFocusRing = (problems) => {
     const focusable = 'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
     const check = (element) => {
-      if (element.disabled || !visible(element)) return;
-      if (document.activeElement === element) element.blur();
+      if (element.disabled || !visible(element)) {
+        return;
+      }
+      if (document.activeElement === element) {
+        element.blur();
+      }
       const before = focusPaint(element);
       element.focus();
-      if (document.activeElement !== element || !element.matches(':focus-visible')) return;
+      if (document.activeElement !== element || !element.matches(':focus-visible')) {
+        return;
+      }
       if (!hasSingleFocusRing(element, before)) {
         problems.push(`expected one focus indicator on ${element.id || element.tagName}`);
       }
@@ -231,20 +254,26 @@ const audit = (() => {
     const before = document.activeElement;
     const [scrollLeft, scrollTop] = [window.scrollX, window.scrollY];
     auditFocusRing(problems);
-    if (before?.focus) before.focus();
-    else document.activeElement.blur();
+    if (before?.focus) {
+      before.focus();
+    } else {
+      document.activeElement.blur();
+    }
     return [scrollLeft, scrollTop];
   };
   const auditViewport = async (problems, scrollLeft, scrollTop) => {
     const root = document.documentElement;
     const [window0, , { minSize, workArea, frameInsets }] = await invokeTest('ui_test_window');
     const fit = (size) => {
-      if (!workArea) return size;
+      if (!workArea) {
+        return size;
+      }
       const [frameWidth, frameHeight] = frameInsets;
       const width = Math.min(size.width, workArea.width - frameWidth);
       const height = Math.min(size.height, workArea.height - frameHeight);
-      if (width < minSize[0] || height < minSize[1])
+      if (width < minSize[0] || height < minSize[1]) {
         throw new Error(`display work area too small for audit: ${JSON.stringify(workArea)}`);
+      }
       return {
         x: Math.max(workArea.x, Math.min(size.x, workArea.x + workArea.width - width - frameWidth)),
         y: Math.max(
@@ -259,7 +288,9 @@ const audit = (() => {
     const restore = fit(window0);
     const narrow = Math.round(440 * devicePixelRatio);
     const target = fit({ ...restore, width: narrow, height: minSize[1] });
-    if (target.width !== narrow) throw new Error('display work area cannot fit the 440px audit');
+    if (target.width !== narrow) {
+      throw new Error('display work area cannot fit the 440px audit');
+    }
     await smoke.resizeWindow(target);
     await frames();
     const overflow = root.scrollWidth - root.clientWidth;
@@ -271,11 +302,13 @@ const audit = (() => {
     await frames();
     // Focusing and the narrow window scroll the page; the checks after the audit expect it as it was.
     window.scrollTo(scrollLeft, scrollTop);
-    if (overflow > 0) problems.push(`overflow ${overflow}px at 440: ${wide}`);
+    if (overflow > 0) {
+      problems.push(`overflow ${overflow}px at 440: ${wide}`);
+    }
   };
   let calibration;
   smoke.calibrateAccessibility = () => {
-    if (!calibration)
+    if (!calibration) {
       calibration = (async () => {
         await documentFocused();
         await document.fonts.ready;
@@ -283,6 +316,7 @@ const audit = (() => {
         await smoke.accessibilitySelfCheck();
         await smoke.modalAccessibilitySelfCheck();
       })();
+    }
     return calibration;
   };
   return async (name) => {
@@ -292,14 +326,26 @@ const audit = (() => {
     await documentFocused();
     const [scrollLeft, scrollTop] = auditKeyboard(problems);
     await auditViewport(problems, scrollLeft, scrollTop);
-    if (problems.length) throw new Error(`accessibility ${name}: ${problems.join('; ')}`);
+    if (problems.length > 0) {
+      throw new Error(`accessibility ${name}: ${problems.join('; ')}`);
+    }
   };
 })();
 // Audit first, then capture each requested size through the native WebKit snapshot callback.
-smoke.shot = async (name, beforeCapture = () => {}, afterCapture = () => {}) => {
+smoke.shot = async (
+  name,
+  beforeCapture = () => {
+    // The capture hooks are optional.
+  },
+  afterCapture = () => {
+    // The capture hooks are optional.
+  },
+) => {
   await audit(name);
   const widths = await invokeTest('ui_test_shot', { name });
-  if (!widths.length) return;
+  if (widths.length === 0) {
+    return;
+  }
   const [window0] = await invokeTest('ui_test_window', { set: null });
   try {
     for (const width of widths) {
@@ -332,10 +378,13 @@ smoke.shot = async (name, beforeCapture = () => {}, afterCapture = () => {}) => 
       '#view-safety-panel [data-i18n="view.safety.compare"]',
     );
     let previous = instruction.previousElementSibling;
-    while (previous && !previous.getClientRects().length)
+    while (previous && previous.getClientRects().length === 0) {
       previous = previous.previousElementSibling;
-    if (!previous) throw new Error('safety instruction has no visible preceding block');
-    const expected = parseFloat(getComputedStyle(instruction).getPropertyValue('--space-3'));
+    }
+    if (!previous) {
+      throw new Error('safety instruction has no visible preceding block');
+    }
+    const expected = Number.parseFloat(getComputedStyle(instruction).getPropertyValue('--space-3'));
     const gap = instruction.getBoundingClientRect().top - previous.getBoundingClientRect().bottom;
     if (!Number.isFinite(expected) || expected <= 0 || gap < expected) {
       throw new Error(`safety instruction gap ${gap} is smaller than spacing token ${expected}`);
@@ -372,7 +421,7 @@ smoke.shot = async (name, beforeCapture = () => {}, afterCapture = () => {}) => 
     }
     if (
       document.getElementById('view-safety-panel').hidden ||
-      !/^(\d{5} ){11}\d{5}$/.test(number) ||
+      !/^(?:\d{5} ){11}\d{5}$/u.test(number) ||
       document.getElementById('view-safety').getAttribute('aria-expanded') !== 'true' ||
       !document.querySelector('#view-safety-panel [data-i18n="view.safety.unverified"]').textContent
     ) {
@@ -387,7 +436,9 @@ smoke.shot = async (name, beforeCapture = () => {}, afterCapture = () => {}) => 
       throw new Error('malformed PNG was not reported');
     }
     const png = await new Promise((resolve) => qr.toBlob(resolve, 'image/png'));
-    if (!png) throw new Error('could not make the QR fixture PNG');
+    if (!png) {
+      throw new Error('could not make the QR fixture PNG');
+    }
     // Only the header is needed to exercise pre-decode geometry rejection.
     const oversized = await png.slice(0, 33).arrayBuffer();
     const header = new DataView(oversized);
@@ -411,14 +462,17 @@ smoke.shot = async (name, beforeCapture = () => {}, afterCapture = () => {}) => 
     const trusted = document.documentElement.lang.startsWith('ru')
       ? 'надёжному каналу'
       : 'trusted channel';
-    if (!action.includes(trusted))
+    if (!action.includes(trusted)) {
       throw new Error('safety entry did not explain the trusted channel');
-    for (const key of ['peer.verified', 'peer.unverified']) {
-      if (!/contact|контакт/i.test(appApi.strings[key]))
-        throw new Error(`${key} does not identify the contact mark`);
     }
-    if (!/nobody checks|никто/i.test(document.getElementById('view-claims').textContent))
+    for (const key of ['peer.verified', 'peer.unverified']) {
+      if (!/contact|контакт/iu.test(appApi.strings[key])) {
+        throw new Error(`${key} does not identify the contact mark`);
+      }
+    }
+    if (!/nobody checks|никто/iu.test(document.getElementById('view-claims').textContent)) {
       throw new Error('profile claims were not described as self-reported');
+    }
   };
   const checkSafetyConfirm = async (scan) => {
     // Opening the panel marks nothing, Cancel sends nothing, and the real command refuses this
@@ -427,8 +481,9 @@ smoke.shot = async (name, beforeCapture = () => {}, afterCapture = () => {}) => 
     const confirm = document.getElementById('view-confirm');
     const dialog = document.getElementById('verify-dialog');
     const mark = document.getElementById('view-verified');
-    if (confirm.hidden || !mark.hidden)
+    if (confirm.hidden || !mark.hidden) {
       throw new Error('opening the safety panel changed the mark');
+    }
     confirm.click();
     if (!dialog.open || document.activeElement.id !== 'verify-cancel') {
       throw new Error('verification did not ask first with Cancel focused');
@@ -501,15 +556,18 @@ smoke.shot = async (name, beforeCapture = () => {}, afterCapture = () => {}) => 
         throw new Error('cancelled camera capture was not stopped');
       }
     } finally {
-      if (mediaDescriptor) Object.defineProperty(navigator, 'mediaDevices', mediaDescriptor);
-      else delete navigator.mediaDevices;
+      if (mediaDescriptor) {
+        Object.defineProperty(navigator, 'mediaDevices', mediaDescriptor);
+      } else {
+        delete navigator.mediaDevices;
+      }
     }
   };
   const checkSafetyClipboard = async (number) => {
     const originalTimeout = globalThis.setTimeout;
     const expiries = [];
     globalThis.setTimeout = (callback, delay, ...args) => {
-      if (delay === 60000) {
+      if (delay === 60_000) {
         expiries.push(callback);
         return 0;
       }
@@ -532,12 +590,15 @@ smoke.shot = async (name, beforeCapture = () => {}, afterCapture = () => {}) => 
         'copy a different safety number',
         appBindings.invoke('copy_safety_number', { peerId: '00'.repeat(32) }),
       );
-      if (other === number) throw new Error('second safety number was not different');
+      if (other === number) {
+        throw new Error('second safety number was not different');
+      }
       expiries.shift()();
       if (
         (await smoke.waitForSignal('preserve newer safety copy', appApi.safetyClearDone)) !== false
-      )
+      ) {
         throw new Error('expiry erased a later clipboard value');
+      }
       copy.click();
       await smoke.waitForSignal('copy safety number before Peer ID', appApi.safetyCopied);
       // WebView2 can leave a scripted clipboard write waiting for user permission.
@@ -548,8 +609,9 @@ smoke.shot = async (name, beforeCapture = () => {}, afterCapture = () => {}) => 
       expiries.shift()();
       if (
         (await smoke.waitForSignal('preserve ordinary Peer ID', appApi.safetyClearDone)) !== false
-      )
+      ) {
         throw new Error('safety expiry erased an ordinary Peer ID copy');
+      }
     } finally {
       globalThis.setTimeout = originalTimeout;
     }

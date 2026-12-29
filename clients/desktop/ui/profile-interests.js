@@ -36,7 +36,9 @@ export const showProfileInterests = (tags) => {
 export const bindProfileInterestEdits = (validate) => {
   /** @param {string} text @param {boolean} pasted */
   const append = async (text, pasted) => {
-    if (!text.trim()) return;
+    if (!text.trim()) {
+      return;
+    }
     const owner = identityState.generation;
     const current = ++revision;
     const pendingInput = input.value;
@@ -44,11 +46,15 @@ export const bindProfileInterestEdits = (validate) => {
       current === revision && identityCurrent(owner) && pendingInput === input.value;
     try {
       const result = await validate({ text, pasted });
-      if (!isCurrent()) return;
+      if (!isCurrent()) {
+        return;
+      }
       showProfileInterests(result.interests);
       notifyChange();
     } catch {
-      if (!isCurrent()) return;
+      if (!isCurrent()) {
+        return;
+      }
       input.setCustomValidity(strings['profile.interestsInvalid']);
       input.reportValidity();
     }
@@ -59,13 +65,17 @@ export const bindProfileInterestEdits = (validate) => {
     input.setCustomValidity('');
   });
   input.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' || event.isComposing) return;
+    if (event.key !== 'Enter' || event.isComposing) {
+      return;
+    }
     event.preventDefault();
     void append(input.value, false);
   });
   input.addEventListener('paste', (event) => {
     const text = event.clipboardData?.getData('text/plain');
-    if (!text || !/[\r\n]/.test(text)) return;
+    if (!text || !/[\r\n]/u.test(text)) {
+      return;
+    }
     event.preventDefault();
     void append(text, true);
   });

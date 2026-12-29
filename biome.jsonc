@@ -45,7 +45,69 @@
         // style.css groups rules by component, so a later component rule often has a lower
         // specificity than an earlier contextual one (.chat-head .menu, then .menu) on other
         // properties; the UI screenshots catch a cascade that changes the look.
-        "noDescendingSpecificity": "off"
+        "noDescendingSpecificity": "off",
+        "useBlockStatements": "error",
+        "useNumericSeparators": "error",
+        "useExplicitLengthCheck": "error",
+        "useConsistentBuiltinInstantiation": "error",
+        "useThrowNewError": "error",
+        "useUnicodeRegex": "error",
+        "useSingleVarDeclarator": "error",
+        "noNegationElse": "error",
+        "useNumberNamespace": "error",
+        "useCollapsedIf": "error",
+        "noNestedTernary": "error",
+        "useNamedCaptureGroup": "error",
+        "useThrowOnlyError": "error",
+        // Keep getElementById/getElementsBy*: idiomatic and preserve live collection behavior.
+        "useDomQuerySelector": "off",
+        // These are taste rather than quality improvements for this codebase.
+        "noTernary": "off",
+        "noIncrementDecrement": "off",
+        "noContinue": "off",
+        "useDestructuring": "off",
+        "useExportsLast": "off",
+        "noExportedImports": "off",
+        // UI dimensions and deadlines are clearer inline; file refactors are separate work.
+        "noMagicNumbers": "off",
+        "noExcessiveLinesPerFile": "off",
+        // Rust/Tauri wire names and browser window are intentional public contracts.
+        "useNamingConvention": "off",
+        "useGlobalThis": "off",
+      },
+      "complexity": {
+        "noUselessCatchBinding": "error",
+        "noUselessUndefined": "error",
+        "noImplicitCoercions": "error",
+        // These are taste rather than quality improvements for this codebase.
+        "noForEach": "off",
+        // Parameter refactors are separate work; De Morgan rewrites often read worse.
+        "useMaxParams": "off",
+        "useSimplifiedLogicExpression": "off"
+      },
+      "suspicious": {
+        "useStaticResponseMethods": "error",
+        "noEmptyBlockStatements": "error",
+        "noShadow": "error",
+        "noLoopFunc": "error",
+        "noNestedPromises": "error",
+        // Preserve == null semantics, which also matches undefined.
+        "noEqualsToNull": "off",
+        // Async return types are intentional.
+        "useAwait": "off",
+        // Bitwise operations are intentional in binary fixtures.
+        "noBitwiseOperators": "off"
+      },
+      "performance": {
+        // Sequential requests, delete semantics, namespace imports and local regexes are intentional.
+        "noAwaitInLoops": "off",
+        "noDelete": "off",
+        "noNamespaceImport": "off",
+        "useTopLevelRegex": "off"
+      },
+      "security": {
+        // Test fixtures and key material trigger entropy false positives.
+        "noSecrets": "off"
       }
     }
   }

@@ -56,12 +56,14 @@ export const showSeeking = (draft) => {
 };
 /** @param {SeekingDraft} draft */
 export const seekingFacts = (draft) => {
-  if (draft.notLooking) return [[strings['profile.notLooking'], strings['profile.notLookingOn']]];
+  if (draft.notLooking) {
+    return [[strings['profile.notLooking'], strings['profile.notLookingOn']]];
+  }
   const genders = seekingChoices()
     .filter((choice) => draft.seekingGenders?.includes(choice.code))
     .map(genderName);
   return [
-    ...(genders.length ? [[strings['profile.seekingGenders'], genders.join(', ')]] : []),
+    ...(genders.length > 0 ? [[strings['profile.seekingGenders'], genders.join(', ')]] : []),
     ...(draft.seekingAgeFrom
       ? [[strings['profile.seekingAgeFrom'], String(draft.seekingAgeFrom)]]
       : []),

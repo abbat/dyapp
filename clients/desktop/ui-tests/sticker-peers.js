@@ -1,7 +1,9 @@
 // Real-node steps; the pack request starts offline, then both clients complete the exchange.
 (() => {
   const check = (ok, why) => {
-    if (!ok) throw new Error(why);
+    if (!ok) {
+      throw new Error(why);
+    }
   };
   const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
   const get = (id) => document.getElementById(id);
@@ -15,8 +17,8 @@
       const observer = new MutationObserver(update);
       const timer = startTimer(() => {
         observer.disconnect();
-        reject(Error(`Timed out: ${what}`));
-      }, 30000);
+        reject(new Error(`Timed out: ${what}`));
+      }, 30_000);
       function update() {
         const value = read();
         if (value) {
@@ -35,15 +37,17 @@
     });
   const history = async (peer) =>
     (await appBindings.invoke('chat_history', { peerId: peer })).messages;
-  const received = async (peer, timeout = 30000) => {
+  const received = async (peer, timeout = 30_000) => {
     const deadline = performance.now() + timeout;
     do {
       // Each completed node pass is the next observation, without a fixed interval.
       await appBindings.invoke('receive_mail');
       const message = (await history(peer)).find((item) => item.author === peer && item.sticker);
-      if (message) return message;
+      if (message) {
+        return message;
+      }
     } while (performance.now() < deadline);
-    throw Error('Sticker did not reach the other client');
+    throw new Error('Sticker did not reach the other client');
   };
   const metadata = (message, packId) => {
     check(
@@ -121,7 +125,10 @@
     await open(peer);
     get('chat-more').click();
     const button = get('chat-forget-packs');
-    check(!button.disabled && button.getClientRects().length, 'Forget shared packs is unavailable');
+    check(
+      !button.disabled && button.getClientRects().length > 0,
+      'Forget shared packs is unavailable',
+    );
     button.click();
     const dialog = get('chat-forget-packs-dialog');
     check(dialog.open, 'Forget shared packs did not open its confirmation');
@@ -209,12 +216,12 @@
         'Offline sender request was not retained',
       );
       check(
-        !(
+        (
           await appBindings.invoke('saved_sticker_packs', {
             identityId: appBindings.current.peerId,
             after: null,
           })
-        ).entries.length,
+        ).entries.length === 0,
         'Pack appeared before its offline owner answered',
       );
       await smoke.shot('stickers-peer-waiting');
@@ -224,7 +231,7 @@
       const packId = await smoke.stickerFileChecks.readback();
       // Keep durable response retries alive until the recipient saves and replies.
       metadata(
-        await smoke.withTransition('sticker-peer-fetch', () => received(peer, 90000)),
+        await smoke.withTransition('sticker-peer-fetch', () => received(peer, 90_000)),
         packId,
       );
       check(
@@ -235,12 +242,14 @@
     'sticker-save-reply': async (peer) => {
       const message = await received(peer);
       await smoke.withTransition('sticker-peer-fetch', async () => {
-        const deadline = performance.now() + 90000;
+        const deadline = performance.now() + 90_000;
         let status;
         do {
           await appBindings.invoke('receive_mail');
           status = await requestState(peer, message);
-          if (status.state === 'saved') break;
+          if (status.state === 'saved') {
+            break;
+          }
           check(status.state !== 'failed', `Pack download failed: ${status.failure}`);
         } while (performance.now() < deadline);
         check(

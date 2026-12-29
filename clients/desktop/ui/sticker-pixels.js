@@ -2,18 +2,22 @@
 /** @param {unknown} value @param {string} label */
 export const stickerBinaryPixels = (value, label) => {
   let bytes;
-  if (value instanceof ArrayBuffer) bytes = new Uint8Array(value);
-  else if (ArrayBuffer.isView(value))
+  if (value instanceof ArrayBuffer) {
+    bytes = new Uint8Array(value);
+  } else if (ArrayBuffer.isView(value)) {
     bytes = new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
-  else if (
+  } else if (
     Array.isArray(value) &&
     value.length <= 8 + 512 * 512 * 4 &&
     value.every((byte) => Number.isInteger(byte) && byte >= 0 && byte <= 255)
-  )
+  ) {
     bytes = new Uint8Array(value);
-  else throw new Error('Invalid sticker frame');
-  if (bytes.byteLength < 8 || bytes.byteLength > 8 + 512 * 512 * 4)
+  } else {
     throw new Error('Invalid sticker frame');
+  }
+  if (bytes.byteLength < 8 || bytes.byteLength > 8 + 512 * 512 * 4) {
+    throw new Error('Invalid sticker frame');
+  }
   const header = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   return stickerPixels(
     {
@@ -50,7 +54,9 @@ export const stickerPixels = (frame, label, limit = 512) => {
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', label);
   const context = canvas.getContext('2d');
-  if (!context) throw new Error('Sticker canvas unavailable');
+  if (!context) {
+    throw new Error('Sticker canvas unavailable');
+  }
   context.putImageData(new ImageData(new Uint8ClampedArray(pixels), width, height), 0, 0);
   return canvas;
 };

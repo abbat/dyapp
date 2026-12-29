@@ -1,7 +1,9 @@
 // Long conversations own an internal history scroller and preserve the reader's anchor.
 (() => {
   const check = (ok, reason) => {
-    if (!ok) throw new Error(reason);
+    if (!ok) {
+      throw new Error(reason);
+    }
   };
   const thread = () => document.getElementById('chat-messages');
   const layout = () =>

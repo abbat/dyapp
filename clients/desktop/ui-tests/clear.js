@@ -45,13 +45,20 @@
     const name = '<target> & contact 😺';
     const get = (id) => document.getElementById(`chat-clear-${id}`);
     const check = (ok, reason) => {
-      if (!ok) throw new Error(reason);
+      if (!ok) {
+        throw new Error(reason);
+      }
     };
     const call = async (command) => {
-      if (command === 'contact_names') return [{ peerId: peer, name, verified: null }];
-      if (command === 'chat_history')
+      if (command === 'contact_names') {
+        return [{ peerId: peer, name, verified: null }];
+      }
+      if (command === 'chat_history') {
         return { state: 'open', messages: [], muted: false, activeRecently: false };
-      if (command === 'chat_rows') return [];
+      }
+      if (command === 'chat_rows') {
+        return [];
+      }
       return false;
     };
     try {

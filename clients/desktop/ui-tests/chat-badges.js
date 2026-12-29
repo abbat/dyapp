@@ -24,10 +24,15 @@
   };
   const showUnread = async (request, unreadCount) => {
     await appApi.showChats((command) => {
-      if (command === 'receive_mail') return Promise.resolve(0);
-      if (command === 'chat_rows')
+      if (command === 'receive_mail') {
+        return Promise.resolve(0);
+      }
+      if (command === 'chat_rows') {
         return Promise.resolve([{ ...request, state: 'open', unreadCount }]);
-      if (command === 'liked_you' || command === 'contact_names') return Promise.resolve([]);
+      }
+      if (command === 'liked_you' || command === 'contact_names') {
+        return Promise.resolve([]);
+      }
       throw new Error(`unexpected unread badge command: ${command}`);
     });
   };
@@ -36,15 +41,18 @@
       await showUnread(request, count);
       const badge = document.querySelector('#chat-list .meta .badge');
       smoke.checkNumericBadge(badge, count);
-      if (badge.getAttribute('aria-label') !== `${appApi.strings['chats.unread']}: ${count}`)
+      if (badge.getAttribute('aria-label') !== `${appApi.strings['chats.unread']}: ${count}`) {
         throw new Error('Unread badge lost its localized accessible name');
+      }
       const section = document.getElementById('chats-requests-count');
-      if (getComputedStyle(badge).backgroundColor === getComputedStyle(section).backgroundColor)
+      if (getComputedStyle(badge).backgroundColor === getComputedStyle(section).backgroundColor) {
         throw new Error('Unread and section totals share accent semantics');
+      }
     }
     await showUnread(request, 0);
-    if (document.querySelector('#chat-list .meta .badge'))
+    if (document.querySelector('#chat-list .meta .badge')) {
       throw new Error('Zero unread retained a badge');
+    }
     await showUnread(request, 100);
     const badge = document.querySelector('#chat-list .meta .badge');
     badge.setAttribute('style', 'display:inline');
@@ -57,6 +65,8 @@
       badge.removeAttribute('style');
     }
     smoke.checkNumericBadge(document.getElementById('chats-requests-count'), 0);
-    if (!rejected) throw new Error('Inline row badge passed its negative control');
+    if (!rejected) {
+      throw new Error('Inline row badge passed its negative control');
+    }
   };
 })();

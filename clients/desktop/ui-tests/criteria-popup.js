@@ -5,7 +5,7 @@
     return [rect.left, rect.top, rect.width, rect.height];
   };
   const visible = (node) =>
-    node.getClientRects().length && getComputedStyle(node).visibility === 'visible';
+    node.getClientRects().length > 0 && getComputedStyle(node).visibility === 'visible';
   const stacking = (style) =>
     style.transform !== 'none' ||
     style.filter !== 'none' ||
@@ -14,7 +14,7 @@
     style.isolation === 'isolate' ||
     style.mixBlendMode !== 'normal' ||
     style.willChange !== 'auto' ||
-    /paint|strict|content/.test(style.contain);
+    /paint|strict|content/u.test(style.contain);
   const clipped = (style) =>
     style.clipPath !== 'none' ||
     style.clip !== 'auto' ||
@@ -29,8 +29,9 @@
         style.overflowX !== 'visible' ||
         style.overflowY !== 'visible' ||
         clipped(style)
-      )
+      ) {
         return false;
+      }
     }
     return true;
   };
@@ -44,15 +45,20 @@
     );
   };
   const restoreStyle = (node, style) => {
-    if (style === null) node.removeAttribute('style');
-    else node.setAttribute('style', style);
+    if (style === null) {
+      node.removeAttribute('style');
+    } else {
+      node.setAttribute('style', style);
+    }
   };
   smoke.popupMenus = () =>
     [...document.querySelectorAll('[role="menu"], nav.sidebar')].filter(
       (node) => visible(node) && ['absolute', 'fixed'].includes(getComputedStyle(node).position),
     );
   const pin = (menu) => {
-    if (!plainAncestors(menu) || !inViewport(menu) || clipped(getComputedStyle(menu))) return null;
+    if (!plainAncestors(menu) || !inViewport(menu) || clipped(getComputedStyle(menu))) {
+      return null;
+    }
     const nodes = [menu, ...menu.querySelectorAll('*')];
     const before = nodes.map(bounds);
     const saved = menu.getAttribute('style');
@@ -70,14 +76,17 @@
     };
     let accepted = false;
     try {
-      for (const [name, value] of Object.entries(properties))
+      for (const [name, value] of Object.entries(properties)) {
         menu.style.setProperty(name, value, 'important');
+      }
       accepted = nodes.every((node, index) =>
         bounds(node).every((value, axis) => value === before[index][axis]),
       );
       return accepted ? [menu, saved] : null;
     } finally {
-      if (!accepted) restoreStyle(menu, saved);
+      if (!accepted) {
+        restoreStyle(menu, saved);
+      }
     }
   };
   smoke.withPopupGeometry = (measure) => {
@@ -86,13 +95,18 @@
     try {
       for (const menu of smoke.popupMenus()) {
         const record = pin(menu);
-        if (record) saved.push(record);
+        if (record) {
+          saved.push(record);
+        }
       }
       return measure();
     } finally {
-      for (const [node, style] of saved.reverse()) restoreStyle(node, style);
-      if (scrollX !== position[0] || scrollY !== position[1])
+      for (const [node, style] of saved.reverse()) {
+        restoreStyle(node, style);
+      }
+      if (scrollX !== position[0] || scrollY !== position[1]) {
         window.scrollTo({ left: position[0], top: position[1], behavior: 'instant' });
+      }
     }
   };
   const overlap = (left, right) =>
@@ -106,19 +120,31 @@
       .filter(
         (style) => !['none', 'normal'].includes(style.content) && style.position !== 'static',
       );
-    if (!styles.length) return false;
+    if (styles.length === 0) {
+      return false;
+    }
     const owner = getComputedStyle(node);
-    if (!plainAncestors(node) || stacking(owner) || owner.zIndex !== 'auto') return true;
+    if (!plainAncestors(node) || stacking(owner) || owner.zIndex !== 'auto') {
+      return true;
+    }
     // With no intervening stacking context, root-level pseudo paint below the menu cannot cover it.
     return styles.some((style) => style.zIndex !== 'auto' && !(Number(style.zIndex) < layer));
   };
   const couldCover = (node, menu, box, layer) => {
-    if (node.contains(menu) || menu.contains(node) || !visible(node)) return false;
+    if (node.contains(menu) || menu.contains(node) || !visible(node)) {
+      return false;
+    }
     const style = getComputedStyle(node);
-    if (style.opacity === '0') return false;
+    if (style.opacity === '0') {
+      return false;
+    }
     // Pseudo-element paint can extend beyond its host's measurable rectangle.
-    if (positionedPseudo(node, layer)) return true;
-    if (!overlap(node.getBoundingClientRect(), box)) return false;
+    if (positionedPseudo(node, layer)) {
+      return true;
+    }
+    if (!overlap(node.getBoundingClientRect(), box)) {
+      return false;
+    }
     return stacking(style) || (style.zIndex !== 'auto' && Number(style.zIndex) >= layer);
   };
   smoke.popupCoversText = (menu, element) => {
@@ -140,8 +166,9 @@
       clipped(style) ||
       style.backgroundImage !== 'none' ||
       window.axe.commons.color.getOwnBackgroundColor(style).alpha !== 1
-    )
+    ) {
       return false;
+    }
     const box = menu.getBoundingClientRect();
     return ![...document.querySelectorAll('body *')].some((node) =>
       couldCover(node, menu, box, layer),
@@ -176,10 +203,11 @@
         parent.style.transform = style.transform || 'none';
         parent.style.overflow = style.overflow || 'visible';
         const actual = couldCover(node, menu, menu.getBoundingClientRect(), 20);
-        if (actual !== expected)
-          throw Error(
+        if (actual !== expected) {
+          throw new Error(
             `popup pseudo paint expected ${expected}, got ${actual}: ${JSON.stringify(style)}`,
           );
+        }
       }
     } finally {
       menu.remove();

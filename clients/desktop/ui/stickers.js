@@ -41,10 +41,12 @@ const message = (key, error = false) => {
 const busy = (target, value) => {
   target.busy = value;
   domById('sticker-import', HTMLButtonElement).disabled = value || target.maxArchiveBytes === null;
-  for (const id of ['sticker-refresh', 'sticker-next'])
+  for (const id of ['sticker-refresh', 'sticker-next']) {
     domById(id, HTMLButtonElement).disabled = value;
-  for (const button of domById('sticker-list', HTMLUListElement).querySelectorAll('button'))
+  }
+  for (const button of domById('sticker-list', HTMLUListElement).querySelectorAll('button')) {
     button.disabled = value;
+  }
 };
 /** @param {string} key @param {unknown} error */
 const failure = (key, error) => {
@@ -53,7 +55,9 @@ const failure = (key, error) => {
   const showDetails = reason !== '<untrusted>' && reason !== 'Error: <untrusted>';
   const details = domById('sticker-details', HTMLDetailsElement);
   details.hidden = !showDetails;
-  if (!showDetails) details.open = false;
+  if (!showDetails) {
+    details.open = false;
+  }
   domById('sticker-reason', HTMLParagraphElement).textContent = showDetails ? reason : '';
 };
 /** @param {import('./ipc.js').StickerPack} entry @param {ManagerView} target */
@@ -85,7 +89,9 @@ const row = (entry, target) => {
     `${text('remove')} ${name.textContent} ${hexId(entry.id).slice(0, 8)}`,
   );
   remove.addEventListener('click', () => {
-    if (!active(target) || target.busy || !remove.isConnected) return;
+    if (!active(target) || target.busy || !remove.isConnected) {
+      return;
+    }
     closeDialog();
     removing = { target, id: [...entry.id], button: remove };
     domById('sticker-remove-name', HTMLParagraphElement).textContent = name.textContent;
@@ -104,13 +110,14 @@ const showCollectionStatus = (page, notice) => {
   domById('sticker-hint', HTMLParagraphElement).hidden = notice === 'saved';
   message('');
   domById('sticker-status', HTMLParagraphElement).textContent =
-    `${notice ? `${text(notice)} ` : ''}${page.entries.length ? usage : `${text('empty')} ${usage}`}`;
+    `${notice ? `${text(notice)} ` : ''}${page.entries.length > 0 ? usage : `${text('empty')} ${usage}`}`;
   domById('sticker-status', HTMLParagraphElement).hidden = false;
 };
 /** @param {unknown} value */
 const nativeArchiveLimit = (value) => {
-  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0)
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0) {
     throw new Error('invalid sticker archive limit');
+  }
   return value;
 };
 /** @param {number[] | null} [after] @param {ManagerView} target */
@@ -125,7 +132,9 @@ const load = async (target, after = null, notice = '') => {
       identityId: target.identityId,
       after,
     });
-    if (!active(target)) return;
+    if (!active(target)) {
+      return;
+    }
     target.maxArchiveBytes = nativeArchiveLimit(page.maxArchiveBytes);
     target.next = page.next;
     lastPage = !page.next;
@@ -136,29 +145,38 @@ const load = async (target, after = null, notice = '') => {
     domById('sticker-unknown', HTMLParagraphElement).hidden = !page.unrecognizedFiles;
     showCollectionStatus(page, notice);
   } catch (error) {
-    if (active(target)) failure('error', error);
+    if (active(target)) {
+      failure('error', error);
+    }
   } finally {
     if (active(target)) {
       busy(target, false);
-      if (paging && lastPage) domById('sticker-refresh', HTMLButtonElement).focus();
+      if (paging && lastPage) {
+        domById('sticker-refresh', HTMLButtonElement).focus();
+      }
     }
   }
 };
 const closeDialog = () => {
   removing = null;
-  if (dialog.open) dialog.close();
+  if (dialog.open) {
+    dialog.close();
+  }
   dialog.hidden = true;
   domById('sticker-remove-name', HTMLParagraphElement).textContent = '';
   domById('sticker-remove-id', HTMLElement).replaceChildren();
 };
 dialog.addEventListener('close', () => {
-  if (!dialog.open) closeDialog();
+  if (!dialog.open) {
+    closeDialog();
+  }
 });
 const cancelRemoval = () => {
   const selection = removing;
   closeDialog();
-  if (selection && active(selection.target) && selection.button.isConnected)
+  if (selection && active(selection.target) && selection.button.isConnected) {
     selection.button.focus();
+  }
 };
 domById('sticker-remove-cancel', HTMLButtonElement).addEventListener('click', cancelRemoval);
 dialog.addEventListener('cancel', (event) => {
@@ -172,11 +190,15 @@ const removeSelected = async (target, packId) => {
       identityId: target.identityId,
       packId,
     });
-    if (active(target)) await load(target, null, 'removed');
+    if (active(target)) {
+      await load(target, null, 'removed');
+    }
   } catch (error) {
     if (active(target)) {
       await load(target);
-      if (active(target)) failure('removeError', error);
+      if (active(target)) {
+        failure('removeError', error);
+      }
     }
   } finally {
     if (active(target)) {
@@ -187,7 +209,9 @@ const removeSelected = async (target, packId) => {
 };
 domById('sticker-remove-confirm', HTMLButtonElement).addEventListener('click', () => {
   const selection = removing;
-  if (!dialog.open || !selection || !active(selection.target) || selection.target.busy) return;
+  if (!dialog.open || !selection || !active(selection.target) || selection.target.busy) {
+    return;
+  }
   closeDialog();
   const target = selection.target;
   busy(target, true);
@@ -197,7 +221,9 @@ domById('sticker-remove-confirm', HTMLButtonElement).addEventListener('click', (
 const close = () => {
   view = null;
   closeDialog();
-  if (manager.open) manager.close();
+  if (manager.open) {
+    manager.close();
+  }
   manager.hidden = true;
   openedFrom = null;
   panel.open = false;
@@ -241,7 +267,9 @@ const open = (call = invoke) => {
 };
 /** @param {File} file @param {ManagerView | null} target */
 const prepareImport = (file, target) => {
-  if (!file || !active(target) || target.busy || target.maxArchiveBytes === null) return false;
+  if (!file || !active(target) || target.busy || target.maxArchiveBytes === null) {
+    return false;
+  }
   domById('sticker-details', HTMLDetailsElement).hidden = true;
   if (file.size > target.maxArchiveBytes) {
     message('tooLarge', true);
@@ -254,19 +282,24 @@ const prepareImport = (file, target) => {
 };
 /** @param {unknown} error @param {ManagerView | null} target */
 const showImportFailure = (target, error) => {
-  if (active(target))
+  if (active(target)) {
     failure(
       String(error) === 'saved sticker pack quota exceeded' ? 'quota' : 'importFailed',
       error,
     );
+  }
 };
 /** @param {File} file */
 const importFile = async (file, target = view) => {
   const maxBytes = target?.maxArchiveBytes;
-  if (maxBytes == null || !prepareImport(file, target)) return;
+  if (maxBytes == null || !prepareImport(file, target)) {
+    return;
+  }
   try {
     const bytes = await file.arrayBuffer();
-    if (!active(target)) return;
+    if (!active(target)) {
+      return;
+    }
     if (bytes.byteLength > maxBytes) {
       message('tooLarge', true);
       return;
@@ -275,26 +308,40 @@ const importFile = async (file, target = view) => {
       identityId: target.identityId,
       bytes: Array.from(new Uint8Array(bytes)),
     });
-    if (active(target)) await load(target, null, 'saved');
+    if (active(target)) {
+      await load(target, null, 'saved');
+    }
   } catch (error) {
     showImportFailure(target, error);
   } finally {
-    if (active(target)) busy(target, false);
+    if (active(target)) {
+      busy(target, false);
+    }
   }
 };
 panel.addEventListener('toggle', () => {
   if (panel.open) {
-    if (!view) progress.stickersShown = open();
-  } else close();
+    if (!view) {
+      progress.stickersShown = open();
+    }
+  } else {
+    close();
+  }
 });
 domById('sticker-refresh', HTMLButtonElement).addEventListener('click', () => {
-  if (active(view) && !view.busy) progress.stickersShown = load(view);
+  if (active(view) && !view.busy) {
+    progress.stickersShown = load(view);
+  }
 });
 domById('sticker-next', HTMLButtonElement).addEventListener('click', () => {
-  if (active(view) && !view.busy && view.next) progress.stickersShown = load(view, view.next);
+  if (active(view) && !view.busy && view.next) {
+    progress.stickersShown = load(view, view.next);
+  }
 });
 domById('sticker-import', HTMLButtonElement).addEventListener('click', () => {
-  if (!active(view) || view.busy || view.maxArchiveBytes === null) return;
+  if (!active(view) || view.busy || view.maxArchiveBytes === null) {
+    return;
+  }
   const target = view;
   // The chooser owns this element; its late change must never inherit another opening's owner.
   const input = /** @type {HTMLInputElement} */ (
@@ -305,15 +352,18 @@ domById('sticker-import', HTMLButtonElement).addEventListener('click', () => {
   input.addEventListener('change', () => {
     const file = input.files?.[0];
     input.value = '';
-    if (file) controller.stickerImported = importFile(file, target);
+    if (file) {
+      controller.stickerImported = importFile(file, target);
+    }
   });
   input.click();
 });
 const dismiss = () => {
   const button = openedFrom;
   close();
-  if (button instanceof HTMLElement && button.isConnected && !button.matches(':disabled'))
+  if (button instanceof HTMLElement && button.isConnected && !button.matches(':disabled')) {
     button.focus();
+  }
   document.dispatchEvent(new Event('dyapp:sticker-manager-close'));
 };
 domById('sticker-manager-cancel', HTMLButtonElement).addEventListener('click', dismiss);
@@ -323,7 +373,9 @@ manager.addEventListener('cancel', (event) => {
 });
 // A queued close event from an earlier opening must not close a newly reopened manager.
 manager.addEventListener('close', () => {
-  if (!manager.open) close();
+  if (!manager.open) {
+    close();
+  }
 });
 document.addEventListener('dyapp:identity-change', close);
 document.addEventListener('dyapp:area-change', close);

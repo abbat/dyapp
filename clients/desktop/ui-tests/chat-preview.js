@@ -1,7 +1,9 @@
 (() => {
   // Core supplies the bounded payload; the list only localizes its typed shape.
   const check = (condition, reason) => {
-    if (!condition) throw new Error(reason);
+    if (!condition) {
+      throw new Error(reason);
+    }
   };
   smoke.checkChatPreviews = (build, strings, formatTime) => {
     const peer = '8'.repeat(64);

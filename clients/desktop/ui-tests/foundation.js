@@ -4,7 +4,7 @@
     const fetch = window.fetch;
     let rejected = false;
     try {
-      window.fetch = async () => new Response(JSON.stringify(catalogue));
+      window.fetch = async () => Response.json(catalogue);
       await load(async () => [false, false]);
     } catch (error) {
       rejected = error instanceof Error && error.message.startsWith('Invalid translation');
@@ -16,8 +16,9 @@
       localization.locale !== before[0] ||
       localization.pseudoLocale !== before[1] ||
       localization.strings !== before[2]
-    )
+    ) {
       throw new Error('Invalid catalogue accepted or changed locale state');
+    }
   };
   const checkInterpolation = (localization) => {
     for (const [key, names] of [
@@ -25,8 +26,9 @@
       ['profile.photoLabel', ['n', 'count']],
     ]) {
       for (const name of names) {
-        if (!localization.strings[key].includes(`{${name}}`))
+        if (!localization.strings[key].includes(`{${name}}`)) {
           throw new Error(`Catalogue changed interpolation token: ${key} ${name}`);
+        }
       }
     }
   };
@@ -41,7 +43,9 @@
     } finally {
       HTMLCanvasElement.prototype.getContext = getContext;
     }
-    if (!rejected) throw new Error('Unavailable sticker canvas was accepted');
+    if (!rejected) {
+      throw new Error('Unavailable sticker canvas was accepted');
+    }
   };
   const checkPhotoFailure = async (draw) => {
     const decode = window.createImageBitmap;
@@ -66,7 +70,9 @@
     } finally {
       window.createImageBitmap = decode;
     }
-    if (!rejected || closed !== 1) throw new Error('Photo canvas failure leaked its bitmap');
+    if (!rejected || closed !== 1) {
+      throw new Error('Photo canvas failure leaked its bitmap');
+    }
   };
   const checkPhotoBytes = async (draw) => {
     const source = document.createElement('canvas');
@@ -76,14 +82,17 @@
     context.fillStyle = 'rgb(10,20,30)';
     context.fillRect(0, 0, 1, 1);
     const blob = await new Promise((resolve) => source.toBlob(resolve, 'image/png'));
-    if (!blob) throw new Error('Photo fixture PNG unavailable');
+    if (!blob) {
+      throw new Error('Photo fixture PNG unavailable');
+    }
     const bytes = await blob.arrayBuffer();
     for (const value of [bytes, new Uint8Array(bytes), Array.from(new Uint8Array(bytes))]) {
       const canvas = document.createElement('canvas');
       await draw(canvas, value, 'image/png', 1);
       const pixel = canvas.getContext('2d').getImageData(0, 0, 1, 1).data;
-      if (canvas.width !== 1 || canvas.height !== 1 || pixel.join() !== '10,20,30,255')
+      if (canvas.width !== 1 || canvas.height !== 1 || pixel.join() !== '10,20,30,255') {
         throw new Error('Photo bytes lost their pixel content');
+      }
     }
     await checkPhotoFailure(draw);
     return bytes;
@@ -102,7 +111,9 @@
       cards,
       async (command, args) => {
         calls.push([command, args]);
-        if (command === 'peer_photo') return bytes;
+        if (command === 'peer_photo') {
+          return bytes;
+        }
       },
     );
     const expected = [
@@ -113,8 +124,9 @@
       JSON.stringify(calls) !== JSON.stringify(expected) ||
       !cards[0].querySelector('canvas') ||
       cards[1].querySelector('canvas')
-    )
+    ) {
       throw new Error('Peer thumbnail lost its hash or card ownership');
+    }
   };
   const checkUnavailableMedia = async () => {
     const { identityState } = await import(new URL('identity-state.js', document.baseURI).href);
@@ -136,8 +148,9 @@
         document.getElementById('sticker-picker').open ||
         document.getElementById('sticker-manager').open ||
         !document.getElementById('media-cache-enabled').disabled
-      )
+      ) {
         throw new Error('Media operation accepted an unavailable identity');
+      }
     } finally {
       identityState.current = before;
     }
@@ -150,20 +163,28 @@
     document.getElementById('photo-remove-cancel').click();
     confirm.click();
     await controller.profilePhotoChanged;
-    if (writes()) throw new Error('Cancelled photo confirmation removed a photo');
+    if (writes()) {
+      throw new Error('Cancelled photo confirmation removed a photo');
+    }
     grid.querySelector('.remove').click();
     const { identityState } = await import(new URL('identity-state.js', document.baseURI).href);
     identityState.generation += 1;
     confirm.click();
     await controller.profilePhotoChanged;
-    if (writes()) throw new Error('Photo confirmation ignored its opening generation');
+    if (writes()) {
+      throw new Error('Photo confirmation ignored its opening generation');
+    }
     grid.querySelector('.remove').click();
     dialog.dispatchEvent(new Event('close'));
-    if (!dialog.open || dialog.hidden) throw new Error('Old close event hid a new photo dialog');
+    if (!dialog.open || dialog.hidden) {
+      throw new Error('Old close event hid a new photo dialog');
+    }
     confirm.click();
     confirm.click();
     await controller.profilePhotoChanged;
-    if (writes() !== 1) throw new Error('Current photo confirmation did not remove exactly once');
+    if (writes() !== 1) {
+      throw new Error('Current photo confirmation did not remove exactly once');
+    }
   };
   const restoreProfilePhotos = async (controller, owner) => {
     if (owner?.status !== 'ready') {
@@ -191,7 +212,9 @@
     const grid = document.getElementById('profile-photos');
     let writes = 0;
     const call = async (command) => {
-      if (command === 'remove_profile_photo') writes += 1;
+      if (command === 'remove_profile_photo') {
+        writes += 1;
+      }
       if (command === 'own_avatar' || command === 'profile_photo') {
         throw new Error('Fixture has no image bytes');
       }
@@ -222,7 +245,9 @@
       document.dispatchEvent(new Event('dyapp:identity-change'));
       document.getElementById('photo-remove-confirm').click();
       await controller.profilePhotoChanged;
-      if (writes) throw new Error('Stale photo confirmation changed another identity');
+      if (writes) {
+        throw new Error('Stale photo confirmation changed another identity');
+      }
       await checkCurrentPhotoRemoval(controller, grid, call, () => writes);
     } finally {
       document.getElementById('photo-remove-dialog').close();
@@ -272,39 +297,47 @@
       row.querySelector('.chat-preview').textContent !== 'row preview' ||
       row.querySelector('.meta .badge').textContent !== '2' ||
       !row.querySelector('.meta .caption').textContent
-    )
+    ) {
       throw new Error('Chat row lost its identity, preview or status metadata');
+    }
     row.click();
-    if (opened !== 1) throw new Error('Chat row did not retain its opening callback');
+    if (opened !== 1) {
+      throw new Error('Chat row did not retain its opening callback');
+    }
   };
   const checkMissingScaleSelection = (scale, scales, fields, profileForm) => {
     const key = fields.scaleKey(scale.key);
     const id = scale.key === 'relationship_goal' ? 'goal' : scale.key;
     const select = document.getElementById(`profile-${id}`);
     select.value = '999';
-    if (select.selectedIndex !== -1 || select.value !== '' || Number(select.value) !== 0)
+    if (select.selectedIndex !== -1 || select.value !== '' || Number(select.value) !== 0) {
       throw new Error('Missing-option counterexample was not established by the real select');
+    }
     let refused = false;
     try {
       profileForm.readScales(scales);
     } catch {
       refused = true;
     }
-    if (!refused) throw new Error(`Missing ${key} selection became an implicit unset`);
+    if (!refused) {
+      throw new Error(`Missing ${key} selection became an implicit unset`);
+    }
     select.value = '0';
     const draft = profileForm.readScales(scales);
     if (
       draft[key] !== 0 ||
       scales.some((other) => other !== scale && draft[fields.scaleKey(other.key)] !== 7)
-    )
+    ) {
       throw new Error('Explicit unset changed other profile selections');
+    }
     select.value = '7';
   };
   const checkChoiceCancel = (fixture) => {
     const cancel = fixture.querySelector('#profile-goal-picker-cancel');
     const expected = appApi.strings['profile.cancel'];
-    if (!expected || cancel?.textContent !== expected)
+    if (!expected || cancel?.textContent !== expected) {
       throw new Error('Native profile choice Cancel is missing or incorrectly localized');
+    }
   };
   const checkProfileScales = async () => {
     const fields = await import(new URL('profile-fields.js', document.baseURI).href);
@@ -334,13 +367,16 @@
     const fixture = document.createElement('div');
     fixture.hidden = true;
     fixture.append(...scales.map((scale) => profileForm.scaleRow(scale, {})));
-    for (const select of fixture.querySelectorAll('select')) select.value = '7';
+    for (const select of fixture.querySelectorAll('select')) {
+      select.value = '7';
+    }
     document.body.prepend(fixture);
     try {
       checkChoiceCancel(fixture);
       const draft = profileForm.readScales(scales);
-      if (keys.some((key) => draft[fields.scaleKey(key)] !== 7))
+      if (keys.some((key) => draft[fields.scaleKey(key)] !== 7)) {
         throw new Error('Profile scale values changed during serialization');
+      }
       let rejected = 0;
       try {
         fields.scaleKey('unknown_scale');
@@ -352,8 +388,12 @@
       } catch {
         rejected += 1;
       }
-      if (rejected !== 2) throw new Error('Unknown or missing profile scales were accepted');
-      for (const scale of scales) checkMissingScaleSelection(scale, scales, fields, profileForm);
+      if (rejected !== 2) {
+        throw new Error('Unknown or missing profile scales were accepted');
+      }
+      for (const scale of scales) {
+        checkMissingScaleSelection(scale, scales, fields, profileForm);
+      }
     } finally {
       fixture.remove();
     }
@@ -388,14 +428,16 @@
       seeking.seekingFacts !== appApi.seekingFacts ||
       seeking.profileFormValid !== appApi.profileFormValid ||
       peers.shortPeerId !== appApi.shortPeerId
-    )
+    ) {
       throw new Error('Desktop module startup bridge is inconsistent');
+    }
   };
   smoke.checkFoundationContracts = async () => {
     const localization = await import(new URL('locale.js', document.baseURI).href);
     const pixels = await import(new URL('sticker-pixels.js', document.baseURI).href);
-    for (const catalogue of [null, [], 'text', { invalid: 1 }])
+    for (const catalogue of [null, [], 'text', { invalid: 1 }]) {
       await checkCatalogue(localization, catalogue, localization.loadLocale);
+    }
     checkInterpolation(localization);
     await checkProfileScales();
     checkCanvas(pixels);

@@ -1,12 +1,15 @@
 /** WebKit can retain client rectangles inside a collapsed disclosure. */
 export const isVisible = (node) => {
-  if (!(node instanceof HTMLElement) || node.getClientRects().length === 0) return false;
+  if (!(node instanceof HTMLElement) || node.getClientRects().length === 0) {
+    return false;
+  }
   for (let parent = node.parentElement; parent; parent = parent.parentElement) {
     if (
       parent.matches('details:not([open])') &&
       !parent.querySelector(':scope > summary')?.contains(node)
-    )
+    ) {
       return false;
+    }
   }
   return true;
 };
@@ -20,8 +23,9 @@ const reached = (node) => {
     rect.top < 0 ||
     rect.right > innerWidth ||
     rect.bottom > innerHeight
-  )
+  ) {
     return false;
+  }
   const top = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
   return document.activeElement === node && top != null && node.contains(top);
 };
@@ -32,20 +36,27 @@ const reveal = (node) =>
     let settled = false;
     let frame = 0;
     const finish = (failed = false) => {
-      if (settled) return;
+      if (settled) {
+        return;
+      }
       settled = true;
       lifetime.abort();
       observer.disconnect();
       clearTimeout(deadline);
       cancelAnimationFrame(frame);
-      if (failed) reject(new Error(`Prototype control is unreachable: ${node.id}`));
-      else resolve(undefined);
+      if (failed) {
+        reject(new Error(`Prototype control is unreachable: ${node.id}`));
+      } else {
+        resolve(undefined);
+      }
     };
     const check = () => {
-      if (reached(node)) finish();
+      if (reached(node)) {
+        finish();
+      }
     };
     const observer = new IntersectionObserver(check);
-    const deadline = setTimeout(() => finish(true), 10000);
+    const deadline = setTimeout(() => finish(true), 10_000);
     window.addEventListener('scroll', check, { capture: true, signal: lifetime.signal });
     window.addEventListener('resize', check, { signal: lifetime.signal });
     observer.observe(node);
@@ -62,23 +73,32 @@ const calibrate = (node) => {
   cover.style.cssText = 'position:fixed;inset:0;z-index:2147483647;pointer-events:auto';
   try {
     node.style.visibility = 'hidden';
-    if (reached(node)) throw new Error('Hidden forward control passed reachability');
+    if (reached(node)) {
+      throw new Error('Hidden forward control passed reachability');
+    }
     node.style.visibility = 'visible';
     node.focus({ preventScroll: true });
     document.body.append(cover);
-    if (reached(node)) throw new Error('Covered forward control passed reachability');
+    if (reached(node)) {
+      throw new Error('Covered forward control passed reachability');
+    }
     cover.remove();
     document.body.append(node);
     node.style.position = 'fixed';
     node.style.top = `${innerHeight + node.getBoundingClientRect().height}px`;
     node.focus({ preventScroll: true });
     node.scrollIntoView({ block: 'center', behavior: 'instant' });
-    if (reached(node)) throw new Error('Offscreen fixed forward control passed reachability');
+    if (reached(node)) {
+      throw new Error('Offscreen fixed forward control passed reachability');
+    }
   } finally {
     cover.remove();
     home.insertBefore(node, next);
-    if (original == null) node.removeAttribute('style');
-    else node.setAttribute('style', original);
+    if (original == null) {
+      node.removeAttribute('style');
+    } else {
+      node.setAttribute('style', original);
+    }
   }
 };
 
@@ -93,16 +113,21 @@ export const checkForwardReachability = async () => {
       'chat-forward-error',
       'chat-forward-send-error',
     ].includes(screen)
-  )
+  ) {
     return;
+  }
   const ids = ['chat-forward-cancel'];
-  if (['chat-forward-dialog', 'chat-forward-send-error'].includes(screen))
+  if (['chat-forward-dialog', 'chat-forward-send-error'].includes(screen)) {
     ids.push('chat-forward-confirm');
-  if (screen === 'chat-forward-error') ids.push('chat-forward-retry');
+  }
+  if (screen === 'chat-forward-error') {
+    ids.push('chat-forward-retry');
+  }
   const controls = ids.map((id) => {
     const node = document.getElementById(id);
-    if (!(node instanceof HTMLButtonElement) || node.disabled || node.hidden)
+    if (!(node instanceof HTMLButtonElement) || node.disabled || node.hidden) {
       throw new Error(`Required forward control is unavailable: ${id}`);
+    }
     return node;
   });
   await checkControls(controls);
@@ -110,8 +135,10 @@ export const checkForwardReachability = async () => {
 
 /** Shared prototype-only exposure checks, including deliberately unreachable counterexamples. */
 export const checkControls = async (controls) => {
-  for (const node of controls) await reveal(node);
-  if (controls.length) {
+  for (const node of controls) {
+    await reveal(node);
+  }
+  if (controls.length > 0) {
     calibrate(controls[0]);
     await reveal(controls[0]);
   }

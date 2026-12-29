@@ -110,7 +110,9 @@
     const attach = document.getElementById('chat-attach');
     const stickers = document.getElementById('chat-stickers');
     const check = (ok, reason) => {
-      if (!ok) throw new Error(reason);
+      if (!ok) {
+        throw new Error(reason);
+      }
     };
     const before = {
       chat: appBindings.activeChat,

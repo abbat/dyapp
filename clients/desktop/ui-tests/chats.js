@@ -22,18 +22,22 @@ const checkSavedProfilePage = async (peer, name) => {
   const previous = document.getElementById('saved-profile-previous');
   const input = document.getElementById('saved-profile-query');
   const advance = async (button) => {
-    if (button.disabled) throw new Error('Saved page navigation is unavailable');
+    if (button.disabled) {
+      throw new Error('Saved page navigation is unavailable');
+    }
     button.click();
     await appApi.savedShown;
   };
   await openArea('search-area');
   panel.open = true;
   await appApi.showSaved(appBindings.invoke);
-  if (rows.children.length !== 32 || liveRow(rows.id, peer))
+  if (rows.children.length !== 32 || liveRow(rows.id, peer)) {
     throw new Error('Expected 32 saved profiles before the published target');
+  }
   await advance(next);
-  if (rows.children.length !== 1 || !liveRow(rows.id, peer))
+  if (rows.children.length !== 1 || !liveRow(rows.id, peer)) {
     throw new Error('Expected the published target on the second saved page');
+  }
   await advance(previous);
   for (const [query, label] of [
     [peer, 'Full Peer ID'],
@@ -42,24 +46,28 @@ const checkSavedProfilePage = async (peer, name) => {
     input.value = query;
     input.dispatchEvent(new Event('input'));
     await appApi.savedShown;
-    if (rows.children.length !== 1 || !liveRow(rows.id, peer))
+    if (rows.children.length !== 1 || !liveRow(rows.id, peer)) {
       throw new Error(`${label} did not resolve uniquely`);
+    }
   }
   liveRow(rows.id, peer).querySelector('button').click();
   await appApi.savedOpened;
-  if (appBindings.profileView.hidden || appBindings.viewed?.found.peerId !== peer)
+  if (appBindings.profileView.hidden || appBindings.viewed?.found.peerId !== peer) {
     throw new Error('Saved search did not open the verified target');
+  }
 };
 const checkLiveSavedPagination = async (peer) => {
   const peers = Array.from({ length: 32 }, (_, index) =>
     (index + 1).toString(16).padStart(64, '0'),
   );
-  if (peer <= peers.at(-1))
+  if (peer <= peers.at(-1)) {
     throw new Error('Published test target must sort after the fixture IDs');
+  }
   const changed = [];
   const name = 'Saved pagination contact';
   const save = (peerId, favorite) => appBindings.invoke('set_favorite', { peerId, favorite });
-  const rename = (name) => appBindings.invoke('set_contact_name', { peerId: peer, name });
+  const rename = (contactName) =>
+    appBindings.invoke('set_contact_name', { peerId: peer, name: contactName });
   await rename(name);
   try {
     for (const id of [...peers, peer]) {
@@ -69,13 +77,17 @@ const checkLiveSavedPagination = async (peer) => {
     await checkSavedProfilePage(peer, name);
   } finally {
     await rename('');
-    for (const id of changed) await save(id, false);
+    for (const id of changed) {
+      await save(id, false);
+    }
   }
 };
 // Mail from the other client arrives on a later Chats refresh, so live checks poll for it.
 const livePoll = async (check, what) => {
   for (let attempt = 0; attempt < 30; attempt += 1) {
-    if (await check()) return;
+    if (await check()) {
+      return;
+    }
     await new Promise((resolve) => {
       setTimeout(resolve, 500);
     });
@@ -86,7 +98,9 @@ const liveChats = async (ready, what) => {
   await openArea('chats-area');
   await livePoll(async () => {
     await appApi.chatsDone;
-    if (ready()) return true;
+    if (ready()) {
+      return true;
+    }
     appApi.chatsDone = appApi.showChats();
     return false;
   }, what);
@@ -120,7 +134,9 @@ const liveRow = (list, peer) => document.querySelector(`#${list} [data-peer-id="
 const liveOpen = async (row) => {
   row.click();
   await appApi.chatOpened;
-  if (appBindings.chatDetail.hidden) throw new Error('chat did not open');
+  if (appBindings.chatDetail.hidden) {
+    throw new Error('chat did not open');
+  }
 };
 const liveSend = async (text, results = ['chats.sent']) => {
   appBindings.chatInput.value = text;
@@ -136,10 +152,12 @@ const liveSend = async (text, results = ['chats.sent']) => {
 const completeRecoveredPublication = async () => {
   document.getElementById('chat-compose-recovery').click();
   await appBindings.chatPublicationRecovery;
-  if (byId('publish-dialog').hidden) throw new Error('publication review did not open');
+  if (byId('publish-dialog').hidden) {
+    throw new Error('publication review did not open');
+  }
   consent('profile-disclosure');
   consent('profile-attested');
-  const published = waitForProfileStatus('profile.published', '1', 150000);
+  const published = waitForProfileStatus('profile.published', '1', 150_000);
   byId('profile-publish-confirm').click();
   await published;
   await appBindings.chatPublicationRecovery;
@@ -156,7 +174,9 @@ const liveAction = (text, action) => {
 };
 const liveRefused = async (command, args, code) => {
   const error = await appBindings.invoke(command, args).then(() => null, String);
-  if (!error || (code && error !== code)) throw new Error(`${command} answered ${error}`);
+  if (!error || (code && error !== code)) {
+    throw new Error(`${command} answered ${error}`);
+  }
 };
 const liveHistory = async (peer) => {
   const history = await appBindings.invoke('chat_history', { peerId: peer });
@@ -170,8 +190,9 @@ const liveLikes = async (peer, ours) => {
 const liveUnlikeShown = () =>
   livePoll(() => !document.getElementById('view-unlike').hidden, 'the stored like');
 const liveState = (state) => {
-  if (appBindings.activeChat?.state !== state)
+  if (appBindings.activeChat?.state !== state) {
     throw new Error(`chat is ${appBindings.activeChat?.state}, not ${state}`);
+  }
 };
 const privateContactNote = 'Моя заметка\n<mark>Private</mark>';
 const openPrivateContact = async (peer) => {
@@ -199,7 +220,7 @@ const requireNoPublicContactAction = async (peer) => {
   await smoke.waitForSignal('contact mail receipt', appBindings.invoke('receive_mail'));
   await liveLikes(peer, false);
   const history = await appBindings.invoke('chat_history', { peerId: peer });
-  if (history.state !== 'none' || history.messages.length) {
+  if (history.state !== 'none' || history.messages.length > 0) {
     throw new Error('A private contact action created chat state');
   }
   await openArea('chats-area');
@@ -217,7 +238,9 @@ const openDeviceNoticeChat = async (peer, expected) => {
     'verified device directory readback',
     appBindings.invoke('shared_profile', { peerId: peer }),
   );
-  if (found.peerId !== peer) throw new Error('Device directory returned another contact');
+  if (found.peerId !== peer) {
+    throw new Error('Device directory returned another contact');
+  }
   await openArea('chats-area');
   await smoke.waitForSignal('contact chat opening', appBindings.openChat(peer));
   const notice = document.getElementById('chat-new-device-notice');
@@ -297,7 +320,9 @@ const peerSteps = {
     await liveUnlikeShown();
     await openArea('chats-area');
     await appApi.chatsDone;
-    if (liveRow('chats-liked-list', peer)) throw new Error('own like shown in own Liked you');
+    if (liveRow('chats-liked-list', peer)) {
+      throw new Error('own like shown in own Liked you');
+    }
   },
   'liked-you': async (peer) => {
     await liveChats(() => liveRow('chats-liked-list', peer), 'the like');
@@ -316,11 +341,15 @@ const peerSteps = {
       throw new Error('Unlike did not show its confirmation and warning');
     }
     document.getElementById('unlike-cancel').click();
-    if (dialog.open) throw new Error('Unlike cancel left the confirmation open');
+    if (dialog.open) {
+      throw new Error('Unlike cancel left the confirmation open');
+    }
     await liveLikes(peer, true);
     unlike.click();
     appBindings.closeFound();
-    if (dialog.open) throw new Error('Retiring the profile left an active confirmation');
+    if (dialog.open) {
+      throw new Error('Retiring the profile left an active confirmation');
+    }
     await liveFound(peer);
     await liveUnlikeShown();
     document.getElementById('unlike-confirm').click();
@@ -328,7 +357,9 @@ const peerSteps = {
     unlike.click();
     document.getElementById('unlike-confirm').click();
     await appApi.likeDone;
-    if (document.getElementById('view-like').hidden) throw new Error('Unlike kept the like');
+    if (document.getElementById('view-like').hidden) {
+      throw new Error('Unlike kept the like');
+    }
   },
   'liked-gone': async (peer) => {
     await liveChats(() => !liveRow('chats-liked-list', peer), 'the unlike');
@@ -354,7 +385,7 @@ const peerSteps = {
       appBindings.chatComposeStatus.textContent !== appApi.strings['chats.ownUnpublished'] ||
       appBindings.chatComposeStatus.getAttribute('role') !== 'alert' ||
       appBindings.chatComposeRecovery.hidden ||
-      (await liveHistory(peer)).length
+      (await liveHistory(peer)).length > 0
     ) {
       throw new Error('own draft0 did not refuse the first text before staging');
     }
@@ -375,13 +406,16 @@ const peerSteps = {
     const [found] = await appBindings.withPlaces([
       await appBindings.invoke('shared_profile', { peerId: peer }),
     ]);
-    if (found.peerId !== peer) throw new Error('Opened the wrong peer profile');
+    if (found.peerId !== peer) {
+      throw new Error('Opened the wrong peer profile');
+    }
     appBindings.openFound(found, document.getElementById('run-search'));
     document.getElementById('view-message').click();
     await Promise.all([appApi.chatOpened, appApi.chatsDone]);
     liveState('none');
-    if (!document.getElementById('chat-clear').hidden)
+    if (!document.getElementById('chat-clear').hidden) {
       throw new Error('Clear shown without a chat');
+    }
     await liveSend('first text');
     liveState('requestSent');
     if (
@@ -392,8 +426,9 @@ const peerSteps = {
       throw new Error('the first text left no pending request');
     }
     await liveRefused('send_chat_text', { peerId: peer, text: 'second text' });
-    if ((await liveHistory(peer)).join() !== 'first text')
+    if ((await liveHistory(peer)).join() !== 'first text') {
       throw new Error('second text was stored');
+    }
   },
   'chat-reply': async (peer) => {
     await liveChats(() => liveRow('chats-requests', peer), 'the request');
@@ -432,7 +467,9 @@ const peerSteps = {
     const action = [...(source?.querySelectorAll('[role="menuitem"]') ?? [])].find(
       (button) => button.textContent === appApi.strings['chats.forward'],
     );
-    if (!action) throw new Error('Received reply has no Forward action');
+    if (!action) {
+      throw new Error('Received reply has no Forward action');
+    }
     source.querySelector('.message-more').click();
     action.click();
     const { forwardDialog, forwardSelect, forwardConfirm } = appBindings;
@@ -481,8 +518,9 @@ const peerSteps = {
     }
   },
   'profile-view-receive': async (peer) => {
-    if ((await appBindings.invoke('privacy_settings')).sendViews)
+    if ((await appBindings.invoke('privacy_settings')).sendViews) {
       throw new Error('the receiver must have profile view sending off');
+    }
     const deadline = performance.now() + 20_000;
     const receive = async () => {
       while (performance.now() < deadline) {
@@ -491,22 +529,27 @@ const peerSteps = {
           query: peer,
           cursor: null,
         });
-        if (page.entries.some((entry) => entry.target === peer)) return;
+        if (page.entries.some((entry) => entry.target === peer)) {
+          return;
+        }
       }
       throw new Error('the private profile view did not arrive');
     };
     await smoke.waitForSignal('private profile view delivery', receive());
     await openArea('settings', 'views');
     await appApi.receivedViews.viewsShown;
-    if (!document.getElementById('received-views-rows').textContent.includes(peer))
+    if (!document.getElementById('received-views-rows').textContent.includes(peer)) {
       throw new Error('the received profile view was not shown');
+    }
     const likes = await appBindings.invoke('peer_likes', { peerId: peer });
     const rows = await appBindings.invoke('chat_rows');
     const liked = await appBindings.invoke('liked_you');
-    if (likes.ours || likes.matched || rows.some((row) => row.peerId === peer))
+    if (likes.ours || likes.matched || rows.some((row) => row.peerId === peer)) {
       throw new Error('a private view changed chat or match state');
-    if (liked.some((profile) => profile.peerId === peer))
+    }
+    if (liked.some((profile) => profile.peerId === peer)) {
       throw new Error('a private view created an incoming like');
+    }
   },
   'chat-open': async (peer) => {
     await liveChats(
@@ -521,7 +564,9 @@ const peerSteps = {
       throw new Error('the read receipt is still due');
     }
     liveState('open');
-    if (appBindings.chatInput.disabled) throw new Error('the reply left the composer disabled');
+    if (appBindings.chatInput.disabled) {
+      throw new Error('the reply left the composer disabled');
+    }
     await liveSend('later text');
     liveAction('later text', 'chats.edit');
     appBindings.editInput.value = 'edited text';
@@ -576,7 +621,9 @@ const peerSteps = {
       throw new Error('the read receipt left no mark on the reply');
     }
     document.getElementById('chat-clear').click();
-    if (!appBindings.clearDialog.open) throw new Error('Clear asked for no confirmation');
+    if (!appBindings.clearDialog.open) {
+      throw new Error('Clear asked for no confirmation');
+    }
     document.getElementById('chat-clear-confirm').click();
     await appApi.chatCleared;
     liveState('open');
@@ -631,8 +678,9 @@ const peerSteps = {
       throw new Error('blocked peer is back in Chats');
     }
     await appBindings.invoke('unblock_peer', { peerId: peer });
-    if ((await liveHistory(peer)).includes('after block'))
+    if ((await liveHistory(peer)).includes('after block')) {
       throw new Error('blocked text was stored');
+    }
   },
 };
 const checkPeerStep = (kind, peer) =>

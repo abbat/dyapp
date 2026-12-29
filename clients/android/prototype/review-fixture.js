@@ -3,12 +3,16 @@ const openings = new WeakMap();
 const sources = ['local', 'remote'];
 const element = (id) => {
   const node = document.getElementById(id);
-  if (!(node instanceof HTMLElement)) throw new Error(`Comparison element missing: ${id}`);
+  if (!(node instanceof HTMLElement)) {
+    throw new Error(`Comparison element missing: ${id}`);
+  }
   return node;
 };
 const button = (id) => {
   const node = element(id);
-  if (!(node instanceof HTMLButtonElement)) throw new Error(`Comparison button missing: ${id}`);
+  if (!(node instanceof HTMLButtonElement)) {
+    throw new Error(`Comparison button missing: ${id}`);
+  }
   return node;
 };
 
@@ -19,7 +23,9 @@ const valueNode = (strings, field, source, prefix) => {
   text.id = `${prefix}-${source}-value`;
   text.textContent = strings[`review.sample.${field}.${source}`];
   box.append(text);
-  if (field === 'photos') photoValues(box, strings, source, prefix);
+  if (field === 'photos') {
+    photoValues(box, strings, source, prefix);
+  }
   return box;
 };
 
@@ -119,7 +125,9 @@ export const installReviewFixture = (
   const offered = Object.keys(strings)
     .filter((key) => key.startsWith('review.field.'))
     .map((key) => key.slice('review.field.'.length));
-  if (!offered.length) throw new Error('Comparison fixture catalogue is missing');
+  if (offered.length === 0) {
+    throw new Error('Comparison fixture catalogue is missing');
+  }
   const fields = screen === 'link-review-equal' ? [] : offered;
   const selected = new Map();
   const radios = new Map();
@@ -153,13 +161,16 @@ export const installReviewFixture = (
     back.disabled = saving;
   };
   const choose = (field, source) => {
-    if (!current() || !editable || saving || !fields.includes(field) || !sources.includes(source))
+    if (!current() || !editable || saving || !fields.includes(field) || !sources.includes(source)) {
       return;
+    }
     selected.set(field, source);
     render();
   };
   const save = () => {
-    if (!current() || !editable || saving || !complete()) return;
+    if (!current() || !editable || saving || !complete()) {
+      return;
+    }
     saving = true;
     render();
     navigate('link-review-saving');
@@ -171,26 +182,34 @@ export const installReviewFixture = (
     selection: () => new Map(selected),
     dispose: () => {
       lifetime.abort();
-      for (const radio of radios.values()) radio.onchange = null;
+      for (const radio of radios.values()) {
+        radio.onchange = null;
+      }
     },
   };
   openings.set(root, owner);
   root.replaceChildren(...fields.map((field) => choiceCard(strings, field, choose, radios)));
   preview.replaceChildren(...fields.map((field) => previewCard(strings, field, values)));
   if (!['link-review-comparison', 'link-review-loading'].includes(screen)) {
-    for (const field of fields) selected.set(field, field === 'photos' ? 'remote' : 'local');
+    for (const field of fields) {
+      selected.set(field, field === 'photos' ? 'remote' : 'local');
+    }
   }
   const listen = (node, action) =>
     node.addEventListener('click', action, { signal: lifetime.signal });
   listen(confirm, save);
   listen(show, () => {
-    if (!current() || saving || !editable || !complete()) return;
+    if (!current() || saving || !editable || !complete()) {
+      return;
+    }
     previewing = true;
     render();
     edit.focus();
   });
   listen(edit, () => {
-    if (!current() || saving) return;
+    if (!current() || saving) {
+      return;
+    }
     previewing = false;
     render();
     show.focus();

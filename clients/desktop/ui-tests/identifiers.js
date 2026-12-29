@@ -79,8 +79,9 @@
     const appModule = await import(new URL('app.js', document.baseURI).href);
     const fallback = appModule.who(document.createElement('button'), unknown, null, '');
     const idLabel = fallback[1].firstElementChild;
-    if (idLabel?.tagName !== 'CODE' || idLabel.textContent !== appBindings.shortPeerId(unknown))
+    if (idLabel?.tagName !== 'CODE' || idLabel.textContent !== appBindings.shortPeerId(unknown)) {
       throw new Error('The short Peer ID lost its dedicated identifier treatment');
+    }
   };
   const checkScopedIdentifiers = async (formatted, check) => {
     const { installIdentifiers } = await import(new URL('identifiers.js', document.baseURI).href);
@@ -144,7 +145,9 @@
   smoke.checkStoragePathFormatting = () => {
     for (const id of ['usage-identity-dir', 'usage-messages-path', 'usage-node-path']) {
       const value = document.getElementById(id);
-      if (value.closest('tr')?.hidden) continue;
+      if (value.closest('tr')?.hidden) {
+        continue;
+      }
       if (!isLiteralPath(value)) {
         throw new Error(`Storage path has identifier formatting: ${id}`);
       }
@@ -182,7 +185,9 @@
     box.append(code);
     document.body.append(box);
     const check = (ok, reason) => {
-      if (!ok) throw Error(reason);
+      if (!ok) {
+        throw new Error(reason);
+      }
     };
     const formatted = (raw, target = code) =>
       new Promise((resolve, reject) => {
@@ -201,8 +206,8 @@
         observer.observe(target, { attributes: true, childList: true, subtree: true });
         const deadline = setTimeout(() => {
           observer.disconnect();
-          reject(Error('Identifier format deadline'));
-        }, 10000);
+          reject(new Error('Identifier format deadline'));
+        }, 10_000);
       });
     try {
       await checkIdentifierContent(code, selection, formatted, check);
@@ -214,7 +219,9 @@
       await checkStorageIdentifiers(formatted, check, box);
     } finally {
       selection.removeAllRanges();
-      for (const range of savedRanges) selection.addRange(range);
+      for (const range of savedRanges) {
+        selection.addRange(range);
+      }
       box.remove();
     }
   };

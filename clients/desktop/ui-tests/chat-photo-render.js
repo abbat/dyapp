@@ -3,16 +3,21 @@
   const photoReady = (check) =>
     new Promise((resolve, reject) => {
       const observer = new MutationObserver(update);
-      const deadline = startTimer(() => finish(Error('Chat photo result deadline')), 10000);
+      const deadline = startTimer(() => finish(new Error('Chat photo result deadline')), 10_000);
       function finish(error) {
         observer.disconnect();
         stopTimer(deadline);
-        if (error) reject(error);
-        else resolve();
+        if (error) {
+          reject(error);
+        } else {
+          resolve();
+        }
       }
       function update() {
         try {
-          if (check()) finish();
+          if (check()) {
+            finish();
+          }
         } catch (error) {
           finish(error);
         }
@@ -41,7 +46,9 @@
         5,
       ),
     ]) {
-      if (!caption.includes(part)) throw new Error(`the caption lost ${part}: ${caption}`);
+      if (!caption.includes(part)) {
+        throw new Error(`the caption lost ${part}: ${caption}`);
+      }
     }
   };
   const checkPreview = async (fixture) => {
@@ -65,10 +72,14 @@
       throw new Error(`the preview was not drawn: ${canvas.width}x${canvas.height}`);
     }
     checkCaption(box);
-    if (!box.classList.contains('blurred')) throw new Error('a stranger preview was not blurred');
+    if (!box.classList.contains('blurred')) {
+      throw new Error('a stranger preview was not blurred');
+    }
     await smoke.shot('chat-photo-blurred');
     const attach = document.getElementById('chat-attach');
-    if (!attach.hidden || !attach.disabled) throw new Error('a request exposed Attach');
+    if (!attach.hidden || !attach.disabled) {
+      throw new Error('a request exposed Attach');
+    }
     box.querySelector('.photo-show').click();
     if (
       box.classList.contains('blurred') ||
@@ -92,7 +103,9 @@
     await fixture.openChat();
     const [incoming, own] = document.querySelectorAll('#chat-messages .chat-photo');
     await own.ready;
-    if (incoming.classList.contains('blurred')) throw new Error('an accepted photo stayed blurred');
+    if (incoming.classList.contains('blurred')) {
+      throw new Error('an accepted photo stayed blurred');
+    }
     if (!incoming.textContent.includes(expiredCopy())) {
       throw new Error('no expired label');
     }
@@ -104,7 +117,9 @@
     if (buttons.some((button) => words.includes(button.textContent))) {
       throw new Error('a photo offered a text action');
     }
-    if (incoming.querySelector('.photo-download')) throw new Error('expired, yet offered');
+    if (incoming.querySelector('.photo-download')) {
+      throw new Error('expired, yet offered');
+    }
 
     return own;
   };
@@ -151,8 +166,9 @@
     await photoReady(
       () => gone.querySelector('.photo-status').textContent === strings['chats.photoGone'],
     );
-    if (gone.querySelector('.photo-download'))
+    if (gone.querySelector('.photo-download')) {
       throw new Error('a missing original offered a retry');
+    }
   };
   const checkPolicy = async (fixture) => {
     const { downloads, original, messages, entry, photo } = fixture;
@@ -174,8 +190,9 @@
     }
     fixture.autoAllowed = true;
     await fixture.openChat();
-    if (waitingPhoto().querySelector('canvas').width !== 8 || downloads.length)
+    if (waitingPhoto().querySelector('canvas').width !== 8 || downloads.length > 0) {
       throw new Error('the allowed photo was not fetched');
+    }
   };
   const checkKeptOriginal = async (fixture) => {
     const { downloads, original, messages, entry, photo } = fixture;
@@ -196,8 +213,9 @@
     if (waitingPhoto().textContent.includes(expiredCopy())) {
       throw new Error('a kept original showed as expired');
     }
-    if (waitingPhoto().querySelector('canvas').width !== 8)
+    if (waitingPhoto().querySelector('canvas').width !== 8) {
       throw new Error('a kept original did not complete under the refused policy');
+    }
   };
   smoke.uiSmokeChatPhotoRender = async (fixture) => {
     const photos = appApi.chatPhotos;
@@ -205,7 +223,9 @@
     let completion = null;
     photos.fetchAllowed = (peer, call) => {
       const done = fetchAllowed(peer, call);
-      if (call === fixture.call) completion = done;
+      if (call === fixture.call) {
+        completion = done;
+      }
       return done;
     };
     const steps = smoke.timedChecks({
@@ -214,7 +234,9 @@
         await appBindings.openChat(fixture.peer, fixture.call);
       },
       photoPolicy: async () => {
-        if (!completion) throw Error('Chat render did not invoke photo policy');
+        if (!completion) {
+          throw new Error('Chat render did not invoke photo policy');
+        }
         await completion;
       },
     });

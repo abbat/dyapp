@@ -2,13 +2,18 @@ import { showState } from '../prototype/keyboard.js';
 import { beginFixture, endFixture } from './prototype-keyboard.js';
 
 const check = (ok, message) => {
-  if (!ok) throw new Error(message);
+  if (!ok) {
+    throw new Error(message);
+  }
 };
 const frames = () =>
   new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 const restore = (node, style) => {
-  if (style === null) node.removeAttribute('style');
-  else node.setAttribute('style', style);
+  if (style === null) {
+    node.removeAttribute('style');
+  } else {
+    node.setAttribute('style', style);
+  }
 };
 const declaredStyle = (node) => {
   const parser = document.createElement('span');
@@ -59,8 +64,8 @@ const foreground = async ({ audit, menu, label }) => {
   }
 };
 const background = async ({ audit }) => {
-  const day = document.querySelector('.day'),
-    saved = day.getAttribute('style');
+  const day = document.querySelector('.day');
+  const saved = day.getAttribute('style');
   try {
     day.style.cssText += ';background:white!important;color:white!important';
     check(colorFinding(await audit.accessibility(), '.day'), 'Poor covered background was passed');
@@ -68,13 +73,14 @@ const background = async ({ audit }) => {
     restore(day, saved);
   }
 };
-const cover = (menu, layer) => {
-  const box = menu.getBoundingClientRect(),
-    node = document.createElement('div');
+const cover = (menu, overlay) => {
+  const box = menu.getBoundingClientRect();
+  const node = document.createElement('div');
   node.style.cssText = 'position:fixed;background:white';
-  node.style.zIndex = String(layer);
-  for (const key of ['left', 'top', 'width', 'height'])
+  node.style.zIndex = String(overlay);
+  for (const key of ['left', 'top', 'width', 'height']) {
     node.style.setProperty(key, `${box[key]}px`);
+  }
   document.body.append(node);
   return node;
 };
@@ -86,7 +92,9 @@ const higher = async ({ audit, menu }, pointer) => {
     node.style.pointerEvents = pointer;
     check(!audit.popupPaintEligible(menu), 'Higher paint was hidden by popup isolation');
     window.axe.run = (context, options) => {
-      if (context === menu || menu.style.opacity === '0') isolated = true;
+      if (context === menu || menu.style.opacity === '0') {
+        isolated = true;
+      }
       return run.call(window.axe, context, options);
     };
     await audit.accessibility();
@@ -98,11 +106,13 @@ const higher = async ({ audit, menu }, pointer) => {
 };
 const layer = ({ audit, menu, label }) => {
   const bar = document.querySelector('.topbar');
-  if (!bar.getClientRects().length) return;
+  if (bar.getClientRects().length === 0) {
+    return;
+  }
   const barLayer = Number(getComputedStyle(bar).zIndex);
   check(Number.isFinite(barLayer), 'Layer calibration needs the visible application bar');
-  const node = cover(menu, barLayer),
-    saved = menu.getAttribute('style');
+  const node = cover(menu, barLayer);
+  const saved = menu.getAttribute('style');
   const box = label.getBoundingClientRect();
   const point = [box.left + box.width / 2, box.top + box.height / 2];
   try {
@@ -185,11 +195,13 @@ const measurementError = ({ audit, menu }) => {
 };
 const pinError = ({ audit, menu }) => {
   const descriptor = Object.getOwnPropertyDescriptor(menu, 'getBoundingClientRect');
-  const original = menu.getBoundingClientRect,
-    saved = menu.getAttribute('style');
+  const original = menu.getBoundingClientRect;
+  const saved = menu.getAttribute('style');
   try {
     menu.getBoundingClientRect = () => {
-      if (menu.style.position === 'fixed') throw new Error('Forced pin');
+      if (menu.style.position === 'fixed') {
+        throw new Error('Forced pin');
+      }
       return original.call(menu);
     };
     let caught = false;
@@ -200,8 +212,11 @@ const pinError = ({ audit, menu }) => {
     }
     check(caught && menu.getAttribute('style') === saved, 'Pin error changed popup styles');
   } finally {
-    if (descriptor) Object.defineProperty(menu, 'getBoundingClientRect', descriptor);
-    else delete menu.getBoundingClientRect;
+    if (descriptor) {
+      Object.defineProperty(menu, 'getBoundingClientRect', descriptor);
+    } else {
+      delete menu.getBoundingClientRect;
+    }
   }
 };
 const priority = async ({ audit, menu }) => {
@@ -258,8 +273,8 @@ const targetReport = (target, kind) => ({
   ],
 });
 const backgroundTarget = (menu, id, top) => {
-  const node = document.createElement('span'),
-    box = menu.getBoundingClientRect();
+  const node = document.createElement('span');
+  const box = menu.getBoundingClientRect();
   node.id = id;
   node.textContent = 'Calibration';
   node.style.cssText = 'position:fixed';
@@ -275,8 +290,8 @@ const uncoveredTarget = async ({ audit, menu, label }) => {
     menu.getBoundingClientRect().bottom + label.getBoundingClientRect().height / 2,
   );
   const run = window.axe.run;
-  let initial = true,
-    rechecked = false;
+  let initial = true;
+  let rechecked = false;
   try {
     check(!audit.popupCoversText(menu, node), 'Outside-text fixture overlaps the popup body');
     window.axe.run = (context) => {
@@ -305,10 +320,10 @@ const replacedTarget = async ({ audit, menu, label }) => {
     'popup-replaced-target',
     menu.getBoundingClientRect().top + label.getBoundingClientRect().height / 2,
   );
-  const replacement = node.cloneNode(true),
-    run = window.axe.run;
-  let initial = true,
-    replaced = false;
+  const replacement = node.cloneNode(true);
+  const run = window.axe.run;
+  let initial = true;
+  let replaced = false;
   try {
     check(audit.popupCoversText(menu, node), 'Replacement fixture is not covered');
     window.axe.run = () => {
@@ -359,10 +374,10 @@ export const runPopupCase = async (audit, name) => {
     showState('chat-menu');
     await document.fonts.ready;
     await frames();
-    const menu = document.getElementById('chat-menu'),
-      before = snapshot();
-    const focus = document.activeElement,
-      scroll = [scrollX, scrollY];
+    const menu = document.getElementById('chat-menu');
+    const before = snapshot();
+    const focus = document.activeElement;
+    const scroll = [scrollX, scrollY];
     await cases[name]({
       audit,
       menu,

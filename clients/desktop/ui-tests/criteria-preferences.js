@@ -11,8 +11,9 @@ const prototypeInputFieldFindings = (field) => {
       }),
     ],
   ]) {
-    if (!field.dispatchEvent(event))
+    if (!field.dispatchEvent(event)) {
       findings.push(`A1: ${field.id || field.tagName} cancels ${type}`);
+    }
   }
   return findings;
 };
@@ -22,12 +23,16 @@ smoke.prototypeInputAndMotion = () => {
   for (const field of document.querySelectorAll(
     'input[type="password"], #device-code, #link-code',
   )) {
-    if (!field.getClientRects().length || field.matches(':disabled, [readonly]')) continue;
+    if (field.getClientRects().length === 0 || field.matches(':disabled, [readonly]')) {
+      continue;
+    }
     findings.push(...prototypeInputFieldFindings(field));
   }
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     for (const animation of document.getAnimations()) {
-      if (animation.playState === 'running') findings.push('A5: animation runs in reduced motion');
+      if (animation.playState === 'running') {
+        findings.push('A5: animation runs in reduced motion');
+      }
     }
   }
   return findings;

@@ -20,7 +20,9 @@ export const closePackPermissions = () => {
 
 launch.addEventListener('click', () => {
   const peerId = chatState.activeChat?.peerId;
-  if (!peerId || dialog.open) return;
+  if (!peerId || dialog.open) {
+    return;
+  }
   target = { peerId, generation: identityState.generation };
   contact.textContent = byId('chat-peer', HTMLHeadingElement).textContent;
   error.hidden = true;
@@ -33,20 +35,30 @@ launch.addEventListener('click', () => {
 cancel.addEventListener('click', closePackPermissions);
 dialog.addEventListener('cancel', (event) => {
   event.preventDefault();
-  if (!confirm.disabled) closePackPermissions();
+  if (!confirm.disabled) {
+    closePackPermissions();
+  }
 });
 confirm.addEventListener('click', async () => {
   const opening = target;
-  if (!opening || confirm.disabled || !identityCurrent(opening.generation)) return;
-  if (chatState.activeChat?.peerId !== opening.peerId) return;
+  if (!opening || confirm.disabled || !identityCurrent(opening.generation)) {
+    return;
+  }
+  if (chatState.activeChat?.peerId !== opening.peerId) {
+    return;
+  }
   confirm.disabled = true;
   cancel.disabled = true;
   error.hidden = true;
   try {
     await invoke('forget_shared_sticker_packs', { peerId: opening.peerId });
-    if (target === opening) closePackPermissions();
+    if (target === opening) {
+      closePackPermissions();
+    }
   } catch {
-    if (target !== opening) return;
+    if (target !== opening) {
+      return;
+    }
     confirm.disabled = false;
     cancel.disabled = false;
     error.hidden = false;
