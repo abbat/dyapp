@@ -190,7 +190,7 @@ struct ProfileShareBlock: View {
                             if committed { sentTo = row.peerId }
                         }
                     } label: {
-                        Text(verbatim: contactLabel(row.peerId, feed.names[row.peerId]))
+                        ContactLabel(peer: row.peerId, view: feed.names[row.peerId])
                     }
                     .disabled(page.sending)
                     .accessibilityIdentifier("share-\(index + 1)")

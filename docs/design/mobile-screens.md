@@ -90,6 +90,9 @@ Android public-name presentations use `ContactLabel`: shield-check/question repl
 verified prose, while one accessibility node exposes the complete localized name/meaning/short-ID text. Chat
 headers and lists, Saved profiles, forward targets and share choices share this renderer. Local names and
 short-ID fallback stay unmarked; plain `contactLabel` remains for confirmations and string-only previews.
+iOS `ContactLabel` applies the same shield-check/question mapping in chat rows/headers, Saved profiles, People
+settings and forward/share targets. One accessibility element uses the existing full localized plain label, so
+VoiceOver receives name, personal verification meaning and short ID once while the SF Symbol stays decorative.
 Android own messages use compact delivery/read markers with the shared clock/check/device/double-check
 mapping and full localized `contentDescription`. `chat-delivery-pending`,
 `chat-delivery-nodeAccepted`, `chat-delivery-deviceReceived` and `chat-delivery-read` expose the

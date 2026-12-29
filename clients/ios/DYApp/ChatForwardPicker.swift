@@ -28,7 +28,7 @@ struct ChatForwardPicker: View {
                         busy = true
                         Task { await send(target) }
                     } label: {
-                        Text(verbatim: contactLabel(target, feed.names[target]))
+                        ContactLabel(peer: target, view: feed.names[target])
                     }
                     .accessibilityIdentifier("forward-target-\(target)")
                     .modifier(StickerEvidenceTextSize(fixture: .forwarding))

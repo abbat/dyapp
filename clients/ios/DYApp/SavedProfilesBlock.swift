@@ -51,7 +51,8 @@ struct SavedProfilesBlock: View {
                             guard model.canOpen(peer, owner: expected) else { return }
                             open(peer)
                         } label: {
-                            Text(verbatim: label).frame(maxWidth: .infinity, alignment: .leading)
+                            ContactLabel(peer: peer, view: feed.names[peer])
+                                .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .accessibilityIdentifier("saved-open-\(peer)")
                         .modifier(

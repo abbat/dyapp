@@ -92,7 +92,7 @@ struct ChatsView: View {
                 chat = row.peerId
             } label: {
                 ChatListRow(
-                    row: row, label: contactLabel(row.peerId, feed.names[row.peerId]),
+                    row: row, contact: feed.names[row.peerId],
                     photos: feed.photos, photo: feed.names[row.peerId]?.photo,
                     activeRecently: feed.activePeers.contains(row.peerId))
             }
@@ -212,12 +212,13 @@ private struct LikedList: View {
 }
 
 struct ChatHeading: View {
-    let label: String
+    let peer: String
+    let contact: ContactNameView?
     let activeRecently: Bool
 
     var body: some View {
         VStack(alignment: .leading) {
-            Text(verbatim: label).font(.headline)
+            ContactLabel(peer: peer, view: contact).font(.headline)
             if activeRecently { Text("chat.activeRecently").font(.caption) }
         }
     }
@@ -226,7 +227,7 @@ struct ChatHeading: View {
 struct ChatListRow: View {
     @Environment(\.dynamicTypeSize) private var textSize
     let row: ChatRow
-    let label: String
+    let contact: ContactNameView?
     let photos: PeerPhotos
     let photo: Data?
     var activeRecently = false
@@ -262,7 +263,7 @@ struct ChatListRow: View {
 
     private var titleAndPreview: some View {
         VStack(alignment: .leading) {
-            ChatHeading(label: label, activeRecently: activeRecently)
+            ChatHeading(peer: row.peerId, contact: contact, activeRecently: activeRecently)
             Text(verbatim: chatListPreview(row.preview))
                 .fixedSize(horizontal: false, vertical: true)
         }

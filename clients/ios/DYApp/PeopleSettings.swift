@@ -387,7 +387,7 @@ struct PeopleSection: View {
 
     private func row(_ peer: String, number: Int) -> some View {
         VStack(alignment: .leading) {
-            Text(verbatim: contactLabel(peer, feed.names[peer]))
+            ContactLabel(peer: peer, view: feed.names[peer])
             HStack {
                 Button(undo) { beginRefresh(undoing: peer) }
                     .accessibilityIdentifier("\(undoTag)-\(number)")

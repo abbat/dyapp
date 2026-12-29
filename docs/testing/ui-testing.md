@@ -970,6 +970,9 @@ the separate company label, close description/target, removal and editor focus. 
 button or omitting the close semantics fails these regressions. `ContactLabelTests` checks local/ID fallback,
 verified/null and rename updates, exact single-node localized semantics and dark-theme viewport bounds at
 font scales 1x/2x. The helper receives `ContactNameView` directly rather than parsing visible prose.
+iOS `ContactLabelEvidenceUITests` checks exact English accessibility labels at normal size and exact Russian
+labels at AccessibilityM in dark appearance for verified, unverified and local fixture rows. Chat heading and
+collection callers pass the structured `ContactNameView`; plain labels remain limited to confirmation/metadata.
 
 Native privacy preference tests use real offline ChatSession/Store fixtures for default values,
 per-field independence, reopen durability and another identity's defaults. Unsupported flag formats,

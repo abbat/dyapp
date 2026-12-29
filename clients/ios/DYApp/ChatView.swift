@@ -44,6 +44,11 @@ struct ChatView: View {
         VStack(alignment: .leading, spacing: DesignSpacing.compact) {
             Button("chats.title", action: back).accessibilityIdentifier("chat-back")
             header
+            #if DEBUG && IOS_UI_FIXTURES
+                if ProcessInfo.processInfo.arguments.contains("--ui-test-contact-label-evidence") {
+                    ContactLabelEvidence()
+                }
+            #endif
             notice
             ChatVerificationNotice(feed: feed, peer: peer)
             // Each dialog sits on its own view, so one never shadows another.
@@ -107,7 +112,7 @@ struct ChatView: View {
                 HStack {
                     PeerAvatar(photos: feed.photos, peer: peer, hash: feed.names[peer]?.photo)
                     ChatHeading(
-                        label: contactLabel(peer, feed.names[peer]),
+                        peer: peer, contact: feed.names[peer],
                         activeRecently: feed.activePeers.contains(peer))
                 }
                 .contentShape(Rectangle())
