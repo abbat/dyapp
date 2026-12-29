@@ -1,4 +1,4 @@
-use super::{person, Session};
+use super::{person, Error, Session};
 use crate::store::groups::{GroupRole, GroupState};
 use crate::store::Store;
 
@@ -92,4 +92,89 @@ fn join_persists_the_same_epoch_projection() {
         events.first().map(|event| event.actor.as_str()),
         Some(fixture.alice_id.peer_id().as_str())
     );
+}
+
+#[test]
+fn owner_adds_and_the_new_member_joins_at_epoch_three() {
+    let fixture = setup();
+    let (charlie_id, charlie_device, charlie_profile) = person();
+    let mut profiles = fixture.profiles.to_vec();
+    profiles.push(charlie_profile);
+    let mut alice = Session::open(
+        Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap(),
+        &[7; 32],
+    )
+    .unwrap();
+    let packages = vec![(
+        charlie_device.device_key().unwrap(),
+        charlie_device.key_package(false).unwrap(),
+    )];
+    let writes = alice
+        .add_group_member(&fixture.group_id, &packages, &profiles, &[7; 32])
+        .unwrap();
+    assert_eq!(writes.len(), 6);
+    let store = Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap();
+    assert_eq!(store.group(&fixture.group_id).unwrap().unwrap().epoch, 3);
+    assert_eq!(store.group_members(&fixture.group_id).unwrap().len(), 3);
+    let events = store.group_events(&fixture.group_id).unwrap();
+    assert_eq!(events.len(), 2);
+    assert!(events.iter().any(|event| {
+        event.kind == crate::store::groups::GROUP_EVENT_MEMBER_ADDED
+            && event.actor == fixture.alice_id.peer_id()
+            && event.target.as_deref() == Some(charlie_id.peer_id().as_str())
+    }));
+
+    let mut charlie = Session::open(
+        Store::open(&fixture.dir.join("charlie.db"), &charlie_id).unwrap(),
+        &[7; 32],
+    )
+    .unwrap();
+    let joined = charlie
+        .join_group(
+            &writes.get(2).unwrap().envelope().ciphertext,
+            &writes.get(5).unwrap().envelope().ciphertext,
+            &profiles,
+            &[7; 32],
+        )
+        .unwrap();
+    assert_eq!(joined, fixture.group_id);
+    let store = Store::open(&fixture.dir.join("charlie.db"), &charlie_id).unwrap();
+    assert_eq!(store.group(&fixture.group_id).unwrap().unwrap().epoch, 3);
+    assert_eq!(store.group_members(&fixture.group_id).unwrap().len(), 3);
+}
+
+#[test]
+fn ordinary_member_cannot_add_another_identity() {
+    let fixture = setup();
+    let mut bob = Session::open(
+        Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap(),
+        &[7; 32],
+    )
+    .unwrap();
+    bob.join_group(
+        &fixture.writes.first().unwrap().envelope().ciphertext,
+        &fixture.writes.get(1).unwrap().envelope().ciphertext,
+        &fixture.profiles,
+        &[7; 32],
+    )
+    .unwrap();
+    let (charlie_id, charlie_device, charlie_profile) = person();
+    let mut profiles = fixture.profiles.to_vec();
+    profiles.push(charlie_profile);
+    let packages = vec![(
+        charlie_device.device_key().unwrap(),
+        charlie_device.key_package(false).unwrap(),
+    )];
+    assert!(matches!(
+        bob.add_group_member(&fixture.group_id, &packages, &profiles, &[7; 32]),
+        Err(Error::UnauthorizedGroup)
+    ));
+    let store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();
+    assert_eq!(store.group(&fixture.group_id).unwrap().unwrap().epoch, 1);
+    assert_eq!(store.group_events(&fixture.group_id).unwrap().len(), 1);
+    assert!(!store
+        .group_members(&fixture.group_id)
+        .unwrap()
+        .iter()
+        .any(|member| member.peer_id == charlie_id.peer_id()));
 }

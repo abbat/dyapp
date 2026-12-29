@@ -42,8 +42,12 @@ A failed create or join invalidates the in-memory MLS device so partially advanc
 reused. Local member cards and group flags survive later metadata projections; creation events
 are deduplicated by their group, epoch, kind, actor and target.
 
-Adding, removing and banning members, link admission and group application messages are subsequent
-stages. The Session API does not yet send the returned envelopes through bootstrap.
+`Session::add_group_member` lets a current owner or admin add one identity's devices. It emits the
+membership Commit to existing devices, a Welcome to the new devices and the following metadata
+Commit to every device, then atomically stores the epoch projection, member-added event and writes.
+The new identity joins from that Welcome and metadata Commit. Existing-member Commit ingestion,
+remote sender authorization, removal, bans, link admission and group application messages are
+subsequent stages. The Session API does not yet send the returned envelopes through bootstrap.
 
 ## Current MLS and FFI API
 

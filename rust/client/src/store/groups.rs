@@ -3,7 +3,7 @@
 mod api;
 mod commit;
 mod model;
-pub use commit::GROUP_EVENT_CREATED;
+pub use commit::{GROUP_EVENT_CREATED, GROUP_EVENT_MEMBER_ADDED};
 pub use model::{
     Group, GroupCursor, GroupEvent, GroupFlag, GroupLink, GroupMember, GroupMention, LocalValue,
     MemberCard,

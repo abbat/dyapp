@@ -46,6 +46,9 @@ pub enum Error {
     /// The requested conversation is absent from the catalog.
     #[error("unknown MLS conversation")]
     UnknownGroup,
+    /// The active member cannot perform this group operation.
+    #[error("group membership operation is not permitted")]
+    UnauthorizedGroup,
     /// A forward needs an existing open conversation.
     #[error("conversation must be open to forward")]
     ConversationNotOpen,

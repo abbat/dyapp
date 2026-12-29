@@ -31,13 +31,27 @@ fn creation_event(group: &GroupMetadata) -> Result<crate::store::groups::GroupEv
         .find(|member| member.role == i32::from(GroupRole::Owner))
         .map(|member| member.peer_id.clone())
         .ok_or(Error::Mls(dyapp_messaging::mls::Error::Unexpected))?;
+    membership_event(
+        group,
+        crate::store::groups::GROUP_EVENT_CREATED,
+        actor,
+        None,
+    )
+}
+
+fn membership_event(
+    group: &GroupMetadata,
+    kind: u8,
+    actor: String,
+    target: Option<String>,
+) -> Result<crate::store::groups::GroupEvent, Error> {
     Ok(crate::store::groups::GroupEvent {
         event_order: 0,
         group_id: group.group_id.clone(),
         epoch: group.epoch,
-        kind: crate::store::groups::GROUP_EVENT_CREATED,
+        kind,
         actor,
-        target: None,
+        target,
         after_arrival: 0,
         at_ms: i64::try_from(crate::now_ms()).map_err(crate::clock_range)?,
         detail: None,
@@ -75,6 +89,80 @@ fn metadata_for_group(
         pinned_author: None,
         pinned_message: None,
     })
+}
+
+fn authorize_add(metadata: &GroupMetadata, actor: &str) -> Result<(), Error> {
+    let permitted = metadata.members.iter().any(|member| {
+        member.peer_id == actor
+            && member.state == i32::from(GroupState::Member)
+            && matches!(
+                member.role,
+                value if value == i32::from(GroupRole::Owner)
+                    || value == i32::from(GroupRole::Admin)
+            )
+    });
+    if permitted {
+        Ok(())
+    } else {
+        Err(Error::UnauthorizedGroup)
+    }
+}
+
+fn added_peer(group: &dyapp_messaging::mls::Group, before: &[String]) -> Result<String, Error> {
+    let added = group
+        .members()?
+        .into_iter()
+        .filter(|peer_id| !before.contains(peer_id))
+        .collect::<std::collections::HashSet<_>>();
+    if added.len() != 1 {
+        return Err(Error::Mls(dyapp_messaging::mls::Error::Unexpected));
+    }
+    added
+        .into_iter()
+        .next()
+        .ok_or(Error::Mls(dyapp_messaging::mls::Error::Unexpected))
+}
+
+fn metadata_with_added(
+    mut metadata: GroupMetadata,
+    target: &str,
+    actor: &str,
+) -> Result<GroupMetadata, Error> {
+    metadata.epoch =
+        metadata
+            .epoch
+            .checked_add(2)
+            .ok_or(Error::Mls(dyapp_messaging::mls::Error::Metadata(
+                "epoch overflow",
+            )))?;
+    metadata.members.push(member(
+        target.to_owned(),
+        GroupRole::Member,
+        metadata.epoch,
+        Some(actor.to_owned()),
+    ));
+    Ok(metadata)
+}
+
+fn addition_deliveries(
+    group: &dyapp_messaging::mls::Group,
+    packages: &[(Vec<u8>, Vec<u8>)],
+    membership_commit: &[u8],
+    welcome: &[u8],
+    metadata_commit: &[u8],
+) -> Result<Vec<chat::Delivery>, Error> {
+    let mut deliveries = chat::to_members(group, membership_commit)?;
+    deliveries.retain(|delivery| {
+        !packages
+            .iter()
+            .any(|(mailbox, _)| *mailbox == delivery.mailbox)
+    });
+    deliveries.extend(packages.iter().map(|(mailbox, _)| chat::Delivery {
+        mailbox: mailbox.clone(),
+        mls: welcome.to_vec(),
+    }));
+    deliveries.extend(chat::to_members(group, metadata_commit)?);
+    Ok(deliveries)
 }
 
 impl Session {
@@ -128,6 +216,64 @@ impl Session {
                 Err(error)
             }
         }
+    }
+
+    /// Add one identity's devices, then commit its member metadata and return personal writes.
+    ///
+    /// # Errors
+    /// Returns unauthorized, invalidated-device, profile/MLS validation, storage or staging errors.
+    pub fn add_group_member(
+        &mut self,
+        group_id: &[u8],
+        packages: &[(Vec<u8>, Vec<u8>)],
+        profiles: &[VerifiedProfile],
+        seal_key: &[u8; 32],
+    ) -> Result<Vec<crate::PreparedEnvelope>, Error> {
+        let actor = self.store.owner_peer_id().to_owned();
+        let device = self.device.as_ref().ok_or(Error::Invalidated)?;
+        let group = self
+            .groups
+            .iter_mut()
+            .find(|group| group.id() == group_id)
+            .ok_or(Error::UnknownGroup)?;
+        let current = group.metadata()?;
+        authorize_add(&current, &actor)?;
+        let staged = (|| {
+            let before = group.members()?;
+            let (membership_commit, welcome) = group.add(
+                device,
+                &packages
+                    .iter()
+                    .map(|(_, package)| package.clone())
+                    .collect::<Vec<_>>(),
+                profiles,
+            )?;
+            let target = added_peer(group, &before)?;
+            let metadata = metadata_with_added(current, &target, &actor)?;
+            let metadata_commit = group.set_metadata(device, &metadata)?;
+            let deliveries = addition_deliveries(
+                group,
+                packages,
+                &membership_commit,
+                &welcome,
+                &metadata_commit,
+            )?;
+            let writes = prepare(&self.store, deliveries, EnvelopeClass::Message, seal_key)?;
+            let event = membership_event(
+                &metadata,
+                crate::store::groups::GROUP_EVENT_MEMBER_ADDED,
+                actor.clone(),
+                Some(target),
+            )?;
+            self.store
+                .stage_group_metadata(&metadata, &event, &device.seal(seal_key)?, &writes)?;
+            Ok(writes)
+        })();
+        if staged.is_err() {
+            self.device = None;
+            self.groups.clear();
+        }
+        staged
     }
 
     /// Join a Welcome and apply its following metadata Commit before persisting the group.
