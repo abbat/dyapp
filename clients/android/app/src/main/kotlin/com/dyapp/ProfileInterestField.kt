@@ -1,6 +1,5 @@
 package com.dyapp
 
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -11,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -22,8 +20,6 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import uniffi.dyapp.appendProfileInterests
 import uniffi.dyapp.profileInterestLimits
@@ -36,13 +32,7 @@ internal fun ProfileInterestField(interests: MutableState<List<String>>) {
     val entry = remember(interests) { InterestEntry(interests) }
     FormCard {
         CardTitle(R.string.profile_interests)
-        interests.value.forEachIndexed { index, interest ->
-            InterestItem(index, interest) {
-                interests.value = interests.value.filterIndexed { position, _ -> position != index }
-                entry.invalid.value = false
-                focus.requestFocus()
-            }
-        }
+        InterestTags(interests, entry, focus)
         InterestInput(entry, focus, limits.maxTags.toString(), limits.maxTagChars.toString())
         TextButton(
             onClick = {
@@ -53,6 +43,23 @@ internal fun ProfileInterestField(interests: MutableState<List<String>>) {
             enabled = entry.typed.value.isNotBlank()
         ) { Text(stringResource(R.string.profile_interest_add)) }
     }
+}
+
+@Composable
+private fun InterestTags(interests: MutableState<List<String>>, entry: InterestEntry, focus: FocusRequester) {
+    DismissibleTags(
+        interests.value,
+        DismissibleTagStyle(
+            itemTag = { "profile-interest-item-$it" },
+            removeTag = { "profile-interest-remove-$it" },
+            label = { stringResource(R.string.profile_interest_remove, it) },
+        ),
+        onRemove = { index ->
+            interests.value = interests.value.filterIndexed { position, _ -> position != index }
+            entry.invalid.value = false
+            focus.requestFocus()
+        },
+    )
 }
 
 private class InterestEntry(private val interests: MutableState<List<String>>) {
@@ -100,18 +107,6 @@ private fun InterestInput(entry: InterestEntry, focus: FocusRequester, count: St
         isError = entry.invalid.value,
         supportingText = { InterestHint(entry.invalid.value, count, length) }
     )
-}
-
-@Composable
-private fun InterestItem(index: Int, interest: String, remove: () -> Unit) {
-    val label = stringResource(R.string.profile_interest_remove, interest)
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(interest, Modifier.weight(1f).testTag("profile-interest-item-$index"))
-        TextButton(
-            onClick = remove,
-            modifier = Modifier.testTag("profile-interest-remove-$index").semantics { contentDescription = label }
-        ) { Text(stringResource(R.string.profile_interest_delete)) }
-    }
 }
 
 @Composable

@@ -1,15 +1,20 @@
 package com.dyapp
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import uniffi.dyapp.SearchEmployer
@@ -41,10 +46,22 @@ class EmployerFilterTests {
         compose.runOnIdle {
             assertEquals(SearchEmployer.Exclude(listOf("Acme; Inc", "Globex")), filter.employer())
         }
-        compose.onNodeWithTag("search-company-remove-0").performClick()
+        removeFirstCompanyAndCheckGeometry(context)
         compose.runOnIdle { assertEquals(SearchEmployer.Exclude(listOf("Globex")), filter.employer()) }
         any.performClick().assertIsSelected()
         compose.runOnIdle { assertEquals(SearchEmployer.Any, filter.employer()) }
+    }
+
+    private fun removeFirstCompanyAndCheckGeometry(context: android.content.Context) {
+        compose.onNodeWithTag("search-company-item-0").assertTextEquals("Acme; Inc")
+        val close = compose.onNodeWithTag("search-company-remove-0").assertContentDescriptionEquals(
+            context.getString(R.string.search_company_remove, "Acme; Inc")
+        )
+        val bounds = close.getUnclippedBoundsInRoot()
+        assertTrue(bounds.width >= 48.dp)
+        assertTrue(bounds.height >= 48.dp)
+        close.performClick()
+        compose.onNodeWithTag("search-company-entry").assertIsFocused()
     }
 
     private fun employer(kind: EmployerKind, company: String) =

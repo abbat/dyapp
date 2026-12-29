@@ -964,7 +964,10 @@ punctuation and duplicate order and distinguishing an interest-only profile from
 theme at EN/RU normal/doubled font scale. It checks full labels, native-limit hints, a long multiline
 input and public tag list using current text layouts and viewport bounds. Device CI execution is
 required; component geometry does not replace full screen/keyboard/owner review or network search
-acceptance.
+acceptance. `DismissibleTagsTests` covers empty input and 32 unique 64-character interests, 48dp close targets,
+full localized descriptions and Enter/removal with focus restored to the input. `EmployerFilterTests` checks
+the separate company label, close description/target, removal and editor focus. Restoring a full visible Remove
+button or omitting the close semantics fails these regressions.
 
 Native privacy preference tests use real offline ChatSession/Store fixtures for default values,
 per-field independence, reopen durability and another identity's defaults. Unsupported flag formats,
