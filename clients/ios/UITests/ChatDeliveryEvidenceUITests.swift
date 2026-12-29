@@ -67,6 +67,10 @@ extension ChatsUITests {
         let request = app.buttons["request-1"]
         guard ready(request, timeout: 150) else { return }
         request.tap()
+        let day = app.staticTexts["chat-day-separator"]
+        reveal(day, in: app, fullyVisible: true, readOnly: true)
+        guard ready(day, timeout: 30) else { return }
+        XCTAssertFalse(day.label.isEmpty)
 
         let labels = ChatDeliveryLabels(russian: language == "ru")
         let expected = [

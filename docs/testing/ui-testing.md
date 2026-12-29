@@ -2785,7 +2785,10 @@ stable unique keys across text/photo/sticker rows; localized day and short-time 
 date-time; and automatic scrolling to message 60 within one long group. iOS delivery regressions use a
 six-message fixture for all four states plus edited/read and deleted/read negative controls. XCUI checks exact
 English/Russian accessibility labels at normal and AccessibilityM text sizes; unit tests cover default-off,
-edited/deleted suppression and distinct labels. The message-menu chrome checks one
+edited/deleted suppression and distinct labels. iOS grouping unit tests cover exact 15-minute, author,
+out-of-order, UTC day and null-time boundaries, stable unique text/photo/sticker IDs, short-time versus full
+date-time and the 60-message latest-row target. The delivery XCUI matrix also reveals a nonempty day separator
+at each language/Dynamic Type size. The message-menu chrome checks one
 named More per applicable message, no former direct action toolbar, first/arrow keyboard focus,
 Escape/outside/area dismissal and right-click. A nonempty text selection retains the native context
 menu; action fixtures still verify the exact original message targets. The grouping smoke builds

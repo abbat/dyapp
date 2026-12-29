@@ -19,6 +19,7 @@ struct ChatView: View {
     let blocked: () -> Void
     @State var history: ChatThread?
     private var items: [ChatItem] { history?.items ?? [] }
+    private var presentationRows: [ChatPresentationRow] { chatPresentationRows(items) }
     @StateObject var composer = ChatComposer()
     @State private var deleting: ChatMessage?
     @State private var forwarding: ForwardOpening?
@@ -172,25 +173,26 @@ struct ChatView: View {
     private var thread: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(spacing: DesignSpacing.compact) {
-                    ForEach(items, id: \.rowID) { item in
-                        switch item {
-                        case .text(let message):
-                            textBubble(message)
+                LazyVStack(spacing: 0) {
+                    ForEach(presentationRows) { row in
+                        switch row {
+                        case .day(_, let sentAtMs):
+                            Text(verbatim: chatDayLabel(sentAtMs))
+                                .font(.caption).frame(maxWidth: .infinity)
+                                .accessibilityIdentifier("chat-day-separator")
+                                .padding(.bottom, DesignSpacing.compact)
 
-                        case .photo(let photo):
-                            photoBubble(photo)
-
-                        case .sticker(let sticker):
-                            if let context = feed.context {
-                                ChatStickerRow(
-                                    feed: feed, context: context, peer: peer, sticker: sticker)
-                            }
+                        case .message(let presented):
+                            itemView(presented.item)
+                                .padding(
+                                    .bottom,
+                                    presented.endsGroup
+                                        ? DesignSpacing.compact : DesignSpacing.tight)
                         }
                     }
                 }
             }
-            .onChange(of: items.last?.rowID) { last in
+            .onChange(of: presentationRows.last?.id) { last in
                 if let last { proxy.scrollTo(last, anchor: .bottom) }
             }
         }
@@ -324,6 +326,21 @@ extension ChatView {
         }
     }
 
+    @ViewBuilder private func itemView(_ item: ChatItem) -> some View {
+        switch item {
+        case .text(let message):
+            textBubble(message)
+
+        case .photo(let photo):
+            photoBubble(photo)
+
+        case .sticker(let sticker):
+            if let context = feed.context {
+                ChatStickerRow(feed: feed, context: context, peer: peer, sticker: sticker)
+            }
+        }
+    }
+
     private func textBubble(_ message: ChatMessage) -> some View {
         ChatBubble(
             message: message, own: message.author == feed.me,
@@ -388,27 +405,6 @@ extension ChatView {
     }
 }
 
-private struct ChatRowID: Hashable {
-    let group: Data
-    let author: String
-    let id: Data
-}
-
-extension ChatItem {
-    fileprivate var rowID: ChatRowID {
-        switch self {
-        case .text(let message):
-            return ChatRowID(group: message.groupId, author: message.author, id: message.id)
-
-        case .photo(let photo):
-            return ChatRowID(group: photo.groupId, author: photo.author, id: photo.id)
-
-        case .sticker(let sticker):
-            return ChatRowID(group: sticker.groupId, author: sticker.author, id: sticker.id)
-        }
-    }
-}
-
 extension ChatView {
     private func forgetPacks(_ context: ChatFeed.Context) {
         guard !busy, !sending, feed.isCurrent(context) else { return }
@@ -450,7 +446,7 @@ extension ChatMessage {
 /// Node acceptance reads as Sent: only a device of the peer makes it Delivered, its receipt Read.
 func chatMeta(_ message: ChatMessage) -> String {
     var parts: [String] = []
-    if let time = chatTime(message) { parts.append(time) }
+    if let time = chatClock(message.sentAtMs) { parts.append(time) }
     if message.deleted { return parts.joined(separator: " | ") }
     if message.edited { parts.append(NSLocalizedString("chat.edited", comment: "")) }
     return parts.joined(separator: " | ")

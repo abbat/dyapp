@@ -96,6 +96,10 @@ iOS own messages use the same four-state marker contract through scalable SF Sym
 element exposes `chat-delivery-pending`, `chat-delivery-nodeAccepted`, `chat-delivery-deviceReceived` or
 `chat-delivery-read` with the full localized label. Edited/read falls back to the actual delivery state;
 deleted/read and received messages expose no marker.
+iOS uses the same presentation-only grouping rule through flat `Identifiable` day/message rows. Each original
+text/photo/sticker row keeps a type/group/author/message ID, compact spacing separates groups, localized
+abbreviated dates introduce each non-null local day, and bubble metadata uses locale-aware short time. Null
+timestamps create no date and break grouping. `ScrollViewReader` targets the actual last presentation row.
 
 **Why.** The 15-minute grouping rule follows the approved Desktop contract. Flat rows avoid nesting an
 arbitrarily long same-author group into one lazy item, preserving viewport composition and exact scroll targets.
