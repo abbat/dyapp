@@ -873,20 +873,34 @@ impl Group {
         self.export_secret(device, "dyapp/group-topic/v1", self.id(), 32)
     }
 
+    /// Decode metadata only when it describes the current epoch; an older projection is expected
+    /// between a membership Commit and its following metadata Commit.
+    ///
+    /// # Errors
+    /// Returns [`Error::Metadata`] if the extension is malformed or bound to another group.
+    pub fn metadata_if_current(&self) -> Result<Option<GroupMetadata>, Error> {
+        let Some(extension) = self.group.extensions().unknown(GROUP_METADATA_EXTENSION) else {
+            return Ok(None);
+        };
+        let metadata = GroupMetadata::decode(extension.0.as_slice())
+            .map_err(|_| Error::Metadata("cannot decode"))?;
+        if metadata.group_id != self.id() {
+            return Err(Error::Metadata("group or epoch mismatch"));
+        }
+        if metadata.epoch != self.epoch() {
+            return Ok(None);
+        }
+        metadata::validate_metadata(&metadata, self.epoch(), self.id())?;
+        Ok(Some(metadata))
+    }
+
     /// Decode and validate this epoch's group metadata.
     ///
     /// # Errors
     /// Returns [`Error::Metadata`] if the extension is absent, malformed or stale.
     pub fn metadata(&self) -> Result<GroupMetadata, Error> {
-        let extension = self
-            .group
-            .extensions()
-            .unknown(GROUP_METADATA_EXTENSION)
-            .ok_or(Error::Metadata("extension missing"))?;
-        let metadata = GroupMetadata::decode(extension.0.as_slice())
-            .map_err(|_| Error::Metadata("cannot decode"))?;
-        metadata::validate_metadata(&metadata, self.epoch(), self.id())?;
-        Ok(metadata)
+        self.metadata_if_current()?
+            .ok_or(Error::Metadata("extension missing or stale"))
     }
 
     /// Replace group metadata in a new Commit and merge it locally.

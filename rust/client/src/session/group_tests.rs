@@ -143,6 +143,74 @@ fn owner_adds_and_the_new_member_joins_at_epoch_three() {
     assert_eq!(store.group_members(&fixture.group_id).unwrap().len(), 3);
 }
 
+fn assert_added_projection(
+    store: &Store,
+    group_id: &[u8],
+    alice: &dyapp_identity::Identity,
+    charlie: &dyapp_identity::Identity,
+) {
+    assert_eq!(store.group_members(group_id).unwrap().len(), 3);
+    let events = store.group_events(group_id).unwrap();
+    assert_eq!(events.len(), 2);
+    assert!(events.iter().any(|event| {
+        event.kind == crate::store::groups::GROUP_EVENT_MEMBER_ADDED
+            && event.actor == alice.peer_id()
+            && event.target.as_deref() == Some(charlie.peer_id().as_str())
+    }));
+}
+
+#[test]
+fn existing_member_applies_membership_then_metadata() {
+    let fixture = setup();
+    let (charlie_id, charlie_device, charlie_profile) = person();
+    let mut profiles = fixture.profiles.to_vec();
+    profiles.push(charlie_profile);
+    let mut alice = Session::open(
+        Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap(),
+        &[7; 32],
+    )
+    .unwrap();
+    let writes = alice
+        .add_group_member(
+            &fixture.group_id,
+            &[(
+                charlie_device.device_key().unwrap(),
+                charlie_device.key_package(false).unwrap(),
+            )],
+            &profiles,
+            &[7; 32],
+        )
+        .unwrap();
+    let mut bob = Session::open(
+        Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap(),
+        &[7; 32],
+    )
+    .unwrap();
+    bob.join_group(
+        &fixture.writes.first().unwrap().envelope().ciphertext,
+        &fixture.writes.get(1).unwrap().envelope().ciphertext,
+        &fixture.profiles,
+        &[7; 32],
+    )
+    .unwrap();
+    for (index, epoch) in [(1, 1), (4, 3)] {
+        bob.apply_group_commit(
+            &fixture.group_id,
+            &writes.get(index).unwrap().envelope().ciphertext,
+            &profiles,
+            &[7; 32],
+        )
+        .unwrap();
+        let store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();
+        assert_eq!(
+            store.group(&fixture.group_id).unwrap().unwrap().epoch,
+            epoch
+        );
+    }
+    let store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();
+    assert_added_projection(&store, &fixture.group_id, &fixture.alice_id, &charlie_id);
+}
+
 #[test]
 fn ordinary_member_cannot_add_another_identity() {
     let fixture = setup();

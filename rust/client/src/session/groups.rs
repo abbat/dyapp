@@ -165,6 +165,68 @@ fn addition_deliveries(
     Ok(deliveries)
 }
 
+fn added_event(
+    store: &crate::store::Store,
+    metadata: &GroupMetadata,
+) -> Result<Option<crate::store::groups::GroupEvent>, Error> {
+    let current = store.group_members(&metadata.group_id)?;
+    let added = metadata
+        .members
+        .iter()
+        .filter(|member| {
+            member.state == i32::from(GroupState::Member)
+                && !current.iter().any(|known| known.peer_id == member.peer_id)
+        })
+        .collect::<Vec<_>>();
+    if added.is_empty() {
+        return Ok(None);
+    }
+    if added.len() != 1 {
+        return Err(Error::Mls(dyapp_messaging::mls::Error::Unexpected));
+    }
+    let target = added.first().map(|member| member.peer_id.clone());
+    let actor = added
+        .first()
+        .and_then(|member| member.added_by.clone())
+        .ok_or(Error::Mls(dyapp_messaging::mls::Error::Unexpected))?;
+    membership_event(
+        metadata,
+        crate::store::groups::GROUP_EVENT_MEMBER_ADDED,
+        actor,
+        target,
+    )
+    .map(Some)
+}
+
+fn stage_current_metadata(
+    group: &dyapp_messaging::mls::Group,
+    device: &dyapp_messaging::mls::Device,
+    store: &mut crate::store::Store,
+    seal_key: &[u8; 32],
+) -> Result<(), Error> {
+    let Some(metadata) = group.metadata_if_current()? else {
+        store.stage_outbound(&device.seal(seal_key)?, &[])?;
+        return Ok(());
+    };
+    let event = added_event(store, &metadata)?;
+    store.stage_group_metadata(&metadata, event.as_ref(), &device.seal(seal_key)?, &[])?;
+    Ok(())
+}
+
+fn apply_commit(
+    group: &mut dyapp_messaging::mls::Group,
+    device: &dyapp_messaging::mls::Device,
+    store: &mut crate::store::Store,
+    commit: &[u8],
+    profiles: &[VerifiedProfile],
+    seal_key: &[u8; 32],
+) -> Result<(), Error> {
+    if group.process(device, commit, profiles)? != Received::Commit {
+        return Err(Error::Mls(dyapp_messaging::mls::Error::Unexpected));
+    }
+    stage_current_metadata(group, device, store, seal_key)
+}
+
 impl Session {
     /// Create a group and its first metadata Commit, returning personal Welcome/Commit writes.
     ///
@@ -200,8 +262,12 @@ impl Session {
             deliveries.extend(chat::to_members(&group, &metadata_commit)?);
             let writes = prepare(&self.store, deliveries, EnvelopeClass::Message, seal_key)?;
             let event = creation_event(&metadata)?;
-            self.store
-                .stage_group_metadata(&metadata, &event, &device.seal(seal_key)?, &writes)?;
+            self.store.stage_group_metadata(
+                &metadata,
+                Some(&event),
+                &device.seal(seal_key)?,
+                &writes,
+            )?;
             Ok((group, writes))
         })();
         match staged {
@@ -265,10 +331,39 @@ impl Session {
                 actor.clone(),
                 Some(target),
             )?;
-            self.store
-                .stage_group_metadata(&metadata, &event, &device.seal(seal_key)?, &writes)?;
+            self.store.stage_group_metadata(
+                &metadata,
+                Some(&event),
+                &device.seal(seal_key)?,
+                &writes,
+            )?;
             Ok(writes)
         })();
+        if staged.is_err() {
+            self.device = None;
+            self.groups.clear();
+        }
+        staged
+    }
+
+    /// Apply one membership or metadata Commit and persist its current projection when available.
+    ///
+    /// # Errors
+    /// Returns unknown-group, invalidated-device, profile/MLS validation or storage errors.
+    pub fn apply_group_commit(
+        &mut self,
+        group_id: &[u8],
+        commit: &[u8],
+        profiles: &[VerifiedProfile],
+        seal_key: &[u8; 32],
+    ) -> Result<(), Error> {
+        let device = self.device.as_ref().ok_or(Error::Invalidated)?;
+        let group = self
+            .groups
+            .iter_mut()
+            .find(|group| group.id() == group_id)
+            .ok_or(Error::UnknownGroup)?;
+        let staged = apply_commit(group, device, &mut self.store, commit, profiles, seal_key);
         if staged.is_err() {
             self.device = None;
             self.groups.clear();
@@ -295,8 +390,12 @@ impl Session {
             }
             let metadata = group.metadata()?;
             let event = creation_event(&metadata)?;
-            self.store
-                .stage_group_metadata(&metadata, &event, &device.seal(seal_key)?, &[])?;
+            self.store.stage_group_metadata(
+                &metadata,
+                Some(&event),
+                &device.seal(seal_key)?,
+                &[],
+            )?;
             Ok(group)
         })();
         match staged {

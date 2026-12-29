@@ -45,9 +45,11 @@ are deduplicated by their group, epoch, kind, actor and target.
 `Session::add_group_member` lets a current owner or admin add one identity's devices. It emits the
 membership Commit to existing devices, a Welcome to the new devices and the following metadata
 Commit to every device, then atomically stores the epoch projection, member-added event and writes.
-The new identity joins from that Welcome and metadata Commit. Existing-member Commit ingestion,
-remote sender authorization, removal, bans, link admission and group application messages are
-subsequent stages. The Session API does not yet send the returned envelopes through bootstrap.
+The new identity joins from that Welcome and metadata Commit. Existing members call
+`Session::apply_group_commit`: a membership Commit persists only sealed MLS state while its older
+metadata is expected, and the following metadata Commit atomically updates projection and the
+member-added event. Removal, bans, link admission and group application messages are subsequent
+stages. The Session API does not yet send the returned envelopes through bootstrap.
 
 ## Current MLS and FFI API
 

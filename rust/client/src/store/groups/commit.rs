@@ -89,15 +89,30 @@ fn local_group(
     })
 }
 
+fn stage_event(tx: &rusqlite::Transaction<'_>, event: &super::GroupEvent) -> Result<i64, Error> {
+    validate_event(event)?;
+    let existing = tx.query_row(
+        "SELECT `event_order` FROM `chat_group_events`
+         WHERE `group_id` = ?1 AND `epoch` = ?2 AND `kind` = ?3 AND `actor` = ?4 AND `target` IS ?5",
+        params![event.group_id, into_i64(event.epoch)?, event.kind, event.actor, event.target],
+        |row| row.get::<_, i64>(0),
+    );
+    match existing {
+        Ok(order) => Ok(order),
+        Err(rusqlite::Error::QueryReturnedNoRows) => append_group_event_tx(tx, event),
+        Err(error) => Err(error.into()),
+    }
+}
+
 impl Store {
-    /// Persist one MLS metadata projection, its system event and personal-mailbox writes atomically.
+    /// Persist one MLS metadata projection, its optional system event and mailbox writes atomically.
     ///
     /// # Errors
     /// Returns conversion, validation, stale-state, duplicate-event or SQLite errors.
     pub fn stage_group_metadata(
         &self,
         metadata: &GroupMetadata,
-        event: &super::GroupEvent,
+        event: Option<&super::GroupEvent>,
         sealed_device: &[u8],
         writes: &[PreparedEnvelope],
     ) -> Result<i64, Error> {
@@ -121,23 +136,12 @@ impl Store {
                 local_member(&metadata.group_id, member, current)
             })
             .collect::<Result<Vec<_>, _>>()?;
-        validate_event(event)?;
         let tx = self.db.unchecked_transaction()?;
         save_group_on(&tx, &group)?;
         for member in &members {
             save_group_member_tx(&tx, member)?;
         }
-        let existing = tx.query_row(
-            "SELECT `event_order` FROM `chat_group_events`
-             WHERE `group_id` = ?1 AND `epoch` = ?2 AND `kind` = ?3 AND `actor` = ?4 AND `target` IS ?5",
-            params![event.group_id, into_i64(event.epoch)?, event.kind, event.actor, event.target],
-            |row| row.get::<_, i64>(0),
-        );
-        let order = match existing {
-            Ok(order) => order,
-            Err(rusqlite::Error::QueryReturnedNoRows) => append_group_event_tx(&tx, event)?,
-            Err(error) => return Err(error.into()),
-        };
+        let order = event.map_or(Ok(0), |event| stage_event(&tx, event))?;
         Store::stage_outbound_tx(&tx, None, sealed_device, writes, true)?;
         tx.commit()?;
         Ok(order)
