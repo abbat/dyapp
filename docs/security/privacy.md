@@ -50,10 +50,12 @@ removal and distribution behavior.
 
 ## Field visibility
 
-The group MLS API derives a separate 32-byte routing topic for each group epoch. Topic delivery
-is not implemented yet, so no group topic is currently published or stored by a bootstrap node.
-When delivery is added, the topic and timing will be visible to its operator; message plaintext,
-Commit and Welcome remain protected as described in [Group chats](../design/group-chats.md).
+The group MLS API derives a separate 32-byte routing topic for each group epoch. Bootstrap
+`group_fetch` and TTL-preserving replication are implemented, while production membership and
+publishing are later stages, so the app does not yet publish group messages. A holding node and
+anyone given the bearer topic can fetch its ciphertext; the node also sees topic timing and the
+reader's IP. Message plaintext, Commit and Welcome remain protected as described in
+[Group chats](../design/group-chats.md).
 The approved invite design also keeps link capabilities and join requests inside personal-mailbox
 E2E messages. The link creator and approving owner/admin learn the requester identity/device and
 request time, as required for admission; bootstrap sees only the ordinary mailbox metadata.

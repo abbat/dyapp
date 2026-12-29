@@ -187,6 +187,36 @@ impl Service {
         })
     }
 
+    fn group_fetch(&self, fetch: &proto::GroupFetch) -> crate::Result<MailboxResponse> {
+        if fetch.topic.len() != 32 {
+            return Ok(status(Status::Invalid));
+        }
+        if self.listed(&fetch.topic) || self.closed(&fetch.topic)? {
+            return Ok(status(Status::Refused));
+        }
+        let limit = match fetch.limit {
+            0 => MAX_FETCH,
+            limit => limit.min(MAX_FETCH),
+        };
+        let (envelopes, more, next, expired) = self.store.fetch_topic_after(
+            &fetch.topic,
+            fetch.after_seq,
+            limit,
+            FETCH_BYTES,
+            self.clock.timestamp(),
+        )?;
+        if expired {
+            return Ok(status(Status::NotFound));
+        }
+        Ok(MailboxResponse {
+            envelopes,
+            more,
+            next_seq: u64::try_from(next.unwrap_or_default())
+                .map_err(|error| BootstrapError::StorageError(error.to_string()))?,
+            ..status(Status::Ok)
+        })
+    }
+
     /// `strike` is cleared when a DENIED answer is no sign of abuse.
     fn mailbox_request(
         &self,
@@ -202,6 +232,7 @@ impl Service {
                 self.client_put(peer, &record, store, strike)
             }
             Some(mailbox_request::Request::Fetch(record)) => self.fetch(nonce, &record),
+            Some(mailbox_request::Request::GroupFetch(fetch)) => self.group_fetch(&fetch),
             Some(mailbox_request::Request::Ack(record)) => {
                 let expected = nonce.take();
                 self.ack(&record, |ack| fresh(expected, &ack.nonce))

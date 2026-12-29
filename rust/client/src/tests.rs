@@ -9,6 +9,9 @@ use libp2p::swarm::SwarmEvent;
 use prost::Message as _;
 use std::sync::{Arc, Mutex};
 
+#[path = "group_topic_tests.rs"]
+mod group_topic_tests;
+
 #[test]
 fn a_signal_over_the_node_limit_is_refused_not_truncated() {
     let signal = prepare(&[7; 32], vec![0; 900], EnvelopeClass::Signal, None).unwrap();

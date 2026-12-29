@@ -105,6 +105,7 @@ protobuf_round_trip! {
     write_token: WriteToken,
     revoke: Revoke,
     fetch: Fetch,
+    group_fetch: GroupFetch,
     ack: Ack,
     mailbox_response: MailboxResponse,
     mailbox_push: MailboxPush,

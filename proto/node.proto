@@ -267,6 +267,8 @@ message MailboxRequest {
     // A `revoke` another replica node forwards verbatim or repair carries: checked like `revoke`
     // and not forwarded again.
     dyapp.identity.SignedRecord replica_revoke = 9;
+    // Reads one MLS epoch topic by its 32-byte bearer capability; no device signature or ACK.
+    GroupFetch group_fetch = 10;
   }
 }
 
@@ -336,6 +338,15 @@ message Fetch {
   bytes cursor = 4;
 }
 
+// Reads unexpired message envelopes in one epoch topic after a per-holder sequence position.
+// The topic itself authorizes this side-effect-free read. Group cursors stay on each client.
+message GroupFetch {
+  bytes topic = 1;
+  uint64 after_seq = 2;
+  // At most this many envelopes; the node may return fewer.
+  uint32 limit = 3;
+}
+
 // Deletes envelopes from the signer's mailbox. The node forwards the signed ack verbatim as
 // `replica_ack` to the other replicas, which check the signature and the mailbox address but not
 // the nonce.
@@ -373,6 +384,8 @@ message MailboxResponse {
   uint64 max_bytes = 6;
   // fetch: position of the last returned envelope, for the next request to this node.
   bytes next_cursor = 7;
+  // group_fetch: sequence of the last returned envelope on this node; 0 means no returned row.
+  uint64 next_seq = 8;
 }
 
 // ---- /dyapp/mailbox-push: client, opened by the node after a fetch with `watch` ----

@@ -236,6 +236,9 @@ SHA-256 of the device public key (32 bytes each).
   with the `owner` binding a revoked device signed, kept in the profile, closes that device's mailbox. For
   repair a node sends `inventory` (the ids it holds) and gets `missing` back; envelopes move
   between nodes as `replica_put`, signed by their senders and checked like a `put`.
+  `group_fetch(topic, after_seq, limit)` uses the 32-byte MLS epoch topic as a bearer read capability
+  and returns `next_seq` (response tag 8). It has no signature, challenge or ACK, returns only
+  unexpired message-class rows and preserves shared messages for other members and the normal TTL.
 - **`/dyapp/mailbox-push`**: after a fetch with `watch`, the node pushes new envelopes over the
   same connection; the device still acknowledges with an ack.
 - **`/dyapp/media`**: `keep` is the owner's signed, versioned list of blob hashes (SHA-256) and

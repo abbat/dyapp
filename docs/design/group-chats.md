@@ -45,6 +45,21 @@ values so later delivery stages can keep them in personal device mailboxes. Topi
 bearer routing capabilities, not plaintext; they must stay out of logs and untrusted UI. The FFI
 exposes no secret-bearing `Debug` output.
 
+## Bootstrap group topic delivery
+
+The maintainer approved capability-based group fetch on 2026-12-29. `/dyapp/mailbox` now accepts
+`group_fetch(topic, after_seq, limit)` and returns `next_seq` with the envelopes. The 32-byte epoch
+topic is the bearer read capability; the read has no device signature, challenge, server-side cursor
+or ACK. Existing sender-signed `put` and envelope replication are reused, so one MLS ciphertext is
+stored once per `(topic, message ID)` and expires under the normal TTL.
+
+A node returns message-class rows in increasing local `seq`, including only unexpired rows. A client
+persists `(group, topic, node, epoch, seq)` and rejects stalled progress. `NOT_FOUND` for a nonzero
+cursor with no unexpired rows marks that cursor expired; an empty initial topic remains `OK`.
+Messages are never deleted by group reads. Cross-node merges drop duplicate 16-byte message IDs in
+first-seen order, and wrong-topic/malformed responses fail closed. Older nodes answer `UNSUPPORTED`
+for the new oneof; existing personal mailbox requests and cursors are unchanged.
+
 ## Approved invite admission contract (planned)
 
 The maintainer approved inviter-mediated admission on 2026-12-29. A link names its group, 16-byte
@@ -85,5 +100,5 @@ capability and membership metadata without providing authoritative group state.
 
 ## Deferred stages
 
-Bootstrap topic delivery/replication, invite/membership operations and Desktop/Android/iOS
-presentation are separate dependent tasks.
+Production group membership, invite operations and Desktop/Android/iOS presentation are separate
+dependent tasks. The network API exists, but these stages do not yet publish group messages.

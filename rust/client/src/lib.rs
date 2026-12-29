@@ -33,6 +33,8 @@ pub mod message_actions;
 pub mod network_check;
 mod node_cache;
 use node_cache::Cache;
+mod group_topics;
+pub use group_topics::{dedup_group_envelopes, GroupTopicPage};
 pub mod peer_photo_cache;
 pub mod photo;
 pub mod places;

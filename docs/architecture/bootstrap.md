@@ -123,7 +123,7 @@ schemas with their roles. Each request is a `oneof`; a node that gets a variant 
 | `/dyapp/node` | all | `info`: roles, limits (payload, message, mailbox, media), supported search filters, minimum profile proof of work, retention TTL |
 | `/dyapp/profile` | store | `publish(SignedRecord)`, `conditional_publish(SignedRecord)`, `get(identity)`, `heartbeat(SignedRecord)`; node to node `replica_put(SignedRecord)`, `inventory(identity)` → version |
 | `/dyapp/keypackage` | store | `publish(device-signed KeyPackageRecord)`, `fetch(owner, mailbox, profile version, slot)`; node to node `replica_put` |
-| `/dyapp/mailbox` | store | `challenge`, `put(envelope)`, `fetch(mailbox)`, `ack(ids)`, `revoke(token keys, or close)`; node to node `replica_ack`, `replica_revoke`, `inventory(ids)` → `missing(ids)`, `replica_put(envelopes)` |
+| `/dyapp/mailbox` | store | `challenge`, `put(envelope)`, `fetch(mailbox)`, `group_fetch(topic, after_seq)`, `ack(ids)`, `revoke(token keys, or close)`; node to node `replica_ack`, `replica_revoke`, `inventory(ids)` → `missing(ids)`, `replica_put(envelopes)` |
 | `/dyapp/mailbox-push` | client | the node pushes new envelopes to a connected device over its connection |
 | `/dyapp/media` | media | `keep(signed hash list)`, `put(owner, blob)`, `get(hash)`, `get(hash, offset, len)` for a piece, `attach(signed chat attachment)`, `release(secret)` |
 | `/dyapp/search` | search | `publish(SignedRecord)`, `heartbeat(SignedRecord)`; `query(conditions, limit)` → (identity key, version) pairs in random order, the conditions applied, `partial`; `get(keys)` → `SignedRecord`s |
@@ -136,6 +136,9 @@ record. The owner-signed `Fetch` accepts that cursor to continue past unresolved
 records while preserving message-before-signal order. An empty cursor keeps the old
 first-page behavior; malformed cursors return `INVALID`. The cursor is local to one
 holder. Clients follow the [pagination contract](../design/client-local-storage.md#mailbox-pagination).
+Group fetch uses the 32-byte epoch topic as a bearer capability and returns `next_seq`, not an opaque
+device cursor. Clients keep per-node sequence cursors and deduplicate IDs; reads do not ACK or delete
+shared messages. `NOT_FOUND` expires a nonzero cursor whose topic has no unexpired rows.
 
 Gossipsub topics `/dyapp/profiles/<n>`, n = H(identity) mod 16, carry `SignedRecord`s and
 heartbeats between search nodes only ([Search](#search)); the search role has its own Kademlia,

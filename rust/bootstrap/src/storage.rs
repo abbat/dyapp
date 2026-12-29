@@ -44,6 +44,9 @@ use std::sync::{Mutex, MutexGuard};
 #[path = "storage/envelopes.rs"]
 mod envelopes;
 pub use envelopes::{NewEnvelope, Put};
+#[path = "storage/group_topics.rs"]
+mod group_topics;
+pub use group_topics::TopicPage;
 #[path = "storage/keypackages.rs"]
 mod keypackages;
 #[path = "storage/revocations.rs"]

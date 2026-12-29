@@ -57,6 +57,55 @@ fn fetch_from(
 }
 
 #[test]
+fn group_fetch_uses_a_bearer_topic_cursor_without_deleting_messages() {
+    let (_service_test_dir, service) = service_with(|_| {});
+    let sender = Identity::try_generate().unwrap();
+    for n in [1u8, 2] {
+        let envelope = proto::Envelope {
+            id: vec![n; 16],
+            mailbox: vec![9; 32],
+            ciphertext: vec![n],
+            ..Default::default()
+        };
+        let signed = sender.sign(Domain::Envelope, envelope.encode_to_vec());
+        let response = mailbox(&service, &mut None, mailbox_request::Request::Put(signed));
+        assert_eq!(mailbox_status(&response), Status::Ok);
+    }
+    let read = |after_seq| {
+        mailbox(
+            &service,
+            &mut None,
+            mailbox_request::Request::GroupFetch(proto::GroupFetch {
+                topic: vec![9; 32],
+                after_seq,
+                limit: 1,
+            }),
+        )
+    };
+    let first = read(0);
+    assert_eq!(mailbox_status(&first), Status::Ok);
+    assert_eq!(first.envelopes.len(), 1);
+    assert!(first.more);
+    assert_eq!(first.next_seq, 1);
+    let second = read(first.next_seq);
+    assert_eq!(mailbox_status(&second), Status::Ok);
+    assert_eq!(second.envelopes.len(), 1);
+    assert!(!second.more);
+    assert_ne!(first.envelopes, second.envelopes);
+    assert_eq!(service.store.envelope_ids(&[9; 32], 10).unwrap().len(), 2);
+    let invalid = mailbox(
+        &service,
+        &mut None,
+        mailbox_request::Request::GroupFetch(proto::GroupFetch {
+            topic: vec![9; 31],
+            after_seq: 0,
+            limit: 1,
+        }),
+    );
+    assert_eq!(mailbox_status(&invalid), Status::Invalid);
+}
+
+#[test]
 fn fetch_cursor_advances_and_rejects_malformed_position() {
     let (_service_test_dir, service) = service_with(|_| {});
     let sender = Identity::try_generate().unwrap();
