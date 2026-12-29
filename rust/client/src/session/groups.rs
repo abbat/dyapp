@@ -1,3 +1,6 @@
+#[path = "invites.rs"]
+pub(crate) mod invites;
+
 use super::{prepare, Error, Session};
 use crate::chat;
 use crate::store::groups::{
@@ -104,7 +107,7 @@ fn metadata_for_group(
     })
 }
 
-fn authorize_membership(metadata: &GroupMetadata, actor: &str) -> Result<(), Error> {
+pub(super) fn authorize_membership(metadata: &GroupMetadata, actor: &str) -> Result<(), Error> {
     let permitted = metadata.members.iter().any(|member| {
         member.peer_id == actor
             && member.state == i32::from(GroupState::Member)

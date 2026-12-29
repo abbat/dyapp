@@ -4,6 +4,7 @@ use crate::store::Store;
 
 struct Fixture {
     dir: dyapp_test_support::TestDir,
+    alice_device: dyapp_messaging::mls::Device,
     group_id: Vec<u8>,
     writes: Vec<crate::PreparedEnvelope>,
     alice_id: dyapp_identity::Identity,
@@ -14,15 +15,11 @@ struct Fixture {
 
 fn setup() -> Fixture {
     let dir = dyapp_test_support::test_dir().unwrap();
-    let (alice_id, _alice_device, alice_profile) = person();
+    let (alice_id, alice_device, alice_profile) = person();
     let (bob_id, bob_device, bob_profile) = person();
     let profiles = [alice_profile, bob_profile];
     let seal = [7; 32];
-    let mut alice = Session::open(
-        Store::open(&dir.path().join("alice.db"), &alice_id).unwrap(),
-        &seal,
-    )
-    .unwrap();
+    let mut alice = open_session(&dir.path().join("alice.db"), &alice_id, &alice_device);
     let packages = vec![(
         bob_device.device_key().unwrap(),
         bob_device.key_package(false).unwrap(),
@@ -32,6 +29,7 @@ fn setup() -> Fixture {
         .unwrap();
     Fixture {
         dir,
+        alice_device,
         group_id,
         writes,
         alice_id,
@@ -39,6 +37,18 @@ fn setup() -> Fixture {
         bob_device,
         profiles,
     }
+}
+
+fn open_session(
+    path: &std::path::Path,
+    identity: &dyapp_identity::Identity,
+    device: &dyapp_messaging::mls::Device,
+) -> Session {
+    let mut store = Store::open(path, identity).unwrap();
+    store
+        .stage_outbound(&device.seal(&[7; 32]).unwrap(), &[])
+        .unwrap();
+    Session::open(store, &[7; 32]).unwrap()
 }
 
 #[test]
@@ -61,11 +71,11 @@ fn create_persists_the_owner_projection() {
 #[test]
 fn join_persists_the_same_epoch_projection() {
     let fixture = setup();
-    let mut bob = Session::open(
-        Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap(),
-        &[7; 32],
-    )
-    .unwrap();
+    let mut bob = open_session(
+        &fixture.dir.join("bob.db"),
+        &fixture.bob_id,
+        &fixture.bob_device,
+    );
     let joined = bob
         .join_group(
             &fixture.writes[0].envelope().ciphertext,
@@ -101,11 +111,11 @@ fn add_charlie(
     charlie_device: &dyapp_messaging::mls::Device,
     profiles: &[dyapp_profile::VerifiedProfile],
 ) -> Vec<crate::PreparedEnvelope> {
-    let mut alice = Session::open(
-        Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap(),
-        &[7; 32],
-    )
-    .unwrap();
+    let mut alice = open_session(
+        &fixture.dir.join("alice.db"),
+        &fixture.alice_id,
+        &fixture.alice_device,
+    );
     alice
         .add_group_member(
             &fixture.group_id,
@@ -120,11 +130,11 @@ fn add_charlie(
 }
 
 fn joined_bob(fixture: &Fixture) -> Session {
-    let mut bob = Session::open(
-        Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap(),
-        &[7; 32],
-    )
-    .unwrap();
+    let mut bob = open_session(
+        &fixture.dir.join("bob.db"),
+        &fixture.bob_id,
+        &fixture.bob_device,
+    );
     bob.join_group(
         &fixture.writes.first().unwrap().envelope().ciphertext,
         &fixture.writes.get(1).unwrap().envelope().ciphertext,
@@ -141,11 +151,11 @@ fn owner_adds_and_the_new_member_joins_at_epoch_three() {
     let (charlie_id, charlie_device, charlie_profile) = person();
     let mut profiles = fixture.profiles.to_vec();
     profiles.push(charlie_profile);
-    let mut alice = Session::open(
-        Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap(),
-        &[7; 32],
-    )
-    .unwrap();
+    let mut alice = open_session(
+        &fixture.dir.join("alice.db"),
+        &fixture.alice_id,
+        &fixture.alice_device,
+    );
     let packages = vec![(
         charlie_device.device_key().unwrap(),
         charlie_device.key_package(false).unwrap(),
@@ -165,11 +175,11 @@ fn owner_adds_and_the_new_member_joins_at_epoch_three() {
             && event.target.as_deref() == Some(charlie_id.peer_id().as_str())
     }));
 
-    let mut charlie = Session::open(
-        Store::open(&fixture.dir.join("charlie.db"), &charlie_id).unwrap(),
-        &[7; 32],
-    )
-    .unwrap();
+    let mut charlie = open_session(
+        &fixture.dir.join("charlie.db"),
+        &charlie_id,
+        &charlie_device,
+    );
     let joined = charlie
         .join_group(
             &writes.get(2).unwrap().envelope().ciphertext,
@@ -207,11 +217,11 @@ fn existing_member_applies_membership_then_metadata() {
     let mut profiles = fixture.profiles.to_vec();
     profiles.push(charlie_profile);
     let writes = add_charlie(&fixture, &charlie_device, &profiles);
-    let mut bob = Session::open(
-        Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap(),
-        &[7; 32],
-    )
-    .unwrap();
+    let mut bob = open_session(
+        &fixture.dir.join("bob.db"),
+        &fixture.bob_id,
+        &fixture.bob_device,
+    );
     bob.join_group(
         &fixture.writes.first().unwrap().envelope().ciphertext,
         &fixture.writes.get(1).unwrap().envelope().ciphertext,
@@ -240,11 +250,11 @@ fn existing_member_applies_membership_then_metadata() {
 #[test]
 fn owner_marks_a_removed_member_without_deleting_history() {
     let fixture = setup();
-    let mut alice = Session::open(
-        Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap(),
-        &[7; 32],
-    )
-    .unwrap();
+    let mut alice = open_session(
+        &fixture.dir.join("alice.db"),
+        &fixture.alice_id,
+        &fixture.alice_device,
+    );
     let writes = alice
         .remove_group_member(
             &fixture.group_id,
@@ -281,11 +291,11 @@ fn owner_marks_a_removed_member_without_deleting_history() {
 #[test]
 fn owner_bans_and_blocks_readmission() {
     let fixture = setup();
-    let mut alice = Session::open(
-        Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap(),
-        &[7; 32],
-    )
-    .unwrap();
+    let mut alice = open_session(
+        &fixture.dir.join("alice.db"),
+        &fixture.alice_id,
+        &fixture.alice_device,
+    );
     let writes = alice
         .ban_group_member(
             &fixture.group_id,
@@ -333,11 +343,11 @@ fn existing_member_applies_a_ban() {
     let mut profiles = fixture.profiles.to_vec();
     profiles.push(charlie_profile);
     add_charlie(&fixture, &charlie_device, &profiles);
-    let mut alice = Session::open(
-        Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap(),
-        &[7; 32],
-    )
-    .unwrap();
+    let mut alice = open_session(
+        &fixture.dir.join("alice.db"),
+        &fixture.alice_id,
+        &fixture.alice_device,
+    );
     let writes = alice
         .ban_group_member(
             &fixture.group_id,
@@ -387,11 +397,11 @@ fn existing_member_applies_a_removal() {
     let mut profiles = fixture.profiles.to_vec();
     profiles.push(charlie_profile);
     add_charlie(&fixture, &charlie_device, &profiles);
-    let mut alice = Session::open(
-        Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap(),
-        &[7; 32],
-    )
-    .unwrap();
+    let mut alice = open_session(
+        &fixture.dir.join("alice.db"),
+        &fixture.alice_id,
+        &fixture.alice_device,
+    );
     let writes = alice
         .remove_group_member(
             &fixture.group_id,
@@ -437,11 +447,11 @@ fn existing_member_applies_a_removal() {
 #[test]
 fn ordinary_member_cannot_add_another_identity() {
     let fixture = setup();
-    let mut bob = Session::open(
-        Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap(),
-        &[7; 32],
-    )
-    .unwrap();
+    let mut bob = open_session(
+        &fixture.dir.join("bob.db"),
+        &fixture.bob_id,
+        &fixture.bob_device,
+    );
     bob.join_group(
         &fixture.writes.first().unwrap().envelope().ciphertext,
         &fixture.writes.get(1).unwrap().envelope().ciphertext,

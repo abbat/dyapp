@@ -1,0 +1,296 @@
+use super::{Error, Session};
+use crate::store::groups::{GroupLink, GroupState};
+use aes_gcm::aead::{Aead, Payload};
+use aes_gcm::{Aes256Gcm, KeyInit};
+use dyapp_identity::{Domain, SignedRecord};
+use dyapp_profile::{DeviceCertificate, VerifiedProfile};
+use prost::Message as _;
+use subtle::ConstantTimeEq as _;
+
+const NONCE_BYTES: usize = 12;
+
+pub struct GroupInvite {
+    pub group_id: Vec<u8>,
+    pub link_id: [u8; 16],
+    pub creator: String,
+    pub secret: [u8; 32],
+    pub created_epoch: u64,
+    pub expires_at_ms: Option<i64>,
+    pub max_uses: Option<u32>,
+    pub approval: bool,
+}
+
+pub struct GroupJoinRequest {
+    pub request_id: [u8; 16],
+    pub requester: String,
+    pub device: [u8; 32],
+    pub group_id: Vec<u8>,
+    pub link_id: [u8; 16],
+    pub created_epoch: u64,
+    pub proof: [u8; 32],
+}
+
+fn random<const N: usize>() -> Result<[u8; N], Error> {
+    let mut bytes = [0; N];
+    getrandom::fill(&mut bytes).map_err(|_| Error::Mls(dyapp_messaging::mls::Error::State))?;
+    Ok(bytes)
+}
+
+fn aad(group_id: &[u8], link_id: &[u8; 16]) -> Vec<u8> {
+    [
+        u16::try_from(group_id.len())
+            .unwrap_or(u16::MAX)
+            .to_be_bytes()
+            .as_slice(),
+        group_id,
+        link_id,
+    ]
+    .concat()
+}
+
+fn seal(
+    secret: &[u8; 32],
+    group_id: &[u8],
+    link_id: &[u8; 16],
+    key: &[u8; 32],
+) -> Result<Vec<u8>, Error> {
+    let cipher = Aes256Gcm::new_from_slice(key)
+        .map_err(|_| Error::Mls(dyapp_messaging::mls::Error::State))?;
+    let nonce = random::<NONCE_BYTES>()?;
+    let encrypted = cipher
+        .encrypt(
+            &nonce.into(),
+            Payload {
+                msg: secret,
+                aad: &aad(group_id, link_id),
+            },
+        )
+        .map_err(|_| Error::Mls(dyapp_messaging::mls::Error::State))?;
+    Ok([nonce.as_slice(), encrypted.as_slice()].concat())
+}
+
+fn open(
+    sealed: &[u8],
+    group_id: &[u8],
+    link_id: &[u8; 16],
+    key: &[u8; 32],
+) -> Result<[u8; 32], Error> {
+    let (nonce, encrypted) = sealed
+        .split_at_checked(NONCE_BYTES)
+        .ok_or(Error::Invalidated)?;
+    let cipher = Aes256Gcm::new_from_slice(key)
+        .map_err(|_| Error::Mls(dyapp_messaging::mls::Error::State))?;
+    let nonce: [u8; NONCE_BYTES] = nonce.try_into().map_err(|_| Error::Invalidated)?;
+    let secret = cipher
+        .decrypt(
+            &nonce.into(),
+            Payload {
+                msg: encrypted,
+                aad: &aad(group_id, link_id),
+            },
+        )
+        .map_err(|_| Error::Invalidated)?;
+    secret.try_into().map_err(|_| Error::Invalidated)
+}
+
+fn canonical(request: &GroupJoinRequest) -> Vec<u8> {
+    [
+        b"dyapp/group-join/v1\0".as_slice(),
+        &request.request_id,
+        &u16::try_from(request.requester.len())
+            .unwrap_or(u16::MAX)
+            .to_be_bytes(),
+        request.requester.as_bytes(),
+        &request.device,
+        &u16::try_from(request.group_id.len())
+            .unwrap_or(u16::MAX)
+            .to_be_bytes(),
+        &request.group_id,
+        &request.link_id,
+        &request.created_epoch.to_be_bytes(),
+    ]
+    .concat()
+}
+
+fn proof(secret: &[u8; 32], request: &GroupJoinRequest) -> [u8; 32] {
+    dyapp_identity::hmac_sha256(secret, &canonical(request))
+}
+
+fn valid_device_certificate(certificate: &SignedRecord, device: &[u8; 32]) -> bool {
+    certificate.verify(Domain::DeviceCertificate).is_ok()
+        && DeviceCertificate::decode(certificate.payload.as_slice())
+            .is_ok_and(|certificate| certificate.device_key == device)
+}
+
+fn check_device(
+    requester: &str,
+    device: &[u8; 32],
+    profiles: &[VerifiedProfile],
+) -> Result<(), Error> {
+    let owner = profiles
+        .iter()
+        .find(|owner| owner.peer_id == requester)
+        .ok_or_else(|| {
+            Error::Mls(dyapp_messaging::mls::Error::UnknownOwner(
+                requester.to_owned(),
+            ))
+        })?;
+    let valid = owner
+        .profile
+        .devices
+        .iter()
+        .any(|certificate| valid_device_certificate(certificate, device));
+    if valid {
+        Ok(())
+    } else {
+        Err(Error::Mls(dyapp_messaging::mls::Error::Credential))
+    }
+}
+
+impl GroupInvite {
+    pub fn join_request(
+        &self,
+        requester: &str,
+        device: [u8; 32],
+        request_id: [u8; 16],
+        profiles: &[VerifiedProfile],
+    ) -> Result<GroupJoinRequest, Error> {
+        check_device(requester, &device, profiles)?;
+        let mut request = GroupJoinRequest {
+            request_id,
+            requester: requester.to_owned(),
+            device,
+            group_id: self.group_id.clone(),
+            link_id: self.link_id,
+            created_epoch: self.created_epoch,
+            proof: [0; 32],
+        };
+        request.proof = proof(&self.secret, &request);
+        Ok(request)
+    }
+}
+
+impl Session {
+    /// Create and seal a bounded invite link for an owner/admin.
+    ///
+    /// # Errors
+    /// Returns unknown-group, unauthorized, storage, random-source or sealing errors.
+    pub fn create_group_invite(
+        &mut self,
+        group_id: &[u8],
+        expires_at_ms: Option<i64>,
+        max_uses: Option<u32>,
+        approval: bool,
+        seal_key: &[u8; 32],
+    ) -> Result<GroupInvite, Error> {
+        let group = self
+            .groups
+            .iter()
+            .find(|group| group.id() == group_id)
+            .ok_or(Error::UnknownGroup)?;
+        let metadata = group.metadata()?;
+        super::authorize_membership(&metadata, self.store.owner_peer_id())?;
+        let link_id = random()?;
+        let secret = random()?;
+        let invite = GroupInvite {
+            group_id: group_id.to_vec(),
+            link_id,
+            creator: self.store.owner_peer_id().to_owned(),
+            secret,
+            created_epoch: metadata.epoch,
+            expires_at_ms,
+            max_uses,
+            approval,
+        };
+        self.store.save_group_link(&GroupLink {
+            group_id: group_id.to_vec(),
+            link_id,
+            sealed_secret: seal(&secret, group_id, &link_id, seal_key)?,
+            created_by: invite.creator.clone(),
+            created_epoch: invite.created_epoch,
+            revoked_epoch: None,
+            expires_at_ms,
+            max_uses,
+            approval,
+        })?;
+        Ok(invite)
+    }
+
+    /// Revoke an invite link at the group's current epoch.
+    ///
+    /// # Errors
+    /// Returns unknown-group, unauthorized or storage errors.
+    pub fn revoke_group_invite(
+        &mut self,
+        group_id: &[u8],
+        link_id: &[u8; 16],
+    ) -> Result<bool, Error> {
+        let group = self
+            .groups
+            .iter()
+            .find(|group| group.id() == group_id)
+            .ok_or(Error::UnknownGroup)?;
+        let metadata = group.metadata()?;
+        super::authorize_membership(&metadata, self.store.owner_peer_id())?;
+        Ok(self
+            .store
+            .revoke_group_link(group_id, link_id, metadata.epoch)?)
+    }
+
+    /// Verify device binding, capability proof and current link/member state.
+    ///
+    /// # Errors
+    /// Returns unauthorized, unknown-owner, storage, sealing-key or clock-range errors.
+    pub fn verify_group_join_request(
+        &self,
+        request: &GroupJoinRequest,
+        profiles: &[VerifiedProfile],
+        seal_key: &[u8; 32],
+    ) -> Result<(), Error> {
+        check_device(&request.requester, &request.device, profiles)?;
+        let link = self
+            .store
+            .group_links(&request.group_id)?
+            .into_iter()
+            .find(|link| link.link_id == request.link_id)
+            .ok_or(Error::UnauthorizedGroup)?;
+        if link.created_epoch != request.created_epoch || link.revoked_epoch.is_some() {
+            return Err(Error::UnauthorizedGroup);
+        }
+        let now = i64::try_from(crate::now_ms()).map_err(crate::clock_range)?;
+        if link.expires_at_ms.is_some_and(|expiry| expiry <= now) {
+            return Err(Error::UnauthorizedGroup);
+        }
+        let uses = self
+            .store
+            .group_members(&request.group_id)?
+            .into_iter()
+            .filter(|member| member.via_link == Some(request.link_id))
+            .count();
+        if link
+            .max_uses
+            .is_some_and(|maximum| uses >= maximum as usize)
+        {
+            return Err(Error::UnauthorizedGroup);
+        }
+        if self
+            .store
+            .group_members(&request.group_id)?
+            .into_iter()
+            .any(|member| member.peer_id == request.requester && member.state == GroupState::Banned)
+        {
+            return Err(Error::UnauthorizedGroup);
+        }
+        let secret = open(
+            &link.sealed_secret,
+            &request.group_id,
+            &request.link_id,
+            seal_key,
+        )?;
+        if bool::from(proof(&secret, request).ct_eq(&request.proof)) {
+            Ok(())
+        } else {
+            Err(Error::UnauthorizedGroup)
+        }
+    }
+}

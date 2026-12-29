@@ -324,6 +324,21 @@ extension ChatsUITests {
         return item
     }
 
+    func createIdentity(_ app: XCUIApplication) {
+        let create = app.buttons["identity-create"]
+        XCTAssertTrue(create.waitForExistence(timeout: 30), app.debugDescription)
+        guard ready(create, stableFrame: true) else { return }
+        create.tap()
+    }
+
+    func connectLocalNode(_ app: XCUIApplication) {
+        XCTContext.runActivity(named: "Loopback bootstrap answer") { _ in
+            connectLoopbackEditor(app)
+        }
+    }
+}
+
+extension XCTestCase {
     func publishProfile(_ app: XCUIApplication) {
         // First-run network setup opens the profile itself. Its first control appears
         // ahead of the lazy field rows, which may be outside the initial viewport.
@@ -349,19 +364,6 @@ extension ChatsUITests {
             _ = reveal(
                 app.descendants(matching: .any)["profile-proof-progress"], in: app, timeout: 5)
             XCTFail(app.debugDescription)
-        }
-    }
-
-    func createIdentity(_ app: XCUIApplication) {
-        let create = app.buttons["identity-create"]
-        XCTAssertTrue(create.waitForExistence(timeout: 30), app.debugDescription)
-        guard ready(create, stableFrame: true) else { return }
-        create.tap()
-    }
-
-    func connectLocalNode(_ app: XCUIApplication) {
-        XCTContext.runActivity(named: "Loopback bootstrap answer") { _ in
-            connectLoopbackEditor(app)
         }
     }
 }

@@ -108,6 +108,7 @@ prost,rust/client/src/store/sticker_packs/exchange.rs#clicked,allow-list,rust/cl
 prost,rust/client/src/store/sticker_packs/exchange/answer.rs#decode,allow-list,rust/client/src/store/sticker_packs/exchange/answer.rs#decode
 prost,rust/client/src/store/sticker_packs/uploads.rs#decode,allow-list,rust/client/src/store/sticker_packs/uploads.rs#decode
 prost,rust/client/src/tokens.rs#check,allow-list,rust/client/src/tokens.rs#check
+prost,rust/client/src/session/invites.rs#valid_device_certificate,allow-list,rust/client/src/session/invites.rs#valid_device_certificate
 prost,rust/client/src/tokens.rs#epoch,allow-list,rust/client/src/tokens.rs#epoch
 prost,rust/client/src/updates/storage.rs#read_snapshot,allow-list,rust/client/src/updates/storage.rs#read_snapshot
 prost,rust/ffi/src/chats/creation.rs#from_keys,allow-list,rust/ffi/src/chats/creation.rs#from_keys

@@ -57,8 +57,10 @@ anyone given the bearer topic can fetch its ciphertext; the node also sees topic
 reader's IP. Message plaintext, Commit and Welcome remain protected as described in
 [Group chats](../design/group-chats.md).
 The approved invite design also keeps link capabilities and join requests inside personal-mailbox
-E2E messages. The link creator and approving owner/admin learn the requester identity/device and
-request time, as required for admission; bootstrap sees only the ordinary mailbox metadata.
+E2E messages. Stored link secrets are AES-GCM sealed with `(group_id, link_id)` AAD; requests carry
+only an HMAC proof, never the raw secret. The link creator and approving owner/admin learn the
+requester identity/device and request time, as required for admission; bootstrap sees only the
+ordinary mailbox metadata.
 
 Source: `rust/bootstrap/src/service.rs`, `rust/bootstrap/src/storage.rs`,
 `rust/bootstrap/src/rate_limit/persistence.rs`.

@@ -104,6 +104,16 @@ operation, including role changes and bans. Admins can add/remove members, manag
 edit group info and pin messages. Members can publish only their own member card and messages.
 A ban blocks reading, writing and readmission until a separate unban Commit.
 
+## Current invite link and request API
+
+`Session::create_group_invite` lets an owner/admin create a bounded link with a random 16-byte ID
+and 32-byte capability secret. Storage seals the secret with `(group_id, link_id)` AAD; the raw
+secret is returned only for sharing. `Session::revoke_group_invite` revokes it at the current epoch.
+`GroupInvite::join_request` binds requester identity and device, and `verify_group_join_request`
+checks the device certificate, HMAC-SHA256, group/link/epoch, expiry, use limit and requester ban
+state. Wrong devices, proofs and link states fail closed. Atomic replay insertion, approval Commits
+and Welcome handoff are subsequent stages.
+
 ## Approved invite admission contract (planned)
 
 The maintainer approved inviter-mediated admission on 2026-12-29. A link names its group, 16-byte

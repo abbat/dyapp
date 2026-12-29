@@ -1,5 +1,6 @@
 package com.dyapp
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasTestTag
@@ -8,6 +9,7 @@ import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
 import org.junit.Rule
 import org.junit.Test
 import uniffi.dyapp.ChatState
@@ -41,7 +43,9 @@ class ChatMediaVisibilityTests {
     fun hidingTheFocusedPickerClearsFocus() {
         val fixture = StickerPickerUiFixture(compose)
         fixture.show()
-        compose.awaitNode(hasTestTag("chat-stickers") and isEnabled()).performRequestFocus()
+        compose.awaitNode(
+            hasTestTag("chat-stickers") and isEnabled(),
+        ).performSemanticsAction(SemanticsActions.RequestFocus)
         compose.runOnIdle { fixture.state.value = ChatState.CLOSED }
         compose.onAllNodes(isFocused()).assertCountEquals(0)
         compose.onNodeWithTag("chat-stickers").assertDoesNotExist()

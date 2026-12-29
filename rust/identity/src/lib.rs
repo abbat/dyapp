@@ -130,6 +130,29 @@ pub fn sha256(data: &[u8]) -> [u8; 32] {
     Sha256::digest(data).into()
 }
 
+/// HMAC-SHA256 (RFC 2104) for domain-separated capability proofs.
+#[must_use]
+pub fn hmac_sha256(key: &[u8], data: &[u8]) -> [u8; 32] {
+    let mut normalized = [0u8; 64];
+    if key.len() > normalized.len() {
+        for (slot, value) in normalized.iter_mut().zip(sha256(key)) {
+            *slot = value;
+        }
+    } else {
+        for (slot, value) in normalized.iter_mut().zip(key) {
+            *slot = *value;
+        }
+    }
+    let mut inner = [0x36u8; 64];
+    let mut outer = [0x5cu8; 64];
+    for ((inner, outer), key) in inner.iter_mut().zip(outer.iter_mut()).zip(normalized) {
+        *inner ^= key;
+        *outer ^= key;
+    }
+    let inner_hash = sha256(&[inner.as_slice(), data].concat());
+    sha256(&[outer.as_slice(), inner_hash.as_slice()].concat())
+}
+
 fn signed_bytes(domain: Domain, payload: &[u8]) -> Vec<u8> {
     [domain.label(), payload].concat()
 }
@@ -287,6 +310,17 @@ mod tests {
         assert_eq!(debug, format!("Identity({:?})", identity.peer_id()));
         let secret: String = hex(&identity.secret()[..]);
         assert!(!debug.contains(&secret) && !debug.contains("171"));
+    }
+
+    #[test]
+    fn hmac_sha256_matches_the_rfc_vector() {
+        assert_eq!(
+            hex(&hmac_sha256(
+                b"key",
+                b"The quick brown fox jumps over the lazy dog"
+            )),
+            "f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8"
+        );
     }
 
     #[test]

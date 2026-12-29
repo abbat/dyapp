@@ -77,7 +77,7 @@
     await openArea('chats-area');
     await appBindings.openChat(fixture.peer, fixture.call);
     await fixture.started.promise;
-    const first = appBindings.chatMessages.firstElementChild,
+    const first = appBindings.chatMessages.querySelector('.sticker-message'),
       messages = appBindings.activeChat.messages;
     appBindings.chatInput.value = 'draft survives refresh';
     appBindings.chatInput.dispatchEvent(new Event('input', { bubbles: true }));
@@ -103,7 +103,7 @@
       'Refresh lost the draft or focus',
     );
     check(
-      appBindings.chatMessages.firstElementChild === first &&
+      appBindings.chatMessages.querySelector('.sticker-message') === first &&
         appBindings.activeChat.messages === messages,
       'Unchanged history replaced DOM or message objects',
     );
@@ -123,7 +123,7 @@
     fixture.reply = deferred();
     await appBindings.openChat(fixture.peer, fixture.call);
     await fixture.started.promise;
-    const stale = appBindings.chatMessages.firstElementChild,
+    const stale = appBindings.chatMessages.querySelector('.sticker-message'),
       oldReply = fixture.reply,
       oldBatch = appApi.stickerImagesLoaded;
     fixture.version = 2;
@@ -133,7 +133,7 @@
     await appBindings.openChat(fixture.peer, fixture.call);
     await fixture.started.promise;
     await appApi.stickerImagesLoaded;
-    const latest = appBindings.chatMessages.firstElementChild;
+    const latest = appBindings.chatMessages.querySelector('.sticker-message');
     oldReply.resolve(fixture.bytes);
     await oldBatch;
     check(
@@ -156,7 +156,7 @@
     fixture.reply = deferred();
     await appBindings.openChat(fixture.peer, fixture.call);
     await fixture.started.promise;
-    const closing = appBindings.chatMessages.firstElementChild,
+    const closing = appBindings.chatMessages.querySelector('.sticker-message'),
       closingBatch = appApi.stickerImagesLoaded;
     check(!appBindings.chatInput.disabled, 'Open snapshot did not restore writable state');
     fixture.historyGate = deferred();

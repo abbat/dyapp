@@ -23,6 +23,8 @@ fn person() -> (Identity, Device, dyapp_profile::VerifiedProfile) {
 
 #[path = "group_tests.rs"]
 mod group_tests;
+#[path = "invite_tests.rs"]
+mod invite_tests;
 #[path = "tests/outbound.rs"]
 mod outbound;
 #[path = "tests/profile_views.rs"]
