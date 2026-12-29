@@ -56,6 +56,14 @@ history; MLS removal blocks reading and writing, and KeyPackage owner validation
 before another Add. Link admission and group application messages are subsequent stages. The
 Session API does not yet send the returned envelopes through bootstrap.
 
+## Current system feed API
+
+The FFI `GroupFeed` projects events in `(after_arrival, event_order)` order with Created,
+MemberAdded, MemberRemoved and MemberBanned kinds; unknown kinds become `Neutral(kind)`. Mentions
+retain author/message order and explicit unread state. `set_mention_unread` updates one row, and
+`clear` deletes only the selected group's events and mentions without touching membership or other
+groups. Native clients share this read/update API instead of projecting event kinds independently.
+
 ## Current MLS and FFI API
 
 The existing `dyapp_messaging::mls::Device` stores OpenMLS state by group ID. `Group` and the

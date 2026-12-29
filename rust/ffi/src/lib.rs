@@ -34,6 +34,8 @@ mod chat_composer;
 pub use chat_composer::{chat_composer_policy, ChatComposerPolicy};
 mod chat_links;
 pub use chat_links::{chat_link_hosts, ChatLinkHost};
+mod groups;
+pub use groups::{GroupEventKind, GroupFeed, GroupMentionView, GroupSystemEvent};
 mod chats;
 pub use chats::{
     chat_photo_hours_left, eligible_profile_share_rows, mail_notice_line, new_chat_state_key,

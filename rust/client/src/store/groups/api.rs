@@ -464,6 +464,26 @@ impl Store {
         collect_bounded(rows.map(|result| result?), MAX_RESULT_ROWS)
     }
 
+    /// Delete only the system events and mentions of one group, preserving membership and history.
+    ///
+    /// # Errors
+    /// Returns conversion or SQLite errors.
+    pub fn clear_group_feed(&self, group_id: &[u8]) -> Result<u64, Error> {
+        let tx = self.db.unchecked_transaction()?;
+        let events = tx.execute(
+            "DELETE FROM `chat_group_events` WHERE `group_id` = ?1",
+            [group_id],
+        )?;
+        let mentions = tx.execute(
+            "DELETE FROM `chat_group_mentions` WHERE `group_id` = ?1",
+            [group_id],
+        )?;
+        tx.commit()?;
+        Ok(u64::try_from(events)
+            .map_err(|_| Error::ClockRange)?
+            .saturating_add(u64::try_from(mentions).map_err(|_| Error::ClockRange)?))
+    }
+
     /// Append one system event and return its stable order.
     ///
     /// # Errors
