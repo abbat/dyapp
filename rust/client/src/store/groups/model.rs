@@ -5,89 +5,7 @@
 
 use super::super::Error;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum GroupState {
-    Invited,
-    Member,
-    Left,
-    Removed,
-    AwaitingApproval,
-    Banned,
-}
-
-impl GroupState {
-    const fn code(self) -> i64 {
-        match self {
-            Self::Invited => 1,
-            Self::Member => 2,
-            Self::Left => 3,
-            Self::Removed => 4,
-            Self::AwaitingApproval => 5,
-            Self::Banned => 6,
-        }
-    }
-
-    fn from_code(value: i64) -> Result<Self, Error> {
-        match value {
-            1 => Ok(Self::Invited),
-            2 => Ok(Self::Member),
-            3 => Ok(Self::Left),
-            4 => Ok(Self::Removed),
-            5 => Ok(Self::AwaitingApproval),
-            6 => Ok(Self::Banned),
-            _ => Err(Error::InvalidSetting),
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum GroupRole {
-    Owner,
-    Admin,
-    Member,
-}
-
-impl GroupRole {
-    const fn code(self) -> i64 {
-        match self {
-            Self::Owner => 1,
-            Self::Admin => 2,
-            Self::Member => 3,
-        }
-    }
-
-    fn from_code(value: i64) -> Result<Self, Error> {
-        match value {
-            1 => Ok(Self::Owner),
-            2 => Ok(Self::Admin),
-            3 => Ok(Self::Member),
-            _ => Err(Error::InvalidSetting),
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum GroupSource {
-    AddedByMember,
-    JoinedThroughLink,
-}
-
-impl GroupSource {
-    const fn code(self) -> i64 {
-        match self {
-            Self::AddedByMember => 1,
-            Self::JoinedThroughLink => 2,
-        }
-    }
-
-    fn from_code(value: i64) -> Result<Self, Error> {
-        match value {
-            1 => Ok(Self::AddedByMember),
-            2 => Ok(Self::JoinedThroughLink),
-            _ => Err(Error::InvalidSetting),
-        }
-    }
-}
+pub(crate) use dyapp_messaging::mls::{GroupRole, GroupSource, GroupState, GROUP_PERMISSIONS_MASK};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GroupFlag {
@@ -231,7 +149,9 @@ pub(crate) fn validate_group(group: &Group) -> Result<(), Error> {
     if let Some(avatar) = &group.avatar {
         blob(avatar, 2048)?;
     }
-    if group.pinned_author.is_some() != group.pinned_message.is_some() || group.permissions != 0 {
+    if group.pinned_author.is_some() != group.pinned_message.is_some()
+        || group.permissions & !GROUP_PERMISSIONS_MASK != 0
+    {
         return Err(Error::InvalidSetting);
     }
     Ok(())
@@ -299,25 +219,28 @@ pub(crate) fn validate_event(event: &GroupEvent) -> Result<(), Error> {
 }
 
 pub(crate) fn state_from_code(value: i64) -> Result<GroupState, Error> {
-    GroupState::from_code(value)
+    let value = i32::try_from(value).map_err(|_| Error::InvalidSetting)?;
+    GroupState::try_from(value).map_err(|_| Error::InvalidSetting)
 }
 
 pub(crate) fn role_from_code(value: i64) -> Result<GroupRole, Error> {
-    GroupRole::from_code(value)
+    let value = i32::try_from(value).map_err(|_| Error::InvalidSetting)?;
+    GroupRole::try_from(value).map_err(|_| Error::InvalidSetting)
 }
 
 pub(crate) fn source_from_code(value: i64) -> Result<GroupSource, Error> {
-    GroupSource::from_code(value)
+    let value = i32::try_from(value).map_err(|_| Error::InvalidSetting)?;
+    GroupSource::try_from(value).map_err(|_| Error::InvalidSetting)
 }
 
 pub(crate) const fn state_code(state: GroupState) -> i64 {
-    state.code()
+    state as i64
 }
 
 pub(crate) const fn role_code(role: GroupRole) -> i64 {
-    role.code()
+    role as i64
 }
 
 pub(crate) const fn source_code(source: GroupSource) -> i64 {
-    source.code()
+    source as i64
 }

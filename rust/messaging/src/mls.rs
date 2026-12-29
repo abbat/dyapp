@@ -16,6 +16,15 @@ use prost::Message as _;
 use sew_mls_crypto::{MlsProvider, SignatureKeyPair};
 use zeroize::Zeroizing;
 
+#[path = "mls/metadata.rs"]
+mod metadata;
+pub use metadata::{
+    GroupMemberMetadata, GroupMetadata, GroupRole, GroupSource, GroupState,
+    GROUP_METADATA_EXTENSION, GROUP_PERMISSIONS_MASK, MAX_GROUP_MEMBERS, MAX_GROUP_METADATA_BYTES,
+    PERMISSION_ADD_MEMBERS, PERMISSION_BAN, PERMISSION_CHANGE_ROLES, PERMISSION_EDIT_INFO,
+    PERMISSION_MANAGE_LINKS, PERMISSION_PIN, PERMISSION_REMOVE_MEMBERS,
+};
+
 /// The only suite accepted, `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519` (0x0001).
 pub const CIPHERSUITE: Ciphersuite = Ciphersuite::MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519;
 /// How long a new `KeyPackage` stays valid.
@@ -54,6 +63,9 @@ pub enum Error {
     /// The message's key was pruned after too many later messages were opened.
     #[error("MLS message is past the out-of-order window")]
     TooDistant,
+    /// Group metadata is malformed, stale or bound to another group.
+    #[error("invalid group metadata: {0}")]
+    Metadata(&'static str),
     /// openmls rejected the message or failed; the text names the reason, never key bytes.
     #[error("MLS: {0}")]
     Mls(String),
@@ -384,6 +396,21 @@ impl Device {
         Ok((Group { group }, welcome.to_bytes().map_err(mls)?))
     }
 
+    /// Creates a group and its first epoch-versioned metadata Commit.
+    ///
+    /// # Errors
+    /// Returns the same errors as [`Self::create_group`] and [`Group::set_metadata`].
+    pub fn create_group_with_metadata(
+        &self,
+        key_packages: &[Vec<u8>],
+        profiles: &[VerifiedProfile],
+        metadata: impl FnOnce(&[u8]) -> GroupMetadata,
+    ) -> Result<(Group, Vec<u8>, Vec<u8>), Error> {
+        let (mut group, welcome) = self.create_group(key_packages, profiles)?;
+        let commit = group.set_metadata(self, &metadata(group.id()))?;
+        Ok((group, welcome, commit))
+    }
+
     fn restore_key_packages(
         &self,
         held: &[(KeyPackageRef, KeyPackageBundle)],
@@ -498,6 +525,70 @@ impl std::fmt::Debug for Received {
 /// One MLS group: a chat between the devices of its members.
 pub struct Group {
     group: MlsGroup,
+}
+
+fn valid_metadata_extensions(
+    current: &Extensions<GroupContext>,
+    proposed: &Extensions<GroupContext>,
+) -> bool {
+    let mut metadata = false;
+    for extension in proposed.iter() {
+        match extension {
+            Extension::Unknown(kind, data)
+                if *kind == GROUP_METADATA_EXTENSION
+                    && data.0.len() <= MAX_GROUP_METADATA_BYTES =>
+            {
+                metadata = true;
+            }
+            _ => {
+                if !current.iter().any(|existing| existing == extension) {
+                    return false;
+                }
+            }
+        }
+    }
+    metadata
+}
+
+fn valid_metadata_change(
+    epoch: u64,
+    group_id: &[u8],
+    current: &Extensions<GroupContext>,
+    proposed: &Extensions<GroupContext>,
+) -> bool {
+    valid_metadata_extensions(current, proposed)
+        && proposed
+            .unknown(GROUP_METADATA_EXTENSION)
+            .is_some_and(|extension| {
+                GroupMetadata::decode(extension.0.as_slice()).is_ok_and(|metadata| {
+                    metadata::validate_metadata(&metadata, epoch.saturating_add(1), group_id)
+                        .is_ok()
+                })
+            })
+}
+
+fn check_commit_extensions(
+    changes: bool,
+    commit: &StagedCommit,
+    epoch: u64,
+    group_id: &[u8],
+    current: &Extensions<GroupContext>,
+) -> Result<(), Error> {
+    if !changes {
+        return Ok(());
+    }
+    let valid = commit
+        .queued_proposals()
+        .find_map(|proposal| match proposal.proposal() {
+            Proposal::GroupContextExtensions(change) => Some(change.extensions()),
+            _ => None,
+        })
+        .is_some_and(|extensions| valid_metadata_change(epoch, group_id, current, extensions));
+    if valid {
+        Ok(())
+    } else {
+        Err(Error::Credential)
+    }
 }
 
 fn process_error<T: std::fmt::Display>(error: ProcessMessageError<T>) -> Error {
@@ -712,8 +803,8 @@ impl Group {
     }
 
     /// Decrypts an application message or applies a commit; the sender and every new or updated
-    /// leaf must pass [`verify_member`] with `profiles`. A refused commit, or one that changes the
-    /// group's extensions, leaves the group as it was.
+    /// leaf must pass [`verify_member`] with `profiles`. A refused commit, or one with unexpected
+    /// extension changes, leaves the group as it was.
     ///
     /// # Errors
     /// Returns [`Error::Mls`] for decoding, message processing or commit merge failures;
@@ -760,12 +851,14 @@ impl Group {
                     )
                     .chain(commit.update_path_leaf_node().map(leaf))
                     .find_map(Result::err);
-                if changes_extensions {
-                    return Err(Error::Credential);
-                }
-                if let Some(error) = refused {
-                    return Err(error);
-                }
+                check_commit_extensions(
+                    changes_extensions,
+                    &commit,
+                    self.epoch(),
+                    self.id(),
+                    self.group.extensions(),
+                )?;
+                refused.map_or(Ok(()), Err)?;
                 self.group
                     .merge_staged_commit(&device.provider, *commit)
                     .map_err(mls)?;
@@ -781,6 +874,53 @@ impl Group {
     /// Returns [`Error::Mls`] if the MLS exporter rejects the request.
     pub fn epoch_topic(&self, device: &Device) -> Result<Vec<u8>, Error> {
         self.export_secret(device, "dyapp/group-topic/v1", self.id(), 32)
+    }
+
+    /// Decode and validate this epoch's group metadata.
+    ///
+    /// # Errors
+    /// Returns [`Error::Metadata`] if the extension is absent, malformed or stale.
+    pub fn metadata(&self) -> Result<GroupMetadata, Error> {
+        let extension = self
+            .group
+            .extensions()
+            .unknown(GROUP_METADATA_EXTENSION)
+            .ok_or(Error::Metadata("extension missing"))?;
+        let metadata = GroupMetadata::decode(extension.0.as_slice())
+            .map_err(|_| Error::Metadata("cannot decode"))?;
+        metadata::validate_metadata(&metadata, self.epoch(), self.id())?;
+        Ok(metadata)
+    }
+
+    /// Replace group metadata in a new Commit and merge it locally.
+    ///
+    /// # Errors
+    /// Returns [`Error::Metadata`] for invalid state or [`Error::Mls`] for Commit failures.
+    pub fn set_metadata(
+        &mut self,
+        device: &Device,
+        metadata: &GroupMetadata,
+    ) -> Result<Vec<u8>, Error> {
+        let next = self
+            .epoch()
+            .checked_add(1)
+            .ok_or(Error::Metadata("epoch overflow"))?;
+        let bytes = metadata::validate_metadata(metadata, next, self.id())?;
+        let mut extensions = self.group.extensions().clone();
+        extensions
+            .add_or_replace(Extension::Unknown(
+                GROUP_METADATA_EXTENSION,
+                UnknownExtension(bytes),
+            ))
+            .map_err(mls)?;
+        let (commit, _, _) = self
+            .group
+            .update_group_context_extensions(&device.provider, extensions, &device.signer)
+            .map_err(mls)?;
+        self.group
+            .merge_pending_commit(&device.provider)
+            .map_err(mls)?;
+        commit.to_bytes().map_err(mls)
     }
 
     /// A secret of `length` bytes from the current epoch's exporter, as for per-call video keys;

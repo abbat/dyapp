@@ -20,8 +20,8 @@ are planned stages, not implemented behavior.
 - Invite links have sealed secrets and epoch-scoped revocation. A cursor advances only when
   `(epoch, seq)` does not go backwards. Mention unread state is explicit. System events use
   monotonically assigned `event_order` and are read by `(after_arrival, event_order)`.
-- IDs, text lengths, blobs, enum values and timestamp ranges are validated before writes. No
-  permission bits are defined yet, so a nonzero mask is refused. At most
+- IDs, text lengths, blobs, enum values and timestamp ranges are validated before writes. Unknown
+  permission bits are refused; the approved role matrix defines the mask. At most
   `MAX_GROUP_MEMBERS` (1000) invited, current or pending members are admitted atomically; updates
   for an existing current member and inactive history do not consume another slot.
   Runtime values are SQL parameters; in-code table/column identifiers are constant. Existing
@@ -44,6 +44,16 @@ Creation and joining return a `Welcome`; `MlsGroup.add` returns typed `MlsAdd { 
 for current and new device mailboxes. Member removal returns a Commit. Topic bytes are
 bearer routing capabilities, not plaintext; they must stay out of logs and untrusted UI. The FFI
 exposes no secret-bearing `Debug` output.
+
+## MLS group metadata
+
+`GroupMetadata` and `GroupMemberMetadata` carry group properties, role/state/source and epoch in a
+bounded 256 KiB unknown `GroupContextExtensions` payload (`0x4459`). Creation and membership
+operations produce their ordinary Commit/Welcome first and a metadata Commit on the next epoch.
+Receivers process Welcome and Commit in that order. Non-metadata extensions must remain unchanged;
+group/epoch binding, role/state/source, owner/member limits, IDs and permissions are validated
+before merge. `Group::metadata` reads the current projection and `Group::set_metadata` creates the
+next epoch's Commit. Local flags and member cards remain separate from this shared projection.
 
 ## Bootstrap group topic delivery
 

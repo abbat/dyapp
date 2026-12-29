@@ -57,6 +57,78 @@ fn pair() -> Pair {
     }
 }
 
+fn metadata(group_id: &[u8], epoch: u64, alice: &Identity, bob: &Identity) -> GroupMetadata {
+    let member = |peer_id: String, role: GroupRole| GroupMemberMetadata {
+        peer_id,
+        role: i32::from(role),
+        state: i32::from(GroupState::Member),
+        source: i32::from(GroupSource::AddedByMember),
+        added_by: None,
+        via_link: None,
+        since_epoch: epoch,
+    };
+    GroupMetadata {
+        group_id: group_id.to_vec(),
+        epoch,
+        name: "Group".into(),
+        description: String::new(),
+        permissions: GROUP_PERMISSIONS_MASK,
+        members: vec![
+            member(alice.peer_id(), GroupRole::Owner),
+            member(bob.peer_id(), GroupRole::Member),
+        ],
+        avatar: None,
+        pinned_author: None,
+        pinned_message: None,
+    }
+}
+
+#[test]
+fn metadata_commit_shares_the_same_epoch_projection() {
+    let (alice, alice_device) = device();
+    let (bob, bob_device) = device();
+    let profiles = vec![
+        profile(&alice, &[&alice_device]),
+        profile(&bob, &[&bob_device]),
+    ];
+    let (alice_group, welcome, commit) = alice_device
+        .create_group_with_metadata(
+            &[bob_device.key_package(false).unwrap()],
+            &profiles,
+            |group_id| metadata(group_id, 1, &alice, &bob),
+        )
+        .unwrap();
+    let mut bob_group = bob_device.join(&welcome, &profiles).unwrap();
+    assert_eq!(
+        bob_group.process(&bob_device, &commit, &profiles).unwrap(),
+        Received::Commit
+    );
+    assert_eq!(bob_group.epoch(), 1);
+    assert_eq!(
+        bob_group.metadata().unwrap(),
+        alice_group.metadata().unwrap()
+    );
+    assert!(bob_group.process(&bob_device, &commit, &profiles).is_err());
+}
+
+#[test]
+fn invalid_metadata_is_refused_before_a_commit() {
+    let mut p = pair();
+    let mut metadata = metadata(p.alice_group.id(), 1, &p.alice, &p.bob);
+    metadata.epoch = 2;
+    assert!(p
+        .alice_group
+        .set_metadata(&p.alice_device, &metadata)
+        .is_err());
+    metadata.epoch = 1;
+    metadata.members[0].role = 99;
+    assert!(p
+        .alice_group
+        .set_metadata(&p.alice_device, &metadata)
+        .is_err());
+    assert_eq!(p.alice_group.epoch(), 0);
+}
+
 #[test]
 fn members_exchange_messages_both_ways() {
     let mut p = pair();

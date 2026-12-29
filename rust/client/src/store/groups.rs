@@ -3,12 +3,15 @@
 mod api;
 mod model;
 pub use model::{
-    Group, GroupCursor, GroupEvent, GroupFlag, GroupLink, GroupMember, GroupMention, GroupRole,
-    GroupSource, GroupState, LocalValue, MemberCard,
+    Group, GroupCursor, GroupEvent, GroupFlag, GroupLink, GroupMember, GroupMention, LocalValue,
+    MemberCard,
 };
 
-/// Maximum simultaneous invited, joined or pending members in one group.
-pub const MAX_GROUP_MEMBERS: u32 = 1000;
+pub use dyapp_messaging::mls::{
+    GroupMemberMetadata, GroupMetadata, GroupRole, GroupSource, GroupState, GROUP_PERMISSIONS_MASK,
+    MAX_GROUP_MEMBERS, PERMISSION_ADD_MEMBERS, PERMISSION_BAN, PERMISSION_CHANGE_ROLES,
+    PERMISSION_EDIT_INFO, PERMISSION_MANAGE_LINKS, PERMISSION_PIN, PERMISSION_REMOVE_MEMBERS,
+};
 
 pub(super) const SCHEMA: &str = r"
 CREATE TABLE `chat_groups` (

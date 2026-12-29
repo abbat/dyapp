@@ -1,6 +1,6 @@
 use crate::store::groups::{
     Group, GroupCursor, GroupEvent, GroupFlag, GroupLink, GroupMember, GroupMention, GroupRole,
-    GroupSource, GroupState, LocalValue, MemberCard,
+    GroupSource, GroupState, LocalValue, MemberCard, GROUP_PERMISSIONS_MASK,
 };
 use crate::store::Store;
 use dyapp_identity::Identity;
@@ -220,7 +220,7 @@ fn group_api_accepts_one_thousand_members_and_rejects_invalid_input() {
     long_name.name = "x".repeat(65);
     assert!(store.save_group(&long_name).is_err());
     let mut unknown_permission = group(2);
-    unknown_permission.permissions = 1;
+    unknown_permission.permissions = GROUP_PERMISSIONS_MASK + 1;
     assert!(store.save_group(&unknown_permission).is_err());
     let mut wrong_link = member(1, "alice");
     wrong_link.via_link = Some([1; 16]);

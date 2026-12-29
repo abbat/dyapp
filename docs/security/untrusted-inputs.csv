@@ -114,6 +114,8 @@ prost,rust/ffi/src/chats/creation.rs#from_keys,allow-list,rust/ffi/src/chats/cre
 prost,rust/ffi/src/chats/publication.rs#publish_added_device_for_ui,allow-list,rust/ffi/src/chats/publication.rs#publish_added_device_for_ui
 prost,rust/ffi/src/mls.rs#verified,allow-list,rust/ffi/src/mls.rs#verified
 prost,rust/messaging/src/mls.rs#certified,allow-list,rust/messaging/src/mls.rs#certified
+prost,rust/messaging/src/mls.rs#metadata,allow-list,rust/messaging/src/mls.rs#metadata
+prost,rust/messaging/src/mls.rs#valid_metadata_change,allow-list,rust/messaging/src/mls.rs#valid_metadata_change
 prost,rust/messaging/src/mls.rs#device_key,allow-list,rust/messaging/src/mls.rs#device_key
 prost,rust/messaging/src/mls.rs#open,allow-list,rust/messaging/src/mls.rs#open
 prost,rust/p2p-net/src/lib.rs#read_message,fuzz,tests/fuzz/fuzz_targets/node.rs;tests/fuzz/fuzz_targets/media.rs
