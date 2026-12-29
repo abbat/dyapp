@@ -36,8 +36,8 @@ mod chat_links;
 pub use chat_links::{chat_link_hosts, ChatLinkHost};
 mod groups;
 pub use groups::{
-    GroupEventKind, GroupFeed, GroupMemberView, GroupMentionView, GroupRole, GroupSource,
-    GroupState, GroupSystemEvent, GroupView,
+    GroupCreation, GroupEventKind, GroupFeed, GroupMemberInput, GroupMemberView, GroupMentionView,
+    GroupRole, GroupSource, GroupState, GroupSystemEvent, GroupView, GroupWrite,
 };
 mod chats;
 pub use chats::{

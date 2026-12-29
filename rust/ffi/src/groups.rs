@@ -207,6 +207,61 @@ impl From<dyapp_client::store::groups::GroupMember> for GroupMemberView {
     }
 }
 
+/// One device mailbox and `KeyPackage` offered for group admission.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct GroupMemberInput {
+    /// Destination device mailbox, exactly 32 bytes.
+    pub mailbox: Vec<u8>,
+    /// Encoded MLS `KeyPackage` verified against the member profile.
+    pub key_package: Vec<u8>,
+}
+
+/// A durable prepared write whose signed bytes remain inside the Rust outbox.
+#[derive(uniffi::Object)]
+pub struct GroupWrite {
+    pub(crate) write: dyapp_client::PreparedEnvelope,
+}
+
+impl GroupWrite {
+    pub(crate) fn new(write: dyapp_client::PreparedEnvelope) -> Arc<Self> {
+        Arc::new(Self { write })
+    }
+
+    #[cfg(test)]
+    pub(crate) fn ciphertext(&self) -> Vec<u8> {
+        use prost::Message as _;
+
+        let record = dyapp_identity::SignedRecord::decode(self.write.as_bytes()).unwrap();
+        dyapp_p2p_net::proto::Envelope::decode(record.payload.as_slice())
+            .unwrap()
+            .ciphertext
+    }
+}
+
+#[uniffi::export]
+impl GroupWrite {
+    /// Destination device mailbox.
+    #[must_use]
+    pub fn mailbox(&self) -> Vec<u8> {
+        self.write.mailbox().to_vec()
+    }
+
+    /// Stable 16-byte envelope ID used for idempotent retry.
+    #[must_use]
+    pub fn id(&self) -> Vec<u8> {
+        self.write.id().to_vec()
+    }
+}
+
+/// A created group and its personal-mailbox Welcome/metadata writes.
+#[derive(uniffi::Record)]
+pub struct GroupCreation {
+    /// `OpenMLS` group identifier.
+    pub group_id: Vec<u8>,
+    /// Durable prepared writes, without exposed signed bytes or write tokens.
+    pub writes: Vec<Arc<GroupWrite>>,
+}
+
 /// Read and update the group system feed without opening an MLS session.
 #[derive(uniffi::Object)]
 pub struct GroupFeed {

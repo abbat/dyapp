@@ -63,7 +63,9 @@ bootstrap.
 
 `ChatSession.groups`, `group` and `group_members` expose typed group/member projections with the
 same roles, states, sources, epochs and cards as the Store. The group list is bounded and ordered by
-name/ID. Lifecycle writes through this FFI are planned.
+name/ID. `create_group`, `join_group` and `apply_group_commit` use the same Session and signed
+profile records. Opaque `GroupWrite` values expose only mailbox/ID, never signed bytes or write
+tokens. Administration writes are planned.
 
 The FFI `GroupFeed` projects events in `(after_arrival, event_order)` order with Created,
 MemberAdded, MemberRemoved and MemberBanned kinds; unknown kinds become `Neutral(kind)`. Mentions

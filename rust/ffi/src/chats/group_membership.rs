@@ -1,7 +1,27 @@
 //! Typed group projections and membership lifecycle over the bound chat session.
 
 use super::{failed, ChatSession};
-use crate::{CoreError, GroupMemberView, GroupView};
+use crate::{CoreError, GroupCreation, GroupMemberInput, GroupMemberView, GroupView, GroupWrite};
+use std::sync::Arc;
+
+type MemberPackages = Vec<(Vec<u8>, Vec<u8>)>;
+
+fn member_inputs(values: Vec<GroupMemberInput>) -> Result<MemberPackages, CoreError> {
+    values
+        .into_iter()
+        .map(|value| {
+            if value.mailbox.len() == 32 {
+                Ok((value.mailbox, value.key_package))
+            } else {
+                Err(CoreError::Failed("mailbox".into()))
+            }
+        })
+        .collect()
+}
+
+fn prepared_writes(values: Vec<dyapp_client::PreparedEnvelope>) -> Vec<Arc<GroupWrite>> {
+    values.into_iter().map(GroupWrite::new).collect()
+}
 
 pub(crate) fn check_group_id(group_id: &[u8]) -> Result<(), CoreError> {
     if group_id.len() == 32 {
@@ -59,6 +79,82 @@ impl ChatSession {
             .store()
             .group_members(&group_id)
             .map(|members| members.into_iter().map(GroupMemberView::from).collect())
+            .map_err(failed)
+    }
+}
+
+#[uniffi::export]
+impl ChatSession {
+    /// Create a group and return its ID and durable personal-mailbox writes.
+    ///
+    /// # Errors
+    /// Returns `mailbox` for an invalid mailbox, profile verification, authorization, MLS or storage errors.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI lifts owned arguments across the native language boundary"
+    )]
+    pub fn create_group(
+        &self,
+        name: String,
+        description: String,
+        members: Vec<GroupMemberInput>,
+        profile_records: Vec<Vec<u8>>,
+    ) -> Result<GroupCreation, CoreError> {
+        let members = member_inputs(members)?;
+        let profiles = crate::mls::verified(&profile_records)?;
+        let mut session = self.session.lock().map_err(failed)?;
+        let (group_id, writes) = session
+            .create_group(&name, &description, &members, &profiles, &self.seal_key)
+            .map_err(failed)?;
+        check_group_id(&group_id)?;
+        Ok(GroupCreation {
+            group_id,
+            writes: prepared_writes(writes),
+        })
+    }
+
+    /// Join a Welcome and its following metadata Commit.
+    ///
+    /// # Errors
+    /// Returns profile verification, MLS, storage or group-ID errors.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI lifts owned arguments across the native language boundary"
+    )]
+    pub fn join_group(
+        &self,
+        welcome: Vec<u8>,
+        metadata_commit: Vec<u8>,
+        profile_records: Vec<Vec<u8>>,
+    ) -> Result<Vec<u8>, CoreError> {
+        let profiles = crate::mls::verified(&profile_records)?;
+        let mut session = self.session.lock().map_err(failed)?;
+        let group_id = session
+            .join_group(&welcome, &metadata_commit, &profiles, &self.seal_key)
+            .map_err(failed)?;
+        check_group_id(&group_id)?;
+        Ok(group_id)
+    }
+
+    /// Apply one membership or metadata Commit and persist its current projection.
+    ///
+    /// # Errors
+    /// Returns `groupId` for a non-32-byte ID, profile verification, replay, authorization, MLS or storage errors.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI lifts owned arguments across the native language boundary"
+    )]
+    pub fn apply_group_commit(
+        &self,
+        group_id: Vec<u8>,
+        commit: Vec<u8>,
+        profile_records: Vec<Vec<u8>>,
+    ) -> Result<(), CoreError> {
+        check_group_id(&group_id)?;
+        let profiles = crate::mls::verified(&profile_records)?;
+        let mut session = self.session.lock().map_err(failed)?;
+        session
+            .apply_group_commit(&group_id, &commit, &profiles, &self.seal_key)
             .map_err(failed)
     }
 }
