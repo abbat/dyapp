@@ -83,6 +83,108 @@ fn metadata(group_id: &[u8], epoch: u64, alice: &Identity, bob: &Identity) -> Gr
     }
 }
 
+fn metadata_pair_with_role(role: GroupRole) -> Pair {
+    let mut p = pair();
+    let mut initial = metadata(p.alice_group.id(), 1, &p.alice, &p.bob);
+    initial.members.get_mut(1).unwrap().role = i32::from(role);
+    let commit = p
+        .alice_group
+        .set_metadata(&p.alice_device, &initial)
+        .unwrap();
+    p.bob_group
+        .process(&p.bob_device, &commit, &p.profiles)
+        .unwrap();
+    p
+}
+
+#[test]
+fn ordinary_member_cannot_add_members() {
+    let mut p = metadata_pair_with_role(GroupRole::Member);
+    let (charlie, charlie_device) = device();
+    p.profiles.push(profile(&charlie, &[&charlie_device]));
+    let (commit, _) = p
+        .bob_group
+        .add(
+            &p.bob_device,
+            &[charlie_device.key_package(false).unwrap()],
+            &p.profiles,
+        )
+        .unwrap();
+    assert!(p
+        .alice_group
+        .process(&p.alice_device, &commit, &p.profiles)
+        .is_err());
+    assert_eq!(p.alice_group.epoch(), 1);
+}
+
+#[test]
+fn ordinary_member_cannot_change_metadata() {
+    let mut p = metadata_pair_with_role(GroupRole::Member);
+    let mut forged = p.bob_group.metadata().unwrap();
+    forged.epoch = 2;
+    forged.name = "Forged".into();
+    let commit = p.bob_group.set_metadata(&p.bob_device, &forged).unwrap();
+    assert!(p
+        .alice_group
+        .process(&p.alice_device, &commit, &p.profiles)
+        .is_err());
+    assert_eq!(p.alice_group.metadata().unwrap().name, "Group");
+}
+
+#[test]
+fn admin_can_edit_info_but_not_roles_or_bans() {
+    let mut p = metadata_pair_with_role(GroupRole::Admin);
+    let mut edited = p.bob_group.metadata().unwrap();
+    edited.epoch = 2;
+    edited.name = "Renamed".into();
+    let commit = p.bob_group.set_metadata(&p.bob_device, &edited).unwrap();
+    p.alice_group
+        .process(&p.alice_device, &commit, &p.profiles)
+        .unwrap();
+    assert_eq!(p.alice_group.metadata().unwrap().name, "Renamed");
+
+    let mut role_change = p.bob_group.metadata().unwrap();
+    role_change.epoch = 3;
+    role_change.members.get_mut(1).unwrap().role = i32::from(GroupRole::Member);
+    let commit = p
+        .bob_group
+        .set_metadata(&p.bob_device, &role_change)
+        .unwrap();
+    assert!(p
+        .alice_group
+        .process(&p.alice_device, &commit, &p.profiles)
+        .is_err());
+
+    let mut p = metadata_pair_with_role(GroupRole::Admin);
+    let mut ban = p.bob_group.metadata().unwrap();
+    ban.epoch = 2;
+    ban.members.get_mut(1).unwrap().state = i32::from(GroupState::Banned);
+    let commit = p.bob_group.set_metadata(&p.bob_device, &ban).unwrap();
+    assert!(p
+        .alice_group
+        .process(&p.alice_device, &commit, &p.profiles)
+        .is_err());
+}
+
+#[test]
+fn owner_can_change_roles() {
+    let mut p = metadata_pair_with_role(GroupRole::Member);
+    let mut promoted = p.alice_group.metadata().unwrap();
+    promoted.epoch = 2;
+    promoted.members.get_mut(1).unwrap().role = i32::from(GroupRole::Admin);
+    let commit = p
+        .alice_group
+        .set_metadata(&p.alice_device, &promoted)
+        .unwrap();
+    p.bob_group
+        .process(&p.bob_device, &commit, &p.profiles)
+        .unwrap();
+    assert_eq!(
+        p.bob_group.metadata().unwrap().members.get(1).unwrap().role,
+        i32::from(GroupRole::Admin)
+    );
+}
+
 #[test]
 fn metadata_commit_shares_the_same_epoch_projection() {
     let (alice, alice_device) = device();

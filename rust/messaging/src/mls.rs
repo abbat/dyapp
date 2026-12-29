@@ -16,6 +16,8 @@ use prost::Message as _;
 use sew_mls_crypto::{MlsProvider, SignatureKeyPair};
 use zeroize::Zeroizing;
 
+#[path = "mls/authorization.rs"]
+mod authorization;
 #[path = "mls/metadata.rs"]
 mod metadata;
 pub use metadata::{
@@ -803,8 +805,9 @@ impl Group {
     }
 
     /// Decrypts an application message or applies a commit; the sender and every new or updated
-    /// leaf must pass [`verify_member`] with `profiles`. A refused commit, or one with unexpected
-    /// extension changes, leaves the group as it was.
+    /// leaf must pass [`verify_member`] with `profiles`. Group-metadata members also require an
+    /// owner/admin role for Add/Remove and metadata changes, with role/ban changes owner-only.
+    /// A refused commit, or one with unexpected extension changes, leaves the group as it was.
     ///
     /// # Errors
     /// Returns [`Error::Mls`] for decoding, message processing or commit merge failures;
@@ -851,13 +854,7 @@ impl Group {
                     )
                     .chain(commit.update_path_leaf_node().map(leaf))
                     .find_map(Result::err);
-                check_commit_extensions(
-                    changes_extensions,
-                    &commit,
-                    self.epoch(),
-                    self.id(),
-                    self.group.extensions(),
-                )?;
+                self.authorize_commit(&commit, &sender, changes_extensions, profiles)?;
                 refused.map_or(Ok(()), Err)?;
                 self.group
                     .merge_staged_commit(&device.provider, *commit)

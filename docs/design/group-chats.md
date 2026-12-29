@@ -71,6 +71,9 @@ Receivers process Welcome and Commit in that order. Non-metadata extensions must
 group/epoch binding, role/state/source, owner/member limits, IDs and permissions are validated
 before merge. `Group::metadata` reads the current projection and `Group::set_metadata` creates the
 next epoch's Commit. Local flags and member cards remain separate from this shared projection.
+On receipt, Add/Remove and metadata Commits require a current owner/admin sender. Ordinary member
+changes are refused before merge, and role or ban-state changes additionally require the owner.
+Groups without the metadata extension retain the one-to-one device lifecycle behavior.
 
 ## Bootstrap group topic delivery
 
