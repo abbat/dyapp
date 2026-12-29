@@ -86,6 +86,10 @@ Android interests and excluded companies share wrapping `DismissibleTags` with 8
 trailing cross and a minimum 48dp close target. The complete value remains visible and every close action has
 a localized value-specific description. Interest removal restores the interest input focus; company removal
 restores the company editor focus.
+Android public-name presentations use `ContactLabel`: shield-check/question replaces visible Verified/Not
+verified prose, while one accessibility node exposes the complete localized name/meaning/short-ID text. Chat
+headers and lists, Saved profiles, forward targets and share choices share this renderer. Local names and
+short-ID fallback stay unmarked; plain `contactLabel` remains for confirmations and string-only previews.
 Android own messages use compact delivery/read markers with the shared clock/check/device/double-check
 mapping and full localized `contentDescription`. `chat-delivery-pending`,
 `chat-delivery-nodeAccepted`, `chat-delivery-deviceReceived` and `chat-delivery-read` expose the

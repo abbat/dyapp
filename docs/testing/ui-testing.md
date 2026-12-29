@@ -967,7 +967,9 @@ required; component geometry does not replace full screen/keyboard/owner review 
 acceptance. `DismissibleTagsTests` covers empty input and 32 unique 64-character interests, 48dp close targets,
 full localized descriptions and Enter/removal with focus restored to the input. `EmployerFilterTests` checks
 the separate company label, close description/target, removal and editor focus. Restoring a full visible Remove
-button or omitting the close semantics fails these regressions.
+button or omitting the close semantics fails these regressions. `ContactLabelTests` checks local/ID fallback,
+verified/null and rename updates, exact single-node localized semantics and dark-theme viewport bounds at
+font scales 1x/2x. The helper receives `ContactNameView` directly rather than parsing visible prose.
 
 Native privacy preference tests use real offline ChatSession/Store fixtures for default values,
 per-field independence, reopen durability and another identity's defaults. Unsupported flag formats,

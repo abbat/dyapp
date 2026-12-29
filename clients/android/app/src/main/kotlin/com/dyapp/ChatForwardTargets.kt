@@ -20,7 +20,7 @@ internal fun ChatForwardTargets(state: ChatForwardPresentation, actions: ChatFor
     val targets = state.targets ?: return
     val names = rememberContactNames(targets)
     state.chosen?.let { selected ->
-        Text(contactLabel(selected, names[selected]), Modifier.testTag("forward-selected-name"))
+        ContactLabel(selected, names[selected], Modifier.testTag("forward-selected-name"))
         Text(stringResource(R.string.search_peer, selected), Modifier.testTag("forward-selected-peer"))
     }
     val entries = targets.map { LocalCollectionEntry(it, names[it]?.name.orEmpty()) }
@@ -44,7 +44,7 @@ private fun ForwardTargetRow(
     ) {
         RadioButton(selected, onClick = null)
         Column(Modifier.weight(1f)) {
-            Text(contactLabel(entry.target, name))
+            ContactLabel(entry.target, name)
             Text(stringResource(R.string.search_peer, entry.target))
         }
     }

@@ -177,7 +177,7 @@ internal fun ChatListRow(
     ) {
         PeerAvatar(row.peerId, name)
         Column(Modifier.weight(1f)) {
-            Text(contactLabel(row.peerId, name), style = MaterialTheme.typography.titleSmall)
+            ContactLabel(row.peerId, name, style = MaterialTheme.typography.titleSmall)
             ChatPresenceLabel(row.peerId)
             ContactSafetyMark(row.peerId)
             Text(

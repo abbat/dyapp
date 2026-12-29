@@ -123,7 +123,7 @@ private fun SavedProfileRows(state: SavedPresentation, open: (String) -> Unit, r
                     openPeer,
                     Modifier.weight(1f).testTag("saved-open-$peer").applicationClick(openPeer),
                     enabled = !state.busy
-                ) { Text(label) }
+                ) { ContactLabel(peer, names[peer]) }
                 TextButton(
                     { remove(peer) },
                     Modifier.testTag("saved-remove-$peer").semantics { contentDescription = removeLabel },

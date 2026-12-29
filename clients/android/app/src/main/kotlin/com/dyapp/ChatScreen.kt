@@ -194,8 +194,9 @@ private fun ChatBackBar(peer: String, name: ContactNameView?, actions: ChatActio
         ) {
             PeerAvatar(peer, name)
             Column(Modifier.weight(1f)) {
-                Text(
-                    contactLabel(peer, name),
+                ContactLabel(
+                    peer,
+                    name,
                     Modifier.semantics { heading() },
                     style = MaterialTheme.typography.titleMedium
                 )

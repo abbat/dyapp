@@ -141,7 +141,7 @@ private fun ProfileShareChoices(form: ProfileShareForm, targets: List<uniffi.dya
             else -> targets.forEach { row ->
                 val choose = { send(row.peerId) }
                 TextButton(choose, Modifier.testTag("profile-share-${row.peerId}").applicationClick(choose)) {
-                    Text(contactLabel(row.peerId, names[row.peerId]))
+                    ContactLabel(row.peerId, names[row.peerId])
                 }
             }
         }
