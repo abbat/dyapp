@@ -293,8 +293,9 @@ network" when empty. One **Check and connect**; a failure or cancel keeps the pr
 
 Age and height ranges, country and locality stay ahead of the multiline interest hint in the filter
 grid, so bottom alignment cannot lower the short fields beside that hint. The mutual-match row has
-the standard section gap above it. Result names and verification text remain continuous prose;
-only an actual full or short Peer ID receives the dedicated identifier chunking.
+the standard section gap above it. Result names and short Peer IDs remain continuous prose; a
+decorative shield-check/shield-question carries the personal-contact verification state without
+repeating its long label. Only an actual full or short Peer ID receives identifier chunking.
 
 ## Found profile
 
@@ -304,7 +305,8 @@ nothing is shown as verified. Before a match the hint says one message can be se
 `profile-view-match`: a mutual like adds the match notice, Like becomes Liked (aria-pressed), and
 pressing it opens `unlike-dialog`; confirming sends the unlike, which ends the match for both.
 The facts card comes before private detail cards, leading with goals and gender where present.
-The summary omits gender to avoid duplication, and the title stays name-only. One short Peer ID
+The summary omits gender to avoid duplication. The title combines the name, compact verification
+marker and short Peer ID. One short Peer ID
 remains the last fact with a full-ID Copy action. The action row keeps at least the resolved
 `--space-3` gap before the Peer ID card and a section gap before the favorite card, while its save
 control keeps the standard control-hint gap above the explanation. A zero-gap negative control
@@ -394,8 +396,9 @@ line is hidden so the one-message rule is not repeated. The sticker button opens
 collection manager. Enter submits through the normal validated send
 handler; Shift+Enter inserts a line and composing Enter leaves the IME in control.
 Sticker image selection and sending remain a separate transport/picker task.
-Request rows use a primary flex line for the peer name and a nonnumeric neutral request lozenge,
-a secondary caption for verification/short Peer ID/presence/mute, and a separate preview block.
+Request rows use a primary flex line for the peer name, compact verification marker/short Peer ID
+and a nonnumeric neutral request lozenge, a secondary caption only for presence/mute, and a separate
+preview block.
 The lozenge wraps as a whole below the name when needed; at extreme narrow/200% geometry it wraps
 internally rather than clipping or overflowing the page. Timestamp and unread remain in meta, and
 open rows use the same primary/secondary/preview hierarchy without the lozenge. This replaces the
@@ -498,9 +501,12 @@ chat and mark read for the active identity.
 | Conversations | `chat-list` | Rows `chat-1`, `chat-2`; `chat-muted` marks a muted peer's row; a row leads with the peer's first thumbnail while their profile is in memory, otherwise the letters, and shows "Active recently" for a match |
 
 `chat`: one conversation with a match. The prototype's peer avatar and profile link remain planned.
-A peer is shown by the local name if it has one, else by its public name with "Verified" or "Not
-verified" and the short Peer ID, else by the short Peer ID; the full ID stays in the title. This
-holds in the list, the header, messages, the forward list, search cards and the profile view. A
+A peer is shown by the local name if it has one, else by its public name with a shield-check or
+shield-question and the short Peer ID, else by the short Peer ID; the full ID stays in the title.
+The SVG is decorative, while the marker's accessible name and pointer/focus explanation retain the
+full personal-contact/trusted-channel meaning. This holds in the list, header, messages, search cards
+and profile view. Native forward option text retains the full plain label because HTML options do
+not contain SVG fragments. A
 public name needs the peer's
 profile in the in-memory cache, so after a restart it returns with the next search or chat fetch.
 "Active recently" is shown under the peer, and no online or last-seen time is shown. The current Linux message
@@ -821,6 +827,13 @@ reads Retry.
 | Cancel | `disconnect-cancel` | Left, focused |
 | Disconnect | `disconnect-action` | Right |
 | Retry | `disconnect-retry` | `disconnect-offline` only |
+
+## Why compact verification markers
+
+The maintainer approved shield-check/shield-question icons on 2026-12-29. One structured
+`peerLabelContent` helper renders the public-name state; `peerName()` remains the full plain-text
+API for accessibility and confirmations. Local contact names, unknown verification and short-ID
+fallbacks show no marker. The icons inherit text color, so meaning does not depend on color alone.
 
 ## Why these badge shapes
 

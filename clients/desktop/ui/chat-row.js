@@ -1,4 +1,4 @@
-import { who, peerLabel, peerMetadata } from './app.js';
+import { who, peerContent, peerLabel } from './app.js';
 import { profileCardText } from './chats-share.js';
 import { chatTime } from './formatting.js';
 import { strings } from './locale.js';
@@ -43,7 +43,8 @@ export const chatRow = (row, onOpen) => {
   const primary = document.createElement('span');
   primary.className = 'chat-primary';
   const name = document.createElement('b');
-  name.textContent = peerLabel(name, row.peerId, false);
+  peerLabel(name, row.peerId, false);
+  name.append(peerContent(row.peerId));
   primary.append(name);
   if (row.state === 'requestReceived') {
     const marker = document.createElement('span');
@@ -53,7 +54,6 @@ export const chatRow = (row, onOpen) => {
   }
   content.append(primary);
   const secondaryText = [
-    peerMetadata(row.peerId),
     row.activeRecently ? strings['chats.active'] : '',
     row.muted ? strings['chats.muted'] : '',
   ]

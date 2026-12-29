@@ -34,20 +34,24 @@
       return Promise.resolve(reply ? reply(args) : 0);
     };
     const label = (peerId) => liveRow('chat-list', peerId).querySelector('b').textContent;
-    return Object.assign(fixture, { named, claimed, plain, call, label });
+    const mark = (peerId) => liveRow('chat-list', peerId).querySelector('.verification-mark');
+    return Object.assign(fixture, { named, claimed, plain, call, label, mark });
   };
   const checkLabels = async (fixture) => {
-    const { named, claimed, plain, call, label } = fixture;
+    const { named, claimed, plain, call, label, mark: markerFor } = fixture;
     await appApi.showChats(call);
     if (label(named) !== 'Aunt Vera') throw new Error('a local name was not shown');
     const public_ = label(claimed);
     const mark = appApi.strings['peer.unverified'];
+    const marker = markerFor(claimed);
     if (
       !public_.includes('Bank Support') ||
-      !public_.includes(mark) ||
-      !public_.includes(appBindings.shortPeerId(claimed))
+      public_.includes(mark) ||
+      !public_.includes(appBindings.shortPeerId(claimed)) ||
+      marker?.getAttribute('aria-label') !== mark ||
+      marker.querySelector('use').getAttribute('href') !== '#i-shield-question'
     ) {
-      throw new Error(`a public name lost its mark or Peer ID: ${public_}`);
+      throw new Error(`a public name lost its compact mark or Peer ID: ${public_}`);
     }
     if (label(plain) !== appBindings.shortPeerId(plain))
       throw new Error('no name lost the Peer ID');

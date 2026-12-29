@@ -1,0 +1,38 @@
+.verification-mark {
+  position: relative;
+  display: inline-flex;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  color: var(--text);
+}
+.verification-mark svg {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.verification-mark::after {
+  content: attr(title);
+  position: absolute;
+  z-index: 30;
+  bottom: 135%;
+  left: 0;
+  display: none;
+  width: max-content;
+  max-width: min(32rem, 80vw);
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--space-1);
+  background: var(--surface);
+  color: var(--text);
+  font: var(--text-caption);
+  white-space: normal;
+}
+.verification-mark:hover::after,
+.verification-mark:focus-visible::after {
+  display: block;
+}

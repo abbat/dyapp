@@ -22,11 +22,48 @@ controller.peerName = (id, withId = true) => {
   const mark = strings[entry.verified ? 'peer.verified' : 'peer.unverified'];
   return `${entry.name} · ${mark} · ${short}`;
 };
-/** @param {string} id */
-controller.peerMetadata = (id) => {
+/** @param {boolean} verified */
+const verificationMark = (verified) => {
+  const meaning = strings[verified ? 'peer.verified' : 'peer.unverified'];
+  const mark = document.createElement('span');
+  mark.className = 'verification-mark';
+  mark.dataset.verified = String(verified);
+  mark.tabIndex = 0;
+  mark.setAttribute('role', 'img');
+  mark.setAttribute('aria-label', meaning);
+  mark.title = `${meaning}. ${strings['view.safety.compare']}`;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', verified ? '#i-shield-check' : '#i-shield-question');
+  svg.append(use);
+  mark.append(svg);
+  return mark;
+};
+/** @param {string} id @param {boolean} [withId] */
+controller.peerLabelContent = (id, withId = true) => {
+  const fragment = document.createDocumentFragment();
   const entry = peerNames.get(id);
-  if (!entry?.name || entry.verified === null) return '';
-  return `${strings[entry.verified ? 'peer.verified' : 'peer.unverified']} · ${shortPeerId(id)}`;
+  if (!entry?.name) {
+    fragment.append(document.createTextNode(shortPeerId(id)));
+    return fragment;
+  }
+  if (entry.verified === null || !withId) {
+    fragment.append(document.createTextNode(entry.name));
+    return fragment;
+  }
+  fragment.append(
+    document.createTextNode(`${entry.name} · `),
+    verificationMark(entry.verified),
+    document.createTextNode(` · ${shortPeerId(id)}`),
+  );
+  return fragment;
+};
+/** @param {HTMLElement} element @param {string} id */
+controller.renderPeerLabel = (element, id) => {
+  Object.assign(element.dataset, { peerId: id });
+  element.title = id;
+  element.replaceChildren(controller.peerLabelContent(id));
 };
 /** @param {string} id */
 controller.peerPhoto = (id) => peerNames.get(id)?.photo;

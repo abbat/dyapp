@@ -2,7 +2,7 @@ import { chatRow as buildChatRow, setBadgeCount } from './chat-row.js';
 import { byId as domById, all as domAll, eventDetail } from './dom.js';
 import { chatTime } from './formatting.js';
 import { updateComposer, assess } from './chat-composer.js';
-import { statusMessage, peerLabel, showArea } from './app.js';
+import { statusMessage, showArea } from './app.js';
 import { controller as chatMessageController } from './chat-message.js';
 import { controller as chatPhotosController } from './chat-photos.js';
 import { chatState } from './chat-state.js';
@@ -486,8 +486,7 @@ const renderOpenedChat = (peerId, history, previous, generation, call) => {
     const emptyKey = history.state === 'none' ? 'chats.firstMessageLimit' : 'chats.noMessages';
     chatMessages.textContent = strings[emptyKey];
   }
-  const peer = domById('chat-peer', HTMLHeadingElement);
-  peer.textContent = peerLabel(peer, peerId);
+  peerNamesController.renderPeerLabel(domById('chat-peer', HTMLHeadingElement), peerId);
   const stateText = domById('chat-state', HTMLParagraphElement);
   stateText.hidden = history.state === 'none';
   stateText.textContent = stateText.hidden ? '' : strings[`chats.state.${history.state}`] || '';

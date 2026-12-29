@@ -33,14 +33,19 @@ class DesktopStylesheets(TestCase):
     def test_shared_order_precedes_prototype_overrides(self) -> None:
         self.assertEqual(
             styles("clients/desktop/ui/index.html"),
-            ["style.css", "shell.css"],
+            ["style.css", "shell.css", "verification.css"],
         )
         self.assertEqual(
             styles("clients/desktop/prototype/index.html"),
-            ["../ui/style.css", "../ui/shell.css", "style.css"],
+            [
+                "../ui/style.css",
+                "../ui/verification.css",
+                "../ui/shell.css",
+                "style.css",
+            ],
         )
 
-    def test_every_tauri_frontend_packages_both_shared_stylesheets(
+    def test_every_tauri_frontend_packages_shared_stylesheets(
         self,
     ) -> None:
         for platform in ("linux", "windows", "macos"):
@@ -53,7 +58,7 @@ class DesktopStylesheets(TestCase):
                 self.assertEqual(
                     assets, (ROOT / "clients/desktop/ui").resolve()
                 )
-                for name in ("style.css", "shell.css"):
+                for name in ("style.css", "shell.css", "verification.css"):
                     self.assertTrue((assets / name).is_file())
 
 

@@ -148,9 +148,8 @@ const showFound = (found) => {
   const short = shortPeerId(found.peerId);
   peerLabel(domById('view-peer', HTMLElement), found.peerId);
   domById('view-peer', HTMLElement).textContent = short;
-  domById('view-title', HTMLHeadingElement).textContent = peerNamesController.peerName(
-    found.peerId,
-    false,
+  domById('view-title', HTMLHeadingElement).replaceChildren(
+    peerNamesController.peerLabelContent(found.peerId),
   );
   domById('view-summary', HTMLParagraphElement).textContent = summaryText(found);
   domById('view-fields', HTMLDListElement).replaceChildren(

@@ -42,12 +42,24 @@
   };
   const assertPublicNameTheViewLostTheNameOrThe = (title, peerShort) => {
     if (
-      title.textContent !== peerName ||
+      !title.textContent.includes(peerName) ||
+      !title.textContent.includes(peerShort) ||
+      !title.querySelector('.verification-mark') ||
       title.querySelector('mark') ||
       document.getElementById('view-peer').textContent !== peerShort
     ) {
       throw new Error(`the view lost the name or the Peer ID: ${title.textContent}`);
     }
+  };
+  const publicMarker = (card, mark) => {
+    const marker = card.querySelector('.verification-mark');
+    return (
+      marker?.getAttribute('aria-label') === appApi.strings[mark] &&
+      marker.querySelector('use').getAttribute('href') ===
+        (mark === 'peer.verified' ? '#i-shield-check' : '#i-shield-question') &&
+      !card.textContent.includes(appApi.strings[mark]) &&
+      !card.querySelector('mark')
+    );
   };
   const checkPublicNameEditor = async () => {
     const input = document.getElementById('profile-name');
@@ -99,9 +111,7 @@
     const { peer, found, call } = publicNameFixture();
     await appBindings.runSearch(call);
     const card = liveRow('search-results', peer);
-    const marked = (mark) =>
-      card.textContent.includes(`${peerName} · ${appApi.strings[mark]}`) &&
-      !card.querySelector('mark');
+    const marked = (mark) => publicMarker(card, mark);
     if (!marked('peer.unverified')) throw new Error(`no unverified card: ${card.textContent}`);
     if (card.querySelector('.avatar').textContent !== appBindings.shortPeerId(peer).slice(1, 3)) {
       throw new Error('the avatar left the short Peer ID');

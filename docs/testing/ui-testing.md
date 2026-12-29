@@ -1638,9 +1638,11 @@ middle-message index/offset after background refresh and resize, and bottom only
 message at bottom. Back removes chat-open state. Removing the bound and thread overflow must
 reproduce the off-screen composer/statusbar; other areas retain ordinary document scrolling.
 The request-row matrix covers short/64-character public names at 1280/440 and 100/200% text.
-It requires primary name plus nonnumeric status, separate verification/short-ID and preview,
-whole-unit status placement and no horizontal overflow; open rows drop status and reply keeps its
-existing transition. The legacy single bold string plus inline badge is a failing negative control.
+It requires primary name, compact shield-question/short-ID and nonnumeric status, with only
+presence/mute secondary metadata and a separate preview. The marker has the full localized
+`aria-label` and trusted-channel pointer/focus explanation without long visible copy. Whole-unit
+status placement and no horizontal overflow remain required; open rows drop status. The legacy
+single bold string plus inline badge and long verification text are failing negative controls.
 Prototype captures retain the same hierarchy in Russian and forced colors. The shared numeric-badge oracle covers row unread 1/2/9/10/12/100 and section 0/1/12,
 inline-flex circle/capsule geometry, text centering and no clipping. Unread retains accent plus its
 localized accessible label, section totals are neutral, zero unread is absent and the existing

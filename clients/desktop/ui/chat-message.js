@@ -19,10 +19,8 @@ export const controller = {};
 function appendMessageBody(item, message, peerId, history, call) {
   const sticker = message.sticker && !message.deleted;
   const label = document.createElement('b');
-  label.textContent =
-    message.author === identityState.current?.peerId
-      ? strings['chats.you']
-      : peerNamesController.peerName(peerId);
+  if (message.author === identityState.current?.peerId) label.textContent = strings['chats.you'];
+  else label.append(peerNamesController.peerLabelContent(peerId));
   const body = document.createElement('span');
   body.textContent = messageText(message);
   if (sticker) item.append(label);

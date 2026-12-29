@@ -10,16 +10,23 @@
     const status = primary.querySelector('.status-lozenge');
     const secondary = row.querySelector('.chat-secondary');
     const preview = row.querySelector('.chat-preview');
-    check(name.textContent === expectedName, 'Request primary name changed');
+    const marker = name.querySelector('.verification-mark');
+    check(
+      name.textContent.includes(expectedName) &&
+        !name.textContent.includes(appApi.strings['peer.unverified']) &&
+        marker?.getAttribute('aria-label') === appApi.strings['peer.unverified'] &&
+        marker.querySelector('use').getAttribute('href') === '#i-shield-question' &&
+        marker.title.includes(appApi.strings['view.safety.compare']),
+      'Request primary compact verification marker changed',
+    );
     check(
       !status.classList.contains('badge') &&
         status.textContent === appApi.strings['chats.state.requestReceived'],
       'Request status is not a lozenge',
     );
     check(
-      secondary !== preview &&
-        secondary.textContent.includes(appApi.strings['peer.unverified']) &&
-        secondary.textContent.includes(
+      secondary === null &&
+        name.textContent.includes(
           appBindings.shortPeerId(row.getAttribute('data-peer-id') || ''),
         ) &&
         getComputedStyle(preview).display === 'block',
@@ -54,9 +61,8 @@
   const checkLegacyLayoutRejected = async (request, name) => {
     await showRequestRow(request, 'requestReceived', name);
     const primary = document.querySelector('#chats-requests .chat-primary');
-    const row = primary.parentElement;
     const legacyName = document.createElement('b');
-    legacyName.textContent = `${name} · ${row.querySelector('.chat-secondary').textContent}`;
+    legacyName.textContent = `${name} · ${appApi.strings['peer.unverified']}`;
     const status = primary.querySelector('.status-lozenge');
     status.className = 'badge';
     primary.replaceChildren(legacyName, status);

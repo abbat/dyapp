@@ -104,7 +104,7 @@ const savedRow = (peerId, context) => {
   const open = document.createElement('button');
   open.type = 'button';
   open.className = 'btn';
-  open.textContent = peerNamesController.peerName(peerId);
+  open.append(peerNamesController.peerLabelContent(peerId));
   const remove = document.createElement('button');
   remove.type = 'button';
   remove.className = 'btn quiet';

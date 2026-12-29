@@ -142,7 +142,8 @@ const peerLabel = (element, id, withId = true) => {
   return peerNamesController.peerName(id, withId);
 };
 /** @param {string} id */
-const peerMetadata = (id) => peerNamesController.peerMetadata(id);
+/** @param {string} id */
+const peerContent = (id) => peerNamesController.peerLabelContent(id);
 // An identity as an avatar, its short ID (or why it cannot open) and a caption under it.
 /**
  * @param {HTMLElement} element @param {string | undefined} id
@@ -157,7 +158,8 @@ const who = (element, id, reason, caption, slot, call = invoke) => {
   const name = document.createElement(
     id && (label === id || label === shortPeerId(id)) ? 'code' : 'span',
   );
-  name.textContent = label;
+  if (id) name.append(peerNamesController.peerLabelContent(id));
+  else name.textContent = label;
   avatar.textContent = id ? shortPeerId(id).slice(1, 3) : '!';
   const note = document.createElement('span');
   note.className = 'caption';
@@ -865,7 +867,7 @@ export {
   modeText,
   openPublishDialog,
   peerLabel,
-  peerMetadata,
+  peerContent,
   placeInput,
   previewAndPublish,
   profileAttested,
