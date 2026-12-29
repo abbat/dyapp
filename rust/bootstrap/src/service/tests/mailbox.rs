@@ -105,6 +105,66 @@ fn group_fetch_uses_a_bearer_topic_cursor_without_deleting_messages() {
     assert_eq!(mailbox_status(&invalid), Status::Invalid);
 }
 
+fn group_page(service: &Service) -> Vec<dyapp_client::Envelope> {
+    let response = mailbox(
+        service,
+        &mut None,
+        mailbox_request::Request::GroupFetch(proto::GroupFetch {
+            topic: vec![9; 32],
+            after_seq: 0,
+            limit: 10,
+        }),
+    );
+    assert_eq!(mailbox_status(&response), Status::Ok);
+    response
+        .envelopes
+        .into_iter()
+        .map(|record| {
+            let envelope = proto::Envelope::decode(record.payload.as_slice()).unwrap();
+            dyapp_client::Envelope {
+                id: envelope.id,
+                sender_key: record.public_key,
+                ciphertext: envelope.ciphertext,
+            }
+        })
+        .collect()
+}
+
+#[test]
+fn replicated_group_envelopes_deduplicate_across_two_nodes() {
+    let (_first_dir, first) = service_with(|_| {});
+    let (_second_dir, second) = service_with(|_| {});
+    let sender = Identity::try_generate().unwrap();
+    let envelope = proto::Envelope {
+        id: vec![1; 16],
+        mailbox: vec![9; 32],
+        ciphertext: vec![7],
+        ..Default::default()
+    };
+    let signed = sender.sign(Domain::Envelope, envelope.encode_to_vec());
+    let put = mailbox(
+        &first,
+        &mut None,
+        mailbox_request::Request::Put(signed.clone()),
+    );
+    assert_eq!(mailbox_status(&put), Status::Ok);
+    let replicated = mailbox(
+        &second,
+        &mut None,
+        mailbox_request::Request::ReplicaPut(proto::Envelopes {
+            envelopes: vec![signed],
+            ..Default::default()
+        }),
+    );
+    assert_eq!(mailbox_status(&replicated), Status::Ok);
+    let merged = dyapp_client::dedup_group_envelopes(
+        [group_page(&first), group_page(&second)]
+            .into_iter()
+            .flatten(),
+    );
+    assert_eq!(merged.len(), 1);
+}
+
 #[test]
 fn fetch_cursor_advances_and_rejects_malformed_position() {
     let (_service_test_dir, service) = service_with(|_| {});
