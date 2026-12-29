@@ -1,7 +1,7 @@
 // One identifier presentation for static markup and asynchronously replaced values.
 // WBR nodes add visual chunk boundaries without changing textContent or copied text.
 /** @param {Record<string, string>} strings */
-const createIdentifierFormatter = (strings) => {
+export const createIdentifierFormatter = (strings) => {
   /** @type {WeakMap<Element, { text: string, nodes: Node[] }>} */
   const previous = new WeakMap();
   const segmenter =
