@@ -501,7 +501,8 @@ const readySmokeSteps = (mode) => ({
   'profile-unhide': unhideProfileOnLoopback,
   'search-no-network': () => searchOnLoopback(false),
   'search-store-only': searchWithoutProvider,
-  'search-named': () => searchOnLoopback(true, false),
+  'search-named': () => searchOnLoopback(true, false, true),
+  'search-self': () => searchOnLoopback(true, false, true),
   search: () => searchOnLoopback(true),
 });
 const requireSmokeReady = (state) => {

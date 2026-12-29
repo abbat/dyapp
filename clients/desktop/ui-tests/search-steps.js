@@ -23,9 +23,9 @@ const checkStatus = async (traffic) => {
   if (overflows) throw new Error('status bar overflows at 400 px');
 };
 // Without a network the search asks to connect, explains it with details and offers the Network
-// area; on the loopback node it returns the sample, the published profile alone, with the node's
-// filters and no failures. The card opens the profile and Back returns to the same list. The
-// profile has no place, so filtering by Berlin finds nobody.
+// area. An own-only loopback sample is empty because the active identity is excluded. With another
+// published identity, its card opens the profile and Back returns to the same list. The profile has
+// no place, so filtering by Berlin finds nobody.
 const shown = (id) => !document.getElementById(id).hidden;
 const searchFailures = () => document.getElementById('search-failures').textContent;
 // The published profile is 180 cm tall: bounds are inclusive and a reversed range is never sent.
@@ -236,7 +236,8 @@ searchOnLoopback = (() => {
       shown('search-empty') ||
       !shown('search-again') ||
       !shown('search-filters') ||
-      peers.join() !== document.getElementById('peer-id').textContent
+      peers.length !== 1 ||
+      peers[0] === document.getElementById('peer-id').textContent
     ) {
       throw new Error(`loopback search: ${status}, peers ${peers}, failures ${searchFailures()}`);
     }
@@ -284,13 +285,24 @@ searchOnLoopback = (() => {
     document.getElementById('search-country').value = '';
     document.getElementById('search-country').dispatchEvent(new Event('input', { bubbles: true }));
   };
-  return async (connected, checkFilters = connected) => {
+  return async (connected, checkFilters = connected, selfOnly = false) => {
     await checkStatus(false);
     await openArea('search-area');
     document.getElementById('run-search').click();
     await appApi.searchDone;
     const status = document.getElementById('search-status').textContent;
     if (!connected) return checkDisconnectedSearch(status);
+    if (selfOnly) {
+      if (
+        status !== appApi.strings['search.empty'] ||
+        shown('search-error') ||
+        !shown('search-empty') ||
+        document.querySelector('#search-results [data-peer-id]')
+      ) {
+        throw new Error(`own identity was not excluded: ${status}`);
+      }
+      return;
+    }
     await checkSearchResult(status);
     if (checkFilters) await checkSearchFilters();
   };

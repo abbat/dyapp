@@ -137,6 +137,13 @@ impl ProfileSearcher {
     }
 }
 
+fn hidden_peers(store: &Store, owner: &str) -> Result<Vec<String>, CoreError> {
+    let mut hidden = store.blocked_peers().map_err(failed)?;
+    hidden.extend(store.passed_peers().map_err(failed)?);
+    hidden.push(owner.to_owned());
+    Ok(hidden)
+}
+
 impl SearchPageQuery {
     fn new(conditions: Vec<SearchCondition>, employer: SearchEmployer, limit: u32) -> Self {
         Self {
@@ -157,8 +164,7 @@ impl ProfileSearcher {
         // Never hold the context mutex while the shared runtime drives network/photo work.
         let generation = self.cache.lock().map_err(failed)?.generation();
         let store = Store::open(&self.dir.join("client.db"), &key.identity).map_err(failed)?;
-        let mut hidden = store.blocked_peers().map_err(failed)?;
-        hidden.extend(store.passed_peers().map_err(failed)?);
+        let hidden = hidden_peers(&store, &key.identity.peer_id())?;
         let own = store.profile_draft().map_err(failed)?.unwrap_or_default();
         let network = active_network(&self.dir)?;
         let continuation = match paging {
@@ -230,5 +236,25 @@ impl ProfileSearcher {
                 Ok((reached.offered, reached.failures, results))
             })
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::hidden_peers;
+    use dyapp_client::store::Store;
+    use dyapp_identity::Identity;
+
+    #[test]
+    fn search_exclusions_include_the_current_identity() {
+        let dir = dyapp_test_support::test_dir().unwrap();
+        let owner = Identity::from_secret(&[83; 32]);
+        let blocked = Identity::from_secret(&[84; 32]).peer_id();
+        let store = Store::open(&dir.path().join("client.db"), &owner).unwrap();
+        store.set_blocked(&blocked, true).unwrap();
+        assert_eq!(
+            hidden_peers(&store, &owner.peer_id()).unwrap(),
+            [blocked, owner.peer_id()]
+        );
     }
 }

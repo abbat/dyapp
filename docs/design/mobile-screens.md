@@ -72,7 +72,9 @@ baseline so a subsequent explicit undo is persisted. Fetched profiles and the sa
 preview display all canonical tags in their original order, separated by semicolons like Linux;
 an interest-only profile does not show the empty-profile fallback. Rendered/native editor
 acceptance remains open. Search offers a single exact-interest input only when the reached
-nodes advertise field 19. Raw text survives a later hidden-field sample without contributing
+nodes advertise field 19. The shared FFI search adapter excludes the active Peer ID along with
+blocked and passed peers from fetched and cached results; sampling and direct profile opening are
+unchanged. Raw text survives a later hidden-field sample without contributing
 conditions while hidden. The checked common parser canonicalizes valid input and refuses the
 whole query for invalid offered text; the error asks for field correction rather than a retry.
 Search captures native conditions, employer choice and the offered mutual toggle together at UI

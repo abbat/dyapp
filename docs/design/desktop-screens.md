@@ -274,7 +274,9 @@ network" when empty. One **Check and connect**; a failure or cancel keeps the pr
 
 ## Search
 
-`search`, `search-loading`, `search-empty` and `search-error`.
+`search`, `search-loading`, `search-empty` and `search-error`. Results are a random sample of
+verified eligible profiles, not a complete list. The Desktop adapter adds the active Peer ID to the
+existing blocked/passed exclusion list before fetched or cached results are projected.
 
 | Control | ID | Notes |
 | --- | --- | --- |

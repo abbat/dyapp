@@ -2909,7 +2909,8 @@ mailbox refresh error instead of claiming the empty Liked you list is current. I
 another network name and a closed port, each with Continue disabled and no active network; the
 next launch retries, connects and retries the publication. A fresh first run connects to the same node on the
 wizard's network step and must leave an active network. After it,
-a search on the node shows the sample (the own profile or none) with the node's filters and no
+a search on the node shows an empty sample because the only published profile is the active identity,
+which the adapter excludes, with the node's filters and no
 failures; it must offer the place filter, and Germany with Berlin picked from the suggestions
 finds nobody, since the published profile has no place. The smoke then publishes a second,
 independent client identity with one real photo to the same node, which runs the media role, and

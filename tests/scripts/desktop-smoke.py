@@ -558,7 +558,10 @@ class DesktopSmoke:
             node, seed, peer_id, env, storage
         )
         self.case(
-            "search", [*file, "--ui-test-step=search"], profile, timeout=180
+            "search-self",
+            [*file, "--ui-test-step=search-self"],
+            profile,
+            timeout=180,
         )
         forge_search_signature(storage / "fixture-node")
         self.case(
@@ -625,6 +628,9 @@ class DesktopSmoke:
             )
         check_profile_readback(node, seed, other_peer, env, peer_root)
         check_profile_readback(node, seed, peer_id, env, storage)
+        self.case(
+            "search", [*file, "--ui-test-step=search"], profile, timeout=180
+        )
         alice, bob = (profile, other_peer), (peer_root, peer_id)
         forward_contact = None
         for (root, peer), step in (

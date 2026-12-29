@@ -274,6 +274,13 @@ pub struct Results {
     pub has_more: bool,
 }
 
+fn hidden_peers(store: &Store, identity: &Identity) -> Result<Vec<String>, String> {
+    let mut hidden = store.blocked_peers().map_err(|e| e.to_string())?;
+    hidden.extend(store.passed_peers().map_err(|e| e.to_string())?);
+    hidden.push(identity.peer_id());
+    Ok(hidden)
+}
+
 /// Searches up to `limit` hits per node (0 means 50) of up to 3 search providers of the active
 /// network, with the publish proof-of-work minimum and without blocked or passed peers; an age
 /// range is checked against public birth dates today; no conditions asks for a sample; the
@@ -289,8 +296,7 @@ pub async fn search(
     query: Query,
 ) -> Result<Results, String> {
     let store = Store::open(&dir.join("client.db"), identity).map_err(|e| e.to_string())?;
-    let mut hidden = store.blocked_peers().map_err(|e| e.to_string())?;
-    hidden.extend(store.passed_peers().map_err(|e| e.to_string())?);
+    let hidden = hidden_peers(&store, identity)?;
     let own = profile::stored(&store)?;
     let (epoch, seen, pages) = search_context(cache, dir, &query, &own)?;
     let active = network::load(dir, Settings::Active)
@@ -954,5 +960,18 @@ mod tests {
         assert_eq!(same.employer(), Employer::Same("Acme".into()));
         let none: Query = serde_json::from_str("{}").unwrap();
         assert_eq!(none.employer(), Employer::Any);
+    }
+
+    #[test]
+    fn search_exclusions_include_the_current_identity() {
+        let dir = temp_dir();
+        let owner = Identity::from_secret(&[81; 32]);
+        let blocked = Identity::from_secret(&[82; 32]).peer_id();
+        let store = Store::open(&dir.join("client.db"), &owner).unwrap();
+        store.set_blocked(&blocked, true).unwrap();
+        assert_eq!(
+            hidden_peers(&store, &owner).unwrap(),
+            [blocked, owner.peer_id()]
+        );
     }
 }
