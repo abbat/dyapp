@@ -457,11 +457,11 @@ class CiSetupTest(unittest.TestCase):
         metadata = ROOT / "clients/android/gradle/verification-metadata.xml"
         text = metadata.read_text()
         assert (
-            "e3d070ebb7910452578628845974f3ae1d2106362ff8875b4f2509a141946ce9"
+            "ee66712b1006e971636f11554af63c56835caf315382ce23e54f59f5b8b9d4f9"
             in text
         )
         assert (
-            "8d53baa599068bbb48ce30a7cb7ccf869274e62e103d75cdb1a0cb8f3c2dbad7"
+            "2fbd59de548dddb09828ed39521bde9ef3c1c05368d70c4be22f335c7c2b6825"
             in text
         )
 
