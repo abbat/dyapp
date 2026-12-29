@@ -125,7 +125,7 @@ internal class ChatFeed(internal val opened: Opened.Ready) {
      */
     fun markRead(peer: String) {
         val marked = runCatching { RustBridge.withChats(opened) { it.markRead(peer) } }.getOrDefault(0u)
-        runCatching { RustBridge.withChats(opened) { it.sendReads(peer) } }.getOrDefault(0u)
+        val _ = runCatching { RustBridge.withChats(opened) { it.sendReads(peer) } }.getOrDefault(0u)
         if (marked > 0u) read()
     }
 }

@@ -27,7 +27,7 @@ internal fun ChatPresenceForeground(opened: Opened.Ready) {
                     admission.ensureActive()
                     it.announcePresence()
                 }
-            }.getOrDefault(Unit)
+            }.getOrDefault(Unit).let { _ -> }
         }
     }
 }

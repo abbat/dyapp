@@ -1,6 +1,7 @@
 import { chatRow as buildChatRow, setBadgeCount } from './chat-row.js';
 import { byId as domById, all as domAll, eventDetail } from './dom.js';
 import { chatTime } from './formatting.js';
+import { installIdentifiers } from './identifiers.js';
 import { updateComposer, assess } from './chat-composer.js';
 import { statusMessage, showArea } from './app.js';
 import { controller as chatMessageController } from './chat-message.js';
@@ -289,8 +290,8 @@ domById('chat-clear', HTMLButtonElement).addEventListener('click', () => {
     chatState.activeChat.peerId,
   );
   domById('chat-clear-peer', HTMLElement).textContent = chatState.activeChat.peerId;
-  clearError.hidden = true;
-  clearError.textContent = '';
+  installIdentifiers(strings, domById('chat-clear-peer', HTMLElement));
+  Object.assign(clearError, { hidden: true, textContent: '' });
   clearDialog.hidden = false;
   clearDialog.showModal();
   clearCancel.focus();
