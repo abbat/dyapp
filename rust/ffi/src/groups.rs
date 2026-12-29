@@ -54,6 +54,159 @@ pub struct GroupMentionView {
     pub unread: bool,
 }
 
+/// Shared membership state of a group or member.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum GroupState {
+    /// Invited but not joined.
+    Invited,
+    /// Current member.
+    Member,
+    /// Left voluntarily.
+    Left,
+    /// Removed and allowed to return.
+    Removed,
+    /// Waiting for admission approval.
+    AwaitingApproval,
+    /// Banned and unable to return.
+    Banned,
+}
+
+impl From<dyapp_messaging::mls::GroupState> for GroupState {
+    fn from(value: dyapp_messaging::mls::GroupState) -> Self {
+        match value {
+            dyapp_messaging::mls::GroupState::Invited => Self::Invited,
+            dyapp_messaging::mls::GroupState::Member => Self::Member,
+            dyapp_messaging::mls::GroupState::Left => Self::Left,
+            dyapp_messaging::mls::GroupState::Removed => Self::Removed,
+            dyapp_messaging::mls::GroupState::AwaitingApproval => Self::AwaitingApproval,
+            dyapp_messaging::mls::GroupState::Banned => Self::Banned,
+        }
+    }
+}
+
+/// Role granted by the current group metadata.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum GroupRole {
+    /// Sole group owner.
+    Owner,
+    /// Owner/admin or member according to the role matrix.
+    Admin,
+    /// Ordinary member.
+    Member,
+}
+
+impl From<dyapp_messaging::mls::GroupRole> for GroupRole {
+    fn from(value: dyapp_messaging::mls::GroupRole) -> Self {
+        match value {
+            dyapp_messaging::mls::GroupRole::Owner => Self::Owner,
+            dyapp_messaging::mls::GroupRole::Admin => Self::Admin,
+            dyapp_messaging::mls::GroupRole::Member => Self::Member,
+        }
+    }
+}
+
+/// Admission source recorded for a member.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum GroupSource {
+    /// Added directly by an owner/admin.
+    AddedByMember,
+    /// Joined through an invite link.
+    JoinedThroughLink,
+}
+
+impl From<dyapp_messaging::mls::GroupSource> for GroupSource {
+    fn from(value: dyapp_messaging::mls::GroupSource) -> Self {
+        match value {
+            dyapp_messaging::mls::GroupSource::AddedByMember => Self::AddedByMember,
+            dyapp_messaging::mls::GroupSource::JoinedThroughLink => Self::JoinedThroughLink,
+        }
+    }
+}
+
+/// Authoritative group properties and local flags.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct GroupView {
+    /// `OpenMLS` group identifier.
+    pub group_id: Vec<u8>,
+    /// Local membership state.
+    pub state: GroupState,
+    /// Current metadata epoch.
+    pub epoch: u64,
+    /// Group name.
+    pub name: String,
+    /// Group description.
+    pub description: String,
+    /// Optional bounded avatar descriptor.
+    pub avatar: Option<Vec<u8>>,
+    /// Optional pinned-message author.
+    pub pinned_author: Option<String>,
+    /// Optional 16-byte pinned message ID.
+    pub pinned_message: Option<Vec<u8>>,
+    /// Approved permission bitmask.
+    pub permissions: u32,
+    /// Local mute flag.
+    pub muted: bool,
+    /// Local favorite flag.
+    pub favorite: bool,
+}
+
+impl From<dyapp_client::store::groups::Group> for GroupView {
+    fn from(value: dyapp_client::store::groups::Group) -> Self {
+        Self {
+            group_id: value.group_id,
+            state: value.state.into(),
+            epoch: value.epoch,
+            name: value.name,
+            description: value.description,
+            avatar: value.avatar,
+            pinned_author: value.pinned_author,
+            pinned_message: value.pinned_message.map(|id| id.to_vec()),
+            permissions: value.permissions,
+            muted: value.muted.value,
+            favorite: value.favorite.value,
+        }
+    }
+}
+
+/// One member's authoritative role, state and card.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct GroupMemberView {
+    /// Member identity Peer ID.
+    pub peer_id: String,
+    /// Current role.
+    pub role: GroupRole,
+    /// Current membership state.
+    pub state: GroupState,
+    /// Admission source.
+    pub source: GroupSource,
+    /// Adding owner/admin, when recorded.
+    pub added_by: Option<String>,
+    /// Invite link ID used for admission.
+    pub via_link: Option<Vec<u8>>,
+    /// Epoch when the current membership began.
+    pub since_epoch: u64,
+    /// Optional group-specific display name.
+    pub display_name: Option<String>,
+    /// Optional bounded group-specific photo descriptor.
+    pub photo: Option<Vec<u8>>,
+}
+
+impl From<dyapp_client::store::groups::GroupMember> for GroupMemberView {
+    fn from(value: dyapp_client::store::groups::GroupMember) -> Self {
+        Self {
+            peer_id: value.peer_id,
+            role: value.role.into(),
+            state: value.state.into(),
+            source: value.source.into(),
+            added_by: value.added_by,
+            via_link: value.via_link.map(|id| id.to_vec()),
+            since_epoch: value.since_epoch,
+            display_name: value.card.value.display_name,
+            photo: value.card.value.photo,
+        }
+    }
+}
+
 /// Read and update the group system feed without opening an MLS session.
 #[derive(uniffi::Object)]
 pub struct GroupFeed {

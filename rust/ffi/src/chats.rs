@@ -26,6 +26,7 @@ mod favorites;
 mod forward;
 pub use favorites::FavoriteError;
 pub use forward::{ChatForwardError, ChatForwardSource};
+mod group_membership;
 mod like_submission;
 mod publication;
 mod service;

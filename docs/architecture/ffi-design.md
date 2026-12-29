@@ -3,6 +3,9 @@
 `GroupFeed` is the shared group system-feed projection: known membership kinds map to typed values,
 unknown kinds remain neutral, mentions have explicit unread state, and clear is scoped to one
 group's events and mentions. Clients must not duplicate event-kind mapping or unread persistence.
+`ChatSession.groups`, `group` and `group_members` expose typed authoritative group/member
+projections, including roles, states, sources, epochs and member cards. The group list uses the
+shared bounded name/ID-ordered Store query. Membership lifecycle writes through this FFI are planned.
 
 Desktop Tauri builds apply the same local `main` webview capability on Linux, macOS and Windows.
 Add a production bridge command to both the dispatcher and the explicit capability list when

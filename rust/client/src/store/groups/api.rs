@@ -253,6 +253,18 @@ impl Store {
         }
     }
 
+    /// Read groups in name/ID order within the shared result budget.
+    ///
+    /// # Errors
+    /// Returns corrupt-state, clock-range, result-budget or SQLite errors.
+    pub fn groups(&self) -> Result<Vec<Group>, Error> {
+        let mut statement = self.db.prepare(
+            "SELECT `group_id`, `state`, `epoch`, `name`, `description`, `avatar`, `pinned_author`, `pinned_message`, `permissions`, `muted`, `muted_hlc`, `muted_device`, `favorite`, `favorite_hlc`, `favorite_device` FROM `chat_groups` ORDER BY `name`, `group_id`",
+        )?;
+        let rows = statement.query_map([], |row| Ok(group_row(row)))?;
+        collect_bounded(rows.map(|result| result?), MAX_RESULT_ROWS)
+    }
+
     /// Apply one local flag by HLC and device. An older or equal-authority write is ignored.
     ///
     /// # Errors

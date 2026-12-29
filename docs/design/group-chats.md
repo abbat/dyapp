@@ -61,6 +61,10 @@ bootstrap.
 
 ## Current system feed API
 
+`ChatSession.groups`, `group` and `group_members` expose typed group/member projections with the
+same roles, states, sources, epochs and cards as the Store. The group list is bounded and ordered by
+name/ID. Lifecycle writes through this FFI are planned.
+
 The FFI `GroupFeed` projects events in `(after_arrival, event_order)` order with Created,
 MemberAdded, MemberRemoved and MemberBanned kinds; unknown kinds become `Neutral(kind)`. Mentions
 retain author/message order and explicit unread state. `set_mention_unread` updates one row, and

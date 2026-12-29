@@ -10,6 +10,8 @@ mod contact_notes;
 mod favorites;
 #[path = "tests/forwarding.rs"]
 mod forwarding;
+#[path = "tests/group_membership.rs"]
+mod group_membership;
 #[path = "tests/mail_pass.rs"]
 mod mail_pass;
 #[path = "tests/mailbox.rs"]
