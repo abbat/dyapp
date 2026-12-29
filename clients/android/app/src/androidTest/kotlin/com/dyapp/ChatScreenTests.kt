@@ -3,6 +3,7 @@ package com.dyapp
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -71,7 +72,7 @@ class ChatScreenTests {
         compose.onNodeWithTag("chat-first-notice").assertExists()
         compose.onNodeWithText(string(R.string.chat_first_wait)).assertExists()
         compose.onNodeWithText("hello").assertExists()
-        compose.onNodeWithText(string(R.string.chat_pending)).assertExists()
+        compose.onNodeWithTag("chat-delivery-pending").assertContentDescriptionEquals(string(R.string.chat_pending))
         compose.onNodeWithTag("chat-input").assertIsNotEnabled()
         compose.onNodeWithTag("chat-send").assertIsNotEnabled()
     }
@@ -97,11 +98,13 @@ class ChatScreenTests {
                 message("me", "five", ChatDelivery.DEVICE_RECEIVED).copy(read = true),
             )
         )
-        compose.onNodeWithText(string(R.string.chat_read)).assertExists()
+        compose.onNodeWithTag("chat-delivery-read").assertContentDescriptionEquals(string(R.string.chat_read))
         compose.onNodeWithTag("chat-first-notice").assertDoesNotExist()
         compose.onNodeWithTag("chat-request-notice", useUnmergedTree = true).assertDoesNotExist()
-        compose.onNodeWithText(string(R.string.chat_sent)).assertExists()
-        compose.onNodeWithText(string(R.string.chat_delivered)).assertExists()
+        compose.onNodeWithTag("chat-delivery-nodeAccepted").assertContentDescriptionEquals(string(R.string.chat_sent))
+        compose.onNodeWithTag(
+            "chat-delivery-deviceReceived"
+        ).assertContentDescriptionEquals(string(R.string.chat_delivered))
         compose.onNodeWithTag("chat-input").performTextInput("four")
         compose.onNodeWithTag("chat-send").assertIsEnabled()
     }

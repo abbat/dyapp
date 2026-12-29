@@ -82,6 +82,11 @@ admission, before waiting for backend readiness. Later edits cannot change that 
 The iOS employer picker offers Any, Same and Exclude. Its notice explains that filtering runs on
 this device after verification and that colleagues can still find a profile that names a company.
 The keyboard's Done action dismisses the company editor while retaining the filter text.
+Android own messages use compact delivery/read markers with the shared clock/check/device/double-check
+mapping and full localized `contentDescription`. `chat-delivery-pending`,
+`chat-delivery-nodeAccepted`, `chat-delivery-deviceReceived` and `chat-delivery-read` expose the
+state to accessibility and regressions. Edited or deleted rows never claim Read.
+
 The saved own profile for mutual eligibility is still read in IO through the common native parser;
 an incomplete own profile refuses mutual search instead of silently omitting its conditions.
 Run and Cancel actions capture their presentation revision. Admission, completion, cancellation

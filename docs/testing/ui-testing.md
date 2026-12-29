@@ -2777,7 +2777,9 @@ The Found profile smoke opens a
 Late history and send results are ignored after an identity switch. The Clear chat smoke checks Cancel, a failed clear,
 confirmation with an empty row and local-only note, and a late result after switching identity.
 The Block smoke covers request/open controls, a failed local block, pending network revocation,
-immediate row hiding and an old result after identity switch. The message-menu chrome checks one
+immediate row hiding and an old result after identity switch. Android delivery markers are checked by semantics at font scales 1x and 2x: all four tags expose
+their full localized `contentDescription`, live delivery/read updates replace the current marker,
+deviceReceived does not reuse the read double-check, and incoming/edited/deleted read states are refused. The message-menu chrome checks one
 named More per applicable message, no former direct action toolbar, first/arrow keyboard focus,
 Escape/outside/area dismissal and right-click. A nonempty text selection retains the native context
 menu; action fixtures still verify the exact original message targets. The grouping smoke builds

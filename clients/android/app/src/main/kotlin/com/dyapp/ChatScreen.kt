@@ -39,7 +39,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import uniffi.dyapp.ChatDelivery
 import uniffi.dyapp.ChatHistory
 import uniffi.dyapp.ChatMessage
 import uniffi.dyapp.ChatState
@@ -278,6 +277,7 @@ internal fun ChatBubble(message: ChatMessage, own: Boolean, modifier: Modifier) 
             }
             ChatLinkHosts(message)
             chatMeta(message).takeIf { it.isNotEmpty() }?.let { Caption(it) }
+            if (own) DeliveryMarker(message)
         }
     }
 }
@@ -286,17 +286,7 @@ internal fun ChatBubble(message: ChatMessage, own: Boolean, modifier: Modifier) 
 private fun chatMeta(message: ChatMessage): String = listOfNotNull(
     chatTime(message.sentAtMs),
     stringResource(R.string.chat_edited).takeIf { message.edited && !message.deleted },
-    message.delivery?.takeIf { !message.deleted }?.let {
-        stringResource(if (message.read) R.string.chat_read else deliveryText(it))
-    },
 ).joinToString(META_SEPARATOR)
-
-// Node acceptance reads as Sent: only a device of the peer makes it Delivered, its receipt Read.
-private fun deliveryText(delivery: ChatDelivery) = when (delivery) {
-    ChatDelivery.PENDING -> R.string.chat_pending
-    ChatDelivery.NODE_ACCEPTED -> R.string.chat_sent
-    ChatDelivery.DEVICE_RECEIVED -> R.string.chat_delivered
-}
 
 @Composable
 private fun ChatStatusLine(form: ChatForm) {
