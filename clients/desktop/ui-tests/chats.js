@@ -567,7 +567,10 @@ const peerSteps = {
     const replied = [...appBindings.chatMessages.querySelectorAll('.msg')].find((item) =>
       item.textContent.includes('reply text'),
     );
-    if (!replied?.textContent.includes(appApi.strings['chats.delivery.read'])) {
+    if (
+      replied?.querySelector('[data-delivery-state="read"]')?.getAttribute('aria-label') !==
+      appApi.strings['chats.delivery.read']
+    ) {
       throw new Error('the read receipt left no mark on the reply');
     }
     document.getElementById('chat-clear').click();

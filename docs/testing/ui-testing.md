@@ -2786,8 +2786,11 @@ return explicit `{ id, queued }` outcomes, and late edit/delete results use the 
 Delete smoke checks the best-effort warning, Cancel, own-message placeholder, retained text on
 an unstaged error, pending delivery after staging and a stale identity result. The delivery
 smoke renders only own status, refreshes node acceptance after a catch-up pass with no new text,
-checks the device-received label after reopening, and checks that a pass failed after commit
-still shows the committed row once. The read smoke checks that Read replaces the delivery label
+and checks all marker states by localized accessible name and SVG geometry: pending has a clock,
+deviceReceived has a device rather than the read double-check, and read has two check paths. Every
+marker is keyboard-focusable with pointer/focus explanation. It checks device-received after
+reopening and that a pass failed after commit still shows the committed row once. The read smoke
+checks that Read replaces the delivery marker
 on the covered text only, that a hidden window neither marks read nor sends a receipt, and that
 returning to the window does both; the two-client steps check a receipt sent after turning the
 setting on, its mark after a restart and silence at the default. The presence smoke checks the

@@ -478,9 +478,11 @@ starts with its current text, keeps an unstaged draft on failure, and shows a pe
 status when the edit was staged locally. Delete is available on live own text only; confirmation
 warns that the peer, nodes, other devices and backups may keep copies. The local history shows a
 terminal placeholder after deletion, including when network delivery remains pending. Own
-messages show a persisted pending, accepted-by-node or received-by-one-device label; node
-acceptance does not imply peer delivery, and none of these labels claims the message was read.
-A live own text covered by the peer's read receipt shows Read instead. The label appears only if
+messages show persisted compact markers: a clock for pending, one check for accepted-by-node and
+a check/device for received-by-one-device. Each has a full localized accessible name and
+pointer/keyboard explanation. Node acceptance does not imply peer delivery, and none claims the
+message was read. A live own text covered by the peer's read receipt shows a double-check Read
+marker instead. The label appears only if
 the peer turned receipts on, so its absence says nothing; see
 [read receipts](read-receipts.md). Opening a chat counts as reading only while the window is
 visible.

@@ -1,5 +1,6 @@
 import { controller as chatsShareController } from './chats-share.js';
 import { chatTime, controller as chatsUiController } from './chats-ui.js';
+import { deliveryMarker } from './delivery-marker.js';
 import { identityState } from './identity-state.js';
 import { strings } from './locale.js';
 import { controller as peerNamesController } from './peer-names.js';
@@ -79,12 +80,9 @@ function appendMessageMetadata(item, message) {
     host.textContent = ` · ${strings['chats.linkHost']}: ${hosts.join(', ')}`;
     item.append(host);
   }
-  const status = message.read ? 'read' : message.delivery;
+  const status = message.read && !message.edited && !message.deleted ? 'read' : message.delivery;
   if (message.author === identityState.current?.peerId && status) {
-    const delivery = document.createElement('span');
-    delivery.className = 'caption';
-    delivery.textContent = ` · ${strings[`chats.delivery.${status}`] || ''}`;
-    item.append(delivery);
+    item.append(document.createTextNode(' '), deliveryMarker(status));
   }
   if (message.edited && !message.deleted) {
     const edited = document.createElement('span');

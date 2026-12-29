@@ -15,6 +15,17 @@ Read receipts are distinct from delivery receipts (`Body::Receipt`, tag 5,
 from its mailbox and drives the sender's outbox; a read receipt says the user saw messages and
 only changes what the sender's app shows.
 
+Desktop own messages use compact accessible markers: a clock for `pending`, one check for
+`nodeAccepted`, a distinct check/device for `deviceReceived` and two checks for `read`. Each marker
+is a focusable `role=img` with the full localized label and the same pointer/keyboard explanation;
+the SVG is decorative. Edited or deleted rows do not claim a read state.
+
+## Why
+
+Telegram's familiar two-check read marker cannot represent DYApp's separate node acceptance and
+peer-device delivery. Delivered deliberately uses a different device shape rather than two checks;
+icon color is supplementary and the complete text remains accessible.
+
 ## Read receipts
 
 ### What a peer learns

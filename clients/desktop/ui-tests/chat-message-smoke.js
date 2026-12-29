@@ -1,5 +1,25 @@
 // Scoped fixture/assertion helpers and shared smoke scenarios.
 {
+  const assertDeliveryMarker = (root, state) => {
+    const markers = root.querySelectorAll('.delivery-marker');
+    const marker = root.querySelector(`[data-delivery-state="${state}"]`);
+    const meaning = appApi.strings[`chats.delivery.${state}`];
+    if (
+      markers.length !== 1 ||
+      !marker ||
+      marker.getAttribute('role') !== 'img' ||
+      marker.getAttribute('aria-label') !== meaning ||
+      marker.title !== meaning ||
+      marker.tabIndex !== 0 ||
+      marker.querySelector('svg')?.getAttribute('aria-hidden') !== 'true' ||
+      (state === 'pending' && !marker.querySelector('circle')) ||
+      (state === 'deviceReceived' && !marker.querySelector('rect')) ||
+      (state === 'read' && marker.querySelectorAll('path').length !== 2) ||
+      (state === 'nodeAccepted' && marker.querySelectorAll('path').length !== 1)
+    ) {
+      throw new Error(`delivery marker is wrong or inaccessible: ${state}`);
+    }
+  };
   const assertChatEditEditDeleteVisibleOutsideOwnLiveText = (editButtons) => {
     if (
       editButtons.length !== 4 ||
@@ -422,32 +442,13 @@
     await checkNewDeviceStale(fixture);
   };
   const assertChatDeliveryPendingOwnMessageOrPeerDeliveryStatus = () => {
-    if (
-      !appBindings.chatMessages.textContent.includes(appApi.strings['chats.delivery.pending']) ||
-      appBindings.chatMessages.textContent.includes(appApi.strings['chats.delivery.nodeAccepted'])
-    ) {
-      throw new Error('pending own message or peer delivery status rendered incorrectly');
-    }
+    assertDeliveryMarker(appBindings.chatMessages, 'pending');
   };
   const assertChatDeliveryNodeAcceptanceDidNotRefreshAnOpen = () => {
-    if (
-      !appBindings.chatMessages.textContent.includes(
-        appApi.strings['chats.delivery.nodeAccepted'],
-      ) ||
-      appBindings.chatMessages.textContent.includes(appApi.strings['chats.delivery.pending'])
-    ) {
-      throw new Error('node acceptance did not refresh an open chat');
-    }
+    assertDeliveryMarker(appBindings.chatMessages, 'nodeAccepted');
   };
   const assertChatDeliveryDeviceReceiptStatusDidNotSurviveReopening = () => {
-    if (
-      !appBindings.chatMessages.textContent.includes(
-        appApi.strings['chats.delivery.deviceReceived'],
-      ) ||
-      appBindings.chatMessages.textContent.includes(appApi.strings['chats.delivery.nodeAccepted'])
-    ) {
-      throw new Error('device receipt status did not survive reopening');
-    }
+    assertDeliveryMarker(appBindings.chatMessages, 'deviceReceived');
   };
   const assertChatDeliveryAFailedPassHidTheCommittedMessage = () => {
     if (
@@ -815,15 +816,9 @@
     }
     document.getElementById('chat-back').click();
   };
-  const assertChatReadReadMarkIsNotOnTheCovered = (seen, delivered, later) => {
-    if (
-      !seen.textContent.includes(appApi.strings['chats.delivery.read']) ||
-      seen.textContent.includes(delivered) ||
-      !later.textContent.includes(delivered) ||
-      later.textContent.includes(appApi.strings['chats.delivery.read'])
-    ) {
-      throw new Error('read mark is not on the covered text alone');
-    }
+  const assertChatReadReadMarkIsNotOnTheCovered = (seen, later) => {
+    assertDeliveryMarker(seen, 'read');
+    assertDeliveryMarker(later, 'nodeAccepted');
   };
   const checkChatRead = async () => {
     await openArea('chats-area');
@@ -851,8 +846,18 @@
     Object.defineProperty(document, 'hidden', { configurable: true, value: true });
     await appBindings.openChat(peer, call);
     const [seen, later] = appBindings.chatMessages.querySelectorAll('.msg');
-    const delivered = appApi.strings['chats.delivery.nodeAccepted'];
-    assertChatReadReadMarkIsNotOnTheCovered(seen, delivered, later);
+    assertChatReadReadMarkIsNotOnTheCovered(seen, later);
+    for (const changes of [{ edited: true }, { deleted: true }]) {
+      const row = appApi.chatMessage(
+        { ...own, id: [3], read: true, ...changes },
+        peer,
+        { state: 'open' },
+        call,
+      );
+      if (row.querySelector('[data-delivery-state="read"]')) {
+        throw new Error('edited or deleted text claimed a read state');
+      }
+    }
     if (sent.includes('mark_chat_read') || sent.includes('send_read_receipts')) {
       throw new Error('a hidden window counted as reading');
     }
