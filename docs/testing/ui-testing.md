@@ -2779,7 +2779,10 @@ confirmation with an empty row and local-only note, and a late result after swit
 The Block smoke covers request/open controls, a failed local block, pending network revocation,
 immediate row hiding and an old result after identity switch. Android delivery markers are checked by semantics at font scales 1x and 2x: all four tags expose
 their full localized `contentDescription`, live delivery/read updates replace the current marker,
-deviceReceived does not reuse the read double-check, and incoming/edited/deleted read states are refused. The message-menu chrome checks one
+deviceReceived does not reuse the read double-check, and incoming/edited/deleted read states are refused.
+Android grouping regressions cover exact 15-minute, author, out-of-order, local-day and null-time boundaries;
+stable unique keys across text/photo/sticker rows; localized day and short-time output without the former full
+date-time; and automatic scrolling to message 60 within one long group. The message-menu chrome checks one
 named More per applicable message, no former direct action toolbar, first/arrow keyboard focus,
 Escape/outside/area dismissal and right-click. A nonempty text selection retains the native context
 menu; action fixtures still verify the exact original message targets. The grouping smoke builds

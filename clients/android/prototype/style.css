@@ -810,6 +810,11 @@ code.grow.identifier {
 .day {
   align-self: center;
 }
+.message-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 .msg {
   max-width: 80%;
   padding: 8px 12px;

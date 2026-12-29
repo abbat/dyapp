@@ -86,6 +86,15 @@ Android own messages use compact delivery/read markers with the shared clock/che
 mapping and full localized `contentDescription`. `chat-delivery-pending`,
 `chat-delivery-nodeAccepted`, `chat-delivery-deviceReceived` and `chat-delivery-read` expose the
 state to accessibility and regressions. Edited or deleted rows never claim Read.
+Android chat history builds flat presentation rows without changing stored order or message IDs. Consecutive
+same-author text, photo and sticker items within 15 minutes and one local day share a group with compact
+spacing; author changes, out-of-order or over-window timestamps, null times and local-day changes start a new
+group. Non-null days receive localized medium-date separators, while in-day metadata uses locale-aware short
+time and null timestamps remain absent. Stable type/group/author/message keys keep every message as its own
+`LazyColumn` item, and latest-message scrolling targets the last presentation row.
+
+**Why.** The 15-minute grouping rule follows the approved Desktop contract. Flat rows avoid nesting an
+arbitrarily long same-author group into one lazy item, preserving viewport composition and exact scroll targets.
 
 The saved own profile for mutual eligibility is still read in IO through the common native parser;
 an incomplete own profile refuses mutual search instead of silently omitting its conditions.

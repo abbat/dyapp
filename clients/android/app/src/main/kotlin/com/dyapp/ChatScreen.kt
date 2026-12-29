@@ -26,10 +26,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -38,6 +40,7 @@ import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import uniffi.dyapp.ChatHistory
 import uniffi.dyapp.ChatMessage
@@ -46,6 +49,7 @@ import uniffi.dyapp.ContactNameView
 
 /** Snapshot completion is independent of whether that conversation permits composing. */
 internal val chatHistoryStateKey = SemanticsPropertyKey<ChatState>("ChatHistoryState")
+internal val chatMessageGroupKey = SemanticsPropertyKey<ChatItemKey>("ChatMessageGroup")
 
 private const val STATUS_TAG = "chat-status"
 private const val META_SEPARATOR = " | "
@@ -238,9 +242,11 @@ private fun ChatThread(me: String, history: ChatHistory?, form: ChatForm, modifi
     val messages = LocalChatItems.current ?: history?.messages.orEmpty().map { uniffi.dyapp.ChatItem.Text(it) }
     val cleared = form.cleared
     val list = rememberLazyListState()
-    // The cleared note comes first, so the last message is one item further.
+    val configuration = LocalConfiguration.current
+    val rows = remember(messages, configuration) { chatPresentationRows(messages) }
+    // The cleared note comes first, so the last presentation row is one item further.
     LaunchedEffect(messages.size) {
-        if (messages.isNotEmpty()) list.scrollToItem(messages.lastIndex + if (cleared) 1 else 0)
+        if (rows.isNotEmpty()) list.scrollToItem(rows.lastIndex + if (cleared) 1 else 0)
     }
     LazyColumn(
         modifier.fillMaxWidth().testTag("chat-thread").semantics {
@@ -248,10 +254,36 @@ private fun ChatThread(me: String, history: ChatHistory?, form: ChatForm, modifi
         },
         state = list,
         contentPadding = PaddingValues(Spacing.spacious),
-        verticalArrangement = Arrangement.spacedBy(Spacing.compact),
     ) {
-        if (cleared) item { Caption(stringResource(R.string.chat_cleared), Modifier.testTag("chat-cleared-note")) }
-        items(messages) { item -> ChatThreadItem(item, me, form, history?.state) }
+        if (cleared) {
+            item {
+                Caption(
+                    stringResource(R.string.chat_cleared),
+                    Modifier.testTag("chat-cleared-note").padding(bottom = Spacing.compact),
+                )
+            }
+        }
+        items(rows, key = { it.key }) { row -> ChatThreadRow(row, me, form, history?.state) }
+    }
+}
+
+@Composable
+private fun ChatThreadRow(row: ChatRow, me: String, form: ChatForm, state: ChatState?) {
+    when (row) {
+        is ChatRow.Day -> Text(
+            chatDayLabel(row.sentAtMs),
+            Modifier.fillMaxWidth().testTag("chat-day-separator").semantics { heading() }
+                .padding(bottom = Spacing.compact),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.bodySmall,
+        )
+        is ChatRow.Message -> Column(
+            Modifier.fillMaxWidth().semantics { this[chatMessageGroupKey] = row.groupKey }
+                .padding(bottom = if (row.endsGroup) Spacing.compact else Spacing.tight),
+        ) {
+            ChatThreadItem(row.item, me, form, state)
+        }
     }
 }
 
@@ -284,7 +316,7 @@ internal fun ChatBubble(message: ChatMessage, own: Boolean, modifier: Modifier) 
 
 @Composable
 private fun chatMeta(message: ChatMessage): String = listOfNotNull(
-    chatTime(message.sentAtMs),
+    chatClock(message.sentAtMs),
     stringResource(R.string.chat_edited).takeIf { message.edited && !message.deleted },
 ).joinToString(META_SEPARATOR)
 
