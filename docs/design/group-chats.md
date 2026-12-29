@@ -114,7 +114,9 @@ checks the device certificate, HMAC-SHA256, group/link/epoch, expiry, use limit 
 state. Wrong devices, proofs and link states fail closed. `approve_group_join_request` additionally
 requires a current link creator and owner/admin approver, writes `JoinedThroughLink`/`via_link`, and
 inserts `(requester, request_id)` atomically with the metadata Commit and outbox. A replay cannot
-create a second Commit. The requester joins from the returned Welcome and metadata Commit.
+create a second Commit. `prepare_group_join_request` writes a length-prefixed, domain-separated
+request to every creator device mailbox through the existing durable path; `send_staged` sends it
+without a second wrapper. The requester joins from the returned Welcome and metadata Commit.
 
 ## Approved invite admission contract (planned)
 

@@ -1,8 +1,10 @@
 use super::{Error, Session};
+use crate::chat;
 use crate::store::groups::{GroupLink, GroupState};
 use aes_gcm::aead::{Aead, Payload};
 use aes_gcm::{Aes256Gcm, KeyInit};
 use dyapp_identity::{Domain, SignedRecord};
+use dyapp_p2p_net::proto::EnvelopeClass;
 use dyapp_profile::{DeviceCertificate, VerifiedProfile};
 use prost::Message as _;
 use subtle::ConstantTimeEq as _;
@@ -147,6 +149,62 @@ fn check_device(
     }
 }
 
+impl GroupJoinRequest {
+    pub fn encode(&self) -> Vec<u8> {
+        [canonical(self), self.proof.to_vec()].concat()
+    }
+
+    pub fn decode(bytes: &[u8]) -> Result<Self, Error> {
+        let bytes = bytes
+            .strip_prefix(b"dyapp/group-join/v1\0")
+            .ok_or(Error::Mls(dyapp_messaging::mls::Error::Unexpected))?;
+        let mut cursor = 0usize;
+        let request_id = take_array(bytes, &mut cursor, 16)?;
+        let requester_len = u16::from_be_bytes(take_array(bytes, &mut cursor, 2)?) as usize;
+        let requester = String::from_utf8(take(bytes, &mut cursor, requester_len)?.to_vec())
+            .map_err(|_| Error::Mls(dyapp_messaging::mls::Error::Unexpected))?;
+        let device = take_array(bytes, &mut cursor, 32)?;
+        let group_len = u16::from_be_bytes(take_array(bytes, &mut cursor, 2)?) as usize;
+        let group_id = take(bytes, &mut cursor, group_len)?.to_vec();
+        let link_id = take_array(bytes, &mut cursor, 16)?;
+        let created_epoch = u64::from_be_bytes(take_array(bytes, &mut cursor, 8)?);
+        let proof = take_array(bytes, &mut cursor, 32)?;
+        if cursor != bytes.len() {
+            return Err(Error::Mls(dyapp_messaging::mls::Error::Unexpected));
+        }
+        Ok(Self {
+            request_id,
+            requester,
+            device,
+            group_id,
+            link_id,
+            created_epoch,
+            proof,
+        })
+    }
+}
+
+fn take<'a>(bytes: &'a [u8], cursor: &mut usize, length: usize) -> Result<&'a [u8], Error> {
+    let end = cursor
+        .checked_add(length)
+        .ok_or(Error::Mls(dyapp_messaging::mls::Error::Unexpected))?;
+    let part = bytes
+        .get(*cursor..end)
+        .ok_or(Error::Mls(dyapp_messaging::mls::Error::Unexpected))?;
+    *cursor = end;
+    Ok(part)
+}
+
+fn take_array<const N: usize>(
+    bytes: &[u8],
+    cursor: &mut usize,
+    length: usize,
+) -> Result<[u8; N], Error> {
+    take(bytes, cursor, length)?
+        .try_into()
+        .map_err(|_| Error::Mls(dyapp_messaging::mls::Error::Unexpected))
+}
+
 impl GroupInvite {
     pub fn join_request(
         &self,
@@ -228,6 +286,42 @@ impl Session {
             approval,
         })?;
         Ok(invite)
+    }
+
+    /// Prepare a durable join request for every device of the link creator.
+    ///
+    /// # Errors
+    /// Returns unknown-owner, device-binding, storage or sealing errors.
+    pub fn prepare_group_join_request(
+        &mut self,
+        invite: &GroupInvite,
+        requester: &str,
+        device: [u8; 32],
+        request_id: [u8; 16],
+        profiles: &[VerifiedProfile],
+        seal_key: &[u8; 32],
+    ) -> Result<Vec<crate::PreparedEnvelope>, Error> {
+        let request = invite.join_request(requester, device, request_id, profiles)?;
+        let creator = profiles
+            .iter()
+            .find(|owner| owner.peer_id == invite.creator)
+            .ok_or_else(|| {
+                Error::Mls(dyapp_messaging::mls::Error::UnknownOwner(
+                    invite.creator.clone(),
+                ))
+            })?;
+        let deliveries = creator
+            .profile
+            .devices
+            .iter()
+            .map(|certificate| {
+                Ok(chat::Delivery {
+                    mailbox: chat::device_mailbox(certificate)?,
+                    mls: request.encode(),
+                })
+            })
+            .collect::<Result<Vec<_>, Error>>()?;
+        super::super::prepare(&self.store, deliveries, EnvelopeClass::Message, seal_key)
     }
 
     /// Approve a verified join request and return its Welcome and Commit writes.

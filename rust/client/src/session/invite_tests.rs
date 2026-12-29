@@ -103,6 +103,38 @@ fn approval_adds_link_member_once_and_joins() {
     assert_eq!(store.group(&fixture.group_id).unwrap().unwrap().epoch, 3);
 }
 
+#[tokio::test]
+async fn prepared_request_roundtrips_without_raw_secret() {
+    let fixture = setup();
+    let mut alice = alice(&fixture);
+    let invite = alice
+        .create_group_invite(&fixture.group_id, None, None, false, &[7; 32])
+        .unwrap();
+    let writes = alice
+        .prepare_group_join_request(
+            &invite,
+            &fixture.bob_id.peer_id(),
+            fixture.bob_device.device_key().unwrap().try_into().unwrap(),
+            [4; 16],
+            &fixture.profiles,
+            &[7; 32],
+        )
+        .unwrap();
+    assert_eq!(writes.len(), 1);
+    let due = alice.store.due_outbound(i64::MAX).unwrap();
+    let bytes = &due.first().unwrap().envelope().ciphertext;
+    assert!(bytes.windows(32).all(|window| window != invite.secret));
+    let decoded = GroupJoinRequest::decode(bytes).unwrap();
+    assert_eq!(decoded.requester, fixture.bob_id.peer_id());
+    assert_eq!(decoded.group_id, fixture.group_id);
+    assert_eq!(decoded.link_id, invite.link_id);
+    alice
+        .verify_group_join_request(&decoded, &fixture.profiles, &[7; 32])
+        .unwrap();
+    assert!(GroupJoinRequest::decode(bytes.get(..bytes.len() - 1).unwrap()).is_err());
+    assert!(alice.send_staged(&mut [], writes, &[7; 32]).await.is_err());
+}
+
 #[test]
 fn invite_request_verifies_capability_and_device() {
     let fixture = setup();
