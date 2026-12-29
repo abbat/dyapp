@@ -54,6 +54,9 @@ The group MLS API derives a separate 32-byte routing topic for each group epoch.
 is not implemented yet, so no group topic is currently published or stored by a bootstrap node.
 When delivery is added, the topic and timing will be visible to its operator; message plaintext,
 Commit and Welcome remain protected as described in [Group chats](../design/group-chats.md).
+The approved invite design also keeps link capabilities and join requests inside personal-mailbox
+E2E messages. The link creator and approving owner/admin learn the requester identity/device and
+request time, as required for admission; bootstrap sees only the ordinary mailbox metadata.
 
 Source: `rust/bootstrap/src/service.rs`, `rust/bootstrap/src/storage.rs`,
 `rust/bootstrap/src/rate_limit/persistence.rs`.

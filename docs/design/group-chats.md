@@ -45,9 +45,45 @@ values so later delivery stages can keep them in personal device mailboxes. Topi
 bearer routing capabilities, not plaintext; they must stay out of logs and untrusted UI. The FFI
 exposes no secret-bearing `Debug` output.
 
+## Approved invite admission contract (planned)
+
+The maintainer approved inviter-mediated admission on 2026-12-29. A link names its group, 16-byte
+link ID, creator Peer ID, a 32-byte random capability secret, creation epoch, optional expiry/use
+limit and whether approval is required. The locally stored secret remains sealed with
+`(group_id, link_id)` AAD. It is never a group or MLS epoch secret.
+
+The joiner sends a request to the link creator's personal device mailboxes through the existing
+verified E2E path. The signed request contains a random request ID, requester identity/device,
+group/link IDs and the link's creation epoch. An HMAC-SHA256 over the domain-separated canonical
+request, keyed by the link secret, proves possession without putting the raw secret in the request.
+The creator must be a current member. If the creator lacks admission permission or the link requires
+approval, the request is forwarded through the same personal-mailbox protection to a current owner
+or admin. Bootstrap stores no join request, capability or approval queue.
+
+Before any Commit, the approving owner/admin checks at the current epoch: their role/permission,
+requester device binding, group/link IDs, revocation, expiry, maximum uses and the target's ban
+state. A replay of `(requester, request_id)` is deduplicated and cannot create another Commit.
+Wrong groups, devices, stale roles and stale epochs fail closed. Removed identities may return only
+through a new valid admission; banned identities cannot until a Commit lifts the ban. Concurrent
+admin Commits use the ordinary epoch gap/retry path, never last-writer-wins membership.
+
+Only after the membership Commit does the approver send the MLS Welcome to the requester's verified
+device KeyPackage mailbox. No capability, request contents, Welcome or member secret enters a group
+topic, bootstrap metadata, logs or untrusted UI. An offline creator/admin delays admission and the
+requester retries through the normal durable path.
+
+Revoking a compromised link blocks later admissions but does not silently remove members already
+admitted; removal or ban requires its own Commit. Link uses are counted from member rows carrying
+`via_link`, so the counter cannot drift from membership state.
+
+### Why
+
+Participant-mediated admission keeps authoritative membership, bans and role checks with the group
+members instead of a node that cannot validate them. Its cost is online-participant discovery and
+personal-mailbox forwarding. Bootstrap-mediated admission was rejected because it would expose the
+capability and membership metadata without providing authoritative group state.
+
 ## Deferred stages
 
-Bootstrap topic delivery/replication, invite admission, membership operations and
-Desktop/Android/iOS presentation are separate dependent tasks.
-The invite design must name the join-request recipient, approval owner and secret handoff
-before membership implementation begins.
+Bootstrap topic delivery/replication, invite/membership operations and Desktop/Android/iOS
+presentation are separate dependent tasks.
