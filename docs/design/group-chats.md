@@ -51,8 +51,10 @@ metadata is expected, and the following metadata Commit atomically updates proje
 member-added event. `Session::remove_group_member` lets an owner/admin remove another ordinary
 member, refuses self/owner removal, and records `Removed` history rather than deleting the member
 row. Remaining devices receive both Commits; existing members record add/remove events with the
-verified Commit sender as actor. Bans, link admission and group application messages are subsequent
-stages. The Session API does not yet send the returned envelopes through bootstrap.
+verified Commit sender as actor. `Session::ban_group_member` is owner-only and records `Banned`
+history; MLS removal blocks reading and writing, and KeyPackage owner validation blocks readmission
+before another Add. Link admission and group application messages are subsequent stages. The
+Session API does not yet send the returned envelopes through bootstrap.
 
 ## Current MLS and FFI API
 

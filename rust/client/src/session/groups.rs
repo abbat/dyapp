@@ -58,6 +58,19 @@ fn membership_event(
     })
 }
 
+fn banned_event(
+    metadata: &GroupMetadata,
+    actor: String,
+    target: &str,
+) -> Result<crate::store::groups::GroupEvent, Error> {
+    membership_event(
+        metadata,
+        crate::store::groups::GROUP_EVENT_MEMBER_BANNED,
+        actor,
+        Some(target.to_owned()),
+    )
+}
+
 fn metadata_for_group(
     group: &dyapp_messaging::mls::Group,
     owner: &str,
@@ -108,6 +121,18 @@ fn authorize_membership(metadata: &GroupMetadata, actor: &str) -> Result<(), Err
     }
 }
 
+fn authorize_ban(metadata: &GroupMetadata, actor: &str) -> Result<(), Error> {
+    if metadata.members.iter().any(|member| {
+        member.peer_id == actor
+            && member.state == i32::from(GroupState::Member)
+            && member.role == i32::from(GroupRole::Owner)
+    }) {
+        Ok(())
+    } else {
+        Err(Error::UnauthorizedGroup)
+    }
+}
+
 fn added_peer(group: &dyapp_messaging::mls::Group, before: &[String]) -> Result<String, Error> {
     let added = group
         .members()?
@@ -144,9 +169,10 @@ fn metadata_with_added(
     Ok(metadata)
 }
 
-fn metadata_with_removed(
+fn metadata_with_state(
     mut metadata: GroupMetadata,
     target: &str,
+    state: GroupState,
 ) -> Result<GroupMetadata, Error> {
     metadata.epoch =
         metadata
@@ -160,7 +186,7 @@ fn metadata_with_removed(
         .iter_mut()
         .find(|member| member.peer_id == target)
         .ok_or(Error::Mls(dyapp_messaging::mls::Error::Unexpected))?;
-    member.state = i32::from(GroupState::Removed);
+    member.state = i32::from(state);
     member.since_epoch = metadata.epoch;
     Ok(metadata)
 }
@@ -170,10 +196,11 @@ fn removal_commit(
     device: &dyapp_messaging::mls::Device,
     target: &str,
     current: GroupMetadata,
+    state: GroupState,
     profiles: &[VerifiedProfile],
 ) -> Result<(GroupMetadata, Vec<chat::Delivery>), Error> {
     let membership_commit = group.remove_member(device, target, profiles)?;
-    let metadata = metadata_with_removed(current, target)?;
+    let metadata = metadata_with_state(current, target, state)?;
     let metadata_commit = group.set_metadata(device, &metadata)?;
     let mut deliveries = chat::to_members(group, &membership_commit)?;
     deliveries.extend(chat::to_members(group, &metadata_commit)?);
@@ -201,6 +228,25 @@ fn addition_deliveries(
     Ok(deliveries)
 }
 
+fn refuse_banned_packages(
+    device: &dyapp_messaging::mls::Device,
+    metadata: &GroupMetadata,
+    packages: &[(Vec<u8>, Vec<u8>)],
+    profiles: &[VerifiedProfile],
+) -> Result<(), Error> {
+    for (_, package) in packages {
+        let target = device.key_package_owner(package, profiles)?;
+        if metadata
+            .members
+            .iter()
+            .any(|member| member.peer_id == target && member.state == i32::from(GroupState::Banned))
+        {
+            return Err(Error::UnauthorizedGroup);
+        }
+    }
+    Ok(())
+}
+
 fn metadata_event(
     store: &crate::store::Store,
     metadata: &GroupMetadata,
@@ -217,28 +263,27 @@ fn metadata_event(
                 .iter()
                 .any(|known| known.peer_id == member.peer_id && known.state == GroupState::Member)
     });
-    if added.is_some() && removed.is_some() {
+    let banned = metadata.members.iter().find(|member| {
+        member.state == i32::from(GroupState::Banned)
+            && current
+                .iter()
+                .any(|known| known.peer_id == member.peer_id && known.state == GroupState::Member)
+    });
+    if [added.is_some(), removed.is_some(), banned.is_some()]
+        .into_iter()
+        .filter(|changed| *changed)
+        .count()
+        > 1
+    {
         return Err(Error::Mls(dyapp_messaging::mls::Error::Unexpected));
     }
-    if let Some(member) = added {
-        return membership_event(
-            metadata,
-            crate::store::groups::GROUP_EVENT_MEMBER_ADDED,
-            actor,
-            Some(member.peer_id.clone()),
-        )
-        .map(Some);
-    }
-    if let Some(member) = removed {
-        return membership_event(
-            metadata,
-            crate::store::groups::GROUP_EVENT_MEMBER_REMOVED,
-            actor,
-            Some(member.peer_id.clone()),
-        )
-        .map(Some);
-    }
-    Ok(None)
+    let (kind, member) = match (added, removed, banned) {
+        (Some(member), None, None) => (crate::store::groups::GROUP_EVENT_MEMBER_ADDED, member),
+        (None, Some(member), None) => (crate::store::groups::GROUP_EVENT_MEMBER_REMOVED, member),
+        (None, None, Some(member)) => (crate::store::groups::GROUP_EVENT_MEMBER_BANNED, member),
+        _ => return Ok(None),
+    };
+    membership_event(metadata, kind, actor, Some(member.peer_id.clone())).map(Some)
 }
 
 fn stage_current_metadata(
@@ -348,6 +393,7 @@ impl Session {
             .ok_or(Error::UnknownGroup)?;
         let current = group.metadata()?;
         authorize_membership(&current, &actor)?;
+        refuse_banned_packages(device, &current, packages, profiles)?;
         let staged = (|| {
             let before = group.members()?;
             let (membership_commit, welcome) = group.add(
@@ -421,7 +467,14 @@ impl Session {
             return Err(Error::UnauthorizedGroup);
         }
         let staged = (|| {
-            let (metadata, deliveries) = removal_commit(group, device, target, current, profiles)?;
+            let (metadata, deliveries) = removal_commit(
+                group,
+                device,
+                target,
+                current,
+                GroupState::Removed,
+                profiles,
+            )?;
             let writes = prepare(&self.store, deliveries, EnvelopeClass::Message, seal_key)?;
             let event = membership_event(
                 &metadata,
@@ -429,6 +482,56 @@ impl Session {
                 actor.clone(),
                 Some(target.to_owned()),
             )?;
+            self.store.stage_group_metadata(
+                &metadata,
+                Some(&event),
+                &device.seal(seal_key)?,
+                &writes,
+            )?;
+            Ok(writes)
+        })();
+        if staged.is_err() {
+            self.device = None;
+            self.groups.clear();
+        }
+        staged
+    }
+
+    /// Ban another identity, preserving its Banned history and blocking later readmission.
+    ///
+    /// # Errors
+    /// Returns unauthorized, unknown-group, invalidated-device, profile/MLS or storage errors.
+    pub fn ban_group_member(
+        &mut self,
+        group_id: &[u8],
+        target: &str,
+        profiles: &[VerifiedProfile],
+        seal_key: &[u8; 32],
+    ) -> Result<Vec<crate::PreparedEnvelope>, Error> {
+        let actor = self.store.owner_peer_id().to_owned();
+        let device = self.device.as_ref().ok_or(Error::Invalidated)?;
+        let group = self
+            .groups
+            .iter_mut()
+            .find(|group| group.id() == group_id)
+            .ok_or(Error::UnknownGroup)?;
+        let current = group.metadata()?;
+        authorize_ban(&current, &actor)?;
+        let target_member = current
+            .members
+            .iter()
+            .find(|member| {
+                member.peer_id == target && member.state == i32::from(GroupState::Member)
+            })
+            .ok_or(Error::Mls(dyapp_messaging::mls::Error::Unexpected))?;
+        if target == actor || target_member.role == i32::from(GroupRole::Owner) {
+            return Err(Error::UnauthorizedGroup);
+        }
+        let staged = (|| {
+            let (metadata, deliveries) =
+                removal_commit(group, device, target, current, GroupState::Banned, profiles)?;
+            let writes = prepare(&self.store, deliveries, EnvelopeClass::Message, seal_key)?;
+            let event = banned_event(&metadata, actor, target)?;
             self.store.stage_group_metadata(
                 &metadata,
                 Some(&event),

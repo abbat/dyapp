@@ -3,11 +3,12 @@ use crate::store::groups::{GroupRole, GroupState};
 use crate::store::Store;
 
 struct Fixture {
-    dir: std::path::PathBuf,
+    dir: dyapp_test_support::TestDir,
     group_id: Vec<u8>,
     writes: Vec<crate::PreparedEnvelope>,
     alice_id: dyapp_identity::Identity,
     bob_id: dyapp_identity::Identity,
+    bob_device: dyapp_messaging::mls::Device,
     profiles: [dyapp_profile::VerifiedProfile; 2],
 }
 
@@ -30,11 +31,12 @@ fn setup() -> Fixture {
         .create_group("Team", "", &packages, &profiles, &seal)
         .unwrap();
     Fixture {
-        dir: dir.path().to_owned(),
+        dir,
         group_id,
         writes,
         alice_id,
         bob_id,
+        bob_device,
         profiles,
     }
 }
@@ -274,6 +276,108 @@ fn owner_marks_a_removed_member_without_deleting_history() {
             && event.actor == fixture.alice_id.peer_id()
             && event.target.as_deref() == Some(fixture.bob_id.peer_id().as_str())
     }));
+}
+
+#[test]
+fn owner_bans_and_blocks_readmission() {
+    let fixture = setup();
+    let mut alice = Session::open(
+        Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap(),
+        &[7; 32],
+    )
+    .unwrap();
+    let writes = alice
+        .ban_group_member(
+            &fixture.group_id,
+            &fixture.bob_id.peer_id(),
+            &fixture.profiles,
+            &[7; 32],
+        )
+        .unwrap();
+    assert_eq!(writes.len(), 2);
+    let store = Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap();
+    assert!(store
+        .group_members(&fixture.group_id)
+        .unwrap()
+        .iter()
+        .any(|member| member.peer_id == fixture.bob_id.peer_id()
+            && member.state == GroupState::Banned));
+    assert!(store
+        .group_events(&fixture.group_id)
+        .unwrap()
+        .iter()
+        .any(|event| {
+            event.kind == crate::store::groups::GROUP_EVENT_MEMBER_BANNED
+                && event.target.as_deref() == Some(fixture.bob_id.peer_id().as_str())
+        }));
+    assert!(matches!(
+        alice.add_group_member(
+            &fixture.group_id,
+            &[(
+                fixture.bob_device.device_key().unwrap(),
+                fixture.bob_device.key_package(false).unwrap(),
+            )],
+            &fixture.profiles,
+            &[7; 32]
+        ),
+        Err(Error::UnauthorizedGroup)
+    ));
+    assert_eq!(store.group(&fixture.group_id).unwrap().unwrap().epoch, 3);
+    assert_eq!(store.group_events(&fixture.group_id).unwrap().len(), 2);
+}
+
+#[test]
+fn existing_member_applies_a_ban() {
+    let fixture = setup();
+    let (charlie_id, charlie_device, charlie_profile) = person();
+    let mut profiles = fixture.profiles.to_vec();
+    profiles.push(charlie_profile);
+    add_charlie(&fixture, &charlie_device, &profiles);
+    let mut alice = Session::open(
+        Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap(),
+        &[7; 32],
+    )
+    .unwrap();
+    let writes = alice
+        .ban_group_member(
+            &fixture.group_id,
+            &charlie_id.peer_id(),
+            &profiles,
+            &[7; 32],
+        )
+        .unwrap();
+    let mut bob = joined_bob(&fixture);
+    for (index, epoch) in [(1, 3), (3, 5)] {
+        bob.apply_group_commit(
+            &fixture.group_id,
+            &writes.get(index).unwrap().envelope().ciphertext,
+            &profiles,
+            &[7; 32],
+        )
+        .unwrap();
+        let store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();
+        assert_eq!(
+            store.group(&fixture.group_id).unwrap().unwrap().epoch,
+            epoch
+        );
+    }
+    let store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();
+    assert!(
+        store
+            .group_members(&fixture.group_id)
+            .unwrap()
+            .iter()
+            .any(|member| member.peer_id == charlie_id.peer_id()
+                && member.state == GroupState::Banned)
+    );
+    assert!(store
+        .group_events(&fixture.group_id)
+        .unwrap()
+        .iter()
+        .any(|event| {
+            event.kind == crate::store::groups::GROUP_EVENT_MEMBER_BANNED
+                && event.target.as_deref() == Some(charlie_id.peer_id().as_str())
+        }));
 }
 
 #[test]

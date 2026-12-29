@@ -18,17 +18,17 @@ const icons = {
     ['path', { d: 'm9 13 3 3L22 6' }],
   ],
 };
-const meanings = {
+const meanings = () => ({
   pending: strings['chats.delivery.pending'],
   nodeAccepted: strings['chats.delivery.nodeAccepted'],
   deviceReceived: strings['chats.delivery.deviceReceived'],
   read: strings['chats.delivery.read'],
-};
+});
 
 /** @typedef {'pending' | 'nodeAccepted' | 'deviceReceived' | 'read'} DeliveryStatus */
 /** @param {DeliveryStatus} status */
 export const deliveryMarker = (status) => {
-  const meaning = meanings[status];
+  const meaning = meanings()[status];
   if (!meaning || !icons[status]) throw new Error(`Unknown delivery state: ${status}`);
   const mark = document.createElement('span');
   mark.className = 'verification-mark delivery-marker';

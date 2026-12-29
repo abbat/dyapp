@@ -18,6 +18,8 @@ use zeroize::Zeroizing;
 
 #[path = "mls/authorization.rs"]
 mod authorization;
+#[path = "mls/key_package.rs"]
+mod key_package;
 #[path = "mls/metadata.rs"]
 mod metadata;
 pub use metadata::{

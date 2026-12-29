@@ -156,8 +156,8 @@ extension View {
     @ViewBuilder func settingsCategoryHeading(_ category: SettingsCategory?) -> some View {
         #if os(iOS)
             self.toolbar {
-                if let category {
-                    ToolbarItem(placement: .principal) {
+                ToolbarItemGroup(placement: .principal) {
+                    if let category {
                         HStack {
                             Image(systemName: category.icon).accessibilityHidden(true)
                             Text(category.title)
