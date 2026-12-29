@@ -111,8 +111,10 @@ and 32-byte capability secret. Storage seals the secret with `(group_id, link_id
 secret is returned only for sharing. `Session::revoke_group_invite` revokes it at the current epoch.
 `GroupInvite::join_request` binds requester identity and device, and `verify_group_join_request`
 checks the device certificate, HMAC-SHA256, group/link/epoch, expiry, use limit and requester ban
-state. Wrong devices, proofs and link states fail closed. Atomic replay insertion, approval Commits
-and Welcome handoff are subsequent stages.
+state. Wrong devices, proofs and link states fail closed. `approve_group_join_request` additionally
+requires a current link creator and owner/admin approver, writes `JoinedThroughLink`/`via_link`, and
+inserts `(requester, request_id)` atomically with the metadata Commit and outbox. A replay cannot
+create a second Commit. The requester joins from the returned Welcome and metadata Commit.
 
 ## Approved invite admission contract (planned)
 

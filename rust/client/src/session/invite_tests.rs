@@ -1,6 +1,6 @@
 use super::{person, Session};
 use crate::session::groups::invites::{GroupInvite, GroupJoinRequest};
-use crate::store::groups::GroupState;
+use crate::store::groups::{GroupSource, GroupState};
 use crate::store::Store;
 
 struct Fixture {
@@ -58,6 +58,49 @@ fn request(fixture: &Fixture, invite: &GroupInvite) -> GroupJoinRequest {
             &fixture.profiles,
         )
         .unwrap()
+}
+
+#[test]
+fn approval_adds_link_member_once_and_joins() {
+    let fixture = setup();
+    let mut alice = alice(&fixture);
+    let invite = alice
+        .create_group_invite(&fixture.group_id, None, Some(1), true, &[7; 32])
+        .unwrap();
+    let request = request(&fixture, &invite);
+    let packages = [(
+        fixture.bob_device.device_key().unwrap(),
+        fixture.bob_device.key_package(false).unwrap(),
+    )];
+    let writes = alice
+        .approve_group_join_request(&request, &packages, &fixture.profiles, &[7; 32])
+        .unwrap();
+    assert_eq!(writes.len(), 6);
+    let store = Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap();
+    let member = store
+        .group_member(&fixture.group_id, &fixture.bob_id.peer_id())
+        .unwrap()
+        .unwrap();
+    assert_eq!(member.via_link, Some(invite.link_id));
+    assert_eq!(member.source, GroupSource::JoinedThroughLink);
+    assert!(alice
+        .approve_group_join_request(&request, &packages, &fixture.profiles, &[7; 32])
+        .is_err());
+
+    let mut store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();
+    store
+        .stage_outbound(&fixture.bob_device.seal(&[7; 32]).unwrap(), &[])
+        .unwrap();
+    let mut bob = Session::open(store, &[7; 32]).unwrap();
+    bob.join_group(
+        &writes.get(2).unwrap().envelope().ciphertext,
+        &writes.get(5).unwrap().envelope().ciphertext,
+        &fixture.profiles,
+        &[7; 32],
+    )
+    .unwrap();
+    let store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();
+    assert_eq!(store.group(&fixture.group_id).unwrap().unwrap().epoch, 3);
 }
 
 #[test]

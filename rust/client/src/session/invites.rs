@@ -170,6 +170,20 @@ impl GroupInvite {
     }
 }
 
+fn ensure_link_creator(
+    members: &[crate::store::groups::GroupMember],
+    created_by: &str,
+) -> Result<(), Error> {
+    if members
+        .iter()
+        .any(|member| member.peer_id == created_by && member.state == GroupState::Member)
+    {
+        Ok(())
+    } else {
+        Err(Error::UnauthorizedGroup)
+    }
+}
+
 impl Session {
     /// Create and seal a bounded invite link for an owner/admin.
     ///
@@ -214,6 +228,35 @@ impl Session {
             approval,
         })?;
         Ok(invite)
+    }
+
+    /// Approve a verified join request and return its Welcome and Commit writes.
+    ///
+    /// # Errors
+    /// Returns unauthorized, replay, unknown-group, profile/MLS validation or storage errors.
+    pub fn approve_group_join_request(
+        &mut self,
+        request: &GroupJoinRequest,
+        packages: &[(Vec<u8>, Vec<u8>)],
+        profiles: &[VerifiedProfile],
+        seal_key: &[u8; 32],
+    ) -> Result<Vec<crate::PreparedEnvelope>, Error> {
+        self.verify_group_join_request(request, profiles, seal_key)?;
+        let group = self
+            .groups
+            .iter()
+            .find(|group| group.id() == request.group_id)
+            .ok_or(Error::UnknownGroup)?;
+        let metadata = group.metadata()?;
+        super::authorize_membership(&metadata, self.store.owner_peer_id())?;
+        self.add_group_member_with_source(
+            &request.group_id,
+            packages,
+            profiles,
+            seal_key,
+            Some(request.link_id),
+            Some((&request.requester, request.request_id)),
+        )
     }
 
     /// Revoke an invite link at the group's current epoch.
@@ -261,9 +304,9 @@ impl Session {
         if link.expires_at_ms.is_some_and(|expiry| expiry <= now) {
             return Err(Error::UnauthorizedGroup);
         }
-        let uses = self
-            .store
-            .group_members(&request.group_id)?
+        let members = self.store.group_members(&request.group_id)?;
+        ensure_link_creator(&members, &link.created_by)?;
+        let uses = members
             .into_iter()
             .filter(|member| member.via_link == Some(request.link_id))
             .count();

@@ -108,6 +108,20 @@ fn stage_event(tx: &rusqlite::Transaction<'_>, event: &super::GroupEvent) -> Res
     }
 }
 
+fn stage_join_request(
+    tx: &rusqlite::Transaction<'_>,
+    metadata: &GroupMetadata,
+    join_request: Option<(&str, [u8; 16])>,
+) -> Result<(), Error> {
+    if let Some((requester, request_id)) = join_request {
+        tx.execute(
+            "INSERT INTO `chat_group_join_requests` (`group_id`, `requester`, `request_id`) VALUES (?1, ?2, ?3)",
+            params![metadata.group_id, requester, request_id.as_slice()],
+        )?;
+    }
+    Ok(())
+}
+
 impl Store {
     /// Persist one MLS metadata projection, its optional system event and mailbox writes atomically.
     ///
@@ -119,6 +133,7 @@ impl Store {
         event: Option<&super::GroupEvent>,
         sealed_device: &[u8],
         writes: &[PreparedEnvelope],
+        join_request: Option<(&str, [u8; 16])>,
     ) -> Result<i64, Error> {
         let current_group = self.group(&metadata.group_id)?;
         if current_group
@@ -145,6 +160,7 @@ impl Store {
         for member in &members {
             save_group_member_tx(&tx, member)?;
         }
+        stage_join_request(&tx, metadata, join_request)?;
         let order = event.map_or(Ok(0), |event| stage_event(&tx, event))?;
         Store::stage_outbound_tx(&tx, None, sealed_device, writes, true)?;
         tx.commit()?;

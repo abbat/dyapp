@@ -105,6 +105,14 @@ CREATE TABLE `chat_group_mentions` (
     PRIMARY KEY (`group_id`, `author`, `message_id`)
 ) STRICT;
 
+-- accepted join requests are deduplicated atomically with their membership Commit
+CREATE TABLE `chat_group_join_requests` (
+    `group_id` BLOB NOT NULL CHECK (length(`group_id`) > 0),
+    `requester` TEXT NOT NULL CHECK (length(`requester`) > 0),
+    `request_id` BLOB NOT NULL CHECK (length(`request_id`) = 16),
+    PRIMARY KEY (`group_id`, `requester`, `request_id`)
+) STRICT;
+
 -- system feed lines such as a member added
 CREATE TABLE `chat_group_events` (
     `event_order` INTEGER PRIMARY KEY AUTOINCREMENT,

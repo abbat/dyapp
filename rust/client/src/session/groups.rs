@@ -61,6 +61,19 @@ fn membership_event(
     })
 }
 
+fn added_event(
+    metadata: &GroupMetadata,
+    actor: String,
+    target: String,
+) -> Result<crate::store::groups::GroupEvent, Error> {
+    membership_event(
+        metadata,
+        crate::store::groups::GROUP_EVENT_MEMBER_ADDED,
+        actor,
+        Some(target),
+    )
+}
+
 fn banned_event(
     metadata: &GroupMetadata,
     actor: String,
@@ -155,6 +168,7 @@ fn metadata_with_added(
     mut metadata: GroupMetadata,
     target: &str,
     actor: &str,
+    via_link: Option<[u8; 16]>,
 ) -> Result<GroupMetadata, Error> {
     metadata.epoch =
         metadata
@@ -163,12 +177,17 @@ fn metadata_with_added(
             .ok_or(Error::Mls(dyapp_messaging::mls::Error::Metadata(
                 "epoch overflow",
             )))?;
-    metadata.members.push(member(
+    let mut added = member(
         target.to_owned(),
         GroupRole::Member,
         metadata.epoch,
         Some(actor.to_owned()),
-    ));
+    );
+    if let Some(link_id) = via_link {
+        added.source = i32::from(GroupSource::JoinedThroughLink);
+        added.via_link = Some(link_id.to_vec());
+    }
+    metadata.members.push(added);
     Ok(metadata)
 }
 
@@ -301,7 +320,13 @@ fn stage_current_metadata(
         return Ok(());
     };
     let event = metadata_event(store, &metadata, actor)?;
-    store.stage_group_metadata(&metadata, event.as_ref(), &device.seal(seal_key)?, &[])?;
+    store.stage_group_metadata(
+        &metadata,
+        event.as_ref(),
+        &device.seal(seal_key)?,
+        &[],
+        None,
+    )?;
     Ok(())
 }
 
@@ -359,6 +384,7 @@ impl Session {
                 Some(&event),
                 &device.seal(seal_key)?,
                 &writes,
+                None,
             )?;
             Ok((group, writes))
         })();
@@ -387,6 +413,18 @@ impl Session {
         profiles: &[VerifiedProfile],
         seal_key: &[u8; 32],
     ) -> Result<Vec<crate::PreparedEnvelope>, Error> {
+        self.add_group_member_with_source(group_id, packages, profiles, seal_key, None, None)
+    }
+
+    pub(crate) fn add_group_member_with_source(
+        &mut self,
+        group_id: &[u8],
+        packages: &[(Vec<u8>, Vec<u8>)],
+        profiles: &[VerifiedProfile],
+        seal_key: &[u8; 32],
+        via_link: Option<[u8; 16]>,
+        join_request: Option<(&str, [u8; 16])>,
+    ) -> Result<Vec<crate::PreparedEnvelope>, Error> {
         let actor = self.store.owner_peer_id().to_owned();
         let device = self.device.as_ref().ok_or(Error::Invalidated)?;
         let group = self
@@ -408,7 +446,7 @@ impl Session {
                 profiles,
             )?;
             let target = added_peer(group, &before)?;
-            let metadata = metadata_with_added(current, &target, &actor)?;
+            let metadata = metadata_with_added(current, &target, &actor, via_link)?;
             let metadata_commit = group.set_metadata(device, &metadata)?;
             let deliveries = addition_deliveries(
                 group,
@@ -418,17 +456,13 @@ impl Session {
                 &metadata_commit,
             )?;
             let writes = prepare(&self.store, deliveries, EnvelopeClass::Message, seal_key)?;
-            let event = membership_event(
-                &metadata,
-                crate::store::groups::GROUP_EVENT_MEMBER_ADDED,
-                actor.clone(),
-                Some(target),
-            )?;
+            let event = added_event(&metadata, actor.clone(), target)?;
             self.store.stage_group_metadata(
                 &metadata,
                 Some(&event),
                 &device.seal(seal_key)?,
                 &writes,
+                join_request,
             )?;
             Ok(writes)
         })();
@@ -490,6 +524,7 @@ impl Session {
                 Some(&event),
                 &device.seal(seal_key)?,
                 &writes,
+                None,
             )?;
             Ok(writes)
         })();
@@ -540,6 +575,7 @@ impl Session {
                 Some(&event),
                 &device.seal(seal_key)?,
                 &writes,
+                None,
             )?;
             Ok(writes)
         })();
@@ -602,6 +638,7 @@ impl Session {
                 Some(&event),
                 &device.seal(seal_key)?,
                 &[],
+                None,
             )?;
             Ok(group)
         })();
