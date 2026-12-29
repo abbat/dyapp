@@ -140,7 +140,7 @@ pub(super) fn authorize_membership(metadata: &GroupMetadata, actor: &str) -> Res
     }
 }
 
-fn authorize_ban(metadata: &GroupMetadata, actor: &str) -> Result<(), Error> {
+fn authorize_owner(metadata: &GroupMetadata, actor: &str) -> Result<(), Error> {
     if metadata.members.iter().any(|member| {
         member.peer_id == actor
             && member.state == i32::from(GroupState::Member)
@@ -213,6 +213,33 @@ fn metadata_with_state(
         .ok_or(Error::Mls(dyapp_messaging::mls::Error::Unexpected))?;
     member.state = i32::from(state);
     member.since_epoch = metadata.epoch;
+    Ok(metadata)
+}
+
+fn metadata_with_role(
+    mut metadata: GroupMetadata,
+    target: &str,
+    role: GroupRole,
+) -> Result<GroupMetadata, Error> {
+    metadata.epoch =
+        metadata
+            .epoch
+            .checked_add(1)
+            .ok_or(Error::Mls(dyapp_messaging::mls::Error::Metadata(
+                "epoch overflow",
+            )))?;
+    let member = metadata
+        .members
+        .iter_mut()
+        .find(|member| member.peer_id == target && member.state == i32::from(GroupState::Member))
+        .ok_or(Error::Mls(dyapp_messaging::mls::Error::Unexpected))?;
+    if member.role == i32::from(GroupRole::Owner) || role == GroupRole::Owner {
+        return Err(Error::UnauthorizedGroup);
+    }
+    if member.role == i32::from(role) {
+        return Err(Error::Mls(dyapp_messaging::mls::Error::Unexpected));
+    }
+    member.role = i32::from(role);
     Ok(metadata)
 }
 
@@ -557,7 +584,7 @@ impl Session {
             .find(|group| group.id() == group_id)
             .ok_or(Error::UnknownGroup)?;
         let current = group.metadata()?;
-        authorize_ban(&current, &actor)?;
+        authorize_owner(&current, &actor)?;
         let target_member = current
             .members
             .iter()
@@ -576,6 +603,47 @@ impl Session {
             self.store.stage_group_metadata(
                 &metadata,
                 Some(&event),
+                &device.seal(seal_key)?,
+                &writes,
+                None,
+            )?;
+            Ok(writes)
+        })();
+        if staged.is_err() {
+            self.device = None;
+            self.groups.clear();
+        }
+        staged
+    }
+
+    /// Change one current member between Admin and Member in a single owner-only metadata Commit.
+    ///
+    /// # Errors
+    /// Returns unauthorized, unknown-group, invalidated-device, profile/MLS or storage errors.
+    pub fn set_group_member_role(
+        &mut self,
+        group_id: &[u8],
+        target: &str,
+        role: GroupRole,
+        seal_key: &[u8; 32],
+    ) -> Result<Vec<crate::PreparedEnvelope>, Error> {
+        let actor = self.store.owner_peer_id().to_owned();
+        let device = self.device.as_ref().ok_or(Error::Invalidated)?;
+        let group = self
+            .groups
+            .iter_mut()
+            .find(|group| group.id() == group_id)
+            .ok_or(Error::UnknownGroup)?;
+        let current = group.metadata()?;
+        authorize_owner(&current, &actor)?;
+        let metadata = metadata_with_role(current, target, role)?;
+        let staged = (|| {
+            let commit = group.set_metadata(device, &metadata)?;
+            let deliveries = chat::to_members(group, &commit)?;
+            let writes = prepare(&self.store, deliveries, EnvelopeClass::Message, seal_key)?;
+            self.store.stage_group_metadata(
+                &metadata,
+                None,
                 &device.seal(seal_key)?,
                 &writes,
                 None,

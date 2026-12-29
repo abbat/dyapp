@@ -150,9 +150,9 @@ fn apply_group_writes(
     fixture: &Fixture,
     writes: &[crate::PreparedEnvelope],
     profiles: &[dyapp_profile::VerifiedProfile],
-    transitions: [(usize, u64); 2],
+    transitions: &[(usize, u64)],
 ) {
-    for (index, epoch) in transitions {
+    for &(index, epoch) in transitions {
         session
             .apply_group_commit(
                 &fixture.group_id,
@@ -253,7 +253,7 @@ fn existing_member_applies_membership_then_metadata() {
         &[7; 32],
     )
     .unwrap();
-    apply_group_writes(&mut bob, &fixture, &writes, &profiles, [(0, 2), (2, 4)]);
+    apply_group_writes(&mut bob, &fixture, &writes, &profiles, &[(0, 2), (2, 4)]);
     let store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();
     assert_added_projection(&store, &fixture.group_id, &fixture.alice_id, &charlie_id);
 }
@@ -368,8 +368,8 @@ fn existing_member_applies_a_ban() {
         )
         .unwrap();
     let mut bob = joined_bob(&fixture);
-    apply_group_writes(&mut bob, &fixture, &additions, &profiles, [(0, 2), (2, 4)]);
-    apply_group_writes(&mut bob, &fixture, &writes, &profiles, [(0, 4), (1, 6)]);
+    apply_group_writes(&mut bob, &fixture, &additions, &profiles, &[(0, 2), (2, 4)]);
+    apply_group_writes(&mut bob, &fixture, &writes, &profiles, &[(0, 4), (1, 6)]);
     let store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();
     assert!(
         store
@@ -411,8 +411,8 @@ fn existing_member_applies_a_removal() {
         .unwrap();
     assert_eq!(writes.len(), 2);
     let mut bob = joined_bob(&fixture);
-    apply_group_writes(&mut bob, &fixture, &additions, &profiles, [(0, 2), (2, 4)]);
-    apply_group_writes(&mut bob, &fixture, &writes, &profiles, [(0, 4), (1, 6)]);
+    apply_group_writes(&mut bob, &fixture, &additions, &profiles, &[(0, 2), (2, 4)]);
+    apply_group_writes(&mut bob, &fixture, &writes, &profiles, &[(0, 4), (1, 6)]);
     let store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();
     assert!(store
         .group_members(&fixture.group_id)
@@ -429,6 +429,80 @@ fn existing_member_applies_a_removal() {
             event.kind == crate::store::groups::GROUP_EVENT_MEMBER_REMOVED
                 && event.target.as_deref() == Some(charlie_id.peer_id().as_str())
         }));
+}
+
+#[test]
+fn owner_changes_member_roles_and_rejects_replay() {
+    let fixture = setup();
+    let mut alice = open_session(
+        &fixture.dir.join("alice.db"),
+        &fixture.alice_id,
+        &fixture.alice_device,
+    );
+    let promoted = alice
+        .set_group_member_role(
+            &fixture.group_id,
+            &fixture.bob_id.peer_id(),
+            GroupRole::Admin,
+            &[7; 32],
+        )
+        .unwrap();
+    assert_eq!(promoted.len(), 1);
+    let mut bob = joined_bob(&fixture);
+    apply_group_writes(&mut bob, &fixture, &promoted, &fixture.profiles, &[(0, 3)]);
+
+    let demoted = alice
+        .set_group_member_role(
+            &fixture.group_id,
+            &fixture.bob_id.peer_id(),
+            GroupRole::Member,
+            &[7; 32],
+        )
+        .unwrap();
+    assert_eq!(demoted.len(), 1);
+    apply_group_writes(&mut bob, &fixture, &demoted, &fixture.profiles, &[(0, 4)]);
+    let store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();
+    let member = store
+        .group_member(&fixture.group_id, &fixture.bob_id.peer_id())
+        .unwrap()
+        .unwrap();
+    assert_eq!(member.role, GroupRole::Member);
+    assert_eq!(member.since_epoch, 1);
+    assert_eq!(store.group_events(&fixture.group_id).unwrap().len(), 1);
+    assert!(bob
+        .apply_group_commit(
+            &fixture.group_id,
+            &demoted.first().unwrap().envelope().ciphertext,
+            &fixture.profiles,
+            &[7; 32],
+        )
+        .is_err());
+}
+
+#[test]
+fn ordinary_member_cannot_change_a_role() {
+    let fixture = setup();
+    let mut bob = open_session(
+        &fixture.dir.join("bob.db"),
+        &fixture.bob_id,
+        &fixture.bob_device,
+    );
+    bob.join_group(
+        &fixture.writes.first().unwrap().envelope().ciphertext,
+        &fixture.writes.get(1).unwrap().envelope().ciphertext,
+        &fixture.profiles,
+        &[7; 32],
+    )
+    .unwrap();
+    assert!(matches!(
+        bob.set_group_member_role(
+            &fixture.group_id,
+            &fixture.bob_id.peer_id(),
+            GroupRole::Admin,
+            &[7; 32]
+        ),
+        Err(Error::UnauthorizedGroup)
+    ));
 }
 
 #[test]

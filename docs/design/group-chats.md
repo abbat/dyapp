@@ -53,8 +53,11 @@ member, refuses self/owner removal, and records `Removed` history rather than de
 row. Remaining devices receive both Commits; existing members record add/remove events with the
 verified Commit sender as actor. `Session::ban_group_member` is owner-only and records `Banned`
 history; MLS removal blocks reading and writing, and KeyPackage owner validation blocks readmission
-before another Add. Link admission and group application messages are subsequent stages. The
-Session API does not yet send the returned envelopes through bootstrap.
+before another Add. `Session::set_group_member_role` is owner-only and changes a current member
+between Admin and Member in one metadata Commit without changing `since_epoch` or member cards.
+Role changes do not fabricate add/remove/ban lifecycle events. Link admission and group application
+messages are subsequent stages. The Session API does not yet send the returned envelopes through
+bootstrap.
 
 ## Current system feed API
 
@@ -95,7 +98,9 @@ Groups without the metadata extension retain the one-to-one device lifecycle beh
 Creation with invited devices has a membership Commit at epoch 1 and a metadata Commit at epoch 2;
 creation without invited devices starts with the metadata Commit at epoch 1. The metadata producer
 uses the next MLS epoch instead of a hard-coded value. Keeping the old fixed epoch 1 would reject
-creation with an initial member before any projection could be persisted.
+creation with an initial member before any projection could be persisted. Role changes alter
+permissions rather than membership, so they use one metadata Commit and leave the existing lifecycle
+event sequence intact; introducing an add/remove/ban event for them would misstate the transition.
 
 ## Bootstrap group topic delivery
 
