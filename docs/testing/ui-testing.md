@@ -2780,7 +2780,10 @@ The Block smoke covers request/open controls, a failed local block, pending netw
 immediate row hiding and an old result after identity switch. The message-menu chrome checks one
 named More per applicable message, no former direct action toolbar, first/arrow keyboard focus,
 Escape/outside/area dismissal and right-click. A nonempty text selection retains the native context
-menu; action fixtures still verify the exact original message targets. The Edit smoke checks the action
+menu; action fixtures still verify the exact original message targets. The grouping smoke builds
+14/16-minute, author-change, local-midnight and pending-time cases. It requires one group per
+boundary, localized separators, one incoming author label, no repeated You, short visible time with
+exact `dateTime`, and the original Edit target. The Edit smoke checks the action
 only on live own text, current text in the editor, Cancel, refreshed text and edited mark,
 retained unstaged draft, pending delivery for a staged edit and a late identity result. Refused
 send/edit/delete fixtures deliberately expose a concurrent own message, identical edited text or

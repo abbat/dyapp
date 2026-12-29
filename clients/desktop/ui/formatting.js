@@ -25,4 +25,12 @@ const chatTime = (message) =>
         dateStyle: 'short',
         timeStyle: 'short',
       }).format(new Date(message.sentAtMs));
-export { sizeText, chatTime };
+/** @param {{ sentAtMs?: number | null } | null | undefined} message */
+const chatClock = (message) =>
+  message?.sentAtMs == null
+    ? ''
+    : new Intl.DateTimeFormat(document.documentElement.lang, {
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(new Date(message.sentAtMs));
+export { sizeText, chatTime, chatClock };

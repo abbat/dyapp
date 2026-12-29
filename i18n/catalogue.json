@@ -582,7 +582,6 @@
     "desktop.chats.state.requestReceived": {"arguments": {}, "bindings": {"desktop": {"chats.state.requestReceived": {}}}, "context": "Platform wording/context: desktop:chats.state.requestReceived"},
     "desktop.chats.state.requestSent": {"arguments": {}, "bindings": {"desktop": {"chats.state.requestSent": {}}}, "context": "Platform wording/context: desktop:chats.state.requestSent"},
     "desktop.chats.unread": {"arguments": {}, "bindings": {"desktop": {"chats.unread": {}}}, "context": "Platform wording/context: desktop:chats.unread"},
-    "desktop.chats.you": {"arguments": {}, "bindings": {"desktop": {"chats.you": {}}}, "context": "Platform wording/context: desktop:chats.you"},
     "desktop.connection.offline": {"arguments": {}, "bindings": {"desktop": {"connection.offline": {}}}, "context": "Platform wording/context: desktop:connection.offline"},
     "desktop.devices.code.text": {"arguments": {}, "bindings": {"desktop": {"devices.code.text": {}}}, "context": "Platform wording/context: desktop:devices.code.text"},
     "desktop.devices.code.title": {"arguments": {}, "bindings": {"desktop": {"devices.code.title": {}}}, "context": "Platform wording/context: desktop:devices.code.title"},

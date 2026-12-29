@@ -575,7 +575,6 @@
   "desktop.chats.state.requestReceived": "Message request",
   "desktop.chats.state.requestSent": "Waiting for a reply",
   "desktop.chats.unread": "Unread messages",
-  "desktop.chats.you": "You",
   "desktop.connection.offline": "Offline",
   "desktop.devices.code.text": "On the new device choose Link to an ID I already use, then paste its code here.",
   "desktop.devices.code.title": "Link a new device",

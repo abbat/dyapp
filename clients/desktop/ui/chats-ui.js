@@ -1,6 +1,5 @@
 import { chatRow as buildChatRow, setBadgeCount } from './chat-row.js';
 import { byId as domById, all as domAll, eventDetail } from './dom.js';
-import { chatTime } from './formatting.js';
 import { createIdentifierFormatter } from './identifiers.js';
 import { updateComposer, assess } from './chat-composer.js';
 import { statusMessage, showArea } from './app.js';
@@ -470,9 +469,7 @@ const renderOpenedChat = (peerId, history, previous, generation, call) => {
     stickerMessagesController.stickerMessages?.clear();
     stickerRequestsController.stickerRequests?.clear();
     chatMessages.replaceChildren(
-      ...history.messages.map((message) =>
-        chatMessageController.chatMessage(message, peerId, history, call),
-      ),
+      ...chatMessageController.chatMessages(history.messages, peerId, history, call),
     );
   } else {
     // Mounted action callbacks retain these objects; their reference guards must still match.
@@ -979,7 +976,6 @@ export {
   blockChat,
   chatSending,
   chatBlocking,
-  chatTime,
   clearChat,
   closeChat,
   closeClear,

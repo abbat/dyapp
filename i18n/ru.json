@@ -575,7 +575,6 @@
   "desktop.chats.state.requestReceived": "Запрос на переписку",
   "desktop.chats.state.requestSent": "Ожидание ответа",
   "desktop.chats.unread": "Непрочитанных сообщений",
-  "desktop.chats.you": "Вы",
   "desktop.connection.offline": "Не в сети",
   "desktop.devices.code.text": "На новом устройстве выберите «Привязать к моему ID» и вставьте сюда его код.",
   "desktop.devices.code.title": "Привязать новое устройство",

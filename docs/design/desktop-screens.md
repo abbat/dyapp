@@ -447,6 +447,11 @@ until a reply or match opens the conversation. In history, HTTP(S) text remains 
 caption shows each parsed full host, with IDNs in punycode and no remote preview. It shows local
 rows after mailbox refresh even if that refresh or the network-backed **Liked you** lookup fails.
 Opening a row shows its current message history and marks incoming messages read on this device; Back returns to the list.
+Consecutive messages from one author within 15 minutes and one local day form presentation groups.
+Localized day separators mark date changes; incoming author/verification appears only at group start,
+and own alignment replaces repeated You. Visible timestamps use locale-aware short time, while each
+`time.dateTime` retains the exact instant and pending messages invent no date. Grouping changes only
+presentation: message IDs, history order, action targets and scroll anchoring are unchanged.
 The Linux detail now lets a received request reply and an open conversation send text.
 A sent request shows a disabled composer until the peer replies or a match opens the chat.
 A first message to a peer with no KeyPackage on the node keeps the draft and says to try later.
