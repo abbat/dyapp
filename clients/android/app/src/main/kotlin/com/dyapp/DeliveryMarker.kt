@@ -31,11 +31,12 @@ internal fun DeliveryMarker(message: ChatMessage) {
             ChatDelivery.DEVICE_RECEIVED -> State.DEVICE_RECEIVED
         }
     }
+    val description = stringResource(state.description)
     Text(
         text = state.glyph,
         modifier = Modifier
             .testTag("chat-delivery-${state.tag}")
-            .semantics { contentDescription = stringResource(state.description) },
+            .semantics { contentDescription = description },
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.titleSmall,
     )

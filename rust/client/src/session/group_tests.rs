@@ -56,7 +56,7 @@ fn create_persists_the_owner_projection() {
     let fixture = setup();
     let store = Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap();
     let group = store.group(&fixture.group_id).unwrap().unwrap();
-    assert_eq!(group.epoch, 1);
+    assert_eq!(group.epoch, 2);
     assert_eq!(group.name, "Team");
     let members = store.group_members(&fixture.group_id).unwrap();
     assert_eq!(members.len(), 2);
@@ -86,7 +86,7 @@ fn join_persists_the_same_epoch_projection() {
         .unwrap();
     assert_eq!(joined, fixture.group_id);
     let store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();
-    assert_eq!(store.group(&fixture.group_id).unwrap().unwrap().epoch, 1);
+    assert_eq!(store.group(&fixture.group_id).unwrap().unwrap().epoch, 2);
     assert_eq!(store.group_members(&fixture.group_id).unwrap().len(), 2);
     assert!(store
         .group_members(&fixture.group_id)
@@ -145,8 +145,32 @@ fn joined_bob(fixture: &Fixture) -> Session {
     bob
 }
 
+fn apply_group_writes(
+    session: &mut Session,
+    fixture: &Fixture,
+    writes: &[crate::PreparedEnvelope],
+    profiles: &[dyapp_profile::VerifiedProfile],
+    transitions: [(usize, u64); 2],
+) {
+    for (index, epoch) in transitions {
+        session
+            .apply_group_commit(
+                &fixture.group_id,
+                &writes.get(index).unwrap().envelope().ciphertext,
+                profiles,
+                &[7; 32],
+            )
+            .unwrap();
+        let store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();
+        assert_eq!(
+            store.group(&fixture.group_id).unwrap().unwrap().epoch,
+            epoch
+        );
+    }
+}
+
 #[test]
-fn owner_adds_and_the_new_member_joins_at_epoch_three() {
+fn owner_adds_and_the_new_member_joins_at_epoch_four() {
     let fixture = setup();
     let (charlie_id, charlie_device, charlie_profile) = person();
     let mut profiles = fixture.profiles.to_vec();
@@ -163,9 +187,9 @@ fn owner_adds_and_the_new_member_joins_at_epoch_three() {
     let writes = alice
         .add_group_member(&fixture.group_id, &packages, &profiles, &[7; 32])
         .unwrap();
-    assert_eq!(writes.len(), 6);
+    assert_eq!(writes.len(), 4);
     let store = Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap();
-    assert_eq!(store.group(&fixture.group_id).unwrap().unwrap().epoch, 3);
+    assert_eq!(store.group(&fixture.group_id).unwrap().unwrap().epoch, 4);
     assert_eq!(store.group_members(&fixture.group_id).unwrap().len(), 3);
     let events = store.group_events(&fixture.group_id).unwrap();
     assert_eq!(events.len(), 2);
@@ -182,15 +206,15 @@ fn owner_adds_and_the_new_member_joins_at_epoch_three() {
     );
     let joined = charlie
         .join_group(
-            &writes.get(2).unwrap().envelope().ciphertext,
-            &writes.get(5).unwrap().envelope().ciphertext,
+            &writes.get(1).unwrap().envelope().ciphertext,
+            &writes.get(3).unwrap().envelope().ciphertext,
             &profiles,
             &[7; 32],
         )
         .unwrap();
     assert_eq!(joined, fixture.group_id);
     let store = Store::open(&fixture.dir.join("charlie.db"), &charlie_id).unwrap();
-    assert_eq!(store.group(&fixture.group_id).unwrap().unwrap().epoch, 3);
+    assert_eq!(store.group(&fixture.group_id).unwrap().unwrap().epoch, 4);
     assert_eq!(store.group_members(&fixture.group_id).unwrap().len(), 3);
 }
 
@@ -229,20 +253,7 @@ fn existing_member_applies_membership_then_metadata() {
         &[7; 32],
     )
     .unwrap();
-    for (index, epoch) in [(1, 1), (4, 3)] {
-        bob.apply_group_commit(
-            &fixture.group_id,
-            &writes.get(index).unwrap().envelope().ciphertext,
-            &profiles,
-            &[7; 32],
-        )
-        .unwrap();
-        let store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();
-        assert_eq!(
-            store.group(&fixture.group_id).unwrap().unwrap().epoch,
-            epoch
-        );
-    }
+    apply_group_writes(&mut bob, &fixture, &writes, &profiles, [(0, 2), (2, 4)]);
     let store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();
     assert_added_projection(&store, &fixture.group_id, &fixture.alice_id, &charlie_id);
 }
@@ -263,7 +274,7 @@ fn owner_marks_a_removed_member_without_deleting_history() {
             &[7; 32],
         )
         .unwrap();
-    assert_eq!(writes.len(), 2);
+    assert!(writes.is_empty());
     assert!(matches!(
         alice.remove_group_member(
             &fixture.group_id,
@@ -274,7 +285,7 @@ fn owner_marks_a_removed_member_without_deleting_history() {
         Err(Error::UnauthorizedGroup)
     ));
     let store = Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap();
-    assert_eq!(store.group(&fixture.group_id).unwrap().unwrap().epoch, 3);
+    assert_eq!(store.group(&fixture.group_id).unwrap().unwrap().epoch, 4);
     let members = store.group_members(&fixture.group_id).unwrap();
     assert!(members.iter().any(|member| {
         member.peer_id == fixture.bob_id.peer_id() && member.state == GroupState::Removed
@@ -304,7 +315,7 @@ fn owner_bans_and_blocks_readmission() {
             &[7; 32],
         )
         .unwrap();
-    assert_eq!(writes.len(), 2);
+    assert!(writes.is_empty());
     let store = Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap();
     assert!(store
         .group_members(&fixture.group_id)
@@ -332,7 +343,7 @@ fn owner_bans_and_blocks_readmission() {
         ),
         Err(Error::UnauthorizedGroup)
     ));
-    assert_eq!(store.group(&fixture.group_id).unwrap().unwrap().epoch, 3);
+    assert_eq!(store.group(&fixture.group_id).unwrap().unwrap().epoch, 4);
     assert_eq!(store.group_events(&fixture.group_id).unwrap().len(), 2);
 }
 
@@ -342,7 +353,7 @@ fn existing_member_applies_a_ban() {
     let (charlie_id, charlie_device, charlie_profile) = person();
     let mut profiles = fixture.profiles.to_vec();
     profiles.push(charlie_profile);
-    add_charlie(&fixture, &charlie_device, &profiles);
+    let additions = add_charlie(&fixture, &charlie_device, &profiles);
     let mut alice = open_session(
         &fixture.dir.join("alice.db"),
         &fixture.alice_id,
@@ -357,20 +368,8 @@ fn existing_member_applies_a_ban() {
         )
         .unwrap();
     let mut bob = joined_bob(&fixture);
-    for (index, epoch) in [(1, 3), (3, 5)] {
-        bob.apply_group_commit(
-            &fixture.group_id,
-            &writes.get(index).unwrap().envelope().ciphertext,
-            &profiles,
-            &[7; 32],
-        )
-        .unwrap();
-        let store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();
-        assert_eq!(
-            store.group(&fixture.group_id).unwrap().unwrap().epoch,
-            epoch
-        );
-    }
+    apply_group_writes(&mut bob, &fixture, &additions, &profiles, [(0, 2), (2, 4)]);
+    apply_group_writes(&mut bob, &fixture, &writes, &profiles, [(0, 4), (1, 6)]);
     let store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();
     assert!(
         store
@@ -396,7 +395,7 @@ fn existing_member_applies_a_removal() {
     let (charlie_id, charlie_device, charlie_profile) = person();
     let mut profiles = fixture.profiles.to_vec();
     profiles.push(charlie_profile);
-    add_charlie(&fixture, &charlie_device, &profiles);
+    let additions = add_charlie(&fixture, &charlie_device, &profiles);
     let mut alice = open_session(
         &fixture.dir.join("alice.db"),
         &fixture.alice_id,
@@ -410,22 +409,10 @@ fn existing_member_applies_a_removal() {
             &[7; 32],
         )
         .unwrap();
-    assert_eq!(writes.len(), 4);
+    assert_eq!(writes.len(), 2);
     let mut bob = joined_bob(&fixture);
-    for (index, epoch) in [(1, 3), (3, 5)] {
-        bob.apply_group_commit(
-            &fixture.group_id,
-            &writes.get(index).unwrap().envelope().ciphertext,
-            &profiles,
-            &[7; 32],
-        )
-        .unwrap();
-        let store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();
-        assert_eq!(
-            store.group(&fixture.group_id).unwrap().unwrap().epoch,
-            epoch
-        );
-    }
+    apply_group_writes(&mut bob, &fixture, &additions, &profiles, [(0, 2), (2, 4)]);
+    apply_group_writes(&mut bob, &fixture, &writes, &profiles, [(0, 4), (1, 6)]);
     let store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();
     assert!(store
         .group_members(&fixture.group_id)
@@ -480,7 +467,7 @@ fn ordinary_member_cannot_add_another_identity() {
         Err(Error::UnauthorizedGroup)
     ));
     let store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();
-    assert_eq!(store.group(&fixture.group_id).unwrap().unwrap().epoch, 1);
+    assert_eq!(store.group(&fixture.group_id).unwrap().unwrap().epoch, 2);
     assert_eq!(store.group_events(&fixture.group_id).unwrap().len(), 1);
     assert!(!store
         .group_members(&fixture.group_id)

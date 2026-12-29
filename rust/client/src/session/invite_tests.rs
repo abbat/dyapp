@@ -64,43 +64,54 @@ fn request(fixture: &Fixture, invite: &GroupInvite) -> GroupJoinRequest {
 fn approval_adds_link_member_once_and_joins() {
     let fixture = setup();
     let mut alice = alice(&fixture);
+    let (charlie_id, charlie_device, charlie_profile) = person();
+    let mut profiles = fixture.profiles.to_vec();
+    profiles.push(charlie_profile);
     let invite = alice
         .create_group_invite(&fixture.group_id, None, Some(1), true, &[7; 32])
         .unwrap();
-    let request = request(&fixture, &invite);
+    let request = invite
+        .join_request(
+            &charlie_id.peer_id(),
+            charlie_device.device_key().unwrap().try_into().unwrap(),
+            [9; 16],
+            &profiles,
+        )
+        .unwrap();
     let packages = [(
-        fixture.bob_device.device_key().unwrap(),
-        fixture.bob_device.key_package(false).unwrap(),
+        charlie_device.device_key().unwrap(),
+        charlie_device.key_package(false).unwrap(),
     )];
     let writes = alice
-        .approve_group_join_request(&request, &packages, &fixture.profiles, &[7; 32])
+        .approve_group_join_request(&request, &packages, &profiles, &[7; 32])
         .unwrap();
-    assert_eq!(writes.len(), 6);
+    assert_eq!(writes.len(), 4);
     let store = Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap();
     let member = store
-        .group_member(&fixture.group_id, &fixture.bob_id.peer_id())
+        .group_member(&fixture.group_id, &charlie_id.peer_id())
         .unwrap()
         .unwrap();
     assert_eq!(member.via_link, Some(invite.link_id));
     assert_eq!(member.source, GroupSource::JoinedThroughLink);
     assert!(alice
-        .approve_group_join_request(&request, &packages, &fixture.profiles, &[7; 32])
+        .approve_group_join_request(&request, &packages, &profiles, &[7; 32])
         .is_err());
 
-    let mut store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();
+    let mut store = Store::open(&fixture.dir.join("charlie.db"), &charlie_id).unwrap();
     store
-        .stage_outbound(&fixture.bob_device.seal(&[7; 32]).unwrap(), &[])
+        .stage_outbound(&charlie_device.seal(&[7; 32]).unwrap(), &[])
         .unwrap();
-    let mut bob = Session::open(store, &[7; 32]).unwrap();
-    bob.join_group(
-        &writes.get(2).unwrap().envelope().ciphertext,
-        &writes.get(5).unwrap().envelope().ciphertext,
-        &fixture.profiles,
-        &[7; 32],
-    )
-    .unwrap();
-    let store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();
-    assert_eq!(store.group(&fixture.group_id).unwrap().unwrap().epoch, 3);
+    let mut charlie = Session::open(store, &[7; 32]).unwrap();
+    charlie
+        .join_group(
+            &writes.get(1).unwrap().envelope().ciphertext,
+            &writes.get(3).unwrap().envelope().ciphertext,
+            &profiles,
+            &[7; 32],
+        )
+        .unwrap();
+    let store = Store::open(&fixture.dir.join("charlie.db"), &charlie_id).unwrap();
+    assert_eq!(store.group(&fixture.group_id).unwrap().unwrap().epoch, 4);
 }
 
 #[tokio::test]

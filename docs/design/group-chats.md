@@ -37,7 +37,7 @@ than issuing ad hoc SQL against group tables.
 `Session::create_group` creates the MLS group, applies its first metadata Commit and atomically
 persists the local projection, creation event, sealed device state and personal-mailbox writes.
 It returns the group ID and prepared Welcome/Commit envelopes for delivery. `Session::join_group`
-processes a Welcome followed by its metadata Commit, then persists the same epoch-one projection.
+processes a Welcome followed by its metadata Commit, then persists the same epoch-two projection.
 A failed create or join invalidates the in-memory MLS device so partially advanced state cannot be
 reused. Local member cards and group flags survive later metadata projections; creation events
 are deduplicated by their group, epoch, kind, actor and target.
@@ -89,6 +89,13 @@ next epoch's Commit. Local flags and member cards remain separate from this shar
 On receipt, Add/Remove and metadata Commits require a current owner/admin sender. Ordinary member
 changes are refused before merge, and role or ban-state changes additionally require the owner.
 Groups without the metadata extension retain the one-to-one device lifecycle behavior.
+
+### Why
+
+Creation with invited devices has a membership Commit at epoch 1 and a metadata Commit at epoch 2;
+creation without invited devices starts with the metadata Commit at epoch 1. The metadata producer
+uses the next MLS epoch instead of a hard-coded value. Keeping the old fixed epoch 1 would reject
+creation with an initial member before any projection could be persisted.
 
 ## Bootstrap group topic delivery
 

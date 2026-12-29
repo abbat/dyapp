@@ -197,7 +197,7 @@ fn metadata_commit_shares_the_same_epoch_projection() {
         .create_group_with_metadata(
             &[bob_device.key_package(false).unwrap()],
             &profiles,
-            |group| Ok(metadata(group.id(), 1, &alice, &bob)),
+            |group| Ok(metadata(group.id(), 2, &alice, &bob)),
         )
         .unwrap();
     let mut bob_group = bob_device.join(&welcome, &profiles).unwrap();
@@ -205,7 +205,7 @@ fn metadata_commit_shares_the_same_epoch_projection() {
         bob_group.process(&bob_device, &commit, &profiles).unwrap(),
         Received::Commit { .. }
     ));
-    assert_eq!(bob_group.epoch(), 1);
+    assert_eq!(bob_group.epoch(), 2);
     assert_eq!(
         bob_group.metadata().unwrap(),
         alice_group.metadata().unwrap()

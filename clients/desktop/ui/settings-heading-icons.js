@@ -34,7 +34,10 @@ export const installSettingsHeadingIcons = () => {
     const name = pane.dataset.settingsPane;
     const heading = pane.querySelector(':scope > h2, :scope > .card > h2, :scope > form > h2');
     const symbol = name && icons[name];
-    if (!heading || !symbol) {
+    if (!symbol) {
+      continue;
+    }
+    if (!heading) {
       throw new Error(`Settings ${name} heading is missing`);
     }
     heading.prepend(icon(symbol));

@@ -206,7 +206,13 @@
         observer.observe(target, { attributes: true, childList: true, subtree: true });
         const deadline = setTimeout(() => {
           observer.disconnect();
-          reject(new Error('Identifier format deadline'));
+          reject(
+            new Error(
+              `Identifier format deadline: ${target.id || target.tagName}; ` +
+                `expected=${raw.length} actual=${target.textContent?.length} ` +
+                `chunks=${target.querySelectorAll('.identifier-chunk').length}`,
+            ),
+          );
         }, 10_000);
       });
     try {

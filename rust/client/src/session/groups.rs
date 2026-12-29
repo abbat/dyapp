@@ -109,7 +109,10 @@ fn metadata_for_group(
     }
     Ok(GroupMetadata {
         group_id: group.id().to_vec(),
-        epoch: 1,
+        epoch: group
+            .epoch()
+            .checked_add(1)
+            .ok_or(dyapp_messaging::mls::Error::Metadata("epoch overflow"))?,
         name: name.to_owned(),
         description: description.to_owned(),
         permissions: GROUP_PERMISSIONS_MASK,
