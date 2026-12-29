@@ -2782,7 +2782,10 @@ their full localized `contentDescription`, live delivery/read updates replace th
 deviceReceived does not reuse the read double-check, and incoming/edited/deleted read states are refused.
 Android grouping regressions cover exact 15-minute, author, out-of-order, local-day and null-time boundaries;
 stable unique keys across text/photo/sticker rows; localized day and short-time output without the former full
-date-time; and automatic scrolling to message 60 within one long group. The message-menu chrome checks one
+date-time; and automatic scrolling to message 60 within one long group. iOS delivery regressions use a
+six-message fixture for all four states plus edited/read and deleted/read negative controls. XCUI checks exact
+English/Russian accessibility labels at normal and AccessibilityM text sizes; unit tests cover default-off,
+edited/deleted suppression and distinct labels. The message-menu chrome checks one
 named More per applicable message, no former direct action toolbar, first/arrow keyboard focus,
 Escape/outside/area dismissal and right-click. A nonempty text selection retains the native context
 menu; action fixtures still verify the exact original message targets. The grouping smoke builds

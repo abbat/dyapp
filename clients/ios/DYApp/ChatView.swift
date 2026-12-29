@@ -453,22 +453,5 @@ func chatMeta(_ message: ChatMessage) -> String {
     if let time = chatTime(message) { parts.append(time) }
     if message.deleted { return parts.joined(separator: " | ") }
     if message.edited { parts.append(NSLocalizedString("chat.edited", comment: "")) }
-    if let delivery = message.delivery {
-        let key: String
-        switch delivery {
-        case _ where message.read:
-            key = "chat.read"
-
-        case .pending:
-            key = "chat.pending"
-
-        case .nodeAccepted:
-            key = "chat.sent"
-
-        case .deviceReceived:
-            key = "chat.delivered"
-        }
-        parts.append(NSLocalizedString(key, comment: ""))
-    }
     return parts.joined(separator: " | ")
 }

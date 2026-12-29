@@ -19,8 +19,9 @@ Desktop own messages use compact accessible markers: a clock for `pending`, one 
 `nodeAccepted`, a distinct check/device for `deviceReceived` and two checks for `read`. Each marker
 is a focusable `role=img` with the full localized label and the same pointer/keyboard explanation;
 the SVG is decorative. Android uses equivalent text glyphs in a Compose `Text`, with a
-`chat-delivery-<state>` test tag and the full localized `contentDescription`. Edited or deleted rows
-do not claim a read state.
+`chat-delivery-<state>` test tag and the full localized `contentDescription`. iOS uses scalable SF Symbols
+(`clock`, `checkmark`, `checkmark.rectangle` and two checks) in one accessibility element with a
+`chat-delivery-<state>` identifier and full localized label. Edited or deleted rows do not claim a read state.
 
 ## Why
 

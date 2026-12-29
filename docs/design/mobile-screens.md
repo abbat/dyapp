@@ -92,6 +92,10 @@ spacing; author changes, out-of-order or over-window timestamps, null times and 
 group. Non-null days receive localized medium-date separators, while in-day metadata uses locale-aware short
 time and null timestamps remain absent. Stable type/group/author/message keys keep every message as its own
 `LazyColumn` item, and latest-message scrolling targets the last presentation row.
+iOS own messages use the same four-state marker contract through scalable SF Symbols. A single accessibility
+element exposes `chat-delivery-pending`, `chat-delivery-nodeAccepted`, `chat-delivery-deviceReceived` or
+`chat-delivery-read` with the full localized label. Edited/read falls back to the actual delivery state;
+deleted/read and received messages expose no marker.
 
 **Why.** The 15-minute grouping rule follows the approved Desktop contract. Flat rows avoid nesting an
 arbitrarily long same-author group into one lazy item, preserving viewport composition and exact scroll targets.

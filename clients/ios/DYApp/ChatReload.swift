@@ -1,3 +1,5 @@
+import Foundation
+
 extension ChatView {
     func reload() async {
         guard let context = feed.context, !reloading else { return }
@@ -13,7 +15,15 @@ extension ChatView {
             switch result {
             case let .success(loaded):
                 if history == nil { composer.status = nil }
-                history = loaded
+                #if DEBUG && IOS_UI_FIXTURES
+                    if ProcessInfo.processInfo.arguments.contains("--ui-test-delivery-evidence") {
+                        history = chatDeliveryEvidence(loaded, me: feed.me)
+                    } else {
+                        history = loaded
+                    }
+                #else
+                    history = loaded
+                #endif
                 await feed.markRead(peer, in: context)
                 await feed.readVerification([peer])
 

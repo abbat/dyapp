@@ -176,14 +176,37 @@ final class ChatsTests: XCTestCase {
         }
     }
 
-    func testMetaOfADeletedMessageOmitsItsDelivery() {
+    func testMetaOmitsDeliveryProse() {
         var sent = message(author: "me", id: 1)
         sent.delivery = .pending
-        XCTAssertEqual(chatMeta(sent), NSLocalizedString("chat.pending", comment: ""))
+        XCTAssertEqual(chatMeta(sent), "")
         sent.read = true
-        XCTAssertEqual(chatMeta(sent), NSLocalizedString("chat.read", comment: ""))
+        XCTAssertEqual(chatMeta(sent), "")
         sent.deleted = true
         XCTAssertEqual(chatMeta(sent), "")
+    }
+
+    func testDeliveryMarkerStatesKeepReadDistinctAndSuppressFalseClaims() {
+        var sent = message(author: "me", id: 1)
+        XCTAssertNil(chatDeliveryMarkerState(sent))
+        sent.delivery = .pending
+        XCTAssertEqual(chatDeliveryMarkerState(sent), .pending)
+        sent.delivery = .nodeAccepted
+        XCTAssertEqual(chatDeliveryMarkerState(sent), .nodeAccepted)
+        sent.delivery = .deviceReceived
+        XCTAssertEqual(chatDeliveryMarkerState(sent), .deviceReceived)
+        sent.read = true
+        XCTAssertEqual(chatDeliveryMarkerState(sent), .read)
+        sent.edited = true
+        XCTAssertEqual(chatDeliveryMarkerState(sent), .deviceReceived)
+        sent.deleted = true
+        XCTAssertNil(chatDeliveryMarkerState(sent))
+        XCTAssertEqual(
+            Set(
+                [ChatDeliveryMarkerState.pending, .nodeAccepted, .deviceReceived, .read].map(
+                    \.labelKey)
+            ).count,
+            4)
     }
 
     func testForwardedTextUsesTheLocalizedMarkerForEitherSender() throws {

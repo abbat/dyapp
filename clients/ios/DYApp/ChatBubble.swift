@@ -44,6 +44,9 @@ struct ChatBubble: View {
                 }
                 let meta = chatMeta(message)
                 if !meta.isEmpty { Text(verbatim: meta).font(.caption) }
+                if own, let state = chatDeliveryMarkerState(message) {
+                    ChatDeliveryMarker(state: state)
+                }
             }
             .padding(DesignSpacing.compact)
             .background(
