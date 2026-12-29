@@ -1,15 +1,15 @@
 import Foundation
 
 #if DEBUG && IOS_UI_FIXTURES
-    func chatDeliveryEvidence(_ loaded: ChatHistory, me: String) -> ChatHistory {
+    func chatDeliveryEvidence(_ loaded: ChatThread, me: String) -> ChatThread {
         var shown = loaded
-        guard let sample = loaded.messages.first else { return shown }
+        guard let first = loaded.items.first, case .text(let sample) = first else { return shown }
         let states: [(delivery: ChatDelivery, read: Bool)] = [
             (.pending, false), (.nodeAccepted, false), (.deviceReceived, false),
             (.deviceReceived, true),
         ]
         shown.state = .open
-        shown.messages = states.enumerated().map { index, state in
+        shown.items = states.enumerated().map { index, state in
             var message = sample
             message.author = me
             message.id = Data([UInt8(index + 1)])
@@ -18,7 +18,7 @@ import Foundation
             message.read = state.read
             message.edited = false
             message.deleted = false
-            return message
+            return .text(message)
         }
         for deleted in [false, true] {
             var message = sample
@@ -29,7 +29,7 @@ import Foundation
             message.read = true
             message.edited = !deleted
             message.deleted = deleted
-            shown.messages.append(message)
+            shown.items.append(.text(message))
         }
         return shown
     }
