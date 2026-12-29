@@ -94,6 +94,45 @@ fn join_persists_the_same_epoch_projection() {
     );
 }
 
+fn add_charlie(
+    fixture: &Fixture,
+    charlie_device: &dyapp_messaging::mls::Device,
+    profiles: &[dyapp_profile::VerifiedProfile],
+) -> Vec<crate::PreparedEnvelope> {
+    let mut alice = Session::open(
+        Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap(),
+        &[7; 32],
+    )
+    .unwrap();
+    alice
+        .add_group_member(
+            &fixture.group_id,
+            &[(
+                charlie_device.device_key().unwrap(),
+                charlie_device.key_package(false).unwrap(),
+            )],
+            profiles,
+            &[7; 32],
+        )
+        .unwrap()
+}
+
+fn joined_bob(fixture: &Fixture) -> Session {
+    let mut bob = Session::open(
+        Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap(),
+        &[7; 32],
+    )
+    .unwrap();
+    bob.join_group(
+        &fixture.writes.first().unwrap().envelope().ciphertext,
+        &fixture.writes.get(1).unwrap().envelope().ciphertext,
+        &fixture.profiles,
+        &[7; 32],
+    )
+    .unwrap();
+    bob
+}
+
 #[test]
 fn owner_adds_and_the_new_member_joins_at_epoch_three() {
     let fixture = setup();
@@ -165,22 +204,7 @@ fn existing_member_applies_membership_then_metadata() {
     let (charlie_id, charlie_device, charlie_profile) = person();
     let mut profiles = fixture.profiles.to_vec();
     profiles.push(charlie_profile);
-    let mut alice = Session::open(
-        Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap(),
-        &[7; 32],
-    )
-    .unwrap();
-    let writes = alice
-        .add_group_member(
-            &fixture.group_id,
-            &[(
-                charlie_device.device_key().unwrap(),
-                charlie_device.key_package(false).unwrap(),
-            )],
-            &profiles,
-            &[7; 32],
-        )
-        .unwrap();
+    let writes = add_charlie(&fixture, &charlie_device, &profiles);
     let mut bob = Session::open(
         Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap(),
         &[7; 32],
@@ -212,6 +236,101 @@ fn existing_member_applies_membership_then_metadata() {
 }
 
 #[test]
+fn owner_marks_a_removed_member_without_deleting_history() {
+    let fixture = setup();
+    let mut alice = Session::open(
+        Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap(),
+        &[7; 32],
+    )
+    .unwrap();
+    let writes = alice
+        .remove_group_member(
+            &fixture.group_id,
+            &fixture.bob_id.peer_id(),
+            &fixture.profiles,
+            &[7; 32],
+        )
+        .unwrap();
+    assert_eq!(writes.len(), 2);
+    assert!(matches!(
+        alice.remove_group_member(
+            &fixture.group_id,
+            &fixture.alice_id.peer_id(),
+            &fixture.profiles,
+            &[7; 32]
+        ),
+        Err(Error::UnauthorizedGroup)
+    ));
+    let store = Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap();
+    assert_eq!(store.group(&fixture.group_id).unwrap().unwrap().epoch, 3);
+    let members = store.group_members(&fixture.group_id).unwrap();
+    assert!(members.iter().any(|member| {
+        member.peer_id == fixture.bob_id.peer_id() && member.state == GroupState::Removed
+    }));
+    let events = store.group_events(&fixture.group_id).unwrap();
+    assert_eq!(events.len(), 2);
+    assert!(events.iter().any(|event| {
+        event.kind == crate::store::groups::GROUP_EVENT_MEMBER_REMOVED
+            && event.actor == fixture.alice_id.peer_id()
+            && event.target.as_deref() == Some(fixture.bob_id.peer_id().as_str())
+    }));
+}
+
+#[test]
+fn existing_member_applies_a_removal() {
+    let fixture = setup();
+    let (charlie_id, charlie_device, charlie_profile) = person();
+    let mut profiles = fixture.profiles.to_vec();
+    profiles.push(charlie_profile);
+    add_charlie(&fixture, &charlie_device, &profiles);
+    let mut alice = Session::open(
+        Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap(),
+        &[7; 32],
+    )
+    .unwrap();
+    let writes = alice
+        .remove_group_member(
+            &fixture.group_id,
+            &charlie_id.peer_id(),
+            &profiles,
+            &[7; 32],
+        )
+        .unwrap();
+    assert_eq!(writes.len(), 4);
+    let mut bob = joined_bob(&fixture);
+    for (index, epoch) in [(1, 3), (3, 5)] {
+        bob.apply_group_commit(
+            &fixture.group_id,
+            &writes.get(index).unwrap().envelope().ciphertext,
+            &profiles,
+            &[7; 32],
+        )
+        .unwrap();
+        let store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();
+        assert_eq!(
+            store.group(&fixture.group_id).unwrap().unwrap().epoch,
+            epoch
+        );
+    }
+    let store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();
+    assert!(store
+        .group_members(&fixture.group_id)
+        .unwrap()
+        .iter()
+        .any(
+            |member| member.peer_id == charlie_id.peer_id() && member.state == GroupState::Removed
+        ));
+    assert!(store
+        .group_events(&fixture.group_id)
+        .unwrap()
+        .iter()
+        .any(|event| {
+            event.kind == crate::store::groups::GROUP_EVENT_MEMBER_REMOVED
+                && event.target.as_deref() == Some(charlie_id.peer_id().as_str())
+        }));
+}
+
+#[test]
 fn ordinary_member_cannot_add_another_identity() {
     let fixture = setup();
     let mut bob = Session::open(
@@ -235,6 +354,15 @@ fn ordinary_member_cannot_add_another_identity() {
     )];
     assert!(matches!(
         bob.add_group_member(&fixture.group_id, &packages, &profiles, &[7; 32]),
+        Err(Error::UnauthorizedGroup)
+    ));
+    assert!(matches!(
+        bob.remove_group_member(
+            &fixture.group_id,
+            &fixture.alice_id.peer_id(),
+            &fixture.profiles,
+            &[7; 32]
+        ),
         Err(Error::UnauthorizedGroup)
     ));
     let store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();

@@ -48,7 +48,10 @@ Commit to every device, then atomically stores the epoch projection, member-adde
 The new identity joins from that Welcome and metadata Commit. Existing members call
 `Session::apply_group_commit`: a membership Commit persists only sealed MLS state while its older
 metadata is expected, and the following metadata Commit atomically updates projection and the
-member-added event. Removal, bans, link admission and group application messages are subsequent
+member-added event. `Session::remove_group_member` lets an owner/admin remove another ordinary
+member, refuses self/owner removal, and records `Removed` history rather than deleting the member
+row. Remaining devices receive both Commits; existing members record add/remove events with the
+verified Commit sender as actor. Bans, link admission and group application messages are subsequent
 stages. The Session API does not yet send the returned envelopes through bootstrap.
 
 ## Current MLS and FFI API

@@ -346,7 +346,7 @@ impl MlsGroup {
             Received::Message {
                 sender, plaintext, ..
             } => MlsReceived::Message { sender, plaintext },
-            Received::Commit => MlsReceived::Commit,
+            Received::Commit { .. } => MlsReceived::Commit,
         })
     }
 

@@ -511,7 +511,10 @@ pub enum Received {
         plaintext: Vec<u8>,
     },
     /// A commit, checked and applied: the group is in its next epoch.
-    Commit,
+    Commit {
+        /// Peer ID of the verified member who created the Commit.
+        sender: String,
+    },
 }
 
 /// Leaves out the text and the sender.
@@ -519,7 +522,7 @@ impl std::fmt::Debug for Received {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::Message { .. } => f.debug_struct("Message").finish_non_exhaustive(),
-            Self::Commit => f.write_str("Commit"),
+            Self::Commit { .. } => f.write_str("Commit"),
         }
     }
 }
@@ -759,6 +762,35 @@ impl Group {
         ))
     }
 
+    /// Remove every device of one identity and return the Commit for the remaining members.
+    ///
+    /// # Errors
+    /// Returns [`Error::Credential`] for an absent or uncertified identity, or MLS removal errors.
+    pub fn remove_member(
+        &mut self,
+        device: &Device,
+        peer_id: &str,
+        profiles: &[VerifiedProfile],
+    ) -> Result<Vec<u8>, Error> {
+        let mut removed = Vec::new();
+        for member in self.group.members() {
+            if verify_member(&member.credential, &member.signature_key, profiles)? == peer_id {
+                removed.push(member.index);
+            }
+        }
+        if removed.is_empty() {
+            return Err(Error::Credential);
+        }
+        let (commit, _, _) = self
+            .group
+            .remove_members(&device.provider, &device.signer, &removed)
+            .map_err(mls)?;
+        self.group
+            .merge_pending_commit(&device.provider)
+            .map_err(mls)?;
+        commit.to_bytes().map_err(mls)
+    }
+
     /// Removes every other member whose owner's profile in `profiles` no longer lists it, leaving
     /// a member with no profile there; returns the commit to send to the group, or `None` if there
     /// is no such member.
@@ -856,10 +888,11 @@ impl Group {
                     .find_map(Result::err);
                 self.authorize_commit(&commit, &sender, changes_extensions, profiles)?;
                 refused.map_or(Ok(()), Err)?;
+                let sender = self.commit_sender(&sender, profiles)?;
                 self.group
                     .merge_staged_commit(&device.provider, *commit)
                     .map_err(mls)?;
-                Ok(Received::Commit)
+                Ok(Received::Commit { sender })
             }
             _ => Err(Error::Unexpected),
         }

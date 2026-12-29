@@ -849,7 +849,7 @@ pub(crate) fn apply(
                 body,
             },
         },
-        Received::Commit => Event::Commit(id),
+        Received::Commit { .. } => Event::Commit(id),
     }))
 }
 

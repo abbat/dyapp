@@ -201,10 +201,10 @@ fn metadata_commit_shares_the_same_epoch_projection() {
         )
         .unwrap();
     let mut bob_group = bob_device.join(&welcome, &profiles).unwrap();
-    assert_eq!(
+    assert!(matches!(
         bob_group.process(&bob_device, &commit, &profiles).unwrap(),
-        Received::Commit
-    );
+        Received::Commit { .. }
+    ));
     assert_eq!(bob_group.epoch(), 1);
     assert_eq!(
         bob_group.metadata().unwrap(),
@@ -537,12 +537,12 @@ fn certified_commit_advances_the_epoch() {
     assert_eq!(epoch_of(&sealed).unwrap(), Some((epoch + 1, false)));
     assert_eq!(group_of(&sealed).unwrap(), Some(id));
 
-    assert_eq!(
+    assert!(matches!(
         p.bob_group
             .process(&p.bob_device, &commit, &p.profiles)
             .unwrap(),
-        Received::Commit
-    );
+        Received::Commit { .. }
+    ));
     assert_eq!(p.bob_group.epoch(), epoch + 1);
     assert!(p
         .bob_group
@@ -597,10 +597,10 @@ fn revoked_device_is_refused_and_removed() {
         .remove_revoked(&alice_device, &revoked)
         .unwrap()
         .unwrap();
-    assert_eq!(
+    assert!(matches!(
         phone_group.process(&bob_phone, &commit, &revoked).unwrap(),
-        Received::Commit
-    );
+        Received::Commit { .. }
+    ));
     assert_eq!(phone_group.members().unwrap().len(), 2);
     let sealed = alice_group.encrypt(&alice_device, b"after").unwrap();
     assert!(laptop_group.process(&bob_laptop, &sealed, &both).is_err());
@@ -932,10 +932,10 @@ fn accept_linked_commit(
     assert_eq!(p.bob_group.epoch(), epoch);
     let bob_device = Device::open(&sealed_bob, &[3; 32]).unwrap();
     let mut bob_group = Group::load(&bob_device, p.bob_group.id()).unwrap().unwrap();
-    assert_eq!(
+    assert!(matches!(
         bob_group.process(&bob_device, commit, linked).unwrap(),
-        Received::Commit
-    );
+        Received::Commit { .. }
+    ));
 
     (bob_device, bob_group)
 }

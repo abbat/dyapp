@@ -91,7 +91,7 @@ fn metadata_for_group(
     })
 }
 
-fn authorize_add(metadata: &GroupMetadata, actor: &str) -> Result<(), Error> {
+fn authorize_membership(metadata: &GroupMetadata, actor: &str) -> Result<(), Error> {
     let permitted = metadata.members.iter().any(|member| {
         member.peer_id == actor
             && member.state == i32::from(GroupState::Member)
@@ -144,6 +144,42 @@ fn metadata_with_added(
     Ok(metadata)
 }
 
+fn metadata_with_removed(
+    mut metadata: GroupMetadata,
+    target: &str,
+) -> Result<GroupMetadata, Error> {
+    metadata.epoch =
+        metadata
+            .epoch
+            .checked_add(2)
+            .ok_or(Error::Mls(dyapp_messaging::mls::Error::Metadata(
+                "epoch overflow",
+            )))?;
+    let member = metadata
+        .members
+        .iter_mut()
+        .find(|member| member.peer_id == target)
+        .ok_or(Error::Mls(dyapp_messaging::mls::Error::Unexpected))?;
+    member.state = i32::from(GroupState::Removed);
+    member.since_epoch = metadata.epoch;
+    Ok(metadata)
+}
+
+fn removal_commit(
+    group: &mut dyapp_messaging::mls::Group,
+    device: &dyapp_messaging::mls::Device,
+    target: &str,
+    current: GroupMetadata,
+    profiles: &[VerifiedProfile],
+) -> Result<(GroupMetadata, Vec<chat::Delivery>), Error> {
+    let membership_commit = group.remove_member(device, target, profiles)?;
+    let metadata = metadata_with_removed(current, target)?;
+    let metadata_commit = group.set_metadata(device, &metadata)?;
+    let mut deliveries = chat::to_members(group, &membership_commit)?;
+    deliveries.extend(chat::to_members(group, &metadata_commit)?);
+    Ok((metadata, deliveries))
+}
+
 fn addition_deliveries(
     group: &dyapp_messaging::mls::Group,
     packages: &[(Vec<u8>, Vec<u8>)],
@@ -165,50 +201,58 @@ fn addition_deliveries(
     Ok(deliveries)
 }
 
-fn added_event(
+fn metadata_event(
     store: &crate::store::Store,
     metadata: &GroupMetadata,
+    actor: String,
 ) -> Result<Option<crate::store::groups::GroupEvent>, Error> {
     let current = store.group_members(&metadata.group_id)?;
-    let added = metadata
-        .members
-        .iter()
-        .filter(|member| {
-            member.state == i32::from(GroupState::Member)
-                && !current.iter().any(|known| known.peer_id == member.peer_id)
-        })
-        .collect::<Vec<_>>();
-    if added.is_empty() {
-        return Ok(None);
-    }
-    if added.len() != 1 {
+    let added = metadata.members.iter().find(|member| {
+        member.state == i32::from(GroupState::Member)
+            && !current.iter().any(|known| known.peer_id == member.peer_id)
+    });
+    let removed = metadata.members.iter().find(|member| {
+        member.state == i32::from(GroupState::Removed)
+            && current
+                .iter()
+                .any(|known| known.peer_id == member.peer_id && known.state == GroupState::Member)
+    });
+    if added.is_some() && removed.is_some() {
         return Err(Error::Mls(dyapp_messaging::mls::Error::Unexpected));
     }
-    let target = added.first().map(|member| member.peer_id.clone());
-    let actor = added
-        .first()
-        .and_then(|member| member.added_by.clone())
-        .ok_or(Error::Mls(dyapp_messaging::mls::Error::Unexpected))?;
-    membership_event(
-        metadata,
-        crate::store::groups::GROUP_EVENT_MEMBER_ADDED,
-        actor,
-        target,
-    )
-    .map(Some)
+    if let Some(member) = added {
+        return membership_event(
+            metadata,
+            crate::store::groups::GROUP_EVENT_MEMBER_ADDED,
+            actor,
+            Some(member.peer_id.clone()),
+        )
+        .map(Some);
+    }
+    if let Some(member) = removed {
+        return membership_event(
+            metadata,
+            crate::store::groups::GROUP_EVENT_MEMBER_REMOVED,
+            actor,
+            Some(member.peer_id.clone()),
+        )
+        .map(Some);
+    }
+    Ok(None)
 }
 
 fn stage_current_metadata(
     group: &dyapp_messaging::mls::Group,
     device: &dyapp_messaging::mls::Device,
     store: &mut crate::store::Store,
+    actor: String,
     seal_key: &[u8; 32],
 ) -> Result<(), Error> {
     let Some(metadata) = group.metadata_if_current()? else {
         store.stage_outbound(&device.seal(seal_key)?, &[])?;
         return Ok(());
     };
-    let event = added_event(store, &metadata)?;
+    let event = metadata_event(store, &metadata, actor)?;
     store.stage_group_metadata(&metadata, event.as_ref(), &device.seal(seal_key)?, &[])?;
     Ok(())
 }
@@ -221,10 +265,10 @@ fn apply_commit(
     profiles: &[VerifiedProfile],
     seal_key: &[u8; 32],
 ) -> Result<(), Error> {
-    if group.process(device, commit, profiles)? != Received::Commit {
+    let Received::Commit { sender } = group.process(device, commit, profiles)? else {
         return Err(Error::Mls(dyapp_messaging::mls::Error::Unexpected));
-    }
-    stage_current_metadata(group, device, store, seal_key)
+    };
+    stage_current_metadata(group, device, store, sender, seal_key)
 }
 
 impl Session {
@@ -303,7 +347,7 @@ impl Session {
             .find(|group| group.id() == group_id)
             .ok_or(Error::UnknownGroup)?;
         let current = group.metadata()?;
-        authorize_add(&current, &actor)?;
+        authorize_membership(&current, &actor)?;
         let staged = (|| {
             let before = group.members()?;
             let (membership_commit, welcome) = group.add(
@@ -330,6 +374,60 @@ impl Session {
                 crate::store::groups::GROUP_EVENT_MEMBER_ADDED,
                 actor.clone(),
                 Some(target),
+            )?;
+            self.store.stage_group_metadata(
+                &metadata,
+                Some(&event),
+                &device.seal(seal_key)?,
+                &writes,
+            )?;
+            Ok(writes)
+        })();
+        if staged.is_err() {
+            self.device = None;
+            self.groups.clear();
+        }
+        staged
+    }
+
+    /// Remove another ordinary member and commit their Removed metadata to the remaining devices.
+    ///
+    /// # Errors
+    /// Returns unauthorized, unknown-group, invalidated-device, profile/MLS or storage errors.
+    pub fn remove_group_member(
+        &mut self,
+        group_id: &[u8],
+        target: &str,
+        profiles: &[VerifiedProfile],
+        seal_key: &[u8; 32],
+    ) -> Result<Vec<crate::PreparedEnvelope>, Error> {
+        let actor = self.store.owner_peer_id().to_owned();
+        let device = self.device.as_ref().ok_or(Error::Invalidated)?;
+        let group = self
+            .groups
+            .iter_mut()
+            .find(|group| group.id() == group_id)
+            .ok_or(Error::UnknownGroup)?;
+        let current = group.metadata()?;
+        authorize_membership(&current, &actor)?;
+        let target_member = current
+            .members
+            .iter()
+            .find(|member| {
+                member.peer_id == target && member.state == i32::from(GroupState::Member)
+            })
+            .ok_or(Error::Mls(dyapp_messaging::mls::Error::Unexpected))?;
+        if target == actor || target_member.role == i32::from(GroupRole::Owner) {
+            return Err(Error::UnauthorizedGroup);
+        }
+        let staged = (|| {
+            let (metadata, deliveries) = removal_commit(group, device, target, current, profiles)?;
+            let writes = prepare(&self.store, deliveries, EnvelopeClass::Message, seal_key)?;
+            let event = membership_event(
+                &metadata,
+                crate::store::groups::GROUP_EVENT_MEMBER_REMOVED,
+                actor.clone(),
+                Some(target.to_owned()),
             )?;
             self.store.stage_group_metadata(
                 &metadata,
@@ -385,7 +483,10 @@ impl Session {
         let device = self.device.as_ref().ok_or(Error::Invalidated)?;
         let staged = (|| {
             let mut group = device.join(welcome, profiles)?;
-            if group.process(device, metadata_commit, profiles)? != Received::Commit {
+            if !matches!(
+                group.process(device, metadata_commit, profiles)?,
+                Received::Commit { .. }
+            ) {
                 return Err(Error::Mls(dyapp_messaging::mls::Error::Unexpected));
             }
             let metadata = group.metadata()?;

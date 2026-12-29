@@ -9,6 +9,8 @@ use rusqlite::params;
 pub const GROUP_EVENT_CREATED: u8 = 1;
 /// System event recording a member added by an owner or admin.
 pub const GROUP_EVENT_MEMBER_ADDED: u8 = 2;
+/// System event recording a member removed by an owner or admin.
+pub const GROUP_EVENT_MEMBER_REMOVED: u8 = 3;
 
 fn local_member(
     group_id: &[u8],

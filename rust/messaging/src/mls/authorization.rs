@@ -40,6 +40,18 @@ fn proposed_metadata(commit: &StagedCommit) -> Result<GroupMetadata, Error> {
 }
 
 impl Group {
+    pub(super) fn commit_sender(
+        &self,
+        sender: &Sender,
+        profiles: &[VerifiedProfile],
+    ) -> Result<String, Error> {
+        let Sender::Member(index) = sender else {
+            return Err(Error::Unexpected);
+        };
+        let member = self.group.member_at(*index).ok_or(Error::Credential)?;
+        verify_member(&member.credential, &member.signature_key, profiles)
+    }
+
     pub(super) fn authorize_commit(
         &self,
         commit: &StagedCommit,
@@ -62,11 +74,7 @@ impl Group {
         if !membership && !changes_extensions {
             return Ok(());
         }
-        let Sender::Member(index) = sender else {
-            return Err(Error::Unexpected);
-        };
-        let member = self.group.member_at(*index).ok_or(Error::Credential)?;
-        let peer_id = verify_member(&member.credential, &member.signature_key, profiles)?;
+        let peer_id = self.commit_sender(sender, profiles)?;
         let actor = current
             .members
             .iter()
