@@ -98,7 +98,7 @@ import { invoke as invokeNative } from './vendor/tauri-2.12.0/core.js';
  *   afterArrival: number, atMs: number, detail: number[] | null }} GroupEventView
  * @typedef {{ author: string, messageId: number[], unread: boolean }} GroupMentionView
  * @typedef {{ kind: 'message', arrivalOrder: number, message: import('./chat-state.js').ChatMessage } |
- *   { kind: 'event' } & GroupEventView} GroupFeedItemView
+ *   { kind: 'event', event: GroupEventView }} GroupFeedItemView
  * @typedef {{ group: GroupView, items: GroupFeedItemView[], mentions: GroupMentionView[] }} GroupHistoryView
  * @typedef {{ id: number[], queued: string | null }} Submitted
  * @typedef {{ id: number[], bytes: number, name: string | null, stickers: number | null,

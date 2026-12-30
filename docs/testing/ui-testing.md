@@ -3327,7 +3327,8 @@ The Tauri groups, group and group_members read paths validate 32-byte IDs and id
 isolation through the same bounded Store projections. The native group journey renders deterministic
 list/detail fixtures at 440/1280 in English and Russian, then checks load failure, stale identity and
 stale group responses without issuing write commands. Group history checks arrival-ordered texts,
-neutral events and unread mentions from actual `stage_text` rows.
+neutral events and unread mentions from actual `stage_text` rows. The native feed journey verifies
+ordered message/system rows, an unread mention and only the Back control.
 
 The shared sticker smoke captures `stickers-import-confirmation` after checking that the saved
 notice is visible and the initial hint is hidden.

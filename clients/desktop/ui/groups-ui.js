@@ -1,4 +1,5 @@
 import { byId as domById } from './dom.js';
+import { chatClock } from './formatting.js';
 import { identityCurrent, identityState } from './identity-state.js';
 import { invoke } from './ipc.js';
 import { strings } from './locale.js';
@@ -30,7 +31,29 @@ const membersTitle = document.createElement('h3');
 membersTitle.textContent = strings['groups.members'];
 const members = document.createElement('div');
 members.id = 'group-members';
-detail.append(back, groupName, description, epoch, membersTitle, members);
+const feedTitle = document.createElement('h3');
+feedTitle.textContent = strings['groups.feed'];
+const feed = document.createElement('div');
+feed.id = 'group-feed';
+feed.className = 'thread';
+feed.setAttribute('role', 'log');
+feed.setAttribute('aria-live', 'polite');
+const mentionsTitle = document.createElement('h3');
+mentionsTitle.textContent = strings['groups.mentions'];
+const mentionRows = document.createElement('div');
+mentionRows.id = 'group-mentions';
+detail.append(
+  back,
+  groupName,
+  description,
+  epoch,
+  membersTitle,
+  members,
+  feedTitle,
+  feed,
+  mentionsTitle,
+  mentionRows,
+);
 domById('chats-area', HTMLElement).append(detail);
 
 const roleLabels = {
@@ -102,16 +125,58 @@ const showGroups = async (call = invoke) => {
   }
 };
 
+/** @param {import('./ipc.js').GroupEventView} event */
+const renderEvent = (event) => {
+  const row = document.createElement('p');
+  row.className = 'msg system';
+  const actor = shortPeerId(event.actor);
+  const target = event.target ? shortPeerId(event.target) : '';
+  if (event.kind === 1) {
+    row.textContent = `${actor} ${strings['groups.event.created']}`;
+  } else if (event.kind === 2) {
+    row.textContent = `${actor} ${strings['groups.event.memberAdded'].replace('{member}', target)}`;
+  } else if (event.kind === 3) {
+    row.textContent = `${actor} ${strings['groups.event.memberRemoved'].replace('{member}', target)}`;
+  } else if (event.kind === 4) {
+    row.textContent = `${actor} ${strings['groups.event.memberBanned'].replace('{member}', target)}`;
+  } else {
+    row.textContent = `${actor} ${strings['groups.event.neutral']}`;
+  }
+  return row;
+};
+
+/** @param {import('./chat-state.js').ChatMessage} message */
+const renderMessage = (message) => {
+  const row = document.createElement('p');
+  row.className = 'msg';
+  row.textContent = message.deleted ? strings['chats.deleted'] : message.text;
+  const caption = document.createElement('span');
+  caption.className = 'caption';
+  const time = chatClock(message);
+  caption.textContent = `${shortPeerId(message.author)}${time ? ` · ${time}` : ''}`;
+  row.append(caption);
+  return row;
+};
+
+/** @param {import('./ipc.js').GroupMentionView} mention */
+const renderMention = (mention) => {
+  const row = document.createElement('p');
+  row.className = 'caption';
+  row.textContent = `${shortPeerId(mention.author)}${mention.unread ? ` · ${strings['groups.unreadMention']}` : ''}`;
+  return row;
+};
+
 /** @param {number[]} groupId @param {import('./ipc.js').Invoke} call */
 const openGroup = async (groupId, call = invoke) => {
   closeGroup();
   const generation = identityState.generation;
   const current = ++request;
   try {
-    const [group, groupMembers] = await Promise.all([
-      call('group', { groupId }),
+    const [history, groupMembers] = await Promise.all([
+      call('group_history', { groupId }),
       call('group_members', { groupId }),
     ]);
+    const group = history.group;
     if (current !== request || !identityCurrent(generation) || !group) {
       return;
     }
@@ -130,6 +195,12 @@ const openGroup = async (groupId, call = invoke) => {
         return row;
       }),
     );
+    feed.replaceChildren(
+      ...history.items.map((item) =>
+        item.kind === 'message' ? renderMessage(item.message) : renderEvent(item.event),
+      ),
+    );
+    mentionRows.replaceChildren(...history.mentions.map(renderMention));
     domById('chat-detail', HTMLElement).hidden = true;
     domById('chats-overview', HTMLElement).hidden = true;
     detail.hidden = false;

@@ -220,14 +220,16 @@ pub(crate) enum GroupFeedItemView {
         arrival_order: u64,
         message: MessageView,
     },
-    Event(GroupEventView),
+    Event {
+        event: GroupEventView,
+    },
 }
 
 impl GroupFeedItemView {
     fn order(&self) -> (u64, i64) {
         match self {
             Self::Message { arrival_order, .. } => (*arrival_order, 0),
-            Self::Event(event) => (event.after_arrival, event.event_order),
+            Self::Event { event } => (event.after_arrival, event.event_order),
         }
     }
 }
@@ -261,7 +263,9 @@ fn group_history(
                 .group_events(group_id)
                 .map_err(|error| error.to_string())?
                 .into_iter()
-                .map(|event| GroupFeedItemView::Event(event.into())),
+                .map(|event| GroupFeedItemView::Event {
+                    event: event.into(),
+                }),
         )
         .collect::<Vec<_>>();
     items.sort_by_key(GroupFeedItemView::order);
@@ -423,7 +427,6 @@ mod tests {
         );
     }
 
-    #[test]
     fn history_session(
         dir: &Path,
         identity: &Identity,
@@ -518,10 +521,10 @@ mod tests {
                 assert_eq!(*arrival_order, 1);
                 assert_eq!(message.text.as_deref(), Some("first"));
             }
-            GroupFeedItemView::Event(_) => panic!("message expected"),
+            GroupFeedItemView::Event { .. } => panic!("message expected"),
         }
         match &history.items[1] {
-            GroupFeedItemView::Event(event) => {
+            GroupFeedItemView::Event { event } => {
                 assert_eq!(event.kind, 99);
                 assert_eq!(event.after_arrival, 1);
             }
@@ -535,7 +538,7 @@ mod tests {
                 assert_eq!(*arrival_order, 2);
                 assert_eq!(message.text.as_deref(), Some("second"));
             }
-            GroupFeedItemView::Event(_) => panic!("message expected"),
+            GroupFeedItemView::Event { .. } => panic!("message expected"),
         }
         assert_eq!(history.mentions.len(), 1);
         assert!(history.mentions[0].unread);
