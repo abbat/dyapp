@@ -418,6 +418,9 @@ To take a younger version, for example a security fix, add `(crate, version): (d
 `EXCEPTIONS` in the script; that mapping is the current list of temporary exceptions.
 Remove an entry once the ordinary publication-age check accepts the version without it.
 An exception older than 14 days fails the check even if its pinned version is already mature.
+The `zbus` 6.10.0 security update and its required `zbus_macros` 6.11.1, `zbus_utils` 6.2.2 and
+`zruntime` 0.3.1 versions have temporary exceptions dated 2026-12-30 because they were published
+on 2026-12-29/30. Remove those entries once the ordinary publication-age check accepts them.
 The exact `pin-project-lite 0.2.19` replaces the yanked 0.2.17 and restores the
 [upstream drop guarantee](https://github.com/taiki-e/pin-project-lite/releases/tag/v0.2.19).
 The pinned version now satisfies the ordinary dependency-age check.
