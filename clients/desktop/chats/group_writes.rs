@@ -58,15 +58,12 @@ async fn submit(
         .map_err(|error| error.to_string())
 }
 
-async fn open_operation(
+async fn load_profiles(
     context: GroupContext<'_>,
+    node: &mut dyapp_client::Node,
+    own: dyapp_profile::Profile,
     peers: Vec<String>,
-) -> Result<GroupOperation, String> {
-    let store = super::super::open(context.dir, context.identity)?;
-    let own = profile::stored(&store)?;
-    if own.version == 0 {
-        return Err("ownUnpublished".into());
-    }
+) -> Result<Vec<VerifiedProfile>, String> {
     let own =
         dyapp_profile::verify(&own.sign(context.identity)).map_err(|error| error.to_string())?;
     let epoch = context
@@ -74,10 +71,6 @@ async fn open_operation(
         .lock()
         .map_err(|error| error.to_string())?
         .bind(context.dir)?;
-    let active = network::load(context.dir, Settings::Active)
-        .map_err(|error| error.to_string())?
-        .ok_or("notConnected")?;
-    let mut node = profile::connect_at(context.dir, &active).await?;
     let mut profiles = Vec::with_capacity(peers.len() + 1);
     profiles.push(own.clone());
     for peer in peers {
@@ -92,6 +85,23 @@ async fn open_operation(
             fetched,
         )?);
     }
+    Ok(profiles)
+}
+
+async fn open_operation(
+    context: GroupContext<'_>,
+    peers: Vec<String>,
+) -> Result<GroupOperation, String> {
+    let store = super::super::open(context.dir, context.identity)?;
+    let own = profile::stored(&store)?;
+    if own.version == 0 {
+        return Err("ownUnpublished".into());
+    }
+    let active = network::load(context.dir, Settings::Active)
+        .map_err(|error| error.to_string())?
+        .ok_or("notConnected")?;
+    let mut node = profile::connect_at(context.dir, &active).await?;
+    let profiles = load_profiles(context, &mut node, own.clone(), peers).await?;
     let seal_key = crate::sealing_key(context.root, context.dir, &store)?;
     let session = super::super::shared_session(
         store,
@@ -408,63 +418,33 @@ fn decode_hex<const N: usize>(value: &str) -> Result<[u8; N], String> {
     Ok(result)
 }
 
-fn decode_invite(value: &str) -> Result<GroupInvite, String> {
-    let mut fields = value.split('&');
-    let group = fields.next().ok_or("invite")?;
-    let group_id: [u8; 32] = decode_hex(
-        group
-            .strip_prefix("dyapp/group-invite/v1?group=")
-            .ok_or("invite")?,
-    )?;
-    let link_id = decode_hex(
-        fields
-            .next()
-            .ok_or("invite")?
-            .strip_prefix("link=")
-            .ok_or("invite")?,
-    )?;
-    let secret = decode_hex(
-        fields
-            .next()
-            .ok_or("invite")?
-            .strip_prefix("secret=")
-            .ok_or("invite")?,
-    )?;
-    let creator = fields
+fn invite_field<'a>(
+    fields: &mut impl Iterator<Item = &'a str>,
+    prefix: &str,
+) -> Result<&'a str, String> {
+    fields
         .next()
         .ok_or("invite")?
-        .strip_prefix("creator=")
-        .ok_or("invite")?;
+        .strip_prefix(prefix)
+        .ok_or("invite")
+}
+
+fn decode_invite(value: &str) -> Result<GroupInvite, String> {
+    let mut fields = value.split('&');
+    let group = invite_field(&mut fields, "dyapp/group-invite/v1?group=")?;
+    let group_id: [u8; 16] = decode_hex(group)?;
+    let link_id = decode_hex(invite_field(&mut fields, "link=")?)?;
+    let secret = decode_hex(invite_field(&mut fields, "secret=")?)?;
+    let creator = invite_field(&mut fields, "creator=")?;
     if creator.len() != 64 || !creator.bytes().all(|byte| byte.is_ascii_hexdigit()) {
         return Err("invite".into());
     }
-    let created_epoch = fields
-        .next()
-        .ok_or("invite")?
-        .strip_prefix("epoch=")
-        .ok_or("invite")?
+    let created_epoch = invite_field(&mut fields, "epoch=")?
         .parse()
         .map_err(|_| "invite")?;
-    let expires_at_ms = decode_optional_i64(
-        fields
-            .next()
-            .ok_or("invite")?
-            .strip_prefix("expires=")
-            .ok_or("invite")?,
-    )?;
-    let max_uses = decode_optional_u32(
-        fields
-            .next()
-            .ok_or("invite")?
-            .strip_prefix("maxUses=")
-            .ok_or("invite")?,
-    )?;
-    let approval = match fields
-        .next()
-        .ok_or("invite")?
-        .strip_prefix("approval=")
-        .ok_or("invite")?
-    {
+    let expires_at_ms = decode_optional_i64(invite_field(&mut fields, "expires=")?)?;
+    let max_uses = decode_optional_u32(invite_field(&mut fields, "maxUses=")?)?;
+    let approval = match invite_field(&mut fields, "approval=")? {
         "0" => false,
         "1" => true,
         _ => return Err("invite".into()),
@@ -762,7 +742,7 @@ mod tests {
     #[test]
     fn invite_link_roundtrip_and_rejects_tampering() {
         let invite = GroupInvite {
-            group_id: vec![7; 32],
+            group_id: vec![7; 16],
             link_id: [8; 16],
             creator: "ab".repeat(32),
             secret: [9; 32],

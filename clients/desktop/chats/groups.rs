@@ -351,15 +351,10 @@ mod tests {
         MemberCard,
     };
 
-    #[test]
-    fn reads_group_and_member_projection_with_identity_isolation() {
-        let dir = dyapp_test_support::test_dir().unwrap();
-        let identity = Identity::try_generate().unwrap();
-        let store = super::super::open(dir.path(), &identity).unwrap();
-        let group_id = vec![7; 32];
+    fn save_projection(store: &dyapp_client::store::Store, identity: &Identity, group_id: &[u8]) {
         store
             .save_group(&Group {
-                group_id: group_id.clone(),
+                group_id: group_id.to_vec(),
                 state: CoreState::Member,
                 epoch: 2,
                 name: "Team".into(),
@@ -382,7 +377,7 @@ mod tests {
             .unwrap();
         store
             .save_group_member(&GroupMember {
-                group_id: group_id.clone(),
+                group_id: group_id.to_vec(),
                 peer_id: identity.peer_id(),
                 role: CoreRole::Owner,
                 state: CoreState::Member,
@@ -401,6 +396,15 @@ mod tests {
                 },
             })
             .unwrap();
+    }
+
+    #[test]
+    fn reads_group_and_member_projection_with_identity_isolation() {
+        let dir = dyapp_test_support::test_dir().unwrap();
+        let identity = Identity::try_generate().unwrap();
+        let store = super::super::open(dir.path(), &identity).unwrap();
+        let group_id = vec![7; 16];
+        save_projection(&store, &identity, &group_id);
 
         let groups = read_groups(dir.path(), &identity).unwrap();
         assert_eq!(groups.len(), 1);
@@ -514,21 +518,25 @@ mod tests {
         (dir, identity, group_id)
     }
 
+    fn assert_message(item: &GroupFeedItemView, arrival: u64, text: &str) {
+        match item {
+            GroupFeedItemView::Message {
+                arrival_order,
+                message,
+            } => {
+                assert_eq!(*arrival_order, arrival);
+                assert_eq!(message.text.as_deref(), Some(text));
+            }
+            GroupFeedItemView::Event { .. } => panic!("message expected"),
+        }
+    }
+
     #[test]
     fn group_history_orders_messages_events_and_mentions() {
         let (dir, identity, group_id) = history_fixture();
         let history = read_group_history(dir.path(), &identity, &group_id).unwrap();
         assert_eq!(history.items.len(), 3);
-        match &history.items[0] {
-            GroupFeedItemView::Message {
-                arrival_order,
-                message,
-            } => {
-                assert_eq!(*arrival_order, 1);
-                assert_eq!(message.text.as_deref(), Some("first"));
-            }
-            GroupFeedItemView::Event { .. } => panic!("message expected"),
-        }
+        assert_message(&history.items[0], 1, "first");
         match &history.items[1] {
             GroupFeedItemView::Event { event } => {
                 assert_eq!(event.kind, 99);
@@ -540,16 +548,7 @@ mod tests {
         assert_eq!(serialized["kind"], "event");
         assert_eq!(serialized["event"]["kind"], 99);
         assert!(serialized.get("actor").is_none());
-        match &history.items[2] {
-            GroupFeedItemView::Message {
-                arrival_order,
-                message,
-            } => {
-                assert_eq!(*arrival_order, 2);
-                assert_eq!(message.text.as_deref(), Some("second"));
-            }
-            GroupFeedItemView::Event { .. } => panic!("message expected"),
-        }
+        assert_message(&history.items[2], 2, "second");
         assert_eq!(history.mentions.len(), 1);
         assert!(history.mentions[0].unread);
         assert_eq!(

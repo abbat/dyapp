@@ -215,7 +215,7 @@ fn mention_row(row: &Row<'_>) -> Result<GroupMention, Error> {
 pub(super) type PendingGroupJoinRequest = (Vec<u8>, Vec<u8>);
 
 fn pending_row(row: &Row<'_>) -> Result<PendingGroupJoinRequest, Error> {
-    let group_id = id32(row.get(0)?)?;
+    let group_id = id16(row.get(0)?)?;
     let request: Vec<u8> = row.get(1)?;
     if request.len() > 1024 {
         return Err(Error::InvalidSetting);

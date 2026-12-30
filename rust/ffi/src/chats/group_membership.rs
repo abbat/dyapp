@@ -141,7 +141,7 @@ impl ChatSession {
     /// Apply one membership or metadata Commit and persist its current projection.
     ///
     /// # Errors
-    /// Returns `groupId` for a non-32-byte ID, profile verification, replay, authorization, MLS or storage errors.
+    /// Returns `groupId` for a non-16-byte ID, profile verification, replay, authorization, MLS or storage errors.
     #[expect(
         clippy::needless_pass_by_value,
         reason = "UniFFI lifts owned arguments across the native language boundary"
