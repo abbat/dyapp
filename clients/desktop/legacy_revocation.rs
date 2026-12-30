@@ -1,20 +1,25 @@
 use std::path::Path;
 
-use dyapp_client::identity_slots::{Credential, KeyRemover, RemovalOutcome};
+use dyapp_client::identity_slots::{Credential, KeyRemover, RemovalOutcome, Slot};
 use dyapp_client::session::Session;
 use dyapp_identity::network::{self, Settings};
 use dyapp_identity::{sha256, Identity};
 
 use crate::legacy_quarantine::{pending_proof, quarantine, Proof};
-use crate::slots::{Opened, Slot, LEGACY};
+use crate::slots::{Opened, LEGACY};
 
-fn legacy_identity(root: &Path, expected_peer: Option<&str>) -> Result<(Slot, Identity), String> {
-    let Opened::Ready(slot, identity) = crate::slots::resolve(root)? else {
+fn legacy_identity(
+    root: &Path,
+    expected_peer: Option<&str>,
+) -> Result<(dyapp_client::identity_slots::Slot, Identity), String> {
+    let Opened::Ready(_, identity) = crate::slots::resolve(root)? else {
         return Err("revocationUnconfirmed".into());
     };
-    if slot.id != LEGACY || slot.dir != root {
-        return Err("revocationUnconfirmed".into());
-    }
+    let slot = crate::slots::registry(root)
+        .list()?
+        .into_iter()
+        .find(|slot| slot.id == LEGACY && slot.dir == root)
+        .ok_or("revocationUnconfirmed")?;
     if expected_peer != Some(identity.peer_id().as_str()) {
         return Err("peerMismatch".into());
     }
@@ -58,7 +63,7 @@ async fn prove(root: &Path, expected_peer: Option<&str>) -> Result<(Slot, Proof)
         root: root.to_path_buf(),
         owner: identity.peer_id(),
         device: device.peer_id(),
-        digest: sha256(&seal_key),
+        digest: sha256(seal_key.as_ref()),
     };
     Ok((slot, proof))
 }
@@ -118,8 +123,8 @@ mod tests {
         let slot = Slot {
             id: LEGACY.into(),
             dir: root.to_path_buf(),
-            mode: Some("file"),
-            state: crate::slots::State::Ready,
+            storage: Some(dyapp_client::identity_slots::Storage::File),
+            state: dyapp_client::identity_slots::State::Ready,
         };
         std::fs::write(root.join("device.key"), identity.private_key()).unwrap();
         std::fs::write(root.join("seal.key"), identity.private_key()).unwrap();

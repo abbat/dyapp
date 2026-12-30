@@ -45,9 +45,11 @@ fn open_session(
     device: &dyapp_messaging::mls::Device,
 ) -> Session {
     let mut store = Store::open(path, identity).unwrap();
-    store
-        .stage_outbound(&device.seal(&[7; 32]).unwrap(), &[])
-        .unwrap();
+    if store.sealed_device().unwrap().is_none() {
+        store
+            .stage_outbound(&device.seal(&[7; 32]).unwrap(), &[])
+            .unwrap();
+    }
     Session::open(store, &[7; 32]).unwrap()
 }
 

@@ -386,8 +386,8 @@ fn request_id() -> Result<[u8; 16], String> {
 
 fn encode_invite(invite: &GroupInvite) -> String {
     let hex = |bytes: &[u8]| dyapp_identity::hex(bytes);
-    let format_i64 = |value: Option<i64>| value.map_or_else(|| "-".into(), |v| v.to_string());
-    let format_u32 = |value: Option<u32>| value.map_or_else(|| "-".into(), |v| v.to_string());
+    let i64_text = |value: Option<i64>| value.map_or_else(|| "-".into(), |v| v.to_string());
+    let u32_text = |value: Option<u32>| value.map_or_else(|| "-".into(), |v| v.to_string());
     format!(
         "dyapp/group-invite/v1?group={}&link={}&secret={}&creator={}&epoch={}&expires={}&maxUses={}&approval={}",
         hex(&invite.group_id),
@@ -395,8 +395,8 @@ fn encode_invite(invite: &GroupInvite) -> String {
         hex(&invite.secret),
         invite.creator,
         invite.created_epoch,
-        format_i64(invite.expires_at_ms),
-        format_u32(invite.max_uses),
+        i64_text(invite.expires_at_ms),
+        u32_text(invite.max_uses),
         u8::from(invite.approval),
     )
 }
@@ -415,7 +415,7 @@ fn decode_hex<const N: usize>(value: &str) -> Result<[u8; N], String> {
 fn decode_invite(value: &str) -> Result<GroupInvite, String> {
     let mut fields = value.split('&');
     let group = fields.next().ok_or("invite")?;
-    let group_id = decode_hex(
+    let group_id: [u8; 32] = decode_hex(
         group
             .strip_prefix("dyapp/group-invite/v1?group=")
             .ok_or("invite")?,

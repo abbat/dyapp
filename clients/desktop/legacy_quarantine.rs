@@ -2,8 +2,6 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use dyapp_identity::sha256;
-
 const OWNED: &[&str] = &[
     "identity.key",
     "identity.key.tmp",
@@ -215,6 +213,7 @@ pub(crate) fn quarantine(proof: &Proof) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use dyapp_identity::sha256;
 
     fn proof(root: &Path) -> Proof {
         Proof {

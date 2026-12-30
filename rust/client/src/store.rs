@@ -487,7 +487,6 @@ impl Store {
         tx.commit()?;
         Ok(())
     }
-
     /// Stage the sealed MLS snapshot and exact writes inside a caller-owned transaction.
     fn stage_outbound_tx(
         tx: &rusqlite::Transaction<'_>,
@@ -539,7 +538,6 @@ impl Store {
         }
         Ok(())
     }
-
     /// The last sealed MLS snapshot, if one was stored; unwrap its key outside SQLite.
     ///
     /// # Errors
@@ -554,7 +552,6 @@ impl Store {
             )
             .optional()?)
     }
-
     /// Pending writes due by `now_ms`, reopened from exact signed bytes.
     ///
     /// # Errors
@@ -585,14 +582,12 @@ impl Store {
             MAX_RESULT_ROWS,
         )
     }
-
     /// The Peer ID this database is bound to.
     #[must_use]
     pub fn owner_peer_id(&self) -> &str {
         &self.owner_peer_id
     }
 }
-
 /// Add a conversation, or confirm an existing one belongs to the same peer.
 fn catalog(tx: &rusqlite::Transaction, group_id: &[u8], peer_id: &str) -> Result<(), Error> {
     let inserted = tx.execute(
@@ -612,7 +607,6 @@ fn catalog(tx: &rusqlite::Transaction, group_id: &[u8], peer_id: &str) -> Result
     }
     Ok(())
 }
-
 const SCHEMA: &str = r"
 CREATE TABLE `profile_binding` (
     `slot` INTEGER PRIMARY KEY CHECK (`slot` = 1),
