@@ -1,6 +1,7 @@
 package com.dyapp
 
 import android.content.Context
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
@@ -88,11 +89,21 @@ class SearchTests {
                     val emptyRow = hasClickAction() and hasAnyDescendant(emptyId)
                     val fallback = hasTestTag("avatar-photo") and hasAnyAncestor(emptyRow)
                     check(compose.onAllNodes(fallback, useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
+                    checkRestoredResultPhotos(avatar, fallback)
                 }
             }
         } finally {
             forgetNetworks()
         }
+    }
+
+    private fun checkRestoredResultPhotos(avatar: SemanticsMatcher, fallback: SemanticsMatcher) {
+        compose.onNodeWithTag("nav-chats").performClick()
+        compose.onNodeWithTag("nav-search").performClick()
+        compose.waitUntil(CHECK_WAIT_MS) {
+            compose.onAllNodes(avatar, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        check(compose.onAllNodes(fallback, useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
     }
 
     @Test

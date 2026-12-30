@@ -39,10 +39,22 @@ class ContactNameTests {
                 renameFromRow(short, "Robin")
                 renameFromRow("Robin", "")
                 compose.waitUntil(CHECK_WAIT_MS) { compose.shown(requestRow(short)) }
+                checkPhotoAfterAreaRestore(short)
             }
         } finally {
             forgetNetworks()
         }
+    }
+
+    private fun checkPhotoAfterAreaRestore(short: String) {
+        compose.onNodeWithTag("nav-search").performClick()
+        compose.onNodeWithTag("nav-chats").performClick()
+        compose.onNodeWithTag("chats-requests").performClick()
+        compose.waitUntil(CHECK_WAIT_MS) { compose.shown(requestRow(short)) }
+        waitUnmerged(hasTestTag("avatar-photo"), "chats-requests-list")
+        compose.onNode(requestRow(short)).performClick()
+        waitUnmerged(hasTestTag("avatar-photo"), "chat-profile")
+        compose.onNodeWithTag("chat-back").performClick()
     }
 
     private fun requestRow(label: String) = hasText(label) and hasAnyAncestor(hasTestTag("chats-requests-list"))
@@ -50,6 +62,7 @@ class ContactNameTests {
     // Opens the row labelled [label], names the peer [name] from the chat menu and goes back to the row.
     private fun renameFromRow(label: String, name: String) {
         compose.onNode(requestRow(label)).performClick()
+        waitUnmerged(hasTestTag("avatar-photo"), "chat-profile")
         compose.onNodeWithTag("chat-more").performClick()
         compose.onNodeWithTag("chat-rename").performClick()
         compose.onNodeWithTag("chat-rename-input").performTextReplacement(name)

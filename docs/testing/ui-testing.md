@@ -1680,11 +1680,14 @@ opens, proving that detached candidates cannot paint a replacement header. The e
 cache supplies every read; `chatHeaderPhotoShown` is the completion signal.
 Android `SearchTests.publishedPhotoAppearsOnResultCardAndEmptyProfileKeepsFallback` and iOS
 `SearchUITests.testPublishedPhotoAppearsOnResultCardAndEmptyProfileKeepsFallback` use real-node
-publication to require the decoded result-card avatar and the empty-profile fallback. The iOS
-fixture retains both peer sessions and uses the photo peer's Like as the readiness signal for both
-publications. `ChatsUITests.testPublishedPhotoAppearsOnChatRowAndHeaderAndEmptyProfileKeepsFallback`
-uses the same peers and an empty-peer greeting to check the request/chat rows and opened headers.
-`PeerPhotosReadinessTests` separately rejects a previous identity's late image read.
+publication to require the decoded result-card avatar and the empty-profile fallback, then leave and
+reopen the section and open PeerGallery before returning to the results. Android also verifies the
+ShellTopBar own avatar after Chats → Profile. The iOS fixture retains both peer sessions and uses the
+photo peer's Like as the readiness signal for both publications.
+`ChatsUITests.testPublishedPhotoAppearsOnChatRowAndHeaderAndEmptyProfileKeepsFallback`
+uses the same peers and an empty-peer greeting to check the request/chat rows and opened headers,
+including section restoration; the Android chat-contact journey performs the equivalent row/header
+round trip. `PeerPhotosReadinessTests` separately rejects a previous identity's late image read.
 Contact-renaming failure checks retain the exact
 rejected editable text alongside its localized error. Chat-photo send checks retain an existing
 text draft after successful sending and each tested refusal, including unsupported files.

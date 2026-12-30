@@ -132,5 +132,10 @@ class ProfilePhotosTests {
         compose.waitUntil(READBACK_WAIT_MS) {
             compose.onAllNodes(avatar, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
+        compose.onNodeWithTag("nav-chats").performClick()
+        compose.onNodeWithTag("nav-profile").performClick()
+        compose.waitUntil(CHECK_WAIT_MS) {
+            compose.onAllNodes(avatar, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 }

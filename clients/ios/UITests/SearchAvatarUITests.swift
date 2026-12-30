@@ -19,15 +19,26 @@ extension SearchUITests {
         let avatars = results.descendants(matching: .any).matching(identifier: "avatar-photo")
         XCTAssertTrue(avatars.firstMatch.waitForExistence(timeout: 30), app.debugDescription)
         XCTAssertEqual(avatars.count, 1, app.debugDescription)
+        var photoRow: XCUIElement?
         var emptyRow: XCUIElement?
         for index in 0..<results.count {
             let row = results.element(boundBy: index)
-            if !row.descendants(matching: .any)["avatar-photo"].exists {
+            if row.descendants(matching: .any)["avatar-photo"].exists {
+                photoRow = row
+            } else {
                 emptyRow = row
-                break
             }
         }
+        XCTAssertNotNil(photoRow, app.debugDescription)
         XCTAssertNotNil(emptyRow, app.debugDescription)
+        photoRow?.tap()
+        let galleryPhotos = app.descendants(matching: .any).matching(identifier: "avatar-photo")
+        XCTAssertTrue(galleryPhotos.firstMatch.waitForExistence(timeout: 30), app.debugDescription)
+        reveal(app.buttons["view-back"], in: app).tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        openSearch(app)
+        XCTAssertTrue(avatars.firstMatch.waitForExistence(timeout: 30), app.debugDescription)
+        XCTAssertEqual(avatars.count, 1, app.debugDescription)
         app.terminate()
     }
 }

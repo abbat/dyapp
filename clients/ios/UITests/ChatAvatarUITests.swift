@@ -42,6 +42,13 @@ extension ChatsUITests {
         XCTAssertTrue(photoRow.waitForExistence(timeout: 30), app.debugDescription)
         let rowAvatar = photoRow.descendants(matching: .any)["avatar-photo"]
         XCTAssertTrue(rowAvatar.waitForExistence(timeout: 30), app.debugDescription)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        reveal(app.buttons["chats-open"], in: app).tap()
+        XCTAssertTrue(photoRow.waitForExistence(timeout: 30), app.debugDescription)
+        XCTAssertTrue(rowAvatar.waitForExistence(timeout: 30), app.debugDescription)
+        photoRow.tap()
+        XCTAssertTrue(headerAvatar.waitForExistence(timeout: 30), app.debugDescription)
+        reveal(app.buttons["chat-back"], in: app).tap()
         app.terminate()
     }
 }
