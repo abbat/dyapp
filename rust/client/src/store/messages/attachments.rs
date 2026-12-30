@@ -140,7 +140,7 @@ impl Store {
         if Body::decode(&descriptor).map_err(|_| Error::InboxConflict)? != *body {
             return Err(Error::InboxConflict);
         }
-        super::media::record(
+        let inserted = super::media::record(
             tx,
             owner,
             sender,
@@ -152,7 +152,14 @@ impl Store {
                 forwarded: matches!(body, Body::Forwarded(_)),
             },
             unread,
-        )
+        )?;
+        let key = MessageKey {
+            group: sender.group.to_vec(),
+            author: sender.author.to_owned(),
+            id: message.id,
+        };
+        super::reactions::resolve_pending(tx, &key)?;
+        Ok(inserted)
     }
 
     /// Read descriptors across the pair's cataloged groups in stable sender-time order.

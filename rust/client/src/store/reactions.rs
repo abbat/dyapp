@@ -1,5 +1,15 @@
 //! Reserved storage for message reactions and recently used emoji.
 
+use super::likes::{load_hlc, save_hlc};
+use super::messages::MessageKey;
+use super::{collect_bounded, Error, Store, MAX_RESULT_ROWS};
+use crate::chat::reaction::{Reaction, EMOJI};
+use crate::PreparedEnvelope;
+use dyapp_identity::sha256;
+use dyapp_messaging::hlc::{HybridClock, Timestamp};
+use rusqlite::{params, OptionalExtension, Transaction};
+use std::collections::BTreeMap;
+
 pub(super) const SCHEMA: &str = r"
 CREATE TABLE `chat_reactions` (
     `group_id` BLOB NOT NULL CHECK (length(`group_id`) > 0),
@@ -51,10 +61,551 @@ BEGIN
 END;
 ";
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+/// Aggregated current reactions for one message and emoji.
+pub struct ReactionView {
+    /// Target message ID.
+    pub message_id: [u8; 16],
+    /// Emoji shared by this aggregate.
+    pub emoji: String,
+    /// Number of active reactions, excluding tombstones.
+    pub count: u64,
+    /// Whether the local identity has an active reaction.
+    pub mine: bool,
+    /// Reactor Peer IDs in deterministic order.
+    pub reactors: Vec<String>,
+    /// Whether this aggregate has an unread foreign reaction.
+    pub unread: bool,
+    /// Whether a local add or removal is awaiting delivery.
+    pub pending: bool,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum TargetState {
+    Present,
+    Missing,
+    Deleted,
+}
+
+fn target_key(reaction: &Reaction) -> MessageKey {
+    MessageKey {
+        group: reaction.group_id.to_vec(),
+        author: reaction.author.clone(),
+        id: reaction.message_id,
+    }
+}
+
+fn target_state(tx: &Transaction<'_>, key: &MessageKey) -> Result<TargetState, Error> {
+    let cleared = tx
+        .query_row(
+            "SELECT 1 FROM `chat_cleared` WHERE `group_id` = ?1 AND `author` = ?2 AND `message_id` = ?3",
+            params![&key.group, &key.author, key.id.as_slice()],
+            |row| row.get::<_, i64>(0),
+        )
+        .optional()?
+        .is_some();
+    if cleared {
+        return Ok(TargetState::Deleted);
+    }
+    let deleted = tx
+        .query_row(
+            "SELECT `deleted` FROM `chat_messages` WHERE `group_id` = ?1 AND `author` = ?2 AND `message_id` = ?3",
+            params![&key.group, &key.author, key.id.as_slice()],
+            |row| row.get::<_, i64>(0),
+        )
+        .optional()?;
+    match deleted {
+        Some(0) => return Ok(TargetState::Present),
+        Some(1) => return Ok(TargetState::Deleted),
+        Some(_) => return Err(Error::InboxConflict),
+        None => {}
+    }
+    let attachment = tx
+        .query_row(
+            "SELECT 1 FROM `chat_attachments` WHERE `group_id` = ?1 AND `author` = ?2 AND `message_id` = ?3",
+            params![&key.group, &key.author, key.id.as_slice()],
+            |row| row.get::<_, i64>(0),
+        )
+        .optional()?
+        .is_some();
+    Ok(if attachment {
+        TargetState::Present
+    } else {
+        TargetState::Missing
+    })
+}
+
+fn stage_operation(
+    tx: &Transaction<'_>,
+    key: &MessageKey,
+    reaction: &Reaction,
+    digest: &[u8; 32],
+    encoded: &[u8],
+    pending: bool,
+) -> Result<bool, Error> {
+    let inserted = tx.execute(
+        "INSERT INTO `chat_operations` (`group_id`, `author`, `operation_id`, `target_id`, `device`, `digest`, `hlc`, `pending`, `pending_text`)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+         ON CONFLICT (`group_id`, `author`, `operation_id`) DO NOTHING",
+        params![
+            &key.group,
+            &key.author,
+            reaction.operation_id.as_slice(),
+            reaction.message_id.as_slice(),
+            reaction.device.as_slice(),
+            digest.as_slice(),
+            i64::try_from(reaction.hlc).map_err(|_| Error::ClockRange)?,
+            i64::from(pending),
+            pending.then_some(encoded)
+        ],
+    )?;
+    if inserted != 0 {
+        return Ok(true);
+    }
+    let same: bool = tx.query_row(
+        "SELECT `target_id` = ?4 AND `device` = ?5 AND `digest` = ?6
+         FROM `chat_operations` WHERE `group_id` = ?1 AND `author` = ?2 AND `operation_id` = ?3",
+        params![
+            &key.group,
+            &key.author,
+            reaction.operation_id.as_slice(),
+            reaction.message_id.as_slice(),
+            reaction.device.as_slice(),
+            digest.as_slice()
+        ],
+        |row| row.get(0),
+    )?;
+    if same {
+        Ok(false)
+    } else {
+        Err(Error::InboxConflict)
+    }
+}
+
+fn apply_current(
+    tx: &Transaction<'_>,
+    owner: &str,
+    key: &MessageKey,
+    reaction: &Reaction,
+    local: bool,
+) -> Result<bool, Error> {
+    let current = tx
+        .query_row(
+            "SELECT `hlc`, `device`, `operation_id` FROM `chat_reactions`
+             WHERE `group_id` = ?1 AND `author` = ?2 AND `message_id` = ?3 AND `reactor` = ?4 AND `emoji` = ?5",
+            params![&key.group, &key.author, key.id.as_slice(), &reaction.reactor, &reaction.emoji],
+            |row| {
+                Ok((
+                    row.get::<_, i64>(0)?,
+                    row.get::<_, Vec<u8>>(1)?,
+                    row.get::<_, Vec<u8>>(2)?,
+                ))
+            },
+        )
+        .optional()?;
+    let next_hlc = i64::try_from(reaction.hlc).map_err(|_| Error::ClockRange)?;
+    if current.as_ref().is_some_and(|(hlc, device, operation)| {
+        (next_hlc, reaction.device.as_slice(), reaction.operation_id.as_slice())
+            <= (*hlc, device.as_slice(), operation.as_slice())
+    }) {
+        return Ok(false);
+    }
+    let unread = !local && !reaction.removed && reaction.reactor != owner && reaction.author == owner;
+    let delivery_generation = local.then_some(reaction.operation_id.as_slice());
+    let delivery_state = local.then_some(0);
+    tx.execute(
+        "INSERT INTO `chat_reactions`
+         (`group_id`, `author`, `message_id`, `reactor`, `emoji`, `hlc`, `device`, `operation_id`, `removed`, `unread`, `delivery_generation`, `delivery_state`)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
+         ON CONFLICT (`group_id`, `author`, `message_id`, `reactor`, `emoji`) DO UPDATE SET
+         `hlc` = `excluded`.`hlc`, `device` = `excluded`.`device`,
+         `operation_id` = `excluded`.`operation_id`, `removed` = `excluded`.`removed`,
+         `unread` = `excluded`.`unread`, `delivery_generation` = `excluded`.`delivery_generation`,
+         `delivery_state` = `excluded`.`delivery_state`",
+        params![
+            &key.group,
+            &key.author,
+            key.id.as_slice(),
+            &reaction.reactor,
+            &reaction.emoji,
+            i64::try_from(reaction.hlc).map_err(|_| Error::ClockRange)?,
+            reaction.device.as_slice(),
+            reaction.operation_id.as_slice(),
+            i64::from(reaction.removed),
+            i64::from(unread),
+            delivery_generation,
+            delivery_state,
+        ],
+    )?;
+    if local && !reaction.removed {
+        tx.execute(
+            "INSERT INTO `reaction_recents` (`emoji`, `used_hlc`) VALUES (?1, ?2)
+             ON CONFLICT (`emoji`) DO UPDATE SET `used_hlc` = `excluded`.`used_hlc`",
+            params![&reaction.emoji, i64::try_from(reaction.hlc).map_err(|_| Error::ClockRange)?],
+        )?;
+    }
+    Ok(true)
+}
+
+fn observe_reaction_clock(
+    tx: &Transaction<'_>,
+    reaction: &Reaction,
+    local: bool,
+    wall_ms: u64,
+) -> Result<(), Error> {
+    let clock = HybridClock::resume(load_hlc(tx)?);
+    let observed = if local {
+        let next = clock.now_at(wall_ms);
+        if next != Timestamp::from(reaction.hlc) {
+            return Err(Error::InboxConflict);
+        }
+        next
+    } else {
+        clock.observe_at(Timestamp::from(reaction.hlc), wall_ms)?
+    };
+    save_hlc(tx, observed)
+}
+
+fn apply_reaction_tx(
+    tx: &Transaction<'_>,
+    owner: &str,
+    key: &MessageKey,
+    reaction: &Reaction,
+    local: bool,
+    wall_ms: u64,
+) -> Result<bool, Error> {
+    let encoded = reaction.encode().map_err(|_| Error::InboxConflict)?;
+    if target_key(reaction) != *key {
+        return Err(Error::InboxConflict);
+    }
+    observe_reaction_clock(tx, reaction, local, wall_ms)?;
+    match target_state(tx, key)? {
+        TargetState::Deleted => return Ok(false),
+        TargetState::Missing if local => return Err(Error::InboxConflict),
+        TargetState::Missing => {
+            let pending: i64 = tx.query_row(
+                "SELECT COUNT(*) FROM `chat_operations` WHERE `pending` = 1",
+                [],
+                |row| row.get(0),
+            )?;
+            if pending >= 64 {
+                return Err(Error::InboxConflict);
+            }
+            let digest = sha256(&encoded);
+            return stage_operation(tx, key, reaction, &digest, &encoded, true);
+        }
+        TargetState::Present => {}
+    }
+    let digest = sha256(&encoded);
+    if !stage_operation(tx, key, reaction, &digest, &encoded, false)? {
+        return Ok(false);
+    }
+    apply_current(tx, owner, key, reaction, local)
+}
+
+fn pending_reaction(body: &[u8], operation: &[u8], key: &MessageKey) -> Result<Reaction, Error> {
+    let reaction = Reaction::decode(&body[1..]).map_err(|_| Error::InboxConflict)?;
+    if target_key(&reaction) != *key || reaction.operation_id.as_slice() != operation {
+        return Err(Error::InboxConflict);
+    }
+    Ok(reaction)
+}
+
+pub(super) fn resolve_pending(tx: &Transaction<'_>, key: &MessageKey) -> Result<(), Error> {
+    let mut statement = tx.prepare(
+        "SELECT `operation_id`, `pending_text` FROM `chat_operations`
+         WHERE `group_id` = ?1 AND `author` = ?2 AND `target_id` = ?3 AND `pending` = 1
+         ORDER BY `hlc`, `device`, `operation_id`",
+    )?;
+    let rows = statement.query_map(params![&key.group, &key.author, key.id.as_slice()], |row| {
+        Ok((row.get::<_, Vec<u8>>(0)?, row.get::<_, Vec<u8>>(1)?))
+    })?;
+    for row in rows {
+        let (operation, body) = row?;
+        if body.first() != Some(&17) {
+            continue;
+        }
+        let reaction = pending_reaction(&body, &operation, key)?;
+        let owner: String = tx.query_row(
+            "SELECT `peer_id` FROM `profile_binding` WHERE `slot` = 1",
+            [],
+            |row| row.get(0),
+        )?;
+        apply_reaction_tx(tx, &owner, key, &reaction, false, 0)?;
+        tx.execute(
+            "UPDATE `chat_operations` SET `pending` = 0, `pending_text` = NULL
+             WHERE `group_id` = ?1 AND `author` = ?2 AND `operation_id` = ?3",
+            params![&key.group, &key.author, operation],
+        )?;
+    }
+    Ok(())
+}
+
+impl Store {
+    /// Apply a verified remote reaction with replay, target, early-operation and LWW rules.
+    ///
+    /// # Errors
+    /// Returns clock, input, replay/conflict or database errors.
+    pub fn apply_reaction(&mut self, reaction: &Reaction, wall_ms: u64) -> Result<bool, Error> {
+        let key = target_key(reaction);
+        let owner = self.owner_peer_id.clone();
+        let tx = self.db.transaction()?;
+        let changed = apply_reaction_tx(&tx, &owner, &key, reaction, false, wall_ms)?;
+        tx.commit()?;
+        Ok(changed)
+    }
+
+    /// Commit a local reaction and its exact outbox writes atomically with the MLS snapshot.
+    ///
+    /// # Errors
+    /// Returns validation, clock, outbox or database errors.
+    pub fn stage_reaction(
+        &mut self,
+        reaction: &Reaction,
+        sealed_device: &[u8],
+        writes: &[PreparedEnvelope],
+        wall_ms: u64,
+    ) -> Result<bool, Error> {
+        if writes.is_empty() {
+            return Err(Error::InboxConflict);
+        }
+        let key = target_key(reaction);
+        let owner = self.owner_peer_id.clone();
+        let tx = self.db.transaction()?;
+        let changed = apply_reaction_tx(&tx, &owner, &key, reaction, true, wall_ms)?;
+        if changed {
+            Self::stage_outbound_tx(&tx, None, sealed_device, writes, true)?;
+        }
+        tx.commit()?;
+        Ok(changed)
+    }
+
+    /// Aggregate current reactions for a page of message IDs in one SQL query.
+    ///
+    /// # Errors
+    /// Returns database or bounded-result errors.
+    pub fn reactions_for_history(
+        &self,
+        group_id: &[u8],
+        author: &str,
+        message_ids: &[[u8; 16]],
+    ) -> Result<Vec<ReactionView>, Error> {
+        if message_ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let placeholders = (3..=message_ids.len() + 2)
+            .map(|index| format!("?{index}"))
+            .collect::<Vec<_>>()
+            .join(",");
+        let sql = format!(
+            "SELECT `message_id`, `emoji`, `reactor`, `removed`, `unread`, `delivery_state`
+             FROM `chat_reactions` WHERE `group_id` = ?1 AND `author` = ?2
+             AND `message_id` IN ({placeholders})"
+        );
+        let mut values: Vec<&dyn rusqlite::ToSql> = vec![&group_id, &author];
+        values.extend(message_ids.iter().map(|id| id.as_slice()));
+        let mut statement = self.db.prepare(&sql)?;
+        let rows = statement.query_map(values.as_slice(), |row| {
+            Ok((
+                row.get::<_, Vec<u8>>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+                row.get::<_, i64>(3)?,
+                row.get::<_, i64>(4)?,
+                row.get::<_, Option<i64>>(5)?,
+            ))
+        })?;
+        let owner = self.owner_peer_id.as_str();
+        let mut grouped = BTreeMap::new();
+        for row in rows {
+            let (message, emoji, reactor, removed, unread, delivery) = row?;
+            let message_id: [u8; 16] = message.try_into().map_err(|_| Error::InboxConflict)?;
+            let view = grouped.entry((message_id, emoji.clone())).or_insert_with(|| ReactionView {
+                message_id,
+                emoji,
+                count: 0,
+                mine: false,
+                reactors: Vec::new(),
+                unread: false,
+                pending: false,
+            });
+            if removed == 0 {
+                view.count += 1;
+                view.mine |= reactor == owner;
+                view.reactors.push(reactor);
+            }
+            view.unread |= unread != 0;
+            view.pending |= delivery == Some(0);
+        }
+        let mut views = grouped
+            .into_values()
+            .filter(|view| view.count != 0)
+            .collect::<Vec<_>>();
+        for view in &mut views {
+            view.reactors.sort();
+        }
+        views.sort_by_key(|view| {
+            (
+                view.message_id,
+                EMOJI.iter().position(|emoji| *emoji == view.emoji).unwrap_or(usize::MAX),
+            )
+        });
+        Ok(views)
+    }
+
+    /// Recently used emoji in recency and inventory order.
+    ///
+    /// # Errors
+    /// Returns database errors.
+    pub fn reaction_recents(&self) -> Result<Vec<String>, Error> {
+        let mut statement = self.db.prepare(
+            "SELECT `emoji` FROM `reaction_recents` ORDER BY `used_hlc` DESC, `emoji`",
+        )?;
+        let rows = statement.query_map([], |row| row.get::<_, String>(0))?;
+        collect_bounded(rows, MAX_RESULT_ROWS)
+    }
+
+    /// Number of foreign reactions awaiting the existing chat-read transition.
+    ///
+    /// # Errors
+    /// Returns database errors.
+    pub fn unread_reaction_count(&self) -> Result<u64, Error> {
+        self.db
+            .query_row("SELECT COUNT(*) FROM `chat_reactions` WHERE `unread` = 1", [], |row| {
+                row.get::<_, i64>(0)
+            })
+            .map_err(Into::into)
+            .and_then(|count| u64::try_from(count).map_err(|_| Error::InboxConflict))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use crate::store::Store;
     use dyapp_identity::Identity;
+
+    fn identity(seed: u8) -> Identity {
+        Identity::from_secret(&[seed; 32])
+    }
+
+    fn message_key(author: &Identity) -> MessageKey {
+        MessageKey {
+            group: vec![1],
+            author: author.peer_id(),
+            id: [2; 16],
+        }
+    }
+
+    fn reaction(
+        key: &MessageKey,
+        reactor: &Identity,
+        hlc: u64,
+        removed: bool,
+        operation: u8,
+    ) -> Reaction {
+        Reaction {
+            group_id: key.group.clone().try_into().unwrap(),
+            author: key.author.clone(),
+            message_id: key.id,
+            operation_id: [operation; 16],
+            reactor: reactor.peer_id(),
+            device: [9; 32],
+            hlc,
+            removed,
+            emoji: "👍".into(),
+        }
+    }
+
+    fn open_store(identity: &Identity) -> (dyapp_test_support::TestDir, Store) {
+        let dir = dyapp_test_support::test_dir().unwrap();
+        let store = Store::open(&dir.path().join("client.db"), identity).unwrap();
+        (dir, store)
+    }
+
+    #[test]
+    fn out_of_order_tombstones_replay_and_conflicts_converge() {
+        let alice = identity(1);
+        let bob = identity(2);
+        let key = message_key(&alice);
+        let (_dir, mut store) = open_store(&alice);
+        store.record_chat_text(&key, b"text").unwrap();
+        let add = reaction(&key, &bob, 5, false, 5);
+        assert!(store.apply_reaction(&add, 100).unwrap());
+        assert!(!store.apply_reaction(&add, 101).unwrap());
+        let older_removal = reaction(&key, &bob, 4, true, 4);
+        assert!(!store.apply_reaction(&older_removal, 102).unwrap());
+        assert_eq!(store.unread_reaction_count().unwrap(), 1);
+
+        let removal = reaction(&key, &bob, 6, true, 6);
+        assert!(store.apply_reaction(&removal, 103).unwrap());
+        assert!(!store.apply_reaction(&add, 104).unwrap());
+        assert!(store.reactions_for_history(&key.group, &key.author, &[key.id]).unwrap().is_empty());
+        assert_eq!(store.unread_reaction_count().unwrap(), 0);
+
+        let mut conflicting = add.clone();
+        conflicting.emoji = "😂".into();
+        assert!(store.apply_reaction(&conflicting, 105).is_err());
+        drop(store);
+        let store = Store::open(&_dir.path().join("client.db"), &alice).unwrap();
+        assert!(store.reactions_for_history(&key.group, &key.author, &[key.id]).unwrap().is_empty());
+    }
+
+    #[test]
+    fn local_stage_is_durable_and_foreign_unread_uses_existing_read_transition() {
+        let alice = identity(1);
+        let bob = identity(2);
+        let key = message_key(&alice);
+        let (_dir, mut store) = open_store(&alice);
+        store.record_chat_text(&key, b"text").unwrap();
+        let local = reaction(&key, &alice, 7, false, 7);
+        let write = crate::prepare_put(&[9; 32], b"write".to_vec()).unwrap();
+        assert!(store.stage_reaction(&local, b"mls", &[write.clone()], 7).unwrap());
+        assert_eq!(store.due_outbound(i64::MAX).unwrap().len(), 1);
+        let views = store.reactions_for_history(&key.group, &key.author, &[key.id]).unwrap();
+        assert_eq!(views.len(), 1);
+        assert!(views[0].mine && views[0].pending);
+        assert_eq!(store.reaction_recents().unwrap(), vec!["👍"]);
+
+        let foreign = reaction(&key, &bob, 8, false, 8);
+        assert!(store.apply_reaction(&foreign, 108).unwrap());
+        assert_eq!(store.unread_reaction_count().unwrap(), 1);
+        store.mark_chat_read("peer").unwrap();
+        assert_eq!(store.unread_reaction_count().unwrap(), 0);
+        drop(store);
+        let store = Store::open(&_dir.path().join("client.db"), &alice).unwrap();
+        let views = store.reactions_for_history(&key.group, &key.author, &[key.id]).unwrap();
+        assert_eq!(views.len(), 2);
+        assert!(views.iter().any(|view| view.mine && view.pending));
+        assert_eq!(store.reaction_recents().unwrap(), vec!["👍"]);
+    }
+
+    #[test]
+    fn early_operations_resolve_at_target_and_clear_prevents_replay() {
+        let alice = identity(1);
+        let bob = identity(2);
+        let key = message_key(&alice);
+        let (_dir, mut store) = open_store(&alice);
+        for index in 0..64 {
+            let operation = reaction(&key, &bob, index + 1, false, index as u8);
+            assert!(store.apply_reaction(&operation, 100 + index).unwrap());
+        }
+        let overflow = reaction(&key, &bob, 65, false, 65);
+        assert!(store.apply_reaction(&overflow, 165).is_err());
+        store.record_chat_text(&key, b"text").unwrap();
+        let pending: i64 = store.db.query_row(
+            "SELECT COUNT(*) FROM `chat_operations` WHERE `pending` = 1",
+            [],
+            |row| row.get(0),
+        ).unwrap();
+        assert_eq!(pending, 0);
+        let views = store.reactions_for_history(&key.group, &key.author, &[key.id]).unwrap();
+        assert_eq!(views.len(), 1);
+        assert_eq!(views[0].count, 1);
+
+        store.clear_chat(&key.group).unwrap();
+        assert!(store.reactions_for_history(&key.group, &key.author, &[key.id]).unwrap().is_empty());
+        assert!(!store.apply_reaction(&overflow, 166).unwrap());
+    }
 
     #[test]
     fn reserved_reactions_validate_targets_and_emoji_bytes() {

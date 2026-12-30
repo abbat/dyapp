@@ -791,6 +791,12 @@ impl Store {
                AND `group_id` IN (SELECT `group_id` FROM `conversation_groups` WHERE `peer_id` = ?1)",
             [peer_id],
         )?;
+        tx.execute(
+            "UPDATE `chat_reactions` SET `unread` = 0
+             WHERE `unread` = 1 AND `author` = ?2
+               AND `group_id` IN (SELECT `group_id` FROM `conversation_groups` WHERE `peer_id` = ?1)",
+            params![peer_id, self.owner_peer_id],
+        )?;
         tx.commit()?;
         Ok(texts.saturating_add(attachments))
     }
@@ -972,6 +978,7 @@ impl Store {
                     ],
                 )?;
                 operations::resolve_pending(tx, key, true)?;
+                super::reactions::resolve_pending(tx, key)?;
                 Ok(false)
             }
             None => {
@@ -981,6 +988,7 @@ impl Store {
                     params![&key.group, &key.author, key.id.as_slice(), text, digest.as_slice(), original_hlc, i64::from(unread), i64::from(forwarded)],
                 )?;
                 operations::resolve_pending(tx, key, false)?;
+                super::reactions::resolve_pending(tx, key)?;
                 quota::enforce(tx, key)
             }
         }
