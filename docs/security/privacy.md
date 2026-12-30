@@ -133,7 +133,10 @@ opened up to the limit in Settings, default 256 MiB, sealed under a key from the
 secret; the rest of the local Store is plain SQLite, descriptors and previews included. Clear chat,
 a lower limit and removing the identity erase these files, as far as the disk's own erasure goes,
 and a Linux client that finds its device revoked removes a managed identity slot by itself.
-The legacy root identity is excluded: its local data remains readable after revocation.
+After a fresh verified revocation, the legacy root credentials are erased and only allowlisted
+legacy entries move to `profiles/.legacy-revocation/` with a root/owner/device/digest journal.
+Unknown files, manual copies, node data and other profiles are preserved. This is bounded local
+quarantine, not a guarantee of physical erasure; interrupted cleanup resumes from the journal.
 Android uses the same managed-slot boundary; legacy-root cleanup is planned separately. A
 profile, tombstone included, is deleted hourly once its owner
 has neither published a newer version nor sent a fresh identity-signed heartbeat for

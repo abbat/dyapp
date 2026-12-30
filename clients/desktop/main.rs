@@ -29,6 +29,8 @@ mod stickers;
 #[path = "ui-tests/mod.rs"]
 mod ui_smoke;
 use identity_runtime::{describe, respond, respond_durable, with_durability, IdentityState};
+mod legacy_quarantine;
+mod legacy_revocation;
 #[path = "link.rs"]
 mod link;
 mod link_review;
@@ -149,7 +151,6 @@ fn device_key(root: &Path, dir: &Path, identity: &Identity) -> Result<Identity, 
         },
     )
 }
-
 /// Stop admitted long-running work after closing admission, then wait off the UI thread.
 async fn drain_identity(
     app: &tauri::AppHandle,
@@ -160,7 +161,6 @@ async fn drain_identity(
     let checks = app.state::<NetworkState>();
     drain_and_clear(transition, &searching, &checks).await
 }
-
 fn begin_identity_transition(
     app: &tauri::AppHandle,
     state: &IdentityState,
@@ -173,7 +173,6 @@ fn begin_identity_transition(
     app.state::<link_review::Reviews>().clear();
     Ok(transition)
 }
-
 async fn drain_and_clear(
     transition: identity_gate::Transition<identity_runtime::ActiveIdentity>,
     searching: &search::SearchState,
@@ -184,7 +183,6 @@ async fn drain_and_clear(
     checks.clear_checked()?;
     Ok(transition)
 }
-
 #[tauri::command]
 async fn identity_state(
     app: tauri::AppHandle,
@@ -250,7 +248,6 @@ async fn list_identities(
     .await
     .map_err(|e| e.to_string())?
 }
-
 #[tauri::command]
 async fn select_identity(
     app: tauri::AppHandle,
@@ -301,7 +298,6 @@ async fn create_identity(
         }
     }
 }
-
 /// Removes a slot whose key yields the Peer ID the user confirmed, then shows the picker, or the
 /// storage choice when no identity is left, so removal never switches identities silently.
 #[tauri::command]
@@ -316,7 +312,11 @@ async fn remove_identity(
     let dir = config_dir(&app)?;
     let recover_dir = dir.clone();
     let result = tauri::async_runtime::spawn_blocking(move || {
-        let outcome = slots::remove(&dir, &slot, peer_id.as_deref())?;
+        let outcome = if slot == slots::LEGACY {
+            tauri::async_runtime::block_on(legacy_revocation::remove(&dir, peer_id.as_deref()))?
+        } else {
+            slots::remove(&dir, &slot, peer_id.as_deref())?
+        };
         slots::list(&dir).map(|slots| (slots.len(), outcome.durability_detail))
     })
     .await
