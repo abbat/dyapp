@@ -4091,7 +4091,8 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   exhausted 100% scroll, and applies the same scoped recovery before the full preview audit.
   More generally, if a measured reveal drag cannot change the actual snapshot, the helper performs
   one directional native swipe and checks geometry again before failing. After identity removal,
-  `identity-create` is revealed through the virtualized picker rather than only waited for.
+  the root setup screen is outside a scroll collection: `identity-create` waits up to 30 seconds for
+  actual enabled, hittable readiness without issuing a reveal swipe against the departing settings view.
   The iOS Settings shard runs the EN/RU Photos journeys from a fixture-published owner and
   waits for the Settings control after launch and restart. It also runs the download-policy
   restart test.
