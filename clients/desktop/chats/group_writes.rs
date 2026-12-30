@@ -386,8 +386,8 @@ fn request_id() -> Result<[u8; 16], String> {
 
 fn encode_invite(invite: &GroupInvite) -> String {
     let hex = |bytes: &[u8]| dyapp_identity::hex(bytes);
-    let optional_i64 = |value: Option<i64>| value.map_or_else(|| "-".into(), |v| v.to_string());
-    let optional_u32 = |value: Option<u32>| value.map_or_else(|| "-".into(), |v| v.to_string());
+    let format_i64 = |value: Option<i64>| value.map_or_else(|| "-".into(), |v| v.to_string());
+    let format_u32 = |value: Option<u32>| value.map_or_else(|| "-".into(), |v| v.to_string());
     format!(
         "dyapp/group-invite/v1?group={}&link={}&secret={}&creator={}&epoch={}&expires={}&maxUses={}&approval={}",
         hex(&invite.group_id),
@@ -395,8 +395,8 @@ fn encode_invite(invite: &GroupInvite) -> String {
         hex(&invite.secret),
         invite.creator,
         invite.created_epoch,
-        optional_i64(invite.expires_at_ms),
-        optional_u32(invite.max_uses),
+        format_i64(invite.expires_at_ms),
+        format_u32(invite.max_uses),
         u8::from(invite.approval),
     )
 }
@@ -477,7 +477,7 @@ fn decode_invite(value: &str) -> Result<GroupInvite, String> {
         return Err("invite".into());
     }
     Ok(GroupInvite {
-        group_id,
+        group_id: group_id.to_vec(),
         link_id,
         creator: creator.to_owned(),
         secret,
@@ -507,7 +507,6 @@ fn decode_optional_u32(value: &str) -> Result<Option<u32>, String> {
 pub mod commands {
     use crate::search::SearchState;
     use std::sync::Arc;
-    use tauri::Manager;
 
     #[tauri::command]
     pub(crate) async fn create_group(
@@ -781,9 +780,11 @@ mod tests {
         assert_eq!(decoded.approval, invite.approval);
         let mut tampered = link.clone();
         tampered.push('0');
-        assert_eq!(decode_invite(&tampered).unwrap_err(), "invite");
+        assert_eq!(decode_invite(&tampered).err().unwrap(), "invite");
         assert_eq!(
-            decode_invite("dyapp/group-invite/v1?group=00").unwrap_err(),
+            decode_invite("dyapp/group-invite/v1?group=00")
+                .err()
+                .unwrap(),
             "invite"
         );
     }

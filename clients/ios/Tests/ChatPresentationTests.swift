@@ -12,7 +12,7 @@ final class ChatPresentationTests: XCTestCase {
 
     private func text(_ author: String, id: UInt8, sentAtMs: UInt64?) -> ChatItem {
         .text(
-            ChatMessage(
+            message: ChatMessage(
                 groupId: Data([9]), author: author, id: Data([id]), text: "message-\(id)",
                 edited: false, deleted: false, unread: false, forwarded: false, delivery: nil,
                 read: false, sentAtMs: sentAtMs))
@@ -20,7 +20,7 @@ final class ChatPresentationTests: XCTestCase {
 
     private func photo(id: UInt8, sentAtMs: UInt64) -> ChatItem {
         .photo(
-            ChatPhoto(
+            photo: ChatPhoto(
                 groupId: Data([9]), author: "me", id: Data([id]), hlc: 1, sentAtMs: sentAtMs,
                 size: 0, mime: "image/jpeg", preview: Data(), width: 1, height: 1,
                 unread: false, forwarded: false, delivery: nil))
@@ -28,7 +28,7 @@ final class ChatPresentationTests: XCTestCase {
 
     private func sticker(id: UInt8, sentAtMs: UInt64) -> ChatItem {
         .sticker(
-            ChatSticker(
+            sticker: ChatSticker(
                 groupId: Data([9]), author: "me", id: Data([id]), hlc: 1, sentAtMs: sentAtMs,
                 packId: Data(repeating: 0, count: 32), sha256: Data(repeating: 0, count: 32),
                 emoji: "x", packName: "pack", unread: false, delivery: nil))

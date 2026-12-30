@@ -439,21 +439,23 @@ impl Store {
         let rows = query.query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?;
         collect_bounded(rows, MAX_RESULT_ROWS)
     }
-
-    /// Reopen and check every cataloged group against the restored sealed Device.
-    ///
+    fn known_group_chat_ids(&self) -> Result<Vec<Vec<u8>>, Error> {
+        let mut query = self
+            .db
+            .prepare("SELECT `group_id` FROM `chat_groups` ORDER BY `group_id`")?;
+        let rows = query.query_map([], |row| row.get(0))?;
+        collect_bounded(rows, MAX_RESULT_ROWS)
+    }
+    /// Reopen pair-conversation and metadata groups against the restored sealed Device.
     /// # Errors
-    /// Returns database or MLS errors, or [`Error::GroupMismatch`] for a missing
-    /// group or a group whose membership does not fit its catalog entry. An established group
-    /// may retain only owner devices after all of its partner's devices were revoked;
-    /// initial registration through `stage_group` still requires the named partner.
+    /// Returns database, MLS or group-mismatch errors.
     pub fn load_groups(&self, device: &Device) -> Result<Vec<(Group, String)>, Error> {
-        self.known_groups()?
+        let mut loaded = self
+            .known_groups()?
             .into_iter()
             .map(|(id, peer_id)| {
                 let group = Group::load(device, &id)?.ok_or(Error::GroupMismatch)?;
                 if !self.belongs(&group, &peer_id)? {
-                    // Revocation may leave only our devices; retain the established partner binding.
                     let members = group.members()?;
                     if members.is_empty()
                         || members.iter().any(|member| member != &self.owner_peer_id)
@@ -463,9 +465,16 @@ impl Store {
                 }
                 Ok((group, peer_id))
             })
-            .collect()
+            .collect::<Result<Vec<_>, _>>()?;
+        for id in self.known_group_chat_ids()? {
+            if loaded.iter().any(|(group, _)| group.id() == id.as_slice()) {
+                continue;
+            }
+            let group = Group::load(device, &id)?.ok_or(Error::GroupMismatch)?;
+            loaded.push((group, self.owner_peer_id.clone()));
+        }
+        Ok(loaded)
     }
-
     fn stage_outbound_inner(
         &mut self,
         group: Option<(&[u8], &str)>,

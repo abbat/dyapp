@@ -177,8 +177,8 @@ The store can now commit a caller-provided sealed MLS snapshot and exact prepare
 in one SQLite transaction, reopen due writes after restart and schedule a later retry. A conflict
 on an existing mailbox/ID with different signed bytes rolls the whole transaction back. The
 group catalog records group IDs and verified peer associations with the sealed Device and
-prepared Welcome writes; `load_groups` restores those groups after restart and refuses missing
-or mismatched entries.
+prepared Welcome writes; metadata `chat_groups` supplies group-chat IDs. `load_groups` restores
+both sets after restart and refuses missing or mismatched entries.
 `rust/client::session::Session` opens the sealed Device and cataloged Groups. Its send path
 encrypts one chat message, prepares every signed mailbox write, commits the new seal and all
 writes, and only then calls `Node::put_prepared`. A preparation or local storage failure discards
@@ -232,7 +232,7 @@ deleted placeholder and gains its own ACK intent. An offline recipient cannot AC
 Gap and unknown-owner envelopes stay unrecorded and unacked; an envelope from a device the held
 profile does not list counts as unknown-owner, since that profile may predate a link, and waits for
 a newer profile or for the node to expire it. A refused envelope stores only a marker,
-keeps the previous MLS snapshot and reopens it. Only one-to-one groups are accepted for now, and the replica cross-check does not use this path yet.
+keeps the previous MLS snapshot and reopens it. The replica cross-check does not use group chats yet.
 Node tests run two such sessions against a mailbox node: one covers restarts and injected storage
 faults at both boundaries, and another stages edit and terminal delete while offline, reopens the
 sender's store, retries the original encrypted writes, and checks both local projections, ACKs and

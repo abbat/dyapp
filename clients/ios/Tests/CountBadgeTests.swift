@@ -24,6 +24,6 @@ final class CountBadgeTests: XCTestCase {
     private func badgeSize(_ count: Int, typeSize: DynamicTypeSize) -> CGSize {
         let host = UIHostingController(
             rootView: CountBadge(count: count, style: .accent).dynamicTypeSize(typeSize))
-        return host.sizeThatFits(in: CGSize(width: 390, height: .greatestFiniteMagnitude))
+        return host.sizeThatFits(in: CGSize(width: 390, height: CGFloat.greatestFiniteMagnitude))
     }
 }

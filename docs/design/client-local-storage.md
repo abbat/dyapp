@@ -473,8 +473,10 @@ recipient can miss an event; reconciliation remains necessary.
 The app owns one active `Device`, its loaded `Group` handles, the selected identity slot, the MLS
 sealing key and the SQLite `Store` together. `stage_group` atomically records a new group's ID,
 its verified peer, the sealed Device and all prepared Welcome writes. On restart, `load_groups`
-uses the catalog to restore every group from the unsealed Device and refuses a missing group or
-an unrelated live peer binding. An established conversation may retain only owner devices after
+uses pair-conversation catalogs and metadata `chat_groups` IDs to restore every group from the
+unsealed Device and refuses a missing group or an unrelated live peer binding. Metadata-backed IDs
+keep group-chat membership operations available after reopen without treating pair catalogs as a
+complete group inventory. An established conversation may retain only owner devices after
 its partner loses every device: restoration preserves the original catalog association rather
 than treating authorized removal as corruption. Initial registration still requires the named
 partner, and this retained association never authorizes a new device or bypasses verified-profile

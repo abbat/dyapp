@@ -50,7 +50,7 @@ final class ChatListPreviewTests: XCTestCase {
             preview: ChatListPreview(body: .text(text: text), forwarded: false, sentAtMs: 42),
             unreadCount: 2, muted: true)
         let host = UIHostingController(
-            rootView: ChatListRow(row: row, label: "Peer", photos: PeerPhotos(), photo: nil)
+            rootView: ChatListRow(row: row, contact: nil, photos: PeerPhotos(), photo: nil)
                 .dynamicTypeSize(size)
                 .frame(width: width))
         return host.sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude)).height
