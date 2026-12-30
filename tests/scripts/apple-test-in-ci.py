@@ -32,6 +32,7 @@ from apple_simulator_bundle import (
     install_simulator_app,
     localized_geometry,
     record_simulator_provenance,
+    record_startup_report,
     test_selection,
     verify_sticker_fixture_bundle,
 )
@@ -707,6 +708,10 @@ def configure_simulator_languages(simulator: str, reports: Path) -> None:
         )
 
 
+def test_configuration(isolated: str | None) -> str:
+    return "Release" if isolated == "startup-budget" else "Debug"
+
+
 def main() -> None:
     if os.environ.get("GITHUB_ACTIONS") != "true":
         raise RuntimeError("Native Apple tests require approved macOS CI")
@@ -728,6 +733,9 @@ def main() -> None:
         "-derivedDataPath",
         str(derived),
     ]
+    common += ["-configuration", test_configuration(isolated)]
+    if isolated == "startup-budget":
+        os.environ["DYAPP_STARTUP_SAMPLES"] = str(reports / "samples.json")
     if platform == "ios" and os.environ.get("DYAPP_IOS_UI_FIXTURES") == "1":
         common.append("OTHER_SWIFT_FLAGS=$(inherited) -DIOS_UI_FIXTURES")
     unsigned = ["CODE_SIGNING_ALLOWED=NO"]
@@ -860,6 +868,7 @@ def main() -> None:
         platform,
         profile_bundles,
     )
+    record_startup_report(reports, products, simulator, isolated)
 
 
 def record_products(

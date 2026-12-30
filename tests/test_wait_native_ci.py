@@ -39,6 +39,7 @@ REQUIRED = (
     "native - ios profile",
     "native - ios search",
     "native - ios settings",
+    "native - ios startup",
     "native - ios unit",
     ANDROID,
     "docker - android-lifecycle",

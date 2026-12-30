@@ -4360,7 +4360,8 @@ the exact report source and candidate build digest with the requested builds. It
 reviewed baseline report digest, common runner/runtime/profile/fixture, and one excluded warm-up
 followed by nine measured starts. Each sample records process-termination evidence and start
 and rendered-readiness timestamps in the same trace clock. The comparison uses nanoseconds
-and reports both medians; the platform collectors and reviewed measurements remain pending.
+and reports both medians. The iOS collector produces a candidate report; Android/macOS
+collectors and all reviewed measurements remain pending.
 
 ### Android emulator lane
 
@@ -4375,6 +4376,18 @@ performance is outside this lane. The Android collector is planned to use a pinn
 Macrobenchmark dependency and a verified Gradle dependency cache prepared for the run.
 Only the Macrobenchmark `EMULATOR` environment warning may be suppressed in this lane.
 
+### iOS simulator lane
+
+The `native - ios build` job packages separate Release test products for the
+`native - ios startup` job. The XCTest collector creates an existing local identity in a fresh
+simulator app container with a compatible loopback node, terminates that preparation process, then
+records one excluded warm-up and nine measured cold launches. It obtains process start from Darwin `proc_pidinfo` and records the host realtime when the
+`app-ready` accessibility element becomes observable. Launch-return realtime is retained only as a
+first-frame observation diagnostic. Every launch waits for confirmed process termination before the
+next one. The runner binds the samples to the checkout SHA, Release application binary SHA-256,
+runner name, simulator runtime and the fixed fixture recipe in `cold-start-ios.json`. This collector
+is subject to native CI; the reviewed baseline and budget comparison are still planned.
+
 ### Why
 
 Rendered main-screen readiness measures when the client presents the destination for an
@@ -4382,8 +4395,8 @@ existing account. First frame helps locate rendering delays. The median limits t
 effect of a single slow launch while keeping the series to nine measured launches. Measuring
 both Android builds on one runner limits variation between hosted machines.
 
-The collectors and measured baselines are planned. Existing native launch readiness tests
-continue to check that the app reaches its expected screen.
+The Android/macOS collectors and measured baselines are planned. Existing native launch readiness
+tests continue to check that the app reaches its expected screen.
 
 ## Not covered
 

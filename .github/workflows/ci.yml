@@ -395,6 +395,23 @@ jobs:
           path: ${{ runner.temp }}/ios-test-products.tar
           compression-level: 1
           if-no-files-found: error
+      - name: build Release core for cold-start measurement
+        run: bash tools/scripts/build-apple-core.sh ios-simulator-arm64 release
+      - name: build Release cold-start tests
+        env:
+          APP_PLATFORM: ios
+          DYAPP_IOS_ISOLATED_TEST: startup-budget
+          DYAPP_IOS_BUILD_ONLY: '1'
+        run: bash tests/scripts/apple-test-in-ci.sh
+      - name: package Release cold-start products
+        working-directory: ${{ runner.temp }}/apple-results/DerivedData/Build/Products
+        run: tar -cf "$RUNNER_TEMP/ios-startup-products.tar" ./*.xctestrun ./Release-iphonesimulator ./dyappd
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-startup-products
+          path: ${{ runner.temp }}/ios-startup-products.tar
+          compression-level: 1
+          if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -426,6 +443,8 @@ jobs:
             suffix: ' conversations'
           - shard: search
             suffix: ' search'
+          - shard: startup
+            suffix: ' startup'
     steps:
       - name: reserve ios diagnostics time
         run: echo "DYAPP_IOS_TEST_DEADLINE=$(($(date +%s) + 60 * 60))" >> "$GITHUB_ENV"
@@ -437,13 +456,13 @@ jobs:
         continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: ios-test-products
+          name: ${{ matrix.shard == 'startup' && 'ios-startup-products' || 'ios-test-products' }}
           path: ${{ runner.temp }}/ios-test-input
       - name: retry simulator product download
         if: steps.download-ios-products.outcome == 'failure'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: ios-test-products
+          name: ${{ matrix.shard == 'startup' && 'ios-startup-products' || 'ios-test-products' }}
           path: ${{ runner.temp }}/ios-test-input
       - name: unpack simulator products
         run: |
@@ -456,7 +475,8 @@ jobs:
         env:
           APP_PLATFORM: ios
           DYAPP_IOS_SHARD: ${{ matrix.shard }}
-          DYAPP_IOS_UI_FIXTURES: '1'
+          DYAPP_IOS_UI_FIXTURES: ${{ matrix.shard != 'startup' && '1' || '0' }}
+          DYAPP_IOS_ISOLATED_TEST: ${{ matrix.shard == 'startup' && 'startup-budget' || '' }}
         run: bash tests/scripts/apple-test-in-ci.sh
       - name: first-run receive test
         if: ${{ !cancelled() && matrix.shard == 'main' && steps.apple-test.outcome != 'skipped' }}
@@ -475,7 +495,7 @@ jobs:
           DYAPP_IOS_ISOLATED_TEST: incoming-profile-view
         run: bash tests/scripts/apple-test-in-ci.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ always() && matrix.shard != 'unit' }}
+        if: ${{ always() && matrix.shard != 'unit' && matrix.shard != 'startup' }}
         with:
           name: ios-screen-evidence${{ matrix.shard != 'main' && format('-{0}', matrix.shard) || '' }}
           path: ${{ runner.temp }}/apple-results/attachments/

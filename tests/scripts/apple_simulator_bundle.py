@@ -76,6 +76,9 @@ IOS_ISOLATED_TESTS = {
         "DYAppUITests/ChatsUITests/"
         "testReceivedViewFromDistinctPeerWhileSendingDisabled"
     ),
+    "startup-budget": (
+        "DYAppUITests/StartupBudgetTests/testColdReleaseLaunchBudget"
+    ),
 }
 
 
@@ -287,6 +290,58 @@ def localized_geometry(
         )
     except ValueError:
         return False
+
+
+def record_startup_report(
+    reports: Path,
+    products: Path,
+    simulator: str | None,
+    isolated: str | None,
+) -> None:
+    if isolated != "startup-budget":
+        return
+    if simulator is None:
+        raise RuntimeError("Cold-start measurement requires an iOS simulator")
+    binaries = list(products.glob("Release-iphonesimulator/DYApp.app/DYApp"))
+    if len(binaries) != 1:
+        raise RuntimeError("Expected one measured Release iOS application")
+    source = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], text=True
+    ).strip()
+    if source != os.environ["GITHUB_SHA"]:
+        raise RuntimeError(
+            "Measured iOS checkout differs from the CI source commit"
+        )
+    devices = json.loads(
+        subprocess.check_output(
+            ["xcrun", "simctl", "list", "devices", "available", "--json"],
+            text=True,
+        )
+    )
+    runtimes = [
+        runtime
+        for runtime, values in devices["devices"].items()
+        if any(device["udid"] == simulator for device in values)
+    ]
+    if len(runtimes) != 1:
+        raise RuntimeError("Measured iOS simulator runtime is not unique")
+    with binaries[0].open("rb") as binary:
+        build = hashlib.file_digest(binary, "sha256").hexdigest()
+    fixture = "ios-existing-local-identity-v1"
+    report = {
+        "platform": "ios",
+        "source_sha": source,
+        "configuration": "Release",
+        "build_sha256": build,
+        "fixture_sha256": hashlib.sha256(fixture.encode()).hexdigest(),
+        "runner": os.environ["RUNNER_NAME"],
+        "runtime": runtimes[0],
+        "profile": "ios-simulator-arm64-release-existing-local-id",
+        "samples": json.loads((reports / "samples.json").read_text()),
+    }
+    (reports / "cold-start-ios.json").write_text(
+        json.dumps(report, sort_keys=True)
+    )
 
 
 def record_simulator_provenance(
