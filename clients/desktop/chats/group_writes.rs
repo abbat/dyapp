@@ -391,93 +391,11 @@ fn request_id() -> Result<[u8; 16], String> {
 }
 
 fn encode_invite(invite: &GroupInvite) -> String {
-    let hex = |bytes: &[u8]| dyapp_identity::hex(bytes);
-    let i64_text = |value: Option<i64>| value.map_or_else(|| "-".into(), |v| v.to_string());
-    let u32_text = |value: Option<u32>| value.map_or_else(|| "-".into(), |v| v.to_string());
-    format!(
-        "dyapp/group-invite/v1?group={}&link={}&secret={}&creator={}&epoch={}&expires={}&maxUses={}&approval={}",
-        hex(&invite.group_id),
-        hex(&invite.link_id),
-        hex(&invite.secret),
-        invite.creator,
-        invite.created_epoch,
-        i64_text(invite.expires_at_ms),
-        u32_text(invite.max_uses),
-        u8::from(invite.approval),
-    )
-}
-
-fn decode_hex<const N: usize>(value: &str) -> Result<[u8; N], String> {
-    if value.len() != N * 2 || !value.bytes().all(|byte| byte.is_ascii_hexdigit()) {
-        return Err("invite".into());
-    }
-    let mut result = [0; N];
-    for (index, byte) in result.iter_mut().enumerate() {
-        *byte = u8::from_str_radix(&value[index * 2..index * 2 + 2], 16).map_err(|_| "invite")?;
-    }
-    Ok(result)
-}
-
-fn invite_field<'a>(
-    fields: &mut impl Iterator<Item = &'a str>,
-    prefix: &str,
-) -> Result<&'a str, String> {
-    fields
-        .next()
-        .ok_or("invite")?
-        .strip_prefix(prefix)
-        .ok_or("invite")
+    invite.encode()
 }
 
 fn decode_invite(value: &str) -> Result<GroupInvite, String> {
-    let mut fields = value.split('&');
-    let group = invite_field(&mut fields, "dyapp/group-invite/v1?group=")?;
-    let group_id: [u8; 16] = decode_hex(group)?;
-    let link_id = decode_hex(invite_field(&mut fields, "link=")?)?;
-    let secret = decode_hex(invite_field(&mut fields, "secret=")?)?;
-    let creator = invite_field(&mut fields, "creator=")?;
-    if creator.len() != 64 || !creator.bytes().all(|byte| byte.is_ascii_hexdigit()) {
-        return Err("invite".into());
-    }
-    let created_epoch = invite_field(&mut fields, "epoch=")?
-        .parse()
-        .map_err(|_| "invite")?;
-    let expires_at_ms = decode_optional_i64(invite_field(&mut fields, "expires=")?)?;
-    let max_uses = decode_optional_u32(invite_field(&mut fields, "maxUses=")?)?;
-    let approval = match invite_field(&mut fields, "approval=")? {
-        "0" => false,
-        "1" => true,
-        _ => return Err("invite".into()),
-    };
-    if fields.next().is_some() {
-        return Err("invite".into());
-    }
-    Ok(GroupInvite {
-        group_id: group_id.to_vec(),
-        link_id,
-        creator: creator.to_owned(),
-        secret,
-        created_epoch,
-        expires_at_ms,
-        max_uses,
-        approval,
-    })
-}
-
-fn decode_optional_i64(value: &str) -> Result<Option<i64>, String> {
-    if value == "-" {
-        Ok(None)
-    } else {
-        value.parse().map(Some).map_err(|_| "invite".into())
-    }
-}
-
-fn decode_optional_u32(value: &str) -> Result<Option<u32>, String> {
-    if value == "-" {
-        Ok(None)
-    } else {
-        value.parse().map(Some).map_err(|_| "invite".into())
-    }
+    GroupInvite::decode(value).map_err(|_| "invite".into())
 }
 
 pub(crate) mod commands {

@@ -35,6 +35,7 @@ pub use chat_composer::{chat_composer_policy, ChatComposerPolicy};
 mod chat_links;
 pub use chat_links::{chat_link_hosts, ChatLinkHost};
 mod groups;
+pub use chats::group_invites::{GroupInvite, GroupJoinRequest};
 pub use groups::{
     GroupCreation, GroupEventKind, GroupFeed, GroupMemberInput, GroupMemberView, GroupMentionView,
     GroupRole, GroupSource, GroupState, GroupSystemEvent, GroupView, GroupWrite,

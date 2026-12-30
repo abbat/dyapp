@@ -229,7 +229,140 @@ fn take_array<const N: usize>(
         .map_err(|_| Error::Mls(dyapp_messaging::mls::Error::Unexpected))
 }
 
+fn invite_hex<const N: usize>(value: &str) -> Result<[u8; N], Error> {
+    let width = N
+        .checked_mul(2)
+        .ok_or(Error::Mls(dyapp_messaging::mls::Error::Unexpected))?;
+    if value.len() != width || !value.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        return Err(Error::Mls(dyapp_messaging::mls::Error::Unexpected));
+    }
+    let mut result = [0; N];
+    for (index, byte) in result.iter_mut().enumerate() {
+        let start = index
+            .checked_mul(2)
+            .ok_or(Error::Mls(dyapp_messaging::mls::Error::Unexpected))?;
+        let end = start
+            .checked_add(2)
+            .ok_or(Error::Mls(dyapp_messaging::mls::Error::Unexpected))?;
+        let pair = value
+            .get(start..end)
+            .ok_or(Error::Mls(dyapp_messaging::mls::Error::Unexpected))?;
+        *byte = u8::from_str_radix(pair, 16)
+            .map_err(|_| Error::Mls(dyapp_messaging::mls::Error::Unexpected))?;
+    }
+    Ok(result)
+}
+
+fn invite_field<'a>(
+    fields: &mut impl Iterator<Item = &'a str>,
+    prefix: &str,
+) -> Result<&'a str, Error> {
+    fields
+        .next()
+        .ok_or(Error::Mls(dyapp_messaging::mls::Error::Unexpected))?
+        .strip_prefix(prefix)
+        .ok_or(Error::Mls(dyapp_messaging::mls::Error::Unexpected))
+}
+
+fn optional_i64(value: &str) -> Result<Option<i64>, Error> {
+    if value == "-" {
+        Ok(None)
+    } else {
+        value
+            .parse()
+            .map(Some)
+            .map_err(|_| Error::Mls(dyapp_messaging::mls::Error::Unexpected))
+    }
+}
+
+fn optional_u32(value: &str) -> Result<Option<u32>, Error> {
+    if value == "-" {
+        Ok(None)
+    } else {
+        value
+            .parse()
+            .map(Some)
+            .map_err(|_| Error::Mls(dyapp_messaging::mls::Error::Unexpected))
+    }
+}
+
+fn decode_creator<'a>(fields: &mut impl Iterator<Item = &'a str>) -> Result<String, Error> {
+    let creator = invite_field(fields, "creator=")?;
+    if creator.len() != 64 || !creator.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        return Err(Error::Mls(dyapp_messaging::mls::Error::Unexpected));
+    }
+    Ok(creator.to_owned())
+}
+
+type InviteOptions = (String, u64, Option<i64>, Option<u32>, bool);
+
+fn decode_options<'a>(fields: &mut impl Iterator<Item = &'a str>) -> Result<InviteOptions, Error> {
+    let creator = decode_creator(fields)?;
+    let created_epoch = invite_field(fields, "epoch=")?
+        .parse()
+        .map_err(|_| Error::Mls(dyapp_messaging::mls::Error::Unexpected))?;
+    let expires_at_ms = optional_i64(invite_field(fields, "expires=")?)?;
+    let max_uses = optional_u32(invite_field(fields, "maxUses=")?)?;
+    let approval = match invite_field(fields, "approval=")? {
+        "0" => false,
+        "1" => true,
+        _ => return Err(Error::Mls(dyapp_messaging::mls::Error::Unexpected)),
+    };
+    if fields.next().is_some() {
+        return Err(Error::Mls(dyapp_messaging::mls::Error::Unexpected));
+    }
+    Ok((
+        creator.clone(),
+        created_epoch,
+        expires_at_ms,
+        max_uses,
+        approval,
+    ))
+}
+
 impl GroupInvite {
+    /// Encode the versioned invite link without logging its secret.
+    #[must_use]
+    pub fn encode(&self) -> String {
+        let optional = |value: Option<i64>| value.map_or_else(|| "-".into(), |v| v.to_string());
+        let uses = |value: Option<u32>| value.map_or_else(|| "-".into(), |v| v.to_string());
+        format!(
+            "dyapp/group-invite/v1?group={}&link={}&secret={}&creator={}&epoch={}&expires={}&maxUses={}&approval={}",
+            dyapp_identity::hex(&self.group_id),
+            dyapp_identity::hex(&self.link_id),
+            dyapp_identity::hex(&self.secret),
+            self.creator,
+            self.created_epoch,
+            optional(self.expires_at_ms),
+            uses(self.max_uses),
+            u8::from(self.approval),
+        )
+    }
+
+    /// Decode and validate a versioned invite link.
+    ///
+    /// # Errors
+    /// Returns an unexpected-input error for invalid fields, lengths or trailing content.
+    pub fn decode(value: &str) -> Result<Self, Error> {
+        let mut fields = value.split('&');
+        let group_id: [u8; 16] =
+            invite_hex(invite_field(&mut fields, "dyapp/group-invite/v1?group=")?)?;
+        let link_id = invite_hex(invite_field(&mut fields, "link=")?)?;
+        let secret = invite_hex(invite_field(&mut fields, "secret=")?)?;
+        let (creator, created_epoch, expires_at_ms, max_uses, approval) =
+            decode_options(&mut fields)?;
+        Ok(Self {
+            group_id: group_id.to_vec(),
+            link_id,
+            creator,
+            secret,
+            created_epoch,
+            expires_at_ms,
+            max_uses,
+            approval,
+        })
+    }
+
     /// Build and authenticate a join request for the requester's device.
     ///
     /// # Errors

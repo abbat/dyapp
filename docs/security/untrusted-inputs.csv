@@ -121,6 +121,7 @@ tauri,clients/desktop/main.rs#chats::groups::group_writes::commands::create_grou
 tauri,clients/desktop/main.rs#chats::groups::group_writes::commands::approve_group_join_request,test,rust/client/src/session/invite_tests.rs#approval_adds_link_member_once_and_joins
 tauri,clients/desktop/main.rs#chats::groups::group_writes::commands::pending_group_invites,test,rust/client/src/session/invite_tests.rs#approval_adds_link_member_once_and_joins
 prost,clients/desktop/chats/group_writes.rs#pending_group_invites,allow-list,clients/desktop/chats/group_writes.rs#pending_group_invites
+prost,clients/desktop/chats/group_writes.rs#decode_invite,allow-list,clients/desktop/chats/group_writes.rs#decode_invite
 prost,rust/client/src/tokens.rs#epoch,allow-list,rust/client/src/tokens.rs#epoch
 prost,rust/client/src/updates/storage.rs#read_snapshot,allow-list,rust/client/src/updates/storage.rs#read_snapshot
 prost,rust/ffi/src/chats/creation.rs#from_keys,allow-list,rust/ffi/src/chats/creation.rs#from_keys

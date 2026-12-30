@@ -21,7 +21,7 @@ fn member_inputs(values: Vec<GroupMemberInput>) -> Result<MemberPackages, CoreEr
         .collect()
 }
 
-fn prepared_writes(values: Vec<dyapp_client::PreparedEnvelope>) -> Vec<Arc<GroupWrite>> {
+pub(crate) fn prepared_writes(values: Vec<dyapp_client::PreparedEnvelope>) -> Vec<Arc<GroupWrite>> {
     values.into_iter().map(GroupWrite::new).collect()
 }
 

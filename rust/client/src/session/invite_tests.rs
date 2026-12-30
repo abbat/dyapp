@@ -258,3 +258,23 @@ fn expired_revoked_over_limit_and_banned_requests_fail() {
         .verify_group_join_request(&request(&fixture, &banned), &fixture.profiles, &[7; 32])
         .is_err());
 }
+
+#[test]
+fn invite_link_roundtrip_and_invalid_fields_fail() {
+    let invite = GroupInvite {
+        group_id: vec![7; 16],
+        link_id: [8; 16],
+        creator: "ab".repeat(32),
+        secret: [9; 32],
+        created_epoch: 4,
+        expires_at_ms: Some(1_700_000_000_000),
+        max_uses: Some(3),
+        approval: true,
+    };
+    assert_eq!(
+        GroupInvite::decode(&invite.encode()).unwrap().encode(),
+        invite.encode()
+    );
+    assert!(GroupInvite::decode("dyapp/group-invite/v1?group=00").is_err());
+    assert!(GroupInvite::decode(&format!("{}&approval=2", invite.encode())).is_err());
+}
