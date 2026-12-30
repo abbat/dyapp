@@ -133,6 +133,11 @@ loads messages, system events and mentions through `GroupFeed` under the current
 `chatsLock`; loading and failure stay distinct. The read task is keyed by owner, 16-byte group ID and
 feed version, and its result is installed only for the current context. English/Russian and Dynamic
 Type use the existing scrolling form and caption components; Back preserves the 1:1 route.
+iOS creates and joins groups through native `ChatSession` operations. Owners/admins can create
+invites with optional maximum uses and required approval, and approve pending requests; ordinary
+members do not see those controls. Sheets retain drafts and use opening UUIDs to reject retired or
+replaced completions. Join submission, invite creation, clipboard Copy, generic failures and pending
+refresh are localized in English/Russian and respect Dynamic Type; invite secrets are never logged.
 
 The saved own profile for mutual eligibility is still read in IO through the common native parser;
 an incomplete own profile refuses mutual search instead of silently omitting its conditions.

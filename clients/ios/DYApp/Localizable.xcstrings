@@ -49,6 +49,22 @@
         }
       }
     },
+    "action.copy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копировать"
+          }
+        }
+      }
+    },
     "app.locked": {
       "localizations": {
         "en": {
@@ -2321,6 +2337,102 @@
         }
       }
     },
+    "groups.actionFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The group change didn’t complete. Reopen the group, check its current state and try again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось изменить группу. Откройте её повторно, проверьте текущее состояние и попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "groups.approval": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Require approval before joining"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Требовать подтверждение перед вступлением"
+          }
+        }
+      }
+    },
+    "groups.approveFor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approve %1$@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подтвердить вступление: %1$@"
+          }
+        }
+      }
+    },
+    "groups.create": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create group"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Создать группу"
+          }
+        }
+      }
+    },
+    "groups.createInvite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create invite"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Создать приглашение"
+          }
+        }
+      }
+    },
+    "groups.description": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Description (optional)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Описание (необязательно)"
+          }
+        }
+      }
+    },
     "groups.event.created": {
       "localizations": {
         "en": {
@@ -2417,6 +2529,118 @@
         }
       }
     },
+    "groups.initialMembers": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Initial members (optional)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Начальные участники (необязательно)"
+          }
+        }
+      }
+    },
+    "groups.initialMembersHint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter one Peer ID per line."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Укажите по одному Peer ID в строке."
+          }
+        }
+      }
+    },
+    "groups.inviteCreated": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite created. Copy and share this link only with people you trust."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приглашение создано. Копируйте и отправляйте ссылку только тем, кому доверяете."
+          }
+        }
+      }
+    },
+    "groups.inviteLink": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite link"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ссылка-приглашение"
+          }
+        }
+      }
+    },
+    "groups.inviteRequired": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste an invite link."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставьте ссылку-приглашение."
+          }
+        }
+      }
+    },
+    "groups.join": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join group"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Присоединиться к группе"
+          }
+        }
+      }
+    },
+    "groups.joinSubmitted": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join request sent. Reopen Chats to check whether the group has appeared."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заявка на вступление отправлена. Откройте «Переписки» повторно, чтобы проверить, появилась ли группа."
+          }
+        }
+      }
+    },
     "groups.loadFailed": {
       "localizations": {
         "en": {
@@ -2433,6 +2657,38 @@
         }
       }
     },
+    "groups.maxUses": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maximum uses (optional)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Максимум использований (необязательно)"
+          }
+        }
+      }
+    },
+    "groups.maxUsesInvalid": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a whole number from 1 to 4294967295, or leave maximum uses empty."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите целое число от 1 до 4294967295 или оставьте максимум использований пустым."
+          }
+        }
+      }
+    },
     "groups.mentions": {
       "localizations": {
         "en": {
@@ -2445,6 +2701,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Упоминания"
+          }
+        }
+      }
+    },
+    "groups.name": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group name"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Название группы"
+          }
+        }
+      }
+    },
+    "groups.nameRequired": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a group name."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите название группы."
+          }
+        }
+      }
+    },
+    "groups.pending": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join requests"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заявки на вступление"
           }
         }
       }

@@ -240,10 +240,10 @@ desktop.favorites.empty,desktop,Saved profiles,Save a profile from its page,comp
 desktop.favorites.listFailed,desktop,Saved profiles,Refresh saved profiles,compliant
 desktop.favorites.loadFailed,desktop,Profile page,Retry saved status,compliant
 desktop.favorites.openFailed,desktop,Saved profiles,Retry the row or remove the saved profile,compliant
-desktop.groups.actionFailed,android desktop,Group action,Reopen the group and check its current state before retrying,compliant
+desktop.groups.actionFailed,android ios desktop,Group action,Reopen the group and check its current state before retrying,compliant
 desktop.groups.empty,desktop,Chats,Create a group or join one with an invite,compliant
 desktop.groups.loadFailed,android ios desktop,Chats,Reopen Chats to retry loading groups,compliant
-desktop.groups.maxUsesInvalid,android desktop,Group invite,Enter a whole number in the stated range or leave the field empty,compliant
+desktop.groups.maxUsesInvalid,android ios desktop,Group invite,Enter a whole number in the stated range or leave the field empty,compliant
 desktop.identity.persistence.notice,desktop,Identity selection,Restart the app and check that the identity opens,compliant
 desktop.link.done.pending,desktop,Link a device,Keep the app open while it retries network acceptance,compliant
 desktop.link.expired,desktop,Link a device,Show a new code,compliant

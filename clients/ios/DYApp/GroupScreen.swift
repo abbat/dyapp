@@ -1,6 +1,6 @@
 import SwiftUI
 
-private struct GroupReadID: Hashable {
+struct GroupReadID: Hashable {
     let owner: UUID
     let groupId: Data
     let version: Int
@@ -17,6 +17,7 @@ struct GroupScreen: View {
             Button("view.back", action: back).accessibilityIdentifier("group-back")
             Text(group.name).font(.headline)
             if !group.description.isEmpty { Text(group.description) }
+            GroupAdministration(group: group, feed: feed)
             switch snapshot {
             case nil:
                 Text("view.loading").font(.caption)

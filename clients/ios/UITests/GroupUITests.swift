@@ -14,6 +14,55 @@ extension ChatsUITests {
         )
     }
 
+    func testCreateGroupAndInviteInEnglish() {
+        assertCreateGroupAndInvite(language: "en", locale: "en_US", created: "Invite created")
+    }
+
+    func testCreateGroupAndInviteInRussian() {
+        assertCreateGroupAndInvite(
+            language: "ru",
+            locale: "ru_RU",
+            created: "\u{41f}\u{440}\u{438}\u{433}\u{43b}\u{430}\u{448}\u{435}\u{43d}\u{438}\u{435}"
+                + " \u{441}\u{43e}\u{437}\u{434}\u{430}\u{43d}\u{43e}"
+        )
+    }
+
+    @MainActor
+    private func assertCreateGroupAndInvite(language: String, locale: String, created: String) {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--app-lock-off",
+            "--ui-test-slot-root=\(UUID().uuidString)",
+            "-AppleLanguages",
+            "(\(language))",
+            "-AppleLocale",
+            locale,
+            "-UIPreferredContentSizeCategoryName",
+            "UICTContentSizeCategoryAccessibilityM",
+        ]
+        launchPublishedOwner(app)
+        reveal(app.buttons["chats-open"], in: app, timeout: 30).tap()
+        reveal(app.buttons["group-create"], in: app).tap()
+        reveal(app.textFields["group-name"], in: app).typeText("Native team")
+        reveal(app.buttons["group-action-confirm"], in: app).tap()
+        let row = app.buttons["group-1"]
+        XCTAssertTrue(row.waitForExistence(timeout: 60), app.debugDescription)
+        row.tap()
+        reveal(app.buttons["group-invite"], in: app, timeout: 60).tap()
+        reveal(app.textFields["group-max-uses"], in: app).typeText("2")
+        reveal(app.buttons["group-action-confirm"], in: app).tap()
+        XCTAssertTrue(
+            shownText(created, in: app).waitForExistence(timeout: 30), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["group-invite-link"].waitForExistence(timeout: 30))
+        reveal(app.buttons["group-invite-copy"], in: app).tap()
+        reveal(app.buttons["group-action-confirm"], in: app).tap()
+        reveal(app.buttons["group-back"], in: app).tap()
+        reveal(app.buttons["group-join"], in: app).tap()
+        reveal(app.buttons["group-action-confirm"], in: app).tap()
+        XCTAssertTrue(app.staticTexts["group-action-validation"].waitForExistence(timeout: 10))
+        app.terminate()
+    }
+
     @MainActor
     private func assertGroupHistory(language: String, locale: String, created: String) {
         let app = XCUIApplication()

@@ -7,6 +7,7 @@ struct ChatsView: View {
     @State private var opened: OpenedProfile?
     @State private var chat: String?
     @State private var group: GroupView?
+    @StateObject private var writes = GroupWriteState()
 
     private var requests: [ChatRow] { feed.rows.filter { $0.state == .requestReceived } }
     private var conversations: [ChatRow] { feed.rows.filter { $0.state != .requestReceived } }
@@ -57,6 +58,14 @@ struct ChatsView: View {
             await feed.loadNames(feed.rows.map(\.peerId))
         }
         .onChange(of: feed.owner) { _ in group = nil }
+        .sheet(
+            isPresented: Binding(
+                get: { writes.kind != nil },
+                set: { if !$0 { writes.cancel(writes.opening) } }
+            )
+        ) {
+            GroupWriteSheet(state: writes, feed: feed, groupId: nil)
+        }
     }
 
     private var list: some View {
@@ -82,6 +91,7 @@ struct ChatsView: View {
                 }
                 rows(requests, prefix: "request")
             }
+            GroupWriteButtons(state: writes)
             if !feed.groups.isEmpty {
                 Text("groups.title").font(.headline)
                 ForEach(Array(feed.groups.enumerated()), id: \.element.groupId) { index, group in
