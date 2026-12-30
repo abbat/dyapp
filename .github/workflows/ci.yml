@@ -609,6 +609,8 @@ jobs:
           python3 tools/scripts/run-check.py --log-dir build/platform-check-output macos-build -- python3 tools/scripts/build-macos-client.py --profile debug --features ui-smoke --output "$RUNNER_TEMP/apple-results/DYApp.app" --log-dir "$RUNNER_TEMP/apple-results"
           python3 tools/scripts/run-check.py --log-dir build/platform-check-output rust-build -- cargo build --locked -p dyapp-bootstrap --bin dyappd
           python3 tests/scripts/desktop-smoke.py "$RUNNER_TEMP/apple-results/DYApp.app/Contents/MacOS/dyapp-macos"
+          python3 tools/scripts/run-check.py --log-dir build/platform-check-output macos-build -- python3 tools/scripts/build-macos-client.py --profile release --features ui-smoke --output "$RUNNER_TEMP/apple-results/DYApp-release.app" --log-dir "$RUNNER_TEMP/apple-results/release-build"
+          python3 tools/scripts/run-check.py --log-dir build/platform-check-output macos-startup -- python3 tools/scripts/macos-startup.py --executable "$RUNNER_TEMP/apple-results/DYApp-release.app/Contents/MacOS/dyapp-macos" --dyappd "$DYAPP_SMOKE_NODE" --output "$RUNNER_TEMP/apple-results/cold-start-macos.json"
       # Only on `gh run rerun --debug`. A separate step, since a job that hits its time limit skips the test script's cleanup.
       - name: window diagnostics
         if: ${{ always() && runner.debug == '1' }}

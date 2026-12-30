@@ -25,6 +25,13 @@ ANDROID_SPEC = importlib.util.spec_from_file_location(
 assert ANDROID_SPEC is not None and ANDROID_SPEC.loader is not None
 android = importlib.util.module_from_spec(ANDROID_SPEC)
 ANDROID_SPEC.loader.exec_module(android)
+MAC_SCRIPT = (
+    Path(__file__).resolve().parents[2] / "tools/scripts/macos-startup.py"
+)
+MAC_SPEC = importlib.util.spec_from_file_location("macos_startup", MAC_SCRIPT)
+assert MAC_SPEC is not None and MAC_SPEC.loader is not None
+macos = importlib.util.module_from_spec(MAC_SPEC)
+MAC_SPEC.loader.exec_module(macos)
 SOURCE = "1" * 40
 
 
@@ -124,3 +131,28 @@ class StartupBudget(unittest.TestCase):
                 hashlib.sha256(b"signed-release-apk").hexdigest(),
             )
             self.assertEqual(measured.identity[0], "android")
+
+    def test_macos_layout_and_report(self) -> None:
+        self.assertEqual(macos.ctypes.sizeof(macos.BsdInfo), 136)
+        build = Path(__file__).resolve().parents[2] / "build"
+        build.mkdir(exist_ok=True)
+        with TemporaryDirectory(dir=build) as temporary:
+            root = Path(temporary)
+            executable = root / "dyapp-macos"
+            executable.write_bytes(b"release-macos-app")
+            output = root / "cold-start-macos.json"
+            macos.write_report(
+                executable,
+                json.loads(report(100))["samples"],
+                output,
+                SOURCE,
+                "runner",
+                "runtime",
+            )
+            measured = budget.series(output.read_bytes(), SOURCE)
+            self.assertEqual(measured.median, 100)
+            self.assertEqual(
+                measured.build,
+                hashlib.sha256(b"release-macos-app").hexdigest(),
+            )
+            self.assertEqual(measured.identity[0], "macos")

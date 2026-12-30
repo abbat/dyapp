@@ -124,6 +124,9 @@ pub(crate) fn attach(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<taur
         .manage(window::Signals::default())
         .on_page_load(move |webview, payload| {
             if test_mode && payload.event() == PageLoadEvent::Finished {
+                if std::env::var_os("DYAPP_STARTUP_MEASUREMENT").is_some() {
+                    println!("DYAPP_PAGE_LOAD_FINISHED");
+                }
                 if break_ui {
                     webview
                         .eval("document.querySelector('#profile-area h1').style.display = 'none'")

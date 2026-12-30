@@ -72,6 +72,7 @@
   "android-release": {"fix":"docs/development/build.md#unsigned-android-release","format":"lines","details":true,"pattern":"^.+: error:"},
   "apple-package": {"fix":"docs/development/build.md#unsigned-apple-release-packages","format":"lines","details":true,"pattern":"^.+: error:"},
   "macos-build": {"fix":"docs/manuals/macos.md#build-from-source","format":"python","details":true},
+  "macos-startup": {"fix":"docs/testing/ui-testing.md#cold-start-measurement-contract-d6","format":"python"},
   "apple-release": {"fix":"docs/development/build.md#unsigned-apple-release-packages","format":"lines","details":true,"pattern":"^.+: error:"},
   "rust-build": {"fix":"docs/development/code-quality.md#local-checks","format":"rust-test"},
   "rust-test": {"fix":"docs/testing/README.md#1-unit-tests-in-each-crate","format":"rust-test"},

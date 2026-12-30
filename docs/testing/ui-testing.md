@@ -4360,8 +4360,8 @@ the exact report source and candidate build digest with the requested builds. It
 reviewed baseline report digest, common runner/runtime/profile/fixture, and one excluded warm-up
 followed by nine measured starts. Each sample records process-termination evidence and start
 and rendered-readiness timestamps in the same trace clock. The comparison uses nanoseconds
-and reports both medians. The Android and iOS collectors produce candidate reports; the macOS
-collector and all reviewed measurements remain pending.
+and reports both medians. Platform collectors produce candidate reports; reviewed measurements
+remain pending.
 
 ### Android emulator lane
 
@@ -4394,6 +4394,16 @@ next one. The runner binds the samples to the checkout SHA, Release application 
 runner name, simulator runtime and the fixed fixture recipe in `cold-start-ios.json`. This collector
 is subject to native CI; the reviewed baseline and budget comparison are still planned.
 
+### macOS lane
+
+The `native - macos` job builds a separate Release UI-smoke bundle after the existing Debug suite.
+The collector prepares an existing local identity and compatible loopback node through the shared
+Desktop fixture, then performs one excluded warm-up and nine cold `launch:connected` runs. Python
+`ctypes` reads process start from XNU `proc_pidinfo`; Page Load Finished is a diagnostic event and
+`UI_SMOKE_PASS` with a visible native window marks rendered readiness. `cold-start-macos.json`
+binds the samples to the checkout, Release executable, runner and macOS runtime. Native CI and the
+reviewed baseline are still pending.
+
 ### Why
 
 Rendered main-screen readiness measures when the client presents the destination for an
@@ -4401,7 +4411,7 @@ existing account. First frame helps locate rendering delays. The median limits t
 effect of a single slow launch while keeping the series to nine measured launches. Measuring
 both Android builds on one runner limits variation between hosted machines.
 
-The macOS collector and measured baselines are planned. Existing native launch readiness
+Measured baselines are planned. Existing native launch readiness
 tests continue to check that the app reaches its expected screen.
 
 ## Not covered

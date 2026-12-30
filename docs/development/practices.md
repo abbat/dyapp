@@ -170,7 +170,7 @@ and [encryption.md](../security/encryption.md) are the starting point.
 | D1 (adopted) | **i18n from day one.** Every visible string lives in resources (`strings.xml`, `.xcstrings`, a JSON catalogue for desktop) with ICU plurals; UI literals are banned; UI tests also run on a pseudo-locale (Android `en-XA`, Xcode double-length) | implement | Unicode CLDR, ICU MessageFormat | 0 literals, pseudo-locale green | [`check-repository.py`](../testing/ui-testing.md#localized-strings) (Compose, SwiftUI and HTML literals) | auto | 3/3/1 | W1 |
 | D2 (desktop and iOS Profile/Settings adopted; Android and iOS Search planned) | **Accessibility.** Desktop prototypes and UI smoke run pinned axe-core with WCAG 2.2 AA rules; prototype findings use a shrink-only baseline ([UI testing](../testing/ui-testing.md#desktop-prototype-screenshots)). [iOS runs XCUITest `performAccessibilityAudit()`](../testing/ui-testing.md#native-ios-accessibility-audits) in Profile and Settings. Android Compose `enableAccessibilityChecks()` and iOS Search remain planned | verify | WCAG 2.2 AA | no new desktop violations; native mobile target: 0 | native audits + axe-core | auto | 3/3/1 | W1 |
 | D5 (adopted) | **Size budgets.** APK/AAB, IPA, desktop and `dyappd` binaries ratchet; growth > 5% needs `Size-Increase: <reason>` | verify | Android vitals, Apple app size guidance | ≤ +5% without a reason | CI script | auto | 2/3/1 | W1 |
-| D6 (Android/iOS collectors implemented; macOS collector and reviewed baselines planned) | **Cold-start budget.** Measure cold Release launches on Android, iOS and macOS from process start to rendered main-screen readiness | verify | [Cold-start measurement contract](../testing/ui-testing.md#cold-start-measurement-contract-d6) | Median of nine measured launches ≤ 110% of the reviewed same-configuration baseline | Native collectors planned | planned auto | 2/2/2 | W2 |
+| D6 (collectors implemented; reviewed baselines planned) | **Cold-start budget.** Measure cold Release launches on Android, iOS and macOS from process start to rendered main-screen readiness | verify | [Cold-start measurement contract](../testing/ui-testing.md#cold-start-measurement-contract-d6) | Median of nine measured launches ≤ 110% of the reviewed same-configuration baseline | Native collectors planned | planned auto | 2/2/2 | W2 |
 | D7 | **User journeys as tests.** Every user-facing epic defines 1–3 journeys (such as "send the first message"), each a UI test on every applicable platform; operator and infrastructure epics record an explicit exclusion | verify | JTBD, BDD | 100% of applicable epics | journey inventory + platform UI tests | auto | 3/2/2 | W2 |
 | D8 (adopted) | **Shared design tokens.** Colours, spacing and typography in one JSON file, generated for Compose, SwiftUI and CSS | implement | W3C Design Tokens | 0 magic colours or sizes in UI code | [Python standard-library generator](linting.md#design-token-generator) + lint script | auto | 2/2/2 | W2 |
 | D9 | **Usability tests with people** | verify | ISO 9241-11, SUS | — | — | human | 3/1/3 | W3 |
@@ -211,8 +211,8 @@ four groups, each after the previous one:
 4. process: A1, A5, A7 in full, A8, A4, C3, C8.
 
 Native mobile D2 is planned for v0.0.2. D8 is adopted with generated platform values and a
-checked literal policy. The D6 Android/iOS collectors await dependency/native CI verification; the
-macOS collector and reviewed baselines remain planned for v0.0.2.
+checked literal policy. The D6 Android/iOS/macOS collectors await native CI verification and
+reviewed baselines for v0.0.2.
 D7 is a v0.0.1 readiness check. D9 waits until after the public v0.0.2 release.
 
 Other dependencies between practices:
