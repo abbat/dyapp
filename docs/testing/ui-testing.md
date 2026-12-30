@@ -4355,8 +4355,12 @@ Measure elapsed milliseconds from process start until the main screen is rendere
 readiness is observable. Record first-frame timing as a diagnostic only.
 
 Use the median of the nine measured launches. The budget passes at or below 110% of the
-reviewed baseline for the same configuration. Reject incomplete series and mismatches in
-the expected build, runner or runtime. A budget result requires a reviewed baseline.
+reviewed baseline for the same configuration. `tools/scripts/check-startup-budget.py` compares
+the exact report source and candidate build digest with the requested builds. It checks the
+reviewed baseline report digest, common runner/runtime/profile/fixture, and one excluded warm-up
+followed by nine measured starts. Each sample records process-termination evidence and start
+and rendered-readiness timestamps in the same trace clock. The comparison uses nanoseconds
+and reports both medians; the platform collectors and reviewed measurements remain pending.
 
 ### Android emulator lane
 

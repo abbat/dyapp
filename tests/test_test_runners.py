@@ -18,8 +18,9 @@ import unittest
 from unittest.mock import Mock, patch
 
 from apple_profile_recovery_tests import AppleProfileRecovery
+from startup_budget_tests import StartupBudget
 
-__all__ = ["AppleProfileRecovery"]
+__all__ = ["AppleProfileRecovery", "StartupBudget"]
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools/scripts"), str(ROOT / "tests/scripts")]
