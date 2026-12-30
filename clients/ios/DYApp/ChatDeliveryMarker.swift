@@ -26,7 +26,7 @@ enum ChatDeliveryMarkerState: String {
 func chatDeliveryMarkerState(_ message: ChatMessage) -> ChatDeliveryMarkerState? {
     guard !message.deleted, let delivery = message.delivery else { return nil }
     if message.read, !message.edited { return .read }
-    switch delivery {
+    return switch delivery {
     case .pending:
         .pending
 

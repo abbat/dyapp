@@ -21,7 +21,7 @@ import Foundation
             message.read = state.read
             message.edited = false
             message.deleted = false
-            return .text(message)
+            return .text(message: message)
         }
         for deleted in [false, true] {
             var message = sample
@@ -33,7 +33,7 @@ import Foundation
             message.read = true
             message.edited = !deleted
             message.deleted = deleted
-            shown.items.append(.text(message))
+            shown.items.append(.text(message: message))
         }
         return shown
     }

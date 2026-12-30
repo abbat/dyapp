@@ -92,7 +92,9 @@ exposes no secret-bearing `Debug` output.
 `GroupMetadata` and `GroupMemberMetadata` carry group properties, role/state/source and epoch in a
 bounded 256 KiB unknown `GroupContextExtensions` payload (`0x4459`). Creation and membership
 operations produce their ordinary Commit/Welcome first and a metadata Commit on the next epoch.
-Receivers process Welcome and Commit in that order. Non-metadata extensions must remain unchanged;
+The group requires `0x4459` in Required Capabilities and every device KeyPackage declares support
+for it, so OpenMLS accepts both the initial context and invited members. Receivers process Welcome
+and Commit in that order. Non-metadata extensions must remain unchanged;
 group/epoch binding, role/state/source, owner/member limits, IDs and permissions are validated
 before merge. `Group::metadata` reads the current projection and `Group::set_metadata` creates the
 next epoch's Commit. Local flags and member cards remain separate from this shared projection.

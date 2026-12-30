@@ -17,7 +17,7 @@ extension ChatView {
                 if history == nil { composer.status = nil }
                 #if DEBUG && IOS_UI_FIXTURES
                     if ProcessInfo.processInfo.arguments.contains("--ui-test-delivery-evidence") {
-                        history = chatDeliveryEvidence(loaded, me: feed.me)
+                        history = feed.me.map { chatDeliveryEvidence(loaded, me: $0) } ?? loaded
                     } else {
                         history = loaded
                     }

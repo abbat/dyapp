@@ -4,6 +4,7 @@
 )]
 
 use super::Error;
+use openmls::prelude::*;
 use prost::Message;
 use std::collections::HashSet;
 
@@ -25,6 +26,16 @@ pub const GROUP_PERMISSIONS_MASK: u32 = PERMISSION_ADD_MEMBERS
 
 /// Private extension carrying the complete epoch-versioned group membership projection.
 pub const GROUP_METADATA_EXTENSION: u16 = 0x4459;
+
+pub(crate) fn required_capabilities() -> Result<Extensions<GroupContext>, Error> {
+    let capabilities = RequiredCapabilitiesExtension::new(
+        &[ExtensionType::Unknown(GROUP_METADATA_EXTENSION)],
+        &[],
+        &[],
+    );
+    Extensions::single(Extension::RequiredCapabilities(capabilities)).map_err(super::mls)
+}
+
 /// Bound one metadata payload, including its member list, before parsing or committing it.
 pub const MAX_GROUP_METADATA_BYTES: usize = 256 * 1024;
 

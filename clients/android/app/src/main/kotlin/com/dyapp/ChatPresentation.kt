@@ -8,7 +8,7 @@ import java.util.Calendar
 import java.util.Date
 import java.util.TimeZone
 
-private const val GROUP_WINDOW_MS = 15UL * 60UL * 1000UL
+private const val GROUP_WINDOW_MS = 900000UL
 
 internal data class ChatItemKey(
     val kind: String,

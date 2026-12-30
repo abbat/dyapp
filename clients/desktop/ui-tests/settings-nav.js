@@ -119,7 +119,7 @@
     if (!rejected) {
       throw new Error('mismatched destination icon passed');
     }
-    back.style.marginLeft = 'auto';
+    back.style.marginLeft = '100px';
     rejected = false;
     try {
       checkCategoryNavigation('account', 'profile', back, panes, (ok) => {

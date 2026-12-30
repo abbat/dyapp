@@ -153,7 +153,7 @@ struct ProfileDraftView: View {
                 .accessibilityIdentifier("profile-preview")
             if !status.isEmpty {
                 DynamicCaption(
-                    text: String(localized: status),
+                    text: NSLocalizedString(status, comment: ""),
                     identifier: "profile-status", style: .body
                 )
             }
@@ -174,7 +174,7 @@ struct ProfileDraftView: View {
                     .disabled(!canConfirmPublication)
                     .accessibilityIdentifier("profile-confirm-public")
                 DynamicCaption(
-                    text: String(localized: eligibilityStatus),
+                    text: NSLocalizedString(eligibilityStatus, comment: ""),
                     identifier: "profile-publish-eligibility"
                 )
                 ProfileProofControls(
@@ -212,7 +212,7 @@ struct ProfileDraftView: View {
         if isCheckingEligibility { return "profile.checkingEligibility" }
         if eligibilityFailed { return "profile.eligibilityFailed" }
         // An interpolated key would look up "profile.publishBlocked.%@"; concatenate instead.
-        if let publishBlock { return LocalizedStringKey("profile.publishBlocked." + publishBlock) }
+        if let publishBlock { return NSLocalizedString(publishBlock, comment: "") }
         if !confirmedAdult { return "profile.publishBlocked.notAttested" }
         if !confirmedPublic { return "profile.confirmPublicRequired" }
         return "profile.eligible"
@@ -223,7 +223,7 @@ extension ProfileDraftView {
         _ title: String, id: String, value: Binding<String>
     ) -> some View {
         VStack(alignment: .leading) {
-            DynamicCaption(text: String(localized: title), identifier: id + "-label")
+            DynamicCaption(text: NSLocalizedString(title, comment: ""), identifier: id + "-label")
             TextField(title, text: value, prompt: Text(verbatim: ""))
                 .focused($focusedBirthField, equals: id)
                 .onSubmit { focusedBirthField = nil }
@@ -433,7 +433,7 @@ extension ProfileDraftView {
             eligibilityFailed = false
 
         case .blocked(let block):
-            publishBlock = block
+            publishBlock = "profile.publishBlocked." + block
             eligibilityFailed = false
 
         case .failed:
