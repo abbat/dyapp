@@ -965,11 +965,11 @@ fn prepare(
         .collect::<Result<_, _>>()?;
     Ok(writes)
 }
-
 mod attachment;
 mod clock;
 mod forward;
 pub(crate) mod groups;
+pub use groups::invites::{GroupInvite, GroupJoinRequest};
 mod link;
 pub use link::LinkOptions;
 mod local;

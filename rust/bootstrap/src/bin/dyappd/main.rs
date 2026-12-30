@@ -132,6 +132,7 @@ fn init_tracing(command: &[String]) {
             .unwrap_or(tracing_subscriber::filter::LevelFilter::WARN);
         let layer = tracing_subscriber::fmt::layer()
             .with_writer(std::io::stderr)
+            .with_ansi(false)
             .with_filter(tracing_subscriber::filter::filter_fn(move |metadata| {
                 if metadata.target() == "libp2p_swarm" {
                     *metadata.level() <= tracing::Level::WARN

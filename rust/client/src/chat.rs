@@ -859,7 +859,11 @@ pub(crate) fn apply(
     }))
 }
 
-pub(crate) fn device_mailbox(certificate: &SignedRecord) -> Result<Vec<u8>, Error> {
+/// Derive the personal mailbox for a signed device certificate.
+///
+/// # Errors
+/// Returns an error when the certificate payload or device key is malformed.
+pub fn device_mailbox(certificate: &SignedRecord) -> Result<Vec<u8>, Error> {
     let certificate = DeviceCertificate::decode(certificate.payload.as_slice())
         .map_err(|_| Error::Reply("bad device certificate"))?;
     let key: [u8; 32] = certificate

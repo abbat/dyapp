@@ -48,7 +48,6 @@ func reveal(
         let visible = revealViewport(screen)
         let snapshot = row.exists ? (try? row.snapshot()) : nil
         let frame = snapshot?.frame
-        let name = snapshot?.identifier ?? "unmaterialized target"
         // Fixed controls such as the chat header sit outside the scrolling viewport.
         if !fullyVisible, !readOnly, let frame, !frame.intersects(visible), row.isHittable {
             return element

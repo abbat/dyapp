@@ -11,25 +11,42 @@ use subtle::ConstantTimeEq as _;
 
 const NONCE_BYTES: usize = 12;
 
+/// Parameters of a versioned invite link shared with a prospective group member.
 pub struct GroupInvite {
+    /// Identifier of the group to join.
     pub group_id: Vec<u8>,
+    /// Unique identifier of this invite link.
     pub link_id: [u8; 16],
+    /// Peer ID of the member that created the link.
     pub creator: String,
+    /// Secret used to authenticate the join request; never serialize it into logs.
     pub secret: [u8; 32],
+    /// Group epoch at which the link was created.
     pub created_epoch: u64,
+    /// Optional expiration time in milliseconds since the Unix epoch.
     pub expires_at_ms: Option<i64>,
+    /// Optional maximum number of admissions through this link.
     pub max_uses: Option<u32>,
+    /// Whether a current owner/admin must approve the request.
     pub approval: bool,
 }
 
+/// Canonical join request carried in a sealed mailbox envelope.
 #[derive(PartialEq, Eq)]
 pub struct GroupJoinRequest {
+    /// Unique identifier used to deduplicate and approve this request.
     pub request_id: [u8; 16],
+    /// Peer ID of the prospective member.
     pub requester: String,
+    /// Mailbox derived from the requester's device certificate.
     pub device: [u8; 32],
+    /// Identifier of the requested group.
     pub group_id: Vec<u8>,
+    /// Identifier of the invite used for this request.
     pub link_id: [u8; 16],
+    /// Group epoch at which the invite was created.
     pub created_epoch: u64,
+    /// Authentication proof derived from the invite secret.
     pub proof: [u8; 32],
 }
 
@@ -151,10 +168,16 @@ fn check_device(
 }
 
 impl GroupJoinRequest {
+    /// Encode the canonical request and its proof for mailbox transport.
+    #[must_use]
     pub fn encode(&self) -> Vec<u8> {
         [canonical(self), self.proof.to_vec()].concat()
     }
 
+    /// Decode a canonical request and reject a wrong version, malformed fields or trailing bytes.
+    ///
+    /// # Errors
+    /// Returns an MLS unexpected-input error for an invalid representation.
     pub fn decode(bytes: &[u8]) -> Result<Self, Error> {
         let bytes = bytes
             .strip_prefix(b"dyapp/group-join/v1\0")
@@ -207,6 +230,10 @@ fn take_array<const N: usize>(
 }
 
 impl GroupInvite {
+    /// Build and authenticate a join request for the requester's device.
+    ///
+    /// # Errors
+    /// Returns an unknown-owner or device-binding error when the current profiles do not admit it.
     pub fn join_request(
         &self,
         requester: &str,

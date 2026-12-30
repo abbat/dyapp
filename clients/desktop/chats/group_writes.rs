@@ -4,8 +4,8 @@ use std::sync::Mutex;
 use crate::profile;
 use crate::search::ProfileCache;
 use dyapp_client::chat;
-use dyapp_client::session::groups::invites::{GroupInvite, GroupJoinRequest};
 use dyapp_client::session::Session;
+use dyapp_client::session::{GroupInvite, GroupJoinRequest};
 use dyapp_identity::network::{self, Settings};
 use dyapp_identity::Identity;
 use dyapp_profile::VerifiedProfile;
@@ -17,6 +17,21 @@ struct GroupOperation {
     profiles: Vec<VerifiedProfile>,
 }
 
+async fn submit(
+    operation: &mut GroupOperation,
+    writes: Vec<dyapp_client::PreparedEnvelope>,
+) -> Result<(), String> {
+    operation
+        .session
+        .submit_group_writes(
+            std::slice::from_mut(&mut operation.node),
+            writes,
+            &operation.seal_key,
+        )
+        .await
+        .map_err(|error| error.to_string())
+}
+
 async fn open_operation(
     cache: &Mutex<ProfileCache>,
     root: &Path,
@@ -25,7 +40,7 @@ async fn open_operation(
     device_key: &Identity,
     peers: Vec<String>,
 ) -> Result<GroupOperation, String> {
-    let store = super::open(dir, identity)?;
+    let store = super::super::open(dir, identity)?;
     let own = profile::stored(&store)?;
     if own.version == 0 {
         return Err("ownUnpublished".into());
@@ -43,10 +58,10 @@ async fn open_operation(
             .get_profile(&peer)
             .await
             .map_err(|error| error.to_string())?;
-        profiles.push(super::accept_peer(cache, epoch, &peer, fetched)?);
+        profiles.push(super::super::accept_peer(cache, epoch, &peer, fetched)?);
     }
     let seal_key = crate::sealing_key(root, dir, &store)?;
-    let session = super::shared_session(store, identity, device_key, &seal_key, dir)?;
+    let session = super::super::shared_session(store, identity, device_key, &seal_key, dir)?;
     if !own
         .profile
         .devices
@@ -115,19 +130,20 @@ async fn create_group(
     let own_mailbox =
         chat::device_mailbox(&operation.session.certificate().map_err(|e| e.to_string())?)
             .map_err(|error| error.to_string())?;
-    let packages =
-        chat::key_packages(&mut operation.node, &own_mailbox, &operation.profiles).await?;
-    let (group_id, writes) = operation.session.create_group(
-        name,
-        description,
-        &packages,
-        &operation.profiles,
-        &operation.seal_key,
-    )?;
-    operation
+    let packages = chat::key_packages(&mut operation.node, &own_mailbox, &operation.profiles)
+        .await
+        .map_err(|error| error.to_string())?;
+    let (group_id, writes) = operation
         .session
-        .submit_group_writes(&mut operation.node, writes, &operation.seal_key)
-        .await?;
+        .create_group(
+            name,
+            description,
+            &packages,
+            &operation.profiles,
+            &operation.seal_key,
+        )
+        .map_err(|error| error.to_string())?;
+    submit(&mut operation, writes).await?;
     Ok(GroupCreationView { group_id })
 }
 
@@ -150,20 +166,23 @@ async fn join_group(
     )
     .await?;
     let request_id = request_id()?;
-    let device = chat::device_mailbox(&operation.session.certificate().map_err(|e| e.to_string())?)
-        .map_err(|error| error.to_string())?;
-    let writes = operation.session.prepare_group_join_request(
-        &invite,
-        &operation.session.store().owner_peer_id().to_owned(),
-        device,
-        request_id,
-        &operation.profiles,
-        &operation.seal_key,
-    )?;
-    operation
+    let device: [u8; 32] =
+        chat::device_mailbox(&operation.session.certificate().map_err(|e| e.to_string())?)
+            .map_err(|error| error.to_string())?
+            .try_into()
+            .map_err(|_| "deviceMailbox")?;
+    let writes = operation
         .session
-        .submit_group_writes(&mut operation.node, writes, &operation.seal_key)
-        .await?;
+        .prepare_group_join_request(
+            &invite,
+            &operation.session.store().owner_peer_id().to_owned(),
+            device,
+            request_id,
+            &operation.profiles,
+            &operation.seal_key,
+        )
+        .map_err(|error| error.to_string())?;
+    submit(&mut operation, writes).await?;
     Ok(request_id.to_vec())
 }
 
@@ -185,17 +204,19 @@ async fn add_group_member(
         .find(|profile| profile.peer_id == peer_id)
         .ok_or("unknownPeer")?
         .clone();
-    let packages = chat::key_packages(&mut operation.node, &[], &[target]).await?;
-    let writes = operation.session.add_group_member(
-        group_id,
-        &packages,
-        &operation.profiles,
-        &operation.seal_key,
-    )?;
-    operation
-        .session
-        .submit_group_writes(&mut operation.node, writes, &operation.seal_key)
+    let packages = chat::key_packages(&mut operation.node, &[], &[target])
         .await
+        .map_err(|error| error.to_string())?;
+    let writes = operation
+        .session
+        .add_group_member(
+            group_id,
+            &packages,
+            &operation.profiles,
+            &operation.seal_key,
+        )
+        .map_err(|error| error.to_string())?;
+    submit(&mut operation, writes).await
 }
 
 async fn remove_group_member(
@@ -210,16 +231,11 @@ async fn remove_group_member(
     super::check_group_id(group_id)?;
     let peers = group_peers(dir, identity, group_id, Some(target))?;
     let mut operation = open_operation(cache, root, dir, identity, device_key, peers).await?;
-    let writes = operation.session.remove_group_member(
-        group_id,
-        target,
-        &operation.profiles,
-        &operation.seal_key,
-    )?;
-    operation
+    let writes = operation
         .session
-        .submit_group_writes(&mut operation.node, writes, &operation.seal_key)
-        .await
+        .remove_group_member(group_id, target, &operation.profiles, &operation.seal_key)
+        .map_err(|error| error.to_string())?;
+    submit(&mut operation, writes).await
 }
 
 async fn ban_group_member(
@@ -234,16 +250,11 @@ async fn ban_group_member(
     super::check_group_id(group_id)?;
     let peers = group_peers(dir, identity, group_id, Some(target))?;
     let mut operation = open_operation(cache, root, dir, identity, device_key, peers).await?;
-    let writes = operation.session.ban_group_member(
-        group_id,
-        target,
-        &operation.profiles,
-        &operation.seal_key,
-    )?;
-    operation
+    let writes = operation
         .session
-        .submit_group_writes(&mut operation.node, writes, &operation.seal_key)
-        .await
+        .ban_group_member(group_id, target, &operation.profiles, &operation.seal_key)
+        .map_err(|error| error.to_string())?;
+    submit(&mut operation, writes).await
 }
 
 async fn set_group_member_role(
@@ -264,14 +275,11 @@ async fn set_group_member_role(
     };
     let peers = group_peers(dir, identity, group_id, Some(target))?;
     let mut operation = open_operation(cache, root, dir, identity, device_key, peers).await?;
-    let writes =
-        operation
-            .session
-            .set_group_member_role(group_id, target, role, &operation.seal_key)?;
-    operation
+    let writes = operation
         .session
-        .submit_group_writes(&mut operation.node, writes, &operation.seal_key)
-        .await
+        .set_group_member_role(group_id, target, role, &operation.seal_key)
+        .map_err(|error| error.to_string())?;
+    submit(&mut operation, writes).await
 }
 
 async fn create_group_invite(
@@ -288,13 +296,16 @@ async fn create_group_invite(
     super::check_group_id(group_id)?;
     let peers = group_peers(dir, identity, group_id, None)?;
     let mut operation = open_operation(cache, root, dir, identity, device_key, peers).await?;
-    let invite = operation.session.create_group_invite(
-        group_id,
-        expires_at_ms,
-        max_uses,
-        approval,
-        &operation.seal_key,
-    )?;
+    let invite = operation
+        .session
+        .create_group_invite(
+            group_id,
+            expires_at_ms,
+            max_uses,
+            approval,
+            &operation.seal_key,
+        )
+        .map_err(|error| error.to_string())?;
     Ok(GroupInviteView {
         group_id: invite.group_id.clone(),
         link: encode_invite(&invite),
@@ -314,7 +325,10 @@ async fn approve_group_join_request(
     super::check_group_id(group_id)?;
     let peers = group_peers(dir, identity, group_id, Some(requester))?;
     let mut operation = open_operation(cache, root, dir, identity, device_key, peers).await?;
-    let pending = operation.session.pending_group_join_requests()?;
+    let pending = operation
+        .session
+        .pending_group_join_requests()
+        .map_err(|error| error.to_string())?;
     let request = pending
         .iter()
         .find(|request| {
@@ -329,24 +343,23 @@ async fn approve_group_join_request(
         .find(|profile| profile.peer_id == requester)
         .ok_or("unknownPeer")?
         .clone();
-    let packages = chat::key_packages(&mut operation.node, &[], &[target]).await?;
-    let writes = operation.session.approve_group_join_request(
-        request,
-        &packages,
-        &operation.profiles,
-        &operation.seal_key,
-    )?;
-    operation
-        .session
-        .submit_group_writes(&mut operation.node, writes, &operation.seal_key)
+    let packages = chat::key_packages(&mut operation.node, &[], &[target])
         .await
+        .map_err(|error| error.to_string())?;
+    let writes = operation
+        .session
+        .approve_group_join_request(request, &packages, &operation.profiles, &operation.seal_key)
+        .map_err(|error| error.to_string())?;
+    submit(&mut operation, writes).await
 }
 
 fn pending_group_invites(
     dir: &Path,
     identity: &Identity,
 ) -> Result<Vec<GroupJoinRequestView>, String> {
-    let requests = super::open(dir, identity)?.pending_group_join_requests()?;
+    let requests = super::super::open(dir, identity)?
+        .pending_group_join_requests()
+        .map_err(|error| error.to_string())?;
     requests
         .into_iter()
         .map(|(group_id, bytes)| {
@@ -501,7 +514,7 @@ pub mod commands {
         app: tauri::AppHandle,
         state: tauri::State<'_, crate::IdentityState>,
         searching: tauri::State<'_, SearchState>,
-        sessions: tauri::State<'_, super::super::Sessions>,
+        sessions: tauri::State<'_, crate::chats::Sessions>,
         name: String,
         description: String,
         members: Vec<String>,
@@ -535,7 +548,7 @@ pub mod commands {
         app: tauri::AppHandle,
         state: tauri::State<'_, crate::IdentityState>,
         searching: tauri::State<'_, SearchState>,
-        sessions: tauri::State<'_, super::super::Sessions>,
+        sessions: tauri::State<'_, crate::chats::Sessions>,
         link: String,
     ) -> Result<Vec<u8>, String> {
         let lease = state.lease()?;
@@ -560,7 +573,7 @@ pub mod commands {
         app: tauri::AppHandle,
         state: tauri::State<'_, crate::IdentityState>,
         searching: tauri::State<'_, SearchState>,
-        sessions: tauri::State<'_, super::super::Sessions>,
+        sessions: tauri::State<'_, crate::chats::Sessions>,
         group_id: Vec<u8>,
         peer_id: String,
     ) -> Result<(), String> {
@@ -586,7 +599,7 @@ pub mod commands {
         app: tauri::AppHandle,
         state: tauri::State<'_, crate::IdentityState>,
         searching: tauri::State<'_, SearchState>,
-        sessions: tauri::State<'_, super::super::Sessions>,
+        sessions: tauri::State<'_, crate::chats::Sessions>,
         group_id: Vec<u8>,
         target: String,
     ) -> Result<(), String> {
@@ -612,7 +625,7 @@ pub mod commands {
         app: tauri::AppHandle,
         state: tauri::State<'_, crate::IdentityState>,
         searching: tauri::State<'_, SearchState>,
-        sessions: tauri::State<'_, super::super::Sessions>,
+        sessions: tauri::State<'_, crate::chats::Sessions>,
         group_id: Vec<u8>,
         target: String,
     ) -> Result<(), String> {
@@ -638,7 +651,7 @@ pub mod commands {
         app: tauri::AppHandle,
         state: tauri::State<'_, crate::IdentityState>,
         searching: tauri::State<'_, SearchState>,
-        sessions: tauri::State<'_, super::super::Sessions>,
+        sessions: tauri::State<'_, crate::chats::Sessions>,
         group_id: Vec<u8>,
         target: String,
         role: String,
@@ -665,7 +678,7 @@ pub mod commands {
         app: tauri::AppHandle,
         state: tauri::State<'_, crate::IdentityState>,
         searching: tauri::State<'_, SearchState>,
-        sessions: tauri::State<'_, super::super::Sessions>,
+        sessions: tauri::State<'_, crate::chats::Sessions>,
         group_id: Vec<u8>,
         expires_at_ms: Option<i64>,
         max_uses: Option<u32>,
@@ -701,7 +714,7 @@ pub mod commands {
         app: tauri::AppHandle,
         state: tauri::State<'_, crate::IdentityState>,
         searching: tauri::State<'_, SearchState>,
-        sessions: tauri::State<'_, super::super::Sessions>,
+        sessions: tauri::State<'_, crate::chats::Sessions>,
         group_id: Vec<u8>,
         requester: String,
         request_id: Vec<u8>,
