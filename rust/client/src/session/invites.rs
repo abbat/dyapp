@@ -22,6 +22,7 @@ pub struct GroupInvite {
     pub approval: bool,
 }
 
+#[derive(PartialEq, Eq)]
 pub struct GroupJoinRequest {
     pub request_id: [u8; 16],
     pub requester: String,
@@ -322,6 +323,25 @@ impl Session {
             })
             .collect::<Result<Vec<_>, Error>>()?;
         super::super::prepare(&self.store, deliveries, EnvelopeClass::Message, seal_key)
+    }
+
+    /// Read pending join requests in deterministic group/requester/ID order.
+    ///
+    /// # Errors
+    /// Returns storage or malformed-pending-request errors.
+    pub fn pending_group_join_requests(&self) -> Result<Vec<GroupJoinRequest>, Error> {
+        self.store
+            .pending_group_join_requests()?
+            .into_iter()
+            .map(|(group_id, bytes)| {
+                let request = GroupJoinRequest::decode(&bytes)?;
+                if request.group_id == group_id {
+                    Ok(request)
+                } else {
+                    Err(Error::Store(crate::store::Error::InvalidSetting))
+                }
+            })
+            .collect()
     }
 
     /// Approve a verified join request and return its Welcome and Commit writes.

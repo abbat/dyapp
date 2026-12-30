@@ -105,6 +105,15 @@ CREATE TABLE `chat_group_mentions` (
     PRIMARY KEY (`group_id`, `author`, `message_id`)
 ) STRICT;
 
+-- pending requests survive restart and are consumed by the membership Commit
+CREATE TABLE `chat_group_pending_join_requests` (
+    `group_id` BLOB NOT NULL CHECK (length(`group_id`) = 32),
+    `requester` TEXT NOT NULL CHECK (length(`requester`) = 64),
+    `request_id` BLOB NOT NULL CHECK (length(`request_id`) = 16),
+    `request` BLOB NOT NULL CHECK (length(`request`) <= 1024),
+    PRIMARY KEY (`group_id`, `requester`, `request_id`)
+) STRICT;
+
 -- accepted join requests are deduplicated atomically with their membership Commit
 CREATE TABLE `chat_group_join_requests` (
     `group_id` BLOB NOT NULL CHECK (length(`group_id`) > 0),

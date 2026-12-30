@@ -84,7 +84,9 @@ OpenMLS rejects application messages from another group or an already-replaced e
 
 `Session::submit_group_writes` delivers one already-staged operation through the shared durable
 outbox. A delivery failure keeps the caller's group ID and retries exact prepared bytes after
-restart without drafting another Commit.
+restart without drafting another Commit. Valid invite join requests are verified and persisted at
+the receive boundary; duplicate intake is idempotent, and successful approval removes pending state
+in the same metadata transaction while accepted-request dedupe prevents a second addition.
 
 Creation and joining return a `Welcome`; `MlsGroup.add` returns typed `MlsAdd { commit, welcome }`
 for current and new device mailboxes. Member removal returns a Commit. Topic bytes are
@@ -96,8 +98,8 @@ exposes no secret-bearing `Debug` output.
 `GroupMetadata` and `GroupMemberMetadata` carry group properties, role/state/source and epoch in a
 bounded 256 KiB unknown `GroupContextExtensions` payload (`0x4459`). Creation and membership
 operations produce their ordinary Commit/Welcome first and a metadata Commit on the next epoch.
-The group requires `0x4459` in Required Capabilities and every device KeyPackage declares support
-for it, so OpenMLS accepts both the initial context and invited members. Receivers process Welcome
+The group requires `0x4459` in Required Capabilities and every device KeyPackage plus the creator's
+leaf configuration declares support for it, so OpenMLS accepts both the initial context and invited members. Receivers process Welcome
 and Commit in that order. Non-metadata extensions must remain unchanged;
 group/epoch binding, role/state/source, owner/member limits, IDs and permissions are validated
 before merge. `Group::metadata` reads the current projection and `Group::set_metadata` creates the

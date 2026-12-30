@@ -11,7 +11,7 @@ pub(super) fn save_group_on(db: &Connection, group: &Group) -> Result<(), Error>
     validate_group(group)?;
     db.execute(
         "INSERT INTO `chat_groups` (`group_id`, `state`, `epoch`, `name`, `description`, `avatar`, `pinned_author`, `pinned_message`, `permissions`, `muted`, `muted_hlc`, `muted_device`, `favorite`, `favorite_hlc`, `favorite_device`)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)
          ON CONFLICT (`group_id`) DO UPDATE SET `state` = `excluded`.`state`,
              `epoch` = `excluded`.`epoch`, `name` = `excluded`.`name`,
              `description` = `excluded`.`description`, `avatar` = `excluded`.`avatar`,
@@ -211,6 +211,18 @@ fn mention_row(row: &Row<'_>) -> Result<GroupMention, Error> {
     })
 }
 
+/// Stored group ID and canonical bytes of one pending join request.
+pub(super) type PendingGroupJoinRequest = (Vec<u8>, Vec<u8>);
+
+fn pending_row(row: &Row<'_>) -> Result<PendingGroupJoinRequest, Error> {
+    let group_id = id32(row.get(0)?)?;
+    let request: Vec<u8> = row.get(1)?;
+    if request.len() > 1024 {
+        return Err(Error::InvalidSetting);
+    }
+    Ok((group_id.to_vec(), request))
+}
+
 fn event_row(row: &Row<'_>) -> Result<GroupEvent, Error> {
     Ok(GroupEvent {
         event_order: row.get(0)?,
@@ -407,6 +419,39 @@ impl Store {
             "SELECT `group_id`, `link_id`, `sealed_secret`, `created_by`, `created_epoch`, `revoked_epoch`, `expires_at_ms`, `max_uses`, `approval` FROM `chat_group_links` WHERE `group_id` = ?1 ORDER BY `link_id`",
         )?;
         let rows = statement.query_map([group_id], |row| Ok(link_row(row)))?;
+        collect_bounded(rows.map(|result| result?), MAX_RESULT_ROWS)
+    }
+
+    /// Persist one pending join request, ignoring an exact replay.
+    ///
+    /// # Errors
+    /// Returns validation or SQLite errors.
+    pub fn save_pending_group_join_request(
+        &self,
+        group_id: &[u8],
+        requester: &str,
+        request_id: &[u8; 16],
+        request: &[u8],
+    ) -> Result<(), Error> {
+        if group_id.len() != 32 || requester.len() != 64 || request.len() > 1024 {
+            return Err(Error::InvalidSetting);
+        }
+        self.db.execute(
+            "INSERT OR IGNORE INTO `chat_group_pending_join_requests` (`group_id`, `requester`, `request_id`, `request`) VALUES (?1, ?2, ?3, ?4)",
+            params![group_id, requester, request_id.as_slice(), request],
+        )?;
+        Ok(())
+    }
+
+    /// Read pending requests in deterministic group/requester/ID order.
+    ///
+    /// # Errors
+    /// Returns corrupt-state, result-budget or SQLite errors.
+    pub fn pending_group_join_requests(&self) -> Result<Vec<PendingGroupJoinRequest>, Error> {
+        let mut statement = self.db.prepare(
+            "SELECT `group_id`, `request` FROM `chat_group_pending_join_requests` ORDER BY `group_id`, `requester`, `request_id`",
+        )?;
+        let rows = statement.query_map([], |row| Ok(pending_row(row)))?;
         collect_bounded(rows.map(|result| result?), MAX_RESULT_ROWS)
     }
 

@@ -281,6 +281,11 @@ impl Session {
         seal_key: &[u8; 32],
         key: &InboxKey,
     ) -> Result<Option<Event>, Error> {
+        if let Some(event) =
+            self.stage_group_join_request(&envelope.ciphertext, profiles, seal_key)?
+        {
+            return Ok(Some(event));
+        }
         let event = self.stage_envelope(key, &envelope.ciphertext, profiles, seal_key)?;
         if matches!(event, Some(Event::Gap(_))) {
             self.store.note_mailbox_gap()?;
@@ -290,6 +295,27 @@ impl Session {
                 .await?;
         }
         Ok(event)
+    }
+
+    pub(super) fn stage_group_join_request(
+        &mut self,
+        bytes: &[u8],
+        profiles: &[VerifiedProfile],
+        seal_key: &[u8; 32],
+    ) -> Result<Option<Event>, Error> {
+        let Ok(request) = super::groups::invites::GroupJoinRequest::decode(bytes) else {
+            return Ok(None);
+        };
+        if let Err(error) = self.verify_group_join_request(&request, profiles, seal_key) {
+            return Ok(Some(Event::Refused(error.to_string())));
+        }
+        self.store.save_pending_group_join_request(
+            &request.group_id,
+            &request.requester,
+            &request.request_id,
+            bytes,
+        )?;
+        Ok(Some(Event::GroupJoinRequest(request)))
     }
 
     pub(super) async fn duplicate_envelope(

@@ -969,7 +969,7 @@ fn prepare(
 mod attachment;
 mod clock;
 mod forward;
-mod groups;
+pub(crate) mod groups;
 mod link;
 pub use link::LinkOptions;
 mod local;

@@ -63,6 +63,8 @@ impl std::fmt::Debug for Delivery {
 pub enum Event {
     /// This device joined the group with this ID.
     Joined(Vec<u8>),
+    /// A verified request to join a group through an invite link.
+    GroupJoinRequest(crate::session::groups::invites::GroupJoinRequest),
     /// A member's message.
     Message {
         /// The group ID.
@@ -513,6 +515,10 @@ impl std::fmt::Debug for Event {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::Joined(group) => f.debug_tuple("Joined").field(group).finish(),
+            Self::GroupJoinRequest(request) => f
+                .debug_struct("GroupJoinRequest")
+                .field("group", &request.group_id)
+                .finish_non_exhaustive(),
             Self::Message { group, .. } => f
                 .debug_struct("Message")
                 .field("group", group)

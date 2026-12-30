@@ -41,7 +41,7 @@ fn setup() -> Fixture {
     }
 }
 
-fn alice(fixture: &Fixture) -> Session {
+fn open_alice(fixture: &Fixture) -> Session {
     let mut store = Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap();
     store
         .stage_outbound(&fixture.alice_device.seal(&[7; 32]).unwrap(), &[])
@@ -63,7 +63,7 @@ fn request(fixture: &Fixture, invite: &GroupInvite) -> GroupJoinRequest {
 #[test]
 fn approval_adds_link_member_once_and_joins() {
     let fixture = setup();
-    let mut alice = alice(&fixture);
+    let mut alice = open_alice(&fixture);
     let (charlie_id, charlie_device, charlie_profile) = person();
     let mut profiles = fixture.profiles.to_vec();
     profiles.push(charlie_profile);
@@ -82,10 +82,19 @@ fn approval_adds_link_member_once_and_joins() {
         charlie_device.device_key().unwrap(),
         charlie_device.key_package(false).unwrap(),
     )];
-    let writes = alice
+    for _ in 0..2 {
+        alice
+            .stage_group_join_request(&request.encode(), &profiles, &[7; 32])
+            .unwrap()
+            .unwrap();
+    }
+    drop(alice);
+    let mut reopened = open_alice(&fixture);
+    assert_eq!(reopened.pending_group_join_requests().unwrap().len(), 1);
+    let writes = reopened
         .approve_group_join_request(&request, &packages, &profiles, &[7; 32])
         .unwrap();
-    assert_eq!(writes.len(), 4);
+    assert!(reopened.pending_group_join_requests().unwrap().is_empty());
     let store = Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap();
     let member = store
         .group_member(&fixture.group_id, &charlie_id.peer_id())
@@ -93,11 +102,21 @@ fn approval_adds_link_member_once_and_joins() {
         .unwrap();
     assert_eq!(member.via_link, Some(invite.link_id));
     assert_eq!(member.source, GroupSource::JoinedThroughLink);
-    assert!(alice
+    assert!(reopened
         .approve_group_join_request(&request, &packages, &profiles, &[7; 32])
         .is_err());
 
-    let mut store = Store::open(&fixture.dir.join("charlie.db"), &charlie_id).unwrap();
+    assert_joined(&fixture, &writes, &charlie_id, &charlie_device, &profiles);
+}
+
+fn assert_joined(
+    fixture: &Fixture,
+    writes: &[crate::PreparedEnvelope],
+    charlie_id: &dyapp_identity::Identity,
+    charlie_device: &dyapp_messaging::mls::Device,
+    profiles: &[dyapp_profile::VerifiedProfile],
+) {
+    let mut store = Store::open(&fixture.dir.join("charlie.db"), charlie_id).unwrap();
     store
         .stage_outbound(&charlie_device.seal(&[7; 32]).unwrap(), &[])
         .unwrap();
@@ -106,18 +125,35 @@ fn approval_adds_link_member_once_and_joins() {
         .join_group(
             &writes.get(1).unwrap().envelope().ciphertext,
             &writes.get(3).unwrap().envelope().ciphertext,
-            &profiles,
+            profiles,
             &[7; 32],
         )
         .unwrap();
-    let store = Store::open(&fixture.dir.join("charlie.db"), &charlie_id).unwrap();
+    let store = Store::open(&fixture.dir.join("charlie.db"), charlie_id).unwrap();
     assert_eq!(store.group(&fixture.group_id).unwrap().unwrap().epoch, 4);
+}
+
+#[test]
+fn invalid_join_request_is_refused_without_pending() {
+    let fixture = setup();
+    let mut alice = open_alice(&fixture);
+    let invite = alice
+        .create_group_invite(&fixture.group_id, None, Some(1), true, &[7; 32])
+        .unwrap();
+    let mut tampered = request(&fixture, &invite);
+    tampered.proof.first_mut().map(|byte| *byte ^= 1).unwrap();
+    let event = alice
+        .stage_group_join_request(&tampered.encode(), &fixture.profiles, &[7; 32])
+        .unwrap()
+        .unwrap();
+    assert!(matches!(event, crate::chat::Event::Refused(_)));
+    assert!(alice.pending_group_join_requests().unwrap().is_empty());
 }
 
 #[tokio::test]
 async fn prepared_request_roundtrips_without_raw_secret() {
     let fixture = setup();
-    let mut alice = alice(&fixture);
+    let mut alice = open_alice(&fixture);
     let invite = alice
         .create_group_invite(&fixture.group_id, None, None, false, &[7; 32])
         .unwrap();
@@ -149,7 +185,7 @@ async fn prepared_request_roundtrips_without_raw_secret() {
 #[test]
 fn invite_request_verifies_capability_and_device() {
     let fixture = setup();
-    let mut alice = alice(&fixture);
+    let mut alice = open_alice(&fixture);
     let invite = alice
         .create_group_invite(&fixture.group_id, None, Some(1), false, &[7; 32])
         .unwrap();
@@ -178,7 +214,7 @@ fn invite_request_verifies_capability_and_device() {
 #[test]
 fn expired_revoked_over_limit_and_banned_requests_fail() {
     let fixture = setup();
-    let mut alice = alice(&fixture);
+    let mut alice = open_alice(&fixture);
     let expired = alice
         .create_group_invite(&fixture.group_id, Some(1), None, false, &[7; 32])
         .unwrap();

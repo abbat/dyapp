@@ -469,8 +469,9 @@ fn assert_status_tracing(dir: &Path, options: &[&str]) {
         .starts_with("node running\n"));
     let stderr = String::from_utf8(verbose.stderr).unwrap();
     assert!(
-        stderr.lines().any(|line| {
-            line.split_whitespace().nth(1) == Some("INFO") && line.contains("libp2p_swarm")
+        stderr.lines().all(|line| {
+            !line.contains("libp2p_swarm")
+                || matches!(line.split_whitespace().nth(1), Some("WARN" | "ERROR"))
         }),
         "{stderr}"
     );
@@ -497,8 +498,9 @@ fn assert_info_tracing(dir: &Path, listen: &str) {
         );
         if log.is_some() {
             assert!(
-                stderr.lines().any(|line| {
-                    line.split_whitespace().nth(1) == Some("INFO") && line.contains("libp2p_swarm")
+                stderr.lines().all(|line| {
+                    !line.contains("libp2p_swarm")
+                        || matches!(line.split_whitespace().nth(1), Some("WARN" | "ERROR"))
                 }),
                 "{stderr}"
             );

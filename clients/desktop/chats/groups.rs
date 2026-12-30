@@ -218,7 +218,7 @@ impl From<GroupMention> for GroupMentionView {
 pub(crate) enum GroupFeedItemView {
     Message {
         arrival_order: u64,
-        message: MessageView,
+        message: Box<MessageView>,
     },
     Event {
         event: GroupEventView,
@@ -256,7 +256,7 @@ fn read_group_history(
         .into_iter()
         .map(|(message, arrival_order)| GroupFeedItemView::Message {
             arrival_order,
-            message: message.into(),
+            message: Box::new(message.into()),
         })
         .chain(
             store
@@ -284,6 +284,10 @@ fn read_group_history(
 
 /// Authoritative groups for the active identity.
 #[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri extracts command state and request values by value"
+)]
 pub(crate) fn groups(
     state: tauri::State<'_, crate::IdentityState>,
 ) -> Result<Vec<GroupView>, String> {

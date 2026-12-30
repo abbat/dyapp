@@ -27,6 +27,15 @@ pub const GROUP_PERMISSIONS_MASK: u32 = PERMISSION_ADD_MEMBERS
 /// Private extension carrying the complete epoch-versioned group membership projection.
 pub const GROUP_METADATA_EXTENSION: u16 = 0x4459;
 
+pub(crate) fn metadata_capabilities() -> Capabilities {
+    Capabilities::builder()
+        .extensions(vec![
+            ExtensionType::LastResort,
+            ExtensionType::Unknown(GROUP_METADATA_EXTENSION),
+        ])
+        .build()
+}
+
 pub(crate) fn required_capabilities() -> Result<Extensions<GroupContext>, Error> {
     let capabilities = RequiredCapabilitiesExtension::new(
         &[ExtensionType::Unknown(GROUP_METADATA_EXTENSION)],

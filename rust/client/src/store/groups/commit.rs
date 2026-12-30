@@ -118,6 +118,10 @@ fn stage_join_request(
             "INSERT INTO `chat_group_join_requests` (`group_id`, `requester`, `request_id`) VALUES (?1, ?2, ?3)",
             params![metadata.group_id, requester, request_id.as_slice()],
         )?;
+        tx.execute(
+            "DELETE FROM `chat_group_pending_join_requests` WHERE `group_id` = ?1 AND `requester` = ?2 AND `request_id` = ?3",
+            params![metadata.group_id, requester, request_id.as_slice()],
+        )?;
     }
     Ok(())
 }

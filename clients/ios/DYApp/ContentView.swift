@@ -220,7 +220,7 @@ struct ContentView: View {
                     EmptyView()
 
                 case .ready:
-                    #if DEBUG
+                    #if os(iOS) && DEBUG && IOS_UI_FIXTURES
                         if !ProcessInfo.processInfo.arguments.contains("--break-ui") {
                             Text("status.ready").accessibilityIdentifier("app-ready")
                                 .accessibilityValue(String(describing: sizeCategory))

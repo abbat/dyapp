@@ -343,12 +343,7 @@ impl Device {
     }
 
     fn key_package_for(&self, lifetime: Lifetime, last_resort: bool) -> Result<Vec<u8>, Error> {
-        let capabilities = Capabilities::builder()
-            .extensions(vec![
-                ExtensionType::LastResort,
-                ExtensionType::Unknown(GROUP_METADATA_EXTENSION),
-            ])
-            .build();
+        let capabilities = metadata::metadata_capabilities();
         let mut builder = KeyPackage::builder()
             .key_package_lifetime(lifetime)
             .leaf_node_capabilities(capabilities);
@@ -387,6 +382,7 @@ impl Device {
             .collect::<Result<Vec<_>, _>>()?;
         let extensions = metadata::required_capabilities()?;
         let config = MlsGroupCreateConfig::builder()
+            .capabilities(metadata::metadata_capabilities())
             .ciphersuite(CIPHERSUITE)
             .use_ratchet_tree_extension(true)
             .with_group_context_extensions(extensions)
