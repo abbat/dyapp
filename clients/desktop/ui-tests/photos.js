@@ -76,35 +76,19 @@ const checkDraftPhotoPixels = async (expected) => {
   }
 };
 const checkNativePhotoFrame = async (name) => {
-  await smoke.shot(
-    name,
-    () => {
-      // No pre-capture action is required.
-    },
-    async () => {
-      const canvas = photoTiles()[0]?.querySelector('canvas');
-      const bounds = canvas?.getBoundingClientRect();
-      if (!bounds?.width || canvas.hidden) {
-        throw new Error(`${name}: no visible native photo tile`);
-      }
-      const points = [1, 3].map((part) => [
-        Math.floor((bounds.left + bounds.width / 2) * devicePixelRatio),
-        Math.floor((bounds.top + (bounds.height * part) / 4) * devicePixelRatio),
-      ]);
-      const pixels = await invokeTest('ui_test_pixels', { points });
-      if (pixels.length === 0) {
-        return;
-      }
-      for (const [index, channel] of [0, 2].entries()) {
-        const pixel = pixels[index];
-        if (pixel[3] !== 255 || pixel[channel] <= pixel[2 - channel] + 64) {
-          throw new Error(
-            `${name}: native frame band ${index + 1} has RGBA ${pixel.join(',')}; expected ${index ? 'blue' : 'red'}`,
-          );
-        }
-      }
-    },
-  );
+  const canvas = photoTiles()[0]?.querySelector('canvas');
+  const pixels = await smoke.nativeFramePixels(name, canvas, [
+    [0.5, 0.25],
+    [0.5, 0.75],
+  ]);
+  for (const [index, channel] of [0, 2].entries()) {
+    const pixel = pixels[index];
+    if (pixel && (pixel[3] !== 255 || pixel[channel] <= pixel[2 - channel] + 64)) {
+      throw new Error(
+        `${name}: native frame band ${index + 1} has RGBA ${pixel.join(',')}; expected ${index ? 'blue' : 'red'}`,
+      );
+    }
+  }
 };
 const requireSavedPhoto = async (phase) => {
   const view = await smoke.waitForSignal(

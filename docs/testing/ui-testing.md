@@ -1817,7 +1817,10 @@ sub-24px mutations must fail during capture.
 The Desktop identity avatar smoke renders two different synthetic JPEGs and a no-photo identity in
 both the Settings ID rows and switcher buttons. It switches `first → second → first`, checks the actual
 canvas channel or visible letter fallback after `ownAvatarsShown` and `identityAvatarsShown`, and rejects
-peer or network commands. Fresh reads, cached paints and active-identity paints all join the identity
+peer or network commands. At 440/1280 the shared `nativeFramePixels` helper samples both photo rows in
+the actual picker and Settings frames before hiding and after restoring their containers, using current
+bounds and device scale; the no-photo row retains its fallback. The same helper backs the own-profile
+red/blue native-frame oracle. Fresh reads, cached paints and active-identity paints all join the identity
 readiness set. A cached no-photo row initializes its fallback before DOM insertion; the connected
 guard applies only to a real photo decode. The shared cache tests cover sealing, wrong keys, torn input
 and invalidation.

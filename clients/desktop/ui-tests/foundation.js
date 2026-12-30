@@ -1,4 +1,30 @@
 (() => {
+  smoke.nativeFramePixels = async (name, canvas, points) => {
+    let pixels = [];
+    await smoke.shot(
+      name,
+      () => {
+        // The caller's render-completion signal has already run.
+      },
+      async () => {
+        const bounds = canvas?.getBoundingClientRect();
+        if (!bounds?.width || canvas.hidden) {
+          throw new Error(`${name}: no visible native canvas`);
+        }
+        const nativePoints = points.map(([x, y]) => [
+          Math.floor((bounds.left + bounds.width * x) * devicePixelRatio),
+          Math.floor((bounds.top + bounds.height * y) * devicePixelRatio),
+        ]);
+        pixels = await invokeTest('ui_test_pixels', { points: nativePoints });
+        if (pixels.length > 0 && pixels.length !== points.length) {
+          throw new Error(
+            `${name}: native frame returned ${pixels.length}/${points.length} pixels`,
+          );
+        }
+      },
+    );
+    return pixels;
+  };
   const checkCatalogue = async (localization, catalogue, load) => {
     const before = [localization.locale, localization.pseudoLocale, localization.strings];
     const fetch = window.fetch;
