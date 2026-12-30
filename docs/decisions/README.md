@@ -72,6 +72,7 @@ fails only the push that carries it.
 | [0021](0021-ai-review-human-merge.md) | AI review with a human merge |
 | [0036](0036-search-visibility.md) | Search visibility is separate from profile deletion |
 | [0040](0040-device-linking.md) | Device linking without history |
+| [0041](0041-adaptive-swarm-defence.md) | Adaptive node-local defence against coordinated agent swarms |
 
 All listed ADRs are accepted. The [bootstrap operator manual](../manuals/bootstrap.md#updates)
 records the rationale for deferring automatic updates, including the rejected v0.0.1 TUF proposal.
