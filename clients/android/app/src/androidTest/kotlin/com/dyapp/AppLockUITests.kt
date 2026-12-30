@@ -126,6 +126,27 @@ class AppLockUITests {
         }
     }
 
+    @Test
+    fun screenshotSettingSurvivesRecreateAndKeepsRecentsHidden() {
+        compose.activity.setScreenshotProtection(false)
+        try {
+            compose.openSettingsPane("settings-privacy")
+            compose.onNodeWithTag("screenshot-protection").assertIsOff().performClick()
+            compose.onNodeWithTag("screenshot-protection").assertIsOn()
+            check(compose.activity.screenshotProtection())
+            check(secure())
+
+            compose.activityRule.scenario.recreate()
+            compose.openSettingsPane("settings-privacy")
+            compose.onNodeWithTag("screenshot-protection").assertIsOn().performClick()
+            compose.onNodeWithTag("screenshot-protection").assertIsOff()
+            check(!compose.activity.screenshotProtection())
+            check(secure())
+        } finally {
+            compose.activity.setScreenshotProtection(false)
+        }
+    }
+
     private fun bothBacksLeaveLockSettings() {
         compose.onNodeWithTag("lock-back").performClick()
         compose.awaitNode(hasTestTag("settings-account"))
@@ -155,7 +176,7 @@ class AppLockUITests {
             compose.onNodeWithTag("lock-turn-off").performClick()
             compose.waitUntil(timeoutMillis = 60_000) { store.mode() == StoredLock.OFF }
             compose.onNodeWithTag("lock-mode").assertTextEquals(string(R.string.lock_mode_off))
-            check(!secure()) { "Turning the lock off kept FLAG_SECURE" }
+            check(secure()) { "Turning the lock off exposed the app switcher" }
             bothBacksLeaveLockSettings()
             check(compose.shownPeerId() == before) { "Turning the lock off changed the identity" }
         } finally {

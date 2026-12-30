@@ -220,6 +220,8 @@
   "android.privacy.preference.loading": "Чтение или сохранение настройки…",
   "android.privacy.preference.retry": "Проверить ещё раз",
   "android.privacy.preference.unknown": "Настройка не подтверждена",
+  "android.privacy.screenshots": "Блокировать скриншоты",
+  "android.privacy.screenshots.hint": "На Android 12 и 12L скриншоты всегда запрещены, а список недавних приложений скрыт. На Android 13+ скриншоты запрещаются только при включённой настройке.",
   "android.profile.age": "Возможный возраст: {age}",
   "android.profile.age.search": "В поиске виден возраст {age}.",
   "android.profile.age.unknown": "неизвестен",

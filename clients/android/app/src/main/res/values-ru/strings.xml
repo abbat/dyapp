@@ -460,6 +460,8 @@
     <string name="privacy_preference_loading">"Чтение или сохранение настройки…"</string>
     <string name="privacy_preference_retry">"Проверить ещё раз"</string>
     <string name="privacy_preference_unknown">"Настройка не подтверждена"</string>
+    <string name="privacy_screenshots">"Блокировать скриншоты"</string>
+    <string name="privacy_screenshots_hint">"На Android 12 и 12L скриншоты всегда запрещены, а список недавних приложений скрыт. На Android 13+ скриншоты запрещаются только при включённой настройке."</string>
     <string name="profile_about">"О себе"</string>
     <string name="profile_about_hint">"До 500 символов. Этот текст видит каждый, кто найдёт ваш профиль: без ссылок и оформления."</string>
     <string name="profile_about_invalid">"В поле «О себе» используйте до 500 символов без скрытых знаков."</string>

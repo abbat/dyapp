@@ -104,6 +104,7 @@ private fun PrivacySettings(active: Opened.Ready, route: androidx.compose.runtim
     PresenceCard(active)
     SettingsLink(SettingsPane.BLOCKED, route)
     SettingsLink(SettingsPane.PASSED, route)
+    ScreenshotProtectionRow()
     PrivacyManualLink()
 }
 

@@ -48,6 +48,7 @@ class MainActivity : ComponentActivity() {
     private var settings by mutableStateOf(false)
     private var lock by mutableStateOf(StoredLock.NEW)
     private var device by mutableStateOf(DeviceLock(false))
+    private var blockScreenshots by mutableStateOf(false)
     internal var deviceOwnerPromptOverride by mutableStateOf<DeviceOwnerPrompt?>(null)
 
     // A passed OS check, not yet applied, and what it authorizes, such as a PIN reset.
@@ -103,7 +104,8 @@ class MainActivity : ComponentActivity() {
         window.callback = WindowKeyGate(requireNotNull(window.callback), ::consumeKey)
         loadTheme()
         // Protect the window before asynchronous storage admission, including on a cold launch.
-        obscureSnapshot(true)
+        blockScreenshots = screenshotProtection()
+        obscureSnapshot(true, blockScreenshots)
         refreshLock()
         // A locked relaunch drops this at the next refresh, as any return past the lock screen.
         returnTo = takeRelaunchTarget()
@@ -125,7 +127,7 @@ class MainActivity : ComponentActivity() {
         fun initializeLock(mode: StoredLock) {
             lock = mode
             if (mode == StoredLock.NEW || mode == StoredLock.OFF) appLock.onPinCleared()
-            obscureSnapshot(mode == StoredLock.PIN || mode == StoredLock.BIOMETRIC)
+            obscureSnapshot(mode == StoredLock.PIN || mode == StoredLock.BIOMETRIC, blockScreenshots)
             lockReady = true
             refreshLock()
         }
@@ -204,6 +206,13 @@ class MainActivity : ComponentActivity() {
                 MainScreen(lockMode, returnTo) { settings = true }
             }
         }
+    }
+
+    internal fun setScreenshotProtection(enabled: Boolean) {
+        if (blockScreenshots == enabled) return
+        blockScreenshots = enabled
+        saveScreenshotProtection(enabled)
+        obscureSnapshot(appLock.snapshotObscured, enabled)
     }
 
     override fun onResume() {

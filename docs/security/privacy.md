@@ -20,9 +20,14 @@ and a network connection. The app passes only the selected manual URL to the bro
 
 ### App-switcher snapshots
 
+On Android, recent-apps screenshots are disabled on every supported version. Android 12/12L also
+sets `FLAG_SECURE` at all times, so screenshots are blocked even with the setting off. Android 13+
+sets it only while the app lock is active or **Settings → Privacy → Block screenshots** is on; the
+setting is off by default and survives recreation.
+
 On iOS, every inactive or background scene phase places an opaque cover over the app, regardless of
 whether a PIN is configured. Active use removes the cover without changing the selected identity.
-The separate screenshot-blocking setting is planned.
+The iOS screenshot-blocking setting is planned.
 
 ## Observers
 
