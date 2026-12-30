@@ -192,7 +192,7 @@ Located in `#[cfg(test)]` modules within each crate.
 
 **Client** (rust/client)
 
-- Sufficient-node selection: per-node/group caps, cold/undersized pools, slow/hard/invalid outcomes,
+- Sufficient-node selection: per-address fault isolation and recovery, per-node/group caps, cold/undersized pools, slow/hard/invalid outcomes,
   probation, address scoping, comparative utility, rolling-cost challengers, fair seeded exploration,
   false recovery, suspend/resume and bounded-registry eviction. Adaptive tests include work-to-rule
   and evolved strike/recovery schedules; no-honest-candidate and ring-churn cases assert residual

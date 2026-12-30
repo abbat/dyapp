@@ -273,7 +273,8 @@ challenger replacement by rolling mean, fair candidate-ring traversal under atta
 the explicit no-honest-candidate case. Also cover intermittent faults, repeated false recovery,
 Peer ID rotation, multiple addresses for one Peer ID, valid-but-unhelpful empty/partial responses,
 synchronized load-induced oscillation, suspend/resume clocks, all candidates slow, coordinated
-good-then-degraded swarms, heterogeneous honest capacity, one very fast honest node,
+good-then-degraded swarms, heterogeneous honest capacity, one very fast honest node, per-address
+fault isolation and recovery for one Peer ID with multiple addresses,
 insufficient-set transitions and seeded discovery of an unknown or recovered node. Tests use actual
 completion signals, controlled clocks and per-transition deadlines, not sleeps. Real protocol tests
 must additionally prove that existing mailbox cross-checks, profile freshness and independent

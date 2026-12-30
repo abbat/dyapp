@@ -274,6 +274,40 @@ fn identity_probation_and_address_scoping_prevent_rotation_bypass() {
 }
 
 #[test]
+fn address_fault_is_scoped_to_its_transport_and_recovers() {
+    let now = Instant::now();
+    let mut policy = Policy::new(0xd17);
+    let primary = peer(1);
+    policy.register(primary, "a".into(), address(1));
+    policy.register(primary, "a".into(), address(2));
+    for _ in 0..2 {
+        policy.observe(
+            primary,
+            &address(1),
+            Operation::Search,
+            Outcome::HardFault,
+            Duration::ZERO,
+            now,
+        );
+    }
+    assert!(policy.address_open(primary, &address(1)));
+    assert!(!policy.address_open(primary, &address(2)));
+    for _ in 0..2 {
+        policy.observe(
+            primary,
+            &address(2),
+            Operation::Search,
+            Outcome::Normal,
+            Duration::from_millis(100),
+            now,
+        );
+    }
+    assert_eq!(policy.state(primary, now), State::Sufficient);
+    assert!(!policy.address_open(primary, &address(1)));
+    assert!(!policy.address_open(primary, &address(2)));
+}
+
+#[test]
 fn comparative_utility_is_not_a_hard_fault() {
     let now = Instant::now();
     let mut policy = Policy::new(0xd17);
