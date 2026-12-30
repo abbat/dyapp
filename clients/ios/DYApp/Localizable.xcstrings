@@ -2353,6 +2353,22 @@
         }
       }
     },
+    "groups.addMember": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add member"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить участника"
+          }
+        }
+      }
+    },
     "groups.approval": {
       "localizations": {
         "en": {
@@ -2381,6 +2397,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Подтвердить вступление: %1$@"
+          }
+        }
+      }
+    },
+    "groups.banFor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ban %1$@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заблокировать %1$@"
+          }
+        }
+      }
+    },
+    "groups.banPrompt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ban this member and block them from joining again?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заблокировать участника и запретить ему снова вступать в группу?"
           }
         }
       }
@@ -2657,6 +2705,38 @@
         }
       }
     },
+    "groups.makeAdminFor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make %1$@ an admin"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назначить %1$@ администратором"
+          }
+        }
+      }
+    },
+    "groups.makeMemberFor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove admin rights from %1$@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Снять права администратора с %1$@"
+          }
+        }
+      }
+    },
     "groups.maxUses": {
       "localizations": {
         "en": {
@@ -2685,6 +2765,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Введите целое число от 1 до 4294967295 или оставьте максимум использований пустым."
+          }
+        }
+      }
+    },
+    "groups.members": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Members"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Участники"
           }
         }
       }
@@ -2737,6 +2833,38 @@
         }
       }
     },
+    "groups.peerId": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peer ID"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peer ID"
+          }
+        }
+      }
+    },
+    "groups.peerRequired": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the member’s Peer ID."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите Peer ID участника."
+          }
+        }
+      }
+    },
     "groups.pending": {
       "localizations": {
         "en": {
@@ -2749,6 +2877,182 @@
           "stringUnit": {
             "state": "translated",
             "value": "Заявки на вступление"
+          }
+        }
+      }
+    },
+    "groups.removeFor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %1$@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить %1$@"
+          }
+        }
+      }
+    },
+    "groups.removePrompt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove this member from the group? They can be added again later."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить этого участника из группы? Его можно будет добавить снова."
+          }
+        }
+      }
+    },
+    "groups.role.admin": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Admin"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Администратор"
+          }
+        }
+      }
+    },
+    "groups.role.member": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Member"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Участник"
+          }
+        }
+      }
+    },
+    "groups.role.owner": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Owner"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Владелец"
+          }
+        }
+      }
+    },
+    "groups.state.awaitingApproval": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Awaiting approval"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ожидает подтверждения"
+          }
+        }
+      }
+    },
+    "groups.state.banned": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Banned"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заблокирован"
+          }
+        }
+      }
+    },
+    "groups.state.invited": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invited"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приглашён"
+          }
+        }
+      }
+    },
+    "groups.state.left": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вышел"
+          }
+        }
+      }
+    },
+    "groups.state.member": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current member"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текущий участник"
+          }
+        }
+      }
+    },
+    "groups.state.removed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removed"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалён"
           }
         }
       }

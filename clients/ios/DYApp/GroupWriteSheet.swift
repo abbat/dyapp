@@ -101,6 +101,13 @@ private struct GroupWriteFields: View {
             TextField("groups.inviteLink", text: $draft.first)
                 .disabled(busy).accessibilityIdentifier("group-link")
 
+        case .add:
+            TextField("groups.peerId", text: $draft.first)
+                .disabled(busy).accessibilityIdentifier("group-peer")
+
+        case .member:
+            EmptyView()
+
         case .invite:
             TextField("groups.maxUses", text: $draft.first)
                 .disabled(busy)
@@ -119,7 +126,7 @@ private struct GroupWriteSuccess: View {
 
     var body: some View {
         switch kind {
-        case .create:
+        case .create, .add, .member:
             EmptyView()
 
         case .join:
@@ -143,6 +150,12 @@ private func groupWriteTitle(_ kind: GroupWriteKind) -> LocalizedStringKey {
 
     case .join:
         "groups.join"
+
+    case .add:
+        "groups.addMember"
+
+    case .member:
+        "groups.members"
 
     case .invite:
         "groups.createInvite"

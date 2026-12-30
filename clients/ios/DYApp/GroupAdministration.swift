@@ -6,6 +6,7 @@ struct GroupAdministration: View {
     @StateObject private var invites = GroupWriteState()
     @State private var managing: Result<Bool, Error>?
     @State private var pending: Result<[GroupJoinRequest], Error>?
+    @State private var members: Result<[GroupMemberView], Error>?
     @State private var approving = false
     @State private var approvalFailed = false
 
@@ -14,6 +15,13 @@ struct GroupAdministration: View {
             Button("groups.createInvite") { invites.show(.invite) }
                 .disabled(invites.busy)
                 .accessibilityIdentifier("group-invite")
+            GroupMembers(
+                group: group,
+                result: members,
+                ownPeer: feed.me ?? "",
+                feed: feed,
+                invites: invites
+            )
             GroupApprovalRows(
                 pending: pending,
                 approving: approving,
@@ -34,12 +42,14 @@ struct GroupAdministration: View {
     private func read() async {
         managing = nil
         pending = nil
+        members = nil
         guard let context = feed.context else { return }
         let allowed = await feed.canManageGroup(group, in: context)
         guard !Task.isCancelled, feed.isCurrent(context) else { return }
         managing = allowed
         guard case .success(true) = allowed else { return }
         pending = await feed.pendingGroupJoinRequests(group, in: context)
+        members = await feed.groupMembers(group, in: context)
     }
 
     private func approve(_ request: GroupJoinRequest) {

@@ -5,7 +5,7 @@
     @MainActor
     final class NativeGroupWritesTests: XCTestCase {
         func testCreateInviteApprovalAndMembershipReachRealNativeClients() async throws {
-            let (feed, context, identity) = try publishedOwner()
+            let (feed, context, identity) = try publishedGroupOwner()
             let member = try ChatTestPeer.published()
             _ = try await feed.execute(
                 .create(name: "Team", description: "Native group", members: [member.peer]),
@@ -14,7 +14,7 @@
             ).get()
             let group = try XCTUnwrap(feed.groups.first)
             XCTAssertEqual(group.groupId.count, 16)
-            try awaitMembership(member, groupId: group.groupId, signal: "the initial Welcome")
+            awaitGroupMembership(member, groupId: group.groupId, signal: "the initial Welcome")
 
             let joiner = try ChatTestPeer.published()
             let link = try XCTUnwrap(
@@ -27,8 +27,8 @@
             let request = try awaitRequest(identity, groupId: group.groupId, requestId: requestId)
             let memberEpoch = try XCTUnwrap(member.session.group(groupId: group.groupId)).epoch
             try await feed.approveGroupJoinRequest(request, in: context).get()
-            try awaitMembership(joiner, groupId: group.groupId, signal: "the approved Welcome")
-            try awaitEpoch(member, groupId: group.groupId, epoch: memberEpoch + 1)
+            awaitGroupMembership(joiner, groupId: group.groupId, signal: "the approved Welcome")
+            awaitGroupEpoch(member, groupId: group.groupId, epoch: memberEpoch + 1)
             XCTAssertEqual(try joiner.session.groups().map(\.groupId), [group.groupId])
             XCTAssertThrowsError(
                 try joiner.session.createGroupInvite(
@@ -38,36 +38,6 @@
             let replay = await feed.approveGroupJoinRequest(request, in: context)
             guard case .failure = replay else {
                 return XCTFail("Approval replay must be refused")
-            }
-        }
-
-        private func publishedOwner() throws -> (ChatFeed, ChatFeed.Context, ChatIdentity) {
-            let root = try identitySlotTestRoot()
-            let store = IdentitySlotStore(root: root, legacyStore: .forSlot(UUID()))
-            let created = try store.create()
-            let candidate = IdentityCandidate(location: .slot(created.slot.id), state: .ready)
-            try ChatTestPeer.prepareOwner(candidate, peer: created.peerId)
-            let identity = ChatIdentity(candidate: candidate, peerId: created.peerId)
-            let feed = ChatFeed()
-            return (feed, feed.activate(identity), identity)
-        }
-
-        private func awaitMembership(
-            _ peer: ChatTestPeer.Published, groupId: Data, signal: String
-        ) throws {
-            try ChatTestPeer.retrying(signal) {
-                _ = try peer.session.receive()
-                try require(peer.session.group(groupId: groupId)?.state == .member)
-            }
-        }
-
-        private func awaitEpoch(
-            _ peer: ChatTestPeer.Published, groupId: Data, epoch: UInt64
-        ) throws {
-            try ChatTestPeer.retrying("the approval Commit") {
-                _ = try peer.session.receive()
-                let current = try peer.session.group(groupId: groupId)?.epoch ?? 0
-                try require(current >= epoch)
             }
         }
 

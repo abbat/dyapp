@@ -27,6 +27,35 @@ extension ChatsUITests {
         )
     }
 
+    func testMemberRemovalShowsFullTargetAndUpdatesActions() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--app-lock-off",
+            "--ui-test-slot-root=\(UUID().uuidString)",
+            "--ui-test-group-peer",
+            "-UIPreferredContentSizeCategoryName",
+            "UICTContentSizeCategoryAccessibilityM",
+        ]
+        launchPublishedOwner(app)
+        reveal(app.buttons["chats-open"], in: app, timeout: 30).tap()
+        let row = app.buttons["group-1"]
+        XCTAssertTrue(row.waitForExistence(timeout: 150), app.debugDescription)
+        row.tap()
+        let remove = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "group-remove-")
+        ).firstMatch
+        XCTAssertTrue(remove.waitForExistence(timeout: 60), app.debugDescription)
+        remove.tap()
+        XCTAssertTrue(
+            app.staticTexts["group-member-target"].waitForExistence(timeout: 30),
+            app.debugDescription
+        )
+        reveal(app.buttons["group-member-confirm"], in: app).tap()
+        waitGone(remove, in: app)
+        XCTAssertFalse(app.staticTexts["group-member-failed"].exists)
+        app.terminate()
+    }
+
     @MainActor
     private func assertCreateGroupAndInvite(language: String, locale: String, created: String) {
         let app = XCUIApplication()

@@ -15,6 +15,11 @@ extension ChatFeed {
                 _ = try session.joinGroupInvite(link: link)
                 return nil
 
+            case let .add(peerId):
+                guard let groupId else { throw CoreError.Failed(message: "groupId") }
+                try session.addGroupMemberAndSubmit(groupId: groupId, peerId: peerId)
+                return nil
+
             case let .invite(maxUses, approval):
                 guard let groupId else { throw CoreError.Failed(message: "groupId") }
                 return try session.createGroupInvite(
@@ -23,6 +28,38 @@ extension ChatFeed {
                     maxUses: maxUses,
                     approval: approval
                 ).encode()
+            }
+        }
+        if isCurrent(context) { await read() }
+        return result
+    }
+
+    func groupMembers(
+        _ group: GroupView, in context: Context
+    ) async -> Result<[GroupMemberView], Error> {
+        await call(context) { try $0.groupMembers(groupId: group.groupId) }
+    }
+
+    func changeGroupMember(
+        _ request: GroupMemberActionRequest, in context: Context
+    ) async -> Result<Void, Error> {
+        let result = await call(context) { session in
+            switch request.operation {
+            case .remove:
+                try session.removeGroupMemberAndSubmit(
+                    groupId: request.groupId, target: request.target)
+
+            case .ban:
+                try session.banGroupMemberAndSubmit(
+                    groupId: request.groupId, target: request.target)
+
+            case .makeAdmin:
+                try session.setGroupMemberRoleAndSubmit(
+                    groupId: request.groupId, target: request.target, role: .admin)
+
+            case .makeMember:
+                try session.setGroupMemberRoleAndSubmit(
+                    groupId: request.groupId, target: request.target, role: .member)
             }
         }
         if isCurrent(context) { await read() }

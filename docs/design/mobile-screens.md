@@ -138,6 +138,9 @@ invites with optional maximum uses and required approval, and approve pending re
 members do not see those controls. Sheets retain drafts and use opening UUIDs to reject retired or
 replaced completions. Join submission, invite creation, clipboard Copy, generic failures and pending
 refresh are localized in English/Russian and respect Dynamic Type; invite secrets are never logged.
+The lazy iOS member list follows the Desktop matrix: owners/admins add and remove, while only the
+owner bans or toggles Admin/Member. Full-Peer-ID confirmations retain exact group/target identity
+and reject duplicate or stale completions. Removed and banned states remain visible without actions.
 
 The saved own profile for mutual eligibility is still read in IO through the common native parser;
 an incomplete own profile refuses mutual search instead of silently omitting its conditions.

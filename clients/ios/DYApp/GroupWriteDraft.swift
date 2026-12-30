@@ -17,6 +17,12 @@ struct GroupWriteDraft {
 
         case .invite:
             return invite()
+
+        case .add:
+            return add()
+
+        case .member:
+            return nil
         }
     }
 
@@ -37,6 +43,13 @@ struct GroupWriteDraft {
         guard !link.isEmpty else { return invalid("groups.inviteRequired") }
         validation = nil
         return .join(link: link)
+    }
+
+    private mutating func add() -> GroupWriteInput? {
+        let peerId = first.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !peerId.isEmpty else { return invalid("groups.peerRequired") }
+        validation = nil
+        return .add(peerId: peerId)
     }
 
     private mutating func invite() -> GroupWriteInput? {

@@ -2506,7 +2506,11 @@ and Russian at accessibility text size and returns through Back. `GroupWriteStat
 retired/replaced openings, duplicate submissions, validation, failure/retry and exact clipboard
 values. `NativeGroupWritesTests` drives three peers through create/Welcome, invite request,
 approval/Commit, ordinary refusal and replay. `GroupUITests` also creates a real group and invite,
-copies its link and checks join-required validation. Their XCTest execution remains an iOS acceptance gate.
+copies its link and checks join-required validation. `GroupMembersTests` verifies owner/admin/self/
+removed action dispositions and Add input. `NativeMemberManagementTests` drives four peers through
+admin add/remove, owner promote/demote/ban, owner-only and ordinary refusals, exact epochs and replay.
+The UI removal journey checks the full target and post-Commit actions. Their XCTest execution remains
+an iOS acceptance gate.
 `NativeLinkReceiverTests` exercise real JNI and Android credential callbacks for source-bound
 invitation creation, non-blocking idle ownership, cancellation before installation, missing active
 network and stale-source rejection. The owner-side JNI case checks malformed/expired/valid code

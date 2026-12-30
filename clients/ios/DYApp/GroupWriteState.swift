@@ -1,13 +1,14 @@
 import Foundation
 
 enum GroupWriteKind: Equatable {
-    case create, join, invite
+    case create, join, invite, add, member
 }
 
 enum GroupWriteInput {
     case create(name: String, description: String, members: [String])
     case join(link: String)
     case invite(maxUses: UInt32?, approval: Bool)
+    case add(peerId: String)
 }
 
 @MainActor
