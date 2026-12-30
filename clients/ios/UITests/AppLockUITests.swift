@@ -23,6 +23,24 @@ final class AppLockUITests: XCTestCase {
         app.terminate()
     }
 
+    func testAppSwitcherCoverDoesNotRequirePin() {
+        let app = launch(["--app-lock-off"])
+        createIdentity(app)
+        XCTAssertTrue(app.staticTexts["peer-id"].waitForExistence(timeout: 30))
+        let peerId = app.staticTexts["peer-id"].label
+        let cover = app.otherElements["app-switcher-cover"]
+        XCTAssertFalse(cover.exists)
+
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(cover.waitForExistence(timeout: 10))
+
+        app.activate()
+        XCTAssertTrue(app.staticTexts["peer-id"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.staticTexts["peer-id"].label, peerId)
+        XCTAssertFalse(cover.exists)
+        app.terminate()
+    }
+
     func testSetupRejectsShortAndMismatchedPins() {
         // A secure field clears itself when focused again, so each case starts a fresh launch.
         var app = launch(["--app-lock-new"])

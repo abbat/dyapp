@@ -14,8 +14,9 @@ struct LockGate: View {
         screen
             .overlay {
                 // Covered from `inactive` on, so the app-switcher snapshot shows no content.
-                if lock.guarded && phase != .active {
+                if phase != .active {
                     Color(.systemBackground).ignoresSafeArea()
+                        .accessibilityIdentifier("app-switcher-cover")
                 }
             }
             #if DEBUG

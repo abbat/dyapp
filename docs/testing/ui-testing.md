@@ -3807,6 +3807,7 @@ removal before checking the preview or saved draft.
 | Recover a missing identity credential without replacement | `AppUITests.interruptedSaveIsRecoveryNotANewIdentity` | `IdentityRecoveryTests.testMissingSlotKeyShowsRecovery` | `missing-key` |
 | Show and acknowledge the identity persistence notice | `IdentityDurabilityTests.retiredAcknowledgementCannotDismissAnEqualSuccessorAndSyncedResultClearsNotice` | `PersistenceNoticeUITests.testIdentityPersistenceNoticeInEnglish` | `corrupt-pointer-pick`, `pick-restart` |
 | Lock protected content until the correct PIN | `AppLockUITests.configuredLockHidesIdentityUntilTheRightPin` | `AppLockUITests.testPinLocksEveryStart` | Excluded. App lock is a mobile-only feature. |
+| Hide app-switcher content in every lock mode | Missing | `AppLockUITests.testAppSwitcherCoverDoesNotRequirePin` | Excluded. App-switcher snapshots are mobile OS surfaces. |
 | Use biometrics and device credentials for app lock | `AppLockBiometricTests.settingsBiometricSharesPinAdmissionAndReportsRefusal` | `AppLockUITests.testBiometricsLockEveryStart` | Excluded. Biometrics and device credentials are mobile-only. |
 | Persist language and appearance choices | `AppearanceTests.aPickedLanguageReturnsToSettingsAndSurvivesARelaunch` | `LaunchTests.testAppearancePersistsAcrossRelaunchInEnglish` | `settings-english` |
 | Validate and recover a saved network draft | `NetworkDraftTests.savedDraftSurvivesRestartAndFailedRowsBlockContinue` | `LaunchTests.testNetworkDraftSurvivesRelaunch` | `network-restart` |

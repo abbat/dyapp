@@ -18,6 +18,12 @@ for other languages. It opens the fixed project URL only when the user selects t
 The shared guide keeps the disclosure current across clients. Opening it requires the browser
 and a network connection. The app passes only the selected manual URL to the browser.
 
+### App-switcher snapshots
+
+On iOS, every inactive or background scene phase places an opaque cover over the app, regardless of
+whether a PIN is configured. Active use removes the cover without changing the selected identity.
+The separate screenshot-blocking setting is planned.
+
 ## Observers
 
 | Observer | When |
