@@ -29,7 +29,7 @@
                 if StickerPermissionTestPeer.enabled { return true }
             #endif
             return ProcessInfo.processInfo.arguments.contains("--ui-test-chat-peer") || likesFirst
-                || viewsFirst
+                || groupsFirst || viewsFirst
                 || sharesProfile || forwardsToPeer || searchResults
         }
 
@@ -49,6 +49,9 @@
 
         private static var viewsFirst: Bool {
             ProcessInfo.processInfo.arguments.contains("--ui-test-chat-peer-views")
+        }
+        private static var groupsFirst: Bool {
+            ProcessInfo.processInfo.arguments.contains("--ui-test-group-peer")
         }
 
         private static var sharesProfile: Bool {
@@ -100,38 +103,63 @@
             Task.detached {
                 do {
                     let (session, sender, _) = try published()
-                    if viewsFirst {
-                        NSLog("ChatTestPeer incoming view fixture started")
-                        try sendView(to: me, session: session)
-                    } else if likesFirst {
-                        try retrying("like") { _ = try session.like(peerId: me, liked: true) }
-                        if exchangesPresence {
-                            let opened = await IdentityIO.performBlocking {
-                                presenceChatOpened.wait(timeout: .now() + 300) == .success
-                            }
-                            guard opened else { throw URLError(.timedOut) }
-                            try exchangePresence(with: me, session: session)
-                        }
-                    } else {
-                        let answer = try replyContent(to: me)
-                        try converse(with: me, session: session, answer: answer)
-                        if let archive = ProcessInfo.processInfo.environment[
-                            "DYAPP_UI_TEST_STICKER_PACK"]
-                        {
-                            try await exchangeSticker(
-                                with: me, sender: sender, session: session, archive: archive)
-                        }
-                        if forwardsToPeer {
-                            startForwardDestination(me: me)
-                            try sendForwardSourcePhoto(to: me, session: session)
-                        }
-                    }
+                    try await runFixture(identity: identity, session: session, sender: sender)
                     if addsDevice {
                         try await addDevice(session: session)
                     }
                 } catch {
                     NSLog("ChatTestPeer stopped: %@", String(describing: error))
                 }
+            }
+        }
+
+        private static func runFixture(
+            identity: ChatIdentity, session: ChatSession, sender: String
+        ) async throws {
+            let me = identity.peerId
+            if groupsFirst {
+                try startGroup(identity: identity, session: session, member: sender)
+            } else if viewsFirst {
+                NSLog("ChatTestPeer incoming view fixture started")
+                try sendView(to: me, session: session)
+            } else if likesFirst {
+                try retrying("like") { _ = try session.like(peerId: me, liked: true) }
+                if exchangesPresence {
+                    let opened = await IdentityIO.performBlocking {
+                        presenceChatOpened.wait(timeout: .now() + 300) == .success
+                    }
+                    guard opened else { throw URLError(.timedOut) }
+                    try exchangePresence(with: me, session: session)
+                }
+            } else {
+                let answer = try replyContent(to: me)
+                try converse(with: me, session: session, answer: answer)
+                if let archive = ProcessInfo.processInfo.environment[
+                    "DYAPP_UI_TEST_STICKER_PACK"]
+                {
+                    try await exchangeSticker(
+                        with: me, sender: sender, session: session, archive: archive)
+                }
+                if forwardsToPeer {
+                    startForwardDestination(me: me)
+                    try sendForwardSourcePhoto(to: me, session: session)
+                }
+            }
+        }
+
+        private static func startGroup(
+            identity: ChatIdentity, session: ChatSession, member: String
+        ) throws {
+            let groupId = try RustBridge.withChats(identity) { owner in
+                try owner.createGroupAndSubmit(
+                    name: "Native team",
+                    description: "Group description",
+                    members: [member]
+                )
+            }
+            try retrying("the UI-test group Welcome") {
+                _ = try session.receive()
+                try require(session.group(groupId: groupId) != nil)
             }
         }
 

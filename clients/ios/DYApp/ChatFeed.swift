@@ -35,6 +35,7 @@ final class ChatFeed: ObservableObject {
     }
 
     @Published private(set) var rows: [ChatRow] = []
+    @Published private(set) var groups: [GroupView] = []
     @Published private(set) var activePeers: Set<String> = []
     /// The Liked you peers, read locally with the rows.
     @Published private(set) var liked: [String] = []
@@ -77,6 +78,7 @@ final class ChatFeed: ObservableObject {
         owner = UUID()
         identity = nil
         rows = []
+        groups = []
         activePeers = []
         resumedPublication = nil
         liked = []
@@ -226,15 +228,21 @@ extension ChatFeed {
     func read() async {
         guard let context else { return }
         let result = await call(context) {
-            (try $0.chatRows(), try $0.likedYou(), (try? $0.activeChatPeers()) ?? [])
+            (
+                try $0.chatRows(),
+                try $0.groups(),
+                try $0.likedYou(),
+                (try? $0.activeChatPeers()) ?? []
+            )
         }
         guard !Task.isCancelled, isCurrent(context) else { return }
-        guard case let .success((rows, liked, activePeers)) = result else {
+        guard case let .success((rows, groups, liked, activePeers)) = result else {
             self.activePeers = []
             return
         }
         self.activePeers = Set(activePeers)
         self.rows = rows
+        self.groups = groups
         self.liked = liked
         version += 1
     }

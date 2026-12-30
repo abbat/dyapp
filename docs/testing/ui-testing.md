@@ -2499,7 +2499,11 @@ repainting. Rust `GroupFeed` tests cover current-message projection and group is
 approval/Commit, ordinary-member refusal and approval replay on the loopback daemon.
 `NativeMemberManagementTests` extends this to four peers: owner role/ban, admin add/remove,
 owner-only and ordinary-member refusals, membership epochs and replay. Their native execution
-remains an Android instrumentation acceptance gate.
+remains an Android instrumentation acceptance gate. iOS `GroupTests` covers every event kind and
+target fallback. `NativeGroupFeedTests` creates a real 16-byte group, checks its list/Welcome and
+reads the Created event through `ChatFeed`; `GroupUITests` opens the real app-side fixture in English
+and Russian at accessibility text size and returns through Back. Their XCTest execution remains an
+iOS acceptance gate.
 `NativeLinkReceiverTests` exercise real JNI and Android credential callbacks for source-bound
 invitation creation, non-blocking idle ownership, cancellation before installation, missing active
 network and stale-source rejection. The owner-side JNI case checks malformed/expired/valid code

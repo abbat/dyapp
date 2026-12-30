@@ -6,6 +6,7 @@ struct ChatsView: View {
     // Swapped in by state: a navigation link in the macOS 12 detail column would leave no way back.
     @State private var opened: OpenedProfile?
     @State private var chat: String?
+    @State private var group: GroupView?
 
     private var requests: [ChatRow] { feed.rows.filter { $0.state == .requestReceived } }
     private var conversations: [ChatRow] { feed.rows.filter { $0.state != .requestReceived } }
@@ -32,6 +33,9 @@ struct ChatsView: View {
                     }
                 )
                 .id([feed.owner.uuidString, opened.peer])
+            } else if let group {
+                GroupScreen(group: group, feed: feed) { self.group = nil }
+                    .id([feed.owner.uuidString, group.groupId.base64EncodedString()])
             } else if let chat {
                 ChatView(
                     feed: feed, peer: chat,
@@ -52,6 +56,7 @@ struct ChatsView: View {
         .task(id: feed.rows.map(\.peerId).sorted()) {
             await feed.loadNames(feed.rows.map(\.peerId))
         }
+        .onChange(of: feed.owner) { _ in group = nil }
     }
 
     private var list: some View {
@@ -77,6 +82,21 @@ struct ChatsView: View {
                 }
                 rows(requests, prefix: "request")
             }
+            if !feed.groups.isEmpty {
+                Text("groups.title").font(.headline)
+                ForEach(Array(feed.groups.enumerated()), id: \.element.groupId) { index, group in
+                    Button {
+                        self.group = group
+                    } label: {
+                        VStack(alignment: .leading) {
+                            Text(group.name)
+                            if !group.description.isEmpty { Text(group.description).font(.caption) }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("group-\(index + 1)")
+                }
+            }
             Text("chats.conversations").font(.headline)
             if conversations.isEmpty {
                 Text("chats.empty").accessibilityIdentifier("chats-empty")
@@ -89,6 +109,7 @@ struct ChatsView: View {
     private func rows(_ rows: [ChatRow], prefix: String) -> some View {
         ForEach(Array(rows.enumerated()), id: \.element.peerId) { index, row in
             Button {
+                group = nil
                 chat = row.peerId
             } label: {
                 ChatListRow(
