@@ -3,6 +3,7 @@ package com.dyapp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -29,7 +30,7 @@ class DeliveryMarkerTests {
                 "peer-abcdef",
                 "me",
                 ChatHistory(ChatState.OPEN, messages, false),
-                ChatForm(mutableStateOf("")),
+                ChatForm(remember { mutableStateOf("") }),
                 ChatActions({}, {}, {}, {}, {}),
             )
         }

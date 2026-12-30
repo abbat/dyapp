@@ -195,6 +195,7 @@ pub(crate) fn quarantine(proof: &Proof) -> Result<(), String> {
     if quarantine.exists() {
         check_directory(&quarantine)?;
     }
+    fs::create_dir_all(&quarantine).map_err(|error| error.to_string())?;
     let mut journal = match read_journal(&proof.root)? {
         Some(journal) if journal.proof == *proof => journal,
         Some(_) => return Err("legacy revocation proof changed".into()),
@@ -259,7 +260,7 @@ mod tests {
         file(root, "device.key", b"device");
         let mut journal = read_journal(root).unwrap().unwrap();
         journal.completed.insert("device.key".into());
-        write_journal(root, &mut journal).unwrap();
+        write_journal(root, &journal).unwrap();
         fs::rename(root.join("device.key"), directory(root).join("device.key")).unwrap();
         quarantine(&proof).unwrap();
         assert!(!root.join("device.key").exists());

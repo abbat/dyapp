@@ -43,9 +43,11 @@ fn setup() -> Fixture {
 
 fn open_alice(fixture: &Fixture) -> Session {
     let mut store = Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap();
-    store
-        .stage_outbound(&fixture.alice_device.seal(&[7; 32]).unwrap(), &[])
-        .unwrap();
+    if store.sealed_device().unwrap().is_none() {
+        store
+            .stage_outbound(&fixture.alice_device.seal(&[7; 32]).unwrap(), &[])
+            .unwrap();
+    }
     Session::open(store, &[7; 32]).unwrap()
 }
 

@@ -115,6 +115,14 @@ fn group_peer(
 /// record it; a dropped text is a second pending request from the peer or a text after a match
 /// ended. `outbound` refuses a second own request with [`Error::RequestPending`] and a text to a
 /// closed chat with [`Error::ChatClosed`]; an own text from another device is kept.
+fn group_chat(tx: &Transaction<'_>, group: &[u8]) -> Result<bool, Error> {
+    Ok(tx.query_row(
+        "SELECT EXISTS(SELECT 1 FROM `chat_groups` WHERE `group_id` = ?1)",
+        [group],
+        |row| row.get(0),
+    )?)
+}
+
 pub(super) fn on_text(
     tx: &Transaction<'_>,
     owner: &str,
@@ -123,6 +131,9 @@ pub(super) fn on_text(
     id: [u8; 16],
     outbound: bool,
 ) -> Result<bool, Error> {
+    if group_chat(tx, group)? {
+        return Ok(true);
+    }
     let peer = group_peer(tx, owner, group, author)?;
     let own = author == owner;
     let next = match load(tx, &peer)? {
@@ -155,6 +166,9 @@ pub(super) fn on_attachment(
     author: &str,
     id: [u8; 16],
 ) -> Result<bool, Error> {
+    if group_chat(tx, group)? {
+        return Ok(true);
+    }
     let peer = group_peer(tx, owner, group, author)?;
     let own = author == owner;
     let allowed = matched(tx, owner, &peer)?
@@ -179,6 +193,9 @@ pub(super) fn allows_operation(
     author: &str,
     target: [u8; 16],
 ) -> Result<bool, Error> {
+    if group_chat(tx, group)? {
+        return Ok(true);
+    }
     let peer = group_peer(tx, owner, group, author)?;
     Ok(match load(tx, &peer)? {
         Conversation::RequestReceived(request) => author == owner || request == target,
