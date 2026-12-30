@@ -29,6 +29,18 @@
 - iOS keeps blocked and passed contact lists scoped to the selected ID. The Photos settings action
   labels grow with Dynamic Type.
 - Windows keeps focus visible in high contrast.
+- Desktop group chats support creating and joining groups, owner/admin membership and role management,
+  invites and join approvals, plus group history and mentions.
+- Search excludes the active identity while preserving random samples, direct own-profile access and
+  saved-profile behavior on Desktop, Android and iOS.
+- Desktop conversations group same-author messages, use compact delivery/read markers and accessible
+  action menus, keep long histories within the viewport and recover first-chat presentation states.
+- Android and iOS group messages by author and day and use compact delivery/read and contact
+  verification markers. Android also adds dismissible interest/company tags and structured contact labels.
+- Desktop Settings uses leading Back/category icons and neutral count badges, while dismissible interest
+  tags and avatar connection/photo badges remain visible and circular.
+- Android and iOS require authentication for full-access identity operations.
+- `dyappd status` suppresses informational `libp2p_swarm` peer IDs and emits plain diagnostic text.
 - `dyappd info` writes JSON to standard output and reports only warnings and errors by default.
 
 ## 0.0.1
