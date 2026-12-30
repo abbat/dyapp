@@ -1,6 +1,6 @@
 (() => {
-  const fixture = (name) => ({
-    groupId: Array.from({ length: 32 }, (_, index) => index),
+  const fixture = (name, offset = 0) => ({
+    groupId: Array.from({ length: 32 }, (_, index) => (index + offset) % 256),
     state: 'member',
     epoch: 2,
     name,
@@ -12,9 +12,11 @@
     muted: false,
     favorite: false,
   });
+  const ownerId = 'ab'.repeat(32);
+  const memberId = 'ef'.repeat(32);
   const members = [
     {
-      peerId: 'ab'.repeat(32),
+      peerId: ownerId,
       role: 'owner',
       state: 'member',
       source: 'addedByMember',
@@ -22,6 +24,17 @@
       viaLink: null,
       sinceEpoch: 1,
       displayName: 'Owner',
+      photo: null,
+    },
+    {
+      peerId: memberId,
+      role: 'member',
+      state: 'member',
+      source: 'addedByMember',
+      addedBy: ownerId,
+      viaLink: null,
+      sinceEpoch: 2,
+      displayName: 'Bob',
       photo: null,
     },
   ];
@@ -82,13 +95,29 @@
       ['group', group],
       ['group_members', members],
       ['group_history', historyFor(group)],
+      [
+        'pending_group_invites',
+        [{ groupId: group.groupId, requester: memberId, requestId: new Array(16).fill(7) }],
+      ],
+      ['create_group', { groupId: group.groupId }],
+      ['join_group', new Array(16).fill(8)],
+      ['add_group_member', undefined],
+      ['remove_group_member', undefined],
+      ['ban_group_member', undefined],
+      ['set_group_member_role', undefined],
+      ['create_group_invite', { groupId: group.groupId, link: 'dyapp/group-invite/v1?fixture' }],
+      ['approve_group_join_request', undefined],
     ]);
-    return async (command) => {
+    const calls = [];
+    const call = async (command, args) => {
+      calls.push({ command, args });
       if (!responses.has(command)) {
         throw new Error(`unexpected group command ${command}`);
       }
       return responses.get(command);
     };
+    call.calls = calls;
+    return call;
   };
   const checkStaleGroupResponses = async (ui, team, generation) => {
     const slow = deferred();
@@ -113,7 +142,7 @@
       }
       return callFor(team)(command);
     });
-    const other = fixture('Other');
+    const other = fixture('Other', 1);
     await ui.openGroup(other.groupId, callFor(other));
     delayed.resolve(historyFor(team));
     await first;
@@ -151,9 +180,270 @@
     await smoke.shot('group-detail');
     ui.closeGroup();
   };
+  const actionDialog = () => byId('group-action-dialog');
+  const submitAction = async () => {
+    const dialog = actionDialog();
+    byId('group-action-confirm').click();
+    await dialog.submitted;
+  };
+  const closeAction = async () => {
+    const dialog = actionDialog();
+    const closed = new Promise((resolve) =>
+      dialog.addEventListener('close', resolve, { once: true }),
+    );
+    byId('group-action-cancel').click();
+    await closed;
+  };
+  const callsFor = (call, command) => call.calls.filter((item) => item.command === command);
+  const checkAddMember = async (call) => {
+    byId('group-add').click();
+    await submitAction();
+    if (byId('group-action-error').textContent !== appApi.strings['groups.peerRequired']) {
+      throw new Error('empty member Peer ID was not explained');
+    }
+    byId('group-action-peer').value = '12'.repeat(32);
+    await submitAction();
+    const added = callsFor(call, 'add_group_member');
+    if (added.length !== 1 || added[0].args.peerId !== '12'.repeat(32)) {
+      throw new Error('add member did not use the typed command');
+    }
+  };
+  const checkMembershipWrites = async (call, team) => {
+    await checkAddMember(call);
+    for (const [action, command, role] of [
+      ['remove', 'remove_group_member', null],
+      ['role', 'set_group_member_role', 'admin'],
+      ['ban', 'ban_group_member', null],
+      ['approve', 'approve_group_join_request', null],
+    ]) {
+      document.querySelector(`#group-detail [data-group-action="${action}"]`).click();
+      if (action !== 'role' && !byId('group-action-prompt').textContent) {
+        throw new Error(`${action} lost its confirmation`);
+      }
+      await submitAction();
+      const writes = callsFor(call, command);
+      if (writes.length !== 1 || writes[0].args.groupId.join(',') !== team.groupId.join(',')) {
+        throw new Error(`${command} targeted the wrong group`);
+      }
+      if (role && writes[0].args.role !== role) {
+        throw new Error('role command used the wrong role');
+      }
+    }
+  };
+  const checkInviteWrite = async (call) => {
+    byId('group-invite').click();
+    byId('group-action-max-uses').value = '0';
+    await submitAction();
+    if (byId('group-action-error').textContent !== appApi.strings['groups.maxUsesInvalid']) {
+      throw new Error('invalid invite limit was not explained');
+    }
+    byId('group-action-max-uses').value = '3';
+    await submitAction();
+    const invites = callsFor(call, 'create_group_invite');
+    if (
+      invites.length !== 1 ||
+      invites[0].args.maxUses !== 3 ||
+      invites[0].args.expiresAtMs !== null ||
+      invites[0].args.approval !== true ||
+      !byId('group-action-invite-result').textContent.includes('fixture')
+    ) {
+      throw new Error('invite command or visible recovery link is wrong');
+    }
+    await smoke.shot('group-invite-created');
+    await closeAction();
+  };
+  const checkAdminControls = async (ui, team, call) => {
+    members[0].role = 'admin';
+    await ui.openGroup(team.groupId, call);
+    if (
+      !byId('group-add') ||
+      !document.querySelector('#group-detail [data-group-action="remove"]') ||
+      document.querySelector('#group-detail [data-group-action="role"]') ||
+      document.querySelector('#group-detail [data-group-action="ban"]')
+    ) {
+      throw new Error('admin received an owner-only action or lost membership controls');
+    }
+    members[0].role = 'owner';
+  };
+  const checkCreateJoin = async (ui, team, call) => {
+    ui.closeGroup();
+    ui.openGroupAction('create', byId('groups-create'), {}, call);
+    byId('group-action-name').value = 'New team';
+    byId('group-action-description').value = 'Bounded description';
+    byId('group-action-members').value = `${memberId}\n${'34'.repeat(32)}`;
+    await smoke.shot('group-create');
+    await submitAction();
+    const created = callsFor(call, 'create_group');
+    if (
+      created.length !== 1 ||
+      created[0].args.name !== 'New team' ||
+      created[0].args.members.length !== 2 ||
+      byId('group-name').textContent !== team.name
+    ) {
+      throw new Error('create group did not submit and open the created group');
+    }
+    ui.closeGroup();
+    ui.openGroupAction('join', byId('groups-join'), {}, call);
+    await submitAction();
+    if (byId('group-action-error').textContent !== appApi.strings['groups.inviteRequired']) {
+      throw new Error('empty invite link was not explained');
+    }
+    byId('group-action-link').value = '  dyapp/group-invite/v1?fixture  ';
+    await submitAction();
+    if (
+      callsFor(call, 'join_group').length !== 1 ||
+      callsFor(call, 'join_group')[0].args.link !== 'dyapp/group-invite/v1?fixture' ||
+      !byId('groups-status').textContent.includes(appApi.strings['groups.joinSubmitted'])
+    ) {
+      throw new Error('join request was not submitted with visible recovery');
+    }
+  };
+  const checkOwnerWrites = async (ui, team) => {
+    identityState.current = { status: 'ready', peerId: ownerId, mode: 'file', slot: 'smoke' };
+    const call = callFor(team);
+    await ui.openGroup(team.groupId, call);
+    if (!byId('group-add') || !byId('group-invite')) {
+      throw new Error('owner administration controls are missing');
+    }
+    for (const action of ['remove', 'role', 'ban', 'approve']) {
+      if (!document.querySelector(`#group-detail [data-group-action="${action}"]`)) {
+        throw new Error(`owner ${action} control is missing`);
+      }
+    }
+    await smoke.shot('group-admin');
+    await checkMembershipWrites(call, team);
+    await checkInviteWrite(call);
+    await checkAdminControls(ui, team, call);
+    await checkCreateJoin(ui, team, call);
+  };
+  const checkFailedWrite = async (ui, team, call) => {
+    let refuse = true;
+    const failing = async (command, args) => {
+      if (command === 'add_group_member' && refuse) {
+        refuse = false;
+        throw new Error('raw storage diagnostic');
+      }
+      return call(command, args);
+    };
+    await ui.openGroup(team.groupId, failing);
+    byId('group-add').click();
+    byId('group-action-peer').value = memberId;
+    await submitAction();
+    if (
+      !actionDialog().open ||
+      byId('group-action-peer').value !== memberId ||
+      byId('group-action-error').textContent !== appApi.strings['groups.actionFailed'] ||
+      byId('group-action-error').textContent.includes('raw storage')
+    ) {
+      throw new Error('failed group write lost its draft or exposed diagnostics');
+    }
+    await submitAction();
+  };
+  const checkDoubleClick = async (ui, team, call) => {
+    const slow = deferred();
+    let additions = 0;
+    const delayed = async (command, args) => {
+      if (command === 'add_group_member') {
+        additions += 1;
+        await slow.promise;
+      }
+      return call(command, args);
+    };
+    await ui.openGroup(team.groupId, delayed);
+    byId('group-add').click();
+    byId('group-action-peer').value = memberId;
+    byId('group-action-confirm').click();
+    const first = actionDialog().submitted;
+    byId('group-action-confirm').click();
+    await actionDialog().submitted;
+    if (additions !== 1 || document.activeElement !== actionDialog()) {
+      throw new Error('double click submitted twice or let focus escape the busy dialog');
+    }
+    slow.resolve();
+    await first;
+  };
+  const checkRapidDialogs = async (ui, team, call) => {
+    byId('group-add').click();
+    const firstClosed = new Promise((resolve) =>
+      actionDialog().addEventListener('close', resolve, { once: true }),
+    );
+    byId('group-action-cancel').click();
+    ui.openGroupAction('invite', byId('group-invite'), { groupId: team.groupId }, call);
+    const secondClosed = new Promise((resolve) =>
+      actionDialog().addEventListener('close', resolve, { once: true }),
+    );
+    byId('group-action-cancel').click();
+    ui.openGroupAction('add', byId('group-add'), { groupId: team.groupId }, call);
+    await Promise.all([firstClosed, secondClosed]);
+    if (!actionDialog().open || byId('group-action-peer-field').hidden) {
+      throw new Error('an old dialog close cleared the newly opened action');
+    }
+    byId('group-action-peer').value = memberId;
+    await submitAction();
+  };
+  const checkWriteRecovery = async (ui, team) => {
+    const call = callFor(team);
+    await checkFailedWrite(ui, team, call);
+    await checkDoubleClick(ui, team, call);
+    await checkRapidDialogs(ui, team, call);
+  };
+  const checkStaleIdentityWrite = async (ui, team, generation) => {
+    const call = callFor(team);
+    const slow = deferred();
+    const delayed = async (command, args) => {
+      if (command === 'remove_group_member') {
+        await slow.promise;
+      }
+      return call(command, args);
+    };
+    await ui.openGroup(team.groupId, delayed);
+    document.querySelector('#group-detail [data-group-action="remove"]').click();
+    byId('group-action-confirm').click();
+    const write = actionDialog().submitted;
+    identityState.generation += 1;
+    ui.closeGroup();
+    slow.resolve();
+    await write;
+    if (!byId('group-detail').hidden) {
+      throw new Error('stale identity write repainted group detail');
+    }
+    identityState.generation = generation;
+  };
+  const checkStaleGroupWrite = async (ui, team) => {
+    const call = callFor(team);
+    const slow = deferred();
+    const delayed = async (command, args) => {
+      if (command === 'remove_group_member') {
+        await slow.promise;
+      }
+      return call(command, args);
+    };
+    await ui.openGroup(team.groupId, delayed);
+    document.querySelector('#group-detail [data-group-action="remove"]').click();
+    byId('group-action-confirm').click();
+    const write = actionDialog().submitted;
+    const other = fixture('Other', 2);
+    await ui.openGroup(other.groupId, callFor(other));
+    slow.resolve();
+    await write;
+    if (byId('group-name').textContent !== 'Other') {
+      throw new Error('stale group write replaced the current group');
+    }
+  };
+  const checkStaleWrites = async (ui, team, generation) => {
+    await checkStaleIdentityWrite(ui, team, generation);
+    await checkStaleGroupWrite(ui, team);
+  };
   smoke.checkGroups = async () => {
     const ui = await import(new URL('groups-ui.js', document.baseURI).href);
     const generation = identityState.generation;
+    const previousIdentity = identityState.current;
+    identityState.current = {
+      status: 'ready',
+      peerId: 'ff'.repeat(32),
+      mode: 'file',
+      slot: 'smoke',
+    };
     const team = fixture('Team');
     try {
       await ui.showGroups(callFor(team));
@@ -171,7 +461,12 @@
       }
 
       await checkStaleGroupResponses(ui, team, generation);
+      await checkOwnerWrites(ui, team);
+      await checkWriteRecovery(ui, team);
+      await checkStaleWrites(ui, team, generation);
     } finally {
+      members[0].role = 'owner';
+      identityState.current = previousIdentity;
       identityState.generation = generation;
       ui.closeGroup();
     }

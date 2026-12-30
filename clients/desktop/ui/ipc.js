@@ -100,6 +100,7 @@ import { invoke as invokeNative } from './vendor/tauri-2.12.0/core.js';
  * @typedef {{ kind: 'message', arrivalOrder: number, message: import('./chat-state.js').ChatMessage } |
  *   { kind: 'event', event: GroupEventView }} GroupFeedItemView
  * @typedef {{ group: GroupView, items: GroupFeedItemView[], mentions: GroupMentionView[] }} GroupHistoryView
+ * @typedef {{ groupId: number[], requester: string, requestId: number[] }} GroupJoinRequestView
  * @typedef {{ id: number[], queued: string | null }} Submitted
  * @typedef {{ id: number[], bytes: number, name: string | null, stickers: number | null,
  *   error: string | null }} StickerPack
@@ -173,7 +174,7 @@ import { invoke as invokeNative } from './vendor/tauri-2.12.0/core.js';
  *   set_group_member_role: Command<[{ groupId: number[], target: string, role: 'admin' | 'member' }], void>,
  *   create_group_invite: Command<[{ groupId: number[], expiresAtMs: number | null, maxUses: number | null, approval: boolean }], { groupId: number[], link: string }>,
  *   approve_group_join_request: Command<[{ groupId: number[], requester: string, requestId: number[] }], void>,
- *   pending_group_invites: Command<[], { groupId: number[], requester: string, requestId: number[] }[]>,
+ *   pending_group_invites: Command<[], GroupJoinRequestView[]>,
  *   mark_chat_read: Command<[{ peerId: string }], number>,
  *   clear_chat: Command<[{ peerId: string }], number>,
  *   forget_shared_sticker_packs: Command<[{ peerId: string }], void>,

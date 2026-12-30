@@ -196,5 +196,6 @@ capability and membership metadata without providing authoritative group state.
 
 ## Deferred stages
 
-Production group membership, invite operations and Desktop/Android/iOS presentation are separate
-dependent tasks. The network API exists, but these stages do not yet publish group messages.
+Android/iOS membership, invite operations and presentation remain separate dependent tasks. Desktop
+uses the typed membership and invite UI described in [Desktop screens](desktop-screens.md#chats).
+These stages do not yet publish group messages.

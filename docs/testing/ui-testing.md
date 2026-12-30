@@ -3325,10 +3325,13 @@ The Windows smoke also exercises import and restart in Russian with a fresh file
 
 The Tauri groups, group and group_members read paths validate 32-byte IDs and identity
 isolation through the same bounded Store projections. The native group journey renders deterministic
-list/detail fixtures at 440/1280 in English and Russian, then checks load failure, stale identity and
-stale group responses without issuing write commands. Group history checks arrival-ordered texts,
-neutral events and unread mentions from actual `stage_text` rows. The native feed journey verifies
-ordered message/system rows, an unread mention and only the Back control. The Rust projection
+list/detail fixtures at 440/1280 in English and Russian, then checks load failure and stale identity
+and group responses. Ordinary members retain only Back. Owner/admin journeys exercise every typed
+create/join/add/remove/ban/set-role/invite/approval command, role-aware controls, required inputs,
+retained drafts and sanitized failures. Deferred writes prove duplicate clicks submit once and stale
+identity/group completions cannot repaint the current view. Group history checks arrival-ordered
+texts, neutral events and unread mentions from actual `stage_text` rows. The native feed journey
+verifies ordered message/system rows and an unread mention. The Rust projection
 regression also proves that an event serializes its numeric kind under the nested `event` object,
 without a second flattened `kind` or actor field colliding with the feed-item discriminator. Typed
 membership commands use fresh profiles, KeyPackages and shared outbox delivery; direct unauthorized

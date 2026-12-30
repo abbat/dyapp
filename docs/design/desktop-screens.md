@@ -395,8 +395,13 @@ the shared exact-retry outbox. Direct unauthorized calls are refused by shared c
 no prepared envelope or WriteToken reaches WebView. The invite URL is the user-facing join
 capability, not an envelope. Group and identity request guards keep stale responses from repainting
 the current view. Group history merges text messages and system events by actual `arrival_order`
-and `event_order`, exposes unknown event kinds neutrally and retains unread mentions. The detail
-renders those rows with localized history/mention labels and no write controls.
+and `event_order`, exposes unknown event kinds neutrally and retains unread mentions. The overview
+creates groups and submits invite links. In the detail, current owners/admins can add members, create
+bounded invites and approve pending requests; owners alone can ban members and change roles. Remove
+is available for another current non-owner member. Forms retain drafts after safe localized failures,
+disable duplicate submission and bind completion to the originating identity, group and request.
+Destructive actions require confirmation, invite results use the shared clipboard fallback, and
+ordinary members retain the read-only detail.
 
 The prototype and shipped composer order `chat-attach`, `chat-input`, `chat-stickers`, then
 `chat-send`. Paperclip, sticker and send icons have localized accessible names and
