@@ -69,6 +69,7 @@ const SCRIPTS: &[&str] = &[
     include_str!("chat-menu.js"),
     include_str!("clear.js"),
     include_str!("identifiers.js"),
+    include_str!("groups.js"),
     include_str!("settings-nav.js"),
     include_str!("settings-lists.js"),
     include_str!("media-cache.js"),

@@ -240,6 +240,8 @@ desktop.favorites.empty,desktop,Saved profiles,Save a profile from its page,comp
 desktop.favorites.listFailed,desktop,Saved profiles,Refresh saved profiles,compliant
 desktop.favorites.loadFailed,desktop,Profile page,Retry saved status,compliant
 desktop.favorites.openFailed,desktop,Saved profiles,Retry the row or remove the saved profile,compliant
+desktop.groups.empty,desktop,Chats,No group management action in this read-only slice,compliant
+desktop.groups.loadFailed,desktop,Chats,Reopen Chats to retry loading groups,compliant
 desktop.identity.persistence.notice,desktop,Identity selection,Restart the app and check that the identity opens,compliant
 desktop.link.done.pending,desktop,Link a device,Keep the app open while it retries network acceptance,compliant
 desktop.link.expired,desktop,Link a device,Show a new code,compliant

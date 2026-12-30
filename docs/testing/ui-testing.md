@@ -3324,8 +3324,9 @@ then restores the original key and checks readback under the same identity.
 The Windows smoke also exercises import and restart in Russian with a fresh file-slot profile.
 
 The Tauri groups, group and group_members read paths validate 32-byte IDs and identity
-isolation through the same bounded Store projections. Native group list/member presentation and its
-440/1280 English/Russian journey are planned.
+isolation through the same bounded Store projections. The native group journey renders deterministic
+list/detail fixtures at 440/1280 in English and Russian, then checks load failure, stale identity and
+stale group responses without issuing write commands.
 
 The shared sticker smoke captures `stickers-import-confirmation` after checking that the saved
 notice is visible and the initial hint is hidden.

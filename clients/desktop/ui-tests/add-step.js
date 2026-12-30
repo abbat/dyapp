@@ -15,6 +15,7 @@
     await smoke.checkStickerRequests();
     await smoke.checkClearDialog();
     await smoke.checkIdentifiers();
+    await smoke.checkGroups();
     await smoke.checkSettingsNavigation();
     await smoke.checkMediaCache();
     await smoke.checkSettingsLists();

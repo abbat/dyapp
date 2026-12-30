@@ -1,4 +1,5 @@
 import { chatRow as buildChatRow, setBadgeCount } from './chat-row.js';
+import { closeGroup, showGroups } from './groups-ui.js';
 import { byId as domById, all as domAll, eventDetail } from './dom.js';
 import { updateComposer, assess, showComposeStatus } from './chat-composer.js';
 import { statusMessage, showArea } from './app.js';
@@ -63,6 +64,7 @@ import {
   publicationRecoveryPending,
 } from './chat-publication.js';
 export const controller = {};
+/** @type {Promise<void> | undefined} */ controller.groupsShown = undefined;
 /** @type {Promise<void> | undefined} */ controller.chatOpened = undefined;
 /** @type {Promise<void> | undefined} */ controller.chatPhotosShown = undefined;
 /** @type {Promise<void> | undefined} */ controller.chatHeaderPhotoShown = undefined;
@@ -443,6 +445,7 @@ const renderOpenedChat = (peerId, history, previous, generation, call) => {
 };
 /** @param {string} peerId */
 const openChat = async (peerId, call = invoke) => {
+  closeGroup();
   const previous = chatState.activeChat;
   stickerPickerController.stickerPicker?.leave(peerId);
   if (previous?.peerId !== peerId) {
@@ -871,6 +874,7 @@ controller.showChats = async (call = invoke) => {
     return;
   }
   renderChatRows(rows, call);
+  controller.groupsShown = showGroups(call);
   try {
     const found = await withPlaces(await call('liked_you'));
     if (!currentChats()) {
