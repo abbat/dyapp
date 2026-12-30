@@ -133,6 +133,7 @@ const WEBVIEW_COMMANDS: &[&str] = &[
     "set_contact_name",
     "edit_chat_text",
     "delete_chat_text",
+    "submit_reaction",
     "clear_chat",
     "forget_shared_sticker_packs",
     "mark_chat_read",

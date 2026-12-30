@@ -774,6 +774,13 @@ impl Session {
             author: sender,
             device,
         };
+        if let Body::Reaction(reaction) = body {
+            return self
+                .store
+                .stage_reaction_inbound(sealed, key, reaction, crate::now_ms())
+                .map(Some)
+                .map_err(Error::from);
+        }
         if let Body::PackRequest(request) = body {
             self.store.stage_sticker_pack_request_inbound(
                 sealed,

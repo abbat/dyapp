@@ -242,7 +242,7 @@ impl Session {
         let staged = (|| {
             let deliveries = chat::message(group, device, body)?;
             let class = match body {
-                Body::Interaction(_) | Body::Presence { .. } | Body::Read { .. } => {
+                Body::Interaction(_) | Body::Presence { .. } | Body::Read { .. } | Body::Reaction(_) => {
                     EnvelopeClass::Signal
                 }
                 _ => EnvelopeClass::Message,
@@ -981,6 +981,7 @@ mod operations;
 mod profile_share;
 pub use profile_share::profile_share_target;
 mod publication;
+mod reactions;
 mod receipts;
 mod receive;
 mod staging;

@@ -871,6 +871,7 @@ const GENERATED_COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = ta
     chats::names::set_contact_name,
     chats::operations::edit_chat_text,
     chats::operations::delete_chat_text,
+    chats::reactions::submit_reaction,
     chats::commands::clear_chat,
     chats::pack_permissions::forget_shared_sticker_packs,
     chats::commands::mark_chat_read,

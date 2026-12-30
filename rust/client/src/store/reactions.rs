@@ -342,6 +342,24 @@ pub(super) fn resolve_pending(tx: &Transaction<'_>, key: &MessageKey) -> Result<
 }
 
 impl Store {
+    /// Commit a verified remote reaction with its sealed MLS snapshot and pending ACK.
+    ///
+    /// # Errors
+    /// Returns clock, input, replay/conflict or database errors.
+    pub fn stage_reaction_inbound(
+        &mut self,
+        sealed_device: &[u8],
+        inbox: &super::InboxKey,
+        reaction: &Reaction,
+        wall_ms: u64,
+    ) -> Result<bool, Error> {
+        let key = target_key(reaction);
+        let owner = self.owner_peer_id.clone();
+        self.stage_inbound_with(sealed_device, inbox, super::InboxKind::Message, b"", None, |tx| {
+            apply_reaction_tx(tx, &owner, &key, reaction, false, wall_ms).map(|_| ())
+        })
+    }
+
     /// Apply a verified remote reaction with replay, target, early-operation and LWW rules.
     ///
     /// # Errors

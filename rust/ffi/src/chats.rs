@@ -87,6 +87,7 @@ pub use profile_view::ProfileViewOpening;
 mod profile_view_list;
 pub use profile_view_list::ReceivedProfileView;
 mod reads;
+mod reactions;
 mod send_photo;
 mod send_sticker;
 mod submission;

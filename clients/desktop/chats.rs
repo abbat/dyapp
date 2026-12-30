@@ -28,6 +28,8 @@ pub(crate) mod own;
 pub(crate) mod pack_permissions;
 #[path = "chats/presence.rs"]
 pub(crate) mod presence;
+#[path = "chats/reactions.rs"]
+pub(crate) mod reactions;
 #[path = "chats/profile_view.rs"]
 pub(crate) mod profile_view;
 #[path = "chats/profile_view_list.rs"]

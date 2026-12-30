@@ -68,6 +68,8 @@ pub(super) fn persist(
     } else if let Body::PeerChange { peer, hlc, change } = body {
         let actor = device.device_key()?;
         store.stage_peer_change(peer, change, *hlc, sealed, writes, &actor)?;
+    } else if let Body::Reaction(reaction) = body {
+        store.stage_reaction(reaction, sealed, writes, crate::now_ms())?;
     } else if body.attachment_message().is_some()
         || matches!(
             body,

@@ -844,10 +844,10 @@ Its confirmation model admits only the current opening and drops retired/late di
 the own-sticker history menu offers only Delete and confirms that exact selection. Cancel/reopen
 uses a fresh confirmation token; an admitted native operation continues if its UI is closed.
 
-Common native `submit_text`, `submit_edit_text`, `submit_delete_text` and
+Common native `submit_text`, `submit_edit_text`, `submit_delete_text`, `submit_reaction`,
 `submit_chat_photo` and `submit_saved_sticker` return `ChatSubmission::Accepted` or `Queued`
-with the committed ID;
-pre-commit failures remain errors. The adapter only converts core outcomes and operation-specific
+with the committed ID; reaction targets carry their actual author independently of the reactor.
+Pre-commit failures remain errors. The adapter only converts core outcomes and operation-specific
 error codes. Legacy native send/edit/delete methods keep strict delivery errors through the same
 path. Android transports the native result through its identity lease: Accepted/Queued clear the
 submitted text/photo draft, while a pre-commit error keeps it. A stale edit target still refuses

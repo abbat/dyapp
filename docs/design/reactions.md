@@ -1,7 +1,8 @@
 # Message reactions contract
 
-Status: accepted. The tag-17 body codec is implemented; storage, transport and native UI stages
-remain pending. This document is not evidence that end-to-end reactions already work.
+Status: accepted. The tag-17 body codec, atomic store and authenticated Session/FFI submission are
+implemented; prototype and native UI stages remain pending. This document is not evidence that the
+reaction UI already works.
 
 ## Scope and inventory
 
