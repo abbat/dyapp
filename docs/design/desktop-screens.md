@@ -388,12 +388,15 @@ and timed cleanup are best effort
 ## Chats
 
 Tauri groups, group and group_members return the active identity's authoritative bounded
-projections with typed role/state/source, epochs and member cards. Chats also has a separate
-read-only group list and detail with Back, group properties and member cards. No lifecycle write or
-administration action is exposed; group and identity request guards keep stale responses from
-repainting the current view. Group history merges text messages and system events by actual
-`arrival_order` and `event_order`, exposes unknown event kinds neutrally and retains unread mentions.
-The detail renders those rows with localized history/mention labels and no write controls.
+projections with typed role/state/source, epochs and member cards. Typed commands create groups and
+invite links, request joins, add/remove/ban members, change roles and approve pending requests.
+Membership operations fetch current profiles and KeyPackages through the active network, then use
+the shared exact-retry outbox. Direct unauthorized calls are refused by shared core authorization;
+no prepared envelope or WriteToken reaches WebView. The invite URL is the user-facing join
+capability, not an envelope. Group and identity request guards keep stale responses from repainting
+the current view. Group history merges text messages and system events by actual `arrival_order`
+and `event_order`, exposes unknown event kinds neutrally and retains unread mentions. The detail
+renders those rows with localized history/mention labels and no write controls.
 
 The prototype and shipped composer order `chat-attach`, `chat-input`, `chat-stickers`, then
 `chat-send`. Paperclip, sticker and send icons have localized accessible names and

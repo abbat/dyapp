@@ -728,7 +728,6 @@ fn ui_test_result(
 fn ui_test_denied() -> bool {
     true
 }
-
 /// Settings → Window: the tray icon and close-to-tray, stored when `prefs` is given.
 /// The localized labels cover menu actions and notifications.
 #[tauri::command]
@@ -840,6 +839,15 @@ const GENERATED_COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = ta
     chats::groups::group,
     chats::groups::group_members,
     chats::groups::group_history,
+    chats::groups::group_writes::commands::create_group,
+    chats::groups::group_writes::commands::join_group,
+    chats::groups::group_writes::commands::add_group_member,
+    chats::groups::group_writes::commands::remove_group_member,
+    chats::groups::group_writes::commands::ban_group_member,
+    chats::groups::group_writes::commands::set_group_member_role,
+    chats::groups::group_writes::commands::create_group_invite,
+    chats::groups::group_writes::commands::approve_group_join_request,
+    chats::groups::group_writes::commands::pending_group_invites,
     chats::commands::chat_history,
     stickers::chat::chat_sticker_frame,
     stickers::picker::saved_sticker_page,

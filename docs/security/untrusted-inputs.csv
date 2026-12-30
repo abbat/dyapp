@@ -111,6 +111,16 @@ prost,rust/client/src/tokens.rs#check,allow-list,rust/client/src/tokens.rs#check
 prost,rust/client/src/session/invites.rs#valid_device_certificate,allow-list,rust/client/src/session/invites.rs#valid_device_certificate
 prost,rust/client/src/session/invites.rs#pending_group_join_requests,allow-list,rust/client/src/session/invites.rs#pending_group_join_requests
 prost,rust/client/src/session/receive.rs#stage_group_join_request,allow-list,rust/client/src/session/receive.rs#stage_group_join_request
+tauri,clients/desktop/main.rs#chats::groups::group_writes::commands::create_group,test,rust/client/src/session/group_tests.rs#create_persists_the_owner_projection
+tauri,clients/desktop/main.rs#chats::groups::group_writes::commands::join_group,test,rust/client/src/session/invite_tests.rs#approval_adds_link_member_once_and_joins
+tauri,clients/desktop/main.rs#chats::groups::group_writes::commands::add_group_member,test,rust/client/src/session/group_tests.rs#owner_adds_and_the_new_member_joins_at_epoch_four
+tauri,clients/desktop/main.rs#chats::groups::group_writes::commands::remove_group_member,test,rust/client/src/session/group_tests.rs#owner_marks_a_removed_member_without_deleting_history
+tauri,clients/desktop/main.rs#chats::groups::group_writes::commands::ban_group_member,test,rust/client/src/session/group_tests.rs#owner_bans_and_blocks_readmission
+tauri,clients/desktop/main.rs#chats::groups::group_writes::commands::set_group_member_role,test,rust/client/src/session/group_tests.rs#owner_changes_member_roles_and_rejects_replay
+tauri,clients/desktop/main.rs#chats::groups::group_writes::commands::create_group_invite,test,rust/client/src/session/invite_tests.rs#approval_adds_link_member_once_and_joins
+tauri,clients/desktop/main.rs#chats::groups::group_writes::commands::approve_group_join_request,test,rust/client/src/session/invite_tests.rs#approval_adds_link_member_once_and_joins
+tauri,clients/desktop/main.rs#chats::groups::group_writes::commands::pending_group_invites,test,rust/client/src/session/invite_tests.rs#approval_adds_link_member_once_and_joins
+prost,clients/desktop/chats/group_writes.rs#pending_group_invites,allow-list,clients/desktop/chats/group_writes.rs#pending_group_invites
 prost,rust/client/src/tokens.rs#epoch,allow-list,rust/client/src/tokens.rs#epoch
 prost,rust/client/src/updates/storage.rs#read_snapshot,allow-list,rust/client/src/updates/storage.rs#read_snapshot
 prost,rust/ffi/src/chats/creation.rs#from_keys,allow-list,rust/ffi/src/chats/creation.rs#from_keys

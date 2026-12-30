@@ -3330,7 +3330,10 @@ stale group responses without issuing write commands. Group history checks arriv
 neutral events and unread mentions from actual `stage_text` rows. The native feed journey verifies
 ordered message/system rows, an unread mention and only the Back control. The Rust projection
 regression also proves that an event serializes its numeric kind under the nested `event` object,
-without a second flattened `kind` or actor field colliding with the feed-item discriminator.
+without a second flattened `kind` or actor field colliding with the feed-item discriminator. Typed
+membership commands use fresh profiles, KeyPackages and shared outbox delivery; direct unauthorized
+calls are refused. The invite URL codec roundtrips every field and rejects trailing or malformed
+input without exposing prepared envelopes or WriteTokens.
 
 The shared sticker smoke captures `stickers-import-confirmation` after checking that the saved
 notice is visible and the initial hint is hidden.

@@ -128,7 +128,9 @@ impl From<GroupMember> for GroupMemberView {
     }
 }
 
-fn check_group_id(group_id: &[u8]) -> Result<(), String> {
+pub(crate) mod group_writes;
+
+pub(super) fn check_group_id(group_id: &[u8]) -> Result<(), String> {
     if group_id.len() == 32 {
         Ok(())
     } else {

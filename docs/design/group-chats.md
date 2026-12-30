@@ -86,7 +86,10 @@ OpenMLS rejects application messages from another group or an already-replaced e
 outbox. A delivery failure keeps the caller's group ID and retries exact prepared bytes after
 restart without drafting another Commit. Valid invite join requests are verified and persisted at
 the receive boundary; duplicate intake is idempotent, and successful approval removes pending state
-in the same metadata transaction while accepted-request dedupe prevents a second addition.
+in the same metadata transaction while accepted-request dedupe prevents a second addition. Desktop
+encodes invites as versioned `dyapp/group-invite/v1` URLs with hexadecimal group, link and secret
+fields plus creator, epoch, optional expiry/use limit and approval. These URLs are user-facing join
+capabilities, distinct from signed mailbox envelopes and WriteTokens.
 
 Creation and joining return a `Welcome`; `MlsGroup.add` returns typed `MlsAdd { commit, welcome }`
 for current and new device mailboxes. Member removal returns a Commit. Topic bytes are
