@@ -899,6 +899,8 @@
     <string name="update_open_failed">"The release page could not be opened. Try again or choose Later."</string>
     <string name="update_open_release">"Open official release"</string>
     <string name="update_open_source">"Build instructions"</string>
+    <string name="update_required_body">"Update to version %1$s to continue using dyapp."</string>
+    <string name="update_required_title">"Update required"</string>
     <string name="update_time_unavailable">"Date unavailable"</string>
     <string name="view_back">"Back to results"</string>
     <string name="view_first_hint">"Until you like each other, you can send one message and then wait for a reply."</string>

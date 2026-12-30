@@ -82,6 +82,7 @@ impl Method {
 pub struct Release {
     version: Version,
     method: Method,
+    minimum: Option<Version>,
 }
 
 impl Release {
@@ -95,6 +96,12 @@ impl Release {
     #[must_use]
     pub const fn method(&self) -> Method {
         self.method
+    }
+
+    /// Minimum installed version required by this target, if the publisher set one.
+    #[must_use]
+    pub const fn minimum_version(&self) -> Option<Version> {
+        self.minimum
     }
 
     /// Canonical release tag, constructed from validated numeric components.
@@ -148,7 +155,20 @@ impl Feed {
                 return Err(Error::Invalid);
             }
             let method = Method::parse(&raw.method).ok_or(Error::Invalid)?;
-            targets.insert(platform, Release { version, method });
+            let minimum = raw
+                .minimum_version
+                .as_deref()
+                .map(Version::parse)
+                .transpose()
+                .ok_or(Error::Invalid)?;
+            if minimum.is_some_and(|minimum| minimum > version) {
+                return Err(Error::Invalid);
+            }
+            targets.insert(platform, Release {
+                version,
+                method,
+                minimum,
+            });
         }
         Ok(Self { targets })
     }
@@ -175,6 +195,7 @@ struct RawRelease {
     version: String,
     tag: String,
     method: String,
+    minimum_version: Option<String>,
 }
 
 fn targets<'de, D: Deserializer<'de>>(

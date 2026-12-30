@@ -44,6 +44,8 @@ pub enum Availability {
     DestinationUnavailable,
     /// A newer package or source target with its fixed release information page.
     Available(Offer),
+    /// The installed version is below the accepted minimum and must use the update path.
+    Required(Offer),
 }
 
 /// Compare only the installed client target against a trusted saved feed.
@@ -62,6 +64,13 @@ pub fn project(snapshot: &Snapshot, platform: Platform, installed: Version) -> A
     };
     if release.method() == Method::Store {
         return Availability::DestinationUnavailable;
+    }
+    if release.minimum_version().is_some_and(|minimum| installed < minimum) {
+        return Availability::Required(Offer {
+            version: release.version(),
+            method: release.method(),
+            release_page: release.release_page(),
+        });
     }
     if release.version() <= installed {
         return Availability::Current;

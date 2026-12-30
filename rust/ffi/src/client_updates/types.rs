@@ -96,6 +96,8 @@ pub enum MobileUpdateAvailability {
     DestinationUnavailable,
     /// A newer target has a supported information destination.
     Available,
+    /// The installed version is below the accepted minimum and must update.
+    Required,
 }
 
 /// Read-only information constructed by core, never from a native or feed-supplied URL.

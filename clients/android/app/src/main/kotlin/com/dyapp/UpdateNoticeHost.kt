@@ -12,7 +12,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import uniffi.dyapp.MobileClientUpdates
 import uniffi.dyapp.MobileUpdatePlatform
+import uniffi.dyapp.MobileUpdateAvailability
 import uniffi.dyapp.MobileUpdateState
+import uniffi.dyapp.MobileUpdateTrigger
 
 internal val LocalClientUpdateState = compositionLocalOf<MobileUpdateState?> { null }
 
@@ -24,7 +26,11 @@ internal fun UpdateNoticeHost(visible: Boolean, content: @Composable () -> Unit)
     val actions = remember(root, scope) {
         UpdateNoticeActions(
             scope,
-            read = { MobileClientUpdates(root, MobileUpdatePlatform.ANDROID).use { it.readState() } },
+            read = {
+                MobileClientUpdates(root, MobileUpdatePlatform.ANDROID).use {
+                    it.check(MobileUpdateTrigger.LAUNCH_OR_RESUME).state
+                }
+            },
             dismiss = { version ->
                 MobileClientUpdates(root, MobileUpdatePlatform.ANDROID).use { it.dismissNotice(version) }
             },
@@ -39,8 +45,13 @@ internal fun UpdateNoticeHost(visible: Boolean, content: @Composable () -> Unit)
 internal fun UpdateNoticeContent(actions: UpdateNoticeActions, visible: Boolean, content: @Composable () -> Unit) {
     val state by actions.state.collectAsState()
     val browser = LocalUriHandler.current
-    CompositionLocalProvider(LocalClientUpdateState provides state.snapshot) {
-        content()
-        if (visible) UpdateNoticeDialog(state, { actions.later(it) }, browser::openUri)
+    val required = state.snapshot
+    if (required?.availability == MobileUpdateAvailability.REQUIRED && required.offer != null) {
+        UpdateRequiredDialog(required.offer, browser::openUri)
+    } else {
+        CompositionLocalProvider(LocalClientUpdateState provides state.snapshot) {
+            content()
+            if (visible) UpdateNoticeDialog(state, { actions.later(it) }, browser::openUri)
+        }
     }
 }

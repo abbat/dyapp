@@ -45,6 +45,26 @@ fn checkpoint_cache_and_high_water_round_trip_without_io_or_identity() {
 }
 
 #[test]
+fn minimum_version_rolls_forward_not_back_and_survives_restart() {
+    let mut snapshot = Snapshot::default();
+    snapshot
+        .admit(cache(&json!({"android": {"version":"0.0.3","tag":"v0.0.3","method":"package","minimum_version":"0.0.2"}})))
+        .unwrap();
+    let restored = Snapshot::decode(&snapshot.encode().unwrap()).unwrap();
+    assert_eq!(restored.minimum(Platform::Android), Version::parse("0.0.2"));
+    let before = restored.encode().unwrap();
+    assert!(matches!(
+        restored.admit(cache(&json!({"android": {"version":"0.0.3","tag":"v0.0.3","method":"package","minimum_version":"0.0.1"}}))),
+        Err(Error::Rollback)
+    ));
+    assert_eq!(restored.encode().unwrap(), before);
+    restored
+        .admit(cache(&json!({"android": {"version":"0.0.4","tag":"v0.0.4","method":"package","minimum_version":"0.0.3"}})))
+        .unwrap();
+    assert_eq!(restored.minimum(Platform::Android), Version::parse("0.0.3"));
+}
+
+#[test]
 fn omitted_targets_keep_independent_high_water_after_restart() {
     let mut snapshot = Snapshot::default();
     snapshot

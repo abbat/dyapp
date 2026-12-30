@@ -899,6 +899,8 @@
     <string name="update_open_failed">"Не удалось открыть страницу релиза. Повторите попытку или выберите «Позже»."</string>
     <string name="update_open_release">"Открыть официальный релиз"</string>
     <string name="update_open_source">"Инструкция по сборке"</string>
+    <string name="update_required_body">"Обновите dyapp до версии %1$s, чтобы продолжить."</string>
+    <string name="update_required_title">"Требуется обновление"</string>
     <string name="update_time_unavailable">"Дата недоступна"</string>
     <string name="view_back">"К результатам"</string>
     <string name="view_first_hint">"Пока симпатия не взаимна, можно отправить одно сообщение и дождаться ответа."</string>

@@ -16,6 +16,8 @@ pub(super) struct Saved {
     in_flight: bool,
     highest: Vec<High>,
     #[serde(default)]
+    minimum: Vec<High>,
+    #[serde(default)]
     dismissed: Vec<High>,
     #[serde(default)]
     notified: Vec<High>,
@@ -47,6 +49,7 @@ pub(super) fn value(snapshot: &Snapshot) -> Result<Value, Error> {
         "consecutive_failures": checkpoint.state.consecutive_failures,
         "in_flight": checkpoint.in_flight,
         "highest": highest,
+        "minimum": encode_marks(&snapshot.minimum),
         "dismissed": encode_marks(&snapshot.dismissed),
         "notified": encode_marks(&snapshot.notified),
         "feed": feed,
@@ -88,6 +91,7 @@ impl Saved {
             _ => return Err(Error::Invalid),
         };
         let highest = decode_marks(self.highest)?;
+        let minimum = decode_marks(self.minimum)?;
         let dismissed = decode_marks(self.dismissed)?;
         let notified = decode_marks(self.notified)?;
         let cache = match self.feed {
@@ -108,6 +112,7 @@ impl Saved {
             },
             cache,
             highest,
+            minimum,
             dismissed,
             notified,
         })

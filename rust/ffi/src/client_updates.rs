@@ -149,6 +149,7 @@ impl MobileClientUpdates {
                     (MobileUpdateAvailability::DestinationUnavailable, None)
                 }
                 A::Available(offer) => (MobileUpdateAvailability::Available, Some((&offer).into())),
+                A::Required(offer) => (MobileUpdateAvailability::Required, Some((&offer).into())),
             };
         let checkpoint = snapshot.checkpoint();
         MobileUpdateState {

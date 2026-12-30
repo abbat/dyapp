@@ -89,6 +89,23 @@ fn every_platform_uses_its_own_numeric_version_and_fixed_release_page() {
 }
 
 #[test]
+fn accepted_minimum_requires_update_until_installed_version_catches_up() {
+    let state = snapshot(
+        &json!({"android": {"version":"0.0.3","tag":"v0.0.3","method":"package","minimum_version":"0.0.2"}}),
+        true,
+    );
+    let Availability::Required(offer) = project(&state, Platform::Android, version("0.0.1")) else {
+        panic!("update required")
+    };
+    assert_eq!(offer.version(), version("0.0.3"));
+    assert_eq!(offer.release_page(), "https://github.com/abbat/dyapp/releases/tag/v0.0.3");
+    assert_eq!(
+        project(&state, Platform::Android, version("0.0.2")),
+        Availability::Current
+    );
+}
+
+#[test]
 fn source_build_semantics_are_retained_and_unknown_store_destinations_stay_unavailable() {
     let source = snapshot(
         &json!({"android":release("2.0.0","build-from-source")}),

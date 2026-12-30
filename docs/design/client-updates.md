@@ -142,10 +142,12 @@ prior feeds fail the release workflow. Server-only tags keep prior client target
 ### Client data boundary
 
 `updates::feed::Feed::parse` admits at most 64 KiB and requires schema 1 and the
-stable channel. Known target records have only version, matching tag and a
-supported string method. Duplicate fields/target IDs, extra known-target fields
-(including URLs and unknown compatibility requirements), malformed versions and
-unsupported methods fail closed. Unknown future target IDs are ignored.
+stable channel. Known target records have version, matching tag, a supported string method and an
+optional `minimum_version` no greater than that release. Duplicate fields/target IDs, extra
+known-target fields (including URLs and unknown compatibility requirements), malformed versions and
+unsupported methods fail closed. Unknown future target IDs are ignored. A lower previously accepted
+minimum is rejected as rollback and does not replace the trusted cache; a higher minimum rolls
+forward and survives restart.
 
 The typed result constructs the official information page from validated numeric
 version components. Missing targets remain absent; parsing does not prove an
@@ -153,9 +155,9 @@ installed version is current. It authenticates neither hosting origin nor
 publisher, and a store method still needs a separately verified pinned listing.
 The fixed transport enforces origin and response bounds; actual source-bound HTTPS acceptance
 is still required. The shared checker supplies persisted rollback/cadence state and the native
-bridge exposes metadata/actions and the explicit checker operation. No current client lifecycle or
-control invokes that operation; activation remains pending.
-Offline parsing does not enable any check.
+bridge exposes metadata/actions and the explicit checker operation. Android invokes it on
+foreground launch/resume and on Check now; iOS activation remains pending. Offline parsing alone does
+not enable any check.
 
 ### Shared HTTPS transport checkpoint
 
@@ -210,9 +212,12 @@ not as proof that an installer is safe.
   unknown target IDs are ignored so a later platform does not break older apps.
 - Show a notice only when the target version is strictly greater than the
   installed app version and compatible with that app/platform. Missing target,
-  equal or older version means no new notice. Protocol compatibility requirements
-  must be explicit in feed schema before the publisher uses them; clients must
-  reject an unknown requirement rather than guess.
+  equal or older version means no new notice. When the accepted `minimum_version`
+  is higher than the installed Android version, the client instead replaces its
+  unlocked content with a nondismissable update route to the same official page.
+  The required state clears only when the installed version reaches that minimum.
+  Protocol compatibility requirements must be explicit in feed schema before the
+  publisher uses them; clients must reject an unknown requirement rather than guess.
 - Remember the highest *validated* version observed for this target. A later
   lower feed entry is treated as rollback or stale publication and does not
   generate a notice. This is a local guard, not publisher authentication.
@@ -236,9 +241,9 @@ permissions. This does not create a signing authority independent of the GitHub
 account: a compromised repository or Pages deployment can lie about a version.
 The fixed release URL, strict data-only schema, no automatic installation and
 provenance instructions limit what such a lie can do. A malicious high version
-can still suppress later notices on a device; recovery needs an explicit
-operator-visible reset of the cached highest version after investigating the
-publisher. No feed error may silently install anything.
+can still suppress later notices on a device, and a malicious high minimum can force the update
+route. Recovery needs an explicit operator-visible reset of the cached highest version and minimum
+after investigating the publisher. No feed error may silently install anything.
 
 Network errors, invalid JSON, unexpected redirects, missing platform entries,
 rollback, and publisher failures produce no new-version notice. They must remain
@@ -279,8 +284,9 @@ for the default); launch and resume use the full interval.
 Use one HTTPS `GET` to the fixed feed path. Send no Peer ID, account token,
 profile, bootstrap list, network name or per-installation identifier, including
 in query parameters. The hosting provider still sees the device IP and normal
-HTTP metadata. Do not add analytics to this check. Offline/error state never
-blocks app startup or changes a stored identity.
+HTTP metadata. Do not add analytics to this check. An unavailable or malformed new policy does not
+block app startup or change a stored identity; a cached authenticated obsolete policy still requires
+the update route until the installed version catches up.
 
 | Platform | While running | Background or closed | Catch-up |
 |---|---|---|---|

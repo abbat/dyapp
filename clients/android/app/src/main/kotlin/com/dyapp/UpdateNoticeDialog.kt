@@ -51,6 +51,28 @@ internal fun UpdateNoticeDialog(
     )
 }
 
+@Composable
+internal fun UpdateRequiredDialog(offer: MobileUpdateOffer, open: (String) -> Unit) {
+    AlertDialog(
+        onDismissRequest = {},
+        modifier = Modifier.testTag("update-required"),
+        title = { Text(stringResource(R.string.update_required_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.update_required_body, offer.version))
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { open(offer.releasePage) },
+                modifier = Modifier.testTag("update-required-open").applicationClick { open(offer.releasePage) },
+            ) {
+                Text(stringResource(R.string.update_open_release))
+            }
+        },
+    )
+}
+
 private class UpdateNoticeOpening(private val offer: MobileUpdateOffer) {
     var active = true
     var pending = false

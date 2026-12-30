@@ -221,6 +221,8 @@
   "android.privacy.preference.retry": "Проверить ещё раз",
   "android.privacy.preference.unknown": "Настройка не подтверждена",
   "android.privacy.screenshots": "Блокировать скриншоты",
+  "android.update.required.title": "Требуется обновление",
+  "android.update.required.body": "Обновите dyapp до версии {version}, чтобы продолжить.",
   "android.privacy.screenshots.hint": "На Android 12 и 12L скриншоты всегда запрещены, а список недавних приложений скрыт. На Android 13+ скриншоты запрещаются только при включённой настройке.",
   "android.profile.age": "Возможный возраст: {age}",
   "android.profile.age.search": "В поиске виден возраст {age}.",

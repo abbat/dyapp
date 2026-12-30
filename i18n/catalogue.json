@@ -228,6 +228,8 @@
     "android.privacy.preference.retry": {"arguments": {}, "bindings": {"android": {"privacy_preference_retry": {}}, "apple": {"privacy.preference.retry": {}}}, "context": "Platform wording/context: android:privacy_preference_retry"},
     "android.privacy.preference.unknown": {"arguments": {}, "bindings": {"android": {"privacy_preference_unknown": {}}}, "context": "Platform wording/context: android:privacy_preference_unknown"},
     "android.privacy.screenshots": {"arguments": {}, "bindings": {"android": {"privacy_screenshots": {}}}, "context": "Platform wording/context: android:privacy_screenshots"},
+    "android.update.required.title": {"arguments": {}, "bindings": {"android": {"update_required_title": {}}}, "context": "Platform wording/context: android:update_required_title"},
+    "android.update.required.body": {"arguments": {"version": "string"}, "bindings": {"android": {"update_required_body": {"version": "%1$s"}}}, "context": "Platform wording/context: android:update_required_body"},
     "android.privacy.screenshots.hint": {"arguments": {}, "bindings": {"android": {"privacy_screenshots_hint": {}}}, "context": "Platform wording/context: android:privacy_screenshots_hint"},
     "android.profile.age": {"arguments": {"age": "string"}, "bindings": {"android": {"profile_age": {"age": "%1$s"}}}, "context": "Platform wording/context: android:profile_age"},
     "android.profile.age.search": {"arguments": {"age": "string"}, "bindings": {"android": {"profile_age_search": {"age": "%1$s"}}}, "context": "Platform wording/context: android:profile_age_search"},

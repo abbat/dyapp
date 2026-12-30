@@ -8,7 +8,10 @@ shows the accepted version and signed public fields without replacing ongoing ed
 **Settings → Privacy → [Your privacy in dyapp](privacy.md)** opens the guide in your browser.
 Recent-apps screenshots are always hidden. On Android 12/12L, screenshots are always blocked;
 on Android 13+, **Settings → Privacy → Block screenshots** controls them independently and is off
-by default.
+by default. The update check uses the fixed official feed without identity data. An accepted
+`minimum_version` above the installed version replaces the app with an update route; invalid or
+unavailable new policy creates no new block, while the previous authenticated requirement remains
+offline.
 
 In **Settings → About**, **Report a problem** opens the GitHub issue form in your browser.
 Diagnostics shows received and sent payload bytes for the active ID and

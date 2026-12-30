@@ -18,6 +18,7 @@ pub struct Snapshot {
     checkpoint: Checkpoint,
     cache: Option<Cache>,
     highest: BTreeMap<Platform, Version>,
+    minimum: BTreeMap<Platform, Version>,
     dismissed: BTreeMap<Platform, Version>,
     notified: BTreeMap<Platform, Version>,
 }
@@ -71,6 +72,12 @@ impl Snapshot {
         self.highest.get(&platform).copied()
     }
 
+    /// Minimum installed version currently required by this target.
+    #[must_use]
+    pub fn minimum(&self, platform: Platform) -> Option<Version> {
+        self.minimum.get(&platform).copied()
+    }
+
     /// Admit the whole candidate before replacing cache or any platform high-water mark.
     ///
     /// # Errors
@@ -81,6 +88,10 @@ impl Snapshot {
                 if self
                     .highest(platform)
                     .is_some_and(|seen| release.version() < seen)
+                    || self
+                        .minimum(platform)
+                        .zip(release.minimum_version())
+                        .is_some_and(|(seen, minimum)| minimum < seen)
                 {
                     return Err(Error::Rollback);
                 }
@@ -89,6 +100,9 @@ impl Snapshot {
         for platform in Platform::ALL {
             if let Some(release) = cache.feed().target(platform) {
                 self.highest.insert(platform, release.version());
+                if let Some(minimum) = release.minimum_version() {
+                    self.minimum.insert(platform, minimum);
+                }
             }
         }
         self.cache = Some(cache);
@@ -138,7 +152,9 @@ impl Snapshot {
         };
         for platform in Platform::ALL {
             if let Some(release) = cache.feed().target(platform) {
-                if self.highest(platform) != Some(release.version()) {
+                if self.highest(platform) != Some(release.version())
+                    || self.minimum(platform) != release.minimum_version()
+                {
                     return Err(Error::Invalid);
                 }
             }

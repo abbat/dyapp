@@ -76,7 +76,7 @@ MASVS-PLATFORM-1,apps,L2+P,The app uses IPC mechanisms securely.,mitigated,clien
 MASVS-PLATFORM-2,apps,L2+P,The app uses WebViews securely.,not-applicable,Android and iOS use native UI without WebViews; docs/design/v0.0.1-client-screens.md
 MASVS-PLATFORM-3,apps,L2+P,The app uses the user interface securely.,mitigated,docs/security/untrusted-inputs.csv and platform untrusted-UI rendering tests
 MASVS-CODE-1,apps,L2+P,The app requires an up-to-date platform version.,open,tracker:security:masvs-open-controls
-MASVS-CODE-2,apps,L2+P,The app has a mechanism for enforcing app updates.,open,tracker:security:masvs-open-controls
+MASVS-CODE-2,apps,L2+P,The app has a mechanism for enforcing app updates.,mitigated,rust/client/src/updates/feed.rs and availability.rs plus Android UpdateNoticeHost and UpdateNoticeDialogTests
 MASVS-CODE-3,apps,L2+P,The app only uses software components without known vulnerabilities.,mitigated,docs/security/assurance.md dependency audit and remediation SLO checks
 MASVS-CODE-4,apps,L2+P,The app validates and sanitizes all untrusted inputs.,mitigated,docs/security/untrusted-inputs.csv and shared Rust validation plus platform tests
 MASVS-RESILIENCE-1,apps,L2+P,The app validates the integrity of the platform.,out-of-profile,MASTG profile R is not chosen

@@ -7,6 +7,11 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -15,6 +20,7 @@ import uniffi.dyapp.MobileClientUpdates
 import uniffi.dyapp.MobileUpdateInterval
 import uniffi.dyapp.MobileUpdatePlatform
 import uniffi.dyapp.MobileUpdateState
+import uniffi.dyapp.MobileUpdateTrigger
 
 private val intervals = listOf(
     Triple("update-6h", R.string.update_6h, MobileUpdateInterval.SIX_HOURS),
@@ -27,8 +33,33 @@ private val intervals = listOf(
 @Composable
 internal fun UpdatesCard() {
     val root = LocalContext.current.applicationContext.noBackupFilesDir.absolutePath
-    UpdateMetadataCard(root) {
+    val scope = rememberCoroutineScope()
+    val checking = remember { androidx.compose.runtime.mutableStateOf(false) }
+    val generation = remember { androidx.compose.runtime.mutableStateOf(0) }
+    UpdateMetadataCard(Pair(root, generation.value)) {
         MobileClientUpdates(root, MobileUpdatePlatform.ANDROID).use { it.readState() }
+    }
+    OutlinedButton(
+        onClick = {
+            if (!checking.value) {
+                checking.value = true
+                scope.launch {
+                    withContext(Dispatchers.IO) {
+                        runCatching {
+                            MobileClientUpdates(root, MobileUpdatePlatform.ANDROID).use {
+                                it.check(MobileUpdateTrigger.MANUAL).state
+                            }
+                        }
+                    }
+                    checking.value = false
+                    generation.value += 1
+                }
+            }
+        },
+        Modifier.testTag("update-check"),
+        enabled = !checking.value,
+    ) {
+        Text(stringResource(R.string.update_check))
     }
 }
 

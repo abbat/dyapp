@@ -221,6 +221,8 @@
   "android.privacy.preference.retry": "Check again",
   "android.privacy.preference.unknown": "Setting not confirmed",
   "android.privacy.screenshots": "Block screenshots",
+  "android.update.required.title": "Update required",
+  "android.update.required.body": "Update to version {version} to continue using dyapp.",
   "android.privacy.screenshots.hint": "Android 12 and 12L always block screenshots and hide recent apps. Android 13+ hides recent apps and blocks screenshots only when this is on.",
   "android.profile.age": "Possible age: {age}",
   "android.profile.age.search": "Shown in search as {age}.",
