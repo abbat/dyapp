@@ -445,7 +445,7 @@ search providers asked: 0 of 3</pre>
       <p class="caption" data-t="chats.identity"></p>
     </section>
     <!-- Chat: one conversation; the first message to a non-match, an incoming request. -->
-    <section id="chat" class="chat" data-on="chat chat-closed chat-first chat-request chat-menu chat-clear-dialog chat-rename-dialog chat-cleared delete-dialog chat-forward-dialog chat-forward-loading chat-forward-empty chat-forward-error chat-forward-send-error chat-forward-pending chat-forward-sent chat-forward-queued chat-forward-received-menu">
+    <section id="chat" class="chat" data-on="chat chat-closed chat-first chat-request chat-menu chat-clear-dialog chat-rename-dialog chat-cleared delete-dialog chat-forward-dialog chat-forward-loading chat-forward-empty chat-forward-error chat-forward-send-error chat-forward-pending chat-forward-sent chat-forward-queued chat-forward-received-menu reaction-aggregates reaction-picker reaction-reactors reaction-pending">
       <div class="backbar">
         <button type="button" class="icon-btn" id="chat-back" data-ta="nav.chats"><svg aria-hidden="true" class="icon"><use href="#i-back"/></svg></button>
         <!-- The peer itself opens the profile. -->
@@ -481,6 +481,15 @@ search providers asked: 0 of 3</pre>
         <div class="msg out" data-on="chat-first"><span data-t="chat.first.m1"></span><span class="meta">18:47 · <span id="chat-delivery-pending">◷</span></span></div>
         <div class="msg in" data-on="chat-request"><span data-t="chat.request.m1"></span><span class="meta">9:41</span></div>
         <div class="msg out" data-on="chat-forward-sent chat-forward-queued"><span id="chat-forward-body"></span><span class="meta" data-on="chat-forward-sent">18:47 · <span id="chat-delivery-nodeAccepted">✓</span></span><span class="meta" data-on="chat-forward-queued" data-t="forward.queued"></span></div>
+        <div class="reaction-demo" data-on="reaction-aggregates reaction-picker reaction-reactors reaction-pending">
+          <div class="msg in" id="reaction-message">
+            <span data-t="chat.m2"></span>
+            <div class="reaction-footer" id="reaction-footer"></div>
+            <div class="reaction-reactor-list caption" id="reaction-reactor-list" data-on="reaction-reactors"></div>
+            <p class="caption" data-on="reaction-pending" data-t="reaction.pending"></p>
+          </div>
+          <div class="reaction-picker bottom-sheet" id="reaction-picker" data-on="reaction-picker reaction-reactors reaction-pending" role="dialog" aria-modal="true" data-ta="reaction.picker"></div>
+        </div>
       </div>
       <p class="caption" style="padding:0 16px" data-on="chat-first" data-t="chat.first.wait"></p>
       <div class="composer">
@@ -995,6 +1004,7 @@ search providers asked: 0 of 3</pre>
 <script src="update-strings.js"></script>
 <script src="search-recovery-strings.js"></script>
 <script src="screen.js"></script>
+<script src="reaction-states.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

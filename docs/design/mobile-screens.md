@@ -112,6 +112,10 @@ text/photo/sticker row keeps a type/group/author/message ID, compact spacing sep
 abbreviated dates introduce each non-null local day, and bubble metadata uses locale-aware short time. Null
 timestamps create no date and break grouping. `ScrollViewReader` targets the actual last presentation row.
 
+Android uses the same four reaction states in a long-press bottom sheet. The six choices have 48 px
+touch targets, Add/Remove localized names and independent active states. The aggregate row keeps the
+inventory order, local highlight and reactor disclosure without confusing reaction and match-making Like.
+
 **Why.** The 15-minute grouping rule follows the approved Desktop contract. Flat rows avoid nesting an
 arbitrarily long same-author group into one lazy item, preserving viewport composition and exact scroll targets.
 

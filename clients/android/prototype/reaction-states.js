@@ -1,0 +1,55 @@
+// Static reaction picker, aggregate and reactor-disclosure fixtures; no backend or remote media.
+(() => {
+  const state = location.hash.slice(1);
+  const t = (key) => window.strings[key];
+  const inventory = [
+    ['thumbsUp', '👍', 2, true],
+    ['heart', '❤️', 1, false],
+    ['joy', '😂', 3, false],
+    ['openMouth', '😮', 0, false],
+    ['crying', '😢', 0, false],
+    ['foldedHands', '🙏', 0, false],
+  ];
+  const reactors = state === 'reaction-reactors'
+    ? 'Alice, Bob, A very long fictional reactor name that wraps without clipping'
+    : 'Alice, Bob';
+  const footer = document.getElementById('reaction-footer');
+  for (const [name, emoji, count, active] of inventory.filter(([, , count]) => count > 0)) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `reaction${active ? ' active' : ''}`;
+    button.textContent = `${emoji} ${count}`;
+    button.setAttribute('aria-pressed', String(active));
+    button.setAttribute('aria-label', `${t(`reaction.name.${name}`)}: ${count} — ${reactors}`);
+    footer.append(button);
+  }
+  const add = document.createElement('button');
+  add.type = 'button';
+  add.id = 'reaction-add';
+  add.className = 'reaction';
+  add.textContent = '+';
+  add.setAttribute('aria-label', t('reaction.picker'));
+  add.hidden = state !== 'reaction-aggregates';
+  add.addEventListener('click', () => { location.hash = 'reaction-picker'; });
+  footer.append(add);
+
+  const picker = document.getElementById('reaction-picker');
+  for (const [name, emoji, , active] of inventory) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `reaction reaction-choice${active ? ' active' : ''}`;
+    button.textContent = emoji;
+    button.setAttribute('aria-pressed', String(active));
+    button.setAttribute('aria-label', t(`reaction.${active ? 'remove' : 'add'}.${name}`));
+    button.disabled = state === 'reaction-pending';
+    button.addEventListener('click', () => {
+      const next = button.getAttribute('aria-pressed') !== 'true';
+      button.setAttribute('aria-pressed', String(next));
+      button.classList.toggle('active', next);
+    });
+    picker.append(button);
+  }
+  const disclosure = document.getElementById('reaction-reactor-list');
+  disclosure.setAttribute('aria-label', t('reaction.reactors'));
+  disclosure.textContent = state === 'reaction-reactors' ? reactors : '';
+})();

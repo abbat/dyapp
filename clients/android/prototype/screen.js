@@ -11,7 +11,7 @@ if (
     'sticker-picker-ready',
     'stickers-ready',
     'stickers-remove-dialog',
-  ].includes(screen)
+  ].includes(screen) || screen.startsWith('reaction-')
 ) {
   shown = 'chat';
 } else if (screen === 'media-cache-confirm') {

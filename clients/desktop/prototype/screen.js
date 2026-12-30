@@ -55,7 +55,8 @@ let shownScreen = screen;
 if (
   ['chat-draft', 'chat-edit-dialog'].includes(screen) ||
   screen.startsWith('sticker-picker-') ||
-  screen.startsWith('chat-sticker-')
+  screen.startsWith('chat-sticker-') ||
+  screen.startsWith('reaction-')
 ) {
   shownScreen = 'chat';
 } else if (screen === 'link-review-dialog') {

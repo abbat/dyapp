@@ -3453,6 +3453,9 @@ The image includes Git for the criteria baseline ratchet; checkout retains full 
 The artifact includes screenshots, measured/expected criteria, layout, bounded diagnostic logs,
 source commit, tracked input hashes and image ID. A successful capture supplies evidence for
 qualitative review; it does not complete that review or prove native client behavior.
+Reaction captures cover aggregates, picker, reactor disclosure and pending state in English/Russian,
+light/dark, 440/1280 px and normal/200% text. The static regression checks the six-value inventory,
+48 px targets and absence of an unapproved double-tap shortcut.
 
 `ui-test.sh prototype` (`make ui-prototype`) uses the lightweight `dyapp:prototype` image
 (Debian 12, WebKitGTK 4.1, Xvfb and pinned axe-core; no Rust build). Assets and Python helpers
