@@ -4084,7 +4084,9 @@ Swift compiles and lints only in CI, so these save a round trip of about 30 minu
   that verifies the entire row is visible. The test reports the actual label and then checks that
   consent was cleared and the signed profile remains readable.
   The EN/RU publication journeys probe Dynamic Type at the editor's visible Save and Add photo
-  controls. Both record the current form geometry at the finding. If a probe leaves the native
+  controls. `DynamicCaption` reports its actual UIKit font point size as the accessibility value only
+  under this evidence fixture, separating font scaling from layout/audit findings. Both record the
+  current form geometry at the finding. If a probe leaves the native
   Form at its bottom offset with no visible cells or drag anchors, the journey makes one native
   downward swipe on the collection view before using geometry-based reveal again. The journey
   reveals the top photo control before the full editor audit, so Dynamic Type does not begin on an
