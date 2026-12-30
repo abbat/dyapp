@@ -271,12 +271,12 @@ impl Policy {
     }
 
     #[cfg(test)]
-    pub(crate) fn address_open(&self, peer: PeerId, address: &Multiaddr) -> bool {
+    pub(crate) fn address_open(&self, peer: PeerId, address: &Multiaddr, now: Instant) -> bool {
         self.nodes
             .get(&peer)
             .and_then(|node| node.addresses.get(address))
             .and_then(|address| address.open_until)
-            .is_some_and(|until| until > Instant::now())
+            .is_some_and(|until| until > now)
     }
 
     pub(crate) fn observe(

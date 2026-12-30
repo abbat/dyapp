@@ -169,7 +169,7 @@ async fn create_group(
     description: &str,
     members: Vec<String>,
 ) -> Result<GroupCreationView, String> {
-    let mut operation = open_operation(context, members).await?;
+    let mut operation = Box::pin(open_operation(context, members)).await?;
     let own_mailbox =
         chat::device_mailbox(&operation.session.certificate().map_err(|e| e.to_string())?)
             .map_err(|error| error.to_string())?;
@@ -192,7 +192,7 @@ async fn create_group(
 
 async fn join_group(context: GroupContext<'_>, link: &str) -> Result<Vec<u8>, String> {
     let invite = decode_invite(link)?;
-    let mut operation = open_operation(context, vec![invite.creator.clone()]).await?;
+    let mut operation = Box::pin(open_operation(context, vec![invite.creator.clone()])).await?;
     let request_id = request_id()?;
     let device: [u8; 32] =
         chat::device_mailbox(&operation.session.certificate().map_err(|e| e.to_string())?)
@@ -222,7 +222,7 @@ async fn add_group_member(
 ) -> Result<(), String> {
     super::check_group_id(group_id)?;
     let peers = group_peers(context.dir, context.identity, group_id, Some(peer_id))?;
-    let mut operation = open_operation(context, peers).await?;
+    let mut operation = Box::pin(open_operation(context, peers)).await?;
     let target = operation
         .profiles
         .iter()
@@ -251,7 +251,7 @@ async fn remove_group_member(
 ) -> Result<(), String> {
     super::check_group_id(group_id)?;
     let peers = group_peers(context.dir, context.identity, group_id, Some(target))?;
-    let mut operation = open_operation(context, peers).await?;
+    let mut operation = Box::pin(open_operation(context, peers)).await?;
     let writes = operation
         .session
         .remove_group_member(group_id, target, &operation.profiles, &operation.seal_key)
@@ -266,7 +266,7 @@ async fn ban_group_member(
 ) -> Result<(), String> {
     super::check_group_id(group_id)?;
     let peers = group_peers(context.dir, context.identity, group_id, Some(target))?;
-    let mut operation = open_operation(context, peers).await?;
+    let mut operation = Box::pin(open_operation(context, peers)).await?;
     let writes = operation
         .session
         .ban_group_member(group_id, target, &operation.profiles, &operation.seal_key)
@@ -287,7 +287,7 @@ async fn set_group_member_role(
         _ => return Err("role".into()),
     };
     let peers = group_peers(context.dir, context.identity, group_id, Some(target))?;
-    let mut operation = open_operation(context, peers).await?;
+    let mut operation = Box::pin(open_operation(context, peers)).await?;
     let writes = operation
         .session
         .set_group_member_role(group_id, target, role, &operation.seal_key)
@@ -304,7 +304,7 @@ async fn create_group_invite(
 ) -> Result<GroupInviteView, String> {
     super::check_group_id(group_id)?;
     let peers = group_peers(context.dir, context.identity, group_id, None)?;
-    let mut operation = open_operation(context, peers).await?;
+    let mut operation = Box::pin(open_operation(context, peers)).await?;
     let invite = operation
         .session
         .create_group_invite(
@@ -329,7 +329,7 @@ async fn approve_group_join_request(
 ) -> Result<(), String> {
     super::check_group_id(group_id)?;
     let peers = group_peers(context.dir, context.identity, group_id, Some(requester))?;
-    let mut operation = open_operation(context, peers).await?;
+    let mut operation = Box::pin(open_operation(context, peers)).await?;
     let pending = operation
         .session
         .pending_group_join_requests()

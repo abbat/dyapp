@@ -482,7 +482,8 @@ impl Session {
                 })
             })
             .collect::<Result<Vec<_>, Error>>()?;
-        let writes = super::super::prepare(&self.store, deliveries, EnvelopeClass::Message, seal_key)?;
+        let writes =
+            super::super::prepare(&self.store, deliveries, EnvelopeClass::Message, seal_key)?;
         let device = self.device.as_ref().ok_or(Error::Invalidated)?;
         self.store
             .stage_outbound(&device.seal(seal_key)?, &writes)?;

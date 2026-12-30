@@ -4,7 +4,7 @@ extension ChatFeed {
     func execute(
         _ input: GroupWriteInput, groupId: Data?, in context: Context
     ) async -> Result<String?, Error> {
-        let result = await call(context) { session in
+        let result: Result<String?, Error> = await call(context) { session in
             switch input {
             case let .create(name, description, members):
                 _ = try session.createGroupAndSubmit(
@@ -79,7 +79,7 @@ extension ChatFeed {
         _ group: GroupView, in context: Context
     ) async -> Result<[GroupJoinRequest], Error> {
         await call(context) { session in
-            try session.pendingGroupJoinRequests().filter { $0.groupId == group.groupId }
+            try session.pendingGroupJoinRequests().filter { $0.groupId() == group.groupId }
         }
     }
 

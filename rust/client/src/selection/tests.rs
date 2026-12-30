@@ -260,7 +260,7 @@ fn identity_probation_and_address_scoping_prevent_rotation_bypass() {
         Duration::ZERO,
         now,
     );
-    assert!(!policy.address_open(fresh, &address(2)));
+    assert!(!policy.address_open(fresh, &address(2), now));
     assert_ne!(policy.state(fresh, now), State::Open);
     policy.observe(
         fresh,
@@ -280,18 +280,17 @@ fn address_fault_is_scoped_to_its_transport_and_recovers() {
     let primary = peer(1);
     policy.register(primary, "a".into(), address(1));
     policy.register(primary, "a".into(), address(2));
-    for _ in 0..2 {
-        policy.observe(
-            primary,
-            &address(1),
-            Operation::Search,
-            Outcome::HardFault,
-            Duration::ZERO,
-            now,
-        );
-    }
-    assert!(policy.address_open(primary, &address(1)));
-    assert!(!policy.address_open(primary, &address(2)));
+    policy.observe(
+        primary,
+        &address(1),
+        Operation::Search,
+        Outcome::AddressFault,
+        Duration::ZERO,
+        now,
+    );
+    assert!(policy.address_open(primary, &address(1), now));
+    assert!(!policy.address_open(primary, &address(2), now));
+    let recovered = now + Duration::from_secs(61);
     for _ in 0..2 {
         policy.observe(
             primary,
@@ -299,12 +298,12 @@ fn address_fault_is_scoped_to_its_transport_and_recovers() {
             Operation::Search,
             Outcome::Normal,
             Duration::from_millis(100),
-            now,
+            recovered,
         );
     }
-    assert_eq!(policy.state(primary, now), State::Sufficient);
-    assert!(!policy.address_open(primary, &address(1)));
-    assert!(!policy.address_open(primary, &address(2)));
+    assert_eq!(policy.state(primary, recovered), State::Sufficient);
+    assert!(!policy.address_open(primary, &address(1), recovered));
+    assert!(!policy.address_open(primary, &address(2), recovered));
 }
 
 #[test]

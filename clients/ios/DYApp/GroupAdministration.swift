@@ -78,8 +78,8 @@ private struct GroupApprovalRows: View {
         }
         if case .success(let requests) = pending, !requests.isEmpty {
             Text("groups.pending").font(.headline)
-            ForEach(requests, id: \.requestId) { request in
-                GroupApprovalRow(requester: request.requester, enabled: !approving) {
+            ForEach(Array(requests.enumerated()), id: \.offset) { _, request in
+                GroupApprovalRow(requester: request.requester(), enabled: !approving) {
                     approve(request)
                 }
             }

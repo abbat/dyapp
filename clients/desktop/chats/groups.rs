@@ -535,20 +535,26 @@ mod tests {
     fn group_history_orders_messages_events_and_mentions() {
         let (dir, identity, group_id) = history_fixture();
         let history = read_group_history(dir.path(), &identity, &group_id).unwrap();
-        assert_eq!(history.items.len(), 3);
-        assert_message(&history.items[0], 1, "first");
-        match &history.items[1] {
+        assert_eq!(history.items.len(), 4);
+        match &history.items[0] {
+            GroupFeedItemView::Event { event } => {
+                assert_eq!(event.kind, dyapp_client::store::groups::GROUP_EVENT_CREATED);
+            }
+            GroupFeedItemView::Message { .. } => panic!("creation event expected"),
+        }
+        assert_message(&history.items[1], 1, "first");
+        match &history.items[2] {
             GroupFeedItemView::Event { event } => {
                 assert_eq!(event.kind, 99);
                 assert_eq!(event.after_arrival, 1);
             }
             GroupFeedItemView::Message { .. } => panic!("event expected"),
         }
-        let serialized = serde_json::to_value(&history.items[1]).unwrap();
+        let serialized = serde_json::to_value(&history.items[2]).unwrap();
         assert_eq!(serialized["kind"], "event");
         assert_eq!(serialized["event"]["kind"], 99);
         assert!(serialized.get("actor").is_none());
-        assert_message(&history.items[2], 2, "second");
+        assert_message(&history.items[3], 2, "second");
         assert_eq!(history.mentions.len(), 1);
         assert!(history.mentions[0].unread);
         assert_eq!(

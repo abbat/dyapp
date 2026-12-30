@@ -166,10 +166,7 @@ fn move_entry(root: &Path, name: &str, journal: &mut Journal) -> Result<(), Stri
     let source = root.join(name);
     let metadata = match fs::symlink_metadata(&source) {
         Ok(metadata) => metadata,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            journal.completed.insert(name.to_owned());
-            return write_journal(root, journal);
-        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
         Err(error) => return Err(error.to_string()),
     };
     if metadata.file_type().is_symlink() || destination.exists() {
