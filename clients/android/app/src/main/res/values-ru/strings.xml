@@ -170,6 +170,16 @@
     <string name="favorites_saved">"Профиль сохранён только для вас."</string>
     <string name="favorites_saving">"Сохраняем…"</string>
     <string name="favorites_show">"Показать сохранённые профили"</string>
+    <string name="groups_event_created">"создал(а) группу"</string>
+    <string name="groups_event_member_added">"добавил(а) %1$s"</string>
+    <string name="groups_event_member_banned">"заблокировал(а) %1$s"</string>
+    <string name="groups_event_member_removed">"удалил(а) %1$s"</string>
+    <string name="groups_event_neutral">"изменил(а) группу"</string>
+    <string name="groups_feed">"История группы"</string>
+    <string name="groups_load_failed">"Не удалось загрузить группы. Откройте «Переписки» повторно."</string>
+    <string name="groups_mentions">"Упоминания"</string>
+    <string name="groups_title">"Группы"</string>
+    <string name="groups_unread_mention">"Непрочитанное упоминание"</string>
     <string name="identity_add">"Добавить ID"</string>
     <string name="identity_list_read_failed">"Не удалось прочитать список ID. Нажмите «Обновить список», чтобы повторить попытку."</string>
     <string name="identity_persistence_ack">"Продолжить"</string>

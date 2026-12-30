@@ -2488,6 +2488,10 @@ read-only persistence confirmation, request-row visibility and rendered thread t
 `MailStorageSignal` wakes the history read without triggering receive, so these events distinguish
 mail application from Compose rendering and provide a baseline before changing the foreground
 receive cadence.
+`GroupScreenTests` covers read-only group messages, system events and mentions in English and
+Russian; `ChatsScreenTests` verifies that opening a group does not invoke the 1:1 route. The async
+`GroupScreen` is keyed by group and feed version to prevent stale-result repainting. Rust
+`GroupFeed` tests cover current-message projection and group isolation.
 `NativeLinkReceiverTests` exercise real JNI and Android credential callbacks for source-bound
 invitation creation, non-blocking idle ownership, cancellation before installation, missing active
 network and stale-source rejection. The owner-side JNI case checks malformed/expired/valid code

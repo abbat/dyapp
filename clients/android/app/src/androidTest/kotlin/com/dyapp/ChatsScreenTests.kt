@@ -25,6 +25,7 @@ class ChatsScreenTests {
     private val lists = ChatsLists()
     private val opened = mutableListOf<String>()
     private val profiles = mutableListOf<String>()
+    private val groupOpened = mutableListOf<String>()
 
     private fun string(id: Int) = InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
 
@@ -60,12 +61,26 @@ class ChatsScreenTests {
         1uL
     )
 
-    private fun show(rows: List<ChatRow> = emptyList(), liked: List<String> = emptyList()) = compose.setContent {
-        ChatsContent(rows, liked, lists, { opened += it }) { profiles += it.peerId }
+    private fun show(
+        rows: List<ChatRow> = emptyList(),
+        liked: List<String> = emptyList(),
+        groups: List<uniffi.dyapp.GroupView> = emptyList(),
+    ) = compose.setContent {
+        ChatsContent(rows, liked, groups, lists, { opened += it }, { groupOpened += it.name }) {
+            profiles += it.peerId
+        }
     }
 
     private fun count(tag: String, value: String) =
         compose.onNodeWithTag("$tag-count", useUnmergedTree = true).assertTextEquals(value)
+
+    @Test
+    fun groupRowsOpenReadOnlyHistory() {
+        show(groups = listOf(testGroup("Team")))
+        compose.onNodeWithTag("group-1").performClick()
+        assertEquals(listOf("Team"), groupOpened)
+        assertEquals(emptyList<String>(), opened)
+    }
 
     @Test
     fun aBlockSaysItsOutcome() {

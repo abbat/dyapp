@@ -115,6 +115,12 @@ timestamps create no date and break grouping. `ScrollViewReader` targets the act
 **Why.** The 15-minute grouping rule follows the approved Desktop contract. Flat rows avoid nesting an
 arbitrarily long same-author group into one lazy item, preserving viewport composition and exact scroll targets.
 
+Android presents metadata groups separately from 1:1 conversations. `ChatFeed` reads authoritative
+`GroupView` rows; opening one creates a `GroupFeedModel` keyed by group and feed version, whose
+snapshot renders current texts, system events and mentions in English and Russian. Read-only group
+navigation has no membership or invite actions. A late result cannot repaint another group, and the
+existing pair-chat composer and presentation remain unchanged.
+
 The saved own profile for mutual eligibility is still read in IO through the common native parser;
 an incomplete own profile refuses mutual search instead of silently omitting its conditions.
 Run and Cancel actions capture their presentation revision. Admission, completion, cancellation

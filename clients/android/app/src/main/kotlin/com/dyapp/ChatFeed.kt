@@ -22,6 +22,7 @@ import uniffi.dyapp.ChatRow
 import uniffi.dyapp.ChatSession
 import uniffi.dyapp.ChatState
 import uniffi.dyapp.FoundProfile
+import uniffi.dyapp.GroupView
 import uniffi.dyapp.ProfilePublished
 
 internal val LocalResumedPublication = compositionLocalOf<ProfilePublished?> { null }
@@ -49,6 +50,9 @@ internal class ChatFeed(internal val opened: Opened.Ready) {
     var rows by mutableStateOf(emptyList<ChatRow>())
         private set
 
+    var groups by mutableStateOf(emptyList<GroupView>())
+        private set
+
     /** The Liked you peers, read locally with the rows. */
     var liked by mutableStateOf(emptyList<String>())
         private set
@@ -69,6 +73,7 @@ internal class ChatFeed(internal val opened: Opened.Ready) {
         presence.read {
             RustBridge.withChats(opened) {
                 rows = it.chatRows()
+                groups = it.groups()
                 version += 1
                 liked = it.likedYou()
                 it.activeChatPeers()

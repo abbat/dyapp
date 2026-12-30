@@ -26,14 +26,6 @@ item = "network_check::connect"
 level = "expect"
 reason = "Used by clients/desktop/network.rs outside this Cargo workspace."
 
-[[override]]
-lint = "hawk::dead_public"
-crate = "dyapp_client"
-item = "store::messages::group_history::<impl store::Store>::current_group_messages"
-kind = "inherent_method"
-level = "expect"
-reason = "Called by the standalone Desktop Tauri group history in clients/desktop/chats/groups.rs."
-
 # Currently unused convenience APIs; retained by maintainer instruction.
 [[override]]
 lint = "hawk::dead_public"

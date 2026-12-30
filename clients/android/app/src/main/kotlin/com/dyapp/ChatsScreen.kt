@@ -33,13 +33,19 @@ import uniffi.dyapp.ChatRow
 import uniffi.dyapp.ChatState
 import uniffi.dyapp.ContactNameView
 import uniffi.dyapp.FoundProfile
+import uniffi.dyapp.GroupView
 import java.text.DateFormat
 import java.util.Date
 
 /** The Chats section; the Liked you profiles come from the network, so only an open list fetches them. */
 @Composable
 @PrototypeKey("chats")
-internal fun ChatsScreen(feed: ChatFeed, onOpen: (String) -> Unit, onProfile: (FoundProfile) -> Unit) {
+internal fun ChatsScreen(
+    feed: ChatFeed,
+    onOpen: (String) -> Unit,
+    onGroup: (GroupView) -> Unit,
+    onProfile: (FoundProfile) -> Unit,
+) {
     val lists = feed.lists
     val liked = feed.liked
     // Through the searcher when there is one, so the fetched profiles name and show those peers.
@@ -53,7 +59,9 @@ internal fun ChatsScreen(feed: ChatFeed, onOpen: (String) -> Unit, onProfile: (F
     }
     val peers = feed.rows.map { it.peerId }.sorted()
     FetchPeerProfiles(peers)
-    ContactSafetyMarks(feed, peers) { ChatsContent(feed.rows, liked, lists, onOpen, onProfile) }
+    ContactSafetyMarks(feed, peers) {
+        ChatsContent(feed.rows, liked, feed.groups, lists, onOpen, onGroup, onProfile)
+    }
 }
 
 /** Liked you and message requests with counts from local data, then the conversations. */
@@ -62,8 +70,10 @@ internal fun ChatsScreen(feed: ChatFeed, onOpen: (String) -> Unit, onProfile: (F
 internal fun ChatsContent(
     rows: List<ChatRow>,
     liked: List<String>,
+    groups: List<GroupView>,
     lists: ChatsLists,
     onOpen: (String) -> Unit,
+    onGroup: (GroupView) -> Unit,
     onProfile: (FoundProfile) -> Unit,
 ) {
     val (requests, conversations) = rows.partition { it.state == ChatState.REQUEST_RECEIVED }
@@ -83,6 +93,7 @@ internal fun ChatsContent(
             lists.requestsOpen
         ) { lists.requestsOpen = !lists.requestsOpen }
         if (lists.requestsOpen) RequestList(requests, names, onOpen)
+        GroupList(groups, onGroup)
         Conversations(conversations, names, onOpen)
         Caption(stringResource(R.string.chats_identity), Modifier.padding(Spacing.spacious))
     }
@@ -115,6 +126,18 @@ private fun ExpandableRow(tag: String, title: Int, text: Int, count: Int, open: 
             Caption(stringResource(text))
         }
         Badge { Text(count.toString(), Modifier.testTag("$tag-count")) }
+    }
+}
+
+@Composable
+private fun GroupList(groups: List<GroupView>, onOpen: (GroupView) -> Unit) {
+    if (groups.isEmpty()) return
+    Text(stringResource(R.string.groups_title), style = MaterialTheme.typography.titleSmall)
+    for ((index, group) in groups.withIndex()) {
+        Text(
+            group.name,
+            Modifier.fillMaxWidth().testTag("group-${index + 1}").clickable { onOpen(group) },
+        )
     }
 }
 

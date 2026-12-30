@@ -23,7 +23,17 @@ fn populated_feed(
 ) -> (std::sync::Arc<GroupFeed>, Vec<u8>, Vec<u8>) {
     let group_id = vec![1];
     let other = vec![2];
-    let store = Store::open(&dir.path().join("client.db"), &key.identity).unwrap();
+    let mut store = Store::open(&dir.path().join("client.db"), &key.identity).unwrap();
+    store
+        .record_chat_text(
+            &dyapp_client::store::messages::MessageKey {
+                group: group_id.clone(),
+                author: "owner".into(),
+                id: [9; 16],
+            },
+            b"hello",
+        )
+        .unwrap();
     store
         .append_group_event(&event(group_id.clone(), 1, 0))
         .unwrap();
@@ -77,4 +87,16 @@ fn feed_projects_kinds_unread_state_and_scoped_clear() {
     assert_eq!(feed.events(key.clone(), group_id.clone()).unwrap().len(), 0);
     assert_eq!(feed.mentions(key.clone(), group_id).unwrap().len(), 0);
     assert_eq!(feed.events(key, other).unwrap().len(), 1);
+}
+
+#[test]
+fn feed_projects_current_messages_only_for_the_requested_group() {
+    let dir = dyapp_test_support::test_dir().unwrap();
+    let key = IdentityKey::generate().unwrap();
+    let (feed, group_id, other) = populated_feed(&key, &dir);
+    let messages = feed.messages(key.clone(), group_id).unwrap();
+    assert_eq!(messages.len(), 1);
+    assert_eq!(messages.first().unwrap().text.as_deref(), Some("hello"));
+    assert_eq!(messages.first().unwrap().id, [9; 16].to_vec());
+    assert_eq!(feed.messages(key, other).unwrap(), Vec::new());
 }

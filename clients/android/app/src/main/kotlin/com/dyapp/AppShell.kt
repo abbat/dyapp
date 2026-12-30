@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import uniffi.dyapp.FoundProfile
+import uniffi.dyapp.GroupView
 import uniffi.dyapp.NetworkFile
 
 private class ShellContext(
@@ -50,7 +51,11 @@ private class ShellContext(
     val controls: ShellControls
 )
 
-private class ShellChatActions(val open: (String) -> Unit, val found: (FoundProfile) -> Unit)
+private class ShellChatActions(
+    val open: (String) -> Unit,
+    val group: (GroupView) -> Unit,
+    val found: (FoundProfile) -> Unit,
+)
 
 /** A bottom bar section: its target, test tag, label and icon. */
 private class Section(val target: StartTarget, val tag: String, val label: Int, val icon: Int)
@@ -101,8 +106,11 @@ private fun ShellRoutes(context: ShellContext, feed: ChatFeed, search: SearchSes
     val open = context.controls.open
     val peers = rememberShellPeers(opened.slot.id)
     val chat = peers.chat
+    val group = peers.group
     if (peers.viewed != null) {
         peers.Profile(opened, context.section, feed, open)
+    } else if (group != null) {
+        GroupScreen(opened, group, feed) { peers.group = null }
     } else if (chat != null) {
         CompositionLocalProvider(
             LocalSharedProfile provides { peer ->
@@ -123,10 +131,17 @@ private fun ShellRoutes(context: ShellContext, feed: ChatFeed, search: SearchSes
 private fun ShellSections(context: ShellContext, feed: ChatFeed, search: SearchSession, peers: ShellPeers) {
     val openChat = { peer: String ->
         feed.lists.blocked = null
+        peers.group = null
         peers.chat = peer
     }
+    val openGroup = { group: GroupView ->
+        feed.lists.blocked = null
+        peers.close()
+        peers.chat = null
+        peers.group = group
+    }
     CompositionLocalProvider(LocalSharedProfile provides peers::showSaved) {
-        ShellFrame(context, feed, ShellChatActions(openChat, peers::show)) {
+        ShellFrame(context, feed, ShellChatActions(openChat, openGroup, peers::show)) {
             SearchScreen(search, { context.controls.open(StartTarget.NETWORK) }, peers::show, peers::showSaved)
         }
     }
@@ -148,7 +163,7 @@ private fun ShellFrame(
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             if (current.target == StartTarget.CHATS) {
-                ChatsScreen(feed, chat.open, chat.found)
+                ChatsScreen(feed, chat.open, chat.group, chat.found)
             } else {
                 SectionContent(context, current.target, search)
             }

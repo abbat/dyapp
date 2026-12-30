@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import uniffi.dyapp.FoundProfile
+import uniffi.dyapp.GroupView
 
 /** The chat and profile navigation retained for one identity. */
 internal class ShellPeers(
@@ -20,6 +21,7 @@ internal class ShellPeers(
     var viewed by viewed
     var found by found
     var fromSaved by fromSaved
+    var group by mutableStateOf<GroupView?>(null)
 
     fun close() {
         viewed = null

@@ -170,6 +170,16 @@
     <string name="favorites_saved">"Profile saved privately."</string>
     <string name="favorites_saving">"Saving…"</string>
     <string name="favorites_show">"Show saved profiles"</string>
+    <string name="groups_event_created">"created the group"</string>
+    <string name="groups_event_member_added">"added %1$s"</string>
+    <string name="groups_event_member_banned">"banned %1$s"</string>
+    <string name="groups_event_member_removed">"removed %1$s"</string>
+    <string name="groups_event_neutral">"changed the group"</string>
+    <string name="groups_feed">"Group history"</string>
+    <string name="groups_load_failed">"Couldn’t load groups. Reopen Chats to retry."</string>
+    <string name="groups_mentions">"Mentions"</string>
+    <string name="groups_title">"Groups"</string>
+    <string name="groups_unread_mention">"Unread mention"</string>
     <string name="identity_add">"Add ID"</string>
     <string name="identity_list_read_failed">"Could not read the ID list. Tap Refresh list to try again."</string>
     <string name="identity_persistence_ack">"Continue"</string>

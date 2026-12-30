@@ -1,4 +1,4 @@
-use crate::{CoreError, IdentityKey};
+use crate::{ChatMessage, CoreError, IdentityKey};
 use dyapp_client::store::groups::GroupMention;
 use dyapp_client::store::Store;
 use std::sync::Arc;
@@ -324,6 +324,31 @@ impl GroupFeed {
                 at_ms: event.at_ms,
                 detail: event.detail,
             })
+            .collect())
+    }
+
+    /// Read current text messages in the shared arrival order.
+    ///
+    /// # Errors
+    /// Returns storage or corrupt-state errors.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI lifts owned arguments across the native language boundary"
+    )]
+    pub fn messages(
+        &self,
+        key: Arc<IdentityKey>,
+        group_id: Vec<u8>,
+    ) -> Result<Vec<ChatMessage>, CoreError> {
+        let store = Store::open(
+            &std::path::Path::new(&self.dir).join("client.db"),
+            &key.identity,
+        )
+        .map_err(failed)?;
+        let messages = store.current_group_messages(&group_id).map_err(failed)?;
+        Ok(messages
+            .into_iter()
+            .map(|(message, _)| ChatMessage::from(message))
             .collect())
     }
 
