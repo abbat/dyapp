@@ -37,7 +37,6 @@ pub struct Slot {
 }
 
 impl Slot {
-    #[cfg(test)]
     #[expect(unreachable_pub, reason = "Retained test fixture visibility")]
     pub fn key_path(&self) -> PathBuf {
         self.dir.join("identity.key")

@@ -26,7 +26,7 @@ fn prepared_writes(values: Vec<dyapp_client::PreparedEnvelope>) -> Vec<Arc<Group
 }
 
 pub(crate) fn check_group_id(group_id: &[u8]) -> Result<(), CoreError> {
-    if group_id.len() == 32 {
+    if group_id.len() == 16 {
         Ok(())
     } else {
         Err(CoreError::Failed("groupId".into()))

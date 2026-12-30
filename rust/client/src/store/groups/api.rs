@@ -433,7 +433,7 @@ impl Store {
         request_id: &[u8; 16],
         request: &[u8],
     ) -> Result<(), Error> {
-        if group_id.len() != 32 || requester.len() != 64 || request.len() > 1024 {
+        if group_id.len() != 16 || requester.len() != 64 || request.len() > 1024 {
             return Err(Error::InvalidSetting);
         }
         self.db.execute(

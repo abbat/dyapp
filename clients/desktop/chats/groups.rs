@@ -131,7 +131,7 @@ impl From<GroupMember> for GroupMemberView {
 pub(crate) mod group_writes;
 
 pub(super) fn check_group_id(group_id: &[u8]) -> Result<(), String> {
-    if group_id.len() == 32 {
+    if group_id.len() == 16 {
         Ok(())
     } else {
         Err("groupId".into())

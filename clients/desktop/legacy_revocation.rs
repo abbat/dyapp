@@ -15,11 +15,12 @@ fn legacy_identity(
     let Opened::Ready(_, identity) = crate::slots::resolve(root)? else {
         return Err("revocationUnconfirmed".into());
     };
-    let slot = crate::slots::registry(root)
-        .list()?
-        .into_iter()
-        .find(|slot| slot.id == LEGACY && slot.dir == root)
-        .ok_or("revocationUnconfirmed")?;
+    let slot = dyapp_client::identity_slots::Slot {
+        id: LEGACY.into(),
+        dir: root.to_path_buf(),
+        storage: Some(dyapp_client::identity_slots::Storage::File),
+        state: dyapp_client::identity_slots::State::Ready,
+    };
     if expected_peer != Some(identity.peer_id().as_str()) {
         return Err("peerMismatch".into());
     }

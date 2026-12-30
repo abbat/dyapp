@@ -59,6 +59,12 @@ fn journal_path(root: &Path) -> PathBuf {
 
 fn read_journal(root: &Path) -> Result<Option<Journal>, String> {
     let path = journal_path(root);
+    if !path.exists() {
+        let backup = path.with_extension("json.bak");
+        if backup.exists() {
+            fs::rename(backup, &path).map_err(|error| error.to_string())?;
+        }
+    }
     match fs::read(&path) {
         Ok(bytes) => serde_json::from_slice(&bytes)
             .map(Some)
@@ -87,7 +93,25 @@ fn write_journal(root: &Path, journal: &Journal) -> Result<(), String> {
         serde_json::to_vec(journal).map_err(|error| error.to_string())?,
     )
     .map_err(|error| error.to_string())?;
-    fs::rename(temporary, journal_path(root)).map_err(|error| error.to_string())
+    let destination = journal_path(root);
+    let backup = parent.join("journal.json.bak");
+    if destination.exists() {
+        fs::rename(&destination, &backup).map_err(|error| error.to_string())?;
+    }
+    match fs::rename(temporary, &destination) {
+        Ok(()) => {
+            if backup.exists() {
+                fs::remove_file(backup).map_err(|error| error.to_string())?;
+            }
+            Ok(())
+        }
+        Err(error) => {
+            if backup.exists() {
+                let _ = fs::rename(backup, &destination);
+            }
+            Err(error.to_string())
+        }
+    }
 }
 
 fn check_directory(path: &Path) -> Result<(), String> {

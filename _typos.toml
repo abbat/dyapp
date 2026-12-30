@@ -8,6 +8,8 @@ hax = "hax"
 gir = "gir"
 # WebP alpha chunk FourCC.
 ALPH = "ALPH"
+# Darwin mach_timebase_info field.
+numer = "numer"
 
 [files]
 # Raw fuzz inputs and the embedded GeoNames places.

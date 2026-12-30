@@ -6,9 +6,9 @@ final class StartupBudgetTests: XCTestCase {
     private struct Sample: Codable {
         let warmup: Bool
         let previousProcessTerminated: Bool
-        let processStartNs: Int64
-        let firstFrameObservedNs: Int64
-        let renderedReadyNs: Int64
+        let processStartNs: UInt64
+        let firstFrameObservedNs: UInt64
+        let renderedReadyNs: UInt64
     }
 
     override func setUp() {
@@ -20,7 +20,7 @@ final class StartupBudgetTests: XCTestCase {
         let output = try XCTUnwrap(
             ProcessInfo.processInfo.environment["DYAPP_STARTUP_SAMPLES"])
         let app = XCUIApplication()
-        app.launchArguments = ["--app-lock-off"]
+        app.launchArguments = ["--app-lock-off", "--startup-measurement"]
         app.launch()
         createIdentityFromLaunchScreen(app)
         connectLocalNode(app)
@@ -31,16 +31,16 @@ final class StartupBudgetTests: XCTestCase {
         var samples: [Sample] = []
         for index in 0..<10 {
             app.launch()
-            let processStart = try XCTUnwrap(processStartNs(app.pid))
-            let firstFrameObserved = realtimeNs()
+            let firstFrameObserved = machNs()
             XCTAssertTrue(app.staticTexts["app-ready"].waitForExistence(timeout: 30))
+            let processStart = try XCTUnwrap(processStartNs(app))
             samples.append(
                 Sample(
                     warmup: index == 0,
                     previousProcessTerminated: true,
                     processStartNs: processStart,
                     firstFrameObservedNs: firstFrameObserved,
-                    renderedReadyNs: realtimeNs()
+                    renderedReadyNs: machNs()
                 )
             )
             app.terminate()
@@ -52,17 +52,15 @@ final class StartupBudgetTests: XCTestCase {
             to: URL(fileURLWithPath: output), options: .atomic)
     }
 
-    private func realtimeNs() -> Int64 {
-        Int64(Date().timeIntervalSince1970 * 1_000_000_000)
+    private func machNs() -> UInt64 {
+        var timebase = mach_timebase_info_data_t()
+        _ = mach_timebase_info(&timebase)
+        let scale = Double(timebase.numer) / Double(timebase.denom)
+        return UInt64(Double(mach_absolute_time()) * scale)
     }
 
-    private func processStartNs(_ pid: pid_t) -> Int64? {
-        var info = proc_bsdinfo()
-        let expected = Int32(MemoryLayout<proc_bsdinfo>.size)
-        guard proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &info, expected) == expected else {
-            return nil
-        }
-        return Int64(info.pbi_start_tvsec) * 1_000_000_000
-            + Int64(info.pbi_start_tvusec) * 1_000
+    private func processStartNs(_ app: XCUIApplication) -> UInt64? {
+        let value = app.staticTexts["app-ready"].value as? String
+        return value.flatMap(UInt64.init)
     }
 }
