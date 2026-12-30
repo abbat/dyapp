@@ -2,7 +2,8 @@
 
 use std::path::Path;
 
-use dyapp_client::store::groups::{Group, GroupMember};
+use super::view::MessageView;
+use dyapp_client::store::groups::{Group, GroupEvent, GroupMember, GroupMention};
 use dyapp_identity::Identity;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
@@ -166,6 +167,117 @@ pub(crate) fn read_group_members(
         .map_err(|error| error.to_string())
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct GroupEventView {
+    pub kind: u8,
+    pub actor: String,
+    pub target: Option<String>,
+    pub epoch: u64,
+    pub event_order: i64,
+    pub after_arrival: u64,
+    pub at_ms: i64,
+    pub detail: Option<Vec<u8>>,
+}
+
+impl From<GroupEvent> for GroupEventView {
+    fn from(value: GroupEvent) -> Self {
+        Self {
+            kind: value.kind,
+            actor: value.actor,
+            target: value.target,
+            epoch: value.epoch,
+            event_order: value.event_order,
+            after_arrival: value.after_arrival,
+            at_ms: value.at_ms,
+            detail: value.detail,
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct GroupMentionView {
+    pub author: String,
+    pub message_id: Vec<u8>,
+    pub unread: bool,
+}
+
+impl From<GroupMention> for GroupMentionView {
+    fn from(value: GroupMention) -> Self {
+        Self {
+            author: value.author,
+            message_id: value.message_id.to_vec(),
+            unread: value.unread,
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub(crate) enum GroupFeedItemView {
+    Message {
+        arrival_order: u64,
+        message: MessageView,
+    },
+    Event(GroupEventView),
+}
+
+impl GroupFeedItemView {
+    fn order(&self) -> (u64, i64) {
+        match self {
+            Self::Message { arrival_order, .. } => (*arrival_order, 0),
+            Self::Event(event) => (event.after_arrival, event.event_order),
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct GroupHistoryView {
+    pub group: GroupView,
+    pub items: Vec<GroupFeedItemView>,
+    pub mentions: Vec<GroupMentionView>,
+}
+
+fn group_history(
+    dir: &Path,
+    identity: &Identity,
+    group_id: &[u8],
+) -> Result<GroupHistoryView, String> {
+    check_group_id(group_id)?;
+    let store = super::open(dir, identity)?;
+    let group = read_group(dir, identity, group_id)?.ok_or("unknownGroup")?;
+    let mut items = store
+        .current_group_messages(group_id)
+        .map_err(|error| error.to_string())?
+        .into_iter()
+        .map(|(message, arrival_order)| GroupFeedItemView::Message {
+            arrival_order,
+            message: message.into(),
+        })
+        .chain(
+            store
+                .group_events(group_id)
+                .map_err(|error| error.to_string())?
+                .into_iter()
+                .map(|event| GroupFeedItemView::Event(event.into())),
+        )
+        .collect::<Vec<_>>();
+    items.sort_by_key(GroupFeedItemView::order);
+    let mentions = store
+        .group_mentions(group_id)
+        .map_err(|error| error.to_string())?
+        .into_iter()
+        .map(GroupMentionView::from)
+        .collect();
+    Ok(GroupHistoryView {
+        group,
+        items,
+        mentions,
+    })
+}
+
 /// Authoritative groups for the active identity.
 #[tauri::command]
 pub(crate) fn groups(
@@ -204,6 +316,21 @@ pub(crate) fn group_members(
     let lease = state.lease()?;
     let (identity, dir) = lease.active();
     read_group_members(dir, identity, &group_id)
+}
+
+/// Group history with deterministic message/event order and unread mentions.
+#[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri extracts command state and request values by value"
+)]
+pub(crate) fn group_history(
+    state: tauri::State<'_, crate::IdentityState>,
+    group_id: Vec<u8>,
+) -> Result<GroupHistoryView, String> {
+    let lease = state.lease()?;
+    let (identity, dir) = lease.active();
+    group_history(dir, identity, &group_id)
 }
 
 #[cfg(test)]
@@ -293,6 +420,128 @@ mod tests {
         assert_eq!(
             read_group_members(other_dir.path(), &other, &group_id).unwrap(),
             Vec::new()
+        );
+    }
+
+    #[test]
+    fn history_session(
+        dir: &Path,
+        identity: &Identity,
+        device_key: &Identity,
+        bob: &Identity,
+        bob_device: &dyapp_messaging::mls::Device,
+    ) -> (dyapp_client::session::Session, Vec<u8>) {
+        let store = super::super::open(dir, identity).unwrap();
+        let mut session =
+            dyapp_client::session::Session::open_or_create(store, identity, device_key, &[7; 32])
+                .unwrap();
+        let own = dyapp_profile::Profile {
+            version: 1,
+            devices: vec![session.certificate().unwrap()],
+            ..Default::default()
+        }
+        .sign(identity);
+        let bob_profile = dyapp_profile::Profile {
+            version: 1,
+            devices: vec![bob_device.certificate().clone()],
+            ..Default::default()
+        }
+        .sign(bob);
+        let profiles = vec![
+            dyapp_profile::verify(&own).unwrap(),
+            dyapp_profile::verify(&bob_profile).unwrap(),
+        ];
+        let mailbox =
+            dyapp_client::mailbox(&bob_device.device_key().unwrap().try_into().unwrap()).to_vec();
+        let (group_id, _) = session
+            .create_group(
+                "Team",
+                "",
+                &[(mailbox, bob_device.key_package(false).unwrap())],
+                &profiles,
+                &[7; 32],
+            )
+            .unwrap();
+        (session, group_id)
+    }
+
+    fn history_fixture() -> (dyapp_test_support::TestDir, Identity, Vec<u8>) {
+        let dir = dyapp_test_support::test_dir().unwrap();
+        let identity = Identity::try_generate().unwrap();
+        let device_key = Identity::try_generate().unwrap();
+        let bob = Identity::try_generate().unwrap();
+        let bob_device = dyapp_messaging::mls::Device::new(
+            &bob,
+            Identity::try_generate().unwrap().public_key(),
+            1,
+        )
+        .unwrap();
+        let (mut session, group_id) =
+            history_session(dir.path(), &identity, &device_key, &bob, &bob_device);
+        session.stage_text(&group_id, b"first", &[7; 32]).unwrap();
+        session.stage_text(&group_id, b"second", &[7; 32]).unwrap();
+        let store = super::super::open(dir.path(), &identity).unwrap();
+        store
+            .append_group_event(&GroupEvent {
+                event_order: 0,
+                group_id: group_id.clone(),
+                epoch: 2,
+                kind: 99,
+                actor: bob.peer_id(),
+                target: None,
+                after_arrival: 1,
+                at_ms: 100,
+                detail: None,
+            })
+            .unwrap();
+        store
+            .save_group_mention(&GroupMention {
+                group_id: group_id.clone(),
+                author: bob.peer_id(),
+                message_id: [9; 16],
+                unread: true,
+            })
+            .unwrap();
+        (dir, identity, group_id)
+    }
+
+    #[test]
+    fn group_history_orders_messages_events_and_mentions() {
+        let (dir, identity, group_id) = history_fixture();
+        let history = group_history(dir.path(), &identity, &group_id).unwrap();
+        assert_eq!(history.items.len(), 3);
+        match &history.items[0] {
+            GroupFeedItemView::Message {
+                arrival_order,
+                message,
+            } => {
+                assert_eq!(*arrival_order, 1);
+                assert_eq!(message.text.as_deref(), Some("first"));
+            }
+            GroupFeedItemView::Event(_) => panic!("message expected"),
+        }
+        match &history.items[1] {
+            GroupFeedItemView::Event(event) => {
+                assert_eq!(event.kind, 99);
+                assert_eq!(event.after_arrival, 1);
+            }
+            GroupFeedItemView::Message { .. } => panic!("event expected"),
+        }
+        match &history.items[2] {
+            GroupFeedItemView::Message {
+                arrival_order,
+                message,
+            } => {
+                assert_eq!(*arrival_order, 2);
+                assert_eq!(message.text.as_deref(), Some("second"));
+            }
+            GroupFeedItemView::Event(_) => panic!("message expected"),
+        }
+        assert_eq!(history.mentions.len(), 1);
+        assert!(history.mentions[0].unread);
+        assert_eq!(
+            group_history(dir.path(), &identity, &[]).unwrap_err(),
+            "groupId"
         );
     }
 }

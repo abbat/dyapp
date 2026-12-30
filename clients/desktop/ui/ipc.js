@@ -94,6 +94,12 @@ import { invoke as invokeNative } from './vendor/tauri-2.12.0/core.js';
  * @typedef {{ peerId: string, role: GroupRole, state: GroupState, source: GroupSource,
  *   addedBy: string | null, viaLink: number[] | null, sinceEpoch: number,
  *   displayName: string | null, photo: number[] | null }} GroupMemberView
+ * @typedef {{ kind: number, actor: string, target: string | null, epoch: number, eventOrder: number,
+ *   afterArrival: number, atMs: number, detail: number[] | null }} GroupEventView
+ * @typedef {{ author: string, messageId: number[], unread: boolean }} GroupMentionView
+ * @typedef {{ kind: 'message', arrivalOrder: number, message: import('./chat-state.js').ChatMessage } |
+ *   { kind: 'event' } & GroupEventView} GroupFeedItemView
+ * @typedef {{ group: GroupView, items: GroupFeedItemView[], mentions: GroupMentionView[] }} GroupHistoryView
  * @typedef {{ id: number[], queued: string | null }} Submitted
  * @typedef {{ id: number[], bytes: number, name: string | null, stickers: number | null,
  *   error: string | null }} StickerPack
@@ -158,6 +164,7 @@ import { invoke as invokeNative } from './vendor/tauri-2.12.0/core.js';
  *   groups: Command<[], GroupView[]>,
  *   group: Command<[{ groupId: number[] }], GroupView | null>,
  *   group_members: Command<[{ groupId: number[] }], GroupMemberView[]>,
+ *   group_history: Command<[{ groupId: number[] }], GroupHistoryView>,
  *   mark_chat_read: Command<[{ peerId: string }], number>,
  *   clear_chat: Command<[{ peerId: string }], number>,
  *   forget_shared_sticker_packs: Command<[{ peerId: string }], void>,

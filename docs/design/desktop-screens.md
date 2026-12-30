@@ -391,7 +391,8 @@ Tauri groups, group and group_members return the active identity's authoritative
 projections with typed role/state/source, epochs and member cards. Chats also has a separate
 read-only group list and detail with Back, group properties and member cards. No lifecycle write or
 administration action is exposed; group and identity request guards keep stale responses from
-repainting the current view.
+repainting the current view. Group history merges text messages and system events by actual
+`arrival_order` and `event_order`, exposes unknown event kinds neutrally and retains unread mentions.
 
 The prototype and shipped composer order `chat-attach`, `chat-input`, `chat-stickers`, then
 `chat-send`. Paperclip, sticker and send icons have localized accessible names and

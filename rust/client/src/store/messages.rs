@@ -22,6 +22,9 @@ pub(in crate::store) mod quota;
 mod sticker_operations;
 mod stickers;
 pub use stickers::ChatSticker;
+#[path = "messages/group_history.rs"]
+pub(super) mod group_history;
+
 #[cfg(test)]
 mod outbound_tests;
 #[cfg(test)]

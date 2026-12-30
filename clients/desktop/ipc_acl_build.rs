@@ -103,6 +103,7 @@ const WEBVIEW_COMMANDS: &[&str] = &[
     "groups",
     "group",
     "group_members",
+    "group_history",
     "chat_sticker_frame",
     "saved_sticker_page",
     "recent_sticker_page",
