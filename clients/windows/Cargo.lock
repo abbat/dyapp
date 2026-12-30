@@ -1616,14 +1616,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "dyapp-test-support"
+version = "0.0.2"
+dependencies = [
+ "tempfile",
+]
+
+[[package]]
 name = "dyapp-windows"
 version = "0.0.2"
 dependencies = [
  "dyapp-bootstrap",
  "dyapp-client",
  "dyapp-identity",
+ "dyapp-messaging",
  "dyapp-p2p-net",
  "dyapp-profile",
+ "dyapp-test-support",
  "image",
  "keyring-core",
  "libp2p",

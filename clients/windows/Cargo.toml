@@ -11,6 +11,7 @@ tauri = { version = "=2.12.3", features = ["tray-icon"] }
 tauri-plugin-clipboard-manager = "=2.5.0"
 tauri-plugin-single-instance = "=2.5.5"
 dyapp-client = { path = "../../rust/client" }
+dyapp-messaging = { path = "../../rust/messaging" }
 dyapp-bootstrap = { path = "../../rust/bootstrap" }
 dyapp-identity = { path = "../../rust/identity" }
 dyapp-p2p-net = { path = "../../rust/p2p-net" }
@@ -34,6 +35,7 @@ tokio = { version = "1", features = ["macros", "sync"] }
 zeroize = "1.9"
 
 [dev-dependencies]
+dyapp-test-support = { path = "../../rust/test-support" }
 libp2p = "0.57"
 tokio = { version = "1", features = ["macros", "rt", "time"] }
 
@@ -50,6 +52,8 @@ custom-protocol = ["tauri/custom-protocol"]
 ignored = [
     "dyapp-bootstrap",
     "dyapp-client",
+    "dyapp-messaging",
+    "dyapp-test-support",
     "dyapp-identity",
     "dyapp-p2p-net",
     "dyapp-profile",

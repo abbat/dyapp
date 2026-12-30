@@ -95,7 +95,7 @@ internal class StickerPickerUiFixture(private val compose: ComposeContentTestRul
                         ChatThreadSnapshot(
                             ChatHistory(current, messages, false),
                             messages.map { ChatItem.Text(it) },
-                            sendPhoto = { ChatSubmission.Queued(byteArrayOf(1), "offline") },
+                            sendPhoto = { Result.success(ChatSubmission.Queued(byteArrayOf(1), "offline")) },
                             stickers = source
                         )
                     }

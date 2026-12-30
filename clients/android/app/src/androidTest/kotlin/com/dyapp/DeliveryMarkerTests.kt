@@ -29,7 +29,7 @@ class DeliveryMarkerTests {
                 "peer-abcdef",
                 "me",
                 ChatHistory(ChatState.OPEN, messages, false),
-                ChatForm(kotlinx.coroutines.flow.MutableStateFlow("")),
+                ChatForm(mutableStateOf("")),
                 ChatActions({}, {}, {}, {}, {}),
             )
         }

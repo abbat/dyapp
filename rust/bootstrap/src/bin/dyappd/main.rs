@@ -34,6 +34,7 @@ use std::io::IsTerminal;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
+use tracing_subscriber::{layer::SubscriberExt as _, util::SubscriberInitExt as _, Layer as _};
 
 mod client;
 #[cfg(test)]
@@ -129,7 +130,16 @@ fn init_tracing(command: &[String]) {
             .ok()
             .and_then(|value| value.parse().ok())
             .unwrap_or(tracing_subscriber::filter::LevelFilter::WARN);
-        subscriber.with_max_level(level).init();
+        let layer = tracing_subscriber::fmt::layer()
+            .with_writer(std::io::stderr)
+            .with_filter(tracing_subscriber::filter::filter_fn(move |metadata| {
+                if metadata.target() == "libp2p_swarm" {
+                    *metadata.level() <= tracing::Level::WARN
+                } else {
+                    *metadata.level() <= level
+                }
+            }));
+        tracing_subscriber::registry().with(layer).init();
     } else {
         subscriber.init();
     }

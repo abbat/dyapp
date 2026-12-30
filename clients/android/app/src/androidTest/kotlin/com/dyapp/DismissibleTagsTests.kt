@@ -59,12 +59,15 @@ class DismissibleTagsTests {
                     context.getString(R.string.profile_interest_remove, value)
                 )
             val bounds = close.getUnclippedBoundsInRoot()
-            assertTrue("Close targets stay at least 48dp wide", bounds.width >= 48.dp)
-            assertTrue("Close targets stay at least 48dp high", bounds.height >= 48.dp)
+            assertTrue("Close targets stay at least 48dp wide", bounds.right - bounds.left >= 48.dp)
+            assertTrue("Close targets stay at least 48dp high", bounds.bottom - bounds.top >= 48.dp)
         }
         compose.onNodeWithTag("profile-interest-remove-31")
             .performSemanticsAction(SemanticsActions.RequestFocus)
-        compose.onNodeWithTag("profile-interest-remove-31").performKeyInput { pressKey(Key.Enter) }
+        compose.onNodeWithTag("profile-interest-remove-31").performKeyInput {
+            keyDown(Key.Enter)
+            keyUp(Key.Enter)
+        }
         compose.onNodeWithTag("profile-interest-remove-31").assertDoesNotExist()
         compose.onNodeWithTag("profile-interests").assertIsFocused()
         compose.onNodeWithTag("profile-interest-remove-30").performScrollTo().assertIsDisplayed()

@@ -35,7 +35,7 @@ class SafetyClipboardTests {
         }
         copy()
         assertEquals(60_000L, delay)
-        val clip = clipboard.primaryClip
+        val clip = checkNotNull(clipboard.primaryClip)
         assertTrue(clip.description.extras.getBoolean(SENSITIVE_KEY))
         assertNotNull(clip.description.extras.getString(SAFETY_KEY))
         compose.runOnIdle { checkNotNull(expiry).run() }

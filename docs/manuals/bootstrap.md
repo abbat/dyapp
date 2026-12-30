@@ -710,7 +710,8 @@ one `name value` line each, most important first. Field names and the values `ru
 locale, operator errors, `deny add/remove` confirmations and client command argument and connection
 errors are translated, while protocol status values in JSON stay unchanged. Invalid-address
 guidance uses the default port 33445. By default `status` keeps stderr to warnings and errors;
-set `RUST_LOG=info` or `RUST_LOG=debug` to also see connection diagnostics there.
+set `RUST_LOG=info` or `RUST_LOG=debug` to also see connection diagnostics there. The `libp2p_swarm`
+INFO target, including `local_peer_id`, remains suppressed to keep status output operational.
 
 | Line | Value |
 |---|---|

@@ -93,7 +93,7 @@ pub(crate) fn composer(state: Option<ChatState>, text: &str) -> ComposerView {
 }
 
 /// Status of the current own content; node acceptance alone is not recipient delivery.
-#[derive(Debug, PartialEq, Eq, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 #[expect(unreachable_pub, reason = "Retained module API visibility")]
 pub enum DeliveryView {
@@ -114,7 +114,7 @@ impl From<DeliveryState> for DeliveryView {
 
 /// What a bubble shows of a photo. Built field by field, so the key and the release secret that
 /// open the original never reach the page.
-#[derive(Debug, PartialEq, Eq, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 #[expect(unreachable_pub, reason = "Retained module API visibility")]
 pub struct PhotoView {
@@ -135,7 +135,7 @@ pub struct PhotoView {
 }
 
 /// Safe sticker fallback metadata; no fetch descriptor or compressed bytes reach the page.
-#[derive(Debug, PartialEq, Eq, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 #[expect(unreachable_pub, reason = "Retained module API visibility")]
 pub struct StickerView {
@@ -146,7 +146,7 @@ pub struct StickerView {
 }
 
 /// Current text, deletion marker, photo or sticker, in the Store's pair-wide order.
-#[derive(Debug, PartialEq, Eq, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 #[expect(unreachable_pub, reason = "Retained module API visibility")]
 #[expect(

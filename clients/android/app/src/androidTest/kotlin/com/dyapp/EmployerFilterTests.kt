@@ -58,8 +58,8 @@ class EmployerFilterTests {
             context.getString(R.string.search_company_remove, "Acme; Inc")
         )
         val bounds = close.getUnclippedBoundsInRoot()
-        assertTrue(bounds.width >= 48.dp)
-        assertTrue(bounds.height >= 48.dp)
+        assertTrue(bounds.right - bounds.left >= 48.dp)
+        assertTrue(bounds.bottom - bounds.top >= 48.dp)
         close.performClick()
         compose.onNodeWithTag("search-company-entry").assertIsFocused()
     }

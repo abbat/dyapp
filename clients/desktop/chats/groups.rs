@@ -242,7 +242,7 @@ pub(crate) struct GroupHistoryView {
     pub mentions: Vec<GroupMentionView>,
 }
 
-fn group_history(
+fn read_group_history(
     dir: &Path,
     identity: &Identity,
     group_id: &[u8],
@@ -334,7 +334,7 @@ pub(crate) fn group_history(
 ) -> Result<GroupHistoryView, String> {
     let lease = state.lease()?;
     let (identity, dir) = lease.active();
-    group_history(dir, identity, &group_id)
+    read_group_history(dir, identity, &group_id)
 }
 
 #[cfg(test)]
@@ -511,7 +511,7 @@ mod tests {
     #[test]
     fn group_history_orders_messages_events_and_mentions() {
         let (dir, identity, group_id) = history_fixture();
-        let history = group_history(dir.path(), &identity, &group_id).unwrap();
+        let history = read_group_history(dir.path(), &identity, &group_id).unwrap();
         assert_eq!(history.items.len(), 3);
         match &history.items[0] {
             GroupFeedItemView::Message {
@@ -547,7 +547,7 @@ mod tests {
         assert_eq!(history.mentions.len(), 1);
         assert!(history.mentions[0].unread);
         assert_eq!(
-            group_history(dir.path(), &identity, &[]).unwrap_err(),
+            read_group_history(dir.path(), &identity, &[]).unwrap_err(),
             "groupId"
         );
     }
