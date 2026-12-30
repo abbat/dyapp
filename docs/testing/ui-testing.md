@@ -3328,7 +3328,9 @@ isolation through the same bounded Store projections. The native group journey r
 list/detail fixtures at 440/1280 in English and Russian, then checks load failure, stale identity and
 stale group responses without issuing write commands. Group history checks arrival-ordered texts,
 neutral events and unread mentions from actual `stage_text` rows. The native feed journey verifies
-ordered message/system rows, an unread mention and only the Back control.
+ordered message/system rows, an unread mention and only the Back control. The Rust projection
+regression also proves that an event serializes its numeric kind under the nested `event` object,
+without a second flattened `kind` or actor field colliding with the feed-item discriminator.
 
 The shared sticker smoke captures `stickers-import-confirmation` after checking that the saved
 notice is visible and the initial hint is hidden.

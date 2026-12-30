@@ -530,6 +530,10 @@ mod tests {
             }
             GroupFeedItemView::Message { .. } => panic!("event expected"),
         }
+        let serialized = serde_json::to_value(&history.items[1]).unwrap();
+        assert_eq!(serialized["kind"], "event");
+        assert_eq!(serialized["event"]["kind"], 99);
+        assert!(serialized.get("actor").is_none());
         match &history.items[2] {
             GroupFeedItemView::Message {
                 arrival_order,
