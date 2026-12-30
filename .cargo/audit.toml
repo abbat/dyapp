@@ -10,5 +10,4 @@ ignore = [
     "RUSTSEC-2026-0374",
     "RUSTSEC-2026-0543",
     "RUSTSEC-2026-0620",
-    "RUSTSEC-2026-0724",
 ]

@@ -420,7 +420,9 @@ Remove an entry once the ordinary publication-age check accepts the version with
 An exception older than 14 days fails the check even if its pinned version is already mature.
 The `zbus` 6.10.0 security update and its required `zbus_macros` 6.11.1, `zbus_utils` 6.2.2 and
 `zruntime` 0.3.1 versions have temporary exceptions dated 2026-12-30 because they were published
-on 2026-12-29/30. Remove those entries once the ordinary publication-age check accepts them.
+on 2026-12-29/30. The desktop plugin graph uses `zbus`/`zbus_macros` 5.19.2, `zvariant` 5.15.2 and
+`zvariant_utils` 4.2.1 with exceptions dated 2026-12-31. Remove those entries once the ordinary
+publication-age check accepts them.
 The exact `pin-project-lite 0.2.19` replaces the yanked 0.2.17 and restores the
 [upstream drop guarantee](https://github.com/taiki-e/pin-project-lite/releases/tag/v0.2.19).
 The pinned version now satisfies the ordinary dependency-age check.

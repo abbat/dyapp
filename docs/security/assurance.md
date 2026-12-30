@@ -114,8 +114,9 @@ Released `serde_with` 3.25.0 retains that optional edge, so manually pruning the
 regenerated and a fork would add maintenance risk without changing shipped code. Review the
 exception with the next whole Tauri graph update, or immediately if the feature is activated.
 
-The direct Linux `zbus` 6.10.0 dependency includes the `RUSTSEC-2026-0740` fix and needs no
-advisory exception.
+The direct Linux `zbus` 6.10.0 dependency includes the `RUSTSEC-2026-0740` fix. The macOS and
+Windows plugin graphs select `zbus` 5.19.2 with the `RUSTSEC-2026-0724` fix. Neither advisory
+needs an exception.
 
 The desktop locks still resolve GTK 0.18. [Tauri 2.13](https://v2.tauri.app/blog/tauri-2.13/)
 moves to the fixed GTK and GLib stack. Check the age of the whole new graph
