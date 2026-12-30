@@ -190,11 +190,12 @@ async fn join_group(context: GroupContext<'_>, link: &str) -> Result<Vec<u8>, St
             .map_err(|error| error.to_string())?
             .try_into()
             .map_err(|_| "deviceMailbox")?;
+    let requester = operation.session.store().owner_peer_id().to_owned();
     let writes = operation
         .session
         .prepare_group_join_request(
             &invite,
-            operation.session.store().owner_peer_id(),
+            &requester,
             device,
             request_id,
             &operation.profiles,

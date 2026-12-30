@@ -1,6 +1,7 @@
 package com.dyapp
 
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -31,7 +32,7 @@ class ChatGroupingTests {
             "peer-abcdef",
             "me",
             ChatHistory(ChatState.OPEN, messages, false),
-            ChatForm(mutableStateOf("")),
+            ChatForm(remember { mutableStateOf("") }),
             ChatActions({}, {}, {}, {}, {}),
         )
     }

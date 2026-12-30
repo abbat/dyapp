@@ -21,7 +21,7 @@ fn setup() -> Fixture {
     let seal = [7; 32];
     let mut alice = open_session(&dir.path().join("alice.db"), &alice_id, &alice_device);
     let packages = vec![(
-        bob_device.device_key().unwrap(),
+        crate::chat::device_mailbox(bob_device.certificate()).unwrap(),
         bob_device.key_package(false).unwrap(),
     )];
     let (group_id, writes) = alice
@@ -122,7 +122,7 @@ fn add_charlie(
         .add_group_member(
             &fixture.group_id,
             &[(
-                charlie_device.device_key().unwrap(),
+                crate::chat::device_mailbox(charlie_device.certificate()).unwrap(),
                 charlie_device.key_package(false).unwrap(),
             )],
             profiles,
@@ -189,7 +189,7 @@ fn owner_adds_and_the_new_member_joins_at_epoch_four() {
         &fixture.alice_device,
     );
     let packages = vec![(
-        charlie_device.device_key().unwrap(),
+        crate::chat::device_mailbox(charlie_device.certificate()).unwrap(),
         charlie_device.key_package(false).unwrap(),
     )];
     let writes = alice
@@ -343,7 +343,7 @@ fn owner_bans_and_blocks_readmission() {
         alice.add_group_member(
             &fixture.group_id,
             &[(
-                fixture.bob_device.device_key().unwrap(),
+                crate::chat::device_mailbox(fixture.bob_device.certificate()).unwrap(),
                 fixture.bob_device.key_package(false).unwrap(),
             )],
             &fixture.profiles,
@@ -532,7 +532,7 @@ fn ordinary_member_cannot_add_another_identity() {
     let mut profiles = fixture.profiles.to_vec();
     profiles.push(charlie_profile);
     let packages = vec![(
-        charlie_device.device_key().unwrap(),
+        crate::chat::device_mailbox(charlie_device.certificate()).unwrap(),
         charlie_device.key_package(false).unwrap(),
     )];
     assert!(matches!(

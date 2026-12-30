@@ -338,6 +338,7 @@ extension ChatsUITests {
     }
 }
 
+@MainActor
 extension XCTestCase {
     func publishProfile(_ app: XCUIApplication) {
         // First-run network setup opens the profile itself. Its first control appears
