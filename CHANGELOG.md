@@ -31,6 +31,13 @@
 - Windows keeps focus visible in high contrast.
 - Desktop group chats support creating and joining groups, owner/admin membership and role management,
   invites and join approvals, plus group history and mentions.
+- Android and iOS group chats support history, creating and joining groups, invites and join approvals,
+  plus owner/admin membership and role management. Join requests stay in the durable outbox after a
+  failed delivery.
+- Desktop erases legacy credentials after a verified revocation and moves only allowlisted remnants
+  into bounded local quarantine instead of deleting unrelated files.
+- iOS hides app-switcher content even without a PIN and resumes node selection after returning to the
+  foreground.
 - Search excludes the active identity while preserving random samples, direct own-profile access and
   saved-profile behavior on Desktop, Android and iOS.
 - Desktop conversations group same-author messages, use compact delivery/read markers and accessible
