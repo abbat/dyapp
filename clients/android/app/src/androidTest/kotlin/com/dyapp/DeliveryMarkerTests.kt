@@ -23,7 +23,7 @@ class DeliveryMarkerTests {
     private fun string(id: Int) = InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
 
     @Composable
-    private fun content(messages: List<ChatMessage>, scale: Float) {
+    private fun Content(messages: List<ChatMessage>, scale: Float) {
         CompositionLocalProvider(LocalDensity provides Density(scale, scale)) {
             ChatContent(
                 "peer-abcdef",
@@ -36,7 +36,7 @@ class DeliveryMarkerTests {
     }
 
     private fun show(messages: List<ChatMessage>, scale: Float) = compose.setContent {
-        content(messages, scale)
+        Content(messages, scale)
     }
 
     @Test
@@ -65,7 +65,7 @@ class DeliveryMarkerTests {
     @Test
     fun deliveryUpdatesReplaceMarkerSemantics() {
         val current = mutableStateOf(message("me", "update", ChatDelivery.PENDING))
-        compose.setContent { content(listOf(current.value), 1f) }
+        compose.setContent { Content(listOf(current.value), 1f) }
         compose.onNodeWithTag("chat-delivery-pending").assertExists()
         compose.runOnIdle { current.value = current.value.copy(delivery = ChatDelivery.NODE_ACCEPTED) }
         compose.onNodeWithTag("chat-delivery-pending").assertDoesNotExist()

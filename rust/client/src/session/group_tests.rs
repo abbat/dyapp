@@ -155,14 +155,20 @@ fn apply_group_writes(
     transitions: &[(usize, u64)],
 ) {
     for &(index, epoch) in transitions {
+        let ciphertext = &writes.get(index).unwrap().envelope().ciphertext;
+        let protocol = dyapp_messaging::mls::epoch_of(ciphertext).unwrap();
         session
             .apply_group_commit(
                 &fixture.group_id,
-                &writes.get(index).unwrap().envelope().ciphertext,
+                ciphertext,
                 profiles,
                 &[7; 32],
             )
-            .unwrap();
+            .unwrap_or_else(|error| {
+                panic!(
+                    "group commit index {index}, projected epoch {epoch}, protocol {protocol:?}: {error:?}"
+                )
+            });
         let store = Store::open(&fixture.dir.join("bob.db"), &fixture.bob_id).unwrap();
         assert_eq!(
             store.group(&fixture.group_id).unwrap().unwrap().epoch,

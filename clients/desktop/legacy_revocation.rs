@@ -45,9 +45,8 @@ async fn prove(root: &Path, expected_peer: Option<&str>) -> Result<(Slot, Proof)
     let device = crate::device_key(root, root, &identity)?;
     let seal_key = crate::sealing_key(root, root, &store)?;
     let scores = dyapp_client::contact_verification::scores(root).map_err(|e| e.to_string())?;
-    let mut session =
-        Session::open_or_create_with_scores(store, &identity, &device, &seal_key, scores)
-            .map_err(|error| error.to_string())?;
+    let session = Session::open_or_create_with_scores(store, &identity, &device, &seal_key, scores)
+        .map_err(|error| error.to_string())?;
     let active = network::load(root, Settings::Active)
         .map_err(|error| error.to_string())?
         .ok_or("notConnected")?;
@@ -97,7 +96,7 @@ mod tests {
     fn identity(root: &Path) -> Identity {
         let identity = Identity::try_generate().unwrap();
         std::fs::create_dir_all(root).unwrap();
-        std::fs::write(root.join("identity.key"), identity.private_key()).unwrap();
+        std::fs::write(root.join("identity.key"), identity.secret().as_ref()).unwrap();
         std::fs::write(root.join("identity-storage"), b"file\n").unwrap();
         identity
     }
@@ -126,8 +125,8 @@ mod tests {
             storage: Some(dyapp_client::identity_slots::Storage::File),
             state: dyapp_client::identity_slots::State::Ready,
         };
-        std::fs::write(root.join("device.key"), identity.private_key()).unwrap();
-        std::fs::write(root.join("seal.key"), identity.private_key()).unwrap();
+        std::fs::write(root.join("device.key"), identity.secret().as_ref()).unwrap();
+        std::fs::write(root.join("seal.key"), identity.secret().as_ref()).unwrap();
         erase_credentials(&slot).unwrap();
         assert!(!root.join("identity.key").exists());
         assert!(!root.join("device.key").exists());
