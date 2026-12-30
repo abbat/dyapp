@@ -2483,6 +2483,11 @@ cannot satisfy it. The deadline is checked between completed FFI stages, not a c
 an in-flight native call; network requests retain their own core timeouts. `PeerTransitionTests`
 uses an injected clock to cover deadline reset, late completion and error propagation without
 waiting for real time. Android instrumentation CI must also run the real two-peer journeys.
+The request journey records `DYAPP_UI_TIMING` monotonic events for peer submission return,
+read-only persistence confirmation, request-row visibility and rendered thread text. A
+`MailStorageSignal` wakes the history read without triggering receive, so these events distinguish
+mail application from Compose rendering and provide a baseline before changing the foreground
+receive cadence.
 `NativeLinkReceiverTests` exercise real JNI and Android credential callbacks for source-bound
 invitation creation, non-blocking idle ownership, cancellation before installation, missing active
 network and stale-source rejection. The owner-side JNI case checks malformed/expired/valid code

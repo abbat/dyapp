@@ -169,18 +169,12 @@ class TwoPeerChatTests {
             compose.publishToReadback()
             val me = ownPeerId()
             TestPeer("request").use { peer ->
-                peer.session.sendText(me, "Hello from the peer")
-                compose.onNodeWithTag("nav-chats").performClick()
-                compose.onNodeWithTag("chats-requests").performClick()
-                // Rows name the short Peer ID; an earlier test can leave other rows for this identity.
-                val row = hasText(shortPeerId(peer.peerId)) and hasAnyAncestor(hasTestTag("chats-requests-list"))
-                runCatching { compose.waitUntil(RECEIVE_WAIT_MS) { compose.shown(row) } }
-                    .onFailure { throw AssertionError("Requests show ${compose.textsIn("chats-requests-list")}", it) }
-                compose.onNode(row).performClick()
+                val timing = receiveRequest(peer, me)
+                openRequest(peer, timing)
                 // The chat state loads off the main thread, which waitForIdle does not cover.
                 compose.waitUntil(RECEIVE_WAIT_MS) { compose.shown(hasTestTag("chat-request-notice")) }
                 compose.waitForThreadText("Hello from the peer")
-
+                timing.mark("thread_text")
                 compose.onNodeWithTag("chat-input").performTextInput("Hello back")
                 compose.onNodeWithTag("chat-send").performClick()
                 compose.waitForThreadText("Hello back")
@@ -238,6 +232,27 @@ class TwoPeerChatTests {
         } finally {
             forgetNetworks()
         }
+    }
+
+    private fun openRequest(peer: TestPeer, timing: ForegroundTiming) {
+        compose.onNodeWithTag("nav-chats").performClick()
+        compose.onNodeWithTag("chats-requests").performClick()
+        val row = hasText(shortPeerId(peer.peerId)) and hasAnyAncestor(hasTestTag("chats-requests-list"))
+        runCatching { compose.waitUntil(RECEIVE_WAIT_MS) { compose.shown(row) } }
+            .onFailure { throw AssertionError("Requests show ${compose.textsIn("chats-requests-list")}", it) }
+        timing.mark("request_row")
+        compose.onNode(row).performClick()
+    }
+
+    private fun receiveRequest(peer: TestPeer, me: String): ForegroundTiming {
+        val timing = ForegroundTiming()
+        timing.mark("peer_submit_start")
+        peer.session.sendText(me, "Hello from the peer")
+        timing.mark("peer_submit_return")
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val owner = RustBridge.slots(context).open() as Opened.Ready
+        timing.awaitPersisted(owner, peer.peerId, "Hello from the peer")
+        return timing
     }
 
     private fun openUnavailableProfile(peer: TestPeer, me: String) {
