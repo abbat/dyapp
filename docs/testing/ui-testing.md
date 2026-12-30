@@ -1635,7 +1635,12 @@ deterministic red multi-shard original to verify both the card thumbnail and ful
 The shared native-frame sampler additionally checks Search cards, open and received-request Chat rows,
 Liked you cards, the found-profile main/gallery images and verification-card rebuilds before and after
 their owning area or list is hidden and restored. It uses current canvas bounds and rejects a missing
-red native pixel even when the backing-store canvas still exists.
+red native pixel even when the backing-store canvas still exists. Chat photo bubbles, link-review
+photo choices and sticker picker frames receive the same after-reopen native checks. Safety QR checks
+sample both the white quiet zone and black finder pattern after collapsing and restoring the panel.
+Camera QR scanning uses offscreen computation and has no visible canvas to capture; blocked/passed
+Settings rows have fallback letters only and no photo loader, so those rows have mechanism-level
+exclusions rather than fabricated photo screenshots.
 The Desktop overview-status race releases a paused mailbox result only after opening the
 conversation. Late empty/count/failure/notConnected responses cannot replace `chats.ready` or expose
 Network recovery over the detail. Back restores the current overview status and appropriate Network

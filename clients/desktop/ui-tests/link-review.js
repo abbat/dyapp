@@ -109,6 +109,24 @@
   };
   const close = () => appApi.linkReview.close();
 
+  const checkNativePhoto = async (test) => {
+    const sample = async (name) => {
+      const [pixel] = await smoke.nativeFramePixels(name, get('link-review-photo-remote-0'), [
+        [0.5, 0.5],
+      ]);
+      if (pixel && (pixel[0] !== 1 || pixel[1] !== 2 || pixel[2] !== 3 || pixel[3] !== 255)) {
+        throw new Error(`${name}: unexpected native link-review RGBA ${pixel.join(',')}`);
+      }
+    };
+    await sample('link-review-photo-native');
+    close();
+    await open(test, '2');
+    choose('name', 'local');
+    choose('photos', 'remote');
+    await appApi.linkReview.photoDone;
+    await sample('link-review-photo-native-restored');
+  };
+
   const checkChoicePreviewAndPhotos = async (test, shot = smoke.shot) => {
     await open(test);
     check(get('link-review-save').disabled, 'Save admitted an incomplete selection');
@@ -272,6 +290,7 @@
     const test = fixture();
     try {
       await checkChoicePreviewAndPhotos(test);
+      await checkNativePhoto(test);
       await checkSaveAndResume(test);
       await checkStaleResponses(test);
       await checkIdentityAndEmptyReview(test);

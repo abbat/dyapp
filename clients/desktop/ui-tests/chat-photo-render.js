@@ -51,6 +51,23 @@
       }
     }
   };
+  const checkNativePreview = async (fixture) => {
+    const sample = async (name) => {
+      const box = document.querySelector('#chat-messages .chat-photo');
+      await box.ready;
+      const [pixel] = await smoke.nativeFramePixels(name, box.querySelector('canvas'), [
+        [0.5, 0.5],
+      ]);
+      if (pixel && (pixel[3] !== 255 || pixel[0] <= pixel[2] + 64)) {
+        throw new Error(`${name}: native chat photo has no red pixel: ${pixel.join(',')}`);
+      }
+    };
+    await sample('chat-photo-native');
+    await openArea('search-area');
+    await openArea('chats-area');
+    await fixture.openChat();
+    await sample('chat-photo-native-restored');
+  };
   const checkPreview = async (fixture) => {
     const { peer, call } = fixture;
     const { strings } = appApi;
@@ -89,6 +106,7 @@
       throw new Error('Show did not reveal the preview and keep the focus');
     }
     await smoke.shot('chat-photo-shown');
+    await checkNativePreview(fixture);
   };
   const checkAccepted = async (fixture) => {
     const { messages, entry, peer, photo } = fixture;

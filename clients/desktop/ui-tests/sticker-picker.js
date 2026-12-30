@@ -172,6 +172,34 @@
       throw error;
     }
   };
+  const checkPickerNative = async (fixture) => {
+    const { ui, call } = fixture;
+    const open = () =>
+      ui.open({
+        peerId: 'fixture-peer',
+        call,
+        onSent: () => {
+          fixture.sent += 1;
+        },
+      });
+    const sample = async (name) => {
+      await appApi.stickersShown;
+      const [pixel] = await smoke.nativeFramePixels(name, el('grid').querySelector('canvas'), [
+        [0.5, 0.5],
+      ]);
+      check(pixel === undefined || (pixel[0] === 255 && pixel[3] === 255), `${name}: wrong pixels`);
+    };
+    try {
+      await open();
+      await sample('sticker-picker-native');
+      ui.close();
+      await open();
+      await sample('sticker-picker-native-restored');
+    } catch (error) {
+      fixture.close();
+      throw error;
+    }
+  };
   const checkPickerPixels = (fixture) => {
     try {
       const { frame } = fixture;
@@ -200,6 +228,7 @@
       await checkPickerSend(fixture);
       await checkPickerRetry(fixture);
       await checkPickerStale(fixture);
+      await checkPickerNative(fixture);
       checkPickerPixels(fixture);
     } finally {
       fixture.close();

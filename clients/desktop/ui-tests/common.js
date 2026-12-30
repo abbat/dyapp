@@ -390,6 +390,32 @@ smoke.shot = async (
       throw new Error(`safety instruction gap ${gap} is smaller than spacing token ${expected}`);
     }
   };
+  const checkNativeSafetyQr = async (qr) => {
+    const points = [
+      [0.01, 0.01],
+      [24 / qr.width, 24 / qr.height],
+    ];
+    const sample = async (name) => {
+      const [quiet, finder] = await smoke.nativeFramePixels(name, qr, points);
+      if (
+        quiet &&
+        (quiet[0] !== 255 ||
+          quiet[1] !== 255 ||
+          quiet[2] !== 255 ||
+          finder[0] !== 0 ||
+          finder[1] !== 0 ||
+          finder[2] !== 0)
+      ) {
+        throw new Error(`${name}: native QR lost its quiet zone or finder pattern`);
+      }
+    };
+    await sample('safety-qr-native');
+    document.getElementById('view-safety').click();
+    await smoke.shot('safety-qr-collapsed');
+    document.getElementById('view-safety').click();
+    await appApi.safetyDone;
+    await sample('safety-qr-native-restored');
+  };
   const checkSafetyQr = async () => {
     document.getElementById('view-safety').click();
     await appApi.safetyDone;
@@ -427,6 +453,7 @@ smoke.shot = async (
     ) {
       throw new Error('the unverified safety number was not shown as 12 groups of five digits');
     }
+    await checkNativeSafetyQr(qr);
     return { number, qr };
   };
   const checkSafetyScan = async (qr) => {
