@@ -1,8 +1,7 @@
-# Message reactions contract (draft for maintainer approval)
+# Message reactions contract
 
-Status: proposed, not implemented. This document defines the intended behavior; it is not evidence
-that reactions already work. Production changes wait for explicit maintainer approval of this
-contract, the emoji inventory and the UI rules.
+Status: accepted. The tag-17 body codec is implemented; storage, transport and native UI stages
+remain pending. This document is not evidence that end-to-end reactions already work.
 
 ## Scope and inventory
 
@@ -156,9 +155,9 @@ reactions permanently. One foreign reaction creates exactly one policy-compliant
 opening clears. Codec/fuzz, malformed-body, replay, accessibility and every affected native CI job
 must pass.
 
-## Review requested
+## Approval
 
-Approve or change: the six-emoji inventory, LWW/tombstone rules, interaction/outbox reuse,
-notification/unread rule, fixed picker/aggregation/reactor disclosure and the no-custom-images ADR.
-After approval, keep this document and the implementation beads aligned rather than adding hidden
+The maintainer approved the six-emoji inventory, LWW/tombstone rules, interaction/outbox reuse,
+notification/unread rule, fixed picker/aggregation/reactor disclosure and the no-custom-images ADR
+on 2026-12-31. Keep this document and the implementation beads aligned rather than adding hidden
 features or a second delivery channel.

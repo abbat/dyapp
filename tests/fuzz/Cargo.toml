@@ -137,6 +137,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "reaction_body"
+path = "fuzz_targets/reaction_body.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "profile_link"
 path = "fuzz_targets/profile_link.rs"
 test = false
