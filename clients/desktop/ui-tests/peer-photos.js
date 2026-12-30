@@ -12,6 +12,12 @@
     });
     return jpeg.arrayBuffer();
   };
+  const checkRedFrame = async (name, canvas) => {
+    const [pixel] = await smoke.nativeFramePixels(name, canvas, [[0.5, 0.5]]);
+    if (pixel && (pixel[3] !== 255 || pixel[0] <= pixel[2] + 64)) {
+      throw new Error(`${name}: native frame has no red photo pixel: ${pixel.join(',')}`);
+    }
+  };
   const createCall = (fixture) => {
     const { fetches, held, refused, chatRows, bytes } = fixture;
     const handlers = {
@@ -136,6 +142,7 @@
   };
   const checkChatPhotos = async (fixture) => {
     const { call, chatRows } = fixture;
+    const [photoPeer] = chatRows.map((row) => row.peerId);
     await openArea('chats-area');
     await appApi.chatsDone;
     await appApi.showChats(call);
@@ -147,6 +154,50 @@
       !plainRow.querySelector('.avatar').textContent
     ) {
       throw new Error('a chat row did not show its photo, or letters without one');
+    }
+    await checkRedFrame('chat-row-photo', shownRow.querySelector('.avatar canvas'));
+    await openArea('search-area');
+    await openArea('chats-area');
+    await appApi.showChats(call);
+    await appApi.chatPhotosShown;
+    await checkRedFrame(
+      'chat-row-photo-restored',
+      liveRow('chat-list', photoPeer).querySelector('.avatar canvas'),
+    );
+    chatRows[0].state = 'requestReceived';
+    await appApi.showChats(call);
+    await appApi.chatPhotosShown;
+    await checkRedFrame(
+      'chat-request-photo',
+      liveRow('chats-requests', photoPeer).querySelector('.avatar canvas'),
+    );
+    chatRows[0].state = 'open';
+    await appApi.showChats(call);
+  };
+  const checkLikedPhotos = async (fixture) => {
+    const { found, call } = fixture;
+    const list = byId('chats-liked-list');
+    const previous = { nodes: [...list.childNodes], hidden: list.hidden };
+    try {
+      await openArea('chats-area');
+      const card = appBindings.resultCard(found, 'liked-peer-photo');
+      list.replaceChildren(card);
+      list.hidden = false;
+      await appApi.showCardPhotos([found], [card], call);
+      await appApi.chatPhotosShown;
+      await checkRedFrame('liked-photo-initial', card.querySelector('.avatar canvas'));
+      list.hidden = true;
+      await smoke.shot('liked-photo-collapsed');
+      list.hidden = false;
+      await appApi.chatPhotosShown;
+      await checkRedFrame('liked-photo-expanded', card.querySelector('.avatar canvas'));
+      await openArea('search-area');
+      await openArea('chats-area');
+      await appApi.chatPhotosShown;
+      await checkRedFrame('liked-photo-restored', card.querySelector('.avatar canvas'));
+    } finally {
+      list.replaceChildren(...previous.nodes);
+      list.hidden = previous.hidden;
     }
   };
   const checkMeteredPhotos = async (fixture) => {
@@ -175,6 +226,31 @@
       throw new Error('the gallery did not name the photo or mark it current');
     }
     Object.assign(fixture, { main, thumbs, load });
+  };
+  const checkFoundNativeFrames = async (fixture) => {
+    const { found, card, avatar, call, main, thumbs } = fixture;
+    byId('view-back').click();
+    await checkRedFrame('search-card-photo', avatar.querySelector('canvas'));
+    appBindings.openFound(found, card, call);
+    await appApi.peerPhotosShown;
+    await checkRedFrame('found-main-photo', main.querySelector('canvas'));
+    for (const [index, thumbnail] of [...thumbs()].entries()) {
+      await checkRedFrame(`found-gallery-photo-${index + 1}`, thumbnail.querySelector('canvas'));
+    }
+    await openArea('chats-area');
+    await openArea('search-area');
+    await appApi.peerPhotosShown;
+    await checkRedFrame('found-main-photo-restored', main.querySelector('canvas'));
+    for (const [index, thumbnail] of [...thumbs()].entries()) {
+      await checkRedFrame(
+        `found-gallery-photo-restored-${index + 1}`,
+        thumbnail.querySelector('canvas'),
+      );
+    }
+    byId('view-back').click();
+    await checkRedFrame('search-card-photo-restored', avatar.querySelector('canvas'));
+    appBindings.openFound(found, card, call);
+    await appApi.peerPhotosShown;
   };
   const checkFullPhotoRetry = async (fixture) => {
     const { refused, load, main, fetches, thumbs, strings } = fixture;
@@ -253,25 +329,32 @@
       throw new Error('Thumbnail names lost visible letters or retained hidden ones');
     }
   };
-  const checkHeaderNativeFrame = async (name) => {
-    await smoke.shot(
-      name,
-      () => {
-        // No pre-capture action is required.
-      },
-      async () => {
-        const bounds = byId('chat-peer-avatar').querySelector('canvas').getBoundingClientRect();
-        const points = [
-          [
-            Math.floor((bounds.left + bounds.width / 2) * devicePixelRatio),
-            Math.floor((bounds.top + bounds.height / 2) * devicePixelRatio),
-          ],
-        ];
-        const pixels = await invokeTest('ui_test_pixels', { points });
-        if (pixels.length > 0 && (pixels[0][3] !== 255 || pixels[0][0] <= pixels[0][2] + 64)) {
-          throw new Error(`${name}: native header has no red photo pixel: ${pixels[0].join(',')}`);
-        }
-      },
+  const checkHeaderNativeFrame = (name) =>
+    checkRedFrame(name, byId('chat-peer-avatar').querySelector('canvas'));
+  const checkVerificationNativeFrames = async (fixture) => {
+    const { found, card, call } = fixture;
+    appBindings.openFound(found, card, call);
+    await appApi.peerPhotosShown;
+    await appBindings.confirmContact(() => Promise.resolve({ ...found, version: 2 }));
+    await appApi.peerPhotosShown;
+    const currentMain = () => document.querySelector('#view-photos .main');
+    await checkRedFrame('verification-photo-confirmed', currentMain().querySelector('canvas'));
+    await openArea('chats-area');
+    await openArea('search-area');
+    await appApi.peerPhotosShown;
+    await checkRedFrame(
+      'verification-photo-confirmed-restored',
+      currentMain().querySelector('canvas'),
+    );
+    await appBindings.removeMark(() => Promise.resolve());
+    await appApi.peerPhotosShown;
+    await checkRedFrame('verification-photo-unverified', currentMain().querySelector('canvas'));
+    await openArea('chats-area');
+    await openArea('search-area');
+    await appApi.peerPhotosShown;
+    await checkRedFrame(
+      'verification-photo-unverified-restored',
+      currentMain().querySelector('canvas'),
     );
   };
   const checkHeaderPhotos = async (fixture) => {
@@ -342,9 +425,12 @@
     await checkCardPhotos(fixture);
     await checkCardPhotoBatches(fixture);
     await checkChatPhotos(fixture);
+    await checkLikedPhotos(fixture);
     await checkMeteredPhotos(fixture);
+    await checkFoundNativeFrames(fixture);
     await checkFullPhotoRetry(fixture);
     await checkAutomaticPhotos(fixture);
+    await checkVerificationNativeFrames(fixture);
     await checkHeaderPhotos(fixture);
     await checkStaleHeaderPhoto(fixture);
     await checkMissingPhoto(fixture);

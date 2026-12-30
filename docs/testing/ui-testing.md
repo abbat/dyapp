@@ -1632,6 +1632,10 @@ a single image, and distinguish accessible names
 for decoded thumbnails from letter fallbacks. The search projection regression also requires all
 full-image shard hashes, not just the first one. The real-node `photo-seen` fixture uses a
 deterministic red multi-shard original to verify both the card thumbnail and full gallery image.
+The shared native-frame sampler additionally checks Search cards, open and received-request Chat rows,
+Liked you cards, the found-profile main/gallery images and verification-card rebuilds before and after
+their owning area or list is hidden and restored. It uses current canvas bounds and rejects a missing
+red native pixel even when the backing-store canvas still exists.
 The Desktop overview-status race releases a paused mailbox result only after opening the
 conversation. Late empty/count/failure/notConnected responses cannot replace `chats.ready` or expose
 Network recovery over the detail. Back restores the current overview status and appropriate Network
