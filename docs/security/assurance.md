@@ -114,6 +114,10 @@ Released `serde_with` 3.25.0 retains that optional edge, so manually pruning the
 regenerated and a fork would add maintenance risk without changing shipped code. Review the
 exception with the next whole Tauri graph update, or immediately if the feature is activated.
 
+The direct Linux `zbus` 6.9.0 dependency has a temporary `RUSTSEC-2026-0740` exception through
+2027-01-13. Version 6.10.0 contains the fix; upgrade the direct dependency and its lock graph, then
+remove the exception. The maintainer authorized this two-week containment on 2026-12-30.
+
 The desktop locks still resolve GTK 0.18. [Tauri 2.13](https://v2.tauri.app/blog/tauri-2.13/)
 moves to the fixed GTK and GLib stack. Check the age of the whole new graph
 and remove the GTK-related exceptions after the updated locks pass the scans.

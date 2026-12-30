@@ -68,7 +68,7 @@ internal class GroupWriteCalls(
 
     fun pending(groupId: ByteArray): Result<List<GroupJoinRequest>> = runCatching {
         RustBridge.withChats(opened) { session ->
-            session.pendingGroupJoinRequests().filter { it.groupId.contentEquals(groupId) }
+            session.pendingGroupJoinRequests().filter { it.groupId().contentEquals(groupId) }
         }
     }
 

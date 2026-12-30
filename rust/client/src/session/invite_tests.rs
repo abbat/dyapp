@@ -24,7 +24,7 @@ fn setup() -> Fixture {
         .unwrap();
     let mut alice = Session::open(store, &[7; 32]).unwrap();
     let packages = vec![(
-        bob_device.device_key().unwrap(),
+        crate::chat::device_mailbox(bob_device.certificate()).unwrap(),
         bob_device.key_package(false).unwrap(),
     )];
     let (group_id, _) = alice
@@ -81,7 +81,7 @@ fn approval_adds_link_member_once_and_joins() {
         )
         .unwrap();
     let packages = [(
-        charlie_device.device_key().unwrap(),
+        crate::chat::device_mailbox(charlie_device.certificate()).unwrap(),
         charlie_device.key_package(false).unwrap(),
     )];
     for _ in 0..2 {
@@ -170,18 +170,7 @@ async fn prepared_request_roundtrips_without_raw_secret() {
         )
         .unwrap();
     assert_eq!(writes.len(), 1);
-    let due = alice.store.due_outbound(i64::MAX).unwrap();
-    let bytes = &due
-        .iter()
-        .find(|candidate| {
-            candidate
-                .envelope()
-                .ciphertext
-                .starts_with(b"dyapp/group-join/v1\0")
-        })
-        .unwrap()
-        .envelope()
-        .ciphertext;
+    let bytes = &writes.first().unwrap().envelope().ciphertext;
     assert!(bytes.windows(32).all(|window| window != invite.secret));
     let decoded = GroupJoinRequest::decode(bytes).unwrap();
     assert_eq!(decoded.requester, fixture.bob_id.peer_id());
@@ -191,7 +180,14 @@ async fn prepared_request_roundtrips_without_raw_secret() {
         .verify_group_join_request(&decoded, &fixture.profiles, &[7; 32])
         .unwrap();
     assert!(GroupJoinRequest::decode(bytes.get(..bytes.len() - 1).unwrap()).is_err());
+    let envelope_id = *writes.first().unwrap().id();
     assert!(alice.send_staged(&mut [], writes, &[7; 32]).await.is_err());
+    assert!(alice
+        .store
+        .due_outbound(i64::MAX)
+        .unwrap()
+        .iter()
+        .any(|candidate| candidate.id() == &envelope_id));
 }
 
 #[test]
@@ -254,6 +250,7 @@ fn expired_revoked_over_limit_and_banned_requests_fail() {
         .unwrap();
     member.source = GroupSource::JoinedThroughLink;
     member.via_link = Some(limited.link_id);
+    member.since_epoch += 1;
     alice.store.save_group_member(&member).unwrap();
     assert!(alice
         .verify_group_join_request(&request(&fixture, &limited), &fixture.profiles, &[7; 32])
@@ -265,6 +262,7 @@ fn expired_revoked_over_limit_and_banned_requests_fail() {
     member.source = GroupSource::AddedByMember;
     member.via_link = None;
     member.state = GroupState::Banned;
+    member.since_epoch += 1;
     alice.store.save_group_member(&member).unwrap();
     assert!(alice
         .verify_group_join_request(&request(&fixture, &banned), &fixture.profiles, &[7; 32])

@@ -59,7 +59,7 @@ async fn submit(
 }
 
 async fn load_profiles(
-    context: GroupContext<'_>,
+    context: &GroupContext<'_>,
     node: &mut dyapp_client::Node,
     own: dyapp_profile::Profile,
     peers: Vec<String>,
@@ -101,7 +101,7 @@ async fn open_operation(
         .map_err(|error| error.to_string())?
         .ok_or("notConnected")?;
     let mut node = profile::connect_at(context.dir, &active).await?;
-    let profiles = load_profiles(context, &mut node, own.clone(), peers).await?;
+    let profiles = load_profiles(&context, &mut node, own.clone(), peers).await?;
     let seal_key = crate::sealing_key(context.root, context.dir, &store)?;
     let session = super::super::shared_session(
         store,

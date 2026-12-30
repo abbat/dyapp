@@ -60,7 +60,16 @@ final class StartupBudgetTests: XCTestCase {
     }
 
     private func processStartNs(_ app: XCUIApplication) -> UInt64? {
-        let value = app.staticTexts["app-ready"].value as? String
-        return value.flatMap(UInt64.init)
+        var info = rusage_info_v4()
+        guard proc_pid_rusage(app.pid, RUSAGE_INFO_V4, &info) == 0 else {
+            return nil
+        }
+        var timebase = mach_timebase_info_data_t()
+        guard mach_timebase_info(&timebase) == KERN_SUCCESS else {
+            return nil
+        }
+        let start = Double(info.ri_proc_start_abstime)
+        let scale = Double(timebase.numer) / Double(timebase.denom)
+        return UInt64(start * scale)
     }
 }

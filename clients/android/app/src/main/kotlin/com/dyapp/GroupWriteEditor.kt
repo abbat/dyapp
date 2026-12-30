@@ -105,7 +105,6 @@ private fun GroupWriteBody(kind: GroupWriteKind, state: GroupWriteState, draft: 
         }
     }
 }
-}
 
 @Composable
 private fun GroupWriteSuccess(kind: GroupWriteKind, inviteLink: String?) {

@@ -227,7 +227,6 @@ struct ContentView: View {
                         }
                     #else
                         Text("status.ready").accessibilityIdentifier("app-ready")
-                            .accessibilityValue(startupReadyValue() ?? "")
                     #endif
                     startEntry(.network, "network.title", candidate, peerId)
                         .accessibilityIdentifier("network-edit")

@@ -57,7 +57,7 @@ private fun GroupApprovalRows(requests: List<GroupJoinRequest>, calls: GroupWrit
     val scope = rememberCoroutineScope()
     if (requests.isNotEmpty()) Text(stringResource(R.string.groups_pending))
     for (request in requests) {
-        GroupApprovalRow(request.requester, !approving) {
+        GroupApprovalRow(request.requester(), !approving) {
             if (approving) return@GroupApprovalRow
             approving = true
             failed = false

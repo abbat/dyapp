@@ -1,4 +1,3 @@
-import Darwin
 import SwiftUI
 
 #if DEBUG && IOS_UI_FIXTURES
@@ -158,21 +157,4 @@ struct DYAppApp: App {
         MailJob.register()
         NetworkType.startReporting()
     }
-}
-
-func startupReadyValue() -> String? {
-    guard ProcessInfo.processInfo.arguments.contains("--startup-measurement") else {
-        return nil
-    }
-    var info = rusage_info_v4()
-    guard proc_pid_rusage(getpid(), RUSAGE_INFO_V4, &info) == 0 else {
-        return nil
-    }
-    var timebase = mach_timebase_info_data_t()
-    guard mach_timebase_info(&timebase) == KERN_SUCCESS else {
-        return nil
-    }
-    let start = Double(info.ri_proc_start_abstime)
-    let scale = Double(timebase.numer) / Double(timebase.denom)
-    return String(UInt64(start * scale))
 }
