@@ -375,6 +375,20 @@ fn apply_commit(
 }
 
 impl Session {
+    /// Deliver one staged group operation through the exact durable outbox path.
+    ///
+    /// # Errors
+    /// Returns delivery or storage errors after the operation was staged; callers must keep the
+    /// staged group ID and retry through the outbox instead of drafting another Commit.
+    pub async fn submit_group_writes(
+        &mut self,
+        nodes: &mut [crate::Node],
+        writes: Vec<crate::PreparedEnvelope>,
+        seal_key: &[u8; 32],
+    ) -> Result<(), Error> {
+        self.send_staged(nodes, writes, seal_key).await
+    }
+
     /// Create a group and its first metadata Commit, returning personal Welcome/Commit writes.
     ///
     /// # Errors

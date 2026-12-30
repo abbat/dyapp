@@ -82,6 +82,10 @@ with the versioned label `dyapp/group-topic/v1`, with the group ID as exporter c
 member derives the same topic at the same epoch; a Commit changes only that group's topic.
 OpenMLS rejects application messages from another group or an already-replaced epoch.
 
+`Session::submit_group_writes` delivers one already-staged operation through the shared durable
+outbox. A delivery failure keeps the caller's group ID and retries exact prepared bytes after
+restart without drafting another Commit.
+
 Creation and joining return a `Welcome`; `MlsGroup.add` returns typed `MlsAdd { commit, welcome }`
 for current and new device mailboxes. Member removal returns a Commit. Topic bytes are
 bearer routing capabilities, not plaintext; they must stay out of logs and untrusted UI. The FFI

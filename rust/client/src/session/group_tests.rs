@@ -549,3 +549,49 @@ fn ordinary_member_cannot_add_another_identity() {
         .iter()
         .any(|member| member.peer_id == charlie_id.peer_id()));
 }
+
+#[tokio::test]
+async fn group_submission_keeps_partial_outbox_exact_after_reopen() {
+    let fixture = setup();
+    let expected = fixture
+        .writes
+        .iter()
+        .map(|write| write.as_bytes().to_vec())
+        .collect::<std::collections::BTreeSet<_>>();
+    let mut alice = open_session(
+        &fixture.dir.join("alice.db"),
+        &fixture.alice_id,
+        &fixture.alice_device,
+    );
+    assert!(alice
+        .submit_group_writes(&mut [], fixture.writes.clone(), &[7; 32])
+        .await
+        .is_err());
+    let store = Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap();
+    let queued = store
+        .due_outbound(i64::MAX)
+        .unwrap()
+        .into_iter()
+        .map(|write| write.as_bytes().to_vec())
+        .collect::<std::collections::BTreeSet<_>>();
+    assert!(!queued.is_empty());
+    assert!(queued.is_subset(&expected));
+    drop(store);
+    drop(alice);
+
+    let mut reopened = open_session(
+        &fixture.dir.join("alice.db"),
+        &fixture.alice_id,
+        &fixture.alice_device,
+    );
+    reopened.retry_due(&mut [], 0, &[7; 32]).await.unwrap();
+    let store = Store::open(&fixture.dir.join("alice.db"), &fixture.alice_id).unwrap();
+    let retried = store
+        .due_outbound(i64::MAX)
+        .unwrap()
+        .into_iter()
+        .map(|write| write.as_bytes().to_vec())
+        .collect::<std::collections::BTreeSet<_>>();
+    assert_eq!(retried, queued);
+    assert_eq!(store.group_events(&fixture.group_id).unwrap().len(), 1);
+}

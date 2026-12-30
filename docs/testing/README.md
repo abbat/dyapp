@@ -64,6 +64,8 @@ record-only fixture must choose ordering HLCs explicitly from stored messages; s
 calls or a later wall-clock read do not guarantee a later history position.
 Node acceptance keeps ordinary mailbox writes durable until recipient receipts, with slower retries.
 Submission tests compare prepared IDs/bytes; `Accepted` does not imply an empty outbox.
+Group submission checks that a partial delivery failure followed by reopen and retry preserves the
+same prepared bytes and metadata event count instead of drafting a replacement Commit.
 
 Importer boundary tests use literal protocol byte limits and assert the specific rejection
 stage. Using the production limit in a fixture, or accepting a later digest/decoder failure,
