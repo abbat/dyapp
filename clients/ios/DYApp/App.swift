@@ -134,7 +134,10 @@ struct DYAppApp: App {
         }
         .onChange(of: phase) {
             if $0 == .background { MailJob.schedule() }
-            if $0 == .active { MailJob.wakeSearch() }
+            if $0 == .active {
+                MailJob.wakeSearch()
+                resumeNetworkSelectionOnActive()
+            }
         }
     }
 

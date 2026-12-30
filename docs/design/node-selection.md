@@ -288,6 +288,8 @@ completions; the FFI photo protocol retries the exact queued write through bound
 circuit state and independent result validation. `bootstrap::node::tests::groups` covers partial
 and one-byte-trickled TCP handshakes, permit release and a subsequent healthy connection.
 `contact_verification::registry::tests` covers context replacement and open-to-half-open resume.
+iOS `NetworkResumeTests` verifies that only the active scene phase requests the shared resume and
+that the UniFFI resume call is available, without adding probe traffic.
 Existing mailbox, profile and search protocol suites remain the correctness/freshness coverage.
 The privacy, coordinated-swarm, admission-churn and no-honest-candidate limits above are explicit
 residual risks, not claims of a permanent optimum.

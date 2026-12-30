@@ -2487,7 +2487,8 @@ The request journey records `DYAPP_UI_TIMING` monotonic events for peer submissi
 read-only persistence confirmation, request-row visibility and rendered thread text. A
 `MailStorageSignal` wakes the history read without triggering receive, so these events distinguish
 mail application from Compose rendering and provide a baseline before changing the foreground
-receive cadence.
+receive cadence. iOS `NetworkResumeTests` checks that only the active scene phase requests the
+shared selection resume and that the UniFFI call is available, without new probe traffic.
 `GroupScreenTests` covers group messages, system events and mentions in English and Russian;
 `ChatsScreenTests` verifies that opening a group does not invoke the 1:1 route. `GroupWriteEditorTests`
 covers localized create/join/add/invite/approval actions, required inputs, maximum-use validation and single
