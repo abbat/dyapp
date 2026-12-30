@@ -8,6 +8,8 @@ internal enum class GroupWriteKind {
     CREATE,
     JOIN,
     INVITE,
+    ADD,
+    MEMBER,
 }
 
 internal class GroupWriteState {

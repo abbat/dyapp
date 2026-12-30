@@ -107,7 +107,7 @@ CREATE TABLE `chat_group_mentions` (
 
 -- pending requests survive restart and are consumed by the membership Commit
 CREATE TABLE `chat_group_pending_join_requests` (
-    `group_id` BLOB NOT NULL CHECK (length(`group_id`) = 32),
+    `group_id` BLOB NOT NULL CHECK (length(`group_id`) = 16),
     `requester` TEXT NOT NULL CHECK (length(`requester`) = 64),
     `request_id` BLOB NOT NULL CHECK (length(`request_id`) = 16),
     `request` BLOB NOT NULL CHECK (length(`request`) <= 1024),

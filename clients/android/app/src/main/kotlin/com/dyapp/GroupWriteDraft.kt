@@ -16,6 +16,8 @@ internal class GroupWriteDraft {
         GroupWriteKind.CREATE -> create()
         GroupWriteKind.JOIN -> join()
         GroupWriteKind.INVITE -> invite()
+        GroupWriteKind.ADD -> add()
+        GroupWriteKind.MEMBER -> null
     }
 
     private fun create(): GroupWriteInput? {
@@ -34,6 +36,13 @@ internal class GroupWriteDraft {
         if (link.isEmpty()) return invalid(R.string.groups_invite_required)
         validation = null
         return GroupWriteInput.Join(link)
+    }
+
+    private fun add(): GroupWriteInput? {
+        val peerId = first.trim()
+        if (peerId.isEmpty()) return invalid(R.string.groups_peer_required)
+        validation = null
+        return GroupWriteInput.Add(peerId)
     }
 
     private fun invite(): GroupWriteInput? {

@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import uniffi.dyapp.GroupJoinRequest
+import uniffi.dyapp.GroupMemberView
 import uniffi.dyapp.GroupRole
 import uniffi.dyapp.GroupState
 
@@ -24,10 +25,34 @@ internal class GroupWriteCalls(
                     session.joinGroupInvite(input.link)
                     null
                 }
+                is GroupWriteInput.Add -> {
+                    val id = requireNotNull(groupId) { "Member addition needs a group" }
+                    session.addGroupMemberAndSubmit(id, input.peerId)
+                    null
+                }
                 is GroupWriteInput.Invite -> {
                     val id = requireNotNull(groupId) { "Invite needs a group" }
                     session.createGroupInvite(id, null, input.maxUses, input.approval).use { it.encode() }
                 }
+            }
+        }
+    }.also { feed.read() }
+
+    fun members(groupId: ByteArray): Result<List<GroupMemberView>> = runCatching {
+        RustBridge.withChats(opened) { it.groupMembers(groupId) }
+    }
+
+    fun change(request: GroupMemberActionRequest): Result<Unit> = runCatching {
+        RustBridge.withChats(opened) { session ->
+            when (request.operation) {
+                GroupMemberOperation.REMOVE ->
+                    session.removeGroupMemberAndSubmit(request.groupId, request.target)
+                GroupMemberOperation.BAN ->
+                    session.banGroupMemberAndSubmit(request.groupId, request.target)
+                GroupMemberOperation.MAKE_ADMIN ->
+                    session.setGroupMemberRoleAndSubmit(request.groupId, request.target, GroupRole.ADMIN)
+                GroupMemberOperation.MAKE_MEMBER ->
+                    session.setGroupMemberRoleAndSubmit(request.groupId, request.target, GroupRole.MEMBER)
             }
         }
     }.also { feed.read() }

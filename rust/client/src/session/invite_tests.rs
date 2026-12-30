@@ -171,7 +171,17 @@ async fn prepared_request_roundtrips_without_raw_secret() {
         .unwrap();
     assert_eq!(writes.len(), 1);
     let due = alice.store.due_outbound(i64::MAX).unwrap();
-    let bytes = &due.first().unwrap().envelope().ciphertext;
+    let bytes = &due
+        .iter()
+        .find(|candidate| {
+            candidate
+                .envelope()
+                .ciphertext
+                .starts_with(b"dyapp/group-join/v1\0")
+        })
+        .unwrap()
+        .envelope()
+        .ciphertext;
     assert!(bytes.windows(32).all(|window| window != invite.secret));
     let decoded = GroupJoinRequest::decode(bytes).unwrap();
     assert_eq!(decoded.requester, fixture.bob_id.peer_id());
@@ -242,6 +252,7 @@ fn expired_revoked_over_limit_and_banned_requests_fail() {
         .group_member(&fixture.group_id, &fixture.bob_id.peer_id())
         .unwrap()
         .unwrap();
+    member.source = GroupSource::JoinedThroughLink;
     member.via_link = Some(limited.link_id);
     alice.store.save_group_member(&member).unwrap();
     assert!(alice
@@ -251,6 +262,7 @@ fn expired_revoked_over_limit_and_banned_requests_fail() {
     let banned = alice
         .create_group_invite(&fixture.group_id, None, None, false, &[7; 32])
         .unwrap();
+    member.source = GroupSource::AddedByMember;
     member.via_link = None;
     member.state = GroupState::Banned;
     alice.store.save_group_member(&member).unwrap();

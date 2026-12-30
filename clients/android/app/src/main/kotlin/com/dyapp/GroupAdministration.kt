@@ -33,6 +33,7 @@ internal fun GroupAdministration(opened: Opened.Ready, group: GroupView, feed: C
             Modifier.testTag("group-invite"),
             enabled = !invites.busy,
         ) { Text(stringResource(R.string.groups_create_invite)) }
+        GroupMembers(opened, group, feed, calls, invites)
         GroupApprovals(calls, group, feed)
     }
     GroupWriteSubmission(invites, calls, group.groupId.clone())

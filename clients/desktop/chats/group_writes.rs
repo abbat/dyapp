@@ -111,7 +111,6 @@ async fn open_operation(
         context.dir,
     )?;
     if !own
-        .profile
         .devices
         .contains(&session.certificate().map_err(|error| error.to_string())?)
     {

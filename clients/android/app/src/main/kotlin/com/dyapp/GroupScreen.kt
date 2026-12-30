@@ -102,10 +102,10 @@ private fun GroupRows(snapshot: GroupSnapshot) {
 private fun GroupEvent(event: GroupSystemEvent) {
     val target = event.target?.let(::shortPeerId) ?: shortPeerId(event.actor)
     val action = when (event.kind) {
-        GroupEventKind.CREATED -> stringResource(R.string.groups_event_created)
-        GroupEventKind.MEMBER_ADDED -> stringResource(R.string.groups_event_member_added, target)
-        GroupEventKind.MEMBER_REMOVED -> stringResource(R.string.groups_event_member_removed, target)
-        GroupEventKind.MEMBER_BANNED -> stringResource(R.string.groups_event_member_banned, target)
+        is GroupEventKind.Created -> stringResource(R.string.groups_event_created)
+        is GroupEventKind.MemberAdded -> stringResource(R.string.groups_event_member_added, target)
+        is GroupEventKind.MemberRemoved -> stringResource(R.string.groups_event_member_removed, target)
+        is GroupEventKind.MemberBanned -> stringResource(R.string.groups_event_member_banned, target)
         is GroupEventKind.Neutral -> stringResource(R.string.groups_event_neutral)
     }
     Column(Modifier.fillMaxWidth().testTag("group-event")) {

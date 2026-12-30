@@ -19,9 +19,10 @@ class GroupWriteEditorTests {
     val compose = createComposeRule()
 
     @Test
-    fun createJoinAndInviteFormsAreLocalized() {
+    fun createJoinAddAndInviteFormsAreLocalized() {
         for (language in listOf("en", "ru")) {
-            for (kind in GroupWriteKind.entries) {
+            val kinds = listOf(GroupWriteKind.CREATE, GroupWriteKind.JOIN, GroupWriteKind.ADD, GroupWriteKind.INVITE)
+            for (kind in kinds) {
                 val context = localizedContext(language)
                 val state = GroupWriteState()
                 state.show(kind)
@@ -34,7 +35,9 @@ class GroupWriteEditorTests {
                         when (kind) {
                             GroupWriteKind.CREATE -> R.string.groups_create
                             GroupWriteKind.JOIN -> R.string.groups_join
+                            GroupWriteKind.ADD -> R.string.groups_add_member
                             GroupWriteKind.INVITE -> R.string.groups_create_invite
+                            GroupWriteKind.MEMBER -> R.string.groups_members
                         },
                     ),
                 )
@@ -73,6 +76,21 @@ class GroupWriteEditorTests {
         compose.onNodeWithTag("group-action-confirm").performClick()
         compose.onNodeWithTag("group-action-validation").assertIsDisplayed()
         compose.onNodeWithTag("group-max-uses").assertTextEquals("0")
+    }
+
+    @Test
+    fun addMemberRequiresAndAdmitsTheExactPeerId() {
+        val state = GroupWriteState()
+        state.show(GroupWriteKind.ADD)
+        val submitted = mutableListOf<GroupWriteInput>()
+        compose.setContent { GroupWriteEditor(state, submitted::add) }
+        compose.onNodeWithTag("group-action-confirm").performClick()
+        compose.onNodeWithTag("group-action-validation").assertIsDisplayed()
+        val peer = "cd".repeat(32)
+        compose.onNodeWithTag("group-peer").performTextInput(" $peer ")
+        compose.onNodeWithTag("group-action-confirm").performClick()
+        assertEquals(peer, (submitted.single() as GroupWriteInput.Add).peerId)
+        assertTrue(state.busy)
     }
 
     @Test

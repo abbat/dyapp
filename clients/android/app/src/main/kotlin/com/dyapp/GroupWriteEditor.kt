@@ -25,7 +25,7 @@ import androidx.compose.ui.text.input.KeyboardType
 @Composable
 internal fun GroupWriteEditor(state: GroupWriteState, submit: (GroupWriteInput) -> Unit) {
     val kind = state.kind ?: return
-    if (state.submitted && kind == GroupWriteKind.CREATE) return
+    if (state.submitted && kind != GroupWriteKind.JOIN && kind != GroupWriteKind.INVITE) return
     val opening = state.opening
     key(opening) {
         DisposableEffect(state, opening) { onDispose { state.retire(opening) } }
@@ -110,7 +110,7 @@ private fun GroupWriteBody(kind: GroupWriteKind, state: GroupWriteState, draft: 
 @Composable
 private fun GroupWriteSuccess(kind: GroupWriteKind, inviteLink: String?) {
     val message = when (kind) {
-        GroupWriteKind.CREATE -> return
+        GroupWriteKind.CREATE, GroupWriteKind.ADD, GroupWriteKind.MEMBER -> return
         GroupWriteKind.JOIN -> R.string.groups_join_submitted
         GroupWriteKind.INVITE -> R.string.groups_invite_created
     }
@@ -127,6 +127,8 @@ private fun groupWriteTitle(kind: GroupWriteKind) = when (kind) {
     GroupWriteKind.CREATE -> R.string.groups_create
     GroupWriteKind.JOIN -> R.string.groups_join
     GroupWriteKind.INVITE -> R.string.groups_create_invite
+    GroupWriteKind.ADD -> R.string.groups_add_member
+    GroupWriteKind.MEMBER -> R.string.groups_members
 }
 
 @Composable
@@ -141,6 +143,14 @@ private fun GroupWriteFields(kind: GroupWriteKind, draft: GroupWriteDraft, enabl
             enabled,
         )
         GroupWriteKind.INVITE -> GroupInviteFields(draft, enabled)
+        GroupWriteKind.ADD -> GroupWriteField(
+            "group-peer",
+            R.string.groups_peer_id,
+            draft.first,
+            { draft.first = it },
+            enabled,
+        )
+        GroupWriteKind.MEMBER -> Unit
     }
 }
 

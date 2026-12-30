@@ -12,7 +12,9 @@ exact signed records remain in the Rust outbox because they can contain a bearer
 expose the same owner/admin operations and prepared-write boundary. `GroupInvite` and
 `GroupJoinRequest` keep validated invite fields inside native objects. For mobile group workflows,
 `create_group_and_submit`, `join_group_invite` and `approve_group_join_request_and_submit` fetch
-verified profiles and KeyPackages, then submit exact durable writes under the session lock; invite
+verified profiles and KeyPackages, then submit exact durable writes under the session lock.
+`add_group_member_and_submit`, `remove_group_member_and_submit`, `ban_group_member_and_submit` and
+`set_group_member_role_and_submit` apply the same contract to membership administration; invite
 secrets and signed records do not cross into presentation code.
 
 Desktop Tauri builds apply the same local `main` webview capability on Linux, macOS and Windows.

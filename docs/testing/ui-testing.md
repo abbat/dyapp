@@ -2490,13 +2490,16 @@ mail application from Compose rendering and provide a baseline before changing t
 receive cadence.
 `GroupScreenTests` covers group messages, system events and mentions in English and Russian;
 `ChatsScreenTests` verifies that opening a group does not invoke the 1:1 route. `GroupWriteEditorTests`
-covers localized create/join/invite/approval actions, required inputs, maximum-use validation and single
+covers localized create/join/add/invite/approval actions, required inputs, maximum-use validation and single
 submission; `GroupWriteStateTests` rejects retired/replaced-opening completions and duplicate
 submissions. The async `GroupScreen` is keyed by group and feed version to prevent stale-result
 repainting. Rust `GroupFeed` tests cover current-message projection and group isolation.
+`GroupMembersTests` checks the owner/admin action matrix and full-target confirmation.
 `NativeGroupWritesTests` drives three real UniFFI peers through creation/Welcome, invite request,
-approval/Commit, ordinary-member refusal and approval replay on the loopback daemon; its native
-execution remains an Android instrumentation acceptance gate.
+approval/Commit, ordinary-member refusal and approval replay on the loopback daemon.
+`NativeMemberManagementTests` extends this to four peers: owner role/ban, admin add/remove,
+owner-only and ordinary-member refusals, membership epochs and replay. Their native execution
+remains an Android instrumentation acceptance gate.
 `NativeLinkReceiverTests` exercise real JNI and Android credential callbacks for source-bound
 invitation creation, non-blocking idle ownership, cancellation before installation, missing active
 network and stale-source rejection. The owner-side JNI case checks malformed/expired/valid code
@@ -3367,7 +3370,9 @@ regression also proves that an event serializes its numeric kind under the neste
 without a second flattened `kind` or actor field colliding with the feed-item discriminator. Typed
 membership commands use fresh profiles, KeyPackages and shared outbox delivery; direct unauthorized
 calls are refused. The invite URL codec roundtrips every field and rejects trailing or malformed
-input without exposing prepared envelopes or WriteTokens.
+input without exposing prepared envelopes or WriteTokens. Pending-request regressions prove restart
+persistence with a 16-byte OpenMLS group ID and select the canonical join request among older durable
+outbox writes rather than assuming it is the first queued envelope.
 
 The shared sticker smoke captures `stickers-import-confirmation` after checking that the saved
 notice is visible and the initial hint is hidden.

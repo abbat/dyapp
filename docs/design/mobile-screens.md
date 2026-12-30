@@ -120,9 +120,12 @@ Android presents metadata groups separately from 1:1 conversations. `ChatFeed` r
 snapshot renders current texts, system events and mentions in English and Russian. Chats creates a
 group from a name, optional description and whitespace-separated initial Peer IDs, or joins through
 a pasted invite. An owner/admin can create an invite with an optional maximum-use count and required
-approval, and approve pending requests for the open group; ordinary members do not see these controls. Shared native operations decode invites
-without logging secrets, fetch verified profiles and KeyPackages, validate authorization and submit
-durable writes. Generic failures retain drafts; stale completions cannot repaint another opening or
+approval, and approve pending requests for the open group; ordinary members do not see these controls.
+The bounded member list follows the Desktop matrix: owners/admins can add and remove, while only the
+owner can ban or toggle Admin/Member. Remove, ban and role changes require confirmation with the full
+Peer ID; operations retain the exact group/target identity and reject duplicate or stale completion.
+Shared native operations decode invites without logging secrets, fetch verified profiles and
+KeyPackages, validate authorization and submit durable writes. Generic failures retain drafts; stale completions cannot repaint another opening or
 group, and the existing pair-chat composer and presentation remain unchanged.
 
 The saved own profile for mutual eligibility is still read in IO through the common native parser;
