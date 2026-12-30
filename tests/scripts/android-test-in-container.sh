@@ -16,7 +16,29 @@ record_artifacts() {
         --output "$report/android-artifacts.json" \
         --application /app/build/android/lifecycle/app-base.apk \
         --application /app/build/android/lifecycle/app-upgrade.apk \
-        --test /app/build/android/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+        --application /app/build/android/lifecycle/app-startup.apk \
+        --test /app/build/android/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk \
+        --test /app/build/android/lifecycle/benchmark-startup.apk
+}
+run_startup() {
+    local report_dir="/reports/$HOSTNAME"
+    mkdir -p "$report_dir"
+    timeout 300 adb -s emulator-5554 install --no-streaming -r /app/build/android/lifecycle/app-startup.apk
+    timeout 300 adb -s emulator-5554 install --no-streaming -r /app/build/android/lifecycle/benchmark-startup.apk
+    timeout 60 adb -s emulator-5554 shell input keyevent KEYCODE_WAKEUP
+    timeout 60 adb -s emulator-5554 shell wm dismiss-keyguard
+    python3 /app/tests/scripts/android_instrumentation.py \
+        --report "$report_dir/startup-instrumentation.txt" --deadline 1800 -- \
+        adb -s emulator-5554 shell am instrument -w -r \
+        com.dyapp.startup/androidx.test.runner.AndroidJUnitRunner
+    python3 /app/tests/scripts/check-instrumentation-results.py "$report_dir/startup-instrumentation.txt" 1
+    adb -s emulator-5554 exec-out cat \
+        /sdcard/Android/data/com.dyapp.startup/files/cold-start-samples.json \
+        >"$report_dir/cold-start-samples.json"
+    python3 -B /app/tools/scripts/record-android-startup.py \
+        --apk /app/build/android/lifecycle/app-startup.apk \
+        --samples "$report_dir/cold-start-samples.json" \
+        --output "$report_dir/cold-start-android.json"
 }
 case "${1:?suite required}" in
 build)
@@ -33,7 +55,8 @@ build)
     source /app/tests/scripts/android-gradle-retry.sh
     run_gradle_with_mirror "/reports/build-provenance/$HOSTNAME" clients/android \
         ./gradlew --no-daemon --stacktrace -Pdyapp.debugAbis=x86_64 \
-        :app:assembleDebug :app:assembleDebugAndroidTest :app:compileDebugUnitTestKotlin :app:lintDebug
+        :app:assembleDebug :app:assembleDebugAndroidTest :app:compileDebugUnitTestKotlin :app:lintDebug \
+        :app:assembleRelease :benchmark:assembleRelease
     # Preserve both versions, signed by this container's same debug keystore.
     apk_dir=build/android/app/outputs/apk/debug
     lifecycle_dir=build/android/lifecycle
@@ -57,6 +80,12 @@ build)
     cargo build --locked -p dyapp-bootstrap --bin dyappd
     cargo build --locked -p dyapp-client --example android_photo_fixture --example android_search_pages
     printf '%s\n' "$DYAPP_GRADLE_CENTRAL_MIRROR" >build/android/gradle-central-mirror
+    for package in app benchmark; do
+        input="build/android/$package/outputs/apk/release/$package-release.apk"
+        apksigner sign --ks /home/appuser/.android/debug.keystore \
+            --ks-pass pass:android --key-pass pass:android \
+            --out "build/android/lifecycle/$package-startup.apk" "$input"
+    done
     ;;
 unit)
     mkdir -p /tmp/ai/src/clients /tmp/build/android
@@ -403,6 +432,7 @@ print(f"10.0.2.2:{int(port)}", *peers)
         python3 /app/tests/scripts/check-instrumentation-results.py "$report_dir/forged.txt" 1
         timeout 60 adb -s emulator-5554 exec-out run-as com.dyapp cat files/ui-ready.png >"$report_dir/ready.png"
         test -s "$report_dir/ready.png"
+        run_startup
     fi
     ;;
 *)

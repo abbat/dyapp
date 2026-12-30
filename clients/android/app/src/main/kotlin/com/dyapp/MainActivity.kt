@@ -5,7 +5,9 @@ import android.content.Context
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.Process
 import android.os.SystemClock
+import android.util.Log
 import android.view.MotionEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -23,8 +25,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import uniffi.dyapp.resumeNetworkSelection
+import java.util.concurrent.TimeUnit
 
 internal const val APP_READY_TAG = "app-ready"
+private const val STARTUP_MEASUREMENT_EXTRA = "com.dyapp.STARTUP_MEASUREMENT"
+private const val STARTUP_MEASUREMENT_TAG = "DYAPP_STARTUP"
 
 /**
  * The single activity; checks the app lock before constructing the private Compose screen and
@@ -91,6 +96,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (intent.getBooleanExtra(STARTUP_MEASUREMENT_EXTRA, false)) {
+            val start = TimeUnit.MILLISECONDS.toNanos(Process.getStartElapsedRealtime())
+            Log.i(STARTUP_MEASUREMENT_TAG, "process_start_ns=$start")
+        }
         window.callback = WindowKeyGate(requireNotNull(window.callback), ::consumeKey)
         loadTheme()
         // Protect the window before asynchronous storage admission, including on a cold launch.

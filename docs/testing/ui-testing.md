@@ -4360,8 +4360,8 @@ the exact report source and candidate build digest with the requested builds. It
 reviewed baseline report digest, common runner/runtime/profile/fixture, and one excluded warm-up
 followed by nine measured starts. Each sample records process-termination evidence and start
 and rendered-readiness timestamps in the same trace clock. The comparison uses nanoseconds
-and reports both medians. The iOS collector produces a candidate report; Android/macOS
-collectors and all reviewed measurements remain pending.
+and reports both medians. The Android and iOS collectors produce candidate reports; the macOS
+collector and all reviewed measurements remain pending.
 
 ### Android emulator lane
 
@@ -4372,9 +4372,15 @@ excluded warm-up and nine measured launches. Use the baseline median measured on
 for the 110% comparison.
 
 The result measures relative regressions on the specified emulator. Physical-device launch
-performance is outside this lane. The Android collector is planned to use a pinned
-Macrobenchmark dependency and a verified Gradle dependency cache prepared for the run.
-Only the Macrobenchmark `EMULATOR` environment warning may be suppressed in this lane.
+performance is outside this lane. The Android collector uses a separate `com.android.test` Macrobenchmark module and pinned
+dependencies. The build suite signs separate startup copies of the Release app and benchmark APK
+with the existing debug key, then the API 31 UI suite runs them after its ordinary tests. A fresh
+fixture skips the app lock, creates a local identity and connects the loopback node. One warm-up
+and nine `StartupMode.COLD` launches follow. The app records process start only for the measurement
+intent extra; the benchmark observes `app-ready` and launch return on the same device
+`SystemClock`. `cold-start-android.json` binds those samples to the installed signed Release APK,
+checkout, runner, emulator image and runtime. Dependency verification and native CI remain
+pending. Only the Macrobenchmark `EMULATOR` environment warning may be suppressed in this lane.
 
 ### iOS simulator lane
 
@@ -4395,7 +4401,7 @@ existing account. First frame helps locate rendering delays. The median limits t
 effect of a single slow launch while keeping the series to nine measured launches. Measuring
 both Android builds on one runner limits variation between hosted machines.
 
-The Android/macOS collectors and measured baselines are planned. Existing native launch readiness
+The macOS collector and measured baselines are planned. Existing native launch readiness
 tests continue to check that the app reaches its expected screen.
 
 ## Not covered

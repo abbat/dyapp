@@ -30,6 +30,9 @@ x-android-environment: &android-environment
   GRADLE_USER_HOME: /app/build/gradle-home
   CARGO_HOME: /app/build/cargo-home
   JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=4 -Duser.home=/home/appuser
+  DYAPP_SOURCE_SHA: ${GITHUB_SHA:-}
+  DYAPP_RUNNER_NAME: ${RUNNER_NAME:-local}
+  DYAPP_EMULATOR_IMAGE: ${DYAPP_EMULATOR_IMAGE:-system-images;android-31;default;x86_64}
 
 services:
   # Online: Gradle and cargo fetch their dependencies.

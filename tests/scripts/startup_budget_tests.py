@@ -1,8 +1,10 @@
 """The D6 gate requires ten launches and the approved environment identity."""
 
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 SCRIPT = (
@@ -13,6 +15,16 @@ SPEC = importlib.util.spec_from_file_location("check_startup_budget", SCRIPT)
 assert SPEC is not None and SPEC.loader is not None
 budget = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(budget)
+ANDROID_SCRIPT = (
+    Path(__file__).resolve().parents[2]
+    / "tools/scripts/record-android-startup.py"
+)
+ANDROID_SPEC = importlib.util.spec_from_file_location(
+    "record_android_startup", ANDROID_SCRIPT
+)
+assert ANDROID_SPEC is not None and ANDROID_SPEC.loader is not None
+android = importlib.util.module_from_spec(ANDROID_SPEC)
+ANDROID_SPEC.loader.exec_module(android)
 SOURCE = "1" * 40
 
 
@@ -86,3 +98,29 @@ class StartupBudget(unittest.TestCase):
         sample["rendered_ready_ns"] = sample["process_start_ns"]
         with self.assertRaisesRegex(ValueError, "Invalid event timestamps"):
             budget.series(json.dumps(data).encode(), SOURCE)
+
+    def test_android_report_binds_signed_apk_and_runtime(self) -> None:
+        build = Path(__file__).resolve().parents[2] / "build"
+        build.mkdir(exist_ok=True)
+        with TemporaryDirectory(dir=build) as temporary:
+            root = Path(temporary)
+            apk = root / "app-startup.apk"
+            apk.write_bytes(b"signed-release-apk")
+            samples = root / "samples.json"
+            samples.write_text(json.dumps(json.loads(report(100))["samples"]))
+            output = root / "cold-start-android.json"
+            android.write_report(
+                apk,
+                samples,
+                output,
+                SOURCE,
+                "runner",
+                "runtime",
+            )
+            measured = budget.series(output.read_bytes(), SOURCE)
+            self.assertEqual(measured.median, 100)
+            self.assertEqual(
+                measured.build,
+                hashlib.sha256(b"signed-release-apk").hexdigest(),
+            )
+            self.assertEqual(measured.identity[0], "android")
