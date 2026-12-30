@@ -8,7 +8,7 @@ import uniffi.dyapp.GroupSystemEvent
 import uniffi.dyapp.GroupView
 
 internal fun testGroup(name: String) = GroupView(
-    groupId = ByteArray(32) { 7 },
+    groupId = ByteArray(16) { 7 },
     state = GroupState.MEMBER,
     epoch = 2uL,
     name = name,
@@ -22,7 +22,7 @@ internal fun testGroup(name: String) = GroupView(
 )
 
 private fun testMessage(actor: String) = ChatMessage(
-    groupId = ByteArray(32) { 7 },
+    groupId = ByteArray(16) { 7 },
     author = actor,
     id = ByteArray(16) { 9 },
     text = "hello",

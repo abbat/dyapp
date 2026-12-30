@@ -125,6 +125,8 @@ prost,clients/desktop/chats/group_writes.rs#decode_invite,allow-list,clients/des
 prost,rust/client/src/tokens.rs#epoch,allow-list,rust/client/src/tokens.rs#epoch
 prost,rust/client/src/updates/storage.rs#read_snapshot,allow-list,rust/client/src/updates/storage.rs#read_snapshot
 prost,rust/ffi/src/chats/creation.rs#from_keys,allow-list,rust/ffi/src/chats/creation.rs#from_keys
+prost,rust/ffi/src/chats/group_invites.rs#decode,allow-list,rust/client/src/session/invites.rs#decode
+prost,rust/ffi/src/chats/group_operations.rs#join_group_invite,allow-list,rust/client/src/session/invites.rs#decode
 prost,rust/ffi/src/chats/publication.rs#publish_added_device_for_ui,allow-list,rust/ffi/src/chats/publication.rs#publish_added_device_for_ui
 prost,rust/ffi/src/mls.rs#verified,allow-list,rust/ffi/src/mls.rs#verified
 prost,rust/messaging/src/mls.rs#certified,allow-list,rust/messaging/src/mls.rs#certified

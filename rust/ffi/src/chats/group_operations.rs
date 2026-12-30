@@ -1,0 +1,178 @@
+use super::{failed, listed_own, ChatSession};
+use crate::chats::group_invites::GroupJoinRequest;
+use crate::profile_network::{active_network, connect_at, on_network_stack};
+use crate::CoreError;
+use dyapp_client::session::{GroupInvite, Session};
+use dyapp_client::{chat, Node};
+use dyapp_profile::VerifiedProfile;
+use std::sync::Arc;
+
+async fn group_profiles(
+    session: &Session,
+    identity: &dyapp_identity::Identity,
+    node: &mut Node,
+    peers: Vec<String>,
+) -> Result<Vec<VerifiedProfile>, CoreError> {
+    let own = listed_own(session, identity)?;
+    let mut profiles = vec![own];
+    for peer in peers {
+        if profiles.iter().any(|profile| profile.peer_id == peer) {
+            continue;
+        }
+        profiles.push(node.get_profile(&peer).await.map_err(failed)?);
+    }
+    Ok(profiles)
+}
+
+fn own_mailbox(session: &Session) -> Result<Vec<u8>, CoreError> {
+    chat::device_mailbox(&session.certificate().map_err(failed)?).map_err(failed)
+}
+
+#[uniffi::export]
+impl ChatSession {
+    /// Create a group from fresh verified profiles and submit its durable writes.
+    ///
+    /// # Errors
+    /// Returns unpublished-device, network, profile, `KeyPackage`, MLS, storage or delivery errors.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI lifts owned arguments across the native language boundary"
+    )]
+    pub fn create_group_and_submit(
+        &self,
+        name: String,
+        description: String,
+        members: Vec<String>,
+    ) -> Result<Vec<u8>, CoreError> {
+        let mut guard = self.session.lock().map_err(failed)?;
+        let session: &mut Session = &mut guard;
+        let network = active_network(&self.dir)?;
+        on_network_stack(|| {
+            self.runtime.block_on(async {
+                let mut node = connect_at(&self.dir, &network).await?;
+                let profiles =
+                    group_profiles(session, &self.key.identity, &mut node, members).await?;
+                let own_mailbox = own_mailbox(session)?;
+                let packages = chat::key_packages(&mut node, &own_mailbox, &profiles)
+                    .await
+                    .map_err(failed)?;
+                let (group_id, writes) = session
+                    .create_group(&name, &description, &packages, &profiles, &self.seal_key)
+                    .map_err(failed)?;
+                session
+                    .submit_group_writes(std::slice::from_mut(&mut node), writes, &self.seal_key)
+                    .await
+                    .map_err(failed)?;
+                Ok(group_id)
+            })
+        })
+    }
+
+    /// Decode an invite, submit its authenticated join request and return the request ID.
+    ///
+    /// # Errors
+    /// Returns malformed-invite, random-source, unpublished-device, network, profile, storage or
+    /// delivery errors. The invite and its secret are never logged.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI lifts owned arguments across the native language boundary"
+    )]
+    pub fn join_group_invite(&self, link: String) -> Result<Vec<u8>, CoreError> {
+        let invite = GroupInvite::decode(&link).map_err(failed)?;
+        let mut request_id = [0; 16];
+        getrandom::fill(&mut request_id).map_err(failed)?;
+        let mut guard = self.session.lock().map_err(failed)?;
+        let session: &mut Session = &mut guard;
+        let network = active_network(&self.dir)?;
+        on_network_stack(|| {
+            self.runtime.block_on(async {
+                let mut node = connect_at(&self.dir, &network).await?;
+                let profiles = group_profiles(
+                    session,
+                    &self.key.identity,
+                    &mut node,
+                    vec![invite.creator.clone()],
+                )
+                .await?;
+                let requester = session.store().owner_peer_id().to_owned();
+                let device: [u8; 32] = own_mailbox(session)?
+                    .try_into()
+                    .map_err(|_| CoreError::Failed("device".into()))?;
+                let writes = session
+                    .prepare_group_join_request(
+                        &invite,
+                        &requester,
+                        device,
+                        request_id,
+                        &profiles,
+                        &self.seal_key,
+                    )
+                    .map_err(failed)?;
+                session
+                    .submit_group_writes(std::slice::from_mut(&mut node), writes, &self.seal_key)
+                    .await
+                    .map_err(failed)?;
+                Ok(request_id.to_vec())
+            })
+        })
+    }
+
+    /// Approve a current pending request using fresh member profiles and submit its writes.
+    ///
+    /// # Errors
+    /// Returns unknown-request, authorization, unpublished-device, network, profile, `KeyPackage`,
+    /// MLS, storage or delivery errors.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI lifts owned arguments across the native language boundary"
+    )]
+    pub fn approve_group_join_request_and_submit(
+        &self,
+        request: Arc<GroupJoinRequest>,
+    ) -> Result<(), CoreError> {
+        let mut guard = self.session.lock().map_err(failed)?;
+        let session: &mut Session = &mut guard;
+        let expected = &request.0;
+        let current = session
+            .pending_group_join_requests()
+            .map_err(failed)?
+            .into_iter()
+            .find(|candidate| {
+                candidate.group_id == expected.group_id
+                    && candidate.requester == expected.requester
+                    && candidate.request_id == expected.request_id
+            })
+            .ok_or_else(|| CoreError::Failed("unknownJoinRequest".into()))?;
+        let mut peers = session
+            .store()
+            .group_members(&current.group_id)
+            .map_err(failed)?
+            .into_iter()
+            .map(|member| member.peer_id)
+            .collect::<Vec<_>>();
+        peers.push(current.requester.clone());
+        let network = active_network(&self.dir)?;
+        on_network_stack(|| {
+            self.runtime.block_on(async {
+                let mut node = connect_at(&self.dir, &network).await?;
+                let profiles =
+                    group_profiles(session, &self.key.identity, &mut node, peers).await?;
+                let target = profiles
+                    .iter()
+                    .find(|profile| profile.peer_id == current.requester)
+                    .ok_or_else(|| CoreError::Failed("unknownPeer".into()))?
+                    .clone();
+                let packages = chat::key_packages(&mut node, &[], &[target])
+                    .await
+                    .map_err(failed)?;
+                let writes = session
+                    .approve_group_join_request(&current, &packages, &profiles, &self.seal_key)
+                    .map_err(failed)?;
+                session
+                    .submit_group_writes(std::slice::from_mut(&mut node), writes, &self.seal_key)
+                    .await
+                    .map_err(failed)
+            })
+        })
+    }
+}

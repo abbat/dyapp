@@ -34,7 +34,7 @@ impl GroupInvite {
 
 /// An authenticated request to join a group through an invite link.
 #[derive(uniffi::Object)]
-pub struct GroupJoinRequest(ClientJoinRequest);
+pub struct GroupJoinRequest(pub(crate) ClientJoinRequest);
 
 #[uniffi::export]
 impl GroupJoinRequest {

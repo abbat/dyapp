@@ -38,7 +38,7 @@ impl ChatSession {
     /// Read one authoritative group projection.
     ///
     /// # Errors
-    /// Returns `groupId` for a non-32-byte ID, or session lock/storage errors.
+    /// Returns `groupId` for a non-16-byte ID, or session lock/storage errors.
     #[expect(
         clippy::needless_pass_by_value,
         reason = "UniFFI lifts owned arguments across the native language boundary"
@@ -69,7 +69,7 @@ impl ChatSession {
     /// Read one group's members in peer order.
     ///
     /// # Errors
-    /// Returns `groupId` for a non-32-byte ID, or session lock/storage errors.
+    /// Returns `groupId` for a non-16-byte ID, or session lock/storage errors.
     #[expect(
         clippy::needless_pass_by_value,
         reason = "UniFFI lifts owned arguments across the native language boundary"

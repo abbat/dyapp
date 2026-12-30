@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -48,6 +49,8 @@ internal fun ChatsScreen(
 ) {
     val lists = feed.lists
     val liked = feed.liked
+    val writes = remember(feed) { GroupWriteState() }
+    val calls = remember(feed) { GroupWriteCalls(feed.opened, feed) }
     // Through the searcher when there is one, so the fetched profiles name and show those peers.
     val photos = LocalPeerPhotos.current
     LaunchedEffect(lists.likedOpen, liked) {
@@ -60,8 +63,18 @@ internal fun ChatsScreen(
     val peers = feed.rows.map { it.peerId }.sorted()
     FetchPeerProfiles(peers)
     ContactSafetyMarks(feed, peers) {
-        ChatsContent(feed.rows, liked, feed.groups, lists, onOpen, onGroup, onProfile)
+        ChatsContent(
+            feed.rows,
+            liked,
+            feed.groups,
+            lists,
+            onOpen,
+            onGroup,
+            onProfile,
+            groupActions = { GroupWriteButtons(writes) },
+        )
     }
+    GroupWriteSubmission(writes, calls)
 }
 
 /** Liked you and message requests with counts from local data, then the conversations. */
@@ -75,6 +88,7 @@ internal fun ChatsContent(
     onOpen: (String) -> Unit,
     onGroup: (GroupView) -> Unit,
     onProfile: (FoundProfile) -> Unit,
+    groupActions: (@Composable () -> Unit)? = null,
 ) {
     val (requests, conversations) = rows.partition { it.state == ChatState.REQUEST_RECEIVED }
     val peers = rows.flatMap { listOfNotNull(it.peerId, it.sharedProfilePeer()) }.distinct().sorted()
@@ -93,6 +107,7 @@ internal fun ChatsContent(
             lists.requestsOpen
         ) { lists.requestsOpen = !lists.requestsOpen }
         if (lists.requestsOpen) RequestList(requests, names, onOpen)
+        groupActions?.invoke()
         GroupList(groups, onGroup)
         Conversations(conversations, names, onOpen)
         Caption(stringResource(R.string.chats_identity), Modifier.padding(Spacing.spacious))

@@ -2488,10 +2488,15 @@ read-only persistence confirmation, request-row visibility and rendered thread t
 `MailStorageSignal` wakes the history read without triggering receive, so these events distinguish
 mail application from Compose rendering and provide a baseline before changing the foreground
 receive cadence.
-`GroupScreenTests` covers read-only group messages, system events and mentions in English and
-Russian; `ChatsScreenTests` verifies that opening a group does not invoke the 1:1 route. The async
-`GroupScreen` is keyed by group and feed version to prevent stale-result repainting. Rust
-`GroupFeed` tests cover current-message projection and group isolation.
+`GroupScreenTests` covers group messages, system events and mentions in English and Russian;
+`ChatsScreenTests` verifies that opening a group does not invoke the 1:1 route. `GroupWriteEditorTests`
+covers localized create/join/invite/approval actions, required inputs, maximum-use validation and single
+submission; `GroupWriteStateTests` rejects retired/replaced-opening completions and duplicate
+submissions. The async `GroupScreen` is keyed by group and feed version to prevent stale-result
+repainting. Rust `GroupFeed` tests cover current-message projection and group isolation.
+`NativeGroupWritesTests` drives three real UniFFI peers through creation/Welcome, invite request,
+approval/Commit, ordinary-member refusal and approval replay on the loopback daemon; its native
+execution remains an Android instrumentation acceptance gate.
 `NativeLinkReceiverTests` exercise real JNI and Android credential callbacks for source-bound
 invitation creation, non-blocking idle ownership, cancellation before installation, missing active
 network and stale-source rejection. The owner-side JNI case checks malformed/expired/valid code
@@ -3349,7 +3354,7 @@ fixture sealing key to verify that native readback refuses access and leaves the
 then restores the original key and checks readback under the same identity.
 The Windows smoke also exercises import and restart in Russian with a fresh file-slot profile.
 
-The Tauri groups, group and group_members read paths validate 32-byte IDs and identity
+The Tauri groups, group and group_members read paths validate 16-byte IDs and identity
 isolation through the same bounded Store projections. The native group journey renders deterministic
 list/detail fixtures at 440/1280 in English and Russian, then checks load failure and stale identity
 and group responses. Ordinary members retain only Back. Owner/admin journeys exercise every typed

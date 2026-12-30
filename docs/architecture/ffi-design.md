@@ -9,7 +9,11 @@ shared bounded name/ID-ordered Store query. `create_group`, `join_group` and `ap
 reuse the same Session and signed profile records. `GroupWrite` exposes only mailbox and stable ID:
 exact signed records remain in the Rust outbox because they can contain a bearer `WriteToken`.
 `add_group_member`, `remove_group_member`, `ban_group_member` and `set_group_member_role`
-expose the same owner/admin operations and prepared-write boundary.
+expose the same owner/admin operations and prepared-write boundary. `GroupInvite` and
+`GroupJoinRequest` keep validated invite fields inside native objects. For mobile group workflows,
+`create_group_and_submit`, `join_group_invite` and `approve_group_join_request_and_submit` fetch
+verified profiles and KeyPackages, then submit exact durable writes under the session lock; invite
+secrets and signed records do not cross into presentation code.
 
 Desktop Tauri builds apply the same local `main` webview capability on Linux, macOS and Windows.
 Add a production bridge command to both the dispatcher and the explicit capability list when

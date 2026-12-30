@@ -28,6 +28,7 @@ pub use favorites::FavoriteError;
 pub use forward::{ChatForwardError, ChatForwardSource};
 pub(crate) mod group_invites;
 mod group_membership;
+mod group_operations;
 mod like_submission;
 mod publication;
 mod service;

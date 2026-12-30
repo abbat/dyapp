@@ -47,12 +47,18 @@ internal fun GroupScreen(
     when {
         current == null -> Caption(stringResource(R.string.view_loading))
         current.failed -> Caption(stringResource(R.string.groups_load_failed))
-        else -> GroupContent(current, onBack)
+        else -> GroupContent(current, onBack) {
+            GroupAdministration(opened, group, feed)
+        }
     }
 }
 
 @Composable
-internal fun GroupContent(snapshot: GroupSnapshot, onBack: () -> Unit) {
+internal fun GroupContent(
+    snapshot: GroupSnapshot,
+    onBack: () -> Unit,
+    administration: (@Composable () -> Unit)? = null,
+) {
     val group = snapshot.group
     BackHandler(onBack = onBack)
     Column(Modifier.fillMaxSize().safeDrawingPadding().testTag("group-history")) {
@@ -65,6 +71,7 @@ internal fun GroupContent(snapshot: GroupSnapshot, onBack: () -> Unit) {
             modifier = Modifier.fillMaxWidth().semantics { heading() },
         )
         if (group.description.isNotBlank()) Text(group.description)
+        administration?.invoke()
         GroupRows(snapshot)
     }
 }

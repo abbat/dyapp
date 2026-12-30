@@ -87,7 +87,7 @@ fn joined_group() -> Joined {
             profiles.clone(),
         )
         .unwrap();
-    assert_eq!(creation.group_id.len(), 32);
+    assert_eq!(creation.group_id.len(), 16);
     assert_eq!(creation.writes.len(), 2);
     let joined = bob
         .chats
@@ -104,6 +104,12 @@ fn joined_group() -> Joined {
         creation,
         profiles,
     }
+}
+
+#[test]
+fn malformed_invite_link_fails_before_network() {
+    let fixture = Fixture::new();
+    assert!(fixture.chats.join_group_invite("invalid".into()).is_err());
 }
 
 #[test]
