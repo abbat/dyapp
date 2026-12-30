@@ -387,6 +387,10 @@ and timed cleanup are best effort
 
 ## Chats
 
+Tauri groups, group and group_members return the active identity's authoritative bounded
+projections with typed role/state/source, epochs and member cards. A read-only group list/detail is
+planned; these commands expose no lifecycle write or administration action.
+
 The prototype and shipped composer order `chat-attach`, `chat-input`, `chat-stickers`, then
 `chat-send`. Paperclip, sticker and send icons have localized accessible names and
 tooltips. Empty text hides Send inside a reserved slot, preserving textarea width

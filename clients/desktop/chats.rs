@@ -5,6 +5,8 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use crate::profile;
+use crate::search::{self, Found, ProfileCache};
 use dyapp_client::chat::PeerChange;
 use dyapp_client::interactions::Kind;
 use dyapp_client::session::Session;
@@ -12,12 +14,10 @@ use dyapp_client::store::{Conversation, Store};
 use dyapp_identity::network::{self, Settings};
 use dyapp_identity::Identity;
 use dyapp_profile::VerifiedProfile;
-
-use crate::profile;
-use crate::search::{self, Found, ProfileCache};
-
 #[path = "chats/forward.rs"]
 pub(crate) mod forward;
+#[path = "chats/groups.rs"]
+pub(crate) mod groups;
 #[path = "chats/names.rs"]
 pub(crate) mod names;
 #[path = "chats/operations.rs"]

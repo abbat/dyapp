@@ -3323,6 +3323,10 @@ fixture sealing key to verify that native readback refuses access and leaves the
 then restores the original key and checks readback under the same identity.
 The Windows smoke also exercises import and restart in Russian with a fresh file-slot profile.
 
+The Tauri groups, group and group_members read paths validate 32-byte IDs and identity
+isolation through the same bounded Store projections. Native group list/member presentation and its
+440/1280 English/Russian journey are planned.
+
 The shared sticker smoke captures `stickers-import-confirmation` after checking that the saved
 notice is visible and the initial hint is hidden.
   States: `setup`, `wizard-network`, `picker`, `ready`, `settings`, `storage`,

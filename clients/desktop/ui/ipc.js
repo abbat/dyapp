@@ -85,6 +85,15 @@ import { invoke as invokeNative } from './vendor/tauri-2.12.0/core.js';
  *   { kind: 'clear' }} MediaCacheEdit
  * @typedef {MediaCache & { limitMib: string, minMib: string, maxMib: string,
  *   confirmationRequired: boolean }} MediaCacheDecision
+ * @typedef {'invited' | 'member' | 'left' | 'removed' | 'awaitingApproval' | 'banned'} GroupState
+ * @typedef {'owner' | 'admin' | 'member'} GroupRole
+ * @typedef {'addedByMember' | 'joinedThroughLink'} GroupSource
+ * @typedef {{ groupId: number[], state: GroupState, epoch: number, name: string, description: string,
+ *   avatar: number[] | null, pinnedAuthor: string | null, pinnedMessage: number[] | null,
+ *   permissions: number, muted: boolean, favorite: boolean }} GroupView
+ * @typedef {{ peerId: string, role: GroupRole, state: GroupState, source: GroupSource,
+ *   addedBy: string | null, viaLink: number[] | null, sinceEpoch: number,
+ *   displayName: string | null, photo: number[] | null }} GroupMemberView
  * @typedef {{ id: number[], queued: string | null }} Submitted
  * @typedef {{ id: number[], bytes: number, name: string | null, stickers: number | null,
  *   error: string | null }} StickerPack
@@ -146,6 +155,9 @@ import { invoke as invokeNative } from './vendor/tauri-2.12.0/core.js';
  *   chat_composer: Command<[{ state: import('./chat-state.js').ConversationState | null, text: string }], { tooLong: boolean, blank: boolean, sendable: boolean }>,
  *   chat_rows: Command<[args?: { sharedPeer: string }], import('./chat-state.js').ChatRow[]>,
  *   chat_history: Command<[{ peerId: string }], import('./chat-state.js').ChatHistory>,
+ *   groups: Command<[], GroupView[]>,
+ *   group: Command<[{ groupId: number[] }], GroupView | null>,
+ *   group_members: Command<[{ groupId: number[] }], GroupMemberView[]>,
  *   mark_chat_read: Command<[{ peerId: string }], number>,
  *   clear_chat: Command<[{ peerId: string }], number>,
  *   forget_shared_sticker_packs: Command<[{ peerId: string }], void>,
