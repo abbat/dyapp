@@ -1824,8 +1824,9 @@ canvas channel or visible letter fallback after `ownAvatarsShown` and `identityA
 peer or network commands. At 440/1280 the shared `nativeFramePixels` helper samples both photo rows in
 the actual picker and Settings frames before hiding and after restoring their containers, using current
 bounds and device scale; the no-photo row retains its fallback. The same helper backs the own-profile
-red/blue native-frame oracle. Fresh reads, cached paints and active-identity paints all join the identity
-readiness set. A cached no-photo row initializes its fallback before DOM insertion; the connected
+red/blue native-frame oracle. Link completion and the own-identity removal dialog also exercise their
+production flows and native photo frames after reopening. Fresh reads, cached paints and active-identity
+paints all join the identity readiness set. A cached no-photo row initializes its fallback before DOM insertion; the connected
 guard applies only to a real photo decode. The shared cache tests cover sealing, wrong keys, torn input
 and invalidation.
 
@@ -2858,7 +2859,8 @@ rotated preview from an unrotated or blank tile. Reorder and removal leave the o
 saved fixture. After restart, the journey checks both the canvas backing store and native WebView
 frame after Search, Chats and Settings round trips. It also proves that the photo hashes/revision
 and an unsaved About edit survive navigation. Linux samples the native frame at 440 and 1280 px;
-other desktop platforms retain the backing-store checks because native capture is Linux-only.
+other desktop platforms retain the backing-store checks because native capture is Linux-only. The
+sidebar own avatar is sampled after Search → Profile and native window hide/restore as well.
 The same case reopens a peer card and checks that old
 likes and block responses cannot change the new card or its controls. It also delays the old
 safety panel, camera capture and sensitive copy across a switch; an already active camera stream

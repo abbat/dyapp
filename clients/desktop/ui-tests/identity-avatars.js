@@ -82,6 +82,70 @@
     await appApi.identityAvatarsShown;
     await checkNativeRows('settings-identities-restored', rows, expected);
   };
+  const checkLinkAvatar = async (call, identityState) => {
+    const { pollLink, stopLink } = await import(new URL('link.js', document.baseURI).href);
+    const linkCall = (command, args) => {
+      if (command === 'poll_link') {
+        return Promise.resolve(identityState.current);
+      }
+      if (command === 'receive_mail') {
+        return Promise.resolve(0);
+      }
+      if (command === 'link_pending') {
+        return Promise.resolve(false);
+      }
+      if (command === 'cancel_link') {
+        return Promise.resolve();
+      }
+      return call(command, args);
+    };
+    try {
+      appApi.showProfilePhotos([[1]], call, [], 6);
+      await appApi.ownAvatarsShown;
+      await pollLink(0, linkCall);
+      await appApi.identityAvatarsShown;
+      await assertNativeAvatar('link-completion-initial', byId('link-peer'), 0);
+      await openArea('chats-area');
+      await pollLink(0, linkCall);
+      await appApi.identityAvatarsShown;
+      await assertNativeAvatar('link-completion-restored', byId('link-peer'), 0);
+    } finally {
+      await stopLink(linkCall);
+      await openArea('chats-area');
+    }
+  };
+  const checkRemovalAvatar = async (call) => {
+    const { showRemove } = await import(new URL('remove.js', document.baseURI).href);
+    const removeCall = (command, args) => {
+      if (command === 'list_identities') {
+        return Promise.resolve([]);
+      }
+      if (command === 'load_profile') {
+        return Promise.resolve({ draft: { photos: [] } });
+      }
+      return call(command, args);
+    };
+    const dialog = byId('remove');
+    try {
+      appApi.showProfilePhotos([[1]], call, [], 6);
+      await appApi.ownAvatarsShown;
+      await showRemove(removeCall);
+      await appApi.identityAvatarsShown;
+      await assertNativeAvatar('remove-own-avatar-initial', byId('remove-who'), 0);
+      const closed = new Promise((resolve) =>
+        dialog.addEventListener('close', resolve, { once: true }),
+      );
+      dialog.close();
+      await closed;
+      await showRemove(removeCall);
+      await appApi.identityAvatarsShown;
+      await assertNativeAvatar('remove-own-avatar-restored', byId('remove-who'), 0);
+    } finally {
+      if (dialog.open) {
+        dialog.close();
+      }
+    }
+  };
   const avatarRenderer = (items, photos, switcher, settings, identityState) => {
     const commands = [];
     const call = (command, args) => {
@@ -108,7 +172,7 @@
       }
       return { buttons, rows };
     };
-    return { commands, render };
+    return { call, commands, render };
   };
   const checkIdentityAvatars = async () => {
     const { identityState } = await import(new URL('identity-state.js', document.baseURI).href);
@@ -129,11 +193,19 @@
       identity('avatar-second', 'b'),
       identity('avatar-empty', 'c'),
     ];
-    const { commands, render } = avatarRenderer(items, photos, switcher, settings, identityState);
+    const { call, commands, render } = avatarRenderer(
+      items,
+      photos,
+      switcher,
+      settings,
+      identityState,
+    );
     try {
       const initial = await render('avatar-first', [0, 255, null]);
       await checkPickerNative(initial.buttons, [0, 255, null]);
       await checkSettingsNative(initial.rows, [0, 255, null]);
+      await checkLinkAvatar(call, identityState);
+      await checkRemovalAvatar(call);
       await render('avatar-second', [0, 255, null]);
       await render('avatar-first', [0, 255, null]);
       if (commands.some((command) => command.includes('peer') || command.includes('fetch'))) {

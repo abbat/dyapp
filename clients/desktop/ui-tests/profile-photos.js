@@ -255,6 +255,14 @@
       throw new Error('Add photo stayed disabled after the form was free');
     }
   };
+  const checkOwnNativeAvatar = async (name, avatar) => {
+    const [pixel] = await smoke.nativeFramePixels(name, avatar.querySelector('canvas'), [
+      [0.5, 0.5],
+    ]);
+    if (pixel && (pixel[3] !== 255 || pixel[0] > 2 || pixel[1] > 2 || pixel[2] > 2)) {
+      throw new Error(`${name}: native own avatar has RGBA ${pixel.join(',')}; expected black`);
+    }
+  };
   const checkOwnAvatarPaint = async ({ call, commands }) => {
     const avatar = document.querySelector('#sidebar-identity .avatar');
     await appApi.ownAvatarsShown;
@@ -265,6 +273,14 @@
     if (commands.some((name) => name.includes('peer') || name.includes('fetch'))) {
       throw new Error('the own photo touched a peer or node command');
     }
+    await checkOwnNativeAvatar('sidebar-own-avatar', avatar);
+    await openArea('search-area');
+    await openArea('profile-area');
+    await appApi.ownAvatarsShown;
+    await checkOwnNativeAvatar('sidebar-own-avatar-navigation', avatar);
+    await invokeTest('ui_test_hide', { close: false, restore: false });
+    await invokeTest('ui_test_restored');
+    await checkOwnNativeAvatar('sidebar-own-avatar-window-restored', avatar);
     appApi.showProfilePhotos([], () => Promise.resolve(new ArrayBuffer(0)), [], 6);
     await appApi.ownAvatarsShown;
     if (avatar.querySelector('canvas') || letters.hidden) {
