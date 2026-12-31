@@ -77,7 +77,7 @@ class MessageReactionsTests {
                 action.onReact,
             )
             ReactionLongPress(menu, bubble = { Text("hello", it) })
-            MessageReactions(message, action)
+            MessageReactions(message, action.onReact)
         }
     }
 
@@ -114,7 +114,7 @@ class MessageReactionsTests {
         compose.setContent {
             MessageReactions(
                 base,
-                actions { _, _, _ -> Result.failure(Exception("offline")) },
+                actions { _, _, _ -> Result.failure(Exception("offline")) }.onReact,
             )
         }
         compose.onNodeWithContentDescription("Reactions").performClick()
@@ -132,7 +132,7 @@ class MessageReactionsTests {
             CompositionLocalProvider(LocalDensity provides Density(1f, 2f)) {
                 MessageReactions(
                     base,
-                    actions { _, _, _ -> Result.success(ChatSubmission.Accepted(ByteArray(16))) },
+                    actions { _, _, _ -> Result.success(ChatSubmission.Accepted(ByteArray(16))) }.onReact,
                 )
             }
         }

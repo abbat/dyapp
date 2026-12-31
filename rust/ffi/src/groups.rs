@@ -345,11 +345,14 @@ impl GroupFeed {
             &key.identity,
         )
         .map_err(failed)?;
-        let messages = store.current_group_messages(&group_id).map_err(failed)?;
-        Ok(messages
+        let mut messages = store
+            .current_group_messages(&group_id)
+            .map_err(failed)?
             .into_iter()
             .map(|(message, _)| ChatMessage::from(message))
-            .collect())
+            .collect::<Vec<_>>();
+        crate::chats::project_reactions(&store, &mut messages)?;
+        Ok(messages)
     }
 
     /// Read mentions in author/message order.

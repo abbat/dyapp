@@ -78,6 +78,8 @@ groups. Native clients share this read/update API instead of projecting event ki
 Desktop group history also projects the current reaction aggregates for each exact message key.
 Its message rows reuse the shared reaction picker and authenticated submission; completion refreshes
 the same group with its own generation/current-group guards instead of opening a pair chat.
+Android `GroupFeed.messages` uses the same exact reaction projection, and group message rows reuse
+the native long-press picker, aggregates and authenticated submission for live texts.
 
 ## Current MLS and FFI API
 

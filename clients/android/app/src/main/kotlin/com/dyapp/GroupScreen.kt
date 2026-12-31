@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import uniffi.dyapp.ChatMessage
 import uniffi.dyapp.GroupEventKind
 import uniffi.dyapp.GroupSystemEvent
 import uniffi.dyapp.GroupView
@@ -47,7 +48,7 @@ internal fun GroupScreen(
     when {
         current == null -> Caption(stringResource(R.string.view_loading))
         current.failed -> Caption(stringResource(R.string.groups_load_failed))
-        else -> GroupContent(current, onBack) {
+        else -> GroupContent(current, onBack, feed::react) {
             GroupAdministration(opened, group, feed)
         }
     }
@@ -57,6 +58,7 @@ internal fun GroupScreen(
 internal fun GroupContent(
     snapshot: GroupSnapshot,
     onBack: () -> Unit,
+    onReact: ReactionAction = { _, _, _ -> error("reaction is not wired") },
     administration: (@Composable () -> Unit)? = null,
 ) {
     val group = snapshot.group
@@ -72,18 +74,15 @@ internal fun GroupContent(
         )
         if (group.description.isNotBlank()) Text(group.description)
         administration?.invoke()
-        GroupRows(snapshot)
+        GroupRows(snapshot, onReact)
     }
 }
 
 @Composable
-private fun GroupRows(snapshot: GroupSnapshot) {
+private fun GroupRows(snapshot: GroupSnapshot, onReact: ReactionAction) {
     LazyColumn {
         items(snapshot.messages, key = { it.id.contentToString() }) { message ->
-            Column(Modifier.fillMaxWidth().testTag("group-message")) {
-                Caption(shortPeerId(message.author))
-                Text(message.text ?: stringResource(R.string.chats_deleted))
-            }
+            GroupMessageRow(message, onReact)
         }
         items(snapshot.events, key = { it.eventOrder }) { event ->
             GroupEvent(event)
@@ -94,6 +93,25 @@ private fun GroupRows(snapshot: GroupSnapshot) {
                 Text(shortPeerId(mention.author))
                 if (mention.unread) Caption(stringResource(R.string.groups_unread_mention))
             }
+        }
+    }
+}
+
+@Composable
+private fun GroupMessageRow(message: ChatMessage, onReact: ReactionAction) {
+    Column(Modifier.fillMaxWidth().testTag("group-message")) {
+        Caption(shortPeerId(message.author))
+        val text = message.text
+        if (text == null) {
+            Text(stringResource(R.string.chats_deleted))
+        } else {
+            val menu = ReactionMenu(
+                ReactionTarget(message.groupId, message.author, message.id),
+                message.reactions,
+                onReact,
+            )
+            ReactionLongPress(menu, bubble = { Text(text, it) })
+            MessageReactions(message, onReact)
         }
     }
 }

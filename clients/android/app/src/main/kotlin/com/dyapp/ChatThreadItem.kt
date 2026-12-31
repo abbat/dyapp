@@ -40,7 +40,7 @@ private fun ChatStickerItem(sticker: ChatSticker, me: String, context: ChatThrea
             )
             ReactionLongPress(menu, bubble = { Box(it) { ChatStickerBubble(sticker) } })
         }
-        MessageReactions(sticker, context.actions)
+        MessageReactions(sticker, context.actions.onReact)
     }
 }
 
@@ -59,7 +59,7 @@ private fun ChatPhotoItem(photo: ChatPhoto, me: String, context: ChatThreadConte
             }
         },
     )
-    MessageReactions(photo, context.actions)
+    MessageReactions(photo, context.actions.onReact)
 }
 
 @Composable
@@ -82,7 +82,7 @@ private fun ChatTextItem(message: ChatMessage, me: String, context: ChatThreadCo
             ReactionLongPress(menu, bubble = { ChatBubble(message, own, it) })
         }
         if (!message.deleted) {
-            MessageReactions(message, context.actions)
+            MessageReactions(message, context.actions.onReact)
         }
     }
 }

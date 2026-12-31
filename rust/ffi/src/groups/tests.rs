@@ -1,5 +1,6 @@
 use super::{GroupEventKind, GroupFeed};
 use crate::IdentityKey;
+use dyapp_client::chat::reaction::Reaction;
 use dyapp_client::store::groups::{GroupEvent, GroupMention};
 use dyapp_client::store::Store;
 
@@ -21,8 +22,8 @@ fn populated_feed(
     key: &IdentityKey,
     dir: &dyapp_test_support::TestDir,
 ) -> (std::sync::Arc<GroupFeed>, Vec<u8>, Vec<u8>) {
-    let group_id = vec![1];
-    let other = vec![2];
+    let group_id = vec![1; 16];
+    let other = vec![2; 16];
     let mut store = Store::open(&dir.path().join("client.db"), &key.identity).unwrap();
     store
         .record_chat_text(
@@ -94,9 +95,29 @@ fn feed_projects_current_messages_only_for_the_requested_group() {
     let dir = dyapp_test_support::test_dir().unwrap();
     let key = IdentityKey::generate().unwrap();
     let (feed, group_id, other) = populated_feed(&key, &dir);
+    let mut store = Store::open(&dir.path().join("client.db"), &key.identity).unwrap();
+    store
+        .apply_reaction(
+            &Reaction {
+                group_id: group_id.clone().try_into().unwrap(),
+                author: "owner".into(),
+                message_id: [9; 16],
+                operation_id: [3; 16],
+                reactor: key.peer_id(),
+                device: [2; 32],
+                hlc: 1,
+                removed: false,
+                emoji: "👍".into(),
+            },
+            1000,
+        )
+        .unwrap();
+    drop(store);
     let messages = feed.messages(key.clone(), group_id).unwrap();
     assert_eq!(messages.len(), 1);
     assert_eq!(messages.first().unwrap().text.as_deref(), Some("hello"));
     assert_eq!(messages.first().unwrap().id, [9; 16].to_vec());
+    assert_eq!(messages.first().unwrap().reactions.len(), 1);
+    assert!(messages.first().unwrap().reactions[0].mine);
     assert_eq!(feed.messages(key, other).unwrap(), Vec::new());
 }

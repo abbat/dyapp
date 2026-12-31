@@ -226,13 +226,13 @@ private fun ReactionContent(
 }
 
 @Composable
-internal fun MessageReactions(message: ChatMessage, actions: ChatActions) =
-    ReactionContent(ReactionTarget(message.groupId, message.author, message.id), message.reactions, actions.onReact)
+internal fun MessageReactions(message: ChatMessage, onReact: ReactionAction) =
+    ReactionContent(ReactionTarget(message.groupId, message.author, message.id), message.reactions, onReact)
 
 @Composable
-internal fun MessageReactions(photo: ChatPhoto, actions: ChatActions) =
-    ReactionContent(ReactionTarget(photo.groupId, photo.author, photo.id), photo.reactions, actions.onReact)
+internal fun MessageReactions(photo: ChatPhoto, onReact: ReactionAction) =
+    ReactionContent(ReactionTarget(photo.groupId, photo.author, photo.id), photo.reactions, onReact)
 
 @Composable
-internal fun MessageReactions(sticker: ChatSticker, actions: ChatActions) =
-    ReactionContent(ReactionTarget(sticker.groupId, sticker.author, sticker.id), sticker.reactions, actions.onReact)
+internal fun MessageReactions(sticker: ChatSticker, onReact: ReactionAction) =
+    ReactionContent(ReactionTarget(sticker.groupId, sticker.author, sticker.id), sticker.reactions, onReact)
