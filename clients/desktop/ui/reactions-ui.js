@@ -6,7 +6,9 @@ import { controller as peerNamesController } from './peer-names.js';
 
 /**
  * @typedef {'thumbsUp' | 'heart' | 'joy' | 'openMouth' | 'crying' | 'foldedHands'} ReactionName
- * @typedef {import('./chat-state.js').ChatMessage & { generation: number, peerId: string }} ReactionTarget
+ * @typedef {import('./chat-state.js').ChatMessage & {
+ *   generation: number, peerId: string, current?: () => boolean, refresh?: () => Promise<void>
+ * }} ReactionTarget
  * @typedef {{ target: ReactionTarget, picker: HTMLDivElement, busy: boolean }} ActiveReaction
  */
 export const controller = {};
@@ -54,7 +56,8 @@ let active = null;
 
 /** @param {ReactionTarget} target */
 const current = (target) =>
-  identityCurrent(target.generation) && chatState.activeChat?.peerId === target.peerId;
+  identityCurrent(target.generation) &&
+  (target.current?.() ?? chatState.activeChat?.peerId === target.peerId);
 
 const close = () => {
   active?.picker.remove();
@@ -126,7 +129,11 @@ const submit = async (target, name, call) => {
         removed,
       });
       if (current(target)) {
-        await chatsUiController.chatMessageHelpers.openChat(target.peerId, call);
+        if (target.refresh) {
+          await target.refresh();
+        } else {
+          await chatsUiController.chatMessageHelpers.openChat(target.peerId, call);
+        }
       }
       if (active === operation) {
         close();
@@ -170,12 +177,13 @@ const openPicker = (item, target, call) => {
 
 /** @param {HTMLDivElement | HTMLParagraphElement} item
  * @param {import('./chat-state.js').ChatMessage} message @param {string} peerId
- * @param {import('./chat-state.js').ChatHistory} history @param {import('./ipc.js').Invoke} call */
-controller.reactions = (item, message, peerId, history, call) => {
+ * @param {import('./chat-state.js').ChatHistory} history @param {import('./ipc.js').Invoke} call
+ * @param {{ current?: () => boolean, refresh?: () => Promise<void> }} [options] */
+controller.reactions = (item, message, peerId, history, call, options = {}) => {
   if (message.deleted || history.state === 'closed') {
     return;
   }
-  const target = { ...message, generation: identityState.generation, peerId };
+  const target = { ...message, generation: identityState.generation, peerId, ...options };
   const footer = document.createElement('div');
   footer.className = 'reaction-footer';
   for (const reaction of message.reactions) {

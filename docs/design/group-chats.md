@@ -75,6 +75,9 @@ MemberAdded, MemberRemoved and MemberBanned kinds; unknown kinds become `Neutral
 retain author/message order and explicit unread state. `set_mention_unread` updates one row, and
 `clear` deletes only the selected group's events and mentions without touching membership or other
 groups. Native clients share this read/update API instead of projecting event kinds independently.
+Desktop group history also projects the current reaction aggregates for each exact message key.
+Its message rows reuse the shared reaction picker and authenticated submission; completion refreshes
+the same group with its own generation/current-group guards instead of opening a pair chat.
 
 ## Current MLS and FFI API
 

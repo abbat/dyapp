@@ -252,13 +252,19 @@ fn read_group_history(
     check_group_id(group_id)?;
     let store = super::open(dir, identity)?;
     let group = read_group(dir, identity, group_id)?.ok_or("unknownGroup")?;
-    let mut items = store
+    let (arrivals, mut messages): (Vec<_>, Vec<_>) = store
         .current_group_messages(group_id)
         .map_err(|error| error.to_string())?
         .into_iter()
+        .map(|(message, arrival)| (arrival, MessageView::from(message)))
+        .unzip();
+    super::view::project_reactions(&store, &mut messages)?;
+    let mut items = messages
+        .into_iter()
+        .zip(arrivals)
         .map(|(message, arrival_order)| GroupFeedItemView::Message {
             arrival_order,
-            message: Box::new(message.into()),
+            message: Box::new(message),
         })
         .chain(
             store
@@ -346,6 +352,7 @@ pub(crate) fn group_history(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use dyapp_client::chat::reaction::Reaction;
     use dyapp_client::store::groups::{
         GroupRole as CoreRole, GroupSource as CoreSource, GroupState as CoreState, LocalValue,
         MemberCard,
@@ -532,8 +539,34 @@ mod tests {
     }
 
     #[test]
-    fn group_history_orders_messages_events_and_mentions() {
+    fn group_history_orders_messages_events_mentions_and_reactions() {
         let (dir, identity, group_id) = history_fixture();
+        let mut store = super::super::open(dir.path(), &identity).unwrap();
+        let target = store
+            .current_group_messages(&group_id)
+            .unwrap()
+            .first()
+            .unwrap()
+            .0
+            .key
+            .clone();
+        store
+            .apply_reaction(
+                &Reaction {
+                    group_id: target.group,
+                    author: target.author,
+                    message_id: target.id,
+                    operation_id: [9; 16],
+                    reactor: identity.peer_id(),
+                    device: [2; 32],
+                    hlc: 1,
+                    removed: false,
+                    emoji: "👍".into(),
+                },
+                1000,
+            )
+            .unwrap();
+        drop(store);
         let history = read_group_history(dir.path(), &identity, &group_id).unwrap();
         assert_eq!(history.items.len(), 4);
         match &history.items[0] {
@@ -543,6 +576,14 @@ mod tests {
             GroupFeedItemView::Message { .. } => panic!("creation event expected"),
         }
         assert_message(&history.items[1], 1, "first");
+        match &history.items[1] {
+            GroupFeedItemView::Message { message, .. } => {
+                assert_eq!(message.reactions.len(), 1);
+                assert_eq!(message.reactions[0].emoji, "👍");
+                assert!(message.reactions[0].mine);
+            }
+            GroupFeedItemView::Event { .. } => panic!("message expected"),
+        }
         match &history.items[2] {
             GroupFeedItemView::Event { event } => {
                 assert_eq!(event.kind, 99);

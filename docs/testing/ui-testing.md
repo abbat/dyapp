@@ -399,6 +399,8 @@ covers exact add/remove, reactor disclosure, stale-peer refusal and localized de
 The Desktop loopback peer flow adds `reaction-add`, `reaction-seen`, `reaction-restart-remove`,
 `reaction-removed`, `reaction-before-clear` and `reaction-cleared`: real add/remove and preview
 updates, persistence across fresh client processes, and removal of an active reaction by Clear chat.
+Desktop group history has a Rust aggregate projection regression, while `reactions.js` proves that
+a group target uses the shared exact submission and refreshes its own group history once.
 Shared chat-preview and mail-notice tests prove the reaction body. Android `MessageReactionsTests`
 covers long-press and aggregate-button opening, exact add/remove, reactor disclosure, 48 dp targets,
 large text and localized failure. Message/sticker menu regressions retain existing actions in the

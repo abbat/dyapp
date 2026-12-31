@@ -5,6 +5,7 @@ import { identityCurrent, identityState } from './identity-state.js';
 import { invoke } from './ipc.js';
 import { strings, stringsShown } from './locale.js';
 import { shortPeerId } from './peer-labels.js';
+import { controller as reactionsUiController } from './reactions-ui.js';
 
 /** @param {HTMLElement} element @param {string} key */
 const staticText = (element, key) => {
@@ -685,8 +686,9 @@ const renderEvent = (event) => {
   return row;
 };
 
-/** @param {import('./chat-state.js').ChatMessage} message */
-const renderMessage = (message) => {
+/** @param {import('./chat-state.js').ChatMessage} message
+ * @param {number[]} groupId @param {import('./ipc.js').Invoke} call */
+const renderMessage = (message, groupId, call) => {
   const row = document.createElement('p');
   row.className = 'msg';
   row.textContent = message.deleted ? strings['chats.deleted'] : message.text;
@@ -695,6 +697,12 @@ const renderMessage = (message) => {
   const time = chatClock(message);
   caption.textContent = `${shortPeerId(message.author)}${time ? ` · ${time}` : ''}`;
   row.append(caption);
+  /** @type {import('./chat-state.js').ChatHistory} */
+  const history = { state: 'open', messages: [], activeRecently: false, muted: false };
+  reactionsUiController.reactions(row, message, groupId.join(','), history, call, {
+    current: () => sameGroup(groupId, activeGroupId),
+    refresh: () => openGroup(groupId, call),
+  });
   return row;
 };
 
@@ -864,7 +872,9 @@ const openGroup = async (groupId, call = invoke) => {
     const managing = renderAdministration(own, groupId, call);
     feed.replaceChildren(
       ...history.items.map((item) =>
-        item.kind === 'message' ? renderMessage(item.message) : renderEvent(item.event),
+        item.kind === 'message'
+          ? renderMessage(item.message, groupId, call)
+          : renderEvent(item.event),
       ),
     );
     mentionRows.replaceChildren(...history.mentions.map(renderMention));

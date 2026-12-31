@@ -167,7 +167,7 @@ tauri,clients/desktop/main.rs#chats::commands::chat_rows,test,clients/desktop/ch
 tauri,clients/desktop/main.rs#chats::groups::group,allow-list,clients/desktop/chats/groups.rs#check_group_id;clients/desktop/chats/groups.rs#reads_group_and_member_projection_with_identity_isolation
 tauri,clients/desktop/main.rs#chats::groups::group_members,allow-list,clients/desktop/chats/groups.rs#check_group_id;clients/desktop/chats/groups.rs#reads_group_and_member_projection_with_identity_isolation
 tauri,clients/desktop/main.rs#chats::groups::groups,test,clients/desktop/chats/groups.rs#reads_group_and_member_projection_with_identity_isolation
-tauri,clients/desktop/main.rs#chats::groups::group_history,allow-list,clients/desktop/chats/groups.rs#check_group_id;clients/desktop/chats/groups.rs#group_history_orders_messages_events_and_mentions
+tauri,clients/desktop/main.rs#chats::groups::group_history,allow-list,clients/desktop/chats/groups.rs#check_group_id;clients/desktop/chats/groups.rs#group_history_orders_messages_events_mentions_and_reactions
 tauri,clients/desktop/main.rs#chats::commands::clear_chat,test,clients/desktop/chats.rs#chat_reads_are_identity_bound_and_hide_blocked_peers
 tauri,clients/desktop/main.rs#chats::commands::like_peer,test,clients/desktop/chats.rs#only_a_returned_peer_can_be_liked_and_no_like_needs_no_network
 tauri,clients/desktop/main.rs#chats::commands::liked_you,test,rust/client/src/store/likes.rs#liked_you_lists_unanswered_likes_of_unblocked_peers

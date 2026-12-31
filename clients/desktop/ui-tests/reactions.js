@@ -123,6 +123,38 @@ const checkStaleAndFailure = async (item, controller, chatState) => {
   );
 };
 
+const checkGroupSubmission = async (controller) => {
+  const item = document.createElement('p');
+  let refreshes = 0;
+  controller.reactions(
+    item,
+    { ...reactionBase, reactions: [] },
+    'group',
+    { state: 'open' },
+    reactionCall,
+    {
+      current: () => true,
+      refresh: async () => {
+        refreshes += 1;
+      },
+    },
+  );
+  const before = reactionCalls.length;
+  await submit(item, controller, 'group reaction add');
+  const added = reactionCalls.slice(before).filter((entry) => entry.command === 'submit_reaction');
+  smoke.check(
+    added.length === 1 && !added[0].args.removed,
+    'Group reaction uses the shared submission',
+  );
+  smoke.check(
+    added[0].args.groupId.join(',') === reactionBase.groupId.join(',') &&
+      added[0].args.targetAuthor === reactionOwner &&
+      added[0].args.messageId.join(',') === reactionMessageId.join(','),
+    'Group reaction keeps the exact message key',
+  );
+  smoke.check(refreshes === 1, 'Group reaction refreshes its own history once');
+};
+
 smoke.checkReactions = async () => {
   const { controller: messageController } = await import(
     new URL('chat-message.js', document.baseURI).href
@@ -147,6 +179,7 @@ smoke.checkReactions = async () => {
     smoke.check(item.querySelector('.reaction.unread'), 'Foreign reaction is marked unread');
     await checkSubmission(item, reactionController);
     await checkStaleAndFailure(item, reactionController, chatState);
+    await checkGroupSubmission(reactionController);
   } finally {
     identityState.current = previousIdentity;
     identityState.generation = previousGeneration;
