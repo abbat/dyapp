@@ -51,7 +51,7 @@
                         $0.groupId() == groupId && $0.requestId() == requestId
                     }
                 }
-                try XCTAssertNotNil(request)
+                XCTAssertNotNil(request)
             }
             return try XCTUnwrap(request)
         }

@@ -92,20 +92,18 @@ fn metadata_for_group(
     owner: &str,
     name: &str,
     description: &str,
-    packages: &[(Vec<u8>, Vec<u8>)],
 ) -> Result<GroupMetadata, dyapp_messaging::mls::Error> {
-    let mut members = vec![member(owner.to_owned(), GroupRole::Owner, 1, None)];
-    members.extend(
-        packages
-            .iter()
-            .map(|_| member(String::new(), GroupRole::Member, 1, Some(owner.to_owned()))),
-    );
-    let peer_ids = group.members()?;
-    if peer_ids.len() != members.len() {
-        return Err(dyapp_messaging::mls::Error::Unexpected);
-    }
-    for (member, peer_id) in members.iter_mut().zip(peer_ids) {
-        member.peer_id = peer_id;
+    let mut members: Vec<GroupMemberMetadata> = Vec::new();
+    for peer_id in group.members()? {
+        if members.iter().any(|member| member.peer_id == peer_id) {
+            continue;
+        }
+        let (role, added_by) = if peer_id == owner {
+            (GroupRole::Owner, None)
+        } else {
+            (GroupRole::Member, Some(owner.to_owned()))
+        };
+        members.push(member(peer_id, role, 1, added_by));
     }
     Ok(GroupMetadata {
         group_id: group.id().to_vec(),
@@ -410,7 +408,7 @@ impl Session {
                     .map(|(_, package)| package.clone())
                     .collect::<Vec<_>>(),
                 profiles,
-                |group| metadata_for_group(group, &owner, name, description, packages),
+                |group| metadata_for_group(group, &owner, name, description),
             )?;
             let metadata = group.metadata()?;
             let mut deliveries = packages

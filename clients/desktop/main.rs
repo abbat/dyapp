@@ -928,7 +928,7 @@ const GENERATED_COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = ta
     ui_test_denied,
     #[cfg(all(feature = "ui-smoke", target_os = "linux", debug_assertions))]
     video_frames::ui_test_video_frames,
-    set_tray,
+    tray::set_tray,
     tray::quit
 ];
 

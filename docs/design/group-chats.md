@@ -36,7 +36,9 @@ than issuing ad hoc SQL against group tables.
 
 `Session::create_group` creates the MLS group, applies its first metadata Commit and atomically
 persists the local projection, creation event, sealed device state and personal-mailbox writes.
-It returns the group ID and prepared Welcome/Commit envelopes for delivery. `Session::join_group`
+It returns the group ID and prepared Welcome/Commit envelopes for delivery. Multiple devices
+of one identity share one metadata member, so additional owner devices cannot create duplicate
+Peer IDs or an extra owner. `Session::join_group`
 processes a Welcome followed by its metadata Commit, then persists the same epoch-two projection.
 A failed create or join invalidates the in-memory MLS device so partially advanced state cannot be
 reused. Local member cards and group flags survive later metadata projections; creation events

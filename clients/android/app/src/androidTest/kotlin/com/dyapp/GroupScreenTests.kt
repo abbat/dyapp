@@ -27,7 +27,7 @@ class GroupScreenTests {
             val context = base.createConfigurationContext(configuration)
             compose.setContent {
                 LocalizedTestContext(context) {
-                    GroupContent(testGroupSnapshot("Team")) {}
+                    GroupContent(testGroupSnapshot("Team"), onBack = {})
                 }
             }
             val actor = "ab".repeat(32)

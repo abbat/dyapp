@@ -276,7 +276,7 @@ tauri,clients/desktop/main.rs#search_recovery::prepare_search_recovery,test,clie
 tauri,clients/desktop/main.rs#search_recovery::retry_search_recovery,test,clients/desktop/search_recovery_state_tests.rs#confirmed_delivery_failure_retains_bytes_and_retry_never_advances_the_draft
 tauri,clients/desktop/main.rs#select_identity,test,rust/client/src/identity_slots/tests/create.rs#selection_reopens_the_named_identity_and_rejects_missing_or_incomplete_slots
 tauri,clients/desktop/main.rs#send_search_profile,test,rust/client/src/search/tests.rs#publishes_the_held_profile_once_due_and_waits_out_rate_limits
-tauri,clients/desktop/main.rs#set_tray,test,clients/desktop/tray.rs#tray_labels_are_bounded_by_utf8_bytes
+tauri,clients/desktop/main.rs#tray::set_tray,test,clients/desktop/tray.rs#tray_labels_are_bounded_by_utf8_bytes
 tauri,clients/desktop/main.rs#solve_profile,test,clients/desktop/profile_tests.rs#desktop_rejects_a_review_from_before_a_draft_change;clients/desktop/profile_tests.rs#each_solve_has_a_distinct_cancellable_token
 tauri,clients/desktop/main.rs#stickers::chat::chat_sticker_frame,test,clients/desktop/stickers/chat/tests.rs#message_selection_projects_the_full_native_key
 tauri,clients/desktop/main.rs#stickers::import_sticker_pack,test,clients/desktop/stickers.rs#invalid_import_does_not_create_local_state_and_owner_is_checked
