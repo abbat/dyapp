@@ -471,6 +471,27 @@ mod tests {
     }
 
     #[test]
+    fn wall_clock_jumps_do_not_refresh_or_expire_valid_work_early() {
+        let clock = crate::clock::Manual::new();
+        let now = clock.clock().instant();
+        let mut queue = GroupQueue::default();
+        for _ in 0..4 {
+            queue.record_valid(Some("group"), "peer", now);
+        }
+        clock.set_unix(0);
+        assert_eq!(valid_work(&queue.peer_work, "peer", now), 4);
+        assert_eq!(valid_work(&queue.group_work, "group", now), 4);
+        clock.set_unix(1);
+        assert_eq!(valid_work(&queue.peer_work, "peer", now), 4);
+        clock.advance(HISTORY_RETENTION);
+        let expired = clock.clock().instant();
+        assert_eq!(valid_work(&queue.peer_work, "peer", expired), 0);
+        assert_eq!(valid_work(&queue.group_work, "group", expired), 0);
+        queue.push(Some("group"), "peer", 1, expired).unwrap();
+        assert_eq!(queue.newcomers.len, 1);
+    }
+
+    #[test]
     fn valid_work_history_is_bounded() {
         let now = std::time::Instant::now();
         let mut queue = GroupQueue::<()>::default();

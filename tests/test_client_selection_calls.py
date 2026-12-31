@@ -31,3 +31,26 @@ def test_core_fallback_readbacks_share_selection() -> None:
     assert "fetch_thumbnail_with_scores" in adoption
     assert "crate::profiles::newest" in mailbox
     assert "crate::scores::first" in mailbox
+
+
+def test_resume_hooks_are_lifecycle_bound_without_background_probes() -> None:
+    android = (
+        ROOT / "clients/android/app/src/main/kotlin/com/dyapp/MainActivity.kt"
+    ).read_text(encoding="utf-8")
+    ios_app = (ROOT / "clients/ios/DYApp/App.swift").read_text(
+        encoding="utf-8"
+    )
+    ios_resume = (ROOT / "clients/ios/DYApp/NetworkResume.swift").read_text(
+        encoding="utf-8"
+    )
+    registry = (
+        ROOT / "rust/client/src/contact_verification/registry.rs"
+    ).read_text(encoding="utf-8")
+    assert "override fun onResume()" in android
+    assert android.count("resumeNetworkSelection()") == 1
+    assert ios_app.count("resumeNetworkSelectionOnActive()") == 1
+    assert ios_resume.count("resumeNetworkSelection()") == 1
+    assert "Task.detached" in ios_resume
+    assert "pub async fn resume_all()" in registry
+    assert "Node::connect" not in registry
+    assert "spawn" not in registry

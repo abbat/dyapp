@@ -131,5 +131,9 @@ Bootstrap queue fixtures prove seeded repeatability, every-fourth newcomer servi
 valid histories, weights capped at four under oscillating valid/invalid history, one-day decay,
 full-queue recovery and no permanent newcomer ban. Puzzle fixtures cover repeated activation and
 recovery without exceeding 12 bits. Client fixtures retain the same ceiling, challenge lifecycle,
-nonce freshness and cancellation. This is deterministic model and implementation evidence, not a
-hardware availability benchmark; native CI acceptance remains required.
+nonce freshness and cancellation. Protocol evidence covers valid query flow, `RATE_LIMITED` with
+`retry_after = 1` followed by admitted work after drain, per-IP-group fairness and exact-12 config
+validation. Wall-clock jumps cannot refresh or prematurely expire valid work, and Android/iOS
+resume hooks only move circuits on lifecycle transitions without background probes. Wire schemas
+are unchanged. This is deterministic model and implementation evidence, not a hardware availability
+benchmark; native CI acceptance remains required.

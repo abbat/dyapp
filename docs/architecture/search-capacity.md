@@ -185,7 +185,10 @@ Defences, implemented on the node:
   IP group (/24, /48) across both lanes. Every fourth client pop serves a newcomer when one
   waits; otherwise established work uses the slot. Established peer and IP-group valid-work
   weights are bounded to 1–4 and decay after one inactive day on the monotonic clock. A full
-  lane or queue answers `RATE_LIMITED` with a retry delay; search-node reads retain priority.
+  lane or queue answers `RATE_LIMITED` with a retry delay and admits new work after a drain;
+  search-node reads retain priority. Valid-work expiry uses only monotonic time, so wall-clock
+  jumps cannot refresh history or expire it early. Android/iOS resume hooks move open circuits to
+  half-open on foreground transitions without issuing background probes.
 - **Load puzzle.** When the median queue wait passes `search.puzzle_wait_ms` (100), a query or
   get must carry a SHA-256 solution bound to the peer ID and a challenge rotated every minute;
   difficulty is fixed at 12 bits and turns off below half the wait threshold. The status

@@ -205,7 +205,9 @@ Located in `#[cfg(test)]` modules within each crate.
   matrix additionally checks seeded schedule repeatability, stockpiled identities, oscillating
   valid/invalid history, bounded-lane recovery and repeated puzzle hysteresis. `search-model.py`
   asserts the finite one-million-solution cost and 1,000/10,000 newcomer-wait model without
-  presenting it as an availability measurement.
+  presenting it as an availability measurement. Lifecycle fixtures prove wall-clock-jump-safe
+  cleanup, valid query flow, retryable overload recovery, per-group fairness, exact-12 config
+  validation and Android/iOS resume hooks without background probes or wire-schema changes.
 
 **Bootstrap** (rust/bootstrap)
 
