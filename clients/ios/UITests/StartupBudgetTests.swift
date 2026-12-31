@@ -1,4 +1,5 @@
 import Darwin
+import libproc
 import XCTest
 
 @MainActor
@@ -61,7 +62,7 @@ final class StartupBudgetTests: XCTestCase {
 
     private func processStartNs(_ app: XCUIApplication) -> UInt64? {
         var info = rusage_info_v4()
-        guard proc_pid_rusage(app.pid, RUSAGE_INFO_V4, &info) == 0 else {
+        guard proc_pid_rusage(app.processIdentifier, RUSAGE_INFO_V4, &info) == 0 else {
             return nil
         }
         var timebase = mach_timebase_info_data_t()

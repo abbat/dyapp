@@ -189,7 +189,7 @@ async fn reactions_converge_across_devices_and_offline_restart() {
     let target = f
         .alice
         .store()
-        .current_chat_messages(&author)
+        .current_chat_messages(&f.bob_id.peer_id())
         .unwrap()
         .first()
         .unwrap()
@@ -233,7 +233,7 @@ async fn queued_reaction_survives_offline_restart() {
     let target = f
         .alice
         .store()
-        .current_chat_messages(&author)
+        .current_chat_messages(&f.bob_id.peer_id())
         .unwrap()
         .first()
         .unwrap()

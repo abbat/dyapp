@@ -41,15 +41,15 @@ class NativeGroupWritesTests {
         PeerTransition("the authenticated group join request").await(
             ready = {
                 request = owner.session.pendingGroupJoinRequests().firstOrNull {
-                    it.groupId.contentEquals(groupId) && it.requestId.contentEquals(requestId)
+                    it.groupId().contentEquals(groupId) && it.requestId().contentEquals(requestId)
                 }
                 request != null
             },
             advance = { owner.session.receive() },
         )
         return checkNotNull(request).also {
-            assertArrayEquals(requestId, it.requestId)
-            assertEquals(groupId.toList(), it.groupId.toList())
+            assertArrayEquals(requestId, it.requestId())
+            assertEquals(groupId.toList(), it.groupId().toList())
         }
     }
 }

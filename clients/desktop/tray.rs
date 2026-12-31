@@ -5,7 +5,7 @@
 /// Settings → Window: the tray icon and close-to-tray, stored when `prefs` is given.
 /// The localized labels cover menu actions and notifications.
 #[tauri::command]
-async fn set_tray(
+pub(crate) async fn set_tray(
     app: tauri::AppHandle,
     prefs: Option<Prefs>,
     labels: [String; 4],
@@ -241,7 +241,14 @@ fn build(app: &AppHandle, open: &str, quit: &str) -> tauri::Result<[MenuItem<tau
     {
         let bytes: Vec<u8> =
             serde_json::from_str(include_str!("../macos/icons/tray-template.json"))?;
-        let image = image::load_from_memory(&bytes)?.into_rgba8();
+        let image = image::load_from_memory(&bytes)
+            .map_err(|error| {
+                tauri::Error::InvalidIcon(std::io::Error::new(
+                    std::io::ErrorKind::InvalidData,
+                    error,
+                ))
+            })?
+            .into_rgba8();
         let (width, height) = image.dimensions();
         builder = builder
             .icon(tauri::image::Image::new_owned(
