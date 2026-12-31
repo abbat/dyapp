@@ -201,7 +201,11 @@ Located in `#[cfg(test)]` modules within each crate.
   `tests/test_client_selection_calls.py` rejects direct native profile/media reads and per-operation
   score contexts, and covers adoption/revocation fallback readbacks. Load-puzzle fixtures cover
   current/previous/future/stale/oversized challenges, 0/13-bit refusal, nonce replay, cancellation
-  and a repeated `PUZZLE` response without an unbounded solver or retry loop.
+  and a repeated `PUZZLE` response without an unbounded solver or retry loop. The adaptive-swarm
+  matrix additionally checks seeded schedule repeatability, stockpiled identities, oscillating
+  valid/invalid history, bounded-lane recovery and repeated puzzle hysteresis. `search-model.py`
+  asserts the finite one-million-solution cost and 1,000/10,000 newcomer-wait model without
+  presenting it as an availability measurement.
 
 **Bootstrap** (rust/bootstrap)
 
@@ -564,6 +568,8 @@ client targets feed what a client reads from other people.
 | `gossip` | `Service::search_gossip` | gossip bytes |
 | `mls` | `mls::group_of`, `Device::create_group`, `Device::join`, `Group::process` | a KeyPackage, Welcome or group message, by the first byte |
 | `chat_body` | `chat::unpad`, `Body::decode` | decrypted MLS application plaintext and every chat-body variant from a contact |
+| `reaction_body` | `chat::reaction::Reaction::{decode,encode}` | canonical tag-17 operations, bounded fields and exact re-encoding; `seeds/reaction_body.hex` is copied into the build corpus and decoded by the target while other inputs stay raw |
+| `profile_link` | `profile_link::parse_profile_link` | arbitrary bytes and UTF-8 pasted as one profile link |
 | `profile_link` | `profile_link::parse_profile_link` | arbitrary bytes and UTF-8 pasted as one profile link |
 | `safety_qr` | `safety::qr_matches_peer_ids`, `quircs::Quirc` | a safety payload or a bounded grayscale QR frame, selected by the first byte; `overflow-alignment.bin` is the saved upstream alignment-overflow regression |
 | `sframe` | `sframe::Receiver::decrypt` | an SFrame video frame; the first byte is the metadata length |

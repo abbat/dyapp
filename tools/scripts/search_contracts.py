@@ -49,6 +49,9 @@ class Parameters(TypedDict):
     puzzle_hashes_s: dict[str, float]
     puzzle_bits: list[int]
     active_groups: int
+    load_puzzle_ms: float
+    newcomer_queue: int
+    established_queue: int
 
 
 class Variation(TypedDict, total=False):
@@ -99,6 +102,19 @@ class Defences(TypedDict):
     rare_sample: float
     rare_nodes: float
     full: bool
+
+
+class LoadPuzzle(TypedDict):
+    difficulty_bits: int
+    solution_seconds: float
+    million_cpu_seconds: float
+    million_cpu_days: float
+    attacker_16_core_days: float
+    swarm_1000_minutes: float
+    newcomer_waits: dict[str, float]
+    newcomer_queue: int
+    established_queue: int
+    retryable: bool
 
 
 class Cell(TypedDict):

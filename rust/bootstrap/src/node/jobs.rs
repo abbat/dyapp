@@ -348,6 +348,11 @@ mod tests {
             left += 1;
         }
         assert_eq!(left, QUEUED - 1);
+        queue.push(Some("extra"), "extra", 999, now).unwrap();
+        assert_eq!(queue.pop(now), Some(999));
+        queue.record_valid(Some("full"), "full", now);
+        queue.push(Some("full"), "full", 777, now).unwrap();
+        assert_eq!(queue.pop(now), Some(777));
     }
 
     #[test]
@@ -414,6 +419,55 @@ mod tests {
         }
         let served: Vec<_> = (0..5).map(|_| queue.pop(now).unwrap()).collect();
         assert_eq!(served, [("m", 0), ("c", 0), ("c", 1), ("c", 2), ("c", 3)]);
+    }
+
+    #[test]
+    fn adversarial_schedule_is_repeatable_and_newcomers_survive_stockpiling() {
+        let now = std::time::Instant::now();
+        let run = || {
+            let mut queue = GroupQueue::default();
+            for n in 0..8 {
+                let peer = format!("stock{n}");
+                for _ in 0..100 {
+                    queue.record_valid(Some(&peer), &peer, now);
+                }
+            }
+            for n in 0..8 {
+                let established = format!("e{n}");
+                let newcomer = format!("n{n}");
+                queue
+                    .push(Some(&established), &established, ("e", n), now)
+                    .unwrap();
+                queue
+                    .push(Some(&newcomer), &newcomer, ("n", n), now)
+                    .unwrap();
+            }
+            (0..16).map(|_| queue.pop(now).unwrap()).collect::<Vec<_>>()
+        };
+        let first = run();
+        assert_eq!(first, run());
+        for (position, newcomer) in [3, 7, 11, 15].into_iter().zip(0..4) {
+            assert_eq!(first.get(position), Some(&("n", newcomer)));
+        }
+    }
+
+    #[test]
+    fn oscillating_valid_history_stays_bounded_and_never_bans_a_peer() {
+        let now = std::time::Instant::now();
+        let mut queue = GroupQueue::default();
+        for round in 0..8_u32 {
+            queue.push(Some("g"), "p", round, now).unwrap();
+            assert_eq!(queue.pop(now), Some(round));
+            if round % 2 == 0 {
+                queue.record_valid(Some("g"), "p", now);
+            }
+            assert_eq!(valid_work(&queue.peer_work, "p", now), round / 2 + 1);
+        }
+        assert_eq!(valid_work(&queue.peer_work, "p", now), 4);
+        let later = now + HISTORY_RETENTION;
+        queue.push(Some("g"), "p", 99, later).unwrap();
+        assert_eq!(queue.newcomers.len, 1);
+        assert_eq!(queue.pop(later), Some(99));
     }
 
     #[test]

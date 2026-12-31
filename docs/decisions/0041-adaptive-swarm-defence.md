@@ -44,7 +44,7 @@ The model deliberately uses the historical conservative SHA-256 cost of 5 ms per
 not a promise about current hardware. At 12 bits, the expected work is `4096 × 5 ms = 20.48 seconds`
 per puzzle. One million fresh puzzle solutions cost 20.48 million CPU-seconds, about 237 CPU-days.
 
-- One 16-core attacker needs about 14.2 days to create one million puzzles.
+- One 16-core attacker needs about 14.8 days to create one million puzzles.
 - A swarm of 1,000 such agents needs about 21.3 minutes. Swarm scale changes who pays the cost; it
   does not make the attack free or the defence perfect.
 - At the current default warm capacity of 500 queries/s, the reserved 25% serves 125 newcomers/s.
@@ -118,3 +118,18 @@ authorized by this draft.
 
 The closing review must not accept a partial test matrix or a claim that the mechanism guarantees a
 permanent global optimum.
+
+## Executable evidence
+
+`tests/scripts/search-model.py --self-check` asserts the historical 5 ms/hash cost model: 20.48
+core-s per 12-bit solution, 20,480,000 CPU-s per one million solutions, 14.8 days on 16 cores and
+21.3 minutes on 1,000 such agents. It also asserts newcomer waits of 28.48 seconds at 1,000/s and
+100.48 seconds at 10,000/s, including one expected puzzle, with 64 newcomer and 192 established
+slots and retryable overload. The default report retains these values.
+
+Bootstrap queue fixtures prove seeded repeatability, every-fourth newcomer service under stockpiled
+valid histories, weights capped at four under oscillating valid/invalid history, one-day decay,
+full-queue recovery and no permanent newcomer ban. Puzzle fixtures cover repeated activation and
+recovery without exceeding 12 bits. Client fixtures retain the same ceiling, challenge lifecycle,
+nonce freshness and cancellation. This is deterministic model and implementation evidence, not a
+hardware availability benchmark; native CI acceptance remains required.

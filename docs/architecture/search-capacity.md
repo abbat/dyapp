@@ -204,7 +204,14 @@ Run `python3 -I tests/scripts/search-model.py` (assertions always run first), or
 the implemented defences, retaining its original 5 ms/hash assumption.
 
 Defaults: 50 GB, equal-size 5 KB records plus 300 B index overhead, 30 days, 10 % newcomer
-record-byte quota, 8-bit heartbeat. The quota admits 1,000,000 fresh fakes if they alone
+record-byte quota, 8-bit heartbeat. The load-puzzle model uses the ADR's historical 5 ms/hash,
+12 bits, 500 queries/s and 64 newcomer plus 192 established slots. `load_puzzle_matrix` and its
+self-check assert 20.48 core-s/solution, 20,480,000 CPU-s per one million solutions (237.0 CPU-days),
+14.8 days on 16 cores and 21.3 minutes on 1,000 such agents. Newcomer waits are 28.48 s at 1,000/s
+and 100.48 s at 10,000/s, including one expected puzzle. These are finite model inputs, not
+availability guarantees or a hardware benchmark; the default report prints the same evidence.
+
+The quota admits 1,000,000 fresh fakes if they alone
 occupy it; honest newcomers reduce this room. It is **not** a 10 % count limit:
 with 1M honest profiles an otherwise unbounded index is 50 % fake. On a full node,
 including index overhead and the 95 % low-water mark, newcomer fakes are about **11.16 %**

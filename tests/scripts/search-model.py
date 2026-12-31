@@ -70,8 +70,11 @@ P: sc.Parameters = {
     "growth_daily": [0.001, 0.005, 0.01],
     # SHA-256 rates are hardware scenarios, not measurements.
     "puzzle_hashes_s": {"cpu": 1e6, "gpu": 1e10},
-    "puzzle_bits": [12, 20],
+    "puzzle_bits": [12],
     "active_groups": 50,
+    "load_puzzle_ms": 5,
+    "newcomer_queue": 64,
+    "established_queue": 192,
 }
 LIMITS = {
     "gossip": 0.30,
@@ -295,8 +298,30 @@ def defences(
     }
 
 
+def load_puzzle_matrix(p: sc.Parameters) -> sc.LoadPuzzle:
+    assert p["puzzle_bits"] == [12]
+    bits = p["puzzle_bits"][0]
+    solution_s = p["load_puzzle_ms"] * 2**bits / 1000
+    million_s = 1_000_000 * solution_s
+    reserved = p["qps"] / 4
+    return {
+        "difficulty_bits": bits,
+        "solution_seconds": solution_s,
+        "million_cpu_seconds": million_s,
+        "million_cpu_days": million_s / 86_400,
+        "attacker_16_core_days": million_s / (16 * 86_400),
+        "swarm_1000_minutes": million_s / (1000 * 16 * 60),
+        "newcomer_waits": {
+            str(rate): rate / reserved + solution_s for rate in (1000, 10_000)
+        },
+        "newcomer_queue": p["newcomer_queue"],
+        "established_queue": p["established_queue"],
+        "retryable": True,
+    }
+
+
 def puzzle_rates(p: sc.Parameters) -> list[tuple[str, int, float, float]]:
-    fair = p["qps"] / p["active_groups"]
+    fair = p["qps"] * 0.75 / p["active_groups"]
     return [
         (name, bits, rate / 2**bits, fair)
         for name, rate in p["puzzle_hashes_s"].items()
@@ -369,9 +394,20 @@ def self_check(p: sc.Parameters) -> None:
     )
     assert constrained["rare_sample"] < 1 and constrained["rare_nodes"] > 3
     rates = puzzle_rates(p)
-    assert near(rates[0][2], 244.140625) and rates[0][3] == 10
-    assert near(rates[1][2], 0.953674316)
-    assert near(rates[3][2], 9536.74316)
+    assert len(rates) == 2
+    assert near(rates[0][2], 244.140625) and rates[0][3] == 7.5
+    assert near(rates[1][2], 2_441_406.25) and rates[1][3] == 7.5
+    matrix = load_puzzle_matrix(p)
+    assert matrix["difficulty_bits"] == 12 and matrix["retryable"]
+    assert near(matrix["solution_seconds"], 20.48)
+    assert near(matrix["million_cpu_seconds"], 20_480_000)
+    assert near(matrix["million_cpu_days"], 237.037037)
+    assert near(matrix["attacker_16_core_days"], 14.814815)
+    assert near(matrix["swarm_1000_minutes"], 21.333333)
+    assert near(matrix["newcomer_waits"]["1000"], 28.48)
+    assert near(matrix["newcomer_waits"]["10000"], 100.48)
+    assert matrix["newcomer_queue"] == 64
+    assert matrix["established_queue"] == 192
 
 
 def report_partial(
@@ -571,11 +607,24 @@ def report(
     )
     print(
         "\n| SHA-256 scenario | Puzzle bits | Attacker requests/s | "
-        "One fair share requests/s (warm) |"
+        "One established weight-1 share requests/s (warm) |"
     )
     print("|---|---|---|---|")
     for name, bits, rate, fair in puzzle_rates(p):
         print(f"| {name} | {bits} | {rate:,.3f} | {fair:.1f} |")
+    matrix = load_puzzle_matrix(p)
+    print(
+        f"\nLoad puzzle: {matrix['solution_seconds']:.2f} core-s/solution; "
+        f"1M solutions cost {matrix['million_cpu_seconds']:,.0f} CPU-s "
+        f"({matrix['million_cpu_days']:.1f} CPU-days), "
+        f"{matrix['attacker_16_core_days']:.1f} days on 16 cores or "
+        f"{matrix['swarm_1000_minutes']:.1f} min on 1,000 agents."
+    )
+    for arrival_rate, wait in matrix["newcomer_waits"].items():
+        print(
+            f"Newcomers at {arrival_rate}/s: {wait:.2f} s "
+            "including one expected puzzle."
+        )
 
 
 def main() -> None:

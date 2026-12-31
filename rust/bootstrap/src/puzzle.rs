@@ -164,7 +164,11 @@ mod tests {
         // Between half the threshold and the threshold: hold.
         let t = loaded(&p, t, 10, 70);
         assert_eq!(p.current().1, 12);
-        loaded(&p, t, 100, 10);
+        let t = loaded(&p, t, 100, 10);
+        assert_eq!(p.current().1, 0);
+        let t = loaded(&p, t, 10, 500);
+        assert_eq!(p.current().1, 12);
+        loaded(&p, t, 10, 10);
         assert_eq!(p.current().1, 0);
     }
 
