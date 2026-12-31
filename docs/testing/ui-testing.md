@@ -399,7 +399,9 @@ covers exact add/remove, reactor disclosure, stale-peer refusal and localized de
 Shared chat-preview and mail-notice tests prove the reaction body. Android `MessageReactionsTests`
 covers long-press and aggregate-button opening, exact add/remove, reactor disclosure, 48 dp targets,
 large text and localized failure. Message/sticker menu regressions retain existing actions in the
-same sheet, and deleted texts expose no reaction picker.
+same sheet, and deleted texts expose no reaction picker. `TwoPeerReactionTests` drives the real
+UI-to-FFI add/remove path on the loopback node, checks the exact reactor/count and verifies that
+closing and reopening the peer with its saved wrapped state preserves additions and removal tombstones.
 The seven Android `search-recovery-*` prototype states run `search-recovery-fixture-tests.js`:
 explicit completion releases pending actions, stale reviews require a fresh read, delivery retry
 cannot confirm again, and retired callbacks cannot revive a card or change editor fields.

@@ -43,9 +43,12 @@ internal class TestPeer(name: String, photo: Boolean = false) : AutoCloseable {
     private val alias = "dyapp-test-peer:$name"
     private val key = IdentityKey.generate()
     private val device = IdentityKey.generate()
+    private val store = PlatformKeyStore(alias)
+    private val stateKey = newChatStateKey(store)
     val peerId: String = key.peerId()
     val mailbox: String = device.peerId()
-    val session: ChatSession
+    var session: ChatSession
+        private set
 
     init {
         setTestNodeIdPowBits(8u)
@@ -68,8 +71,7 @@ internal class TestPeer(name: String, photo: Boolean = false) : AutoCloseable {
             val prepared = preparePhoto(redPng())
             addProfilePhoto(path, key, prepared.full, prepared.thumbnail)
         }
-        val store = PlatformKeyStore(alias)
-        session = ChatSession.open(path, key, device, store, newChatStateKey(store))
+        session = ChatSession.open(path, key, device, store, stateKey)
         session.publishProfile(true)
     }
 
@@ -96,6 +98,29 @@ internal class TestPeer(name: String, photo: Boolean = false) : AutoCloseable {
             // receive returns only after mailbox application; its completion drives the next read.
             advance = { session.receive() }
         )
+    }
+
+    /** Receives until the exact message has one reaction from [reactor], or none after removal. */
+    fun awaitReaction(target: ChatMessage, emoji: String, reactor: String, present: Boolean) {
+        PeerTransition("reaction $emoji from $reactor present=$present").await(
+            ready = {
+                val reactions = session.chatHistory(target.author).messages.firstOrNull {
+                    it.groupId.contentEquals(target.groupId) && it.author == target.author &&
+                        it.id.contentEquals(target.id)
+                }?.reactions.orEmpty()
+                val view = reactions.singleOrNull { it.emoji == emoji }
+                val found = view?.let { it.count == 1uL && it.reactors.contains(reactor) } == true
+                found == present
+            },
+            advance = { session.receive() }
+        )
+    }
+
+    /** Reopens the same native state and mailbox lease after a real session close. */
+    fun restart() {
+        session.close()
+        session = ChatSession.open(path, key, device, store, stateKey)
+        session.receive()
     }
 
     /** Receives until this peer's exact own text carries the other identity's read mark. */
