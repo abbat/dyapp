@@ -397,7 +397,9 @@ disclosure and pending presentation with localized labels and 48 px targets. Des
 `reaction_view_tests.rs` proves the history DTO, newest preview and unread count; `reactions.js`
 covers exact add/remove, reactor disclosure, stale-peer refusal and localized delivery failure.
 Shared chat-preview and mail-notice tests prove the reaction body. Android `MessageReactionsTests`
-covers exact add/remove, reactor disclosure, 48 dp targets, large text and localized failure.
+covers long-press and aggregate-button opening, exact add/remove, reactor disclosure, 48 dp targets,
+large text and localized failure. Message/sticker menu regressions retain existing actions in the
+same sheet, and deleted texts expose no reaction picker.
 The seven Android `search-recovery-*` prototype states run `search-recovery-fixture-tests.js`:
 explicit completion releases pending actions, stale reviews require a fresh read, delivery retry
 cannot confirm again, and retired callbacks cannot revive a card or change editor fields.

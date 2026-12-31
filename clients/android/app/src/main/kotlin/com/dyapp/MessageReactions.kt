@@ -21,7 +21,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import uniffi.dyapp.ChatMessage
 import uniffi.dyapp.ChatPhoto
 import uniffi.dyapp.ChatSticker
@@ -93,6 +95,12 @@ internal class ReactionTarget(
     val id: ByteArray,
 )
 
+internal class ReactionMenu(
+    val target: ReactionTarget,
+    val current: List<ReactionView>,
+    val onReact: ReactionAction,
+)
+
 internal data class ReactionRequest(
     val target: ReactionTarget,
     val current: List<ReactionView>,
@@ -112,7 +120,9 @@ internal class ReactionUiState {
         failed = false
         scope.launch {
             val current = request.current.firstOrNull { it.emoji == request.emoji }
-            val result = request.onReact(request.target, request.emoji, current?.mine == true)
+            val result = withContext(Dispatchers.IO) {
+                request.onReact(request.target, request.emoji, current?.mine == true)
+            }
             busy = false
             failed = result.isFailure
             picker = !result.isSuccess
@@ -132,7 +142,7 @@ internal fun reactionAction(name: String, remove: Boolean): String {
 }
 
 @Composable
-private fun rememberReactionUiState(target: ReactionTarget) = remember(
+internal fun rememberReactionUiState(target: ReactionTarget) = remember(
     target.groupId.toList(),
     target.author,
     target.id.toList(),

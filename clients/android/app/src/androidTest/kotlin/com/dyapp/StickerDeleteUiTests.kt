@@ -43,12 +43,13 @@ class StickerDeleteUiTests {
     }
 
     @Test
-    fun ownStickerMenuHasOnlyDeleteAndACommittedResultCannotBeSubmittedAgain() {
+    fun ownStickerMenuHasReactionsAndOneDeleteAndACommittedResultCannotBeSubmittedAgain() {
         val fixture = StickerDeleteUiFixture(compose)
         fixture.show()
         compose.onAllNodesWithTag("own-sticker-menu-target").assertCountEquals(1)
         compose.onNodeWithTag("own-sticker-menu-target").performSemanticsAction(SemanticsActions.OnLongClick) { it() }
         compose.awaitNode(hasTestTag("sticker-message-menu"))
+        compose.onAllNodes(hasAnyAncestor(hasTestTag("reaction-picker")) and hasClickAction()).assertCountEquals(7)
         compose.onAllNodes(hasAnyAncestor(hasTestTag("sticker-message-menu")) and hasClickAction()).assertCountEquals(1)
         compose.onNodeWithTag("sticker-message-delete").performClick()
         compose.awaitNode(hasTestTag("sticker-delete-confirm")).performClick()

@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -41,13 +42,25 @@ class MessageMenuTests {
     @Test
     fun onlyAnOwnLiveTextHasTheMenu() {
         show()
-        press("two")
-        compose.onNodeWithTag("msg-menu").assertDoesNotExist()
-        press(string(R.string.chats_deleted))
-        compose.onNodeWithTag("msg-menu").assertDoesNotExist()
         press("one")
         compose.onNodeWithTag("msg-edit").assertExists()
         compose.onNodeWithTag("msg-delete").assertExists()
+    }
+
+    @Test
+    fun receivedTextHasReactionsWithoutMessageActions() {
+        show()
+        press("two")
+        compose.onNodeWithTag("msg-menu").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Add Thumbs up").assertExists()
+    }
+
+    @Test
+    fun deletedTextHasNoReactionPicker() {
+        show()
+        press(string(R.string.chats_deleted))
+        compose.onNodeWithTag("msg-menu").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Add Thumbs up").assertDoesNotExist()
     }
 
     @Test

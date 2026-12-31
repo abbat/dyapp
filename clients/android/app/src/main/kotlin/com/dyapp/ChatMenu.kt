@@ -1,6 +1,5 @@
 package com.dyapp
 
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,13 +22,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -47,7 +44,6 @@ internal typealias ReactionAction =
 /** What the chat's controls do: the screen wires them to the feed, tests count the calls. */
 @Suppress("LongParameterList") // One callback per control; the class is what bundles them.
 internal class ChatActions(
-    val onReact: ReactionAction = { _, _, _ -> error("reaction is not wired") },
     val onSend: () -> Unit,
     val onProfile: () -> Unit,
     val onBack: () -> Unit,
@@ -57,6 +53,7 @@ internal class ChatActions(
     val onMute: () -> Unit = {},
     val onRename: () -> Unit = {},
     val onForgetPacks: () -> Unit = {},
+    val onReact: ReactionAction = { _, _, _ -> error("reaction is not wired") },
 )
 
 /** Which confirmation the chat shows; saved, so a rotation keeps it open. */
@@ -104,28 +101,21 @@ internal fun ChatConfirm(form: ChatForm, actions: ChatActions, name: ContactName
     }
 }
 
-/** `msg-menu` on a long press of an own live text: edit while the chat takes text, delete always. */
+/** Long-press opens reactions and the text's existing edit/delete/forward actions together. */
 @Composable
 internal fun MessageMenu(
     message: ChatMessage,
-    form: ChatForm,
-    writable: Boolean,
+    context: ChatThreadContext,
     bubble: @Composable (Modifier) -> Unit,
 ) {
-    var open by remember { mutableStateOf(false) }
-    val label = stringResource(R.string.msg_menu)
-    Box {
-        bubble(
-            Modifier.pointerInput(Unit) { detectTapGestures(onLongPress = { open = true }) }
-                .semantics {
-                    onLongClick(label) {
-                        open = true
-                        true
-                    }
-                }
-        )
-        DropdownMenu(open, { open = false }, Modifier.testTag("msg-menu")) {
-            MessageMenuItems(message, form, writable) { open = false }
+    val menu = ReactionMenu(
+        ReactionTarget(message.groupId, message.author, message.id),
+        message.reactions,
+        context.actions.onReact,
+    )
+    ReactionLongPress(menu, bubble) { dismiss ->
+        Column(Modifier.testTag("msg-menu")) {
+            MessageMenuItems(message, context.form, chatWritable(context.state), dismiss)
         }
     }
 }

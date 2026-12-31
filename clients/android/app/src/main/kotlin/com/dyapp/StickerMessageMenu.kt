@@ -1,33 +1,30 @@
 package com.dyapp
 
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.onLongClick
-import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import uniffi.dyapp.ChatSticker
 
-/** Only Delete is offered; native full-key selection still authorizes every confirmed operation. */
+/** Only Delete is a sticker action; native full-key selection authorizes every confirmed operation. */
 @Composable
-internal fun StickerMessageMenu(sticker: ChatSticker, busy: () -> Boolean, bubble: @Composable () -> Unit) {
+internal fun StickerMessageMenu(
+    sticker: ChatSticker,
+    busy: () -> Boolean,
+    actions: ChatActions,
+    bubble: @Composable () -> Unit,
+) {
     val source = LocalChatStickerSource.current
     val delete = source?.delete
     if (source == null || delete == null) {
@@ -44,7 +41,12 @@ internal fun StickerMessageMenu(sticker: ChatSticker, busy: () -> Boolean, bubbl
             }
         }
         Column {
-            StickerOwnMenu(state, busy, bubble)
+            val menu = ReactionMenu(
+                ReactionTarget(sticker.groupId, sticker.author, sticker.id),
+                sticker.reactions,
+                actions.onReact,
+            )
+            StickerOwnMenu(state, busy, menu, bubble)
             StickerDeleteStatus(state)
         }
         StickerDeleteDialog(sticker, state, confirm, busy())
@@ -52,25 +54,23 @@ internal fun StickerMessageMenu(sticker: ChatSticker, busy: () -> Boolean, bubbl
 }
 
 @Composable
-private fun StickerOwnMenu(state: StickerDeletePresentation, busy: () -> Boolean, bubble: @Composable () -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    val label = stringResource(R.string.msg_menu)
-    Box(
-        Modifier.testTag("own-sticker-menu-target")
-            .pointerInput(Unit) { detectTapGestures(onLongPress = { open = true }) }
-            .semantics {
-                onLongClick(label) {
-                    open = true
-                    true
-                }
-            }
-    ) {
-        bubble()
-        DropdownMenu(open, { open = false }, Modifier.testTag("sticker-message-menu")) {
-            val ask = {
-                open = false
-                if (!busy()) state.ask()
-            }
+private fun StickerOwnMenu(
+    state: StickerDeletePresentation,
+    busy: () -> Boolean,
+    menu: ReactionMenu,
+    bubble: @Composable () -> Unit,
+) {
+    ReactionLongPress(
+        menu,
+        bubble = { modifier ->
+            Box(modifier.testTag("own-sticker-menu-target")) { bubble() }
+        },
+    ) { dismiss ->
+        val ask = {
+            dismiss()
+            if (!busy()) state.ask()
+        }
+        Column(Modifier.testTag("sticker-message-menu")) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.chat_delete)) },
                 onClick = ask,
