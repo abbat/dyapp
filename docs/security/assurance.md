@@ -200,6 +200,30 @@ agent-prepared mappings, explicit open follow-ups and A10 approval of accepted r
 claiming a review that did not happen. Two post-v0.0.1 release blockers require the C1 and C2
 quorums and removal of these temporary annotations after their findings are resolved.
 
+## Adaptive swarm defence
+
+[ADR 0041](../decisions/0041-adaptive-swarm-defence.md) and its
+[executable evidence](../decisions/0041-adaptive-swarm-defence.md#executable-evidence) define a
+node-local defence, not an availability or uniqueness guarantee. Exact model inputs are 12 leading
+zero bits, a 25% newcomer query lane (64 slots), 192 established slots, valid-work weights 1–4 for
+peers and IP groups, monotonic one-day decay, historical 5 ms per SHA-256 attempt and 500 queries/s.
+The deterministic model records 20.48 core-s per solution and 20,480,000 CPU-s per one million
+solutions (237.0 CPU-days), 14.8 days on 16 cores and 21.3 minutes on 1,000 such agents. Reserved
+capacity models 125 newcomers/s: expected waits including one puzzle are 28.48 seconds at 1,000/s
+and 100.48 seconds at 10,000/s. These are model results, not measured service levels.
+
+Scheduler, client and lifecycle fixtures cover seeded repeatability, stockpiled identities,
+oscillating valid/invalid history, full-queue recovery, exact-12 config validation, challenge
+freshness, cancellation and wall-clock-jump-safe cleanup. A full queue returns retryable
+`RATE_LIMITED`; difficulty never exceeds 12 and no newcomer is permanently banned. Android/iOS
+resume hooks do not create background probes, and wire schemas are unchanged.
+
+Accepted residuals are stockpiled or aged established identities, distributed solving across many
+IP groups, valid-looking dishonest history, and overload that still delays or rejects honest work.
+Reserved capacity and bounded weights do not prove an honest node exists, prevent Sybil identities
+or produce a permanent global optimum. The closing review must retain the complete matrix rather
+than claiming the puzzle makes agents unique or service guaranteed.
+
 ## CodeQL triage
 
 Revalidate CodeQL dispositions against `most_recent_instance.commit_sha`. GitHub limits
