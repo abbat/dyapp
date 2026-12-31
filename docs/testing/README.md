@@ -199,7 +199,9 @@ Located in `#[cfg(test)]` modules within each crate.
   limits instead of claiming recovery. Confidence, degraded/zero-yield/open-circuit guards assert
   production weights directly; the exploration test distinguishes undersized from exactly full pools.
   `tests/test_client_selection_calls.py` rejects direct native profile/media reads and per-operation
-  score contexts, and covers adoption/revocation fallback readbacks.
+  score contexts, and covers adoption/revocation fallback readbacks. Load-puzzle fixtures cover
+  current/previous/future/stale/oversized challenges, 0/13-bit refusal, nonce replay, cancellation
+  and a repeated `PUZZLE` response without an unbounded solver or retry loop.
 
 **Bootstrap** (rust/bootstrap)
 

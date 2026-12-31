@@ -189,8 +189,9 @@ Defences, implemented on the node:
 - **Load puzzle.** When the median queue wait passes `search.puzzle_wait_ms` (100), a query or
   get must carry a SHA-256 solution bound to the peer ID and a challenge rotated every minute;
   difficulty is fixed at 12 bits and turns off below half the wait threshold. The status
-  `PUZZLE` carries the challenge (implemented on the node, client solving planned;
-  [bootstrap.md](bootstrap.md#search)).
+  `PUZZLE` carries the challenge. Client solving is implemented with the same 12-bit ceiling,
+  current/previous challenge bounds, fresh nonces and a cancellable blocking solver;
+  [bootstrap.md](bootstrap.md#search).
 
 Accepted residuals: established fakes, false claims about real rare places, competition with
 honest newcomers, the catch-up grace window, and fast or distributed puzzle solvers

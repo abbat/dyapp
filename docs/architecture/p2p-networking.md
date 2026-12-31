@@ -103,6 +103,25 @@ and its rolling-cost challenger replacement instead of carrying manipulated repu
 restarts. Multi-group Sybil flooding can still deny fallback availability; it cannot bypass Peer ID,
 network or protocol validation.
 
+## Search load-puzzle hints
+
+`Node` treats each puzzle hint as untrusted input. Only a 16-byte challenge and 1–12 leading zero
+bits are accepted, with difficulty rejected before changing challenge state. A connection retains
+only the current and previous challenges, their monotonic observation times and their next nonces.
+The current window is 60 seconds and the previous window is 120 seconds; an unknown challenge can
+become current only after the 60-second rotation window. State never crosses connections.
+
+The solver runs on a blocking worker through the shared `Cancellation` primitive, with cancellation
+on drop and the existing 30-second operation timeout. A repeated `PUZZLE` response is an explicit
+refusal rather than another solver loop. Protocol messages and their version are unchanged.
+
+### Why
+
+Local observation windows avoid an extra `info` request and bound stale/future hints without
+trusting a server timestamp. The first observed challenge is necessarily approximate, so the
+server's consumed `(peer, nonce)` set remains the final replay guard; a fresh nonce per attempt and
+one explicit retry preserve that protection without hiding a rejection.
+
 **Routing defences** ([ADR 0008](../decisions/0008-sybil-and-eclipse-defences.md)). Lookups use
 disjoint query paths. Kademlia inserts nothing on its own (`BucketInserts::Manual`): every peer,
 whether dialled, found by a lookup, cached or announced by identify, goes through `add_peer`.

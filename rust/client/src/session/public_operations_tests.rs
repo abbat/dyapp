@@ -29,6 +29,7 @@ async fn last_resort_rotation_overflow_cannot_advance_snapshot_or_publish_a_reco
         peer: libp2p::PeerId::random(),
         address: libp2p::Multiaddr::empty(),
         cache: None,
+        puzzle: crate::puzzle::Hints::default(),
     };
     assert!(matches!(
         f.session

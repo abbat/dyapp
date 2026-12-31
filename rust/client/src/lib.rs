@@ -41,6 +41,7 @@ pub mod places;
 mod prepared;
 pub mod presence;
 mod private_peer;
+mod puzzle;
 pub use clock::now;
 pub(crate) use clock::{clock_range, now_ms};
 pub(crate) use prepared::prepare;
@@ -97,7 +98,7 @@ pub const TIMEOUT: Duration = Duration::from_secs(15);
 /// Total budget of one replica-discovery or failover chain.
 pub const OPERATION_TIMEOUT: Duration = Duration::from_secs(30);
 /// Hardest search puzzle a client solves, in leading zero bits; a node asking more is skipped.
-pub const MAX_PUZZLE_BITS: u32 = 24;
+pub const MAX_PUZZLE_BITS: u32 = 12;
 
 /// Why a client request failed.
 #[derive(Debug, thiserror::Error)]
@@ -180,6 +181,7 @@ pub struct Node {
     peer: PeerId,
     address: Multiaddr,
     cache: Option<Cache>,
+    puzzle: puzzle::Hints,
 }
 
 impl Node {
@@ -264,6 +266,7 @@ impl Node {
             peer,
             address: addr,
             cache,
+            puzzle: puzzle::Hints::default(),
         })
     }
 
@@ -642,7 +645,8 @@ impl Node {
     ///
     /// # Errors
     /// Returns request/deadline/status/rate-limit errors, or [`Error::Reply`] for
-    /// an unknown status, malformed puzzle challenge or excessive puzzle difficulty.
+    /// an unknown status, malformed/future/stale challenge, invalid difficulty, nonce exhaustion,
+    /// solver cancellation or a repeated puzzle refusal.
     pub async fn search_query(
         &mut self,
         conditions: Vec<proto::Condition>,
@@ -751,34 +755,6 @@ impl Node {
             .await?;
         ok(response.status)?;
         Ok(response)
-    }
-
-    // Sends `request` without a puzzle, and once more with a solution when the node asks.
-    async fn search_puzzled(
-        &mut self,
-        request: impl Fn(Option<proto::Puzzle>) -> search_request::Request,
-    ) -> Result<proto::SearchResponse, Error> {
-        let mut response = self.search(request(None)).await?;
-        if response.status == i32::from(Status::Puzzle) {
-            if response.puzzle_bits > MAX_PUZZLE_BITS {
-                return Err(Error::Reply("puzzle too hard"));
-            }
-            let challenge: [u8; 16] = response
-                .puzzle_challenge
-                .as_slice()
-                .try_into()
-                .map_err(|_| Error::Reply("bad puzzle challenge"))?;
-            // shortcut: solves on the calling task (under a second at 20 bits); move to a
-            // blocking thread if the UI thread ever awaits this.
-            let peer = self.swarm.local_peer_id().to_base58();
-            let nonce = dyapp_p2p_net::puzzle::solve(&challenge, &peer, response.puzzle_bits);
-            let puzzle = proto::Puzzle {
-                challenge: challenge.to_vec(),
-                nonce,
-            };
-            response = self.search(request(Some(puzzle))).await?;
-        }
-        search::response_ok(response)
     }
 
     async fn search(

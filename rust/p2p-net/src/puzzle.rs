@@ -30,6 +30,24 @@ pub fn solve_from(challenge: &[u8; 16], peer: &str, bits: u32, start: u64) -> u6
     nonce
 }
 
+/// The first nonce from `start` solving the puzzle, or `None` on cancellation/exhaustion.
+pub fn solve_cancellable(
+    challenge: &[u8; 16],
+    peer: &str,
+    bits: u32,
+    start: u64,
+    cancelled: impl Fn() -> bool,
+) -> Option<u64> {
+    let mut nonce = start;
+    while !cancelled() {
+        if solved(challenge, peer, nonce, bits) {
+            return Some(nonce);
+        }
+        nonce = nonce.checked_add(1)?;
+    }
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -47,6 +65,7 @@ mod tests {
     fn a_solution_is_the_first_nonce_and_bound_to_its_inputs() {
         let challenge = [3; 16];
         assert_eq!(bounded(move || solve(&challenge, "peer", 0)), 0);
+        assert_eq!(solve_cancellable(&challenge, "peer", 10, 0, || true), None);
         let nonce = bounded(move || solve(&challenge, "peer", 10));
         assert!(solved(&challenge, "peer", nonce, 10));
         assert!((0..nonce).all(|n| !solved(&challenge, "peer", n, 10)));

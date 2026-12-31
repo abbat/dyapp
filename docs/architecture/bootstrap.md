@@ -677,8 +677,11 @@ maximum, from a newer client, stored as NULL),
   challenge rotates every 60 s and the previous one is still accepted; a solution is used up
   when the request enters the queue, so one refused there still counts on retry. Connected
   search nodes are never asked. The client (`dyapp_client::Node::search_query` and
-  `search_get`) solves it with `dyapp_p2p_net::puzzle::solve` and resends once; it skips a node
-  asking more than `MAX_PUZZLE_BITS` (24).
+  `search_get`) accepts only 16-byte challenges and 1–12 bits, tracks current/previous generations
+  on a monotonic clock and allocates a fresh nonce per attempt. It solves on a blocking worker with
+  cancellation and the existing 30-second operation budget, and resends once. Excess difficulty,
+  future/stale challenges, cancellation, exhaustion and a repeated `PUZZLE` refusal are explicit
+  errors; no generation or solver state crosses a `Node` connection or changes the protocol.
 - **Results and coverage.** Both a legacy sample and a cursor page reflect a node's local
   index. A warming or evicted index and missed gossip can leave either result incomplete.
   Search nodes can omit or reorder hits. An empty page can still advance the cursor, and

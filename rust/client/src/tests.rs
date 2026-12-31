@@ -545,6 +545,57 @@ async fn search_calls_solve_the_puzzle_and_surface_busy_nodes() {
 }
 
 #[tokio::test]
+async fn puzzle_nonces_are_fresh_and_a_repeated_refusal_stops_retrying() {
+    let options = SwarmOptions {
+        search: true,
+        ..SwarmOptions::default()
+    };
+    let mut server = build_configured_swarm(Keypair::generate_ed25519(), options).unwrap();
+    server
+        .listen_on("/ip4/127.0.0.1/tcp/0".parse().unwrap())
+        .unwrap();
+    let address = loop {
+        if let SwarmEvent::NewListenAddr { address, .. } = server.select_next_some().await {
+            break address;
+        }
+    };
+    let puzzle = proto::SearchResponse {
+        status: proto::Status::Puzzle.into(),
+        puzzle_challenge: vec![3; 16],
+        puzzle_bits: 1,
+        ..proto::SearchResponse::default()
+    };
+    let replies = vec![
+        puzzle.clone(),
+        proto::SearchResponse::default(),
+        puzzle.clone(),
+        puzzle,
+    ];
+    let received = Arc::new(Mutex::new(Vec::new()));
+    let task = spawn_search_server(server, replies.into_iter(), Arc::clone(&received));
+    let mut node = Node::connect(address, Arc::new(Protocols::public()))
+        .await
+        .unwrap();
+    node.search_query(Vec::new(), 0).await.unwrap();
+    assert!(matches!(
+        node.search_query(Vec::new(), 0).await,
+        Err(Error::Reply("puzzle rejected"))
+    ));
+    let received = received.lock().unwrap();
+    let nonces: Vec<_> = received
+        .iter()
+        .filter_map(|(_, request)| match request {
+            proto::search_request::Request::Query(query) => {
+                query.puzzle.as_ref().map(|puzzle| puzzle.nonce)
+            }
+            _ => None,
+        })
+        .collect();
+    assert_eq!(nonces, [0, 1]);
+    task.abort();
+}
+
+#[tokio::test]
 async fn cached_discovered_endpoint_reconnects_after_all_seeds_fail() {
     dyapp_p2p_net::set_id_pow_bits(0);
     let root = dyapp_test_support::test_dir().unwrap();
