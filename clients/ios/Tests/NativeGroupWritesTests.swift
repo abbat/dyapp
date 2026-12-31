@@ -14,7 +14,7 @@
             ).get()
             let group = try XCTUnwrap(feed.groups.first)
             XCTAssertEqual(group.groupId.count, 16)
-            awaitGroupMembership(member, groupId: group.groupId, signal: "the initial Welcome")
+            try awaitGroupMembership(member, groupId: group.groupId, signal: "the initial Welcome")
 
             let joiner = try ChatTestPeer.published()
             let inviteResult = try await feed.execute(
@@ -26,8 +26,8 @@
             let request = try awaitRequest(identity, groupId: group.groupId, requestId: requestId)
             let memberEpoch = try XCTUnwrap(member.session.group(groupId: group.groupId)).epoch
             try await feed.approveGroupJoinRequest(request, in: context).get()
-            awaitGroupMembership(joiner, groupId: group.groupId, signal: "the approved Welcome")
-            awaitGroupEpoch(member, groupId: group.groupId, epoch: memberEpoch + 1)
+            try awaitGroupMembership(joiner, groupId: group.groupId, signal: "the approved Welcome")
+            try awaitGroupEpoch(member, groupId: group.groupId, epoch: memberEpoch + 1)
             XCTAssertEqual(try joiner.session.groups().map(\.groupId), [group.groupId])
             XCTAssertThrowsError(
                 try joiner.session.createGroupInvite(

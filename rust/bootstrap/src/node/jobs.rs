@@ -427,13 +427,10 @@ mod tests {
         let run = || {
             let mut queue = GroupQueue::default();
             for n in 0..8 {
-                let peer = format!("stock{n}");
-                for _ in 0..100 {
-                    queue.record_valid(Some(&peer), &peer, now);
-                }
-            }
-            for n in 0..8 {
                 let established = format!("e{n}");
+                for _ in 0..100 {
+                    queue.record_valid(Some(&established), &established, now);
+                }
                 let newcomer = format!("n{n}");
                 queue
                     .push(Some(&established), &established, ("e", n), now)

@@ -14,30 +14,32 @@
         return (feed, feed.activate(identity), identity)
     }
 
-    func awaitGroupMembership(_ peer: ChatTestPeer.Published, groupId: Data, signal: String) {
-        awaitGroupState(peer, groupId: groupId, state: .member, signal: signal)
+    func awaitGroupMembership(
+        _ peer: ChatTestPeer.Published, groupId: Data, signal: String
+    ) throws {
+        try awaitGroupState(peer, groupId: groupId, state: .member, signal: signal)
     }
 
     func awaitGroupState(
         _ peer: ChatTestPeer.Published, groupId: Data, state: GroupState, signal: String
-    ) {
+    ) throws {
         try ChatTestPeer.retrying(signal) {
             _ = try peer.session.receive()
             try XCTAssertEqual(peer.session.group(groupId: groupId)?.state, state)
         }
     }
 
-    func awaitGroupEpoch(_ peer: ChatTestPeer.Published, groupId: Data, epoch: UInt64) {
+    func awaitGroupEpoch(_ peer: ChatTestPeer.Published, groupId: Data, epoch: UInt64) throws {
         try ChatTestPeer.retrying("the approval Commit") {
             _ = try peer.session.receive()
             let current = try peer.session.group(groupId: groupId)?.epoch ?? 0
-            try XCTAssertTrue(current >= epoch)
+            XCTAssertTrue(current >= epoch)
         }
     }
 
     func awaitGroupRole(
         _ peer: ChatTestPeer.Published, groupId: Data, peerId: String, role: GroupRole
-    ) {
+    ) throws {
         try ChatTestPeer.retrying("the role Commit") {
             _ = try peer.session.receive()
             try XCTAssertTrue(

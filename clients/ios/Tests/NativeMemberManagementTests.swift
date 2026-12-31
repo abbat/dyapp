@@ -28,8 +28,8 @@
             ).get()
             let group = try XCTUnwrap(feed.groups.first)
             let groupId = group.groupId
-            awaitGroupMembership(ordinary, groupId: groupId, signal: "the ordinary Welcome")
-            awaitGroupMembership(admin, groupId: groupId, signal: "the admin Welcome")
+            try awaitGroupMembership(ordinary, groupId: groupId, signal: "the ordinary Welcome")
+            try awaitGroupMembership(admin, groupId: groupId, signal: "the admin Welcome")
             try await feed.changeGroupMember(
                 GroupMemberActionRequest(
                     groupId: groupId,
@@ -38,7 +38,7 @@
                 ),
                 in: context
             ).get()
-            awaitGroupRole(admin, groupId: groupId, peerId: admin.peer, role: .admin)
+            try awaitGroupRole(admin, groupId: groupId, peerId: admin.peer, role: .admin)
             let added = try ChatTestPeer.published()
             try await exerciseMembershipChanges(
                 NativeMembershipFixture(
@@ -62,7 +62,7 @@
                 fixture.groupId
             )
             try admin.session.addGroupMemberAndSubmit(groupId: groupId, peerId: added.peer)
-            awaitGroupMembership(added, groupId: groupId, signal: "the added Welcome")
+            try awaitGroupMembership(added, groupId: groupId, signal: "the added Welcome")
             XCTAssertThrowsError(
                 try admin.session.setGroupMemberRoleAndSubmit(
                     groupId: groupId, target: added.peer, role: .admin)
@@ -71,7 +71,7 @@
                 try added.session.banGroupMemberAndSubmit(groupId: groupId, target: admin.peer)
             )
             try admin.session.removeGroupMemberAndSubmit(groupId: groupId, target: ordinary.peer)
-            awaitGroupState(
+            try awaitGroupState(
                 ordinary,
                 groupId: groupId,
                 state: .removed,
@@ -103,7 +103,7 @@
                 ),
                 in: context
             ).get()
-            awaitGroupRole(admin, groupId: groupId, peerId: admin.peer, role: .member)
+            try awaitGroupRole(admin, groupId: groupId, peerId: admin.peer, role: .member)
             let currentEpoch = try await feed.call(context) {
                 try $0.group(groupId: groupId)?.epoch ?? 0
             }.get()
@@ -112,8 +112,8 @@
                 GroupMemberActionRequest(groupId: groupId, target: admin.peer, operation: .ban),
                 in: context
             ).get()
-            awaitGroupState(admin, groupId: groupId, state: .banned, signal: "the ban Commit")
-            awaitGroupEpoch(added, groupId: groupId, epoch: banEpoch)
+            try awaitGroupState(admin, groupId: groupId, state: .banned, signal: "the ban Commit")
+            try awaitGroupEpoch(added, groupId: groupId, epoch: banEpoch)
             XCTAssertEqual(try added.session.group(groupId: groupId)?.state, .member)
             let replay = await feed.changeGroupMember(
                 GroupMemberActionRequest(

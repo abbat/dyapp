@@ -66,9 +66,15 @@ class ChatsScreenTests {
         liked: List<String> = emptyList(),
         groups: List<uniffi.dyapp.GroupView> = emptyList(),
     ) = compose.setContent {
-        ChatsContent(rows, liked, groups, lists, { opened += it }, { groupOpened += it.name }) {
-            profiles += it.peerId
-        }
+        ChatsContent(
+            rows,
+            liked,
+            groups,
+            lists,
+            { opened += it },
+            { groupOpened += it.name },
+            onProfile = { profiles += it.peerId },
+        )
     }
 
     private fun count(tag: String, value: String) =
