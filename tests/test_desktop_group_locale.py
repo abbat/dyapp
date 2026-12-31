@@ -8,9 +8,9 @@ def test_group_static_text_is_localized_after_the_catalogue_loads() -> None:
         encoding="utf-8"
     )
     initialization = source.split("let request = 0;", 1)[0]
-    assert "strings[" not in initialization
-    assert "caption.dataset.i18n = label" in source
-    assert "title.dataset.i18n = 'groups.title'" in source
+    assert "stringsShown.then" in initialization
+    assert "staticText(caption, label)" in source
+    assert "staticText(title, 'groups.title')" in source
     assert "strings[roleLabels[member.role]]" in source
     assert "strings[stateLabels[member.state]]" in source
 

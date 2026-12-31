@@ -28,7 +28,7 @@
             XCTAssertEqual(group.name, "Team")
             try ChatTestPeer.retrying("the initial group Welcome") {
                 _ = try member.session.receive()
-                XCTAssertNotNil(member.session.group(groupId: groupId))
+                try XCTAssertNotNil(member.session.group(groupId: groupId))
             }
             let snapshot = try await feed.groupSnapshot(group, in: context).get()
             XCTAssertTrue(snapshot.messages.isEmpty)

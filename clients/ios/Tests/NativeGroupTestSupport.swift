@@ -21,26 +21,26 @@
     func awaitGroupState(
         _ peer: ChatTestPeer.Published, groupId: Data, state: GroupState, signal: String
     ) {
-        ChatTestPeer.retrying(signal) {
+        try ChatTestPeer.retrying(signal) {
             _ = try peer.session.receive()
-            XCTAssertEqual(peer.session.group(groupId: groupId)?.state, state)
+            try XCTAssertEqual(peer.session.group(groupId: groupId)?.state, state)
         }
     }
 
     func awaitGroupEpoch(_ peer: ChatTestPeer.Published, groupId: Data, epoch: UInt64) {
-        ChatTestPeer.retrying("the approval Commit") {
+        try ChatTestPeer.retrying("the approval Commit") {
             _ = try peer.session.receive()
             let current = try peer.session.group(groupId: groupId)?.epoch ?? 0
-            XCTAssertTrue(current >= epoch)
+            try XCTAssertTrue(current >= epoch)
         }
     }
 
     func awaitGroupRole(
         _ peer: ChatTestPeer.Published, groupId: Data, peerId: String, role: GroupRole
     ) {
-        ChatTestPeer.retrying("the role Commit") {
+        try ChatTestPeer.retrying("the role Commit") {
             _ = try peer.session.receive()
-            XCTAssertTrue(
+            try XCTAssertTrue(
                 peer.session.groupMembers(groupId: groupId).contains {
                     $0.peerId == peerId && $0.role == role && $0.state == .member
                 }

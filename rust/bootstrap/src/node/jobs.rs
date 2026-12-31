@@ -446,9 +446,27 @@ mod tests {
         };
         let first = run();
         assert_eq!(first, run());
-        for (position, newcomer) in [3, 7, 11, 15].into_iter().zip(0..4) {
-            assert_eq!(first.get(position), Some(&("n", newcomer)));
-        }
+        assert_eq!(
+            first,
+            [
+                ("e", 0),
+                ("e", 1),
+                ("e", 2),
+                ("n", 0),
+                ("e", 3),
+                ("e", 4),
+                ("e", 5),
+                ("n", 1),
+                ("e", 6),
+                ("e", 7),
+                ("n", 2),
+                ("n", 3),
+                ("n", 4),
+                ("n", 5),
+                ("n", 6),
+                ("n", 7),
+            ]
+        );
     }
 
     #[test]
