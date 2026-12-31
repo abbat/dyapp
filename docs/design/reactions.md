@@ -1,8 +1,8 @@
 # Message reactions contract
 
 Status: accepted. The tag-17 body codec, atomic store, authenticated Session/FFI submission and
-Desktop picker/aggregates/reactor disclosure are implemented. Desktop unread chat preview and
-notification policy are integrated; native Desktop and mobile acceptance remain pending.
+Desktop and Android picker/aggregates/reactor disclosure are implemented. Unread chat preview and
+notification policy are integrated; native acceptance remains pending.
 
 ## Scope and inventory
 

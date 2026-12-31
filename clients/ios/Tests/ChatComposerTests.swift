@@ -7,7 +7,7 @@ final class ChatComposerTests: XCTestCase {
         ChatMessage(
             groupId: Data([group]), author: "owner", id: Data([id]), text: "original",
             edited: false, deleted: deleted, unread: false, forwarded: false, delivery: nil,
-            read: false, sentAtMs: nil)
+            read: false, sentAtMs: nil, reactions: [])
     }
 
     func testCommittedSendConsumesOnlyTheExactDraftRevision() throws {

@@ -33,6 +33,7 @@ internal fun message(author: String, text: String, delivery: ChatDelivery? = nul
     delivery = delivery,
     read = false,
     sentAtMs = null,
+    reactions = emptyList(),
 )
 
 class ChatScreenTests {

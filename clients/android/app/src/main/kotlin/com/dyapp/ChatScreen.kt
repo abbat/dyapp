@@ -131,6 +131,7 @@ internal fun ChatScreen(
     val photos = LocalPeerPhotos.current
     BackHandler(onBack = onBack)
     val actions = ChatActions(
+        onReact = feed::react,
         onSend = { scope.sendDraft(form, feed, peer, history?.messages.orEmpty()) },
         onProfile = onProfile,
         onBack = onBack,
@@ -165,7 +166,12 @@ internal fun ChatContent(peer: String, me: String, history: ChatHistory?, form: 
     Column(Modifier.fillMaxSize().safeDrawingPadding().testTag("chat")) {
         ChatBackBar(peer, name, actions) { ChatMoreMenu(form, history, name, actions.onMute) }
         ChatStateNotice(state, form)
-        ChatThread(me, history, form, Modifier.weight(1f))
+        ChatThread(
+            me,
+            history,
+            ChatThreadContext(form, history?.state, actions),
+            Modifier.weight(1f),
+        )
         Column(Modifier.padding(horizontal = Spacing.spacious), Arrangement.spacedBy(Spacing.compact)) {
             if (state == ChatState.REQUEST_SENT) Caption(stringResource(R.string.chat_first_wait))
             ChatStatusLine(form)
@@ -239,9 +245,14 @@ private fun ChatStateNotice(state: ChatState?, form: ChatForm) {
 }
 
 @Composable
-private fun ChatThread(me: String, history: ChatHistory?, form: ChatForm, modifier: Modifier) {
+private fun ChatThread(
+    me: String,
+    history: ChatHistory?,
+    context: ChatThreadContext,
+    modifier: Modifier,
+) {
     val messages = LocalChatItems.current ?: history?.messages.orEmpty().map { uniffi.dyapp.ChatItem.Text(it) }
-    val cleared = form.cleared
+    val cleared = context.form.cleared
     val list = rememberLazyListState()
     val configuration = LocalConfiguration.current
     val rows = remember(messages, configuration) { chatPresentationRows(messages) }
@@ -264,12 +275,12 @@ private fun ChatThread(me: String, history: ChatHistory?, form: ChatForm, modifi
                 )
             }
         }
-        items(rows, key = { it.key }) { row -> ChatThreadRow(row, me, form, history?.state) }
+        items(rows, key = { it.key }) { row -> ChatThreadRow(row, me, context) }
     }
 }
 
 @Composable
-private fun ChatThreadRow(row: ChatRow, me: String, form: ChatForm, state: ChatState?) {
+private fun ChatThreadRow(row: ChatRow, me: String, context: ChatThreadContext) {
     when (row) {
         is ChatRow.Day -> Text(
             chatDayLabel(row.sentAtMs),
@@ -283,7 +294,7 @@ private fun ChatThreadRow(row: ChatRow, me: String, form: ChatForm, state: ChatS
             Modifier.fillMaxWidth().semantics { this[chatMessageGroupKey] = row.groupKey }
                 .padding(bottom = if (row.endsGroup) Spacing.compact else Spacing.tight),
         ) {
-            ChatThreadItem(row.item, me, form, state)
+            ChatThreadItem(row.item, me, context)
         }
     }
 }

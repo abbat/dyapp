@@ -34,6 +34,7 @@ internal class ChatPhotoGeometryFixture(private val compose: ComposeContentTestR
         hlc = 1uL, sentAtMs = 0uL, size = 12uL, mime = "image/png",
         preview = byteArrayOf(), width = 40u, height = 20u,
         unread = true, forwarded = false, delivery = null,
+        reactions = emptyList(),
     )
 
     fun show(language: String): Context {

@@ -225,7 +225,8 @@ final class ChatsTests: XCTestCase {
         ChatMessage(
             groupId: Data([9]), author: author, id: Data([id]), text: "text", edited: false,
             deleted: false,
-            unread: false, forwarded: false, delivery: nil, read: false, sentAtMs: nil
+            unread: false, forwarded: false, delivery: nil, read: false, sentAtMs: nil,
+            reactions: []
         )
     }
 

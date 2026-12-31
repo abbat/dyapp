@@ -396,7 +396,8 @@ The four Android and Desktop `reaction-*` prototype states cover aggregates, the
 disclosure and pending presentation with localized labels and 48 px targets. Desktop
 `reaction_view_tests.rs` proves the history DTO, newest preview and unread count; `reactions.js`
 covers exact add/remove, reactor disclosure, stale-peer refusal and localized delivery failure.
-Shared chat-preview and mail-notice tests prove the reaction body.
+Shared chat-preview and mail-notice tests prove the reaction body. Android `MessageReactionsTests`
+covers exact add/remove, reactor disclosure, 48 dp targets, large text and localized failure.
 The seven Android `search-recovery-*` prototype states run `search-recovery-fixture-tests.js`:
 explicit completion releases pending actions, stale reviews require a fresh read, delivery retry
 cannot confirm again, and retired callbacks cannot revive a card or change editor fields.

@@ -97,6 +97,7 @@ pub use preview::{ChatListPreview, ChatPreviewBody};
 mod view;
 pub use actions::{ChatBlock, ChatRevocation};
 pub use notices::ChatNotice;
+pub(crate) use view::{project_reactions, reaction_targets, ReactionView};
 pub use view::{ChatDelivery, ChatHistory, ChatLikes, ChatMessage, ChatRow};
 
 fn failed(error: impl std::fmt::Display) -> CoreError {

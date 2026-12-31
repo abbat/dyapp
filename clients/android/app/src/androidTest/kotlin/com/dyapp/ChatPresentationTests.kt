@@ -33,6 +33,7 @@ class ChatPresentationTests {
             unread = false,
             forwarded = false,
             delivery = null,
+            reactions = emptyList(),
         ),
     )
 
@@ -49,6 +50,7 @@ class ChatPresentationTests {
             packName = "pack",
             unread = false,
             delivery = null,
+            reactions = emptyList(),
         ),
     )
 

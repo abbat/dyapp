@@ -33,6 +33,7 @@ private fun testMessage(actor: String) = ChatMessage(
     delivery = null,
     read = false,
     sentAtMs = null,
+    reactions = emptyList(),
 )
 
 private fun testEvent(actor: String) = GroupSystemEvent(

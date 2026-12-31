@@ -1,8 +1,8 @@
 //! Existing native chat commands; registry admission lives in creation.
 
 use super::{
-    failed, likes_in, listed_own, publish_failed, reads, ChatHistory, ChatLikeAttempt, ChatLikes,
-    ChatMessage, ChatRow, ChatSession, ChatState, ChatSubmission,
+    failed, likes_in, listed_own, project_reactions, publish_failed, reads, ChatHistory,
+    ChatLikeAttempt, ChatLikes, ChatMessage, ChatRow, ChatSession, ChatState, ChatSubmission,
 };
 use crate::contact_names::fetch_profiles;
 use crate::profile_network::{
@@ -304,6 +304,7 @@ impl ChatSession {
             .map(Into::into)
             .collect();
         reads::project_reads(store, &peer_id, &mut messages)?;
+        project_reactions(store, &mut messages)?;
         Ok(ChatHistory {
             state: store.conversation(&peer_id).map_err(failed)?.into(),
             messages,

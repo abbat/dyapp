@@ -32,6 +32,7 @@ class ChatStickerHistoryTests {
         groupId = byteArrayOf(1), author = author, id = byteArrayOf(if (author == "me") 1 else 2),
         hlc = 1uL, sentAtMs = 0uL, packId = ByteArray(32), sha256 = ByteArray(32),
         emoji = emoji, packName = packName, unread = false, delivery = null,
+        reactions = emptyList(),
     )
 
     private fun show(language: String, packName: String): List<String> {

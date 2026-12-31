@@ -1,43 +1,59 @@
 package com.dyapp
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import uniffi.dyapp.ChatItem
 import uniffi.dyapp.ChatMessage
+import uniffi.dyapp.ChatState
 
 @Composable
-internal fun ChatThreadItem(item: ChatItem, me: String, form: ChatForm, state: uniffi.dyapp.ChatState?) {
+internal fun ChatThreadItem(item: ChatItem, me: String, context: ChatThreadContext) {
     when (item) {
         is ChatItem.Sticker -> {
-            val alignment = if (item.sticker.author == me) Alignment.CenterEnd else Alignment.CenterStart
-            Box(Modifier.fillMaxWidth(), alignment) {
-                if (item.sticker.author == me) {
-                    StickerMessageMenu(item.sticker, { form.busy }) { ChatStickerBubble(item.sticker) }
+            val own = item.sticker.author == me
+            Column(
+                Modifier.fillMaxWidth(),
+                horizontalAlignment = if (own) Alignment.End else Alignment.Start,
+            ) {
+                if (own) {
+                    StickerMessageMenu(item.sticker, { context.form.busy }) { ChatStickerBubble(item.sticker) }
                 } else {
                     ChatStickerBubble(item.sticker)
                 }
+                MessageReactions(item.sticker, context.actions)
             }
         }
         is ChatItem.Photo -> {
-            ChatPhotoBubble(item.photo, item.photo.author != me && state != uniffi.dyapp.ChatState.OPEN)
+            ChatPhotoBubble(item.photo, item.photo.author != me && context.state != ChatState.OPEN)
+            MessageReactions(item.photo, context.actions)
         }
         is ChatItem.Text -> {
-            ChatTextItem(item.message, me, form, state)
+            ChatTextItem(item.message, me, context)
         }
     }
 }
 
 @Composable
-private fun ChatTextItem(message: ChatMessage, me: String, form: ChatForm, state: uniffi.dyapp.ChatState?) {
+private fun ChatTextItem(message: ChatMessage, me: String, context: ChatThreadContext) {
     val own = message.author == me
-    Box(Modifier.fillMaxWidth(), if (own) Alignment.CenterEnd else Alignment.CenterStart) {
+    Column(
+        Modifier.fillMaxWidth(),
+        horizontalAlignment = if (own) Alignment.End else Alignment.Start,
+    ) {
         if (changeable(message, me) || hasForwardAction(message)) {
-            MessageMenu(message, form, chatWritable(state)) { ChatBubble(message, own, it) }
+            MessageMenu(message, context.form, chatWritable(context.state)) { ChatBubble(message, own, it) }
         } else {
             ChatBubble(message, own, Modifier)
         }
+        MessageReactions(message, context.actions)
     }
 }
+
+internal data class ChatThreadContext(
+    val form: ChatForm,
+    val state: ChatState?,
+    val actions: ChatActions,
+)

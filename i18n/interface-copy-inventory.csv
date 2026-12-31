@@ -291,7 +291,6 @@ desktop.profile.publishFailed,desktop,Public profile draft,Retry publishing the 
 desktop.profile.publishedPending,ios desktop,Publication readback,Keep newer local edits and check the accepted version,compliant
 desktop.profile.scaleInvalid,desktop,Public profile draft,Choose values or select Not published,compliant
 desktop.profile.status.hidePending,desktop,Public profile draft,Keep the saved draft while awaiting node acknowledgement,compliant
-desktop.reaction.failed,desktop,Message reactions,Select the reaction again to retry,compliant
 desktop.recovery.deleting,desktop,Identity recovery,Retry or use the removal action if offered,compliant
 desktop.recovery.incomplete,desktop,Identity recovery,Retry or use the removal action if offered,compliant
 desktop.recovery.missing,desktop,Identity recovery,Restore the key in the selected storage and retry,compliant
@@ -471,6 +470,7 @@ shared.profile.readFailed,android ios,Public profile draft,Go back and reopen th
 shared.profile.saveChangesBeforePublish,android ios,Public profile draft,Save the current edits before publishing,compliant
 shared.profile.saveFailed,android ios,Public profile draft,Save the retained edits again,compliant
 shared.profile.seeking.invalid,android ios,Public profile draft,Correct the partner age range or leave it empty,compliant
+shared.reaction.failed,android desktop,Message reactions,Select the reaction again to retry,compliant
 shared.receipts.failed,android,Privacy settings,Check the saved read receipt choice before changing it,compliant
 shared.recovery.damaged,android desktop,Identity recovery,Retry or use the removal action if offered,compliant
 shared.remove.offline,android desktop,Identity removal,Review the withdrawal warning before deciding whether to remove,compliant

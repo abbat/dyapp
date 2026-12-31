@@ -41,9 +41,13 @@ import uniffi.dyapp.ChatMessage
 import uniffi.dyapp.ChatRevocation
 import uniffi.dyapp.ContactNameView
 
+internal typealias ReactionAction =
+    (ReactionTarget, String, Boolean) -> Result<uniffi.dyapp.ChatSubmission>
+
 /** What the chat's controls do: the screen wires them to the feed, tests count the calls. */
 @Suppress("LongParameterList") // One callback per control; the class is what bundles them.
 internal class ChatActions(
+    val onReact: ReactionAction = { _, _, _ -> error("reaction is not wired") },
     val onSend: () -> Unit,
     val onProfile: () -> Unit,
     val onBack: () -> Unit,

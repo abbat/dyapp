@@ -111,6 +111,7 @@ mod tests {
             delivery: None,
             read: false,
             sent_at_ms: None,
+            reactions: Vec::new(),
         }
     }
 

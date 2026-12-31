@@ -20,6 +20,7 @@ class ChatPhotoTests {
         hlc = 1uL, sentAtMs = 0uL, size = 12uL, mime = "image/jpeg",
         preview = byteArrayOf(), width = 3u, height = 2u,
         unread = true, forwarded = false, delivery = null,
+        reactions = emptyList(),
     )
 
     private fun string(id: Int) =

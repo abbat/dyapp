@@ -27,6 +27,8 @@ pub struct ChatSticker {
     pub unread: bool,
     /// Own-message delivery status.
     pub delivery: Option<ChatDelivery>,
+    /// Current reactions for this message, aggregated by the shared store.
+    pub reactions: Vec<super::ReactionView>,
 }
 
 impl From<dyapp_client::store::messages::ChatSticker> for ChatSticker {
@@ -44,6 +46,7 @@ impl From<dyapp_client::store::messages::ChatSticker> for ChatSticker {
             pack_name: stored.sticker.pack_name,
             unread: stored.unread,
             delivery: stored.delivery.map(Into::into),
+            reactions: Vec::new(),
         }
     }
 }

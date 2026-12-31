@@ -67,6 +67,8 @@ pub struct ChatPhoto {
     pub forwarded: bool,
     /// Delivery state for own media.
     pub delivery: Option<ChatDelivery>,
+    /// Current reactions for this message, aggregated by the shared store.
+    pub reactions: Vec<super::ReactionView>,
 }
 
 impl From<ChatAttachment> for ChatPhoto {
@@ -88,6 +90,7 @@ impl From<ChatAttachment> for ChatPhoto {
             unread: photo.unread,
             forwarded: photo.forwarded,
             delivery: photo.delivery.map(Into::into),
+            reactions: Vec::new(),
         }
     }
 }

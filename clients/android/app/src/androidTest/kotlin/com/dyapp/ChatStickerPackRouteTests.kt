@@ -39,7 +39,8 @@ class ChatStickerPackRouteTests {
     private val writes = AtomicInteger()
     private val current = AtomicReference(status(StickerPackSaveState.NEW, StickerPackSaveControl.MANAGE))
     private val sticker = ChatSticker(
-        byteArrayOf(1), "sender", ByteArray(16), 1uL, 1uL, ByteArray(32), ByteArray(32), ":)", "Pack", false, null
+        byteArrayOf(1), "sender", ByteArray(16), 1uL, 1uL, ByteArray(32), ByteArray(32), ":)", "Pack", false, null,
+        reactions = emptyList(),
     )
     private val calls = StickerPackCalls({ current.get() }, { shown, control ->
         writes.incrementAndGet()

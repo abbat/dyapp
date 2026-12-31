@@ -32,7 +32,8 @@ internal class StickerDeleteUiFixture(private val compose: ComposeContentTestRul
     val selected = AtomicReference<ChatSticker?>()
     val own = ChatSticker(
         byteArrayOf(1), "me", ByteArray(16) { 7 }, 1uL, 1uL, ByteArray(32), ByteArray(32),
-        ":)", "Pack <not markup> & long name ".repeat(5), false, null
+        ":)", "Pack <not markup> & long name ".repeat(5), false, null,
+        reactions = emptyList(),
     )
     private val foreign = own.copy(author = "peer")
 

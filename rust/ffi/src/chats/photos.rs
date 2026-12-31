@@ -1,6 +1,6 @@
 //! Download policy for chat originals; the core keeps strangers behind an explicit tap.
 
-use super::{failed, ChatSession};
+use super::{failed, ChatItem, ChatSession};
 use crate::{network_metered, CoreError};
 use dyapp_client::attachment;
 use dyapp_client::store::Conversation;
@@ -55,7 +55,6 @@ fn projected_items(
     store: &dyapp_client::store::Store,
     peer_id: &str,
 ) -> Result<Vec<super::ChatItem>, CoreError> {
-    use super::ChatItem;
     use dyapp_client::store::messages::ChatItem as Stored;
     if store.blocked(peer_id).map_err(failed)? {
         return Err(failed("blocked"));
@@ -92,7 +91,55 @@ fn projected_items(
                 .ok_or_else(|| failed("history projection mismatch"))?;
         }
     }
+    project_reactions(store, &mut items)?;
     Ok(items)
+}
+
+fn project_reactions(
+    store: &dyapp_client::store::Store,
+    items: &mut [ChatItem],
+) -> Result<(), CoreError> {
+    let targets = items
+        .iter()
+        .fold(std::collections::BTreeMap::new(), |mut targets, item| {
+            let (group, author, id) = match item {
+                ChatItem::Text { message } => (&message.group_id, &message.author, &message.id),
+                ChatItem::Photo { photo } => (&photo.group_id, &photo.author, &photo.id),
+                ChatItem::Sticker { sticker } => (&sticker.group_id, &sticker.author, &sticker.id),
+            };
+            targets
+                .entry((group.clone(), author.clone()))
+                .or_insert_with(Vec::new)
+                .push(id.clone());
+            targets
+        });
+    let mut reactions = super::reaction_targets(store, targets)?;
+    for item in items {
+        let key = match item {
+            ChatItem::Text { message } => (
+                message.group_id.clone(),
+                message.author.clone(),
+                message.id.clone(),
+            ),
+            ChatItem::Photo { photo } => (
+                photo.group_id.clone(),
+                photo.author.clone(),
+                photo.id.clone(),
+            ),
+            ChatItem::Sticker { sticker } => (
+                sticker.group_id.clone(),
+                sticker.author.clone(),
+                sticker.id.clone(),
+            ),
+        };
+        let views = reactions.remove(&key).unwrap_or_default();
+        match item {
+            ChatItem::Text { message } => message.reactions = views,
+            ChatItem::Photo { photo } => photo.reactions = views,
+            ChatItem::Sticker { sticker } => sticker.reactions = views,
+        }
+    }
+    Ok(())
 }
 
 #[uniffi::export]

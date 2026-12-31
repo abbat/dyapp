@@ -30,7 +30,8 @@ class ChatStickerImageTests {
     private fun sticker() = ChatSticker(
         groupId = byteArrayOf(1), author = "sender", id = ByteArray(16),
         hlc = 1uL, sentAtMs = 1uL, packId = ByteArray(32), sha256 = ByteArray(32),
-        emoji = ":)", packName = "Pack", unread = false, delivery = null
+        emoji = ":)", packName = "Pack", unread = false, delivery = null,
+        reactions = emptyList(),
     )
 
     private fun frame() = ChatStickerFrame(
