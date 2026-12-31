@@ -23,6 +23,7 @@ internal fun chatListPreview(preview: ChatListPreview, sharedName: ContactNameVi
         is ChatPreviewBody.Text -> body.text
         ChatPreviewBody.Photo -> stringResource(R.string.chat_photo)
         is ChatPreviewBody.Sticker -> stringResource(R.string.chat_sticker_fallback, body.emoji, body.packName)
+        is ChatPreviewBody.Reaction -> "${body.emoji} ${stringResource(R.string.reaction_picker)}"
         is ChatPreviewBody.Profile -> stringResource(
             R.string.shared_profile_card,
             contactLabel(body.peerId, sharedName)

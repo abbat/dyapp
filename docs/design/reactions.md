@@ -1,8 +1,8 @@
 # Message reactions contract
 
-Status: accepted. The tag-17 body codec, atomic store and authenticated Session/FFI submission are
-implemented; prototype and native UI stages remain pending. This document is not evidence that the
-reaction UI already works.
+Status: accepted. The tag-17 body codec, atomic store, authenticated Session/FFI submission and
+Desktop picker/aggregates/reactor disclosure are implemented. Desktop unread chat preview and
+notification policy are integrated; native Desktop and mobile acceptance remain pending.
 
 ## Scope and inventory
 

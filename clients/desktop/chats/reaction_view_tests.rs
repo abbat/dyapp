@@ -73,4 +73,11 @@ fn chat_history_contains_current_reactions() {
     assert!(!view.mine);
     assert_eq!(view.reactors, vec![bob.peer_id()]);
     assert!(!view.pending);
+    let rows = chat_rows(&dir, &alice).unwrap();
+    assert_eq!(rows[0].last_reaction.as_ref().unwrap().emoji, "👍");
+    assert_eq!(rows[0].unread_count, 1);
+    assert!(matches!(
+        rows[0].preview.body,
+        dyapp_client::chat_preview::ChatPreviewBody::Reaction { .. }
+    ));
 }

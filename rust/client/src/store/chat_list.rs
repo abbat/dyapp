@@ -56,6 +56,8 @@ pub struct ChatRow {
     pub last_attachment: Option<ChatAttachment>,
     /// Newest sticker when it is newer than both the text and photo preview.
     pub last_sticker: Option<ChatSticker>,
+    /// Newest reaction and its read/delivery markers.
+    pub last_reaction: Option<super::reactions::ReactionPreview>,
     /// Incoming current texts and media not yet viewed on this device.
     pub unread_count: usize,
 }
@@ -240,6 +242,7 @@ fn with_media(
         last_message,
         last_attachment,
         last_sticker,
+        last_reaction: None,
         unread_count: unread_texts
             .saturating_add(unread_attachments)
             .saturating_add(unread_stickers),
@@ -265,7 +268,11 @@ impl Store {
         for row in rows {
             check_result_room(result.len(), MAX_RESULT_ROWS)?;
             let decoded = row?.decode(&self.owner_peer_id)?;
-            result.push(with_media(decoded, &mut attachments, &mut stickers));
+            let mut row = with_media(decoded, &mut attachments, &mut stickers);
+            let (preview, unread) = self.reaction_preview(&row.peer_id)?;
+            row.last_reaction = preview;
+            row.unread_count = row.unread_count.saturating_add(unread);
+            result.push(row);
         }
         // The sort is stable, so legacy and empty rows keep the order the query gave them.
         result.sort_by(|a, b| {

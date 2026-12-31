@@ -52,7 +52,7 @@ mod profile_visibility;
 pub use profile_views::ReceivedProfileView;
 mod profile_work;
 pub use profile_work::{ProfileWork, ProfileWorkResult};
-mod reactions;
+pub mod reactions;
 pub mod read_projection;
 mod reads;
 mod saved_profiles;

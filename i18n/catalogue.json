@@ -833,7 +833,7 @@
     "desktop.recovery.incomplete": {"arguments": {}, "bindings": {"desktop": {"recovery.incomplete": {}}}, "context": "Platform wording/context: desktop:recovery.incomplete"},
     "desktop.recovery.missing": {"arguments": {}, "bindings": {"desktop": {"recovery.missing": {}}}, "context": "Platform wording/context: desktop:recovery.missing"},
     "desktop.recovery.unavailable": {"arguments": {}, "bindings": {"desktop": {"recovery.unavailable": {}}}, "context": "Platform wording/context: desktop:recovery.unavailable"},
-    "desktop.reaction.picker": {"arguments": {}, "bindings": {"desktop": {"reaction.picker": {}}}, "context": "Desktop reaction picker"},
+    "shared.reaction.picker": {"arguments": {}, "bindings": {"desktop": {"reaction.picker": {}}, "android": {"reaction_picker": {}}, "apple": {"reaction.picker": {}}}, "context": "Reaction picker"},
     "desktop.reaction.pending": {"arguments": {}, "bindings": {"desktop": {"reaction.pending": {}}}, "context": "Desktop reaction is awaiting delivery"},
     "desktop.reaction.reactors": {"arguments": {}, "bindings": {"desktop": {"reaction.reactors": {}}}, "context": "Desktop reactor disclosure"},
     "desktop.reaction.failed": {"arguments": {}, "bindings": {"desktop": {"reaction.failed": {}}}, "context": "Desktop reaction delivery failed"},

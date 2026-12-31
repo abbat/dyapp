@@ -8769,6 +8769,22 @@
         }
       }
     },
+    "reaction.picker": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reactions"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Реакции"
+          }
+        }
+      }
+    },
     "receipts.failed": {
       "localizations": {
         "en": {

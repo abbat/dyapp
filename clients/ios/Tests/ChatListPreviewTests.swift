@@ -14,6 +14,13 @@ final class ChatListPreviewTests: XCTestCase {
         XCTAssertEqual(chatListPreview(sticker), "\u{1f63a} Cats")
     }
 
+    func testReactionPreviewUsesEmojiAndLabel() {
+        let preview = ChatListPreview(
+            body: .reaction(emoji: "\u{1F44D}"), forwarded: false, sentAtMs: 42)
+        let expected = "\u{1F44D} \(NSLocalizedString("reaction.picker", comment: ""))"
+        XCTAssertEqual(chatListPreview(preview), expected)
+    }
+
     func testEmptyAndDeletedPreviewsHaveDistinctLabels() {
         let empty = ChatListPreview(body: .empty, forwarded: false, sentAtMs: nil)
         let deleted = ChatListPreview(body: .deleted, forwarded: false, sentAtMs: 42)

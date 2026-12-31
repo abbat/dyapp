@@ -22,6 +22,11 @@ pub enum ChatPreviewBody {
         /// Bounded pack label.
         pack_name: String,
     },
+    /// A reaction on a message.
+    Reaction {
+        /// The reaction's emoji.
+        emoji: String,
+    },
     /// A validated shared profile link.
     Profile {
         /// Canonical target Peer ID.
@@ -39,6 +44,7 @@ impl From<core::ChatPreviewBody> for ChatPreviewBody {
             core::ChatPreviewBody::Sticker { emoji, pack_name } => {
                 Self::Sticker { emoji, pack_name }
             }
+            core::ChatPreviewBody::Reaction { emoji } => Self::Reaction { emoji },
             core::ChatPreviewBody::Profile { peer_id } => Self::Profile { peer_id },
         }
     }

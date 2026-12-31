@@ -1,7 +1,7 @@
 //! Bounded local Chats-list content shared by desktop JSON and mobile FFI.
 //! This is not notification policy: read messages still have a list preview.
 
-use crate::store::messages::ChatMessage;
+use crate::store::messages::{ChatAttachment, ChatMessage, ChatSticker};
 use crate::store::ChatRow;
 use dyapp_identity::profile_link::parse_profile_link;
 
@@ -32,6 +32,11 @@ pub enum ChatPreviewBody {
         #[serde(rename = "packName")]
         pack_name: String,
     },
+    /// A reaction on a message, with no target key or reactor disclosure in the list.
+    Reaction {
+        /// The reaction's emoji.
+        emoji: String,
+    },
     /// A shared profile; clients resolve its local display label.
     Profile {
         /// Validated profile-link Peer ID, not the encoded wire string.
@@ -58,6 +63,32 @@ pub struct ChatListPreview {
 /// unread/notification settings: viewing a message does not erase its list summary.
 #[must_use]
 pub fn for_row(row: &ChatRow) -> ChatListPreview {
+    let other_ms = [
+        row.last_message.as_ref().and_then(|message| {
+            message
+                .original_hlc
+                .map(dyapp_messaging::Timestamp::wall_ms)
+        }),
+        row.last_attachment.as_ref().map(ChatAttachment::sent_at_ms),
+        row.last_sticker.as_ref().map(ChatSticker::sent_at_ms),
+    ]
+    .into_iter()
+    .flatten()
+    .max()
+    .unwrap_or(0);
+    if let Some(reaction) = row
+        .last_reaction
+        .as_ref()
+        .filter(|reaction| reaction.sent_at_ms >= other_ms)
+    {
+        return ChatListPreview {
+            body: ChatPreviewBody::Reaction {
+                emoji: text::bounded(&reaction.emoji),
+            },
+            forwarded: false,
+            sent_at_ms: Some(reaction.sent_at_ms),
+        };
+    }
     if let Some(sticker) = &row.last_sticker {
         return ChatListPreview {
             body: ChatPreviewBody::Sticker {

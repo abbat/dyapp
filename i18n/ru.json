@@ -826,7 +826,7 @@
   "desktop.recovery.incomplete": "Создание этого ID было прервано.",
   "desktop.recovery.missing": "Ключа нет в выбранном хранилище. Восстановите ключ и повторите попытку. Новый ключ не создан.",
   "desktop.recovery.unavailable": "Не удалось прочитать ключ этого ID из хранилища. Проверьте, что хранилище разблокировано, а файл ключа цел, и повторите попытку.",
-  "desktop.reaction.picker": "Реакции",
+  "shared.reaction.picker": "Реакции",
   "desktop.reaction.pending": "Отправляем реакцию…",
   "desktop.reaction.reactors": "Кто отреагировал",
   "desktop.reaction.failed": "Не удалось отправить реакцию. Повторите попытку.",

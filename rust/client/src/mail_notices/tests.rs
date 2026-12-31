@@ -23,8 +23,22 @@ pub(super) fn row(peer: &str, state: Conversation, text: &str, unread_count: usi
         }),
         last_attachment: None,
         last_sticker: None,
+        last_reaction: None,
         unread_count,
     }
+}
+
+#[test]
+fn unread_reaction_is_the_notification_body() {
+    let mut row = row("peer", Conversation::Open, "hello", 1);
+    row.last_reaction = Some(crate::store::reactions::ReactionPreview {
+        emoji: "👍".into(),
+        sent_at_ms: 1,
+        unread: true,
+        pending: false,
+    });
+    assert_eq!(body(&row), Preview::Reaction("👍".into()));
+    assert_eq!(body(&row).plain_text("sticker"), "👍");
 }
 
 #[test]

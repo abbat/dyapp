@@ -15,6 +15,7 @@
  *   muted: boolean }} ChatHistory
  * @typedef {{ kind: 'empty' | 'deleted' | 'photo' } |
  *   { kind: 'text', text: string } | { kind: 'sticker', emoji: string, packName: string } |
+ *   { kind: 'reaction', emoji: string } |
  *   { kind: 'profile', peerId: string }} ChatPreviewBody
  * @typedef {{ body: ChatPreviewBody, forwarded: boolean, sentAtMs: number | null }} ChatListPreview
  * @typedef {{ peerId: string, state: ConversationState, lastMessage: ChatMessage | null,

@@ -393,8 +393,10 @@ Desktop `smoke.checkUpdates` uses a UI-smoke-only committed offer to verify the 
 available notice and exact dismissal without network or package installation. The release action
 is present, Settings availability survives dismissal, and the inline notice hides.
 The four Android and Desktop `reaction-*` prototype states cover aggregates, the picker, reactor
-disclosure and pending presentation with localized labels and 48 px targets. Production reaction UI
-is planned after prototype approval.
+disclosure and pending presentation with localized labels and 48 px targets. Desktop
+`reaction_view_tests.rs` proves the history DTO, newest preview and unread count; `reactions.js`
+covers exact add/remove, reactor disclosure, stale-peer refusal and localized delivery failure.
+Shared chat-preview and mail-notice tests prove the reaction body.
 The seven Android `search-recovery-*` prototype states run `search-recovery-fixture-tests.js`:
 explicit completion releases pending actions, stale reviews require a fresh read, delivery retry
 cannot confirm again, and retired callbacks cannot revive a card or change editor fields.

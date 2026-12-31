@@ -81,6 +81,19 @@ pub struct ReactionView {
     pub pending: bool,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+/// Newest reaction preview and its delivery/read markers for a chat row.
+pub struct ReactionPreview {
+    /// Displayed reaction emoji.
+    pub emoji: String,
+    /// Wall timestamp of the newest operation.
+    pub sent_at_ms: u64,
+    /// Whether this operation is unread on this device.
+    pub unread: bool,
+    /// Whether a local operation is still awaiting delivery.
+    pub pending: bool,
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum TargetState {
     Present,
@@ -504,6 +517,60 @@ impl Store {
             view.pending |= delivery == Some(0);
         }
         Ok(Self::sorted_reaction_views(grouped))
+    }
+
+    /// Latest reaction for a chat row and the number of unread foreign reactions on own messages.
+    ///
+    /// # Errors
+    /// Returns database errors.
+    pub fn reaction_preview(
+        &self,
+        peer_id: &str,
+    ) -> Result<(Option<ReactionPreview>, usize), Error> {
+        let mut statement = self.db.prepare(
+            "SELECT `r`.`emoji`, `r`.`hlc`, `r`.`unread`, `r`.`delivery_state`
+             FROM `chat_reactions` AS `r`
+             JOIN `conversation_groups` AS `g` ON `r`.`group_id` = `g`.`group_id`
+             WHERE `g`.`peer_id` = ?1 AND `r`.`removed` = 0
+             ORDER BY `r`.`hlc` DESC, `r`.`operation_id` DESC LIMIT 1",
+        )?;
+        let preview = statement
+            .query_row([peer_id], |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, i64>(1)?,
+                    row.get::<_, i64>(2)?,
+                    row.get::<_, Option<i64>>(3)?,
+                ))
+            })
+            .optional()?;
+        let preview = preview
+            .map(|(emoji, hlc, unread, delivery)| {
+                Ok::<ReactionPreview, Error>(ReactionPreview {
+                    emoji,
+                    sent_at_ms: u64::try_from(hlc)
+                        .map(dyapp_messaging::Timestamp::from)
+                        .map_err(|_| Error::InboxConflict)?
+                        .wall_ms(),
+                    unread: unread != 0,
+                    pending: delivery == Some(0),
+                })
+            })
+            .transpose()?;
+        let count = self.db.query_row(
+            "SELECT COUNT(*) FROM `chat_reactions` AS `r`
+             JOIN `conversation_groups` AS `g` ON `r`.`group_id` = `g`.`group_id`
+             JOIN `chat_messages` AS `m` ON `m`.`group_id` = `r`.`group_id`
+              AND `m`.`author` = `r`.`author` AND `m`.`message_id` = `r`.`message_id`
+             WHERE `g`.`peer_id` = ?1 AND `r`.`removed` = 0 AND `r`.`unread` = 1
+              AND `m`.`author` = ?2",
+            [peer_id, &self.owner_peer_id],
+            |row| row.get::<_, i64>(0),
+        )?;
+        Ok((
+            preview,
+            usize::try_from(count).map_err(|_| Error::InboxConflict)?,
+        ))
     }
 
     /// Recently used emoji in recency and inventory order.

@@ -36,6 +36,7 @@ class ChatListPreviewTests {
         ChatPreviewBody.Text("core-bounded \u2026") to "core-bounded \u2026",
         ChatPreviewBody.Photo to string(R.string.chat_photo),
         ChatPreviewBody.Sticker("\u2605", "Walks") to string(R.string.chat_sticker_fallback, "\u2605", "Walks"),
+        ChatPreviewBody.Reaction("\uD83D\uDC4D") to "\uD83D\uDC4D ${string(R.string.reaction_picker)}",
         ChatPreviewBody.Profile("target") to string(R.string.shared_profile_card, "Robin"),
     )
 

@@ -19,6 +19,10 @@ func chatListPreview(_ preview: ChatListPreview) -> String {
         let label = packName.isEmpty ? NSLocalizedString("notice.sticker", comment: "") : packName
         text = "\(emoji) \(label)"
 
+    case .reaction(let emoji):
+        let label = NSLocalizedString("reaction.picker", comment: "")
+        text = "\(emoji) \(label)"
+
     case .profile(let peer):
         text = String(
             format: NSLocalizedString("chats.profileLink", comment: ""), "@\(peer.suffix(6))")

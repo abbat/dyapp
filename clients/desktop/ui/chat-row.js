@@ -15,6 +15,8 @@ const chatContentPreview = (body) => {
       return strings['chats.photo'];
     case 'sticker':
       return stickersController.stickerMessageText(body);
+    case 'reaction':
+      return `${body.emoji} ${strings['reaction.picker']}`;
     case 'profile':
       return profileCardText(body.peerId);
     case 'text':

@@ -826,7 +826,7 @@
   "desktop.recovery.incomplete": "Creating this ID was interrupted before it finished.",
   "desktop.recovery.missing": "Its key is missing from the selected storage. Restore the key, then retry. No new key was created.",
   "desktop.recovery.unavailable": "Its key could not be read from storage. Check that the storage is unlocked and the key file is intact, then retry.",
-  "desktop.reaction.picker": "Reactions",
+  "shared.reaction.picker": "Reactions",
   "desktop.reaction.pending": "Sending reaction…",
   "desktop.reaction.reactors": "Who reacted",
   "desktop.reaction.failed": "Could not send the reaction. Try again.",

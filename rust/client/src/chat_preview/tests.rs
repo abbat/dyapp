@@ -2,6 +2,7 @@ use super::{for_row, text::bounded, ChatPreviewBody};
 use crate::store::messages::{
     ChatAttachment, ChatMessage, ChatSticker, CurrentMessage, MessageKey,
 };
+use crate::store::reactions::ReactionPreview;
 use crate::store::{ChatRow, Conversation};
 use dyapp_messaging::Timestamp;
 use unicode_segmentation::UnicodeSegmentation;
@@ -34,8 +35,29 @@ fn row(content: &str) -> ChatRow {
         }),
         last_attachment: None,
         last_sticker: None,
+        last_reaction: None,
         unread_count: 0,
     }
+}
+
+#[test]
+fn reaction_preview_uses_the_newest_operation() {
+    let mut row = row("hello");
+    row.last_reaction = Some(ReactionPreview {
+        emoji: "👍".into(),
+        sent_at_ms: 12_345,
+        unread: true,
+        pending: false,
+    });
+    let preview = for_row(&row);
+    assert_eq!(
+        preview.body,
+        ChatPreviewBody::Reaction {
+            emoji: "👍".into()
+        }
+    );
+    row.last_reaction.as_mut().unwrap().sent_at_ms = 1;
+    assert!(matches!(for_row(&row).body, ChatPreviewBody::Text { .. }));
 }
 
 #[test]

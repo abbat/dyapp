@@ -14,6 +14,8 @@ pub enum Preview {
     Text(String),
     /// Current unread sticker's validated grapheme, never its pack name.
     Sticker(String),
+    /// Current unread reaction's emoji, without reactor or target metadata.
+    Reaction(String),
 }
 impl Preview {
     /// Render plain bounded text with a trusted localized sticker label. Adapters escape markup
@@ -24,6 +26,7 @@ impl Preview {
             Self::Empty => String::new(),
             Self::Text(text) => text,
             Self::Sticker(emoji) => format!("{emoji} {sticker_label}"),
+            Self::Reaction(emoji) => emoji,
         };
         text.chars()
             .take(TEXT_CHARS)
@@ -51,6 +54,13 @@ pub struct Content<'a> {
 /// A read sticker/photo marker still dominates retained older text; no media is fetched here.
 #[must_use]
 pub fn body(row: &ChatRow) -> Preview {
+    if let Some(reaction) = row
+        .last_reaction
+        .as_ref()
+        .filter(|reaction| reaction.unread)
+    {
+        return Preview::Reaction(reaction.emoji.clone());
+    }
     if let Some(item) = &row.last_sticker {
         return if item.unread {
             Preview::Sticker(item.sticker.emoji.clone())
