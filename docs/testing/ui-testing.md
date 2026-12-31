@@ -402,7 +402,10 @@ updates, persistence across fresh client processes, and removal of an active rea
 Desktop group history has a Rust aggregate projection regression, while `reactions.js` proves that
 a group target uses the shared exact submission and refreshes its own group history once. Android
 `GroupScreenTests` verifies the same long-press path and exact group/author/message key, while the
-FFI group feed test checks the projected aggregate and `mine` flag.
+FFI group feed test checks the projected aggregate and `mine` flag. Shared-core
+`reactions_converge_across_devices_and_offline_restart` supplies the actual metadata-group transport
+coverage: two owner devices and the other member add/remove different reactions with restart and
+read markers, so a separate Desktop-only group protocol harness would be redundant.
 Shared chat-preview and mail-notice tests prove the reaction body. Android `MessageReactionsTests`
 covers long-press and aggregate-button opening, exact add/remove, reactor disclosure, 48 dp targets,
 large text and localized failure. Message/sticker menu regressions retain existing actions in the
