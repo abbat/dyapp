@@ -189,10 +189,11 @@ async fn reactions_converge_across_devices_and_offline_restart() {
     let target = f
         .alice
         .store()
-        .current_chat_messages(&f.bob_id.peer_id())
+        .current_group_messages(&f.group)
         .unwrap()
         .first()
         .unwrap()
+        .0
         .key
         .id;
     let own = react(&mut f.alice2, &f.group, &author, target, "👍", false);
@@ -233,10 +234,11 @@ async fn queued_reaction_survives_offline_restart() {
     let target = f
         .alice
         .store()
-        .current_chat_messages(&f.bob_id.peer_id())
+        .current_group_messages(&f.group)
         .unwrap()
         .first()
         .unwrap()
+        .0
         .key
         .id;
     let key = MessageKey {

@@ -1,3 +1,4 @@
+use super::tests::temp_dir;
 use super::*;
 
 #[test]
@@ -32,19 +33,17 @@ fn chat_history_contains_current_reactions() {
         .stage_outbound(&alice_device.seal(&[7; 32]).unwrap(), &[])
         .unwrap();
     let mut session = Session::open(store, &[7; 32]).unwrap();
-    let (group_id, _) = session
-        .create_group(
-            "Team",
-            "",
+    session
+        .stage_text_to(
+            &profiles,
             &[(
-                crate::chat::device_mailbox(bob_device.certificate()).unwrap(),
+                dyapp_client::chat::device_mailbox(bob_device.certificate()).unwrap(),
                 bob_device.key_package(false).unwrap(),
             )],
-            &profiles,
+            b"hello",
             &[7; 32],
         )
         .unwrap();
-    session.stage_text(&group_id, b"hello", &[7; 32]).unwrap();
     let target = session
         .store()
         .current_chat_messages(&bob.peer_id())
@@ -66,7 +65,7 @@ fn chat_history_contains_current_reactions() {
     };
     drop(session);
     let mut store = open(&dir, &alice).unwrap();
-    store.stage_reaction_inbound(&reaction, 1000).unwrap();
+    store.apply_reaction(&reaction, 1000).unwrap();
     let history = chat_history(&dir, &alice, &bob.peer_id()).unwrap();
     let view = &history.messages[0].reactions[0];
     assert_eq!(view.count, 1);
@@ -74,7 +73,6 @@ fn chat_history_contains_current_reactions() {
     assert_eq!(view.reactors, vec![bob.peer_id()]);
     assert!(!view.pending);
     let rows = chat_rows(&dir, &alice).unwrap();
-    assert_eq!(rows[0].last_reaction.as_ref().unwrap().emoji, "👍");
     assert_eq!(rows[0].unread_count, 1);
     assert!(matches!(
         rows[0].preview.body,

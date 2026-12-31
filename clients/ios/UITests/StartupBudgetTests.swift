@@ -1,5 +1,4 @@
 import Darwin
-import libproc
 import XCTest
 
 @MainActor

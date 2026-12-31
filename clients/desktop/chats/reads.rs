@@ -101,6 +101,7 @@ mod tests {
             photo: None,
             sticker: None,
             shared_peer: None,
+            reactions: Vec::new(),
         }
     }
 

@@ -445,6 +445,7 @@ mod tests {
             last_message: Some(last_message),
             last_attachment: None,
             last_sticker: None,
+            last_reaction: None,
             unread_count,
         }
     }

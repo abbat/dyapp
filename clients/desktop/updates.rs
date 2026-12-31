@@ -54,10 +54,10 @@ fn offer_view(offer: &Offer) -> UpdateOffer {
     }
 }
 
-fn project(snapshot: Snapshot, failed: bool) -> Result<UpdateState, String> {
+fn project(snapshot: &Snapshot, failed: bool) -> Result<UpdateState, String> {
     let installed = installed()?;
     let (availability, offer) =
-        match availability::project(&snapshot, Platform::LinuxX86_64, installed) {
+        match availability::project(snapshot, Platform::LinuxX86_64, installed) {
             Availability::NeverChecked => ("neverChecked", None),
             Availability::NotPublished => ("notPublished", None),
             Availability::Current => ("current", None),
@@ -82,17 +82,25 @@ fn project(snapshot: Snapshot, failed: bool) -> Result<UpdateState, String> {
 
 fn read(root: &std::path::Path) -> Result<UpdateState, String> {
     project(
-        updates::checker::read_state(root).map_err(|e| e.to_string())?,
+        &updates::checker::read_state(root).map_err(|e| e.to_string())?,
         false,
     )
 }
 
 #[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri extracts command request values by value"
+)]
 pub(crate) fn update_state(app: tauri::AppHandle) -> Result<UpdateState, String> {
     read(&crate::config_dir(&app)?)
 }
 
 #[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri extracts command request values by value"
+)]
 pub(crate) fn update_set_interval(
     app: tauri::AppHandle,
     interval: String,
@@ -106,12 +114,16 @@ pub(crate) fn update_set_interval(
     };
     let root = crate::config_dir(&app)?;
     project(
-        updates::checker::set_interval(&root, interval).map_err(|e| e.to_string())?,
+        &updates::checker::set_interval(&root, interval).map_err(|e| e.to_string())?,
         false,
     )
 }
 
 #[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri extracts command request values by value"
+)]
 pub(crate) fn update_check(app: tauri::AppHandle, trigger: String) -> Result<UpdateCheck, String> {
     let trigger = match trigger.as_str() {
         "manual" => Trigger::Manual,
@@ -135,11 +147,15 @@ pub(crate) fn update_check(app: tauri::AppHandle, trigger: String) -> Result<Upd
         };
     Ok(UpdateCheck {
         kind: kind.into(),
-        state: project(snapshot, failed)?,
+        state: project(&snapshot, failed)?,
     })
 }
 
 #[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri extracts command request values by value"
+)]
 pub(crate) fn update_dismiss(
     app: tauri::AppHandle,
     version: String,
@@ -151,23 +167,32 @@ pub(crate) fn update_dismiss(
             .map_err(|e| e.to_string())?;
     Ok(UpdateCheck {
         kind: if applied { "dismissed" } else { "ignored" }.into(),
-        state: project(snapshot, false)?,
+        state: project(&snapshot, false)?,
     })
 }
 
 #[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri extracts command request values by value"
+)]
 pub(crate) fn update_open_release(app: tauri::AppHandle) -> Result<(), String> {
     let root = crate::config_dir(&app)?;
     let snapshot = updates::checker::read_state(&root).map_err(|e| e.to_string())?;
-    let offer = match availability::project(&snapshot, Platform::LinuxX86_64, installed()?) {
-        Availability::Available(offer) | Availability::Required(offer) => offer,
-        _ => return Err("updateUnavailable".into()),
+    let (Availability::Available(offer) | Availability::Required(offer)) =
+        availability::project(&snapshot, Platform::LinuxX86_64, installed()?)
+    else {
+        return Err("updateUnavailable".into());
     };
     open::that(offer.release_page()).map_err(|e| e.to_string())
 }
 
 #[cfg(feature = "ui-smoke")]
 #[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri extracts command request values by value"
+)]
 pub(crate) fn ui_test_update_offer(
     app: tauri::AppHandle,
     version: String,
@@ -217,7 +242,7 @@ mod tests {
             checkpoint,
         )
         .unwrap();
-        let state = project(updates::checker::read_state(root).unwrap(), false).unwrap();
+        let state = project(&updates::checker::read_state(root).unwrap(), false).unwrap();
         assert_eq!(state.interval, "week");
         assert_eq!(state.availability, "available");
         assert!(state.notice);
@@ -230,7 +255,7 @@ mod tests {
         )
         .unwrap();
         assert!(applied);
-        assert!(!project(snapshot, false).unwrap().notice);
+        assert!(!project(&snapshot, false).unwrap().notice);
         let (_, rejected) = updates::notices::dismiss(
             root,
             Platform::LinuxX86_64,
