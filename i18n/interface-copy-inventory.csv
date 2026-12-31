@@ -291,6 +291,7 @@ desktop.profile.publishFailed,desktop,Public profile draft,Retry publishing the 
 desktop.profile.publishedPending,ios desktop,Publication readback,Keep newer local edits and check the accepted version,compliant
 desktop.profile.scaleInvalid,desktop,Public profile draft,Choose values or select Not published,compliant
 desktop.profile.status.hidePending,desktop,Public profile draft,Keep the saved draft while awaiting node acknowledgement,compliant
+desktop.reaction.failed,desktop,Message reactions,Select the reaction again to retry,compliant
 desktop.recovery.deleting,desktop,Identity recovery,Retry or use the removal action if offered,compliant
 desktop.recovery.incomplete,desktop,Identity recovery,Retry or use the removal action if offered,compliant
 desktop.recovery.missing,desktop,Identity recovery,Restore the key in the selected storage and retry,compliant

@@ -33,7 +33,7 @@ class DesktopStylesheets(TestCase):
     def test_shared_order_precedes_prototype_overrides(self) -> None:
         self.assertEqual(
             styles("clients/desktop/ui/index.html"),
-            ["style.css", "shell.css", "verification.css"],
+            ["style.css", "shell.css", "verification.css", "reactions.css"],
         )
         self.assertEqual(
             styles("clients/desktop/prototype/index.html"),

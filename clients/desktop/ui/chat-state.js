@@ -4,10 +4,13 @@
  * @typedef {{ mime: string, width: number, height: number, size: number,
  *   hoursLeft: number | null, kept: boolean, preview: number[] }} ChatPhoto
  * @typedef {{ packId: number[], sha256: number[], emoji: string, packName: string }} ChatSticker
+ * @typedef {{ messageId: number[], emoji: string, count: number, mine: boolean,
+ *   reactors: string[], unread: boolean, pending: boolean }} Reaction
  * @typedef {{ groupId: number[], author: string, id: number[], text: string | null,
  *   linkHosts: string[], edited: boolean, deleted: boolean, unread: boolean, forwarded: boolean,
  *   delivery: Delivery | null, read: boolean, sentAtMs: number | null,
- *   photo: ChatPhoto | null, sticker: ChatSticker | null, sharedPeer: string | null }} ChatMessage
+ *   photo: ChatPhoto | null, sticker: ChatSticker | null, sharedPeer: string | null,
+ *   reactions: Reaction[] }} ChatMessage
  * @typedef {{ state: ConversationState, messages: ChatMessage[], activeRecently: boolean,
  *   muted: boolean }} ChatHistory
  * @typedef {{ kind: 'empty' | 'deleted' | 'photo' } |

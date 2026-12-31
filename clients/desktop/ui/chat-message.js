@@ -6,6 +6,7 @@ import { identityState } from './identity-state.js';
 import { messageMenu } from './message-menu.js';
 import { strings } from './locale.js';
 import { controller as peerNamesController } from './peer-names.js';
+import { controller as reactionsUiController } from './reactions-ui.js';
 import { controller as stickerMessagesController } from './sticker-messages.js';
 import { controller as stickerRequestsController } from './sticker-requests.js';
 import { controller as stickersController } from './stickers.js';
@@ -144,6 +145,7 @@ controller.chatMessage = (message, peerId, history, call, showAuthor = true) => 
   appendMessageBody(item, message, peerId, history, call, showAuthor);
   appendMessageMetadata(item, message);
   messageMenu(item, message, history);
+  reactionsUiController.reactions(item, message, peerId, history, call);
   appendMessageTime(item, message);
   return item;
 };

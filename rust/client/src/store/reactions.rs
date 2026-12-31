@@ -61,7 +61,8 @@ BEGIN
 END;
 ";
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
 /// Aggregated current reactions for one message and emoji.
 pub struct ReactionView {
     /// Target message ID.

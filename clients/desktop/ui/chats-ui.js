@@ -947,6 +947,7 @@ controller.chatMessageHelpers = {
   openEdit,
   openDelete,
   openForward,
+  openChat,
   photoBubble: chatPhotosController.chatPhotos.photoBubble,
 };
 // Sent on launch and on focus, never on a timer, so it follows real use; the Store keeps the hour.

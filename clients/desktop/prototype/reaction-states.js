@@ -2,6 +2,32 @@
 (() => {
   const state = location.hash.slice(1);
   const t = (key) => window.strings[key];
+  const reactionText = {
+    name: {
+      thumbsUp: t('reaction.name.thumbsUp'),
+      heart: t('reaction.name.heart'),
+      joy: t('reaction.name.joy'),
+      openMouth: t('reaction.name.openMouth'),
+      crying: t('reaction.name.crying'),
+      foldedHands: t('reaction.name.foldedHands'),
+    },
+    add: {
+      thumbsUp: t('reaction.add.thumbsUp'),
+      heart: t('reaction.add.heart'),
+      joy: t('reaction.add.joy'),
+      openMouth: t('reaction.add.openMouth'),
+      crying: t('reaction.add.crying'),
+      foldedHands: t('reaction.add.foldedHands'),
+    },
+    remove: {
+      thumbsUp: t('reaction.remove.thumbsUp'),
+      heart: t('reaction.remove.heart'),
+      joy: t('reaction.remove.joy'),
+      openMouth: t('reaction.remove.openMouth'),
+      crying: t('reaction.remove.crying'),
+      foldedHands: t('reaction.remove.foldedHands'),
+    },
+  };
   const inventory = [
     ['thumbsUp', '👍', 2, true],
     ['heart', '❤️', 1, false],
@@ -21,7 +47,7 @@
     button.className = `reaction${active ? ' active' : ''}`;
     button.textContent = `${emoji} ${count}`;
     button.setAttribute('aria-pressed', String(active));
-    button.setAttribute('aria-label', `${t(`reaction.name.${name}`)}: ${count} — ${reactors}`);
+    button.setAttribute('aria-label', `${reactionText.name[name]}: ${count} — ${reactors}`);
     footer.append(button);
   }
   const add = document.createElement('button');
@@ -43,7 +69,7 @@
     button.className = `reaction reaction-choice${active ? ' active' : ''}`;
     button.textContent = emoji;
     button.setAttribute('aria-pressed', String(active));
-    button.setAttribute('aria-label', t(`reaction.${active ? 'remove' : 'add'}.${name}`));
+    button.setAttribute('aria-label', reactionText[active ? 'remove' : 'add'][name]);
     button.disabled = state === 'reaction-pending';
     button.addEventListener('click', () => {
       const next = button.getAttribute('aria-pressed') !== 'true';

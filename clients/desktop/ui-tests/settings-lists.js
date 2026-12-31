@@ -294,6 +294,7 @@
   };
   smoke.checkSettingsLists = async () => {
     await smoke.checkUpdates();
+    await smoke.checkReactions();
     await smoke.checkModerationHints();
     const check = (ok, reason) => {
       if (!ok) {

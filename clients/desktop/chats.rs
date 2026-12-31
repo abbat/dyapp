@@ -1,10 +1,4 @@
-//! Likes and the Liked you list of the open identity on its active network, over the client
-//! core's `Session`; see docs/design/chats-and-matches.md.
-
-use std::path::Path;
-use std::sync::{Arc, Mutex};
-use std::time::{SystemTime, UNIX_EPOCH};
-
+//! Likes and the Liked you list of the open identity on its active network, over the client core's `Session`; see docs/design/chats-and-matches.md.
 use crate::profile;
 use crate::search::{self, Found, ProfileCache};
 use dyapp_client::chat::PeerChange;
@@ -14,6 +8,9 @@ use dyapp_client::store::{Conversation, Store};
 use dyapp_identity::network::{self, Settings};
 use dyapp_identity::Identity;
 use dyapp_profile::VerifiedProfile;
+use std::path::Path;
+use std::sync::{Arc, Mutex};
+use std::time::{SystemTime, UNIX_EPOCH};
 #[path = "chats/forward.rs"]
 pub(crate) mod forward;
 #[path = "chats/groups.rs"]
@@ -32,6 +29,8 @@ pub(crate) mod presence;
 pub(crate) mod profile_view;
 #[path = "chats/profile_view_list.rs"]
 pub(crate) mod profile_view_list;
+#[cfg(test)]
+mod reaction_view_tests;
 #[path = "chats/reactions.rs"]
 pub(crate) mod reactions;
 #[path = "chats/reads.rs"]
@@ -148,6 +147,7 @@ pub fn chat_history(
         .map(Into::into)
         .collect();
     reads::project_reads(&store, peer_id, &mut messages)?;
+    view::project_reactions(&store, &mut messages)?;
     view::mark_photos(&mut messages, presence::now_ms()?, dir);
     let state = store
         .conversation(peer_id)

@@ -8,6 +8,7 @@ use dyapp_client::store::messages::{
 use dyapp_client::store::originals;
 use dyapp_client::store::Conversation;
 use dyapp_identity::profile_link::parse_profile_link;
+use std::collections::BTreeMap;
 use std::path::Path;
 
 /// Network revocation is only confirmed by the node reached in this attempt.
@@ -174,6 +175,8 @@ pub struct MessageView {
     pub sticker: Option<StickerView>,
     /// The Peer ID of a text that is exactly a shared profile link, shown as a profile card.
     pub shared_peer: Option<String>,
+    /// Current reactions for this message, aggregated by the shared store.
+    pub reactions: Vec<dyapp_client::store::reactions::ReactionView>,
 }
 
 impl From<ChatMessage> for MessageView {
@@ -213,6 +216,7 @@ impl From<ChatMessage> for MessageView {
             sent_at_ms: message.original_hlc.map(|hlc| hlc.wall_ms()),
             photo: None,
             sticker: None,
+            reactions: Vec::new(),
         }
     }
 }
@@ -247,6 +251,7 @@ impl From<ChatAttachment> for MessageView {
                 preview: attachment.preview,
             }),
             shared_peer: None,
+            reactions: Vec::new(),
         }
     }
 }
@@ -275,6 +280,7 @@ impl From<ChatSticker> for MessageView {
                 emoji: stored.sticker.emoji,
                 pack_name: stored.sticker.pack_name,
             }),
+            reactions: Vec::new(),
         }
     }
 }
@@ -287,6 +293,33 @@ impl From<ChatItem> for MessageView {
             ChatItem::Sticker(sticker) => sticker.into(),
         }
     }
+}
+
+/// Attach the store's current reactions after the message projection is complete.
+pub(super) fn project_reactions(
+    store: &dyapp_client::store::Store,
+    views: &mut [MessageView],
+) -> Result<(), String> {
+    let mut targets = BTreeMap::new();
+    for view in views.iter() {
+        targets
+            .entry((view.group_id.clone(), view.author.clone()))
+            .or_insert_with(Vec::new)
+            .push(view.id);
+    }
+    for ((group, author), ids) in targets {
+        for reaction in store
+            .reactions_for_history(&group, &author, &ids)
+            .map_err(|error| error.to_string())?
+        {
+            if let Some(view) = views.iter_mut().find(|view| {
+                view.group_id == group && view.author == author && view.id == reaction.message_id
+            }) {
+                view.reactions.push(reaction);
+            }
+        }
+    }
+    Ok(())
 }
 
 /// Label the photos of a history with the time left of their originals and those kept here.
