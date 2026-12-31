@@ -82,64 +82,53 @@ fn include_device(profile: &mut dyapp_profile::VerifiedProfile, device: &Device)
 
 fn join_group(
     session: &mut Session,
-    welcome: &[u8],
-    group_id: &[u8],
+    device: &Device,
+    writes: &[crate::PreparedEnvelope],
     profiles: &[dyapp_profile::VerifiedProfile],
 ) {
+    let mailbox = crate::chat::device_mailbox(device.certificate()).unwrap();
+    let mut envelopes = writes
+        .iter()
+        .filter(|write| write.mailbox().as_slice() == mailbox.as_slice());
+    let welcome = envelopes.next().unwrap();
+    let metadata_commit = envelopes.next().unwrap();
+    assert!(envelopes.next().is_none());
     session
-        .stage_envelope(
-            &InboxKey {
-                mailbox: [1; 32],
-                id: [1; 16],
-            },
-            welcome,
+        .join_group(
+            &welcome.envelope().ciphertext,
+            &metadata_commit.envelope().ciphertext,
             profiles,
             &[7; 32],
         )
-        .unwrap();
-    let group = session
-        .groups
-        .iter()
-        .find(|group| group.id() == group_id)
-        .unwrap();
-    let sealed = session.store.sealed_device().unwrap().unwrap();
-    let peer = profiles
-        .iter()
-        .find(|profile| profile.peer_id != session.store.owner_peer_id())
-        .unwrap();
-    session
-        .store
-        .stage_group(group, peer, &sealed, &[])
         .unwrap();
 }
 
 fn fixture() -> Fixture {
     let dir = dyapp_test_support::test_dir().unwrap();
     let (alice_id, alice, mut alice_profile) = person();
-    let (bob_id, bob, bob_profile) = person();
+    let (bob_id, bob_device, bob_profile) = person();
     let alice2_device =
         Device::new(&alice_id, Identity::try_generate().unwrap().public_key(), 2).unwrap();
     include_device(&mut alice_profile, &alice2_device);
-    let profiles = vec![alice_profile, bob_profile.clone()];
-    let (group, welcome) = alice
-        .create_group(
-            &[
-                alice2_device.key_package(false).unwrap(),
-                bob.key_package(false).unwrap(),
-            ],
-            &profiles,
-        )
+    let profiles = vec![alice_profile, bob_profile];
+    let packages = vec![
+        (
+            crate::chat::device_mailbox(alice2_device.certificate()).unwrap(),
+            alice2_device.key_package(false).unwrap(),
+        ),
+        (
+            crate::chat::device_mailbox(bob_device.certificate()).unwrap(),
+            bob_device.key_package(false).unwrap(),
+        ),
+    ];
+    let mut alice = open(&dir.path().join("alice.db"), &alice_id, &alice);
+    let (group_id, writes) = alice
+        .create_group("Team", "", &packages, &profiles, &[7; 32])
         .unwrap();
-    let group_id = group.id().to_vec();
-    let mut alice_store = Store::open(&dir.path().join("alice.db"), &alice_id).unwrap();
-    alice_store
-        .stage_group(&group, &bob_profile, &alice.seal(&[7; 32]).unwrap(), &[])
-        .unwrap();
-    let mut alice = Session::open(alice_store, &[7; 32]).unwrap();
     let mut alice2 = open(&dir.path().join("alice2.db"), &alice_id, &alice2_device);
-    let mut bob = open(&dir.path().join("bob.db"), &bob_id, &bob);
-    for session in [&mut alice2, &mut bob] {
-        join_group(session, &welcome, &group_id, &profiles);
+    let mut bob = open(&dir.path().join("bob.db"), &bob_id, &bob_device);
+    for (session, device) in [(&mut alice2, &alice2_device), (&mut bob, &bob_device)] {
+        join_group(session, device, &writes, &profiles);
     }
     exchange_texts(&mut alice, &mut alice2, &mut bob, &group_id, &profiles);
     Fixture {

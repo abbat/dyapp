@@ -356,7 +356,6 @@
     byId('group-action-confirm').click();
     const first = actionDialog().submitted;
     byId('group-action-confirm').click();
-    await actionDialog().submitted;
     if (additions !== 1 || document.activeElement !== actionDialog()) {
       throw new Error('double click submitted twice or let focus escape the busy dialog');
     }

@@ -36,7 +36,7 @@ private fun testMessage(actor: String) = ChatMessage(
 )
 
 private fun testEvent(actor: String) = GroupSystemEvent(
-    kind = GroupEventKind.CREATED,
+    kind = GroupEventKind.Created,
     actor = actor,
     target = null,
     epoch = 2uL,
