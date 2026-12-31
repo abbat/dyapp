@@ -181,13 +181,16 @@ Defences, implemented on the node:
   (`search.min_heartbeat_pow_bits`, 8 by default, ≈ 4 s on a phone once a day), so keeping a
   fake alive costs work every day (implemented on the node, client solving planned;
   [bootstrap.md](bootstrap.md#search)).
-- **Fair queue.** `query` and `get` wait in one queue per IP group (/24, /48): at most 4 per
-  group, 256 in total, served round-robin; a full queue answers `RATE_LIMITED`.
+- **Fair queue.** `query` and `get` use 64 newcomer and 192 established slots, at most 4 per
+  IP group (/24, /48) across both lanes. Every fourth client pop serves a newcomer when one
+  waits; otherwise established work uses the slot. Established peer and IP-group valid-work
+  weights are bounded to 1–4 and decay after one inactive day on the monotonic clock. A full
+  lane or queue answers `RATE_LIMITED` with a retry delay; search-node reads retain priority.
 - **Load puzzle.** When the median queue wait passes `search.puzzle_wait_ms` (100), a query or
   get must carry a SHA-256 solution bound to the peer ID and a challenge rotated every minute;
-  difficulty climbs from 12 to `search.max_puzzle_bits` (20) and falls back to off when load
-  drops. The status `PUZZLE` carries the challenge (implemented on the node, client solving
-  planned; [bootstrap.md](bootstrap.md#search)).
+  difficulty is fixed at 12 bits and turns off below half the wait threshold. The status
+  `PUZZLE` carries the challenge (implemented on the node, client solving planned;
+  [bootstrap.md](bootstrap.md#search)).
 
 Accepted residuals: established fakes, false claims about real rare places, competition with
 honest newcomers, the catch-up grace window, and fast or distributed puzzle solvers
@@ -245,15 +248,15 @@ often within the TTL, reducing average cost. Becoming established does not prove
 Puzzle rates below assume 1M SHA-256 trials/s for CPU and 10B/s for GPU: hardware
 scenarios, not measurements. Requests/s = trials/s / 2^bits, before queue and rate limits.
 
-| Solver | 12 bits requests/s | 20 bits requests/s | One warm fair share, 50 active groups |
-|--------|--------------------|--------------------|--------------------------------------|
-| CPU | 244.141 | 0.954 | 10 requests/s |
-| GPU | 2,441,406.250 | 9,536.743 | 10 requests/s |
+| Solver | 12 bits requests/s |
+|--------|--------------------|
+| CPU | 244.141 |
+| GPU | 2,441,406.250 |
 
-Warm capacity 500/s divided by 50 backlogged IP groups gives 10/s per group; cold 44/s
-gives 0.88/s. This illustrates equal-cost reads, not a latency guarantee. At 20 bits
-the CPU scenario drops below one fair share; fast hardware still needs the queue.
-Multiple attacker groups acquire multiple shares.
+At warm capacity 500/s, the reserved newcomer quarter models 125 requests/s and the established
+remainder models 375 requests/s. Peer and IP-group weights 1–4 distribute the established share;
+this illustrates equal-cost reads, not a latency guarantee. Fast hardware still needs the queue,
+and multiple attacker groups can acquire multiple bounded shares.
 
 Assertions cover quota, heartbeat and puzzle hand calculations, water-filling with empty,
 fitting and overflowing inputs, and a reduced-capacity case losing rare-place coverage.

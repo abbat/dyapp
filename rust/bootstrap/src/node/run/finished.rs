@@ -45,6 +45,12 @@ pub(super) fn search(
     done: super::search_jobs::SearchDone,
 ) {
     state.searching = state.searching.saturating_sub(1);
+    if matches!(&done.reply, Ok(reply) if reply.status == i32::from(Status::Ok)) {
+        let group = (!service.is_search_peer(&done.from)).then_some(done.from.group.as_str());
+        state
+            .search_queue
+            .record_valid(group, &done.from.id, service.clock.instant());
+    }
     start_search(
         &mut state.search_queue,
         &mut state.searching,

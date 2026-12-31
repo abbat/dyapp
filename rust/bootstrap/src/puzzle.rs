@@ -39,7 +39,7 @@ fn fresh() -> crate::Result<[u8; 16]> {
 }
 
 impl Puzzle {
-    /// Off until the median queue wait passes `wait_ms`; at most `max_bits`.
+    /// Off until the median queue wait passes `wait_ms`; difficulty is capped at 12 bits.
     ///
     /// # Errors
     ///
@@ -48,7 +48,7 @@ impl Puzzle {
         Ok(Self {
             inner: Mutex::new(State {
                 wait_ms,
-                max_bits,
+                max_bits: max_bits.min(FIRST_BITS),
                 bits: 0,
                 waits: Vec::new(),
                 challenge: fresh()?,
@@ -117,15 +117,9 @@ impl Puzzle {
         waits.sort_unstable();
         let median = waits.get(waits.len() / 2).copied().unwrap_or(0);
         if median > state.wait_ms {
-            state.bits = match state.bits {
-                0 => FIRST_BITS,
-                bits => bits.saturating_add(1).min(state.max_bits),
-            };
+            state.bits = FIRST_BITS.min(state.max_bits);
         } else if median < state.wait_ms / 2 {
-            state.bits = match state.bits {
-                bits if bits <= FIRST_BITS => 0,
-                bits => bits.saturating_sub(1),
-            };
+            state.bits = 0;
         }
         if now.duration_since(state.rotated) >= ROTATE {
             state.previous = std::mem::replace(&mut state.challenge, fresh()?);
@@ -159,17 +153,17 @@ mod tests {
     }
 
     #[test]
-    fn difficulty_ramps_and_decays() {
+    fn difficulty_is_capped_and_decays() {
         let t = Instant::now();
         let p = Puzzle::new(100, 20, t).unwrap();
         assert_eq!(p.current().1, 0);
         let t = loaded(&p, t, 10, 500);
         assert_eq!(p.current().1, 12);
         let t = loaded(&p, t, 200, 500);
-        assert_eq!(p.current().1, 20);
+        assert_eq!(p.current().1, 12);
         // Between half the threshold and the threshold: hold.
         let t = loaded(&p, t, 10, 70);
-        assert_eq!(p.current().1, 20);
+        assert_eq!(p.current().1, 12);
         loaded(&p, t, 100, 10);
         assert_eq!(p.current().1, 0);
     }

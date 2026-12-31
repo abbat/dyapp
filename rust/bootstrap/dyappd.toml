@@ -97,7 +97,7 @@
 # newcomer_share = 0.1                # share of max_bytes newcomers may hold; (0, 1]
 # max_scan_rows = 10000               # rows one query scans; past it the reply is partial
 # puzzle_wait_ms = 100                # median queue wait that turns the client puzzle on; > 0
-# max_puzzle_bits = 20                # puzzle difficulty ceiling; 12..32
+# max_puzzle_bits = 12                # fixed load-puzzle difficulty; exactly 12
 # topics = []                         # gossip topics (0..15) kept; empty = all 16; public: empty
 # min_profile_pow_bits = 11           # shared store/search profile Argon2id minimum; 0..20
 # min_heartbeat_pow_bits = 8         # daily Argon2id proof a heartbeat needs; 0 = none, 0..16

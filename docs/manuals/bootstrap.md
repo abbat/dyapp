@@ -628,7 +628,7 @@ Used by the `search` role only. Details: [Search](../architecture/bootstrap.md#s
 | `newcomer_share` | 0.1 | Share of `max_bytes` newcomers' records may hold together, above 0 and at most 1; past it the newcomer with the oldest heartbeat leaves. |
 | `max_scan_rows` | 10000 | Rows one query scans at most; past it the reply is marked partial. |
 | `puzzle_wait_ms` | 100 | Median queue wait, in ms, above which queries need a client hash puzzle; at least 1. |
-| `max_puzzle_bits` | 20 | Puzzle difficulty ceiling, 12..32. |
+| `max_puzzle_bits` | 12 | Fixed load-puzzle difficulty; exactly 12. |
 | `topics` | `[]` | Gossip topics 0..15 kept; empty keeps all 16. A subset is refused on the public network. |
 | `min_profile_pow_bits` | 11 | Shared store/search Argon2id profile minimum, 0..20. Store and search enforce it; store nodes advertise it in `info`. Set 0 explicitly on every node of a private test network if needed. |
 | `min_heartbeat_pow_bits` | 8 | Daily Argon2id proof a heartbeat needs; 0 = none, 0..16. |

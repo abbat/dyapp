@@ -33,16 +33,19 @@ pub(super) fn start_search(
 ) {
     let Some(index) = &service.search else { return };
     while *running < SEARCH_WORKERS {
+        let now = service.clock.instant();
         let Some(SearchJob {
             from,
             channel,
             work,
             queued,
-        }) = queue.pop()
+        }) = queue.pop(now)
         else {
             return;
         };
-        service.puzzle.record_wait(queued.elapsed());
+        service
+            .puzzle
+            .record_wait(now.saturating_duration_since(queued));
         *running = (*running).saturating_add(1);
         let (index, done) = (index.clone(), done.clone());
         let rows = service.config.search.max_scan_rows;
@@ -168,13 +171,14 @@ fn queue_work(
 ) -> u64 {
     let group = (!context.service.is_search_peer(&from)).then(|| from.group.clone());
     let peer_id = from.id.clone();
+    let queued = context.service.clock.instant();
     let job = SearchJob {
         from,
         channel,
         work,
-        queued: context.service.clock.instant(),
+        queued,
     };
-    let answered = match context.queue.push(group.as_deref(), job) {
+    let answered = match context.queue.push(group.as_deref(), &peer_id, job, queued) {
         Ok(()) => {
             if let Some(solution) = solution {
                 context.service.puzzle.consume(&peer_id, solution);
@@ -195,14 +199,27 @@ fn queue_work(
     answered
 }
 
-fn rate_limited(swarm: &mut Swarm<Behaviour>, channel: ResponseChannel<SearchResponse>) {
-    let response = SearchResponse {
+fn rate_limited_response() -> SearchResponse {
+    SearchResponse {
         status: Status::RateLimited.into(),
         retry_after: 1,
         ..SearchResponse::default()
-    };
+    }
+}
+
+fn rate_limited(swarm: &mut Swarm<Behaviour>, channel: ResponseChannel<SearchResponse>) {
     let _ = swarm
         .behaviour_mut()
         .search
-        .send_response(channel, response);
+        .send_response(channel, rate_limited_response());
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn overload_is_retryable() {
+        let response = super::rate_limited_response();
+        assert_eq!(response.status, i32::from(super::Status::RateLimited));
+        assert_eq!(response.retry_after, 1);
+    }
 }

@@ -117,12 +117,16 @@ fn search_rejects_invalid_puzzle_bounds() {
         .to_string()
         .contains("search.puzzle_wait_ms must be at least 1"));
     search.puzzle_wait_ms = 1;
-    search.max_puzzle_bits = 33;
-    assert!(search
-        .validate()
-        .unwrap_err()
-        .to_string()
-        .contains("max_puzzle_bits 12..=32"));
+    for bits in [11, 13, 33] {
+        search.max_puzzle_bits = bits;
+        assert!(search
+            .validate()
+            .unwrap_err()
+            .to_string()
+            .contains("max_puzzle_bits exactly 12"));
+    }
+    search.max_puzzle_bits = 12;
+    assert!(search.validate().is_ok());
 }
 
 #[test]

@@ -234,7 +234,7 @@ pub struct Search {
     /// Median search queue wait, in milliseconds, above which clients' queries and gets need a
     /// hash puzzle; at least 1.
     pub puzzle_wait_ms: u64,
-    /// Highest puzzle difficulty in leading zero bits, 12..=32.
+    /// Puzzle difficulty in leading zero bits; the accepted node-local ceiling is exactly 12.
     pub max_puzzle_bits: u32,
 }
 
@@ -250,7 +250,7 @@ impl Default for Search {
             min_profile_pow_bits: 11,
             min_heartbeat_pow_bits: 8,
             puzzle_wait_ms: 100,
-            max_puzzle_bits: 20,
+            max_puzzle_bits: 12,
         }
     }
 }
@@ -288,8 +288,10 @@ impl Search {
                 "search.min_profile_pow_bits must be at most 20, min_heartbeat_pow_bits 16"
             );
         }
-        if self.puzzle_wait_ms == 0 || !(12..=32).contains(&self.max_puzzle_bits) {
-            anyhow::bail!("search.puzzle_wait_ms must be at least 1 and max_puzzle_bits 12..=32");
+        if self.puzzle_wait_ms == 0 || self.max_puzzle_bits != 12 {
+            anyhow::bail!(
+                "search.puzzle_wait_ms must be at least 1 and max_puzzle_bits exactly 12"
+            );
         }
         Ok(())
     }

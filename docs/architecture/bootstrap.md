@@ -659,13 +659,17 @@ maximum, from a newer client, stored as NULL),
   with `get(keys)`, up to 50 keys, from the same node; the reply is cut at 1 MiB and the client
   asks again for the rest. A `query` costs 1 unit and a `get` one unit per started 64 KiB of its
   reply, limited per peer ID and IP group; scraping public profiles is accepted. Queries and gets
-  run off the swarm loop, at most 2 at a time, from a queue fair between IP groups
-  ([Rate Limiting](#rate-limiting)); a read the queue refuses gets `RATE_LIMITED` with
+  run off the swarm loop, at most 2 at a time. Search-node reads keep priority; client reads
+  use 64 newcomer and 192 established slots, at most four per IP group across both lanes.
+  Every fourth client pop serves a newcomer when one waits, and unused newcomer slots serve
+  established work. Established peers use round-robin weights 1–4 bounded by both peer and
+  IP-group valid work, which expires after one inactive day on the monotonic clock
+  ([Rate Limiting](#rate-limiting)). A read the queue refuses gets `RATE_LIMITED` with
   `retry_after` 1.
 - **Load puzzle.** Every 10 s the node takes the median wait of the reads it started from the
-  queue: above `search.puzzle_wait_ms` (default 100) the puzzle turns on at 12 bits and then
-  climbs one bit per tick up to `search.max_puzzle_bits` (default 20, 12 to 32); below half of it
-  it falls one bit per tick, and off from 12. While on, a client's `query` or `get` needs
+  queue: above `search.puzzle_wait_ms` (default 100) the puzzle turns on at 12 bits; below half
+  of it the puzzle turns off. `search.max_puzzle_bits` is fixed at 12 and configuration rejects
+  every other value. While on, a client's `query` or `get` needs
   `puzzle { challenge, nonce }` where the first 128 bits of
   `sha256("dyapp-search-puzzle" ‖ challenge ‖ peer ID ‖ nonce as u64 big-endian)` have at least
   `puzzle_bits` leading zeros; without a valid one the reply is `PUZZLE` with
