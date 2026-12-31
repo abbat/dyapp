@@ -71,6 +71,7 @@ const SCRIPTS: &[&str] = &[
     include_str!("identifiers.js"),
     include_str!("groups.js"),
     include_str!("settings-nav.js"),
+    include_str!("updates.js"),
     include_str!("settings-lists.js"),
     include_str!("media-cache.js"),
     include_str!("sticker-removal.js"),

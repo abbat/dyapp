@@ -26,6 +26,13 @@ item = "network_check::connect"
 level = "expect"
 reason = "Used by clients/desktop/network.rs outside this Cargo workspace."
 
+[[override]]
+lint = "hawk::dead_public"
+crate = "dyapp_client"
+item = "updates::storage::admit_for_ui_smoke"
+level = "expect"
+reason = "Called by clients/desktop/updates.rs in the standalone UI-smoke workspace."
+
 # Currently unused convenience APIs; retained by maintainer instruction.
 [[override]]
 lint = "hawk::dead_public"

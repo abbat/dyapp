@@ -1,7 +1,8 @@
 # Client update discovery and notifications
 
-Status: the five-target v0.0.1 Pages feed is verified; client lifecycle checks remain pending.
-No client currently checks for updates. The tagged release workflow collects
+Status: the five-target v0.0.1 Pages feed is verified. Android invokes the shared checker on
+launch/resume and Check now; Linux About exposes interval controls, Check now and an actionable
+inline release notice. No client installs or executes an update. The tagged release workflow collects
 per-platform release artifacts with `dyappd` and stages a verified client update feed.
 The shared Rust client core provides strict version/cadence/feed helpers in
 `rust/client/src/updates.rs`, `updates/feed.rs` and `updates/coordinator.rs`.
@@ -52,11 +53,12 @@ The badge exposes the available version through localized accessibility text; Ko
 compare versions or derive a separate update policy.
 The native bridge exposes an explicit checker operation with distinct Busy/NotDue/Validated/Failed
 results. Each result carries the documented committed or retained metadata; failure details are
-plain diagnostics, never an actionable URL or proof of success. No current Android lifecycle or
-control invokes it. Client activation/HTTP lifecycle wiring
-remains planned. Android can request cached OS notices through its
-existing mail worker; fresh native runtime verification is still pending. Update check controls
-stay disabled until live-feed verification and the remaining integrations pass.
+plain diagnostics, never an actionable URL or proof of success. Android invokes it on
+foreground launch/resume and Check now. Linux `updates.rs` exposes the same metadata through
+`update_state`, `update_check`, `update_set_interval`, `update_dismiss` and `update_open_release`.
+The About card uses core interval/availability/notice only; opening a release uses the fixed core
+offer, never an external URL. A UI-smoke-only validated offer fixture verifies interval, available
+notice and exact dismissal without network or package installation.
 
 The pure `updates::coordinator::Coordinator` now owns simultaneous-trigger admission and attempt
 completion for one installation. Its opaque ticket is consumed by completion; dropping it is

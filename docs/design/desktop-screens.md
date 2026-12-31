@@ -703,6 +703,11 @@ repeat profile, palette, shield, bell, photo, network and info to the left of un
 names. Production installs those icons after `stringsShown` has replaced heading text, so locale
 initialization cannot discard them. Nested identities, devices, blocked, passed and views have no
 forced new icon because no clear established mapping exists.
+About adds installation-wide update controls: 6/12-hour, daily or weekly intervals, Check now and
+an inline Open release/Later notice. The shared checker owns cadence and trusted state, so failed
+checks retain the previous snapshot. Availability and the interruption are distinct: dismissing the
+notice never clears Settings availability. Release actions use only the core-offered official page
+and never install or execute an update.
 Collection panes search local names/IDs (device keys for Devices), mount at most 32
 rows, expose Previous/Next/Refresh and show neutral secondary-metadata total badges on their
 entry buttons. One visible character uses a circle, multiple characters a capsule; known totals

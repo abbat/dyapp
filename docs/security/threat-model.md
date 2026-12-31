@@ -396,6 +396,9 @@ GitHub repository and opens an accepted page in the browser.
 The desktop privacy guide command accepts only `en` or `ru` and resolves the language
 to one of two fixed project URLs before invoking the browser. The bilingual native smoke
 checks both destinations and rejects an arbitrary URL supplied as the language.
+Desktop update commands accept only documented interval/trigger values and an exact semantic
+version for dismissal. Release opening derives its URL from the validated core offer; the
+UI-smoke-only offer fixture uses the same snapshot admission and cannot supply an arbitrary URL.
 
 Desktop network commands cap a webview-requested wait at 15 seconds, the longest wait the UI
 requests. This bounds how long a single connection attempt or network check can wait for a reply.

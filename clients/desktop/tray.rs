@@ -2,6 +2,19 @@
 //! Desktop window and tray). On Linux a tray exists only while a `StatusNotifierItem` host is on the
 //! session bus; when it goes away the window is shown again, so the app never stays unreachable.
 
+/// Settings → Window: the tray icon and close-to-tray, stored when `prefs` is given.
+/// The localized labels cover menu actions and notifications.
+#[tauri::command]
+async fn set_tray(
+    app: tauri::AppHandle,
+    prefs: Option<Prefs>,
+    labels: [String; 4],
+) -> Result<State, &'static str> {
+    validate_labels(&labels)?;
+    let config = crate::config_dir(&app).ok();
+    Ok(set(&app, config.as_deref(), prefs, labels))
+}
+
 /// Ctrl+Q: ends the process; the window state is saved on the way out.
 #[tauri::command]
 #[expect(

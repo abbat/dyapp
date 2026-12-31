@@ -23,6 +23,7 @@ import { publicFacts, publicFields } from './profile-public.js';
 import { controller as searchController } from './search.js';
 import { openSearchRecovery } from './search-recovery-host.js';
 import { controller as settingsController } from './settings.js';
+import { updatesUiShown } from './updates-ui.js';
 import { showSidebarAvatar, showSidebarProfile } from './sidebar.js';
 import { progress } from './ui-progress.js';
 import { setMenu, setTray, showStatus, statusTimer } from './app-status.js';
@@ -31,6 +32,7 @@ export const controller = {};
 controller.profileStatusChanged = undefined;
 /** @type {Promise<void> | undefined} */
 controller.settingsShown = undefined;
+controller.updatesShown = updatesUiShown;
 /** @type {Promise<void> | undefined} */
 controller.nodeApplied = undefined;
 /** @type {Promise<void> | undefined} */

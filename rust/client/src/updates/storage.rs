@@ -99,6 +99,23 @@ impl LockedState {
     }
 }
 
+#[cfg(feature = "ui-smoke")]
+use super::{coordinator::Checkpoint, transport::Cache};
+
+/// Commit a deterministic validated offer only for the native UI smoke fixture.
+///
+/// # Errors
+/// Returns the same validation, admission and transaction failures as the production snapshot path.
+#[cfg(feature = "ui-smoke")]
+pub fn admit_for_ui_smoke(root: &Path, cache: Cache, checkpoint: Checkpoint) -> Result<(), Error> {
+    change_state(root, |snapshot| {
+        snapshot.admit(cache)?;
+        snapshot.set_checkpoint(checkpoint);
+        Ok(())
+    })
+    .map(|_| ())
+}
+
 pub(super) fn change_interval(root: &Path, interval: super::Interval) -> Result<Snapshot, Error> {
     let change = |snapshot: &mut Snapshot| {
         let mut checkpoint = snapshot.checkpoint();

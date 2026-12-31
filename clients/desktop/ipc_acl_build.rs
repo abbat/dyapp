@@ -156,6 +156,13 @@ const WEBVIEW_COMMANDS: &[&str] = &[
     "app_version",
     "open_privacy_manual",
     "open_report_problem",
+    "update_state",
+    "update_set_interval",
+    "update_check",
+    "update_dismiss",
+    "update_open_release",
+    #[cfg(feature = "ui-smoke")]
+    "ui_test_update_offer",
     #[cfg(feature = "ui-smoke")]
     "ui_test_mode",
     #[cfg(feature = "ui-smoke")]

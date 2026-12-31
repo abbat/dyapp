@@ -76,6 +76,7 @@ use sealing::sealing_key;
 mod system_store;
 #[path = "tray.rs"]
 mod tray;
+mod updates;
 #[path = "usage.rs"]
 mod usage;
 #[cfg(all(feature = "ui-smoke", target_os = "linux", debug_assertions))]
@@ -728,18 +729,6 @@ fn ui_test_result(
 fn ui_test_denied() -> bool {
     true
 }
-/// Settings → Window: the tray icon and close-to-tray, stored when `prefs` is given.
-/// The localized labels cover menu actions and notifications.
-#[tauri::command]
-async fn set_tray(
-    app: tauri::AppHandle,
-    prefs: Option<tray::Prefs>,
-    labels: [String; 4],
-) -> Result<tray::State, &'static str> {
-    tray::validate_labels(&labels)?;
-    let config = config_dir(&app).ok();
-    Ok(tray::set(&app, config.as_deref(), prefs, labels))
-}
 const GENERATED_COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::generate_handler![
     identity_state,
     storage_options,
@@ -894,6 +883,13 @@ const GENERATED_COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = ta
     locale_commands::app_version,
     privacy_manual::open_privacy_manual,
     report_problem::open_report_problem,
+    updates::update_state,
+    updates::update_set_interval,
+    updates::update_check,
+    updates::update_dismiss,
+    updates::update_open_release,
+    #[cfg(feature = "ui-smoke")]
+    updates::ui_test_update_offer,
     #[cfg(feature = "ui-smoke")]
     ui_test_mode,
     #[cfg(feature = "ui-smoke")]

@@ -389,6 +389,9 @@ The `update-required` capture is a static non-dismissable dialog with only the o
 Five `update-notice-permission-*` Settings outcomes run `update-permission-fixture-tests.js`,
 covering explicit readback completion, refusal, read retry, pending duplicates and retired callbacks.
 These presentation samples never request platform permission or activate feed checking.
+Desktop `smoke.checkUpdates` uses a UI-smoke-only committed offer to verify the weekly interval,
+available notice and exact dismissal without network or package installation. The release action
+is present, Settings availability survives dismissal, and the inline notice hides.
 The four Android and Desktop `reaction-*` prototype states cover aggregates, the picker, reactor
 disclosure and pending presentation with localized labels and 48 px targets. Production reaction UI
 is planned after prototype approval.

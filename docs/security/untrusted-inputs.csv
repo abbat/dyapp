@@ -292,6 +292,12 @@ tauri,clients/desktop/main.rs#notify::ui_test_click_notice,allow-list,clients/de
 tauri,clients/desktop/main.rs#tray::quit,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#privacy_manual::open_privacy_manual,allow-list,clients/desktop/privacy_manual.rs#manual_url
 tauri,clients/desktop/main.rs#report_problem::open_report_problem,test,clients/desktop/report_problem.rs#reports_use_only_the_project_issue_form
+tauri,clients/desktop/main.rs#updates::update_state,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#updates::update_set_interval,test,clients/desktop/updates.rs#offer_interval_and_exact_dismissal_follow_the_snapshot
+tauri,clients/desktop/main.rs#updates::update_check,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#updates::update_dismiss,test,clients/desktop/updates.rs#offer_interval_and_exact_dismissal_follow_the_snapshot
+tauri,clients/desktop/main.rs#updates::update_open_release,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
+tauri,clients/desktop/main.rs#updates::ui_test_update_offer,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#ui_smoke::window::ui_test_focus,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#ui_smoke::window::ui_test_forced_colors,allow-list,clients/desktop/ui-tests/window.rs#ui_test_forced_colors
 tauri,clients/desktop/main.rs#ui_smoke::window::ui_test_key,allow-list,clients/desktop/ui-tests/window.rs#ui_test_key

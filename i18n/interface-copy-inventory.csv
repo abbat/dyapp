@@ -363,6 +363,9 @@ desktop.storage.system.noService,desktop,Identity storage,Read the system storag
 desktop.storage.system.noSessionBus,desktop,Identity storage,Read the system storage availability status,compliant
 desktop.storage.system.unavailable,desktop,Identity storage,Choose file storage or restart the Windows session,compliant
 desktop.tray.unavailable,desktop,Desktop system tray,Use the main window,compliant
+desktop.update.destinationUnavailable,desktop,Update availability,Retry the update check when the destination is reachable,compliant
+desktop.update.failed,desktop,Update availability,Select Check now to retry,compliant
+desktop.update.neverChecked,desktop,Update availability,Select Check now for the first verified result,compliant
 desktop.usage.unavailable,desktop,Usage display,Unavailable metric indicator,compliant
 desktop.view.like.failed,desktop,Profile page,Check the connection and retry the like,compliant
 desktop.view.like.pending,desktop,Profile like,Wait for a node to accept delivery,compliant
@@ -499,7 +502,7 @@ shared.settings.blockedRetryFailed,android ios desktop,Blocked people,Retry the 
 shared.settings.passed.none,android ios desktop,Passed people,Empty passed profiles indicator,compliant
 shared.settings.passedFailed,android ios,Passed people,Retry the list read or change,compliant
 shared.status.error,android desktop,Startup,Read the adjacent startup recovery instructions,compliant
-shared.update.notPublished,android ios,Update availability,Updates for this platform are not published yet,compliant
+shared.update.notPublished,android ios desktop,Update availability,Updates for this platform are not published yet,compliant
 shared.view.likeFailed,android ios,Profile page,Retry the like from the profile,compliant
 shared.view.loadFailed,android ios desktop,Profile opening,Try reopening the profile,compliant
 shared.view.notFound,android ios,Profile opening,Try loading the profile again,compliant

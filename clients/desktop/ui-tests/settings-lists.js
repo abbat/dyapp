@@ -293,6 +293,7 @@
     }
   };
   smoke.checkSettingsLists = async () => {
+    await smoke.checkUpdates();
     await smoke.checkModerationHints();
     const check = (ok, reason) => {
       if (!ok) {

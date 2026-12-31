@@ -512,7 +512,7 @@ than casting controls to broad element contracts. Native DOM smoke checks requir
 lookups, empty lists and rejection of missing or wrong-kind elements.
 Shared catalogue, identifier, peer-label, formatting, profile-control and sticker-frame helpers
 carry JSDoc contracts. Identity, profile and chat DTOs mirror the native serialized fields,
-including nullable values and discriminated states. `ipc.js` describes all 108 native commands
+including nullable values and discriminated states. `ipc.js` describes all 113 native commands
 used by the shipped UI: names, argument tuples and result DTOs, including binary photo/sticker
 responses, paginated sticker reads and explicit cache write/clear commands. Unknown command names
 fail type checking.
