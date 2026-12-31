@@ -10,19 +10,19 @@ const view = domById('groups-view', HTMLDivElement);
 const list = document.createElement('div');
 list.id = 'group-list';
 const title = document.createElement('h2');
-title.textContent = strings['groups.title'];
+title.dataset.i18n = 'groups.title';
 const overviewActions = document.createElement('div');
 overviewActions.className = 'actions';
 const createGroupButton = document.createElement('button');
 createGroupButton.type = 'button';
 createGroupButton.id = 'groups-create';
 createGroupButton.className = 'btn primary';
-createGroupButton.textContent = strings['groups.create'];
+createGroupButton.dataset.i18n = 'groups.create';
 const joinGroupButton = document.createElement('button');
 joinGroupButton.type = 'button';
 joinGroupButton.id = 'groups-join';
 joinGroupButton.className = 'btn';
-joinGroupButton.textContent = strings['groups.join'];
+joinGroupButton.dataset.i18n = 'groups.join';
 overviewActions.append(createGroupButton, joinGroupButton);
 const overviewStatus = document.createElement('p');
 overviewStatus.id = 'groups-status';
@@ -36,7 +36,7 @@ detail.hidden = true;
 const back = document.createElement('button');
 back.type = 'button';
 back.className = 'btn quiet back';
-back.textContent = strings['chats.back'];
+back.dataset.i18n = 'chats.back';
 const groupName = document.createElement('h2');
 groupName.id = 'group-name';
 const description = document.createElement('p');
@@ -46,7 +46,7 @@ const epoch = document.createElement('p');
 epoch.id = 'group-epoch';
 epoch.className = 'caption';
 const membersTitle = document.createElement('h3');
-membersTitle.textContent = strings['groups.members'];
+membersTitle.dataset.i18n = 'groups.members';
 const members = document.createElement('div');
 members.id = 'group-members';
 const administration = document.createElement('div');
@@ -54,20 +54,20 @@ administration.id = 'group-administration';
 administration.className = 'actions';
 const pendingTitle = document.createElement('h3');
 pendingTitle.id = 'group-pending-title';
-pendingTitle.textContent = strings['groups.pending'];
+pendingTitle.dataset.i18n = 'groups.pending';
 pendingTitle.hidden = true;
 const pendingRows = document.createElement('div');
 pendingRows.id = 'group-pending';
 pendingRows.hidden = true;
 const feedTitle = document.createElement('h3');
-feedTitle.textContent = strings['groups.feed'];
+feedTitle.dataset.i18n = 'groups.feed';
 const feed = document.createElement('div');
 feed.id = 'group-feed';
 feed.className = 'thread';
 feed.setAttribute('role', 'log');
 feed.setAttribute('aria-live', 'polite');
 const mentionsTitle = document.createElement('h3');
-mentionsTitle.textContent = strings['groups.mentions'];
+mentionsTitle.dataset.i18n = 'groups.mentions';
 const mentionRows = document.createElement('div');
 mentionRows.id = 'group-mentions';
 detail.append(
@@ -103,7 +103,7 @@ const actionField = (id, label, control) => {
   row.className = 'field';
   const caption = document.createElement('label');
   caption.htmlFor = control.id;
-  caption.textContent = label;
+  caption.dataset.i18n = label;
   row.append(caption, control);
   row.id = id;
   return row;
@@ -151,45 +151,43 @@ const approvalLabel = document.createElement('label');
 approvalLabel.className = 'choice';
 approvalLabel.htmlFor = approvalInput.id;
 const approvalText = document.createElement('span');
-approvalText.textContent = strings['groups.approval'];
+approvalText.dataset.i18n = 'groups.approval';
 approvalLabel.append(approvalInput, approvalText);
-const nameField = actionField('group-action-name-field', strings['groups.name'], nameInput);
+const nameField = actionField('group-action-name-field', 'groups.name', nameInput);
 const descriptionField = actionField(
   'group-action-description-field',
-  strings['groups.description'],
+  'groups.description',
   descriptionInput,
 );
 const membersField = actionField(
   'group-action-members-field',
-  strings['groups.initialMembers'],
+  'groups.initialMembers',
   membersInput,
 );
 const membersHint = document.createElement('p');
 membersHint.className = 'caption';
-membersHint.textContent = strings['groups.initialMembersHint'];
+membersHint.dataset.i18n = 'groups.initialMembersHint';
 membersField.append(membersHint);
-const peerField = actionField('group-action-peer-field', strings['groups.peerId'], peerInput);
-const linkField = actionField('group-action-link-field', strings['groups.inviteLink'], linkInput);
-const maxUsesField = actionField(
-  'group-action-max-uses-field',
-  strings['groups.maxUses'],
-  maxUsesInput,
-);
+const peerField = actionField('group-action-peer-field', 'groups.peerId', peerInput);
+const linkField = actionField('group-action-link-field', 'groups.inviteLink', linkInput);
+const maxUsesField = actionField('group-action-max-uses-field', 'groups.maxUses', maxUsesInput);
 const dialogError = document.createElement('p');
 dialogError.id = 'group-action-error';
 dialogError.className = 'caption error';
 dialogError.setAttribute('role', 'alert');
 const inviteCreated = document.createElement('p');
 inviteCreated.id = 'group-action-invite-created';
-inviteCreated.textContent = strings['groups.inviteCreated'];
+inviteCreated.dataset.i18n = 'groups.inviteCreated';
 const inviteResult = document.createElement('code');
 inviteResult.id = 'group-action-invite-result';
 inviteResult.className = 'full-id identifier';
-const copyInvite = actionButton('group-action-copy', strings['action.copy']);
+const copyInvite = actionButton('group-action-copy', '');
+copyInvite.dataset.i18n = 'action.copy';
 copyFrom(copyInvite, inviteResult);
 const dialogActions = document.createElement('div');
 dialogActions.className = 'actions';
-const cancelAction = actionButton('group-action-cancel', strings['action.cancel']);
+const cancelAction = actionButton('group-action-cancel', '');
+cancelAction.dataset.i18n = 'action.cancel';
 const confirmAction = actionButton('group-action-confirm', '', 'btn primary');
 dialogActions.append(cancelAction, confirmAction);
 dialog.append(
@@ -211,17 +209,17 @@ dialog.append(
 domById('chats-area', HTMLElement).append(dialog);
 
 const roleLabels = {
-  owner: strings['groups.role.owner'],
-  admin: strings['groups.role.admin'],
-  member: strings['groups.role.member'],
+  owner: 'groups.role.owner',
+  admin: 'groups.role.admin',
+  member: 'groups.role.member',
 };
 const stateLabels = {
-  invited: strings['groups.state.invited'],
-  member: strings['groups.state.member'],
-  left: strings['groups.state.left'],
-  removed: strings['groups.state.removed'],
-  awaitingApproval: strings['groups.state.awaitingApproval'],
-  banned: strings['groups.state.banned'],
+  invited: 'groups.state.invited',
+  member: 'groups.state.member',
+  left: 'groups.state.left',
+  removed: 'groups.state.removed',
+  awaitingApproval: 'groups.state.awaitingApproval',
+  banned: 'groups.state.banned',
 };
 
 /**
@@ -728,8 +726,8 @@ const memberRow = (member, own, groupId, call) => {
   const row = document.createElement('div');
   const text = document.createElement('p');
   text.className = 'caption';
-  const role = roleLabels[member.role] || member.role;
-  const state = stateLabels[member.state] || member.state;
+  const role = strings[roleLabels[member.role]] || member.role;
+  const state = strings[stateLabels[member.state]] || member.state;
   const label = member.displayName || shortPeerId(member.peerId);
   text.textContent = `${label} · ${role} · ${state}`;
   row.append(text);

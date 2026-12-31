@@ -164,8 +164,10 @@ state, not a reason to create a new identity. Later profile creation writes only
 An explicit future migration can move it to a UUID slot only after verifying the new copy and
 must keep the old copy until the user confirms removal.
 
-After a fresh verified mailbox/profile revocation, `remove_identity` checks the exact legacy root,
-expected Peer ID, device and sealing-key digest. It erases the legacy credentials and moves only an
+After a fresh verified mailbox/profile revocation, `remove_identity` inspects the exact legacy root
+rather than resolving whichever identity is active, then checks the expected Peer ID, device and
+sealing-key digest. This inspection also works without an `active-profile` pointer. It erases the
+legacy credentials and moves only an
 allowlist of legacy keys, profile/network records, `client.db` sidecars, media and `active-profile`
 into `profiles/.legacy-revocation/`. The journal records the root, owner, device, digest and completed
 entries so an interrupted cleanup resumes without another network probe. Symlinks, changed proofs and

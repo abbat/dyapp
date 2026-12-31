@@ -80,6 +80,35 @@ fn include_device(profile: &mut dyapp_profile::VerifiedProfile, device: &Device)
     profile.profile.devices.push(device.certificate().clone());
 }
 
+fn join_group(
+    session: &mut Session,
+    welcome: &[u8],
+    group_id: &[u8],
+    profiles: &[dyapp_profile::VerifiedProfile],
+) {
+    session
+        .stage_envelope(
+            &InboxKey {
+                mailbox: [1; 32],
+                id: [1; 16],
+            },
+            welcome,
+            profiles,
+            &[7; 32],
+        )
+        .unwrap();
+    let group = session
+        .groups
+        .iter()
+        .find(|group| group.id() == group_id)
+        .unwrap();
+    let sealed = session.store.sealed_device().unwrap().unwrap();
+    session
+        .store
+        .stage_group(group, profiles.first().unwrap(), &sealed, &[])
+        .unwrap();
+}
+
 fn fixture() -> Fixture {
     let dir = dyapp_test_support::test_dir().unwrap();
     let (alice_id, alice, mut alice_profile) = person();
@@ -106,17 +135,7 @@ fn fixture() -> Fixture {
     let mut alice2 = open(&dir.path().join("alice2.db"), &alice_id, &alice2_device);
     let mut bob = open(&dir.path().join("bob.db"), &bob_id, &bob);
     for session in [&mut alice2, &mut bob] {
-        session
-            .stage_envelope(
-                &InboxKey {
-                    mailbox: [1; 32],
-                    id: [1; 16],
-                },
-                &welcome,
-                &profiles,
-                &[7; 32],
-            )
-            .unwrap();
+        join_group(session, &welcome, &group_id, &profiles);
     }
     exchange_texts(&mut alice, &mut alice2, &mut bob, &group_id, &profiles);
     Fixture {

@@ -12,7 +12,13 @@ fn legacy_identity(
     root: &Path,
     expected_peer: Option<&str>,
 ) -> Result<(dyapp_client::identity_slots::Slot, Identity), String> {
-    let Opened::Ready(_, identity) = crate::slots::resolve(root)? else {
+    let candidate = crate::slots::Slot {
+        id: LEGACY.into(),
+        dir: root.to_path_buf(),
+        mode: Some("file"),
+        state: crate::slots::State::Ready,
+    };
+    let Opened::Ready(_, identity) = crate::slots::inspect(root, candidate)? else {
         return Err("revocationUnconfirmed".into());
     };
     let slot = dyapp_client::identity_slots::Slot {

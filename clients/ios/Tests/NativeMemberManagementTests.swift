@@ -53,7 +53,7 @@
         }
 
         private func exerciseMembershipChanges(_ fixture: NativeMembershipFixture) async throws {
-            let (feed, context, ordinary, admin, added, groupId) = (
+            let (feed, _, ordinary, admin, added, groupId) = (
                 fixture.feed,
                 fixture.context,
                 fixture.ordinary,

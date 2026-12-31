@@ -290,9 +290,14 @@ step() {
             [[ $target == safety_qr ]] && limits=(-max_len=589829)
             [[ $target == keypackage ]] && limits=(-max_len=20480)
             [[ $target == client_replies || $target == deny_reply || $target == media_reply ]] && limits=(-max_len=1089536)
+            local -a saved=("corpus/$target")
+            if [[ $target == reaction_body ]]; then
+                cp -f "seeds/$target.hex" "../../build/fuzz-corpus/$target/valid-add"
+                saved=()
+            fi
             # The binary itself: `cargo fuzz run` writes into the read-only tests/fuzz/artifacts.
             "$binary_dir/$target" \
-                "../../build/fuzz-corpus/$target" "corpus/$target" \
+                "../../build/fuzz-corpus/$target" "${saved[@]}" \
                 -max_total_time="$seconds" -rss_limit_mb=4096 "${limits[@]}" \
                 -artifact_prefix="../../build/fuzz-artifacts/$target/" 2>&1 |
                 tee "../../build/fuzz-output/$target.log"

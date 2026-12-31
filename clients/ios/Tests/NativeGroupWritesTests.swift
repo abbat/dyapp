@@ -17,11 +17,10 @@
             awaitGroupMembership(member, groupId: group.groupId, signal: "the initial Welcome")
 
             let joiner = try ChatTestPeer.published()
-            let link = try XCTUnwrap(
-                try await feed.execute(
-                    .invite(maxUses: nil, approval: true), groupId: group.groupId, in: context
-                ).get()
-            )
+            let inviteResult = try await feed.execute(
+                .invite(maxUses: nil, approval: true), groupId: group.groupId, in: context
+            ).get()
+            let link = try XCTUnwrap(inviteResult)
             let requestId = try joiner.session.joinGroupInvite(link: link)
             XCTAssertEqual(requestId.count, 16)
             let request = try awaitRequest(identity, groupId: group.groupId, requestId: requestId)
@@ -49,10 +48,10 @@
                 _ = try RustBridge.withChats(identity) { try $0.receive() }
                 request = try RustBridge.withChats(identity) {
                     try $0.pendingGroupJoinRequests().first {
-                        $0.groupId == groupId && $0.requestId == requestId
+                        $0.groupId() == groupId && $0.requestId() == requestId
                     }
                 }
-                try require(request != nil)
+                XCTAssertNotNil(request)
             }
             return try XCTUnwrap(request)
         }

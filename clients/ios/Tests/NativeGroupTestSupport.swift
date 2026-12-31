@@ -23,7 +23,7 @@
     ) {
         ChatTestPeer.retrying(signal) {
             _ = try peer.session.receive()
-            try require(peer.session.group(groupId: groupId)?.state == state)
+            XCTAssertEqual(peer.session.group(groupId: groupId)?.state, state)
         }
     }
 
@@ -31,7 +31,7 @@
         ChatTestPeer.retrying("the approval Commit") {
             _ = try peer.session.receive()
             let current = try peer.session.group(groupId: groupId)?.epoch ?? 0
-            try require(current >= epoch)
+            XCTAssertTrue(current >= epoch)
         }
     }
 
@@ -40,7 +40,7 @@
     ) {
         ChatTestPeer.retrying("the role Commit") {
             _ = try peer.session.receive()
-            try require(
+            XCTAssertTrue(
                 peer.session.groupMembers(groupId: groupId).contains {
                     $0.peerId == peerId && $0.role == role && $0.state == .member
                 }

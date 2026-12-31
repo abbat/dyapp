@@ -15,21 +15,14 @@ async fn operate(
     dir: &Path,
     identity: &Identity,
     device_key: &Identity,
-    group_id: &[u8],
-    target_author: &str,
-    message_id: [u8; 16],
+    key: &MessageKey,
     emoji: &str,
     removed: bool,
 ) -> Result<super::submission::Submitted, String> {
     let store = super::open(dir, identity)?;
-    let key = MessageKey {
-        group: group_id.to_vec(),
-        author: target_author.to_owned(),
-        id: message_id,
-    };
-    match store.chat_message(&key).map_err(|e| e.to_string())? {
+    match store.chat_message(key).map_err(|e| e.to_string())? {
         Some(current) if !current.deleted => {}
-        None if store.has_chat_sticker(&key).map_err(|e| e.to_string())? => {}
+        None if store.has_chat_sticker(key).map_err(|e| e.to_string())? => {}
         _ => return Err("unknownMessage".into()),
     }
     let active = network::load(dir, Settings::Active)
@@ -48,7 +41,7 @@ async fn operate(
     session
         .submit_reaction(
             std::slice::from_mut(&mut node),
-            &key,
+            key,
             emoji,
             removed,
             &seal_key,
@@ -59,6 +52,10 @@ async fn operate(
 }
 
 /// Add or remove one reaction and return its committed delivery outcome.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "Tauri command arguments mirror the IPC reaction fields"
+)]
 #[tauri::command]
 pub(crate) async fn submit_reaction(
     app: tauri::AppHandle,
@@ -77,20 +74,17 @@ pub(crate) async fn submit_reaction(
     let (identity, dir) = lease.active().clone();
     let root = crate::config_dir(&app)?;
     let sessions = Arc::clone(&sessions.0);
+    let key = MessageKey {
+        group: group_id,
+        author: target_author,
+        id: message_id,
+    };
     tauri::async_runtime::spawn_blocking(move || {
         let _lease = lease;
         let _session = sessions.lock().map_err(|e| e.to_string())?;
         let device = crate::device_key(&root, &dir, &identity)?;
         tauri::async_runtime::block_on(operate(
-            &root,
-            &dir,
-            &identity,
-            &device,
-            &group_id,
-            &target_author,
-            message_id,
-            &emoji,
-            removed,
+            &root, &dir, &identity, &device, &key, &emoji, removed,
         ))
     })
     .await

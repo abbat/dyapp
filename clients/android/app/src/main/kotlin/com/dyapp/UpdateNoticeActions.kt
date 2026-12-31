@@ -9,9 +9,18 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import uniffi.dyapp.MobileUpdateCheck
 import uniffi.dyapp.MobileUpdateNoticeAction
 import uniffi.dyapp.MobileUpdateOffer
 import uniffi.dyapp.MobileUpdateState
+
+internal val MobileUpdateCheck.state: MobileUpdateState
+    get() = when (this) {
+        MobileUpdateCheck.Busy -> error("updateCheckBusy")
+        is MobileUpdateCheck.NotDue -> state
+        is MobileUpdateCheck.Validated -> state
+        is MobileUpdateCheck.Failed -> state
+    }
 
 internal data class UpdateNoticeUiState(
     val snapshot: MobileUpdateState? = null,

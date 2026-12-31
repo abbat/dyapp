@@ -401,7 +401,9 @@ bounded invites and approve pending requests; owners alone can ban members and c
 is available for another current non-owner member. Forms retain drafts after safe localized failures,
 disable duplicate submission and bind completion to the originating identity, group and request.
 Destructive actions require confirmation, invite results use the shared clipboard fallback, and
-ordinary members retain the read-only detail.
+ordinary members retain the read-only detail. Static group labels are bound through the async
+catalogue's data attributes, so they initialize only after fetch; role/state keys are translated
+only during member-row render and never read before the catalogue is ready.
 
 The prototype and shipped composer order `chat-attach`, `chat-input`, `chat-stickers`, then
 `chat-send`. Paperclip, sticker and send icons have localized accessible names and

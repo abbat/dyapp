@@ -90,7 +90,9 @@ The installed version must match the packaged app version; native runtime checks
 and platform activation acceptance. `MobileUpdateTrigger` directly forwards the four shared intents.
 `MobileUpdateCheck` preserves Busy, NotDue, Validated and Failed as distinct outcomes; only Validated
 establishes a newly successful request. Failed includes the retained trusted state and the shared
-Transport/Rejected/Clock category, with diagnostic text kept separate from actions. The constructor,
+Transport/Rejected/Clock category, with diagnostic text kept separate from actions. Android's shared
+`state` projection unwraps NotDue/Validated/Failed and raises `updateCheckBusy` instead of inventing
+metadata for Busy. The constructor,
 metadata reads, interval/notice actions and current Android lifecycle do not call `check`; exporting
 this bridge does not enable pre-publication probes, background HTTP or unpublished UI controls.
 
