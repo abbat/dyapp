@@ -399,6 +399,9 @@ checks both destinations and rejects an arbitrary URL supplied as the language.
 Desktop update commands accept only documented interval/trigger values and an exact semantic
 version for dismissal. Release opening derives its URL from the validated core offer; the
 UI-smoke-only offer fixture uses the same snapshot admission and cannot supply an arbitrary URL.
+The macOS tray decodes only the packaged JSON-encoded monochrome template PNG into owned RGBA; Linux and
+Windows continue to use the executable icon. The native AppKit smoke renders that image under
+light and dark appearances.
 
 Desktop network commands cap a webview-requested wait at 15 seconds, the longest wait the UI
 requests. This bounds how long a single connection attempt or network check can wait for a reply.

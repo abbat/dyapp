@@ -9,6 +9,7 @@ desktop-key,clients/desktop/main.rs#load_key,test,clients/desktop/file_store.rs#
 desktop-settings,clients/desktop/node.rs#load,limit,clients/desktop/file_store.rs#SETTINGS_LIMIT
 desktop-settings,clients/desktop/tray.rs#set,limit,clients/desktop/file_store.rs#SETTINGS_LIMIT
 desktop-settings,clients/desktop/window.rs#restore,limit,clients/desktop/file_store.rs#SETTINGS_LIMIT
+image,clients/desktop/tray.rs#build,allow-list,clients/desktop/tray.rs#build
 image,clients/desktop/ui-tests/window.rs#native_pixels,test,clients/desktop/main_tests.rs#native_pixels_read_rgba_and_reject_out_of_bounds_points
 image,rust/client/examples/sticker_webp_measurement.rs#metadata,allow-list,rust/client/examples/sticker_webp_measurement.rs#metadata
 image,rust/client/src/sticker_webp/decode.rs#decode,fuzz,tests/fuzz/fuzz_targets/sticker_webp.rs

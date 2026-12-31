@@ -64,6 +64,21 @@ def main() -> None:
                 "native tray",
             )
             os.kill(int(process), 0)
+            if mode == "reopen":
+                repository = Path(__file__).resolve().parents[2]
+                subprocess.run(
+                    [
+                        "xcrun",
+                        "swift",
+                        str(repository / "tests/scripts/macos-template.swift"),
+                        str(
+                            repository
+                            / "clients/macos/icons/tray-template.json"
+                        ),
+                    ],
+                    check=True,
+                    timeout=30,
+                )
             if mode != "quit":
                 wait(
                     lambda: (

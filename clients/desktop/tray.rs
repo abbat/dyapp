@@ -237,6 +237,21 @@ fn build(app: &AppHandle, open: &str, quit: &str) -> tauri::Result<[MenuItem<tau
     if let Ok(dir) = app.path().app_cache_dir() {
         builder = builder.temp_dir_path(dir.join("tray-icon"));
     }
+    #[cfg(target_os = "macos")]
+    {
+        let bytes: Vec<u8> =
+            serde_json::from_str(include_str!("../macos/icons/tray-template.json"))?;
+        let image = image::load_from_memory(&bytes)?.into_rgba8();
+        let (width, height) = image.dimensions();
+        builder = builder
+            .icon(tauri::image::Image::new_owned(
+                image.into_raw(),
+                width,
+                height,
+            ))
+            .icon_as_template(true);
+    }
+    #[cfg(not(target_os = "macos"))]
     if let Some(icon) = app.default_window_icon() {
         builder = builder.icon(icon.clone());
     }

@@ -3960,7 +3960,10 @@ These run only in `ci.yml`; see [ci-matrix.md](../development/ci-matrix.md#ciyml
   `.app`; `desktop-smoke.py` tests its bundled executable. Native window events
   signal resize/hide/show readiness. The Mac driver uses process-bound markers
   and kqueue for Dock reopen and registered tray callback coverage, without
-  coordinate clicks. Release builds omit these test hooks.
+  coordinate clicks. The reopen driver also runs `macos-template.swift`: a real `NSStatusItem`
+  renders the checked-in template under `.aqua` and `.darkAqua`, requiring different nonempty
+  monochrome bitmaps without Accessibility or Screen Recording permissions. Release builds omit
+  these test hooks.
 - **iOS:** XcodeGen 2.46.0 generates `clients/ios/DYApp.xcodeproj` after
   `build-apple-core.sh ios-simulator-arm64`. `apple-test-in-ci.py` builds and ad-hoc signs
   the ARM64 simulator products and builds the loopback node once. The fixture waits for that

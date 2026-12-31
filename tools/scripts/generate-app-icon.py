@@ -5,6 +5,7 @@ Needs rsvg-convert (Debian: librsvg2-bin) and Pillow. Sizes up to 24 px come
 from the tray variant: the pentagon outline and dots of the full icon blur
 there."""
 
+import json
 from io import BytesIO
 from pathlib import Path
 import shutil
@@ -17,12 +18,13 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "assets/icon.svg"
 SMALL = ROOT / "assets/icon-tray.svg"
+TEMPLATE = ROOT / "assets/icon-tray-template.svg"
 SMALL_MAX = 24
 BACKGROUND = "#12141F"  # iOS needs an opaque square; the system rounds it
 
 
-def render(size: int) -> Image.Image:
-    svg = SMALL if size <= SMALL_MAX else APP
+def render(size: int, master: Path | None = None) -> Image.Image:
+    svg = master or (SMALL if size <= SMALL_MAX else APP)
     png = subprocess.run(
         ["rsvg-convert", "-w", str(size), "-h", str(size), str(svg)],
         check=True,
@@ -32,6 +34,14 @@ def render(size: int) -> Image.Image:
     if image.size != (size, size):
         raise ValueError(f"{svg.name} rendered as {image.size}, not {size}")
     return image
+
+
+def save_png_json(image: Image.Image, path: Path) -> None:
+    encoded = BytesIO()
+    image.save(encoded, format="PNG")
+    path.write_text(
+        json.dumps(list(encoded.getvalue())) + "\n", encoding="utf-8"
+    )
 
 
 def main() -> None:
@@ -55,6 +65,7 @@ def main() -> None:
     mac = ROOT / "clients/macos/icons"
     mac.mkdir(exist_ok=True)
     render(32).save(mac / "icon.png")
+    save_png_json(render(64, TEMPLATE), mac / "tray-template.json")
     chunks = bytearray()
     for kind, size in (
         (b"icp4", 16),
