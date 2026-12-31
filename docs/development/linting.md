@@ -517,7 +517,11 @@ used by the shipped UI: names, argument tuples and result DTOs, including binary
 responses, paginated sticker reads and explicit cache write/clear commands. Unknown command names
 fail type checking.
 Literal command names retain argument checking instead of widening to a generic string when
-arguments are invalid.
+arguments are invalid. `check-ui-copy.py` also checks Desktop JSON and AST-extracted prototype
+strings for EN/RU glossary terms, action wording, sentence case, punctuation and per-kind lengths.
+Only action-like final key segments opt into button rules; profile choices, status fragments and
+user-message fixtures are excluded. `ui_copy.exceptions` in `tests/scripts/baselines.toml` is an
+exact shrink-only budget: new violations fail, and a fixed violation makes its exception stale.
 Controller helpers include JSDoc for DTO inputs, callbacks, DOM elements and optional arguments.
 Open-profile views, note/favorite actions, dialog targets and timers describe their nullable state;
 controllers explicitly expose typed promises for asynchronous operation completion.

@@ -157,6 +157,7 @@ step() {
         check web-search-recovery-fixtures node --test --test-reporter=spec tools/web-lint/search-recovery-fixtures.mjs
         check web-translations python3 -B tests/scripts/check-desktop-translations.py --raw
         check translations python3 -B tools/scripts/generate-translations.py --check
+        check ui-copy python3 -B tests/scripts/check-ui-copy.py
         check design-tokens python3 -B tools/scripts/design_tokens.py --check
         check design-token-policy python3 -B tools/scripts/check_design_token_policy.py
         check design-token-policy-fixtures python3 -B tools/scripts/test_design_token_policy.py

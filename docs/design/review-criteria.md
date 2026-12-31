@@ -49,8 +49,13 @@ Windows Forced Colors. See [native UI checks](../testing/ui-testing.md).
 ## Error and empty-state copy
 
 Use plain language in English and Russian. Explain technical terms when the
-person needs them to act. Use the [client glossary](../development/client-glossary.md)
-for the same concept across clients.
+person needs them to act. Desktop and prototype EN/RU strings are checked for glossary
+terminology, sentence case and action-oriented button wording. Buttons do not use OK/Yes/No,
+start with a verb where the key identifies an action and stay within 48 characters. Titles
+are limited to 80 and other messages to 320 characters; exclamation marks are not used.
+Legacy exceptions are exact entries in the shrink-only `ui_copy.exceptions` budget and must
+be removed when fixed. Use the [client glossary](../development/client-glossary.md) for the
+same concept across clients.
 
 - Say what happened in terms of the action the person just took.
 - Explain what was saved, sent or kept when that matters and the app can confirm it.

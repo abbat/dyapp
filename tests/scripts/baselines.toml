@@ -12,6 +12,42 @@ lines = 88.4
 base = "8c57544492e68dfaaa891667f72d76e99bc30500"
 max_lines = 400
 
+[ui_copy]
+# Exact legacy violations (tests/scripts/check-ui-copy.py); remove each entry when fixed.
+exceptions = [
+    "desktop:en:settings.privacy.manual:button-verb",
+    "desktop:ru:action.cancel:button-verb",
+    "desktop:ru:chats.back:button-verb",
+    "desktop:ru:nav.search:button-verb",
+    "desktop:ru:network.cancel:button-verb",
+    "desktop:ru:page.cancel:button-verb",
+    "desktop:ru:profile.cancel:button-verb",
+    "desktop:ru:remove.cancel:button-verb",
+    "desktop:ru:settings.collection.next:button-verb",
+    "desktop:ru:settings.collection.previous:button-verb",
+    "desktop:ru:settings.collection.search:button-verb",
+    "desktop:ru:settings.hub.back:button-verb",
+    "desktop:ru:settings.privacy.manual:button-verb",
+    "desktop:ru:stickerPicker.manage:button-verb",
+    "desktop:ru:stickerPicker.next:button-verb",
+    "desktop:ru:stickerPicker.previous:button-verb",
+    "desktop:ru:stickerRequest.manage:button-verb",
+    "desktop:ru:stickers.next:button-verb",
+    "desktop:ru:view.back:button-verb",
+    "desktop:ru:view.like:button-verb",
+    "prototype:ru:action.cancel:button-verb",
+    "prototype:ru:nav.search:button-verb",
+    "prototype:ru:settings.collection.next:button-verb",
+    "prototype:ru:settings.collection.previous:button-verb",
+    "prototype:ru:settings.collection.search:button-verb",
+    "prototype:ru:stickerPicker.manage:button-verb",
+    "prototype:ru:stickerPicker.next:button-verb",
+    "prototype:ru:stickerPicker.previous:button-verb",
+    "prototype:ru:stickers.next:button-verb",
+    "prototype:ru:view.back:button-verb",
+    "prototype:ru:view.like:button-verb",
+]
+
 [panics]
 # B8: explicit Clippy panic/unwrap/expect sites, excluding test targets/generated code.
 "dyapp-bootstrap" = 0

@@ -411,12 +411,12 @@ const STRINGS = {
     'revoked.title': 'This computer was disconnected from the ID',
     'revoked.text':
       'One of your other devices disconnected it, so the key, chats and matches of this ID were deleted here. The ID stays on your other devices.',
-    'revoked.ok': 'OK',
+    'revoked.ok': 'Close',
     'photos.always': 'Always',
     'photos.mode': 'Download originals in an open chat',
     'photos.byNetwork': 'Unless the network is metered or unknown',
     'photos.hint':
-      'Originals from people you have not accepted download only on request. Nodes keep an original for 7 days, then only its preview remains. Originals you open stay on this computer, encrypted, past those 7 days; at the limit the longest unopened go first. Clear chat erases them. Full photos in a profile follow the same choice.',
+      'Originals from people you have not accepted download on request. Nodes keep an original for 7 days, then only its preview remains. Opened originals stay encrypted on this computer past those 7 days; at the limit the longest unopened go first. Clear chat erases them. Full profile photos follow the same choice.',
     'photos.keep': 'Keep opened originals on this computer',
     'photos.keep1024': 'Up to 1 GiB',
     'photos.keep256': 'Up to 256 MiB',
@@ -914,12 +914,12 @@ const STRINGS = {
     'revoked.title': 'Этот компьютер отключён от ID',
     'revoked.text':
       'Его отключило другое ваше устройство, поэтому ключ, чаты и совпадения этого ID здесь стёрты. На других ваших устройствах он остался.',
-    'revoked.ok': 'Понятно',
+    'revoked.ok': 'Закрыть',
     'photos.always': 'Всегда',
     'photos.mode': 'Скачивать оригиналы в открытом чате',
     'photos.byNetwork': 'Кроме лимитной или неизвестной сети',
     'photos.hint':
-      'От тех, кого вы не приняли, оригиналы скачиваются только по запросу. Узлы хранят оригинал 7 дней, после этого остаётся только превью. Открытые оригиналы остаются на этом компьютере в зашифрованном виде и после этих 7 дней; при достижении лимита первыми стираются те, что дольше не открывали. Очистка чата стирает их. Полные фото в профиле следуют тому же выбору.',
+      'От тех, кого вы не приняли, оригиналы скачиваются по запросу. Узлы хранят оригинал 7 дней, затем остаётся превью. Открытые оригиналы хранятся здесь в зашифрованном виде и после 7 дней; при лимите первыми стираются давно не открытые. Очистка чата стирает их. Полные фото профиля следуют тому же выбору.',
     'photos.keep': 'Хранить открытые оригиналы на этом компьютере',
     'photos.keep1024': 'До 1 GiB',
     'photos.keep256': 'До 256 MiB',
