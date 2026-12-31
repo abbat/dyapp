@@ -74,7 +74,7 @@ impl ChatSession {
         peer: &str,
         now: u64,
     ) -> Result<bool, CoreError> {
-        let Ok(remote) = node.get_profile(peer).await else {
+        let Ok(remote) = crate::profile_network::fetch_profile(&self.dir, node, peer).await else {
             return Ok(false);
         };
         let mut context = self.contact_context.lock().map_err(failed)?;

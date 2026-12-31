@@ -1,6 +1,6 @@
 //! Frozen review photo lookup and bounded decoding, shared by native presentations.
 use super::{AdoptionReview, AdoptionSource};
-use crate::{photo, store::Store, Node};
+use crate::{photo, scores::Scores, store::Store, Node};
 
 /// A comparison thumbnail could not be read; the offered photo choice remains unchanged.
 #[derive(Debug, thiserror::Error)]
@@ -48,16 +48,27 @@ impl AdoptionReview {
         source: AdoptionSource,
         index: usize,
     ) -> Result<photo::Rgba, AdoptionPhotoError> {
+        self.fetch_thumbnail_with_scores(nodes, source, index, &mut Scores::default())
+            .await
+    }
+
+    /// Read the offered thumbnail with the caller's persistent media selection state.
+    ///
+    /// # Errors
+    /// Returns the same invalid-reference, unavailable and storage failures as
+    /// [`Self::fetch_thumbnail`].
+    pub async fn fetch_thumbnail_with_scores(
+        &self,
+        nodes: &mut [Node],
+        source: AdoptionSource,
+        index: usize,
+        scores: &mut Scores,
+    ) -> Result<photo::Rgba, AdoptionPhotoError> {
         let hash = self.thumbnail_hash(source, index)?;
-        for node in nodes {
-            let Ok(bytes) = node.get_media(hash).await else {
-                continue;
-            };
-            if let Some(decoded) = decode_thumbnail(hash, &bytes) {
-                return Ok(decoded);
-            }
-        }
-        Err(AdoptionPhotoError::Unavailable)
+        let bytes = crate::attachment::fetch_blob_with_scores(nodes, hash, scores)
+            .await
+            .map_err(|_| AdoptionPhotoError::Unavailable)?;
+        decode_thumbnail(hash, &bytes).ok_or(AdoptionPhotoError::Unavailable)
     }
 
     fn thumbnail_hash(

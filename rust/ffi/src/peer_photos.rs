@@ -51,13 +51,11 @@ impl ProfileSearcher {
         hash: &[u8; 32],
         full: bool,
     ) -> Result<(), CoreError> {
-        for node in nodes {
-            // `get_media` checks the hash, so another node cannot do better after a refusal here.
-            let Ok(bytes) = node.get_media(hash).await else {
-                continue;
-            };
+        let scores = dyapp_client::contact_verification::scores(&self.dir).map_err(failed)?;
+        let mut scores = scores.lock().await;
+        let bytes = attachment::fetch_blob_with_scores(nodes, hash, &mut scores).await;
+        if let Ok(bytes) = bytes {
             self.cache_photo(generation, hash, bytes, full)?;
-            break;
         }
         Ok(())
     }

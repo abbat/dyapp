@@ -67,6 +67,7 @@ pub async fn receive(
     own::retry_outbox(&mut session, &mut replicas, &seal_key).await?;
     let mut pass = MailPass {
         cache,
+        dir,
         epoch,
         cached,
         own,
@@ -164,6 +165,7 @@ fn published_profile(
 
 struct MailPass<'a> {
     cache: &'a Mutex<ProfileCache>,
+    dir: &'a Path,
     epoch: u64,
     cached: dyapp_client::profiles::Profiles,
     own: Option<dyapp_profile::VerifiedProfile>,
@@ -216,7 +218,7 @@ impl MailPass<'_> {
         peer: &str,
         node: &mut dyapp_client::Node,
     ) -> Result<bool, String> {
-        let Ok(verified) = node.get_profile(peer).await else {
+        let Ok(verified) = profile::fetch_profile(self.dir, node, peer).await else {
             return Ok(false);
         };
         let newer = self
@@ -295,7 +297,7 @@ impl MailPass<'_> {
         now: u64,
     ) {
         // A stale copy from a node must not bring back a device the owner dropped.
-        if let Ok(newest) = node.get_profile(&identity.peer_id()).await {
+        if let Ok(newest) = profile::fetch_profile(self.dir, node, &identity.peer_id()).await {
             let _ = session.own_device_revoked(&newest.profile);
             if self
                 .own
@@ -305,6 +307,7 @@ impl MailPass<'_> {
                 let _ = self.cached.accept(newest.clone());
                 own::refresh_contact(
                     self.cache,
+                    self.dir,
                     self.epoch,
                     session.store(),
                     node,

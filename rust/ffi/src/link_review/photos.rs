@@ -31,8 +31,12 @@ impl ProfileAdoptionReview {
                         &self.network,
                     )
                     .await?;
+                    let scores =
+                        dyapp_client::contact_verification::scores(&admitted.operation.slot().dir)
+                            .map_err(failed)?;
+                    let mut scores = scores.lock().await;
                     self.review
-                        .fetch_thumbnail(&mut nodes, source, index)
+                        .fetch_thumbnail_with_scores(&mut nodes, source, index, &mut scores)
                         .await
                         .map_err(failed)
                 })?,

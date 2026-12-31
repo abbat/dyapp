@@ -17,7 +17,7 @@ use dyapp_identity::network::{self, Network, Settings};
 use dyapp_identity::Identity;
 use dyapp_p2p_net::proto::Status;
 use dyapp_p2p_net::Protocols;
-use dyapp_profile::{CivilDate, Profile};
+use dyapp_profile::{CivilDate, Profile, VerifiedProfile};
 
 /// The current solve's token. Replacing or cancelling it never resets an older worker's token.
 #[derive(Default)]
@@ -526,6 +526,20 @@ pub async fn connect_at(root: &Path, network: &Network) -> Result<Node, String> 
     dyapp_client::seed_connections::first_cached(network, root)
         .await
         .map_err(|error| error.to_string())
+}
+
+/// Read a profile through the identity's shared health policy without adding another request.
+#[expect(unreachable_pub, reason = "Retained module API visibility")]
+pub async fn fetch_profile(
+    dir: &Path,
+    node: &mut Node,
+    peer_id: &str,
+) -> Result<VerifiedProfile, String> {
+    let scores = dyapp_client::contact_verification::scores(dir).map_err(|e| e.to_string())?;
+    let mut scores = scores.lock().await;
+    dyapp_client::profiles::newest(&mut scores, std::slice::from_mut(node), peer_id)
+        .await
+        .map_err(|e| e.to_string())
 }
 
 /// Connect seed rows with installation-scoped cached fallback after complete seed failure.

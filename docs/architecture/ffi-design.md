@@ -39,6 +39,12 @@ identity directory while sharing the installation's node cache. `ChatSession.cli
 returns the shared `ClientTraffic` record with received and sent payload bytes for that directory since process start, or no measurement
 until successful payload I/O is recorded.
 
+Desktop and UniFFI foreground/background profile and media reads also use the canonical directory's
+shared `Scores`. Native adapters call `profiles::newest` or `attachment::fetch_blob_with_scores` for
+the same already connected node set; adoption thumbnails and mailbox-revocation readbacks use the
+same policy. Single-node reads do not add requests, while multi-node photo reads reuse ranked
+failover instead of a platform loop. Kotlin and Swift contain no health, scoring or circuit policy.
+
 `ChatSession.resume_profile_publication()` resumes a saved owner-confirmed job through the same
 session and signed-readback path as `publish_profile`. It returns `None` when no saved job qualifies.
 Android calls it once per started foreground chat-feed session for the selected identity and

@@ -198,6 +198,8 @@ Located in `#[cfg(test)]` modules within each crate.
   and evolved strike/recovery schedules; no-honest-candidate and ring-churn cases assert residual
   limits instead of claiming recovery. Confidence, degraded/zero-yield/open-circuit guards assert
   production weights directly; the exploration test distinguishes undersized from exactly full pools.
+  `tests/test_client_selection_calls.py` rejects direct native profile/media reads and per-operation
+  score contexts, and covers adoption/revocation fallback readbacks.
 
 **Bootstrap** (rust/bootstrap)
 

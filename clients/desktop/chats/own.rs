@@ -76,6 +76,7 @@ pub async fn change_peer(
 #[expect(unreachable_pub, reason = "Retained module API visibility")]
 pub async fn refresh_contact(
     cache: &Mutex<ProfileCache>,
+    dir: &Path,
     epoch: u64,
     store: &Store,
     node: &mut Node,
@@ -85,7 +86,7 @@ pub async fn refresh_contact(
     let Ok(Some(peer)) = dyapp_client::contact_verification::refresh_target(store, now) else {
         return;
     };
-    if let Ok(verified) = node.get_profile(&peer).await {
+    if let Ok(verified) = crate::profile::fetch_profile(dir, node, &peer).await {
         if let Ok(mut shared) = cache.lock() {
             if let Ok(true) = shared.accept_if_current(epoch, verified.clone()) {
                 let _ = cached.accept(verified);

@@ -251,7 +251,7 @@ pub(crate) async fn send_text(
         .map_err(|e| e.to_string())?
         .ok_or("notConnected")?;
     let mut node = profile::connect_at(dir, &active).await?;
-    let fetched = node.get_profile(peer_id).await.map_err(|e| e.to_string())?;
+    let fetched = profile::fetch_profile(dir, &mut node, peer_id).await?;
     let peer = accept_peer(cache, epoch, peer_id, fetched)?;
     if peer.profile.deleted || peer.profile.version == 0 {
         return Err("unpublished".into());
@@ -433,7 +433,7 @@ pub async fn liked_you(
     let mut node = profile::connect_at(dir, &active).await?;
     let mut found = Vec::new();
     for peer_id in peers {
-        let Ok(verified) = node.get_profile(&peer_id).await else {
+        let Ok(verified) = profile::fetch_profile(dir, &mut node, &peer_id).await else {
             continue;
         };
         found.push(Found::from(&verified));

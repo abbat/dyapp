@@ -103,6 +103,19 @@ pub(crate) async fn connect_at(dir: &Path, network: &Network) -> Result<Node, Co
         .map_err(failed)
 }
 
+/// Read a profile through the identity's shared health policy without adding another request.
+pub(crate) async fn fetch_profile(
+    dir: &Path,
+    node: &mut Node,
+    peer_id: &str,
+) -> Result<dyapp_profile::VerifiedProfile, CoreError> {
+    let scores = dyapp_client::contact_verification::scores(dir).map_err(failed)?;
+    let mut scores = scores.lock().await;
+    dyapp_client::profiles::newest(&mut scores, std::slice::from_mut(node), peer_id)
+        .await
+        .map_err(failed)
+}
+
 /// Sends the profile the search window holds, once it has ended, to up to [`SEARCH_NODES`]
 /// search nodes `node` finds on `network`. Best effort: a profile no node took stays held.
 pub(crate) async fn send_held(

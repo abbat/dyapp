@@ -244,7 +244,8 @@ impl ChatSession {
                             .ok_or(error);
                     }
                 };
-                let peer = node.get_profile(&peer_id).await.map_err(failed)?;
+                let peer =
+                    crate::profile_network::fetch_profile(&self.dir, &mut node, &peer_id).await?;
                 if peer.profile.deleted || peer.profile.version == 0 {
                     return Err(CoreError::Failed("unpublished".into()));
                 }
@@ -379,7 +380,8 @@ impl ChatSession {
         on_network_stack(|| {
             self.runtime.block_on(async {
                 let mut node = connect_at(&self.dir, &network).await?;
-                let peer = node.get_profile(&peer_id).await.map_err(failed)?;
+                let peer =
+                    crate::profile_network::fetch_profile(&self.dir, &mut node, &peer_id).await?;
                 let submission = session
                     .submit_interaction_with(
                         std::slice::from_mut(&mut node),

@@ -75,23 +75,21 @@ async fn fetch(
     if nodes.is_empty() {
         return Err("notConnected".into());
     }
+    let scores = dyapp_client::contact_verification::scores(dir).map_err(|e| e.to_string())?;
+    let mut scores = scores.lock().await;
     for hash in &wanted {
-        for node in &mut nodes {
-            // The node checks nothing about the blob but `get_media` checks its hash, so another
-            // node cannot do better after a refusal here.
-            let Ok(bytes) = node.get_media(hash).await else {
-                continue;
-            };
-            if let Some(bytes) = display_jpeg(&bytes, full) {
-                let mut cache = cache.lock().map_err(|e| e.to_string())?;
-                if cache.with_current(epoch, |context, photos| {
-                    photos.put(context, &generation, hash.to_vec(), bytes, full)
-                })? != Some(true)
-                {
-                    return Err("notConnected".into());
-                }
+        let Ok(bytes) = attachment::fetch_blob_with_scores(&mut nodes, hash, &mut scores).await
+        else {
+            continue;
+        };
+        if let Some(bytes) = display_jpeg(&bytes, full) {
+            let mut cache = cache.lock().map_err(|e| e.to_string())?;
+            if cache.with_current(epoch, |context, photos| {
+                photos.put(context, &generation, hash.to_vec(), bytes, full)
+            })? != Some(true)
+            {
+                return Err("notConnected".into());
             }
-            break;
         }
     }
     Ok(())

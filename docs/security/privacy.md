@@ -329,7 +329,9 @@ The [sufficient-node selection design](../design/node-selection.md) is implement
 exploration can disclose an existing operation's mailbox, profile, search or media interest to one
 additional eligible operator in at most 5% of operations with a sufficient pool, or 10% while below
 target. Exploration and recovery reuse real operations: no idle health traffic, broadcast probes or
-persistent health/reputation history. These limits reduce additional exposure but do not hide
+persistent health/reputation history. Desktop and UniFFI foreground/background profile and media
+reads share the same in-memory per-identity policy rather than resetting it per operation; their
+single-node readbacks add no extra request. These limits reduce additional exposure but do not hide
 metadata from the operators already contacted.
 
 For seed outage recovery, each app installation also keeps up to 128 network-scoped Peer ID and

@@ -157,7 +157,9 @@ impl ChatSession {
                 let mut node = connect_at(&self.dir, &network)
                     .await
                     .map_err(ChatForwardError::from)?;
-                let target = node.get_profile(&target_peer_id).await.map_err(failed)?;
+                let target =
+                    crate::profile_network::fetch_profile(&self.dir, &mut node, &target_peer_id)
+                        .await?;
                 if target.profile.deleted || target.profile.version == 0 {
                     return Err(ChatForwardError::Unpublished);
                 }
@@ -217,7 +219,9 @@ impl ChatSession {
                 let mut node = connect_at(&self.dir, &network)
                     .await
                     .map_err(ChatForwardError::from)?;
-                let target = node.get_profile(&target_peer_id).await.map_err(failed)?;
+                let target =
+                    crate::profile_network::fetch_profile(&self.dir, &mut node, &target_peer_id)
+                        .await?;
                 if target.profile.deleted || target.profile.version == 0 {
                     return Err(ChatForwardError::Unpublished);
                 }

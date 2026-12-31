@@ -129,10 +129,7 @@ async fn send(
     let mut session = super::shared_session(store, identity, &device, &seal_key, dir)?;
     let own = super::share::share_owner(&session, identity)?;
     let mut node = crate::profile::connect_at(dir, &active).await?;
-    let peer = node
-        .get_profile(capture.opening.peer())
-        .await
-        .map_err(|error| error.to_string())?;
+    let peer = crate::profile::fetch_profile(dir, &mut node, capture.opening.peer()).await?;
     let committed = session
         .submit_interaction_with(
             std::slice::from_mut(&mut node),

@@ -30,7 +30,16 @@ impl Session {
         if !matches!(error, Error::Client(crate::Error::Status(Status::Refused))) {
             return MailboxFailure::Original(error);
         }
-        match node.get_profile(self.store.owner_peer_id()).await {
+        let newest = {
+            let mut scores = self.scores.lock().await;
+            crate::profiles::newest(
+                &mut scores,
+                std::slice::from_mut(node),
+                self.store.owner_peer_id(),
+            )
+            .await
+        };
+        match newest {
             Ok(newest) if matches!(self.own_device_revoked(&newest.profile), Ok(true)) => {
                 MailboxFailure::ConfirmedRevocation
             }
@@ -54,7 +63,18 @@ impl Session {
         if current.device_key()? != device.public_key() {
             return Err(crate::store::Error::WrongIdentity.into());
         }
-        match node.fetch_page(device, None, 1).await {
+        let fetched = {
+            let mut scores = self.scores.lock().await;
+            crate::scores::first(
+                &mut scores,
+                std::slice::from_mut(node),
+                crate::Node::describe,
+                crate::selection::Operation::MailboxRead,
+                async |node| node.fetch_page(device, None, 1).await,
+            )
+            .await
+        };
+        match fetched {
             Ok(_) => Ok(false),
             Err(error) => match self.classify_mailbox_failure(node, error.into()).await {
                 MailboxFailure::ConfirmedRevocation => Ok(true),

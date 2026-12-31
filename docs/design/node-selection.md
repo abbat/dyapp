@@ -264,6 +264,14 @@ postpone exploration forever; no finite escape bound survives uncontrolled admis
   displacement assumption. Existing whole-request deadlines free bounded resources instead.
   Intentional tarpitting is rejected as a default defence.
 
+## Why
+
+Native foreground and background adapters use the canonical identity directory's shared `Scores`
+for direct profile/media readbacks as well as writes and searches. Reusing `profiles::newest` and
+`attachment::fetch_blob_with_scores` preserves the existing request count and failure behavior;
+per-operation `Scores::default()` is rejected because it resets health and circuit evidence.
+Multi-node photo reads use the common ranked failover instead of independent platform loops.
+
 ## Implementation acceptance
 
 The implementation must provide deterministic tests for cap/floor arithmetic across one to five

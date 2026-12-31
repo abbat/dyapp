@@ -89,10 +89,12 @@ impl ChatSession {
         on_network_stack(move || {
             self.runtime.block_on(async move {
                 let mut node = connect_at(&self.dir, &network).await?;
-                let peer = node
-                    .get_profile(opening.opening.peer())
-                    .await
-                    .map_err(failed)?;
+                let peer = crate::profile_network::fetch_profile(
+                    &self.dir,
+                    &mut node,
+                    opening.opening.peer(),
+                )
+                .await?;
                 let submission = session
                     .submit_interaction_with(
                         std::slice::from_mut(&mut node),

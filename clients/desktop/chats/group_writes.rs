@@ -74,10 +74,7 @@ async fn load_profiles(
     let mut profiles = Vec::with_capacity(peers.len() + 1);
     profiles.push(own.clone());
     for peer in peers {
-        let fetched = node
-            .get_profile(&peer)
-            .await
-            .map_err(|error| error.to_string())?;
+        let fetched = crate::profile::fetch_profile(context.dir, node, &peer).await?;
         profiles.push(super::super::accept_peer(
             context.cache,
             epoch,

@@ -70,7 +70,8 @@ impl ChatSession {
                         .map(ChatSubmission::from)
                         .map_err(share_error);
                 };
-                let peer = node.get_profile(&peer_id).await.map_err(failed)?;
+                let peer =
+                    crate::profile_network::fetch_profile(&self.dir, &mut node, &peer_id).await?;
                 session
                     .submit_profile_share_to(
                         std::slice::from_mut(&mut node),

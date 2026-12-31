@@ -42,7 +42,9 @@ pub(crate) fn fetch_profiles(
             let mut node = connect_at(dir, &network).await?;
             let mut found = Vec::new();
             for peer_id in peer_ids {
-                if let Ok(verified) = node.get_profile(&peer_id).await {
+                if let Ok(verified) =
+                    crate::profile_network::fetch_profile(dir, &mut node, &peer_id).await
+                {
                     found.push(verified);
                 }
             }

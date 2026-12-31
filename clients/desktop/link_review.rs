@@ -520,9 +520,15 @@ pub async fn link_review_photo(
                 &dir,
                 &review.network,
             ))?;
-            tauri::async_runtime::block_on(
-                review.adoption.fetch_thumbnail(&mut nodes, source, index),
-            )
+            let scores = dyapp_client::contact_verification::scores(&dir)
+                .map_err(|error| error.to_string())?;
+            tauri::async_runtime::block_on(async {
+                let mut scores = scores.lock().await;
+                review
+                    .adoption
+                    .fetch_thumbnail_with_scores(&mut nodes, source, index, &mut scores)
+                    .await
+            })
             .map_err(photo_error)?
         };
         check_current(&admitted, &review)?;

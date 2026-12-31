@@ -251,9 +251,31 @@ pub async fn fetch(nodes: &mut [crate::Node], attachment: &Attachment) -> Result
     fetch_with_scores(nodes, attachment, &mut crate::scores::Scores::default()).await
 }
 
+/// Download one unencrypted media blob in policy-selected node order.
+///
+/// # Errors
+///
+/// Returns the last request error when every node fails, or a timeout when the operation budget
+/// expires. The blob is authenticated by the caller's expected hash or media metadata.
+pub async fn fetch_blob_with_scores(
+    nodes: &mut [crate::Node],
+    hash: &[u8; 32],
+    scores: &mut crate::scores::Scores,
+) -> Result<Vec<u8>, Error> {
+    crate::scores::first(
+        scores,
+        nodes,
+        crate::Node::describe,
+        crate::selection::Operation::Media,
+        async |node| node.get_media(hash).await,
+    )
+    .await
+}
+
 /// Fetch using the caller's persistent media selection state.
 ///
 /// # Errors
+///
 /// Returns the same request, absence, hash and decryption failures as [`fetch`].
 pub async fn fetch_with_scores(
     nodes: &mut [crate::Node],

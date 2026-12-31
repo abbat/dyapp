@@ -11,7 +11,10 @@ impl ChatSession {
         generation: &Generation,
         now: u64,
     ) -> Result<bool, CoreError> {
-        let Ok(remote) = node.get_profile(&self.key.identity.peer_id()).await else {
+        let Ok(remote) =
+            crate::profile_network::fetch_profile(&self.dir, node, &self.key.identity.peer_id())
+                .await
+        else {
             // Retain held mailbox authority; an unavailable read cannot admit new membership.
             return Ok(false);
         };
@@ -32,7 +35,8 @@ impl ChatSession {
         if let Ok(Some(peer)) =
             dyapp_client::contact_verification::refresh_target(session.store(), now)
         {
-            if let Ok(remote) = node.get_profile(&peer).await {
+            if let Ok(remote) = crate::profile_network::fetch_profile(&self.dir, node, &peer).await
+            {
                 let mut context = self.contact_context.lock().map_err(failed)?;
                 // Read failures/older authority remain best-effort; obsolete generations cannot commit.
                 let _ =

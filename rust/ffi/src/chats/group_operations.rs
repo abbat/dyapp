@@ -9,6 +9,7 @@ use dyapp_profile::VerifiedProfile;
 use std::sync::Arc;
 
 async fn group_profiles(
+    dir: &std::path::Path,
     session: &Session,
     identity: &dyapp_identity::Identity,
     node: &mut Node,
@@ -20,7 +21,7 @@ async fn group_profiles(
         if profiles.iter().any(|profile| profile.peer_id == peer) {
             continue;
         }
-        profiles.push(node.get_profile(&peer).await.map_err(failed)?);
+        profiles.push(crate::profile_network::fetch_profile(dir, node, &peer).await?);
     }
     Ok(profiles)
 }
@@ -81,7 +82,8 @@ impl ChatSession {
             self.runtime.block_on(async {
                 let mut node = connect_at(&self.dir, &network).await?;
                 let profiles =
-                    group_profiles(session, &self.key.identity, &mut node, members).await?;
+                    group_profiles(&self.dir, session, &self.key.identity, &mut node, members)
+                        .await?;
                 let own_mailbox = own_mailbox(session)?;
                 let packages = chat::key_packages(&mut node, &own_mailbox, &profiles)
                     .await
@@ -118,6 +120,7 @@ impl ChatSession {
             self.runtime.block_on(async {
                 let mut node = connect_at(&self.dir, &network).await?;
                 let profiles = group_profiles(
+                    &self.dir,
                     session,
                     &self.key.identity,
                     &mut node,
@@ -179,7 +182,8 @@ impl ChatSession {
             self.runtime.block_on(async {
                 let mut node = connect_at(&self.dir, &network).await?;
                 let profiles =
-                    group_profiles(session, &self.key.identity, &mut node, peers).await?;
+                    group_profiles(&self.dir, session, &self.key.identity, &mut node, peers)
+                        .await?;
                 let target = target_profile(&profiles, &current.requester)?;
                 let packages = chat::key_packages(&mut node, &[], &[target])
                     .await
@@ -218,7 +222,8 @@ impl ChatSession {
             self.runtime.block_on(async {
                 let mut node = connect_at(&self.dir, &network).await?;
                 let profiles =
-                    group_profiles(session, &self.key.identity, &mut node, peers).await?;
+                    group_profiles(&self.dir, session, &self.key.identity, &mut node, peers)
+                        .await?;
                 let writes = match change {
                     MembershipChange::Remove => {
                         session.remove_group_member(group_id, target, &profiles, &self.seal_key)
@@ -264,7 +269,8 @@ impl ChatSession {
             self.runtime.block_on(async {
                 let mut node = connect_at(&self.dir, &network).await?;
                 let profiles =
-                    group_profiles(session, &self.key.identity, &mut node, peers).await?;
+                    group_profiles(&self.dir, session, &self.key.identity, &mut node, peers)
+                        .await?;
                 let target = target_profile(&profiles, &peer_id)?;
                 let packages = chat::key_packages(&mut node, &[], &[target])
                     .await

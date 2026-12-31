@@ -30,7 +30,7 @@ async fn fetch(
         return Err("notConnected".into());
     }
     let mut node = profile::connect_at(dir, &active).await?;
-    let fetched = node.get_profile(peer_id).await.map_err(|e| e.to_string())?;
+    let fetched = profile::fetch_profile(dir, &mut node, peer_id).await?;
     if fetched.profile.deleted || fetched.profile.version == 0 {
         return Err("unpublished".into());
     }
@@ -87,10 +87,7 @@ async fn send(
         .map_err(|e| e.to_string())?
         .ok_or("notConnected")?;
     let mut node = profile::connect_at(dir, &active).await?;
-    let fetched = node
-        .get_profile(target_peer)
-        .await
-        .map_err(|e| e.to_string())?;
+    let fetched = profile::fetch_profile(dir, &mut node, target_peer).await?;
     let peer = super::accept_peer(cache, epoch, target_peer, fetched)?;
     session
         .submit_profile_share_to(
