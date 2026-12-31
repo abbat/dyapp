@@ -103,9 +103,13 @@ fn join_group(
         .find(|group| group.id() == group_id)
         .unwrap();
     let sealed = session.store.sealed_device().unwrap().unwrap();
+    let peer = profiles
+        .iter()
+        .find(|profile| profile.peer_id != session.store.owner_peer_id())
+        .unwrap();
     session
         .store
-        .stage_group(group, profiles.first().unwrap(), &sealed, &[])
+        .stage_group(group, peer, &sealed, &[])
         .unwrap();
 }
 

@@ -46,8 +46,9 @@ internal fun UpdateNoticeContent(actions: UpdateNoticeActions, visible: Boolean,
     val state by actions.state.collectAsState()
     val browser = LocalUriHandler.current
     val required = state.snapshot
-    if (required?.availability == MobileUpdateAvailability.REQUIRED && required.offer != null) {
-        UpdateRequiredDialog(required.offer, browser::openUri)
+    val offer = required?.offer
+    if (required?.availability == MobileUpdateAvailability.REQUIRED && offer != null) {
+        UpdateRequiredDialog(offer, browser::openUri)
     } else {
         CompositionLocalProvider(LocalClientUpdateState provides state.snapshot) {
             content()

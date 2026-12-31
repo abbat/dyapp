@@ -105,6 +105,15 @@ mod tests {
         std::fs::create_dir_all(root).unwrap();
         std::fs::write(root.join("identity.key"), identity.secret().as_ref()).unwrap();
         std::fs::write(root.join("identity-storage"), b"file\n").unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(
+                root.join("identity.key"),
+                std::fs::Permissions::from_mode(0o600),
+            )
+            .unwrap();
+        }
         identity
     }
 

@@ -16,7 +16,7 @@ fn input(data: &[u8]) -> Cow<'_, [u8]> {
             u8::from_str_radix(text, 16).ok()
         })
         .collect();
-    decoded.map_or_else(|_| Cow::Borrowed(data), Cow::Owned)
+    decoded.map_or_else(|| Cow::Borrowed(data), Cow::Owned)
 }
 
 libfuzzer_sys::fuzz_target!(|data: &[u8]| {

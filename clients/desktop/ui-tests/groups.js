@@ -1,4 +1,5 @@
-(() => {
+(async () => {
+  const { identityState } = await import(new URL('identity-state.js', document.baseURI).href);
   const fixture = (name, offset = 0) => ({
     groupId: Array.from({ length: 32 }, (_, index) => (index + offset) % 256),
     state: 'member',
