@@ -65,7 +65,10 @@ pub fn project(snapshot: &Snapshot, platform: Platform, installed: Version) -> A
     if release.method() == Method::Store {
         return Availability::DestinationUnavailable;
     }
-    if release.minimum_version().is_some_and(|minimum| installed < minimum) {
+    if release
+        .minimum_version()
+        .is_some_and(|minimum| installed < minimum)
+    {
         return Availability::Required(Offer {
             version: release.version(),
             method: release.method(),

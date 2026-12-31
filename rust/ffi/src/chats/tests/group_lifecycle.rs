@@ -8,13 +8,14 @@ use dyapp_p2p_net::proto::Envelope;
 use dyapp_profile::Profile;
 use prost::Message as _;
 
-fn install_session_device(fixture: &Fixture) -> Device {
+fn install_session_device(fixture: &Fixture) -> (Device, GroupMemberInput) {
     let device = Device::new(
         &fixture.key.identity,
         fixture.device.identity.public_key(),
         1,
     )
     .unwrap();
+    let member = member_input(&device);
     let mut store = Store::open(
         &std::path::Path::new(&fixture.dir).join("client.db"),
         &fixture.key.identity,
@@ -25,7 +26,7 @@ fn install_session_device(fixture: &Fixture) -> Device {
         .unwrap();
     let session = Session::open(store, &fixture.chats.seal_key).unwrap();
     *fixture.chats.session.lock().unwrap() = session;
-    device
+    (device, member)
 }
 
 fn own_profile(fixture: &Fixture) -> Vec<u8> {
@@ -73,7 +74,7 @@ struct Joined {
 fn joined_group() -> Joined {
     let alice = Fixture::new();
     let bob = Fixture::new();
-    let bob_device = install_session_device(&bob);
+    let (bob_device, bob_member) = install_session_device(&bob);
     let profiles = vec![
         own_profile(&alice),
         device_profile(&bob.key.identity, &bob_device),
@@ -83,7 +84,7 @@ fn joined_group() -> Joined {
         .create_group(
             "Team".into(),
             "Bounded group".into(),
-            vec![member_input(&bob_device)],
+            vec![bob_member],
             profiles.clone(),
         )
         .unwrap();

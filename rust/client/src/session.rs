@@ -242,7 +242,8 @@ impl Session {
         let staged = (|| {
             let deliveries = chat::message(group, device, body)?;
             let class = match body {
-                Body::Interaction(_) | Body::Presence { .. } | Body::Read { .. } | Body::Reaction(_) => {
+                Body::Reaction(_) => EnvelopeClass::Signal,
+                Body::Interaction(_) | Body::Presence { .. } | Body::Read { .. } => {
                     EnvelopeClass::Signal
                 }
                 _ => EnvelopeClass::Message,
@@ -932,7 +933,6 @@ impl Session {
             event => Ok(Some(event)),
         }
     }
-
     /// Reopen exact signed bytes for the retry worker after a crash or failed node request.
     ///
     /// # Errors
@@ -941,7 +941,6 @@ impl Session {
         Ok(self.store.due_outbound(now_ms)?)
     }
 }
-
 /// Each delivery as a write of `class` to its mailbox, with a write token where one is held.
 fn prepare(
     store: &Store,

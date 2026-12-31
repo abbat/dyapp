@@ -22,14 +22,17 @@ fn wire() -> Wire {
 fn inventory_roundtrips_and_outer_body_uses_tag17() {
     for emoji in EMOJI {
         let reaction = sample(emoji);
-        assert_eq!(Reaction::decode(&reaction.encode().unwrap()).unwrap(), reaction);
+        assert!(Reaction::decode(&reaction.encode().unwrap()).unwrap() == reaction);
     }
     let body = super::super::Body::Reaction(Box::new(sample("❤️")));
     let encoded = body.encode();
     assert_eq!(encoded.first(), Some(&17));
-    assert_eq!(super::super::Body::decode(&encoded).unwrap(), body);
+    assert!(super::super::Body::decode(&encoded).unwrap() == body);
     for tag in [7, 16, 18] {
-        assert!(super::super::Body::decode(&[vec![tag], encoded[1..].to_vec()].concat()).is_err());
+        assert!(super::super::Body::decode(
+            &[vec![tag], encoded.get(1..).unwrap_or_default().to_vec()].concat(),
+        )
+        .is_err());
     }
 }
 

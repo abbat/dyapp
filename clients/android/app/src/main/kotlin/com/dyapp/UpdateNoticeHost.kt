@@ -11,8 +11,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import uniffi.dyapp.MobileClientUpdates
-import uniffi.dyapp.MobileUpdatePlatform
 import uniffi.dyapp.MobileUpdateAvailability
+import uniffi.dyapp.MobileUpdatePlatform
 import uniffi.dyapp.MobileUpdateState
 import uniffi.dyapp.MobileUpdateTrigger
 

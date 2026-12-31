@@ -112,6 +112,9 @@ prost,rust/client/src/tokens.rs#check,allow-list,rust/client/src/tokens.rs#check
 prost,rust/client/src/session/invites.rs#valid_device_certificate,allow-list,rust/client/src/session/invites.rs#valid_device_certificate
 prost,rust/client/src/session/invites.rs#pending_group_join_requests,allow-list,rust/client/src/session/invites.rs#pending_group_join_requests
 prost,rust/client/src/session/receive.rs#stage_group_join_request,allow-list,rust/client/src/session/receive.rs#stage_group_join_request
+prost,rust/client/src/session/reactions.rs#stage_reaction,test,rust/client/src/session/reaction_tests.rs#invalid_reaction_is_refused_before_staging
+prost,rust/client/src/store/reactions.rs#pending_reaction,allow-list,rust/client/src/store/reactions.rs#pending_reaction
+tauri,clients/desktop/main.rs#chats::reactions::submit_reaction,test,rust/client/src/session/reaction_tests.rs#invalid_reaction_is_refused_before_staging
 tauri,clients/desktop/main.rs#chats::groups::group_writes::commands::create_group,test,rust/client/src/session/group_tests.rs#create_persists_the_owner_projection
 tauri,clients/desktop/main.rs#chats::groups::group_writes::commands::join_group,test,rust/client/src/session/invite_tests.rs#approval_adds_link_member_once_and_joins
 tauri,clients/desktop/main.rs#chats::groups::group_writes::commands::add_group_member,test,rust/client/src/session/group_tests.rs#owner_adds_and_the_new_member_joins_at_epoch_four

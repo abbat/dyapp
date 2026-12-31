@@ -1,6 +1,7 @@
 package com.dyapp
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -71,24 +72,6 @@ class UpdateNoticeDialogTests {
         assertEquals(listOf(offer().releasePage), opened)
         assertEquals(emptyList<MobileUpdateOffer>(), dismissed)
         compose.onNodeWithTag("update-notice").assertExists()
-    }
-
-    @Test
-    fun requiredUpdateReplacesPrivateContentAndOffersOnlyTheOfficialPath() {
-        val opened = mutableListOf<String>()
-        val state = snapshot().copy(availability = MobileUpdateAvailability.REQUIRED)
-        compose.setContent {
-            MaterialTheme {
-                val scope = rememberCoroutineScope()
-                val actions = UpdateNoticeActions(scope, read = { state }, dismiss = { error("Unexpected dismissal") })
-                UpdateNoticeContent(actions, visible = true) { Text("private-content") }
-            }
-        }
-        compose.onNodeWithText("private-content").assertDoesNotExist()
-        compose.onNodeWithTag("update-required").assertExists()
-        compose.onNodeWithText(string(R.string.update_required_body, "0.0.2")).assertExists()
-        compose.onNodeWithTag("update-required-open").performClick()
-        assertEquals(listOf(offer().releasePage), opened)
     }
 
     @Test
@@ -199,5 +182,28 @@ class UpdateNoticeDialogTests {
         compose.onNodeWithTag("update-notice").assertDoesNotExist()
         assertEquals(emptyList<String>(), opened)
         assertEquals(emptyList<MobileUpdateOffer>(), dismissed)
+    }
+}
+
+class UpdateRequiredDialogTests {
+    @get:Rule
+    val compose = createComposeRule()
+
+    @Test
+    fun requiredUpdateReplacesPrivateContentAndOffersOnlyTheOfficialPath() {
+        val opened = mutableListOf<String>()
+        val state = snapshot().copy(availability = MobileUpdateAvailability.REQUIRED)
+        compose.setContent {
+            MaterialTheme {
+                val scope = rememberCoroutineScope()
+                val actions = UpdateNoticeActions(scope, read = { state }, dismiss = { error("Unexpected dismissal") })
+                UpdateNoticeContent(actions, visible = true) { Text("private-content") }
+            }
+        }
+        compose.onNodeWithText("private-content").assertDoesNotExist()
+        compose.onNodeWithTag("update-required").assertExists()
+        compose.onNodeWithText(string(R.string.update_required_body, "0.0.2")).assertExists()
+        compose.onNodeWithTag("update-required-open").performClick()
+        assertEquals(listOf(offer().releasePage), opened)
     }
 }

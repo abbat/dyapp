@@ -8,6 +8,25 @@ use dyapp_identity::sha256;
 use dyapp_messaging::hlc::{HybridClock, Timestamp};
 use rusqlite::{params, OptionalExtension, Transaction};
 
+pub(super) fn insert_chat_text(
+    tx: &Transaction<'_>,
+    key: &MessageKey,
+    text: &[u8],
+    digest: [u8; 32],
+    original_hlc: Option<i64>,
+    unread: bool,
+    forwarded: bool,
+) -> Result<bool, Error> {
+    tx.execute(
+        "INSERT INTO `chat_messages` (`group_id`, `author`, `message_id`, `text`, `original_digest`, `original_hlc`, `unread`, `edited`, `deleted`, `forwarded`)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 0, 0, ?8)",
+        params![&key.group, &key.author, key.id.as_slice(), text, digest.as_slice(), original_hlc, i64::from(unread), i64::from(forwarded)],
+    )?;
+    resolve_pending(tx, key, false)?;
+    super::super::reactions::resolve_pending(tx, key)?;
+    super::quota::enforce(tx, key)
+}
+
 /// Most unresolved operations this profile retains across all target IDs.
 #[expect(unreachable_pub, reason = "Retained module API visibility")]
 pub const MAX_PENDING_OPERATIONS: i64 = 64;

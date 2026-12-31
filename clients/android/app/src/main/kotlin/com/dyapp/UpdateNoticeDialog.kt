@@ -52,6 +52,7 @@ internal fun UpdateNoticeDialog(
 }
 
 @Composable
+@PrototypeKey("update-required")
 internal fun UpdateRequiredDialog(offer: MobileUpdateOffer, open: (String) -> Unit) {
     AlertDialog(
         onDismissRequest = {},

@@ -56,6 +56,13 @@ internal fun Context.saveScreenshotProtection(enabled: Boolean) {
         .apply()
 }
 
+internal fun MainActivity.setScreenshotProtection(enabled: Boolean) {
+    if (blockScreenshots == enabled) return
+    blockScreenshots = enabled
+    saveScreenshotProtection(enabled)
+    obscureSnapshot(snapshotObscured, enabled)
+}
+
 @Composable
 internal fun ScreenshotProtectionRow() {
     val activity = checkNotNull(LocalActivity.current)
@@ -65,7 +72,7 @@ internal fun ScreenshotProtectionRow() {
         activity.setScreenshotProtection(value)
     }
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("screenshot-protection")
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(SCREENSHOT_PROTECTION)
             .applicationClick { change(!enabled) }
             .toggleable(enabled, role = Role.Switch, onValueChange = change),
         verticalAlignment = Alignment.CenterVertically,

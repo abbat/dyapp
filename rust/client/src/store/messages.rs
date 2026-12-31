@@ -982,14 +982,7 @@ impl Store {
                 Ok(false)
             }
             None => {
-                tx.execute(
-                    "INSERT INTO `chat_messages` (`group_id`, `author`, `message_id`, `text`, `original_digest`, `original_hlc`, `unread`, `edited`, `deleted`, `forwarded`)
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 0, 0, ?8)",
-                    params![&key.group, &key.author, key.id.as_slice(), text, digest.as_slice(), original_hlc, i64::from(unread), i64::from(forwarded)],
-                )?;
-                operations::resolve_pending(tx, key, false)?;
-                super::reactions::resolve_pending(tx, key)?;
-                quota::enforce(tx, key)
+                operations::insert_chat_text(tx, key, text, digest, original_hlc, unread, forwarded)
             }
         }
     }

@@ -153,7 +153,7 @@ fn validate_media(path: &Path, stickers: bool) -> Result<(), String> {
     Ok(())
 }
 
-fn move_entry(root: &Path, name: &str, journal: &mut Journal) -> Result<(), String> {
+fn validate_entry(root: &Path, name: &str, journal: &Journal) -> Result<bool, String> {
     let destination = directory(root).join(name);
     if journal.completed.contains(name) {
         if root.join(name).exists() || !destination.exists() {
@@ -161,12 +161,12 @@ fn move_entry(root: &Path, name: &str, journal: &mut Journal) -> Result<(), Stri
                 "legacy quarantined entry is missing or returned: {name}"
             ));
         }
-        return Ok(());
+        return Ok(false);
     }
     let source = root.join(name);
     let metadata = match fs::symlink_metadata(&source) {
         Ok(metadata) => metadata,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(false),
         Err(error) => return Err(error.to_string()),
     };
     if metadata.file_type().is_symlink() || destination.exists() {
@@ -179,19 +179,36 @@ fn move_entry(root: &Path, name: &str, journal: &mut Journal) -> Result<(), Stri
     } else if !metadata.is_file() {
         return Err(format!("legacy entry has an unexpected type: {name}"));
     }
-    fs::rename(&source, &destination).map_err(|error| error.to_string())?;
+    Ok(true)
+}
+
+fn move_entry(root: &Path, name: &str, journal: &mut Journal) -> Result<(), String> {
+    if !validate_entry(root, name, journal)? {
+        return Ok(());
+    }
+    fs::rename(root.join(name), directory(root).join(name)).map_err(|error| error.to_string())?;
     journal.completed.insert(name.to_owned());
     write_journal(root, journal)
 }
 
-fn move_pending_avatars(root: &Path, journal: &mut Journal) -> Result<(), String> {
+fn move_entries(root: &Path, journal: &mut Journal) -> Result<(), String> {
+    let mut names = OWNED
+        .iter()
+        .map(|name| (*name).to_owned())
+        .collect::<Vec<_>>();
     for entry in fs::read_dir(root).map_err(|error| error.to_string())? {
         let entry = entry.map_err(|error| error.to_string())?;
         let name = entry.file_name();
         let name = name.to_str().ok_or("legacy avatar name is not Unicode")?;
         if pending_name(name) {
-            move_entry(root, name, journal)?;
+            names.push(name.to_owned());
         }
+    }
+    for name in &names {
+        validate_entry(root, name, journal)?;
+    }
+    for name in &names {
+        move_entry(root, name, journal)?;
     }
     Ok(())
 }
@@ -225,10 +242,8 @@ pub(crate) fn quarantine(proof: &Proof) -> Result<(), String> {
             completed: BTreeSet::new(),
         },
     };
-    for name in OWNED {
-        move_entry(&proof.root, name, &mut journal)?;
-    }
-    move_pending_avatars(&proof.root, &mut journal)?;
+    write_journal(&proof.root, &journal)?;
+    move_entries(&proof.root, &mut journal)?;
     sync_directory(&directory(&proof.root))
 }
 

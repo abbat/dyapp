@@ -54,7 +54,7 @@ pub(super) fn delete(
         params![&key.group, &key.author, key.id.as_slice()],
     )?;
     operations::resolve_pending(tx, key, true)?;
-    super::reactions::resolve_pending(tx, key)?;
+    super::super::reactions::resolve_pending(tx, key)?;
     Ok(true)
 }
 
@@ -98,7 +98,7 @@ pub(super) fn bind_deleted(
         ],
     )?;
     operations::resolve_pending(tx, key, true)?;
-    super::reactions::resolve_pending(tx, key)?;
+    super::super::reactions::resolve_pending(tx, key)?;
     Ok(true)
 }
 

@@ -385,9 +385,13 @@ coalesces reads through the current feed version, so mailbox updates cannot canc
 send or receive before its history renders.
 
 The five Android update-dialog prototype outcomes run `update-fixture-tests.js` after capture.
+The `update-required` capture is a static non-dismissable dialog with only the official release action.
 Five `update-notice-permission-*` Settings outcomes run `update-permission-fixture-tests.js`,
 covering explicit readback completion, refusal, read retry, pending duplicates and retired callbacks.
 These presentation samples never request platform permission or activate feed checking.
+The four Android and Desktop `reaction-*` prototype states cover aggregates, the picker, reactor
+disclosure and pending presentation with localized labels and 48 px targets. Production reaction UI
+is planned after prototype approval.
 The seven Android `search-recovery-*` prototype states run `search-recovery-fixture-tests.js`:
 explicit completion releases pending actions, stale reviews require a fresh read, delivery retry
 cannot confirm again, and retired callbacks cannot revive a card or change editor fields.
@@ -3801,6 +3805,8 @@ and that removing the matching company from a multiline addition restores the or
 The Desktop profile-photo journey waits for a new completion signal from each move and confirmed
 removal before checking the preview or saved draft.
 
+Android's API 31–37 snapshot policy matrix is covered by `SnapshotPolicyTests`.
+
 | User scenario | Android native evidence | iOS native evidence | Desktop native evidence |
 | --- | --- | --- | --- |
 | Open first-run receive and network setup | `FirstRunReceiveTests.explicitReceiveRestoresWithoutAnotherIdentityAndCancelPreservesTheDraft` | `LaunchTests.testFirstRunReceiveOpensNetworkSetup` | `network-launch` |
@@ -3810,7 +3816,7 @@ removal before checking the preview or saved draft.
 | Recover a missing identity credential without replacement | `AppUITests.interruptedSaveIsRecoveryNotANewIdentity` | `IdentityRecoveryTests.testMissingSlotKeyShowsRecovery` | `missing-key` |
 | Show and acknowledge the identity persistence notice | `IdentityDurabilityTests.retiredAcknowledgementCannotDismissAnEqualSuccessorAndSyncedResultClearsNotice` | `PersistenceNoticeUITests.testIdentityPersistenceNoticeInEnglish` | `corrupt-pointer-pick`, `pick-restart` |
 | Lock protected content until the correct PIN | `AppLockUITests.configuredLockHidesIdentityUntilTheRightPin` | `AppLockUITests.testPinLocksEveryStart` | Excluded. App lock is a mobile-only feature. |
-| Hide app-switcher content in every lock mode | `AppLockUITests.screenshotSettingSurvivesRecreateAndKeepsRecentsHidden` and `SnapshotPolicyTests` for the API 31–37 matrix | `AppLockUITests.testAppSwitcherCoverDoesNotRequirePin` | Excluded. App-switcher snapshots are mobile OS surfaces. |
+| Hide app-switcher content in every lock mode | `AppLockUITests.screenshotSettingSurvivesRecreateAndKeepsRecentsHidden` | `AppLockUITests.testAppSwitcherCoverDoesNotRequirePin` | Excluded. App-switcher snapshots are mobile OS surfaces. |
 | Use biometrics and device credentials for app lock | `AppLockBiometricTests.settingsBiometricSharesPinAdmissionAndReportsRefusal` | `AppLockUITests.testBiometricsLockEveryStart` | Excluded. Biometrics and device credentials are mobile-only. |
 | Persist language and appearance choices | `AppearanceTests.aPickedLanguageReturnsToSettingsAndSurvivesARelaunch` | `LaunchTests.testAppearancePersistsAcrossRelaunchInEnglish` | `settings-english` |
 | Validate and recover a saved network draft | `NetworkDraftTests.savedDraftSurvivesRestartAndFailedRowsBlockContinue` | `LaunchTests.testNetworkDraftSurvivesRelaunch` | `network-restart` |

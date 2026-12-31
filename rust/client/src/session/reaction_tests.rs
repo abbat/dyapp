@@ -1,4 +1,5 @@
 use super::*;
+use crate::session::Submission;
 use crate::store::messages::MessageKey;
 use crate::store::{InboxKey, Store};
 use dyapp_identity::Identity;
@@ -6,7 +7,7 @@ use dyapp_messaging::mls::Device;
 use std::collections::BTreeSet;
 
 struct Fixture {
-    _dir: dyapp_test_support::TestDir,
+    dir: dyapp_test_support::TestDir,
     alice_id: Identity,
     bob_id: Identity,
     group: Vec<u8>,
@@ -30,17 +31,63 @@ fn person() -> (Identity, Device, dyapp_profile::VerifiedProfile) {
 
 fn open(path: &std::path::Path, identity: &Identity, device: &Device) -> Session {
     let mut store = Store::open(path, identity).unwrap();
-    store.stage_outbound(&device.seal(&[7; 32]).unwrap(), &[]).unwrap();
+    store
+        .stage_outbound(&device.seal(&[7; 32]).unwrap(), &[])
+        .unwrap();
     Session::open(store, &[7; 32]).unwrap()
+}
+
+fn exchange_texts(
+    alice: &mut Session,
+    alice2: &mut Session,
+    bob: &mut Session,
+    group_id: &[u8],
+    profiles: &[dyapp_profile::VerifiedProfile],
+) {
+    let writes = alice.stage_text(group_id, b"hello", &[7; 32]).unwrap().1;
+    for session in [alice2, bob] {
+        for write in &writes {
+            session
+                .stage_envelope(
+                    &InboxKey {
+                        mailbox: *write.mailbox(),
+                        id: *write.id(),
+                    },
+                    &write.envelope().ciphertext,
+                    profiles,
+                    &[7; 32],
+                )
+                .unwrap();
+        }
+        let replies = session.stage_text(group_id, b"reply", &[7; 32]).unwrap().1;
+        for write in replies {
+            alice
+                .stage_envelope(
+                    &InboxKey {
+                        mailbox: *write.mailbox(),
+                        id: *write.id(),
+                    },
+                    &write.envelope().ciphertext,
+                    profiles,
+                    &[7; 32],
+                )
+                .unwrap();
+        }
+    }
+}
+
+fn include_device(profile: &mut dyapp_profile::VerifiedProfile, device: &Device) {
+    profile.profile.devices.push(device.certificate().clone());
 }
 
 fn fixture() -> Fixture {
     let dir = dyapp_test_support::test_dir().unwrap();
     let (alice_id, alice, mut alice_profile) = person();
     let (bob_id, bob, bob_profile) = person();
-    let alice2_device = Device::new(&alice_id, Identity::try_generate().unwrap().public_key(), 2).unwrap();
-    alice_profile.profile.devices.push(alice2_device.certificate().clone());
-    let profiles = vec![alice_profile, bob_profile];
+    let alice2_device =
+        Device::new(&alice_id, Identity::try_generate().unwrap().public_key(), 2).unwrap();
+    include_device(&mut alice_profile, &alice2_device);
+    let profiles = vec![alice_profile, bob_profile.clone()];
     let (group, welcome) = alice
         .create_group(
             &[
@@ -54,7 +101,7 @@ fn fixture() -> Fixture {
     let group_id = group.id().to_vec();
     let mut alice_store = Store::open(&dir.path().join("alice.db"), &alice_id).unwrap();
     alice_store
-        .stage_group(&group, &bob_id.peer_id(), &alice.seal(&[7; 32]).unwrap(), &[])
+        .stage_group(&group, &bob_profile, &alice.seal(&[7; 32]).unwrap(), &[])
         .unwrap();
     let mut alice = Session::open(alice_store, &[7; 32]).unwrap();
     let mut alice2 = open(&dir.path().join("alice2.db"), &alice_id, &alice2_device);
@@ -72,38 +119,9 @@ fn fixture() -> Fixture {
             )
             .unwrap();
     }
-    let writes = alice.stage_text(&group_id, b"hello", &[7; 32]).unwrap();
-    for session in [&mut alice2, &mut bob] {
-        for write in &writes {
-            session
-                .stage_envelope(
-                    &InboxKey {
-                        mailbox: write.mailbox(),
-                        id: *write.id(),
-                    },
-                    &write.envelope().ciphertext,
-                    &profiles,
-                    &[7; 32],
-                )
-                .unwrap();
-        }
-        let replies = session.stage_text(&group_id, b"reply", &[7; 32]).unwrap();
-        for write in replies {
-            alice
-                .stage_envelope(
-                    &InboxKey {
-                        mailbox: write.mailbox(),
-                        id: *write.id(),
-                    },
-                    &write.envelope().ciphertext,
-                    &profiles,
-                    &[7; 32],
-                )
-                .unwrap();
-        }
-    }
+    exchange_texts(&mut alice, &mut alice2, &mut bob, &group_id, &profiles);
     Fixture {
-        _dir: dir,
+        dir,
         alice_id,
         bob_id,
         group: group_id,
@@ -116,28 +134,37 @@ fn fixture() -> Fixture {
 
 fn react(
     session: &mut Session,
-    fixture: &Fixture,
+    group: &[u8],
     author: &str,
     target: [u8; 16],
     emoji: &str,
     removed: bool,
 ) -> Vec<crate::PreparedEnvelope> {
+    let key = MessageKey {
+        group: group.to_vec(),
+        author: author.to_owned(),
+        id: target,
+    };
     session
-        .stage_reaction(&fixture.group, author, target, emoji, removed, &[7; 32])
+        .stage_reaction(&key, emoji, removed, &[7; 32])
         .unwrap()
         .1
 }
 
-fn deliver(session: &mut Session, fixture: &Fixture, writes: &[crate::PreparedEnvelope]) {
+fn deliver(
+    session: &mut Session,
+    profiles: &[dyapp_profile::VerifiedProfile],
+    writes: &[crate::PreparedEnvelope],
+) {
     for write in writes {
         session
             .stage_envelope(
                 &InboxKey {
-                    mailbox: write.mailbox(),
+                    mailbox: *write.mailbox(),
                     id: *write.id(),
                 },
                 &write.envelope().ciphertext,
-                &fixture.profiles,
+                profiles,
                 &[7; 32],
             )
             .unwrap();
@@ -157,10 +184,10 @@ async fn reactions_converge_across_devices_and_offline_restart() {
         .unwrap()
         .key
         .id;
-    let own = react(&mut f.alice2, &f, &author, target, "👍", false);
-    deliver(&mut f.alice, &f, &own);
-    let foreign = react(&mut f.bob, &f, &author, target, "😂", false);
-    deliver(&mut f.alice, &f, &foreign);
+    let own = react(&mut f.alice2, &f.group, &author, target, "👍", false);
+    deliver(&mut f.alice, &f.profiles, &own);
+    let foreign = react(&mut f.bob, &f.group, &author, target, "😂", false);
+    deliver(&mut f.alice, &f.profiles, &foreign);
     let key = MessageKey {
         group: f.group.clone(),
         author: author.clone(),
@@ -174,22 +201,41 @@ async fn reactions_converge_across_devices_and_offline_restart() {
     assert_eq!(views.len(), 2);
     assert!(views.iter().any(|view| view.mine));
     assert_eq!(f.alice.store().unread_reaction_count().unwrap(), 1);
-    f.alice.store().mark_chat_read(&f.bob_id.peer_id()).unwrap();
+    f.alice.mark_chat_read(&f.bob_id.peer_id()).unwrap();
     assert_eq!(f.alice.store().unread_reaction_count().unwrap(), 0);
 
-    let removal = react(&mut f.bob, &f, &author, target, "😂", true);
-    deliver(&mut f.alice, &f, &removal);
+    let removal = react(&mut f.bob, &f.group, &author, target, "😂", true);
+    deliver(&mut f.alice, &f.profiles, &removal);
     let views = f
         .alice
         .store()
         .reactions_for_history(&key.group, &key.author, &[key.id])
         .unwrap();
     assert_eq!(views.len(), 1);
-    assert!(views[0].mine);
+    assert!(views.first().is_some_and(|view| view.mine));
+}
 
+#[tokio::test]
+async fn queued_reaction_survives_offline_restart() {
+    let mut f = fixture();
+    let author = f.alice_id.peer_id();
+    let target = f
+        .alice
+        .store()
+        .current_chat_messages(&author)
+        .unwrap()
+        .first()
+        .unwrap()
+        .key
+        .id;
+    let key = MessageKey {
+        group: f.group.clone(),
+        author,
+        id: target,
+    };
     let queued = f
         .bob
-        .submit_reaction(&mut [], &f.group, &author, target, "🙏", false, &[7; 32])
+        .submit_reaction(&mut [], &key, "🙏", false, &[7; 32])
         .await
         .unwrap();
     assert!(matches!(queued, Submission::Queued { .. }));
@@ -202,7 +248,7 @@ async fn reactions_converge_across_devices_and_offline_restart() {
         .map(|write| write.as_bytes().to_vec())
         .collect::<BTreeSet<_>>();
     drop(f.bob);
-    let reopened = Store::open(&f._dir.path().join("bob.db"), &f.bob_id).unwrap();
+    let reopened = Store::open(&f.dir.path().join("bob.db"), &f.bob_id).unwrap();
     let after = reopened
         .due_outbound(i64::MAX)
         .unwrap()
@@ -227,9 +273,11 @@ fn invalid_reaction_is_refused_before_staging() {
     let author = f.alice_id.peer_id();
     let target = [2; 16];
     let before = f.bob.store().due_outbound(i64::MAX).unwrap().len();
-    assert!(f
-        .bob
-        .stage_reaction(&f.group, &author, target, "🚀", false, &[7; 32])
-        .is_err());
+    let key = MessageKey {
+        group: f.group.clone(),
+        author,
+        id: target,
+    };
+    assert!(f.bob.stage_reaction(&key, "🚀", false, &[7; 32]).is_err());
     assert_eq!(f.bob.store().due_outbound(i64::MAX).unwrap().len(), before);
 }

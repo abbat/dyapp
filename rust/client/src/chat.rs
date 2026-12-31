@@ -222,10 +222,10 @@ mod attachment_wire;
 use attachment_wire::AttachmentWire;
 /// Bounded pack-control codecs; Session applies per-chat authorization before acting.
 pub mod pack_control;
-/// Bounded payload codec for tag-14 sticker metadata.
-pub mod sticker;
 /// Canonical payload codec for tag-17 reaction operations.
 pub mod reaction;
+/// Bounded payload codec for tag-14 sticker metadata.
+pub mod sticker;
 
 /// The most write IDs one receipt names, above a node's fetch page.
 pub const MAX_RECEIPT_IDS: usize = 256;
@@ -469,8 +469,9 @@ impl Body {
             Some((15, body)) => pack_control::PackRequest::decode(body).map(Self::PackRequest),
             Some((16, body)) => pack_control::PackAnswer::decode(body)
                 .map(|answer| Self::PackAnswer(Box::new(answer))),
-            Some((17, body)) => reaction::Reaction::decode(body)
-                .map(|reaction| Self::Reaction(Box::new(reaction))),
+            Some((17, body)) => {
+                reaction::Reaction::decode(body).map(|reaction| Self::Reaction(Box::new(reaction)))
+            }
             Some((14, body)) => {
                 sticker::Sticker::decode(body).map(|sticker| Self::Sticker(Box::new(sticker)))
             }

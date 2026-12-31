@@ -92,7 +92,7 @@ impl Store {
             unread,
         )?;
         super::operations::resolve_pending(tx, &key, true)?;
-    super::reactions::resolve_pending(tx, &key)?;
+        super::super::reactions::resolve_pending(tx, &key)?;
         if inserted && sender.author == owner {
             // The peer already knows this pack, even after local history is cleared.
             tx.execute(

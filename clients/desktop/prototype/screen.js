@@ -56,7 +56,9 @@ if (
   ['chat-draft', 'chat-edit-dialog'].includes(screen) ||
   screen.startsWith('sticker-picker-') ||
   screen.startsWith('chat-sticker-') ||
-  screen.startsWith('reaction-')
+  ['reaction-aggregates', 'reaction-picker', 'reaction-reactors', 'reaction-pending'].includes(
+    screen,
+  )
 ) {
   shownScreen = 'chat';
 } else if (screen === 'link-review-dialog') {

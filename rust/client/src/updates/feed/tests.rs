@@ -41,7 +41,10 @@ fn known_targets_are_typed_and_release_pages_are_constructed() {
 fn minimum_version_is_bounded_and_cannot_exceed_the_release() {
     let body = br#"{"schema":1,"channel":"stable","targets":{"android":{"version":"0.0.2","tag":"v0.0.2","method":"package","minimum_version":"0.0.2"}}}"#;
     let feed = Feed::parse(body).unwrap();
-    assert_eq!(feed.target(Platform::Android).unwrap().minimum_version(), Version::parse("0.0.2"));
+    assert_eq!(
+        feed.target(Platform::Android).unwrap().minimum_version(),
+        Version::parse("0.0.2")
+    );
     for minimum in ["0.0.3", "01.0.0", "1.2", "future"] {
         let body = format!(
             "{{\"schema\":1,\"channel\":\"stable\",\"targets\":{{\"android\":{{\"version\":\"0.0.2\",\"tag\":\"v0.0.2\",\"method\":\"package\",\"minimum_version\":\"{minimum}\"}}}}}}"

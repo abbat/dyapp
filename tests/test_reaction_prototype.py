@@ -4,7 +4,12 @@ import unittest
 from prototype_screens import ANDROID, DESKTOP
 
 ROOT = Path(__file__).resolve().parents[1]
-STATES = ("reaction-aggregates", "reaction-picker", "reaction-reactors", "reaction-pending")
+STATES = (
+    "reaction-aggregates",
+    "reaction-picker",
+    "reaction-reactors",
+    "reaction-pending",
+)
 
 
 class ReactionPrototypeTests(unittest.TestCase):
@@ -22,13 +27,27 @@ class ReactionPrototypeTests(unittest.TestCase):
             html = (root / "index.html").read_text(encoding="utf-8")
             for state in STATES:
                 self.assertIn(state, html)
-                self.assertIn(state, DESKTOP if platform == "desktop" else ANDROID)
+                self.assertIn(
+                    state, DESKTOP if platform == "desktop" else ANDROID
+                )
             self.assertIn("reaction-states.js", html)
-            self.assertIn("reaction-picker", (root / "screen.js").read_text(encoding="utf-8"))
+            self.assertIn(
+                "reaction-picker",
+                (root / "screen.js").read_text(encoding="utf-8"),
+            )
 
     def test_localized_labels_and_touch_targets(self) -> None:
-        strings = (ROOT / "clients/desktop/prototype/strings.js").read_text(encoding="utf-8")
-        for name in ("thumbsUp", "heart", "joy", "openMouth", "crying", "foldedHands"):
+        strings = (
+            ROOT / "clients/desktop/prototype/reaction-strings.js"
+        ).read_text(encoding="utf-8")
+        for name in (
+            "thumbsUp",
+            "heart",
+            "joy",
+            "openMouth",
+            "crying",
+            "foldedHands",
+        ):
             self.assertIn(f"reaction.add.{name}", strings)
             self.assertIn(f"reaction.remove.{name}", strings)
             self.assertIn(f"reaction.name.{name}", strings)
@@ -36,7 +55,9 @@ class ReactionPrototypeTests(unittest.TestCase):
         self.assertIn("Красное сердце", strings)
         self.assertIn("Сложенные руки", strings)
         for platform in ("desktop", "android"):
-            style = (ROOT / "clients" / platform / "prototype/style.css").read_text(encoding="utf-8")
+            style = (
+                ROOT / "clients" / platform / "prototype/style.css"
+            ).read_text(encoding="utf-8")
             self.assertIn("min-width: 48px", style)
             self.assertIn("min-height: 48px", style)
 

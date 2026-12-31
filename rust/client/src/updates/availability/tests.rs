@@ -98,7 +98,10 @@ fn accepted_minimum_requires_update_until_installed_version_catches_up() {
         panic!("update required")
     };
     assert_eq!(offer.version(), version("0.0.3"));
-    assert_eq!(offer.release_page(), "https://github.com/abbat/dyapp/releases/tag/v0.0.3");
+    assert_eq!(
+        offer.release_page(),
+        "https://github.com/abbat/dyapp/releases/tag/v0.0.3"
+    );
     assert_eq!(
         project(&state, Platform::Android, version("0.0.2")),
         Availability::Current

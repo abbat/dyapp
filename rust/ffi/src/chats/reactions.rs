@@ -3,6 +3,7 @@ use super::{failed, ChatSession, ChatSubmission};
 use crate::profile_network::{active_network, connect_at, on_network_stack};
 use crate::CoreError;
 use dyapp_client::session::Session;
+use dyapp_client::store::messages::MessageKey;
 
 #[uniffi::export]
 impl ChatSession {
@@ -25,24 +26,28 @@ impl ChatSession {
         let target: [u8; 16] = message_id
             .try_into()
             .map_err(|_| CoreError::Failed("messageId".into()))?;
+        let key = MessageKey {
+            group: group_id,
+            author: target_author,
+            id: target,
+        };
         let mut guard = self.session.lock().map_err(failed)?;
         let session: &mut Session = &mut guard;
         let network = active_network(&self.dir)?;
         on_network_stack(|| {
             self.runtime.block_on(async {
                 let mut node = connect_at(&self.dir, &network).await?;
-                Ok(session
+                session
                     .submit_reaction(
                         std::slice::from_mut(&mut node),
-                        &group_id,
-                        &target_author,
-                        target,
+                        &key,
                         &emoji,
                         removed,
                         &self.seal_key,
                     )
-                    .await?
-                    .into())
+                    .await
+                    .map(|outcome| ChatSubmission::from_core(outcome, failed))
+                    .map_err(failed)
             })
         })
     }
@@ -51,10 +56,6 @@ impl ChatSession {
     ///
     /// # Errors
     /// Returns target/preflight/staging errors or the committed operation's delivery failure.
-    #[expect(
-        clippy::needless_pass_by_value,
-        reason = "UniFFI lifts owned arguments across the native language boundary"
-    )]
     pub fn send_reaction(
         &self,
         group_id: Vec<u8>,

@@ -995,7 +995,6 @@ fn main() {
         .expect("launch DYApp")
         .run(|app, event| lifecycle::run_event(app, &event));
 }
-
 #[cfg(test)]
 #[path = "main_tests.rs"]
 mod tests;

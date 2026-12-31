@@ -9,18 +9,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import uniffi.dyapp.MobileClientUpdates
 import uniffi.dyapp.MobileUpdateInterval
 import uniffi.dyapp.MobileUpdatePlatform
 import uniffi.dyapp.MobileUpdateState
 import uniffi.dyapp.MobileUpdateTrigger
+
+private const val UPDATE_CHECK_TAG = "update-check"
 
 private val intervals = listOf(
     Triple("update-6h", R.string.update_6h, MobileUpdateInterval.SIX_HOURS),
@@ -46,9 +48,7 @@ internal fun UpdatesCard() {
                 scope.launch {
                     withContext(Dispatchers.IO) {
                         runCatching {
-                            MobileClientUpdates(root, MobileUpdatePlatform.ANDROID).use {
-                                it.check(MobileUpdateTrigger.MANUAL).state
-                            }
+                            checkForUpdates(root)
                         }
                     }
                     checking.value = false
@@ -56,11 +56,15 @@ internal fun UpdatesCard() {
                 }
             }
         },
-        Modifier.testTag("update-check"),
+        Modifier.testTag(UPDATE_CHECK_TAG),
         enabled = !checking.value,
     ) {
         Text(stringResource(R.string.update_check))
     }
+}
+
+private fun checkForUpdates(root: String) = MobileClientUpdates(root, MobileUpdatePlatform.ANDROID).use {
+    it.check(MobileUpdateTrigger.MANUAL).state
 }
 
 /** Owner-keyed reads discard completion after the card leaves or changes ownership. */
@@ -83,7 +87,7 @@ internal fun UpdateMetadataCard(
         UpdateReadStatus(loaded)
         UpdateAvailabilityLabel(snapshot)
         UpdateNoticePermissionControls(owner, snapshot, readPermission)
-        OutlinedButton(onClick = {}, Modifier.testTag("update-check"), enabled = false) {
+        OutlinedButton(onClick = {}, Modifier.testTag(UPDATE_CHECK_TAG), enabled = false) {
             Text(stringResource(R.string.update_check))
         }
     }

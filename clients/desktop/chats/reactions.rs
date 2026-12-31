@@ -48,9 +48,7 @@ async fn operate(
     session
         .submit_reaction(
             std::slice::from_mut(&mut node),
-            group_id,
-            target_author,
-            message_id,
+            &key,
             emoji,
             removed,
             &seal_key,

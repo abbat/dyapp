@@ -158,17 +158,19 @@ impl Feed {
             let minimum = raw
                 .minimum_version
                 .as_deref()
-                .map(Version::parse)
-                .transpose()
-                .ok_or(Error::Invalid)?;
+                .map(|value| Version::parse(value).ok_or(Error::Invalid))
+                .transpose()?;
             if minimum.is_some_and(|minimum| minimum > version) {
                 return Err(Error::Invalid);
             }
-            targets.insert(platform, Release {
-                version,
-                method,
-                minimum,
-            });
+            targets.insert(
+                platform,
+                Release {
+                    version,
+                    method,
+                    minimum,
+                },
+            );
         }
         Ok(Self { targets })
     }

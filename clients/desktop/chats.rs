@@ -28,12 +28,12 @@ pub(crate) mod own;
 pub(crate) mod pack_permissions;
 #[path = "chats/presence.rs"]
 pub(crate) mod presence;
-#[path = "chats/reactions.rs"]
-pub(crate) mod reactions;
 #[path = "chats/profile_view.rs"]
 pub(crate) mod profile_view;
 #[path = "chats/profile_view_list.rs"]
 pub(crate) mod profile_view_list;
+#[path = "chats/reactions.rs"]
+pub(crate) mod reactions;
 #[path = "chats/reads.rs"]
 mod reads;
 #[path = "chats/receive.rs"]
@@ -51,7 +51,6 @@ use submission::Submitted;
 mod view;
 #[expect(unreachable_pub, reason = "Retained module API visibility")]
 pub use view::{BlockResult, ChatHistoryView, ChatRowView, MessageView, Revocation};
-
 /// Held while an MLS session is open: two sessions would advance the same saved state, and the
 /// later commit would drop what the other did.
 #[derive(Default)]
@@ -737,7 +736,6 @@ pub mod commands {
             .map_err(|e| e.to_string())?
     }
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;

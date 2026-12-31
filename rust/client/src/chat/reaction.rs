@@ -1,7 +1,7 @@
 //! Canonical tag-17 reaction operations; authorization and target existence are Session concerns.
 
 use crate::Error;
-use prost::Message as _;
+use prost::Message;
 
 /// Maximum encoded operation size, checked before protobuf allocation.
 pub const MAX_BYTES: usize = 320;

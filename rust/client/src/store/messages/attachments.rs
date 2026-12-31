@@ -158,7 +158,7 @@ impl Store {
             author: sender.author.to_owned(),
             id: message.id,
         };
-        super::reactions::resolve_pending(tx, &key)?;
+        super::super::reactions::resolve_pending(tx, &key)?;
         Ok(inserted)
     }
 

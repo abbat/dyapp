@@ -481,15 +481,7 @@ search providers asked: 0 of 3</pre>
         <div class="msg out" data-on="chat-first"><span data-t="chat.first.m1"></span><span class="meta">18:47 · <span id="chat-delivery-pending">◷</span></span></div>
         <div class="msg in" data-on="chat-request"><span data-t="chat.request.m1"></span><span class="meta">9:41</span></div>
         <div class="msg out" data-on="chat-forward-sent chat-forward-queued"><span id="chat-forward-body"></span><span class="meta" data-on="chat-forward-sent">18:47 · <span id="chat-delivery-nodeAccepted">✓</span></span><span class="meta" data-on="chat-forward-queued" data-t="forward.queued"></span></div>
-        <div class="reaction-demo" data-on="reaction-aggregates reaction-picker reaction-reactors reaction-pending">
-          <div class="msg in" id="reaction-message">
-            <span data-t="chat.m2"></span>
-            <div class="reaction-footer" id="reaction-footer"></div>
-            <div class="reaction-reactor-list caption" id="reaction-reactor-list" data-on="reaction-reactors"></div>
-            <p class="caption" data-on="reaction-pending" data-t="reaction.pending"></p>
-          </div>
-          <div class="reaction-picker bottom-sheet" id="reaction-picker" data-on="reaction-picker reaction-reactors reaction-pending" role="dialog" aria-modal="true" data-ta="reaction.picker"></div>
-        </div>
+        <div class="reaction-demo" data-on="reaction-aggregates reaction-picker reaction-reactors reaction-pending"><div class="msg in" id="reaction-message"><span data-t="chat.m2"></span><div class="reaction-footer" id="reaction-footer"></div><div class="reaction-reactor-list caption" id="reaction-reactor-list" data-on="reaction-reactors"></div><p class="caption" data-on="reaction-pending" data-t="reaction.pending"></p></div><div class="reaction-picker bottom-sheet" id="reaction-picker" data-on="reaction-picker reaction-reactors reaction-pending" role="dialog" aria-modal="true" data-ta="reaction.picker"></div></div>
       </div>
       <p class="caption" style="padding:0 16px" data-on="chat-first" data-t="chat.first.wait"></p>
       <div class="composer">
@@ -706,7 +698,7 @@ search providers asked: 0 of 3</pre>
     <button type="button" class="nav-item" id="nav-settings" data-current="settings-views settings-views-loading settings-views-empty settings-views-error settings-views-stale settings settings-language-dialog remove-dialog remove-offline remove-loading remove-read-failed settings-appearance settings-privacy settings-notifications settings-photos settings-account settings-about settings-identities-screen settings-blocked settings-passed settings-devices">
       <span class="pill"><svg aria-hidden="true" class="icon"><use href="#i-settings"/></svg></span><span data-t="nav.settings"></span><span class="badge" id="update-available-badge" hidden>•</span></button>
   </nav>
-  <!-- Core-shaped update samples; no real feed, browser or storage is used. -->
+  <!-- Core-shaped update samples; no real feed, browser or storage is used. --><div class="scrim" data-on="update-required"><div class="dialog" id="update-required" role="dialog" aria-modal="true" aria-labelledby="update-required-title"><h2 id="update-required-title" data-t="update.requiredTitle"></h2><p data-t="update.requiredBody"></p><div class="actions"><button type="button" class="btn text" data-default data-t="update.open"></button></div></div></div>
   <div class="scrim" id="update-notice-scrim" data-on="update-notice-package update-notice-source update-notice-saving update-notice-write-error update-notice-open-error">
     <div class="dialog" id="update-notice" role="dialog" aria-modal="true" aria-labelledby="update-notice-title" tabindex="-1">
       <h2 id="update-notice-title" data-t="settings.updates"></h2>
@@ -998,13 +990,11 @@ search providers asked: 0 of 3</pre>
   </div>
 </div>
 <main class="page" data-on="group-history"><h1 data-t="groups.title"></h1><p data-t="groups.feed"></p><p data-t="groups.mentions"></p><p data-t="groups.event.created"></p><p data-t="groups.unreadMention"></p><button type="button" class="btn text" data-go="chats" data-t="view.back"></button></main>
-<script src="../../desktop/prototype/strings.js"></script>
+<script src="../../desktop/prototype/strings.js"></script><script src="../../desktop/prototype/reaction-strings.js"></script>
 <script src="strings.js"></script>
 <script src="review-strings.js"></script>
 <script src="update-strings.js"></script>
 <script src="search-recovery-strings.js"></script>
-<script src="screen.js"></script>
-<script src="reaction-states.js"></script>
-<script type="module" src="app.js"></script>
+<script src="screen.js"></script><script src="reaction-states.js"></script><script type="module" src="app.js"></script>
 </body>
 </html>

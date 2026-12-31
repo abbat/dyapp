@@ -48,7 +48,8 @@ class MainActivity : ComponentActivity() {
     private var settings by mutableStateOf(false)
     private var lock by mutableStateOf(StoredLock.NEW)
     private var device by mutableStateOf(DeviceLock(false))
-    private var blockScreenshots by mutableStateOf(false)
+    internal var blockScreenshots by mutableStateOf(false)
+    internal val snapshotObscured get() = appLock.snapshotObscured
     internal var deviceOwnerPromptOverride by mutableStateOf<DeviceOwnerPrompt?>(null)
 
     // A passed OS check, not yet applied, and what it authorizes, such as a PIN reset.
@@ -206,13 +207,6 @@ class MainActivity : ComponentActivity() {
                 MainScreen(lockMode, returnTo) { settings = true }
             }
         }
-    }
-
-    internal fun setScreenshotProtection(enabled: Boolean) {
-        if (blockScreenshots == enabled) return
-        blockScreenshots = enabled
-        saveScreenshotProtection(enabled)
-        obscureSnapshot(appLock.snapshotObscured, enabled)
     }
 
     override fun onResume() {

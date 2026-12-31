@@ -245,6 +245,7 @@ import { invoke as invokeNative } from './vendor/tauri-2.12.0/core.js';
  *   share_profile: Command<[{ peerId: string, targetPeerId: string }], number[]>,
  *   edit_chat_text: Command<[{ peerId: string, groupId: number[], messageId: number[], text: string }], Submitted>,
  *   delete_chat_text: Command<[{ peerId: string, groupId: number[], messageId: number[] }], Submitted>,
+ *   submit_reaction: Command<[{ groupId: number[], targetAuthor: string, messageId: number[], emoji: string, removed: boolean }], Submitted>,
  *   forward_chat_text: Command<[{ sourcePeerId: string, sourceGroupId: number[], sourceAuthor: string, sourceMessageId: number[], targetPeerId: string }], { id: number[], queued: string | null }>,
  *   announce_presence: Command<[], boolean>,
  *   photo_picked_byte_limit: Command<[], number>,

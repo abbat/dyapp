@@ -159,7 +159,7 @@
             }
             try retrying("the UI-test group Welcome") {
                 _ = try session.receive()
-                guard session.group(groupId: groupId) != nil else {
+                guard try session.group(groupId: groupId) != nil else {
                     throw CocoaError(.fileReadNoSuchFile)
                 }
             }

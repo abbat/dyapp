@@ -268,6 +268,7 @@ ANDROID = [
     "settings-photos",
     "settings-account",
     "settings-about",
+    "update-required",
     "update-notice-package",
     "update-notice-source",
     "update-notice-saving",

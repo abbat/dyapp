@@ -10,11 +10,12 @@
     ['crying', '😢', 0, false],
     ['foldedHands', '🙏', 0, false],
   ];
-  const reactors = state === 'reaction-reactors'
-    ? 'Alice, Bob, A very long fictional reactor name that wraps without clipping'
-    : 'Alice, Bob';
+  const reactors =
+    state === 'reaction-reactors'
+      ? 'Alice, Bob, A very long fictional reactor name that wraps without clipping'
+      : 'Alice, Bob';
   const footer = document.getElementById('reaction-footer');
-  for (const [name, emoji, count, active] of inventory.filter(([, , count]) => count > 0)) {
+  for (const [name, emoji, count, active] of inventory.filter(([, , total]) => total > 0)) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = `reaction${active ? ' active' : ''}`;
@@ -30,7 +31,9 @@
   add.textContent = '+';
   add.setAttribute('aria-label', t('reaction.picker'));
   add.hidden = state !== 'reaction-aggregates';
-  add.addEventListener('click', () => { location.hash = 'reaction-picker'; });
+  add.addEventListener('click', () => {
+    location.hash = 'reaction-picker';
+  });
   footer.append(add);
 
   const picker = document.getElementById('reaction-picker');

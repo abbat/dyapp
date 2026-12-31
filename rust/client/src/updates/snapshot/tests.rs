@@ -50,7 +50,7 @@ fn minimum_version_rolls_forward_not_back_and_survives_restart() {
     snapshot
         .admit(cache(&json!({"android": {"version":"0.0.3","tag":"v0.0.3","method":"package","minimum_version":"0.0.2"}})))
         .unwrap();
-    let restored = Snapshot::decode(&snapshot.encode().unwrap()).unwrap();
+    let mut restored = Snapshot::decode(&snapshot.encode().unwrap()).unwrap();
     assert_eq!(restored.minimum(Platform::Android), Version::parse("0.0.2"));
     let before = restored.encode().unwrap();
     assert!(matches!(
