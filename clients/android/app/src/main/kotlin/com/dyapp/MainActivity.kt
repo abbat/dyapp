@@ -261,7 +261,7 @@ class MainActivity : ComponentActivity() {
             if (result == PinAttempt.UNLOCKED) {
                 lock = mode
                 if (lock == StoredLock.OFF) appLock.onPinCleared() else appLock.onPinEnrolled()
-                obscureSnapshot(lock != StoredLock.OFF)
+                obscureSnapshot(lock != StoredLock.OFF, blockScreenshots)
                 recovered = false
             } else if (result == null) {
                 content.skipped(mode)

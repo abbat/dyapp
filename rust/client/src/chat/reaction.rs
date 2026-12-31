@@ -9,7 +9,7 @@ pub const MAX_BYTES: usize = 320;
 pub const EMOJI: [&str; 6] = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
 
 /// One signed add or removal for a message target.
-#[derive(Clone, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Reaction {
     /// Group containing the target message.
     pub group_id: [u8; 16],

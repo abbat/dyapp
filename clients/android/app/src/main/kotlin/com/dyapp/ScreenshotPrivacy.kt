@@ -65,7 +65,7 @@ internal fun MainActivity.setScreenshotProtection(enabled: Boolean) {
 
 @Composable
 internal fun ScreenshotProtectionRow() {
-    val activity = checkNotNull(LocalActivity.current)
+    val activity = checkNotNull(LocalActivity.current as? MainActivity)
     var enabled by remember(activity) { mutableStateOf(activity.screenshotProtection()) }
     val change = { value: Boolean ->
         enabled = value

@@ -22,7 +22,10 @@ fn wire() -> Wire {
 fn inventory_roundtrips_and_outer_body_uses_tag17() {
     for emoji in EMOJI {
         let reaction = sample(emoji);
-        assert!(Reaction::decode(&reaction.encode().unwrap()).unwrap() == reaction);
+        assert_eq!(
+            Reaction::decode(&reaction.encode().unwrap()).unwrap(),
+            reaction
+        );
     }
     let body = super::super::Body::Reaction(Box::new(sample("❤️")));
     let encoded = body.encode();

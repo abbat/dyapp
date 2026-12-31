@@ -124,8 +124,12 @@ impl Store {
         )?)
     }
 
-    /// Whether this exact message is a stored sticker eligible for a terminal delete.
-    pub(crate) fn has_chat_sticker(&self, key: &MessageKey) -> Result<bool, Error> {
+    /// Whether this exact message is a stored sticker eligible for a terminal delete or reaction.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the stored attachment query fails.
+    pub fn has_chat_sticker(&self, key: &MessageKey) -> Result<bool, Error> {
         Ok(self.db.query_row(
             "SELECT EXISTS(SELECT 1 FROM `chat_attachments`
              WHERE `group_id` = ?1 AND `author` = ?2 AND `message_id` = ?3 AND `media_kind` = 2)",

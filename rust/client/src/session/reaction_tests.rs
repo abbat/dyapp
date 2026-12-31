@@ -91,7 +91,6 @@ fn fixture() -> Fixture {
     let (group, welcome) = alice
         .create_group(
             &[
-                alice.key_package(false).unwrap(),
                 alice2_device.key_package(false).unwrap(),
                 bob.key_package(false).unwrap(),
             ],
