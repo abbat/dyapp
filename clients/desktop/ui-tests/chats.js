@@ -248,6 +248,70 @@ const openDeviceNoticeChat = async (peer, expected) => {
     throw new Error(`Device notice for the selected contact should be ${expected}`);
   }
 };
+const liveReactionSubmission = async (peer, text, label, emoji) => {
+  await liveChats(() => liveRow('chat-list', peer), 'the reaction target chat');
+  await liveOpen(liveRow('chat-list', peer));
+  const item = [...appBindings.chatMessages.querySelectorAll('.msg')].find((candidate) =>
+    candidate.textContent.includes(text),
+  );
+  if (!item) {
+    throw new Error(`Missing reaction target ${text}`);
+  }
+  const { controller } = await import(new URL('reactions-ui.js', document.baseURI).href);
+  item.querySelector('.reaction-add').click();
+  const choice = [...item.querySelectorAll('.reaction-choice')].find(
+    (button) => button.getAttribute('aria-label') === appApi.strings[label],
+  );
+  if (!choice) {
+    throw new Error(`Missing ${label} for ${text}`);
+  }
+  choice.click();
+  await smoke.waitForSignal(label, controller.reactionSubmitted);
+  const { messages } = await appBindings.invoke('chat_history', { peerId: peer });
+  const target = messages.find((message) => message.text === text);
+  const reaction = target?.reactions.find((candidate) => candidate.emoji === emoji);
+  const removing = label.includes('.remove.');
+  if (removing ? reaction : !reaction?.mine || reaction.count !== 1) {
+    throw new Error(`Reaction ${label} did not update the exact target`);
+  }
+};
+const liveReactionVisible = async (peer, present, emoji = '👍') => {
+  await openArea('chats-area');
+  await livePoll(async () => {
+    await appBindings.invoke('receive_mail');
+    await appApi.showChats();
+    const { messages } = await appBindings.invoke('chat_history', { peerId: peer });
+    return (
+      messages.some((message) => message.reactions.some((reaction) => reaction.emoji === emoji)) ===
+      present
+    );
+  }, `reaction presence ${present}`);
+  const row = liveRow('chat-list', peer);
+  if (!row || row.textContent.includes(emoji) !== present) {
+    throw new Error(`Reaction preview should have presence ${present}`);
+  }
+  await liveOpen(row);
+  const item = [...appBindings.chatMessages.querySelectorAll('.msg')].find((candidate) =>
+    candidate.textContent.includes('edited text'),
+  );
+  if (!item) {
+    throw new Error('Missing reacted message in the open chat');
+  }
+  const aggregate = [...item.querySelectorAll('.reaction')].find((button) =>
+    button.textContent.includes(`${emoji} 1`),
+  );
+  if ((aggregate !== undefined) !== present) {
+    throw new Error(`Reaction aggregate should have presence ${present}`);
+  }
+};
+const liveReactionCleared = async (peer) => {
+  await openArea('chats-area');
+  await appApi.chatsDone;
+  const { messages } = await appBindings.invoke('chat_history', { peerId: peer });
+  if (messages.some((message) => message.reactions.length > 0 || message.text === 'edited text')) {
+    throw new Error('Clear retained the reacted target or its reactions');
+  }
+};
 // One step of the two-client scenario; each runs in a fresh process against the same node.
 const peerSteps = {
   'device-notice-baseline': async (peer) => {
@@ -598,6 +662,17 @@ const peerSteps = {
       throw new Error('the background pass stored no mail');
     }
   },
+  'reaction-add': (peer) =>
+    liveReactionSubmission(peer, 'edited text', 'reaction.add.thumbsUp', '👍'),
+  'reaction-seen': (peer) => liveReactionVisible(peer, true),
+  'reaction-restart-remove': (peer) =>
+    liveReactionSubmission(peer, 'edited text', 'reaction.remove.thumbsUp', '👍'),
+  'reaction-before-clear': (peer) => liveReactionVisible(peer, true, '❤️'),
+  'reaction-removed': async (peer) => {
+    await liveReactionVisible(peer, false);
+    await liveReactionSubmission(peer, 'edited text', 'reaction.add.heart', '❤️');
+  },
+  'reaction-cleared': liveReactionCleared,
   'chat-clear': async (peer) => {
     const deleted = appApi.strings['chats.deleted'];
     await liveChats(() => liveRow('chat-list', peer)?.textContent.includes(deleted), 'the delete');
