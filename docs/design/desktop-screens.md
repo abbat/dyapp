@@ -491,8 +491,7 @@ up to 480 pixels. An opened original stays sealed on this computer while Keep is
 Settings → Photos' numeric MiB budget, the longest unopened leaving first, and such a
 photo opens by itself in any download mode, past the retention too. A lower limit asks first, then
 erases what no longer fits at once; Clear chat erases the chat's originals.
-The reaction prototype adds `reaction-aggregates`, `reaction-picker`, `reaction-reactors` and
-`reaction-pending`. A hover/context-menu picker contains the six approved Unicode choices in order;
+Production reactions use a hover/context-menu picker with the six approved Unicode choices in order;
 the footer groups counts in that order, highlights the local user's active reactions and expands to
 reactor names or short IDs. Picker actions announce Add/Remove with the localized emoji name, while
 aggregate labels announce name, count and reactors. Pending reactions remain marked and never claim

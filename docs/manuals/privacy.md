@@ -28,6 +28,10 @@ A node keeps a message until your device collects it, usually no longer than 24 
 attachment stays for 7 days by default. Deleting a message does not remove a copy that a
 recipient's offline device has not collected yet, and nobody can erase backups or screenshots.
 
+Reactions are encrypted like messages and are visible to chat members and their devices, including
+who reacted. Removing a reaction or clearing a chat removes it from your local history, but cannot
+recall copies already held by other devices, backups or screenshots.
+
 The Linux and Android apps send a chat photo as a new JPEG, without the location and camera data
 of the original file.
 

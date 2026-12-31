@@ -103,6 +103,17 @@ names and the destination after any `user@` prefix. Malformed URLs remain plain 
 helps reveal a misleading link but does not establish that the destination is trustworthy.
 Other app surfaces have not yet adopted this display.
 
+## Message reactions
+
+Desktop and Android reactions use the same authenticated MLS interaction and personal-mailbox path
+as other chat signals. Chat members and their devices see the emoji, target message and reactor
+Peer ID. Bootstrap nodes and replicas see the ordinary signal class, destination mailbox, timing,
+payload size and retry pattern, but not the reaction plaintext. Local reaction rows and recent
+emoji choices are plain SQLite in the identity-owned store; search and public profiles expose none
+of them. Removing a reaction synchronizes a tombstone so an older add cannot revive it, while
+previously delivered copies, remote backups and screenshots cannot be recalled reliably. Message
+deletion and Clear chat remove local reaction rows. The iOS reaction picker is planned.
+
 ## Mute
 
 Linux Chats and the Android chat menu can mute a peer. Muting only stops notices for that peer's
@@ -178,7 +189,7 @@ peer/sender keys and IP groups under a separate random key in the same database,
 addresses. These keyed identifiers expire with their budgets; possession of both the hashes and
 their key still permits a dictionary guess of a known IP group.
 
-Client Clear chat removes visible text/media/operations and unaccepted outbox writes, but keeps
+Client Clear chat removes visible text/media/reactions/operations and unaccepted outbox writes, but keeps
 key-only cleared/replay marks for 31 days, conversation/open state, saved packs/recents and
 `sticker_shared_packs` historical peer/PackID proof for legitimate late responses. The separate
 **Forget shared packs** action revokes the contact's proof and cancels pending and unaccepted pack

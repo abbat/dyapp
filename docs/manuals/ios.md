@@ -59,7 +59,8 @@ The menu at the top right of a chat names the person on this device, compares th
 this device's copy, mutes notifications and blocks the person. **Compare safety number** shows the 60
 digits and the pair's QR code for comparison with that person. A name you gave shows on the chat and its row; without one, the
 person's public name shows with its mark and the short Peer ID. A request has its **Block** under the notice. After a block, Chats says whether the node has
-revoked that person's access yet.
+revoked that person's access yet. Message reactions and their picker are planned; this build does
+not show reaction controls.
 
 A Liked you row, a search result and the name at the top of a chat open that person's page. **Like**
 sends a like and a mutual like shows a match; **Message** opens the chat. **Share** sends the page to
