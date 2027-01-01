@@ -276,7 +276,12 @@ ui)
         for attempt in 1 2 3; do
             # Retry only finished JUnit failures, never an uncertain remote invocation.
             run_instrumentation "$report_dir/instrumentation.txt" 900 -e notClass "$phase_only" "${only[@]}"
-            if python3 /app/tests/scripts/check-instrumentation-results.py "$report_dir/instrumentation.txt" "$minimum"; then
+            identity_args=()
+            if [[ $attempt == 1 && ${#only[@]} -eq 0 ]]; then
+                identity_args=(--expected-from-source /app/clients/android/app/src/androidTest/kotlin --not-class "$phase_only")
+            fi
+            if python3 /app/tests/scripts/check-instrumentation-results.py \
+                "$report_dir/instrumentation.txt" "$minimum" "${identity_args[@]}"; then
                 break
             fi
             [[ $attempt != 3 ]] || exit 1

@@ -3265,6 +3265,10 @@ read-only root, `cap_drop: ALL`, the host user's UID/GID (`DYAPP_UID`/`DYAPP_GID
     age filter after page one, loads the next page, and checks the updated and new verified
     profiles, the invalid-record diagnostic, and the exhausted continuation. It runs once and
     writes its instrumentation output to `search-pages.txt`.
+    The primary first attempt additionally derives expected `class#method` identities from Kotlin
+    `@Test` declarations, excluding `@Ignore` and the finite `notClass` inventory above. A declared
+    test missing from the report fails even when the summary count is green. Selective retries and
+    separately named phases do not use the source-set check.
   - `android-emulator-test` (`ui`) installs the prebuilt debug and androidTest APKs, disables the
     on-screen keyboard (its opening moves the layout under a tap that follows typed text), runs
     `am instrument -w com.dyapp.test/androidx.test.runner.AndroidJUnitRunner`, validates the

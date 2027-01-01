@@ -398,7 +398,9 @@ with `cargo test --doc`, which nextest does not run. `.config/nextest.toml` retr
 twice and writes a JUnit report to `build/nextest/default/junit.xml` (`[store]`, so the coverage
 build in `build/llvm-cov-target` writes it there too). A test that fails all
 three attempts fails the step. XCUITest and Android UI tests retry the same way; see
-[ui-testing.md](ui-testing.md#what-is-tested).
+[ui-testing.md](ui-testing.md#what-is-tested). The primary Android first attempt also checks every
+expected source `class#method` against the report. `@Ignore` and the finite `notClass` inventory
+are excluded, while retries and separate phases retain their existing result/count checks.
 
 A test that passes only on a retry is flaky. `tests/scripts/check-flaky.py` reads the report and fails
 the step when a flaky test is not in `[flaky]` of `tests/scripts/baselines.toml`, or when an entry
