@@ -1,4 +1,4 @@
-//! Reserved storage for message reactions and recently used emoji.
+//! Storage for message reactions and recently used emoji.
 
 use super::likes::{load_hlc, save_hlc};
 use super::messages::MessageKey;
@@ -586,6 +586,23 @@ impl Store {
         collect_bounded(rows, MAX_RESULT_ROWS)
     }
 
+    /// Clear foreign reaction unread flags for one standalone group without sending a receipt.
+    ///
+    /// # Errors
+    /// Returns [`Error::GroupMismatch`] for an unknown group or database errors.
+    pub fn mark_group_reactions_read(&mut self, group_id: &[u8]) -> Result<usize, Error> {
+        if self.group(group_id)?.is_none() {
+            return Err(Error::GroupMismatch);
+        }
+        let tx = self.db.transaction()?;
+        let cleared = tx.execute(
+            "UPDATE `chat_reactions` SET `unread` = 0 WHERE `unread` = 1 AND `group_id` = ?1",
+            [group_id],
+        )?;
+        tx.commit()?;
+        Ok(cleared)
+    }
+
     /// Number of foreign reactions awaiting the existing chat-read transition.
     ///
     /// # Errors
@@ -618,6 +635,30 @@ mod tests {
             group: vec![1],
             author: author.peer_id(),
             id: [2; 16],
+        }
+    }
+
+    fn standalone_group(id: u8) -> crate::store::groups::Group {
+        crate::store::groups::Group {
+            group_id: vec![id; 16],
+            state: crate::store::groups::GroupState::Member,
+            epoch: 0,
+            name: "Group".to_owned(),
+            description: String::new(),
+            avatar: None,
+            pinned_author: None,
+            pinned_message: None,
+            permissions: 0,
+            muted: crate::store::groups::LocalValue {
+                value: false,
+                hlc: 0,
+                device: Vec::new(),
+            },
+            favorite: crate::store::groups::LocalValue {
+                value: false,
+                hlc: 0,
+                device: Vec::new(),
+            },
         }
     }
 
@@ -685,6 +726,50 @@ mod tests {
                 .len(),
             0
         );
+    }
+
+    #[test]
+    fn group_read_is_isolated_and_durable_without_outbound_writes() {
+        let alice = identity(1);
+        let bob = identity(2);
+        let mut first = message_key(&alice);
+        first.group = vec![1; 16];
+        let mut second = message_key(&alice);
+        second.group = vec![2; 16];
+        let (dir, mut store) = open_store(&alice);
+        for id in [1, 2] {
+            store.save_group(&standalone_group(id)).unwrap();
+        }
+        store.record_chat_text(&first, b"first").unwrap();
+        store.record_chat_text(&second, b"second").unwrap();
+        assert!(store
+            .apply_reaction(&reaction(&first, &bob, 5, false, 5), 100)
+            .unwrap());
+        assert!(store
+            .apply_reaction(&reaction(&second, &bob, 6, false, 6), 101)
+            .unwrap());
+        assert_eq!(store.unread_reaction_count().unwrap(), 2);
+
+        assert_eq!(store.mark_group_reactions_read(&first.group).unwrap(), 1);
+        assert_eq!(store.unread_reaction_count().unwrap(), 1);
+        assert!(store.due_outbound(i64::MAX).unwrap().is_empty());
+        drop(store);
+
+        let mut store = Store::open(&dir.path().join("client.db"), &alice).unwrap();
+        let first_view = store
+            .reactions_for_history(&first.group, &first.author, &[first.id])
+            .unwrap();
+        let second_view = store
+            .reactions_for_history(&second.group, &second.author, &[second.id])
+            .unwrap();
+        assert!(!first_view[0].unread);
+        assert!(second_view[0].unread);
+        assert_eq!(store.mark_group_reactions_read(&second.group).unwrap(), 1);
+        assert_eq!(store.unread_reaction_count().unwrap(), 0);
+        assert!(matches!(
+            store.mark_group_reactions_read(&[9; 16]),
+            Err(crate::store::Error::GroupMismatch)
+        ));
     }
 
     #[test]

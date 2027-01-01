@@ -70,6 +70,10 @@ profile records. Opaque `GroupWrite` values expose only mailbox/ID, never signed
 tokens. `add_group_member`, `remove_group_member`, `ban_group_member` and
 `set_group_member_role` use the same boundary.
 
+`Session::mark_group_reactions_read(group_id)` clears only the selected standalone group's local
+reaction unread flags. It validates the group, persists the transition without outbound writes and
+leaves pair read receipts and mention state unchanged. Native group call sites are planned.
+
 The FFI `GroupFeed` projects events in `(after_arrival, event_order)` order with Created,
 MemberAdded, MemberRemoved and MemberBanned kinds; unknown kinds become `Neutral(kind)`. Mentions
 retain author/message order and explicit unread state. `set_mention_unread` updates one row, and
