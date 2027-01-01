@@ -200,6 +200,21 @@ agent-prepared mappings, explicit open follow-ups and A10 approval of accepted r
 claiming a review that did not happen. Two post-v0.0.1 release blockers require the C1 and C2
 quorums and removal of these temporary annotations after their findings are resolved.
 
+## Approved mobile activation and baselines
+
+The 2027-01-01 maintainer decisions authorize these planned steps after the current CI is green:
+WebPKI with the fixed update origin and CA-managed rotation, without a new trust root; bounded iOS
+minimum-version activation through the verified feed, with obsolete cached policy enforced offline
+and no new block from invalid or unavailable new policy; and iOS reactions with the approved
+six-emoji picker and native accessibility acceptance. No auto-install, custom emoji, double-tap or
+second delivery channel is introduced.
+
+The bundled mobile OS baselines are Android 14 (API 34) and iOS 17, subject to vendor
+security-support verification before implementation. Review them on every release and at least
+quarterly. Supported, outdated and unknown cases fail closed. Android `SECURITY_PATCH` is checked
+separately; iOS has no equivalent patch-level contract here. An A10 alternative requires an explicit
+residual-risk record rather than silently preserving an older baseline.
+
 ## Adaptive swarm defence
 
 [ADR 0041](../decisions/0041-adaptive-swarm-defence.md) and its
