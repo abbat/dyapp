@@ -339,33 +339,31 @@ extension ChatsUITests {
 }
 
 @MainActor
-extension XCTestCase {
-    func publishProfile(_ app: XCUIApplication) {
-        // First-run network setup opens the profile itself. Its first control appears
-        // ahead of the lazy field rows, which may be outside the initial viewport.
-        let profile = app.buttons["profile-photo-add"]
-        guard profile.waitForExistence(timeout: 30) else {
-            XCTFail("Network setup did not open the profile editor: \(app.debugDescription)")
-            return
-        }
-        let month = app.textFields["profile-birth-month"]
-        revealEditable(month, in: app)
-        month.tap()
-        month.typeText("5\n")
-        waitForProfileKeyboardDismissal(app)
-        guard saveDraftBeforePublication(app) else { return }
-        publish(app)
-        let readback = app.descendants(matching: .any).matching(
-            identifier: "profile-published-readback"
-        ).firstMatch
-        // The proof is lowered in UI tests but still has no time limit: a slow one would end in this wait.
-        // The readback rows are created only once scrolled into view, so a wait in place can miss them.
-        if !reveal(readback, in: app, timeout: 180).exists {
-            // Below the fold: the nonce gives the proof's rate, the status row a publish still running.
-            _ = reveal(
-                app.descendants(matching: .any)["profile-proof-progress"], in: app, timeout: 5)
-            XCTFail(app.debugDescription)
-        }
+func publishProfile(_ app: XCUIApplication) {
+    // First-run network setup opens the profile itself. Its first control appears
+    // ahead of the lazy field rows, which may be outside the initial viewport.
+    let profile = app.buttons["profile-photo-add"]
+    guard profile.waitForExistence(timeout: 30) else {
+        XCTFail("Network setup did not open the profile editor: \(app.debugDescription)")
+        return
+    }
+    let month = app.textFields["profile-birth-month"]
+    revealEditable(month, in: app)
+    month.tap()
+    month.typeText("5\n")
+    waitForProfileKeyboardDismissal(app)
+    guard saveDraftBeforePublication(app) else { return }
+    publish(app)
+    let readback = app.descendants(matching: .any).matching(
+        identifier: "profile-published-readback"
+    ).firstMatch
+    // The proof is lowered in UI tests but still has no time limit: a slow one would end in this wait.
+    // The readback rows are created only once scrolled into view, so a wait in place can miss them.
+    if !reveal(readback, in: app, timeout: 180).exists {
+        // Below the fold: the nonce gives the proof's rate, the status row a publish still running.
+        _ = reveal(
+            app.descendants(matching: .any)["profile-proof-progress"], in: app, timeout: 5)
+        XCTFail(app.debugDescription)
     }
 }
 

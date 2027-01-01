@@ -69,7 +69,7 @@ class MessageReactionsTests {
     )
 
     @Composable
-    private fun reactionContent(message: ChatMessage, action: ChatActions) {
+    private fun ReactionContent(message: ChatMessage, action: ChatActions) {
         Column {
             val menu = ReactionMenu(
                 ReactionTarget(message.groupId, message.author, message.id),
@@ -93,7 +93,7 @@ class MessageReactionsTests {
             )
             Result.success(ChatSubmission.Accepted(ByteArray(16)))
         }
-        compose.setContent { reactionContent(message, action) }
+        compose.setContent { ReactionContent(message, action) }
         compose.onNodeWithText("$THUMBS_UP 1").performClick()
         compose.onNodeWithText("cdcdcd", substring = true).assertIsDisplayed()
         compose.onNodeWithText("hello").performTouchInput { longClick() }
