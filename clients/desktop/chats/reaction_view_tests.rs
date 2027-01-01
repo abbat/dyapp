@@ -1,19 +1,17 @@
 use super::tests::temp_dir;
 use super::*;
 
+fn reaction_device(identity: &Identity) -> dyapp_messaging::mls::Device {
+    dyapp_messaging::mls::Device::new(identity, Identity::try_generate().unwrap().public_key(), 1)
+        .unwrap()
+}
+
 fn staged_reaction(dir: &std::path::Path) -> (Identity, dyapp_client::chat::reaction::Reaction) {
     use dyapp_client::chat::reaction::Reaction;
     let alice = Identity::try_generate().unwrap();
     let bob = Identity::try_generate().unwrap();
-    let alice_device = dyapp_messaging::mls::Device::new(
-        &alice,
-        Identity::try_generate().unwrap().public_key(),
-        1,
-    )
-    .unwrap();
-    let bob_device =
-        dyapp_messaging::mls::Device::new(&bob, Identity::try_generate().unwrap().public_key(), 1)
-            .unwrap();
+    let alice_device = reaction_device(&alice);
+    let bob_device = reaction_device(&bob);
     let profile = |identity: &Identity, device: &dyapp_messaging::mls::Device| {
         dyapp_profile::Profile {
             version: 1,
