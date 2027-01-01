@@ -86,8 +86,9 @@ See [failure handling for shell check discovery](../development/check-output.md#
   The main CI workflow cancels an older push run on the same ref. Replace that run only when the
   maintainer explicitly asks for replacement; a new commit does not make pending acceptance useless.
 - Before pushing or merging, run the local [A6 delivery gate](quorum.md#a6-delivery-gate)
-  on the exact delivery range. Check-only tightening needs an explicit classification;
-  other triggers need a matching closed quorum. A direct push to `main` may print
+  on the exact delivery range and record its triggers. Check-only tightening needs an explicit
+  classification. A closed quorum is required only after an explicit maintainer request; use
+  `--require-quorum` in that case. A direct push to `main` may print
   "Changes must be made through a pull request" as a rule-bypass notice and still succeed;
   check `git log origin/main` after `git fetch` before treating it as rejected.
 - `ctx_patch` with `op: "replace_all"` rewrites the file with mode 0600 (other `ctx_patch` ops

@@ -22,6 +22,7 @@ class QuorumReport(TypedDict):
     head: NotRequired[str]
     triggers: NotRequired[list[str]]
     quorum_required: NotRequired[bool]
+    quorum_enforced: NotRequired[bool]
     checks_tightening: NotRequired[bool]
 
 

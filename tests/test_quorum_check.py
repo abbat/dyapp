@@ -79,18 +79,26 @@ class Quorum(unittest.TestCase):
         members[1]["close_reason"] = "withdrawn: unavailable"
         self.assertTrue(CHECK.proof_errors(quorum, members, BASE, HEAD))
 
-    def test_cli_rejects_missing_quorum_and_passes_explicit_tightening(
-        self,
-    ) -> None:
+    def test_cli_enforces_quorum_only_on_explicit_request(self) -> None:
         policy = '[[trigger]]\nname="checks"\npaths=["scripts/*"]\n'
         diff = "diff --git a/scripts/a.py b/scripts/a.py\n@@ -0,0 +1 @@\n+x\n"
-        for extra, expected in [([], True), (["--checks-tightening"], False)]:
+        for extra, expected in [
+            ([], False),
+            (["--checks-tightening"], False),
+            (["--require-quorum"], True),
+        ]:
             outputs = ["", BASE, HEAD, "", diff, policy, policy, ""]
             with patch.object(CHECK, "git", side_effect=outputs):
                 argv = ["check", "--base", BASE, *extra]
                 with patch.object(sys, "argv", argv):
                     with patch("sys.stdout", new_callable=io.StringIO):
                         self.assertEqual(CHECK.main(), expected)
+
+    def test_cli_does_not_hide_other_delivery_errors(self) -> None:
+        with patch.object(CHECK, "git", return_value=" M dirty"):
+            with patch.object(sys, "argv", ["check", "--base", BASE]):
+                with patch("sys.stdout", new_callable=io.StringIO):
+                    self.assertTrue(CHECK.main())
 
 
 if __name__ == "__main__":

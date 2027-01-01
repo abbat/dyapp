@@ -80,11 +80,20 @@ def needs_review(
     return bool(security or protected or (hits and not tightening))
 
 
+def enforcement_requested(args: argparse.Namespace) -> bool:
+    return args.require_quorum or bool(args.quorum)
+
+
 def main() -> bool:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", required=True)
     parser.add_argument("--head", default="HEAD")
     parser.add_argument("--quorum", help="private local quorum epic ID")
+    parser.add_argument(
+        "--require-quorum",
+        action="store_true",
+        help="enforce quorum after an explicit maintainer request",
+    )
     parser.add_argument(
         "--checks-tightening",
         action="store_true",
@@ -143,16 +152,18 @@ def main() -> bool:
         )
         protected = protected or (hatch and bool(hits))
         required = needs_review(hits, args.checks_tightening, protected)
+        enforced = enforcement_requested(args)
         result.update(
             {
                 "base": base,
                 "head": head,
                 "triggers": hits,
                 "quorum_required": required,
+                "quorum_enforced": enforced,
                 "checks_tightening": args.checks_tightening,
             }
         )
-        if required:
+        if required and enforced:
             if not args.quorum:
                 result["errors"].append("A closed quorum is required")
             else:

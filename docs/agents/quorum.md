@@ -204,23 +204,27 @@ Start when every participant posted "phase 2 complete" and no spike under `Q` is
 
 ## A6 delivery gate
 
-The maintainer extends the v0.0.1 delivery exception through publication of v0.0.2.
-During this period, run the detector and record its result in the bead. Delivery may
-proceed when the only finding is a missing quorum. Run a quorum only on explicit
-maintainer request. After v0.0.2 is published, apply the blocking rule below.
-The checker reports the underlying A6 result throughout this period.
+One AI agent currently works on the project, so the maintainer decided that a quorum runs only
+on explicit maintainer request. Run the detector and record its result in the bead on every
+delivery. A missing quorum does not block delivery by default. Use `--require-quorum` to enforce
+a closed quorum after the maintainer requests one; passing `--quorum <Q>` is also an explicit
+opt-in to proof validation. The report keeps `quorum_required` for detected triggers and adds
+`quorum_enforced` for this opt-in choice. Other delivery errors are never waived.
 
 Before pushing or merging, run the local read-only gate over the exact delivery
 range from the current upstream base to the reviewed head:
 
 ```bash
-python3 -B tests/scripts/quorum-check.py --base <base> --head HEAD --quorum <Q> \
+python3 -B tests/scripts/quorum-check.py --base <base> --head HEAD \
   --report build/reports/quorum-delivery.json
+# Only after an explicit maintainer request:
+python3 -B tests/scripts/quorum-check.py --base <base> --head HEAD --require-quorum \
+  --quorum <Q> --report build/reports/quorum-delivery.json
 ```
 
 The working tree must be clean. The checker uses the union of the base and head
 trigger lists, so narrowing the list in the change cannot hide an older trigger.
-A triggered range requires a closed quorum epic, exact raw SHA values in
+In the opt-in mode, a triggered range requires a closed quorum epic, exact raw SHA values in
 `Snapshot:` and `Diff base:`, and at least two distinct closed participant epics.
 Withdrawn participants do not count. A new head or base requires a new matching review.
 The operator also checks charter scope, phase logs, objections and human-approved
