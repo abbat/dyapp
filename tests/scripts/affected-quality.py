@@ -40,7 +40,7 @@ DISPATCHER_PATHS = {
 
 
 def commands_for(paths: list[str]) -> list[list[str]] | None:
-    """Return cheap checks, or None when the full quality gate is required."""
+    """Return cheap checks, or None when validation is deferred to CI."""
     commands = []
     for path in paths:
         if path.startswith(DESKTOP_PREFIXES):
@@ -72,7 +72,8 @@ def main() -> int:
     ).splitlines()
     commands = commands_for(changed)
     if commands is None:
-        commands = [["make", "quality"]]
+        print("No affected cheap checks; full validation runs in GitHub CI")
+        return 0
     for command in commands:
         print("+ " + " ".join(command), flush=True)
         result = subprocess.run(command, cwd=ROOT, check=False)

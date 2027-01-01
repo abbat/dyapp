@@ -3,7 +3,6 @@
 import importlib.util
 from pathlib import Path
 import shutil
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -31,27 +30,21 @@ class AffectedQualityTests(unittest.TestCase):
             [MODULE.SMOKE_CHECK],
         )
 
-    def test_shared_change_falls_back_to_quality_and_exit_status(self) -> None:
+    def test_shared_change_defers_to_ci_without_quality(self) -> None:
         self.assertIsNone(MODULE.commands_for(["rust/client/src/lib.rs"]))
         with patch.object(
             MODULE.subprocess,
             "check_output",
             return_value="rust/client/src/lib.rs\n",
         ):
-            with patch.object(
-                MODULE.subprocess,
-                "run",
-                return_value=subprocess.CompletedProcess(["make"], 17),
-            ) as run:
+            with patch.object(MODULE.subprocess, "run") as run:
                 with patch.object(
                     sys,
                     "argv",
                     ["affected-quality", "--base", "deadbeef"],
                 ):
-                    self.assertEqual(MODULE.main(), 17)
-        run.assert_called_once_with(
-            ["make", "quality"], cwd=MODULE.ROOT, check=False
-        )
+                    self.assertEqual(MODULE.main(), 0)
+        run.assert_not_called()
 
     def test_unregistered_smoke_script_blocks_the_cheap_path(self) -> None:
         relative = "clients/desktop/ui-tests/zz-pre-push-unregistered.js"
@@ -86,7 +79,7 @@ class AffectedQualityTests(unittest.TestCase):
             [MODULE.DISPATCHER_CHECK],
         )
 
-    def test_docs_need_quality_and_empty_changes_are_free(self) -> None:
+    def test_docs_defers_to_ci_and_empty_changes_are_free(self) -> None:
         self.assertIsNone(MODULE.commands_for(["docs/testing/README.md"]))
         self.assertEqual(MODULE.commands_for([]), [])
 
