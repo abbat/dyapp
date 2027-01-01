@@ -179,6 +179,10 @@ emulator)
     if [[ -n ${DYAPP_ANDROID_IDLE_POLICY:-} ]]; then
         python3 -B /app/tests/scripts/android-mail-idle.py probe >/reports/idle-network-probe.txt 2>&1 &
     fi
+    mkfifo /reports/node/dns-ready
+    python3 -B /app/tests/scripts/android_dns_fixture.py --ready /reports/node/dns-ready \
+        >/reports/node/dns-fixture.log 2>&1 &
+    timeout 30 head -n 1 /reports/node/dns-ready >/reports/node/dns-ready.json
     exec emulator -avd test_device -port 5554 -accel "${EMULATOR_ACCEL:-off}" -no-window -no-audio -no-metrics \
         -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 -cores 2 \
         -feature -Vulkan

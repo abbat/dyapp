@@ -2781,6 +2781,11 @@ wrong Peer ID, and the local node under `city` belongs to another network. Conti
 The test retries only if the expected live node's row reports it could not connect. A
 second test checks the closed port, retries with the local node, continues to the active state and
 recreates the activity onto Ready with the same Peer ID. Both delete the network files afterwards.
+`NativeDnsTests` verifies that `DYApplication` supplied the real application context, resolves
+`dyapp.test.` through the controlled UDP fixture on `10.0.2.2:53535`, and opens a literal TCP
+connection to the existing suite node on `10.0.2.2:33445`. A second case uses the production
+empty-resolver fallback before the literal connection. The debug-only UniFFI probe has five-second
+lookup and connection deadlines; it is excluded from release builds.
 Apple UI tests also open read-only Settings after creation, find the selected inventory row by
 accessibility identifier and Peer ID, and verify the network editor link remains available.
 They create a second identity, switch back to the first, and relaunch to confirm its Peer ID

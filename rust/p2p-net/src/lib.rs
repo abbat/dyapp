@@ -32,6 +32,10 @@ mod dial_filter;
 pub use dial_filter::{DenyDial, DialFilter};
 mod dial_guard;
 pub use dial_guard::{DialGuard, DialSlot};
+mod dns;
+#[cfg(debug_assertions)]
+pub use dns::debug_dns_probe;
+use dns::system as system_dns;
 mod endpoints;
 use endpoints::tag;
 pub use endpoints::Endpoints;
@@ -686,16 +690,6 @@ fn configured_behaviour(
             config,
             options.max_streams,
         ),
-    })
-}
-
-fn system_dns() -> (libp2p::dns::ResolverConfig, libp2p::dns::ResolverOpts) {
-    // Android without an active network, or a host without /etc/resolv.conf: no name servers, so
-    // IP addresses still dial and host names fail in this swarm.
-    hickory_resolver::system_conf::read_system_conf().unwrap_or_else(|error| {
-        tracing::warn!(%error, "no system DNS configuration: host names will not resolve");
-        let none = libp2p::dns::ResolverConfig::from_parts(None, vec![], vec![]);
-        (none, libp2p::dns::ResolverOpts::default())
     })
 }
 

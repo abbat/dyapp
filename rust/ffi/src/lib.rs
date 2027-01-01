@@ -9,6 +9,10 @@ use zeroize::Zeroizing;
 
 #[cfg(target_os = "android")]
 mod android;
+#[cfg(all(debug_assertions, feature = "android-ui-fixtures"))]
+mod android_dns;
+#[cfg(all(debug_assertions, feature = "android-ui-fixtures"))]
+pub use android_dns::{android_context_ready, android_dns_probe};
 // Android generates its debug Kotlin bindings from the Linux host library.
 #[cfg(all(debug_assertions, feature = "android-ui-fixtures"))]
 mod android_sticker_test;

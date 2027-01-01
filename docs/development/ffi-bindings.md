@@ -54,6 +54,11 @@ can still dial IP addresses. Hostnames require a new swarm once DNS is available
 Mobile checks and publication create new swarms, while a long-running node
 needs a restart.
 
+Debug builds with `android-ui-fixtures` expose `androidContextReady` and
+`androidDnsProbe` for the native instrumentation suite. The probe uses a controlled resolver for a
+real hostname lookup and the same empty-config fallback as production before a literal TCP
+connection. Release builds exclude both exports.
+
 ## Android
 
 `clients/android/app/build.gradle` wires both steps into the app build; outputs land in
