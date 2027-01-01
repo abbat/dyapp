@@ -7,9 +7,10 @@ libp2p ([Served protocol](#served-protocol)), pushes new envelopes to watching d
 repairs mailbox, profile and media replicas node to node; [profile search](#search)
 runs as its own role, on by default, and signaling is planned.
 
-> ⚠️ The server stores whatever bytes clients send as envelope ciphertext; no client encrypts
-> yet. Profile writes need the owner's signature; mailbox reads and deletes need the device's.
-> See [Encryption & Security Status](../security/encryption.md).
+> The server stores whatever bytes clients send as envelope ciphertext. Client messages and media
+> are end-to-end encrypted, so nodes cannot read their plaintext. Profile writes need the owner's
+> signature; mailbox reads and deletes need the device's. See
+> [Encryption & Security Status](../security/encryption.md).
 
 **Key principles:**
 
@@ -17,7 +18,7 @@ runs as its own role, on by default, and signaling is planned.
 - **Mailboxes**: one per device, read and emptied only with the device key's signature; envelopes expire after a TTL (default 24h, deleted hourly; see [Privacy](../security/privacy.md#retention))
 - **Profile storage**: public profiles signed by the owner's identity key; the highest version wins until a signed deletion tombstone, which a cooperating store node treats as final while retained ([ADR 0010](../decisions/0010-data-sync-without-automerge.md)); searched through the [search role](#search)
 - **Rate limiting**: per-peer token bucket on profile and mailbox requests (see [Rate Limiting](#rate-limiting))
-- **Encryption (target)**: clients end-to-end encrypt messages and media before upload; profiles are public and signed, not encrypted ([ADR 0003](../decisions/0003-public-signed-profile-encrypted-private-data.md)); not implemented
+- **Encryption**: clients end-to-end encrypt messages and media before upload; profiles are public and signed, not encrypted ([ADR 0003](../decisions/0003-public-signed-profile-encrypted-private-data.md)); implemented in the shared Rust client
 - **Network**: open, anyone may run a node, Kademlia DHT discovery ([ADR 0007](../decisions/0007-open-bootstrap-network.md), [P2P networking](p2p-networking.md)); storage is a cache with an operator-set retention TTL (default 30 days) and eviction by profile activity ([ADR 0009](../decisions/0009-message-delivery-and-storage.md))
 
 ## Target Design — planned
@@ -1766,12 +1767,12 @@ three nodes, stops a holder during a newer publish, restarts it and checks heart
 
 ✅ See peer IDs, client IP addresses, who messages whom and when
 ✅ See every profile field (public by design)
-✅ See message content too, until client crypto exists
+✅ See ciphertext and delivery metadata, not plaintext
 ✅ Rate-limit requests per libp2p peer ID and IP group and ban misbehaving peers locally (no Sybil resistance, see [Rate Limiting](#rate-limiting))
 
-### What bootstrap could not do once client crypto exists (target)
+### What bootstrap cannot do with client crypto (today)
 
-Today the operator can read every stored message (no client encrypts yet). Other clients cannot
+The operator cannot read plaintext of end-to-end encrypted messages. Other clients cannot
 read or delete a mailbox: that needs the device key. A node cannot forge an envelope or a
 profile, since both are signed, but it can withhold, drop or delay them, or serve an older
 signed profile version.
