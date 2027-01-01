@@ -317,6 +317,7 @@ tauri,clients/desktop/main.rs#ui_smoke::window::ui_test_pixels,allow-list,client
 tauri,clients/desktop/main.rs#ui_test_step,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#video_frames::ui_test_video_frames,allow-list,clients/desktop/main.rs#GENERATED_COMMAND_HANDLER
 tauri,clients/desktop/main.rs#withdraw_profile,test,rust/client/src/publish/tests/withdrawal_tests.rs#withdrawal_readback_cannot_replace_an_edit_committed_while_waiting
+uniffi,rust/ffi/src/android_dns.rs#android_dns_probe,allow-list,rust/ffi/src/android_dns.rs#android_dns_probe
 uniffi,rust/ffi/src/android_sticker_test.rs#android_test_sticker_pair,test,rust/ffi/src/android_sticker_test.rs#sticker_pair_reads_exact_permission_and_response
 uniffi,rust/ffi/src/android_sticker_test.rs#android_test_sticker_pending,test,rust/ffi/src/android_sticker_test.rs#sticker_pending_returns_only_the_exact_pending_envelope
 uniffi,rust/ffi/src/android_sticker_test.rs#android_test_sticker_received,test,rust/ffi/src/android_sticker_test.rs#sticker_received_requires_the_exact_state_change_envelope

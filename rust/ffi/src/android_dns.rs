@@ -3,6 +3,7 @@
 use crate::CoreError;
 
 /// Whether application startup supplied a live Java VM and application context.
+#[must_use]
 #[uniffi::export]
 pub fn android_context_ready() -> bool {
     #[cfg(target_os = "android")]

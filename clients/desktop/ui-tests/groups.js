@@ -359,7 +359,7 @@
     byId('group-action-confirm').click();
     const first = actionDialog().submitted;
     byId('group-action-confirm').click();
-    if (additions !== 1 || document.activeElement !== actionDialog()) {
+    if (additions !== 1 || !actionDialog().contains(document.activeElement)) {
       throw new Error('double click submitted twice or let focus escape the busy dialog');
     }
     slow.resolve();

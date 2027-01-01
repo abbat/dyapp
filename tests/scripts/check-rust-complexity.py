@@ -224,9 +224,15 @@ def clippy(
                 check=False,
             )
     if run.returncode:
+        details = clippy_failure(directory)
+        summary = (
+            details.splitlines()[0]
+            if details
+            else f"exit status {run.returncode}"
+        )
         raise ValueError(
-            f"Clippy failed; see {directory / 'clippy.jsonl'} and "
-            f"{directory / 'clippy.stderr'}\n{clippy_failure(directory)}"
+            f"Clippy failed: {summary}; see {directory / 'clippy.jsonl'} and "
+            f"{directory / 'clippy.stderr'}\n{details}"
         )
     records = [
         json.loads(line)

@@ -327,9 +327,7 @@ fn apply_reaction_tx(
         TargetState::Present => {}
     }
     let digest = sha256(&encoded);
-    if !stage_operation(tx, key, reaction, &digest, &encoded, false)? {
-        return Ok(false);
-    }
+    stage_operation(tx, key, reaction, &digest, &encoded, false)?;
     apply_current(tx, owner, key, reaction, local)
 }
 

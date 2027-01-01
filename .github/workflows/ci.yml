@@ -416,7 +416,7 @@ jobs:
         if: always()
         with:
           name: apple-ios-startup-build
-          path: ${{ runner.temp }}/apple-results/*.log
+          path: ${{ runner.temp }}/apple-results/**/*.log
 
   apple:
     name: native - ios${{ matrix.suffix }}

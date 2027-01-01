@@ -30,6 +30,9 @@ class AppleTestInCiTests(TestCase):
         self.assertIsNone(result)
         command = run.call_args.args[0]
         self.assertIn("ENABLE_TESTING=YES", command)
+        self.assertIn(
+            "OTHER_SWIFT_FLAGS=$(inherited) -enable-testing", command
+        )
         self.assertIn("build-for-testing", command)
 
 

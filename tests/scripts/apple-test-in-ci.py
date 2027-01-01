@@ -626,7 +626,11 @@ def prepare_ios(
     isolated: str | None,
 ) -> tuple[list[str], str, str] | None:
     # The simulator needs an ad-hoc signature to use the Keychain.
-    test = common + ["CODE_SIGNING_ALLOWED=YES", "CODE_SIGN_IDENTITY=-"]
+    test = common + [
+        "CODE_SIGNING_ALLOWED=YES",
+        "CODE_SIGN_IDENTITY=-",
+        "OTHER_SWIFT_FLAGS=$(inherited) -enable-testing",
+    ]
     if os.environ.get("DYAPP_IOS_BUILD_ONLY") == "1":
         run(
             test
