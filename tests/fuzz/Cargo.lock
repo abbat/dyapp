@@ -1274,9 +1274,11 @@ dependencies = [
  "dyapp-p2p-net",
  "dyapp-profile",
  "dyapp-video",
+ "libp2p",
  "libfuzzer-sys",
  "prost",
  "rtc",
+ "tokio",
 ]
 
 [[package]]

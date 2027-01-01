@@ -69,7 +69,7 @@ codegen-units = 1
 # Line tables keep backtraces readable at a fraction of the full debuginfo size.
 [profile.dev]
 opt-level = 0
-debug = "line-tables-only"
+debug = 1
 
 [profile.test]
 opt-level = 0

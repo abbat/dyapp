@@ -342,6 +342,7 @@ pub(super) fn resolve_pending(
                 "SELECT `hlc`, `device`, `operation_id`, `pending_text` FROM `chat_operations`
              WHERE `group_id` = ?1 AND `author` = ?2 AND `target_id` = ?3
              AND `pending` = 1 AND `pending_text` IS NOT NULL
+             AND substr(`pending_text`, 1, 1) <> x'11'
              ORDER BY `hlc` DESC, `device` DESC, `operation_id` DESC LIMIT 1",
                 params![&key.group, &key.author, key.id.as_slice()],
                 |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
@@ -367,7 +368,8 @@ pub(super) fn resolve_pending(
     }
     tx.execute(
         "UPDATE `chat_operations` SET `pending` = 0, `pending_text` = NULL
-         WHERE `group_id` = ?1 AND `author` = ?2 AND `target_id` = ?3 AND `pending` = 1",
+         WHERE `group_id` = ?1 AND `author` = ?2 AND `target_id` = ?3 AND `pending` = 1
+         AND substr(`pending_text`, 1, 1) IS NOT x'11'",
         params![&key.group, &key.author, key.id.as_slice()],
     )?;
     Ok(())

@@ -327,9 +327,8 @@ fn apply_reaction_tx(
         TargetState::Present => {}
     }
     let digest = sha256(&encoded);
-    let staged = stage_operation(tx, key, reaction, &digest, &encoded, false)?;
-    let applied = apply_current(tx, owner, key, reaction, local)?;
-    Ok(staged || applied)
+    stage_operation(tx, key, reaction, &digest, &encoded, false)?;
+    apply_current(tx, owner, key, reaction, local)
 }
 
 fn pending_reaction(body: &[u8], operation: &[u8], key: &MessageKey) -> Result<Reaction, Error> {
@@ -624,6 +623,7 @@ mod tests {
     use crate::store::messages::MessageKey;
     use crate::store::Store;
     use dyapp_identity::Identity;
+    use dyapp_messaging::hlc::Timestamp;
 
     fn identity(seed: u8) -> Identity {
         Identity::from_secret(&[seed; 32])
@@ -778,7 +778,7 @@ mod tests {
         let key = message_key(&alice);
         let (dir, mut store) = open_store(&alice);
         store.record_chat_text(&key, b"text").unwrap();
-        let local = reaction(&key, &alice, 7, false, 7);
+        let local = reaction(&key, &alice, Timestamp::new(7, 0).into(), false, 7);
         let write = crate::prepare_put(&[9; 32], b"write".to_vec()).unwrap();
         assert!(store
             .stage_reaction(&local, b"mls", std::slice::from_ref(&write), 7)

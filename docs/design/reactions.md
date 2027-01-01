@@ -46,10 +46,11 @@ identity maps to the same reactor, so another own device does not create a secon
 item.
 
 A receiver deduplicates `operation_id` and rejects the same ID with different bytes. Tombstones keep
-older add operations from reviving a removed reaction. A missing or deleted target drops the
-operation without recreating the target or its reactions. Existing `chat_reactions` triggers already
-remove reactions on message deletion, media deletion and Clear chat; replay after those deletions
-has no effect.
+older add operations from reviving a removed reaction. A missing target retains at most the shared
+bounded set of early operations until its original arrives; the message edit/delete resolver leaves
+tag-17 rows pending for the reaction resolver. A deleted target drops the operation without
+recreating the target or its reactions. Existing `chat_reactions` triggers already remove reactions
+on message deletion, media deletion and Clear chat; replay after those deletions has no effect.
 
 The current schema already fits this contract: target key, reactor, emoji, HLC, device, operation ID,
 removal tombstone, local unread and delivery state. `reaction_recents` is local-only. No migration is

@@ -2,6 +2,8 @@
 //! Key-package and group replies from an untrusted node.
 
 use dyapp_fuzz::{split, IDENTITY, PEER};
+use libp2p as _;
+use tokio as _;
 
 mod fixtures {
     include!(concat!(

@@ -12,6 +12,8 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4.13"
 prost = "0.14"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time"] }
+libp2p = "0.57"
 dyapp-bootstrap = { path = "../../rust/bootstrap" }
 dyapp-client = { path = "../../rust/client" }
 dyapp-ffi = { path = "../../rust/ffi" }
@@ -22,6 +24,10 @@ dyapp-profile = { path = "../../rust/profile" }
 dyapp-video = { path = "../../rust/video" }
 # The SDP and ICE parsers behind dyapp-video's webrtc; keep in step with rust/video.
 rtc = { version = "0.21", default-features = false }
+
+[package.metadata.cargo-shear]
+# The included reply fixture uses these crates directly.
+ignored = ["libp2p", "tokio"]
 
 [lints.rust]
 unsafe_code = "forbid"

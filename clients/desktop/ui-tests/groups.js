@@ -360,7 +360,9 @@
     const first = actionDialog().submitted;
     byId('group-action-confirm').click();
     if (additions !== 1 || !actionDialog().contains(document.activeElement)) {
-      throw new Error('double click submitted twice or let focus escape the busy dialog');
+      throw new Error(
+        `double click submitted twice or let focus escape the busy dialog: additions=${additions}, active=${document.activeElement?.tagName}, open=${actionDialog().open}`,
+      );
     }
     slow.resolve();
     await first;
