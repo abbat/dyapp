@@ -141,7 +141,9 @@ group, and the existing pair-chat composer and presentation remain unchanged.
 iOS lists the same authoritative `GroupView` rows separately from 1:1 conversations. Opening one
 loads messages, system events and mentions through `GroupFeed` under the current identity lease and
 `chatsLock`; loading and failure stay distinct. The read task is keyed by owner, 16-byte group ID and
-feed version, and its result is installed only for the current context. English/Russian and Dynamic
+feed version, and its result is installed only for the current context. Only that current successful
+result clears the group's reaction unread flags through `GroupFeed`; failed or stale results retain
+them. English/Russian and Dynamic
 Type use the existing scrolling form and caption components; Back preserves the 1:1 route.
 iOS creates and joins groups through native `ChatSession` operations. Owners/admins can create
 invites with optional maximum uses and required approval, and approve pending requests; ordinary

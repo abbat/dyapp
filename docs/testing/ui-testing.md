@@ -406,6 +406,8 @@ exact submission and refreshes its own group history once. Android
 `GroupScreenTests` verifies the same long-press path and exact group/author/message key. Its
 blocked Team→Other regression also proves that only the current successful snapshot marks read,
 while the FFI two-group regression checks exact scoping, restart persistence and repeat idempotence.
+iOS `NativeGroupFeedTests` drives the real UniFFI read transition and its two-group completion helper
+proves that only current successful snapshots mark the exact group; stale and failed results do not.
 Shared-core
 `reactions_converge_across_devices_and_offline_restart` supplies the actual metadata-group transport
 coverage: two owner devices and the other member add/remove different reactions with restart and

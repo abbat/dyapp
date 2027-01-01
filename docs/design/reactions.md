@@ -93,8 +93,8 @@ standalone group, Store and Session expose `mark_group_reactions_read(group_id)`
 that group's reaction flags, sends no receipt and rejects an unknown group. Desktop invokes it after
 presenting the visible current group and retries when a hidden group becomes visible. Android invokes
 the same transition through `GroupFeed` only for the current successful snapshot; failed or stale
-snapshots do not clear unread state. The iOS group call site is planned. No separate push provider,
-lock-screen content or wake path is introduced.
+snapshots do not clear unread state. iOS uses the same `GroupFeed` transition with its owner and
+context guards. No separate push provider, lock-screen content or wake path is introduced.
 
 ## UI rules (approval required)
 

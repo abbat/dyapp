@@ -39,8 +39,14 @@ struct GroupScreen: View {
     private func read() async {
         guard let context = feed.context else { return }
         let result = await feed.groupSnapshot(group, in: context)
+        let completed = await completeGroupRead(
+            result,
+            current: !Task.isCancelled && feed.isCurrent(context)
+        ) {
+            _ = await feed.markGroupRead(group, in: context)
+        }
         guard !Task.isCancelled, feed.isCurrent(context) else { return }
-        snapshot = result
+        snapshot = completed
     }
 }
 
