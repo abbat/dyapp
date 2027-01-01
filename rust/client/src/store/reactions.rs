@@ -632,7 +632,7 @@ mod tests {
 
     fn message_key(author: &Identity) -> MessageKey {
         MessageKey {
-            group: vec![1],
+            group: vec![1; 16],
             author: author.peer_id(),
             id: [2; 16],
         }

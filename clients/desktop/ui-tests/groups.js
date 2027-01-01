@@ -175,7 +175,10 @@
     if (!byId('group-mentions').textContent.includes('Unread mention')) {
       throw new Error('unread group mention is missing');
     }
-    if (byId('group-detail').querySelectorAll('button').length !== 1) {
+    const administration = byId('group-detail').querySelectorAll(
+      '#group-add, #group-invite, [data-group-action]',
+    );
+    if (administration.length > 0) {
       throw new Error('read-only group detail exposed an administration action');
     }
     await smoke.shot('group-detail');

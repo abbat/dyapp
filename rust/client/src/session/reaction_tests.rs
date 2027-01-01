@@ -150,7 +150,7 @@ fn react(
     target: [u8; 16],
     emoji: &str,
     removed: bool,
-) -> Vec<crate::PreparedEnvelope> {
+) -> Result<Vec<crate::PreparedEnvelope>, Error> {
     let key = MessageKey {
         group: group.to_vec(),
         author: author.to_owned(),
@@ -158,8 +158,7 @@ fn react(
     };
     session
         .stage_reaction(&key, emoji, removed, &[7; 32])
-        .unwrap()
-        .1
+        .map(|submission| submission.1)
 }
 
 fn deliver(
@@ -199,9 +198,9 @@ async fn reactions_converge_across_devices_and_offline_restart() {
     let mut f = fixture();
     let author = f.alice_id.peer_id();
     let target = reaction_target(&f.alice, &f.group);
-    let own = react(&mut f.alice2, &f.group, &author, target, "👍", false);
+    let own = react(&mut f.alice2, &f.group, &author, target, "👍", false).unwrap();
     deliver(&mut f.alice, &f.profiles, &own);
-    let foreign = react(&mut f.bob, &f.group, &author, target, "😂", false);
+    let foreign = react(&mut f.bob, &f.group, &author, target, "😂", false).unwrap();
     deliver(&mut f.alice, &f.profiles, &foreign);
     let key = MessageKey {
         group: f.group.clone(),
@@ -219,7 +218,7 @@ async fn reactions_converge_across_devices_and_offline_restart() {
     f.alice.mark_group_reactions_read(&f.group).unwrap();
     assert_eq!(f.alice.store().unread_reaction_count().unwrap(), 0);
 
-    let removal = react(&mut f.bob, &f.group, &author, target, "😂", true);
+    let removal = react(&mut f.bob, &f.group, &author, target, "😂", true).unwrap();
     deliver(&mut f.alice, &f.profiles, &removal);
     let views = f
         .alice

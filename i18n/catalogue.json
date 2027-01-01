@@ -1241,7 +1241,7 @@
     "shared.lock.turn.off.biometric": {"arguments": {}, "bindings": {"apple": {"lock.turn.off.biometric": {}}, "android": {"lock_turn_off_biometric": {}}}, "context": "Shared matching native context: apple:lock.turn.off.biometric, android:lock_turn_off_biometric"},
     "shared.lock.unlock": {"arguments": {}, "bindings": {"apple": {"lock.unlock": {}}, "android": {"lock_unlock": {}}}, "context": "Shared matching native context: apple:lock.unlock, android:lock_unlock"},
     "shared.lock.use.biometric": {"arguments": {}, "bindings": {"apple": {"lock.use.biometric": {}}, "android": {"lock_use_biometric": {}}}, "context": "Shared matching native context: apple:lock.use.biometric, android:lock_use_biometric"},
-    "shared.msg.menu": {"arguments": {}, "bindings": {"apple": {"msg.menu": {}}, "android": {"msg_menu": {}}}, "context": "Shared matching native context: apple:msg.menu, android:msg_menu"},
+    "shared.msg.menu": {"arguments": {}, "bindings": {"apple": {"msg.menu": {}}}, "context": "Shared matching native context: apple:msg.menu"},
     "shared.nav.chats": {"arguments": {}, "bindings": {"apple": {"chats.title": {}}, "desktop": {"nav.chats": {}}, "android": {"nav_chats": {}}}, "context": "Shared semantic context: apple:chats.title, desktop:nav.chats, android:nav_chats"},
     "shared.nav.network": {"arguments": {}, "bindings": {"desktop": {"nav.network": {}}, "android": {"nav_network": {}}}, "context": "Shared matching native context: desktop:nav.network, android:nav_network"},
     "shared.nav.profile": {"arguments": {}, "bindings": {"desktop": {"nav.profile": {}}, "android": {"nav_profile": {}}}, "context": "Shared matching native context: desktop:nav.profile, android:nav_profile"},

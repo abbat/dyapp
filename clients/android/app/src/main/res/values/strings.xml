@@ -347,7 +347,6 @@
     <string name="lock_unlock_title">"Enter your PIN"</string>
     <string name="lock_use_biometric">"Use device biometrics"</string>
     <string name="lock_use_device_credential">"Use device screen lock"</string>
-    <string name="msg_menu">"Message actions"</string>
     <string name="nav_chats">"Chats"</string>
     <string name="nav_network">"Network"</string>
     <string name="nav_profile">"Profile"</string>

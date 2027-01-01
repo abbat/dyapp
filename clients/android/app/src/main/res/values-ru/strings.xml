@@ -347,7 +347,6 @@
     <string name="lock_unlock_title">"Введите PIN"</string>
     <string name="lock_use_biometric">"Использовать биометрию устройства"</string>
     <string name="lock_use_device_credential">"Блокировка экрана устройства"</string>
-    <string name="msg_menu">"Действия с сообщением"</string>
     <string name="nav_chats">"Чаты"</string>
     <string name="nav_network">"Сеть"</string>
     <string name="nav_profile">"Профиль"</string>

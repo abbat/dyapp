@@ -635,6 +635,7 @@ def prepare_ios(
                 "generic/platform=iOS Simulator",
                 "ARCHS=arm64",
                 "ONLY_ACTIVE_ARCH=NO",
+                "ENABLE_TESTING=YES",
                 "build-for-testing",
             ],
             reports / "simulator-build.log",

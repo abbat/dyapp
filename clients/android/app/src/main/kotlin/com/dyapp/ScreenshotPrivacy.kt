@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.core.content.edit
 
 private const val PRIVACY_STORE = "privacy"
 private const val SCREENSHOT_PROTECTION = "screenshot-protection"
@@ -50,10 +51,9 @@ internal fun Activity.obscureSnapshot(hidden: Boolean, screenshotsBlocked: Boole
 }
 
 internal fun Context.saveScreenshotProtection(enabled: Boolean) {
-    getSharedPreferences(PRIVACY_STORE, Context.MODE_PRIVATE)
-        .edit()
-        .putBoolean(SCREENSHOT_PROTECTION, enabled)
-        .apply()
+    getSharedPreferences(PRIVACY_STORE, Context.MODE_PRIVATE).edit {
+        putBoolean(SCREENSHOT_PROTECTION, enabled)
+    }
 }
 
 internal fun MainActivity.setScreenshotProtection(enabled: Boolean) {
