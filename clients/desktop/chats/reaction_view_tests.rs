@@ -42,15 +42,15 @@ fn staged_reaction(dir: &std::path::Path) -> (Identity, dyapp_client::chat::reac
             &[7; 32],
         )
         .unwrap();
-    let target = session
+    let target_message = session
         .store()
         .current_chat_messages(&bob.peer_id())
         .unwrap()
         .first()
         .unwrap()
-        .key
         .clone();
-    let original_hlc = target.original_hlc.unwrap();
+    let original_hlc = target_message.original_hlc.unwrap();
+    let target = target_message.key;
     (
         alice,
         Reaction {
