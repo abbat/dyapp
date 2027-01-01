@@ -12,6 +12,7 @@ SPEC = importlib.util.spec_from_file_location(
 assert SPEC is not None and SPEC.loader is not None
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
+FLAGS = "OTHER_SWIFT_FLAGS=$(inherited) -enable-testing -DIOS_UI_TESTING"
 
 
 class AppleTestInCiTests(TestCase):
@@ -30,9 +31,7 @@ class AppleTestInCiTests(TestCase):
         self.assertIsNone(result)
         command = run.call_args.args[0]
         self.assertIn("ENABLE_TESTING=YES", command)
-        self.assertIn(
-            "OTHER_SWIFT_FLAGS=$(inherited) -enable-testing", command
-        )
+        self.assertIn(FLAGS, command)
         self.assertIn("build-for-testing", command)
 
 

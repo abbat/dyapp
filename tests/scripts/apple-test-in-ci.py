@@ -629,7 +629,7 @@ def prepare_ios(
     test = common + [
         "CODE_SIGNING_ALLOWED=YES",
         "CODE_SIGN_IDENTITY=-",
-        "OTHER_SWIFT_FLAGS=$(inherited) -enable-testing",
+        "OTHER_SWIFT_FLAGS=$(inherited) -enable-testing -DIOS_UI_TESTING",
     ]
     if os.environ.get("DYAPP_IOS_BUILD_ONLY") == "1":
         run(

@@ -3,6 +3,8 @@
 //! [`profiles`] keeps the newest profile per owner; [`scores`] ranks nodes by observed faults.
 //! [`compatibility`] compares verified profiles locally; [`places`] names and finds profile places.
 
+extern crate self as dyapp_client;
+
 pub mod app_lock;
 pub mod attachment;
 pub mod cancellation;
@@ -42,6 +44,12 @@ mod prepared;
 pub mod presence;
 mod private_peer;
 mod puzzle;
+#[cfg(debug_assertions)]
+#[expect(
+    dead_code,
+    reason = "The external fuzz target uses this fixture module"
+)]
+pub(crate) mod reply_fixtures;
 pub use clock::now;
 pub(crate) use clock::{clock_range, now_ms};
 pub(crate) use prepared::prepare;

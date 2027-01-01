@@ -567,6 +567,7 @@ client targets feed what a client reads from other people.
 | `mailbox` | `Service::mailbox` | `MailboxRequest` (`/dyapp/mailbox`), envelopes included |
 | `keypackage` | `Service::keypackage` | `KeyPackageRequest` (`/dyapp/keypackage`): publish, fetch and node replication |
 | `client_replies` | `Envelope::decode`, `search_results::check` | `MailboxResponse` envelopes and `SearchResponse` signed profiles from an untrusted node |
+| `client_group_replies` | `Node::fetch_key_package`, `Node::fetch_group` | valid, malformed, wrong-device/topic and non-advancing-cursor `KeyPackageResponse`/`MailboxResponse` fixtures from an untrusted node |
 | `deny_reply` | `deny::verify` | `NodeResponse` deny-list records from another bootstrap node |
 | `media_reply` | `MediaManifestExt`, `SignedRecord::verify` | `MediaResponse` inventory manifests, shard data, ownership records and catch-up progress |
 | `media` | `Service::media` | `MediaRequest` (`/dyapp/media`) |

@@ -74,6 +74,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "client_group_replies"
+path = "fuzz_targets/client_group_replies.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "deny_reply"
 path = "fuzz_targets/deny_reply.rs"
 test = false

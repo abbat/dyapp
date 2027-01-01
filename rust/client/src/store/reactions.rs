@@ -327,8 +327,9 @@ fn apply_reaction_tx(
         TargetState::Present => {}
     }
     let digest = sha256(&encoded);
-    stage_operation(tx, key, reaction, &digest, &encoded, false)?;
-    apply_current(tx, owner, key, reaction, local)
+    let staged = stage_operation(tx, key, reaction, &digest, &encoded, false)?;
+    let applied = apply_current(tx, owner, key, reaction, local)?;
+    Ok(staged || applied)
 }
 
 fn pending_reaction(body: &[u8], operation: &[u8], key: &MessageKey) -> Result<Reaction, Error> {

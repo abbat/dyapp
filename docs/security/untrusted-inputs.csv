@@ -78,9 +78,9 @@ prost,rust/client/src/chat.rs#message,fuzz,tests/fuzz/fuzz_targets/chat_body.rs
 prost,rust/client/src/chat/pack_control.rs#decode,fuzz,tests/fuzz/fuzz_targets/chat_body.rs
 prost,rust/client/src/chat/reaction.rs#decode,fuzz,tests/fuzz/fuzz_targets/reaction_body.rs
 prost,rust/client/src/chat/sticker.rs#decode,fuzz,tests/fuzz/fuzz_targets/chat_body.rs
-prost,rust/client/src/key_packages.rs#fetch_key_package,allow-list,rust/client/src/key_packages.rs#fetch_key_package
+prost,rust/client/src/key_packages.rs#fetch_key_package,fuzz,tests/fuzz/fuzz_targets/client_group_replies.rs
 prost,rust/client/src/lib.rs#fetch_inner,fuzz,tests/fuzz/fuzz_targets/client_replies.rs
-prost,rust/client/src/group_topics.rs#fetch_group,fuzz,tests/fuzz/fuzz_targets/client_replies.rs
+prost,rust/client/src/group_topics.rs#fetch_group,fuzz,tests/fuzz/fuzz_targets/client_group_replies.rs
 prost,rust/client/src/media_ownership.rs#verify_record,fuzz,tests/fuzz/fuzz_targets/media_reply.rs
 prost,rust/client/src/prepared.rs#envelope,allow-list,rust/client/src/prepared.rs#envelope
 prost,rust/client/src/prepared.rs#from_bytes,allow-list,rust/client/src/prepared.rs#from_bytes

@@ -2474,9 +2474,9 @@ CI includes both logs in the small iOS failure summary artifact. The same artifa
 fixture-only invitation Start and retired-opening events without including invitation codes.
 The debug and Release cold-start producer jobs retain their top-level build logs separately as
 `apple-ios-build` and `apple-ios-startup-build`. The Release cold-start `build-for-testing`
-command sets `ENABLE_TESTING=YES` and passes `-enable-testing` to Swift so its unit-test bundles
-can use `@testable import`. Release logs are archived recursively from the isolated report
-directory. A failed
+command sets `ENABLE_TESTING=YES` and passes `-enable-testing -DIOS_UI_TESTING` to Swift so its
+unit-test bundles can use `@testable import` and test-only fixtures. Release logs are archived
+recursively from the isolated report directory. A failed
 build command also reports compiler and linker diagnostics that occurred before its final 4 KiB
 log tail.
 

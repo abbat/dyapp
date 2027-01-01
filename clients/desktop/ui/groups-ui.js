@@ -574,7 +574,11 @@ const completeAction = async (target, result) => {
 
 const submitAction = async () => {
   const target = actionTarget;
-  if (!target || target.busy || !actionShown(target)) {
+  if (!target || !actionShown(target)) {
+    return;
+  }
+  dialog.focus({ preventScroll: true });
+  if (target.busy) {
     return;
   }
   const validation = actionValidation(target);
@@ -585,7 +589,6 @@ const submitAction = async () => {
   target.busy = true;
   confirmAction.disabled = true;
   cancelAction.disabled = true;
-  dialog.focus({ preventScroll: true });
   dialogError.hidden = true;
   try {
     const result = await invokeAction(target);

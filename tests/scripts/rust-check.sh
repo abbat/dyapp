@@ -104,7 +104,7 @@ step() {
             echo "Checking $lock"
             # The child shell expands its positional parameter.
             # shellcheck disable=SC2016
-            check cargo-shear bash -c 'cd "$(dirname "$1")" && cargo shear' _ "$lock"
+            check cargo-shear bash -c 'cd "$(dirname "$1")" && cargo shear --format=json' _ "$lock"
         done <<<"$locks"
         ;;
     audit)

@@ -82,7 +82,7 @@ build)
     printf '%s\n' "$DYAPP_GRADLE_CENTRAL_MIRROR" >build/android/gradle-central-mirror
     for package in app benchmark; do
         input="build/android/$package/outputs/apk/release/$package-release.apk"
-        apksigner sign --ks /home/appuser/.android/debug.keystore \
+        "${ANDROID_SDK_ROOT:?}/build-tools/36.0.0/apksigner" sign --ks /home/appuser/.android/debug.keystore \
             --ks-pass pass:android --key-pass pass:android \
             --out "build/android/lifecycle/$package-startup.apk" "$input"
     done

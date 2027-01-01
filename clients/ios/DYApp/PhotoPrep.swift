@@ -95,7 +95,7 @@ enum PhotoPrep {
         return Data(bytes: pixels, count: count)
     }
 
-    #if DEBUG
+    #if DEBUG || IOS_UI_TESTING
         /// A flat PNG for tests, which cannot drive the system picker.
         static func samplePNG(width: Int, height: Int, red: CGFloat, alpha: CGFloat) throws -> Data
         {
