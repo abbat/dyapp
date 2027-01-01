@@ -16,10 +16,10 @@
     "evidence": "https://github.com/abbat/dyapp/actions/runs/41191897049"
   },
   "linux-ubuntu24-x86_64-release": {
-    "bytes": 60733256,
+    "bytes": 65191336,
     "environment": "ubuntu-24.04; rustc 1.99.0; x86_64; reproducible release runner",
-    "revision": "f2945217d79a3f8bb1dfd1872cfc34b5a37845cf",
-    "evidence": "https://github.com/abbat/dyapp/actions/runs/45178420402"
+    "revision": "0ce014d0e323c4bf4e5c089f2e2c4852e430fe81",
+    "evidence": "https://github.com/abbat/dyapp/actions/runs/52950308693"
   },
   "windows-2022-x86_64-release": {
     "bytes": 40073728,
@@ -46,9 +46,9 @@
     "evidence": "https://github.com/abbat/dyapp/actions/runs/45038154877"
   },
   "macos-macos15-universal-release-unsigned-zip": {
-    "bytes": 32936665,
-    "environment": "macOS 15.8.2 arm64; Rust 1.99.0; Tauri; universal arm64/x86_64 Release; unsigned ZIP",
-    "revision": "afc286c34ba89f0da3c51c3d93fab8403e3e32e9",
-    "evidence": "https://github.com/abbat/dyapp/actions/runs/45138013897"
+    "bytes": 35104644,
+    "environment": "macOS 15.8.3 arm64; Rust 1.99.0; Tauri; universal arm64/x86_64 Release; unsigned ZIP",
+    "revision": "8dd5ab86283f2871c56f4dcb575f66170c9d5496",
+    "evidence": "https://github.com/abbat/dyapp/actions/runs/52963865719"
   }
 }

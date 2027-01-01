@@ -191,6 +191,18 @@ Build, packaging and hardening passed; the size gate rejected 5.76% and 6.15% gr
 previous measurements during shared client-core/native API development. Individual symbol
 contributions were not measured. The maintainer approved these exact measurements without extra
 headroom; the checker, 5% tolerance and signed-release requirements stay unchanged.
+The native Ubuntu Linux baseline was measured again at 65,191,336 bytes on `0ce014d0` in the
+[2026-12-31 reproducible run](https://github.com/abbat/dyapp/actions/runs/52950308693).
+Both clean builds matched byte-for-byte; only the size gate rejected 7.34% growth from the
+November baseline during subsequent client-core and native API development. This records the
+exact CI size without extra headroom; the 5% threshold and fail-closed checks remain unchanged.
+The macOS ZIP baseline was measured again at 35,104,644 bytes on `8dd5ab86` in the
+[2026-12-31 release-sizes run](https://github.com/abbat/dyapp/actions/runs/52963865719).
+Build, packaging, hardening and measurement passed; only the size gate rejected 6.58%
+growth from the November baseline. The previous green run measured 34,264,646 bytes on
+27 December, so the lasting increase crossed 5% during subsequent client-core and native
+API development. This records the exact CI size without extra headroom; the 5% threshold
+and fail-closed checks remain unchanged.
 `reproducible.yml` checks the real first output of each verified pair against its
 matching Ubuntu baseline, and archives `artifact-size-<target>.json`. Scheduled
 and manual runs use the single source commit range `HEAD^..HEAD`, recorded as

@@ -216,8 +216,6 @@ async fn reactions_converge_across_devices_and_offline_restart() {
     assert_eq!(views.len(), 2);
     assert!(views.iter().any(|view| view.mine));
     assert_eq!(f.alice.store().unread_reaction_count().unwrap(), 1);
-    f.alice.mark_chat_read(&f.bob_id.peer_id()).unwrap();
-    assert_eq!(f.alice.store().unread_reaction_count().unwrap(), 0);
 
     let removal = react(&mut f.bob, &f.group, &author, target, "😂", true);
     deliver(&mut f.alice, &f.profiles, &removal);

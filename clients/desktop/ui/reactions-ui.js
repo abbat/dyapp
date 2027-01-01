@@ -159,10 +159,16 @@ controller.reactions = (item, message, peerId, history, call, options = {}) => {
   if (message.deleted || history.state === 'closed') {
     return;
   }
-  const target = { ...message, generation: identityState.generation, peerId, ...options };
+  const target = {
+    ...message,
+    reactions: message.reactions ?? [],
+    generation: identityState.generation,
+    peerId,
+    ...options,
+  };
   const footer = document.createElement('div');
   footer.className = 'reaction-footer';
-  for (const reaction of message.reactions) {
+  for (const reaction of target.reactions) {
     /** @type {ReactionName | undefined} */
     const name = inventory.find((candidate) => emoji[candidate] === reaction.emoji);
     if (!name) {
