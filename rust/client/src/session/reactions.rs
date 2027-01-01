@@ -7,6 +7,21 @@ use dyapp_profile::DeviceCertificate;
 use prost::Message as _;
 
 impl Session {
+    fn reaction_pair(&self, key: &MessageKey) -> Result<Option<String>, Error> {
+        let metadata_group = self
+            .groups
+            .iter()
+            .find(|group| group.id() == key.group)
+            .map(dyapp_messaging::mls::Group::metadata_if_current)
+            .transpose()?
+            .is_some();
+        Ok(if metadata_group {
+            None
+        } else {
+            self.partner(key.group.as_slice())
+        })
+    }
+
     /// Stage one reaction to an existing message with a fresh operation ID and sender HLC.
     ///
     /// # Errors
@@ -18,10 +33,7 @@ impl Session {
         removed: bool,
         seal_key: &[u8; 32],
     ) -> Result<([u8; 16], Vec<PreparedEnvelope>), Error> {
-        let pair = match self.store.group(&key.group)? {
-            Some(_) => None,
-            None => self.partner(key.group.as_slice()),
-        };
+        let pair = self.reaction_pair(key)?;
         if let Some(peer) = pair {
             if self.store.blocked(&peer)? {
                 return Err(crate::store::Error::BlockedPeer.into());

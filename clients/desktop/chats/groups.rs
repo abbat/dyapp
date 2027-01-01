@@ -538,12 +538,10 @@ mod tests {
         }
     }
 
-    #[test]
-    fn group_history_orders_messages_events_mentions_and_reactions() {
-        let (dir, identity, group_id) = history_fixture();
-        let mut store = super::super::open(dir.path(), &identity).unwrap();
+    fn apply_group_reaction(dir: &std::path::Path, identity: &Identity, group_id: &[u8]) {
+        let mut store = super::super::open(dir, identity).unwrap();
         let target = store
-            .current_group_messages(&group_id)
+            .current_group_messages(group_id)
             .unwrap()
             .first()
             .unwrap()
@@ -566,7 +564,23 @@ mod tests {
                 1000,
             )
             .unwrap();
-        drop(store);
+    }
+
+    fn assert_group_reaction(item: &GroupFeedItemView) {
+        match item {
+            GroupFeedItemView::Message { message, .. } => {
+                assert_eq!(message.reactions.len(), 1);
+                assert_eq!(message.reactions[0].emoji, "👍");
+                assert!(message.reactions[0].mine);
+            }
+            GroupFeedItemView::Event { .. } => panic!("message expected"),
+        }
+    }
+
+    #[test]
+    fn group_history_orders_messages_events_mentions_and_reactions() {
+        let (dir, identity, group_id) = history_fixture();
+        apply_group_reaction(dir.path(), &identity, &group_id);
         let history = read_group_history(dir.path(), &identity, &group_id).unwrap();
         assert_eq!(history.items.len(), 4);
         match &history.items[0] {
@@ -576,14 +590,7 @@ mod tests {
             GroupFeedItemView::Message { .. } => panic!("creation event expected"),
         }
         assert_message(&history.items[1], 1, "first");
-        match &history.items[1] {
-            GroupFeedItemView::Message { message, .. } => {
-                assert_eq!(message.reactions.len(), 1);
-                assert_eq!(message.reactions[0].emoji, "👍");
-                assert!(message.reactions[0].mine);
-            }
-            GroupFeedItemView::Event { .. } => panic!("message expected"),
-        }
+        assert_group_reaction(&history.items[1]);
         match &history.items[2] {
             GroupFeedItemView::Event { event } => {
                 assert_eq!(event.kind, 99);
