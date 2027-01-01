@@ -116,6 +116,11 @@ enum AppAppearance: String, CaseIterable {
 @main
 @MainActor
 struct DYAppApp: App {
+    private static var processStartNs: String {
+        let start = ProcessInfo.processInfo.processStartTime.timeIntervalSince1970
+        return String(UInt64(start * 1_000_000_000))
+    }
+
     @Environment(\.scenePhase) private var phase
     @StateObject private var identities = IdentitySession()
     @AppStorage(AppAppearance.preferenceKey) private var appearance = AppAppearance.system
@@ -147,7 +152,13 @@ struct DYAppApp: App {
                     .accessibilityIdentifier("saved-appearance")
                     .allowsHitTesting(false)
             }
+            if ProcessInfo.processInfo.arguments.contains("--startup-measurement") {
+                Text(verbatim: Self.processStartNs)
+                    .accessibilityIdentifier("startup-process-start-ns")
+                    .allowsHitTesting(false)
+            }
         }
+
     #endif
 
     init() {

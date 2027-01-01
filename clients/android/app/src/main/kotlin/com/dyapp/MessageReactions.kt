@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.MaterialTheme
@@ -151,7 +152,9 @@ internal fun rememberReactionUiState(target: ReactionTarget) = remember(
 @Composable
 private fun ReactionAggregate(reaction: ReactionView, onDisclosure: (String) -> Unit) {
     val name = reactionDefinitions.firstOrNull { it.emoji == reaction.emoji }?.name ?: return
-    val reactors = reaction.reactors.joinToString { contactLabel(it, null) }
+    val reactorNames = mutableListOf<String>()
+    for (peer in reaction.reactors) reactorNames += contactLabel(peer, null)
+    val reactors = reactorNames.joinToString()
     val nameLabel = reactionName(name)
     val pending = if (reaction.pending) "\u2026" else ""
     val aggregate = "${reaction.emoji} ${reaction.count}$pending"
@@ -196,8 +199,10 @@ private fun ReactionAggregates(
 private fun ReactionDisclosure(emoji: String?, current: List<ReactionView>) {
     val reaction = current.firstOrNull { it.emoji == emoji } ?: return
     val reactorsLabel = stringResource(R.string.reaction_reactors)
+    val reactorNames = mutableListOf<String>()
+    for (peer in reaction.reactors) reactorNames += contactLabel(peer, null)
     Text(
-        reaction.reactors.joinToString { contactLabel(it, null) },
+        reactorNames.joinToString(),
         style = MaterialTheme.typography.bodySmall,
         modifier = Modifier.testTag("reaction-reactor-list").semantics {
             contentDescription = reactorsLabel

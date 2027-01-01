@@ -53,7 +53,7 @@ fn chat_history_contains_current_reactions() {
         .key
         .clone();
     let reaction = Reaction {
-        group_id: target.group,
+        group_id: target.group.try_into().unwrap(),
         author: target.author,
         message_id: target.id,
         operation_id: [9; 16],

@@ -18,7 +18,11 @@ impl Session {
         removed: bool,
         seal_key: &[u8; 32],
     ) -> Result<([u8; 16], Vec<PreparedEnvelope>), Error> {
-        if let Some(peer) = self.partner(key.group.as_slice()) {
+        let pair = match self.store.group(&key.group)? {
+            Some(_) => None,
+            None => self.partner(key.group.as_slice()),
+        };
+        if let Some(peer) = pair {
             if self.store.blocked(&peer)? {
                 return Err(crate::store::Error::BlockedPeer.into());
             }

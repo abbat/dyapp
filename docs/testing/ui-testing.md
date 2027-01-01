@@ -4451,10 +4451,11 @@ pending. Only the Macrobenchmark `EMULATOR` environment warning may be suppresse
 The `native - ios build` job packages separate Release test products for the
 `native - ios startup` job. The XCTest collector creates an existing local identity in a fresh
 simulator app container with a compatible loopback node, terminates that preparation process, then
-records one excluded warm-up and nine measured cold launches. The macOS-hosted XCTest obtains the
-simulator app's process start from Darwin `proc_pid_rusage` using its PID and records Mach timestamps
-when `app-ready` becomes observable. Launch-return time is retained only as a first-frame observation
-diagnostic. Every launch waits for confirmed process termination before the
+records one excluded warm-up and nine measured cold launches. The simulator app exposes its actual
+`ProcessInfo.processStartTime` only for the measurement launch argument through a test-only
+accessibility element. XCTest reads that value after `app-ready` and records wall-clock timestamps
+on the same clock for first-frame observation and rendered readiness. Launch-return time is retained
+only as a first-frame observation diagnostic. Every launch waits for confirmed process termination before the
 next one. The runner binds the samples to the checkout SHA, Release application binary SHA-256,
 runner name, simulator runtime and the fixed fixture recipe in `cold-start-ios.json`. This collector
 is subject to native CI; the reviewed baseline and budget comparison are still planned.

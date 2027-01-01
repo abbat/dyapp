@@ -553,7 +553,7 @@ mod tests {
         store
             .apply_reaction(
                 &Reaction {
-                    group_id: target.group,
+                    group_id: target.group.try_into().unwrap(),
                     author: target.author,
                     message_id: target.id,
                     operation_id: [9; 16],
