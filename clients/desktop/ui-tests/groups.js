@@ -96,6 +96,7 @@
       ['group', group],
       ['group_members', members],
       ['group_history', historyFor(group)],
+      ['mark_group_reactions_read', 1],
       [
         'pending_group_invites',
         [{ groupId: group.groupId, requester: memberId, requestId: new Array(16).fill(7) }],
@@ -122,11 +123,12 @@
   };
   const checkStaleGroupResponses = async (ui, team, generation) => {
     const slow = deferred();
+    const staleCall = callFor(team);
     const stale = ui.openGroup(team.groupId, async (command) => {
       if (command === 'group_history') {
         return slow.promise;
       }
-      return callFor(team)(command);
+      return staleCall(command);
     });
     identityState.generation += 1;
     slow.resolve(historyFor(team));
@@ -137,21 +139,30 @@
     identityState.generation = generation;
 
     const delayed = deferred();
+    const delayedCall = callFor(team);
     const first = ui.openGroup(team.groupId, async (command) => {
       if (command === 'group_history') {
         return delayed.promise;
       }
-      return callFor(team)(command);
+      return delayedCall(command);
     });
     const other = fixture('Other', 1);
-    await ui.openGroup(other.groupId, callFor(other));
+    const otherCall = callFor(other);
+    await ui.openGroup(other.groupId, otherCall);
     delayed.resolve(historyFor(team));
     await first;
     if (byId('group-name').textContent !== 'Other') {
       throw new Error('stale group response replaced the current group');
     }
+    assertGroupRead(otherCall, other);
+    if (
+      callsFor(staleCall, 'mark_group_reactions_read').length > 0 ||
+      callsFor(delayedCall, 'mark_group_reactions_read').length > 0
+    ) {
+      throw new Error('stale group response cleared reaction unread state');
+    }
   };
-  const checkGroupDetail = async (ui, team) => {
+  const checkGroupDetail = async (ui, team, call) => {
     const row = byId('group-list').firstElementChild;
     row.click();
     await row.opened;
@@ -181,6 +192,7 @@
     if (administration.length > 0) {
       throw new Error('read-only group detail exposed an administration action');
     }
+    assertGroupRead(call, team);
     await smoke.shot('group-detail');
     ui.closeGroup();
   };
@@ -199,6 +211,12 @@
     await closed;
   };
   const callsFor = (call, command) => call.calls.filter((item) => item.command === command);
+  const assertGroupRead = (call, group) => {
+    const reads = callsFor(call, 'mark_group_reactions_read');
+    if (reads.length !== 1 || reads[0].args.groupId.join(',') !== group.groupId.join(',')) {
+      throw new Error('visible group did not clear reaction unread state for its exact ID');
+    }
+  };
   const checkAddMember = async (call) => {
     byId('group-add').click();
     await submitAction();
@@ -300,6 +318,33 @@
       !byId('groups-status').textContent.includes(appApi.strings['groups.joinSubmitted'])
     ) {
       throw new Error('join request was not submitted with visible recovery');
+    }
+  };
+  const checkHiddenGroupRead = async (ui, team) => {
+    const call = callFor(team);
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    try {
+      await ui.openGroup(team.groupId, call);
+      if (callsFor(call, 'mark_group_reactions_read').length > 0) {
+        throw new Error('hidden group counted as read');
+      }
+      delete document.hidden;
+      await ui.markVisibleGroupRead(call);
+      assertGroupRead(call, team);
+      if (callsFor(call, 'group_history').length !== 1) {
+        throw new Error('visible read completion reloaded the group and could lose drafts');
+      }
+      await ui.markVisibleGroupRead(async (command, args) => {
+        if (command === 'mark_group_reactions_read') {
+          throw new Error('fixture read failure');
+        }
+        return call(command, args);
+      });
+      if (!byId('group-list').textContent.includes(appApi.strings['groups.loadFailed'])) {
+        throw new Error('visible read failure was not reported');
+      }
+    } finally {
+      delete document.hidden;
     }
   };
   const checkOwnerWrites = async (ui, team) => {
@@ -451,12 +496,13 @@
     };
     const team = fixture('Team');
     try {
-      await ui.showGroups(callFor(team));
+      const initialCall = callFor(team);
+      await ui.showGroups(initialCall);
       if (byId('group-list').children.length !== 1) {
         throw new Error('group list did not render its only group');
       }
       await smoke.shot('groups');
-      await checkGroupDetail(ui, team);
+      await checkGroupDetail(ui, team, initialCall);
 
       await ui.showGroups(async () => {
         throw new Error('fixture read failure');
@@ -466,6 +512,7 @@
       }
 
       await checkStaleGroupResponses(ui, team, generation);
+      await checkHiddenGroupRead(ui, team);
       await checkOwnerWrites(ui, team);
       await checkWriteRecovery(ui, team);
       await checkStaleWrites(ui, team, generation);

@@ -828,6 +828,7 @@ const GENERATED_COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = ta
     chats::groups::group,
     chats::groups::group_members,
     chats::groups::group_history,
+    chats::groups::mark_group_reactions_read,
     chats::groups::group_writes::commands::create_group,
     chats::groups::group_writes::commands::join_group,
     chats::groups::group_writes::commands::add_group_member,

@@ -399,8 +399,10 @@ covers exact add/remove, reactor disclosure, stale-peer refusal and localized de
 The Desktop loopback peer flow adds `reaction-add`, `reaction-seen`, `reaction-restart-remove`,
 `reaction-removed`, `reaction-before-clear` and `reaction-cleared`: real add/remove and preview
 updates, persistence across fresh client processes, and removal of an active reaction by Clear chat.
-Desktop group history has a Rust aggregate projection regression, while `reactions.js` proves that
-a group target uses the shared exact submission and refreshes its own group history once. Android
+Desktop group history has Rust aggregate and durable group-read regressions; the latter preserves
+mention unread state. `groups.js` checks the exact visible group target, stale-response refusal and
+hidden-to-visible read completion, while `reactions.js` proves that a group target uses the shared
+exact submission and refreshes its own group history once. Android
 `GroupScreenTests` verifies the same long-press path and exact group/author/message key, while the
 FFI group feed test checks the projected aggregate and `mine` flag. Shared-core
 `reactions_converge_across_devices_and_offline_restart` supplies the actual metadata-group transport

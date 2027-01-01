@@ -90,8 +90,9 @@ mute. Only a new reaction from another identity on the local user's own message 
 item. Reactions on another person's message and operations from another own device create none.
 Opening a pair chat uses the existing `mark_chat_read` path to clear that unread state. For a
 standalone group, Store and Session expose `mark_group_reactions_read(group_id)`: it clears only
-that group's reaction flags, sends no receipt and rejects an unknown group. Native group call sites
-are planned. No separate push provider, lock-screen content or wake path is introduced.
+that group's reaction flags, sends no receipt and rejects an unknown group. Desktop invokes it after
+presenting the visible current group and retries when a hidden group becomes visible. Other native
+group call sites are planned. No separate push provider, lock-screen content or wake path is introduced.
 
 ## UI rules (approval required)
 

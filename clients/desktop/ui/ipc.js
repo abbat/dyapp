@@ -171,6 +171,7 @@ import { invoke as invokeNative } from './vendor/tauri-2.12.0/core.js';
  *   group: Command<[{ groupId: number[] }], GroupView | null>,
  *   group_members: Command<[{ groupId: number[] }], GroupMemberView[]>,
  *   group_history: Command<[{ groupId: number[] }], GroupHistoryView>,
+ *   mark_group_reactions_read: Command<[{ groupId: number[] }], number>,
  *   create_group: Command<[{ name: string, description: string, members: string[] }], { groupId: number[] }>,
  *   join_group: Command<[{ link: string }], number[]>,
  *   add_group_member: Command<[{ groupId: number[], peerId: string }], void>,

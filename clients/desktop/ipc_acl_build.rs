@@ -104,6 +104,7 @@ const WEBVIEW_COMMANDS: &[&str] = &[
     "group",
     "group_members",
     "group_history",
+    "mark_group_reactions_read",
     "create_group",
     "join_group",
     "add_group_member",

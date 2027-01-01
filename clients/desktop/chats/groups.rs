@@ -1,6 +1,7 @@
 //! Read-only group projections for the active identity.
 
 use std::path::Path;
+use std::sync::Arc;
 
 use super::view::MessageView;
 use dyapp_client::store::groups::{Group, GroupEvent, GroupMember, GroupMention};
@@ -290,6 +291,17 @@ fn read_group_history(
     })
 }
 
+fn clear_group_reaction_unread(
+    dir: &Path,
+    identity: &Identity,
+    group_id: &[u8],
+) -> Result<usize, String> {
+    check_group_id(group_id)?;
+    super::open(dir, identity)?
+        .mark_group_reactions_read(group_id)
+        .map_err(|error| error.to_string())
+}
+
 /// Authoritative groups for the active identity.
 #[tauri::command]
 #[expect(
@@ -347,6 +359,25 @@ pub(crate) fn group_history(
     let lease = state.lease()?;
     let (identity, dir) = lease.active();
     read_group_history(dir, identity, &group_id)
+}
+
+/// Clear reaction unread flags after a visible standalone group is opened.
+#[tauri::command]
+pub(crate) async fn mark_group_reactions_read(
+    state: tauri::State<'_, crate::IdentityState>,
+    sessions: tauri::State<'_, super::Sessions>,
+    group_id: Vec<u8>,
+) -> Result<usize, String> {
+    let lease = state.lease()?;
+    let (identity, dir) = lease.active().clone();
+    let sessions = Arc::clone(&sessions.0);
+    tauri::async_runtime::spawn_blocking(move || {
+        let _lease = lease;
+        let _session = sessions.lock().map_err(|e| e.to_string())?;
+        clear_group_reaction_unread(&dir, &identity, &group_id)
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[cfg(test)]
@@ -485,7 +516,7 @@ mod tests {
         (session, group_id)
     }
 
-    fn history_fixture() -> (dyapp_test_support::TestDir, Identity, Vec<u8>) {
+    fn history_fixture() -> (dyapp_test_support::TestDir, Identity, Identity, Vec<u8>) {
         let dir = dyapp_test_support::test_dir().unwrap();
         let identity = Identity::try_generate().unwrap();
         let device_key = Identity::try_generate().unwrap();
@@ -522,7 +553,7 @@ mod tests {
                 unread: true,
             })
             .unwrap();
-        (dir, identity, group_id)
+        (dir, identity, bob, group_id)
     }
 
     fn assert_message(item: &GroupFeedItemView, arrival: u64, text: &str) {
@@ -538,7 +569,12 @@ mod tests {
         }
     }
 
-    fn apply_group_reaction(dir: &std::path::Path, identity: &Identity, group_id: &[u8]) {
+    fn apply_group_reaction(
+        dir: &std::path::Path,
+        identity: &Identity,
+        reactor: &Identity,
+        group_id: &[u8],
+    ) {
         let mut store = super::super::open(dir, identity).unwrap();
         let target = store
             .current_group_messages(group_id)
@@ -555,7 +591,7 @@ mod tests {
                     author: target.author,
                     message_id: target.id,
                     operation_id: [9; 16],
-                    reactor: identity.peer_id(),
+                    reactor: reactor.peer_id(),
                     device: [2; 32],
                     hlc: 1,
                     removed: false,
@@ -579,8 +615,8 @@ mod tests {
 
     #[test]
     fn group_history_orders_messages_events_mentions_and_reactions() {
-        let (dir, identity, group_id) = history_fixture();
-        apply_group_reaction(dir.path(), &identity, &group_id);
+        let (dir, identity, _, group_id) = history_fixture();
+        apply_group_reaction(dir.path(), &identity, &identity, &group_id);
         let history = read_group_history(dir.path(), &identity, &group_id).unwrap();
         assert_eq!(history.items.len(), 4);
         match &history.items[0] {
@@ -609,5 +645,22 @@ mod tests {
             read_group_history(dir.path(), &identity, &[]).unwrap_err(),
             "groupId"
         );
+    }
+
+    #[test]
+    fn group_reaction_read_is_durable_and_preserves_mentions() {
+        let (dir, identity, bob, group_id) = history_fixture();
+        apply_group_reaction(dir.path(), &identity, &bob, &group_id);
+        assert_eq!(
+            clear_group_reaction_unread(dir.path(), &identity, &group_id),
+            Ok(1)
+        );
+        assert_eq!(
+            clear_group_reaction_unread(dir.path(), &identity, &group_id),
+            Ok(0)
+        );
+        let store = super::super::open(dir.path(), &identity).unwrap();
+        assert_eq!(store.unread_reaction_count().unwrap(), 0);
+        assert!(store.group_mentions(&group_id).unwrap()[0].unread);
     }
 }

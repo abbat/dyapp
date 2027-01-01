@@ -395,7 +395,9 @@ the shared exact-retry outbox. Direct unauthorized calls are refused by shared c
 no prepared envelope or WriteToken reaches WebView. The invite URL is the user-facing join
 capability, not an envelope. Group and identity request guards keep stale responses from repainting
 the current view. Group history merges text messages and system events by actual `arrival_order`
-and `event_order`, exposes unknown event kinds neutrally and retains unread mentions. The overview
+and `event_order`, exposes unknown event kinds neutrally and retains unread mentions. Presenting the
+visible current group clears only its reaction unread flags through the shared Store transition;
+a hidden window waits until it becomes visible. The overview
 creates groups and submits invite links. In the detail, current owners/admins can add members, create
 bounded invites and approve pending requests; owners alone can ban members and change roles. Remove
 is available for another current non-owner member. Forms retain drafts after safe localized failures,

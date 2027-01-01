@@ -852,6 +852,13 @@ const showPending = async (groupId, call, generation, current) => {
 };
 
 /** @param {number[]} groupId @param {import('./ipc.js').Invoke} call */
+const markGroupRead = async (groupId, call) => {
+  if (!document.hidden) {
+    await call('mark_group_reactions_read', { groupId });
+  }
+};
+
+/** @param {number[]} groupId @param {import('./ipc.js').Invoke} call */
 const openGroup = async (groupId, call = invoke) => {
   closeGroup();
   const generation = identityState.generation;
@@ -884,6 +891,7 @@ const openGroup = async (groupId, call = invoke) => {
     domById('chat-detail', HTMLElement).hidden = true;
     domById('chats-overview', HTMLElement).hidden = true;
     detail.hidden = false;
+    await markGroupRead(groupId, call);
     if (managing) {
       await showPending(groupId, call, generation, current);
     }
@@ -895,4 +903,20 @@ const openGroup = async (groupId, call = invoke) => {
   }
 };
 
-export { closeGroup, openAction as openGroupAction, openGroup, showGroups };
+const markVisibleGroupRead = async (call = invoke) => {
+  const groupId = activeGroupId;
+  if (groupId) {
+    try {
+      await markGroupRead(groupId, call);
+    } catch {
+      if (sameGroup(groupId, activeGroupId)) {
+        list.textContent = strings['groups.loadFailed'];
+      }
+    }
+  }
+};
+document.addEventListener('visibilitychange', () => {
+  void markVisibleGroupRead();
+});
+
+export { closeGroup, markVisibleGroupRead, openAction as openGroupAction, openGroup, showGroups };
