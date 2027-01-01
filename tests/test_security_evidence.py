@@ -55,6 +55,33 @@ class SecurityEvidence(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no tracker alias"):
             CHECK.matrix(changed)
 
+    def test_missing_evidence_file_fails(self) -> None:
+        changed = self.controls.replace(
+            "tests/scripts/deb-test.sh", "tests/scripts/missing-evidence.sh", 1
+        )
+        with self.assertRaisesRegex(ValueError, "missing evidence file"):
+            CHECK.controls(changed)
+
+    def test_exempt_rows_do_not_require_existing_files(self) -> None:
+        keys = {"status", "evidence"}
+        items = [
+            {
+                "status": "not-applicable",
+                "evidence": "tests/scripts/missing.py",
+            },
+            {
+                "status": "out-of-profile",
+                "evidence": "tests/scripts/missing.py",
+            },
+            {
+                "status": "open",
+                "evidence": (
+                    "tracker:security:example tests/scripts/missing.py"
+                ),
+            },
+        ]
+        CHECK.common(items, keys)
+
     def test_mitigation_without_source_link_fails(self) -> None:
         changed = self.controls.replace(
             "mitigated,docs/security/untrusted-inputs.csv and "

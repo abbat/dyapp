@@ -55,14 +55,14 @@ ASVS-5.0.0-V13.2.4,dyappd,L2,Backend Communication Configuration,accepted,Open o
 ASVS-5.0.0-V13.2.5,dyappd,L2,Backend Communication Configuration,accepted,Open outbound DHT is intentional with deny_dial protection; docs/architecture/p2p-networking.md#dial-filtering
 ASVS-5.0.0-V13.3.1,dyappd,L2,Secret Management,accepted,systemd credentials protect configured secrets; node-key file risk is documented in docs/security/threat-model.md
 ASVS-5.0.0-V13.3.2,dyappd,L2,Secret Management,mitigated,packaging/debian and docs/manuals/bootstrap.md permission and systemd-credential tests
-ASVS-5.0.0-V13.4.1,dyappd,L1,Unintended Information Leakage,mitigated,packaging/debian and tests/scripts/package-install checks exclude source metadata
-ASVS-5.0.0-V13.4.2,dyappd,L2,Unintended Information Leakage,mitigated,tests/scripts/check-no-ui-smoke.py and release-profile checks disable test/debug hooks
+ASVS-5.0.0-V13.4.1,dyappd,L1,Unintended Information Leakage,mitigated,packaging/debian and tests/scripts/deb-test.sh checks exclude source metadata
+ASVS-5.0.0-V13.4.2,dyappd,L2,Unintended Information Leakage,mitigated,tools/scripts/check-no-ui-smoke.py and release-profile checks disable test/debug hooks
 ASVS-5.0.0-V13.4.3,dyappd,L2,Unintended Information Leakage,mitigated,rust/bootstrap/src/metrics/listener.rs fixed GET response and rejection tests
 ASVS-5.0.0-V13.4.4,dyappd,L2,Unintended Information Leakage,mitigated,rust/bootstrap/src/metrics/listener.rs rejects TRACE and other methods in tests
 ASVS-5.0.0-V13.4.5,dyappd,L2,Unintended Information Leakage,mitigated,docs/architecture/bootstrap.md#metrics-listener and loopback-only listener tests
 ASVS-5.0.0-V15.2.1,dyappd,L1,Security Architecture and Dependencies,mitigated,docs/security/assurance.md and vulnerability SLO and cargo-audit checks
 ASVS-5.0.0-V15.2.2,dyappd,L2,Security Architecture and Dependencies,mitigated,docs/architecture/bootstrap.md resource limits and rust/bootstrap/src/service.rs exhaustion tests
-ASVS-5.0.0-V15.2.3,dyappd,L2,Security Architecture and Dependencies,mitigated,tests/scripts/check-no-ui-smoke.py and release artifact tests exclude development functionality
+ASVS-5.0.0-V15.2.3,dyappd,L2,Security Architecture and Dependencies,mitigated,tools/scripts/check-no-ui-smoke.py and release artifact tests exclude development functionality
 MASVS-STORAGE-1,apps,L2+P,The app securely stores sensitive data.,mitigated,docs/development/desktop-identity-storage.md and Android/iOS identity-storage tests
 MASVS-STORAGE-2,apps,L2+P,The app prevents leakage of sensitive data.,mitigated,rust/bootstrap/src/node/tests/log_redaction.rs and platform backup/log configuration tests
 MASVS-CRYPTO-1,apps,L2+P,The app employs current strong cryptography and uses it according to industry best practices.,mitigated,docs/security/encryption.md and rust/messaging/src/mls.rs tests

@@ -6,6 +6,7 @@ import csv
 import io
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -25,6 +26,10 @@ COMPONENTS = {
     "clients",
     "release",
 }
+PATH_LINK = re.compile(
+    r"(?<![\w./-])((?:docs|rust|tests|clients|tools|\.github)/"
+    r"[A-Za-z0-9_./@+-]+)"
+)
 CATEGORIES = {
     "spoofing",
     "tampering",
@@ -46,6 +51,15 @@ def rows(text: str) -> list[dict[str, str]]:
     return list(csv.DictReader(io.StringIO(text)))
 
 
+def check_paths(item: dict[str, str]) -> None:
+    if item["status"] not in {"mitigated", "accepted"}:
+        return
+    for match in PATH_LINK.finditer(item["evidence"]):
+        candidate = match.group(1).rstrip(".,;:()[]\"'").split("#", 1)[0]
+        if not (ROOT / candidate).exists():
+            raise ValueError(f"missing evidence file: {candidate}")
+
+
 def common(items: list[dict[str, str]], keys: set[str]) -> None:
     for item in items:
         if not set(item) == keys:
@@ -62,9 +76,17 @@ def common(items: list[dict[str, str]], keys: set[str]) -> None:
             raise ValueError(f"open cell has no tracker alias: {item}")
         if status == "mitigated" and not any(
             root in evidence
-            for root in ("docs/", "rust/", "tests/", "clients/", ".github/")
+            for root in (
+                "docs/",
+                "rust/",
+                "tests/",
+                "clients/",
+                "tools/",
+                ".github/",
+            )
         ):
             raise ValueError(f"mitigated cell has no source link: {item}")
+        check_paths(item)
 
 
 def controls(text: str) -> None:
