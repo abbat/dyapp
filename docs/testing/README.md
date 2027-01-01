@@ -13,6 +13,12 @@ Local Make checks retain complete Docker output and print `OK` on success or
 `FAIL`/`FIX`/`DETAILS` with the raw-log path on failure. Use `DYAPP_VERBOSE=1` for live output. See
 [Docker check output](docker.md#using-the-helper-script) for paths and retention.
 
+The actual `.beads/hooks/pre-push` runs affected checks after the batch policy. Desktop
+UI/prototype changes reuse `test_desktop_ui_test.py`, including its counterexample for an
+unregistered smoke script. `affected-quality.py` uses `test_affected_quality.py`; docs and every
+other area use `make quality`. A failing selected command stops
+the push with its original exit status; the beads hook behavior is unchanged.
+
 Multi-layer testing. Rust line coverage is a ratchet: the workspace total never drops below a stored baseline and changed lines are ≥80% covered — see [Coverage policy](#coverage-policy).
 
 iOS UI launch flows are grouped in `LaunchFlows.swift` alongside `LaunchTests.swift`.

@@ -149,6 +149,10 @@ the check. The required `commit-batches` PR status runs the checker from the bas
 every proposed commit. Contributors use PR review; current GitHub branch rules do not enforce
 that flow or a merge method. Maintainer-authorized direct pushes are allowed while CI is pending
 or red, and the resulting commits get a post-push CI check. Keep the local `pre-push` hook enabled.
+The hook also runs `tests/scripts/affected-quality.py` for each pushed range. Isolated Desktop
+UI/prototype changes reuse the smoke-inventory unittest, and dispatcher changes reuse their own
+unittest. Documentation, every other area and every mixed area falls back to `make quality`;
+an unknown path never selects a weaker check.
 The owner also reviews changes to
 `.github/workflows/batch-policy.yml`: a PR can edit its own workflow.
 
