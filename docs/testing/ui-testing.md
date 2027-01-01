@@ -1370,10 +1370,10 @@ readback. The journey also checks invalid height, persistence, preview and relau
 The interest removal journey reveals the editor from its measured frame after refocus.
 Once the editor is visible, the test reveals the next earlier row before removing it.
 
-Android v0.0.1 background acceptance retains exact-message ownership, offline reopen, reboot and
-APK-upgrade/job-restoration phases. Doze/App Standby policy verification is planned after v0.0.1;
-forced worker dispatch does not prove natural idle or periodic execution. Reopening that work
-requires owner approval and a fresh cost analysis.
+Android background acceptance retains exact-message ownership, offline reopen, reboot and
+APK-upgrade/job-restoration phases. `android-mail-idle.yml` also verifies natural periodic delivery
+under Doze and App Standby on the production 15-minute job; forced worker dispatch remains a separate
+adapter check and is not accepted as proof of idle or periodic execution.
 
 `NetworkPermissionOwnerTests` queues foreground permission continuations around the actual
 `NetworkDraftScreen` and two native identities. It replaces and disposes the original form before
