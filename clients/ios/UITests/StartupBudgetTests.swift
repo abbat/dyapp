@@ -30,7 +30,7 @@ final class StartupBudgetTests: XCTestCase {
         var samples: [Sample] = []
         for index in 0..<10 {
             app.launch()
-            let firstFrameObserved = wallNs()
+            let firstFrameObserved = machNs()
             XCTAssertTrue(app.staticTexts["app-ready"].waitForExistence(timeout: 30))
             let processStart = try XCTUnwrap(processStartNs(app))
             samples.append(
@@ -39,7 +39,7 @@ final class StartupBudgetTests: XCTestCase {
                     previousProcessTerminated: true,
                     processStartNs: processStart,
                     firstFrameObservedNs: firstFrameObserved,
-                    renderedReadyNs: wallNs()
+                    renderedReadyNs: machNs()
                 )
             )
             app.terminate()
@@ -51,8 +51,11 @@ final class StartupBudgetTests: XCTestCase {
             to: URL(fileURLWithPath: output), options: .atomic)
     }
 
-    private func wallNs() -> UInt64 {
-        UInt64(Date().timeIntervalSince1970 * 1_000_000_000)
+    private func machNs() -> UInt64 {
+        var timebase = mach_timebase_info_data_t()
+        _ = mach_timebase_info(&timebase)
+        let scale = Double(timebase.numer) / Double(timebase.denom)
+        return UInt64(Double(mach_absolute_time()) * scale)
     }
 
     private func processStartNs(_ app: XCUIApplication) -> UInt64? {

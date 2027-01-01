@@ -2,7 +2,7 @@
 //! MLS bytes in an envelope, one envelope per recipient device, so a node stores only
 //! ciphertext. A message's plaintext is padded to the next power of two from 1 KiB before
 //! encryption, so its size tells little about its content; a like, unlike, view, presence or read
-//! receipt pads from 256 bytes so its envelope fits the node's 1 KiB signal limit.
+//! receipt or reaction pads from 256 bytes so its envelope fits the node's 1 KiB signal limit.
 //!
 //! Calls that change MLS state return the [`Delivery`] list instead of sending it: seal and
 //! store the device state ([`Device::seal`]) first, then [`send`] it. Likewise [`receive`]
@@ -704,7 +704,9 @@ fn peer_change(body: &[u8]) -> Option<Body> {
 /// Returns body-validation, MLS encryption or member delivery preparation errors.
 pub fn message(group: &mut Group, device: &Device, body: &Body) -> Result<Vec<Delivery>, Error> {
     let floor = match body {
-        Body::Interaction(_) | Body::Presence { .. } | Body::Read { .. } => SIGNAL_PADDED_BYTES,
+        Body::Interaction(_) | Body::Presence { .. } | Body::Read { .. } | Body::Reaction(_) => {
+            SIGNAL_PADDED_BYTES
+        }
         _ => MIN_PADDED_BYTES,
     };
     let encoded = body.encode();

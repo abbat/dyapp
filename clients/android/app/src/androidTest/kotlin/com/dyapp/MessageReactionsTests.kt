@@ -8,7 +8,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.test.assertHeightAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -66,6 +65,7 @@ class MessageReactionsTests {
         onProfile = {},
         onBack = {},
         onClear = {},
+        onBlock = {},
     )
 
     @Composable
@@ -97,7 +97,9 @@ class MessageReactionsTests {
         compose.onNodeWithText("$THUMBS_UP 1").performClick()
         compose.onNodeWithText("cdcdcd", substring = true).assertIsDisplayed()
         compose.onNodeWithText("hello").performTouchInput { longClick() }
-        compose.onNodeWithContentDescription("Add Thumbs up").assertHeightAtLeast(48.dp).performClick()
+        compose.onNodeWithContentDescription("Add Thumbs up").apply {
+            assert(fetchSemanticsNode().boundsInRoot.height >= 48.dp)
+        }.performClick()
         compose.waitUntil(5_000) { calls.size == 1 }
         compose.waitUntil(5_000) {
             compose.onAllNodesWithContentDescription("Add Thumbs up").fetchSemanticsNodes().isEmpty()
@@ -137,6 +139,8 @@ class MessageReactionsTests {
             }
         }
         compose.onNodeWithContentDescription("Reactions").performClick()
-        compose.onNodeWithContentDescription("Add Thumbs up").assertHeightAtLeast(48.dp)
+        compose.onNodeWithContentDescription("Add Thumbs up").apply {
+            assert(fetchSemanticsNode().boundsInRoot.height >= 48.dp)
+        }
     }
 }

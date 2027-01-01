@@ -1,4 +1,26 @@
+import Darwin
 import SwiftUI
+
+// libproc has no Swift module on iOS; link its public C API directly.
+@_silgen_name("proc_pid_rusage")
+private func procPidRusage(
+    _ pid: Int32,
+    _ flavor: Int32,
+    _ buffer: UnsafeMutablePointer<rusage_info_v4>?
+) -> Int32
+
+private func startupProcessStartNs() -> String {
+    var info = rusage_info_v4()
+    var timebase = mach_timebase_info_data_t()
+    guard procPidRusage(getpid(), RUSAGE_INFO_V4, &info) == 0,
+        mach_timebase_info(&timebase) == KERN_SUCCESS
+    else {
+        return ""
+    }
+    let start = Double(info.ri_proc_start_abstime)
+    let scale = Double(timebase.numer) / Double(timebase.denom)
+    return String(UInt64(start * scale))
+}
 
 #if DEBUG && IOS_UI_FIXTURES
     import UIKit
@@ -117,8 +139,7 @@ enum AppAppearance: String, CaseIterable {
 @MainActor
 struct DYAppApp: App {
     private static var processStartNs: String {
-        let start = ProcessInfo.processInfo.processStartTime.timeIntervalSince1970
-        return String(UInt64(start * 1_000_000_000))
+        startupProcessStartNs()
     }
 
     @Environment(\.scenePhase) private var phase

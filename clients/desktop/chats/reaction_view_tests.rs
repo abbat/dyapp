@@ -50,6 +50,7 @@ fn staged_reaction(dir: &std::path::Path) -> (Identity, dyapp_client::chat::reac
         .unwrap()
         .key
         .clone();
+    let original_hlc = target.original_hlc.unwrap();
     (
         alice,
         Reaction {
@@ -59,7 +60,7 @@ fn staged_reaction(dir: &std::path::Path) -> (Identity, dyapp_client::chat::reac
             operation_id: [9; 16],
             reactor: bob.peer_id(),
             device: [2; 32],
-            hlc: u64::from(target.original_hlc.unwrap()).saturating_add(1),
+            hlc: u64::from(original_hlc).saturating_add(1),
             removed: false,
             emoji: "👍".into(),
         },
