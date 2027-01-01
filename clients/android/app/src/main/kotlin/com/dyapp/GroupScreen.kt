@@ -12,6 +12,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -28,6 +30,8 @@ import uniffi.dyapp.GroupEventKind
 import uniffi.dyapp.GroupSystemEvent
 import uniffi.dyapp.GroupView
 
+internal val LocalGroupFeedSource = compositionLocalOf<GroupFeedSource?> { null }
+
 @Composable
 @PrototypeKey("group-history")
 internal fun GroupScreen(
@@ -36,7 +40,7 @@ internal fun GroupScreen(
     feed: ChatFeed,
     onBack: () -> Unit,
 ) {
-    val model = remember(opened, group) { GroupFeedModel(opened, group) }
+    val model = LocalGroupFeedSource.current ?: remember(opened, group) { GroupFeedModel(opened, group) }
     val snapshot by produceState<GroupSnapshot?>(null, model, feed.version) {
         value = withContext(Dispatchers.IO) {
             runCatching { model.read() }.getOrElse {
@@ -46,10 +50,19 @@ internal fun GroupScreen(
     }
     val current = snapshot
     when {
-        current == null -> Caption(stringResource(R.string.view_loading))
-        current.failed -> Caption(stringResource(R.string.groups_load_failed))
-        else -> GroupContent(current, onBack, feed::react) {
-            GroupAdministration(opened, group, feed)
+        current == null -> {
+            Caption(stringResource(R.string.view_loading))
+        }
+        current.failed -> {
+            Caption(stringResource(R.string.groups_load_failed))
+        }
+        else -> {
+            LaunchedEffect(current) {
+                runCatching { withContext(Dispatchers.IO) { model.markRead() } }
+            }
+            GroupContent(current, onBack, feed::react) {
+                GroupAdministration(opened, group, feed)
+            }
         }
     }
 }

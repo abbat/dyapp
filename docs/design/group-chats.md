@@ -73,7 +73,8 @@ tokens. `add_group_member`, `remove_group_member`, `ban_group_member` and
 `Session::mark_group_reactions_read(group_id)` clears only the selected standalone group's local
 reaction unread flags. It validates the group, persists the transition without outbound writes and
 leaves pair read receipts and mention state unchanged. Desktop invokes the same Store transition
-after presenting the visible current group; other native group call sites are planned.
+after presenting the visible current group. Android invokes it through `GroupFeed` after presenting
+the current successful snapshot; the iOS group call site is planned.
 
 The FFI `GroupFeed` projects events in `(after_arrival, event_order)` order with Created,
 MemberAdded, MemberRemoved and MemberBanned kinds; unknown kinds become `Neutral(kind)`. Mentions

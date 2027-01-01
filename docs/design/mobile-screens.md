@@ -125,8 +125,10 @@ arbitrarily long same-author group into one lazy item, preserving viewport compo
 
 Android presents metadata groups separately from 1:1 conversations. `ChatFeed` reads authoritative
 `GroupView` rows; opening one creates a `GroupFeedModel` keyed by group and feed version, whose
-snapshot renders current texts, system events and mentions in English and Russian. Chats creates a
-group from a name, optional description and whitespace-separated initial Peer IDs, or joins through
+snapshot renders current texts, system events and mentions in English and Russian. Only the current
+successful snapshot clears that group's reaction unread flags through `GroupFeed`; failed or stale
+snapshots leave them unchanged. Chats creates a group from a name, optional description and
+whitespace-separated initial Peer IDs, or joins through
 a pasted invite. An owner/admin can create an invite with an optional maximum-use count and required
 approval, and approve pending requests for the open group; ordinary members do not see these controls.
 The bounded member list follows the Desktop matrix: owners/admins can add and remove, while only the

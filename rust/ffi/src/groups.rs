@@ -355,6 +355,28 @@ impl GroupFeed {
         Ok(messages)
     }
 
+    /// Clear only one standalone group's reaction unread flags.
+    ///
+    /// # Errors
+    /// Returns validation, storage or count conversion errors.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "UniFFI lifts owned arguments across the native language boundary"
+    )]
+    pub fn mark_reactions_read(
+        &self,
+        key: Arc<IdentityKey>,
+        group_id: Vec<u8>,
+    ) -> Result<u64, CoreError> {
+        let mut store = Store::open(
+            &std::path::Path::new(&self.dir).join("client.db"),
+            &key.identity,
+        )
+        .map_err(failed)?;
+        let marked = store.mark_group_reactions_read(&group_id).map_err(failed)?;
+        u64::try_from(marked).map_err(|_| CoreError::Failed("reaction read count".into()))
+    }
+
     /// Read mentions in author/message order.
     ///
     /// # Errors

@@ -403,8 +403,10 @@ Desktop group history has Rust aggregate and durable group-read regressions; the
 mention unread state. `groups.js` checks the exact visible group target, stale-response refusal and
 hidden-to-visible read completion, while `reactions.js` proves that a group target uses the shared
 exact submission and refreshes its own group history once. Android
-`GroupScreenTests` verifies the same long-press path and exact group/author/message key, while the
-FFI group feed test checks the projected aggregate and `mine` flag. Shared-core
+`GroupScreenTests` verifies the same long-press path and exact group/author/message key. Its
+blocked Team→Other regression also proves that only the current successful snapshot marks read,
+while the FFI two-group regression checks exact scoping, restart persistence and repeat idempotence.
+Shared-core
 `reactions_converge_across_devices_and_offline_restart` supplies the actual metadata-group transport
 coverage: two owner devices and the other member add/remove different reactions with restart and
 read markers, so a separate Desktop-only group protocol harness would be redundant.
