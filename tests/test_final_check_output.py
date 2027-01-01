@@ -33,6 +33,22 @@ __all__ = [
 
 
 class AppleTestInventory(unittest.TestCase):
+    def test_command_failure_retains_compiler_diagnostics_beyond_the_tail(
+        self,
+    ) -> None:
+        build = ROOT / "build"
+        build.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=build) as temporary:
+            log = Path(temporary) / "build.log"
+            log.write_text(
+                "/tmp/App.swift:1:2: error: cannot find symbol\n"
+                + ("progress\n" * 1000)
+                + "(1 failure)\n"
+            )
+            summary = apple_test_logs.log_tail(log)
+            self.assertIn("cannot find symbol", summary)
+            self.assertTrue(summary.endswith("(1 failure)\n"))
+
     def test_termination_failure_collects_logs_without_recovery(self) -> None:
         build = ROOT / "build"
         build.mkdir(exist_ok=True)

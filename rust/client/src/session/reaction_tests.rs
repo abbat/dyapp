@@ -182,20 +182,23 @@ fn deliver(
     }
 }
 
-#[tokio::test]
-async fn reactions_converge_across_devices_and_offline_restart() {
-    let mut f = fixture();
-    let author = f.alice_id.peer_id();
-    let target = f
-        .alice
+fn reaction_target(session: &Session, group: &[u8]) -> [u8; 16] {
+    session
         .store()
-        .current_group_messages(&f.group)
+        .current_group_messages(group)
         .unwrap()
         .first()
         .unwrap()
         .0
         .key
-        .id;
+        .id
+}
+
+#[tokio::test]
+async fn reactions_converge_across_devices_and_offline_restart() {
+    let mut f = fixture();
+    let author = f.alice_id.peer_id();
+    let target = reaction_target(&f.alice, &f.group);
     let own = react(&mut f.alice2, &f.group, &author, target, "👍", false);
     deliver(&mut f.alice, &f.profiles, &own);
     let foreign = react(&mut f.bob, &f.group, &author, target, "😂", false);
@@ -231,16 +234,7 @@ async fn reactions_converge_across_devices_and_offline_restart() {
 async fn queued_reaction_survives_offline_restart() {
     let mut f = fixture();
     let author = f.alice_id.peer_id();
-    let target = f
-        .alice
-        .store()
-        .current_group_messages(&f.group)
-        .unwrap()
-        .first()
-        .unwrap()
-        .0
-        .key
-        .id;
+    let target = reaction_target(&f.alice, &f.group);
     let key = MessageKey {
         group: f.group.clone(),
         author,
@@ -269,15 +263,17 @@ async fn queued_reaction_survives_offline_restart() {
         .map(|write| write.as_bytes().to_vec())
         .collect::<BTreeSet<_>>();
     assert_eq!(before, after);
-    let mut bob_session = Session::open(reopened, &[7; 32]).unwrap();
-    bob_session.retry_due(&mut [], 0, &[7; 32]).await.unwrap();
-    assert!(f
+    let bob_session = Session::open(reopened, &[7; 32]).unwrap();
+    let writes = bob_session.store().due_outbound(i64::MAX).unwrap();
+    deliver(&mut f.alice2, &f.profiles, &writes);
+    let views = f
         .alice2
         .store()
         .reactions_for_history(&key.group, &key.author, &[key.id])
-        .unwrap()
-        .iter()
-        .any(|view| view.mine));
+        .unwrap();
+    assert_eq!(views.len(), 1);
+    assert_eq!(views[0].emoji, "🙏");
+    assert!(!views[0].mine);
 }
 
 #[test]

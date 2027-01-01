@@ -292,7 +292,7 @@ fn accepted_for_group(
     }))
 }
 
-/// Advance only the still-current local generation; old text/operation receipts cannot repaint it.
+/// Advance only the still-current local generation; old operation receipts cannot repaint it.
 fn advance_chat_delivery(
     tx: &rusqlite::Transaction<'_>,
     owner: &str,
@@ -319,6 +319,17 @@ fn advance_chat_delivery(
              AND `chat_group` = `chat_attachments`.`group_id`
              AND `chat_message_id` = `chat_attachments`.`message_id`
              AND `chat_generation_id` = `chat_attachments`.`delivery_generation`
+         )",
+        params![mailbox.as_slice(), envelope_id.as_slice(), owner, state],
+    )?;
+    tx.execute(
+        "UPDATE `chat_reactions` SET `delivery_state` = MAX(`delivery_state`, ?4)
+         WHERE `reactor` = ?3 AND EXISTS (
+             SELECT 1 FROM `outbox` WHERE `mailbox` = ?1 AND `envelope_id` = ?2
+             AND `awaits_receipt` = 1
+             AND `chat_group` = `chat_reactions`.`group_id`
+             AND `chat_message_id` = `chat_reactions`.`message_id`
+             AND `chat_generation_id` = `chat_reactions`.`delivery_generation`
          )",
         params![mailbox.as_slice(), envelope_id.as_slice(), owner, state],
     )?;

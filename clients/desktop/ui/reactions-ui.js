@@ -17,32 +17,8 @@ controller.reactionSubmitted = undefined;
 
 /** @type {ReactionName[]} */
 const inventory = ['thumbsUp', 'heart', 'joy', 'openMouth', 'crying', 'foldedHands'];
-const reactionText = {
-  name: {
-    thumbsUp: strings['reaction.name.thumbsUp'],
-    heart: strings['reaction.name.heart'],
-    joy: strings['reaction.name.joy'],
-    openMouth: strings['reaction.name.openMouth'],
-    crying: strings['reaction.name.crying'],
-    foldedHands: strings['reaction.name.foldedHands'],
-  },
-  add: {
-    thumbsUp: strings['reaction.add.thumbsUp'],
-    heart: strings['reaction.add.heart'],
-    joy: strings['reaction.add.joy'],
-    openMouth: strings['reaction.add.openMouth'],
-    crying: strings['reaction.add.crying'],
-    foldedHands: strings['reaction.add.foldedHands'],
-  },
-  remove: {
-    thumbsUp: strings['reaction.remove.thumbsUp'],
-    heart: strings['reaction.remove.heart'],
-    joy: strings['reaction.remove.joy'],
-    openMouth: strings['reaction.remove.openMouth'],
-    crying: strings['reaction.remove.crying'],
-    foldedHands: strings['reaction.remove.foldedHands'],
-  },
-};
+/** @param {'name' | 'add' | 'remove'} operation @param {ReactionName} name */
+const reactionText = (operation, name) => strings[`reaction.${operation}.${name}`];
 const emoji = {
   thumbsUp: '👍',
   heart: '❤️',
@@ -166,7 +142,7 @@ const openPicker = (item, target, call) => {
     button.className = `reaction reaction-choice${existing?.mine ? ' active' : ''}`;
     button.textContent = emoji[name];
     button.setAttribute('aria-pressed', String(existing?.mine ?? false));
-    button.setAttribute('aria-label', reactionText[existing?.mine ? 'remove' : 'add'][name]);
+    button.setAttribute('aria-label', reactionText(existing?.mine ? 'remove' : 'add', name));
     button.addEventListener('click', () => {
       void submit(target, name, call);
     });
@@ -202,7 +178,7 @@ controller.reactions = (item, message, peerId, history, call, options = {}) => {
     button.setAttribute('aria-pressed', String(reaction.mine));
     button.setAttribute(
       'aria-label',
-      `${reactionText.name[name]}: ${reaction.count} — ${reactorsText(reaction)}`,
+      `${reactionText('name', name)}: ${reaction.count} — ${reactorsText(reaction)}`,
     );
     button.addEventListener('click', () => showReactors(button, reaction));
     footer.append(button);

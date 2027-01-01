@@ -6,23 +6,30 @@ fn reaction_device(identity: &Identity) -> dyapp_messaging::mls::Device {
         .unwrap()
 }
 
+fn reaction_profile(
+    identity: &Identity,
+    device: &dyapp_messaging::mls::Device,
+) -> dyapp_profile::VerifiedProfile {
+    dyapp_profile::verify(
+        &dyapp_profile::Profile {
+            version: 1,
+            devices: vec![device.certificate().clone()],
+            ..Default::default()
+        }
+        .sign(identity),
+    )
+    .unwrap()
+}
+
 fn staged_reaction(dir: &std::path::Path) -> (Identity, dyapp_client::chat::reaction::Reaction) {
     use dyapp_client::chat::reaction::Reaction;
     let alice = Identity::try_generate().unwrap();
     let bob = Identity::try_generate().unwrap();
     let alice_device = reaction_device(&alice);
     let bob_device = reaction_device(&bob);
-    let profile = |identity: &Identity, device: &dyapp_messaging::mls::Device| {
-        dyapp_profile::Profile {
-            version: 1,
-            devices: vec![device.certificate().clone()],
-            ..Default::default()
-        }
-        .sign(identity)
-    };
     let profiles = vec![
-        dyapp_profile::verify(&profile(&alice, &alice_device)).unwrap(),
-        dyapp_profile::verify(&profile(&bob, &bob_device)).unwrap(),
+        reaction_profile(&alice, &alice_device),
+        reaction_profile(&bob, &bob_device),
     ];
     let mut store = open(dir, &alice).unwrap();
     store

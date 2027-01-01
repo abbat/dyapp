@@ -2472,6 +2472,9 @@ RunningBoard, SpringBoard and test manager events for the app. An XCTest failure
 `com.dyapp.ios` captures related simulator events in `termination-failure.log`, including launchd.
 CI includes both logs in the small iOS failure summary artifact. The same artifact records
 fixture-only invitation Start and retired-opening events without including invitation codes.
+The debug and Release cold-start producer jobs retain their top-level build logs separately as
+`apple-ios-build` and `apple-ios-startup-build`. A failed build command also reports compiler and
+linker diagnostics that occurred before its final 4 KiB log tail.
 
 Android `AppPinInputTests` exercise the actual secure field through the common native PIN-input
 policy: ASCII filtering, the independent 64-digit cap, five/six-digit readiness, retained

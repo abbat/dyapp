@@ -281,6 +281,34 @@ fn timed_text(body: &Body) -> Option<Timestamp> {
     })
 }
 
+pub(super) fn link_outbox(
+    tx: &Transaction<'_>,
+    writes: &[PreparedEnvelope],
+    key: &MessageKey,
+    generation: &[u8; 16],
+) -> Result<(), Error> {
+    for write in writes {
+        let linked = tx.execute(
+            "UPDATE `outbox` SET `chat_group` = ?3, `chat_message_id` = ?4,
+             `chat_generation_id` = ?5 WHERE `mailbox` = ?1 AND `envelope_id` = ?2
+             AND (`chat_group` IS NULL OR `chat_group` = ?3)
+             AND (`chat_message_id` IS NULL OR `chat_message_id` = ?4)
+             AND (`chat_generation_id` IS NULL OR `chat_generation_id` = ?5)",
+            params![
+                write.mailbox().as_slice(),
+                write.id().as_slice(),
+                key.group,
+                key.id.as_slice(),
+                generation.as_slice()
+            ],
+        )?;
+        if linked != 1 {
+            return Err(Error::OutboxConflict);
+        }
+    }
+    Ok(())
+}
+
 struct OutboundMessage {
     key: MessageKey,
     generation: [u8; 16],
@@ -348,34 +376,6 @@ impl OutboundMessage {
             self.key.id,
         )? {
             return Err(Error::ChatClosed);
-        }
-        Ok(())
-    }
-
-    fn link_outbox(
-        &self,
-        tx: &Transaction<'_>,
-        writes: &[PreparedEnvelope],
-        group: &[u8],
-    ) -> Result<(), Error> {
-        for write in writes {
-            let linked = tx.execute(
-                "UPDATE `outbox` SET `chat_group` = ?3, `chat_message_id` = ?4,
-                 `chat_generation_id` = ?5 WHERE `mailbox` = ?1 AND `envelope_id` = ?2
-                 AND (`chat_group` IS NULL OR `chat_group` = ?3)
-                 AND (`chat_message_id` IS NULL OR `chat_message_id` = ?4)
-                 AND (`chat_generation_id` IS NULL OR `chat_generation_id` = ?5)",
-                params![
-                    write.mailbox().as_slice(),
-                    write.id().as_slice(),
-                    group,
-                    self.key.id.as_slice(),
-                    self.generation.as_slice()
-                ],
-            )?;
-            if linked != 1 {
-                return Err(Error::OutboxConflict);
-            }
         }
         Ok(())
     }
@@ -527,7 +527,7 @@ impl Store {
         let message = OutboundMessage::new(sender, body)?;
         let tx = self.db.transaction()?;
         Self::stage_outbound_tx(&tx, None, sealed_device, writes, true)?;
-        message.link_outbox(&tx, writes, group)?;
+        link_outbox(&tx, writes, &message.key, &message.generation)?;
         let deleted = tx.execute(
             "DELETE FROM `outbox` WHERE `mailbox` = ?1 AND `envelope_id` = ?2 AND `signed_envelope` = ?3",
             params![old.mailbox().as_slice(), old.id().as_slice(), old.as_bytes()],
@@ -609,7 +609,7 @@ impl Store {
         message.validate_timed_text(tx, wall_ms)?;
         message.allow(tx, owner, sender, body)?;
         Self::stage_outbound_tx(tx, None, sealed_device, writes, true)?;
-        message.link_outbox(tx, writes, sender.group)?;
+        link_outbox(tx, writes, &message.key, &message.generation)?;
         let changed = message.record(tx, owner, sender, body, wall_ms)?;
         // An outbound action must change local state; replay uses the exact existing outbox write.
         if !changed {

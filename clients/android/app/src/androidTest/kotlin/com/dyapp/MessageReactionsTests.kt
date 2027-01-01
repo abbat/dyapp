@@ -98,7 +98,8 @@ class MessageReactionsTests {
         compose.onNodeWithText("cdcdcd", substring = true).assertIsDisplayed()
         compose.onNodeWithText("hello").performTouchInput { longClick() }
         compose.onNodeWithContentDescription("Add Thumbs up").apply {
-            assert(fetchSemanticsNode().boundsInRoot.height >= 48.dp)
+            val node = fetchSemanticsNode()
+            assert(node.boundsInRoot.height >= with(node.layoutInfo.density) { 48.dp.toPx() })
         }.performClick()
         compose.waitUntil(5_000) { calls.size == 1 }
         compose.waitUntil(5_000) {
@@ -140,7 +141,8 @@ class MessageReactionsTests {
         }
         compose.onNodeWithContentDescription("Reactions").performClick()
         compose.onNodeWithContentDescription("Add Thumbs up").apply {
-            assert(fetchSemanticsNode().boundsInRoot.height >= 48.dp)
+            val node = fetchSemanticsNode()
+            assert(node.boundsInRoot.height >= with(node.layoutInfo.density) { 48.dp.toPx() })
         }
     }
 }

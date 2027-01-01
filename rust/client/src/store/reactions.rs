@@ -429,6 +429,7 @@ impl Store {
         let changed = apply_reaction_tx(&tx, &owner, &key, reaction, true, wall_ms)?;
         if changed {
             Self::stage_outbound_tx(&tx, None, sealed_device, writes, true)?;
+            super::messages::link_outbox(&tx, writes, &key, &reaction.operation_id)?;
         }
         tx.commit()?;
         Ok(changed)
@@ -712,13 +713,26 @@ mod tests {
         store.mark_chat_read("peer").unwrap();
         assert_eq!(store.unread_reaction_count().unwrap(), 0);
         drop(store);
-        let store = Store::open(&dir.path().join("client.db"), &alice).unwrap();
+        let mut store = Store::open(&dir.path().join("client.db"), &alice).unwrap();
         let views = store
             .reactions_for_history(&key.group, &key.author, &[key.id])
             .unwrap();
         assert_eq!(views.len(), 2);
         assert!(views.iter().any(|view| view.mine && view.pending));
         assert_eq!(store.reaction_recents().unwrap(), vec!["👍"]);
+
+        store.accepted(&write, 7, "node").unwrap();
+        let delivery = |store: &Store| {
+            store.db.query_row(
+                "SELECT `delivery_state` FROM `chat_reactions` WHERE `operation_id` = ?1",
+                [local.operation_id.as_slice()],
+                |row| row.get::<_, Option<i64>>(0),
+            )
+        };
+        assert_eq!(delivery(&store).unwrap(), Some(1));
+        store.receipted(write.mailbox(), &[*write.id()]).unwrap();
+        assert_eq!(delivery(&store).unwrap(), Some(2));
+        assert!(store.due_outbound(i64::MAX).unwrap().is_empty());
     }
 
     #[test]

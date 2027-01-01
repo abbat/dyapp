@@ -883,6 +883,7 @@ fn history_body(body: &Body) -> bool {
                 | Body::Sticker(_)
                 | Body::PackRequest(_)
                 | Body::PackAnswer(_)
+                | Body::Reaction(_)
                 | Body::Edit { .. }
                 | Body::Delete { .. }
         )

@@ -249,9 +249,20 @@ def read_failed_test_summary(bundle: Path, reports: Path) -> list[str]:
 
 
 def log_tail(log: Path) -> str:
+    diagnostics = []
+    with log.open(errors="replace") as output:
+        for line in output:
+            if re.search(
+                r": error:|fatal error:|Undefined symbols|"
+                r"linker command failed",
+                line,
+            ):
+                diagnostics.append(line.rstrip())
     with log.open("rb") as output:
         output.seek(max(0, log.stat().st_size - 4096))
-        return output.read().decode(errors="replace")
+        tail = output.read().decode(errors="replace")
+    details = "\n".join(diagnostics[-40:])
+    return f"{details}\n{tail}" if details else tail
 
 
 def only_launch_failures(test_log: Path) -> bool:

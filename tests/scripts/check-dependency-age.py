@@ -20,18 +20,18 @@ CRATES_IO = "registry+https://github.com/rust-lang/crates.io-index"
 # (crate, version): (date added, reason). Remove the entry once it is 14 days
 # old; an entry older than MIN_AGE is reported as stale.
 EXCEPTIONS: dict[tuple[str, str], tuple[str, str]] = {
-    ("zbus", "5.19.2"): ("2026-12-31", "security fix RUSTSEC-2026-0724"),
-    ("zbus_macros", "5.19.2"): ("2026-12-31", "required by zbus security fix"),
+    ("zbus", "5.19.3"): ("2027-01-01", "security fix RUSTSEC-2026-0752"),
+    ("zbus_macros", "5.19.3"): ("2027-01-01", "required by zbus security fix"),
     ("zvariant", "5.15.2"): ("2026-12-31", "required by zbus security fix"),
     ("zvariant_utils", "4.2.1"): (
         "2026-12-31",
         "required by zbus security fix",
     ),
-    ("zbus", "6.10.0"): ("2026-12-30", "security fix RUSTSEC-2026-0740"),
-    ("zbus_macros", "6.11.1"): ("2026-12-30", "required by zbus security fix"),
-    ("zbus_utils", "6.2.2"): ("2026-12-30", "required by zbus security fix"),
+    ("zbus", "6.12.0"): ("2027-01-01", "security fix RUSTSEC-2026-0752"),
+    ("zbus_macros", "6.12.0"): ("2027-01-01", "required by zbus security fix"),
+    ("zbus_utils", "6.3.0"): ("2027-01-01", "required by zbus security fix"),
     ("zruntime", "0.3.1"): ("2026-12-30", "required by zbus security fix"),
-    ("zocket", "0.2.2"): ("2026-12-27", "required by zbus security fix"),
+    ("zocket", "0.3.0"): ("2027-01-01", "required by zbus security fix"),
     ("libc", "0.2.192"): ("2026-12-27", "required by zbus security fix"),
     ("field-offset", "0.3.8"): (
         "2026-12-28",
