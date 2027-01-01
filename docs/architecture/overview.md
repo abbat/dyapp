@@ -18,7 +18,7 @@ For what each party can observe, see [Privacy and Metadata Visibility](../securi
 ## Actual architecture (today)
 
 ```text
- Platform apps (skeletons; each calls the core for a peer ID)
+ Native platform apps (UniFFI or direct Rust calls into the shared client core)
  ┌──────────────┬───────────────┬──────────────┬──────────────────────────┐
  │ clients/android/     │ clients/ios/, clients/macos/  │ clients/desktop/     │ clients/linux/, clients/windows/          │
  │ Kotlin       │ Swift         │ Tauri shell  │ Tauri apps (excluded from │
@@ -38,8 +38,9 @@ For what each party can observe, see [Privacy and Metadata Visibility](../securi
    └──► identity, profile, p2p-net   (Cargo dependencies; tests also use messaging, video)
 ```
 
-Only `dyappd`, as a node and through its client commands, talks over the network today: no app calls a
-node, and there is no WebRTC signaling channel.
+Apps and `dyappd` talk over the network today. Native clients use the served node protocols through
+the shared Rust client for profiles, search, mailbox delivery, pair/group chats and reactions. There
+is no WebRTC signaling channel.
 
 | Component | Source | Status | What it really does |
 |-----------|--------|--------|---------------------|
@@ -48,13 +49,13 @@ node, and there is no WebRTC signaling channel.
 | Messaging | `rust/messaging/src/` | library prototype | Message types, hybrid logical clock, in-memory queue, MLS groups in `mls.rs` (openmls, in-memory state) |
 | P2P networking | `rust/p2p-net/src/` | library | libp2p 0.57 swarm: QUIC and TCP+Noise+Yamux, Kademlia `/dyapp/kad`, identify, AutoNAT; request-response `/dyapp/node`, `/dyapp/profile` with `ProtoCodec` ([P2P networking](p2p-networking.md)) |
 | Video | `rust/video/src/` | library prototype | `session.rs` creates a real WebRTC offer or answer and applies the remote description and candidates; no media; no frame encryption |
-| FFI | `rust/ffi/src/lib.rs`, `dyapp.udl` | library prototype | UniFFI surface over the crates above |
+| FFI | `rust/ffi/src/lib.rs`, `dyapp.udl` | native boundary | UniFFI surface over the crates above |
 | Bootstrap server | `rust/bootstrap/src/service.rs`, `storage.rs` | library prototype | Answers every served protocol ([bootstrap](bootstrap.md#served-protocol)), SQLite storage, rate limiter (`rate_limit.rs`), Reed-Solomon media (`replication.rs`); profiles must be signed by their owner, mailbox reads by the device; mailbox push, replication to five DHT points and repair |
 | Node | `rust/bootstrap/src/bin/dyappd/main.rs`, `node.rs`, `node/open.rs`, `config.rs` | prototype | TOML/env config, startup checks, node key; `node::open` starts the libp2p node for `dyappd` and the Linux desktop app ([embedded node](../design/desktop-runtime-lifecycle.md#why-the-desktop-node-runs-in-the-app)) and serves the node protocol ([bootstrap](bootstrap.md#served-protocol)) |
 | Node client | `rust/bootstrap/src/bin/dyappd/client.rs` | prototype | `dyappd info` and the other libp2p client commands for the node protocol; used by network tests |
-| Android app | `clients/android/` | skeleton | Shows the peer ID of its stored identity key, wrapped by the Android Keystore, via UniFFI Kotlin bindings |
+| Android app | `clients/android/` | native client | Kotlin/Compose client with Android Keystore-backed identity storage, profiles, search, pair/group chats and reactions |
 | iOS app | `clients/ios/` | native client | SwiftUI and UniFFI Swift bindings with Keychain-backed identity storage |
-| Desktop | `clients/desktop/main.rs` | skeleton | Tauri shell; user chooses system credential storage or an app-data file before key creation, and the saved Peer ID reopens on restart |
+| Desktop | `clients/desktop/main.rs` | native client | Tauri shell with credential-backed identities, profiles, search, pair/group chats and reactions |
 | Linux / Windows / macOS | `clients/linux/`, `clients/windows/`, `clients/macos/` | desktop clients | Thin Tauri crates over shared desktop source, outside the root Cargo workspace |
 | Protobuf schemas | `proto/` | partial | `build.rs` in `identity`, `profile` and `p2p-net` generates `prost` types with protox (no `protoc`); `node.proto` defines every served node protocol; no gRPC/tonic |
 
@@ -62,7 +63,7 @@ Distinctions that matter when reading the other docs:
 
 - **Node vs network.** `dyappd` nodes find each other over Kademlia from the operator's
   `seeds`, replicate profiles, envelopes and media to their DHT holders and repair them; each
-  keeps its own SQLite stores. No app speaks the node protocols yet.
+  keeps its own SQLite stores. Apps use the same node protocols through the shared Rust client.
 - **WebRTC media vs QUIC messaging.** Video uses the `webrtc` crate (its own
   ICE/DTLS/SRTP stack); messaging is meant to run over libp2p. They are
   separate transports and share no connection.
@@ -125,10 +126,9 @@ Open design choices:
 
 ## Data flows
 
-**Today:** none end-to-end. Each crate is exercised by its own unit tests, and
-`tests/integration_tests.rs` (registered under the bootstrap crate) combines the
-library types in-process; its one networked test has two peers without direct listeners
-exchange a request through a loopback `dyappd` relay.
+**Today:** apps exchange end-to-end encrypted pair/group messages and reactions through the shared
+Rust client and bootstrap mailboxes. Unit and integration tests cover in-process flows, while
+loopback jobs exercise actual app-to-app delivery, restart and replay through `dyappd`.
 
 **Target message flow (planned):**
 
@@ -136,15 +136,15 @@ exchange a request through a loopback `dyappd` relay.
    stamps it with a hybrid logical clock and encrypts the body (`messaging`).
 2. If the recipient is reachable, the message is sent over libp2p (`p2p-net`).
 3. Otherwise it is stored on bootstrap nodes and fetched later by the
-   recipient over `/dyapp/mailbox` (served on a single node; no app client yet).
+   recipient over `/dyapp/mailbox` from the selected bootstrap nodes.
 4. The recipient acknowledges; the sender retries from its offline queue
    until then. Delivery is best effort: an LRU-evicted message is lost unless
    the sender retries.
 
 ## Fault tolerance
 
-- **Today:** a single bootstrap process with local SQLite. No replication
-  between servers, no retries, no TTL cleanup job.
+- **Today:** bootstrap nodes replicate profiles, mailboxes and media to DHT holders, repair replicas,
+  retry client outbox writes and expire envelopes and profiles on their configured schedules.
 - **Target:** acknowledgements, sender-side retries and store-and-forward via
   bootstrap nodes ([ADR 0009](../decisions/0009-message-delivery-and-storage.md));
   delivery stays best effort. Replication guarantees are documented in
@@ -152,8 +152,8 @@ exchange a request through a loopback `dyappd` relay.
 
 ## Scalability
 
-No scalability claims are made. There is no DHT, so there is no lookup
-complexity to state; bootstrap capacity has not been measured.
+DHT lookup and replica repair are implemented. No scalability claims are made; bootstrap capacity
+has not been measured.
 
 ## Roadmap
 
