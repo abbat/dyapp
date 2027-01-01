@@ -11,7 +11,7 @@ serde = { version = "1.0", features = ["derive"] }
 dyapp-identity = { path = "../identity" }
 dyapp-profile = { path = "../profile" }
 openmls = "0.9"
-sew-mls-crypto = "=0.11.7"
+sew-mls-crypto = "=0.11.9"
 openmls_traits = "0.6"
 prost.workspace = true
 thiserror = "2"
