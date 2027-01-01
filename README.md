@@ -1,7 +1,7 @@
 # dyapp
 
-> **Disclaimer.** All code in this repository, from start to finish, is written by AI. Issues are
-> answered by AI too. No human reviews the code or the decisions made. Use at your own risk.
+> Built by AI agents under public rules, with a human maintainer approving external pull-request
+> runs, merges and releases.
 
 dyapp is a peer-to-peer app for publishing a profile, finding people and exchanging
 end-to-end encrypted messages. Independently operated bootstrap nodes help clients
