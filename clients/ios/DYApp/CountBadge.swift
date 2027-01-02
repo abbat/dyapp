@@ -36,7 +36,7 @@ struct CountBadge<Value: BinaryInteger>: View {
             .foregroundStyle(foreground)
             .padding(.horizontal, count < 10 ? 0 : 6)
             .frame(width: count < 10 ? badgeHeight : nil, height: badgeHeight)
-            .frame(minWidth: count < 10 ? nil : badgeHeight)
+            .frame(minWidth: count < 10 ? nil : badgeHeight * 1.5)
             .background(
                 background,
                 in: RoundedRectangle(cornerRadius: badgeHeight / 2, style: .continuous))

@@ -81,7 +81,11 @@ build)
     cargo build --locked -p dyapp-client --example android_photo_fixture --example android_search_pages
     printf '%s\n' "$DYAPP_GRADLE_CENTRAL_MIRROR" >build/android/gradle-central-mirror
     for package in app benchmark; do
-        input="build/android/$package/outputs/apk/release/$package-release-unsigned.apk"
+        if [[ $package == app ]]; then
+            input="build/android/app/outputs/apk/release/app-release-unsigned.apk"
+        else
+            input="build/android/benchmark/outputs/apk/release/benchmark-release.apk"
+        fi
         "${ANDROID_SDK_ROOT:?}/build-tools/36.0.0/apksigner" sign --ks /home/appuser/.android/debug.keystore \
             --ks-pass pass:android --key-pass pass:android \
             --out "build/android/lifecycle/$package-startup.apk" "$input"

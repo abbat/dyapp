@@ -180,7 +180,7 @@ struct NetworkDraftView: View {
                     .disabled(cancelRequested)
                     .accessibilityIdentifier("network-cancel")
                     #if DEBUG && IOS_UI_FIXTURES
-                        .accessibilityValue(testCancelGate == nil ? "" : "ready")
+                        .accessibilityValue(testCancelGate != nil ? "ready" : "")
                     #endif
                 }
                 Text(checkStatusKey).accessibilityIdentifier("network-check-status")

@@ -139,7 +139,8 @@ class AndroidReleasePackageTests(unittest.TestCase):
             Path(__file__).parents[1]
             / "tests/scripts/android-test-in-container.sh"
         ).read_text()
-        self.assertIn("$package-release-unsigned.apk", source)
+        self.assertIn("app-release-unsigned.apk", source)
+        self.assertIn("benchmark-release.apk", source)
         self.assertNotIn('$package-release.apk"', source)
 
     def test_upgrade_advances_code_and_same_publication_is_idempotent(

@@ -24,7 +24,7 @@ func revealDrag(
         : candidates.max { $0.midY < $1.midY }
     guard let anchor else { return nil }
     let start = CGPoint(x: anchor.midX, y: anchor.midY)
-    let available = (down ? visible.maxY : visible.minY) - start.y
+    let available = down ? visible.maxY - start.y : start.y - visible.minY
     let wanted =
         target.map { frame in
             // Centering a partially exposed row can fling it past the opposite edge with native inertia.
