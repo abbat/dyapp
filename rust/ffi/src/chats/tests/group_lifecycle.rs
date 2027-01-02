@@ -161,21 +161,20 @@ fn apply_commit_survives_reopen() {
             joined.profiles.clone(),
         )
         .unwrap();
-    let members = joined
-        .bob
+    let bob = joined.bob.reopen();
+    let members = bob
         .chats
         .group_members(joined.creation.group_id.clone())
         .unwrap();
     assert_eq!(
         members
             .iter()
-            .find(|member| member.peer_id == joined.bob.key.peer_id())
+            .find(|member| member.peer_id == bob.key.peer_id())
             .unwrap()
             .role,
         GroupRole::Admin
     );
 
-    let bob = joined.bob.reopen();
     assert_eq!(
         bob.chats
             .group(joined.creation.group_id)
@@ -247,7 +246,7 @@ fn admin_adds_member() {
         .group(joined.creation.group_id.clone())
         .unwrap()
         .unwrap();
-    assert_eq!(group.epoch, 4);
+    assert_eq!(group.epoch, 5);
     assert_eq!(
         joined
             .alice
@@ -291,7 +290,7 @@ fn owner_removes_member() {
             .state,
         GroupState::Removed
     );
-    assert_eq!(joined.bob.chats.group(group_id).unwrap().unwrap().epoch, 6);
+    assert_eq!(joined.bob.chats.group(group_id).unwrap().unwrap().epoch, 7);
 }
 
 #[test]

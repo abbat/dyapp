@@ -85,7 +85,7 @@ fn metadata(group_id: &[u8], epoch: u64, alice: &Identity, bob: &Identity) -> Gr
 
 fn metadata_pair_with_role(role: GroupRole) -> Pair {
     let mut p = pair();
-    let mut initial = metadata(p.alice_group.id(), 1, &p.alice, &p.bob);
+    let mut initial = metadata(p.alice_group.id(), 2, &p.alice, &p.bob);
     initial.members.get_mut(1).unwrap().role = i32::from(role);
     let commit = p
         .alice_group
@@ -114,14 +114,14 @@ fn ordinary_member_cannot_add_members() {
         .alice_group
         .process(&p.alice_device, &commit, &p.profiles)
         .is_err());
-    assert_eq!(p.alice_group.epoch(), 1);
+    assert_eq!(p.alice_group.epoch(), 2);
 }
 
 #[test]
 fn ordinary_member_cannot_change_metadata() {
     let mut p = metadata_pair_with_role(GroupRole::Member);
     let mut forged = p.bob_group.metadata().unwrap();
-    forged.epoch = 2;
+    forged.epoch = 3;
     forged.name = "Forged".into();
     let commit = p.bob_group.set_metadata(&p.bob_device, &forged).unwrap();
     assert!(p
@@ -135,7 +135,7 @@ fn ordinary_member_cannot_change_metadata() {
 fn admin_can_edit_info_but_not_roles_or_bans() {
     let mut p = metadata_pair_with_role(GroupRole::Admin);
     let mut edited = p.bob_group.metadata().unwrap();
-    edited.epoch = 2;
+    edited.epoch = 3;
     edited.name = "Renamed".into();
     let commit = p.bob_group.set_metadata(&p.bob_device, &edited).unwrap();
     p.alice_group
@@ -144,7 +144,7 @@ fn admin_can_edit_info_but_not_roles_or_bans() {
     assert_eq!(p.alice_group.metadata().unwrap().name, "Renamed");
 
     let mut role_change = p.bob_group.metadata().unwrap();
-    role_change.epoch = 3;
+    role_change.epoch = 4;
     role_change.members.get_mut(1).unwrap().role = i32::from(GroupRole::Member);
     let commit = p
         .bob_group
@@ -157,7 +157,7 @@ fn admin_can_edit_info_but_not_roles_or_bans() {
 
     let mut p = metadata_pair_with_role(GroupRole::Admin);
     let mut ban = p.bob_group.metadata().unwrap();
-    ban.epoch = 2;
+    ban.epoch = 3;
     ban.members.get_mut(1).unwrap().state = i32::from(GroupState::Banned);
     let commit = p.bob_group.set_metadata(&p.bob_device, &ban).unwrap();
     assert!(p
@@ -170,7 +170,7 @@ fn admin_can_edit_info_but_not_roles_or_bans() {
 fn owner_can_change_roles() {
     let mut p = metadata_pair_with_role(GroupRole::Member);
     let mut promoted = p.alice_group.metadata().unwrap();
-    promoted.epoch = 2;
+    promoted.epoch = 3;
     promoted.members.get_mut(1).unwrap().role = i32::from(GroupRole::Admin);
     let commit = p
         .alice_group
@@ -217,18 +217,18 @@ fn metadata_commit_shares_the_same_epoch_projection() {
 fn invalid_metadata_is_refused_before_a_commit() {
     let mut p = pair();
     let mut metadata = metadata(p.alice_group.id(), 1, &p.alice, &p.bob);
-    metadata.epoch = 2;
+    metadata.epoch = 3;
     assert!(p
         .alice_group
         .set_metadata(&p.alice_device, &metadata)
         .is_err());
-    metadata.epoch = 1;
+    metadata.epoch = 2;
     metadata.members[0].role = 99;
     assert!(p
         .alice_group
         .set_metadata(&p.alice_device, &metadata)
         .is_err());
-    assert_eq!(p.alice_group.epoch(), 0);
+    assert_eq!(p.alice_group.epoch(), 1);
 }
 
 #[test]

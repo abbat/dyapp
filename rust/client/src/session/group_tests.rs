@@ -458,6 +458,13 @@ fn owner_changes_member_roles_and_rejects_replay() {
     assert_eq!(promoted.len(), 1);
     let mut bob = joined_bob(&fixture);
     apply_group_writes(&mut bob, &fixture, &promoted, &fixture.profiles, &[(0, 3)]);
+    let member = bob
+        .store()
+        .group_member(&fixture.group_id, &fixture.bob_id.peer_id())
+        .unwrap()
+        .unwrap();
+    assert_eq!(member.role, GroupRole::Admin);
+    assert_eq!(member.since_epoch, 3);
 
     let demoted = alice
         .set_group_member_role(
@@ -475,7 +482,7 @@ fn owner_changes_member_roles_and_rejects_replay() {
         .unwrap()
         .unwrap();
     assert_eq!(member.role, GroupRole::Member);
-    assert_eq!(member.since_epoch, 1);
+    assert_eq!(member.since_epoch, 4);
     assert_eq!(store.group_events(&fixture.group_id).unwrap().len(), 1);
     assert!(bob
         .apply_group_commit(

@@ -107,6 +107,7 @@ struct EpochFixture {
     alice: Arc<MlsDevice>,
     bob: Arc<MlsDevice>,
     carol: Arc<MlsDevice>,
+    carol_identity: Arc<IdentityKey>,
     first: MlsNewGroup,
     second: MlsNewGroup,
     bob_first: Arc<MlsGroup>,
@@ -148,6 +149,7 @@ fn epoch_fixture() -> EpochFixture {
         alice: alice_device,
         bob: bob_device,
         carol: carol_device,
+        carol_identity: carol,
         first,
         second,
         bob_first,
@@ -159,8 +161,8 @@ fn epoch_fixture() -> EpochFixture {
 #[test]
 fn groups_have_independent_epochs_topics_and_messages() {
     let fixture = epoch_fixture();
-    assert_eq!(fixture.first.group.epoch().unwrap(), 0);
-    assert_eq!(fixture.second.group.epoch().unwrap(), 0);
+    assert_eq!(fixture.first.group.epoch().unwrap(), 1);
+    assert_eq!(fixture.second.group.epoch().unwrap(), 1);
     assert_ne!(
         fixture.first.group.id().unwrap(),
         fixture.second.group.id().unwrap()
@@ -217,7 +219,15 @@ fn rotate_epoch() -> Rotation {
         .group
         .encrypt(fixture.alice.clone(), b"old epoch".to_vec())
         .unwrap();
-    let remaining = fixture.profiles[..2].to_vec();
+    let mut remaining = fixture.profiles[..2].to_vec();
+    remaining.push(
+        Profile {
+            version: 1,
+            ..Profile::default()
+        }
+        .sign(&fixture.carol_identity.identity)
+        .encode_to_vec(),
+    );
     let commit = fixture
         .first
         .group
@@ -249,8 +259,8 @@ fn a_commit_rotates_only_its_group_topic_and_rejects_stale_messages() {
         stale,
         remaining,
     } = rotate_epoch();
-    assert_eq!(fixture.first.group.epoch().unwrap(), 1);
-    assert_eq!(fixture.second.group.epoch().unwrap(), 0);
+    assert_eq!(fixture.first.group.epoch().unwrap(), 2);
+    assert_eq!(fixture.second.group.epoch().unwrap(), 1);
     assert_ne!(
         old_topic,
         fixture
@@ -304,8 +314,8 @@ fn adding_a_member_returns_personal_commit_and_welcome() {
             .unwrap(),
         MlsReceived::Commit
     );
-    assert_eq!(fixture.second.group.epoch().unwrap(), 1);
-    assert_eq!(fixture.first.group.epoch().unwrap(), 0);
+    assert_eq!(fixture.second.group.epoch().unwrap(), 2);
+    assert_eq!(fixture.first.group.epoch().unwrap(), 1);
     assert_eq!(
         fixture.second.group.epoch_topic(fixture.alice).unwrap(),
         carol_group.epoch_topic(fixture.carol).unwrap()

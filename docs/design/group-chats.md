@@ -56,7 +56,9 @@ row. Remaining devices receive both Commits; existing members record add/remove 
 verified Commit sender as actor. `Session::ban_group_member` is owner-only and records `Banned`
 history; MLS removal blocks reading and writing, and KeyPackage owner validation blocks readmission
 before another Add. `Session::set_group_member_role` is owner-only and changes a current member
-between Admin and Member in one metadata Commit without changing `since_epoch` or member cards.
+between Admin and Member in one metadata Commit, advances that member's `since_epoch` to the
+Commit epoch and preserves member cards. The epoch advance lets the epoch-aware upsert accept the
+new role instead of retaining the old permissions.
 Role changes do not fabricate add/remove/ban lifecycle events. Link admission and group application
 messages are subsequent stages. The Session API does not yet send the returned envelopes through
 bootstrap.
@@ -132,6 +134,8 @@ uses the next MLS epoch instead of a hard-coded value. Keeping the old fixed epo
 creation with an initial member before any projection could be persisted. Role changes alter
 permissions rather than membership, so they use one metadata Commit and leave the existing lifecycle
 event sequence intact; introducing an add/remove/ban event for them would misstate the transition.
+Role changes also advance the member's `since_epoch`: leaving it unchanged makes the epoch-aware
+member upsert discard the new role and retain the old permissions.
 
 ## Bootstrap group topic delivery
 

@@ -238,6 +238,7 @@ fn metadata_with_role(
         return Err(Error::Mls(dyapp_messaging::mls::Error::Unexpected));
     }
     member.role = i32::from(role);
+    member.since_epoch = metadata.epoch;
     Ok(metadata)
 }
 
