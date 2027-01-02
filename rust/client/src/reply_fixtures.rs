@@ -1,4 +1,4 @@
-//! Debug-only untrusted key-package and group reply fixtures.
+// Debug-only untrusted key-package and group reply fixtures.
 
 use dyapp_client::Node;
 use dyapp_identity::{Domain, Identity};

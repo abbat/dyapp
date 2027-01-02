@@ -1,9 +1,12 @@
 #![no_main]
 //! Key-package and group replies from an untrusted node.
 
-use dyapp_fuzz::{split, IDENTITY, PEER};
+use dyapp_fuzz::{split, IDENTITY};
 use libp2p as _;
 use tokio as _;
+
+static WRONG: std::sync::LazyLock<dyapp_identity::Identity> =
+    std::sync::LazyLock::new(|| dyapp_identity::Identity::from_secret(&[8; 32]));
 
 mod fixtures {
     include!(concat!(
@@ -30,7 +33,7 @@ libfuzzer_sys::fuzz_target!(|data: &[u8]| {
         return;
     };
     if selector & 4 == 0 {
-        let _ = fetch_key_package(selector, data, &IDENTITY, &PEER);
+        let _ = fetch_key_package(selector, data, &IDENTITY, &WRONG);
     } else {
         let _ = fetch_group(selector, data);
     }

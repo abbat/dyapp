@@ -378,8 +378,21 @@ def record_simulator_provenance(
     )
 
 
+def simulator_app(products: Path) -> Path:
+    configuration = (
+        "Release"
+        if os.environ.get("DYAPP_IOS_ISOLATED_TEST") == "startup-budget"
+        else "Debug"
+    )
+    app = products / f"{configuration}-iphonesimulator" / "DYApp.app"
+    if not app.is_dir():
+        candidates = list(products.glob("*-iphonesimulator/DYApp.app"))
+        raise RuntimeError(f"Expected {app}; candidates: {candidates}")
+    return app
+
+
 def verify_sticker_fixture_bundle(products: Path) -> None:
-    (app,) = products.glob("*-iphonesimulator/DYApp.app")
+    app = simulator_app(products)
     metadata = plistlib.loads((app / "Info.plist").read_bytes())
     for key in ("UIFileSharingEnabled", "LSSupportsOpeningDocumentsInPlace"):
         if metadata.get(key) is not True:
@@ -391,7 +404,7 @@ def verify_sticker_fixture_bundle(products: Path) -> None:
 def install_simulator_app(
     products: Path, reports: Path, simulator: str
 ) -> None:
-    (app,) = products.glob("*-iphonesimulator/DYApp.app")
+    app = simulator_app(products)
     command = ["xcrun", "simctl", "install", simulator, str(app)]
     try:
         run(command, reports / "warm-install.log", timeout=180)

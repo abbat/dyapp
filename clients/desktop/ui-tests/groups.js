@@ -390,10 +390,12 @@
   };
   const checkDoubleClick = async (ui, team, call) => {
     const slow = deferred();
+    const started = deferred();
     let additions = 0;
     const delayed = async (command, args) => {
       if (command === 'add_group_member') {
         additions += 1;
+        started.resolve();
         await slow.promise;
       }
       return call(command, args);
@@ -403,6 +405,7 @@
     byId('group-action-peer').value = memberId;
     byId('group-action-confirm').click();
     const first = actionDialog().submitted;
+    await started.promise;
     byId('group-action-confirm').click();
     if (additions !== 1 || !actionDialog().contains(document.activeElement)) {
       throw new Error(

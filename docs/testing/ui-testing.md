@@ -2481,7 +2481,9 @@ fixture-only invitation Start and retired-opening events without including invit
 The debug and Release cold-start producer jobs retain their top-level build logs separately as
 `apple-ios-build` and `apple-ios-startup-build`. The Release cold-start `build-for-testing`
 command sets `ENABLE_TESTING=YES` and passes `-enable-testing -DIOS_UI_TESTING` to Swift so its
-unit-test bundles can use `@testable import` and test-only fixtures. Release logs are archived
+unit-test bundles can use `@testable import` and test-only fixtures. Simulator installation and
+fixture checks select the app for the active Debug/Release configuration instead of an ambiguous
+glob; a missing app reports the actual candidates. Release logs are archived
 recursively from the isolated report directory. A failed
 build command also reports compiler and linker diagnostics that occurred before its final 4 KiB
 log tail.

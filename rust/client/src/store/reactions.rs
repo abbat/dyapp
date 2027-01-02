@@ -322,7 +322,10 @@ fn apply_reaction_tx(
                 return Err(Error::InboxConflict);
             }
             let digest = sha256(&encoded);
-            return stage_operation(tx, key, reaction, &digest, &encoded, true);
+            let mut pending_body = Vec::with_capacity(encoded.len().saturating_add(1));
+            pending_body.push(17);
+            pending_body.extend_from_slice(&encoded);
+            return stage_operation(tx, key, reaction, &digest, &pending_body, true);
         }
         TargetState::Present => {}
     }
@@ -777,6 +780,7 @@ mod tests {
         let bob = identity(2);
         let key = message_key(&alice);
         let (dir, mut store) = open_store(&alice);
+        crate::store::tests::catalog_group(&mut store, &key.group, "peer");
         store.record_chat_text(&key, b"text").unwrap();
         let local = reaction(&key, &alice, Timestamp::new(7, 0).into(), false, 7);
         let write = crate::prepare_put(&[9; 32], b"write".to_vec()).unwrap();
