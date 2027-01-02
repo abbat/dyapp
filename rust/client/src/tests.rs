@@ -440,11 +440,14 @@ fn spawn_search_server(
                 .lock()
                 .unwrap()
                 .push((peer, request.request.unwrap()));
-            server
+            let response = replies.next().unwrap();
+            eprintln!("mock search response: {}", response.status);
+            let result = server
                 .behaviour_mut()
                 .search
-                .send_response(channel, replies.next().unwrap())
-                .unwrap();
+                .send_response(channel, response);
+            eprintln!("mock search send result: {result:?}");
+            result.unwrap();
         }
     })
 }
@@ -582,6 +585,7 @@ async fn puzzle_nonces_are_fresh_and_a_repeated_refusal_stops_retrying() {
         Err(Error::Reply("puzzle rejected"))
     ));
     let received = received.lock().unwrap();
+    eprintln!("mock search request count: {}", received.len());
     let nonces: Vec<_> = received
         .iter()
         .filter_map(|(_, request)| match request {

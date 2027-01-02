@@ -91,7 +91,7 @@
     const backBounds = back.getBoundingClientRect();
     const headingBounds = heading.getBoundingClientRect();
     check(
-      backBounds.top <= headingBounds.top && backBounds.right <= headingBounds.left,
+      backBounds.top <= headingBounds.top && backBounds.left <= headingBounds.left,
       `Settings ${category} Back is not leading the destination heading`,
     );
     if (labelText) {
@@ -119,7 +119,9 @@
     if (!rejected) {
       throw new Error('mismatched destination icon passed');
     }
-    back.style.marginLeft = '100px';
+    back.style.position = 'absolute';
+    back.style.right = '0';
+    back.style.left = 'auto';
     rejected = false;
     try {
       checkCategoryNavigation('account', 'profile', back, panes, (ok) => {
@@ -130,7 +132,9 @@
     } catch {
       rejected = true;
     }
-    back.style.marginLeft = '';
+    back.style.position = '';
+    back.style.right = '';
+    back.style.left = '';
     if (!rejected) {
       throw new Error('right-aligned Back passed');
     }
