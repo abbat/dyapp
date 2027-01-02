@@ -5,6 +5,9 @@ saved confirmation still applies. The profile editor offers **Cancel pending pub
 the request can still be cancelled, before dispatch starts. After recovery succeeds, the editor
 shows the accepted version and signed public fields without replacing ongoing edits.
 
+Launch requires Android 12 (API 31) or later. Older or unknown OS versions stop before native and
+network initialization. The release checklist reviews this offline baseline on every release.
+
 **Settings → Privacy → [Your privacy in dyapp](privacy.md)** opens the guide in your browser.
 Recent-apps screenshots are always hidden. On Android 12/12L, screenshots are always blocked;
 on Android 13+, **Settings → Privacy → Block screenshots** controls them independently and is off

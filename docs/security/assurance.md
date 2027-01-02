@@ -202,18 +202,16 @@ quorums and removal of these temporary annotations after their findings are reso
 
 ## Approved mobile activation and baselines
 
-The 2027-01-01 maintainer decisions authorize these planned steps after the current CI is green:
-WebPKI with the fixed update origin and CA-managed rotation, without a new trust root; bounded iOS
-minimum-version activation through the verified feed, with obsolete cached policy enforced offline
-and no new block from invalid or unavailable new policy; and iOS reactions with the approved
-six-emoji picker and native accessibility acceptance. No auto-install, custom emoji, double-tap or
-second delivery channel is introduced.
+The 2027-01-02 maintainer decisions authorize these steps after the current CI is green:
+WebPKI with the fixed update origin and CA-managed rotation, without a new trust root; offline mobile
+OS launch admission; and iOS reactions with the approved six-emoji picker and native accessibility
+acceptance. No auto-install, custom emoji, double-tap or second delivery channel is introduced.
 
-The bundled mobile OS baselines are Android 14 (API 34) and iOS 17, subject to vendor
-security-support verification before implementation. Review them on every release and at least
-quarterly. Supported, outdated and unknown cases fail closed. Android `SECURITY_PATCH` is checked
-separately; iOS has no equivalent patch-level contract here. An A10 alternative requires an explicit
-residual-risk record rather than silently preserving an older baseline.
+The bundled mobile OS baselines are Android 12 (API 31) and iOS 15. The launch guards reject older
+or unknown versions before native and network initialization. `clients/mobile-os-baseline.json`
+records these values and `reviewed_release`; every release must review and, when needed, update that
+record so it matches the candidate version. No remote policy is required. An A10 alternative requires
+an explicit residual-risk record rather than silently preserving an older baseline.
 
 ## Adaptive swarm defence
 

@@ -7,6 +7,7 @@ import android.content.Context
 class DYApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        requireSupportedAndroid()
         // JNA loads the same library for UniFFI; JNI needs it registered here as well.
         System.loadLibrary("dyapp_ffi")
         nativeInit(this)

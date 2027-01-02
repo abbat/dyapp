@@ -10,8 +10,9 @@ Settings also stores the typing indicator preference for this ID. Sending typing
 requires a direct client connection and is deferred. After an unconfirmed save, read the setting
 again before changing it.
 
-The `DYApp` client for iOS runs on iOS 15 or later. It covers IDs, the network connection,
-the public profile, search, the Chats lists and the chat screen with message sending.
+The `DYApp` client for iOS runs on iOS 15 or later. Older or unknown OS versions stop before native
+and network initialization; every release reviews this offline baseline. It covers IDs, the network
+connection, the public profile, search, the Chats lists and the chat screen with message sending.
 On opening an ID with an active network, the app resumes proof or publication when the
 saved confirmation still applies. The editor shows the accepted version and signed public fields
 while preserving edits. Cancelling proof or cancelling the pending publication discards the saved

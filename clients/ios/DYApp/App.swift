@@ -183,6 +183,7 @@ struct DYAppApp: App {
     #endif
 
     init() {
+        requireSupportedIOSVersion()
         #if DEBUG && IOS_UI_FIXTURES
             stageStickerImportDocuments()
         #endif

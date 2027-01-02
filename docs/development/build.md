@@ -155,7 +155,9 @@ optional CI and rehearsal evidence before tagging, check out the candidate commi
 or unstaged changes to tracked files and run
 `python3 tools/scripts/release-checklist.py candidate v0.0.1` with GitHub CLI authentication.
 It checks the required CI results and a successful manual `release.yml` run on that commit,
-and writes `build/release-candidate.json` and `.md`. The rehearsal checks that its checksum
+and writes `build/release-candidate.json` and `.md`. Review `clients/mobile-os-baseline.json` on
+every candidate; its `reviewed_release` must match that version, with any baseline change explicitly
+approved. The rehearsal checks that its checksum
 manifests cover every Linux package and Windows ZIP it attests. Use the reported rehearsal's
 retained unsigned Apple packages and SPDX checksum and provenance evidence to close the
 corresponding pre-release blockers. Each Apple artifact contains only the named iOS IPA or

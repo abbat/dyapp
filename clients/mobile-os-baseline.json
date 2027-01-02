@@ -1,0 +1,11 @@
+{
+  "reviewed_release": "0.0.2",
+  "android": {
+    "version": "12",
+    "min_api": 31
+  },
+  "ios": {
+    "version": "15.0",
+    "min_major": 15
+  }
+}
