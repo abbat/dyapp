@@ -417,6 +417,14 @@ fn search_replies() -> std::vec::IntoIter<proto::SearchResponse> {
     .into_iter()
 }
 
+fn assert_fresh_nonces(nonces: &[u64], peer: &str) {
+    assert_eq!(nonces.len(), 2);
+    assert!(nonces[0] < nonces[1]);
+    assert!(nonces
+        .iter()
+        .all(|nonce| dyapp_p2p_net::puzzle::solved(&[3; 16], peer, *nonce, 1)));
+}
+
 fn spawn_search_server(
     mut server: libp2p::Swarm<dyapp_p2p_net::Behaviour>,
     mut replies: std::vec::IntoIter<proto::SearchResponse>,
@@ -440,14 +448,11 @@ fn spawn_search_server(
                 .lock()
                 .unwrap()
                 .push((peer, request.request.unwrap()));
-            let response = replies.next().unwrap();
-            eprintln!("mock search response: {}", response.status);
-            let result = server
+            server
                 .behaviour_mut()
                 .search
-                .send_response(channel, response);
-            eprintln!("mock search send result: {result:?}");
-            result.unwrap();
+                .send_response(channel, replies.next().unwrap())
+                .unwrap();
         }
     })
 }
@@ -570,7 +575,10 @@ async fn puzzle_nonces_are_fresh_and_a_repeated_refusal_stops_retrying() {
     };
     let replies = vec![
         puzzle.clone(),
-        proto::SearchResponse::default(),
+        proto::SearchResponse {
+            status: proto::Status::Ok.into(),
+            ..proto::SearchResponse::default()
+        },
         puzzle.clone(),
         puzzle,
     ];
@@ -585,7 +593,6 @@ async fn puzzle_nonces_are_fresh_and_a_repeated_refusal_stops_retrying() {
         Err(Error::Reply("puzzle rejected"))
     ));
     let received = received.lock().unwrap();
-    eprintln!("mock search request count: {}", received.len());
     let nonces: Vec<_> = received
         .iter()
         .filter_map(|(_, request)| match request {
@@ -595,7 +602,7 @@ async fn puzzle_nonces_are_fresh_and_a_repeated_refusal_stops_retrying() {
             _ => None,
         })
         .collect();
-    assert_eq!(nonces, [0, 1]);
+    assert_fresh_nonces(&nonces, &node.swarm.local_peer_id().to_base58());
     task.abort();
 }
 

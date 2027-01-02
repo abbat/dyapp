@@ -82,6 +82,21 @@ impl Hints {
         challenge.next_nonce = nonce.checked_add(1).ok_or("puzzle nonce exhausted")?;
         Ok((challenge.id, nonce))
     }
+
+    pub(crate) fn note_solution(
+        &mut self,
+        generation: Generation,
+        nonce: u64,
+    ) -> Result<(), &'static str> {
+        let challenge = match generation {
+            Generation::Current => &mut self.current,
+            Generation::Previous => &mut self.previous,
+        }
+        .as_mut()
+        .ok_or("bad puzzle challenge")?;
+        challenge.next_nonce = challenge.next_nonce.max(nonce.saturating_add(1));
+        Ok(())
+    }
 }
 
 struct CancelOnDrop(Arc<Cancellation>);
@@ -157,6 +172,9 @@ impl Node {
         let (challenge, start) = self.puzzle.next_nonce(generation).map_err(Error::Reply)?;
         let peer = self.swarm.local_peer_id().to_base58();
         let nonce = solve(challenge, &peer, response.puzzle_bits, start).await?;
+        self.puzzle
+            .note_solution(generation, nonce)
+            .map_err(Error::Reply)?;
         let puzzle = proto::Puzzle {
             challenge: challenge.to_vec(),
             nonce,

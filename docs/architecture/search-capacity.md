@@ -193,7 +193,8 @@ Defences, implemented on the node:
   get must carry a SHA-256 solution bound to the peer ID and a challenge rotated every minute;
   difficulty is fixed at 12 bits and turns off below half the wait threshold. The status
   `PUZZLE` carries the challenge. Client solving is implemented with the same 12-bit ceiling,
-  current/previous challenge bounds, fresh nonces and a cancellable blocking solver;
+  current/previous challenge bounds, strictly increasing nonces after each actual solution and a
+cancellable blocking solver;
   [bootstrap.md](bootstrap.md#search).
 
 Accepted residuals: established fakes, false claims about real rare places, competition with
