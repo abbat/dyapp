@@ -35,6 +35,7 @@ extension SearchUITests {
         let galleryPhotos = app.descendants(matching: .any).matching(identifier: "avatar-photo")
         XCTAssertTrue(galleryPhotos.firstMatch.waitForExistence(timeout: 30), app.debugDescription)
         reveal(app.buttons["view-back"], in: app).tap()
+        XCTAssertTrue(reveal(app.buttons["result-1"], in: app).exists, app.debugDescription)
         app.navigationBars.buttons.element(boundBy: 0).tap()
         openSearch(app)
         XCTAssertTrue(avatars.firstMatch.waitForExistence(timeout: 30), app.debugDescription)
