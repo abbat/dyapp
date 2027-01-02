@@ -683,14 +683,14 @@ fn an_unknown_endpoint_is_refused_counted_and_not_struck() {
 
 #[test]
 fn fine_groups_of_one_coarse_group_share_ten_times_the_budget() {
-    let (_service_test_dir, service) = service_with(|l| l.ip_group_requests_per_second = 1);
+    let (_service_test_dir, mut service) = service_with(|l| l.ip_group_requests_per_second = 1);
     let at = |id: &str, group: &str, coarse: &str| Peer {
         id: id.into(),
         group: group.into(),
         coarse: coarse.into(),
     };
+    service.coarse_groups = PeerRateLimiter::frozen(10);
     let get_at = |peer: &Peer| status(&service.profile(peer, get(vec![1; 32])).unwrap());
-    crate::rate_limit::fresh_second(); // the requests below share one second
     for i in 0..10 {
         let peer = at(&format!("p{i}"), &format!("10.0.{i}.0/24"), "10.0.0.0/16");
         assert_eq!(get_at(&peer), Status::NotFound);

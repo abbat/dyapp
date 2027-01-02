@@ -104,6 +104,10 @@ fn accepted_minimum_requires_update_until_installed_version_catches_up() {
     );
     assert_eq!(
         project(&state, Platform::Android, version("0.0.2")),
+        Availability::Available(offer)
+    );
+    assert_eq!(
+        project(&state, Platform::Android, version("0.0.3")),
         Availability::Current
     );
 }
