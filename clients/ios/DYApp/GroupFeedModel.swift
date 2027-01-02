@@ -10,7 +10,7 @@ struct GroupSnapshot {
 func completeGroupRead(
     _ result: Result<GroupSnapshot, Error>,
     current: Bool,
-    mark: () async -> Void
+    mark: @Sendable () async -> Void
 ) async -> Result<GroupSnapshot, Error> {
     guard current else { return result }
     if case .success = result { await mark() }

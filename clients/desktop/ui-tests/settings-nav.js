@@ -91,7 +91,7 @@
     const backBounds = back.getBoundingClientRect();
     const headingBounds = heading.getBoundingClientRect();
     check(
-      backBounds.top <= headingBounds.top && backBounds.left <= headingBounds.left,
+      backBounds.top <= headingBounds.top && backBounds.right <= headingBounds.left,
       `Settings ${category} Back is not leading the destination heading`,
     );
     if (labelText) {

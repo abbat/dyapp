@@ -690,6 +690,17 @@ mod tests {
         (dir, store)
     }
 
+    fn reaction_delivery(store: &Store, operation_id: &[u8; 16]) -> Option<i64> {
+        store
+            .db
+            .query_row(
+                "SELECT `delivery_state` FROM `chat_reactions` WHERE `operation_id` = ?1",
+                [operation_id.as_slice()],
+                |row| row.get::<_, Option<i64>>(0),
+            )
+            .unwrap()
+    }
+
     #[test]
     fn out_of_order_tombstones_replay_and_conflicts_converge() {
         let alice = identity(1);
@@ -779,7 +790,7 @@ mod tests {
         let alice = identity(1);
         let bob = identity(2);
         let key = message_key(&alice);
-        let (dir, mut store) = open_store(&alice);
+        let (_, mut store) = open_store(&alice);
         crate::store::tests::catalog_group(&mut store, &key.group, "peer");
         store.record_chat_text(&key, b"text").unwrap();
         let local = reaction(&key, &alice, Timestamp::new(7, 0).into(), false, 7);
@@ -800,26 +811,40 @@ mod tests {
         assert_eq!(store.unread_reaction_count().unwrap(), 1);
         store.mark_chat_read("peer").unwrap();
         assert_eq!(store.unread_reaction_count().unwrap(), 0);
+    }
+
+    #[test]
+    fn local_delivery_and_aggregation_survive_restart() {
+        let alice = identity(1);
+        let bob = identity(2);
+        let key = message_key(&alice);
+        let (dir, mut store) = open_store(&alice);
+        crate::store::tests::catalog_group(&mut store, &key.group, "peer");
+        store.record_chat_text(&key, b"text").unwrap();
+        let local = reaction(&key, &alice, Timestamp::new(7, 0).into(), false, 7);
+        let write = crate::prepare_put(&[9; 32], b"write".to_vec()).unwrap();
+        assert!(store
+            .stage_reaction(&local, b"mls", std::slice::from_ref(&write), 7)
+            .unwrap());
+        assert!(store
+            .apply_reaction(&reaction(&key, &bob, 8, false, 8), 108)
+            .unwrap());
         drop(store);
+
         let mut store = Store::open(&dir.path().join("client.db"), &alice).unwrap();
         let views = store
             .reactions_for_history(&key.group, &key.author, &[key.id])
             .unwrap();
-        assert_eq!(views.len(), 2);
-        assert!(views.iter().any(|view| view.mine && view.pending));
+        assert_eq!(views.len(), 1);
+        assert_eq!(views[0].count, 2);
+        assert!(views[0].mine);
+        assert!(views[0].pending);
         assert_eq!(store.reaction_recents().unwrap(), vec!["👍"]);
 
         store.accepted(&write, 7, "node").unwrap();
-        let delivery = |store: &Store| {
-            store.db.query_row(
-                "SELECT `delivery_state` FROM `chat_reactions` WHERE `operation_id` = ?1",
-                [local.operation_id.as_slice()],
-                |row| row.get::<_, Option<i64>>(0),
-            )
-        };
-        assert_eq!(delivery(&store).unwrap(), Some(1));
+        assert_eq!(reaction_delivery(&store, &local.operation_id), Some(1));
         store.receipted(write.mailbox(), &[*write.id()]).unwrap();
-        assert_eq!(delivery(&store).unwrap(), Some(2));
+        assert_eq!(reaction_delivery(&store, &local.operation_id), Some(2));
         assert!(store.due_outbound(i64::MAX).unwrap().is_empty());
     }
 

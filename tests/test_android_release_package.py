@@ -134,6 +134,14 @@ class AndroidReleasePackageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "controlled SDK"):
             SDK.metadata(APK, "0.0.2", PIN, failed)
 
+    def test_lifecycle_signs_the_gradle_unsigned_output(self) -> None:
+        source = (
+            Path(__file__).parents[1]
+            / "tests/scripts/android-test-in-container.sh"
+        ).read_text()
+        self.assertIn("$package-release-unsigned.apk", source)
+        self.assertNotIn('$package-release.apk"', source)
+
     def test_upgrade_advances_code_and_same_publication_is_idempotent(
         self,
     ) -> None:

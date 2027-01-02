@@ -15,6 +15,11 @@ class ClientGroupFuzzTests(unittest.TestCase):
         self.assertIn("fetch_key_package", source)
         self.assertIn("fetch_group", source)
 
+    def test_target_has_seed_corpus_for_both_paths(self) -> None:
+        corpus = ROOT / "tests/fuzz/corpus/client_group_replies"
+        self.assertTrue((corpus / "key-package").is_file())
+        self.assertTrue((corpus / "group").is_file())
+
     def test_untrusted_inventory_maps_both_paths_to_the_target(self) -> None:
         rows = (ROOT / "docs/security/untrusted-inputs.csv").read_text()
         for function in ("fetch_key_package", "fetch_group"):
